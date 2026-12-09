@@ -5489,61 +5489,61 @@
         }
       }
     },
-    "Finding lessons in the Library…" : {
+    "Finding lessons for your goal…" : {
       "comment" : "What the wait is doing while a plan is built",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir suchen Lektionen in der Bibliothek…"
+            "value" : "Wir suchen Lektionen für dein Ziel…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buscando lecciones en la Biblioteca…"
+            "value" : "Buscando lecciones para tu objetivo…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recherche de leçons dans la Bibliothèque…"
+            "value" : "Recherche de leçons pour ton objectif…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiamo cercando lezioni nella Biblioteca…"
+            "value" : "Stiamo cercando lezioni per il tuo obiettivo…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ライブラリでレッスンを探しています…"
+            "value" : "目標に合うレッスンを探しています…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "라이브러리에서 레슨을 찾고 있어요…"
+            "value" : "목표에 맞는 레슨을 찾고 있어요…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szukamy lekcji w Bibliotece…"
+            "value" : "Dobieramy lekcje do twojego celu…"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buscando aulas na Biblioteca…"
+            "value" : "Buscando aulas para seu objetivo…"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kütüphane’de ders arıyoruz…"
+            "value" : "Hedefine uygun dersler buluyoruz…"
           }
         }
       }
@@ -5782,65 +5782,6 @@
         }
       }
     },
-    "Fitting the plan into your days" : {
-      "comment" : "A step of the wait while a plan is built",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir passen den Plan an deinen Alltag an"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adaptando el plan a tu rutina"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adaptation du plan à tes journées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo adattando il piano alle tue giornate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "毎日の予定に合わせて学習計画を組んでいます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일정에 맞춰 계획을 세우고 있어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopasowujemy plan do twoich dni nauki"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustando o plano à sua rotina"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planını günlük düzenine uyarlıyoruz"
-          }
-        }
-      }
-    },
     "Fix something" : {
       "comment" : "Opens the typed words to change and read again",
       "localizations" : {
@@ -5955,65 +5896,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınavın genelde yapıldığı tarihlere göre tahmin edildi. Resmî tarihler açıklanınca haber vereceğiz."
-          }
-        }
-      }
-    },
-    "Get a plan with dates, and your first lesson" : {
-      "comment" : "How it works, last step: the plan",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du bekommst einen Plan mit Terminen und deine erste Lektion"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recibe un plan con fechas y tu primera lección"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reçois un plan avec des dates et ta première leçon"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ricevi un piano con le date e la tua prima lezione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日程の入った学習計画と最初のレッスンを受け取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일정이 담긴 계획과 첫 레슨 받기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dostaniesz plan z terminami i pierwszą lekcję"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Receba um plano com datas e sua primeira aula"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarihleri belli bir plan ve ilk dersini al"
           }
         }
       }
@@ -6191,6 +6073,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seyahatlerde anlaşabilmek: sipariş vermek, yol sormak, sohbet etmek"
+          }
+        }
+      }
+    },
+    "Get your plan and your first lesson" : {
+      "comment" : "How it works, last step: the plan",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol dir deinen Plan und deine erste Lektion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtén tu plan y tu primera lección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reçois ton plan et ta première leçon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricevi il tuo piano e la tua prima lezione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画と最初のレッスンを受け取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계획과 첫 레슨 받기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbierz swój plan i pierwszą lekcję"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receba seu plano e sua primeira aula"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planını ve ilk dersini al"
           }
         }
       }
@@ -10204,6 +10145,65 @@
         }
       }
     },
+    "Ordering the skills so each builds on the last…" : {
+      "comment" : "What the wait is doing while a plan is built",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir ordnen die Fähigkeiten so, dass jede auf der vorherigen aufbaut…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordenando las habilidades para que cada una se base en la anterior…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organisation des compétences pour que chacune s’appuie sur la précédente…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettiamo in ordine le competenze, così ognuna si basa sulla precedente…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキルが順につながるように並べています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 기술이 앞에서 배운 내용을 바탕으로 이어지도록 순서를 정하고 있어요…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układamy umiejętności tak, by każda wynikała z poprzedniej…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizando as habilidades para que cada uma se baseie na anterior…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becerileri, her biri bir öncekini tamamlayacak şekilde sıralıyoruz…"
+          }
+        }
+      }
+    },
     "Pass a certificate" : {
       "comment" : "A reason to learn a language",
       "localizations" : {
@@ -12088,6 +12088,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konuları materyaldeki sıraya koyuyoruz…"
+          }
+        }
+      }
+    },
+    "Putting your lessons in order" : {
+      "comment" : "A step of the wait while a plan is built",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir bringen deine Lektionen in die richtige Reihenfolge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizando tus lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organisation de tes leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettiamo in ordine le tue lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンを順番に並べています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨 순서 정하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układamy twoje lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizando suas aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerini sıraya koyuyoruz"
           }
         }
       }
@@ -14512,65 +14571,6 @@
         }
       }
     },
-    "Spreading the skills over your days…" : {
-      "comment" : "What the wait is doing while a plan is built",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir verteilen die Fähigkeiten auf deine Tage…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Distribuyendo las habilidades por día…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Répartition des compétences sur tes journées…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo distribuendo le abilità nei tuoi giorni di studio…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキルの学習を日ごとに振り分けています…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "날짜별로 배울 스킬을 정하고 있어요…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozkładamy naukę umiejętności na kolejne dni…"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Distribuindo as habilidades pelos seus dias…"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Becerileri çalışma günlerine dağıtıyoruz…"
-          }
-        }
-      }
-    },
     "Start" : {
       "comment" : "[start-button] Opens the plan's first step\n[start-button] Starts a musicianship goal\n[start-button] Starts the test the learner picked",
       "localizations" : {
@@ -16878,65 +16878,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz %@ düzeyi için yeterli soru yok."
-          }
-        }
-      }
-    },
-    "These goals share your daily time." : {
-      "comment" : "Under several understood goals",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Ziele teilen sich deine tägliche Lernzeit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estos objetivos comparten tu tiempo diario."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces objectifs se partagent ton temps d’étude quotidien."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questi obiettivi condividono il tuo tempo giornaliero."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これらの目標で1日の学習時間を分け合います。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 목표들은 하루 학습 시간을 함께 사용해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te cele dzielą między sobą twój dzienny czas nauki."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esses objetivos dividem seu tempo diário."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hedefler günlük çalışma süreni paylaşıyor."
           }
         }
       }
@@ -19621,61 +19562,61 @@
         }
       }
     },
-    "We're choosing what to learn first and fitting it into your days. A new subject can take a minute or two." : {
+    "We're choosing what you learn first. A new subject can take a minute or two." : {
       "comment" : "Shown while a goal's plan is built",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir wählen aus, was du zuerst lernst, und verteilen es auf deine Lerntage. Bei einem neuen Fach kann das ein bis zwei Minuten dauern."
+            "value" : "Wir wählen aus, was du zuerst lernst. Ein neues Fach kann ein bis zwei Minuten dauern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estamos eligiendo qué aprender primero y repartiéndolo entre tus días de estudio. Preparar una materia nueva puede tardar uno o dos minutos."
+            "value" : "Estamos eligiendo qué aprenderás primero. Una materia nueva puede tardar uno o dos minutos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous choisissons ce que tu vas apprendre en premier et l’intégrons à ton emploi du temps. Pour une nouvelle matière, cela peut prendre une ou deux minutes."
+            "value" : "On choisit ce que tu vas apprendre en premier. La préparation d’une nouvelle matière peut prendre une ou deux minutes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiamo scegliendo da cosa iniziare e distribuendo lo studio nelle tue giornate. Per una nuova materia può volerci un minuto o due."
+            "value" : "Stiamo scegliendo cosa imparerai per prima cosa. Una nuova materia può richiedere uno o due minuti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初に学ぶ内容を選び、毎日の予定に組み込んでいます。新しい科目の場合は1〜2分かかることがあります。"
+            "value" : "最初に学ぶ内容を選んでいます。新しい科目の場合、1〜2分かかることがあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "먼저 배울 내용을 고르고 학습 일정에 맞추고 있어요. 새 과목의 계획을 짜는 데는 1~2분 정도 걸릴 수 있어요."
+            "value" : "처음 배울 내용을 고르고 있어요. 새 과목을 고르는 데 1~2분 걸릴 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybieramy, od czego zacząć naukę, i rozkładamy ją na poszczególne dni. Przy nowym przedmiocie może to zająć minutę lub dwie."
+            "value" : "Wybieramy, czego nauczysz się najpierw. Przygotowanie nowego przedmiotu może zająć minutę lub dwie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A gente está escolhendo o que você vai aprender primeiro e organizando tudo nos seus dias. Uma matéria nova pode levar um ou dois minutos."
+            "value" : "Estamos escolhendo o que você vai aprender primeiro. Uma matéria nova pode levar um ou dois minutos."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlk öğreneceklerini seçip çalışma günlerine dağıtıyoruz. Yeni bir konu için bu işlem bir iki dakika sürebilir."
+            "value" : "Önce ne öğreneceğini seçiyoruz. Yeni bir konu seçmek bir iki dakika sürebilir."
           }
         }
       }
@@ -23738,61 +23679,61 @@
         }
       }
     },
-    "Your plan starts at this chapter and follows the course from there, in the time you have each day." : {
+    "Your plan starts at this chapter and follows the course from there." : {
       "comment" : "Under a chapter's title when a plan starts from it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Plan beginnt bei diesem Kapitel und folgt von dort dem Kurs, angepasst an deine tägliche Lernzeit."
+            "value" : "Dein Plan beginnt bei diesem Kapitel und folgt von dort aus dem Kurs."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu plan sigue el curso desde este capítulo y se adapta al tiempo que tienes cada día."
+            "value" : "Tu plan empieza en este capítulo y sigue el curso a partir de ahí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton plan commence à ce chapitre et suit le cours à partir de là, selon le temps dont tu disposes chaque jour."
+            "value" : "Ton plan commence à ce chapitre et suit le cours à partir de là."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo piano parte da questo capitolo e segue l’ordine del corso, in base al tempo che hai ogni giorno."
+            "value" : "Il tuo piano parte da questo capitolo e da lì segue il corso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習計画はこの章から始まり、1日の学習時間に合わせてコースを順に進めます。"
+            "value" : "学習計画はこの章から始まり、そこからコースに沿って進みます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "하루 학습 시간에 맞춰 이 챕터부터 코스 순서대로 배워요."
+            "value" : "이 챕터부터 계획을 시작해 코스를 이어서 공부해요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan zaczyna się od tego rozdziału i prowadzi dalej przez kurs, zgodnie z twoim dziennym czasem nauki."
+            "value" : "Twój plan zaczyna się od tego rozdziału i dalej prowadzi przez kurs."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano começa neste capítulo e segue o curso a partir dele, no tempo que você tem a cada dia."
+            "value" : "Seu plano começa neste capítulo e segue o curso a partir daí."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planın bu üniteden başlayıp her gün ayırabildiğin süreye göre kurs boyunca ilerler."
+            "value" : "Planın bu üniteden başlar ve kurstaki sırayla devam eder."
           }
         }
       }

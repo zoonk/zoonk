@@ -239,7 +239,7 @@ struct PlanBuilding: View {
                   "Your answers are saved.", table: "Onboarding",
                   comment: "Shown when a goal's plan stopped building, over the way to try again")
                 : LocalizedStringResource(
-                  "We're choosing what to learn first and fitting it into your days. A new subject can take a minute or two.",
+                  "We're choosing what you learn first. A new subject can take a minute or two.",
                   table: "Onboarding", comment: "Shown while a goal's plan is built")),
           buddy: stopped ? .think : nil)
 

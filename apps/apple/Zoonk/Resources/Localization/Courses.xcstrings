@@ -1123,61 +1123,61 @@
         }
       }
     },
-    "become a data analyst by June" : {
-      "comment" : "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados até junho”.",
+    "become a data analyst" : {
+      "comment" : "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bis Juni Datenanalyst werden"
+            "value" : "Datenanalyst werden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ser analista de datos para junio"
+            "value" : "Convertirme en analista de datos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "devenir analyste de données d’ici juin"
+            "value" : "devenir analyste de données"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "diventare analista di dati entro giugno"
+            "value" : "diventare analista dei dati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6月までにデータアナリストになる"
+            "value" : "データアナリストになる"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6월까지 데이터 분석가 되기"
+            "value" : "데이터 분석가 되기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zostać analitykiem danych do czerwca"
+            "value" : "Zostać analitykiem danych"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "virar analista de dados até junho"
+            "value" : "virar analista de dados"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hazirana kadar veri analisti olmak"
+            "value" : "Veri analisti olmak"
           }
         }
       }

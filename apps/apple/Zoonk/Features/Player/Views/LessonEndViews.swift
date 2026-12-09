@@ -766,7 +766,7 @@ private struct LessonGuestEndingView: View {
                   Text(course.title)
                     .typeStyle(.body.weight(.semibold))
                   Text(
-                    "\(course.chapterCount) chapters\u{00A0}· about \(studyDuration(minutes: max(1, (course.minutes + 30) / 60) * 60)) at your pace",
+                    "\(course.chapterCount) chapters\u{00A0}· about \(studyDuration(minutes: max(1, (course.minutes + 30) / 60) * 60))",
                     tableName: "Player", comment: "A course's size at the end of a guest's lesson"
                   )
                   .typeStyle(.note)

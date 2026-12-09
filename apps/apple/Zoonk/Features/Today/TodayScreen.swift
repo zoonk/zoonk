@@ -22,7 +22,7 @@ struct TodayScreen: View {
       SignInGate(sessionEnded: true)
         .described(
           by: LocalizedStringResource(
-            "Each day's lessons, reviews and practice for your goal.", table: "Today",
+            "Your next lessons, reviews and practice for your goal.", table: "Today",
             comment: "What Today is for, above the way to log back in after a session ended")
         )
         .lonePage()
