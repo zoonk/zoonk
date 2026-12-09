@@ -1,13 +1,16 @@
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { mistakeAvailabilitySchema, mistakeListInputSchema } from "@zoonk/core/mistakes/contract";
 import { mistakeSnapshotSchema } from "@zoonk/core/mistakes/mistake-snapshot";
-import { activityBrainPowerSchema } from "@zoonk/core/sessions/completion-contract";
+import {
+  activityBrainPowerSchema,
+  missionMomentSchema,
+} from "@zoonk/core/sessions/completion-contract";
+import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
 import { goalNextSchema } from "@zoonk/core/sets/set-contract";
 import { CourseLevel, MistakeCause, MistakeStatus } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { activityMissionsSchema, activityStorySchema } from "./activity";
 import { paginationSchema } from "./common";
 import { playableStepSchema } from "./library-lessons";
 import { mistakeDrillSchema } from "./mistake-drill";
@@ -153,9 +156,9 @@ export const mistakePracticeCompletionSchema = z
         description:
           "After the run ends, a playable mistake from an earlier local day remains open in its scope. Always false for day blocks.",
       }),
-    missionMoment: activityMissionsSchema.nullable(),
+    missionMoment: missionMomentSchema.nullable(),
     seconds: z.number().int().min(0).meta({ description: "Learning time the run added to today" }),
-    story: activityStorySchema,
+    story: completionStorySchema,
     total: z.number().int().min(0).meta({ description: "Answers the run counted" }),
   })
   .meta({ id: "MistakePracticeCompletion" });

@@ -14,8 +14,6 @@ import {
   codeRunnerLanguageSchema,
   codeTracerLanguageSchema,
 } from "@zoonk/core/library/activities/templates/computing";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
-import { planEffectSchema } from "@zoonk/core/plans/plan-effect-contract";
 import {
   type CreateDocumentOptions,
   type ZodOpenApiOperationObject,
@@ -204,14 +202,6 @@ function getDocumentOptions(openapi: ZodOpenApiVersion): CreateDocumentOptions {
       if (zodSchema === codeRunnerLanguageSchema || zodSchema === codeTracerLanguageSchema) {
         delete jsonSchema.enum;
         Object.assign(jsonSchema, { type: "string" });
-      }
-
-      if (zodSchema === planChangeSchema && jsonSchema.properties) {
-        jsonSchema.properties.lessonsKnown = { minimum: 0, type: "integer" };
-      }
-
-      if (zodSchema === planEffectSchema && jsonSchema.properties) {
-        jsonSchema.properties.topics = { items: { type: "string" }, type: "array" };
       }
 
       // OpenAPI 3.0 uses singular `example`.

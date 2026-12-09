@@ -24,7 +24,7 @@ async function createLibraryLessonStart(
     return NextResponse.json(outcome.run, { status: CREATED });
   }
 
-  if (outcome.status === "opened" || outcome.status === "retryable") {
+  if (outcome.status === "retryable") {
     return errors.internal();
   }
 

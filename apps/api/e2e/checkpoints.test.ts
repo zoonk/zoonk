@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { CHECKPOINT_QUESTIONS } from "@zoonk/core/checkpoints/checkpoint-rules";
 import { languageConversationViewSchema } from "@zoonk/core/language/conversations/conversation-contract";
+import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -12,7 +13,6 @@ import {
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { blockCompletionResponseSchema } from "../src/lib/openapi/schemas/activity";
 import {
   challengeGenerationSchema,
   challengeStartResponseSchema,
@@ -209,7 +209,7 @@ test.describe("Checkpoints API", () => {
 
     await readBody({
       response: await api.post(`${block}/completions`, { data: {} }),
-      schema: blockCompletionResponseSchema,
+      schema: studyBlockCompletionSchema,
     });
 
     const lost = await readBody({

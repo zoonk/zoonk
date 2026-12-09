@@ -24,7 +24,7 @@ type ChallengeQuestions = Extract<UpcomingChallengeQuestionsRequest, { status: "
 
 type Access = GoalPreparationAccess;
 
-type ReadyAccess = Extract<Access, { status: "ready" }>;
+type ReadyAccess = Extract<Access, { goalId: string }>;
 
 export type PreparationDecision =
   | { goalId: string; status: "guest"; timeZone: string }

@@ -18,13 +18,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import * as plannerLessons from "../../../../../packages/core/src/plans/_utils/planner-lessons";
-import { buildPlan } from "../../../../../packages/core/src/plans/planner/build-plan";
+import { buildPath } from "../../../../../packages/core/src/plans/path/build-path";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { sessionPreparationWorkflow } from "./session-preparation-workflow";
 import * as languageCalls from "./steps/language-call-steps";
 
-vi.mock("../../../../../packages/core/src/plans/planner/build-plan", { spy: true });
+vi.mock("../../../../../packages/core/src/plans/path/build-path", { spy: true });
 
 const TODAY = new Date("2026-09-30T00:00:00Z");
 
@@ -383,7 +383,7 @@ describe("session preparation records admission for its children", () => {
 
   it("publishes one parent manifest for the selected children without a planner entry", async () => {
     const { goal, item, lesson, plan, user } = await sessionWithLesson();
-    vi.mocked(buildPlan).mockClear();
+    vi.mocked(buildPath).mockClear();
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,
@@ -409,7 +409,7 @@ describe("session preparation records admission for its children", () => {
       }),
     ]);
 
-    expect(buildPlan).not.toHaveBeenCalled();
+    expect(buildPath).not.toHaveBeenCalled();
 
     await expect(prisma.lesson.findUnique({ where: { id: lesson.id } })).resolves.toMatchObject({
       contentStatus: "pending",

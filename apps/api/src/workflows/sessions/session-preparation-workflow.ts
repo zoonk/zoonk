@@ -23,7 +23,6 @@ import {
   selectPlanLessons,
 } from "./prepare-plan-lessons";
 import { prepareToolVersion } from "./prepare-tool-version";
-import { prepareWriting } from "./prepare-writing";
 import { writeLanguageCalls } from "./steps/language-call-steps";
 import { listLearnerVersionTargetsStep } from "./steps/personal-versions-steps";
 import {
@@ -158,7 +157,6 @@ async function prepareLessons({
     selected.then((preparation) =>
       preparation
         ? startAll([
-            prepareWriting(input),
             writeLanguageCalls({ goalId: input.goalId, userId: input.userId }),
             writePlacementWeekQuestions({ analytics, input }),
           ])

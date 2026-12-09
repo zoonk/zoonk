@@ -7,6 +7,7 @@ import {
   answerExplanationSchema,
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
+  libraryLessonCompletionSchema,
   libraryLessonRunSchema,
 } from "@zoonk/core/lesson-player/contract";
 import {
@@ -14,7 +15,7 @@ import {
   lessonClockResultSchema,
 } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import { challengeTeamSchema } from "@zoonk/core/library/challenges/challenge-team";
-import { activityStorySchema, lessonCompletionResponseSchema } from "../schemas/activity";
+import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import {
   lessonFitSchema,
   libraryLessonProgressSchema,
@@ -107,7 +108,7 @@ export const libraryLessonPaths = {
       operationId: "getLibraryLessonStory",
       requestParams: { path: lessonPathParamsSchema, query: libraryLessonStoryQuerySchema },
       responses: {
-        "200": jsonResponse(activityStorySchema, "The settled lesson run's story"),
+        "200": jsonResponse(completionStorySchema, "The settled lesson run's story"),
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,
@@ -127,7 +128,7 @@ export const libraryLessonPaths = {
       requestParams: { path: lessonPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: lessonCompletionResponseSchema } },
+          content: { "application/json": { schema: libraryLessonCompletionSchema } },
           description: "What the run earned and when the lesson comes back",
         },
         "400": validationErrorResponse,

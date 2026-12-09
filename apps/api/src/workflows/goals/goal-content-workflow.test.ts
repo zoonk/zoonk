@@ -38,7 +38,6 @@ import {
   failWarmUp,
   readWarmUpState,
 } from "@zoonk/core/library/warm-ups/claim-warm-up";
-import { loadPlanLessons } from "@zoonk/core/lookahead/speculative-lessons";
 import { getNoticeWaitState } from "@zoonk/core/plans/notice-wait";
 import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
@@ -93,6 +92,14 @@ import * as lookaheadSteps from "./steps/goal-lookahead-steps";
 import * as planSteps from "./steps/goal-plan-steps";
 import * as warmUpSteps from "./steps/goal-warm-up-steps";
 import * as noticeSteps from "./steps/notice-steps";
+
+function loadPlanLessons(goalId: string) {
+  return prisma.planItem.findMany({
+    orderBy: { position: "asc" },
+    select: { lessonId: true, phase: true },
+    where: { kind: "lesson", plan: { goalId }, status: "todo" },
+  });
+}
 
 type SkillGraph = Awaited<ReturnType<typeof generateWholeSkillGraph>>["data"];
 type CourseOutline = Awaited<ReturnType<typeof generateCourseOutline>>["data"];

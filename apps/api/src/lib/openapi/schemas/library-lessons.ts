@@ -311,6 +311,6 @@ export const lessonFitSchema = z
     id: "LessonFit",
   }) satisfies z.ZodType<LessonFit>;
 
-export const libraryLessonRunStartSchema = libraryLessonStartInputSchema
-  .omit({ opening: true })
-  .meta({ id: "LibraryLessonStartInput" });
+export const libraryLessonRunStartSchema = libraryLessonStartInputSchema.meta({
+  id: "LibraryLessonStartInput",
+});

@@ -1,6 +1,6 @@
 import { CHALLENGE_STATUSES, type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
-import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
+import { MOCK_CHECKLIST } from "@zoonk/core/exams/mocks/mock-checklist";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import { BRAIN_POWER_BONUS } from "@zoonk/core/sessions/brain-power";
@@ -91,7 +91,7 @@ export const checkpointResponseSchema = z
     answeredQuestions: studyBlockDetailResponseSchema.shape.answeredQuestions,
     blockId: uuidSchema(),
     checklist: z
-      .array(z.enum(EXAM_DAY_CHECKLIST))
+      .array(z.enum(MOCK_CHECKLIST))
       .meta({ description: "Before a mock: keys to rehearse exam day, ticked off on the device" }),
     endedWithoutQuestions: checkpointEndedWithoutQuestionsSchema,
     kind: checkpointKindSchema,

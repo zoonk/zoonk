@@ -72,14 +72,13 @@ async function startLessonWork({
   }
 
   const preparation = await listGoalPreparationStep({ goalId: input.goalId, userId: input.userId });
-  const { guestSessionLessonId } = preparation;
   const started = new Set([...(previous?.lessonIds ?? []), ...(previous?.laterLessonIds ?? [])]);
   const lessonIds = preparation.lessonIds.filter((id) => !started.has(id));
   const laterLessonIds = preparation.laterLessonIds.filter((id) => !started.has(id));
 
   const manifest = await createSessionGenerationManifestStep({
     goalId: input.goalId,
-    lessonIds: [...lessonIds.filter((id) => id !== guestSessionLessonId), ...laterLessonIds],
+    lessonIds: [...lessonIds, ...laterLessonIds],
   });
 
   if (manifest.conflict) {
@@ -88,18 +87,13 @@ async function startLessonWork({
 
   const planManifest = manifest.value;
   const admitted = new Set(planManifest?.targets.map((target) => target.lessonId));
-  const soon = lessonIds.filter((id) => id === guestSessionLessonId || admitted.has(id));
+  const soon = lessonIds.filter((id) => admitted.has(id));
   const later = laterLessonIds.filter((id) => admitted.has(id));
 
   if (input.guest) {
     const [next] = soon;
 
-    await startGuestLesson({
-      analytics,
-      input,
-      lessonId: next,
-      planManifest: next === guestSessionLessonId ? null : planManifest,
-    });
+    await startGuestLesson({ analytics, input, lessonId: next, planManifest });
   } else {
     const content = {
       analytics,

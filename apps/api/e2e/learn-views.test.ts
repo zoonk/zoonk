@@ -115,8 +115,6 @@ test.describe("Learning tab views API", () => {
 
     const created = areaPracticeResponseSchema.parse(await first.json());
 
-    expect(created.block.extra).toBe(true);
-
     const again = await apiContext.post(`/v1/goals/${goal.id}/area-practice`, {
       data: { areaId: chapter.id, timeZone: "UTC" },
     });

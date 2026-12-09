@@ -11,7 +11,6 @@ import {
 import { z } from "zod";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { todayErrorCodes } from "../../today-errors";
-import { activityStorySchema } from "../schemas/activity";
 import { goalNextPreparationSchema, stopWritingSchema } from "../schemas/goal-next";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
@@ -26,17 +25,6 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
-
-const [skippedStop, changedStop] = skippedStopSchema.options;
-
-const skippedStopResponseSchema = z
-  .discriminatedUnion("status", [
-    skippedStop
-      .extend({ story: activityStorySchema.nullable().meta({ ...skippedStop.shape.story.meta() }) })
-      .meta({ ...skippedStop.meta() }),
-    changedStop,
-  ])
-  .meta({ ...skippedStopSchema.meta() });
 
 const TAGS = ["Goal sets"];
 
@@ -99,7 +87,7 @@ export const goalNextPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         "200": jsonResponse(
-          skippedStopResponseSchema,
+          skippedStopSchema,
           "The stop is skipped, or what it was part of changed",
         ),
         ...readErrors,

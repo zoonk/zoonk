@@ -2,7 +2,6 @@ import { acceptedGeneration } from "@/lib/accepted-generation";
 import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
-import { serializePathChange } from "@/lib/path-change-response";
 import { planChangeInvalid } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { startSetupLessonWriting } from "@/lib/setup-lesson-writing";
@@ -33,10 +32,7 @@ async function createToolChoice(
     return accessError(result.status);
   }
 
-  return NextResponse.json({
-    change: result.change && serializePathChange(result.change),
-    status: result.status,
-  });
+  return NextResponse.json({ change: result.change, status: result.status });
 }
 
 export const POST = withApiErrorBoundary(createToolChoice);

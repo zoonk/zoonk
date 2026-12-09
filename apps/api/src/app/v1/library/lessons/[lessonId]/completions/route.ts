@@ -1,4 +1,3 @@
-import { serializeBlockCompletion, serializeStory } from "@/lib/activity-response";
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -30,11 +29,7 @@ async function createLibraryLessonCompletion(
     case "invalid":
       return errors.unprocessableEntity("Answer every screen before finishing the lesson");
     case "completed":
-      return NextResponse.json({
-        ...outcome.completion,
-        studyBlock:
-          outcome.completion.studyBlock && serializeBlockCompletion(outcome.completion.studyBlock),
-      });
+      return NextResponse.json(outcome.completion);
     default:
       return outcome satisfies never;
   }
@@ -54,7 +49,7 @@ async function readStory(
     return outcome.status === "unauthorized" ? errors.unauthorized() : errors.notFound();
   }
 
-  return NextResponse.json(serializeStory(outcome.story));
+  return NextResponse.json(outcome.story);
 }
 
 export const GET = withApiErrorBoundary(readStory);

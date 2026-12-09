@@ -13,7 +13,6 @@ import {
   anytimeMockResponseSchema,
   mockOptionsResponseSchema,
   mockPlanOfferResultSchema,
-  mockWritingQuerySchema,
   mockWritingSchema,
 } from "../schemas/mocks";
 import { goalPathParamsSchema, mockPathParamsSchema } from "../schemas/paths";
@@ -41,9 +40,9 @@ export const mockPaths = {
   "/goals/{goalId}/mock-writing": {
     get: {
       description:
-        "The run writing the paper of a mock that is being prepared, for the wait on the mock chooser and on a scheduled mock's intro: the anytime mock the learner last asked to start, or the scheduled one named by `planItemId`. A supply run can write several papers. Each paper has its own stream namespace, whether supply started in the background or after a learner asked to start. Ask again every few seconds while `status` is `starting`. Only reads: it never starts a run. Uncached.",
+        "The run writing the paper of a mock that is being prepared, for the wait on the mock chooser and on a mock stop: the mock the learner last asked to start. A supply run can write several papers. Each paper has its own stream namespace, whether supply started in the background or after a learner asked to start. Ask again every few seconds while `status` is `starting`. Only reads: it never starts a run. Uncached.",
       operationId: "getMockWriting",
-      requestParams: { path: goalPathParamsSchema, query: mockWritingQuerySchema },
+      requestParams: { path: goalPathParamsSchema },
       responses: {
         "200": {
           content: { "application/json": { schema: mockWritingSchema } },

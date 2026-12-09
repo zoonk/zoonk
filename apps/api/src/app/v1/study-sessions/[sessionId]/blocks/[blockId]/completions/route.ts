@@ -1,4 +1,3 @@
-import { serializeBlockCompletion, serializeStory } from "@/lib/activity-response";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { studyBlockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
@@ -24,9 +23,7 @@ async function createCompletion(
     return studySessionError(result);
   }
 
-  return NextResponse.json(
-    serializeBlockCompletion(serializeStudyBlockCompletion(result.completion)),
-  );
+  return NextResponse.json(serializeStudyBlockCompletion(result.completion));
 }
 
 export const POST = withApiErrorBoundary(createCompletion);
@@ -38,9 +35,7 @@ async function readStory(
   const path = await readPathParams(context, studyBlockPathParamsSchema);
   const outcome = await getStudyBlockStory(path);
 
-  return outcome.status === "ready"
-    ? NextResponse.json(serializeStory(outcome.story))
-    : studySessionError(outcome);
+  return outcome.status === "ready" ? NextResponse.json(outcome.story) : studySessionError(outcome);
 }
 
 export const GET = withApiErrorBoundary(readStory);

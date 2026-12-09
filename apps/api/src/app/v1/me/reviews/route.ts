@@ -5,8 +5,6 @@ import { reviewScheduleInputSchema } from "@zoonk/core/learner/contract";
 import { getCurrentUserReviewSchedule } from "@zoonk/core/learner/get-current-user-review-schedule";
 import { NextResponse } from "next/server";
 
-const LOGICAL_DATE_LENGTH = 10;
-
 async function getReviewSchedule(request: Request) {
   const query = readQueryParams(request, reviewScheduleInputSchema);
 
@@ -16,16 +14,7 @@ async function getReviewSchedule(request: Request) {
     return learnerAccessError(result.status);
   }
 
-  const { cap, dueToday, forecast } = result.schedule;
-
-  return NextResponse.json({
-    cap,
-    dueToday,
-    forecast: forecast.map((day) => ({
-      date: day.localDate.toISOString().slice(0, LOGICAL_DATE_LENGTH),
-      reviews: day.reviews,
-    })),
-  });
+  return NextResponse.json({ dueToday: result.schedule.dueToday });
 }
 
 export const GET = withApiErrorBoundary(getReviewSchedule);

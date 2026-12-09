@@ -1,6 +1,7 @@
+import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
+import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
-import { activityStorySchema, blockCompletionResponseSchema } from "../schemas/activity";
 import { studyBlockPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -24,7 +25,7 @@ export function studyBlockCompletionOperations(tags: string[]) {
       operationId: "getStudyBlockStory",
       requestParams: { path: studyBlockPathParamsSchema },
       responses: {
-        "200": jsonResponse(activityStorySchema, "The settled block's story"),
+        "200": jsonResponse(completionStorySchema, "The settled block's story"),
         ...readErrors,
       },
       security: AUTHENTICATED_SECURITY,
@@ -41,7 +42,7 @@ export function studyBlockCompletionOperations(tags: string[]) {
       },
       requestParams: { path: studyBlockPathParamsSchema },
       responses: {
-        "200": jsonResponse(blockCompletionResponseSchema, "The block's completion moment"),
+        "200": jsonResponse(studyBlockCompletionSchema, "The block's completion moment"),
         ...readErrors,
         "409": {
           ...conflictResponse,

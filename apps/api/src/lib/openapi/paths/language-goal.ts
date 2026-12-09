@@ -16,7 +16,6 @@ import {
   languageUnitViewSchema,
   languageUnitsViewSchema,
 } from "@zoonk/core/view-models/language/language-view-contract";
-import { activityMissionsSchema } from "../schemas/activity";
 import {
   goalMistakePatternSchema,
   languageLevelTestGenerationSchema,
@@ -39,10 +38,6 @@ import {
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
 import { languageLevelTestOutPaths } from "./language-level-test-outs";
-
-const mistakePatternPracticeResultResponseSchema = mistakePatternPracticeResultSchema
-  .extend({ missionMoment: activityMissionsSchema.nullable() })
-  .meta({ ...mistakePatternPracticeResultSchema.meta() });
 
 const readErrors = {
   "400": validationErrorResponse,
@@ -294,7 +289,7 @@ export const languageGoalPaths = {
       },
       requestParams: { path: mistakePatternPathParamsSchema },
       responses: {
-        "200": jsonResponse(mistakePatternPracticeResultResponseSchema, "The drill's result"),
+        "200": jsonResponse(mistakePatternPracticeResultSchema, "The drill's result"),
         ...readErrors,
       },
       summary: "Practice a mistake pattern",

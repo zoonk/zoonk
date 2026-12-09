@@ -1,4 +1,3 @@
-import { serializeActivityResult } from "@/lib/activity-response";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { pronunciationRoundPathParamsSchema } from "@/lib/openapi/schemas/pronunciation";
@@ -22,7 +21,7 @@ async function completePronunciationRound(
     return languageError(result.status, "Goal not found");
   }
 
-  return NextResponse.json(serializeActivityResult(result.result));
+  return NextResponse.json(result.result);
 }
 
 export const POST = withApiErrorBoundary(completePronunciationRound);

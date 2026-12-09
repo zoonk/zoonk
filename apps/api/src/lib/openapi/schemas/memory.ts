@@ -1,6 +1,6 @@
 import { memoryCategorySchema, memorySourceSchema } from "@zoonk/core/memory/memory-contract";
+import { pathEffectSchema } from "@zoonk/core/plans/path/path-effect-contract";
 import { planChangeQuoteSchema } from "@zoonk/core/plans/plan-decision-contract";
-import { planEffectSchema } from "@zoonk/core/plans/plan-effect-contract";
 import { MemoryFactStatus, MemoryInsightKind, MemoryInsightStatus, MemoryOrigin } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -111,9 +111,9 @@ export const memoryInsightSchema = z
             description:
               "True for a proposed change that has an `effect`. Accepting the insight works the change out against today's plan: when that differs from `effect`, nothing is applied and the insight comes back still `pending`, with today's `effect`",
           }),
-        effect: planEffectSchema
+        effect: pathEffectSchema
           .nullable()
-          .meta({ description: "Lessons the change adds and how it moves the plan's end date" }),
+          .meta({ description: "The lessons and topics the change adds or takes out" }),
         id: uuidSchema(),
         quote: planChangeQuoteSchema,
         status: z

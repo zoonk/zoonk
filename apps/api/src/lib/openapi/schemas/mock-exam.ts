@@ -1,5 +1,4 @@
 import { unshownCertificatesSchema } from "@zoonk/core/certificates/certificate-contract";
-import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
 import {
   writingPromptSchema,
   writingResultSchema,
@@ -7,6 +6,7 @@ import {
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import { mockAnswerSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { MOCK_CHECKLIST } from "@zoonk/core/exams/mocks/mock-checklist";
 import {
   MOCK_PURPOSES,
   MOCK_SCORINGS,
@@ -16,12 +16,11 @@ import {
 import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
-import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
+import { milestoneSchema, missionMomentSchema } from "@zoonk/core/sessions/completion-contract";
 import { reachedSchema } from "@zoonk/core/sessions/reached";
 import { MistakeCause } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { activityMissionsSchema } from "./activity";
 import {
   questionEntrySchema,
   questionImageSchema,
@@ -128,7 +127,7 @@ export const mockViewResponseSchema = z
           "Once it's over, the one milestone the learner hasn't been shown yet (a belt it crossed, new glasses), until POST /me/milestones/{milestoneId}/views marks it shown; null before it's over and once it's been shown",
       }),
     certificates: unshownCertificatesSchema,
-    checklist: z.array(z.enum(EXAM_DAY_CHECKLIST)),
+    checklist: z.array(z.enum(MOCK_CHECKLIST)),
     current: z
       .object({
         changedItemIds: z
@@ -214,7 +213,7 @@ export const mockViewResponseSchema = z
     goalId: uuidSchema().nullable(),
     leftOut: mockLeftOutSchema,
     minutes: z.number().int(),
-    missionMoment: activityMissionsSchema
+    missionMoment: missionMomentSchema
       .nullable()
       .meta({
         description:

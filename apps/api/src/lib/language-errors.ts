@@ -70,7 +70,6 @@ export function conversationRefusalError(
   }
 
   if (
-    result.status === "earlierFirst" ||
     result.status === "blockFinished" ||
     result.status === "lessonRefused" ||
     result.status === "questionsNeeded"

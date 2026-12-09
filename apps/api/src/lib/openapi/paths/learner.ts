@@ -32,8 +32,7 @@ export const learnerPaths = {
   },
   "/me/reviews": {
     get: {
-      description:
-        "Today's reviews under the daily cap, most at risk of being forgotten first, and the load of the next seven days. Overdue reviews spread over the next days instead of piling up.",
+      description: "The reviews due today, most at risk of being forgotten first.",
       operationId: "getCurrentUserReviewSchedule",
       requestParams: { query: reviewScheduleInputSchema },
       responses: {

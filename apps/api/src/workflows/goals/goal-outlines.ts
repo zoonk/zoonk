@@ -131,8 +131,8 @@ export async function listPlanOutlines({
   await ensureGoalExamWordsStep(goalId);
 
   const [extensions, needs, firstSkillId] = await Promise.all([
-    listSkillExtensionsStep({ days: 0, goalId, skillIds }),
-    listPlanOutlineNeedsStep({ days: 0, goalId, skillIds }),
+    listSkillExtensionsStep({ goalId, skillIds }),
+    listPlanOutlineNeedsStep({ goalId, skillIds }),
     readPlanFirstSkillStep(goalId),
   ]);
 

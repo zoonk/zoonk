@@ -148,29 +148,20 @@ async function readUntil({
 }
 
 const PROPOSED_CHANGE: PlanChangeView = {
-  behind: null,
   canApply: true,
   canUndo: false,
   createdAt: "2026-09-04T12:00:00.000Z",
-  days: null,
-  effect: {
-    endDateAfter: "2026-12-01",
-    endDateBefore: "2026-11-20",
-    lessonsAdded: 0,
-    lessonsRemoved: 0,
-  },
+  effect: { lessonsAdded: 0, lessonsRemoved: 4, topics: ["Redação"] },
   examDocument: "notice",
   id: "019c9bd7-bf11-73cb-9cc8-fe371298190d",
   kind: "edited",
-  lessonsSkipped: 0,
+  lessonsKnown: 0,
   officialDate: null,
-  operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [6] }],
+  operations: [{ areas: ["Redação"], kind: "skipAreas" }],
   quote: "quote",
-  reason: "Saturdays are off.",
-  seen: false,
+  reason: "Redação is out.",
   source: "planEdit",
   status: "proposed",
-  todaySession: null,
 };
 
 const STEP_USAGE = {

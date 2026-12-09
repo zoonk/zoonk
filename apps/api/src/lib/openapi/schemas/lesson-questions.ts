@@ -8,7 +8,6 @@ import {
 } from "@zoonk/core/lesson-questions/contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { activityMissionsSchema } from "./activity";
 
 const lessonQuestionContextInputOpenAPISchema = lessonQuestionContextInputSchema.meta({
   id: "LessonQuestionContextInput",
@@ -46,9 +45,9 @@ export const lessonQuestionResponseSchema = lessonQuestionResourceSchema.meta({
   id: "LessonQuestion",
 });
 
-export const createdLessonQuestionResponseSchema = createdLessonQuestionSchema
-  .extend({ missionMoment: activityMissionsSchema.nullable() })
-  .meta({ id: "CreatedLessonQuestion" });
+export const createdLessonQuestionResponseSchema = createdLessonQuestionSchema.meta({
+  id: "CreatedLessonQuestion",
+});
 
 export const lessonQuestionThreadResponseSchema = lessonQuestionThreadResourceSchema
   .extend({

@@ -1,4 +1,3 @@
-import { serializeActivityResult } from "@/lib/activity-response";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { languageError } from "@/lib/language-errors";
 import { mistakePatternPathParamsSchema } from "@/lib/openapi/schemas/language";
@@ -22,7 +21,7 @@ async function practicePattern(
     return languageError(result.status, "Pattern not found");
   }
 
-  return NextResponse.json(serializeActivityResult(result.result));
+  return NextResponse.json(result.result);
 }
 
 export const POST = withApiErrorBoundary(practicePattern);

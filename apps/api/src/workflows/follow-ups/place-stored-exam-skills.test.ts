@@ -2,7 +2,7 @@ import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { EGE_PHYSICS, EGE_PHYSICS_WRITTEN_MOCK } from "@zoonk/core/seed/ege-physics-exam";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -128,7 +128,7 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
 }
 
 async function readPlan(goalId: string) {
-  const result = await getSyllabusView({ goalId });
+  const result = await getPathSyllabusView({ goalId });
   const syllabus = result.status === "ready" ? result.syllabus : null;
 
   return {

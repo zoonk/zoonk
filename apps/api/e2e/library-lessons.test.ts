@@ -2,8 +2,10 @@ import { randomUUID } from "node:crypto";
 import { type APIRequestContext, request } from "@playwright/test";
 import {
   lessonStepCheckResultSchema,
+  libraryLessonCompletionSchema,
   libraryLessonRunSchema,
 } from "@zoonk/core/lesson-player/contract";
+import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -13,10 +15,6 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import {
-  activityStorySchema,
-  lessonCompletionResponseSchema,
-} from "../src/lib/openapi/schemas/activity";
 import { playableLibraryLessonResponseSchema } from "../src/lib/openapi/schemas/library-lessons";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
@@ -257,7 +255,7 @@ test.describe("Library lessons API", () => {
       api.post(`/v1/library/lessons/${lesson.id}/completions`, { data });
 
     const read = async (data: { dismissPlacementOffer?: true; runId: string }) =>
-      readBody({ response: await complete(data), schema: lessonCompletionResponseSchema });
+      readBody({ response: await complete(data), schema: libraryLessonCompletionSchema });
 
     const expected = { goalId: goal.id, kind: "quick" };
     const first = await read({ runId });
@@ -293,13 +291,13 @@ test.describe("Library lessons API", () => {
         data: { runId, skippedWritingStepIds },
       });
 
-      const completion = await readBody({ response, schema: lessonCompletionResponseSchema });
+      const completion = await readBody({ response, schema: libraryLessonCompletionSchema });
 
       expect(completion).toMatchObject({ correctCount: 0, incorrectCount: 0 });
 
       const story = await readBody({
         response: await api.get(`/v1/library/lessons/${lesson.id}/completions?runId=${runId}`),
-        schema: activityStorySchema,
+        schema: completionStorySchema,
       });
 
       expect(story).toStrictEqual(completion.story);
@@ -321,7 +319,7 @@ test.describe("Library lessons API", () => {
       });
 
       expect(
-        await readBody({ response: repeated, schema: lessonCompletionResponseSchema }),
+        await readBody({ response: repeated, schema: libraryLessonCompletionSchema }),
       ).toStrictEqual(completion);
 
       const nextRun = await startRun({ api, lessonId: lesson.id });
@@ -401,7 +399,7 @@ test.describe("Library lessons API", () => {
       api.post(`/v1/library/lessons/${lesson.id}/completions`, { data: { runId } }),
     ]);
 
-    const completion = await readBody({ response: first, schema: lessonCompletionResponseSchema });
+    const completion = await readBody({ response: first, schema: libraryLessonCompletionSchema });
 
     expect(completion).toMatchObject({
       correctCount: 1,
