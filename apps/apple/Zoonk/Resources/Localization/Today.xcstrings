@@ -13439,6 +13439,65 @@
         }
       }
     },
+    "This suggestion no longer applies." : {
+      "comment" : "After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Vorschlag gilt nicht mehr."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta sugerencia ya no aplica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette suggestion ne s’applique plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo suggerimento non è più valido."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この提案はもう当てはまりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 제안은 더 이상 적용되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sugestia jest już nieaktualna."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa sugestão não se aplica mais."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu öneri artık geçerli değil."
+          }
+        }
+      }
+    },
     "This week" : {
       "comment" : "The week's header",
       "localizations" : {
@@ -14025,6 +14084,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar dene"
+          }
+        }
+      }
+    },
+    "Type or paste the topics, or attach a file" : {
+      "comment" : "Placeholder of the box that answers an ask for a goal's material",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Themen eingeben oder einfügen oder eine Datei anhängen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe o pega los temas, o adjunta un archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis ou colle les sujets, ou joins un fichier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi o incolla gli argomenti oppure allega un file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トピックを入力または貼り付けるか、ファイルを添付"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제를 입력하거나 붙여넣고 파일을 첨부하세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz lub wklej tematy albo załącz plik"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite ou cole os tópicos, ou anexe um arquivo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konuları yaz veya yapıştır ya da dosya ekle"
           }
         }
       }
@@ -17116,68 +17234,6 @@
           }
         }
       }
-    },
-    "This suggestion no longer applies." : {
-      "comment" : "After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Vorschlag gilt nicht mehr."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta sugerencia ya no aplica."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette suggestion ne s’applique plus."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo suggerimento non è più valido."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この提案はもう当てはまりません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 제안은 더 이상 적용되지 않아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta sugestia jest już nieaktualna."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essa sugestão não se aplica mais."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu öneri artık geçerli değil."
-          }
-        }
-      }
-    },
-    "Type or paste the topics, or attach a file" : {
-      "comment" : "Placeholder of the box that answers an ask for a goal's material"
     }
   },
   "version" : "1.0"

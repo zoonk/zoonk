@@ -774,7 +774,8 @@ private struct MaterialTextSheet: View {
       } label: {
         Text(
           "Remove", tableName: "Onboarding",
-          comment: "In the sheet of a pasted text: takes it out of the goal box")
+          comment:
+            "[material] On the sheet that shows a pasted text: takes it out of the goal's material.")
       }
       .buttonStyle(.outline)
 

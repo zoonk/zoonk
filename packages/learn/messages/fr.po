@@ -224,7 +224,7 @@ msgstr "Étudié"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/language/unit/practice-conversation.tsx
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/onboarding/save-plan-note.tsx
@@ -928,6 +928,7 @@ msgstr "Ça n’a pas été enregistré. Réessaie."
 #: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
+#: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
@@ -1999,7 +2000,6 @@ msgid "Name"
 msgstr "Nom complet"
 
 #: src/certificates/certificate-details.tsx
-#: src/onboarding/entry/paste-link.tsx
 msgctxt "JBWS0c"
 msgid "Link"
 msgstr "Lien"
@@ -9186,86 +9186,42 @@ msgctxt "IfCNU-"
 msgid "You picked {answer}"
 msgstr "Tu as choisi {answer}"
 
-#: src/onboarding/entry/attach-panel.tsx
+#. When the learner pastes more text than one piece of material can hold (about 100 pages). Nothing was added.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "K9Exxj"
+msgid "This text is too long to add. Save it as a file and attach that instead."
+msgstr "Ce texte est trop long pour être ajouté. Enregistre-le dans un fichier et joins-le à la place."
+
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "yeNv9c"
 msgid "You're adding material quickly. Try again in a few minutes."
 msgstr "Tu ajoutes des documents trop vite. Réessaie dans quelques minutes."
 
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "DQywGf"
 msgid "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "Nous ne pouvons pas lire ce fichier. Essaie un PDF, une photo, un fichier Word, PowerPoint ou texte."
 
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "zJMQ2A"
 msgid "Create an account to add your own material."
 msgstr "Crée un compte pour ajouter tes propres documents."
 
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "42DiXs"
 msgid "We couldn't add that. Try again in a moment."
 msgstr "Nous n’avons pas pu l’ajouter. Réessaie dans un instant."
 
-#: src/onboarding/entry/attach-panel.tsx
-#: src/onboarding/entry/goal-entry.tsx
-msgctxt "hCoRjc"
-msgid "Study your own material"
-msgstr "Étudie tes propres documents"
-
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "9tCzsf"
 msgid "Create a free account to add a PDF, a photo of your notes or any text to your goal."
 msgstr "Crée un compte gratuit pour ajouter un PDF, une photo de tes notes ou du texte à ton objectif."
 
-#: src/onboarding/entry/attach-panel.tsx
-#: src/onboarding/entry/attached-chips.tsx
-#: src/onboarding/entry/goal-attachments.tsx
-#: src/onboarding/understood/understood-material-row.ts
-#: src/writing/writing-text.tsx
-msgctxt "Uby0eW"
-msgid "Your text"
-msgstr "Ton texte"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "P6wzyj"
-msgid "Paste the syllabus, your notes or a chapter"
-msgstr "Colle le programme, tes notes ou un chapitre"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "8hvuZ8"
-msgid "Add text"
-msgstr "Ajouter le texte"
-
 #. Beside the cells of uploads a free learner has left, as in “2 uploads left”.
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "0Bb6cl"
 msgid "{count, plural, one {# upload left} other {# uploads left}}"
 msgstr "{count, plural, one {# envoi restant} other {# envois restants}}"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "Zc9xq9"
-msgid "Upload a file"
-msgstr "Importer un fichier"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "AtxXH5"
-msgid "Paste text"
-msgstr "Coller du texte"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "0lBzOT"
-msgid "Paste a link"
-msgstr "Coller un lien"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "8QUSZa"
-msgid "Adding your material…"
-msgstr "Ajout de tes documents…"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "4vgz15"
-msgid "Your plan and lessons will use it."
-msgstr "Ton plan et tes leçons s’appuieront sur tes documents."
 
 #. Read by screen readers after the name of an attached file that's gone, so it must be added again.
 #: src/onboarding/entry/attached-chips.tsx
@@ -9284,6 +9240,15 @@ msgstr "Impossible à lire"
 msgctxt "3oioAz"
 msgid "Being read"
 msgstr "Lecture en cours"
+
+#: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/entry/goal-attachments.tsx
+#: src/onboarding/entry/pasted-text-sheet.tsx
+#: src/onboarding/understood/understood-material-row.ts
+#: src/writing/writing-text.tsx
+msgctxt "Uby0eW"
+msgid "Your text"
+msgstr "Ton texte"
 
 #: src/onboarding/entry/attached-chips.tsx
 msgctxt "G5e8UX"
@@ -9316,6 +9281,7 @@ msgstr "Impossible de lire « {title} ». Essaie avec une photo plus nette ou 
 
 #: src/onboarding/entry/attached-chips.tsx
 #: src/onboarding/understood/understood-material-row.ts
+#: src/research/request-material-box.tsx
 msgctxt "2d2ZJ4"
 msgid "Your material"
 msgstr "Tes documents"
@@ -9587,15 +9553,22 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Poser une question"
 
-#: src/onboarding/entry/paste-link.tsx
-msgctxt "IB_QxY"
-msgid "https://… an article, a class page or a PDF"
-msgstr "https://… un article, une page de cours ou un PDF"
+#: src/onboarding/entry/paperclip.tsx
+#: src/research/request-material-box.tsx
+msgctxt "OV01iJ"
+msgid "Add a file or a photo"
+msgstr "Ajouter un fichier ou une photo"
 
-#: src/onboarding/entry/paste-link.tsx
-msgctxt "JnxkKM"
-msgid "Add link"
-msgstr "Ajouter le lien"
+#. [material] On the sheet that shows a pasted text: takes it out of the goal's material.
+#: src/onboarding/entry/pasted-text-sheet.tsx
+msgctxt "material.G_yZLu"
+msgid "Remove"
+msgstr "Supprimer"
+
+#: src/onboarding/entry/pasted-text-sheet.tsx
+msgctxt "gucTwc"
+msgid "Put back in the box"
+msgstr "Remettre dans la zone de texte"
 
 #: src/onboarding/entry/understanding-wait.tsx
 msgctxt "QR4VbB"
@@ -12732,6 +12705,11 @@ msgctxt "ClZyPb"
 msgid "Paused while you're away. Studying turns them back on."
 msgstr "Les rappels sont en pause pendant ton absence. Ils reprennent quand tu te remets à étudier."
 
+#: src/research/request-material-box.tsx
+msgctxt "GLexpO"
+msgid "Type or paste the topics, or attach a file"
+msgstr "Saisis ou colle les sujets, ou joins un fichier"
+
 #: src/research/upload-request-card.tsx
 msgctxt "hKrdzi"
 msgid "Upload your material"
@@ -12791,11 +12769,6 @@ msgstr "{document, select, notice {Nous n’avons pas trouvé l’avis officiel}
 msgctxt "osDDWB"
 msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
 msgstr "Merci. Nous le lisons et ton plan sera mis à jour dans quelques minutes."
-
-#: src/research/upload-request-card.tsx
-msgctxt "n1aLEA"
-msgid "Sending it to be read…"
-msgstr "Envoi pour lecture…"
 
 #: src/research/upload-request-card.tsx
 msgctxt "Ib7UhK"

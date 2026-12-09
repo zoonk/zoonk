@@ -20,6 +20,7 @@
   "research_unverified_title": "ffaeb2eeab20a26ef919f532a8507e9b3adda56b3d3f05e06bbc85266f9cf3f9",
   "research_upload_label": "b35df3052490ce78d1ace6f63c8b735afee5a65726e597f8cf27ee74cee6065e",
   "research_upload_open": "a0d785463f8e0ac2ab58ca337e30cfaac11c26f30cec7be2112f8305af2b9527",
+  "research_upload_placeholder": "2ad286a633a86ab4e83af25747a68a04caea438f25d2cfc94118ea7cdee7b6d6",
   "research_upload_thanks": "5bb15a6affdf06580793394ae6c563ed16d805e202bae9507b7372eb1b83aaf7"
 }
 -->
@@ -30,6 +31,8 @@
     <string name="research_upload_open">Yükle</string>
     <string name="research_upload_thanks">Teşekkürler. Belgeyi şimdi okuyoruz, planın birkaç dakika içinde güncellenecek.</string>
     <string name="research_not_now">Şimdi değil</string>
+    <!-- In the box under a study request: the words typed or pasted are the material. -->
+    <string name="research_upload_placeholder">Konuları yaz veya yapıştır ya da dosya ekle</string>
     <string name="research_class_title">Ders materyalini ekle</string>
     <string name="research_class_body">Öğretmeninin sınavı hiçbir yerde yayımlanmamış. Planını derste işlenen konulara göre hazırlayabilmemiz için slaytları, notları veya konu listesini yükle.</string>
     <string name="research_class_action">Materyalini yükle</string>
@@ -48,5 +51,4 @@
     <string name="research_unverified_guide_body">Bulduğumuz bilgiler sınavın ayrıntılarıyla uyuşmadı. Planının gerçek sınava uygun olması için resmî kılavuzu yükle.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Neler değişti</string>
-    <!-- In the box under a study request: the words typed or pasted are the material. -->
 </resources>

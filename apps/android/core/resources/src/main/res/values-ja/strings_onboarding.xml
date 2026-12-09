@@ -23,9 +23,13 @@
   "onboarding_answers_saved": "cbe8f6ed526431737e94ecba7e78006c79381f90b104d8c52973ac1933ac73ed",
   "onboarding_ask": "70bc25ad5dd15a22397ecb08fb48065b9a42e2ab09d549112e126434d39992e3",
   "onboarding_attach_already_read": "007cbc669d679a587cfb1e47bc0f72d3478b0373d5210fb8d41d3449b7ae6af9",
+  "onboarding_attach_choose_file": "ee231d2546bb8f113296e1d830e7f49b494763bcc5d29c1aed97dc81d5950fd0",
   "onboarding_attach_failed": "1b36d782aec03cdc2c4048e31340e437d1f51b0bd771605d986724cad1475d87",
+  "onboarding_attach_material": "d2c1ec2c7fb60f1b440971dc9f91d6fb484437902f3f6ab4ef4d512d9d09a9de",
+  "onboarding_attach_photo_library": "f4daa8fce31a51219057d5f7374f07f12138767148e32c4aa2cc7b0ced4440eb",
   "onboarding_attach_sign_in": "4154f944ddee78b5b95203b2d56b66474ccd180b8da355fefbd69cc8406a810d",
   "onboarding_attach_slow_down": "563bcac23b0bbafce5f042580984571c9893aca873dd8ea19775140974e90ce1",
+  "onboarding_attach_take_photo": "0802641d40b6c18ef403a55a1f990ce19e1b8eb09dd0549b2187373bfa22f807",
   "onboarding_attach_unsupported": "5a7d4097128d137d67f41b25986d9849d6344871a7060f506bb912b6c056ffc3",
   "onboarding_back_to_today": "7398ad66ab73416f71f02c850add9948832444b4ca426e7062c58b33f799357f",
   "onboarding_buddy_description": "4deab14de496423fd347c846018a3cf518bd91e3285a397e5069800dd954c9b1",
@@ -130,6 +134,7 @@
   "onboarding_limit_sign_up_required": "536e537ec53aeb02218c5fb948c96ea6db3fb5d9ea544aaf37db0b78ca13555e",
   "onboarding_limit_slow_down": "a7a25183c2b7899e9ab733ac5f9953ef007bedfcc2a8dd4d37a4dd993f2db4a2",
   "onboarding_looks_right": "e7a3ce6cd26c75d1e63a4587564f166ddaadbddb6d70acc8740a6ef59a044d00",
+  "onboarding_material_added": "6b244877d67131c5b3404c349252688fd12b15346a50a777705e27bc9138637a",
   "onboarding_material_goal_exam": "3ef455ff654e973b505ce6a01f35069019def15a6d04d280fbbb108e539c94c7",
   "onboarding_material_goal_understand": "7d51644357f858fd423a8cfcadb3c082edae0b006fe61477b9a20e4fa88626d7",
   "onboarding_material_gone_state": "f5d37aea2c53c9e0670e460823e1f542d90c3e36aa949273626ef6619fd881d5",
@@ -146,6 +151,8 @@
   "onboarding_musicianship_subject": "d7f825f4a3a6415cf91d132ddc096d0885eba003012028dc6cc8c2e634e24ff6",
   "onboarding_musicianship_title": "0adde0dca5691a8b2103605f760cb3eb62e40d65751d823d6dc4045951874988",
   "onboarding_my_notes": "39cf9540acc66a031e0ae878b5d9360691a3330cbc61b5f9e4c93ef91f491976",
+  "onboarding_open_text": "a76f6e1fc04d84ac7017a2889f0eb72a1a2aee063f0eae38f25575bf9a791dd8",
+  "onboarding_paste_too_long": "54a5950f6955e6aad3a037bd5d5ce74efeec3d6a56149d9b172370ec183d9e8c",
   "onboarding_placement_answer_failed": "2610c70abc59c425f63405d074992e497a80f2f23988f8186bcd00230cd6087c",
   "onboarding_placement_confirm": "4358b2bb592ae544460bef70bbcf0cad3e58143691093a7b0316bb87a4c01e48",
   "onboarding_placement_dont_know": "c12a57eaabe66a48fa20792d0692bff7ac791b25532fcdb16b0f8ec92c3d7ee0",
@@ -172,6 +179,7 @@
   "onboarding_purpose_refresh_description": "f1e226f6ec883e80ecb9ca03f11dbc7b24709228c6c9d2a7cc741204d1453eb4",
   "onboarding_purpose_title": "1f3f6182c45f93b28ac740b8792a7b9958490ed86a253cd4cee6fe16d678410a",
   "onboarding_purpose_work": "4ffa1d9eb37f30976695fd1c14b9f0fb0fef25177368209d159390b3881ab2de",
+  "onboarding_put_back_text": "d069ddafe6e42d496bf2451bde73991e4a688cfc38c29f45e0001d4b1165f75c",
   "onboarding_question_failed": "b6823017de78d0ee8b59e1926c447afe96fcfe3612a94c8bdeece81044289d05",
   "onboarding_question_placeholder": "744a3b5030a06c86fb9e2d5f1776c4e59a8751f5d3bddd9d9464a7b99cf98cc2",
   "onboarding_question_sign_in": "e1d090d3a849a96a3b1e431376dfa9b1e8aeb35881a2a19cffae33d091bee645",
@@ -200,6 +208,7 @@
   "onboarding_reason_work_description": "66ba144a07767552adce0ea1b48976498e5856fa8258866c2e521ccc855fda5f",
   "onboarding_reason_your_words": "51a735b10ee9ea4e5bb50d78256b0992dc3653be30aa4d1d3f182f81c0c2251a",
   "onboarding_remove_material": "0fe59b06a3912a2acd22f5a07890a89f657a11ad19fac92020fb4a34e1793186",
+  "onboarding_remove_text": "a02d5749178a5453f7fe2c7e2feff6ca4e08a14e28f2afa6904ba064804a762c",
   "onboarding_reveal_building_description": "080b1928c36cfd6fc563687bab85592bdd1c47ff789c7169fb88a96e284e37af",
   "onboarding_reveal_building_title": "1ae3d8130e3de1fb9816c0409879ac3060ab37384571aaeab5ddc6077f70c71b",
   "onboarding_reveal_estimated_finish": "d2b6c0551d636d9e324709abc5e0bf3e4c1f7559bf930352b48e62b629a4c147",
@@ -480,6 +489,22 @@
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">音楽の基礎</string>
     <string name="onboarding_material_sign_up">無料アカウントを作成すると、PDFやノートの写真、テキストを目標に追加できます。</string>
+    <!-- The goal box's paperclip, for screen readers. -->
+    <string name="onboarding_attach_material">ファイルまたは写真を追加</string>
+    <!-- The goal box's paperclip menu: the three ways to add material. -->
+    <string name="onboarding_attach_take_photo">写真を撮る</string>
+    <string name="onboarding_attach_photo_library">写真ライブラリ</string>
+    <string name="onboarding_attach_choose_file">ファイルを選択</string>
+    <!-- Read by screen readers once material is added. %1$s is a file's name, a link or “Your text”. -->
+    <string name="onboarding_material_added">資料に追加しました：%1$s</string>
+    <!-- Screen reader action on a pasted text's chip: opens the whole text. -->
+    <string name="onboarding_open_text">開く</string>
+    <!-- On the sheet that shows a pasted text: moves it back into the goal box as words. -->
+    <string name="onboarding_put_back_text">入力欄に戻す</string>
+    <!-- [material] On the sheet that shows a pasted text: takes it out of the goal's material. -->
+    <string name="onboarding_remove_text">削除</string>
+    <!-- Under the goal box when a paste is longer than one piece of material can hold. -->
+    <string name="onboarding_paste_too_long">このテキストは長すぎて追加できません。ファイルとして保存して添付してください。</string>
     <!-- Removes an attached file or text. %1$s is its title. -->
     <string name="onboarding_remove_material">%1$sを取り除く</string>
     <string name="onboarding_attach_slow_down">短時間に資料が続けて追加されています。数分後にもう一度お試しください。</string>
@@ -762,11 +787,4 @@
     <plurals name="onboarding_uploads_left">
         <item quantity="other">残り%1$s回アップロードできます</item>
     </plurals>
-    <!-- The goal box's paperclip, for screen readers. -->
-    <!-- The goal box's paperclip menu: the three ways to add material. -->
-    <!-- Read by screen readers once material is added. %1$s is a file's name, a link or “Your text”. -->
-    <!-- Screen reader action on a pasted text's chip: opens the whole text. -->
-    <!-- On the sheet that shows a pasted text: moves it back into the goal box as words. -->
-    <!-- On the sheet that shows a pasted text: takes it out of the goal's material. -->
-    <!-- Under the goal box when a paste is longer than one piece of material can hold. -->
 </resources>

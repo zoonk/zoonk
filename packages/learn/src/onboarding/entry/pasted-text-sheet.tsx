@@ -31,6 +31,7 @@ export function PastedTextSheet({
   onRemove: (id: string) => void;
 }) {
   const t = useExtracted();
+  const tMaterial = useExtracted("material");
   // The text stays while the sheet closes, instead of emptying under the learner's eyes.
   const [shown, setShown] = useState(item);
 
@@ -56,7 +57,11 @@ export function PastedTextSheet({
             type="button"
             variant="outline"
           >
-            {t("Remove")}
+            {tMaterial({
+              description:
+                "[material] On the sheet that shows a pasted text: takes it out of the goal's material.",
+              message: "Remove",
+            })}
           </Button>
 
           {fits && (

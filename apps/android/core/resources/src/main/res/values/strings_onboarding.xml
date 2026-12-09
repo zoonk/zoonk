@@ -171,7 +171,7 @@
     <string name="onboarding_open_text">Open</string>
     <!-- On the sheet that shows a pasted text: moves it back into the goal box as words. -->
     <string name="onboarding_put_back_text">Put back in the box</string>
-    <!-- On the sheet that shows a pasted text: takes it out of the goal's material. -->
+    <!-- [material] On the sheet that shows a pasted text: takes it out of the goal's material. -->
     <string name="onboarding_remove_text">Remove</string>
     <!-- Under the goal box when a paste is longer than one piece of material can hold. -->
     <string name="onboarding_paste_too_long">This text is too long to add. Save it as a file and attach that instead.</string>
