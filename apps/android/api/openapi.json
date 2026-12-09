@@ -16367,15 +16367,6 @@
                 }
               ]
             }
-          },
-          {
-            "in": "query",
-            "name": "timeZone",
-            "schema": {
-              "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
-              "type": "string"
-            },
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC"
           }
         ],
         "responses": {
@@ -16432,7 +16423,7 @@
         }
       },
       "patch": {
-        "description": "The learner's own switches on an exam goal's Focus test. `sessionQuestions`: `skippedToday` (\"Not today\", on a session question marked `placement`) and `paused` take today's unanswered test questions out of the day's session, until the learner's next day or until `on`; read the study block again afterwards, and a block left with no questions is gone from the day. `suggestion: dismissed` stops Today's suggestion of the test. 404 for a goal that isn't an exam.",
+        "description": "The learner's own switch on an exam goal's Focus test: `suggestion: dismissed` stops Today's suggestion of the test. 404 for a goal that isn't an exam.",
         "operationId": "updateGoalFocusTest",
         "security": [
           {
@@ -28758,29 +28749,18 @@
       "FocusTestControlsInput": {
         "type": "object",
         "properties": {
-          "sessionQuestions": {
-            "description": "`skippedToday` and `paused` take today's unanswered test questions out of the day's session, until the learner's next day or until `on`. Nothing is recorded as unknown",
-            "type": "string",
-            "enum": [
-              "on",
-              "paused",
-              "skippedToday"
-            ],
-            "x-zoonk-closed-enum": true
-          },
           "suggestion": {
-            "description": "Today stops suggesting the test for this goal",
             "type": "string",
             "enum": [
               "dismissed"
             ],
+            "description": "Today stops suggesting the test for this goal",
             "x-zoonk-closed-enum": true
-          },
-          "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
-            "type": "string"
           }
         },
+        "required": [
+          "suggestion"
+        ],
         "additionalProperties": false
       },
       "PlacementAnswerInput": {
@@ -50948,9 +50928,6 @@
               }
             ]
           },
-          "sessionQuestions": {
-            "$ref": "#/components/schemas/FocusTestSessionQuestions"
-          },
           "sitting": {
             "nullable": true,
             "description": "The open sitting. Once the placement's `status` is `done` it asks nothing more, whatever is left of its `questions`, and POST .../placement/completion closes it",
@@ -50975,7 +50952,6 @@
         "required": [
           "checkpoint",
           "offer",
-          "sessionQuestions",
           "sitting",
           "subjects",
           "suggestsFocus"
@@ -50987,7 +50963,7 @@
         "properties": {
           "focus": {
             "nullable": true,
-            "description": "Where the plan should give more time. Null without a date, with one subject, or on a shown plan whose time covers everything",
+            "description": "Where the plan should give more time. Null without a date or with one subject",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FocusTestFocus"
@@ -51029,14 +51005,13 @@
           "state": {
             "type": "string",
             "enum": [
-              "ifTimeShort",
               "proposed",
               "current",
               "handPicked",
               "declined",
               "suggested"
             ],
-            "description": "Read from the plan's focus and the test's own plan changes. `ifTimeShort`: the plan isn't shown yet; saving a daily time that doesn't cover everything sets this focus. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan"
+            "description": "Read from the plan's focus and the test's own plan changes. `proposed`: `proposal` waits for the learner's answer. `current`: the plan's focus areas match these subjects. `handPicked`: the plan has a focus the learner chose. `declined`: the learner dismissed a proposal of these subjects with Not now or Undo, and the plan has no focus of their own; the test never proposes them again. `suggested`: the rows alone, with no claim about the plan"
           }
         },
         "required": [
@@ -51111,16 +51086,6 @@
           "questions"
         ],
         "additionalProperties": false
-      },
-      "FocusTestSessionQuestions": {
-        "type": "string",
-        "enum": [
-          "off",
-          "on",
-          "paused",
-          "skippedToday"
-        ],
-        "description": "Whether sessions ask up to three test questions each. `off`: the test hasn't started, or nothing is left for sessions to ask. `paused` and `skippedToday`: the learner's choice"
       },
       "FocusTestSitting": {
         "type": "object",
@@ -51483,9 +51448,6 @@
               }
             ]
           },
-          "sessionQuestions": {
-            "$ref": "#/components/schemas/FocusTestSessionQuestions"
-          },
           "sitting": {
             "nullable": true,
             "description": "Accepted answers and the fixed question ceiling of the open sitting",
@@ -51524,7 +51486,6 @@
         },
         "required": [
           "offer",
-          "sessionQuestions",
           "sitting",
           "state",
           "suggestsFocus"

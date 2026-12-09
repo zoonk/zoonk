@@ -119,7 +119,7 @@ describe("the Focus test on a plan whose time is short", () => {
 
     expect(proposal).toMatchObject({ canApply: true, quote: expect.any(String) });
 
-    await expect(getGoalPlacement({ goalId: goal.id, timeZone })).resolves.toMatchObject({
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
       placement: { focusTest: { checkpoint: { focus: { proposal: { canApply: true } } } } },
     });
 

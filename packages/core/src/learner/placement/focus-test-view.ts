@@ -6,7 +6,6 @@ import {
   type FocusTestSitting,
   type FocusTestSubject,
   type FocusTestView,
-  type SessionQuestions,
 } from "./focus-test-contract";
 import { type SubjectProgress, type TestProgress } from "./focus-test-progress";
 import { START_PACE_MS, getSittingMinutes, rankFocus } from "./focus-test-rules";
@@ -137,8 +136,6 @@ export type FocusPlan = {
   handPicked: boolean;
   /** The test's waiting proposal on this plan. */
   proposal: PlanChangeView | null;
-  /** The plan is shown, so the test proposes its focus. */
-  planShown: boolean;
 };
 
 function getFocusState({
@@ -148,10 +145,6 @@ function getFocusState({
   plan: FocusPlan;
   suggested: readonly string[];
 }): FocusTestFocus["state"] | null {
-  if (!plan.planShown) {
-    return "ifTimeShort";
-  }
-
   if (plan.proposal) {
     return "proposed";
   }
@@ -263,7 +256,6 @@ export function toFocusTestView({
   plan,
   progress,
   rows,
-  sessionQuestions,
 }: {
   asking: AskingNow;
   colorFor: ExamAreaColor;
@@ -273,7 +265,6 @@ export function toFocusTestView({
   plan: FocusPlan;
   progress: TestProgress;
   rows: FocusRow[];
-  sessionQuestions: SessionQuestions;
 }): FocusTestView {
   const { subjects } = progress;
 
@@ -283,7 +274,6 @@ export function toFocusTestView({
         ? { focus: dated ? toFocus({ colorFor, plan, rows, subjects }) : null, lessonsSkipped }
         : null,
     offer: offer && { minutes: offer.minutes, questions: offer.questions },
-    sessionQuestions,
     sitting: toSitting({ asking, progress }),
     subjects: subjects.map((subject) => toSubjectView(subject)),
     suggestsFocus: suggestsFocus({ dated, subjects: subjects.length }),

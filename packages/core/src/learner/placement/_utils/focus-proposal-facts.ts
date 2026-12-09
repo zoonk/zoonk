@@ -106,7 +106,6 @@ export async function loadFocusProposalFacts({
     due: due ? suggested : null,
     focusAreas,
     handPicked,
-    planShown,
     waitingId: waiting?.id ?? null,
   };
 }

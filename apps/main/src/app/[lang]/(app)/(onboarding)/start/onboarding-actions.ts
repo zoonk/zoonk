@@ -66,16 +66,14 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
 
 export async function getPlacementAction({
   goalId,
-  timeZone,
 }: {
   goalId: string;
-  timeZone: string;
 }): Promise<PlacementOutcome> {
   if (!isUuid(goalId)) {
     return { status: "failed" };
   }
 
-  const result = await getGoalPlacement({ goalId, timeZone });
+  const result = await getGoalPlacement({ goalId });
 
   return result.status === "ready" ? toPlacementOutcome(result.placement) : { status: "failed" };
 }

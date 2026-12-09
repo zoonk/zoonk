@@ -1,15 +1,10 @@
 import { type Goal } from "@zoonk/db";
-import { toIsoDate } from "../../plans/path/plan-date";
-import {
-  type FocusTestSummary,
-  type SessionQuestions,
-  type TodayFocusTest,
-} from "./focus-test-contract";
+import { type FocusTestSummary, type TodayFocusTest } from "./focus-test-contract";
 import {
   FIRST_FOCUS_QUESTIONS,
   START_PACE_MS,
-  getSessionQuestions,
   getSittingMinutes,
+  isFocusTestAsking,
 } from "./focus-test-rules";
 import { isFocusTestStarted, readFocusTestRecord } from "./focus-test-state";
 import { PLACEMENT_WEEK_DAYS } from "./placement-budget";
@@ -20,18 +15,15 @@ type TestGoal = Pick<Goal, "createdAt" | "details" | "kind">;
 type TestDay = { goal: TestGoal; localDate: Date; timeZone: string };
 
 /**
- * Whether an exam goal's sessions ask the test's questions on a day, from what the goal row keeps.
- * A goal placed before the test kept a summary may still have a subject to ask about.
+ * Whether an exam goal's Focus test still asks on a day, from what the goal row keeps. A goal
+ * placed before the test kept a summary may still have a subject to ask about.
  */
-export function readSessionQuestions({ goal, localDate, timeZone }: TestDay): SessionQuestions {
-  const record = readFocusTestRecord(goal);
-  const summary = record?.summary;
+export function readFocusTestAsking({ goal, localDate, timeZone }: TestDay): boolean {
+  const summary = readFocusTestRecord(goal)?.summary;
 
-  return getSessionQuestions({
+  return isFocusTestAsking({
     complete: summary?.complete ?? false,
     goalDay: getGoalDay({ createdAt: goal.createdAt, localDate, timeZone }),
-    paused: Boolean(record?.pausedAt),
-    skippedToday: record?.skippedOn === toIsoDate(localDate),
     started: isFocusTestStarted(goal),
     unaskedSubjects: summary ? summary.unasked > 0 : true,
   });
@@ -86,8 +78,9 @@ function getOfferPace(record: ReturnType<typeof readFocusTestRecord>): number {
  */
 export function readFocusTestSummary({
   goal,
-  ...day
-}: Omit<TestDay, "goal"> & { goal: TestGoal & Pick<Goal, "targetDate"> }): FocusTestSummary | null {
+}: {
+  goal: TestGoal & Pick<Goal, "targetDate">;
+}): FocusTestSummary | null {
   if (goal.kind !== "exam") {
     return null;
   }
@@ -102,7 +95,6 @@ export function readFocusTestSummary({
 
   return {
     offer: toOffer({ paceMs, questions: left > 0 ? left : getSavedOfferQuestions(record) }),
-    sessionQuestions: readSessionQuestions({ goal, ...day }),
     sitting: sitting && { answered: sitting.answered, questions: sitting.questions },
     state: left > 0 ? "sitting" : rested,
     suggestsFocus: suggestsFocus({

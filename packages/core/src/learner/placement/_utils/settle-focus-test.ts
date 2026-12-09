@@ -67,8 +67,6 @@ export async function settleFocusTest({
     const reread = await loadPlacementState({
       goalId,
       plan: await loadPlacementPlan(goalId),
-      timeZone,
-      today,
       userId,
     });
 

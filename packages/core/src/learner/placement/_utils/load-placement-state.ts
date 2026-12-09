@@ -71,8 +71,6 @@ type PlacementRead = {
   /** A level the request gave; the one stored on the goal otherwise. */
   ownLevel?: OwnLevel | null;
   plan?: GoalPlan;
-  today?: Date | null;
-  timeZone?: string;
   userId: string;
   tx?: TransactionClient;
 };
@@ -133,15 +131,13 @@ async function loadPlacementFacts({
 
 type PlacementFacts = Awaited<ReturnType<typeof loadPlacementFacts>>;
 
-/** Uses all answers, not only placement's; today applies the learner-local daily budget. */
+/** Uses all answers, not only placement's. */
 export async function loadPlacementWithSummary({
   goalId,
   checkReadiness = false,
   ignoreAttempt = false,
   ownLevel: requestedLevel,
   plan: goalPlan,
-  today = null,
-  timeZone,
   userId,
   tx = prisma,
 }: PlacementRead): Promise<PlacementLoad> {
@@ -175,7 +171,7 @@ export async function loadPlacementWithSummary({
   const plan = { ...livePlan, skills: livePlan.skills.filter((skill) => !written.has(skill.id)) };
   const skillIds = plan.skills.map((skill) => skill.id);
   const facts = await loadPlacementFacts({ exam, goalId, requestedLevel, skillIds, tx, userId });
-  const read = await loadLegacyPlacement({ checkReadiness, facts, plan, timeZone, today, tx });
+  const read = await loadLegacyPlacement({ checkReadiness, facts, plan, tx });
   read.state.result = await readPlacementResult({ goalId, placement: facts.exam.placement, tx });
   return read;
 }
@@ -194,15 +190,11 @@ async function loadLegacyPlacement({
   checkReadiness,
   facts,
   plan,
-  timeZone,
-  today,
   tx,
 }: {
   checkReadiness: boolean;
   facts: PlacementFacts;
   plan: GoalPlan;
-  timeZone?: string;
-  today: Date | null;
   tx: TransactionClient;
 }): Promise<PlacementLoad> {
   const skills = plan.skills;
@@ -280,8 +272,6 @@ async function loadLegacyPlacement({
       waiting: found.waiting,
     },
     plan,
-    timeZone,
-    today,
     turn,
     tx,
   });

@@ -176,7 +176,6 @@ export async function closeTestSitting({
     const { focusTest } = await loadPlacementWithSummary({
       goalId,
       plan: await loadPlacementPlan(goalId, tx),
-      timeZone,
       tx,
       userId,
     });

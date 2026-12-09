@@ -43,17 +43,10 @@ const PROPOSAL: PlanChangeView = {
   status: "proposed",
 };
 
-const SHORT: FocusPlan = {
-  declined: false,
-  focusAreas: [],
-  handPicked: false,
-  planShown: true,
-  proposal: null,
-};
+const SHORT: FocusPlan = { declined: false, focusAreas: [], handPicked: false, proposal: null };
 
 describe(toFocus, () => {
   it.each([
-    ["ifTimeShort", { ...SHORT, planShown: false, proposal: PROPOSAL }],
     ["proposed", { ...SHORT, declined: true, proposal: PROPOSAL }],
     ["current", { ...SHORT, focusAreas: ["Português", "Direito"], handPicked: true }],
     ["handPicked", { ...SHORT, declined: true, focusAreas: ["Ética"], handPicked: true }],
