@@ -140,14 +140,17 @@ struct PlanSummary: View {
     } else if context.goal.kind == .learn, context.plan.numbers.done > 0 {
       let numbers = context.plan.numbers
 
-      Text(verbatim: planLessonCount(numbers.done))
-        .typeStyle(.data)
-        .monospacedDigit()
-        .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(
-          Text(
-            "\(numbers.done) of \(numbers.total) lessons done", tableName: "Plan",
-            comment: "Spoken beside the plan's share done: lessons done of the plan's lessons"))
+      Text(
+        "\(numbers.done) of \(numbers.total) lessons", tableName: "Plan",
+        comment: "Beside the plan's share done: lessons done of the plan's lessons"
+      )
+      .typeStyle(.data)
+      .monospacedDigit()
+      .foregroundStyle(.mutedForeground)
+      .accessibilityLabel(
+        Text(
+          "\(numbers.done) of \(numbers.total) lessons done", tableName: "Plan",
+          comment: "Spoken beside the plan's share done: lessons done of the plan's lessons"))
     }
   }
 

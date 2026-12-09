@@ -165,10 +165,10 @@ private fun PlanTopEnd(
     val progress = standing as? Standing.Progress ?: return
     val done = progress.done + progress.known
     val total = progress.total.toInt()
-    if (total <= 0) return
+    if (done <= 0 || total <= 0) return
     val spoken = pluralStringResource(R.plurals.plan_lessons_done_of, total, done.toInt(), total)
     Text(
-        pluralStringResource(R.plurals.plan_lesson_count, total, total),
+        pluralStringResource(R.plurals.plan_lessons_of, total, done.toInt(), total),
         Modifier.padding(bottom = 6.dp).clearAndSetSemantics { contentDescription = spoken },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.zoonkType.data,
