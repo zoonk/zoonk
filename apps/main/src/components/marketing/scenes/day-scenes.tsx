@@ -5,7 +5,7 @@ import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { type LineStop, StopsLine } from "@zoonk/learn/_components/stops-line";
-import { WEEK_DAY_CLASS, WEEK_ROW_CLASS, WeekDayRing } from "@zoonk/learn/_components/week-row";
+import { WeekDayRing } from "@zoonk/learn/_components/week-row";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatWeekdayName } from "@zoonk/utils/date-format";
@@ -67,9 +67,9 @@ export async function WeekScene({ plan }: { plan: "career" | "exam" }) {
             values: { count: DAYS_STUDIED },
           })}
         </BigQuantity>
-        <div aria-hidden="true" className={cn(WEEK_ROW_CLASS, "mt-6")}>
+        <div aria-hidden="true" className="mt-6 flex w-full justify-between">
           {WEEK.map(({ isToday = false, studied, weekday }) => (
-            <span className={WEEK_DAY_CLASS} key={weekday}>
+            <span className="flex flex-col items-center gap-1.5" key={weekday}>
               <WeekDayRing isToday={isToday} studied={studied} />
               <Mono className={cn(isToday && "text-foreground font-medium")}>
                 {formatWeekdayName({ locale, weekday, width: "narrow" })}
@@ -167,19 +167,18 @@ export async function ReminderScene() {
           title={t("Study reminders")}
           trail={<BellIcon aria-hidden="true" className="size-4" />}
         />
-        <SceneBody className="py-2">
-          <SceneRows>
-            <SceneRow trail={<Mono className="text-foreground">{calendar.time("19:30")}</Mono>}>
-              {t({
-                description:
-                  "A study reminder's setting: an email goes out every day at the time beside it.",
-                message: "Email me every day at",
-              })}
-            </SceneRow>
-            <SceneRow muted>
-              {t("After a week without studying, we stop until you're back.")}
-            </SceneRow>
-          </SceneRows>
+        <SceneBody>
+          <p className="text-readout text-4xl">{calendar.time("19:30")}</p>
+          <p className="mt-1 text-sm">
+            {t({
+              description:
+                "A study reminder's setting, under its time: an email goes out every day at that time.",
+              message: "Every day, by email",
+            })}
+          </p>
+          <p className="text-muted-foreground mt-4 border-t pt-4 text-sm">
+            {t("After a week without studying, we stop until you're back.")}
+          </p>
         </SceneBody>
       </ProductWindow>
     </div>

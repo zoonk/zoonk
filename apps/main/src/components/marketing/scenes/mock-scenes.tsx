@@ -3,14 +3,7 @@ import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter, getTotalDurationLabel } from "@/lib/public/public-labels";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import {
-  ArrowUpIcon,
-  CalendarIcon,
-  ChevronRightIcon,
-  CoffeeIcon,
-  FlagIcon,
-  SparkleIcon,
-} from "lucide-react";
+import { ArrowUpIcon, ChevronRightIcon, CoffeeIcon, FlagIcon, SparkleIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Fragment } from "react";
 import { Kind, Mono, SceneBody, SceneHead, SceneRow, SceneRows, SceneTitle } from "./scene-kit";
@@ -105,11 +98,6 @@ export async function MockStart() {
         <div className="flex flex-wrap gap-x-8 gap-y-2">
           {mock.questions && <span className="text-readout text-4xl">{mock.questions}</span>}
           {duration && <span className="text-readout text-4xl">{duration}</span>}
-        </div>
-        <div className="bg-muted mt-5 grid grid-cols-3 gap-1 rounded-lg p-1 text-center text-sm font-medium">
-          <span className="bg-background rounded-md py-1.5 shadow-xs">{t("Full exam")}</span>
-          <span className="text-muted-foreground py-1.5">{t("Half")}</span>
-          <span className="text-muted-foreground py-1.5">{t("One subject")}</span>
         </div>
         <SceneRows className="mt-3">
           {mock.scores.map((score, index) => (
@@ -246,7 +234,7 @@ export async function MockTrend() {
           <span className="flex w-9 shrink-0 flex-col items-center gap-1.5 sm:w-14">
             <Mono>{"\u00A0"}</Mono>
             <span className="border-input flex h-28 w-full items-end justify-center rounded-lg border border-dashed pb-2">
-              <CalendarIcon aria-hidden="true" className="text-muted-foreground size-4" />
+              <Kind kind="mock" />
             </span>
             <Mono>
               {t({
