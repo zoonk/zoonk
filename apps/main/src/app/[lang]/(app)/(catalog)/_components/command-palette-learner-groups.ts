@@ -140,8 +140,8 @@ export function useLearnerPaletteGroups({
       createNavigationPaletteItem({
         chip: t({
           description:
-            "The sizes of mock exam the learner can take: the full exam, half of it, or one subject.",
-          message: "full, half or one subject",
+            "The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.",
+          message: "whole exam or one part",
         }),
         id: "mock",
         label: t("Take a mock exam"),
