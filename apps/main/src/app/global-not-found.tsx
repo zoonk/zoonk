@@ -6,6 +6,7 @@ import { type Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { LearnerSummarySync } from "./[lang]/learner-summary-sync";
 import { SignedInHintScript } from "./[lang]/signed-in-hint-script";
@@ -18,6 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function LocalizedNotFound() {
+  // No link prefetches this fallback. Keep its body out of the runtime prefetch embedded in HTML.
+  await connection();
   const requestHeaders = await headers();
   const requested = requestHeaders.get(LOCALE_HEADER);
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
