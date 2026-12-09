@@ -194,7 +194,14 @@ export function QuestionBlock({
             />
           }
           segments={getQuestionSegments({ detail, sayIt, state: run.state })}
-          title={title ?? blockTitle(detail.block)}
+          title={
+            title ??
+            blockTitle(detail.block, {
+              placementOnly:
+                detail.questions.length > 0 &&
+                detail.questions.every((blockQuestion) => blockQuestion.placement),
+            })
+          }
           total={run.total}
         />
 

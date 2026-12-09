@@ -71,10 +71,6 @@ function useCheckpointTitle() {
   };
 }
 
-function hasCapsules(block: Pick<StudyBlock, "capsules" | "kind">): boolean {
-  return block.kind === "review" && block.capsules.length > 0;
-}
-
 export function useBlockTitle() {
   const t = useExtracted();
   // Elsewhere "Practice" names an action; here it names a block.
@@ -83,7 +79,8 @@ export function useBlockTitle() {
   const reviewTitle = useReviewTitle();
   const writingTitle = useWritingTaskTitle();
 
-  return (block: BlockCopyInput): string => {
+  /** `placementOnly`: every question checks the learner's level, so the block reviews nothing. */
+  return (block: BlockCopyInput, { placementOnly = false } = {}): string => {
     if (block.checkpoint) {
       return checkpointTitle(block);
     }
@@ -95,8 +92,7 @@ export function useBlockTitle() {
       });
     }
 
-    // The first week's warm-up is only placement's questions: it checks, it doesn't review.
-    if (block.kind === "review" && !hasCapsules(block)) {
+    if (block.kind === "review" && placementOnly) {
       return t("What you already know");
     }
 
