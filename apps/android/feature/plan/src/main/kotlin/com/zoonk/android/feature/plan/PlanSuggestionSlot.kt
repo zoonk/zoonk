@@ -374,7 +374,7 @@ internal class SlotAnswer(
 
     @Composable
     fun Undo() {
-        val change = change?.takeIf { it.canUndo } ?: return
+        val change = change?.takeIf { it.canUndo && tracked?.undoRefused != true } ?: return
         val action = planNoticeActions(failed = failed, canUndo = true).first()
         SuggestionAction(
             text = stringResource(action.label),
@@ -393,6 +393,7 @@ internal class SlotAnswer(
     fun Result() {
         SuggestionResult(text)
         if (failed) SuggestionSaveError(stringResource(R.string.plan_undo_failed))
+        if (tracked?.undoRefused == true) UndoRefusedText()
         SuggestionActions { Undo() }
     }
 }

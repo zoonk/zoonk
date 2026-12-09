@@ -1119,6 +1119,8 @@ private val ENEM_NAMES =
         "Lists" to "Cells",
         "Dictionaries" to "Genetics",
         "Sets and tuples" to "Ecology",
+        "Stacks and queues" to "Evolution",
+        "Trees" to "Human body",
         "Web apps" to "Languages",
         "Flask" to "Reading and interpretation",
         "Projects" to "Humanities",

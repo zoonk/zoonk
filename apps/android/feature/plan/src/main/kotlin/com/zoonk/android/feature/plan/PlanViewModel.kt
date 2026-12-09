@@ -80,7 +80,11 @@ data class EditorChange(
     val undone: Boolean = change.status == PlanChange.Status.UNDONE,
     val undoing: Boolean = false,
     val undoFailed: Boolean = false,
-)
+    /** The plan said no: this change can't be undone any more, which trying again won't change. */
+    val undoRefused: Boolean = false,
+) {
+    val canUndo: Boolean get() = change.canUndo && !undoRefused
+}
 
 class PlanViewModel(
     private val store: PlanStore,
@@ -424,11 +428,13 @@ class PlanViewModel(
             val result = store.undo(goalId, change.id)
             if (result is MutationResult.Done) dropBasesAdvice()
             val shown = if (result is MutationResult.Done) store.awaitWritesShown(goalId) else null
+            val refused = result is MutationResult.Failed && result.status == HTTP_CONFLICT
             update(change.id) {
                 copy(
                     undone = undone || shown == PlanShown.Current,
                     undoing = false,
-                    undoFailed = result is MutationResult.Failed || shown == PlanShown.Stale,
+                    undoFailed = !refused && (result is MutationResult.Failed || shown == PlanShown.Stale),
+                    undoRefused = refused,
                 )
             }
         }
@@ -569,3 +575,6 @@ class PlanNavigationModel(
         if (isCurrent(started)) event.send(started.visit, started)
     }
 }
+
+/** The API refuses an undo it can no longer make with a conflict. */
+private const val HTTP_CONFLICT = 409

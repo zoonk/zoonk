@@ -40,6 +40,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -61,6 +62,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.window.core.layout.WindowSizeClass
@@ -169,8 +171,12 @@ internal class EditorDrafts(
     picking: PlanPicker? = null,
     countryAsked: CountryAsked? = null,
     audienceAsked: AudienceAsked? = null,
+    choice: String? = null,
 ) {
     var datePicking by mutableStateOf(datePicking)
+
+    /** The group of the exam choice whose sheet is open. */
+    var choice by mutableStateOf(choice)
 
     /** The language's or content country's picker while it's open. */
     var picking by mutableStateOf(picking)
@@ -189,7 +195,7 @@ internal class EditorDrafts(
     companion object {
         val Saver =
             listSaver<EditorDrafts, Any?>(
-                save = { listOf(it.datePicking, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked) },
+                save = { listOf(it.datePicking, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked, it.choice) },
                 restore = {
                     EditorDrafts(
                         it[0] as Boolean,
@@ -198,6 +204,7 @@ internal class EditorDrafts(
                         it[3] as PlanPicker?,
                         it[4] as CountryAsked?,
                         it[5] as AudienceAsked?,
+                        it[6] as String?,
                     )
                 },
             )
@@ -316,8 +323,7 @@ internal fun ColumnScope.PlanEditorBody(
     ) {
         PlanAimChoices(page, edits)
         PlanLanguageFocus(page, edits)
-        PlanExamDate(page, edits, drafts, Modifier.section(PlanSection.Date).bleed(LIST_ITEM_INSET))
-        PlanExamChoices(page, edits, Modifier.section(PlanSection.Choices))
+        PlanExamSettings(page, edits, drafts, Modifier.section(PlanSection.Date), Modifier.section(PlanSection.Choices))
         PlanBases(page, edits, drafts)
         page.variety?.let { variety ->
             VarietyRow(
@@ -352,8 +358,6 @@ internal fun ColumnScope.PlanEditorBody(
         CountryFacts(page, Modifier.bleed(LIST_ITEM_INSET))
         page.audience?.let { audience -> PlanAudienceChoice(audience, edits, drafts, Modifier.section(PlanSection.Audience)) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
-        PlanWrittenPractice(page, edits)
-        KeepStudyingRow(page, edits, Modifier.bleed(LIST_ITEM_INSET))
         PlanTools(page, edits, drafts)
     }
     edits.latest?.let {
@@ -438,7 +442,7 @@ private fun LatestChange(
             return@Column
         }
         PlanChangeSummary(change = latest.change, icon = R.drawable.ic_tune)
-        if (latest.change.canUndo) {
+        if (latest.canUndo) {
             TextButton(edge = com.zoonk.android.ui.components.ButtonEdge.Start, busy = latest.undoing, onClick = {
                 onUndo(latest.change)
             }, leadingIcon = { ButtonIcon(R.drawable.ic_undo) }) {
@@ -446,7 +450,19 @@ private fun LatestChange(
             }
         }
         if (latest.undoFailed) SaveFailedText()
+        if (latest.undoRefused) UndoRefusedText()
     }
+}
+
+/** An undo the plan refused, said as the fact it is, never as a failed connection. */
+@Composable
+internal fun UndoRefusedText(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.plan_undo_refused),
+        modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
@@ -535,6 +551,66 @@ internal fun hasPlanChoices(page: PlanEditorState): Boolean =
             .isNullOrEmpty() ||
         page.audience != null ||
         page.contentCountry?.editable == true
+
+/**
+ * Main's `PlanExam`: an exam's own settings as one list of rows, each opening its own sheet or options: the exam's day,
+ * where to focus, its choices, when to practice writing and whether the plan goes on after the exam.
+ */
+@Composable
+private fun PlanExamSettings(
+    page: PlanEditorState,
+    edits: PlanEdits,
+    drafts: EditorDrafts,
+    dateModifier: Modifier,
+    choicesModifier: Modifier,
+) {
+    if (!page.isExam) return
+    val rows =
+        buildList<@Composable () -> Unit> {
+            if (page.plan.examDate != null) add { PlanExamDate(page, edits, drafts, dateModifier) }
+            if (canChooseFocus(page.plan)) add { FocusRow(page, edits) }
+            page.plan.examChoices.forEach { choice ->
+                add { key(choice.group) { ExamChoiceRow(choice, edits, drafts, choicesModifier) } }
+            }
+            if (page.plan.writtenPractice != null) add { PlanWrittenPractice(page, edits) }
+            add { KeepStudyingRow(page, edits, Modifier) }
+        }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) ListDivider()
+                row()
+            }
+        }
+        if (edits.hasFailed(PlanPart.ExamChoices) && drafts.choice == null) SaveFailedText()
+        if (edits.hasFailed(PlanPart.Writing)) SaveFailedText()
+    }
+}
+
+/** Main's `FocusRow`: the subjects the plan puts first, which open their own sheet. */
+@Composable
+private fun FocusRow(
+    page: PlanEditorState,
+    edits: PlanEdits,
+) {
+    val focused = focusChoices(page.plan.areas).filter { it.area.focused }.map { it.area.name }
+
+    ListRow(
+        headline = { Text(stringResource(R.string.plan_where_to_focus)) },
+        onClick = edits.chooseFocus,
+        busy = edits.isPending(PlanPart.Focus),
+        leading = { MarkIcon(R.drawable.ic_my_location) },
+        meta = {
+            Text(
+                if (focused.isEmpty()) stringResource(R.string.plan_exam_choice_not_set) else joinList(focused),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+    )
+}
 
 /** An exam's day, which opens the date's sheet; its sheet stays open when turning the phone swaps the editor's frame. */
 @Composable

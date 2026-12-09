@@ -93,7 +93,7 @@ internal fun ColumnScope.PlanChangeApplied(
         },
         actions = {
             Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.plan_sheet_done)) }
-            if (latest.change.canUndo) {
+            if (latest.canUndo) {
                 TextButton(
                     busy = latest.undoing,
                     onClick = onUndo,
@@ -104,6 +104,7 @@ internal fun ColumnScope.PlanChangeApplied(
                 }
             }
             if (latest.undoFailed) SaveFailedText()
+            if (latest.undoRefused) UndoRefusedText()
         },
     )
 }

@@ -272,7 +272,7 @@ internal fun PlanPage(
         rename = GoalRename(renameDialog, viewModel::openRename, viewModel::closeRename, viewModel::rename),
         report = report,
         onAdjust =
-            if (hasPlanChoices(editorPage)) {
+            if (hasPlanChoices(editorPage) && page.plan.state != Plan.State.FINISHED) {
                 { section ->
                     viewModel.forgetLatest()
                     editingAt = section
@@ -443,6 +443,7 @@ internal fun PlanContent(
                                     undone = state?.undone == true,
                                     saving = state?.undoing == true,
                                     failed = state?.undoFailed == true,
+                                    refused = state?.undoRefused == true,
                                     onUndo = { edits.undo(testedOut) },
                                 )
                             }

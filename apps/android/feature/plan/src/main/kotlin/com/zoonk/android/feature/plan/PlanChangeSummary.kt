@@ -50,15 +50,7 @@ fun PlanChangeSummary(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
             )
-            if (!undone) {
-                PlanEffectDiff(change.effect)
-                planChangeAppliedLine(change.effect)?.let { SupportingLine(it) }
-            }
+            if (!undone) PlanEffectDiff(change.effect)
         }
     }
-}
-
-@Composable
-private fun SupportingLine(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

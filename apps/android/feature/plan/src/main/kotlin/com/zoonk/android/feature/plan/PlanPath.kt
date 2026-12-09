@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -460,13 +459,13 @@ internal fun ChapterRow(
     }
 }
 
-/** A chapter on the rail that its mark needn't say anything about: next, part done, skipped, being written or deeper. */
+/** A chapter on the rail that its mark needn't say anything about: next, part done, skipped or deeper. */
 private fun PlanPhaseChaptersInner.onRailNode(isNext: Boolean): Boolean =
-    !isNext && state != PlanPhaseChaptersInner.State.DONE && !writing && !deeper && lessonsDone == 0L && !isSkipped
+    !isNext && state != PlanPhaseChaptersInner.State.DONE && !deeper && lessonsDone == 0L && !isSkipped
 
 /**
- * Main's `ChapterRowMark`: what a chapter's row says by its mark: being written (a spinner), more on an earlier topic
- * (the review mark), and on the rail ([node]) a dot for a chapter still ahead.
+ * Main's `ChapterRowMark`: what a chapter's row says by its mark: more on an earlier topic (the review mark), and on the
+ * rail ([node]) a dot for a chapter still ahead, lessons being written included, which TalkBack hears.
  */
 @Composable
 private fun ChapterRowMark(
@@ -477,16 +476,6 @@ private fun ChapterRowMark(
     val words = chapterLine(chapter)
     val spoken = Modifier.clearAndSetSemantics { words?.let { contentDescription = it } }
     when {
-        chapter.writing && !isNext -> {
-            Box(Modifier.size(markSize()).then(spoken), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    Modifier.size(railNode() * SPINNER_SHARE),
-                    strokeWidth = 1.5.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
         chapter.deeper && !isNext && chapter.state != PlanPhaseChaptersInner.State.DONE -> {
             Box(Modifier.size(markSize()).then(spoken), contentAlignment = Alignment.Center) {
                 Icon(
@@ -499,7 +488,7 @@ private fun ChapterRowMark(
         }
 
         node -> {
-            ChapterNode()
+            Box(if (words != null) spoken else Modifier) { ChapterNode() }
         }
 
         else -> {
@@ -507,8 +496,6 @@ private fun ChapterRowMark(
         }
     }
 }
-
-private const val SPINNER_SHARE = 0.75f
 
 /** Main's `PhaseCheckpointMark`: what ends a phase, a call for a language and the Trickster's face otherwise, wherever the plan shows it. */
 @Composable

@@ -10,9 +10,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -21,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -29,7 +32,8 @@ import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
@@ -45,38 +49,46 @@ import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.GoalAudience
 
 /**
- * Main's `PlanExamChoices`: the choices of one as a list's rows, each opening its options; a choice of several under
- * its group's name, its options saved together.
+ * An exam's choice as a row of Adjust plan's list: a choice of one picks its option from the row; a choice of several
+ * opens its own sheet, where its options are saved together.
  */
 @Composable
-internal fun PlanExamChoices(
-    page: PlanEditorState,
+internal fun ExamChoiceRow(
+    choice: ExamChoice,
     edits: PlanEdits,
+    drafts: EditorDrafts,
     modifier: Modifier = Modifier,
 ) {
-    val choices = page.plan.examChoices
-    if (choices.isEmpty()) return
-    val (single, many) = choices.partition { it.take <= 1 }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        if (single.isNotEmpty()) {
-            Column(Modifier.bleed(LIST_ITEM_INSET)) {
-                single.forEachIndexed { index, choice ->
-                    key(choice.group) {
-                        if (index > 0) ListDivider()
-                        OneOptionChoice(choice, edits)
-                    }
-                }
-            }
-        }
-        many.forEach { choice -> key(choice.group) { ManyOptionsChoice(choice, edits) } }
-        if (edits.hasFailed(PlanPart.ExamChoices)) SaveFailedText()
+    if (choice.take <= 1) {
+        OneOptionChoice(choice, edits, modifier)
+        return
     }
+    val pending = edits.isPending(PlanPart.ExamChoices)
+    val picked = choice.pickedNames()
+
+    ListRow(
+        headline = { Text(choice.group) },
+        modifier = modifier,
+        onClick = { drafts.choice = choice.group },
+        busy = pending && edits.askedExamChoice(choice.group) != null,
+        leading = { MarkIcon(R.drawable.ic_signpost) },
+        meta = {
+            Text(
+                if (picked.isEmpty()) stringResource(R.string.plan_exam_choice_not_set) else joinList(picked),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+    )
+    if (drafts.choice == choice.group) ManyOptionsSheet(choice, edits, onDismiss = { drafts.choice = null })
 }
 
 @Composable
 private fun OneOptionChoice(
     choice: ExamChoice,
     edits: PlanEdits,
+    modifier: Modifier,
 ) {
     val shown = edits.askedExamChoice(choice.group)?.subjects ?: choice.subjects
     val picked = choice.options.firstOrNull { it.name in shown }
@@ -88,26 +100,42 @@ private fun OneOptionChoice(
         options = choice.options,
         optionLabel = { it.shortName ?: it.name },
         onPick = { if (it.name !in shown) edits.chooseExamOption(choice.group, listOf(it.name), null) },
+        modifier = modifier,
         pending = edits.isPending(PlanPart.ExamChoices),
     )
 }
 
+/** A choice of several in its own sheet, which closes once the picks it saved are the plan's. */
 @Composable
-private fun ManyOptionsChoice(
+private fun ManyOptionsSheet(
     choice: ExamChoice,
     edits: PlanEdits,
+    onDismiss: () -> Unit,
 ) {
     val pending = edits.isPending(PlanPart.ExamChoices)
     val asked = edits.askedExamChoice(choice.group)
+    val opened = remember { choice.subjects }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(choice.group)
-        ExamPickLimit(choice.take)
-        ExamChoicePicks(
-            choice,
-            saving = asked != null,
-            enabled = !pending || asked != null,
-            onSave = { edits.chooseExamOption(choice.group, it, null) },
+    LaunchedEffect(choice.subjects) { if (choice.subjects != opened) onDismiss() }
+
+    PlanSheet(onDismiss) {
+        PlanSheetContent(
+            title = choice.group,
+            description = stringResource(R.string.exam_choice_pick_up_to, choice.take),
+            body = {
+                ExamChoicePicks(
+                    choice,
+                    saving = asked != null,
+                    enabled = !pending || asked != null,
+                    onSave = { edits.chooseExamOption(choice.group, it, null) },
+                    save = { onClick, canSave ->
+                        Button(busy = asked != null, onClick = onClick, modifier = Modifier.fillMaxWidth(), enabled = canSave) {
+                            Text(stringResource(R.string.plan_save))
+                        }
+                    },
+                )
+            },
+            actions = { if (edits.hasFailed(PlanPart.ExamChoices)) SaveFailedText() },
         )
     }
 }

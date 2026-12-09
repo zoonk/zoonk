@@ -12,11 +12,13 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.StageChip
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
+import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
@@ -28,7 +30,7 @@ import com.zoonk.api.models.PlanCertificates
 private fun offerTitle(offer: NextLevel?): String =
     when (offer) {
         null -> stringResource(R.string.plan_finished_title)
-        is NextLevel.Level -> stringResource(R.string.story_next_level_deeper, offer.title)
+        is NextLevel.Level -> offer.title
         is NextLevel.Aim -> stringResource(R.string.story_next_level_aim, offer.to)
         is NextLevel.Related -> stringResource(R.string.story_next_level_related)
     }
@@ -65,7 +67,8 @@ internal fun StudyNextSuggestion(
     Suggestion(
         label = title,
         summary = title,
-        layout = slot.layout,
+        // An offer is the finished Plan's main thing, so it shows in full under the readout; only the plain status is a line.
+        layout = if (offer != null) SuggestionLayout.Panel else slot.layout,
         mark = SuggestionMark.Done,
         failed = host.claimFailed,
         lineAction =
@@ -79,6 +82,7 @@ internal fun StudyNextSuggestion(
                 }
             },
     ) {
+        if (offer is NextLevel.Level) StageChip(stringResource(R.string.story_next_level))
         SuggestionHeader(title)
         if (level != null) SuggestionDescription(stringResource(R.string.story_next_level_line))
         if (related.isNotEmpty()) {

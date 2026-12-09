@@ -26,6 +26,7 @@ fun TestedOutChangeCard(
     failed: Boolean,
     onUndo: () -> Unit,
     modifier: Modifier = Modifier,
+    refused: Boolean = false,
 ) {
     val restored = undone || change.status == PlanChange.Status.UNDONE
     val title = planChangeSentence(change)
@@ -40,7 +41,7 @@ fun TestedOutChangeCard(
             } else {
                 SuggestionHeader(title)
                 PlanEffectDiff(change.effect, summary = false)
-                if (change.canUndo) {
+                if (change.canUndo && !refused) {
                     SuggestionActions {
                         SuggestionAction(
                             stringResource(R.string.plan_undo),
@@ -53,6 +54,7 @@ fun TestedOutChangeCard(
                 }
             }
             if (failed) SuggestionSaveError(stringResource(R.string.plan_undo_failed))
+            if (refused) UndoRefusedText()
         },
     )
 }

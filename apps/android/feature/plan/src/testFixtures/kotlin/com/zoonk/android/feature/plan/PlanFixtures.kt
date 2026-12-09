@@ -64,6 +64,8 @@ internal fun syllabus(): Syllabus =
 
 private const val CHAPTER_DONE = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b01"
 internal const val CHAPTER_NEXT = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b02"
+internal const val CHECKPOINT_NEXT_ITEM = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c02"
+
 internal const val CHAPTER_LATER = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b03"
 private const val CHECKPOINT_ITEM = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c01"
 internal const val FAR_SKILL = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1e01"
@@ -158,9 +160,11 @@ internal fun learnPlan(): Plan =
                     cells = listOf("done", "done", "next", "todo", "todo"),
                 ),
                 chapter(CHAPTER_LATER, "Sets and tuples", "upcoming", 0, 3, nextDate = "2026-11-03"),
+                chapter("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b04", "Stacks and queues", "upcoming", 0, 3),
+                chapter("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b05", "Trees", "upcoming", 0, 4),
                 chapter(null, "", "upcoming", 0, 0, writing = true),
             ),
-            """{"locked":false,"planItemId":null,"startable":false,"state":"upcoming","when":"date","date":"2026-11-10"}""",
+            """{"locked":false,"planItemId":"$CHECKPOINT_NEXT_ITEM","startable":false,"state":"upcoming","when":"date","date":"2026-11-10"}""",
             share = 0.26,
         )},
           ${phase(
@@ -218,7 +222,7 @@ fun learnerSummary(
           "targetDate":"2027-01-31","targetDateEstimated":false,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"title":"$title","displayName":"$title"}],
          "identity":{"expiresAt":1793186000000,"isAnonymous":false,"signedInAt":1761650000000,"userId":"0b6f8f62-58a5-4e0e-8f0e-2f7d0ad0c0a1"},
          "level":null,"missions":null,"nextChangeAt":1793186000000,
-         "places":{"certificates":false,"completedLessons":false,"exam":false,"mindMaps":true,"readyMistakes":0,"savedLessons":true,"speaking":false},
+         "places":{"certificates":false,"completedLessons":true,"exam":false,"mindMaps":true,"readyMistakes":0,"savedLessons":true,"speaking":false},
          "readAt":1761650000000,"tier":"free","timeZone":null,"today":null,"waitingGoals":[]}
         """.trimIndent(),
     )
