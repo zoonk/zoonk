@@ -1,4 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
+import { getOutlineStaleBefore } from "../outline-ahead";
 
 /** Saves when the plan's lessons were asked for; null without a plan. */
 export async function markLessonsAsked(
@@ -8,4 +9,25 @@ export async function markLessonsAsked(
   const { count } = await db.plan.updateMany({ data: { lessonsAskedAt: now }, where: { goalId } });
 
   return count > 0 ? now.getTime() : null;
+}
+
+/**
+ * The plan's ask for its lessons, saved now unless one is still being worked on, so two taps of
+ * "Get lessons" share one ask and the one preparation it starts. An ask nobody is writing for any
+ * more is replaced. Null without a plan.
+ */
+export async function reuseLessonsAsk(
+  db: Pick<TransactionClient, "plan">,
+  { goalId, now }: { goalId: string; now: Date },
+): Promise<number | null> {
+  await db.plan.updateMany({
+    data: { lessonsAskedAt: now },
+    where: {
+      OR: [{ lessonsAskedAt: null }, { lessonsAskedAt: { lte: getOutlineStaleBefore(now) } }],
+      goalId,
+    },
+  });
+
+  const plan = await db.plan.findUnique({ select: { lessonsAskedAt: true }, where: { goalId } });
+  return plan?.lessonsAskedAt?.getTime() ?? null;
 }
