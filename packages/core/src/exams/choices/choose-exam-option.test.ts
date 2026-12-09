@@ -28,7 +28,7 @@ import {
   choiceBlueprintFixture,
   twoChoiceBlueprintFixture,
 } from "./_test-utils/choice-blueprint";
-import { chooseExamOption, choosePathExamOption } from "./choose-exam-option";
+import { choosePathExamOption } from "./choose-exam-option";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TODAY = "2020-09-28";
@@ -114,7 +114,7 @@ describe("exam option choices", () => {
   it("applies a choice on the path and keeps the next choice off the dated planner", async () => {
     const { goal, plan } = await setup();
 
-    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).resolves.toMatchObject({
+    await expect(choosePathExamOption({ goalId: goal.id, input: spanish })).resolves.toMatchObject({
       change: { status: "applied" },
       status: "applied",
     });
@@ -142,7 +142,7 @@ describe("exam option choices", () => {
   it("keeps the learner's option with their plan, as a change they can undo", async () => {
     const { goal, plan } = await setup();
 
-    const result = await chooseExamOption({ goalId: goal.id, input: spanish });
+    const result = await choosePathExamOption({ goalId: goal.id, input: spanish });
 
     expect(result).toMatchObject({ change: { status: "applied" }, status: "applied" });
 
@@ -159,7 +159,7 @@ describe("exam option choices", () => {
       source: "learner",
     });
 
-    const english = await chooseExamOption({
+    const english = await choosePathExamOption({
       goalId: goal.id,
       input: { ...spanish, subjects: [ENGLISH] },
     });
@@ -182,11 +182,9 @@ describe("exam option choices", () => {
   it("owes the lessons of the subjects a choice brings in, even when the request fails after saving it", async () => {
     const { goal, plan, user } = await setup();
 
-    vi.spyOn(prisma.planChange, "findUniqueOrThrow").mockRejectedValueOnce(
-      new Error("Connection lost"),
-    );
+    vi.spyOn(prisma.planChange, "findFirst").mockRejectedValueOnce(new Error("Connection lost"));
 
-    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).rejects.toThrow(
+    await expect(choosePathExamOption({ goalId: goal.id, input: spanish })).rejects.toThrow(
       "Connection lost",
     );
 
@@ -202,8 +200,8 @@ describe("exam option choices", () => {
   it("changes nothing when the learner picks the option they already take", async () => {
     const { goal } = await setup();
 
-    await chooseExamOption({ goalId: goal.id, input: spanish });
-    const again = await chooseExamOption({ goalId: goal.id, input: spanish });
+    await choosePathExamOption({ goalId: goal.id, input: spanish });
+    const again = await choosePathExamOption({ goalId: goal.id, input: spanish });
 
     expect(again).toStrictEqual({ change: null, status: "applied" });
 
@@ -215,7 +213,7 @@ describe("exam option choices", () => {
   it("keeps the option for the planner when the plan isn't built yet", async () => {
     const { goal, plan, user } = await setup({ built: false });
 
-    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
+    await expect(choosePathExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
       change: null,
       status: "applied",
     });
@@ -231,11 +229,14 @@ describe("exam option choices", () => {
     const { goal, plan } = await setup();
 
     await expect(
-      chooseExamOption({ goalId: goal.id, input: { ...spanish, subjects: ["Língua Francesa"] } }),
+      choosePathExamOption({
+        goalId: goal.id,
+        input: { ...spanish, subjects: ["Língua Francesa"] },
+      }),
     ).resolves.toStrictEqual({ error: "unknownOption", status: "invalid" });
 
     await expect(
-      chooseExamOption({ goalId: goal.id, input: { ...spanish, subjects: [LANGUAGES] } }),
+      choosePathExamOption({ goalId: goal.id, input: { ...spanish, subjects: [LANGUAGES] } }),
     ).resolves.toStrictEqual({ error: "unknownOption", status: "invalid" });
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
@@ -246,7 +247,7 @@ describe("exam option choices", () => {
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(chooseExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
+    await expect(choosePathExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
       status: "notFound",
     });
   });
@@ -317,7 +318,7 @@ describe("exam option choices", () => {
 
         for (const subject of picks) {
           // oxlint-disable-next-line no-await-in-loop -- The second pick comes while the first one's lessons are pending.
-          const result = await chooseExamOption({
+          const result = await choosePathExamOption({
             goalId: goal.id,
             input: { ...spanish, subjects: [subject] },
           });
@@ -371,12 +372,12 @@ describe("exam option choices", () => {
 
     mockSession(user.id);
 
-    await chooseExamOption({
+    await choosePathExamOption({
       goalId: goal.id,
       input: { group: FOREIGN_LANGUAGE, subjects: [ENGLISH_II], timeZone: TIME_ZONE },
     });
 
-    await chooseExamOption({
+    await choosePathExamOption({
       goalId: goal.id,
       input: { group: HISTORY, subjects: [PHILOSOPHY], timeZone: TIME_ZONE },
     });
