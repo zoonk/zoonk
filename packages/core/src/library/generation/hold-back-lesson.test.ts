@@ -170,6 +170,41 @@ describe(holdBackLessonDraft, () => {
     });
   });
 
+  it("names the lesson a plan moves on without in the change it records", async () => {
+    const user = await userFixture();
+    const workflowRunId = randomUUID();
+
+    const lesson = await libraryLessonFixture({
+      contentRunId: workflowRunId,
+      contentStatus: "running",
+      ownerId: user.id,
+    });
+
+    const goal = await goalFixture({ userId: user.id });
+    const plan = await planFixture({ goalId: goal.id });
+
+    await planItemFixture({
+      lessonId: lesson.id,
+      planId: plan.id,
+      titleSnapshot: "Share dilution",
+    });
+
+    await expect(
+      holdBackLessonDraft({
+        lessonId: lesson.id,
+        model: "test/fixture",
+        problems: [{ problem: "The answer is incorrect.", screen: 0 }],
+        workflowRunId,
+      }),
+    ).resolves.toStrictEqual({ setAside: true });
+
+    await expect(
+      prisma.planChange.findFirstOrThrow({ where: { kind: "coverageChanged", planId: plan.id } }),
+    ).resolves.toMatchObject({
+      payload: { pathEffect: { lessonsAdded: 0, lessonsRemoved: 1, topics: ["Share dilution"] } },
+    });
+  });
+
   it("leaves open a day with queued work that nobody started", async () => {
     const { session, setAside, user } = await dayWithPrivateLesson({ startedAt: null });
 
