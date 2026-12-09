@@ -2,10 +2,15 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
-import { getMistakeSkillIds, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
+import {
+  type GoalPlan,
+  getMistakeSkillIds,
+  loadGoalPlan,
+} from "../../learner/_utils/goal-skill-graph";
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { getGoalField } from "../../library/items/item-field";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
@@ -25,6 +30,7 @@ type Drill = BlockPayload["drills"][number];
 export type DailyReview = { capsules: BlockCapsule[]; drills: Drill[]; questions: number };
 
 type ReviewGroup = { capsule: BlockCapsule } | { drill: Drill };
+type ReviewStructure = () => Promise<ExamStructure | null>;
 
 type ReviewDay = {
   goal: Goal;
@@ -76,9 +82,13 @@ type ReviewAudience = Pick<
   "examBlueprintId" | "field" | "netScoring" | "picks" | "planLessons" | "userId"
 > & { listeningSkillIds: ReadonlySet<string> };
 
-async function loadReviewAudience({ goal, items }: ReviewDay): Promise<ReviewAudience> {
+async function loadReviewAudience({
+  goal,
+  items,
+  readStructure,
+}: ReviewDay & { readStructure?: ReviewStructure }): Promise<ReviewAudience> {
   const [structure, listeningSkillIds] = await Promise.all([
-    loadExamStructure(goal),
+    readStructure ? readStructure() : loadExamStructure(goal),
     loadListeningSkillIds(goal.id),
   ]);
 
@@ -99,13 +109,18 @@ async function loadReviewAudience({ goal, items }: ReviewDay): Promise<ReviewAud
 async function loadClaimGroups({
   audience,
   goal,
+  readClaims,
   reserved,
 }: {
   audience: ReviewAudience;
   goal: Goal;
+  readClaims?: () => Promise<string[]>;
   reserved: ReadonlySet<string>;
 }): Promise<BlockCapsule[]> {
-  const claimSkillIds = await loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId });
+  const claimSkillIds = await (readClaims
+    ? readClaims()
+    : loadSkillsToConfirm({ goalId: goal.id, userId: goal.userId }));
+
   return loadClaimCapsules({ ...audience, claimSkillIds, reserved });
 }
 
@@ -140,11 +155,32 @@ function countQuestions(groups: readonly { itemIds: readonly string[] }[]): numb
  * most with every drill and capsule whole. Null when there's nothing to ask. What doesn't fit is
  * left where it was, for the notebook or a later day.
  */
-export async function buildDailyReview(day: ReviewDay): Promise<DailyReview | null> {
-  const [plan, audience] = await Promise.all([loadGoalPlan(day.goal.id), loadReviewAudience(day)]);
+export async function buildDailyReview(
+  day: ReviewDay & {
+    readClaims?: () => Promise<string[]>;
+    readPlan?: () => Promise<GoalPlan>;
+    readStructure?: ReviewStructure;
+  },
+): Promise<DailyReview | null> {
+  const [plan, audience] = await Promise.all([
+    day.readPlan ? day.readPlan() : loadGoalPlan(day.goal.id),
+    loadReviewAudience(day),
+  ]);
+
   const drills = await loadMistakeDrills({ ...day, skillIds: getMistakeSkillIds(plan.skills) });
+
+  if (drills.length === QUESTION_CAP) {
+    return { capsules: [], drills, questions: drills.length };
+  }
+
   const drilled = new Set(drills.flatMap((drill) => drill.itemIds));
-  const claims = await loadClaimGroups({ audience, goal: day.goal, reserved: drilled });
+
+  const claims = await loadClaimGroups({
+    audience,
+    goal: day.goal,
+    readClaims: day.readClaims,
+    reserved: drilled,
+  });
 
   const claimed = new Set(claims.flatMap((capsule) => capsule.skillIds));
 

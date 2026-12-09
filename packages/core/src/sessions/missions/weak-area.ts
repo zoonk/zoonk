@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { getAreaPreparations } from "../../preparation/area-preparation";
 import { type MissionPick } from "./catalog";
@@ -24,11 +23,7 @@ export async function weakAreaCandidate({
     ? await readPreparation()
     : await loadPreparationInputs({ goal, goalId: goal.id, now, userId: goal.userId });
 
-  const { areas, weakestAreaId } = getAreaPreparations({
-    ...inputs,
-    now,
-    weekAgo: new Date(now.getTime() - MS_PER_WEEK),
-  });
+  const { areas, weakestAreaId } = getAreaPreparations({ ...inputs, now });
 
   const area = areas.find((entry) => entry.areaId === weakestAreaId && entry.needsPractice);
 

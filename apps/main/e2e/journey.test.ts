@@ -114,30 +114,39 @@ test("Undo explains why an earlier change cannot be undone after another device 
 }) => {
   await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
     const focus = await openFocus(page);
-    await focus.getByRole("checkbox", { checked: false }).last().click();
+    await focus.getByRole("checkbox", { name: "Estratégia de prova" }).check();
     await focus.getByRole("button", { exact: true, name: "Save" }).click();
 
     const undo = focus.getByRole("button", { name: "Undo" });
 
     await expect(undo).toBeVisible();
 
+    const beforeOtherChange = await lessonOrder(user.goalId);
     const other = await openAs(browser, user);
-    const otherFocus = await openFocus(other);
-    await otherFocus.getByRole("checkbox", { checked: false }).last().click();
-    await otherFocus.getByRole("button", { exact: true, name: "Save" }).click();
 
-    await expect(otherFocus.getByRole("button", { name: "Undo" })).toBeVisible();
+    try {
+      const otherFocus = await openFocus(other);
+      await otherFocus.getByRole("checkbox", { name: "Matemática" }).check();
+      await otherFocus.getByRole("button", { exact: true, name: "Save" }).click();
 
-    const changed = await lessonOrder(user.goalId);
-    await undo.click();
+      await expect(otherFocus.getByRole("button", { name: "Undo" })).toBeVisible();
 
-    await expect(
-      focus.getByText(
-        "Your plan changed after this, so it can't be undone. Adjust it again instead.",
-      ),
-    ).toBeVisible();
+      const changed = await lessonOrder(user.goalId);
 
-    await expect(undo).toBeHidden();
-    await expect(lessonOrder(user.goalId)).resolves.toStrictEqual(changed);
+      expect(changed).not.toStrictEqual(beforeOtherChange);
+
+      await undo.click();
+
+      await expect(
+        focus.getByText(
+          "Your plan changed after this, so it can't be undone. Adjust it again instead.",
+        ),
+      ).toBeVisible();
+
+      await expect(undo).toBeHidden();
+      await expect(lessonOrder(user.goalId)).resolves.toStrictEqual(changed);
+    } finally {
+      await other.context().close();
+    }
   });
 });

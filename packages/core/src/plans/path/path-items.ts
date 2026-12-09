@@ -7,8 +7,9 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { type PlanContext, loadPlanContext } from "../_utils/plan-context";
 import { readUnitCallFact } from "../_utils/unit-call-fact";
-import { type BuiltPathItem } from "./build-path";
-import { computePath, hasSavedPath } from "./compute-path";
+import { type BuiltPathItem, buildPath } from "./build-path";
+import { hasSavedPath } from "./compute-path";
+import { loadPathInputs } from "./load-path-inputs";
 import { type PathItem, type PathItemKind, getItemKey } from "./path-item";
 
 export { type PathItem } from "./path-item";
@@ -117,36 +118,53 @@ async function savedPathItems(plan: SavedPlan, client: TransactionClient) {
 }
 
 async function projectPath({
-  client,
-  goal,
+  client = prisma,
+  context,
   now,
-  saved,
 }: {
-  client: TransactionClient;
-  goal: Parameters<typeof loadPlanContext>[0]["goal"] | null;
+  client?: TransactionClient;
+  context: PlanContext;
   now: Date;
-  saved: SavedPlan;
-}): Promise<PathItem[] | null> {
-  const context = goal ? await loadPlanContext({ goal, now, saved }) : null;
-
-  if (!context || (context.goal.kind !== "explain" && context.state.graph.skills.length === 0)) {
-    return context ? [] : null;
+}) {
+  if (context.goal.kind !== "explain" && context.state.graph.skills.length === 0) {
+    return { bases: [], graph: context.state.graph, items: [], phases: context.phases };
   }
 
-  const { built } = await computePath({ client, context, now, wording: "read" });
+  const { bases, input } = await loadPathInputs({
+    client,
+    context,
+    now,
+    state: context.state,
+    wording: "read",
+  });
 
-  return built.items.map(({ completedAt: _completedAt, facts: _facts, ...item }) => item);
+  const { graph, items, phases } = buildPath(input);
+  return { bases, graph, items, phases };
+}
+
+async function readPathProjection(userId: string, goalId: string) {
+  "use cache: private";
+
+  cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
+
+  const [goal, now, saved] = await Promise.all([
+    readOwnedGoal(userId, goalId),
+    getRequestInstant(),
+    readSavedPlan(userId, goalId),
+  ]);
+
+  const context = goal ? await loadPlanContext({ goal, now, saved }) : null;
+  return context ? projectPath({ context, now }) : null;
+}
+
+function toStops(items: readonly BuiltPathItem[]): PathItem[] {
+  return items.map(({ completedAt: _completedAt, facts: _facts, ...item }) => item);
 }
 
 export async function loadPlanPathData({ context, now }: { context: PlanContext; now: Date }) {
   if (!hasSavedPath(context.plan.inputsKey)) {
-    if (context.goal.kind !== "explain" && context.state.graph.skills.length === 0) {
-      return { bases: [], graph: context.state.graph, items: [], phases: context.phases };
-    }
-
-    const { bases, built } = await computePath({ context, now, wording: "read" });
-
-    return { bases, graph: built.graph, items: built.items, phases: built.phases };
+    const projected = await readPathProjection(context.goal.userId, context.goal.id);
+    return projected ?? projectPath({ context, now });
   }
 
   const source = context.items.map((item) => ({
@@ -166,7 +184,7 @@ export async function loadPlanPathData({ context, now }: { context: PlanContext;
     }),
   );
 
-  return { graph: context.state.graph, items, phases: context.phases };
+  return { bases: undefined, graph: context.state.graph, items, phases: context.phases };
 }
 
 /** A goal's path in order, read fresh for writes and workflow steps; null without a plan. */
@@ -189,7 +207,15 @@ export async function loadPathItems({
 
   const goal = await client.goal.findUnique({ where: { id: goalId } });
 
-  return projectPath({ client, goal, now: new Date(), saved: plan });
+  const now = new Date();
+  const context = goal ? await loadPlanContext({ goal, now, saved: plan }) : null;
+
+  if (!context) {
+    return null;
+  }
+
+  const { items } = await projectPath({ client, context, now });
+  return toStops(items);
 }
 
 /** The GET read of the path, after ownership is authorized. */
@@ -208,7 +234,6 @@ export async function readPathItems(userId: string, goalId: string): Promise<Pat
     return savedPathItems(plan, prisma);
   }
 
-  const [goal, now] = await Promise.all([readOwnedGoal(userId, goalId), getRequestInstant()]);
-
-  return projectPath({ client: prisma, goal, now, saved: plan });
+  const projected = await readPathProjection(userId, goalId);
+  return projected ? toStops(projected.items) : null;
 }

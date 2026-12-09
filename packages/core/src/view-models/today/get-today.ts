@@ -16,6 +16,7 @@ import {
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { readGoalMissions, readGoalNext } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -33,8 +34,6 @@ import { getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { measurePreparation } from "../../preparation/section-preparation";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
-import { loadGoalMissions } from "../../sessions/missions/goal-missions";
-import { loadGoalNext } from "../../sets/_utils/load-goal-next";
 import { type GoalNext } from "../../sets/set-contract";
 import { type TodayAdmission, admitToday } from "./_utils/admit-today";
 import { loadOpenExamChoice } from "./_utils/open-exam-choice";
@@ -155,18 +154,17 @@ async function readAdmittedToday({
 }): Promise<GoalTodayResult> {
   const { goal, userId } = owned;
   const { displayName, id, kind, title } = goal;
-  const now = await getRequestInstant();
-  const next = await loadGoalNext({ goal, now, timeZone });
+  const zone = getAnswerTimeZone({ goal, timeZone });
+  const [now, next] = await Promise.all([getRequestInstant(), readGoalNext(userId, id, zone)]);
 
   if (!next) {
     return { goal: { displayName, id, kind, title }, status: "preparing", userId };
   }
 
-  const zone = getAnswerTimeZone({ goal, timeZone });
   const today = getActivityDay({ finishedAt: now, goal, timeZone });
 
   const [missions, week, progress, lessonStatus, notices] = await Promise.all([
-    loadGoalMissions({ goal, next, now }),
+    readGoalMissions(userId, id, zone),
     readLearnerWeek(userId, toIsoDate(today)),
     loadProgress({ now, owned, timeZone: zone, today }),
     loadLessonStatus(next),

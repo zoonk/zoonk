@@ -6,7 +6,7 @@ import {
   type UnitGoal,
   loadCertificateUnits,
 } from "../../certificates/_utils/load-certificate-units";
-import { type SavedPlan } from "../../learner/facts/saved-plan";
+import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { countSkillStates } from "../../learner/mastery-state";
 import { loadPlanCourse } from "../../plans/_utils/plan-course";
 import { loadGoalMap } from "../_utils/goal-map";
@@ -52,6 +52,20 @@ async function readPlanCertificates({
   }
 
   return { earned, unclaimed: due.map((unit) => ({ courseLevel: unit.courseLevel })) };
+}
+
+export async function getPlanCertificates(goalId: string): Promise<FieldMapView["certificates"]> {
+  "use cache: private";
+
+  const resolved = await resolveViewGoal(goalId);
+
+  if (resolved.status !== "ready") {
+    return null;
+  }
+
+  const { goal } = resolved;
+  const plan = await readSavedPlan(goal.userId, goal.id);
+  return readPlanCertificates({ goal, plan });
 }
 
 /** Requires an owned goal (active by default); completed plans may offer next study, refresh goals lead with fading skills. */

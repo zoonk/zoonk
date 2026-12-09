@@ -258,6 +258,13 @@ export type GoalSetView = z.infer<typeof goalSetSchema>;
 export type NextLevelOffer = z.infer<typeof nextLevelOfferSchema>;
 export type GoalNext = z.infer<typeof goalNextSchema>;
 
+/** The current stops shared by the day, its missions, and the learner summary. */
+export type GoalAgenda =
+  | (Pick<Extract<GoalNext, { status: "set" }>, "nextKey" | "review" | "status"> & {
+      set: Pick<GoalSetView, "id" | "stops">;
+    })
+  | { status: "finished" | "preparing" };
+
 export type GoalNextResult =
   | { next: GoalNext; status: "ready" }
   | { status: "goalNotActive" | "notFound" | "planNotReady" | "unauthorized" };
