@@ -87,8 +87,7 @@ import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import java.io.File
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /** What the uploads route reads. */
@@ -199,7 +198,14 @@ private fun AttachItem(
 
 /** A photo's own file in the cache, named as a camera names one, which the app's file provider lends the camera. */
 private fun cameraFile(context: android.content.Context): Uri {
-    val taken = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss", Locale.ROOT))
+    // A file name, never shown as a date: the ISO time's digits, as "20261209_193015".
+    val digits =
+        LocalDateTime
+            .now()
+            .truncatedTo(ChronoUnit.SECONDS)
+            .toString()
+            .filter(Char::isDigit)
+    val taken = "${digits.take(8)}_${digits.drop(8).padEnd(6, '0')}"
     val file = File(context.cacheDir, "camera/${UUID.randomUUID()}/IMG_$taken.jpg").apply { parentFile?.mkdirs() }
     return FileProvider.getUriForFile(context, context.packageName + CertificateFiles.AUTHORITY_SUFFIX, file)
 }

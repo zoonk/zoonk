@@ -3,6 +3,7 @@ package com.zoonk.android.feature.research
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
@@ -58,7 +59,7 @@ internal class UploadRequestViewModel(
     val words = handle.saveable(key = "words", saver = TextFieldState.Saver) { TextFieldState() }
 
     /** The Today visit the box's last add belongs to: its failure shows only on that visit. */
-    var addedOn by mutableStateOf(-1)
+    var addedOn by mutableIntStateOf(-1)
         private set
 
     val composer = MaterialComposer(store, viewModelScope, Visit(), goalId = goalId, capacity = 1)
