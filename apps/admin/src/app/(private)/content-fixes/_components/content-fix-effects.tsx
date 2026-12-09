@@ -89,8 +89,8 @@ function describeVoice({
   const clip = sameText ? "A new clip of the same text" : "A clip of the new text";
 
   const approving = sameText
-    ? "Approving puts it in place of the old clip, and the text stays as it is."
-    : "Approving writes the text and its clip together.";
+    ? "approving puts it in place of the old clip, and the text stays as it is."
+    : "approving writes the text and its clip together.";
 
   const results = fix.media.flatMap((item) =>
     item.need.kind === "clip" && item.need.model === effect.model && item.need.text === text
@@ -99,18 +99,18 @@ function describeVoice({
   );
 
   if (fix.status !== "proposed" || results.length === 0) {
-    return `${clip} is recorded first. ${approving}`;
+    return `${clip} is recorded first. Then ${approving}`;
   }
 
   if (results.includes("failed")) {
-    return `${clip} is recorded first, but recording it failed, so there's nothing to hear yet. ${approving}`;
+    return `${clip} has to be recorded first, and recording it failed, so there's nothing to hear yet. Once it's recorded, ${approving}`;
   }
 
   if (results.includes(null)) {
-    return `${clip} is being recorded, and you can hear it here once it's ready. ${approving}`;
+    return `${clip} is being recorded, and you can hear it here once it's ready. Then ${approving}`;
   }
 
-  return `${clip} is recorded first, and you can hear it here. ${approving}`;
+  return `${clip} is recorded first, and you can hear it here. Then ${approving}`;
 }
 
 // oxlint-disable-next-line complexity -- Each effect describes one distinct approval consequence.

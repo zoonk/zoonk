@@ -60,11 +60,21 @@ function MediaPreview({ item: { need, result } }: { item: MediaItem }) {
   const label = mediaLabel(need);
 
   if (result === null) {
-    return <StateMark state="running">Preparing {label}</StateMark>;
+    return (
+      <StateMark state="running">
+        {need.kind === "clip" ? `Recording a clip of “${need.text}”` : `Preparing ${label}`}
+      </StateMark>
+    );
   }
 
   if (result === "failed") {
-    return <StateMark state="failed">Couldn&apos;t prepare {label}</StateMark>;
+    return (
+      <StateMark state="failed">
+        {need.kind === "clip"
+          ? `Couldn't record a clip of “${need.text}”`
+          : `Couldn't prepare ${label}`}
+      </StateMark>
+    );
   }
 
   if (result.kind === "marks") {

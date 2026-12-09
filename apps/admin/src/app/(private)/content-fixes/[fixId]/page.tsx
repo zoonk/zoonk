@@ -259,19 +259,17 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
   const [fix, viewer] = await Promise.all([readFix(params), readContentFixViewer()]);
   const isProposed = fix.status === "proposed";
   const mediaOwed = isProposed && fix.mediaOwedAt !== null;
+  const state = contentFixState(fix);
 
   return (
     <>
       <AdminDetailHeader
-        alert={
-          fix.status === "stale"
-            ? { children: contentFixStatusLabels.stale, state: "stale", tone: "attention" }
-            : null
-        }
-        facts={[
-          fix.status !== "stale" && contentFixStatusLabels[contentFixState(fix)],
-          ...proposalFacts(fix),
-        ]}
+        alert={{
+          children: contentFixStatusLabels[state],
+          state,
+          tone: contentFixStatusTones[state],
+        }}
+        facts={proposalFacts(fix)}
         parents={FIX_PARENTS}
         title={getTitle(fix)}
       />

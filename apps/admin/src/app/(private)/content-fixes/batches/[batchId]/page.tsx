@@ -299,7 +299,7 @@ async function BatchContent({ params }: Pick<Props, "params">) {
           to approve, whoever approved fixes that didn't apply finishes them here. */}
       <AdminDetailBody
         bar={
-          waiting.length > 0 || mine.length > 0 ? (
+          approvable.length > 0 || waiting.length > 1 || mine.length > 0 ? (
             <ReviewBar
               approveLabel={approveLabel({ approvable, fixes })}
               batchId={batchId}
