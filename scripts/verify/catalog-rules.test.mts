@@ -104,6 +104,61 @@ describe("catalog wording checks", () => {
     );
   });
 
+  it("lists a debt, a miss, a shortfall or the dated plan on every platform", () => {
+    const owed = [
+      "{count, plural, one {# lesson behind} other {# lessons behind}}",
+      "You missed a few days",
+      "You're all caught up.",
+      "Let's fit your plan to the time left.",
+      "Done for today",
+      "Welcome back",
+      "{minutes, plural, one {# minute} other {# minutes}} a day. You can change it later.",
+      "Below the minimum for the exam",
+    ];
+
+    const kind = {
+      content: JSON.stringify({ strings: { "%lld days ahead": {} } }),
+      path: "apps/apple/Zoonk/Plan.xcstrings",
+    };
+
+    assert.deepEqual(
+      offenders([
+        { content: po(owed.map((text) => [`msgid "${text}"`])), path: WEB },
+        android("strings_today.xml", ["Rest day", "Study %d minutes a day"]),
+        kind,
+      ]).filter((line) => line.startsWith("noDebtWords")),
+      [
+        ...owed.map((text) => `noDebtWords ${text}`),
+        "noDebtWords Rest day",
+        "noDebtWords Study %d minutes a day",
+        "noDebtWords %lld days ahead",
+      ],
+    );
+  });
+
+  it("lets through a verdict on answers, a mock's clock, an allowance and days studied", () => {
+    const fine = [
+      "Missed link",
+      "Tap {tap} was missed",
+      "Questions you missed before",
+      "{subjects} is back in your plan: you missed a question on it.",
+      "We work out why you missed it.",
+      "We may have missed the start. Say it again.",
+      "Time left",
+      "Break time left",
+      "{count, plural, one {# left today} other {# left today}}",
+      "Your study days, lessons finished and time spent learning.",
+      "See the slip, and the rule behind it.",
+      "An AI study buddy: {count, plural, one {# message} other {# messages}} a day",
+      "{exam} in {days, plural, one {# day} other {# days}}",
+    ];
+
+    assert.deepEqual(
+      offenders([{ content: po(fine.map((text) => [`msgid "${text}"`])), path: WEB }]),
+      [],
+    );
+  });
+
   it("asks about a string a change adds, as a lead", () => {
     const flags = auditStrings([{ added: [], created: false, path: WEB }], {
       read: (path) => (path === WEB ? po([['msgid "See Plus"'], ['msgid "Keep going"']]) : ""),
