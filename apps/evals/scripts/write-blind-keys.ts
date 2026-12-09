@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { readOptionalText } from "@/lib/comparisons/storage";
 import { settleWithConcurrency } from "@/lib/concurrency";
 import { getCallsCost } from "@/lib/cost";
 import { pullSavedResults } from "@/lib/saved-results";
@@ -56,11 +57,8 @@ async function writeKey(
 }
 
 async function readSaved(target: string): Promise<BlindKeyFile | null> {
-  try {
-    return JSON.parse(await readFile(target, "utf8")) as BlindKeyFile;
-  } catch {
-    return null;
-  }
+  const data = await readOptionalText(target);
+  return data === null ? null : (JSON.parse(data) as BlindKeyFile);
 }
 
 async function main() {
@@ -89,6 +87,8 @@ async function main() {
   );
 
   const questionOrder = (id: string) => available.findIndex((source) => source.id === id);
+  const target = path.resolve(values.output);
+  const saved = await readSaved(target);
 
   const settled = await settleWithConcurrency({
     concurrency: 6,
@@ -106,8 +106,6 @@ async function main() {
   });
 
   const spent = getCallsCost({ calls: getMeteredCalls(), prices: GATEWAY_PRICES });
-  const target = path.resolve(values.output);
-  const saved = await readSaved(target);
   const written = new Set(keys.map(({ questionId }) => questionId));
 
   const kept = (saved?.keys ?? []).filter(
