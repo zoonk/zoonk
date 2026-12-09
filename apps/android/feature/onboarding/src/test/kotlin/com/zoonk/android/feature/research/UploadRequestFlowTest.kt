@@ -70,15 +70,10 @@ class UploadRequestFlowTest {
         }
     }
 
-    private fun openPasteText() {
-        rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_paste_text)).performClick()
-    }
-
-    private fun pasteText(text: String) {
-        openPasteText()
+    /** The words in the ask's box are the material: typed, then sent with the ask's own action. */
+    private fun sendWords(text: String) {
         rule.onNode(hasSetTextAction()).performTextInput(text)
-        rule.onNodeWithText(appString(R.string.onboarding_add_text)).performClick()
+        rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
         rule.waitForIdle()
     }
 
@@ -87,7 +82,6 @@ class UploadRequestFlowTest {
     @Test
     fun wordsTypedStayWhenTheAskMovesBetweenTheSheetAndThePanel() {
         show()
-        openPasteText()
         rule.onNode(hasSetTextAction()).performTextInput("Edital 2027")
 
         layout = SuggestionLayout.Line
@@ -102,7 +96,7 @@ class UploadRequestFlowTest {
         api.researchFailure = ApiException(ApiError.Unavailable)
         show()
 
-        pasteText("Edital 2027")
+        sendWords("Edital 2027")
 
         rule.onNodeWithText(appString(R.string.suggestion_save_failed)).assertIsDisplayed()
         thanks().assertDoesNotExist()
@@ -113,7 +107,7 @@ class UploadRequestFlowTest {
         api.readStatuses = listOf("unreadable")
         show()
 
-        pasteText("Edital 2027")
+        sendWords("Edital 2027")
 
         rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
         thanks().assertDoesNotExist()
@@ -125,14 +119,14 @@ class UploadRequestFlowTest {
         api.readStatuses = listOf("reading", "unreadable")
         show()
 
-        pasteText("Edital 2027")
+        sendWords("Edital 2027")
         thanks().assertIsDisplayed()
         rule.mainClock.advanceTimeBy(READ_CHECK_MS)
         rule.waitForIdle()
 
         thanks().assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_paste_text)).assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).assertIsDisplayed()
     }
 
     @Test
@@ -140,16 +134,13 @@ class UploadRequestFlowTest {
         api.readStatuses = listOf("reading", "unreadable")
         show()
 
-        pasteText("Edital 2027")
+        sendWords("Edital 2027")
         rule.mainClock.advanceTimeBy(READ_CHECK_MS)
         rule.waitForIdle()
 
         val adding = CompletableDeferred<Unit>()
         api.attachGate = adding
-        rule.onNodeWithText(appString(R.string.onboarding_paste_text)).performClick()
-        rule.onNode(hasSetTextAction()).performTextInput("Edital 2027")
-        rule.onNodeWithText(appString(R.string.onboarding_add_text)).performClick()
-        rule.waitForIdle()
+        sendWords("Edital 2027")
 
         thanks().assertDoesNotExist()
 

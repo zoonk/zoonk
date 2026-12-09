@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.GoalError
+import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -49,6 +50,7 @@ fun VisitorWelcome(
     error: GoalError?,
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
     PageWithSupportingPane(
         atFoldOnly = true,
@@ -93,6 +95,7 @@ fun VisitorWelcome(
                     onSubmit = onSend,
                     note = stringResource(R.string.account_welcome_note),
                     isSubmitting = isSending,
+                    onPasteMaterial = onPasteMaterial,
                 )
 
                 GoalErrorAlert(

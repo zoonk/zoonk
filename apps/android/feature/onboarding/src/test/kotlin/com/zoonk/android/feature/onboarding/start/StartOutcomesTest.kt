@@ -199,7 +199,7 @@ class StartOutcomesTest {
             val vm = startGoal(store)
             val made = CompletableDeferred<Unit>()
             fake.createGate = made
-            vm.settle(question) { draft, read -> explanationInput(draft, read, "en") }
+            vm.settle(question, "en") { draft, read -> explanationInput(draft, read, "en") }
             runCurrent()
             vm.visit.end()
             made.complete(Unit)
@@ -214,7 +214,7 @@ class StartOutcomesTest {
             gate.complete(Unit)
             store.sendGoal("what is a tort", "en")
             val vm = startGoal(store)
-            vm.settle(question) { draft, read -> explanationInput(draft, read, "en") }
+            vm.settle(question, "en") { draft, read -> explanationInput(draft, read, "en") }
             runCurrent()
 
             assertEquals(listOf(CreatedGoal(GOAL_ID, GoalOpens.Explanation)), vm.created.actTwice())

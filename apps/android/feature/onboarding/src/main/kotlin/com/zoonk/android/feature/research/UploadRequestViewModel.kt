@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.research
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,23 +10,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
+import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.AttachedSource
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
-import com.zoonk.android.feature.onboarding.start.AttachDraft
+import com.zoonk.android.feature.onboarding.start.MaterialComposer
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-internal enum class UploadWork { Attaching, Sending, Dismissing }
+internal enum class UploadWork { Sending, Dismissing }
 
 /** What the learner did with the ask on one visit to Today; the next visit shows the ask as Today reads it. */
 internal data class UploadAnswer(
     val visit: Int,
-    val uploading: Boolean = false,
     /** The ask as it was answered on this visit, still shown once Today no longer lists it. */
     val answered: TodayUploadRequest? = null,
     /** The upload that answered it, followed while it's still being read. */
@@ -36,6 +39,10 @@ internal data class UploadAnswer(
     val saveFailed: Boolean = false,
 )
 
+/**
+ * The ask's box holds one piece of material: words typed or pasted, which are the material, or one file, photo, link or
+ * long paste in their place. Sending registers what's still on the device, then answers the ask with it.
+ */
 @OptIn(SavedStateHandleSaveableApi::class)
 internal class UploadRequestViewModel(
     private val store: OnboardingStore,
@@ -48,11 +55,15 @@ internal class UploadRequestViewModel(
         private set
 
     /** Kept here so the words typed survive the ask moving between the sheet and the panel beside Today. */
-    val draft = handle.saveable(key = "draft", saver = AttachDraft.Saver) { AttachDraft() }
+    val words = handle.saveable(key = "words", saver = TextFieldState.Saver) { TextFieldState() }
+
+    /** The Today visit the box's last add belongs to: its failure shows only on that visit. */
+    var addedOn by mutableStateOf(-1)
+        private set
+
+    val composer = MaterialComposer(store, viewModelScope, Visit(), goalId = goalId, capacity = 1)
 
     fun on(visit: Int) = answer.takeIf { it.visit == visit } ?: UploadAnswer(visit)
-
-    fun upload(visit: Int) = update(visit) { it.copy(uploading = true) }
 
     fun dismiss(visit: Int) {
         if (work != null) return
@@ -74,69 +85,94 @@ internal class UploadRequestViewModel(
         }
     }
 
-    fun attachFile(
+    fun addFile(
         visit: Int,
         request: TodayUploadRequest,
         file: PickedFile,
-    ) = send(visit, request) { store.attachFile(file, request.language, goalId) }
-
-    fun attachText(
-        visit: Int,
-        request: TodayUploadRequest,
-        text: String,
-    ) = send(visit, request) { store.attachText(text, request.language, goalId) }
-
-    fun attachLink(
-        visit: Int,
-        request: TodayUploadRequest,
-        url: String,
-    ) = send(visit, request) { store.attachLink(url, request.language, goalId) }
-
-    private fun send(
-        visit: Int,
-        request: TodayUploadRequest,
-        attach: suspend () -> WriteOutcome<AttachedSource>,
+        preview: String?,
     ) {
-        if (work != null) return
-        work = UploadWork.Attaching
+        addedOn = visit
+        update(visit) { it.copy(attachFailure = null, unreadable = null) }
+        composer.addFile(file, request.language, preview)
+    }
+
+    fun paste(
+        visit: Int,
+        request: TodayUploadRequest,
+        material: PastedMaterial,
+        canUpload: Boolean,
+    ): Boolean {
+        addedOn = visit
+        return composer.paste(material, hasAccount = true, canUpload = canUpload && composer.uploadsOpen, language = request.language)
+    }
+
+    fun remove(key: String) = composer.remove(key)
+
+    /** The box's one piece answers the ask: its chip once registered, or the words as text. */
+    fun send(
+        visit: Int,
+        request: TodayUploadRequest,
+    ) {
+        val typed = words.text.trim().toString()
+        if (work != null || composer.isAdding || (composer.chips.isEmpty() && typed.isEmpty())) return
+        work = UploadWork.Sending
+        addedOn = visit
         update(visit) { it.copy(attachFailure = null, unreadable = null, sent = null, saveFailed = false) }
         viewModelScope.launch {
-            when (val attached = attach()) {
+            when (val attached = material(request, typed)) {
                 is WriteOutcome.Done if attached.value.readStatus == SourceReadStatus.UNREADABLE -> {
                     update(visit) { it.copy(unreadable = attached.value.title) }
                 }
 
                 is WriteOutcome.Done -> {
-                    work = UploadWork.Sending
-                    when (val answered = store.answerUploadRequest(goalId, listOf(attached.value.id))) {
-                        is WriteOutcome.Done -> {
-                            draft.clear()
-                            update(visit) { it.copy(answered = request, sent = attached.value) }
-                        }
-
-                        WriteOutcome.Obsolete -> {}
-
-                        WriteOutcome.Refused(Refusal.AlreadyRead) -> {
-                            update(visit) { it.copy(attachFailure = answered) }
-                        }
-
-                        WriteOutcome.Refused(Refusal.UploadUnreadable) -> {
-                            update(visit) { it.copy(unreadable = attached.value.title) }
-                        }
-
-                        else -> {
-                            update(visit) { it.copy(saveFailed = true) }
-                        }
-                    }
+                    answerWith(visit, request, attached.value)
                 }
 
-                WriteOutcome.Obsolete -> {}
+                WriteOutcome.Obsolete, null -> {}
 
                 else -> {
                     update(visit) { it.copy(attachFailure = attached) }
                 }
             }
             work = null
+        }
+    }
+
+    /** What answers the ask; null when a chip couldn't be registered, which the box says itself. */
+    private suspend fun material(
+        request: TodayUploadRequest,
+        typed: String,
+    ): WriteOutcome<AttachedSource>? {
+        if (composer.chips.isEmpty()) return store.attachText(typed, request.language, goalId)
+        if (!composer.registerHeld(request.language)) return null
+        return composer.chips.firstNotNullOfOrNull { it.source }?.let { WriteOutcome.Done(it) }
+    }
+
+    private suspend fun answerWith(
+        visit: Int,
+        request: TodayUploadRequest,
+        source: AttachedSource,
+    ) {
+        when (val answered = store.answerUploadRequest(goalId, listOf(source.id))) {
+            is WriteOutcome.Done -> {
+                words.clearText()
+                composer.clear()
+                update(visit) { it.copy(answered = request, sent = source) }
+            }
+
+            WriteOutcome.Obsolete -> {}
+
+            WriteOutcome.Refused(Refusal.AlreadyRead) -> {
+                update(visit) { it.copy(attachFailure = answered) }
+            }
+
+            WriteOutcome.Refused(Refusal.UploadUnreadable) -> {
+                update(visit) { it.copy(unreadable = source.title) }
+            }
+
+            else -> {
+                update(visit) { it.copy(saveFailed = true) }
+            }
         }
     }
 

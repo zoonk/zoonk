@@ -1,8 +1,16 @@
 package com.zoonk.android.ui.components
 
+import android.net.Uri
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.content.MediaType
+import androidx.compose.foundation.content.ReceiveContentListener
+import androidx.compose.foundation.content.TransferableContent
+import androidx.compose.foundation.content.consume
+import androidx.compose.foundation.content.contentReceiver
+import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.then
@@ -37,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -64,6 +74,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
+import com.zoonk.android.feature.onboarding.PASTE_AS_MATERIAL_LENGTH
+import com.zoonk.android.feature.onboarding.PastedMaterial
+import com.zoonk.android.feature.onboarding.pastedMaterial
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -71,9 +85,6 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
-
-/** The same limit core applies to a typed goal. */
-const val MAX_GOAL_LENGTH = 2000
 
 private val GoalInput =
     InputTransformation {
@@ -83,13 +94,40 @@ private val GoalInput =
     }.then(InputTransformation.fitTo(MAX_GOAL_LENGTH))
 
 /**
- * Main's goal box (the landing's and `/start`'s): "I want to …" and Build my plan in one panel.
+ * Main's paste rule on whatever the keyboard or the clipboard inserts at once: a lone link or a long text goes to
+ * [take] instead of the words, unless it says no. Typing grows the words a letter at a time, and a word the keyboard
+ * completes is never a link or several words past the limit, so only a paste reaches it.
+ */
+private class PasteAsMaterial(
+    private val take: () -> ((PastedMaterial) -> Boolean)?,
+) : InputTransformation {
+    override fun TextFieldBuffer.transformInput() {
+        val onPaste = take() ?: return
+        if (changes.changeCount != 1) return
+        val range = changes.getRange(0)
+        val replaced = changes.getOriginalRange(0)
+        if (range.length - replaced.length < 2) return
+        val inserted = asCharSequence().subSequence(range.start, range.end).toString()
+        val material = pastedMaterial(inserted, replaced.length, originalText.length)
+        val oneWord = inserted.trim().none(Char::isWhitespace)
+        val past = material is PastedMaterial.Text && inserted.trim().length < PASTE_AS_MATERIAL_LENGTH
+        if (material == PastedMaterial.Inline || (past && oneWord)) return
+        if (onPaste(material)) revertAllChanges()
+    }
+}
+
+/**
+ * Main's goal box (the landing's and `/start`'s): "I want to …" and Build my plan in one panel. [attachments] (the
+ * material in the box) sit under the words; a paste [onPasteMaterial] takes, and pictures dropped or sent by the
+ * keyboard ([onReceiveFiles]), become material instead of words. [submitLabel] names a send that isn't Build my plan,
+ * and [showsWords] false gives the words' room to the material, for a box that holds one piece.
  * [onSubmit] gets the trimmed words; Build my plan waits for them unless [canSubmitEmpty] (material and
  * an intent are already chosen), and Enter in an empty box asks for them. [leading] holds the attach button; [placeholder] is a page's own
  * example, as the catalog's is. [hiddenLabel] makes it main's buddy box: no visible "I want to" (TalkBack reads
  * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
  * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GoalBox(
     state: TextFieldState,
@@ -103,6 +141,12 @@ fun GoalBox(
     placeholder: String? = null,
     hiddenLabel: String? = null,
     pinSubmit: (@Composable (button: @Composable () -> Unit) -> Unit)? = null,
+    attachments: (@Composable () -> Unit)? = null,
+    onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
+    onReceiveFiles: ((List<Uri>) -> Unit)? = null,
+    submitLabel: String? = null,
+    showsWords: Boolean = true,
+    buttonBeside: Boolean = hiddenLabel != null,
 ) {
     var askedForWords by rememberSaveable { mutableStateOf(false) }
 
@@ -133,6 +177,10 @@ fun GoalBox(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val left = rememberCharactersLeft(state, MAX_GOAL_LENGTH)
+    val paste by rememberUpdatedState(onPasteMaterial.takeUnless { isSubmitting })
+    val input = remember { PasteAsMaterial { paste }.then(GoalInput) }
+    val files by rememberUpdatedState(onReceiveFiles.takeUnless { isSubmitting })
+    val receiver = remember { PicturesReceiver { files } }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalPanel(focused, Modifier.fillMaxWidth()) {
@@ -140,10 +188,11 @@ fun GoalBox(
                 val textField: @Composable () -> Unit = {
                     BasicTextField(
                         state = state,
-                        inputTransformation = GoalInput,
+                        inputTransformation = input,
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .contentReceiver(receiver)
                                 .focusRequester(focusRequester)
                                 .submitOnEnter(state, submit)
                                 .semantics {
@@ -183,27 +232,38 @@ fun GoalBox(
                         busy = isSubmitting,
                         size = ButtonSize.Large,
                     ) {
-                        Text(stringResource(R.string.goal_box_submit))
+                        Text(submitLabel ?: stringResource(R.string.goal_box_submit))
                     }
                 }
                 val inPanel: @Composable () -> Unit = { if (pinSubmit == null) submitButton(Modifier) }
                 pinSubmit?.invoke { submitButton(Modifier.fillMaxWidth()) }
 
-                if (hiddenLabel == null) {
-                    LabelBeside(
-                        label = {
-                            Text(
-                                label,
-                                Modifier
-                                    .clearAndSetSemantics {}
-                                    .clickable(interactionSource = null, indication = null) { focusRequester.requestFocus() }
-                                    .padding(vertical = WORDS_PADDING),
-                                style = words.copy(fontWeight = FontWeight.Medium),
+                if (!buttonBeside) {
+                    when {
+                        !showsWords -> {}
+
+                        hiddenLabel != null -> {
+                            textField()
+                        }
+
+                        else -> {
+                            LabelBeside(
+                                label = {
+                                    Text(
+                                        label,
+                                        Modifier
+                                            .clearAndSetSemantics {}
+                                            .clickable(interactionSource = null, indication = null) { focusRequester.requestFocus() }
+                                            .padding(vertical = WORDS_PADDING),
+                                        style = words.copy(fontWeight = FontWeight.Medium),
+                                    )
+                                },
+                                modifier = Modifier,
+                                field = textField,
                             )
-                        },
-                        modifier = Modifier,
-                        field = textField,
-                    )
+                        }
+                    }
+                    attachments?.let { Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) { it() } }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { leading?.invoke() }
@@ -232,6 +292,21 @@ fun GoalBox(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+    }
+}
+
+/** Pictures a keyboard commits or a drag drops on the words, for [take] to add as material; anything else stays. */
+@OptIn(ExperimentalFoundationApi::class)
+private class PicturesReceiver(
+    private val take: () -> ((List<Uri>) -> Unit)?,
+) : ReceiveContentListener {
+    override fun onReceive(transferableContent: TransferableContent): TransferableContent? {
+        val onFiles = take() ?: return transferableContent
+        if (!transferableContent.hasMediaType(MediaType.Image)) return transferableContent
+        val pictures = mutableListOf<Uri>()
+        val rest = transferableContent.consume { item -> item.uri?.also(pictures::add) != null }
+        if (pictures.isNotEmpty()) onFiles(pictures)
+        return rest
     }
 }
 

@@ -20,7 +20,6 @@
   "research_unverified_title": "42019770da26348de02261013a704669a9631cc47947b7e972616dcb9d4227e8",
   "research_upload_label": "0195a112ea63f7e46c305c58f30cbaf061fe24de38d0ea67fc11c2e0355f1031",
   "research_upload_open": "098b5cc8902cc247a76459ae26d91355cb9fee8396180e66682fa5df22454c13",
-  "research_upload_sending": "cc5f1cc0ef121dfdbf2107524c5c22b5385ed4067adaeb87c70f209ffbf39735",
   "research_upload_thanks": "2bf76f9f612feae152409ce628b99151eb19c533027551fff9eec13b4c4b16ea"
 }
 -->
@@ -30,7 +29,6 @@
     <!-- Opens the upload ask from Today's notice line. -->
     <string name="research_upload_open">업로드</string>
     <string name="research_upload_thanks">고마워요. 지금 문서를 읽고 있어요. 몇 분 후에 계획이 업데이트돼요.</string>
-    <string name="research_upload_sending">내용을 읽을 수 있도록 보내고 있어요…</string>
     <string name="research_not_now">나중에</string>
     <string name="research_class_title">수업 자료 추가하기</string>
     <string name="research_class_body">선생님이 내는 시험은 어디에도 공개되어 있지 않아요. 수업에 맞춰 계획을 세울 수 있도록 슬라이드나 필기, 주제 목록을 올려 주세요.</string>
@@ -50,4 +48,5 @@
     <string name="research_unverified_guide_body">찾은 정보가 시험의 세부 내용과 맞지 않았어요. 실제 시험에 맞춰 계획을 세울 수 있도록 공식 안내서를 올려 주세요.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">바뀐 내용</string>
+    <!-- In the box under a study request: the words typed or pasted are the material. -->
 </resources>

@@ -62,6 +62,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
@@ -158,6 +159,7 @@ fun CatalogScreen(
                             goal,
                             isSending = sender.isSending,
                             onGoal = { sender.send(it, language) },
+                            onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
                         ) {
                             GoalErrorAlert(
                                 sender.error,
@@ -281,6 +283,7 @@ private fun CatalogHeader(
     goal: TextFieldState,
     isSending: Boolean,
     onGoal: (String) -> Unit,
+    onPasteMaterial: (PastedMaterial) -> Boolean,
     error: @Composable () -> Unit,
 ) {
     Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -298,6 +301,7 @@ private fun CatalogHeader(
                 state = goal,
                 onSubmit = onGoal,
                 isSubmitting = isSending,
+                onPasteMaterial = onPasteMaterial,
                 placeholder = stringResource(catalogGoalExample(currentLocale().language)),
             )
             error()

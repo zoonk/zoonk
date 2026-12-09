@@ -20,7 +20,6 @@
   "research_unverified_title": "bace9b7eaface638cf362f93c15c706eac882b6af8eb4e7d4690c706f1092680",
   "research_upload_label": "434bbde7256a59d2c828f32511ba0bc21eed38989890c0ac097313ff6dcbb2a9",
   "research_upload_open": "c124f941aff606aa4f3c64dde5dc0d06b7b19bf63d73539baf14f66972f40347",
-  "research_upload_sending": "a87dbc1b30861d71487174a372bd6098f0d4a76f06a727d1b255b69ba23c3368",
   "research_upload_thanks": "d56b63d811d77097e52db56d9a0279ed042b5d828464c3dcc5902298fad747a7"
 }
 -->
@@ -30,7 +29,6 @@
     <!-- Opens the upload ask from Today's notice line. -->
     <string name="research_upload_open">Prześlij</string>
     <string name="research_upload_thanks">Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut.</string>
-    <string name="research_upload_sending">Wysyłamy dokument do odczytania…</string>
     <string name="research_not_now">Nie teraz</string>
     <string name="research_class_title">Dodaj materiały z zajęć</string>
     <string name="research_class_body">Sprawdzian przygotowany przez twojego nauczyciela nie jest nigdzie opublikowany. Prześlij slajdy, notatki lub listę tematów, żeby dopasować plan do twoich zajęć.</string>
@@ -50,4 +48,5 @@
     <string name="research_unverified_guide_body">To, co znaleźliśmy, nie zgadzało się ze szczegółami egzaminu. Prześlij oficjalny informator, żeby twój plan był zgodny z wymaganiami egzaminu.</string>
     <!-- Names Today's notice that says what changed in a source the goal follows, like a new exam notice. -->
     <string name="research_change_label">Co się zmieniło</string>
+    <!-- In the box under a study request: the words typed or pasted are the material. -->
 </resources>

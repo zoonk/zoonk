@@ -15,6 +15,7 @@ import com.zoonk.android.feature.onboarding.DRAFT_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.course.CourseStartViewModel
 import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.Goal
@@ -107,7 +108,8 @@ class StartVisitFailureTest {
     private fun attach(leaveFirst: Boolean) =
         check(leaveFirst) { store ->
             val vm = StartGoalViewModel(store, SavedStateHandle(), null, null, null).kept()
-            vm.visit to ({ vm.attachText("notes", "en") } to { vm.attachFailure })
+            vm.visit to
+                ({ vm.addFile(PickedFile("Notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en") } to { vm.composer.failure })
         }
 
     private fun edit(leaveFirst: Boolean) =
