@@ -110,7 +110,7 @@ test.describe("Starting a course from its page", () => {
     await page.goto(coursePath);
     await startFromHero(page, { name: course.title });
 
-    await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}\\?minutes=15$`, "u"));
+    await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
 
     const level = "How much do you already know?";
 
@@ -127,9 +127,7 @@ test.describe("Starting a course from its page", () => {
     await startCourseWithLevel(page);
     const goalId = await readGoalId(page);
 
-    await expect(
-      page.getByRole("heading", { name: "Is there a date you're aiming for?" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 
     const beforeLeaving = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
     await page.goto("/");
@@ -145,23 +143,14 @@ test.describe("Starting a course from its page", () => {
 
     await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
 
-    await expect(
-      page.getByRole("heading", { name: "Is there a date you're aiming for?" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: level })).toBeHidden();
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
-      dailyMinutes: beforeLeaving.dailyMinutes,
       details: beforeLeaving.details,
       targetDate: beforeLeaving.targetDate,
     });
-
-    const targetDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
-    await page.getByLabel("Date", { exact: true }).fill(targetDate);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "More" }).click();
     await page.getByRole("menuitem", { name: "Skip all" }).click();
@@ -176,17 +165,17 @@ test.describe("Starting a course from its page", () => {
         const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
         return isJsonObject(goal.details) ? goal.details.answered : null;
       })
-      .toStrictEqual(["level", "targetDate", ...PROFILE_QUESTIONS]);
+      .toStrictEqual(["level", ...PROFILE_QUESTIONS]);
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
       details: {
-        answered: ["level", "targetDate", ...PROFILE_QUESTIONS],
+        answered: ["level", ...PROFILE_QUESTIONS],
         courseStart: { chapterId: null },
         level: "basic",
       },
       kind: "learn",
       primaryCourseId: course.id,
-      targetDate: new Date(`${targetDate}T00:00:00.000Z`),
+      targetDate: null,
       title: course.title,
     });
 
@@ -204,7 +193,7 @@ test.describe("Starting a course from its page", () => {
     await page.goto(coursePath);
     await startFromHero(page, { name: course.title });
 
-    await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}\\?minutes=15$`, "u"));
+    await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
 
     const followed = await holdActionAnswer(page, `/start/course/${course.id}*`, {
       away: GOAL_URL,
@@ -229,7 +218,7 @@ test.describe("Starting a course in another language", () => {
     const { course, coursePath } = await createOutlinedCourse();
     const chapter = await prisma.courseChapter.findFirstOrThrow({ where: { courseId: course.id } });
 
-    await page.goto(`/pt/start/course/${course.id}?minutes=15&chapter=${chapter.chapterId}`);
+    await page.goto(`/pt/start/course/${course.id}?chapter=${chapter.chapterId}`);
 
     await expect(
       page.getByRole("heading", { level: 1, name: "Quanto você já sabe?" }),
@@ -257,7 +246,7 @@ test.describe("Starting a course in another language", () => {
 
     await expect(resume).toHaveAttribute("href", `/start/${goalId}`);
 
-    await page.goto(`/pt/start/course/${course.id}?minutes=15`);
+    await page.goto(`/pt/start/course/${course.id}`);
 
     await expect(page).toHaveURL((url) => url.pathname === `/pt/start/${goalId}`);
   });

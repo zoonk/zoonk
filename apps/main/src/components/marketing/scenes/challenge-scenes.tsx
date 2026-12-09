@@ -7,10 +7,10 @@ import { RotateCcwIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { SceneBody, SceneHead, SceneRow, SceneRows } from "./scene-kit";
 
-/** As core sizes them: a short fight each week, a bigger one when a part of the plan ends. */
+/** As core sizes them: a short fight every few topics, a bigger one when a part of the plan ends. */
 const FIGHTS = {
   part: { broken: 5, questions: 10, toWin: 7 },
-  week: { broken: 3, questions: 5, toWin: 4 },
+  short: { broken: 3, questions: 5, toWin: 4 },
 } as const;
 
 const LOST_WITH = 3;
@@ -21,9 +21,7 @@ async function FightHead({ fight }: { fight: Fight }) {
   const t = await getExtracted("marketing");
 
   return (
-    <SceneHead
-      title={fight === "week" ? t("Challenge · This week") : t("Challenge · End of Chapter 3")}
-    />
+    <SceneHead title={fight === "short" ? t("Challenge") : t("Challenge · End of Chapter 3")} />
   );
 }
 
@@ -87,14 +85,14 @@ export async function ChallengeLost() {
 
   return (
     <ProductWindow>
-      <FightHead fight="week" />
+      <FightHead fight="short" />
       <SceneBody>
         <div className="flex items-center gap-5">
           <TricksterArt className="size-24 sm:size-28" outcome="lost" />
-          <FightScore broken={LOST_WITH} fight="week" note={t("The rival won this time")} />
+          <FightScore broken={LOST_WITH} fight="short" note={t("The rival won this time")} />
         </div>
         <div className="mt-6">
-          <TricksterShieldPlates broken={LOST_WITH} segments={FIGHTS.week.toWin} />
+          <TricksterShieldPlates broken={LOST_WITH} segments={FIGHTS.short.toWin} />
         </div>
         <SceneRows className="mt-4 border-t">
           <SceneRow lead={<DoneMark className="size-3.5" />}>
@@ -108,7 +106,7 @@ export async function ChallengeLost() {
               </span>
             }
           >
-            {t("Try again this week")}
+            {t("Want a rematch?")}
           </SceneRow>
         </SceneRows>
       </SceneBody>

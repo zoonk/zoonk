@@ -18,7 +18,6 @@ import { type GoalLimit } from "../onboarding-actions";
 import {
   OnboardingActions,
   OnboardingColumn,
-  OnboardingDescription,
   OnboardingHeading,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
@@ -30,7 +29,6 @@ import { useCardLimit } from "./understood-limit";
 import { useMaterialRow } from "./understood-material-row";
 import { ROW_EDIT_FORM_ID, UnderstoodFactItem, UnderstoodRowItem } from "./understood-row";
 import { UnderstoodWords } from "./understood-words";
-import { useScheduleRow } from "./use-schedule-row";
 import { type EditableField, type UnderstoodRow, useUnderstoodRows } from "./use-understood-rows";
 
 type Field = EditableField["key"];
@@ -209,15 +207,13 @@ export function UnderstoodScreen({
   signUpHref: string;
 }) {
   const t = useExtracted();
-  const scheduleRow = useScheduleRow();
   const materialRow = useMaterialRow();
   const [editing, setEditing] = useState<FieldEdit | null>(null);
   const [edited, setEdited] = useState<FieldEdit | null>(null);
   const [rewriting, setRewriting] = useState(false);
   const [isSaving, startSaving] = useTransition();
   const fixButtonRef = useRef<HTMLButtonElement>(null);
-  const schedule = scheduleRow(draft.schedule, draft.minutesSaid);
-  const firstGoalRows = [materialRow(material), schedule].filter((row) => row !== null);
+  const firstGoalRows = [materialRow(material)].filter((row) => row !== null);
   const { cardError, plusLimit } = useCardLimit({ draft, error, goalLimit, hasAccount });
 
   const edit = (next: FieldEdit | null) => {
@@ -258,9 +254,6 @@ export function UnderstoodScreen({
 
       <OnboardingHeading>
         <OnboardingTitle>{t("Here's what we understood")}</OnboardingTitle>
-        {draft.goals.length > 1 && (
-          <OnboardingDescription>{t("These goals share your daily time.")}</OnboardingDescription>
-        )}
       </OnboardingHeading>
 
       {draft.goals.map((understood, index) => (

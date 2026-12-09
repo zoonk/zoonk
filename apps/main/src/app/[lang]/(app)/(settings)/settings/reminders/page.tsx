@@ -1,5 +1,4 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { Page } from "@zoonk/learn/_components/page";
 import { PageAsideNote } from "@zoonk/learn/_components/side-detail";
@@ -21,12 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function RemindersContent() {
-  const [reminder, goals] = await Promise.all([getStudyReminder(), listCurrentUserGoals()]);
-  const active = goals?.goals.find((goal) => goal.id === goals.activeGoalId);
+  const reminder = await getStudyReminder();
 
   return (
     <ProtectedSection allowGuests next="/settings/reminders">
-      {reminder && <RemindersSettings reminder={reminder} studyDays={active?.studyDays ?? null} />}
+      {reminder && <RemindersSettings reminder={reminder} />}
     </ProtectedSection>
   );
 }

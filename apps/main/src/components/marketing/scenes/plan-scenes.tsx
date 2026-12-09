@@ -1,21 +1,13 @@
 import { ProductWindow } from "@/components/public/product-window";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
-import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
+import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { QUANTITY_UNIT_CLASS } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  CalendarPlusIcon,
-  FileTextIcon,
-  ImageIcon,
-  LinkIcon,
-  PresentationIcon,
-} from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { TextLines } from "./drawing-kit";
-import { Kind, Mono, SceneBody, SceneHead, SceneRow, SceneRows, TodoMark } from "./scene-kit";
-import { getUploadNames } from "./upload-names";
+import { Mono, SceneBody, SceneHead, SceneRow, SceneRows, TodoMark } from "./scene-kit";
 
 async function LessonCount({ count }: { count: number }) {
   const t = await getExtracted("marketing");
@@ -162,86 +154,6 @@ export async function ShortAnswer() {
         </p>
         <TextLines className="mt-4" count={3} />
       </SceneBody>
-    </ProductWindow>
-  );
-}
-
-export async function SchoolPlan() {
-  const [t, files] = await Promise.all([getExtracted("marketing"), getUploadNames()]);
-
-  return (
-    <ProductWindow>
-      <SceneHead title={t("Linear algebra exam")} trail={<Mono>{t("14 days left")}</Mono>} />
-      <SceneBody>
-        <div className="bg-muted/60 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium">
-          <PresentationIcon aria-hidden="true" className="size-3.5" />
-          {t({
-            description:
-              "Where a study plan came from: the files the learner uploaded, as in “From: lecture-slides.pdf, syllabus.pdf”.",
-            message: "From: {files}",
-            values: { files: `${files.slides}, ${files.syllabus}` },
-          })}
-        </div>
-        <SceneRows className="mt-3">
-          <SceneRow lead={<StatusMark status="next" />} trail={<Mono>{t("Today")}</Mono>}>
-            {t("Vectors and linear combinations")}
-          </SceneRow>
-          <SceneRow lead={<TodoMark />} muted trail={<Mono>{t("Tomorrow")}</Mono>}>
-            {t("Matrix multiplication")}
-          </SceneRow>
-          <SceneRow lead={<TodoMark />} muted trail={<Mono>{t("Day 3")}</Mono>}>
-            {t("Determinants")}
-          </SceneRow>
-          <SceneRow lead={<Kind kind="mock" />} trail={<Mono>{t("Day 13")}</Mono>}>
-            {t("Practice exam")}
-          </SceneRow>
-        </SceneRows>
-      </SceneBody>
-    </ProductWindow>
-  );
-}
-
-const FILE_ICONS = {
-  doc: FileTextIcon,
-  image: ImageIcon,
-  link: LinkIcon,
-  slides: PresentationIcon,
-};
-
-export async function MaterialScene() {
-  const [t, uploads] = await Promise.all([getExtracted("marketing"), getUploadNames()]);
-
-  const files = [
-    { icon: "doc", name: uploads.syllabus },
-    { icon: "slides", name: uploads.lecture("07") },
-    { icon: "image", name: t("Photo of my notes") },
-    { icon: "link", name: t("Link to the course page") },
-  ] as const;
-
-  return (
-    <ProductWindow>
-      <SceneHead title={t("Your material")} />
-      <SceneBody className="py-2">
-        <SceneRows>
-          {files.map((file) => {
-            const Icon = FILE_ICONS[file.icon];
-
-            return (
-              <SceneRow
-                key={file.name}
-                lead={<Icon aria-hidden="true" className="text-muted-foreground size-4" />}
-                trail={<DoneMark className="size-3.5" />}
-              >
-                {file.name}
-              </SceneRow>
-            );
-          })}
-        </SceneRows>
-      </SceneBody>
-      <div className="flex items-center gap-3 border-t px-5 py-3.5 sm:px-6">
-        <CalendarPlusIcon aria-hidden="true" className="size-4" />
-        <span className="text-sm font-semibold">{t("A plan of 6 chapters, built from these")}</span>
-      </div>
     </ProductWindow>
   );
 }

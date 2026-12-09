@@ -1,21 +1,28 @@
 "use client";
 
 import { getPageLanguage } from "@/i18n/page-language";
-import { type OnboardingAnswerInput } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { pathGoalSchema } from "@zoonk/core/goals/goal-view-schema";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
-import { type AnswerOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
-import { z } from "zod";
+import {
+  type AnswerOutcome,
+  type OnboardingAnswer,
+} from "@zoonk/learn/onboarding/onboarding-actions";
+import { type z } from "zod";
 import { sendFromBrowser } from "../api/browser-api";
 
 /** Past this, a stalled connection says it didn't save instead of spinning: the API answers in about 3 s at worst. */
 const ANSWER_DEADLINE_MS = 15_000;
 
-const dayTooShortSchema = z.object({
-  error: z.object({
-    code: z.literal("DAY_TOO_SHORT"),
-    details: z.object({ goals: z.number(), minutes: z.number() }),
-  }),
-});
+const stepsSchema = onboardingViewSchema.shape.steps.element.exclude(["schedule"]).array();
+
+const pathOnboardingViewSchema = onboardingViewSchema
+  .omit({ recommendedMinutes: true, startsOnRecommended: true, timeChoices: true })
+  .extend({
+    decidesWhatFollows: stepsSchema,
+    goal: pathGoalSchema,
+    steps: stepsSchema,
+  }) satisfies z.ZodType<PathOnboardingView>;
 
 const BAD_REQUEST = 400;
 const UNAUTHORIZED = 401;
@@ -42,7 +49,7 @@ export async function answerOnboarding({
   input,
 }: {
   goalId: string;
-  input: OnboardingAnswerInput;
+  input: OnboardingAnswer;
 }): Promise<AnswerOutcome> {
   const signal = AbortSignal.timeout(ANSWER_DEADLINE_MS);
 
@@ -66,14 +73,8 @@ export async function answerOnboarding({
   }
 
   if (response.ok) {
-    const view = onboardingViewSchema.safeParse(body);
+    const view = pathOnboardingViewSchema.safeParse(body);
     return view.success ? { onboarding: view.data, status: "saved" } : { status: "failed" };
-  }
-
-  const dayTooShort = dayTooShortSchema.safeParse(body).data?.error.details;
-
-  if (dayTooShort) {
-    return { ...dayTooShort, status: "dayTooShort" };
   }
 
   return isRefusal(response.status) ? { status: "refused" } : { status: "failed" };

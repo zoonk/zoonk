@@ -3,7 +3,7 @@ import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { ExamDay, ExamSubjects, MistakeNotebook } from "../scenes/exam-scenes";
+import { ExamLessons, ExamSubjects, MistakeNotebook } from "../scenes/exam-scenes";
 import { MockResult } from "../scenes/mock-scenes";
 import { getAiLessonsQuestion } from "./shared-questions";
 
@@ -18,7 +18,7 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
   const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
 
   return {
-    art: <ExamDay />,
+    art: <ExamLessons />,
     beats: [
       {
         art: <ExamSubjects />,
@@ -48,14 +48,14 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Tell Zoonk your exam and its date. It splits everything on the exam into a study plan for each day, brings your mistakes back and times practice exams like the real one. Start free.",
+      "Tell Zoonk your exam. It puts everything on it into a study plan, what counts most first, brings your mistakes back and times practice exams like the real one. Start free.",
     ),
     example: goals["exam-prep"],
     lead: t(
-      "Tell us the exam and the date. We split everything on it into a plan for each day, sized to the time you have.",
+      "Tell us the exam. We put everything on it in order, what counts most first, and give you a few short lessons at a time.",
     ),
     pain: t("So much to study. Where do I start?"),
-    promise: t("Exam prep, one planned day at a time."),
+    promise: t("Exam prep, a few lessons at a time."),
     questions: [
       {
         answer: t({
@@ -85,10 +85,10 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "What's left comes first the next day. If you fall behind, we ask whether to add time or keep your time, and show what changes before you choose.",
+          "Your next lesson waits where you left it. The whole exam stays in your plan, and what counts most comes first.",
         ),
-        id: "missed-day",
-        question: t("What if I miss a day?"),
+        id: "every-day",
+        question: t("Do I have to study every day?"),
       },
       {
         answer: t(
@@ -113,6 +113,6 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
       ],
       title: t("Everything your exam plan comes with"),
     },
-    title: t("Exam prep: a study plan for each day until your exam | Zoonk"),
+    title: t("Exam prep: a study plan for everything on your exam | Zoonk"),
   };
 }
