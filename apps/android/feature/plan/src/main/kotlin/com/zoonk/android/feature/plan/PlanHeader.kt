@@ -153,32 +153,31 @@ internal fun RenameGoalDialog(
     rename: GoalRename,
 ) {
     val nameField = rememberTextFieldState(displayName)
+    // Main's dialog names the field for screen readers only.
+    val label = stringResource(R.string.plan_rename_label)
+    val trimmed = nameField.text.trim().toString()
+    val canSave = trimmed.isNotEmpty() && trimmed != displayName
     val save = {
-        val trimmed = nameField.text.trim().toString()
-        if (trimmed.isNotEmpty() && !dialog.saving) rename.onSave(trimmed)
+        if (canSave && !dialog.saving) rename.onSave(trimmed)
     }
 
     AlertDialog(
         onDismissRequest = rename.onClose,
         title = { Text(stringResource(R.string.plan_rename_goal)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.plan_rename_description))
-                OutlinedTextField(
-                    state = nameField,
-                    maxLength = MAX_GOAL_NAME_LENGTH,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = stringResource(R.string.plan_rename_label),
-                    supportingText = if (dialog.failed) ({ Text(stringResource(R.string.plan_save_failed)) }) else null,
-                    isError = dialog.failed,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                    onKeyboardAction = { save() },
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                )
-            }
+            OutlinedTextField(
+                state = nameField,
+                maxLength = MAX_GOAL_NAME_LENGTH,
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+                supportingText = if (dialog.failed) ({ Text(stringResource(R.string.plan_save_failed)) }) else null,
+                isError = dialog.failed,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                onKeyboardAction = { save() },
+                lineLimits = TextFieldLineLimits.SingleLine,
+            )
         },
         confirmButton = {
-            TextButton(onClick = save, enabled = nameField.text.isNotBlank(), busy = dialog.saving) {
+            TextButton(onClick = save, enabled = canSave || dialog.saving, busy = dialog.saving) {
                 Text(stringResource(R.string.plan_save))
             }
         },

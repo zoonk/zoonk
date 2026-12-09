@@ -394,7 +394,6 @@
   "plan_recommended": "ce985759e2fec347864c1ac85f34c88f657434c6ff54749d68c4b33198bcf7f1",
   "plan_remembered": "237cd49a5a95ecedda4e865c4b2f5e23db914726f4c25c9dfe58950cae3b17a8",
   "plan_remove_focus": "f813dbbe1140e81abbb32f0306a355ce4d1f5db5d853840fc1a7b8fb9e77967f",
-  "plan_rename_description": "76f20da5d432cb83c7ec2b781228c1300d47c2828b72500263d267bb1fb3f511",
   "plan_rename_goal": "fc17ba50250498068834de418ba6894a77eb2561d9d44c9f2e7ae5f44ca37cbd",
   "plan_rename_label": "b584c76429eff2f4e01afb2adee1bf29aa1799a16930c8a26e3cc6415fe345ef",
   "plan_resume": "d03ea25c1c9ef9ae935aa68ee6175e0bf6afa29c24ef1f566bd8f93f1be5b860",
@@ -604,7 +603,6 @@
     <string name="plan_rename_goal">Hedefin adını değiştir</string>
     <!-- [item-name] The label of the field holding a goal's name, not a person's. -->
     <string name="plan_rename_label">Ad</string>
-    <string name="plan_rename_description">Hedefini kolayca tanıyacağın bir ad seç. Çalışma planın aynı kalır.</string>
     <string name="plan_pause_goal">Hedefi duraklat</string>
     <string name="plan_resume_goal">Hedefe devam et</string>
     <string name="plan_archive_goal">Hedefi arşivle</string>
