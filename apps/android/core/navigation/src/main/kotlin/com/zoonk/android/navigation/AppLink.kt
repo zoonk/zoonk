@@ -145,6 +145,10 @@ object AppLink {
                         AppRoute.Buddy(ask = query["ask"])
                     }
 
+                    "collection" -> {
+                        AppRoute.Collection
+                    }
+
                     "exam" -> {
                         AppRoute.Exam
                     }

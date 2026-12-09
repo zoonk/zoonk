@@ -16,7 +16,6 @@
   "recap_reviews_done": "4083204096afdca58ae144b77c10f68a62a60b704456e8a4a8258ed014291769",
   "recap_start": "35c7cfb6aa1165566888b320b5ba392f8f6fad3788c12c578dd1ac11d0f7449c",
   "recap_time_more": "991c753c79837fe83fe37b64000f00c405d4b8b3be6971a651d28339993d791a",
-  "recap_trap_hunter_badge_count": "4caabf1d5e64617b7e35ea1e368c4b9401dd27f3a86b8158d64d8f0b612e008b",
   "recap_up_next": "84676dbf713e5ea1d70efeef6da517fd17ed91d8b3c124160f51de4113c96cb8",
   "recap_what_a_week": "518dd1b39137a60b8857188ed49eb76b29cecac568da04d4579db9913e12d96c",
   "recap_what_a_week_name": "06601b361a74836cfd97c2f08a36c7ff838cf33e9cff5e47e37089366304a9a8"
@@ -48,11 +47,6 @@
     <string name="recap_new_topics">Neue Themen</string>
     <string name="recap_reviews_done">Abgeschlossene Wiederholungen</string>
     <string name="recap_mistakes_fixed">Korrigierte Fehler</string>
-    <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Fallenjäger-Abzeichen</item>
-        <item quantity="other">Fallenjäger-Abzeichen</item>
-    </plurals>
     <string name="recap_most_improved">Größter Fortschritt</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · von %2$s auf %3$s</string>

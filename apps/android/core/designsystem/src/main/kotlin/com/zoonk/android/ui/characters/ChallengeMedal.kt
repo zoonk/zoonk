@@ -14,17 +14,21 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.min
 
-/** The Challenge wins trophy's tiers, by the API's key. */
+/** The Challenge wins trophy's tiers, by the API's key, each reached [at] that many wins (core's `TROPHY_TIERS`). */
 enum class MedalTier(
     val key: String,
+    val at: Long,
 ) {
-    Bronze("bronze"),
-    Silver("silver"),
-    Gold("gold"),
+    Bronze("bronze", 1),
+    Silver("silver", 5),
+    Gold("gold", 25),
     ;
 
     companion object {
         fun of(key: String): MedalTier = entries.firstOrNull { it.key == key } ?: Bronze
+
+        /** The tier [wins] reached; none before the first win. */
+        fun reachedBy(wins: Long): MedalTier? = entries.lastOrNull { wins >= it.at }
     }
 }
 

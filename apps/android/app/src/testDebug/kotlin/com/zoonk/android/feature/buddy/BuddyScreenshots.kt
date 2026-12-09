@@ -53,6 +53,7 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.BuddyStatus
+import com.zoonk.api.models.BuddyStatusCollection
 import com.zoonk.api.models.LearnerSummaryLevel
 import com.zoonk.api.models.Memory
 import com.zoonk.api.models.MistakeListAvailability
@@ -96,7 +97,7 @@ class BuddyScreenshots {
     @Test
     @OptIn(ExperimentalMaterial3Api::class)
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
-    fun lockedGlassesPhone() {
+    fun ownedGlassesPhone() {
         compose.setContent {
             ZoonkTheme {
                 ModalBottomSheet(onDismissRequest = {}) {
@@ -104,7 +105,7 @@ class BuddyScreenshots {
                 }
             }
         }
-        val file = File(folder, "buddy-locked-glasses-phone.png").apply { parentFile?.mkdirs() }
+        val file = File(folder, "buddy-owned-glasses-phone.png").apply { parentFile?.mkdirs() }
         writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
     }
 
@@ -130,6 +131,20 @@ class BuddyScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun blankOnANewDay() = capture("buddy-blank-new-day", dark = false, current = null)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun blankBeforeTheFirstWin() =
+        capture(
+            "buddy-blank-no-wins",
+            dark = false,
+            current = null,
+            status = STATUS.copy(collection = BuddyStatusCollection(pairs = 1, wins = 0)),
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun blankOnANewDayDark() = capture("buddy-blank-new-day-dark", dark = true, current = null)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -331,8 +346,7 @@ class BuddyScreenshots {
                    {"kind":"askBuddy","status":"available","opens":{"kind":"buddy"}},
                    {"kind":"review","status":"later","when":{"kind":"review"}},
                    {"kind":"challenge","status":"later","when":{"kind":"challenge","date":"2026-11-02"}}]},
-                 "collection":{"pairs":1,"wins":0},
-                 "glasses":[{"current":1,"earned":true,"glasses":"round","target":1},{"current":2,"earned":false,"glasses":"star","target":7}],
+                 "collection":{"pairs":4,"wins":7},
                  "nextStage":{"belt":"yellow","brainPowerToGo":240,"stage":"young"},
                  "stage":"baby",
                  "thisWeek":{"fixes":0,"newIdeas":3,"reviews":1},

@@ -4,7 +4,6 @@
   "checkpoint_after_lessons": "1b8e861dbc6a88cc63a5dcd1c5630a17e4d442f7d6f26cde0e3c59fda0a0095e",
   "checkpoint_answers": "dc7564135de36878001822e8092ff7200515407d04531dd2449cb39c9d09e24f",
   "checkpoint_answers_button": "ff7aaa0ae6af231c30a811f62159a2ca95ac0411886df3a80976084306cae3f4",
-  "checkpoint_badge": "510aeb5bd71e3e31870555ddeecc3c2c8226947994d0b0ee9f5e750795ce9d72",
   "checkpoint_beat": "4ef9c959848bc2f0db0b82914d1ae236cbe45747dc8bfe05a8bf2fd1277c6bae",
   "checkpoint_blocked": "5846e91c8482121e572fcec94f2c16ca71ae97f0d7f36ff6568fc81b5a558c7a",
   "checkpoint_every_answered": "08b90f93272bdb911e4ce9560acc3a15b96cec63cbc574945eb83e17c53aab77",
@@ -110,7 +109,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">Fase %1$s completada</string>
     <string name="checkpoint_phase_complete_plain">Fase completada</string>
-    <string name="checkpoint_badge">Insignia por detectar trampas</string>
     <string name="checkpoint_next_phase">Siguiente fase</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">Fase %1$d</string>

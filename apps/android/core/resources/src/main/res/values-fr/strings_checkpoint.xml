@@ -4,7 +4,6 @@
   "checkpoint_after_lessons": "a6d85f1541cac90f2a0a4b15c51c6ea68e37f396fa5d67bed50859047158d032",
   "checkpoint_answers": "da1cdf6699266d33d54e4308cdda7e7cad8a6dcf972a0fe61934e176f400bec7",
   "checkpoint_answers_button": "01d7964472301f28c881e18afbce5a6571a1e2e708b617a67e2ca6889bc44657",
-  "checkpoint_badge": "bc137a7fe3f949ac97952e52977f199accb248b230d24d5fba2b3036414248bf",
   "checkpoint_beat": "4cb07057a6acd4f595197f1bd0d616dd3ddf0a905baa97a09338ebe4eb9ede02",
   "checkpoint_blocked": "316eff0c581463a3adb6063302494190f8495b05d409207391dedd2036d067ec",
   "checkpoint_every_answered": "aa23ff2ded935f4a22818ece68b2e5b2494d866c8939090f10dce00d871ee28f",
@@ -110,7 +109,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">Phase %1$s terminée</string>
     <string name="checkpoint_phase_complete_plain">Phase terminée</string>
-    <string name="checkpoint_badge">Badge de chasse aux pièges</string>
     <string name="checkpoint_next_phase">Phase suivante</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">Phase %1$d</string>

@@ -571,13 +571,13 @@ class CheckpointScreenshots {
             ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(3))),
             story =
                 story(
-                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185},
+                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185,"wins":5},
                     {"id":"glasses","kind":"milestone","key":"aviator","milestoneId":"$Q2","milestoneKind":"glasses","shownAt":null}""",
                 ),
             verify = {
                 rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertIsDisplayed()
                 rule.onNodeWithText("+230").assertIsDisplayed()
-                rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertIsDisplayed()
             },
         )
         rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
@@ -594,7 +594,7 @@ class CheckpointScreenshots {
             play = {
                 rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertIsDisplayed()
                 rule.onNodeWithText("+230").assertIsDisplayed()
-                rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertIsDisplayed()
             },
         )
 
@@ -603,7 +603,7 @@ class CheckpointScreenshots {
         rule.onNodeWithText("+30").assertIsDisplayed()
         rule.onNodeWithText(appPlural(R.plurals.checkpoint_right_of, 3, 3, 3)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertDoesNotExist()
     }
 
     private fun trickster(

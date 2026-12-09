@@ -4,7 +4,6 @@
   "checkpoint_after_lessons": "5e2b555a08bce0085dbd85ace7e01c627aa24d31333105749bdb5f6ffec10aad",
   "checkpoint_answers": "a3cffa5cb6218bf8568d16d7c1c22d774bc1de5a26103c80d836694f2bce921c",
   "checkpoint_answers_button": "c88c41faeb66d5862073c6abb0cce12ea5d594f127e37559de067d6356702a57",
-  "checkpoint_badge": "83a574d95b0ed0df5657e4d0b6126e6b98daf3a8a30aa2f305ba1cfcfc435c27",
   "checkpoint_beat": "5ac8cdd2ecf5067b293003899819d0accfee8f400ce67962d635de0c576ff64a",
   "checkpoint_blocked": "0562d80d1a38aa05e7db1c04225e664fb04cb6d7fd42e6a1643941e65100011d",
   "checkpoint_every_answered": "c75a37981232b81f05e62c3f1860abba7c4479b857b5839a965b545038241918",
@@ -110,7 +109,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">Fase %1$s completata</string>
     <string name="checkpoint_phase_complete_plain">Fase completata</string>
-    <string name="checkpoint_badge">Distintivo Caccia alle trappole</string>
     <string name="checkpoint_next_phase">Prossima fase</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">Fase %1$d</string>

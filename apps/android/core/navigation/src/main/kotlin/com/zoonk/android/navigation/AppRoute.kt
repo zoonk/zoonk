@@ -33,6 +33,10 @@ sealed interface AppRoute : NavKey {
         val startsNew: Boolean = false,
     ) : AppRoute
 
+    /** The buddy's glasses and the Challenge wins trophy, pushed from the buddy. */
+    @Serializable
+    data object Collection : AppRoute
+
     @Serializable
     data class Subject(
         val subjectKey: String,
@@ -444,7 +448,7 @@ val AppRoute.presentation: Presentation
 
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, AppRoute.Exam,
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons,
-            is AppRoute.Speaking, AppRoute.EarlierQuestions,
+            is AppRoute.Speaking, AppRoute.EarlierQuestions, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
@@ -486,7 +490,8 @@ val AppRoute.requirement: Requirement
 
             // Main's Plan without a goal offers its own goal box.
             is AppRoute.Plan,
-            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Memory, AppRoute.PrivacySettings, AppRoute.Reminders, AppRoute.Profile,
+            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
+            AppRoute.Reminders, AppRoute.Profile,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
@@ -513,7 +518,7 @@ val AppRoute.homeTab: AppTab
             AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps,
             -> AppTab.Plan
 
-            is AppRoute.Buddy, AppRoute.EarlierQuestions -> AppTab.Buddy
+            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection -> AppTab.Buddy
 
             else -> AppTab.Today
         }
