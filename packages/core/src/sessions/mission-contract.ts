@@ -70,3 +70,27 @@ export const missionSchema = z
       "An achievable mission picked when the day's session is built and stored with that session. Reads update progress against the saved target; unavailable kinds are omitted, and an unfinished mission whose planned anchor was removed is dropped. Completed missions remain. A session still running after midnight keeps its original missions. Optional target and detail fields let clients open and describe each kind alongside the progress counters.",
     id: "StudyMission",
   });
+
+const [, ...opensOutsideBlocks] = missionOpensSchema.options;
+
+/** A mission done in a goal's path names its stop, which has no block until it starts. */
+export const goalMissionSchema = missionSchema
+  .omit({ minutes: true, waitReason: true })
+  .extend({
+    detail: missionDetailSchema.omit({ minutes: true }).optional(),
+    opens: z
+      .discriminatedUnion("kind", [
+        z.object({
+          goalId: idSchema,
+          kind: z.literal("stop"),
+          setId: idSchema
+            .nullable()
+            .meta({ description: "The stop's set; null for one not opened yet" }),
+          stopKey: z.string().min(1),
+        }),
+        ...opensOutsideBlocks,
+      ])
+      .optional()
+      .meta({ description: "Where the learner can complete the mission" }),
+  })
+  .meta({ description: "One of the day's missions, as it stands now", id: "GoalMission" });

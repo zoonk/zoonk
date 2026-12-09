@@ -42,6 +42,7 @@ import {
   requestOwedMindMapStep,
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
+import { refreshPathStep } from "./steps/refresh-path-step";
 import { refreshPlanSuggestionStep } from "./steps/refresh-plan-suggestion-step";
 import { refreshStudyDayStep } from "./steps/refresh-study-day-step";
 import { refreshTestedOutPlanStep } from "./steps/refresh-tested-out-plan-step";
@@ -105,6 +106,9 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
       return;
     case "refreshStudyDay":
       await retryPlanConflicts(refreshStudyDayStep, { ...followUp.input, userId });
+      return;
+    case "refreshPath":
+      await retryPlanConflicts(refreshPathStep, followUp.input);
       return;
     case "refreshPlanSuggestion":
       await retryPlanConflicts(refreshPlanSuggestionStep, { ...followUp.input, userId });

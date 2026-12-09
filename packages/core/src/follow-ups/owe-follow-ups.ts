@@ -26,6 +26,7 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "prepareMockSupply":
     case "catchUpMockReplan":
     case "rebuildGoalCurriculum":
+    case "refreshPath":
     case "rememberOnboarding":
     case "researchGoal":
       return followUp.input.goalId;

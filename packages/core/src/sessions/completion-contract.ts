@@ -8,6 +8,7 @@ import {
 } from "../certificates/certificate-contract";
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
 import { type ReminderOffer, reminderOfferSchema } from "../reminders/study-reminder-contract";
+import { type GoalNext, goalNextSchema } from "../sets/set-contract";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { type StudyCompletionQueue, studyCompletionQueueSchema } from "./completion-queue-contract";
 import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
@@ -48,6 +49,7 @@ export type StudyBlockCompletion = StudyCompletionQueue & {
   correct: number;
   finishedChapter: FinishedChapter | null;
   fullMeal: { bonus: number; paid: boolean };
+  goalNext?: GoalNext;
   milestones: Milestone[];
   missions: Mission[];
   /** Right minus wrong for net-scored swipe capsules; null for other blocks. */
@@ -187,6 +189,9 @@ export const studyBlockCompletionSchema = z
         description:
           "Completing every offered mission earns the full 50 Brain Power, whether one, two or three were possible. Completion counts this goal's work from any supported source, including work outside session blocks. An empty mission list has bonus 0 and never pays. Each goal's day pays once.",
       }),
+    goalNext: goalNextSchema
+      .optional()
+      .meta({ description: "What comes next in the goal after this block" }),
     milestones: z.array(milestoneSchema),
     missions: z.array(missionSchema),
     netScore: z

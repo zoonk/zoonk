@@ -237,7 +237,10 @@ type MechanicsEvents = {
       | "level"
       | "milestone"
       | "missions"
-      | "next";
+      | "next"
+      | "nextLevel"
+      | "setDone"
+      | "week";
   };
   "Weekly Trickster Finished": { correct: number; passed: boolean; questions: number };
 };

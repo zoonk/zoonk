@@ -178,8 +178,11 @@ export function getBeatSound(beat: StoryBeat): SoundName {
       return getEndingBeat(beat.outcome === "won").sound;
     case "level":
     case "chapter":
+    case "setDone":
+    case "nextLevel":
       return "level";
     case "energy":
+    case "week":
       return "mission";
     case "missions":
       return isEveryMissionDone(beat) ? "level" : "mission";

@@ -1,0 +1,213 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { noSittingSchema, noticeDaySchema } from "../exams/notice-date-schemas";
+import { nextLevelOfferSchema } from "../sets/set-contract";
+import { type PlanView } from "./plan-view-contract";
+import { BASE_CHOICES } from "./planner/plan-state";
+
+const countSchema = z.int().nonnegative();
+const lessonsSchema = z.int().positive();
+const pathStateSchema = z.enum(["current", "done", "upcoming"]);
+
+const unitCallSchema = z
+  .object({
+    block: z
+      .object({ blockId: uuidSchema(), sessionId: uuidSchema() })
+      .nullable()
+      .meta({ description: "The study block holding this call while it's under way" }),
+    characterName: z.string().nullable(),
+    locked: z.boolean().meta({ description: "Starting it requires Plus" }),
+    minutes: z.int().positive().meta({ description: "Minutes the call lasts" }),
+    planItemId: uuidSchema().nullable(),
+    scenarioTitle: z.string().nullable(),
+    state: z.enum(["todo", "done", "skipped"]),
+  })
+  .meta({ id: "PathUnitCall" });
+
+const chapterSchema = z
+  .object({
+    cells: z
+      .array(z.enum(["done", "known", "next", "todo"]))
+      .nullable()
+      .meta({
+        description:
+          "The current chapter's lessons in order; `next` is the one that comes next. Null for every other chapter",
+      }),
+    chapterId: uuidSchema()
+      .nullable()
+      .meta({ description: "Null for topics whose lessons aren't outlined yet" }),
+    deeper: z
+      .boolean()
+      .meta({ description: "Its lessons go deeper into topics of an earlier phase" }),
+    far: z
+      .boolean()
+      .meta({
+        description:
+          "Its lessons aren't outlined, and come after the sets the plan outlines ahead. `skillId` then names the topic",
+      }),
+    lessonsDone: countSchema.meta({ description: "Studied or known" }),
+    lessonsTotal: countSchema.meta({
+      description: "About how many while its lessons aren't outlined",
+    }),
+    skillId: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "A `far` row's first topic, whose lessons `POST /goals/{goalId}/skills/{skillId}/outline/generations` outlines now. Null for every other row",
+      }),
+    skills: z
+      .array(z.string())
+      .meta({
+        description:
+          "The names of the topics placement found known before their lessons were outlined. Empty for every other row",
+      }),
+    state: pathStateSchema,
+    testedOut: z
+      .boolean()
+      .meta({ description: "Every lesson in it is known, so it's done without being studied" }),
+    title: z.string(),
+    unitCall: unitCallSchema.nullable(),
+    writing: z.boolean().meta({ description: "Its lessons aren't outlined yet" }),
+  })
+  .meta({ id: "PathChapter" });
+
+const phaseSchema = z
+  .object({
+    chapters: z.array(chapterSchema).meta({ description: "In path order" }),
+    checkpoint: z
+      .object({
+        locked: z.boolean().meta({ description: "Starting it requires Plus" }),
+        planItemId: uuidSchema()
+          .nullable()
+          .meta({
+            description: "Its intro is `GET /challenges/{planItemId}`; null until it's saved",
+          }),
+        startable: z
+          .boolean()
+          .meta({ description: "Every lesson of the phase is done and it isn't won yet" }),
+        state: z.enum(["done", "upcoming"]),
+      })
+      .nullable()
+      .meta({ description: "The challenge that ends the phase; null without one" }),
+    index: countSchema,
+    kind: z
+      .enum(["learn", "foundations", "gaps", "practice"])
+      .meta({ description: "What the phase is for; an exam's phases have a kind and no name" }),
+    lessonShare: z
+      .number()
+      .min(0)
+      .max(1)
+      .meta({ description: "Its lessons over all of the plan's" }),
+    lessonsDone: countSchema.meta({ description: "Studied or known" }),
+    lessonsTotal: countSchema,
+    milestone: z.string().nullable(),
+    name: z.string().nullable(),
+    state: pathStateSchema,
+  })
+  .meta({ id: "PathPhase" });
+
+const basesSchema = z
+  .object({
+    items: z.array(
+      z
+        .object({
+          area: z.string().meta({ description: "The plan's area, as plan changes name it" }),
+          choice: z
+            .enum(BASE_CHOICES)
+            .meta({
+              description:
+                "`deep`: every lesson of it. `essential`: its first lessons only, the default. `quick`: one short lesson. `skip`: none of it",
+            }),
+          choices: z
+            .array(z.enum(BASE_CHOICES))
+            .meta({ description: "The choices `setBaseChoices` accepts for it" }),
+          lessons: z
+            .object({ deep: lessonsSchema, essential: lessonsSchema, quick: lessonsSchema })
+            .meta({ description: "How many lessons each way of studying it holds" }),
+          name: z.string(),
+          neededFor: z
+            .array(z.string())
+            .meta({ description: "What's built on it and worth more, the most valuable first" }),
+          skillId: uuidSchema(),
+          studied: z
+            .boolean()
+            .meta({ description: "Its first lessons are studied and none of it is left to do" }),
+        })
+        .meta({ id: "PathBase" }),
+    ),
+    knownCount: countSchema.meta({ description: "Bases a test or a placement found known" }),
+  })
+  .meta({ id: "PathBases" });
+
+const examDateSchema = z
+  .object({
+    date: z.iso.date().nullable().meta({ description: "Null while it isn't known" }),
+    earlierNotice: z
+      .boolean()
+      .meta({
+        description:
+          "The exam's notice is an earlier edition's, so the plan follows that edition's subjects",
+      }),
+    estimated: z
+      .boolean()
+      .meta({ description: "The date is the exam's likely day, not a confirmed one" }),
+    namedMonth: z
+      .boolean()
+      .meta({
+        description: "The date is the first day of a month the learner named, for that month",
+      }),
+    noSitting: noSittingSchema,
+    noticeDay: noticeDaySchema,
+  })
+  .meta({ id: "PathExamDate" });
+
+/** What the plan shows once it's a path: these fields replace `PlanView`'s of the same subject. */
+export const planPathFieldsSchema = z.object({
+  bases: basesSchema.nullable(),
+  challengesLeft: countSchema.meta({
+    description: "Challenges the goal still needs won once every lesson is done",
+  }),
+  currentPhase: countSchema
+    .nullable()
+    .meta({ description: "The `index` of the phase that holds what comes next" }),
+  examDate: examDateSchema.nullable().meta({ description: "Null for a goal that isn't an exam" }),
+  keepsStudying: z
+    .boolean()
+    .meta({ description: "The learner chose to go on with the plan after the exam" }),
+  next: nextLevelOfferSchema
+    .nullable()
+    .meta({ description: "Where a finished goal can go on; null until it's finished" }),
+  numbers: z
+    .object({
+      known: countSchema.meta({ description: "Lessons a test or a placement found known" }),
+      studied: countSchema,
+      total: countSchema.meta({ description: "Every lesson in the plan, the known ones included" }),
+    })
+    .meta({ description: "The plan's lessons", id: "PathNumbers" }),
+  pendingRedos: z
+    .array(z.object({ id: uuidSchema(), lessonId: uuidSchema(), lessonTitle: z.string() }))
+    .meta({ description: "Finished lessons the learner asked to study again" }),
+  phases: z.array(phaseSchema),
+  state: z.enum(["finished", "paused"]).nullable(),
+});
+
+export type PlanPathFields = z.infer<typeof planPathFieldsSchema>;
+
+/** `PlanView` as a path, without what placed work on days or measured time. */
+export type PlanPathView = Omit<
+  PlanView,
+  | "end"
+  | "estimate"
+  | "extraOffer"
+  | "feasibility"
+  | "fitOffer"
+  | "fundedMocks"
+  | "schedule"
+  | "shortPlan"
+  | "status"
+  | "suggestedTime"
+  | "week"
+  | "weekTime"
+  | keyof PlanPathFields
+> &
+  PlanPathFields;

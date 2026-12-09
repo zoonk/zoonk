@@ -234,6 +234,10 @@ export function BeatScreen({
       return <CertificateScreen arrives={arrives} facts={beat.certificate} />;
     case "chapter":
       return <ChapterScreen arrives={arrives} beat={beat} goalId={facts.goalId} />;
+    case "week":
+    case "setDone":
+    case "nextLevel":
+      return null;
     default:
       return beat satisfies never;
   }
