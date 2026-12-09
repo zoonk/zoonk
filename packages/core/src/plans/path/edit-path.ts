@@ -222,9 +222,22 @@ export async function changeGoalPath({
   return withPlanRetry(async () => {
     const owned = await findOwnedPlan({ goalId, timeZone: input.timeZone });
 
-    return owned.status === "ready"
-      ? applyPathEdit({ context: owned.context, onLessonStates, operations: input.operations })
-      : owned;
+    if (owned.status !== "ready") {
+      return owned;
+    }
+
+    const result = await applyPathEdit({
+      context: owned.context,
+      onLessonStates,
+      operations: input.operations,
+    });
+
+    // The screen asked from a read the plan no longer matches, such as one another app's write left cached.
+    if (result.status === "invalid") {
+      revalidatePlanTags(owned.context.goal.userId);
+    }
+
+    return result;
   });
 }
 
