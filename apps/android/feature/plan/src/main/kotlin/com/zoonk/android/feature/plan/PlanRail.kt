@@ -111,17 +111,17 @@ internal fun Modifier.railLine(state: RailState?): Modifier {
 @Composable
 internal fun railNode(): Dp = NODE * glyphScale()
 
-/** Main's `PhaseNode`: a blue check once done, a blue ring while the learner is in it, a gray ring after. */
+/** Main's `PhaseNode`: a phase's [PhaseProgress], a blue check once finished, a blue ring once started, a gray ring before. */
 @Composable
-internal fun PhaseNode(state: PathPhase.State) {
+internal fun PhaseNode(progress: PhaseProgress) {
     val node = railNode()
     val walked = MaterialTheme.colorScheme.tertiary
     val ahead = MaterialTheme.colorScheme.surfaceContainerHighest
     val ground = MaterialTheme.colorScheme.background
 
     Box(Modifier.size(markSize()), contentAlignment = Alignment.Center) {
-        when (state) {
-            PathPhase.State.DONE -> {
+        when (progress) {
+            PhaseProgress.Finished -> {
                 Canvas(Modifier.size(node)) { drawCircle(walked) }
                 Icon(
                     painterResource(R.drawable.ic_check),
@@ -132,7 +132,7 @@ internal fun PhaseNode(state: PathPhase.State) {
             }
 
             else -> {
-                val ring = if (state == PathPhase.State.CURRENT) walked else ahead
+                val ring = if (progress == PhaseProgress.Started) walked else ahead
                 Canvas(Modifier.size(node * RING_SHARE)) {
                     val stroke = RING_STROKE.toPx() * (size.minDimension / (NODE * RING_SHARE).toPx())
                     drawCircle(ground)

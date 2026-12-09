@@ -185,6 +185,7 @@
   "plan_goal_limit_reached": "b59deff5fb4667f03cb66b0de6248f7f6309928b260d9be765c4655fde15aaec",
   "plan_going_deeper": "96976af3c3af0fdc25023e378a1df3248578b96103ea989f28ac4bd942c973bb",
   "plan_how_calculated": "480191a85405387c4e4d90b52254aa56c6ff1e5494c502a3a6fd7dfde8ed3a6b",
+  "plan_in_progress_suffix": "5647cbf34b1f75941e73c9d74d467a3b924c4fe49391499ab65d7d659e736a31",
   "plan_keep_studying": "66727ed373fc280dc4eb251a8ed91daf2438508e830eb119688c0c944f8e5668",
   "plan_lesson_count": "d7a5aec9a77ba451c6d7d508ab62639707d36149c51a7d126e4aae4db7ba9bef",
   "plan_lessons": "6ef49858993c5f41b3fdbc11939708da5bf54da417c074a11cd894d644b4c969",
@@ -398,6 +399,8 @@
     <string name="plan_readout_done">%1$s concluído</string>
     <string name="plan_you_are_here_suffix">, você está aqui</string>
     <string name="plan_done_suffix">, concluído</string>
+    <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
+    <string name="plan_in_progress_suffix">, em andamento</string>
     <string name="plan_up_next_suffix">, próxima fase</string>
     <string name="plan_phase_number">Fase %1$d</string>
     <string name="plan_phase_foundations">Fundamentos</string>

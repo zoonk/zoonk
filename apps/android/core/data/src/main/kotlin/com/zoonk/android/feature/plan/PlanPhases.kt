@@ -20,6 +20,18 @@ fun PathPhase.doneShare(): Float =
         else -> 0f
     }
 
+/** A phase's mark: its own progress, so one the learner started stays marked after the plan's place moves on. */
+enum class PhaseProgress { NotStarted, Started, Finished }
+
+/** Finished once done; started while it's the learner's place or once a lesson in it is done; not started otherwise. */
+val PathPhase.progress: PhaseProgress
+    get() =
+        when {
+            state == PathPhase.State.DONE -> PhaseProgress.Finished
+            state == PathPhase.State.CURRENT || lessonsDone > 0 -> PhaseProgress.Started
+            else -> PhaseProgress.NotStarted
+        }
+
 fun findOpenPhase(phases: List<PathPhase>): Long? =
     (
         phases.firstOrNull { phase -> phase.chapters.any { it.state == PathChapter.State.CURRENT } }
