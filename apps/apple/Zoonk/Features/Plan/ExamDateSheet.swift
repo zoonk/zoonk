@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Main's `ExamDateSheet`: the exam's day and its Save. A month the learner named stays a month
-/// until they pick its day, so the picker starts on no day they chose. The Plan's top and Adjust
+/// until they pick its day, so the calendar opens on that month with no day picked; with no date it
+/// opens on the offered date's month, or this one. The Plan's top and Adjust
 /// plan each present it from above their panes, so a rotation keeps it on top.
 struct ExamDateSheet: View {
   @Environment(\.dismiss) private var dismiss
@@ -22,20 +23,20 @@ struct ExamDateSheet: View {
     let stored = examDate.date.flatMap(PlanDate.date)
     let day = namedMonth ? nil : stored
     let bounds = Self.bounds(today: plan.today)
-    let shown = picked ?? day ?? Self.clamp(stored ?? bounds.lowerBound, to: bounds)
+    let shown = picked ?? day
+    let offered = examDate.noticeDay.flatMap { PlanDate.date($0.date) }
+    let month = Self.clamp(stored ?? offered ?? bounds.lowerBound, to: bounds)
     let canSave =
-      picked != nil && (namedMonth || PlanDate.isoDate(shown) != examDate.date)
+      picked != nil && (namedMonth || shown.map(PlanDate.isoDate) != examDate.date)
 
     NavigationStack {
       ZoonkList {
         Section {
-          DatePicker(
-            selection: Binding(get: { shown }, set: { picked = $0 }), in: bounds,
-            displayedComponents: .date
-          ) {
-            Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
-          }
-          .datePickerStyle(.graphical)
+          ExamCalendar(
+            selection: Binding(get: { shown }, set: { picked = $0 }), month: month, bounds: bounds
+          )
+          .accessibilityLabel(
+            Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date"))
         } header: {
           if namedMonth, let date = examDate.date {
             Text(
@@ -77,7 +78,12 @@ struct ExamDateSheet: View {
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
       .bottomBar {
-        BusyButton(isBusy: editor.isSaving, action: { save(PlanDate.isoDate(shown)) }) {
+        BusyButton(
+          isBusy: editor.isSaving,
+          action: {
+            if let shown { save(PlanDate.isoDate(shown)) }
+          }
+        ) {
           Text("Save", tableName: "Plan", comment: "Saves the goal's date")
         }
         .buttonStyle(.mainAction)
