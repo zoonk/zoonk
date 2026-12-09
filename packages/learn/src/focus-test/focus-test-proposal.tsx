@@ -2,11 +2,11 @@
 
 import {
   type FocusRow,
-  type FocusTestFocus,
   type FocusTestSubject,
   type FocusTestSummary,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import {
@@ -19,10 +19,15 @@ import {
   OnboardingSubject,
   OnboardingTitle,
 } from "../onboarding/onboarding-frame";
+import { type ChangeEffect } from "../plan-diff/change-names";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { FocusSubjects } from "./focus-test-subjects";
 
-export type Proposal = NonNullable<FocusTestFocus["proposal"]>;
+/** The test's proposal as it arrives, or as the path's answer leaves it. */
+export type Proposal = Pick<PathChangeView, "canApply" | "canUndo" | "id"> & {
+  effect: ChangeEffect | null;
+  quote: string | null;
+};
 export type Decision = "applied" | "declined" | "undone";
 export type ProposalAnswer = { change: Proposal; decision: Decision };
 
@@ -30,7 +35,7 @@ export type ProposalAnswer = { change: Proposal; decision: Decision };
 export type FocusTestPlanActions = {
   changeFocusHref: string;
   /** The change as it stands after the answer; null when it wasn't saved. */
-  decide: (answer: PlanChangeAnswer) => Promise<Proposal | null>;
+  decide: (answer: PlanChangeAnswer) => Promise<PathChangeView | null>;
   /** The test as it stands after the switch; null when it wasn't saved. */
   setSessionQuestions: (sessionQuestions: "on" | "paused") => Promise<FocusTestSummary | null>;
 };

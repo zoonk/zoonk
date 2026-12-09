@@ -18,7 +18,7 @@ import { usePlanScreen } from "./plan-context";
 import { useSkippedLessonsSentences } from "./use-skipped-lessons-sentences";
 import { type SystemChange, useSystemChangeSentence } from "./use-system-change-sentence";
 
-export function TestedOutChangeCard({
+function TestedOutChangeCard({
   change,
   onUndo,
 }: {
@@ -80,7 +80,6 @@ export function PlanTestedOutChange() {
   return (
     <TestedOutChangeCard
       change={change}
-
       key={change.id}
       onUndo={(changeId) => actions.decide({ changeId, status: "undone" })}
     />
