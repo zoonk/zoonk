@@ -3,9 +3,9 @@ import { readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { chromium } from "@playwright/test";
 import { assertBrowserLaunchAllowed } from "../../packages/testing/src/browser-preflight.ts";
 import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
+import { launchCaptureBrowser } from "../verify/screenshot.mts";
 import { signIn } from "../verify/sign-in.mts";
 import { SCHEMES, VIEWPORT_NAMES, pick } from "../verify/viewports.mts";
 import { readBuildInputs } from "./inputs.mts";
@@ -138,7 +138,7 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
       })
     : undefined;
 
-  const browser = await chromium.launch();
+  const browser = await launchCaptureBrowser();
 
   const items = await captureSide({
     baseUrl,

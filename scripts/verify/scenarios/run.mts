@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { type BrowserContext, type Page, chromium } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { getMailboxCaptureUrl, getServiceUrl } from "../../dev/config.mts";
 import { type Capture } from "../alignment-capture.mts";
 import { readAlignment, webCapture } from "../alignment-probe.mts";
@@ -11,7 +11,7 @@ import { alignmentLines, summaryLine } from "../alignment-summary.mts";
 import { WEB_TABLE } from "../alignment-table.mts";
 import { evaluateFile } from "../alignment.mts";
 import { installPageHelpers } from "../page-helpers.mts";
-import { screenshot } from "../screenshot.mts";
+import { launchCaptureBrowser, screenshot } from "../screenshot.mts";
 import { signIn } from "../sign-in.mts";
 import { VIEWPORTS, VIEWPORT_NAMES, type ViewportName } from "../viewports.mts";
 import { localePath, proofIn } from "./configuration.mts";
@@ -163,7 +163,7 @@ async function capture(
   const { locale, size, textScale = 1 } = configuration;
   const label = configurationLabel(configuration);
   const path = localePath(storage.path ?? scenario.from ?? scenario.screen, locale);
-  const browser = await chromium.launch();
+  const browser = await launchCaptureBrowser();
 
   try {
     const context = await browser.newContext({

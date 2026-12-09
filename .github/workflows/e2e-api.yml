@@ -36,7 +36,7 @@ jobs:
     name: e2e (api ${{ matrix.shard }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -53,23 +53,15 @@ jobs:
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
     steps:
-      # Postgres pulls and starts while the code checks out and installs (see `vitest.yml`).
-      - name: Start Postgres
-        run: |
-          {
-            status=0
-            docker run --detach --name db --publish 5432:5432 --tmpfs /var/lib/postgresql \
-              --env POSTGRES_PASSWORD=postgres --env POSTGRES_DB=zoonk_e2e \
-              --env POSTGRES_INITDB_ARGS=--no-sync \
-              postgres:18-alpine -c max_connections=200 \
-              || status=$?
-            echo "$status" > "$RUNNER_TEMP/db.exit"
-          } > "$RUNNER_TEMP/db.log" 2>&1 &
-
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.ref || github.sha }}
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
 
       - name: Compute cache key
         id: cache-keys
