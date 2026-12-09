@@ -179,14 +179,14 @@ test.describe("Today", () => {
     expect(before).toMatchObject({
       inputsKey: null,
       items: expect.arrayContaining([
-        expect.objectContaining({
-          lessonId: lesson.id,
-          scheduledFor: expect.any(Date),
-          status: "skipped",
-        }),
+        expect.objectContaining({ lessonId: lesson.id, status: "skipped" }),
         expect.objectContaining({ status: "skipped", titleSnapshot: withdrawn }),
       ]),
     });
+
+    await expect(
+      prisma.$queryRaw`SELECT 1 FROM plan_items WHERE plan_id = ${plan.id}::uuid AND scheduled_for IS NULL`,
+    ).resolves.toHaveLength(0);
 
     await page.goto("/plan");
 

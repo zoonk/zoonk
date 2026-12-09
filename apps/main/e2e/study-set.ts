@@ -114,14 +114,7 @@ async function writeDatedPlan({
   const lessonsPerChapter = CHAPTERS[0].lessons.length;
 
   const [session] = await Promise.all([
-    studySessionFixture({
-      endedAt: past,
-      goalId,
-      localDate: past,
-      startedAt: past,
-      status: "completed",
-      userId,
-    }),
+    studySessionFixture({ goalId, localDate: past, startedAt: past, userId }),
     prisma.lesson.update({ data: { setAsideAt: past }, where: { id: withdrawn.lessonId } }),
     ...rows.map((row, position) => {
       const skipped = position < 2;
@@ -131,24 +124,29 @@ async function writeDatedPlan({
         minutes: skipped ? 0 : 3,
         planId,
         position,
-        scheduledFor: skipped ? past : utcDay(Math.floor(position / lessonsPerChapter)),
         status: skipped ? "skipped" : "todo",
       });
     }),
-    planItemFixture({
-      kind: "boss",
-      planId,
-      position: rows.length,
-      scheduledFor: utcDay(2),
-      titleSnapshot: "",
-    }),
-    planItemFixture({
-      kind: "review",
-      planId,
-      position: rows.length + 1,
-      scheduledFor: utcDay(3),
-      titleSnapshot: "",
-    }),
+    planItemFixture({ kind: "boss", planId, position: rows.length, titleSnapshot: "" }),
+    planItemFixture({ kind: "review", planId, position: rows.length + 1, titleSnapshot: "" }),
+  ]);
+
+  // The previous release dated every row and closed its days: the client no longer writes either.
+  await Promise.all([
+    prisma.$executeRaw`
+      UPDATE plan_items
+      SET scheduled_for = CASE
+        WHEN position < 2 THEN ${past}::date
+        WHEN position >= ${rows.length} THEN ${utcDay(2)}::date + (position - ${rows.length})
+        ELSE ${utcDay(0)}::date + (position / ${lessonsPerChapter})
+      END
+      WHERE plan_id = ${planId}::uuid
+    `,
+    prisma.$executeRaw`
+      UPDATE study_sessions
+      SET status = 'completed', ended_at = ${past}
+      WHERE id = ${session.id}::uuid
+    `,
   ]);
 
   await studySessionBlockFixture({
