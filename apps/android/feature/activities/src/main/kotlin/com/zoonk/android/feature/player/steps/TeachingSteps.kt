@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -411,7 +412,7 @@ private fun ExampleLine(
         Icon(
             painter = painterResource(if (showsOwn) R.drawable.ic_person else R.drawable.ic_lightbulb),
             contentDescription = stringResource(if (showsOwn) R.string.player_your_example else R.string.player_everyday_example),
-            modifier = Modifier.size(with(LocalDensity.current) { style.lineHeight.toDp() }),
+            modifier = with(LocalDensity.current) { Modifier.height(style.lineHeight.toDp()).width(style.fontSize.toDp()) },
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         RichInlineText(text = text, modifier = Modifier.weight(1f), style = style)

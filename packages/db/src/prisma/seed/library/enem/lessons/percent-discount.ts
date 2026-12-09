@@ -29,13 +29,13 @@ export const percentDiscountLesson: SeedLesson = {
       content: {
         exampleLineSlot: {
           line: t(
-            "When you eat 25% of a pizza, one slice in four is gone and three are still on the table.",
-            "Quando você come 25% de uma pizza, um pedaço em cada quatro se foi e três ainda estão na mesa.",
+            "Cut a pizza into four equal slices and eat one: 25% is gone, and the other 75% is still on the table.",
+            "Corte uma pizza em quatro pedaços iguais e coma um: 25% se foram, e os outros 75% continuam na mesa.",
           ),
         },
         text: t(
-          "25% off doesn't mean you pay 25%. It means you **don't** pay 25%. You pay the rest: 100% − 25% = **75%**.\n\nSo go straight to what you pay: 75% of 80 = 0.75 × 80 = **R$ 60**.",
-          "25% de desconto não quer dizer que você paga 25%. Quer dizer que você **não** paga 25%. Você paga o resto: 100% − 25% = **75%**.\n\nEntão vá direto ao que você paga: 75% de 80 = 0,75 × 80 = **R$ 60**.",
+          "25% off doesn't mean you pay 25%. It means you **don't** pay 25%. You pay the rest: 100% − 25% = **75%**.\n\nSo multiply the price by 0.75: R$ 80 × 0.75 = **R$ 60**.",
+          "25% de desconto não quer dizer que você paga 25%. Quer dizer que você **não** paga 25%. Você paga o resto: 100% − 25% = **75%**.\n\nEntão multiplique o preço por 0,75: R$ 80 × 0,75 = **R$ 60**.",
         ),
         title: t("A discount is part of the price", "O desconto é uma parte do preço"),
       },

@@ -43,10 +43,12 @@ struct LessonExampleLine: View {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
         Image(systemName: showsOwn ? "person" : "lightbulb")
           .foregroundStyle(.mutedForeground)
+          .frame(minWidth: 16)
         LessonRichText(line)
       }
       .typeStyle(.lessonContext)
-      .padding(.leading, 12)
+      .foregroundStyle(Color(.foreground))
+      .padding(.leading, 18)
       .overlay(alignment: .leading) {
         Rectangle().fill(.border).frame(width: 2)
       }

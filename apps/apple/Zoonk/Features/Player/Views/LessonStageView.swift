@@ -214,12 +214,12 @@ struct LessonStageView: View {
                   if offersHelp {
                     LessonScreenHelp(store: store)
                   }
+
+                  if spread == nil {
+                    LessonStepNotes(step: step, store: store, isChecked: isChecked)
+                  }
                 }
                 .id(Self.turnId)
-
-                if spread == nil {
-                  LessonStepNotes(step: step, store: store, isChecked: isChecked)
-                }
               }
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,

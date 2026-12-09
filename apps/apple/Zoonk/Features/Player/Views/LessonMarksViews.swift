@@ -25,6 +25,7 @@ struct LessonScreenText: View {
           .besideCornerIcon(cornerIcon)
       }
     }
+    .foregroundStyle(Color(.foreground))
   }
 
   @ViewBuilder
