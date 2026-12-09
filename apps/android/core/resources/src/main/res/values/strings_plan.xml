@@ -539,7 +539,6 @@
     <string name="plan_change_official_date">The official exam date is %1$s.</string>
     <string name="plan_change_estimate_updated">Your plan changed to match the time your lessons take.</string>
     <string name="plan_change_from_test">Your test answers changed your plan.</string>
-    <string name="plan_end_none_set">None set</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time doesn't reach it. -->
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as "Not in your plan · you took this subject out". -->
     <string name="plan_outside_others_first">Not in your plan · other topics come first</string>
@@ -551,7 +550,6 @@
     <string name="plan_outside_skipped_base">Skipped · your choice</string>
     <!-- [topic-status] The plan's syllabus marks a topic whose lessons are not ready. -->
     <string name="plan_outside_not_ready">Not ready yet</string>
-    <string name="plan_written_below_minimum">Likely below the minimum to pass</string>
     <string name="plan_written_asks_for">%1$s needs %2$s points, whatever your other scores.</string>
     <string name="plan_written_asks_for_share">%1$s needs %2$s of its points, whatever your other scores.</string>
     <string name="plan_written_not_measured">%1$s isn\'t measured yet.</string>
