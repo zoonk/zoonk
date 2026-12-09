@@ -30,7 +30,7 @@ export function UnderstoodWords({
 
   const charactersLeft = useCharactersLeft<HTMLTextAreaElement>(
     { "aria-describedby": hintId, maxLength: MAX_GOAL_PROMPT_LENGTH, value },
-    { blockEnd: "0.25rem", inlineEnd: "1rem", lines: "many" },
+    { blockEnd: "0rem", inlineEnd: "0rem", lines: "many" },
   );
 
   if (!rewriting) {

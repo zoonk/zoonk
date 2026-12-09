@@ -161,8 +161,8 @@ export function GoalFieldText({
   const kept = useKeptTyping(props);
 
   const charactersLeft = useCharactersLeft<HTMLTextAreaElement>(props, {
-    blockEnd: "calc((var(--control-height) - 1rem) / 2)",
-    inlineEnd: "1rem",
+    blockEnd: "calc((var(--control-height) - 1.5rem) / 2)",
+    inlineEnd: "0rem",
     lines: "many",
   });
 

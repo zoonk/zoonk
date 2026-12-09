@@ -38,9 +38,9 @@ type CappedFieldProps<T extends Field> = {
 };
 
 /**
- * The room a field of many lines makes for the count rewraps its words narrower, which would make a
- * long text many lines taller and push what's below it down. So the field keeps the height it had
- * when the count came, and its words scroll inside it, until the count goes again.
+ * The row a field of many lines makes for the count would make it taller and push what's below it
+ * down. So the field keeps the height it had when the count came, and its words scroll up inside it
+ * by that row, until the count goes again.
  */
 function heldHeightAfter({
   field,
@@ -64,6 +64,30 @@ function heldHeightAfter({
 
 function describedBy(own: string | undefined, count: string | false): string | undefined {
   return [own, count].filter(Boolean).join(" ") || undefined;
+}
+
+const COUNT_ROW = "1.25rem";
+
+function roomFor({
+  blockEnd,
+  inlineEnd,
+  lines,
+}: {
+  blockEnd: string;
+  inlineEnd: string;
+  lines: "many" | "one";
+}): string {
+  return lines === "many"
+    ? `calc(${blockEnd} + ${COUNT_ROW})`
+    : `calc(${inlineEnd} + ${DIGITS_WIDTH})`;
+}
+
+function roomClass({ lines, shown }: { lines: "many" | "one"; shown: boolean }) {
+  if (lines === "one") {
+    return "pe-(--characters-left-room)";
+  }
+
+  return shown ? "pb-(--characters-left-room)" : undefined;
 }
 
 function placementFor({ blockEnd, lines }: { blockEnd: string; lines: "many" | "one" }) {
@@ -91,10 +115,11 @@ function typedLength({
 /**
  * A capped field shows how many characters are left once they run low, inside its own box at the
  * end, so what the learner keeps typing isn't dropped without them seeing why. A one-line field
- * always keeps room for the number, since its words scroll; a field of many lines makes room only
- * while it shows, so its words don't lose width the rest of the time. Nothing outside the field
- * moves either way. Spread `field` on the field, after its own props, and render `hint` right after
- * it.
+ * always keeps room for the number at its end, since its words scroll. A field of many lines gives
+ * the number a small row under its last line only while it shows, so its words keep their width and
+ * never rewrap. Nothing outside the field moves either way. `blockEnd` and `inlineEnd` are the
+ * field's own bottom and end padding, where its words end. Spread `field` on the field, after its
+ * own props, and render `hint` right after it.
  */
 export function useCharactersLeft<T extends Field>(
   props: CappedFieldProps<T>,
@@ -123,7 +148,6 @@ export function useCharactersLeft<T extends Field>(
   });
 
   const described = left !== null && words !== null;
-  const keepsRoom = lines === "one" || left !== null;
 
   const field = {
     "aria-describedby": describedBy(props["aria-describedby"], described && descriptionId),
@@ -148,7 +172,7 @@ export function useCharactersLeft<T extends Field>(
     },
     style: {
       ...style,
-      "--characters-left-room": `calc(${inlineEnd} + ${DIGITS_WIDTH})`,
+      "--characters-left-room": roomFor({ blockEnd, inlineEnd, lines }),
       anchorName: anchor,
       ...(left !== null && heldHeight !== null && { maxHeight: heldHeight }),
     },
@@ -157,9 +181,9 @@ export function useCharactersLeft<T extends Field>(
   const placement = placementFor({ blockEnd, lines });
 
   return {
-    // Last in the field's classes, so it makes room over the field's own end padding while a
-    // caller's wider padding at a breakpoint still wins and holds the number.
-    className: keepsRoom ? "pe-(--characters-left-room)" : undefined,
+    // Last in the field's classes, so it makes room over the field's own padding while a caller's
+    // wider padding at a breakpoint still wins and holds the number.
+    className: roomClass({ lines, shown: left !== null }),
     field,
     hint: (
       <>
