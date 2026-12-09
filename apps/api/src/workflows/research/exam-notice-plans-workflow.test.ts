@@ -97,6 +97,7 @@ describe(examNoticePlansWorkflow, () => {
 
     expect(updated.graph).toMatchObject({ skills });
     expect(reused.graph).toMatchObject({ skills });
+
     expect(changes).toMatchObject([
       { payload: { pathEffect: { topics: expect.arrayContaining(["Strategy"]) } } },
     ]);
