@@ -360,6 +360,9 @@ private fun EndGlyph(
     }
 }
 
+/** A [ListRow] `headlineBasis` that keeps the title whole on its line, moving the value under it when both don't fit. */
+val WHOLE_HEADLINE = Dp.Infinity
+
 /** Where a row's words start, past its mark, for what opens under a row to line up with them. */
 @Composable
 fun listRowWordsStart(): Dp = LIST_ITEM_INSET + markSize() + LEADING_GAP

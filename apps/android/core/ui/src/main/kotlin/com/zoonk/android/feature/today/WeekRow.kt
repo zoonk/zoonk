@@ -20,8 +20,12 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.WHOLE_HEADLINE
 
-/** The week as one row: how many days the learner studied and the seven rings, today's with a dot under it. */
+/**
+ * The week as one row: how many days the learner studied, on one line, and the seven rings, today's with a dot under it,
+ * moving under the words where both don't fit.
+ */
 @Composable
 fun WeekRow(
     week: StudiedWeek,
@@ -33,6 +37,7 @@ fun WeekRow(
         modifier = modifier,
         onClick = onClick,
         leading = { PlaceMark(R.drawable.ic_event_available) },
+        headlineBasis = WHOLE_HEADLINE,
         meta = {
             Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 week.days.forEach { day ->
