@@ -211,7 +211,10 @@ describe("Scoped mistake practice", () => {
     await expect(finishMistakePractice(finish)).resolves.toMatchObject({
       result: {
         story: {
-          beats: [{ brainPower: 6, correct: 2, kind: "done", mistakesFixed: 0, total: 2 }],
+          beats: [
+            { brainPower: 6, correct: 2, kind: "done", mistakesFixed: 0, total: 2 },
+            { kind: "week", reminder: null },
+          ],
           completionId: block.id,
         },
       },

@@ -13,6 +13,7 @@ import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { trackSessionStarted } from "../sessions/_utils/session-events";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
+import { loadNewDayMissions } from "./_utils/day-record";
 import { buildGoalNext, loadGoalNext } from "./_utils/load-goal-next";
 import { type SetFacts, loadSetFacts } from "./_utils/set-facts";
 import {
@@ -270,6 +271,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   const start: StopStart = {
     afterWriting,
     goal,
+    missions: await loadNewDayMissions({ facts, goal, now }),
     now,
     plan: plan !== "resume" && plan.status === "ready" ? plan : null,
     projected: facts.oldLayout ? facts.items : null,

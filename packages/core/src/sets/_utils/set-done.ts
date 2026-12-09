@@ -1,6 +1,6 @@
 import "server-only";
 import { type GoalKind, type GoalSetStop, prisma } from "@zoonk/db";
-import { type CompletionStory, type StoryBeat } from "../../sessions/completion-story-contract";
+import { type StoryBeat } from "../../sessions/completion-story-contract";
 import { type StopKind } from "../set-contract";
 import { type SetClient } from "./set-facts";
 
@@ -72,51 +72,4 @@ export async function loadSetDoneBeat({
     ),
     title: set.title,
   };
-}
-
-/**
- * The finished-set beat for the block whose finish ended its set: the stop that was settled last.
- * Null for any other block, so only one completion plays the set's end.
- */
-export async function loadBlockSetDone(blockId: string): Promise<SetDoneBeat | null> {
-  const stop = await prisma.goalSetStop.findUnique({
-    select: {
-      finishedAt: true,
-      position: true,
-      set: {
-        select: {
-          finishedAt: true,
-          id: true,
-          stops: { select: { finishedAt: true, position: true } },
-        },
-      },
-    },
-    where: { blockId },
-  });
-
-  if (!stop?.finishedAt || !stop.set.finishedAt) {
-    return null;
-  }
-
-  const last = stop.set.stops.toSorted(
-    (a, b) =>
-      (b.finishedAt?.getTime() ?? 0) - (a.finishedAt?.getTime() ?? 0) || b.position - a.position,
-  )[0];
-
-  return last?.position === stop.position ? loadSetDoneBeat({ setId: stop.set.id }) : null;
-}
-
-/** A story's beats with the finished set's after them, where the task that just ended closed one. */
-export async function withSetDone({
-  blockId,
-  story,
-}: {
-  blockId: string;
-  story: CompletionStory;
-}): Promise<CompletionStory> {
-  const beat = await loadBlockSetDone(blockId);
-
-  return beat
-    ? { ...story, beats: [...story.beats.filter((shown) => shown.kind !== "setDone"), beat] }
-    : story;
 }

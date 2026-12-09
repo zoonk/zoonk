@@ -11,6 +11,7 @@ import {
   type StudySessionRow,
 } from "../../sessions/_utils/study-session-access";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { type MissionDocument } from "../../sessions/missions/catalog";
 import { appendBlock, ensureDayRecord } from "./day-record";
 import { ensureOpenSet } from "./open-set";
 import { type SetFacts, loadSetFacts } from "./set-facts";
@@ -22,6 +23,8 @@ type ReadyPlan = Extract<StopBlockPlan, { status: "ready" }>;
 export type StopStart = {
   afterWriting: boolean;
   goal: Goal;
+  /** The day's missions, picked before the transaction when the day has no record yet. */
+  missions: MissionDocument | null;
   now: Date;
   /** The block to start with, built before the transaction; null to go on with the stop's own. */
   plan: ReadyPlan | null;
@@ -144,7 +147,12 @@ async function createBlock(
   tx: TransactionClient,
   { facts, plan, start }: { facts: SetFacts; plan: ReadyPlan; start: StopStart },
 ) {
-  const day = await ensureDayRecord(tx, { goal: start.goal, today: facts.today });
+  const day = await ensureDayRecord(tx, {
+    goal: start.goal,
+    missions: start.missions,
+    today: facts.today,
+  });
+
   const record = await appendBlock(tx, { block: plan.block, record: day });
   const blockId = record.blocks.at(-1)?.id ?? "";
 
@@ -198,14 +206,14 @@ export async function startDailyReview(
   tx: TransactionClient,
   start: StopStart,
 ): Promise<StopStartOutcome> {
-  const { goal, now, plan, projected, timeZone } = start;
+  const { goal, missions, now, plan, projected, timeZone } = start;
   const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
 
   if (!facts) {
     return { status: "changed" };
   }
 
-  const day = await ensureDayRecord(tx, { goal, today: facts.today });
+  const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
 
   if (day.reviewClaimedAt) {
     const block = day.blocks.find((row) => readBlockPayload(row).daily);

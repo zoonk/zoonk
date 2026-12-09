@@ -20,6 +20,7 @@ import {
 } from "../../sessions/_utils/plan-items";
 import { trackBlockCompleted } from "../../sessions/_utils/session-events";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
+import { keepLessonFinishFacts } from "../../sets/_utils/finish-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { upsertDailyProgress } from "../../stats/daily-progress";
 import { finishLearningEvent } from "../../stats/record-learning-event";
@@ -256,6 +257,14 @@ export async function finishLessonRun({
       goalId: block?.session.goalId ?? null,
       planItemIds,
       runId: run.id,
+      userId,
+    });
+
+    await keepLessonFinishFacts(tx, {
+      blockId: blockDone ? block.id : null,
+      lessonId,
+      runId: run.id,
+      since: completedAt,
       userId,
     });
 

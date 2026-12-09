@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { loadFinishFacts } from "../../sets/_utils/finish-facts";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import {
@@ -185,14 +186,21 @@ export async function settleLockedQuestionBlock(
     return { status: "blockFinished" };
   }
 
-  await oweDaySettlement(tx, { block, source, timeZone, userId });
-
   const planItem = await settleQuestionPlanItem(tx, {
     block,
     checkpoint,
     localDate: session.localDate,
     now: lock.completedAt,
     planItemId: payload.planItemId,
+    userId,
+  });
+
+  // After the plan item, so a set this block finishes opens the next one from the path as it is now.
+  await oweDaySettlement(tx, { block, source, timeZone, userId });
+
+  const finishFacts = await loadFinishFacts(tx, {
+    blockId: block.id,
+    since: lock.completedAt,
     userId,
   });
 
@@ -272,6 +280,7 @@ export async function settleLockedQuestionBlock(
       brainPower: progress.brainPower,
       certificateCodes: planItem?.certificateCodes ?? [],
       energy: progress.energy,
+      ...finishFacts,
       glasses,
       opening,
     },

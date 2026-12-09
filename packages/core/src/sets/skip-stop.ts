@@ -6,8 +6,10 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { type PathItem } from "../plans/path/path-items";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
+import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload } from "../sessions/block-payload";
-import { ensureDayRecord } from "./_utils/day-record";
+import { type MissionDocument } from "../sessions/missions/catalog";
+import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
 import { loadGoalNext } from "./_utils/load-goal-next";
 import { ensureOpenSet } from "./_utils/open-set";
 import { loadSetDoneBeat } from "./_utils/set-done";
@@ -20,6 +22,8 @@ import { type SkipStopInput, type SkipStopResult } from "./stop-action-contract"
 type Skip = {
   goal: Goal;
   input: SkipStopInput;
+  /** The day's missions, picked before the transaction when the day has no record yet. */
+  missions: MissionDocument | null;
   now: Date;
   /** The path read before the transaction, for a plan still laid out on dates; null otherwise. */
   projected: readonly PathItem[] | null;
@@ -54,7 +58,7 @@ async function skipBlock(tx: TransactionClient, { blockId, now }: { blockId: str
 /** Skipping the day's Review claims it, so it's gone for the day and leaves nothing behind. */
 async function skipReview(
   tx: TransactionClient,
-  { goal, input, now, projected }: Skip,
+  { goal, input, missions, now, projected }: Skip,
 ): Promise<SkipOutcome> {
   const { timeZone } = input;
   const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
@@ -63,7 +67,7 @@ async function skipReview(
     return { status: "changed" };
   }
 
-  const day = await ensureDayRecord(tx, { goal, today: facts.today });
+  const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
   const block = day.blocks.find((row) => readBlockPayload(row).daily);
 
   if (block?.status === "completed") {
@@ -136,7 +140,14 @@ async function skipOwnedStop({
   }
 
   const target = findStopTarget({ facts, setId: input.setId, stopKey: input.stopKey });
-  const skip: Skip = { goal, input, now, projected: facts.oldLayout ? facts.items : null };
+
+  const skip: Skip = {
+    goal,
+    input,
+    missions: target.kind === "review" ? await loadNewDayMissions({ facts, goal, now }) : null,
+    now,
+    projected: facts.oldLayout ? facts.items : null,
+  };
 
   const outcome: SkipOutcome =
     target.kind === "changed"
@@ -163,12 +174,14 @@ async function skipOwnedStop({
 
   const beat = outcome.setId ? await loadSetDoneBeat({ setId: outcome.setId }) : null;
 
-  return {
-    next,
-    status: "skipped",
-    story:
-      beat && outcome.setId ? { beats: [beat], completionId: outcome.setId, version: 1 } : null,
-  };
+  if (!beat) {
+    return { next, status: "skipped", story: null };
+  }
+
+  const { id: _id, kind: _kind, ...finishedSet } = beat;
+  const offer = next.status === "finished" ? next.offer : null;
+
+  return { next, status: "skipped", story: buildSkipStory({ finishedSet, offer }) };
 }
 
 /**

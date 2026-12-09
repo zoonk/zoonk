@@ -247,3 +247,72 @@ describe("a lesson withdrawn after its set opened", () => {
     });
   });
 });
+
+describe("a finish that leaves a goal with nothing to study or to win", () => {
+  it("keeps the finished goal with the finished set for its story, and reads the goal as finished", async () => {
+    setClock();
+
+    const { chapters, goal, lessons, plan } = await setGoalFixture({
+      chapters: [{ lessons: 1, title: "One" }],
+    });
+
+    await prisma.planItem.updateMany({
+      data: { status: "done" },
+      where: { kind: "boss", planId: plan.id },
+    });
+
+    const stopKey = `lesson:${lessons[0]?.id}`;
+    const { next, opening } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+
+    await playLesson({ lessonId: lessons[0]?.id ?? "", steps: chapters[0]?.rows[0]?.steps ?? [] });
+
+    const block = await prisma.studySessionBlock.findUniqueOrThrow({
+      where: { id: opening.kind === "lesson" ? opening.blockId : "" },
+    });
+
+    expect(block.payload).toMatchObject({
+      storyFacts: {
+        finishedGoalId: goal.id,
+        finishedSet: { lessonsDone: 1, nextKind: null, setId: next.set.id },
+      },
+    });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
+      next: { status: "finished" },
+    });
+  });
+});
+
+describe("a day's record", () => {
+  it("is made with the day's missions by the first start, and a lesson finished the next day counts for that day", async () => {
+    setClock();
+    const { chapters, goal, lessons } = await setGoalFixture();
+    const stopKey = `lesson:${lessons[0]?.id}`;
+    const { opening } = await startedStop({ goalId: goal.id, setId: null, stopKey });
+    const tomorrow = new Date(SET_TODAY.getTime() + 24 * 60 * 60 * 1000);
+
+    const first = await prisma.studySession.findUniqueOrThrow({
+      where: { id: opening.kind === "lesson" ? opening.sessionId : "" },
+    });
+
+    expect(first.localDate).toStrictEqual(SET_TODAY);
+    expect(first.missions).toMatchObject({ source: "path", version: 1 });
+
+    vi.setSystemTime(new Date(SET_NOW.getTime() + 24 * 60 * 60 * 1000));
+
+    await playLesson({ lessonId: lessons[0]?.id ?? "", steps: chapters[0]?.rows[0]?.steps ?? [] });
+
+    const block = await prisma.studySessionBlock.findUniqueOrThrow({
+      where: { id: opening.kind === "lesson" ? opening.blockId : "" },
+    });
+
+    const records = await prisma.studySession.findMany({
+      orderBy: { localDate: "asc" },
+      where: { goalId: goal.id },
+    });
+
+    expect(block).toMatchObject({ finishedOn: tomorrow, sessionId: first.id, status: "completed" });
+    expect(records.map((record) => record.localDate)).toStrictEqual([SET_TODAY, tomorrow]);
+    expect(records[1]?.missions).toMatchObject({ source: "path", version: 1 });
+  });
+});
