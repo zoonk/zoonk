@@ -323,7 +323,7 @@ internal fun ColumnScope.PlanEditorBody(
     ) {
         PlanAimChoices(page, edits)
         PlanLanguageFocus(page, edits)
-        PlanExamSettings(page, edits, drafts, Modifier.section(PlanSection.Date), Modifier.section(PlanSection.Choices))
+        PlanExamSettings(page, edits, drafts) { Modifier.section(it) }
         PlanBases(page, edits, drafts)
         page.variety?.let { variety ->
             VarietyRow(
@@ -554,23 +554,23 @@ internal fun hasPlanChoices(page: PlanEditorState): Boolean =
 
 /**
  * Main's `PlanExam`: an exam's own settings as one list of rows, each opening its own sheet or options: the exam's day,
- * where to focus, its choices, when to practice writing and whether the plan goes on after the exam.
+ * where to focus, its choices, when to practice writing and whether the plan goes on after the exam. [section] marks a
+ * row as the place Adjust plan opens on.
  */
 @Composable
 private fun PlanExamSettings(
     page: PlanEditorState,
     edits: PlanEdits,
     drafts: EditorDrafts,
-    dateModifier: Modifier,
-    choicesModifier: Modifier,
+    section: (PlanSection) -> Modifier,
 ) {
     if (!page.isExam) return
     val rows =
         buildList<@Composable () -> Unit> {
-            if (page.plan.examDate != null) add { PlanExamDate(page, edits, drafts, dateModifier) }
+            if (page.plan.examDate != null) add { PlanExamDate(page, edits, drafts, section(PlanSection.Date)) }
             if (canChooseFocus(page.plan)) add { FocusRow(page, edits) }
             page.plan.examChoices.forEach { choice ->
-                add { key(choice.group) { ExamChoiceRow(choice, edits, drafts, choicesModifier) } }
+                add { key(choice.group) { ExamChoiceRow(choice, edits, drafts, section(PlanSection.Choices)) } }
             }
             if (page.plan.writtenPractice != null) add { PlanWrittenPractice(page, edits) }
             add { KeepStudyingRow(page, edits, Modifier) }
