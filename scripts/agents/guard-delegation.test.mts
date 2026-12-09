@@ -11,6 +11,8 @@ test.each([
   { role: "test", target: { model: "claude-fable-5-2" } },
   { role: "implementation", target: {} },
   { role: "implementation" },
+  { role: "design", task: "Build the sign-in screen" },
+  {},
 ])("blocks %o", (delegation) => {
   expect(blockedReason(delegation)).not.toBeNull();
 });
@@ -21,7 +23,7 @@ test.each([
   { role: "design", target: { model: "gpt-6.2-astra" } },
   { role: "review", target: { model: "claude-fable-5-2" } },
   { role: "general", target: { model: "claude-fable-5-2" } },
-  {},
+  { target: { model: "claude-haiku-5-5" } },
 ])("allows %o", (delegation) => {
   expect(blockedReason(delegation)).toBeNull();
 });
