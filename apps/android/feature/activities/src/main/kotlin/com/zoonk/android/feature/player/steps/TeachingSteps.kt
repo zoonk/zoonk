@@ -21,7 +21,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ButtonDefaults
@@ -120,7 +119,6 @@ import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.format.currentLocale
@@ -819,7 +817,7 @@ private fun AnswerField(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             state = field,
-            inputTransformation = InputTransformation.fitTo(MAX_TYPED_ANSWER_LENGTH),
+            maxLength = MAX_TYPED_ANSWER_LENGTH,
             modifier =
                 if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit),
             readOnly = readOnly,

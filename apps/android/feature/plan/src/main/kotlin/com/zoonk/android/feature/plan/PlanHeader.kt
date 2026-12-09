@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.DropdownMenuItem
@@ -46,7 +45,6 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -149,7 +147,7 @@ internal class GoalRename(
 )
 
 @Composable
-private fun RenameGoalDialog(
+internal fun RenameGoalDialog(
     displayName: String,
     dialog: RenameDialog,
     rename: GoalRename,
@@ -168,7 +166,7 @@ private fun RenameGoalDialog(
                 Text(stringResource(R.string.plan_rename_description))
                 OutlinedTextField(
                     state = nameField,
-                    inputTransformation = InputTransformation.fitTo(MAX_GOAL_NAME_LENGTH),
+                    maxLength = MAX_GOAL_NAME_LENGTH,
                     modifier = Modifier.fillMaxWidth(),
                     label = stringResource(R.string.plan_rename_label),
                     supportingText = if (dialog.failed) ({ Text(stringResource(R.string.plan_save_failed)) }) else null,
@@ -189,7 +187,7 @@ private fun RenameGoalDialog(
 }
 
 /** Core's `MAX_TITLE_LENGTH`, which bounds a goal's name. */
-private const val MAX_GOAL_NAME_LENGTH = 120
+internal const val MAX_GOAL_NAME_LENGTH = 120
 
 @Composable
 private fun PlanItems(

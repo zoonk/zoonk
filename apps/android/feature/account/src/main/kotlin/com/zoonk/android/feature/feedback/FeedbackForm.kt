@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
@@ -61,7 +60,6 @@ import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.flow.first
@@ -99,7 +97,7 @@ fun FeedbackForm(
 
         OutlinedTextField(
             state = form.messageField,
-            inputTransformation = InputTransformation.fitTo(MAX_FEEDBACK_MESSAGE_LENGTH),
+            maxLength = MAX_FEEDBACK_MESSAGE_LENGTH,
             modifier =
                 Modifier
                     .fillMaxWidth()

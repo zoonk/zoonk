@@ -132,6 +132,7 @@ fun GoalBox(
     val words = MaterialTheme.zoonkType.lead.copy(color = colors.onSurface, lineHeight = GOAL_LINE_HEIGHT)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val left = rememberCharactersLeft(state, MAX_GOAL_LENGTH)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalPanel(focused, Modifier.fillMaxWidth()) {
@@ -148,7 +149,7 @@ fun GoalBox(
                                 .semantics {
                                     contentDescription = label
                                     if (isAskingForWords) line?.let { error(it) }
-                                },
+                                }.charactersLeftSemantics(left),
                         readOnly = isSubmitting,
                         textStyle = words,
                         cursorBrush = SolidColor(colors.primary),
@@ -165,7 +166,7 @@ fun GoalBox(
                                         style = words,
                                     )
                                 }
-                                field()
+                                CharactersLeftBeside(left, singleLine = false, lineStyle = words, words = field)
                             }
                         },
                     )
@@ -274,6 +275,7 @@ fun QuestionPanel(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val left = rememberCharactersLeft(state, maxLength)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val inView = remember { BringIntoViewRequester() }
@@ -310,7 +312,8 @@ fun QuestionPanel(
                         .weight(1f)
                         .focusRequester(focus)
                         .submitOnEnter(state, onAsk)
-                        .semantics { contentDescription = label },
+                        .semantics { contentDescription = label }
+                        .charactersLeftSemantics(left),
                 textStyle = words,
                 cursorBrush = SolidColor(colors.primary),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
@@ -320,7 +323,7 @@ fun QuestionPanel(
                 decorator = { field ->
                     Box(Modifier.heightIn(min = SEND_SIZE).padding(vertical = WORDS_PADDING)) {
                         if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = words)
-                        field()
+                        CharactersLeftBeside(left, singleLine = false, lineStyle = words, words = field)
                     }
                 },
             )
