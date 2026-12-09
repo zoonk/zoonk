@@ -1,10 +1,3 @@
-{
-  "caseId": "visual-pt-ligacao-covalente",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 1,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:26b2c1a05d64008dcafd5f0144917dff498eda64709b36cc28fb131773607c14
+size 169

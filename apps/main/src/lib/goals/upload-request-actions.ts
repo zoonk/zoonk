@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { dismissGoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
@@ -11,6 +12,7 @@ export async function dismissUploadRequestAction(goalId: string): Promise<boolea
   const parsed = goalIdSchema.safeParse(goalId);
 
   if (!parsed.success) {
+    logRefusedInput("dismissUploadRequestAction", parsed.error);
     return false;
   }
 

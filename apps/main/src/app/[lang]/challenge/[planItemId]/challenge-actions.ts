@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { type ChallengeDestination } from "@zoonk/core/checkpoints/challenge-contract";
 import { type StartChallengeResult, startChallenge } from "@zoonk/core/checkpoints/start-challenge";
 import { studyBlockStartInputSchema } from "@zoonk/core/sessions/contract";
@@ -26,6 +27,7 @@ export async function startChallengeAction(
   const input = studyBlockStartInputSchema.safeParse({ afterWriting, timeZone });
 
   if (!id.success || !input.success) {
+    logRefusedInput("startChallengeAction", id.error ?? input.error);
     return null;
   }
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { decideCliLogin } from "@zoonk/core/staff/decide-cli-login";
 import { z } from "zod";
 
@@ -9,6 +10,7 @@ export async function decideCliLoginAction(input: z.input<typeof decisionSchema>
   const parsed = decisionSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("decideCliLoginAction", parsed.error);
     return { status: "notFound" } as const;
   }
 

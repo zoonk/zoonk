@@ -283,7 +283,6 @@ private struct GoalSteps: View {
           profile: profile,
           onAnswer: { answer($0, for: shown) },
           onPlacementDone: { try await finishPlacement($0, for: shown) },
-          onStartLesson: { startLesson($0, for: shown) },
           onPickConditions: { conditionPicks = $0 }
         )
       }
@@ -434,21 +433,6 @@ private struct GoalSteps: View {
     cameBack = false
     flow.answer(
       input, for: step, steps: view.steps, waits: view.decidesWhatFollows.contains(step))
-  }
-
-  /// Lesson 1 from an About you screen opens at once; its answer saves on the way, and the
-  /// questions not reached yet are asked when the learner comes back.
-  private func startLesson(_ input: [String: Any]?, for step: Components.Schemas.PathOnboardingStep)
-  {
-    guard let lesson = view.firstLesson else {
-      return
-    }
-
-    if let input {
-      answer(input, for: step)
-    }
-
-    router.open(.lesson(lessonId: lesson.id))
   }
 
   /// The About you screen on show, with what it opens on.
@@ -622,14 +606,13 @@ private struct StepScreen: View {
   let profile: ProfileStepModel?
   let onAnswer: ([String: Any]) -> Void
   let onPlacementDone: (String?) async throws -> Void
-  let onStartLesson: ([String: Any]?) -> Void
   let onPickConditions: ([String]) -> Void
 
   var body: some View {
     if let profile {
       ProfileStep(
-        view: view, question: profile.question, context: profile.context, draft: profile.draft,
-        onAnswer: onAnswer, onStartLesson: onStartLesson, onPickConditions: onPickConditions
+        question: profile.question, context: profile.context, draft: profile.draft,
+        onAnswer: onAnswer, onPickConditions: onPickConditions
       )
       .onboardingColumn()
       .questionShown(step, of: view)

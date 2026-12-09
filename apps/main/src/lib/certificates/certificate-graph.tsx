@@ -1,5 +1,5 @@
+import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
-import { CERTIFICATE_COLORS } from "./certificate-palette";
 import { type CertificateView, type CertificateGraph as Graph } from "./certificate-view";
 
 const ROUTE = {
@@ -67,7 +67,7 @@ export function RouteLabel({ label, spec }: { label: string; spec: RouteSpec }) 
   return (
     <span
       style={{
-        color: CERTIFICATE_COLORS.muted,
+        color: PAPER_COLORS.muted,
         fontFamily: "Geist Mono",
         fontSize: spec.labelSize,
         height: spec.labelHeight,
@@ -94,7 +94,7 @@ function CertificateRoute({ graph, spec }: { graph: RouteGraph; spec: RouteSpec 
         style={{ display: "flex", height: spec.height, position: "relative", width: spec.width }}
       >
         <Dot
-          color={CERTIFICATE_COLORS.success}
+          color={PAPER_COLORS.success}
           height={spec.stroke}
           left={pad - spec.stroke / 2}
           radius={spec.stroke / 2}
@@ -104,7 +104,7 @@ function CertificateRoute({ graph, spec }: { graph: RouteGraph; spec: RouteSpec 
 
         {stations.map((x) => (
           <Dot
-            color={CERTIFICATE_COLORS.success}
+            color={PAPER_COLORS.success}
             height={station * 2}
             key={x}
             left={x - station}
@@ -116,8 +116,8 @@ function CertificateRoute({ graph, spec }: { graph: RouteGraph; spec: RouteSpec 
 
         <div
           style={{
-            background: CERTIFICATE_COLORS.paper,
-            border: `${spec.stroke}px solid ${CERTIFICATE_COLORS.success}`,
+            background: PAPER_COLORS.paper,
+            border: `${spec.stroke}px solid ${PAPER_COLORS.success}`,
             borderRadius: spec.ring + spec.stroke,
             height: (spec.ring + spec.stroke / 2) * 2,
             left: pad - spec.ring - spec.stroke / 2,
@@ -128,7 +128,7 @@ function CertificateRoute({ graph, spec }: { graph: RouteGraph; spec: RouteSpec 
         />
 
         <Dot
-          color={CERTIFICATE_COLORS.success}
+          color={PAPER_COLORS.success}
           height={spec.square * 2}
           left={end - spec.square}
           radius={spec.squareRadius}
@@ -211,8 +211,8 @@ function CertificateLadder({
                   style={{
                     background:
                       bandIndex * 2 + cell < graph.filled
-                        ? CERTIFICATE_COLORS.success
-                        : CERTIFICATE_COLORS.track,
+                        ? PAPER_COLORS.success
+                        : PAPER_COLORS.track,
                     borderRadius: spec.radius * scale,
                     flexGrow: 1,
                     height: spec.cellHeight * scale,
@@ -223,7 +223,7 @@ function CertificateLadder({
 
             <span
               style={{
-                color: reached ? CERTIFICATE_COLORS.ink : CERTIFICATE_COLORS.faint,
+                color: reached ? PAPER_COLORS.ink : PAPER_COLORS.faint,
                 fontFamily: "Geist Mono",
                 fontSize: spec.labelSize * scale,
                 fontWeight: reached ? LADDER_WEIGHTS.reached : LADDER_WEIGHTS.label,

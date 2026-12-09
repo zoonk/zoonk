@@ -23,7 +23,7 @@ import {
   type OnboardingNavigation,
 } from "./onboarding-actions";
 
-type LeaveControl = "close" | "lesson" | "menu";
+type LeaveControl = "close" | "menu";
 
 /**
  * The steps' state with their answers on their way: an answer shows the next screen at once and goes
@@ -35,7 +35,7 @@ export function useAnswerQueue({
   onboarding,
 }: {
   actions: Pick<OnboardingActions, "answer">;
-  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toLesson" | "toToday">;
+  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
   onboarding: PathOnboardingView;
 }) {
   const [state, setState] = useState<FlowState>(() => ({
@@ -47,14 +47,12 @@ export function useAnswerQueue({
 
   const [leaving, setLeaving] = useState<LeaveControl | null>(null);
   const leaveRequested = useRef(false);
-  const leaveTo = useRef<string | null>(null);
 
   // The router can keep this screen hidden for the next visit.
   useLayoutEffect(
     () => () => {
       if (leaveRequested.current) {
         leaveRequested.current = false;
-        leaveTo.current = null;
         setLeaving(null);
       }
     },
@@ -93,7 +91,6 @@ export function useAnswerQueue({
       }
 
       leaveRequested.current = false;
-      leaveTo.current = null;
       setLeaving(null);
 
       if (outcome?.status === "refused") {
@@ -118,9 +115,7 @@ export function useAnswerQueue({
   }, [state.queue, state.view.goal.id]);
 
   const leave = useEffectEvent(() => {
-    if (leaveTo.current) {
-      navigation.toLesson(leaveTo.current);
-    } else if (!goBackToApp()) {
+    if (!goBackToApp()) {
       navigation.toToday();
     }
   });
@@ -182,18 +177,6 @@ export function useAnswerQueue({
       },
     }),
     leaving: leaving !== null,
-    /** Lesson 1 opens from a question once the answers before it are saved, as leaving does. */
-    lessonOpening: {
-      busy: leaving === "lesson",
-      open: (href: string) => {
-        if (leaveRequested.current) {
-          return;
-        }
-
-        leaveTo.current = href;
-        requestLeave("lesson");
-      },
-    },
     retry: () => setState(retryAnswers),
     setState,
     state,

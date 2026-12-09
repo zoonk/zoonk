@@ -134,6 +134,7 @@ function runningSection(lang: Lang): NonNullable<Mock["current"]> {
     deadline: new Date(Date.now() + minutesLeft * 60_000 + 42_000).toISOString(),
     drafts,
     kind: null,
+    pace: null,
     plays: [],
     questionTotal: questions.length,
     questions,

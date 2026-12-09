@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete-library-lesson";
 import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
 import { getLessonPictures } from "@zoonk/core/lesson-player/get-lesson-pictures";
@@ -26,6 +27,7 @@ export async function completeLibraryLessonAction({
   const input = libraryLessonCompletionInputSchema.safeParse(rawInput);
 
   if (!input.success) {
+    logRefusedInput("completeLibraryLessonAction", input.error);
     return { status: "failed" };
   }
 
@@ -53,6 +55,7 @@ export async function getLessonPicturesAction(
   const steps = stepIdsSchema.safeParse(stepIds);
 
   if (!idSchema.safeParse(lessonId).success || !steps.success) {
+    logRefusedInput("getLessonPicturesAction", steps.error);
     return [];
   }
 

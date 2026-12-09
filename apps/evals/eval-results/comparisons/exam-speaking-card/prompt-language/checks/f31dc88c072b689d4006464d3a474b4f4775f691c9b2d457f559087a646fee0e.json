@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-es-dele-a2-photo",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:38097dd5df0524b04e226dcf693fc4165930dcc63181138a93ce23bdb0ed272b
+size 180

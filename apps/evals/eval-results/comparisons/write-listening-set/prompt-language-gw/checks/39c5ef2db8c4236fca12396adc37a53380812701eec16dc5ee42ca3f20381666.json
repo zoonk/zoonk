@@ -1,11 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-ielts-part-1-form-completion",
-  "costUsd": 0,
-  "name": "code checks",
-  "passed": 6,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ad2ac492d1a594b2fce5ab8ffc429e151ca7b07e11763b8e65f29c97e048ea84
+size 200

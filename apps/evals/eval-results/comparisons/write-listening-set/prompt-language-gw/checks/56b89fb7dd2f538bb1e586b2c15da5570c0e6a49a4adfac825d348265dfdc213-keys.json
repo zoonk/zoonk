@@ -1,10 +1,3 @@
-{
-  "caseId": "en-computing-lecture-spoken-notation",
-  "costUsd": 0.018976,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 3
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:2a61684ade6c58440d8a1dad3024ab35aef7f7d3576eb338b98f386e9571fbd9
+size 185

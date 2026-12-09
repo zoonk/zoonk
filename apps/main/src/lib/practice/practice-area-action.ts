@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { addAreaPracticeBlock } from "@zoonk/core/sessions/add-area-practice-block";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { areaPracticeInputSchema } from "@zoonk/core/sessions/contract";
@@ -18,6 +19,7 @@ export async function practiceAreaAction(
   const parsed = areaPracticeInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("practiceAreaAction", parsed.error);
     return { outcome: "failed" };
   }
 

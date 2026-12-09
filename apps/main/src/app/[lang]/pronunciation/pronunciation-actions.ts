@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { finishPronunciationRound } from "@zoonk/core/language/pronunciation/finish-pronunciation-round";
 import { pronunciationRoundInputSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { safeAsync } from "@zoonk/utils/error";
@@ -12,6 +13,7 @@ export async function finishPronunciationRoundAction(
   const parsed = pronunciationRoundInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("finishPronunciationRoundAction", parsed.error);
     return null;
   }
 

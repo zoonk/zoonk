@@ -45,8 +45,6 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
     lead: t(
       "Tell us your goal. We put everything it takes in order and give you a few short lessons at a time. Study as much or as little as you like.",
     ),
-    pain: t("I make a study plan on Sunday. By Wednesday it's dead."),
-    promise: t("A study plan that goes at your pace."),
     questions: [
       {
         answer: t(

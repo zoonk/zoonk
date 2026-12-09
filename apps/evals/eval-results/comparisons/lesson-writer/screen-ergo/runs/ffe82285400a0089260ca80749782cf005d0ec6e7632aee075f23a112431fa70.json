@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-patrimonio-liquido-dense-brief",
-  "challenger": {
-    "costUsd": 0.050211,
-    "durationMs": 25592.204999999958,
-    "hash": "420b336ef24b654d019e2a93f51a4c399d499ffa2d6404afe544490f276bf6f4",
-    "systemPromptHash": "c4423f8aaaad6ae221b959e16cc64d5c39658d6734fd33e64c5ccb5f797de594",
-    "userPromptHash": "b22d41bc2eae8dc6da183f00722bc375c8f62f1c6228bff19cc6e4273225702b"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ca20e100440b3b06e73984386b420db267d3554d09c999f854dcb01a8e773048
+size 450

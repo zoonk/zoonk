@@ -53,8 +53,6 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
     lead: t(
       "Each lesson takes a few minutes and gives you something to do on every screen, with each answer checked as you go.",
     ),
-    pain: t("I don't have an hour to study."),
-    promise: t("Short lessons, a few minutes each."),
     questions: [
       {
         answer: t("A few minutes. Your plan shows the minutes for each one."),

@@ -1,6 +1,6 @@
 import { getCourseExamDaysByRoute } from "@zoonk/core/catalog/course-exam-days-by-route";
 import { addIsoDays, daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { logError } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
 import { lang } from "next/root-params";
@@ -64,8 +64,11 @@ async function getExampleExamDay(exam: DatedExamExample): Promise<Date> {
 
 export type ExampleExamDate = { daysLeft: number; isoDate: string };
 
-export async function getExampleExamDate(): Promise<ExampleExamDate | null> {
-  const { exam } = await getExampleSet();
+/** Takes the locale, so the home share card, which can't read root params, uses it too. */
+export async function getLocaleExampleExamDate(
+  locale: SupportedLocale,
+): Promise<ExampleExamDate | null> {
+  const { exam } = getLocaleExampleSet(locale);
 
   if (!("sittings" in exam)) {
     return null;
@@ -76,4 +79,8 @@ export async function getExampleExamDate(): Promise<ExampleExamDate | null> {
   const isoDate = examDay.toISOString().slice(0, "YYYY-MM-DD".length);
 
   return { daysLeft: daysBetweenIsoDays({ from: today, to: isoDate }), isoDate };
+}
+
+export async function getExampleExamDate(): Promise<ExampleExamDate | null> {
+  return getLocaleExampleExamDate(getSupportedLocaleFromLanguage(await lang()));
 }

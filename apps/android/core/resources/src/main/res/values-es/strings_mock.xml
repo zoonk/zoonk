@@ -46,6 +46,8 @@
   "mock_not_sure": "508172793bc275b8d61cba5ba8ae19f231d19d298440d8572cfc824c656a4326",
   "mock_not_sure_tip": "6ba85f6f35eff39d725c8481795015ce3ec8bac1719d86355c7c14b09494e061",
   "mock_not_sure_tip_forward_only": "b686361242c79f4d4d8c6c5964bb4c8acd213f4c9dcbe735405198578c4348ae",
+  "mock_pace_on_time": "44aefcaf98d55fc39b3d1808f45fc8423243522b7d4189ca64673214a5f36b1a",
+  "mock_pace_speed_up": "691e1fa83c095aeee1eb1b2124245d3e45b7e073a521cf181ff83ece091874ea",
   "mock_place": "3c62648fa7cdc44e34015b2293ac8325bfbb48b1e822a7c6586aed1ebcb86a22",
   "mock_points_of": "f6d4efe6c4a7c9b41ca0da4c83f1721b6b46f7626122e49127f08f0ffb121e0b",
   "mock_preparing_chooser_title": "3289e71b6073ac6a9cc18dc686903e68d324f25c389d68564c650e994a567009",
@@ -146,6 +148,10 @@
     <string name="mock_time_left_label">Tiempo restante</string>
     <!-- Under the section's countdown, such as "1:24:09". -->
     <string name="mock_time_left_caption">tiempo restante</string>
+    <!-- Under a mock exam's countdown, in place of "time left": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English. -->
+    <string name="mock_pace_on_time">a tiempo</string>
+    <!-- Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English. -->
+    <string name="mock_pace_speed_up">acelera</string>
     <string name="mock_time_left_question">Tiempo restante para esta pregunta</string>
     <string name="mock_progress_label">Preguntas respondidas en esta sección</string>
     <!-- Where the learner is among a section's questions: "12 of 45". -->

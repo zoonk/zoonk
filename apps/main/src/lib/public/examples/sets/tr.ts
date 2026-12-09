@@ -53,7 +53,7 @@ export const tr: ExampleSet = {
   goals: {
     anything: "kuantum fiziğini anlamak",
     business: "ilk 10 müşterimi bulmak",
-    language: "Londra’da yaşamak için İngilizce konuşmak",
+    language: "Londra'da yaşamak için İngilizce konuşmak",
     school: "lineer cebir sınavını geçmek",
   },
   move: "london",

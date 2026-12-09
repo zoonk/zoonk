@@ -2,6 +2,7 @@
 
 import { postAsLearner } from "@/lib/api/learner-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
+import { logRefusedInput } from "@/lib/refused-input";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { type GoalNext, goalNextSchema } from "@zoonk/core/sets/set-contract";
@@ -68,6 +69,7 @@ export async function startStopAction(input: StartStopInput): Promise<StopStartO
   const body = startStopBodySchema.safeParse(fields);
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
+    logRefusedInput("startStopAction", body.error);
     return { status: "failed" };
   }
 
@@ -96,6 +98,7 @@ export async function prepareGoalNextAction({
   const body = prepareGoalNextBodySchema.safeParse({ timeZone });
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
+    logRefusedInput("prepareGoalNextAction", body.error);
     return null;
   }
 
@@ -120,6 +123,7 @@ export async function skipStopAction(
   const body = skipStopBodySchema.safeParse(fields);
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
+    logRefusedInput("skipStopAction", body.error);
     return null;
   }
 

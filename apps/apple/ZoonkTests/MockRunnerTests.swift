@@ -500,6 +500,19 @@ final class MockRunKeptAnswersTests: XCTestCase {
     run.queue.stop()
   }
 
+  func testTheQuestionOnScreenCountsItsTimeSoFar() async throws {
+    let transport = MockTransport(itemIds: [Self.itemOne, Self.itemTwo], format: "essay")
+    let run = try await open(makeStore(transport, session: .preview(account: .keptAnswersFixture)))
+
+    run.show(Self.itemOne)
+    let writing = run.timeOnQuestion(Self.itemOne, at: .now + .seconds(1800))
+
+    XCTAssertGreaterThanOrEqual(writing, .seconds(1800))
+    XCTAssertLessThan(writing, .seconds(1801))
+    XCTAssertEqual(run.timeOnQuestion(Self.itemTwo), .zero)
+    run.queue.stop()
+  }
+
   func testAFinishedMockClearsItsKeptAnswers() async throws {
     unsent.keep(
       MockDraft(answer: .choice(0), durationMs: 0, unsure: false, itemId: Self.itemOne),

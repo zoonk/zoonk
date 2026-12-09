@@ -1,14 +1,3 @@
-{
-  "blockingProblems": [],
-  "caseId": "en-ja-hiragana",
-  "costUsd": 0,
-  "criteria": [
-    "accuracy"
-  ],
-  "name": "code checks",
-  "passed": 8,
-  "problems": [],
-  "run": 1,
-  "side": "incumbent",
-  "total": 8
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4d8345a088a47a4f27430aace0122054cab0ebe1c81f4de3503ee5aa0513e574
+size 218

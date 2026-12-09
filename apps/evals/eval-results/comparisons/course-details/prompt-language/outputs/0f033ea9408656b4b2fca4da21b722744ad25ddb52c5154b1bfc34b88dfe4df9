@@ -1,20 +1,3 @@
-{
-  "categories": [
-    "law"
-  ],
-  "description": "Prawo pracy określa prawa i obowiązki pracowników oraz pracodawców. Kurs obejmuje umowy, czas pracy, wynagrodzenie, urlopy, chorobę, bezpieczeństwo, równe traktowanie, zakończenie pracy i spory; pomaga przygotować się do rozmów i ocenić, kiedy szukać profesjonalnej pomocy.",
-  "landingPage": {
-    "audience": [
-      "Osoby zaczynające pierwszą pracę",
-      "Pracownicy na etacie lub zleceniu",
-      "Osoby zarządzające zespołem"
-    ],
-    "outcomes": [
-      "Porównywać umowę o pracę, zlecenie i dzieło",
-      "Sprawdzać, czy godziny pracy i nadgodziny są prawidłowe",
-      "Obliczać urlop i wynagrodzenie za czas choroby",
-      "Przygotowywać się do rozmowy o sporze w pracy"
-    ],
-    "valueProposition": "Sprawdzać, czy umowa, wypłata i urlop zgadzają się z prawem"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0f033ea9408656b4b2fca4da21b722744ad25ddb52c5154b1bfc34b88dfe4df9
+size 872

@@ -3,7 +3,6 @@ import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { daysAfterLearnerToday, goalFixture } from "@zoonk/testing/fixtures/goals";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
 import { ANSWERED, createMappedGoal, mapGoalSkills, planReveal } from "./onboarding-fixtures";
@@ -413,60 +412,6 @@ test("leaving after an answer didn't go through goes at once and asks it again n
   await page.goto(`/start/${goal.id}`);
 
   await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
-});
-
-test("starting lesson 1 from an About-you question opens it once the answers before it are saved", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const lesson = await libraryLessonFixture({ contentStatus: "completed", title: "Solving for x" });
-
-  const goal = await goalFixture({
-    details: { answered: BEFORE_ABOUT_YOU, level: "none" },
-    openingLessonId: lesson.id,
-    planRevealedAt: null,
-    prompt: `learn algebra ${randomUUID()}`,
-    title: "Learn algebra",
-    userId: noProgressUser.id,
-  });
-
-  await mapGoalSkills({ goalId: goal.id });
-
-  const release = Promise.withResolvers<null>();
-  let held = false;
-
-  await page.route(answersOf(goal.id), async (route) => {
-    if (!held) {
-      held = true;
-      await release.promise;
-    }
-
-    await route.continue();
-  });
-
-  await page.goto(`/start/${goal.id}`);
-
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
-
-  await page.getByRole("button", { exact: true, name: "Skip" }).click();
-
-  await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
-  await expect.poll(() => held).toBe(true);
-
-  const start = page.getByRole("link", { exact: true, name: "Start" });
-
-  await start.click();
-
-  await expect(start).toHaveAttribute("aria-busy", "true");
-  await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
-
-  release.resolve(null);
-
-  await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}`, "u"));
-
-  await expect(readQuestions(noProgressUser.id)).resolves.toStrictEqual([
-    { outcome: "declined", question: "work" },
-  ]);
 });
 
 test("a guest whose goal is still being set up gets it back from the start page", async ({

@@ -1,13 +1,3 @@
-{
-  "caseId": "en-tax-deadlines-sourced",
-  "challenger": {
-    "costUsd": 0.395733,
-    "durationMs": 207702.409667,
-    "hash": "10aa692ce7a91bf380de8a24a619af2a0cc095141f18d2d84a47c486d9d6a7a4",
-    "systemPromptHash": "5bea72d42567fbb36913603b151661da90f96b621b92ac5637f6f95367acebef",
-    "userPromptHash": "c569ae2e7a323aa38dc0c9834844c59d360df4960ecaf456e58c6ffd0adacde7"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ca79dd96e631a4f555513d5cdfc5a8de9d7eeeaa083ef9f45f9b8ad06841f608
+size 436

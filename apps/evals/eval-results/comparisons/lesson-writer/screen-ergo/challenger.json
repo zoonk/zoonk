@@ -1,9 +1,3 @@
-{
-  "model": "amazon/ergo-1.0",
-  "pipeline": [
-    "amazon/ergo-1.0"
-  ],
-  "reasoning": "provider-default",
-  "settingsHash": "290670664abbf52bc832c9a09bf5bf7ac82632e9c41f5543f1e27983c93e38fd",
-  "systemPromptHash": "7af788e42e07b0a8b99eb39a8b408104140f5722fc061afb9cdbf452a60418da"
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:4f0c2d40bdf4913bd9e384843927daca385e462f2e69b7d85c84ad4e8c1e7db2
+size 287

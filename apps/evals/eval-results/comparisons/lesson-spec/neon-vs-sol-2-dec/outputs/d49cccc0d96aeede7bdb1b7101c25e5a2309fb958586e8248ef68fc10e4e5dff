@@ -1,14 +1,3 @@
-
-      - MUST be in Brazilian Portuguese
-      - Exactly one lesson (never split) of about 3 to 5 minutes and 6 to 8 screens, whose only skill is the one given, with its name kept
-      - It sums up the skill's core for candidates of the exam in EXAMS (law students and graduates): full, contained and limited efficacy of constitutional norms, what each means for a right's exercise, with one well-known example each from the Constitution only when the plan is sure of it; no screen explains what the Constitution is, and rare doctrinal classifications are left out
-      - One worked example that classifies a constitutional provision step by step (for example art. 5º, XIII, as contained efficacy), followed by a check where the learner classifies another; the scene comes first and the guess right after the first explanation, the application last, and no more than 3 teaching screens in a row
-      - At most one activity, only one that fits the skill (such as sorting provisions by their efficacy), and no "Spot the AI's mistake"; checks read like that exam's questions with confusions candidates make
-      - No screen names the exam, its board or its notice
-
-      
-  - The output is a list of lesson specs (usually one; several only when the lesson had to be split): title, description, can-do line, 1 to 3 skills and a screen plan whose screens have a kind, skill indexes (0-based into the lesson's skills), a brief for the writer, an optional visual and an activity template id on activity screens
-  - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
-  - Don't evaluate JSON formatting
-
-    
+version https://git-lfs.github.com/spec/v1
+oid sha256:d49cccc0d96aeede7bdb1b7101c25e5a2309fb958586e8248ef68fc10e4e5dff
+size 1645

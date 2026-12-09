@@ -3,9 +3,9 @@ import { type IrtItem, estimateAbility, getIrtCoherence, toScaleRange } from "..
 import { getPointsScope, scoreMockPoints, sumAnswerPoints } from "../scoring/mock-points";
 import { type NetOutcome, getNetCalibration, getNetScore } from "../scoring/net-score";
 import { type MockConditions, type MockResult, type MockScoring } from "./mock-contract";
+import { getQuestionSeconds } from "./mock-pace";
 import { type ItemMarking } from "./mock-points-contract";
 
-const SECONDS_PER_MINUTE = 60;
 const PERCENT = 100;
 const POINT_DECIMALS = 100;
 
@@ -49,7 +49,7 @@ function getTargetSeconds({
     const section = conditions.sections[index];
 
     return section && section.questions > 0
-      ? [(section.minutes * SECONDS_PER_MINUTE) / section.questions]
+      ? [getQuestionSeconds({ ...section, essays: section.essays.length }).questionSeconds]
       : [];
   });
 

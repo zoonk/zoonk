@@ -11,6 +11,7 @@ const MAIN_CERTIFICATE_FONTS = "apps/main/src/lib/certificates/fonts/";
 
 const MAIN_SHARE_CARDS = [
   "app/[lang]/share-card/route.js",
+  "app/[lang]/share-card/[...page]/route.js",
   "app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/share-card/route.js",
 ];
 
@@ -30,9 +31,13 @@ const RESTRICTED: Record<string, Restriction[]> = {
   main: [
     { files: [MAIN_CERTIFICATE_FONTS], functions: [MAIN_CERTIFICATE_IMAGE] },
     {
-      files: ["Geist-400.ttf", "Geist-640.ttf", "NotoSans-400.ttf"].map(
-        (font) => `${MAIN_CERTIFICATE_FONTS}${font}`,
-      ),
+      files: [
+        "Geist-400.ttf",
+        "Geist-500.ttf",
+        "Geist-640.ttf",
+        "GeistMono-400.ttf",
+        "NotoSans-400.ttf",
+      ].map((font) => `${MAIN_CERTIFICATE_FONTS}${font}`),
       functions: MAIN_SHARE_CARDS,
     },
     { files: IMAGE_RENDERER, functions: [MAIN_CERTIFICATE_IMAGE, ...MAIN_SHARE_CARDS] },

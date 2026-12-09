@@ -42,6 +42,7 @@ import {
 } from "@/lib/comparisons/storage";
 import { verifyClaims } from "@/lib/comparisons/verify";
 import { runInOrder } from "@/lib/concurrency";
+import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { getTaskById } from "@/tasks";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import z from "zod";
@@ -69,7 +70,7 @@ const usage = `Usage: pnpm --filter evals eval:compare --task <task> --id <id> [
                           Claude–GPT comparisons always require a third family
   --reserve-cap <n>        Maximum optional reads across attempts (default ${DEFAULT_RESERVE_READ_CAP})
   --seal-only              Freeze and seal saved outputs for free, without generation or reads
-  --bank <name>            Control bank in eval-results/controls (default: the task id)
+  --bank <name>            Control bank in datasets/controls (default: the task id)
   --question <text>        The question the comparison answers
   --limit-usd <amount>     Stop when the forecast passes this amount (default 1)
   --confirm                Go past the forecast limit
@@ -119,6 +120,7 @@ if (options.help) {
 const taskId = identifier.parse(options.task);
 const id = identifier.parse(options.id);
 const dir = directory(taskId, id);
+await pullSavedResults(taskResults(taskId));
 const attempt = identifier.parse(options.attempt ?? "first");
 globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
 

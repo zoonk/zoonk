@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { readBlockStop } from "@/lib/session/read-stop-skip";
 import { startStopAction } from "@/lib/session/stop-actions";
 import { respondToMemoryInsight } from "@zoonk/core/memory/insights/respond-to-memory-insight";
@@ -39,6 +40,7 @@ export async function openBlockStopAction(input: {
   const parsed = blockStopInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("saveMissionDayAction", parsed.error);
     return null;
   }
 
@@ -67,6 +69,7 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
   const parsed = blockInputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("finishStudyBlockAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -96,6 +99,7 @@ export async function answerMemoryInsightAction(
   const parsed = insightAnswerSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("answerMemoryInsightAction", parsed.error);
     return null;
   }
 

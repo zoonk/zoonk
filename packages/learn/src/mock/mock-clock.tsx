@@ -8,6 +8,7 @@ import { formatClock } from "../_utils/clock";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { useMockScreen } from "./mock-context";
 import { useMockTitle } from "./mock-labels";
+import { useMockPace } from "./mock-pace-context";
 
 /** Answers stop at the deadline; grading still waits for the learner's click. */
 export function useIsSectionExpired(deadline?: string): boolean {
@@ -68,6 +69,22 @@ export function SectionClock({
 }) {
   const t = useExtracted();
   const remaining = useTimeLeft({ deadline });
+  const pace = useMockPace();
+
+  const paceLine =
+    pace &&
+    {
+      onPace: t({
+        description:
+          "Under a mock exam's countdown, in place of \"time left\": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English.",
+        message: "on time",
+      }),
+      speedUp: t({
+        description:
+          "Under a mock exam's countdown, in place of \"time left\": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English.",
+        message: "speed up",
+      }),
+    }[pace.verdict];
 
   return (
     <div className={cn("flex flex-col", CLOCK_CLASS[place].box, className)}>
@@ -80,8 +97,17 @@ export function SectionClock({
       >
         {formatClock(remaining)}
       </p>
-      <p aria-hidden="true" className="text-muted-foreground text-2xs leading-3.5">
-        {t("time left")}
+      <p
+        aria-hidden="true"
+        className={cn(
+          "text-muted-foreground text-2xs leading-3.5",
+          pace?.verdict === "speedUp" && "text-warning-text font-medium",
+        )}
+      >
+        {paceLine ?? t("time left")}
+      </p>
+      <p className="sr-only" role="status">
+        {paceLine}
       </p>
     </div>
   );

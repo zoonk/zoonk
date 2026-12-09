@@ -1,13 +1,3 @@
-{
-  "caseId": "pt-estabilidade-sourced",
-  "costUsd": 0.085424,
-  "name": "answer keys",
-  "passed": 5,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[2]\",\"keyedAnswer\":\"Passa por uma avaliação especial antes\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"What happens now depends on whether the commission has already approved Lorena. If it has, completing three years of effective service satisfies the remaining condition. If not, she still needs approval. No option states that distinction.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[14]\",\"keyedAnswer\":\"Inválido: Rosana já é estável e faltou cortar cargos em comissão antes\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"The four years are measured from when Rosana passed the concurso, not from when she began effective service. Even with the commission’s approval, the facts do not establish three years of effective service. The budget-cut issue is relevant, but no option assesses it without making an unsupported claim about her status or the law.\"}"
-  ],
-  "run": 1,
-  "side": "challenger",
-  "total": 7
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:21de25399c5aefa2b1d0b7bb904f92764af216c0d329eba1f56070603fbea7be
+size 1108

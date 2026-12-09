@@ -1,5 +1,6 @@
 "use server";
 
+import { logRefusedInput } from "@/lib/refused-input";
 import { getPlanChangedSince } from "@zoonk/core/plans/get-plan-changed-since";
 import { type PlanWatch, planWatchSchema } from "@zoonk/core/plans/plan-changed-since-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -20,6 +21,7 @@ export async function hasPlanChangedAction(input: {
   const parsed = inputSchema.safeParse(input);
 
   if (!parsed.success) {
+    logRefusedInput("hasPlanChangedAction", parsed.error);
     return true;
   }
 

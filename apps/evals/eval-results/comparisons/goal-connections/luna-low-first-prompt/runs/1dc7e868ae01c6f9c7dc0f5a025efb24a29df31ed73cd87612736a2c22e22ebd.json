@@ -1,13 +1,3 @@
-{
-  "caseId": "en-diabetes-with-kidney-disease",
-  "challenger": {
-    "costUsd": 0.000415,
-    "durationMs": 4177.369499999999,
-    "hash": "441eb9a3338fc6143a3c2124297a9237a7033e77dc2f57b34bb038926e967a32",
-    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
-    "userPromptHash": "2ebb5a966885a89dc8dd3ac14da957d790dce2231fcf6cc999a75e9e56b20c5c"
-  },
-  "failures": [],
-  "incumbent": null,
-  "run": 1
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:9f0e9d350049fef7830332938c69b88c35a05fb12aa7c838c469b3c8463138cc
+size 447

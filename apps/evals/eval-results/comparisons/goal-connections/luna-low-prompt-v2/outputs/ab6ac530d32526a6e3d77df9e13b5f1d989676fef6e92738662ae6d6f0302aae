@@ -1,1 +1,3 @@
-{"goal":"Elegir una tarifa de luz para un hogar en España","language":"es","skills":[{"description":"Identificar en la factura el consumo en kWh y la potencia contratada.","key":"s1","name":"Leer el consumo en la factura de la luz","neededBy":["s3"],"outcome":false},{"description":"Distinguir la tarifa regulada, con precio variable cada hora, de las ofertas de precio fijo del mercado libre.","key":"s2","name":"Distinguir tarifa regulada y mercado libre","neededBy":["s3"],"outcome":false},{"description":"Combinar consumo, potencia y tipo de tarifa para comparar el coste anual de varias ofertas.","key":"s3","name":"Comparar tarifas para un hogar","neededBy":[],"outcome":true}]}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ab6ac530d32526a6e3d77df9e13b5f1d989676fef6e92738662ae6d6f0302aae
+size 685

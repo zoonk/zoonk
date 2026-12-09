@@ -1,1 +1,3 @@
-About 10 cards in US English on what a beginner meets in the first weeks of Python, such as what a variable holds, indentation, lists and their indexes starting at 0, strings, loops, functions, why "=" and "==" differ. Code fragments may appear in the question or options as plain text, short and exactly right (no Markdown backticks). Penalize version-specific facts (release numbers, "the newest Python"), library popularity claims and anything a Python expert would argue about.
+version https://git-lfs.github.com/spec/v1
+oid sha256:fba2019f8b258341b0da0d57d6f4a53559a66b117a3fd5e172df489d7ea22af0
+size 481

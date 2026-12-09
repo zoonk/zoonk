@@ -1,10 +1,3 @@
-{
-  "caseId": "en-beekeeping",
-  "costUsd": 0.019296,
-  "name": "answer keys",
-  "passed": 10,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 10
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:d35033d309bbe427a7253318efa95f726b497d0f9644c826216817f4ed59908f
+size 165

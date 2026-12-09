@@ -1,13 +1,3 @@
-{
-  "caseId": "visual-pt-mapa-imperio-romano",
-  "costUsd": 0.079488,
-  "name": "answer keys",
-  "passed": 4,
-  "problems": [
-    "{\"itemLocator\":\"lessons[0].screens[11]\",\"keyedAnswer\":\"A região além do rio Reno e o Império Parta.\",\"kind\":\"factualError\",\"workedAnswer\":\"The Parthian Empire and lands beyond Rome’s Rhine frontier are valid examples. The wall clue, however, is anachronistic: construction of Hadrian’s Wall began in 122 CE, so it could not mark the frontier on a map dated 117 CE.\"}",
-    "{\"itemLocator\":\"lessons[0].screens[13]\",\"keyedAnswer\":\"Tirar Berlim, pois a atual Alemanha ficou fora do império, e corrigir que o Mediterrâneo unia essas cidades como principal rota.\",\"kind\":\"noCorrectOption\",\"workedAnswer\":\"Remove Berlin because its site lay outside the empire, not because all of present-day Germany did: Cologne and Trier, for example, were Roman cities. The maritime correction is sound, but no offered option combines it with an accurate territorial explanation.\"}"
-  ],
-  "run": 2,
-  "side": "challenger",
-  "total": 6
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3edb3aa403013a321914852796bc3f46b6c3d3a9d594e60030dd1b4f9cab7d7f
+size 1091

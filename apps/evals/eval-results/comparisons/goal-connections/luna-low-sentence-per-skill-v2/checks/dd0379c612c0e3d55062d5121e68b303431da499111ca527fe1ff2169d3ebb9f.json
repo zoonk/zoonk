@@ -1,11 +1,3 @@
-{
-  "caseId": "en-antibiotics-uti-pregnancy",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 12,
-  "problems": [],
-  "run": 1,
-  "side": "challenger",
-  "total": 12
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b38578a04b3cb45e7ded76809e52be085014e84215b2b73bc10bd76982b2b0ec
+size 191

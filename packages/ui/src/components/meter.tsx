@@ -70,3 +70,21 @@ export function MeterPart({
     />
   );
 }
+
+/** A notch across a meter at `share` (0 to 1), such as a minimum to reach; its parent is `relative`. */
+export function MeterTick({
+  className,
+  share,
+  style,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement> & { share: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("bg-foreground absolute -inset-y-1 -ms-px w-0.5 rounded-full", className)}
+      data-slot="meter-tick"
+      style={{ ...style, insetInlineStart: `${Math.min(1, Math.max(0, share)) * PERCENT}%` }}
+      {...props}
+    />
+  );
+}

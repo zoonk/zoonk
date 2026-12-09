@@ -17,6 +17,7 @@ export function useDateBounds(timeZone: string) {
 export function RowEditorField({
   country,
   label,
+  maxLength,
   onCancel,
   onChange,
   script,
@@ -26,6 +27,7 @@ export function RowEditorField({
 }: {
   country: Row["country"];
   label: string;
+  maxLength: number;
   onCancel: () => void;
   onChange: (value: string) => void;
   script: Row["script"];
@@ -66,6 +68,7 @@ export function RowEditorField({
         <Input
           autoFocus
           id={inputId}
+          maxLength={maxLength}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => event.key === "Escape" && onCancel()}
           type={type}

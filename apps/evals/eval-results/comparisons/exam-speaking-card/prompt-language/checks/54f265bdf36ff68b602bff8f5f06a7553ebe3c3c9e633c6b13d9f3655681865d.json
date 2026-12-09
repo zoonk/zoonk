@@ -1,11 +1,3 @@
-{
-  "caseId": "pt-fr-delf-b2-document",
-  "costUsd": 0,
-  "criteria": [],
-  "name": "code checks",
-  "passed": 4,
-  "problems": [],
-  "run": 2,
-  "side": "challenger",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:ccb815080d424f39796bae9269d66caacf0486bb20ae6ef94eef7dc9aa9cbb60
+size 183

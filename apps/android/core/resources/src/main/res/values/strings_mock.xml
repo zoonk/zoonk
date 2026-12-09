@@ -31,6 +31,10 @@
     <string name="mock_time_left_label">Time left</string>
     <!-- Under the section's countdown, such as "1:24:09". -->
     <string name="mock_time_left_caption">time left</string>
+    <!-- Under a mock exam's countdown, in place of "time left": at this speed the learner finishes the section's questions in time. Lowercase, as short as the English. -->
+    <string name="mock_pace_on_time">on time</string>
+    <!-- Under a mock exam's countdown, in place of "time left": the learner is answering too slowly to finish the section's questions in time and should answer faster. Lowercase, as short as the English. -->
+    <string name="mock_pace_speed_up">speed up</string>
     <string name="mock_time_left_question">Time left for this question</string>
     <string name="mock_progress_label">Questions answered in this section</string>
     <!-- Where the learner is among a section's questions: "12 of 45". -->

@@ -54,9 +54,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * "Save and start lesson 1" opens the lesson at the tap, and its answer goes out behind it from the setup's view model:
- * a width change, a fold, a rotation or a screen over the setup while it saves keeps the answer and what it comes back
- * with.
+ * An answer goes out behind the next screen from the setup's view model: a width change, a fold or a rotation while it
+ * saves keeps the answer and what it comes back with.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -70,50 +69,14 @@ class SetupLayoutChangeTest {
     fun close() = scenario.close()
 
     @Test
-    fun saveAndStartOpensTheLessonAtOnceAndItsAnswerSavesBehindItThoughTheWindowWidensAndNarrows() {
-        val held = startSaving()
-        assertEquals(AppRoute.Lesson(LESSON), SetupTest.navigator.currentRoute)
-
-        setWindowQualifiers("w1280dp-h900dp")
-        scenario.recreate()
-        setWindowQualifiers("w411dp-h891dp")
-        scenario.recreate()
-        held.complete(Unit)
-        rule.waitForIdle()
-
-        assertEquals(emptyList<QueuedAnswer>(), setupModel().flow.queue.answers)
-        assertEquals(AppRoute.Lesson(LESSON), SetupTest.navigator.currentRoute)
-    }
-
-    @Test
     fun anAnswerThatDidNotGoThroughWhileTheWindowWidensAndNarrowsIsKeptForTryAgain() {
-        val held = startSaving(fails = true)
+        val held = startSaving()
 
         setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
         setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         held.complete(Unit)
-        rule.waitForIdle()
-
-        assertTrue(setupModel().flow.queue.failed)
-        assertEquals(
-            listOf(PathOnboardingStep.ADDRESS_FORM),
-            setupModel()
-                .flow.queue.answers
-                .map { it.step },
-        )
-    }
-
-    @Test
-    fun anAnswerThatDidNotGoThroughWhileTheLearnerWasAwayIsStillKeptOnTheirReturn() {
-        val held = startSaving(fails = true)
-
-        SetupTest.visible = false
-        rule.waitForIdle()
-        held.complete(Unit)
-        rule.waitForIdle()
-        SetupTest.visible = true
         rule.waitForIdle()
 
         assertTrue(setupModel().flow.queue.failed)
@@ -131,8 +94,8 @@ class SetupLayoutChangeTest {
         return model
     }
 
-    /** The setup's profile step, its form answered and "Save and start lesson 1" tapped, the save held until completed, then failing when it [fails]. */
-    private fun startSaving(fails: Boolean = false): CompletableDeferred<Unit> {
+    /** The setup's profile step, its form answered and Continue tapped, the save held until completed, then failing. */
+    private fun startSaving(): CompletableDeferred<Unit> {
         val application = RuntimeEnvironment.getApplication()
         shadowOf(application.packageManager).addOrUpdateActivity(
             ActivityInfo().apply {
@@ -151,12 +114,11 @@ class SetupLayoutChangeTest {
                 null,
                 1,
             )
-        val lesson = """{"id":"$LESSON","status":"ready","title":"Dawn songs"}"""
         val api =
             FakeOnboardingApi().apply {
-                if (fails) refusal = ApiException(ApiError.Network)
+                refusal = ApiException(ApiError.Network)
                 setup = {
-                    setupView(listOf("addressForm", "plan"), firstLesson = lesson).let {
+                    setupView(listOf("addressForm", "plan")).let {
                         it.copy(profile = it.profile.copy(questions = listOf(form)))
                     }
                 }
@@ -171,13 +133,9 @@ class SetupLayoutChangeTest {
         rule.onNodeWithText("Neutral").performClick()
         val held = CompletableDeferred<Unit>()
         api.answerGate = held
-        rule.onNodeWithText(appString(R.string.profile_questions_save_start_lesson)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
         return held
-    }
-
-    private companion object {
-        const val LESSON = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1aaa"
     }
 }
 

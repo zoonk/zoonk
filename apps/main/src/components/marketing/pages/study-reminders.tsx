@@ -39,8 +39,6 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
     lead: t(
       "Pick a time and we email you each day with what comes next in your plan. On a day you've already studied, we don't.",
     ),
-    pain: t("I mean to study. Then the day is over."),
-    promise: t("Study reminders at the time you pick."),
     questions: [
       {
         answer: t(

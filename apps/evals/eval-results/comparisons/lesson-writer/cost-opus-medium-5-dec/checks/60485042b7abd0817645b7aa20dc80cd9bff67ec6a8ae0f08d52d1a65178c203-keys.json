@@ -1,12 +1,3 @@
-{
-  "caseId": "en-percent-change-beginner",
-  "costUsd": 0,
-  "name": "answer keys",
-  "passed": 3,
-  "problems": [
-    "{\"itemLocator\":\"screens[9]\",\"keyedAnswer\":\"11.1%\",\"kind\":\"twoDefensible\",\"workedAnswer\":\"If the raise replaces the spring raise, it starts from $2,700 and must be $300 ÷ $2,700 × 100 ≈ 11.1%. But the stem says the spring raise happens, bringing pay to $2,970. From there, an additional $30 ÷ $2,970 × 100 ≈ 1.0% restores the original pay. The question does not specify which raise it means.\"}"
-  ],
-  "run": 1,
-  "side": "incumbent",
-  "total": 4
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:095eec2b2e497cd2734e1c18b4223db80909aad8b857e59b29950a55806312dc
+size 594
