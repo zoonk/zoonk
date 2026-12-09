@@ -59,6 +59,15 @@ function installDependencies(): Promise<string> {
   });
 }
 
+/** Saved eval results are Git LFS files: its filter stores them as pointers and its hooks upload them. */
+async function setUpGitLfs(): Promise<void> {
+  await run({ args: ["lfs", "install", "--local"], command: "git", cwd: worktree }).catch(() => {
+    log(
+      "Git LFS isn't installed, so saved eval results stay pointers. Install it (brew install git-lfs) before running evals.",
+    );
+  });
+}
+
 async function cleanUpRemovedWorktrees(source: URL): Promise<void> {
   const stopped = await listRemovedWorktrees(source)
     .then(stopProcessesInRemovedDirectories)
@@ -134,6 +143,7 @@ async function main(): Promise<void> {
 
   const primary = realpathSync(dirname(commonDirectory));
   copyEnvironment({ primary, worktree });
+  await setUpGitLfs();
   configureAndroidDebugSigning(worktree);
   const sdkLocation = writeAndroidSdkLocation({ worktree });
 

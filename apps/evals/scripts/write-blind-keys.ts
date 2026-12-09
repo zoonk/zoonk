@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { settleWithConcurrency } from "@/lib/concurrency";
 import { getCallsCost } from "@/lib/cost";
+import { pullSavedResults } from "@/lib/saved-results";
 import { getMeteredCalls, meterModelCalls } from "@/lib/spend-meter";
 import {
   BLIND_KEY_INSTRUCTIONS,
@@ -65,6 +66,7 @@ async function readSaved(target: string): Promise<BlindKeyFile | null> {
 async function main() {
   globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
   meterModelCalls();
+  await pullSavedResults("written-calibration");
 
   const { positionals, values } = parseArgs({
     allowPositionals: true,

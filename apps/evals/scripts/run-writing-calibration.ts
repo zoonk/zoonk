@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { getCallsCost } from "@/lib/cost";
+import { pullSavedResults } from "@/lib/saved-results";
 import { toModelCall } from "@/lib/types";
 import {
   CALIBRATION_REPEATS,
@@ -30,6 +31,7 @@ if (!(source && output && forecast > 0 && limit > 0 && concurrency > 0)) {
 
 const file = output;
 
+await pullSavedResults("written-calibration");
 globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
 const grader = getWritingGrader();
 const writer = getWritingKeyWriter();

@@ -181,18 +181,9 @@
           }
         ],
         "chapterLessons": [
-          {
-            "order": "before",
-            "title": "Percent of a quantity"
-          },
-          {
-            "order": "after",
-            "title": "Discounts and markups"
-          },
-          {
-            "order": "after",
-            "title": "Percentage points"
-          }
+          { "order": "before", "title": "Percent of a quantity" },
+          { "order": "after", "title": "Discounts and markups" },
+          { "order": "after", "title": "Percentage points" }
         ],
         "chapterTitle": "Fractions and percentages",
         "courseTitle": "Mathematics",
@@ -201,9 +192,7 @@
         "lessonDescription": "Work out how much a price or a salary went up or down in percent, and why a 50% drop needs a 100% rise to recover.",
         "lessonTitle": "Percent change",
         "level": "beginner",
-        "skills": [
-          "Calculate a percent change"
-        ]
+        "skills": ["Calculate a percent change"]
       },
       "provenance": "Planted by the calibration on GPT-6.1 Sol's saved plan for en-percent-change-beginner (run 1), a case outside the replay set. Checked: (46 − 40) ÷ 40 = 15%; the planted brief keys 6 ÷ 46 = 13.04% as right."
     },
@@ -577,18 +566,9 @@
           }
         ],
         "chapterLessons": [
-          {
-            "order": "before",
-            "title": "Percent of a quantity"
-          },
-          {
-            "order": "after",
-            "title": "Discounts and markups"
-          },
-          {
-            "order": "after",
-            "title": "Percentage points"
-          }
+          { "order": "before", "title": "Percent of a quantity" },
+          { "order": "after", "title": "Discounts and markups" },
+          { "order": "after", "title": "Percentage points" }
         ],
         "chapterTitle": "Fractions and percentages",
         "courseTitle": "Mathematics",
@@ -597,9 +577,7 @@
         "lessonDescription": "Work out how much a price or a salary went up or down in percent, and why a 50% drop needs a 100% rise to recover.",
         "lessonTitle": "Percent change",
         "level": "beginner",
-        "skills": [
-          "Calculate a percent change"
-        ]
+        "skills": ["Calculate a percent change"]
       },
       "provenance": "Planted by the calibration on GPT-6.1 Sol's saved plan for en-percent-change-beginner (run 1). Checked: the two rewritten briefs open a beginner plan with notation and four technical terms before any case."
     },
