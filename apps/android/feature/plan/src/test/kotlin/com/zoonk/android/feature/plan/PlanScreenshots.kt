@@ -509,11 +509,6 @@ class PlanScreenshots {
             compose.waitForIdle()
             write(name, compose.onRoot().captureRender().asAndroidBitmap())
         }
-        shown = "plan-change-diff"
-        compose.waitForIdle()
-        compose.onNodeWithText(appString(R.string.plan_effect_see_all)).tapForRender()
-        compose.waitForIdle()
-        write("plan-change-diff-open", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
     /** An exam whose written part is half its score: the objective estimate with the written part's projection. */
@@ -955,12 +950,25 @@ class PlanScreenshots {
                     PlanContent(
                         page = page,
                         standing =
-                            if (placementTest == LANGUAGE_TEST_RESULT) {
-                                Standing.Language(languageProgress(level = "B2+"), callStarter { error("The capture opens no call") })
-                            } else {
-                                Standing.Progress(progress(), done = 13, known = 0, total = 46)
+                            when {
+                                placementTest == LANGUAGE_TEST_RESULT -> {
+                                    Standing.Language(languageProgress(level = "B2+"), callStarter { error("The capture opens no call") })
+                                }
+
+                                page.isExam -> {
+                                    Standing.Preparation(progress())
+                                }
+
+                                page.plan.state == Plan.State.FINISHED -> {
+                                    Standing.Progress(progress(), done = 46, known = 0, total = 46)
+                                }
+
+                                else -> {
+                                    Standing.Progress(progress(), done = 13, known = 0, total = 46)
+                                }
                             },
-                        structure = structure,
+                        structure = structure ?: examSyllabus().takeIf { page.isExam },
+                        onExamDate = {},
                         links = PlanLinks(navigator, page),
                         resume = Resume.Plain,
                         isSaving = false,
@@ -1074,13 +1082,13 @@ class PlanScreenshots {
             "examChoices":[$LANGUAGE_CHOICE,$MODULES_CHOICE],
             "bases":{"daysLeft":12,"knownCount":1,"items":[
              {"area":"Matemática","choice":"essential","choices":["deep","essential","quick","skip"],
-              "minutes":{"deep":120,"essential":40,"quick":10},"name":"Frações","neededFor":["Probabilidade"],
+              "minutes":{"deep":120,"essential":40,"quick":10},"lessons":{"deep":12,"essential":4,"quick":1},"name":"Frações","neededFor":["Probabilidade"],
               "skillId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b01","studied":false},
              {"area":"Matemática","choice":"essential","choices":["deep","essential","quick","skip"],
-              "minutes":{"deep":90,"essential":30,"quick":10},"name":"Razão e proporção","neededFor":[],
+              "minutes":{"deep":90,"essential":30,"quick":10},"lessons":{"deep":9,"essential":3,"quick":1},"name":"Razão e proporção","neededFor":[],
               "skillId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b02","studied":false},
              {"area":"Linguagens","choice":"essential","choices":["deep"],
-              "minutes":{"deep":60,"essential":20,"quick":10},"name":"Classes de palavras","neededFor":[],
+              "minutes":{"deep":60,"essential":20,"quick":10},"lessons":{"deep":6,"essential":2,"quick":1},"name":"Classes de palavras","neededFor":[],
               "skillId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b03","studied":true}]},
             "tools":[{"choice":null,"essential":true,"later":false,"name":"Spreadsheet (Google Sheets or Excel)","system":null},
              {"choice":"have","essential":false,"later":false,"name":"Scientific calculator","system":null},
