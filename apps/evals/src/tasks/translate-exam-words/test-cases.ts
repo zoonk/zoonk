@@ -179,7 +179,6 @@ export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
   },
   {
     expectations: `${SHARED_EXPECTATIONS}
-- The paper is translated plainly ("Exam Paper", "Examination Paper"), with nothing about what its written part asks.
 - The written part is named by the documents' own label and what it asks, such as "Part 2: Extended-Response Problems": never "Exam Paper", "Written Part" alone, or a bare "Part 2".
 - Its name has no count of tasks, no points, and doesn't name one task's topic (a qualitative problem, a calculation problem).`,
     id: "en-ege-written-part",
@@ -193,10 +192,10 @@ export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
         { text: "Молекулярная физика", translation: "Molecular Physics" },
         { text: "Электродинамика", translation: "Electrodynamics" },
         { text: "Квантовая физика", translation: "Quantum Physics" },
+        { text: "Экзаменационная работа", translation: "Exam Paper" },
       ],
       language: "en",
       lines: [
-        { kind: "section", text: "Экзаменационная работа" },
         {
           asks: [
             "Часть 2 содержит 6 заданий с развёрнутым ответом, в которых необходимо представить решение задачи или ответ в виде объяснения с опорой на изученные явления или законы.",

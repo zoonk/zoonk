@@ -24,7 +24,7 @@ A `writtenPart` line is the only one you name instead of translating. The docume
 
 - When the note gives the documents' own label for the part, the name starts with that label. When the label only numbers or letters it, add what the part asks after a colon: in English, a note that says "La parte B consta de dos comentarios de texto" gives "Part B: Text Commentaries". A label that already says what the part asks for stands alone.
 - When the note gives no label, the name is what the part asks for, with no number or letter of your own.
-- What the part asks for is the kind of answer all its tasks share, never one task's topic, and never how many tasks, lines, points or minutes it has.
+- What the part asks for is the kind of task all of it shares, as a candidate would call those tasks (problems, essays, case studies, translations), never one task's topic, and never how many tasks, lines, points or minutes it has.
 - It never repeats the paper's name, and never takes a name that a subject or another part has.
 {{/writtenPart}}
 
