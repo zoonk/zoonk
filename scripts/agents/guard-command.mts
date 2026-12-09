@@ -50,7 +50,7 @@ const RULES = [
   },
 ];
 
-const ISSUE_CREATE = /\bgh\s+issue\s+create\b(?![^;&|\n]*\s(?:--help|-h)\b)/u;
+const ISSUE_CREATE = /\bgh\b[^;&|\n]*?\sissue\s+(?:create|new)\b(?![^;&|\n]*\s(?:--help|-h)\b)/u;
 const OTHER_REPO = /(?:--repo|-R)[\s=]+(?!(?:https:\/\/github\.com\/)?zoonk\/zoonk\b)\S/u;
 const OUTSIDE_TASK = /(?:^|[\s;&|(])ZOONK_FIND_OUTSIDE_TASK=1\s/u;
 

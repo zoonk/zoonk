@@ -82,6 +82,8 @@ test.each([
   ["gh issue create -R zoonk/zoonk --title 'x'", ""],
   ["gh issue create --repo https://github.com/zoonk/zoonk --title 'x'", ""],
   ['gh issue create --repo "zoonk/zoonk" --title x', ""],
+  ["gh --repo zoonk/zoonk issue create --title x --body-file body.md", ""],
+  ["gh issue new --title x --body-file body.md", ""],
   ["", "mcp__t3-code__create_issue"],
   ["", "mcp__t3_code__create_issue"],
   ["", "mcp__codex_apps__github_create_issue"],
@@ -96,6 +98,8 @@ test.each([
   ["gh issue comment 42 --body 'more'", "", onTask],
   ["git commit -m 'never gh issue create mid-task'", "", onTask],
   ["gh issue create --help", "", onTask],
+  ["gh -R vercel/next.js issue create --title x", "", onTask],
+  ["gh issue list --search 'issue create'", "", onTask],
   ['gh issue create -R "vercel/next.js" --title x', "", onTask],
   ["", "mcp__t3-code__create_issue", onMain],
 ])("lets %s %s through", (command, tool, holdsTask) => {
