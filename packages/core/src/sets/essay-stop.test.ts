@@ -141,7 +141,7 @@ describe("an essay between two sets", () => {
     const { goal, user } = await essayGoalFixture({ writes: true });
     const next = await readNext(goal.id);
 
-    expect(next).toMatchObject({ nextKey: "essay", set: { id: null, kind: "essay" } });
+    expect(next).toMatchObject({ nextKey: "essay", set: { kind: "essay" } });
 
     expect(next.set.stops).toMatchObject([
       { canSkip: true, key: "essay", kind: "essay", minutes: written.minutes },

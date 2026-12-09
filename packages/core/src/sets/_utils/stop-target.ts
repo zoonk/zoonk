@@ -3,6 +3,7 @@ import { toIsoDate } from "../../plans/path/plan-date";
 import { readReviewKeyDate } from "../set-contract";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { type SetFacts } from "./set-facts";
+import { getGoalSetId, namesCurrentSet } from "./set-id";
 import { type StopSet } from "./stop-blocks";
 
 type TargetStop = PlannedStop & {
@@ -17,7 +18,13 @@ export type StopTarget =
   /** The set or stop the screen showed is gone, or the stop is already over. */
   | { kind: "changed" };
 
-function getCurrentSet(facts: SetFacts): (Omit<StopSet, "stops"> & { stops: TargetStop[] }) | null {
+function getCurrentSet({
+  facts,
+  goalId,
+}: {
+  facts: SetFacts;
+  goalId: string;
+}): (Omit<StopSet, "id" | "stops"> & { id: string; stops: TargetStop[] }) | null {
   const { openSet } = facts;
 
   if (openSet) {
@@ -38,21 +45,27 @@ function getCurrentSet(facts: SetFacts): (Omit<StopSet, "stops"> & { stops: Targ
   });
 
   return plan.status === "set"
-    ? { ...plan.set, id: null, stops: plan.set.stops.map((stop) => ({ ...stop, saved: null })) }
+    ? {
+        ...plan.set,
+        id: getGoalSetId({ goalId, kind: plan.set.kind, number: plan.set.number }),
+        stops: plan.set.stops.map((stop) => ({ ...stop, saved: null })),
+      }
     : null;
 }
 
 /**
- * Finds what the request names among what the goal holds now. A set the screen read before it
- * opened (`setId` null) still matches once another request has opened it, since a stop's key stays
- * the same; any other set, a stop that's over, or another day's Review is `changed`.
+ * Finds what the request names among what the goal holds now. A set has its id before it opens, so
+ * a screen read before it opened still names it once another request has opened it; any other set,
+ * a stop that's over, or another day's Review is `changed`.
  */
 export function findStopTarget({
   facts,
+  goalId,
   setId,
   stopKey,
 }: {
   facts: SetFacts;
+  goalId: string;
   setId: string | null;
   stopKey: string;
 }): StopTarget {
@@ -62,10 +75,10 @@ export function findStopTarget({
     return reviewDate === toIsoDate(facts.today) ? { kind: "review" } : { kind: "changed" };
   }
 
-  const set = getCurrentSet(facts);
+  const set = getCurrentSet({ facts, goalId });
   const stop = set?.stops.find((candidate) => candidate.key === stopKey);
 
-  if (!set || !stop || (setId !== null && setId !== set.id)) {
+  if (!set || !stop || !namesCurrentSet({ openedBefore: facts.openSet !== null, set, setId })) {
     return { kind: "changed" };
   }
 

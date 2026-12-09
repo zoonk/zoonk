@@ -14,7 +14,8 @@ export const skipStopBodySchema = z
     setId: uuidSchema()
       .nullable()
       .meta({
-        description: "The `id` of the set the stop was read with; null for a set not opened yet",
+        description:
+          "The `id` of the set the stop was read with. Null names the set the goal would open, and only while it has none open",
       }),
     stopKey: z.string().min(1).meta({ description: "The stop's `key`" }),
     timeZone: answerTimeZoneSchema,

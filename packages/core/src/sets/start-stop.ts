@@ -110,6 +110,7 @@ async function passOver({
       goal,
       now: new Date(),
       projected: facts.oldLayout ? facts.items : null,
+      setId: input.setId,
       stopKey: input.stopKey,
       timeZone: input.timeZone,
     }),
@@ -244,7 +245,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return { status: "notFound" };
   }
 
-  const target = findStopTarget({ facts, setId, stopKey });
+  const target = findStopTarget({ facts, goalId: goal.id, setId, stopKey });
 
   if (target.kind === "changed") {
     return answerChanged({ goal });

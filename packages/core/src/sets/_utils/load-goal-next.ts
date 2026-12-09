@@ -12,10 +12,11 @@ import { cutSet, withoutCut } from "./cut-set";
 import { type PlannedStop, planNextSet } from "./planned-set";
 import { loadReviewStop, sizeReviewStop } from "./review-stop";
 import { type SetClient, type SetFacts, loadSetFacts } from "./set-facts";
+import { getGoalSetId } from "./set-id";
 import { loadSetTitle } from "./set-title";
 import { toStopViews } from "./stop-views";
 
-export type ShownSet = Pick<GoalSet, "chapterId" | "kind" | "phase" | "skillId"> & {
+export type ShownSet = Pick<GoalSet, "chapterId" | "kind" | "number" | "phase" | "skillId"> & {
   id: string | null;
   stops: (PlannedStop & { blockId?: string | null; status?: GoalSetStop["status"] })[];
   title: string | null;
@@ -177,7 +178,10 @@ export async function loadSetAgenda({
   return {
     nextKey: getNextKey({ review, stops }),
     review,
-    set: { id: set.id, stops },
+    set: {
+      id: set.id ?? getGoalSetId({ goalId: goal.id, kind: set.kind, number: set.number }),
+      stops,
+    },
     shown: set,
     status: "set",
   };

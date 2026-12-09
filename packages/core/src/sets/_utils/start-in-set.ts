@@ -16,6 +16,7 @@ import { type MissionDocument } from "../../sessions/missions/catalog";
 import { appendBlock, ensureDayRecord } from "./day-record";
 import { ensureOpenSet } from "./open-set";
 import { type SetFacts, loadSetFacts } from "./set-facts";
+import { namesCurrentSet } from "./set-id";
 import { settleOpenSet } from "./settle-stop";
 import { type StopBlockPlan } from "./stop-blocks";
 
@@ -162,7 +163,12 @@ export async function startSetStop(
   const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
   const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
 
-  if (!facts || !stop || stop.status !== "todo" || (setId !== null && setId !== stop.setId)) {
+  if (
+    !facts ||
+    !stop ||
+    stop.status !== "todo" ||
+    !namesCurrentSet({ openedBefore: facts.openSet !== null, set: { id: stop.setId }, setId })
+  ) {
     return { status: "changed" };
   }
 
@@ -233,15 +239,21 @@ export async function passOverStop(
     goal,
     now,
     projected,
+    setId,
     stopKey,
     timeZone,
-  }: Pick<StopStart, "goal" | "now" | "projected" | "stopKey" | "timeZone">,
+  }: Pick<StopStart, "goal" | "now" | "projected" | "setId" | "stopKey" | "timeZone">,
 ): Promise<void> {
   const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone });
   const set = facts && (await ensureOpenSet(tx, { facts, goal, now }));
   const stop = typeof set === "object" && set?.stops.find((saved) => saved.key === stopKey);
 
-  if (!facts || !stop || stop.status !== "todo") {
+  if (
+    !facts ||
+    !stop ||
+    stop.status !== "todo" ||
+    !namesCurrentSet({ openedBefore: facts.openSet !== null, set: { id: stop.setId }, setId })
+  ) {
     return;
   }
 

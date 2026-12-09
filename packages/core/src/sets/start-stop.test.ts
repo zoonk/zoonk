@@ -26,7 +26,9 @@ describe(startStop, () => {
     setClock();
     const { goal, lessons } = await setGoalFixture();
     const stopKey = `lesson:${lessons[0]?.id}`;
-    const start = () => startStop({ goalId: goal.id, setId: null, stopKey, timeZone: SET_ZONE });
+    const read = await getGoalNext({ goalId: goal.id });
+    const setId = expectSet(read.status === "ready" ? read.next : undefined).set.id;
+    const start = () => startStop({ goalId: goal.id, setId, stopKey, timeZone: SET_ZONE });
     const results = await Promise.all([start(), start()]);
     const sets = await prisma.goalSet.findMany({ where: { goalId: goal.id } });
 
@@ -87,7 +89,7 @@ describe(startStop, () => {
     const stale = { goalId: goal.id, setId: crypto.randomUUID(), stopKey, timeZone: SET_ZONE };
 
     await expect(startStop(stale)).resolves.toMatchObject({
-      next: { nextKey: stopKey, set: { id: null } },
+      next: { nextKey: stopKey },
       status: "changed",
     });
 

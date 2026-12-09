@@ -43,7 +43,7 @@ describe(getGoalNext, () => {
       following: { lessons: 3, title: "How shares work" },
       nextKey: `lesson:${lessons[0]?.id}`,
       review: null,
-      set: { id: null, kind: "lessons", title: "How shares work" },
+      set: { kind: "lessons", title: "How shares work" },
     });
 
     expect(next.set.stops).toMatchObject(
@@ -242,7 +242,7 @@ describe(getGoalNext, () => {
     const next = await readNext(goal.id);
     const bosses = items.filter((item) => item.kind === "boss");
 
-    expect(next.set).toMatchObject({ id: null, kind: "lessons", title: "Phase 1" });
+    expect(next.set).toMatchObject({ kind: "lessons", title: "Phase 1" });
     expect(next.following).toBeNull();
 
     expect(next.set.stops).toMatchObject(

@@ -86,7 +86,7 @@ export const goalMissionSchema = missionSchema
           kind: z.literal("stop"),
           setId: idSchema
             .nullable()
-            .meta({ description: "The stop's set; null for one not opened yet" }),
+            .meta({ description: "The stop's set, the same before and after it opens" }),
           stopKey: z.string().min(1),
         }),
         ...opensOutsideBlocks,

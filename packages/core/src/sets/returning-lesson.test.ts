@@ -10,7 +10,14 @@ import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-id
 import { parsePlanSettings } from "../plans/path/plan-state";
 import { readBlockPayload } from "../sessions/block-payload";
 import { expectSet, playLesson, startedStop } from "./_test-utils/play-stop";
-import { SET_NOW, SET_ZONE, finishedSets, pick, setGoalFixture } from "./_test-utils/set-goal";
+import {
+  SET_NOW,
+  SET_ZONE,
+  findOpenSet,
+  finishedSets,
+  pick,
+  setGoalFixture,
+} from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
@@ -124,7 +131,9 @@ describe("a lesson the learner asked to redo", () => {
     for (const stopKey of [REDO_KEY, ...second, "practice"]) {
       // One skip at a time, as a learner taps them.
       // oxlint-disable-next-line no-await-in-loop
-      await skipStop({ goalId: goal.id, setId: null, stopKey, timeZone: SET_ZONE });
+      const open = await findOpenSet(goal.id);
+      // oxlint-disable-next-line no-await-in-loop
+      await skipStop({ goalId: goal.id, setId: open?.id ?? null, stopKey, timeZone: SET_ZONE });
     }
 
     const third = await readNext(goal.id);

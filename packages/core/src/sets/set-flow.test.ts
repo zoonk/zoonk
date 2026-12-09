@@ -10,7 +10,14 @@ import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlockStory } from "../sessions/get-study-block-story";
 import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/play-stop";
-import { SET_NOW, SET_TODAY, SET_ZONE, findOpenSet, setGoalFixture } from "./_test-utils/set-goal";
+import {
+  SET_NOW,
+  SET_TODAY,
+  SET_ZONE,
+  findOpenSet,
+  pick,
+  setGoalFixture,
+} from "./_test-utils/set-goal";
 import { getGoalNext } from "./get-goal-next";
 import { skipStop } from "./skip-stop";
 
@@ -226,6 +233,35 @@ describe(skipStop, () => {
     await expect(skipStop({ ...stale, setId: next.set.id })).resolves.toMatchObject({
       status: "changed",
     });
+  });
+
+  it("answers the same skip sent twice as it did once, never skipping the lesson again in the next set", async () => {
+    setClock();
+
+    const { goal, lessons } = await setGoalFixture({
+      chapters: [
+        { lessons: 1, title: "One" },
+        { lessons: 1, phase: 1, title: "Two" },
+      ],
+    });
+
+    const lessonId = pick(lessons, 0).id;
+    const next = await getGoalNext({ goalId: goal.id });
+    const read = expectSet(next.status === "ready" ? next.next : undefined);
+    const request = { goalId: goal.id, setId: read.set.id, stopKey: `lesson:${lessonId}` };
+    const skipOnce = () => skipStop({ ...request, timeZone: SET_ZONE });
+    const results = await Promise.all([skipOnce(), skipOnce()]);
+
+    expect(results.map((result) => result.status).toSorted()).toStrictEqual(["changed", "skipped"]);
+    await expect(skipOnce()).resolves.toMatchObject({ status: "changed" });
+
+    await expect(
+      prisma.goalSet.findUniqueOrThrow({ where: { id: read.set.id ?? "" } }),
+    ).resolves.toMatchObject({ finishedAt: expect.any(Date) });
+
+    await expect(
+      prisma.goalSetStop.count({ where: { lessonId, status: "skipped" } }),
+    ).resolves.toBe(1);
   });
 
   it("can't skip away the challenges a goal needs won to finish", async () => {

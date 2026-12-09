@@ -5,6 +5,7 @@ import { readBlockPayload } from "../../sessions/block-payload";
 import { planNextSet } from "./planned-set";
 import { loadReturningLesson } from "./returning-lesson";
 import { type OpenSet, type SetFacts } from "./set-facts";
+import { getGoalSetId } from "./set-id";
 import { loadSetTitle } from "./set-title";
 
 /**
@@ -98,6 +99,7 @@ export async function ensureOpenSet(
     data: {
       ...set,
       goalId: goal.id,
+      id: getGoalSetId({ goalId: goal.id, kind: set.kind, number: set.number }),
       openedAt: now,
       title: await loadSetTitle({ client: tx, facts, set: plan.set }),
     },
