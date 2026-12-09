@@ -60,9 +60,15 @@ export function StageObject({ className, ...props }: React.ComponentProps<"div">
   );
 }
 
-export function StageTitle({ children, className, ...props }: React.ComponentProps<"h1">) {
+/** `as` is `h2` where the stage sits under a page's own title, such as a finished goal's Today. */
+export function StageTitle({
+  as: Heading = "h1",
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"h1"> & { as?: "h1" | "h2" }) {
   return (
-    <h1
+    <Heading
       className={cn(
         "text-title row-start-4 mt-6 outline-none lg:mt-10 lg:text-5xl lg:leading-[1.1] lg:tracking-[-0.03em] [@media(height<36em)]:mt-3 [[data-slot=stage-kicker]~&]:mt-3",
         className,
@@ -73,7 +79,7 @@ export function StageTitle({ children, className, ...props }: React.ComponentPro
       {...props}
     >
       {children}
-    </h1>
+    </Heading>
   );
 }
 

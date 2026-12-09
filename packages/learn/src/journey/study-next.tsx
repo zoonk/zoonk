@@ -6,6 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { Eyebrow } from "../_components/eyebrow";
 import { DoneMark } from "../_components/status-mark";
 import {
   Suggestion,
@@ -21,7 +22,11 @@ import {
 import { useSharedRequest, useSharedState } from "../plan/layout-shared";
 import { usePlanScreen } from "../plan/plan-context";
 import { type PlanSuggestionHost, SlotContent } from "../plan/plan-suggestion-context";
-import { type NextLevel, useNextLevelTitle } from "../session/story/story-next-level";
+import {
+  type NextLevel,
+  useNextLevelChip,
+  useNextLevelTitle,
+} from "../session/story/story-next-level";
 import { CertificateAction, useCertificateClaimFailed } from "./course-certificate";
 import { RelatedCourses } from "./related-courses";
 
@@ -87,6 +92,7 @@ export function StudyNextSuggestion({
   const t = useExtracted();
   const { next: offer } = usePlanScreen().plan;
   const title = useOfferTitle(offer);
+  const chip = useNextLevelChip();
   const claimFailed = useCertificateClaimFailed();
   const [startFailed] = useSharedState(START_FAILED, false);
   const level = offer && offer.kind !== "related" ? offer : null;
@@ -109,6 +115,7 @@ export function StudyNextSuggestion({
       </SuggestionLine>
 
       <SlotContent>
+        {level && <Eyebrow>{chip}</Eyebrow>}
         <SuggestionHeader>{title}</SuggestionHeader>
         {level && (
           <SuggestionDescription>
