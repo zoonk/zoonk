@@ -5,12 +5,14 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
+import { startMockSupply } from "../goals/mock-questions-workflow";
 import { preparePlacementItems, preparePlacementWeekItems } from "../goals/placement-items";
 import {
   listLessonFieldItemTargetsStep,
   prepareSkillFieldItems,
   readGoalField,
 } from "../goals/steps/field-items-steps";
+import { loadGoalCurriculumStep } from "../goals/steps/goal-curriculum-steps";
 import { endLessonsAskStep } from "../goals/steps/goal-lookahead-steps";
 import { startChallengeQuestions } from "./challenge-question-starts";
 import { prepareExampleLines } from "./prepare-example-lines";
@@ -199,6 +201,16 @@ async function prepareLessons({
 
   if (!preparation) {
     return { status: "alreadyRunning" };
+  }
+
+  if (preparation.mockAhead) {
+    const curriculum = await loadGoalCurriculumStep(input.goalId);
+
+    await startMockSupply({
+      examBlueprintId: curriculum?.goal.examBlueprintId ?? null,
+      goalId: input.goalId,
+      later: true,
+    });
   }
 
   return {

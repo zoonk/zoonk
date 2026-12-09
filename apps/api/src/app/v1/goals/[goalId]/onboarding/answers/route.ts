@@ -1,12 +1,15 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startGoalWork } from "@/lib/goal-content";
+import { mergeGoalResponse } from "@/lib/goal-response";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
-import { dayTooShort } from "@/lib/plan-errors";
 import { profileQuestionError } from "@/lib/profile-question-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { answerOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
+import {
+  getOnboarding,
+  getPathOnboarding,
+} from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { type NextRequest, NextResponse } from "next/server";
@@ -20,9 +23,18 @@ async function createOnboardingAnswer(
     readPathParams(context, goalPathParamsSchema),
   ]);
 
-  const result = await answerOnboardingQuestion({
+  const input =
+    body.question === "targetDate"
+      ? body.targetDate && { question: body.question, targetDate: body.targetDate }
+      : body;
+
+  if (!input || input.question === "schedule") {
+    return errors.unprocessableEntity("This answer can't be applied to the goal");
+  }
+
+  const result = await answerPathOnboardingQuestion({
     goalId: path.goalId,
-    input: body,
+    input,
     locale: getLocaleFromRequest({ acceptLanguage: request.headers.get("accept-language") }),
   });
 
@@ -42,24 +54,30 @@ async function createOnboardingAnswer(
     return profileQuestionError(result.status);
   }
 
-  if (result.status === "dayTooShort") {
-    return dayTooShort(result);
-  }
-
   if (result.movedTo?.created) {
     await startGoalWork([result.movedTo.goal]);
   }
 
   const goalId = result.movedTo?.goal.id ?? path.goalId;
 
-  const onboarding = await getOnboarding({
+  const read = {
     goalId,
     locale: getLocaleFromRequest({ acceptLanguage: request.headers.get("accept-language") }),
-  });
+  };
 
-  return onboarding.status === "ready"
-    ? NextResponse.json(onboarding.onboarding)
-    : errors.notFound();
+  const [current, previous] = await Promise.all([getPathOnboarding(read), getOnboarding(read)]);
+
+  if (current.status !== "ready") {
+    return errors.notFound();
+  }
+
+  const legacy = previous.status === "ready" ? previous.onboarding : undefined;
+
+  return NextResponse.json({
+    ...legacy,
+    ...current.onboarding,
+    goal: mergeGoalResponse(current.onboarding.goal, legacy?.goal),
+  });
 }
 
 export const POST = withApiErrorBoundary(createOnboardingAnswer);

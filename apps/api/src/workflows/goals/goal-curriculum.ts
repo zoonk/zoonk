@@ -27,6 +27,7 @@ import {
   goalConnectionsWorkflow,
 } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
+import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { isBuiltBeforeResearch } from "./goal-content-inputs";
 import { findGoalCourses } from "./goal-courses";
 import { type BuiltGraph, buildGraph } from "./goal-graph";
@@ -39,11 +40,7 @@ import {
   saveExamSkillGraphStep,
   saveGoalSkillsStep,
 } from "./steps/goal-curriculum-steps";
-import {
-  listPlanSkillIdsWithinStep,
-  readGoalLookaheadStep,
-  readPlanFirstSkillStep,
-} from "./steps/goal-lookahead-steps";
+import { readPlanFirstSkillStep } from "./steps/goal-lookahead-steps";
 import { createGoalPlanStep, linkGoalCourseEditionStep } from "./steps/goal-plan-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
 import { claimLanguageGraphStep, reuseCurriculumStep } from "./steps/stored-plan-steps";
@@ -145,16 +142,16 @@ async function createPlanAndOutlines({
 
   await goalProgressStep({ entityId: goalId, status: "completed", step: "createPlan" });
 
-  const [firstSkillId, lookahead] = await Promise.all([
+  const [firstSkillId, preparation] = await Promise.all([
     readPlanFirstSkillStep(goalId),
-    readGoalLookaheadStep(goalId),
+    listGoalPreparationStep({ goalId, userId: inputs.goal.userId }),
   ]);
 
-  const nearSkillIds = await listPlanSkillIdsWithinStep({ days: lookahead.outlineDays, goalId });
-
-  // The learner's first lesson is always near, even in a plan with nothing scheduled yet.
   const near = keepNearCourseBands({
-    nearSkillIds: new Set([...nearSkillIds, ...(firstSkillId ? [firstSkillId] : [])]),
+    nearSkillIds: new Set([
+      ...preparation.standInSkillIds,
+      ...(firstSkillId ? [firstSkillId] : []),
+    ]),
     needs: groupGoalCourseBands({ graph, idsByKey }),
   });
 

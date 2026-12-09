@@ -1,5 +1,4 @@
 import {
-  completedLanguageConversationSchema,
   languageConversationCompletionInputSchema,
   languageConversationObjectiveCheckInputSchema,
   languageConversationObjectiveCheckSchema,
@@ -13,6 +12,7 @@ import { languageConversationConnectInputSchema } from "@zoonk/core/language/con
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { contentWritingResponse } from "../schemas/content-writing";
 import {
+  callCompletionResponseSchema,
   languageConversationConnectionPathParamsSchema,
   languageConversationCreatedSchema,
   languageConversationPathParamsSchema,
@@ -28,12 +28,7 @@ import {
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { studyWeekBeatSchema } from "../schemas/study-week-beat";
 import { AUTHENTICATED_SECURITY } from "../security";
-
-const callCompletionResponseSchema = completedLanguageConversationSchema
-  .extend({ week: studyWeekBeatSchema.nullable().optional() })
-  .meta({ ...completedLanguageConversationSchema.meta() });
 
 const readErrors = {
   "400": validationErrorResponse,

@@ -32,6 +32,7 @@ async function completeConversation(
     certificates: result.certificates,
     missionMoment: result.missionMoment,
     reached: result.reached,
+    week: result.week,
   });
 }
 
