@@ -138,11 +138,6 @@ async function lockStartableSession({
   return { ...locked, goal };
 }
 
-/**
- * Starts a block of a session `userId` owns, in the caller's transaction; a refusal throws
- * `StudyBlockStartUnchangedError` so the caller rolls back. `owe` writes the work the start owes:
- * a script with no request to start it after records it instead.
- */
 export async function startBlockInTransaction({
   blockId,
   expectedLessonId,
@@ -199,6 +194,10 @@ export async function startBlockInTransaction({
     tx,
     userId,
   });
+
+  if (mock?.status === "preparing") {
+    return mock;
+  }
 
   if (mock && mock.status !== "started" && mock.status !== "running") {
     throw new StudyBlockStartUnchangedError(mock);

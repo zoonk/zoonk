@@ -165,7 +165,7 @@ async function startOffSet(
   });
 
   if (outcome.status !== "ready") {
-    throw new StudyBlockStartUnchangedError({ status: outcome.status });
+    throw new StudyBlockStartUnchangedError(outcome);
   }
 
   return started;

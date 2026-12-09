@@ -14,7 +14,12 @@ import { startMock } from "./start-mock";
 
 async function openOtherBlock(blockId: string) {
   const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-  const other = await studySessionBlockFixture({ kind: "practice", sessionId: block.sessionId });
+
+  const other = await studySessionBlockFixture({
+    kind: "practice",
+    sessionId: block.sessionId,
+    status: "active",
+  });
 
   await expect(
     startStudyBlock({ blockId: other.id, input: {}, sessionId: block.sessionId }),

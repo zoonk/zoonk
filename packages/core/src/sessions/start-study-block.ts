@@ -10,7 +10,6 @@ import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
 import { type MockShape } from "../exams/mocks/mock-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadMapReview } from "./_utils/load-map-review";
 import {
   StudyBlockStartUnchangedError,
@@ -40,7 +39,7 @@ export type StartStudyBlockResult =
   | { status: "unauthorized" }
   | WritingNeedsChoice;
 
-/** Requires ownership; fills checkpoint questions before starting, and owes the session's preparation. */
+/** Starts or resumes a block the learner owns. */
 export async function startStudyBlock({
   blockId,
   expectedLessonId,
@@ -89,8 +88,8 @@ export async function startStudyBlock({
       : undefined;
 
   const attempt = await safeAsync(() =>
-    prisma.$transaction(async (tx) =>
-      startBlockInTransaction({
+    prisma.$transaction(async (tx) => {
+      const result = await startBlockInTransaction({
         blockId,
         expectedLessonId,
         input,
@@ -100,19 +99,18 @@ export async function startStudyBlock({
         timeZone,
         tx,
         userId,
-      }),
-    ),
+      });
+
+      if (result.status === "preparing" && session.goal) {
+        await oweMockPaper({ goal: session.goal, paper: result.paper, tx });
+      }
+
+      return result;
+    }),
   );
 
   if (attempt.error instanceof StudyBlockStartUnchangedError) {
-    const { result } = attempt.error;
-
-    if (result.status === "preparing" && session.goal) {
-      const { goal } = session;
-      await writeLearnerChange({ userId }, (tx) => oweMockPaper({ goal, paper: result.paper, tx }));
-    }
-
-    return result;
+    return attempt.error.result;
   }
 
   if (attempt.error) {

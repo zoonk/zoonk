@@ -93,6 +93,10 @@ async function startBlock(
     return { status: "changed" };
   }
 
+  if (started.status === "preparing") {
+    throw new StudyBlockStartUnchangedError(started);
+  }
+
   await oweGoalWork(tx, goal);
 
   return { blockId, sessionId: record.id, status: "started" };
