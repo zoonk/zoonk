@@ -31,8 +31,8 @@ final class FittedTextInputTypingTests: XCTestCase {
     XCTAssertEqual(editing.text, "I still sketch on weekends.\nI use ink and watercolor. Again.")
   }
 
-  /// Keys typed past a full field, at a typist's pace and faster, as the keyboard sends them. About
-  /// one run in ten used to leave refused characters in the field, the text behind it at the limit.
+  /// Keys typed past a full field, at a typist's pace and faster, as the keyboard sends them. The
+  /// fault is intermittent, so each speed runs several times.
   func testTypingPastTheLimitLeavesNoRefusedCharacterInTheField() async throws {
     try XCTSkipIf(
       ProcessInfo.processInfo.isMacCatalystApp,
