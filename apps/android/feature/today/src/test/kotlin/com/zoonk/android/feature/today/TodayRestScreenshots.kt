@@ -35,6 +35,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
@@ -47,7 +48,6 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.SuggestedGoal
-import com.zoonk.api.models.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -165,7 +165,7 @@ class TodayRestScreenshots {
             )
         val store =
             TodayStore(
-                FakeTodayApi(listOf(decodeFixture<Today>("today"))),
+                FakeTodayApi(listOf(todayResponse("mid-set"))),
                 cache,
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
                 timeZone = { "UTC" },
