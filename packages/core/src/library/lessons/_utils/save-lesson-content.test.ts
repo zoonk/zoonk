@@ -14,7 +14,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../../_test-utils/learner-lock";
 import { mockSession } from "../../../_test-utils/mock-session";
-import { listCheckpointQuestions } from "../../../checkpoints/_utils/checkpoint-candidates";
+import { loadCheckpointCandidates } from "../../../checkpoints/_utils/checkpoint-candidates";
 import { lessonRunFixture } from "../../../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../../../lesson-player/check-lesson-step";
 import { startLibraryLesson } from "../../../lesson-player/start-library-lesson";
@@ -78,7 +78,7 @@ function numericScreen(skillId: string, question?: string): LessonScreenToSave {
 
 async function listAskable({ skillId, userId }: { skillId: string; userId: string }) {
   const [checkpoint, practice] = await Promise.all([
-    listCheckpointQuestions({ examBlueprintId: null, skillIds: [skillId] }),
+    loadCheckpointCandidates({ examBlueprintId: null, skillIds: [skillId], userId }),
     loadPracticeItems({
       difficultyBias: "standard",
       everySkill: true,
