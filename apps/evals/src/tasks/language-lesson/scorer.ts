@@ -5,7 +5,6 @@ import { type TaskCodeChecks, type TaskScorer, getJudgeExpectations } from "@/li
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import {
   definitionNamesWord,
-  findEchoedReplyWord,
   writesNumberInDigits,
 } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
@@ -54,23 +53,6 @@ function checkNumbers(lesson: LanguageLessonContent): CodeCheckResult {
         `"${sentence.sentence}" writes a number in digits, so the learner picks its tile by sight.`,
     ),
     total: lesson.sentences.length,
-  };
-}
-
-/** Production sends this to the lesson's fix pass too, so it counts against practice design. */
-function checkDialogue(lesson: LanguageLessonContent): CodeCheckResult {
-  const word = lesson.dialogue ? findEchoedReplyWord(lesson.dialogue) : null;
-
-  return {
-    criteria: ["practiceDesign"],
-    judgedOutput: JSON.stringify(lesson),
-    passed: word ? 0 : 1,
-    problems: word
-      ? [
-          `Only the dialogue's best reply repeats "${word}" from the last line, so the learner picks it by sight.`,
-        ]
-      : [],
-    total: 1,
   };
 }
 
@@ -130,14 +112,14 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
     return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
   }
 
-  const shared = combineChecks(
-    combineChecks(checkNumbers(lesson), checkDialogue(lesson)),
+  const numbers = combineChecks(
+    checkNumbers(lesson),
     checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
   );
 
   const checks = isSameLanguage(input)
-    ? combineChecks(checkDefinitions(lesson), shared)
-    : { ...shared, judgedOutput: output };
+    ? combineChecks(checkDefinitions(lesson), numbers)
+    : { ...numbers, judgedOutput: output };
 
   return {
     ...checks,

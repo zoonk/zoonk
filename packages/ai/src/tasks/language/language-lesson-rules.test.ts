@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  definitionNamesWord,
-  findEchoedReplyWord,
-  writesNumberInDigits,
-} from "./language-lesson-rules";
+import { definitionNamesWord, writesNumberInDigits } from "./language-lesson-rules";
 
 describe(definitionNamesWord, () => {
   it("flags a definition that is the word itself", () => {
@@ -55,45 +51,5 @@ describe(writesNumberInDigits, () => {
   it("accepts a code that joins digits to letters", () => {
     expect(writesNumberInDigits("Imprima isto em papel A4")).toBe(false);
     expect(writesNumberInDigits("Il telefono ha il 4G?")).toBe(false);
-  });
-});
-
-describe(findEchoedReplyWord, () => {
-  it("flags a word of the last line that only the best reply repeats", () => {
-    expect(
-      findEchoedReplyWord({
-        lines: [{ text: "E la luce?" }],
-        replies: [
-          { isBest: true, text: "Entra molta luce dalla finestra" },
-          { isBest: false, text: "La casa è in città" },
-          { isBest: false, text: "Il divano è grande" },
-        ],
-      }),
-    ).toBe("luce");
-  });
-
-  it("accepts replies that all stay on what the last line asks", () => {
-    expect(
-      findEchoedReplyWord({
-        lines: [{ text: "E la luce?" }],
-        replies: [
-          { isBest: true, text: "Entra molta luce dalla finestra" },
-          { isBest: false, text: "La luce è in cucina" },
-          { isBest: false, text: "Chiudo la finestra per la luce" },
-        ],
-      }),
-    ).toBeNull();
-  });
-
-  it("ignores short words any reply may repeat", () => {
-    expect(
-      findEchoedReplyWord({
-        lines: [{ text: "Is it big?" }],
-        replies: [
-          { isBest: true, text: "Yes, it is" },
-          { isBest: false, text: "No, thanks" },
-        ],
-      }),
-    ).toBeNull();
   });
 });

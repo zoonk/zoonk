@@ -1,8 +1,5 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import {
-  findEchoedReplyWord,
-  writesNumberInDigits,
-} from "@zoonk/ai/tasks/language/language-lesson-rules";
+import { writesNumberInDigits } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { parseStepContent } from "../../steps/contract/step-contract";
 import { type LanguageStepToSave, buildLanguageLessonSteps } from "./language-lesson-steps";
 
@@ -171,29 +168,6 @@ export function listDigitTileScreens(
     isTileSentence(step) &&
     (writesNumberInDigits(sentence.sentence) || writesNumberInDigits(sentence.translation))
       ? [{ screen, sentence: sentence.sentence }]
-      : [],
-  );
-}
-
-/**
- * The dialogue screen (by index) whose best reply alone repeats a word of the last line, with that
- * reply and word.
- */
-export function listEchoedReplyScreens(
-  params: ReviewScreensParams,
-): { reply: string; screen: number; word: string }[] {
-  const { dialogue } = params.content;
-  const reply = dialogue?.replies.find((candidate) => candidate.isBest)?.text;
-  const word = dialogue ? findEchoedReplyWord(dialogue) : null;
-
-  if (!word || !reply) {
-    return [];
-  }
-
-  return listScreenSteps(params).flatMap(({ step }, screen) =>
-    step.kind === "activity" &&
-    parseStepContent("activity", step.content).template === "dialogueSimulator"
-      ? [{ reply, screen, word }]
       : [],
   );
 }
