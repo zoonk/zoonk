@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.session
 
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalNext
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -33,6 +34,18 @@ class GoalNextTest {
                 assertNotNull(name, view.next)
             }
         }
+    }
+
+    @Test
+    fun onlyTheLessonsCoreHoldsAreHeld() {
+        val held = onSet("lesson-held")
+        assertEquals(listOf(false, true, true), held.set.stops.map { it.hold != null })
+        assertEquals(
+            LimitTier.Guest,
+            held.set.stops[1]
+                .hold
+                ?.tier,
+        )
     }
 
     @Test

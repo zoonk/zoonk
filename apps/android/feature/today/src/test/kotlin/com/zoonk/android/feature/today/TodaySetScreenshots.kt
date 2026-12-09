@@ -69,6 +69,7 @@ class TodaySetScreenshots {
             "mid-set" to State("mid-set"),
             "review-next" to State("mid-set", next = "review-next"),
             "under-way" to State("mid-set", next = "lesson-under-way"),
+            "lesson-held" to State("mid-set", next = "lesson-held"),
             "being-written" to State("mid-set", next = "lesson-being-written"),
             "long-task" to State("mock-next"),
             "test" to State("mock-next", next = "test-next"),

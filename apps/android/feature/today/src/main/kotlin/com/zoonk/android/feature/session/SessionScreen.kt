@@ -20,14 +20,12 @@ import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryEnd
 import com.zoonk.android.feature.story.beats
 import com.zoonk.android.feature.story.shownBeats
-import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
-import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.GoalStopWriting
 import com.zoonk.api.models.StudyCompletionStory
 import java.util.UUID
@@ -208,7 +206,6 @@ private fun NextStop(
                 return
             }
             val here = stop.key == route.stopKey
-            val allowance = day?.today?.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
             UpNextScreen(
                 ShownStop(
                     goalId,
@@ -220,7 +217,7 @@ private fun NextStop(
                             ?.lessonStatus
                             ?.get(stop.lessonId.toString())
                             ?.value,
-                    limit = allowance?.limit?.takeIf { stop.kind == StopKind.Lesson && stop.status == StopStatus.Todo },
+                    limit = stop.hold,
                     refusal = app.goalStops.refusal(goalId, stop.key),
                     asked = here && route.writing == GoalStopWriting.Kind.LESSON.value,
                     wait = StopWait.of(route.writing).takeIf { here },
