@@ -7,16 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -39,8 +35,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -102,8 +96,8 @@ internal fun MockColumnsSection(
 }
 
 /**
- * Each taken mock a column filled to its share, the one running outlined, the next one dashed, the
- * plan's later mocks as stubs up to the exam's flag. Each column opens its mock.
+ * Each taken mock a column filled to its share, the one running outlined, the next one dashed, from the
+ * row's start, and the exam's flag at its end. Each column opens its mock.
  */
 @Composable
 internal fun MockColumnsChart(
@@ -138,43 +132,39 @@ internal fun MockColumnsChart(
                 },
             ),
         modifier = Modifier.fillMaxWidth(),
-        measurePolicy = mockRow(0),
+        measurePolicy = MockRow,
     )
 }
 
 /**
- * Main's row: each column [COLUMN_WIDTH] wide, all narrowing alike only when they'd crowd the row,
- * the stubs taking what's left up to the flag, which ends the row; every bar ending on one line, however
- * tall a font makes the labels around it.
+ * Main's row: each column [COLUMN_WIDTH] wide from the start, all narrowing alike only when they'd crowd the row,
+ * and the flag at its end; every bar ending on one line, however tall a font makes the labels around it.
  */
-private fun mockRow(stubs: Int) =
+private val MockRow =
     MultiContentMeasurePolicy { (columns, flags), constraints ->
-        val stubParts = emptyList<androidx.compose.ui.layout.Measurable>()
         val gap = COLUMN_GAP.roundToPx()
         val flag = flags.map { it.measure(Constraints(maxWidth = constraints.maxWidth / 3)) }
         val flagWidth = flag.sumOf { it.width }
-        val gaps = gap * (columns.size + stubParts.size + flag.size - 1).coerceAtLeast(0)
-        val stubsLeast = if (stubParts.isEmpty()) 0 else stubsMinWidth(stubs).roundToPx()
+        val gaps = gap * (columns.size + flag.size - 1).coerceAtLeast(0)
         val columnWidth =
             if (columns.isEmpty()) {
                 0
             } else {
-                ((constraints.maxWidth - flagWidth - gaps - stubsLeast) / columns.size)
+                ((constraints.maxWidth - flagWidth - gaps) / columns.size)
                     .coerceIn(MIN_COLUMN_WIDTH.roundToPx(), COLUMN_WIDTH.roundToPx())
             }
         val placedColumns = columns.map { it.measure(Constraints.fixedWidth(columnWidth)) }
-        val stubsWidth = (constraints.maxWidth - columnWidth * columns.size - flagWidth - gaps).coerceAtLeast(0)
-        val placedStubs = stubParts.map { it.measure(Constraints.fixedWidth(stubsWidth)) }
-        val parts = placedColumns + placedStubs + flag
+        val parts = placedColumns + flag
         val bottoms = parts.map { part -> part[BarBottom].takeUnless { it == AlignmentLine.Unspecified } ?: part.height }
         val line = bottoms.maxOrNull() ?: 0
         val height = parts.indices.maxOfOrNull { line - bottoms[it] + parts[it].height } ?: 0
 
         layout(constraints.maxWidth, height) {
-            var x = 0
-            parts.forEachIndexed { index, part ->
-                part.placeRelative(x, line - bottoms[index])
-                x += part.width + gap
+            placedColumns.forEachIndexed { index, column ->
+                column.placeRelative(index * (columnWidth + gap), line - bottoms[index])
+            }
+            flag.forEachIndexed { index, part ->
+                part.placeRelative(constraints.maxWidth - part.width, line - bottoms[placedColumns.size + index])
             }
         }
     }
@@ -309,40 +299,6 @@ private fun NextColumn(
     }
 }
 
-/** The plan's later mocks, spread from the last column to the flag. */
-@Composable
-private fun PlannedStubs(count: Int) {
-    val stub = MaterialTheme.colorScheme.surfaceContainerHigh
-
-    BoxWithConstraints(
-        Modifier
-            .barBottom()
-            .height(BAR_HEIGHT)
-            .clearAndSetSemantics {},
-    ) {
-        val width = ((maxWidth - stubGap(count) * (count - 1)) / count).coerceIn(STUB_MIN_WIDTH, STUB_WIDTH)
-        Row(
-            Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            repeat(count) {
-                Box(
-                    Modifier
-                        .width(width)
-                        .height(STUB_HEIGHT)
-                        .clip(CircleShape)
-                        .background(stub),
-                )
-            }
-        }
-    }
-}
-
-private fun stubGap(count: Int) = if (count > ROOMY_STUBS) 2.dp else 6.dp
-
-private fun stubsMinWidth(count: Int) = STUB_MIN_WIDTH * count + stubGap(count) * (count - 1)
-
 @Composable
 private fun ExamFlag(
     date: LocalDate?,
@@ -424,16 +380,10 @@ private fun ColumnLabel(
 /** Past this many columns their labels would touch, so only the newest keeps its words. */
 private const val LABELED_COLUMNS = 4
 
-/** Past this many stubs their gaps would take the row, so they close up. */
-private const val ROOMY_STUBS = 14
-
 /** An empty column still shows a sliver of fill, so a zero reads as taken. */
 private const val LEAST_FILL = 0.04f
 private const val DASH_ALPHA = 0.3f
 private val BAR_HEIGHT = 96.dp
-private val STUB_HEIGHT = 28.dp
-private val STUB_WIDTH = 12.dp
-private val STUB_MIN_WIDTH = 2.dp
 private val LABEL_HEIGHT = 20.dp
 private val LABEL_MIN_SIZE = 5.sp
 private val COLUMN_WIDTH = 48.dp
