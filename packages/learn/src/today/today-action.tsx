@@ -27,14 +27,12 @@ function useStartLabel({ status }: GoalStop): string {
       });
 }
 
-/** Two answers share the bar evenly on a phone: a long task is as fine to skip as to start. */
 function SkipButton({ disabled, skip }: { disabled: boolean; skip: SessionAction }) {
   const t = useExtracted();
 
   return (
     <Button
       busy={skip.isPending}
-      className="max-lg:flex-1"
       disabled={disabled}
       focusableWhenDisabled
       onClick={skip.run}

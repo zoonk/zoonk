@@ -63,7 +63,7 @@ export function getSessionHref({
   return query ? (`${SESSION_PATH}?${query}` as const) : SESSION_PATH;
 }
 
-export function getCurrentLocation(): string {
+function getCurrentLocation(): string {
   const { pathname, search } = globalThis.location;
   const [, first = "", ...rest] = pathname.split("/");
   const localized = routing.locales.some((locale) => locale === first);

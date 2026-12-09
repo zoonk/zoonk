@@ -250,7 +250,7 @@ export function SuggestionContent({
   );
 }
 
-export function SuggestionSheet({ children }: { children: React.ReactNode }) {
+function SuggestionSheet({ children }: { children: React.ReactNode }) {
   const { answered, label, section } = useSuggestion();
 
   return (
