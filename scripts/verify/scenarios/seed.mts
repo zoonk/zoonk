@@ -253,14 +253,6 @@ async function seedMistakes({ goal, userId }: SeedContext) {
   return "/mistakes";
 }
 
-async function findRunningMock({ userId }: SeedContext) {
-  const { blockId } = await prisma.mockExam.findFirstOrThrow({
-    where: { blockId: { not: null }, status: "active", userId },
-  });
-
-  return `/mock/${blockId}`;
-}
-
 const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   call: seedUnit,
   challenge: seedChallenge,
@@ -273,7 +265,6 @@ const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   "goal-limit": seedGoalLimit,
   lost: seedChallenge,
   mistakes: seedMistakes,
-  mock: findRunningMock,
   paused: seedPaused,
   suggested: seedSuggested,
   understood: seedUnderstood,
