@@ -14,7 +14,7 @@ function subscribe() {
 }
 
 /**
- * The course page is prerendered for as long as a day, so the browser counts the days left again from
+ * The course page is prerendered for up to a day, so the browser counts the days left again from
  * its own clock, in the exam's zone; the page's own count stands until then. Once every day has
  * passed, the line goes.
  */

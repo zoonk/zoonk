@@ -37,6 +37,7 @@ const MS_PER_SECOND = 1000;
  */
 const PROFILE_REVALIDATE_MS: Record<string, number> = {
   catalog: mainCatalogCacheLife.catalog.revalidate * MS_PER_SECOND,
+  days: MS_PER_DAY,
   default: DEFAULT_REVALIDATE_MS,
 };
 

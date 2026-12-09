@@ -119,15 +119,21 @@ export async function getCoursePlanExample(
 
 async function getCachedPageCoursePlanExample(course: ExampleCourse): Promise<CoursePlanExample> {
   "use cache";
-  cacheLife("catalog");
+  // An exam's example counts what fits before the exam day, so its page is worked out again daily.
+  if (course.format === "exam") {
+    cacheLife("days");
+  } else {
+    cacheLife("catalog");
+  }
+
   cacheTag(getCourseCacheTag(course.id), getCourseCurriculumCacheTag(course.id));
 
   return readCoursePlanExample({ course });
 }
 
 /**
- * For a page prerendered as long as its catalog reads: the example is as old as the page, so the
- * page counts the days left again in the browser.
+ * For a page prerendered as long as its reads: the example is as old as the page (up to a day for an
+ * exam course), so the page counts the days left again in the browser.
  */
 export async function getPageCoursePlanExample(course: ExampleCourse): Promise<CoursePlanExample> {
   return withoutFailure(course.id, () =>
