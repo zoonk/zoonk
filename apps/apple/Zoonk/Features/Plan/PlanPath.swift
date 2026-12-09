@@ -125,7 +125,8 @@ struct PlanPathRows: View {
       $0[explicit: .rowSeparatorStart] ?? separatorStart
     }
     .railPath()
-    .modifier(ListRowTrailingScope())
+    // As main's path: once a phase opens, every row keeps the chevron's column.
+    .keepsChevronColumn(phases.contains(where: \.opens))
   }
 
   @ViewBuilder
@@ -165,6 +166,11 @@ struct PlanPathRows: View {
 extension PlanPhase {
   var hasPhaseTopics: Bool {
     chapters.contains { !$0.isWritingAhead } || !leftOutTopics.isEmpty
+  }
+
+  /// Whether its row opens what's in it, rather than only naming the phase.
+  var opens: Bool {
+    hasPhaseTopics || checkpoint != nil || mocks.nextDate != nil
   }
 
   var mark: StatusMark.Status {
@@ -221,9 +227,7 @@ private struct PlanPhaseRow: View {
       if isOpen {
         events(rail: eventRail)
       }
-    } else if !phase.hasPhaseTopics && phase.checkpoint == nil
-      && phase.mocks.nextDate == nil
-    {
+    } else if !phase.opens {
       header(next: false)
     } else {
       // Its chapters sit on the rail through its node, the line walked down to the next one.

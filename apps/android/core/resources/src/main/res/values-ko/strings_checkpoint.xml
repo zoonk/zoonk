@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "checkpoint_after_lessons": "e50abd7f465fe41cf10a994dddeaf3cd5c3dd85c935f87f063f32037b7482965",
   "checkpoint_answers": "5c8371c54adb1d31cacc3e605b7f757c26a651e7171caea11e6c01b54fabf6db",
   "checkpoint_answers_button": "d3686714971a2ccf644481e4383d1d6cd0ac2a17665a267a61a51c2e3b0a230f",
   "checkpoint_beat": "213303c9ecebc2aa46091ad4d2beedd7e46f2c2d124c8d1f1f8eeb5bbb49775c",
@@ -18,22 +17,11 @@
   "checkpoint_misses_value": "cc8405952983fe79692b87f243b5965cb663d39263fc123c376634f631aa11df",
   "checkpoint_more_and_he_wins": "7c6ba97863fd90e00a6ee6d5150572cddbb54b54860c728f36f43dcbf3740165",
   "checkpoint_more_to_win": "4dfdadf7f2f7a788d5c84a009ca4ca41cc7f1acb1b7457fbe2735d5387fda6b6",
-  "checkpoint_new_try_next": "71ee6f7ab7ff0e45f4a792cdc557de9c3e2c21584faa225bd947a3fee55c6f5a",
-  "checkpoint_new_try_tomorrow": "0b088ec25e517c1ef53554b362ca6cde25b59586f4d2d7cdd6fe6e13512f6dff",
-  "checkpoint_next_phase": "3e9825d96d4a0c00a9c73f08eb36e438938aee40c0c60c99f3c33f3e5119a5f3",
-  "checkpoint_next_phase_open": "ab33e4ac0ebca35dc182d826a2cf1433690df52fdecca5101073b1e3ae51ca3b",
   "checkpoint_no_questions_left": "10987ec6d7746ec8cd69985583376bdb3a1dd6be0e37fc7ec606a10d984b2e8b",
   "checkpoint_not_this_time": "fddf2219478745c65a3be3cd9a4afc407810c15b89f77f9d469aa30483f5d613",
-  "checkpoint_nothing_lost": "7e0bb45585bd51b8bef79b6ac0fc5ec9cdb79407a77fb10a9edf5e13a3de86d0",
-  "checkpoint_passed_later": "578ca5fe4c61312511c6a78a3e73560b72da81f62a31e352cb9d407d2cca6e93",
   "checkpoint_phase": "4bde451fa794b88430e881cd71763d9af20c40ec3a703f1cf1260418989a02eb",
-  "checkpoint_phase_complete": "08206e83dfed3faf278298d03721f095bfa3ba159e0ad875ae1a93e043bd5ce0",
-  "checkpoint_phase_complete_plain": "ab92eae462815488dc0e89ae7e56c7de9bce258c291c5a175d27ed5f196de780",
-  "checkpoint_phase_done": "fa602cccb51936916ad3fe3bfb58fcb2c9f84fe76fc29bcb2399415097dc9a12",
-  "checkpoint_phase_name": "5b4b2c65d9749dff305b6456a9d1e874fdbe3c59654ba9fe9886027cbdbfd6bb",
   "checkpoint_phase_plain": "826a8d702144744ebf1b468376ec487b44006af3406f98d21fb0a63f0ed5152a",
   "checkpoint_prize": "77ef6ebba0e50ba46153362c8c12b3e69e20e20600945b351705e9f5cd9dd994",
-  "checkpoint_prize_phase": "e92fc39a42a581e7a0032b817650c77f458799df7318e2bfebf616595dc500f6",
   "checkpoint_questions_left": "932d9311b64cdbe87f03fceefeccc832ddf69cf394314ae14d522b822d77ccec",
   "checkpoint_rematch_next": "55949bb91ed67f86ac2a1d5e3b02aa2369929bd1bb8d38d66b387e74ae72dcd6",
   "checkpoint_rematch_next_after": "5a1a8e72ccadd2592f0501760d544443c962c86f46c8225f251e0c7a0a7ccccb",
@@ -46,7 +34,6 @@
   "checkpoint_removed_title": "4892474d796daca70911e33c324f4d62358d095eeb4a5104e052e49aff8b4df5",
   "checkpoint_retry_after_lessons": "9bac391f93a2ed18c5119bb876ddb31a29a346d9c6a0e02c56004dc01d6b56b4",
   "checkpoint_retry_tomorrow": "6f920c0f18d92ed25d7ae4b2100032936727679bdf23eed6d2047be86c730d22",
-  "checkpoint_rewards": "98cb8dc69e3c5b003344abf539ffe374242f0b299b227a16be5f351f77ffdebe",
   "checkpoint_right_of": "4ced48c4921c1bb9d827e4401ebcc5733e04e50655003c6de37a9709f9e2197f",
   "checkpoint_right_to_win": "75b559cb7c2c3e24a205b8631f9561a4a89e28d5983d1ce254096d54090d62a8",
   "checkpoint_shield": "ae9dcae1a43b9330aab9f5321f289c404c9b078c3302df2614c5de070b12d34f",
@@ -56,7 +43,6 @@
   "checkpoint_trickster": "61a23d1c03a9c7bd98863763aac374f2c66555a97157a67e5cb211c842b459fa",
   "checkpoint_weekly": "7dbc69a96e093d2b62a0e9498b875741b2d5099bfd5038f409d45432ac0fdeea",
   "checkpoint_weekly_done": "ae31d21fbcd1fc8ba5477d47aa6fc5172bb1bea07dcfa481f5ae436c2eaedfac",
-  "checkpoint_whats_next": "755ad016fbac38edc259944e843465b3dcedae868373da86ee8f8c66220c48e4",
   "checkpoint_winning": "a72eee11eff4b1cde8c55dcd19622f8ac25b99154f1cd80fa2d3967cf32efc2e",
   "checkpoint_you_won": "7e91f6b975bee1dd088bc5b552d984d9c41877f6d1568286dde25c8ef788e578"
 }
@@ -90,31 +76,11 @@
     <string name="checkpoint_finishing">완료 보상</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="checkpoint_prize">+%1$s</string>
-    <!-- %1$s is the Brain Power; %2$s is the phase's number. -->
-    <string name="checkpoint_prize_phase">+%1$s · %2$s단계 완료</string>
     <string name="checkpoint_removed_title">문제가 삭제됐어요</string>
     <string name="checkpoint_removed_detail">아직 답한 문제가 없어서 이번 챌린지는 채점하지 않아요. 불이익은 없어요.</string>
     <string name="checkpoint_weekly_done">챌린지 완료</string>
     <string name="checkpoint_beat">트릭스터를 이겼어요!</string>
     <string name="checkpoint_not_this_time">이번엔 아쉬워요</string>
-    <string name="checkpoint_rewards">보상</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase_complete">%1$s단계 완료</string>
-    <string name="checkpoint_phase_complete_plain">단계 완료</string>
-    <string name="checkpoint_next_phase">다음 단계</string>
-    <!-- A phase without a name, by its number. -->
-    <string name="checkpoint_phase_name">%1$d단계</string>
-    <string name="checkpoint_whats_next">다음 할 일</string>
-    <string name="checkpoint_passed_later">다시 도전해 통과했어요</string>
-    <string name="checkpoint_phase_done">이 단계를 완료했어요.</string>
-    <string name="checkpoint_new_try_tomorrow">내일 다시 도전</string>
-    <string name="checkpoint_new_try_next">다음 학습에서 다시 도전</string>
-    <string name="checkpoint_nothing_lost">잃은 건 없어요.</string>
-    <plurals name="checkpoint_after_lessons">
-        <item quantity="other">어려웠던 내용을 짧은 레슨 %d개로 복습한 뒤에 다시 도전할 수 있어요. 잃은 건 없어요.</item>
-    </plurals>
-    <!-- %1$s is the next phase's name. -->
-    <string name="checkpoint_next_phase_open">다음 단계인 %1$s도 이미 열려 있어요.</string>
     <string name="checkpoint_answers">정답</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">정답 보기</string>

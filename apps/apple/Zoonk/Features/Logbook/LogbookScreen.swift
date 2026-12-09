@@ -158,23 +158,21 @@ private struct WeeklySummary: View {
             ) {
               RowSymbol("chart.line.uptrend.xyaxis")
             } trailing: {
-              HStack(spacing: 12) {
-                Text(
-                  "\(turnaround.name)\u{00A0}· \(percent(turnaround.from)) to \(percent(turnaround.to))",
-                  tableName: "Session",
-                  comment:
-                    "The topic that grew most, then its right answers at the week's start and end, as in Fractions · 40% to 85%"
-                )
-                .typeStyle(.meta)
-                .foregroundStyle(.mutedForeground)
-                .multilineTextAlignment(.trailing)
-
-                chevronRoom
-              }
+              Text(
+                "\(turnaround.name)\u{00A0}· \(percent(turnaround.from)) to \(percent(turnaround.to))",
+                tableName: "Session",
+                comment:
+                  "The topic that grew most, then its right answers at the week's start and end, as in Fractions · 40% to 85%"
+              )
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
+              .multilineTextAlignment(.trailing)
             }
             .accessibilityElement(children: .combine)
           }
         }
+        // The other counts end where the challenge wins' does, before its chevron.
+        .keepsChevronColumn(showsChallengeWins)
       }
 
       if let next = recap.nextFocus {
@@ -317,24 +315,11 @@ private struct WeeklySummary: View {
       ListRow(label) {
         mark
       } trailing: {
-        HStack(spacing: 12) {
-          Text(count, format: .number)
-            .typeStyle(.rowTitle.monospaced())
-            .foregroundStyle(Color(.foreground))
-
-          chevronRoom
-        }
+        Text(count, format: .number)
+          .typeStyle(.rowTitle.monospaced())
+          .foregroundStyle(Color(.foreground))
       }
       .accessibilityElement(children: .combine)
-    }
-  }
-
-  /// Rows beside the one that opens the collection keep its chevron's room, so their values end
-  /// with its, as main's `ListRowChevronSpace`.
-  @ViewBuilder
-  private var chevronRoom: some View {
-    if showsChallengeWins {
-      DisclosureChevron(holdsRoom: true)
     }
   }
 

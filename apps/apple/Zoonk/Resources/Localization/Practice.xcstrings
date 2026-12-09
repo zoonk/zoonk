@@ -19025,6 +19025,9 @@
           }
         }
       }
+    },
+    "Challenge done" : {
+      "comment" : "Title of a finished challenge's result, over its score."
     }
   },
   "version" : "1.0"
