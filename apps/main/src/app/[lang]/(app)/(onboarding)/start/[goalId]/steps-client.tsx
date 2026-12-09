@@ -4,6 +4,7 @@ import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
+import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
@@ -15,7 +16,6 @@ import { PageDeckProvider } from "@zoonk/learn/wait/wait-deck";
 import { retryGenerationAction } from "../onboarding-actions";
 import { WEB_ONBOARDING_ACTIONS, useWebOnboardingRoutes } from "../onboarding-client-actions";
 import { useOnboardingNavigation } from "../use-onboarding-navigation";
-import { useOpenStop } from "@/lib/session/use-stop-taps";
 
 export function StepsClient({
   deck,
