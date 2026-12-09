@@ -1,10 +1,9 @@
 import { researchResultSchema } from "@/workflows/research/research-result";
 import {
-  MAX_LINK_LENGTH,
-  MAX_PASTED_TEXT_LENGTH,
   reusePolicySchema,
   sourceReadStatusSchema,
 } from "@zoonk/core/library/sources/source-contract";
+import { MAX_LINK_LENGTH, MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { LearnerSourceOrigin, LibraryVisibility, SourceKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

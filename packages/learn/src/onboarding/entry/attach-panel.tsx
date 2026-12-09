@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-contract";
+import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";

@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_LINK_LENGTH } from "@zoonk/core/library/sources/source-contract";
+import { MAX_LINK_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
