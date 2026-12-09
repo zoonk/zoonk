@@ -69,11 +69,6 @@ const en: ProfileContent = {
         fragment: "",
         label: "Short answers",
       },
-      shorterDays: {
-        description: "We'll suggest a shorter daily time. You still choose.",
-        fragment: "",
-        label: "Shorter study days",
-      },
       stepByStep: {
         description: "We break explanations into small steps.",
         fragment: "",
@@ -293,11 +288,6 @@ const es: ProfileContent = {
         description: "Te respondemos breve, una idea a la vez.",
         fragment: "",
         label: "Respuestas cortas",
-      },
-      shorterDays: {
-        description: "Te sugeriremos menos tiempo al día. Tú decides.",
-        fragment: "",
-        label: "Días de estudio más cortos",
       },
       stepByStep: {
         description: "Dividimos las explicaciones en pasos pequeños.",
@@ -546,11 +536,6 @@ const pt: ProfileContent = {
         description: "Respondemos de forma curta, uma ideia por vez.",
         fragment: "",
         label: "Respostas curtas",
-      },
-      shorterDays: {
-        description: "Vamos sugerir menos tempo por dia. Quem escolhe continua sendo você.",
-        fragment: "",
-        label: "Dias de estudo mais curtos",
       },
       stepByStep: {
         description: "Dividimos as explicações em pequenos passos.",
@@ -807,11 +792,6 @@ const fr: ProfileContent = {
         description: "On te répond brièvement, une idée à la fois.",
         fragment: "",
         label: "Réponses courtes",
-      },
-      shorterDays: {
-        description: "On te proposera moins de temps par jour. C’est toi qui choisis.",
-        fragment: "",
-        label: "Journées d’étude plus courtes",
       },
       stepByStep: {
         description: "On découpe les explications en petites étapes.",
@@ -1081,11 +1061,6 @@ const de: ProfileContent = {
         fragment: "",
         label: "Kurze Antworten",
       },
-      shorterDays: {
-        description: "Wir schlagen dir weniger Zeit pro Tag vor. Du entscheidest weiterhin selbst.",
-        fragment: "",
-        label: "Kürzere Lerntage",
-      },
       stepByStep: {
         description: "Wir teilen Erklärungen in kleine Schritte auf.",
         fragment: "",
@@ -1350,11 +1325,6 @@ const it: ProfileContent = {
         fragment: "",
         label: "Risposte brevi",
       },
-      shorterDays: {
-        description: "Ti suggeriremo meno tempo al giorno. Scegli sempre tu.",
-        fragment: "",
-        label: "Giornate di studio più brevi",
-      },
       stepByStep: {
         description: "Dividiamo le spiegazioni in piccoli passi.",
         fragment: "",
@@ -1583,11 +1553,6 @@ const ja: ProfileContent = {
         fragment: "",
         label: "短い回答",
       },
-      shorterDays: {
-        description: "1日の学習時間を短めに提案します。決めるのはあなたです。",
-        fragment: "",
-        label: "短めの学習時間",
-      },
       stepByStep: {
         description: "説明を小さなステップに分けます。",
         fragment: "",
@@ -1804,11 +1769,6 @@ const ko: ProfileContent = {
         fragment: "",
         label: "짧은 답변",
       },
-      shorterDays: {
-        description: "하루 학습 시간을 더 짧게 제안해요. 선택은 직접 해요.",
-        fragment: "",
-        label: "더 짧은 학습 시간",
-      },
       stepByStep: { description: "설명을 작은 단계로 나눠요.", fragment: "", label: "단계별로" },
     },
     listen: {
@@ -2020,11 +1980,6 @@ const tr: ProfileContent = {
         description: "Kısa cevap veririz, her seferinde tek bir fikir.",
         fragment: "",
         label: "Kısa cevaplar",
-      },
-      shorterDays: {
-        description: "Sana günlük daha kısa bir süre öneririz. Seçim yine senin.",
-        fragment: "",
-        label: "Daha kısa çalışma günleri",
       },
       stepByStep: {
         description: "Açıklamaları küçük adımlara böleriz.",
@@ -2257,11 +2212,6 @@ const pl: ProfileContent = {
         description: "Odpowiadamy krótko, jedna myśl naraz.",
         fragment: "",
         label: "Krótkie odpowiedzi",
-      },
-      shorterDays: {
-        description: "Zaproponujemy krótszy czas dziennie. Wybór nadal należy do ciebie.",
-        fragment: "",
-        label: "Krótsze dni nauki",
       },
       stepByStep: {
         description: "Dzielimy wyjaśnienia na małe kroki.",

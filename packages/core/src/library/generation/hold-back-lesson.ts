@@ -9,7 +9,6 @@ import { hasSavedPath } from "../../plans/path/compute-path";
 import { getSeenChange } from "../../plans/planner/plan-effect";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { refreshGoalPlan } from "../../plans/refresh-goal-plan";
 import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type HeldBackDraft, getLessonDraftLimit, parseHeldBackDrafts } from "./held-back-drafts";
@@ -154,7 +153,7 @@ export async function readHeldPlanIds(tx: TransactionClient, holdKey: string): P
 
 export async function refreshPlansWithoutLesson(planIds: readonly string[]): Promise<string[]> {
   const plans = await prisma.plan.findMany({
-    select: { goal: { select: { userId: true } }, goalId: true, inputsKey: true },
+    select: { goal: { select: { userId: true } }, goalId: true },
     where: { id: { in: [...planIds] } },
   });
 
@@ -165,11 +164,7 @@ export async function refreshPlansWithoutLesson(planIds: readonly string[]): Pro
     const results = await Promise.allSettled(
       plans
         .slice(offset, offset + PLAN_REFRESH_BATCH_SIZE)
-        .map((plan) =>
-          hasSavedPath(plan.inputsKey)
-            ? refreshGoalPath({ goalId: plan.goalId, keepsOpenUndo: true })
-            : refreshGoalPlan({ goalId: plan.goalId }),
-        ),
+        .map((plan) => refreshGoalPath({ goalId: plan.goalId, keepsOpenUndo: true })),
     );
 
     for (const result of results) {

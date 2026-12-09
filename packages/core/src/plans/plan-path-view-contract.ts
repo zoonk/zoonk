@@ -1,10 +1,12 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { noSittingSchema, noticeDaySchema } from "../exams/notice-date-schemas";
-import { nextLevelOfferSchema } from "../sets/set-contract";
-import { type PathEffect } from "./path/path-effect-contract";
-import { type PathOperation } from "./path/path-operations";
-import { type PlanChangeView, type PlanView } from "./plan-view-contract";
+import { pathNextLevelOfferSchema } from "../goals/next-level-offer-contract";
+import { pathOperationSchema } from "./path-plan-contract";
+import { pathEffectSchema } from "./path/path-effect-contract";
+import { planChangeSchema } from "./plan-change-contract";
+import { quoteSeenSchema } from "./plan-decision-contract";
+import { type PlanView } from "./plan-view-contract";
 import { BASE_CHOICES } from "./planner/plan-state";
 
 const countSchema = z.int().nonnegative();
@@ -160,6 +162,9 @@ const examDateSchema = z
       }),
     noSitting: noSittingSchema,
     noticeDay: noticeDaySchema,
+    over: z
+      .boolean()
+      .meta({ description: "The learner's local date is past the confirmed exam date" }),
   })
   .meta({ id: "PathExamDate" });
 
@@ -176,7 +181,7 @@ export const planPathFieldsSchema = z.object({
   keepsStudying: z
     .boolean()
     .meta({ description: "The learner chose to go on with the plan after the exam" }),
-  next: nextLevelOfferSchema
+  next: pathNextLevelOfferSchema
     .nullable()
     .meta({ description: "Where a finished goal can go on; null until it's finished" }),
   numbers: z
@@ -195,23 +200,32 @@ export const planPathFieldsSchema = z.object({
 
 export type PlanPathFields = z.infer<typeof planPathFieldsSchema>;
 
-export type PathChangeView = Pick<
-  PlanChangeView,
-  | "canApply"
-  | "canUndo"
-  | "createdAt"
-  | "id"
-  | "kind"
-  | "officialDate"
-  | "reason"
-  | "source"
-  | "status"
-> & {
-  effect: PathEffect | null;
-  lessonsKnown: number;
-  operations: PathOperation[];
-  quote: string | null;
-};
+export const pathChangeViewSchema = planChangeSchema
+  .pick({
+    canUndo: true,
+    createdAt: true,
+    id: true,
+    officialDate: true,
+    reason: true,
+    source: true,
+  })
+  .extend({
+    canApply: z.boolean(),
+    effect: pathEffectSchema.nullable(),
+    kind: z.string(),
+    lessonsKnown: countSchema,
+    operations: z.array(pathOperationSchema),
+    quote: quoteSeenSchema,
+    status: z.enum(["proposed", "applied", "declined", "undone", "replaced"]),
+  })
+  .meta({ id: "PathPlanChange" });
+
+export const pathChangePreviewSchema = z
+  .object({ effect: pathEffectSchema.nullable(), ready: z.boolean(), unchanged: z.boolean() })
+  .meta({ id: "PathPlanChangePreview" });
+
+export type PathChangeView = z.infer<typeof pathChangeViewSchema>;
+export type PathChangePreview = z.infer<typeof pathChangePreviewSchema>;
 
 /** `PlanView` as a path, without what placed work on days or measured time. */
 export type PlanPathView = Omit<

@@ -8,6 +8,7 @@ export type TestOutReceipt = {
   /** The plan change that skipped its lessons; null when it skipped none. */
   changeId: string | null;
   correct: number;
+  eventId: string;
   finishedChapter: FinishedChapter | null;
   lessonsSkipped: number;
   passed: boolean;
@@ -23,6 +24,7 @@ export async function readTestOutReceipt(event: LearningEvent): Promise<TestOutR
   return {
     changeId: typeof content.planChangeId === "string" ? content.planChangeId : null,
     correct: event.correctAnswers,
+    eventId: event.id,
     finishedChapter: await readFinishedChapter(content),
     lessonsSkipped: Number(content.lessonsSkipped) || 0,
     passed: content.testOutPassed === "true",

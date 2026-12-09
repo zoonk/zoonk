@@ -21,6 +21,7 @@ import { type ComputedPlan, type PlanTagRevalidation, computePlan } from "./_uti
 import { getSettledPlanChange } from "./_utils/settled-change";
 import { computeSettledPlan } from "./_utils/settled-plan";
 import { savePlanInputsKey } from "./_utils/write-plan";
+import { hasSavedPath } from "./path/compute-path";
 import { isPlanConflictError, unlessPlanConflict, withPlanRetry } from "./plan-conflict";
 import { addDays } from "./planner/plan-calendar";
 
@@ -169,19 +170,10 @@ type RefreshInput = {
   settleOnly?: boolean;
 };
 
-async function refreshPlanned({
-  extraWrites,
-  goalId,
-  keepsOpenUndo = false,
-  lostSave,
-  mode,
-  pace = "saved",
-  revalidation = "now",
-  settleMissedDays = true,
-  settleOnly = false,
-  whenSetup = "save",
-}: RefreshInput & { lostSave: LostSave }): Promise<PlannedRefresh> {
-  const context = await loadPlanAtToken(goalId);
+async function refreshPlanned(
+  input: RefreshInput & { lostSave: LostSave },
+): Promise<PlannedRefresh> {
+  const context = await loadPlanAtToken(input.goalId);
 
   if (!context) {
     return { plan: null, status: "notFound" };
@@ -191,6 +183,27 @@ async function refreshPlanned({
     return { plan: null, status: "paused" };
   }
 
+  if (hasSavedPath(context.plan.inputsKey)) {
+    return { plan: null, status: "unchanged" };
+  }
+
+  return refreshDatedPlan(context, input);
+}
+
+async function refreshDatedPlan(
+  context: PlanContext,
+  {
+    extraWrites,
+    keepsOpenUndo = false,
+    lostSave,
+    mode,
+    pace = "saved",
+    revalidation = "now",
+    settleMissedDays = true,
+    settleOnly = false,
+    whenSetup = "save",
+  }: RefreshInput & { lostSave: LostSave },
+): Promise<PlannedRefresh> {
   if (!isPlanReady(context)) {
     return { plan: null, status: "notReady" };
   }
@@ -328,7 +341,7 @@ export async function refreshSavedGoalPlanAdvice(goalId: string): Promise<void> 
   await withPlanRetry(async () => {
     const context = await loadPlanAtToken(goalId);
 
-    if (!context || !isPlanReady(context)) {
+    if (!context || hasSavedPath(context.plan.inputsKey) || !isPlanReady(context)) {
       return;
     }
 

@@ -258,7 +258,7 @@ fun suggestedSupports(conditions: List<String>): List<String> =
     conditions
         .flatMap {
             when (it) {
-                "adhd" -> listOf("stepByStep", "shortAnswers", "shorterDays")
+                "adhd" -> listOf("stepByStep", "shortAnswers")
                 "autism" -> listOf("plainWords", "stepByStep", "noSoundEffects")
                 "dyslexia" -> listOf("shortAnswers")
                 "dyscalculia" -> listOf("stepByStep", "examplesFirst")

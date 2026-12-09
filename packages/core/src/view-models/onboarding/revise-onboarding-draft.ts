@@ -10,10 +10,14 @@ import {
   parseStoredUnderstanding,
   toDraftView,
 } from "./_utils/onboarding-draft";
+import { toPathDraftView } from "./_utils/path-draft-view";
 import { reviseUnderstanding } from "./_utils/revise-understanding";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { type OnboardingDraftView } from "./onboarding-contract";
-import { type OnboardingDraftEdit } from "./onboarding-draft-edit-contract";
+import {
+  type OnboardingDraftEdit,
+  type PathOnboardingDraftEdit,
+} from "./onboarding-draft-edit-contract";
 
 export type ReviseOnboardingDraftResult =
   | { draft: OnboardingDraftView; status: "revised" }
@@ -27,11 +31,13 @@ async function applyEdit({
   attempt = 1,
   draft,
   edit,
+  ordered,
   userId,
 }: {
   attempt?: number;
   draft: OnboardingDraft;
   edit: OnboardingDraftEdit;
+  ordered: boolean;
   userId: string;
 }): Promise<ReviseOnboardingDraftResult> {
   const understanding =
@@ -41,7 +47,15 @@ async function applyEdit({
     return { status: "conflict" };
   }
 
+  if (ordered && edit.field === "studyTime") {
+    return { status: "invalid" };
+  }
+
   if (edit.field === "targetDate") {
+    if (ordered && understanding.goals[edit.goal]?.draft.kind !== "exam") {
+      return { status: "invalid" };
+    }
+
     assertTargetDates({
       targets: [{ path: ["value"], targetDate: edit.value }],
       today: getLearnerToday(draft.timeZone),
@@ -109,7 +123,7 @@ async function applyEdit({
   }
 
   return attempt < MAX_ATTEMPTS
-    ? applyEdit({ attempt: attempt + 1, draft: current, edit, userId })
+    ? applyEdit({ attempt: attempt + 1, draft: current, edit, ordered, userId })
     : { status: "conflict" };
 }
 
@@ -117,12 +131,14 @@ async function applyEdit({
  * Requires ownership; returns conflict during generation or after goal creation, and invalid for an
  * inapplicable edit. Expires no cache tag: rerendering /start would remount the card being fixed.
  */
-export async function reviseOnboardingDraft({
+async function reviseDraft({
   draftId,
   edit,
+  ordered,
 }: {
   draftId: string;
   edit: OnboardingDraftEdit;
+  ordered: boolean;
 }): Promise<ReviseOnboardingDraftResult> {
   const session = await getSession();
 
@@ -133,5 +149,17 @@ export async function reviseOnboardingDraft({
   const userId = session.user.id;
   const draft = await findOwnedDraft({ draftId, userId });
 
-  return draft ? applyEdit({ draft, edit, userId }) : { status: "notFound" };
+  return draft ? applyEdit({ draft, edit, ordered, userId }) : { status: "notFound" };
+}
+
+export function reviseOnboardingDraft(input: Omit<Parameters<typeof reviseDraft>[0], "ordered">) {
+  return reviseDraft({ ...input, ordered: false });
+}
+
+export async function revisePathOnboardingDraft(input: {
+  draftId: string;
+  edit: PathOnboardingDraftEdit;
+}) {
+  const result = await reviseDraft({ ...input, ordered: true });
+  return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
 }
