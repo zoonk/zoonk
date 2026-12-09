@@ -50,7 +50,7 @@ export type SessionPreparation = {
   personalized: boolean;
 };
 
-const NOTHING_TO_PREPARE: SessionPreparation = {
+export const NOTHING_TO_PREPARE: SessionPreparation = {
   dates: null,
   forExam: false,
   laterLessonIds: [],
@@ -232,7 +232,7 @@ function getWritableWindow(items: readonly WindowTarget[]): string[] {
   return reached.flatMap((item) => item.lessonId ?? []);
 }
 
-function filterUnwritten({
+export function filterUnwritten({
   lessonIds,
   states,
 }: {
@@ -245,7 +245,7 @@ function filterUnwritten({
   });
 }
 
-async function hasPersonalLayer({ goal, userId }: { goal: Goal; userId: string }) {
+export async function hasPersonalLayer({ goal, userId }: { goal: Goal; userId: string }) {
   if (getGoalFieldInput(goal.details)) {
     return true;
   }

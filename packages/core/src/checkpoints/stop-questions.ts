@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { getRequestPlatform } from "../analytics/request-platform";
+import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { loadCheckpointCandidates } from "./_utils/checkpoint-candidates";
@@ -43,11 +43,14 @@ export async function loadBossSkillIds({
  */
 export async function requestStopQuestions({
   goal,
+  platform,
   skillIds,
   target,
   targetId,
 }: {
   goal: Goal;
+  /** Where the learner's request came from; null for a preparation with no request. */
+  platform: AnalyticsPlatform | null;
   skillIds: readonly string[];
   target: number;
   targetId: string;
@@ -77,7 +80,7 @@ export async function requestStopQuestions({
   }
 
   return {
-    analytics: { distinctId: userId, goalId: goal.id, platform: await getRequestPlatform() },
+    analytics: { distinctId: userId, goalId: goal.id, platform },
     key: toSkillsKey(skillIds),
     quickFormat: getPlacementQuickFormat(await loadExamStructure(goal)),
     status: "start",

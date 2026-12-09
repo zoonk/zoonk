@@ -7,6 +7,7 @@ import { expectSet, playBlock, playLesson, startedStop } from "./_test-utils/pla
 import { SET_NOW, SET_ZONE, findOpenSet, pick, setGoalFixture } from "./_test-utils/set-goal";
 import { settleOpenSet } from "./_utils/settle-stop";
 import { getGoalNext } from "./get-goal-next";
+import { requestSetQuestionsFor } from "./set-questions";
 import { skipStop } from "./skip-stop";
 import { startStop } from "./start-stop";
 
@@ -330,5 +331,45 @@ describe("a long task between two sets", () => {
     expect(payload.itemIds.length).toBeGreaterThan(10);
     expect(stop.questions).toBe(payload.itemIds.length);
     expect(next.set.stops[0]?.questions).toBe(payload.itemIds.length);
+  });
+});
+
+describe(requestSetQuestionsFor, () => {
+  it("asks for the questions the open set's fight is short of before the learner reaches it", async () => {
+    setClock();
+
+    const { goal, items, lessons } = await setGoalFixture({
+      chapters: [
+        { lessons: 1, title: "One" },
+        { lessons: 1, phase: 1, title: "Two" },
+      ],
+    });
+
+    const ask = () => requestSetQuestionsFor({ goalId: goal.id, userId: goal.userId });
+    const boss = items.find((item) => item.kind === "boss" && item.phase === 0);
+
+    await finishedSets({ count: 1, goalId: goal.id });
+
+    await expect(ask()).resolves.toStrictEqual({ status: "ready" });
+
+    await skipStop({
+      goalId: goal.id,
+      setId: null,
+      stopKey: `lesson:${pick(lessons, 0).id}`,
+      timeZone: SET_ZONE,
+    });
+
+    const first = await ask();
+
+    expect(first).toMatchObject({
+      challenges: [{ later: false, planItemId: boss?.id, writes: [{ target: 10 }] }],
+      status: "start",
+    });
+
+    await expect(ask()).resolves.toStrictEqual(first);
+
+    await expect(
+      prisma.usageRecord.count({ where: { targetId: boss?.id, userId: goal.userId } }),
+    ).resolves.toBe(1);
   });
 });

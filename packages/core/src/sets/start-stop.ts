@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { getRequestPlatform } from "../analytics/request-platform";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../cache/tags";
 import { CHECKPOINT_QUESTIONS, WEEKLY_TRICKSTER_QUESTIONS } from "../checkpoints/checkpoint-rules";
@@ -164,6 +165,7 @@ async function answerQuestionsNeeded({
 
   const request = await requestStopQuestions({
     goal,
+    platform: await getRequestPlatform(),
     skillIds,
     target:
       checkpoint?.weeklyActivity === "trickster"
