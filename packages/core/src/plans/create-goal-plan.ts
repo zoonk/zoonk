@@ -14,6 +14,7 @@ import { checkNoticeLanding, getNoticeWaitEnd } from "./notice-wait";
 import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
 import { followNoticeGraph } from "./path/follow-notice-graph";
+import { listListeningPastBasicsAreas } from "./path/listening-starts";
 import { isPathLesson } from "./path/path-progress";
 import { toIsoDate } from "./path/plan-date";
 import { type PlanGraph, planGraphSchema } from "./path/plan-state";
@@ -118,13 +119,20 @@ async function planFromGraph({
       })
     : skills;
 
+  const pastBasics = isFirst ? await listListeningPastBasicsAreas({ goal, graph: reading }) : [];
+  const { settings } = context.state;
+
   const state = {
     goal: { ...context.state.goal, targetDate: target.targetDate },
     graph:
       firstCoursePlan && !followUp && unpinnedCourseSourceId(goal)
         ? { ...reading, editionCandidate: true }
         : reading,
-    settings: { ...context.state.settings, noticeDate: target.noticeDate },
+    settings: {
+      ...settings,
+      noticeDate: target.noticeDate,
+      pastBasicsAreas: [...new Set([...settings.pastBasicsAreas, ...pastBasics])],
+    },
   };
 
   const layout = await prepareGoalLayout({ context, primaryCourseId, replacementOpening, state });
