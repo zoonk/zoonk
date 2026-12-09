@@ -348,8 +348,8 @@ private struct ExamHero: View {
   }
 }
 
-/// Main's `Days` in the exam's hero: how many days are left, large, beside a leaf for each exam
-/// day; the day before and on the day, that day's leaf ringed with "Tomorrow" or "Today"; an exam
+/// Main's `Days` in the exam's hero: a leaf for each exam day, with how many days are left beside
+/// them in the last 30; the day before and on the day, that day's leaf ringed with "Tomorrow" or "Today"; an exam
 /// known only by its month writes the month.
 private struct ExamDays: View {
   let exam: ExamView
@@ -361,8 +361,8 @@ private struct ExamDays: View {
       VStack(alignment: .leading, spacing: 24) {
         if !days.isEmpty {
           FactSegments(days.map { monthText($0.date) })
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
+            .typeStyle(showsCountdown ? .data : .momentReadout)
+            .foregroundStyle(showsCountdown ? .mutedForeground : Color(.foreground))
         }
 
         countdown
@@ -372,6 +372,8 @@ private struct ExamDays: View {
       let coming = comingDay(days)
     {
       comingDayView(coming.day, index: coming.index, count: days.count)
+    } else if !days.isEmpty, !showsCountdown {
+      taggedLeaves(days, size: .page)
     } else if !days.isEmpty {
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .top, spacing: 16) {
@@ -389,9 +391,15 @@ private struct ExamDays: View {
     }
   }
 
+  /// The days are counted only in the last 30, as on Today; before then the date leads.
+  private var showsCountdown: Bool {
+    guard let days = exam.daysLeft else { return false }
+    return days > 0 && days <= 30
+  }
+
   @ViewBuilder
   private var countdown: some View {
-    if let days = exam.daysLeft, days > 0 {
+    if showsCountdown, let days = exam.daysLeft {
       let text = daysLeftText(days, estimated: exam.daysEstimated)
 
       BigQuantity(text.shown, style: .examCountdown)
@@ -399,11 +407,11 @@ private struct ExamDays: View {
     }
   }
 
-  private func leaves(_ days: [ExamView.Day]) -> some View {
-    HStack(alignment: .top, spacing: 8) {
+  private func leaves(_ days: [ExamView.Day], size: DateLeaf.Size) -> some View {
+    HStack(alignment: .top, spacing: size == .page ? 16 : 8) {
       ForEach(Array(days.enumerated()), id: \.element.date) { index, day in
         VStack(spacing: 8) {
-          DateLeaf(isoDate: day.date, today: PlanDate.today())
+          DateLeaf(isoDate: day.date, size: size, today: PlanDate.today())
 
           if let name = dayName(index, count: days.count) {
             Text(name)
@@ -418,9 +426,9 @@ private struct ExamDays: View {
   }
 
   /// Main's leaves column: the tag saying the days are estimated sits right under them.
-  private func taggedLeaves(_ days: [ExamView.Day]) -> some View {
+  private func taggedLeaves(_ days: [ExamView.Day], size: DateLeaf.Size = .row) -> some View {
     VStack(alignment: .leading, spacing: 12) {
-      leaves(days)
+      leaves(days, size: size)
       ExamDateTag(exam: exam)
     }
   }
