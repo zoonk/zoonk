@@ -817,8 +817,7 @@ class PlanScreenshots {
         val preview =
             ApiJson.decodeFromString<PathPlanChangePreview>(
                 """
-                {"effect":{"lessonsAdded":6,"lessonsRemoved":0,"topicsAdded":[{"area":"Matemática","topics":["Probabilidade","Estatística"]}]},
-                 "finishDate":null,"feasibility":{"coreFits":true,"coveredShare":0.82,"fits":false,"measure":"exam"},"ready":true,"unchanged":false}
+                {"effect":{"lessonsAdded":6,"lessonsRemoved":0,"topics":["Probabilidade","Estatística"]},"ready":true,"unchanged":false}
                 """.trimIndent(),
             )
         val revision = planAdviceRevision(page.plan)
