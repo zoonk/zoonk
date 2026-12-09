@@ -1,4 +1,4 @@
-import { DayList, type DayListStep } from "@/components/public/day-list";
+import { StepList, type StepListItem } from "@/components/public/step-list";
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { ROUTE_ROWS_CLASS, RouteMark, RouteTitle } from "@zoonk/learn/_components/route-line";
@@ -27,7 +27,7 @@ async function FirstLessons({ chapter }: { chapter: Chapter }) {
   const t = await getExtracted();
   const minutesText = await getMinutesFormatter();
 
-  const steps: DayListStep[] = chapter.lessons
+  const steps: StepListItem[] = chapter.lessons
     .slice(0, FIRST_LESSONS)
     .map((lesson) => ({
       id: lesson.id,
@@ -47,7 +47,7 @@ async function FirstLessons({ chapter }: { chapter: Chapter }) {
         })}
       </p>
 
-      <DayList minutesText={minutesText} steps={steps} />
+      <StepList minutesText={minutesText} steps={steps} />
     </div>
   );
 }

@@ -150,7 +150,7 @@ export async function PlanAfterMock() {
       <SceneHead title={t("What changed after mock exam 2")} />
       <SceneBody className="py-2">
         <SceneRows>
-          {exam.mock.review.map((topic, index) => (
+          {exam.mock.review.map((topic) => (
             <SceneRow
               key={topic}
               lead={<ArrowUpIcon aria-hidden="true" className="text-muted-foreground size-3.5" />}
@@ -158,11 +158,17 @@ export async function PlanAfterMock() {
               {topic}
               <span className="mt-0.5 block font-mono text-xs font-normal">
                 <s className="text-muted-foreground">
-                  {index === 0
-                    ? t({ description: "A week of a study plan.", message: "Week 6" })
-                    : t({ description: "A week of a study plan.", message: "Week 5" })}
+                  {t({
+                    description: "When a topic was going to come up in a study plan, struck out.",
+                    message: "Later",
+                  })}
                 </s>{" "}
-                <span className="ms-1">{t("This week")}</span>
+                <span className="ms-1">
+                  {t({
+                    description: "When a topic comes up in a study plan: it's the next one.",
+                    message: "Up next",
+                  })}
+                </span>
               </span>
             </SceneRow>
           ))}

@@ -14,7 +14,7 @@ import { DayMeter, type DaySegmentState } from "@zoonk/learn/today/day-segments"
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 
-export type DayListStep = {
+export type StepListItem = {
   detail?: string;
   id: string;
   kind: LearnKind;
@@ -23,13 +23,13 @@ export type DayListStep = {
   title: string;
 };
 
-const SEGMENT_STATE: Record<DayListStep["state"], DaySegmentState> = {
+const SEGMENT_STATE: Record<StepListItem["state"], DaySegmentState> = {
   ahead: "ahead",
   current: "current",
   done: "done",
 };
 
-function DayRow({ minutesText, step }: { minutesText: string; step: DayListStep }) {
+function StepRow({ minutesText, step }: { minutesText: string; step: StepListItem }) {
   const done = step.state === "done";
 
   return (
@@ -50,30 +50,30 @@ function DayRow({ minutesText, step }: { minutesText: string; step: DayListStep 
   );
 }
 
-export function DayList({
+export function StepList({
   className,
   minutesText,
   steps,
 }: {
   className?: string;
   minutesText: (minutes: number) => string;
-  steps: readonly DayListStep[];
+  steps: readonly StepListItem[];
 }) {
   return (
     <ListGroup className={cn("isolate", className)} role="list">
       {steps.map((step) => (
-        <DayRow key={step.id} minutesText={minutesText(step.minutes)} step={step} />
+        <StepRow key={step.id} minutesText={minutesText(step.minutes)} step={step} />
       ))}
     </ListGroup>
   );
 }
 
-export async function DaySegments({
+export async function StepMeter({
   className,
   steps,
 }: {
   className?: string;
-  steps: readonly DayListStep[];
+  steps: readonly StepListItem[];
 }) {
   const t = await getExtracted();
   const done = steps.filter((step) => step.state === "done").length;
@@ -83,7 +83,7 @@ export async function DaySegments({
       className={className}
       label={t({
         description:
-          "[session-progress] Number of completed steps out of the total for today’s study session.",
+          "[session-progress] Number of completed steps out of the total in a short group of lessons.",
         message:
           "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}",
         values: { done, total: steps.length },

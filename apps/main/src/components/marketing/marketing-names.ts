@@ -16,7 +16,7 @@ export async function getSolutionNames(): Promise<Record<SolutionSlug, PageName>
       name: t({ description: "A page for people changing careers.", message: "Career change" }),
     },
     "exam-prep": {
-      line: t("A plan for each day until exam day"),
+      line: t("Everything on the exam, what counts most first"),
       name: t({ description: "A page for people studying for an exam.", message: "Exam prep" }),
     },
     "grow-your-business": {
@@ -66,10 +66,10 @@ export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> 
   return {
     certificates: { line: t("One for each course or level you finish"), name: t("Certificates") },
     challenges: {
-      line: t("A rival to beat every week"),
+      line: t("A rival to beat along the way"),
       name: t({
         description:
-          "A page about the Trickster, a rival the learner fights every week, and the bigger fight at the end of each part of a plan.",
+          "A page about the Trickster, a rival the learner fights every few topics, and the bigger fight at the end of each part of a plan.",
         message: "Challenges",
       }),
     },
@@ -114,7 +114,10 @@ export async function getFeatureNames(): Promise<Record<FeatureSlug, PageName>> 
       line: t("What you learned returns before you forget it"),
       name: t("Spaced review"),
     },
-    "study-plan": { line: t("Fits your time, moves when you miss a day"), name: t("Study plan") },
+    "study-plan": {
+      line: t("A few lessons at a time, as often as you like"),
+      name: t("Study plan"),
+    },
     "study-reminders": { line: t("An email at the time you pick"), name: t("Study reminders") },
     "writing-feedback": {
       line: t("Your essay scored by the exam's own criteria"),

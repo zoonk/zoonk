@@ -1,12 +1,17 @@
 import { ProductWindow } from "@/components/public/product-window";
+import { getAppLocale } from "@/i18n/locale";
 import { BRAND_NAME } from "@/lib/brand";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
-import { type LearnKind } from "@zoonk/learn/_components/kind-tile";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { type LineStop, StopsLine } from "@zoonk/learn/_components/stops-line";
+import { WEEK_DAY_CLASS, WEEK_ROW_CLASS, WeekDayRing } from "@zoonk/learn/_components/week-row";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
+import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { BellIcon, MailIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { EXAMPLE_LESSON_MINUTES, EXAMPLE_PRACTICE_MINUTES } from "../example-lessons";
 import { getLanguageWords } from "./language-scenes";
 import {
   Kind,
@@ -19,67 +24,120 @@ import {
   getSceneCalendar,
 } from "./scene-kit";
 
-const MISSED_DAY_MINUTES = 30;
 const REVIEW_MINUTES = 6;
-const LESSON_MINUTES = 8;
-const CAREER_MISSED_TOPICS = 3;
 
-type MissedRow = { kind: LearnKind; minutes: number; title: string };
+/** Monday first: an example week studied on three days, today a Friday. */
+const WEEK = [
+  { studied: true, weekday: 1 },
+  { studied: true, weekday: 2 },
+  { studied: false, weekday: 3 },
+  { studied: true, weekday: 4 },
+  { isToday: true, studied: false, weekday: 5 },
+  { studied: false, weekday: 6 },
+  { studied: false, weekday: 0 },
+];
 
-async function getMissedRows(plan: "career" | "exam"): Promise<MissedRow[]> {
+const DAYS_STUDIED = WEEK.filter((day) => day.studied).length;
+
+async function getNextLesson(plan: "career" | "exam") {
   const { career, exam } = await getExampleSet();
 
-  if (plan === "exam") {
-    return exam.day.slice(1);
-  }
-
-  return career.topics
-    .slice(0, CAREER_MISSED_TOPICS)
-    .map(({ title }) => ({ kind: "lesson", minutes: LESSON_MINUTES, title }));
+  return plan === "exam"
+    ? { goal: exam.headline, title: exam.lessons.titles[1] }
+    : { goal: career.name, title: career.topics[0].title };
 }
 
-export async function MissedDay({ plan }: { plan: "career" | "exam" }) {
-  const [t, minutes, rows] = await Promise.all([
+/** A week studied on some of its days, and the next lesson where the learner left it. */
+export async function WeekScene({ plan }: { plan: "career" | "exam" }) {
+  const [t, locale, minutes, next] = await Promise.all([
     getExtracted("marketing"),
+    getAppLocale(),
     getMinutesFormatter(),
-    getMissedRows(plan),
+    getNextLesson(plan),
   ]);
 
   return (
     <ProductWindow>
-      <SceneHead title={t("Today")} trail={<Mono>{minutes(MISSED_DAY_MINUTES)}</Mono>} />
-      <SceneBody className="py-2">
-        <SceneRows>
-          {rows.map((row, index) => (
-            <SceneRow
-              key={row.title}
-              lead={<Kind kind={row.kind} />}
-              trail={<Mono>{index === 0 ? t("From yesterday") : minutes(row.minutes)}</Mono>}
-            >
-              {row.title}
-            </SceneRow>
-          ))}
-        </SceneRows>
-      </SceneBody>
-      <div className="bg-muted/60 border-t px-5 py-4 sm:px-6">
-        <p className="text-sm font-semibold">{t("You're 3 days behind")}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {[t("Add time"), t("Keep my time"), t("See what changes")].map((choice) => (
-            <span
-              className="border-input bg-background inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium"
-              key={choice}
-            >
-              {choice}
+      <SceneHead title={next.goal} />
+      <SceneBody>
+        <BigQuantity className="text-4xl">
+          {t({
+            description: "How many days of this week someone studied: the number drawn large.",
+            message: "{count, plural, one {# day this week} other {# days this week}}",
+            values: { count: DAYS_STUDIED },
+          })}
+        </BigQuantity>
+        <div aria-hidden="true" className={cn(WEEK_ROW_CLASS, "mt-6")}>
+          {WEEK.map(({ isToday = false, studied, weekday }) => (
+            <span className={WEEK_DAY_CLASS} key={weekday}>
+              <WeekDayRing isToday={isToday} studied={studied} />
+              <Mono className={cn(isToday && "text-foreground font-medium")}>
+                {formatWeekdayName({ locale, weekday, width: "narrow" })}
+              </Mono>
             </span>
           ))}
         </div>
-      </div>
+        <SceneRows className="mt-5 border-t pt-1">
+          <SceneRow
+            lead={<Kind kind="lesson" />}
+            trail={<Mono>{minutes(EXAMPLE_LESSON_MINUTES)}</Mono>}
+          >
+            {next.title}
+          </SceneRow>
+        </SceneRows>
+      </SceneBody>
+    </ProductWindow>
+  );
+}
+
+const LESSONS_DONE: readonly LineStop[] = [
+  { kind: "lesson", state: "done" },
+  { kind: "lesson", state: "done" },
+  { kind: "lesson", state: "done" },
+  { kind: "practice", state: "next" },
+];
+
+/** The few lessons a plan gives at once, done, and the short practice that ends them. */
+export async function LessonsDoneScene() {
+  const [t, minutes, { exam }] = await Promise.all([
+    getExtracted("marketing"),
+    getMinutesFormatter(),
+    getExampleSet(),
+  ]);
+
+  const { title, titles } = exam.lessons;
+
+  return (
+    <ProductWindow>
+      <SceneHead title={title} />
+      <SceneBody>
+        <div className="px-2 py-3">
+          <StopsLine label={t("3 of 4 done")} onward stops={LESSONS_DONE} />
+        </div>
+        <SceneRows className="mt-4">
+          {titles.map((lesson) => (
+            <SceneRow key={lesson} lead={<DoneMark className="size-3.5" />} muted>
+              {lesson}
+            </SceneRow>
+          ))}
+          <SceneRow
+            lead={<Kind kind="practice" />}
+            trail={<Mono>{minutes(EXAMPLE_PRACTICE_MINUTES)}</Mono>}
+          >
+            {t("Practice")}
+          </SceneRow>
+        </SceneRows>
+      </SceneBody>
     </ProductWindow>
   );
 }
 
 export async function ReminderScene() {
-  const [t, calendar] = await Promise.all([getExtracted("marketing"), getSceneCalendar()]);
+  const [t, calendar, next] = await Promise.all([
+    getExtracted("marketing"),
+    getSceneCalendar(),
+    getNextLesson("exam"),
+  ]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -92,7 +150,12 @@ export async function ReminderScene() {
             <span className="min-w-0 grow">
               <span className="block text-sm font-semibold">{BRAND_NAME}</span>
               <span className="text-muted-foreground block truncate text-sm">
-                {t("Your 25 minutes for today are ready")}
+                {t({
+                  description:
+                    "The subject of a study reminder email. {lesson} is a lesson's title.",
+                  message: "Next up: {lesson}",
+                  values: { lesson: next.title },
+                })}
               </span>
             </span>
             <Mono>{calendar.time("19:30")}</Mono>
@@ -107,7 +170,11 @@ export async function ReminderScene() {
         <SceneBody className="py-2">
           <SceneRows>
             <SceneRow trail={<Mono className="text-foreground">{calendar.time("19:30")}</Mono>}>
-              {t("Email me at")}
+              {t({
+                description:
+                  "A study reminder's setting: an email goes out every day at the time beside it.",
+                message: "Email me every day at",
+              })}
             </SceneRow>
             <SceneRow muted>
               {t("After a week without studying, we stop until you're back.")}
@@ -128,7 +195,11 @@ export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
     t("Percent of a percent"),
   ];
 
-  const lastSeen = [t("Last seen 2 weeks ago"), t("Last seen 4 days ago"), t("Missed yesterday")];
+  const lastSeen = [
+    t("Last seen 2 weeks ago"),
+    t("Last seen 4 days ago"),
+    t("A mistake from yesterday"),
+  ];
 
   return (
     <ProductWindow>
@@ -153,7 +224,7 @@ export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
   );
 }
 
-type ReviewDot = { label: string; missed?: boolean; spot: number };
+type ReviewDot = { label: string; wrong?: boolean; spot: number };
 
 function ReviewLane({
   dots,
@@ -181,10 +252,10 @@ function ReviewLane({
             <span
               className={cn(
                 "flex size-7 items-center justify-center rounded-full",
-                dot.missed ? "bg-destructive" : "bg-success",
+                dot.wrong ? "bg-destructive" : "bg-success",
               )}
             >
-              {dot.missed ? (
+              {dot.wrong ? (
                 <WrongMark className="size-3.5 text-white" />
               ) : (
                 <DoneMark className="size-3.5 text-white" />
@@ -235,7 +306,7 @@ export async function ReviewTimeline({
             <ReviewLane
               dots={[
                 { label: today, spot: 5 },
-                { label: t("3 days"), missed: true, spot: 20 },
+                { label: t("3 days"), spot: 20, wrong: true },
                 { label: t("Next day"), spot: 36 },
                 { label: t("4 days"), spot: 54 },
                 { label: t("2 weeks"), spot: 82 },

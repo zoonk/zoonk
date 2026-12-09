@@ -1,8 +1,8 @@
-type ExamDayRow = {
-  detail: string;
-  kind: "essay" | "lesson" | "practice" | "review";
-  minutes: number;
+/** The few lessons a plan gives at once: what they teach, their titles, and what comes after them. */
+export type ExampleLessons = {
+  next: string;
   title: string;
+  titles: readonly [string, string, string];
 };
 
 type MockScore = { label: string; range: string };
@@ -22,9 +22,9 @@ type UndatedExamGoal = { goal: string };
 
 /** One country's exam, written in the page's language, since only that page shows it. */
 type ExamExample = (DatedExamGoal | UndatedExamGoal) & {
-  day: readonly [ExamDayRow, ExamDayRow, ExamDayRow, ExamDayRow];
   /** How people there say they want it, such as "Passar no concurso": the headline's first goal and the example plan's name. */
   headline: string;
+  lessons: ExampleLessons;
   mock: {
     firm: readonly string[];
     minutes?: number;
