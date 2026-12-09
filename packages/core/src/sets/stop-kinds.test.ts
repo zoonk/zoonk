@@ -411,11 +411,8 @@ describe("a long task between two sets", () => {
     expect(new Set(firstRound).size).toBe(skills.length);
     expect(payload.fullReview).toBe(true);
     expect(payload.skillIds.toSorted()).toStrictEqual(skills.map((skill) => skill.id).toSorted());
-    expect(stop).toMatchObject({
-      minutes: next.set.stops[0]?.minutes,
-      questions: payload.itemIds.length,
-    });
-    expect(next.set.stops[0]?.questions).toBe(payload.itemIds.length);
+    expect(stop.questions).toBe(payload.itemIds.length);
+    expect(next.set.stops[0]).toMatchObject({ minutes: stop.minutes, questions: stop.questions });
   });
 });
 
