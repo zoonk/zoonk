@@ -1,22 +1,79 @@
 import "server-only";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
+import { getCategoryNames } from "@/lib/categories/category";
+import { getLibraryOutlineStats } from "@/lib/public/library-outline";
 import { getCourse } from "@zoonk/core/courses/get-course-by-slug";
+import { getPublicLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
-import { createCatalogOpenGraphImage } from "./catalog-opengraph-image";
+import { getSubject } from "@zoonk/learn/_components/subject-label";
+import { isValidCategory } from "@zoonk/utils/categories";
+import { DEFAULT_LOCALE, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { getExtracted } from "next-intl/server";
+import { type CatalogSubjectChip, createCatalogOpenGraphImage } from "./catalog-opengraph-image";
+import { SUBJECT_COLORS } from "./paper-palette";
 
 type CourseRoute = { brandSlug: string; courseSlug: string };
+type Course = NonNullable<Awaited<ReturnType<typeof getCourse>>>;
 
-/** The course read's tags expire it when the course changes; its chapter and lesson pages share the entry. */
+/** The subject as the course page's label names it, in the course's language. */
+async function getSubjectChip({
+  course,
+  locale,
+}: {
+  course: Course;
+  locale: string;
+}): Promise<CatalogSubjectChip | null> {
+  const subject = getSubject(course.categories);
+
+  if (!isValidCategory(subject)) {
+    return null;
+  }
+
+  const names = await getCategoryNames(locale);
+  const label = names[subject];
+
+  return label ? { label, ...SUBJECT_COLORS[subject] } : null;
+}
+
+/** The course outline's own count line, read as anyone sees the course. */
+async function getFacts({ course, locale }: { course: Course; locale: string }) {
+  const [t, outline] = await Promise.all([
+    getExtracted({ locale }),
+    getPublicLibraryCourse({ courseId: course.id }),
+  ]);
+
+  const stats = outline ? getLibraryOutlineStats(outline) : null;
+
+  if (!stats || stats.lessonCount === 0) {
+    return null;
+  }
+
+  return [
+    t("{count, plural, one {# chapter} other {# chapters}}", { count: stats.chapterCount }),
+    t("{count, plural, one {# lesson} other {# lessons}}", { count: stats.lessonCount }),
+  ].join(" · ");
+}
+
+/**
+ * The course read's and the outline read's tags expire it when the course or its curriculum
+ * changes; its chapter and lesson pages share the entry.
+ */
 async function getCourseCard(route: CourseRoute) {
   "use cache";
 
   const course = await getCourse(route);
+  const locale = getSupportedLocaleFromLanguage(course?.language ?? DEFAULT_LOCALE);
+
+  const [subject, facts] = course
+    ? await Promise.all([getSubjectChip({ course, locale }), getFacts({ course, locale })])
+    : [null, null];
 
   const image = await createCatalogOpenGraphImage({
-    description: course?.description,
+    facts,
     fallbackImagePath: getDefaultChapterImage({ categories: course?.categories ?? [] }),
     imageUrl: course?.imageUrl,
-    language: course?.language ?? "en",
+    language: course?.language ?? DEFAULT_LOCALE,
+    subject,
     title: course?.title ?? "Zoonk",
   });
 

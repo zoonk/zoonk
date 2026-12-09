@@ -5,32 +5,47 @@ import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
 import { optimizeImage } from "@zoonk/core/images/optimize-image";
 import { safeAsync } from "@zoonk/utils/error";
 import { ImageResponse } from "next/og";
-import {
-  getCatalogImageDescription,
-  truncateCatalogImageText,
-} from "./catalog-opengraph-description";
-import { OpenGraphBrand, getOpenGraphLogo } from "./open-graph-brand";
+import { truncateCatalogImageText } from "./catalog-opengraph-description";
+import { OpenGraphBrand } from "./open-graph-brand";
 import { getOpenGraphWordBreak } from "./open-graph-word-break";
+import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
 import { SHARE_CARD_SIZE } from "./share-card-image";
 
 const ROOT_OPEN_GRAPH_IMAGE_PATH = "src/app/icon.svg";
-const DESCRIPTION_LINE_COUNT = 5;
-const DESCRIPTION_LINE_HEIGHT = 1.35;
-const DESCRIPTION_FONT_SIZE = 30;
-const BRAND_SIZE = 40;
 const MAX_TITLE_LENGTH = 76;
-const LONG_TITLE_LENGTH = 58;
-const MEDIUM_TITLE_LENGTH = 38;
-const LONG_TITLE_FONT_SIZE = 52;
-const MEDIUM_TITLE_FONT_SIZE = 60;
-const SHORT_TITLE_FONT_SIZE = 68;
+const ART_SIZE = 420;
+const CARD_INSET = 64;
+const ART_GAP = 56;
+const TITLE_WIDTH = SHARE_CARD_SIZE.width - CARD_INSET * 2 - ART_GAP - ART_SIZE;
+
+/**
+ * Each size the title steps down through, with the lines it may take there: one short word stands
+ * large, and the smallest size holds whatever is left, unless one word is too long for its line.
+ */
+const TITLE_STEPS = [
+  { lines: 1, size: 104 },
+  { lines: 3, size: 84 },
+] as const;
+
+const SMALLEST_TITLE_SIZE = 62;
+
+/** Geist's average advance at the title's weight and tracking, and a CJK character's. */
+const NARROW_EM = 0.55;
+const WIDE_EM = 1;
+const WIDE_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+/** Balanced lines on several rows don't fill each one, so they hold this much of their width. */
+const WRAPPED_FILL = 0.85;
+
+export type CatalogSubjectChip = { label: string; text: string; tint: string };
 
 type CatalogOpenGraphImageParams = {
-  description?: string | null;
+  facts: string | null;
   fallbackImagePath: string;
   imageUrl?: string | null;
   language: string;
+  subject: CatalogSubjectChip | null;
   title: string;
 };
 
@@ -45,22 +60,37 @@ export async function createCatalogOpenGraphImage(params: CatalogOpenGraphImageP
     imageUrl: params.imageUrl,
   });
 
-  return new ImageResponse(
-    <CatalogOpenGraphImage imageSrc={imageSrc} logoSrc={getOpenGraphLogo("light")} {...params} />,
-    { ...SHARE_CARD_SIZE, fonts: shareCardFonts },
-  );
+  return new ImageResponse(<CatalogOpenGraphImage imageSrc={imageSrc} {...params} />, {
+    ...SHARE_CARD_SIZE,
+    fonts: shareCardFonts,
+  });
 }
 
-function getTitleFontSize(title: string): number {
-  if (title.length > LONG_TITLE_LENGTH) {
-    return LONG_TITLE_FONT_SIZE;
-  }
+function getEmWidth(text: string): number {
+  const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text);
 
-  if (title.length > MEDIUM_TITLE_LENGTH) {
-    return MEDIUM_TITLE_FONT_SIZE;
-  }
+  return Array.from(graphemes, ({ segment }) =>
+    WIDE_CHARACTER.test(segment) ? WIDE_EM : NARROW_EM,
+  ).reduce((sum, width) => sum + width, 0);
+}
 
-  return SHORT_TITLE_FONT_SIZE;
+function getLongestWordEms({ language, title }: { language: string; title: string }): number {
+  const words = new Intl.Segmenter(language, { granularity: "word" }).segment(title);
+  return Math.max(0, ...Array.from(words, ({ segment }) => getEmWidth(segment)));
+}
+
+function getTitleFontSize({ language, title }: { language: string; title: string }): number {
+  const longestWord = getLongestWordEms({ language, title });
+  const whole = getEmWidth(title);
+
+  const step = TITLE_STEPS.find(({ lines, size }) => {
+    const lineEms = TITLE_WIDTH / size;
+    const room = lines === 1 ? lineEms : lineEms * lines * WRAPPED_FILL;
+
+    return longestWord <= lineEms && whole <= room;
+  });
+
+  return step?.size ?? Math.min(SMALLEST_TITLE_SIZE, Math.floor(TITLE_WIDTH / longestWord));
 }
 
 function isImageSource(source: CatalogImageSource | null): source is CatalogImageSource {
@@ -159,102 +189,123 @@ async function readLocalImage(path: string): Promise<Buffer | null> {
   return data;
 }
 
+function SubjectChip({ subject }: { subject: CatalogSubjectChip }) {
+  return (
+    <span
+      style={{
+        alignSelf: "flex-start",
+        background: subject.tint,
+        borderRadius: 10,
+        color: subject.text,
+        fontSize: 28,
+        fontWeight: 500,
+        letterSpacing: "-0.01em",
+        marginBottom: 22,
+        padding: "6px 16px 8px",
+      }}
+    >
+      {subject.label}
+    </span>
+  );
+}
+
+/** The course's art fills its tile edge to edge, so the art's own background is the tile's. */
+function ArtTile({ imageSrc }: { imageSrc: string }) {
+  return (
+    <div
+      style={{
+        background: PAPER_COLORS.paper,
+        border: `1.5px solid ${PAPER_COLORS.edge}`,
+        borderRadius: 44,
+        boxShadow: `0 24px 56px -16px ${PAPER_COLORS.shadow}`,
+        display: "flex",
+        flexShrink: 0,
+        height: ART_SIZE,
+        overflow: "hidden",
+        width: ART_SIZE,
+      }}
+    >
+      {/* oxlint-disable-next-line next/no-img-element -- ImageResponse renders plain img elements, not next/image. */}
+      <img alt="" src={imageSrc} style={{ height: "100%", objectFit: "cover", width: "100%" }} />
+    </div>
+  );
+}
+
 function CatalogOpenGraphImage({
-  description,
+  facts,
   imageSrc,
   language,
-  logoSrc,
+  subject,
   title,
-}: CatalogOpenGraphImageParams & { imageSrc: string; logoSrc: string }) {
+}: CatalogOpenGraphImageParams & { imageSrc: string }) {
   const safeTitle = truncateCatalogImageText({
     language,
     maxLength: MAX_TITLE_LENGTH,
     text: title,
   });
 
-  const safeDescription = getCatalogImageDescription({ description, language });
-
   return (
     <div
       style={{
-        background: "#ffffff",
-        color: "#111111",
+        background: PAPER_COLORS.ground,
+        color: PAPER_COLORS.ink,
         display: "flex",
-        flexDirection: "column",
         fontFamily: "Geist",
-        gap: 32,
         height: "100%",
-        justifyContent: "center",
-        padding: "48px 96px",
         width: "100%",
         wordBreak: getOpenGraphWordBreak(language),
       }}
     >
-      <OpenGraphBrand logoSrc={logoSrc} size={BRAND_SIZE} />
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          padding: `56px 0 56px ${CARD_INSET}px`,
+          width: CARD_INSET + TITLE_WIDTH,
+        }}
+      >
+        <OpenGraphBrand size={40} />
 
-      <div style={{ alignItems: "center", display: "flex", gap: 96 }}>
-        <div
-          style={{
-            background: "#ffffff",
-            border: "1px solid rgba(17, 17, 17, 0.12)",
-            borderRadius: 32,
-            display: "flex",
-            flexShrink: 0,
-            height: 360,
-            justifyContent: "center",
-            overflow: "hidden",
-            padding: 36,
-            width: 360,
-          }}
-        >
-          {/* oxlint-disable-next-line next/no-img-element -- ImageResponse renders plain img elements, not next/image. */}
-          <img
-            alt=""
-            src={imageSrc}
-            style={{ height: "100%", objectFit: "contain", width: "100%" }}
-          />
-        </div>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
+          {subject && <SubjectChip subject={subject} />}
 
-        <div
-          style={{
-            display: "flex",
-            flexBasis: 0,
-            flexDirection: "column",
-            flexGrow: 1,
-            gap: 28,
-            justifyContent: "center",
-            minWidth: 0,
-          }}
-        >
           <div
             style={{
               display: "flex",
-              fontSize: getTitleFontSize(safeTitle),
+              fontSize: getTitleFontSize({ language, title: safeTitle }),
               fontWeight: FONT_WEIGHTS.brand,
-              letterSpacing: "-0.035em",
-              lineHeight: 1.04,
+              letterSpacing: "-0.04em",
+              lineHeight: 1.02,
               textWrap: "balance",
             }}
           >
             {safeTitle}
           </div>
 
-          {safeDescription && (
-            <div
+          {facts && (
+            <span
               style={{
-                color: "#4a4a4a",
-                display: "block",
-                fontSize: DESCRIPTION_FONT_SIZE,
-                lineClamp: DESCRIPTION_LINE_COUNT,
-                lineHeight: DESCRIPTION_LINE_HEIGHT,
-                maxHeight: DESCRIPTION_FONT_SIZE * DESCRIPTION_LINE_HEIGHT * DESCRIPTION_LINE_COUNT,
-                overflow: "hidden",
+                color: PAPER_COLORS.muted,
+                fontFamily: "Geist Mono",
+                fontSize: 26,
+                marginTop: 30,
               }}
             >
-              {safeDescription}
-            </div>
+              {facts}
+            </span>
           )}
         </div>
+      </div>
+
+      <div
+        style={{
+          alignItems: "center",
+          display: "flex",
+          flexShrink: 0,
+          padding: `0 ${CARD_INSET}px 0 ${ART_GAP}px`,
+        }}
+      >
+        <ArtTile imageSrc={imageSrc} />
       </div>
     </div>
   );

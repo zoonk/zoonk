@@ -1,8 +1,8 @@
 import { Brand } from "@/lib/metadata/open-graph-brand";
+import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type FittedShare } from "./certificate-fit";
 import { CertificateGraph, RouteLabel } from "./certificate-graph";
 import { getShareGraphKind } from "./certificate-layout";
-import { CERTIFICATE_COLORS } from "./certificate-palette";
 import { ShapedImage } from "./certificate-parts";
 import { FONT_WEIGHTS, SHARE } from "./certificate-spec";
 import { type CertificateView } from "./certificate-view";
@@ -17,7 +17,7 @@ function ShareCard({ children, variant }: React.PropsWithChildren<{ variant: Sha
   return (
     <div
       style={{
-        background: CERTIFICATE_COLORS.ground,
+        background: PAPER_COLORS.ground,
         display: "flex",
         height: "100%",
         padding: spec.inset,
@@ -26,10 +26,10 @@ function ShareCard({ children, variant }: React.PropsWithChildren<{ variant: Sha
     >
       <div
         style={{
-          background: CERTIFICATE_COLORS.paper,
-          border: `1.5px solid ${CERTIFICATE_COLORS.edge}`,
+          background: PAPER_COLORS.paper,
+          border: `1.5px solid ${PAPER_COLORS.edge}`,
           borderRadius: spec.radius,
-          boxShadow: `0 ${shadow.offset}px ${shadow.blur}px ${shadow.spread}px ${CERTIFICATE_COLORS.shadow}`,
+          boxShadow: `0 ${shadow.offset}px ${shadow.blur}px ${shadow.spread}px ${PAPER_COLORS.shadow}`,
           display: "flex",
           flexBasis: 0,
           flexDirection: "column",
@@ -51,7 +51,7 @@ function ShareBottom({ size, view }: { size: number; view: CertificateView }) {
   return (
     <div
       style={{
-        color: CERTIFICATE_COLORS.muted,
+        color: PAPER_COLORS.muted,
         display: "flex",
         flexGrow: 1,
         fontFamily: "Geist Mono",
@@ -107,7 +107,7 @@ export function CertificateLink({
         <Brand logoSrc={logo} scale={1} spec={link.brand} />
         <span
           style={{
-            color: CERTIFICATE_COLORS.muted,
+            color: PAPER_COLORS.muted,
             fontSize: link.kind.size,
             fontWeight: FONT_WEIGHTS.kind,
             letterSpacing: "-0.015em",
@@ -192,7 +192,7 @@ function PostStats({ view }: { view: CertificateView }) {
             {stat.unit && (
               <span
                 style={{
-                  color: CERTIFICATE_COLORS.muted,
+                  color: PAPER_COLORS.muted,
                   fontSize: stats.unitSize,
                   fontWeight: FONT_WEIGHTS.kind,
                   letterSpacing: "-0.01em",
@@ -202,9 +202,7 @@ function PostStats({ view }: { view: CertificateView }) {
               </span>
             )}
           </div>
-          <span style={{ color: CERTIFICATE_COLORS.muted, fontSize: stats.labelSize }}>
-            {stat.label}
-          </span>
+          <span style={{ color: PAPER_COLORS.muted, fontSize: stats.labelSize }}>{stat.label}</span>
         </div>
       ))}
     </div>
@@ -231,7 +229,7 @@ export function CertificatePost({
 
       <span
         style={{
-          color: CERTIFICATE_COLORS.muted,
+          color: PAPER_COLORS.muted,
           fontSize: post.kind.size,
           fontWeight: FONT_WEIGHTS.kind,
           letterSpacing: "-0.015em",
@@ -251,7 +249,7 @@ export function CertificatePost({
 
       <div
         style={{
-          borderTop: `${post.bottom.rule}px solid ${CERTIFICATE_COLORS.hairline}`,
+          borderTop: `${post.bottom.rule}px solid ${PAPER_COLORS.hairline}`,
           display: "flex",
           marginTop: post.bottom.above,
           paddingTop: post.bottom.ruleGap,

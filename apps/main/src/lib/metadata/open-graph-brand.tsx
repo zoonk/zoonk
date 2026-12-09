@@ -5,28 +5,12 @@ import { BRAND_NAME } from "@/lib/brand";
 import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
 
 /** Read while the module loads, as `shareCardFonts` are. */
-const ICON = await readFile(join(process.cwd(), "src/app/icon.svg"), "utf8");
+const ICON = await readFile(join(process.cwd(), "src/app/icon.svg"));
+
+export const OPEN_GRAPH_LOGO = `data:image/svg+xml;base64,${ICON.toString("base64")}`;
 
 const NAME_SCALE = 0.8;
 const GAP_SCALE = 0.3;
-
-const TONES = {
-  dark: { ink: "#fafafa", paper: "#0d1117" },
-  light: { ink: "#171717", paper: "#fff" },
-} as const;
-
-type Tone = keyof typeof TONES;
-
-export function getOpenGraphLogo(tone: Tone): string {
-  const { ink, paper } = TONES[tone];
-
-  const logo = ICON.replace('fill="#171717"', `fill="${ink}"`).replace(
-    'fill="#fff"',
-    `fill="${paper}"`,
-  );
-
-  return `data:image/svg+xml;base64,${Buffer.from(logo).toString("base64")}`;
-}
 
 /** The logo and the name, as every share card and certificate draws them. */
 export function Brand({
@@ -55,11 +39,11 @@ export function Brand({
   );
 }
 
-/** The brand line that opens every share card that isn't the brand's own. */
-export function OpenGraphBrand({ logoSrc, size }: { logoSrc: string; size: number }) {
+/** The brand line that opens every share card. */
+export function OpenGraphBrand({ size }: { size: number }) {
   return (
     <Brand
-      logoSrc={logoSrc}
+      logoSrc={OPEN_GRAPH_LOGO}
       scale={1}
       spec={{ gap: size * GAP_SCALE, logo: size, size: size * NAME_SCALE }}
     />

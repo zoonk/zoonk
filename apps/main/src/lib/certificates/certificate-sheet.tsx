@@ -1,8 +1,8 @@
 import { Brand } from "@/lib/metadata/open-graph-brand";
+import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type FittedSheet } from "./certificate-fit";
 import { CertificateGraph } from "./certificate-graph";
 import { TOPIC_COLUMN_WIDTH } from "./certificate-layout";
-import { CERTIFICATE_COLORS } from "./certificate-palette";
 import { CheckMark, QrCode, ShapedImage } from "./certificate-parts";
 import { FONT_WEIGHTS, SHEET } from "./certificate-spec";
 import { type CertificateView } from "./certificate-view";
@@ -30,7 +30,7 @@ function SheetTopics({
     <div style={{ display: "flex", flexDirection: "column", marginTop: px(SHEET.covered.above) }}>
       <div
         style={{
-          color: CERTIFICATE_COLORS.muted,
+          color: PAPER_COLORS.muted,
           display: "flex",
           fontSize: px(SHEET.covered.labelSize),
           fontWeight: 500,
@@ -38,7 +38,7 @@ function SheetTopics({
         }}
       >
         <span>{view.covered.label}</span>
-        {moreTopics && <span style={{ color: CERTIFICATE_COLORS.faint }}>{`· ${moreTopics}`}</span>}
+        {moreTopics && <span style={{ color: PAPER_COLORS.faint }}>{`· ${moreTopics}`}</span>}
       </div>
 
       <div
@@ -76,7 +76,7 @@ function SheetMeta({ px, view }: { px: Scale; view: CertificateView }) {
     <div
       style={{
         alignItems: "center",
-        color: CERTIFICATE_COLORS.muted,
+        color: PAPER_COLORS.muted,
         display: "flex",
         fontSize: px(meta.size),
         gap: px(meta.gap),
@@ -121,11 +121,7 @@ function SheetFacts({ px, view }: { px: Scale; view: CertificateView }) {
             style={{ display: "flex", flexDirection: "column", gap: px(footer.factLabelGap) }}
           >
             <span
-              style={{
-                color: CERTIFICATE_COLORS.muted,
-                fontSize: px(footer.labelSize),
-                fontWeight: 500,
-              }}
+              style={{ color: PAPER_COLORS.muted, fontSize: px(footer.labelSize), fontWeight: 500 }}
             >
               {fact.label}
             </span>
@@ -146,7 +142,7 @@ function SheetFacts({ px, view }: { px: Scale; view: CertificateView }) {
 
       <span
         style={{
-          color: CERTIFICATE_COLORS.faint,
+          color: PAPER_COLORS.faint,
           fontSize: px(footer.finePrintSize),
           lineHeight: footer.finePrintLineHeight,
           marginTop: px(footer.finePrintGap),
@@ -166,7 +162,7 @@ function SheetFooter({ px, view }: { px: Scale; view: CertificateView }) {
     <div
       style={{
         alignItems: "flex-end",
-        borderTop: `${px(footer.rule)}px solid ${CERTIFICATE_COLORS.hairline}`,
+        borderTop: `${px(footer.rule)}px solid ${PAPER_COLORS.hairline}`,
         display: "flex",
         gap: px(footer.columnGap),
         marginTop: px(footer.above),
@@ -185,11 +181,7 @@ function SheetFooter({ px, view }: { px: Scale; view: CertificateView }) {
         }}
       >
         <span
-          style={{
-            color: CERTIFICATE_COLORS.muted,
-            fontSize: px(footer.labelSize),
-            fontWeight: 500,
-          }}
+          style={{ color: PAPER_COLORS.muted, fontSize: px(footer.labelSize), fontWeight: 500 }}
         >
           {view.verifyLabel}
         </span>
@@ -227,7 +219,7 @@ export function CertificateSheet({
   return (
     <div
       style={{
-        background: CERTIFICATE_COLORS.paper,
+        background: PAPER_COLORS.paper,
         display: "flex",
         flexDirection: "column",
         height: "100%",
@@ -239,7 +231,7 @@ export function CertificateSheet({
 
       <span
         style={{
-          color: CERTIFICATE_COLORS.muted,
+          color: PAPER_COLORS.muted,
           fontSize: px(SHEET.kind.size),
           fontWeight: FONT_WEIGHTS.kind,
           letterSpacing: "-0.01em",
