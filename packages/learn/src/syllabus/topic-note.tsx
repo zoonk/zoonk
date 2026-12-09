@@ -1,10 +1,7 @@
 "use client";
 
-import {
-  type NotPlannedReason,
-  type SyllabusTopic,
-} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted } from "next-intl";
+import { type NotPlannedReason, type SyllabusTopic } from "./syllabus-types";
 
 export function useNotPlannedReason({ isModule }: { isModule: boolean }) {
   const t = useExtracted();
@@ -33,12 +30,6 @@ export function useNotPlannedReason({ isModule }: { isModule: boolean }) {
         return t("Skipped · you already know the basics");
       case "skippedBase":
         return t("Skipped · your choice");
-      case "time":
-        return t({
-          description:
-            "Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as \"Not in your plan · you took this subject out\".",
-          message: "Not in your plan · other topics come first",
-        });
       case "missing":
         return t({
           description: "[topic-status] On a topic's row in the plan: its lessons aren't ready yet.",

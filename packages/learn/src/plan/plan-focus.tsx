@@ -1,7 +1,6 @@
 "use client";
 
 import { type FocusTestSummary } from "@zoonk/core/learner/placement/focus-test-contract";
-import { Button } from "@zoonk/ui/components/button";
 import { Checkbox } from "@zoonk/ui/components/checkbox";
 import {
   Drawer,
@@ -13,20 +12,26 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CrosshairIcon } from "lucide-react";
+import { CrosshairIcon, TargetIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { createContext, use, useId, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
+import {
+  ListRowBody,
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+  ListRowTrailing,
+} from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
 import { FactSegments } from "../_components/task-meta";
-import { TIME_ANSWER_BUTTON_CLASS } from "../_components/time-answer";
 import { useFocusTestRowFacts } from "../focus-test/use-focus-test-texts";
 import { LearnLink } from "../learn-link";
 import { CHOICE_CARD_PICKED_CLASS } from "../onboarding/choice-styles";
-import { PlanBases } from "./plan-bases";
 import { PlanChangeApplied } from "./plan-change-applied";
 import { type PlanChangeOutcome, usePlanScreen } from "./plan-context";
-import { type Remedy, UnchangedFocusText, toRemedy, useRemedyLabel } from "./plan-focus-remedy";
 import { usePlanChange } from "./use-plan-change";
 
 const CARD_ROW_CLASS =
@@ -49,12 +54,6 @@ function listFocusChoices(areas: readonly PlanArea[]): (PlanArea & { parts: stri
       ...area,
       parts: kept.filter((part) => part.partOf === area.name).map((part) => part.name),
     }));
-}
-
-export function useCanChooseFocus(): boolean {
-  const { plan } = usePlanScreen();
-  const areas = listFocusChoices(plan.areas);
-  return Boolean(plan.feasibility?.deadline && !plan.feasibility.fits && areas.length > 1);
 }
 
 function sameAreas(a: readonly string[], b: readonly string[]): boolean {
@@ -129,7 +128,6 @@ function AreaChoice({
 function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const t = useExtracted();
   const formId = useId();
-  const format = useFormatter();
   const { focusTestHref, plan } = usePlanScreen();
   const testHref = plan.focusTest ? focusTestHref : undefined;
   const { change, isPending } = usePlanChange();
@@ -138,35 +136,22 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const [chosen, setChosen] = useState<string[]>(current);
   const [outcome, setOutcome] = useState<PlanChangeOutcome | null>(null);
 
-  const remedyLabel = useRemedyLabel();
-
-  const save = (remedy: Remedy | null = null) =>
-    change([{ areas: chosen, kind: "focusAreas" }, ...(remedy ? [remedy] : [])], (saved) => {
-      // A plan not built yet keeps the focus for when it is: there's no change to show.
-      if (saved?.status === "applied" && !saved.change) {
+  const save = () =>
+    change([{ areas: chosen, kind: "focusAreas" }], (saved) => {
+      if (saved?.status === "applied" && saved.change) {
+        setOutcome(saved);
+      } else if (saved) {
         onSaved();
-        return;
       }
-
-      setOutcome(saved);
     });
 
   if (outcome?.status === "applied" && outcome.change) {
     return <PlanChangeApplied change={outcome.change} icon={CrosshairIcon} onDone={onSaved} />;
   }
 
-  const unchanged = outcome?.status === "unchanged" ? outcome : null;
-  const remedy = chosen.length > 0 ? toRemedy(unchanged) : null;
-  const names = format.list(chosen, { type: "conjunction" });
-
   return (
     <>
       <DrawerContent className="flex flex-col gap-5 pt-2">
-        {unchanged && chosen.length > 0 && (
-          <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
-            <UnchangedFocusText areas={names} unchanged={unchanged} />
-          </p>
-        )}
         {plan.focusTest && testHref && <FocusTestLink focusTest={plan.focusTest} href={testHref} />}
         <form
           id={formId}
@@ -193,38 +178,29 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
                 disabled={isPending}
                 key={area.name}
                 name={area.name}
-                onCheckedChange={(checked) => {
-                  setOutcome(null);
-
+                onCheckedChange={(checked) =>
                   setChosen(
                     checked ? [...chosen, area.name] : chosen.filter((name) => name !== area.name),
-                  );
-                }}
+                  )
+                }
                 part={area.focusPart}
                 parts={area.parts}
               />
             ))}
           </fieldset>
         </form>
-        <PlanBases />
       </DrawerContent>
 
       <DrawerFooter>
-        {remedy ? (
-          <EnterButton busy={isPending} onClick={() => void save(remedy)} size="lg" type="button">
-            {remedyLabel(remedy)}
-          </EnterButton>
-        ) : (
-          <EnterButton
-            busy={isPending}
-            disabled={sameAreas(chosen, current) || unchanged !== null}
-            form={formId}
-            size="lg"
-            type="submit"
-          >
-            {chosen.length === 0 && current.length > 0 ? t("Remove focus") : t("Save")}
-          </EnterButton>
-        )}
+        <EnterButton
+          busy={isPending}
+          disabled={sameAreas(chosen, current)}
+          form={formId}
+          size="lg"
+          type="submit"
+        >
+          {chosen.length === 0 && current.length > 0 ? t("Remove focus") : t("Save")}
+        </EnterButton>
       </DrawerFooter>
     </>
   );
@@ -252,7 +228,11 @@ export function ChooseFocusHost({ children }: { children: React.ReactNode }) {
             <div className="flex flex-col gap-1">
               <DrawerTitle>{t("Where to focus")}</DrawerTitle>
               <DrawerDescription>
-                {t("The subjects you pick get more of your time.")}
+                {t({
+                  description:
+                    "Under “Where to focus”, over the exam's subjects to pick from: the plan studies the picked ones before the others.",
+                  message: "The subjects you pick come first.",
+                })}
               </DrawerDescription>
             </div>
           </SheetHeader>
@@ -264,31 +244,43 @@ export function ChooseFocusHost({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useChooseFocus(): () => void {
-  const open = use(ChooseFocusContext);
+function useFocusNames(): string | null {
+  const format = useFormatter();
+  const { plan } = usePlanScreen();
+  const focused = listFocusChoices(plan.areas).filter((area) => area.focused);
 
-  if (!open) {
-    throw new Error("ChooseFocus must be used within ChooseFocusHost");
-  }
-
-  return open;
+  return focused.length > 0
+    ? format.list(
+        focused.map((area) => area.name),
+        { type: "unit" },
+      )
+    : null;
 }
 
-export function ChooseFocus() {
+/** Which of an exam's subjects come first; a plan of one subject has none to put before others. */
+export function FocusRow() {
   const t = useExtracted();
-  const open = useChooseFocus();
+  const { goal, plan } = usePlanScreen();
+  const open = use(ChooseFocusContext);
+  const names = useFocusNames();
+
+  if (!open || goal.kind !== "exam" || listFocusChoices(plan.areas).length < 2) {
+    return null;
+  }
 
   return (
-    <Button
-      aria-haspopup="dialog"
-      className={TIME_ANSWER_BUTTON_CLASS}
-      icon={<CrosshairIcon aria-hidden="true" />}
-      onClick={open}
-      size="sm"
-      type="button"
-      variant="outline"
-    >
-      {t("Choose where to focus")}
-    </Button>
+    <ListRowButton aria-haspopup="dialog" onClick={open}>
+      <ListRowLeading>
+        <ListRowIcon>
+          <TargetIcon />
+        </ListRowIcon>
+      </ListRowLeading>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>{t("Where to focus")}</ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing>{names ?? t("Not set")}</ListRowTrailing>
+      </ListRowBody>
+    </ListRowButton>
   );
 }

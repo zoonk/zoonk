@@ -156,7 +156,6 @@
     "./journey/journey-planless": "./src/journey/journey-planless.tsx",
     "./journey/journey-screen": "./src/journey/journey-screen.tsx",
     "./journey/preparation/study-counts": "./src/journey/preparation/study-counts.ts",
-    "./journey/resume-effect": "./src/journey/resume-effect.tsx",
     "./journey/resume-goal-bar": "./src/journey/resume-goal-bar.tsx",
     "./language/conversation/checkpoint-call-preparing": "./src/language/conversation/checkpoint-call-preparing.tsx",
     "./language/conversation/conversation-intro": "./src/language/conversation/conversation-intro.tsx",

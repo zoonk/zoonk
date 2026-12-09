@@ -1,8 +1,8 @@
 "use client";
 
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted } from "next-intl";
 import { type SyllabusSectionSubject } from "./syllabus-section-view";
+import { type SyllabusSubject } from "./syllabus-types";
 import { useNotPlannedReason } from "./topic-note";
 
 export type SubjectBar = { known: number; studied: number };

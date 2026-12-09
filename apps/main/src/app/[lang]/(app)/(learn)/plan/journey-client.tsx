@@ -10,7 +10,6 @@ import { recordCertificateClaimArrival } from "@/components/learn/certificate-cl
 import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
-import { findGoalTimeToCover } from "@/lib/goals/goal-time-advice";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
@@ -29,7 +28,6 @@ import {
   type PlanActions,
   type PlanEnd,
   type PlanTutor,
-  type StudyNext,
 } from "@zoonk/learn/journey/journey-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
@@ -37,11 +35,9 @@ import { getCertificatePath } from "@zoonk/utils/certificate-links";
 
 function useGoalStatus({
   goalId,
-  resume,
   status,
 }: {
   goalId: string;
-  resume: GoalStatusControl["resume"];
   status: GoalStatusControl["status"];
 }): GoalStatusControl {
   const router = useRouter();
@@ -66,7 +62,6 @@ function useGoalStatus({
 
       return outcome;
     },
-    resume,
     status,
   };
 }
@@ -74,7 +69,7 @@ function useGoalStatus({
 type PlanlessGoal = { goalId: string; goalStatus: GoalStatusControl["status"]; goalTitle: string };
 
 export function JourneySetupClient({ goalId, goalStatus, goalTitle }: PlanlessGoal) {
-  const status = useGoalStatus({ goalId, resume: false, status: goalStatus });
+  const status = useGoalStatus({ goalId, status: goalStatus });
 
   return (
     <JourneySetup continueHref={`/start/${goalId}`} goalStatus={status} goalTitle={goalTitle} />
@@ -84,7 +79,7 @@ export function JourneySetupClient({ goalId, goalStatus, goalTitle }: PlanlessGo
 /** "Try again" starts the run only on the learner's tap. */
 export function JourneyBuildingClient({ goalId, goalStatus, goalTitle }: PlanlessGoal) {
   const router = useRouter();
-  const status = useGoalStatus({ goalId, resume: false, status: goalStatus });
+  const status = useGoalStatus({ goalId, status: goalStatus });
 
   const run = useWorkflowRun({
     generationId: null,
@@ -123,7 +118,6 @@ function getJourneyLinks(
     exam: goalKind === "exam" ? "/exam" : null,
     focusTest: "/focus-test",
     levelTest: "/level-test",
-    logbook: "/logbook",
     mindMaps: hasMindMaps ? "/mind-maps" : null,
     mocks: goalKind === "exam" ? "/mock/new" : null,
     placementTest: "/placement-test",
@@ -134,14 +128,7 @@ function getJourneyLinks(
 
 const FOCUS_PARAM = "focus";
 const CHOOSE_FOCUS = "choose";
-const STUDY_EVERYTHING = "everything";
 const ADJUST_PLAN = "adjust";
-const ADJUST_SECTIONS = ["days", "time"] as const;
-
-/** `?focus=adjust` opens the Adjust sheet; `?focus=time` and `?focus=days` open it at that control. */
-function getAdjustArrival(arrival: string | null): boolean | (typeof ADJUST_SECTIONS)[number] {
-  return ADJUST_SECTIONS.find((section) => section === arrival) ?? arrival === ADJUST_PLAN;
-}
 
 function useArrivalChoice(): string | null {
   return useBrowserValue(
@@ -169,15 +156,14 @@ type JourneyClientProps = Omit<
   JourneyScreenProps,
   "actions" | "end" | "goalStatus" | "links" | "refresh" | "standing" | "tutor"
 > & {
-  actions: Omit<PlanActions, "adviseOnBases" | "findTimeToCover" | "readPlanAgain">;
+  actions: Omit<PlanActions, "adviseOnBases">;
   certificates: FieldMapView["certificates"];
   goalId: string;
   goalStatus: GoalStatusControl["status"];
   language: LanguageProgressView | null;
-  next: StudyNext | null;
   preparation: Extract<JourneyStanding, { kind: "preparation" }> | null;
   readAt: number;
-  resume: GoalStatusControl["resume"];
+  startNextLevel: () => Promise<boolean>;
 } & JourneyPlaces;
 
 /** One opens its page; several open Certificates, marked for Plus while any is locked. */
@@ -206,17 +192,16 @@ export function JourneyClient({
   goalStatus,
   hasMindMaps,
   language,
-  next,
   preparation,
   readAt,
-  resume,
   savedLessons,
+  startNextLevel,
   ...props
 }: JourneyClientProps & { buddy: PlanTutor["buddy"] }) {
   const router = useRouter();
   const refreshOnPlanChange = useRefreshOnPlanChange({ goalId, readAt, watch: "plan" });
   const languageStanding = useLanguageStanding(language);
-  const status = useGoalStatus({ goalId, resume, status: goalStatus });
+  const status = useGoalStatus({ goalId, status: goalStatus });
   const arrival = useArrivalChoice();
   const outlineActions = useTopicOutlineActions(goalId);
 
@@ -251,8 +236,8 @@ export function JourneyClient({
     return true;
   };
 
-  const continueNextLevel = async (onContinue: () => Promise<boolean>) => {
-    const started = await onContinue();
+  const openNextLevel = async () => {
+    const started = await startNextLevel();
 
     if (started) {
       router.refresh();
@@ -293,8 +278,6 @@ export function JourneyClient({
 
             return chosen;
           },
-          findTimeToCover: () => findGoalTimeToCover({ goalId }),
-          readPlanAgain: () => router.refresh(),
         }}
         end={{
           certificates: certificates && {
@@ -302,7 +285,7 @@ export function JourneyClient({
             unclaimed: certificates.unclaimed,
             view: getCertificatesView(certificates.earned),
           },
-          next: next && { ...next, onContinue: () => continueNextLevel(next.onContinue) },
+          startNextLevel: openNextLevel,
         }}
         goal={{
           ...props.goal,
@@ -314,9 +297,8 @@ export function JourneyClient({
         }}
         goalStatus={status}
         links={getJourneyLinks(props.goal.kind, { completedLessons, hasMindMaps, savedLessons })}
-        openAdjust={getAdjustArrival(arrival)}
+        openAdjust={arrival === ADJUST_PLAN}
         openFocus={arrival === CHOOSE_FOCUS}
-        openFullCourse={arrival === STUDY_EVERYTHING}
         refresh={refreshOnPlanChange}
         standing={languageStanding ?? preparation}
         tutor={{ buddy, href: "/buddy" }}

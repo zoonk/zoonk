@@ -11,8 +11,6 @@ import {
 } from "@zoonk/utils/date-format";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted, useFormatter } from "next-intl";
-import { use } from "react";
-import { PlanScreenContext } from "../plan/plan-context";
 import { useLearnerClock } from "./learner-clock";
 import { getMomentDateOptions, getMomentDays } from "./moment-date";
 
@@ -47,12 +45,9 @@ type DateOptions = Omit<DateFormat, "role">;
 const REFERENCE_SUNDAY = Date.parse("2023-01-01T00:00:00Z");
 const NEAR_ESTIMATE_DAYS = 42;
 
-/** Today as a calendar day: the plan's own day, or today on the learner's clock. */
+/** Today as a calendar day on the learner's clock. */
 export function useIsoToday(): string {
-  const plan = use(PlanScreenContext);
-  const clock = useLearnerClock();
-
-  return plan?.today ?? getIsoDay(clock);
+  return getIsoDay(useLearnerClock());
 }
 
 /** A calendar day from the server ("2027-11-14"), written for the place it has on the screen. */

@@ -32,7 +32,7 @@ function useStatusLine(change: PlanChangeView): string | null {
     case "applied":
       return change.effect?.audience
         ? t("Getting your new plan ready")
-        : appliedLine(change.todaySession, change.effect);
+        : appliedLine(change.effect);
     case "declined":
       return t("Your plan stays as it was.");
     case "undone":
@@ -168,7 +168,7 @@ export function TutorPlanChange({
 }) {
   const titleId = useId();
   const cardRef = useRef<HTMLElement>(null);
-  const words = useChangeWords()(change);
+  const words = useChangeWords()({ ...change, lessonsKnown: change.lessonsSkipped });
   const officialDate = useOfficialDateLine()(change);
   const statusLine = useStatusLine(change);
 

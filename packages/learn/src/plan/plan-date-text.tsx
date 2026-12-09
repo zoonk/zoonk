@@ -3,7 +3,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { daysBetween, useFormatIsoDate } from "../_utils/iso-date";
-import { type DatePrecision } from "../journey/phase-dates";
+
+type DatePrecision = "day" | "month" | "year";
 
 /** Kept whole on its line, unless it's wider than the whole line. */
 const PLAN_DATE_CLASS = "inline-block whitespace-nowrap tabular-nums";

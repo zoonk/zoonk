@@ -1,12 +1,12 @@
 "use client";
 
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { WrittenCadenceChoice } from "../plan/written-cadence";
 import { type SubjectActions } from "./subject-not-planned";
+import { type SyllabusSubject } from "./syllabus-types";
 
 export function SubjectWrittenPractice({
   actions,

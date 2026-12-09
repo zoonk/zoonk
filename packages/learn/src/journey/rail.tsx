@@ -1,9 +1,9 @@
 "use client";
 
-import { type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, FastForwardIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { createContext, use } from "react";
+import { type PathPhaseView } from "./path-phases";
 
 /**
  * Where a row sits against the learner's place on the path: `walked` is behind it (the line blue
@@ -47,19 +47,7 @@ export function railProps(state: RailState | null, edge?: "end" | "start") {
 }
 
 /** A phase's node: a blue check once done, a blue ring while the learner is in it, a gray ring after. */
-export function PhaseNode({ state }: { state: PlanPhaseView["state"] }) {
-  if (state === "leftOut") {
-    return (
-      <span
-        aria-hidden="true"
-        className="bg-background flex size-4 items-center justify-center rounded-full"
-        data-slot="phase-node"
-      >
-        <FastForwardIcon className="text-muted-foreground size-3 fill-current" />
-      </span>
-    );
-  }
-
+export function PhaseNode({ state }: { state: PathPhaseView["state"] }) {
   if (state === "done") {
     return (
       <span
@@ -95,69 +83,20 @@ export function ChapterNode() {
   );
 }
 
-/**
- * The phase that holds the learner's place: the phase they're in, or the one with the next chapter
- * when that comes first. Rows before it are walked; rows after it are ahead, so a next chapter in a
- * later phase never draws the phase still being worked through as done.
- */
-export function findPlacePhase(phases: readonly PlanPhaseView[]): number | null {
-  const withNext = phases.find((phase) =>
-    phase.chapters.some((chapter) => chapter.state === "current"),
-  );
-
-  const current = phases.find((phase) => phase.state === "current");
-  const places = [withNext?.index, current?.index].filter((index) => index !== undefined);
-
-  return places.length > 0 ? Math.min(...places) : null;
+/** The phase that holds the learner's place: rows before it are walked, rows after it are ahead. */
+export function findPlacePhase(
+  phases: readonly Pick<PathPhaseView, "index" | "state">[],
+): number | null {
+  return phases.find((phase) => phase.state === "current")?.index ?? null;
 }
 
-type PhaseEvents = Pick<PlanPhaseView, "checkpoint" | "lessonsDone" | "lessonsTotal" | "mocks">;
-
-/**
- * A phase's next mock and its Trickster in the order the learner meets them: a won Trickster
- * first, then by day, the mock first on the same day.
- */
-export function orderPhaseEvents({ checkpoint, mocks }: PhaseEvents): ("checkpoint" | "mock")[] {
-  const mockDay = mocks.nextDate;
-
-  if (!checkpoint) {
-    return mockDay ? ["mock"] : [];
-  }
-
-  if (!mockDay) {
-    return ["checkpoint"];
-  }
-
-  const tricksterFirst =
-    checkpoint.state === "done" || (checkpoint.date !== null && checkpoint.date < mockDay);
-
-  return tricksterFirst ? ["checkpoint", "mock"] : ["mock", "checkpoint"];
-}
-
-/**
- * The row inside the phase under way that holds the learner's place: its lessons until they're
- * done, then the first of its next mock and its Trickster still ahead; none once all of them are
- * behind the learner.
- */
-export function findPhaseEventPlace(phase: PhaseEvents): "checkpoint" | "lessons" | "mock" | null {
-  if (phase.lessonsDone < phase.lessonsTotal) {
-    return "lessons";
-  }
-
-  return (
-    orderPhaseEvents(phase).find(
-      (event) => event === "mock" || phase.checkpoint?.state === "upcoming",
-    ) ?? null
-  );
-}
-
-/** Null outside a path drawn as a rail, such as a phase's sheet, whose rows draw no line. */
+/** Null outside a path drawn as a rail, whose rows draw no line. */
 const RailContext = createContext<{ place: number | null } | null>(null);
 
 export const RailProvider = RailContext.Provider;
 
 /** Where a phase sits against the learner's place: before it, holding it, or after it. */
-export function usePhaseRail(phase: Pick<PlanPhaseView, "index" | "state">): RailState | null {
+export function usePhaseRail(phase: Pick<PathPhaseView, "index" | "state">): RailState | null {
   const rail = use(RailContext);
 
   if (!rail) {
@@ -171,21 +110,28 @@ export function usePhaseRail(phase: Pick<PlanPhaseView, "index" | "state">): Rai
   return phase.index === rail.place ? "place" : "ahead";
 }
 
-/** A chapter's row on the rail, from its phase's: inside the place's phase, done is walked and next is the place. */
+/**
+ * A chapter's row on the rail, from its phase's. In the phase that holds the learner's place the line
+ * is blue up to the current chapter, so one finished out of order further on sits on the line ahead.
+ */
 export function getChapterRail({
+  chapters,
+  index,
   phaseRail,
-  state,
 }: {
+  chapters: readonly { state: "current" | "done" | "upcoming" }[];
+  index: number;
   phaseRail: RailState | null;
-  state: "current" | "done" | "upcoming";
 }): RailState | null {
   if (phaseRail !== "place") {
     return phaseRail;
   }
 
-  if (state === "done") {
-    return "walked";
+  const place = chapters.findIndex((chapter) => chapter.state === "current");
+
+  if (index === place) {
+    return "place";
   }
 
-  return state === "current" ? "place" : "ahead";
+  return place === -1 || index < place ? "walked" : "ahead";
 }

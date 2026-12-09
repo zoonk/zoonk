@@ -154,7 +154,7 @@ function useStartStopName() {
     }
 
     // A course test runs only on a learn goal, whose stops are all of that kind.
-    return phaseName({ index, kind: "learn", name: "", short: null });
+    return phaseName({ index, kind: "learn", name: null });
   };
 }
 

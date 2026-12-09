@@ -1,18 +1,12 @@
 "use client";
 
+import { ExamDateHost } from "./plan-exam-date";
 import { ChooseFocusHost } from "./plan-focus";
-import { StudyEverythingHost } from "./study-everything";
 
-export function PlanSheetHosts({
-  children,
-  openFullCourse = false,
-}: {
-  children: React.ReactNode;
-  openFullCourse?: boolean;
-}) {
+export function PlanSheetHosts({ children }: { children: React.ReactNode }) {
   return (
-    <StudyEverythingHost openOnArrival={openFullCourse}>
+    <ExamDateHost>
       <ChooseFocusHost>{children}</ChooseFocusHost>
-    </StudyEverythingHost>
+    </ExamDateHost>
   );
 }
