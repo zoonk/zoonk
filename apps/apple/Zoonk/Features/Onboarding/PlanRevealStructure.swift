@@ -115,8 +115,7 @@ private struct RevealSubjects: View {
   }
 }
 
-/// Opens in place to the names it holds: its topics, else its chapters, then the topics the plan's
-/// date leaves out.
+/// Opens in place to the names it holds: its topics, else its chapters.
 private struct RevealSubjectRow: View {
   let goal: LearnerGoal
   let subject: SyllabusSubject
@@ -126,9 +125,7 @@ private struct RevealSubjectRow: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
 
   var body: some View {
-    let names =
-      (subject.topics.isEmpty ? subject.chapters.map(\.title) : subject.topics.map(\.name))
-      + subject.leftOutTopics
+    let names = subject.topics.isEmpty ? subject.chapters.map(\.title) : subject.topics.map(\.name)
 
     if names.isEmpty {
       label
@@ -151,9 +148,7 @@ private struct RevealSubjectRow: View {
     ListRow(
       Text(subject.shortName)
         .foregroundStyle(notPlanned ? .mutedForeground : Color(.foreground)),
-      description: stackedLines(
-        line,
-        subject.leftOutTopics.isEmpty ? nil : leftOutTopicsLine(subject.leftOutTopics.count))
+      description: line
     ) {
     } trailing: {
       if sizeClass == .regular, let questions = subject.questions, questions > 0 {
@@ -185,13 +180,4 @@ private func chaptersLine(_ count: Int) -> Text {
   Text(
     "\(count) chapters", tableName: "Plan",
     comment: "How many chapters a subject has")
-}
-
-/// Two lines of a row's description, one over the other, either of them absent.
-private func stackedLines(_ first: Text?, _ second: Text?) -> Text? {
-  switch (first, second) {
-  case (let first?, let second?): Text("\(first)\(Text(verbatim: "\n"))\(second)")
-  case (let line?, nil), (nil, let line?): line
-  case (nil, nil): nil
-  }
 }

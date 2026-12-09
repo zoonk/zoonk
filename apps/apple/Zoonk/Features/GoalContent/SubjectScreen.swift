@@ -105,7 +105,6 @@ private struct SubjectContent: View {
   // Above the panes, so a fold or a resize that rebuilds them keeps what the learner opened.
   @State private var showsAllChapters = false
   @State private var showsDoneChapters = false
-  @State private var showsLeftOut = false
   @State private var openTopics: Set<SyllabusSubject.Topic.ID> = []
   @State private var showsTopics = false
   @State private var restoring = VisitRequest<Bool>()
@@ -430,18 +429,7 @@ private struct SubjectContent: View {
         SectionTitle(
           Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"))
       }
-      .sectionSpacing(subject.leftOutTopics.isEmpty ? listSectionGap : 0)
-
-      // Main's fold sits flush under the chapter list, divided like its rows though outside it:
-      // it isn't a chapter.
-      if !subject.leftOutTopics.isEmpty {
-        Section {
-          LeftOutTopicsRows(names: subject.leftOutTopics, isUnfolded: $showsLeftOut)
-        } footer: {
-          LeftOutWhy()
-        }
-        .sectionSeparator(.visible, edges: .top)
-      }
+      .sectionSpacing(listSectionGap)
     }
   }
 
@@ -472,8 +460,7 @@ private struct SubjectChapterRow: View {
     .currentRow(chapter.state == .current)
   }
 
-  /// Main's `SyllabusChapterRow`: one line, its state drawn by the mark, and when the plan studies
-  /// it next.
+  /// Main's `SyllabusChapterRow`: one line, its state drawn by the mark.
   private var content: some View {
     ListRow(
       Text(chapter.title)
@@ -482,10 +469,6 @@ private struct SubjectChapterRow: View {
             ? .mutedForeground : Color(.foreground))
     ) {
       StatusMark(status: status)
-    } trailing: {
-      if chapter.state != .done, let nextDate = chapter.nextDate {
-        Text(PlanDate.text(nextDate, today: PlanDate.today()))
-      }
     }
   }
 
@@ -574,20 +557,12 @@ private struct SubjectDetails: View {
 
   var body: some View {
     let questions = subject.questions ?? 0
-    let nextDate = subject.nextDate
 
-    if questions > 0 || nextDate != nil || subject.lessonsKnown > 0 {
+    if questions > 0 || subject.lessonsKnown > 0 {
       Section {
         if questions > 0 {
           row(questionsLabel) {
             Text(questions, format: .number)
-              .typeStyle(.data)
-          }
-        }
-
-        if let nextDate {
-          row(Text("Next date", tableName: "Plan")) {
-            Text(PlanDate.text(nextDate, today: PlanDate.today()))
               .typeStyle(.data)
           }
         }
@@ -821,33 +796,6 @@ struct SubjectTopicRow: View {
     case "inProgress": .next
     default: .todo
     }
-  }
-}
-
-/// Main's `LeftOutWhy`: why the fold above leaves topics out, and the way to fit them in.
-private struct LeftOutWhy: View {
-  @Environment(AppRouter.self) private var router
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text(
-        "They don't fit before your date.", tableName: "Plan",
-        comment:
-          "Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan."
-      )
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-
-      Button {
-        router.showRoot(of: .plan)
-      } label: {
-        Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
-      }
-      .buttonStyle(.outline)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .listRowSeparator(.hidden)
-    .layoutSectionText()
   }
 }
 

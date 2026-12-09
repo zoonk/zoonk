@@ -858,19 +858,6 @@ struct SyllabusSubjectRow: View {
         .layoutPart(.label, text: Text(subject.shortName))
 
       AlsoInExams(exams: sharedExams)
-
-      if !subject.leftOutTopics.isEmpty {
-        // The mark beside the words, not inside them, so the line measures as text.
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-          Image(systemName: "minus.circle")
-            .foregroundStyle(.mutedForeground.opacity(0.7))
-            .accessibilityHidden(true)
-          leftOutTopicsText(subject.leftOutTopics.count)
-            .foregroundStyle(.mutedForeground)
-            .layoutPart(.note)
-        }
-        .typeStyle(.meta)
-      }
     }
   }
 
@@ -992,12 +979,6 @@ func planOutsideReason(_ reason: String?, module: Bool) -> Text {
     Text(
       "Not ready yet", tableName: "Plan",
       comment: "[topic-status] A topic whose lessons aren't ready")
-  case "time":
-    Text(
-      "Not in your plan\u{00A0}· other topics come first", tableName: "Plan",
-      comment:
-        "Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as \"Not in your plan · you took this subject out\"."
-    )
   default:
     Text("Not in your plan", tableName: "Plan", comment: "A phase the plan holds nothing of")
   }
@@ -1028,49 +1009,6 @@ func examExtraLabel(hasNotice: Bool, document: ExamDocument) -> String {
       comment:
         "[official-guide] Labels a language certificate's optional study, such as its strategy, which its official guide doesn't list"
     )
-  }
-}
-
-/// How many topics of a module or a phase the plan's date leaves out, wherever the plan says it.
-func leftOutTopicsText(_ count: Int) -> Text {
-  Text(verbatim: leftOutTopicsWords(count))
-}
-
-/// Main's `LeftOutTopicsLine`: the fold's mark, then the count, under a row's name.
-func leftOutTopicsLine(_ count: Int) -> Text {
-  let mark = Text(Image(systemName: "minus.circle")).foregroundStyle(.mutedForeground.opacity(0.7))
-
-  return Text("\(mark)\(Text(verbatim: " " + leftOutTopicsWords(count)))")
-    .accessibilityLabel(leftOutTopicsWords(count))
-}
-
-func leftOutTopicsWords(_ count: Int) -> String {
-  String(
-    localized: "\(count) topics not in your plan", table: "Plan", locale: .appLanguage,
-    comment:
-      "Under a module or a phase of the learner's plan, and on the row that lists them: how many of its topics the plan leaves out because they don't fit before the plan's date."
-  )
-}
-
-/// Main's `LeftOutTopicsRow`: the topics the plan's date leaves out of a phase or a module, folded
-/// under one row that names them.
-struct LeftOutTopicsRows: View {
-  let names: [String]
-  @Binding var isUnfolded: Bool
-
-  var body: some View {
-    if !names.isEmpty {
-      FoldRow(isUnfolded: $isUnfolded) {
-        ListRow(leftOutTopicsText(names.count).foregroundStyle(.mutedForeground)) {
-          Image(systemName: "minus.circle")
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-
-      if isUnfolded {
-        FoldedNames(names: names)
-      }
-    }
   }
 }
 

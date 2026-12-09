@@ -673,7 +673,6 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
     let known: Bool
     let lessonsDone: Int
     let lessonsTotal: Int
-    let nextDate: String?
     let position: Int
     let skillId: String?
     let state: PlanChapter.State
@@ -720,9 +719,6 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   /// chapters to say it; empty otherwise.
   let covers: [String]
   let displayWeight: DisplayWeight?
-  /// The names of its topics the plan's date leaves out while it teaches the rest; empty when it
-  /// lists topics or is out of the plan as a whole.
-  var leftOut: [String]?
   /// Set on the exam's optional study, such as its strategy, which the exam doesn't test.
   let extra: Bool?
   /// The notice's group the subject is listed under, if it groups them.
@@ -733,7 +729,6 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   let lessonsTotal: Int
   let mastery: Mastery?
   let name: String
-  let nextDate: String?
   let notPlannedReason: String?
   let preparation: Double?
   let questions: Int?
@@ -755,8 +750,6 @@ struct SyllabusSubject: Decodable, Equatable, Identifiable, Sendable {
   var lessonShare: Double {
     lessonsTotal > 0 ? Double(lessonsDone + lessonsKnown) / Double(lessonsTotal) : 0
   }
-
-  var leftOutTopics: [String] { leftOut ?? [] }
 
   /// Main's `getCoverage`: its lessons studied, those the learner already knew and the new ones.
   var coverage: CoverageLegend.Shares {
@@ -780,7 +773,6 @@ struct GoalStanding: Decodable, Equatable, Sendable {
       let areaId: String
       let preparation: Double
       let title: String
-      let weekGain: Double
 
       var id: String { areaId }
     }
@@ -798,7 +790,6 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     let areas: [Area]
     let components: Parts
     let value: Double
-    let weekGain: Double
   }
 
   let preparation: Preparation?
