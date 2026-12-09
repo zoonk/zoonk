@@ -158,7 +158,6 @@ internal fun CourseStartScreen(
                                 CourseStartForm(
                                     shown.value,
                                     route.takeIf { startLanguage == CourseStartLanguage.Same }?.chapterId,
-                                    route.dailyMinutes,
                                     (startLanguage as? CourseStartLanguage.LearnerLanguage)?.let {
                                         languageNote(shown.value.course.language, it.language)
                                     },
@@ -198,7 +197,6 @@ internal fun CourseStartScreen(
 private fun CourseStartForm(
     detail: CourseDetail,
     chapterId: String?,
-    dailyMinutes: Int?,
     languageNote: String?,
     vm: CourseStartViewModel,
     upFront: GoalLimitReason?,
@@ -213,24 +211,12 @@ private fun CourseStartForm(
         ((vm.failure as? CourseStartFailure.Limit)?.reason ?: upFront.takeIf { vm.failure == null })
             ?.takeUnless { GoalError.Limit(it).lifted() }
     val blocked = limit != null && (limit.needsAccount || limit.isPlusLimit)
-    val minutes = dailyMinutes?.takeIf { it in MIN_DAILY_MINUTES..MAX_DAILY_MINUTES }
     val language = currentLocale().language
-    val start = { vm.start(course.id.toString(), chapter?.id?.toString(), minutes, language) }
+    val start = { vm.start(course.id.toString(), chapter?.id?.toString(), language) }
     val remedy = { to: AppRoute -> navigator.open(to) }
 
     SetupColumn {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CourseStartHeading(course.title, chapter?.title, languageNote, gate = limit?.takeIf { blocked })
-            if (!blocked) {
-                minutes?.let {
-                    Text(
-                        pluralStringResource(R.plurals.onboarding_course_daily_minutes, it, it),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        }
+        CourseStartHeading(course.title, chapter?.title, languageNote, gate = limit?.takeIf { blocked })
 
         if (!blocked) {
             if (chapter != null) PlanPreview(planned) else LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick)
@@ -368,5 +354,3 @@ private fun PlanPreview(chapters: List<CourseChapter>) {
 }
 
 private const val PREVIEW_CHAPTERS = 4
-private const val MIN_DAILY_MINUTES = 5
-private const val MAX_DAILY_MINUTES = 480

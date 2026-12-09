@@ -43,10 +43,6 @@ import com.zoonk.api.models.PlacementCompletionInput
 import com.zoonk.api.models.PlacementSittingInput
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
-import com.zoonk.api.models.PlanTimeAdvice
-import com.zoonk.api.models.PlanTimeAdviceInput
-import com.zoonk.api.models.PlanTimeToCover
-import com.zoonk.api.models.PlanTimeToCoverInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.StartLanguageLevelTestInput
 import com.zoonk.api.models.StartLanguageLevelTestOutInput
@@ -166,18 +162,6 @@ interface OnboardingApi {
         session: AuthenticatedSession,
         goalId: String,
     )
-
-    suspend fun timeAdvice(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeAdviceInput,
-    ): PlanTimeAdvice
-
-    suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeToCoverInput,
-    ): PlanTimeToCover
 
     /** Straight to Blob storage, which the API signs, since requests to the API are capped at 4.5 MB. */
     suspend fun uploadFile(
@@ -396,18 +380,6 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         goalId: String,
     ) = perform { api.clients(session).contentGeneration.createGoalGeneration(UUID.fromString(goalId)) }.generationId
-
-    override suspend fun timeAdvice(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeAdviceInput,
-    ) = perform { api.clients(session).plans.getPlanTimeAdvice(UUID.fromString(goalId), input) }
-
-    override suspend fun timeToCover(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: PlanTimeToCoverInput,
-    ) = perform { api.clients(session).plans.findPlanTimeToCover(UUID.fromString(goalId), input) }
 
     override suspend fun archive(
         session: AuthenticatedSession,

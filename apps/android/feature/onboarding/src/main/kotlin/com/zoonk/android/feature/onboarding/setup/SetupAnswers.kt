@@ -73,7 +73,7 @@ internal data class AnswerQueue(
 }
 
 /** These read the server, so they open on their loading state until every answer before them is saved. */
-private val GATES = setOf(OnboardingStep.PLACEMENT, OnboardingStep.SCHEDULE, OnboardingStep.PLAN)
+private val GATES = setOf(OnboardingStep.PLACEMENT, OnboardingStep.PLAN)
 
 internal val OnboardingStep.isGate get() = this in GATES
 

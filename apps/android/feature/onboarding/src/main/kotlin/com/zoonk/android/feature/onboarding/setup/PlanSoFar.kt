@@ -84,14 +84,6 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
         listOfNotNull(
             levelFact(goal),
             audienceFact(goal),
-            if (details.answered("schedule")) {
-                PlanFact(
-                    stringResource(R.string.onboarding_time_a_day),
-                    formatMinutes(goal.dailyMinutes.toInt(), locale),
-                )
-            } else {
-                null
-            },
         )
 }
 

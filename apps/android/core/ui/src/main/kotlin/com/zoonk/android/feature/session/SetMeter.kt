@@ -40,7 +40,7 @@ fun SetMeter(
 }
 
 @Composable
-internal fun setProgressWords(stops: List<StopStatus>): String {
+fun setProgressWords(stops: List<StopStatus>): String {
     val counted = stops.filter { it != StopStatus.Skipped }
     val done = counted.count { it == StopStatus.Done || it == StopStatus.Known }
     val locale = currentLocale()

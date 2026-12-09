@@ -87,7 +87,6 @@ import com.zoonk.api.models.OnboardingDraftEditDetails
 import com.zoonk.api.models.OnboardingDraftEditLanguageFocus
 import com.zoonk.api.models.OnboardingDraftEditName
 import com.zoonk.api.models.OnboardingDraftEditReadingScript
-import com.zoonk.api.models.OnboardingDraftEditStudyTime
 import com.zoonk.api.models.OnboardingDraftEditTargetDate
 import com.zoonk.api.models.OnboardingDraftEditTargetRegion
 import com.zoonk.api.models.OnboardingDraftSource
@@ -126,7 +125,6 @@ internal fun ColumnScope.UnderstoodScreen(
     val firstGoalRows =
         listOfNotNull(
             rows.materialRow(material, materialMissing),
-            rows.scheduleRow(understanding.schedule, minutesSaid(understanding.goals.firstOrNull())),
         )
     val startable = understanding.startableGoals(activeGoalsLeft)
     // Only a subscription has no cap on goals, and only a subscription calls.
@@ -486,9 +484,6 @@ private fun FactRow(
             label = languageAim.label,
         )
     }
-    if (editing && editor == EditorKind.Time) {
-        TimeEditor(initial = editValue, onDismiss = { onEdit(false) }, onPick = save)
-    }
     if (editing && country != null) {
         CountrySheet(
             title = stringResource(R.string.onboarding_variety_title),
@@ -560,22 +555,6 @@ private fun TextEditor(
     }
 }
 
-@Composable
-private fun TimeEditor(
-    initial: String,
-    onDismiss: () -> Unit,
-    onPick: (String) -> Unit,
-) {
-    TimeOfDayDialog(
-        initial = runCatching { LocalTime.parse(initial) }.getOrNull() ?: LocalTime.of(DEFAULT_STUDY_HOUR, 0),
-        title = stringResource(R.string.onboarding_row_when_you_study),
-        confirmLabel = stringResource(R.string.onboarding_save),
-        dismissLabel = stringResource(R.string.onboarding_cancel),
-        onPick = { onPick(it.toString()) },
-        onDismiss = onDismiss,
-    )
-}
-
 private fun sourceName(source: RowSource): String {
     val title = source.title?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_SOURCE_TITLE_LENGTH }
     return title ?: runCatching {
@@ -591,7 +570,7 @@ private fun editValue(
     row: UnderstoodRow,
 ): String =
     when (row.editable) {
-        null, EditableField.StudyTime, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry -> {
+        null, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry -> {
             row.editDefault ?: row.value
         }
 
@@ -620,12 +599,6 @@ private fun draftEdit(
     value: String,
 ): OnboardingDraftEdit =
     when (field) {
-        EditableField.StudyTime -> {
-            OnboardingDraftEdit.OnboardingDraftEditStudyTimeValue(
-                OnboardingDraftEditStudyTime(OnboardingDraftEditStudyTime.Field.STUDY_TIME, value),
-            )
-        }
-
         EditableField.ContentCountry -> {
             OnboardingDraftEdit.OnboardingDraftEditContentCountryValue(
                 OnboardingDraftEditContentCountry(OnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
@@ -683,4 +656,3 @@ private fun draftEdit(
     }
 
 private const val MAX_SOURCE_TITLE_LENGTH = 40
-private const val DEFAULT_STUDY_HOUR = 19

@@ -463,4 +463,22 @@
         <item quantity="one">%1$s upload left</item>
         <item quantity="other">%1$s uploads left</item>
     </plurals>
+    <!-- The title of a plan's first screen while its first lessons are still being picked. -->
+    <string name="onboarding_reveal_choosing">Choosing your first lessons</string>
+    <!-- Over the first few lessons of a plan that was just made, the first one highlighted. -->
+    <string name="onboarding_reveal_start_here">Start here</string>
+    <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
+    <string name="onboarding_reveal_getting_ready">Getting ready…</string>
+    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
+    <plurals name="onboarding_reveal_subjects">
+        <item quantity="one">%d subject</item>
+        <item quantity="other">%d subjects</item>
+    </plurals>
+    <!-- Over the exam's days its calendar gives, which the learner confirms. -->
+    <plurals name="onboarding_exam_dates_confirm">
+        <item quantity="one">Is this your exam date?</item>
+        <item quantity="other">Are these your exam dates?</item>
+    </plurals>
+    <!-- Answers the exam date question when the learner doesn't know the date. -->
+    <string name="onboarding_date_dont_know">I don\'t know yet</string>
 </resources>

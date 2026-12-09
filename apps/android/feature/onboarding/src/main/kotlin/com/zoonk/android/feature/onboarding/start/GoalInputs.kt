@@ -11,9 +11,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.util.TimeZone
 import java.util.UUID
 
-private const val EXPLANATION_MINUTES = 5L
-private const val MUSICIANSHIP_MINUTES = 15L
-
 /** The card's goals past the [activeGoalsLeft] the learner's plan can still follow are Plus's: shown locked, never sent. */
 internal fun GoalUnderstandingGoals.startableGoals(activeGoalsLeft: Long?): List<UnderstoodGoal> =
     goals.take(activeGoalsLeft?.toInt() ?: goals.size)
@@ -24,10 +21,7 @@ internal fun understoodGoalsInput(
     timeZone: String,
 ): GoalCreateInput =
     GoalCreateInput(
-        dailyMinutes = understanding.schedule.dailyMinutes,
         goals = understanding.startableGoals(activeGoalsLeft).map { it.draft.toGoalDraft() },
-        studyDays = understanding.schedule.studyDays,
-        studyTime = understanding.schedule.studyTime,
         timeZone = timeZone,
     )
 
@@ -36,7 +30,6 @@ internal fun explanationInput(
     question: String,
     language: String,
 ) = GoalCreateInput(
-    dailyMinutes = EXPLANATION_MINUTES,
     goals =
         listOf(
             GoalDraft(
@@ -57,7 +50,6 @@ internal fun musicianshipInput(
     subject: String,
     language: String,
 ) = GoalCreateInput(
-    dailyMinutes = MUSICIANSHIP_MINUTES,
     goals =
         listOf(
             GoalDraft(
@@ -79,12 +71,9 @@ internal fun musicianshipInput(
 /** A goal its card left waiting starts as the card read it; [pauseGoalId] is the goal paused to make room for it. */
 fun GoalCreateInputOutput.toGoalCreateInput(pauseGoalId: UUID? = null) =
     GoalCreateInput(
-        dailyMinutes = dailyMinutes,
         goals = goals.map { it.toGoalDraft() },
         pauseGoalId = pauseGoalId,
         sourceIds = sourceIds,
-        studyDays = studyDays,
-        studyTime = studyTime,
         timeZone = TimeZone.getDefault().id,
     )
 
@@ -95,7 +84,6 @@ private fun GoalDraftOutput.toGoalDraft() =
         prompt = prompt,
         title = title,
         displayName = displayName,
-        dailyMinutes = dailyMinutes,
         details = details,
         examBlueprintId = examBlueprintId,
         primaryCourseId = primaryCourseId,

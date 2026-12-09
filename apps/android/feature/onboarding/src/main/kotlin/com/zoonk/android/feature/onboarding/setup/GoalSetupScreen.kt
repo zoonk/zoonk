@@ -24,7 +24,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -69,8 +68,7 @@ import com.zoonk.android.feature.placementtest.rememberWaysOut
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.profile.profileQuestion
-import com.zoonk.android.feature.session.DayStep
-import com.zoonk.android.feature.session.DayView
+import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.rememberWaitQuiz
 import com.zoonk.android.navigation.AppNavigator
@@ -124,7 +122,6 @@ fun GoalSetupScreen(
         LocalSetupDrafts provides signedIn?.session?.let { SetupDrafts(app.drafts, it, app.sessions) },
         LocalSetupSpeech provides app.speech,
         LocalSetupBuddy provides summary.value?.buddy?.look(),
-        LocalRevealPlanEditing provides RevealPlanEditing(app.writingWaits, app.readingScripts),
     ) {
         GoalSetupScreen(
             route,
@@ -134,7 +131,7 @@ fun GoalSetupScreen(
             navigator,
             warmUps = app.warmUps,
             prepareToday = { app.today.today.refresh() },
-            openRevealStep = { day, step, goalId -> app.studyOpener.openRow(day, step, goalId) },
+            stops = app.goalStops,
             onReportPlacement = placementReport::open,
             onReportLevelTest = levelTestReport::open,
             onReportAnswers = answersReport::open,
@@ -151,7 +148,7 @@ fun GoalSetupScreen(
     navigator: AppNavigator,
     warmUps: WarmUpStore? = null,
     prepareToday: suspend () -> Unit = {},
-    openRevealStep: (suspend (DayView, DayStep, UUID) -> MutationResult<AppRoute?>)? = null,
+    stops: GoalStopStore? = null,
     onReportPlacement: () -> Unit = {},
     onReportLevelTest: () -> Unit = {},
     onReportAnswers: () -> Unit = {},
@@ -189,7 +186,7 @@ fun GoalSetupScreen(
     val step = vm.flow.current
     rememberPoll(
         active =
-            (run.ended || run.isStopped) && (step == OnboardingStep.PLAN || step == OnboardingStep.SCHEDULE) && first != null &&
+            (run.ended || run.isStopped) && step == OnboardingStep.PLAN && first != null &&
                 !first.ready &&
                 !first.done &&
                 !first.stopped,
@@ -198,11 +195,6 @@ fun GoalSetupScreen(
     val inQuestions = step != null && step != OnboardingStep.PLAN
     val testing = vm.placementProgress.takeIf { step == OnboardingStep.PLACEMENT }
     val questionBack = inQuestions && vm.flow.goingBack() != null && !vm.flow.waitingOnAnswer
-
-    // The time question keeps what the learner set while a screen after it is open, such as the date they went to change.
-    val schedule = rememberSaveableStateHolder()
-    val keepsSchedule = step == OnboardingStep.SCHEDULE || OnboardingStep.SCHEDULE in vm.flow.history
-    LaunchedEffect(keepsSchedule) { if (!keepsSchedule) schedule.removeState(OnboardingStep.SCHEDULE.value) }
 
     view?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
     if (view?.goal?.kind == Goal.Kind.EXPLAIN) {
@@ -304,23 +296,20 @@ fun GoalSetupScreen(
                     when (val shown = state) {
                         is LoadState.Loaded -> {
                             step?.let {
-                                val setupStep: @Composable () -> Unit = {
-                                    SetupStep(
-                                        it,
-                                        shown.value,
-                                        vm,
-                                        store,
-                                        plans,
-                                        isGuest,
-                                        navigator,
-                                        RevealDoors(prepareToday, openRevealStep),
-                                        announce,
-                                        run,
-                                        onReportPlacement,
-                                        onReportLevelTest,
-                                    )
-                                }
-                                if (it == OnboardingStep.SCHEDULE) schedule.SaveableStateProvider(it.value, setupStep) else setupStep()
+                                SetupStep(
+                                    it,
+                                    shown.value,
+                                    vm,
+                                    store,
+                                    plans,
+                                    isGuest,
+                                    navigator,
+                                    RevealDoors(prepareToday, stops),
+                                    announce,
+                                    run,
+                                    onReportPlacement,
+                                    onReportLevelTest,
+                                )
                             }
                         }
 
@@ -363,9 +352,7 @@ private fun ColumnScope.SetupStep(
     val pending = vm.answerPending
     val onRetryRun = vm.follower::retry.takeIf { run.failure == GenerationFailure.Connection || vm.follower.canRestart }
     val onboardingId = view.goal.details.text("onboardingId")
-    if (step != OnboardingStep.SCHEDULE && step != OnboardingStep.PLAN &&
-        step != OnboardingStep.PLACEMENT
-    ) {
+    if (step != OnboardingStep.PLAN && step != OnboardingStep.PLACEMENT) {
         TrackOnboardingQuestion(view.goal.id.toString(), step.value, onboardingId)
     }
     val firstLesson = run.firstLesson.withRead(view.firstLesson, view.generationId, run.id)
@@ -375,15 +362,6 @@ private fun ColumnScope.SetupStep(
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
-        LocalSetupAim provides
-            SetupAimContext(
-                view.languageAim,
-                vm.isSaving,
-                vm.aimFailed,
-                { aim -> vm.changeAim(plans, aim) },
-                vm.aimSaved,
-                vm.aimSheet,
-            ),
         LocalSetupWait provides
             SetupWaitContext(
                 view.goal.id.toString(),
@@ -438,7 +416,7 @@ private fun ColumnScope.QuestionStep(
     onReportLevelTest: () -> Unit,
 ) {
     when (step) {
-        OnboardingStep.UNKNOWN_DEFAULT_OPEN_API -> {}
+        OnboardingStep.UNKNOWN_DEFAULT_OPEN_API, OnboardingStep.SCHEDULE -> {}
 
         OnboardingStep.ADDRESS_FORM,
         OnboardingStep.WORK,
@@ -524,20 +502,6 @@ private fun ColumnScope.QuestionStep(
             } else {
                 LevelStep(subject, view.goal.levelChoice(), view.quickTestMinutes.toInt(), pending, vm::answer)
             }
-        }
-
-        OnboardingStep.SCHEDULE -> {
-            ScheduleStep(
-                view.goal,
-                view.recommendedMinutes.toInt(),
-                view.startsOnRecommended,
-                view.timeChoices,
-                view.planReadiness,
-                run,
-                store,
-                vm,
-                pending,
-            )
         }
 
         OnboardingStep.BUDDY -> {

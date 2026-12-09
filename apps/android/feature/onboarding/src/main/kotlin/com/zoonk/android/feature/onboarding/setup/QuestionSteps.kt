@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -58,6 +59,8 @@ import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.DateLeaf
+import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationFailureNotice
@@ -555,7 +558,8 @@ internal fun ColumnScope.RoleStep(
 }
 
 /**
- * An exam's notice day is offered first; "Another date" picks the learner's own. A date that passed
+ * Main's `DateStep`, asked only for an exam: the day its calendar gives is offered first, to confirm; "Another date" picks
+ * the learner's own, and not knowing it yet is the other answer. A date that passed
  * or is today ([problem]) starts the screen empty and says so; a month with no sitting offers the
  * closest ones. Days count in the goal's [timeZone], UTC without one, as core counts them. A
  * [booked] exam's day is the learner's own booking, so not having booked it yet is the other answer.
@@ -594,19 +598,9 @@ internal fun ColumnScope.DateStep(
     }
 
     if (exam != null && examDay != null && !otherDate) {
-        val locale = currentLocale()
-        val second = exam.days.getOrNull(1)?.toJavaLocalDate()
+        val today = LocalDate.now(goalZone(timeZone))
         StepForm(
-            title =
-                if (second == null) {
-                    stringResource(R.string.onboarding_exam_on, formatDate(examDay, locale, DateStyle.Day))
-                } else {
-                    stringResource(
-                        R.string.onboarding_exam_on_two,
-                        formatDate(examDay, locale, DateStyle.Day),
-                        formatDate(second, locale, DateStyle.Day),
-                    )
-                },
+            title = pluralStringResource(R.plurals.onboarding_exam_dates_confirm, exam.days.size),
             description =
                 listOfNotNull(passedNote, exam.estimated.takeIf { it }?.let { stringResource(R.string.onboarding_exam_expected) })
                     .joinSentences(),
@@ -616,7 +610,11 @@ internal fun ColumnScope.DateStep(
             pending = pending,
             onContinue = { answer(examDay) },
             onSkip = { otherDate = true },
-        )
+        ) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                exam.days.forEach { DateLeaf(it.toJavaLocalDate(), size = DateLeafSize.Page, today = today) }
+            }
+        }
         return
     }
 
@@ -630,13 +628,13 @@ internal fun ColumnScope.DateStep(
             ?.takeIf { picked != null && YearMonth.from(picked) == YearMonth.from(it.month.toJavaLocalDate()) }
 
     StepForm(
-        title = stringResource(if (booked) R.string.onboarding_date_title_booked else R.string.onboarding_date_title),
+        title = stringResource(R.string.onboarding_date_title_booked),
         description = passedNote,
         subject = subject,
         pending = pending,
         onContinue = { answer(picked?.takeIf { it > today }) },
         onSkip = { answer(null) },
-        skipLabel = if (booked) stringResource(R.string.onboarding_date_not_booked) else null,
+        skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_date_dont_know),
     ) {
         val shown = picked?.let { formatDate(it, currentLocale(), DateStyle.LongYear) }.orEmpty()
         val label = stringResource(R.string.onboarding_date_label)

@@ -42,7 +42,6 @@ internal val QUESTION_SCREENS =
         OnboardingStep.FOLLOW_UPS,
         OnboardingStep.EXAM_CHOICE,
         OnboardingStep.LEVEL,
-        OnboardingStep.SCHEDULE,
         OnboardingStep.BUDDY,
         OnboardingStep.PLACEMENT,
     )
@@ -114,55 +113,6 @@ internal class GoalSetupViewModel(
     ) {
         profileDrafts = profileDrafts + (question to draft)
         savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
-    }
-
-    /** The aim sheet's opening: a save asked from an earlier opening closes nothing in a later one. */
-    val aimSheet = visit.opening()
-
-    /** The aim the learner picked saved: the sheet that asked closes. */
-    val aimSaved = aimSheet.outcome<Unit>()
-
-    private val aimFailure = aimSheet.outcome<Unit>()
-
-    /** The aim didn't save, said in the sheet that asked. */
-    val aimFailed get() = aimFailure.value != null
-
-    fun changeAim(
-        plans: com.zoonk.android.feature.plan.PlanStore,
-        aim: String,
-    ) {
-        if (isSaving) return
-        isSaving = true
-        aimFailure.clear()
-        val sheet = aimSheet.number
-        viewModelScope.launch {
-            when (
-                val result =
-                    plans.change(
-                        java.util.UUID.fromString(goalId),
-                        listOf(
-                            com.zoonk.android.feature.plan.PlanOp
-                                .Aim(aim),
-                        ),
-                    )
-            ) {
-                is com.zoonk.android.data.MutationResult.Done -> {
-                    if (result.value.status == com.zoonk.api.models.PlanChangeResult.Status.APPLIED) {
-                        store.onboardings[goalId].refresh()
-                        aimSaved.send(sheet, Unit)
-                    } else {
-                        aimFailure.send(sheet, Unit)
-                    }
-                }
-
-                com.zoonk.android.data.MutationResult.Obsolete -> {}
-
-                else -> {
-                    aimFailure.send(sheet, Unit)
-                }
-            }
-            isSaving = false
-        }
     }
 
     /** A request a reclaimed process lost never answered, so it goes out again. */

@@ -100,7 +100,7 @@ internal fun ColumnScope.PlanRevealStep(
         plan != null && (reading || (read && !readingHold.over)) -> {
             NoticeReading(
                 plan.examDocument,
-                plan.schedule.targetDateEarlierNotice,
+                plan.examDate?.earlierNotice == true,
                 run.warmUpId,
                 run.stoppedBy(pollFailed = poll.stopped),
                 onRetry = if (poll.stopped) poll::restart else onRetryRun,
@@ -120,9 +120,9 @@ internal fun ColumnScope.PlanRevealStep(
                     next = PlanNext.Plan,
                 )
             } else {
-                val shown = rememberRevealShown(plan, goal, plans, store, reveal, isGuest, navigator)
-                SetupContent(aside = { RevealPlanPane { RevealChoices(shown) } }) {
-                    RevealContent(shown, choicesInline = !LocalWaitBeside.current, goalName = goal.displayName)
+                val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, isGuest, navigator)
+                SetupContent(aside = { RevealPathPane(shown) }) {
+                    RevealContent(shown, pathInline = !LocalWaitBeside.current, goalName = goal.displayName)
                     PageActions(note = shown.failure?.let { { RevealFailureLine(it) } }) { RevealBar(shown) }
                 }
             }
@@ -130,8 +130,8 @@ internal fun ColumnScope.PlanRevealStep(
     }
 }
 
-/** Where the learner goes once the plan is ready: the time question, or the plan itself. */
-internal enum class PlanNext { TimeQuestion, Plan }
+/** A wait that leads to the plan once it's ready. */
+internal enum class PlanNext { Plan, }
 
 @Composable
 internal fun ColumnScope.PlanBuilding(
@@ -147,9 +147,9 @@ internal fun ColumnScope.PlanBuilding(
         shown,
         GenerationKind.Curriculum,
         AnalyticsEvent.WarmUpSurface.PlanWait,
-        if (held.holding) readyTitle(next) else stringResource(R.string.onboarding_reveal_building_title),
+        if (held.holding) readyTitle() else stringResource(R.string.onboarding_reveal_building_title),
         held,
-        stringResource(if (next == PlanNext.Plan) R.string.onboarding_see_plan else R.string.onboarding_continue),
+        stringResource(R.string.onboarding_see_plan),
         onRetry,
         next,
         retryInBar = retryInBar,
@@ -157,7 +157,7 @@ internal fun ColumnScope.PlanBuilding(
         GenerationWait(GenerationKind.Curriculum, shown, onRetry, share = share, retryInBar = retryInBar) {
             when {
                 held.holding -> {
-                    PlanReadyHeading(next)
+                    PlanReadyHeading()
                 }
 
                 run.isStopped -> {
@@ -203,30 +203,16 @@ internal fun BuddyHeading(
 
 private val HEADING_BUDDY_HEIGHT = 96.dp
 
-/** Before the time question the plan isn't shown yet, so the heading says what comes first. */
 @Composable
-private fun PlanReadyHeading(next: PlanNext) {
-    when (next) {
-        PlanNext.Plan -> {
-            OnboardingHeading(
-                stringResource(R.string.warm_up_plan_ready),
-                stringResource(R.string.warm_up_plan_ready_whenever),
-            )
-        }
-
-        PlanNext.TimeQuestion -> {
-            OnboardingHeading(
-                stringResource(R.string.warm_up_one_last_question),
-                stringResource(R.string.warm_up_then_see_plan),
-            )
-        }
-    }
+private fun PlanReadyHeading() {
+    OnboardingHeading(
+        stringResource(R.string.warm_up_plan_ready),
+        stringResource(R.string.warm_up_plan_ready_whenever),
+    )
 }
 
-/** The wait's title once the plan is ready: before the time question it says what comes first. */
 @Composable
-private fun readyTitle(next: PlanNext) =
-    stringResource(if (next == PlanNext.TimeQuestion) R.string.warm_up_one_last_question else R.string.warm_up_plan_ready)
+private fun readyTitle() = stringResource(R.string.warm_up_plan_ready)
 
 @Composable
 internal fun LibraryCourseOffer(
@@ -267,7 +253,7 @@ internal fun ColumnScope.NoticeReading(
         }.copy(warmUpId = warmUpId)
     val title =
         when {
-            holding -> readyTitle(next)
+            holding -> readyTitle()
             lastEdition -> stringResource(R.string.onboarding_reveal_reading_last_title)
             else -> stringResource(R.string.onboarding_reveal_reading_title)
         }
@@ -277,14 +263,14 @@ internal fun ColumnScope.NoticeReading(
         AnalyticsEvent.WarmUpSurface.PlanWait,
         title,
         hold,
-        stringResource(if (next == PlanNext.Plan) R.string.onboarding_see_plan else R.string.onboarding_continue),
+        stringResource(R.string.onboarding_see_plan),
         onRetry,
         next,
         waitSurface = "examNotice",
     ) { share ->
         GenerationWait(kind, shown, onRetry, share = share) {
             if (holding) {
-                PlanReadyHeading(next)
+                PlanReadyHeading()
             } else {
                 OnboardingHeading(
                     title,
@@ -296,61 +282,6 @@ internal fun ColumnScope.NoticeReading(
                         },
                     ),
                 )
-            }
-        }
-    }
-}
-
-/** The supporting pane: "Your plan", with its own scroll and margins, as the setup's plan-so-far pane has. */
-@Composable
-internal fun RevealPlanPane(choices: @Composable () -> Unit) {
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_your_plan))
-        choices()
-    }
-}
-
-/** Main's `RevealNoticeDay`: the exam's day research found after the plan was built, with the way to use it. */
-@Composable
-internal fun NoticeDayLine(
-    plan: Plan,
-    enabled: Boolean,
-    onUse: (LocalDate) -> Unit,
-) {
-    if (plan.notice == Plan.Notice.USUAL) return
-    val locale = currentLocale()
-    val noticeDay = plan.schedule.noticeDay
-    val noSitting = plan.schedule.noSitting
-    val text =
-        when {
-            noticeDay != null -> {
-                val date = formatDate(noticeDay.date.toJavaLocalDate(), locale, DateStyle.Long)
-                stringResource(
-                    if (noticeDay.estimated) {
-                        R.string.onboarding_reveal_notice_day_estimated
-                    } else {
-                        R.string.onboarding_reveal_notice_day_notice
-                    },
-                    date,
-                )
-            }
-
-            noSitting != null -> {
-                stringResource(
-                    R.string.onboarding_reveal_no_sitting,
-                    formatDate(noSitting.month.toJavaLocalDate(), locale, DateStyle.Month),
-                )
-            }
-
-            else -> {
-                return
-            }
-        }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        noticeDay?.let { day ->
-            TextButton(onClick = { onUse(day.date.toJavaLocalDate()) }, enabled = enabled) {
-                Text(stringResource(R.string.onboarding_use_this_date))
             }
         }
     }
