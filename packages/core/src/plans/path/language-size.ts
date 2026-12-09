@@ -19,8 +19,11 @@ import { DEFAULT_LESSON_MINUTES } from "./plan-units";
 
 const MINUTES_PER_HOUR = 60;
 
+// About half of a level's study hours go to new lessons; practice and reviews take the rest.
+const LESSON_SHARE = 0.5;
+
 function getLessonCount(hours: number): number {
-  return Math.round((hours * MINUTES_PER_HOUR) / DEFAULT_LESSON_MINUTES);
+  return Math.round((hours * MINUTES_PER_HOUR * LESSON_SHARE) / DEFAULT_LESSON_MINUTES);
 }
 
 const BAND_ORDER = [...new Set(Object.values(AIM_BANDS))];
