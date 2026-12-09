@@ -41,7 +41,7 @@ const LEARNER_STATES = [
   { choice: true, reread: true, scale: "points" },
 ];
 
-const FULL_PAPER = { area: null, day: null, kind: "full" } as const;
+const WRITTEN = { area: null, day: null, kind: "written" } as const;
 
 const SAVED = examStructureSchema.parse(reading);
 
@@ -254,12 +254,12 @@ describe("written preparation for the saved CGU notice", () => {
       }
 
       const { options: mocks } = options.view;
-      const fullMock = mocks.find(({ kind }) => kind === "full");
+      const objective = mocks.find(({ kind }) => kind === "objective");
 
-      expect(mocks.map(({ kind }) => kind)).toStrictEqual(["full"]);
+      expect(objective).toMatchObject({ minutes: 300, questions: 170 });
 
       expect(
-        fullMock?.areas.filter((area) =>
+        objective?.areas.filter((area) =>
           SAVED.subjects.some(
             ({ name, choiceGroup }) => name === area && choiceGroup === CHOICE.group,
           ),
@@ -275,13 +275,25 @@ describe("written preparation for the saved CGU notice", () => {
         session: reread ? "afternoon" : null,
       };
 
+      const writtenMock = mocks.find(({ kind }) => kind === "written");
+      const fullMock = mocks.find(({ kind }) => kind === "full");
+
+      expect(writtenMock).toMatchObject({
+        ...availability,
+        minutes: 210,
+        sections: [writtenSection],
+      });
+
       expect(fullMock).toMatchObject({
         ...availability,
         minutes: 510,
         sections: [{ questions: 170 }, writtenSection],
       });
 
+      expect(writtenMock?.availability).toStrictEqual(availability.availability);
       expect(fullMock?.availability).toStrictEqual(availability.availability);
+
+      expect(mocks.map(({ kind }) => kind)).not.toContain("half");
 
       expect(preparation).toMatchObject({
         preparation: {
@@ -371,7 +383,7 @@ describe("written preparation for the saved CGU notice", () => {
       });
 
       await expect(
-        startAnytimeMock({ goalId: goal.id, input: { shape: FULL_PAPER } }),
+        startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),
       ).resolves.toMatchObject(choice ? { status: "preparing" } : NEEDS_CHOICE);
     },
   );
