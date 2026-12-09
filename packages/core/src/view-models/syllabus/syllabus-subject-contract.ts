@@ -8,11 +8,11 @@ const countSchema = z.int().min(0);
 const shareSchema = z.number().min(0).max(1);
 
 const notPlannedReasonSchema = z
-  .enum(["skipped", "pastBasics", "skippedBase", "known", "time", "missing"])
+  .enum(["skipped", "pastBasics", "skippedBase", "known", "missing"])
   .nullable()
   .meta({
     description:
-      "Why it isn't in the plan: `skipped` (the learner took the subject out; `restoreAreas` with its `areas` brings it back), `pastBasics` (a subject's basics the plan starts past: the learner said they know them, or does well in the subject with harder lessons), `skippedBase` (a base the learner chose to skip; `setBaseChoices` with `learn` brings it back), `known` (the learner showed they know every skill of a phase), `time` (it doesn't fit before the deadline at the current pace), `missing` (no skill of the plan teaches it yet). Null when it's in the plan",
+      "Why it isn't in the plan: `skipped` (the learner took the subject out; `restoreAreas` with its `areas` brings it back), `pastBasics` (a subject's basics the plan starts past: the learner said they know them, or does well in the subject with harder lessons), `skippedBase` (a base the learner chose to skip; `setBaseChoices` with `learn` brings it back), `known` (the learner showed they know every skill of a phase), `missing` (no skill of the plan teaches it yet). Null when it's in the plan",
     id: "NotPlannedReason",
   });
 
@@ -101,7 +101,7 @@ const syllabusTopicSchema = z
       .nullable()
       .meta({
         description:
-          "From the plan's lessons on it. `known`: the learner showed they know it (a right answer in placement or a test, or a test-out), so the plan has no lessons on it; practice still asks it, and a miss brings its lessons back. In a subject the learner took out, a topic they studied lessons of keeps `studied` (or `known`) and its `chapters`, with `notPlannedReason` `skipped`. A topic whose lessons left were set aside after missed days is out for time (`notPlannedReason` `time`): `notPlanned`, or `inProgress` with the `chapters` the learner studied of it. Null when the plan doesn't say which skills teach which topic (plans made before topics were mapped): the topic has no status then",
+          "From the plan's lessons on it. `known`: the learner showed they know it (a right answer in placement or a test, or a test-out), so the plan has no lessons on it; practice still asks it, and a miss brings its lessons back. In a subject the learner took out, a topic they studied lessons of keeps `studied` (or `known`) and its `chapters`, with `notPlannedReason` `skipped`. Null when the plan doesn't say which skills teach which topic (plans made before topics were mapped): the topic has no status then",
       }),
   })
   .meta({ id: "SyllabusTopic" });
@@ -142,13 +142,6 @@ export const syllabusSubjectSchema = z
     key: z
       .string()
       .meta({ description: "Stable within the goal's syllabus, URL-safe: the subject's page" }),
-    leftOut: z
-      .array(z.string())
-      .default([])
-      .meta({
-        description:
-          "The skills of a subject in the plan that the plan leaves out because they don't fit before its date (`notPlannedReason` `time` for each), by their names in the plan's graph, in the graph's order. A later date or more study time brings them back. Empty when the subject has `topics` (each topic carries its own status), when it's out of the plan as a whole (`covers` lists it then), and when everything fits",
-      }),
     lessonsDone: countSchema.meta({
       description:
         "Its lessons the learner studied, never ones the plan set aside or they tested out of (`lessonsKnown`), so taking test-out credit back never lowers it",
@@ -180,7 +173,7 @@ export const syllabusSubjectSchema = z
       .nullable()
       .meta({
         description:
-          "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/preparation`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. A subject out of the plan (`notPlannedReason`) that the goal still counts (left out for time, its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
+          "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/preparation`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. A subject out of the plan (`notPlannedReason`) that the goal still counts (its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
       }),
     questions: countSchema
       .nullable()
@@ -252,7 +245,6 @@ const pathSyllabusTopicSchema = syllabusTopicSchema
   .meta({ id: "PathSyllabusTopic" });
 
 export const pathSyllabusSubjectSchema = syllabusSubjectSchema
-  .omit({ leftOut: true })
   .extend({
     chapters: z.array(pathSyllabusChapterSchema),
     lessonsTotal: countSchema.meta({
