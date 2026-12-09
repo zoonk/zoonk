@@ -19,6 +19,7 @@ import {
 } from "./plan-includes";
 import { PLAN_ACTION_NOTE_CLASS, PLUS_CTA_CLASS } from "./plus-cta";
 import { type PlusViewerState } from "./plus-plan";
+import { getPlanSummaries } from "./pricing-words";
 import { getStudyBuddyAllowance } from "./study-buddy-allowance";
 
 const FREE_PLAN_ID = "free-plan";
@@ -71,8 +72,12 @@ export async function FreePlan({
   currency: string | null;
   viewerState?: PlusViewerState;
 }) {
-  const t = await getExtracted();
-  const locale = await getAppLocale();
+  const [t, locale, summaries] = await Promise.all([
+    getExtracted(),
+    getAppLocale(),
+    getPlanSummaries(),
+  ]);
+
   const limits = getFreePlanLimits();
 
   const studyBuddy = await getStudyBuddyAllowance({
@@ -87,7 +92,7 @@ export async function FreePlan({
     >
       <div className={PLAN_NAME_ROW_CLASS}>
         <h2 className="text-section" id={FREE_PLAN_ID}>
-          {t("Free")}
+          {summaries.free.name}
         </h2>
       </div>
 
@@ -116,10 +121,7 @@ export async function FreePlan({
             { id: "buddy", text: studyBuddy },
             { id: "calls", text: t("Speaking practice calls") },
           ]}
-          summary={t(
-            "{goals, plural, one {# goal} other {# goals}} · {lessons, plural, one {# lesson} other {# lessons}} a month",
-            { goals: limits.activeGoals ?? 0, lessons: limits.lessonsPer30Days ?? 0 },
-          )}
+          summary={summaries.free.summary}
         />
       </div>
     </section>

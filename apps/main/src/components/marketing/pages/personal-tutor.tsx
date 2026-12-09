@@ -50,12 +50,6 @@ export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
       message:
         "Ask about the question you're on, your answer, the lesson or your plan. The answer starts from where you are, and it remembers what you tell it.",
     }),
-    pain: t("I'm stuck, and there's nobody to ask."),
-    promise: t({
-      description:
-        "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-      message: "A personal tutor for the question you're on.",
-    }),
     questions: [
       {
         answer: t(

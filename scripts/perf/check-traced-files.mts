@@ -11,6 +11,7 @@ const MAIN_CERTIFICATE_FONTS = "apps/main/src/lib/certificates/fonts/";
 
 const MAIN_SHARE_CARDS = [
   "app/[lang]/share-card/route.js",
+  "app/[lang]/share-card/[...page]/route.js",
   "app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/share-card/route.js",
 ];
 

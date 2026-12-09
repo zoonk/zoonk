@@ -1,3 +1,5 @@
+import { type FeatureTone } from "@/lib/public/feature-marks";
+import { type LearnKind } from "@zoonk/learn/_components/kind-tile";
 import { type CourseCategory } from "@zoonk/utils/categories";
 
 /**
@@ -38,3 +40,30 @@ export const SUBJECT_COLORS: Record<CourseCategory, { text: string; tint: string
   society: { text: "#54622f", tint: "rgba(143, 161, 96, 0.13)" },
   tech: { text: "#435a86", tint: "rgba(121, 152, 210, 0.13)" },
 };
+
+type MarkColors = { text: string; tint: string };
+
+const NEUTRAL_TILE = "#f2f2f0";
+
+/** Each activity's `--kind-*` with its tile at 15%, as `marketing-marks` draws a feature's tile. */
+export const KIND_COLORS: Record<LearnKind, MarkColors> = {
+  challenge: { text: "#e27641", tint: "rgba(226, 118, 65, 0.15)" },
+  conversation: { text: "#37a69a", tint: "rgba(55, 166, 154, 0.15)" },
+  essay: { text: "#37a69a", tint: "rgba(55, 166, 154, 0.15)" },
+  lesson: { text: PAPER_COLORS.muted, tint: NEUTRAL_TILE },
+  mindMap: { text: "#c95ad1", tint: "rgba(201, 90, 209, 0.15)" },
+  mistakes: { text: "#d38d38", tint: "rgba(211, 141, 56, 0.15)" },
+  mock: { text: "#e27641", tint: "rgba(226, 118, 65, 0.15)" },
+  practice: { text: "#d38d38", tint: "rgba(211, 141, 56, 0.15)" },
+  review: { text: "#d38d38", tint: "rgba(211, 141, 56, 0.15)" },
+};
+
+/** A feature that isn't an activity: `--foreground` on `--muted`, `--success` or `--brain`. */
+export const TONE_COLORS: Record<FeatureTone, MarkColors> = {
+  neutral: { text: PAPER_COLORS.ink, tint: NEUTRAL_TILE },
+  progress: { text: PAPER_COLORS.success, tint: "rgba(75, 149, 229, 0.15)" },
+  reward: { text: "#9274e8", tint: "rgba(146, 116, 232, 0.15)" },
+};
+
+/** `--destructive` at 10%, the tint a visitor's worry is drawn on. */
+export const WORRY_TINT = "rgba(232, 80, 125, 0.1)";

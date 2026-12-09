@@ -19,6 +19,7 @@ import {
 } from "./plan-includes";
 import { PlusBenefits } from "./plus-benefits";
 import { PLAN_ACTION_NOTE_CLASS, PLUS_CTA_CLASS } from "./plus-cta";
+import { getPlanSummaries } from "./pricing-words";
 import { SubscribeButton } from "./subscribe-button";
 
 export type PlusViewerState =
@@ -195,7 +196,7 @@ export async function PlusPlan({
   viewerState?: PlusViewerState;
   yearlyPrice: PriceInfo | null;
 }) {
-  const t = await getExtracted();
+  const [t, summaries] = await Promise.all([getExtracted(), getPlanSummaries()]);
   const locale = await getAppLocale();
   const comparison = getYearlyPriceComparison({ monthlyPrice, yearlyPrice });
   const hasChoice = Boolean(monthlyPrice && yearlyPrice);
@@ -207,7 +208,7 @@ export async function PlusPlan({
     >
       <div className={PLAN_NAME_ROW_CLASS}>
         <h2 className="text-section" id={PLUS_PLAN_ID}>
-          {t("Plus")}
+          {summaries.plus.name}
         </h2>
 
         {hasChoice && (

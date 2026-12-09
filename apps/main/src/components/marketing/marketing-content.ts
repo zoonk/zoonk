@@ -1,7 +1,9 @@
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
+import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { type MarketingSlug, getMarketingHref } from "@/lib/public/marketing-pages";
 import { type Metadata } from "next";
 import { lang } from "next/root-params";
+import { getMarketingHeroes } from "./marketing-names";
 import { type MarketingPageContent } from "./marketing-page";
 import { getCareerChangePage } from "./pages/career-change";
 import { getCertificatesPage } from "./pages/certificates";
@@ -50,11 +52,19 @@ export const MARKETING_CONTENT: Readonly<
 };
 
 export async function getMarketingPageMetadata(slug: MarketingSlug): Promise<Metadata> {
-  const [{ description, title }, language] = await Promise.all([MARKETING_CONTENT[slug](), lang()]);
+  const language = await lang();
+
+  const [{ description, title }, heroes] = await Promise.all([
+    MARKETING_CONTENT[slug](),
+    getMarketingHeroes(language),
+  ]);
+
+  const href = getMarketingHref(slug);
 
   return {
-    alternates: getLocalizedAlternates({ href: getMarketingHref(slug), language }),
+    alternates: getLocalizedAlternates({ href, language }),
     description,
+    openGraph: getPageShareCardImage({ alt: heroes[slug].promise, href, locale: language }),
     title: { absolute: title },
   };
 }

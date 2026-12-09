@@ -1,0 +1,108 @@
+import "server-only";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { optimizeImage } from "@zoonk/core/images/optimize-image";
+import { safeAsync } from "@zoonk/utils/error";
+
+const ROOT_OPEN_GRAPH_IMAGE_PATH = "src/app/icon.svg";
+
+type CatalogImageSource =
+  | { kind: "public"; path: string }
+  | { kind: "remote"; url: string }
+  | { kind: "root" };
+
+function isImageSource(source: CatalogImageSource | null): source is CatalogImageSource {
+  return Boolean(source);
+}
+
+/** Typed sources avoid dynamic filesystem joins, which make the build trace too much. */
+function getImageSource(source: string | null | undefined): CatalogImageSource | null {
+  if (!source) {
+    return null;
+  }
+
+  if (source.startsWith("https://") || source.startsWith("http://")) {
+    return { kind: "remote", url: source };
+  }
+
+  if (source.startsWith("/")) {
+    return { kind: "public", path: source.slice(1) };
+  }
+
+  return null;
+}
+
+export async function getRenderableImageSrc({
+  fallbackImagePath,
+  imageUrl,
+}: {
+  fallbackImagePath: string;
+  imageUrl?: string | null;
+}): Promise<string> {
+  const sources = [
+    getImageSource(imageUrl),
+    getImageSource(fallbackImagePath),
+    { kind: "root" } as const,
+  ].filter((source) => isImageSource(source));
+
+  return getFirstRenderableImageSrc(sources);
+}
+
+async function getFirstRenderableImageSrc(sources: CatalogImageSource[]): Promise<string> {
+  const [source, ...remainingSources] = sources;
+
+  if (!source) {
+    return "";
+  }
+
+  const image = await readImageBytes(source);
+  const dataUrl = image ? await getPngDataUrl({ image }) : null;
+
+  if (dataUrl) {
+    return dataUrl;
+  }
+
+  return getFirstRenderableImageSrc(remainingSources);
+}
+
+/** `next/og` renders PNG data URLs reliably, but the catalog art is stored as WebP. */
+async function getPngDataUrl({ image }: { image: Buffer }): Promise<string | null> {
+  const { data } = await optimizeImage({ format: "png", image, quality: 92 });
+
+  if (!data) {
+    return null;
+  }
+
+  return `data:image/png;base64,${data.toString("base64")}`;
+}
+
+async function readImageBytes(source: CatalogImageSource): Promise<Buffer | null> {
+  if (source.kind === "remote") {
+    return fetchRemoteImage(source.url);
+  }
+
+  if (source.kind === "public") {
+    return readLocalImage(join(process.cwd(), "public", source.path));
+  }
+
+  return readLocalImage(join(process.cwd(), ROOT_OPEN_GRAPH_IMAGE_PATH));
+}
+
+async function fetchRemoteImage(url: string): Promise<Buffer | null> {
+  const { data } = await safeAsync(async () => {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`Image request failed with ${response.status}`);
+    }
+
+    return Buffer.from(await response.arrayBuffer());
+  });
+
+  return data;
+}
+
+async function readLocalImage(path: string): Promise<Buffer | null> {
+  const { data } = await safeAsync(() => readFile(path));
+  return data;
+}
