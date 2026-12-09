@@ -1,6 +1,5 @@
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
-import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import {
@@ -10,7 +9,6 @@ import {
 import { loadSubmittedName } from "../../library/exams/words/submitted-names";
 import { isPlanReady } from "../../plans/_utils/apply-plan-change";
 import { markPlanWrite } from "../../plans/_utils/mark-plan-write";
-import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { applyChangeOperations } from "../../plans/_utils/part-areas";
 import { type PlanContext } from "../../plans/_utils/plan-context";
 import { writePlanMetadata } from "../../plans/_utils/plan-metadata-write";
@@ -20,15 +18,15 @@ import { applyPathEdit } from "../../plans/path/edit-path";
 import { type PlanOperationError } from "../../plans/path/plan-operations";
 import { withPlanRetry } from "../../plans/plan-conflict";
 import { type PathChangeView } from "../../plans/plan-path-view-contract";
-import { type PlanChangeView } from "../../plans/plan-view-contract";
 import { findChosenOptions } from "./choice-groups";
 import { type ExamChoiceInput } from "./exam-choice-contract";
 import { type ExamChoice, isSamePick } from "./exam-choices";
 
-export type ExamChoiceResult =
-  | { change: PlanChangeView | null; status: "applied" }
+type ExamChoiceRefusal =
   | { error: PlanOperationError | "unknownOption"; status: "invalid" }
   | { status: "notFound" | "unauthorized" };
+
+type ExamChoiceResult = ExamChoiceRefusal | { change: PathChangeView | null; status: "applied" };
 
 const EXAM_CHOICE_NOTE = "The learner picked the options they take of one of the exam's choices.";
 
@@ -118,8 +116,6 @@ async function applyChoices({
         data: { settings: applied.state.settings },
         where: { id: context.plan.id },
       });
-
-      await oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId });
     },
   });
 
@@ -127,17 +123,13 @@ async function applyChoices({
   return { change: null, status: "applied" };
 }
 
-type PathExamChoiceResult =
-  | Exclude<ExamChoiceResult, { status: "applied" }>
-  | { change: PathChangeView | null; status: "applied" };
-
 type ChoiceRequest = { goalId: string; input: ExamChoiceInput };
 type ChoicesWithContext = { choices: readonly ExamChoice[]; context: PlanContext };
 
 async function applyPathChoices({
   choices,
   context,
-}: ChoicesWithContext): Promise<PathExamChoiceResult> {
+}: ChoicesWithContext): Promise<ExamChoiceResult> {
   if (!isPlanReady(context)) {
     const saved = await applyChoices({ choices, context });
     return saved.status === "applied" ? { change: null, status: "applied" } : saved;
@@ -166,7 +158,7 @@ async function applyPathChoices({
 async function withOfferedChoice<Result>(
   { goalId, input }: ChoiceRequest,
   save: (data: ChoicesWithContext) => Promise<Result>,
-): Promise<Result | Exclude<ExamChoiceResult, { status: "applied" }>> {
+): Promise<Result | ExamChoiceRefusal> {
   const owned = await findOwnedGoal(goalId);
 
   if (owned.status !== "ready") {
@@ -195,19 +187,6 @@ async function withOfferedChoice<Result>(
   });
 }
 
-export function choosePathExamOption(request: ChoiceRequest): Promise<PathExamChoiceResult> {
+export function choosePathExamOption(request: ChoiceRequest): Promise<ExamChoiceResult> {
   return withOfferedChoice(request, applyPathChoices);
-}
-
-async function toExamChoiceResult(result: PathExamChoiceResult): Promise<ExamChoiceResult> {
-  if (result.status !== "applied") {
-    return result;
-  }
-
-  const change = result.change ? await loadPlanChangeView(result.change.id) : null;
-  return { change, status: "applied" };
-}
-
-export async function chooseExamOption(request: ChoiceRequest): Promise<ExamChoiceResult> {
-  return toExamChoiceResult(await choosePathExamOption(request));
 }
