@@ -318,6 +318,7 @@ export function useMockRunner({
     saveStatus: drafts.saveStatus,
     savedDrafts: drafts.savedDrafts,
     savesInFlight: drafts.inFlight,
+    shown: drafts.shown,
     slow,
     speakingWriting: speaking.speakingWriting,
     startSpeaking: speaking.startSpeaking,

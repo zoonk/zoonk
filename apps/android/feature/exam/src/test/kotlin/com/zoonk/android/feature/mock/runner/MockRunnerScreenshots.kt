@@ -296,6 +296,51 @@ class MockRunnerScreenshots {
     fun bookSpeakingTasksRightToLeft() =
         capture("mock-book-speaking-tasks-rtl", speakingSection(), unfolded = true, layoutDirection = LayoutDirection.Rtl)
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneOnPace() = capture("mock-phone-on-pace", paced(answered = 6))
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneSpeedUp() = capture("mock-phone-speed-up", paced(answered = 2))
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneSpeedUpDark() = capture("mock-phone-speed-up-dark", paced(answered = 2), dark = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun expandedSpeedUp() = capture("mock-expanded-speed-up", paced(answered = 2))
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneSpeedUpRightToLeft() = capture("mock-phone-speed-up-rtl", paced(answered = 2), layoutDirection = LayoutDirection.Rtl)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xhdpi")
+    fun phoneSpeedUpAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("mock-phone-speed-up-font200", paced(answered = 2))
+    }
+
+    private fun paced(answered: Int): com.zoonk.api.models.MockExam {
+        val items = (0 until 10).map { "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c%02d".format(it) }
+        val pace = """{"essaySeconds":0,"questionSeconds":120,"startedAt":"${Clock.System.now() - 10.minutes}"}"""
+        return runningMock(
+            current =
+                currentSection(
+                    questions = items.mapIndexed { index, item -> question(item, index + 1, "What is $index + 1?") }.joinToString(","),
+                    drafts =
+                        items.take(answered).joinToString(",") {
+                            """{"answer":{"selectedIndex":0},"durationMs":120000,"flagged":false,"itemId":"$it"}"""
+                        },
+                    questionTotal = 10,
+                    resume = answered,
+                    pace = pace,
+                ),
+        )
+    }
+
     private fun expiredMock() = runningMock(extra = """"status":"expired"""")
 
     private fun timedOut() = runningMock(current = currentSection(deadline = "${Clock.System.now() - 1.minutes}"))

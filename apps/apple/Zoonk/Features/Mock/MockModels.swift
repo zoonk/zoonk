@@ -151,6 +151,7 @@ struct MockCurrent: Hashable, Decodable, Sendable {
   var deadline: Date
   var drafts: [MockDraft]
   var kind: Kind?
+  var pace: MockPace?
   var plays: [Plays]
   var questionTotal: Int?
   var questions: [MockQuestion]

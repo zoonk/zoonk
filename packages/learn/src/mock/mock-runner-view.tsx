@@ -27,6 +27,7 @@ import { MockFrame } from "./mock-frame";
 import { MockHandInDialog } from "./mock-hand-in";
 import { isNumberedMockQuestion, useMockTitle, useUnsureLabel } from "./mock-labels";
 import { ItemClock, MovesNote } from "./mock-moves";
+import { MockPaceProvider, useMockPace } from "./mock-pace-context";
 import { MockQuestionCard, MockRecording, useQuestionPlace } from "./mock-question";
 import { useSectionCounts } from "./mock-section-counts";
 
@@ -39,6 +40,7 @@ function RunnerProgress({ question, total }: { question: MockQuestion; total: nu
   const title = useMockTitle();
   const place = useQuestionPlace({ question, total });
   const writtenOnly = runner.view.shape?.kind === "written";
+  const pace = useMockPace();
 
   const numbered =
     question.format !== "essay" || (writtenOnly && isNumberedMockQuestion({ question, total }));
@@ -47,6 +49,9 @@ function RunnerProgress({ question, total }: { question: MockQuestion; total: nu
     <>
       <TaskHeaderProgress
         label={t("Questions answered in this section")}
+        mark={
+          pace && { share: pace.mark, tone: pace.verdict === "speedUp" ? "warning" : "neutral" }
+        }
         value={counts.total > 0 ? (counts.answered / counts.total) * PERCENT : 0}
       />
       <div
@@ -266,26 +271,28 @@ function RunnerScreen({
   const sheet = useMockSheetAside({ deadline, onHandIn: handIn });
 
   return (
-    <MockFrame
-      aside={sheet}
-      confirmExit={{
-        cancel: t("Stay"),
-        confirm: t("Leave"),
-        description: t("Your answers are saved. The clock keeps running while you're away."),
-        title: t("Leave the mock exam?"),
-      }}
-      footer={<RunnerFooter onHandIn={handIn} />}
-      headerEnd={<MockAnswerSheet onHandIn={handIn} />}
-      headerTitle={<ClockTitle clockBeside deadline={deadline} />}
-      progress={{ bar: <RunnerProgress question={question} total={total} /> }}
-    >
-      <MockRecording key={question.set?.id ?? "none"} question={question} />
-      <MockQuestionCard key={question.itemId} question={question} />
-      <div className="text-muted-foreground text-xs empty:hidden">
-        <MovesNote />
-      </div>
-      <MockHandInDialog onOpenChange={setConfirming} open={confirming} />
-    </MockFrame>
+    <MockPaceProvider>
+      <MockFrame
+        aside={sheet}
+        confirmExit={{
+          cancel: t("Stay"),
+          confirm: t("Leave"),
+          description: t("Your answers are saved. The clock keeps running while you're away."),
+          title: t("Leave the mock exam?"),
+        }}
+        footer={<RunnerFooter onHandIn={handIn} />}
+        headerEnd={<MockAnswerSheet onHandIn={handIn} />}
+        headerTitle={<ClockTitle clockBeside deadline={deadline} />}
+        progress={{ bar: <RunnerProgress question={question} total={total} /> }}
+      >
+        <MockRecording key={question.set?.id ?? "none"} question={question} />
+        <MockQuestionCard key={question.itemId} question={question} />
+        <div className="text-muted-foreground text-xs empty:hidden">
+          <MovesNote />
+        </div>
+        <MockHandInDialog onOpenChange={setConfirming} open={confirming} />
+      </MockFrame>
+    </MockPaceProvider>
   );
 }
 
