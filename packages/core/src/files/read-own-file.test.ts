@@ -82,7 +82,7 @@ describe(readOwnFile, () => {
       throw new Error(`Expected the file, got ${file.status}`);
     }
 
-    const response = toOwnFileResponse(file);
+    const response = await toOwnFileResponse({ file, range: null });
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-cache");
@@ -224,7 +224,10 @@ describe(readOwnFile, () => {
     expect(vi.mocked(get).mock.calls[0]?.[1]).toMatchObject({ ifNoneMatch: ETAG });
     expect(file).toStrictEqual({ etag: ETAG, status: "notModified" });
 
-    const response = toOwnFileResponse({ etag: ETAG, status: "notModified" });
+    const response = await toOwnFileResponse({
+      file: { etag: ETAG, status: "notModified" },
+      range: null,
+    });
 
     expect(response.status).toBe(304);
     expect(response.headers.get("Cache-Control")).toBe("private, no-cache");

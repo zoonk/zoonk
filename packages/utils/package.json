@@ -58,6 +58,7 @@
     "./markdown-text": "./src/markdown-text.ts",
     "./math-answer": "./src/math-answer.ts",
     "./math-spans": "./src/math-spans.ts",
+    "./media-response": "./src/media-response.ts",
     "./money-marks": "./src/money-marks.ts",
     "./name-words": "./src/name-words.ts",
     "./negative-money": "./src/negative-money.ts",

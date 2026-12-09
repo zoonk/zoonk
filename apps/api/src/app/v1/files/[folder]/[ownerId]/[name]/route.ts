@@ -26,7 +26,7 @@ async function getOwnFileRoute(
     return errors.notFound("File not found");
   }
 
-  return toOwnFileResponse(file);
+  return toOwnFileResponse({ file, range: request.headers.get("range") });
 }
 
 export const GET = withApiErrorBoundary(getOwnFileRoute);
