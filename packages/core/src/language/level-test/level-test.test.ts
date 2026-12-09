@@ -1040,7 +1040,7 @@ describe("a post-start level test", () => {
     ).resolves.toBe(1);
 
     await expect(
-      decidePathChange({ changeId, goalId: goal.id, decision: { status: "undone" } }),
+      decidePathChange({ changeId, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "updated" });
 
     await expect(prisma.planItem.findUnique({ where: { id: lowItem.id } })).resolves.toMatchObject({

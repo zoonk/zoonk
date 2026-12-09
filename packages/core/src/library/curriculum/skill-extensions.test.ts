@@ -13,7 +13,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { readSelectedItemFacts } from "../../plans/_utils/selected-item-contract";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";

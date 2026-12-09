@@ -272,7 +272,6 @@ export async function getExamView({
       noticeDay: noticeDates.day,
       passMarks: getPassMarks({ language: goal.language, structure }),
       result: result ? toExamResultView(result) : null,
-      sessionsDone,
       scoring: {
         method: getMockScoring({ blueprint, goal, structure }),
         note: structure?.mock?.scoring.description ?? null,
@@ -282,6 +281,7 @@ export async function getExamView({
         stated: isScoringStated(structure),
         wrongPenalty: getWrongPenalty(structure),
       },
+      sessionsDone,
       speaking,
       speakingMock: getSpeakingMockExam(goal),
       speakingMockPaused: getSpeakingMockExam(goal) !== null && !isLiveCallAvailable(),

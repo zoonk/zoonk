@@ -39,6 +39,7 @@ async function FocusTestContent({ searchParams }: Props) {
     searchParams,
     listCurrentUserGoalPaths(),
   ]);
+
   const param = query[FOCUS_TEST_GOAL_PARAM];
   const named = typeof param === "string" && isUuid(param) ? param : null;
   const goal = findGoal({ goals: list?.goals ?? [], named });

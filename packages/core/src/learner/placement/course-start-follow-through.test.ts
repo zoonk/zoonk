@@ -110,8 +110,8 @@ describe("course placement after completion", () => {
 
       await decidePathChange({
         changeId: finished.completion.changeId,
-        goalId,
         decision: { status: "undone" },
+        goalId,
       });
 
       await expect(items()).resolves.toStrictEqual(before);

@@ -499,8 +499,8 @@ describe("an exam goal's Focus test", () => {
 
         const undone = await decidePathChange({
           changeId: again.change.id,
-          goalId: goal.id,
           decision: { status: "undone" },
+          goalId: goal.id,
         });
 
         if (undone.status !== "updated") {

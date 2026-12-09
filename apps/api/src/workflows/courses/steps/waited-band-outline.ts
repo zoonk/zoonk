@@ -14,7 +14,6 @@ import {
   type OutlineChapter,
   saveOutlineChapter,
 } from "@zoonk/core/library/curriculum/save-outline-chapter";
-import { safeAsync } from "@zoonk/utils/error";
 import { toContentAnalytics } from "../../_shared/content-analytics";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import {

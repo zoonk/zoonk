@@ -1,9 +1,8 @@
 "use client";
 
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
 import { logout } from "@/lib/logout";
-import { SESSION_PATH } from "@/lib/session/use-study-navigation";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
 import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
@@ -127,7 +126,7 @@ export function CommandPalette(props: CommandPaletteProps) {
 
 function Palette({ isLoggedIn, learner }: CommandPaletteProps) {
   const t = useExtracted();
-  const router = useRouter();
+
   const locale = useAppLocale();
   const contentFeedback = useContentFeedback();
   const switchFailed = t("We couldn't switch goals. Try again.");

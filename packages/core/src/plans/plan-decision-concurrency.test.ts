@@ -38,6 +38,7 @@ async function setup() {
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
+
   const proposal = await proposePathChange({
     goalId: goal.id,
     operations: [{ areas: ["Math"], kind: "skipAreas" }],

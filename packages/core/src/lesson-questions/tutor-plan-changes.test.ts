@@ -224,8 +224,8 @@ describe("plan changes the buddy proposes", () => {
 
     await decidePathChange({
       changeId,
-      goalId: goal.id,
       decision: { quote: await seenQuote(changeId), status: "applied" },
+      goalId: goal.id,
     });
 
     const after = await prisma.planItem.findMany({
@@ -505,8 +505,8 @@ describe("plan changes the buddy proposes", () => {
 
       await decidePathChange({
         changeId,
-        goalId: goal.id,
         decision: { quote: await seenQuote(changeId), status: "applied" },
+        goalId: goal.id,
       });
 
       const skill = await prisma.skill.findFirstOrThrow({ where: { name } });

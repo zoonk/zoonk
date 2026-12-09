@@ -2,7 +2,6 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { loadPlanContext } from "../../plans/_utils/plan-context";
 import { decidePathChange } from "../../plans/decide-plan-change";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { coursePlacementSitting } from "../_test-utils/course-placement-sitting";
@@ -13,7 +12,7 @@ describe("a course start before lessons are laid out", () => {
   it("applies the saved decision to new lessons and restores their materialized layout on Undo", async () => {
     const user = await userFixture();
 
-    const { goal, plan, planItems, skills } = await learnerGoalFixture({
+    const { goal, plan, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
       phases: [4],
       userId: user.id,
@@ -64,8 +63,8 @@ describe("a course start before lessons are laid out", () => {
 
     const undo = await decidePathChange({
       changeId: result.completion.changeId,
-      goalId: goal.id,
       decision: { status: "undone" },
+      goalId: goal.id,
     });
 
     expect(undo.status).toBe("updated");

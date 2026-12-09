@@ -45,6 +45,7 @@ async function LevelTestContent({ searchParams }: Props) {
     listCurrentUserGoalPaths(),
     searchParams,
   ]);
+
   const goal = list?.goals.find((candidate) => candidate.id === list.activeGoalId) ?? null;
 
   if (!goal) {

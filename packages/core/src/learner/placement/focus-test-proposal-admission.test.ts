@@ -92,8 +92,8 @@ describe("proposal admission for the full suggested focus", () => {
         if (status === "declined") {
           const decision = await decidePathChange({
             changeId: fast.completion.focusTest!.checkpoint!.focus!.proposal!.id,
-            goalId: goal.id,
             decision: { status },
+            goalId: goal.id,
           });
 
           if (decision.status !== "updated") {

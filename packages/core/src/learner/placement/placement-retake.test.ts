@@ -74,7 +74,7 @@ describe(finishGoalPlacement, () => {
     const { changeId } = first.result.completion;
 
     await expect(
-      decidePathChange({ changeId, goalId: goal.id, decision: { status: "undone" } }),
+      decidePathChange({ changeId, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "updated" });
 
     const retake = await takeTest();

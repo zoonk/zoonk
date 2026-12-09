@@ -10,8 +10,8 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { getOwnLevel } from "../learner/placement/placement-contract";
 import { type OwnLevel } from "../learner/placement/placement-steps";
 import {
-  getBuiltAudience,
   type LessonAudience,
+  getBuiltAudience,
   writeAudienceChoice,
 } from "./_utils/audience-change";
 import { findFoundationOperations } from "./_utils/own-level-foundations";

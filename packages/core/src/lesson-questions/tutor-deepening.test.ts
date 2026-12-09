@@ -285,8 +285,8 @@ describe("deepening the topic in a lesson thread", () => {
 
     await decidePathChange({
       changeId: first.change.id,
-      goalId: goal.id,
       decision: { status: "declined", timeZone: "UTC" },
+      goalId: goal.id,
     });
 
     mockDeepening([]);

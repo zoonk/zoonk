@@ -6,7 +6,7 @@ import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPlanScope } from "../../plans/_utils/plan-scope";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
-import { parsePlanPhases, parsePlanSettings } from "../../plans/path/plan-state";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import {
   type CertifiableItem,
   type CertificateUnit,

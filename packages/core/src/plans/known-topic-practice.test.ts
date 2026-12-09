@@ -20,8 +20,6 @@ import { readBlockPayload } from "../sessions/block-payload";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { finishChallengesFixture } from "./_test-utils/finish-challenges";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { loadPlanChangeView } from "./_utils/owned-plan";
-import { parsePlanChangePayload } from "./_utils/plan-change-payload";
 import { createGoalPath } from "./create-goal-plan";
 import { type PlanGraph } from "./path/plan-state";
 

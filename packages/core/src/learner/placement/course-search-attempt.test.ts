@@ -147,8 +147,8 @@ describe("course placement contracts", () => {
 
     const undo = await decidePathChange({
       changeId: result.completion.changeId!,
-      goalId,
       decision: { status: "undone" },
+      goalId,
     });
 
     expect(undo.status).toBe("updated");

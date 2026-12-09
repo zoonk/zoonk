@@ -87,8 +87,8 @@ describe("released course attempts", () => {
     await expect(
       decidePathChange({
         changeId: opened.placement.result.changeId,
-        goalId: goal.id,
         decision: { status: "undone" },
+        goalId: goal.id,
       }),
     ).resolves.toMatchObject({ status: "updated" });
 

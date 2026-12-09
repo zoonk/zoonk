@@ -363,7 +363,7 @@ describe("a language level test-out", () => {
     ]);
 
     await expect(
-      decidePathChange({ changeId, goalId: goal.id, decision: { status: "undone" } }),
+      decidePathChange({ changeId, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ status: "updated" });
 
     await flush();

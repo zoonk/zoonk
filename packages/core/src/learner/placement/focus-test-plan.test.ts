@@ -13,8 +13,6 @@ const DONT_KNOW = { dontKnow: true } as const;
 /** The right option, wherever placement shows it. */
 const RIGHT = "right" as const;
 
-const MISS_FOURTH = [RIGHT, RIGHT, RIGHT, DONT_KNOW];
-
 /** Answers a sitting's first questions, one subject each in the notice's order, and finishes it. */
 async function sit(goalId: string, answers: readonly (typeof DONT_KNOW | typeof RIGHT)[]) {
   let placement = await startSitting(goalId);

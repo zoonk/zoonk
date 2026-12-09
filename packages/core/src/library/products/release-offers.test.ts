@@ -130,12 +130,12 @@ describe(offerWhatsNew, () => {
 
     await decidePathChange({
       changeId: changes[0]?.id ?? "",
-      goalId: started.goal.id,
       decision: {
         quote: await seenQuote(changes[0]?.id ?? ""),
         status: "applied",
         timeZone: "UTC",
       },
+      goalId: started.goal.id,
     });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { id: started.plan.id } });

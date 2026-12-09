@@ -3,10 +3,7 @@ import "server-only";
 import { type PastCheckpoint, type SeededPast } from "@zoonk/db/prisma/seed";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
-import {
-  listCheckpointQuestions,
-  loadCheckpointCandidates,
-} from "../checkpoints/_utils/checkpoint-candidates";
+import { loadCheckpointCandidates } from "../checkpoints/_utils/checkpoint-candidates";
 import {
   getPassMark,
   hasPassedCheckpoint,

@@ -59,8 +59,8 @@ describe("a legacy Focus test's ownership", () => {
     await expect(
       decidePathChange({
         changeId: edited.change.id,
-        goalId: goal.id,
         decision: { status: "undone" },
+        goalId: goal.id,
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
@@ -134,8 +134,8 @@ describe("a legacy Focus test's ownership", () => {
       await expect(
         decidePathChange({
           changeId: edited.change.id,
-          goalId: goal.id,
           decision: { status: "undone" },
+          goalId: goal.id,
         }),
       ).resolves.toMatchObject({ status: "updated" });
 

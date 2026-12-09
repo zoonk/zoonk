@@ -25,7 +25,7 @@ type Decision = Extract<PlanChangeDecision["status"], "applied" | "declined" | "
 /** Resolves to the change as it stands now, or null when it wasn't saved. */
 export type DecideTutorPlanChange = (answer: PlanChangeAnswer) => Promise<PathChangeView | null>;
 
-type ShownEffect = PathChangeView["effect"] | PlanChangeView["effect"];
+type ShownEffect = PathChangeView["effect"];
 
 function useStatusLine(change: PlanChangeView): string | null {
   const t = useExtracted();

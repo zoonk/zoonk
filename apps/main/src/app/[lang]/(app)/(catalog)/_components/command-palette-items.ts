@@ -12,7 +12,6 @@ import {
   type LucideIcon,
   MessageCircleIcon,
   MessageSquareIcon,
-  PlayIcon,
   PlusIcon,
   TimerIcon,
 } from "lucide-react";

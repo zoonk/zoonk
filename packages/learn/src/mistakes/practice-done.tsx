@@ -8,7 +8,6 @@ import { TaskActionBar, TaskActions, TaskBody } from "../_components/task-layout
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
 import { PendingMoment } from "../session/pending-moment";
-import { SessionStory } from "../session/story/session-story";
 import { Story } from "../session/story/story";
 import { type StoryBeat, getShownBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";

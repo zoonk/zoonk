@@ -170,8 +170,8 @@ describe("exam option choices", () => {
 
     await decidePathChange({
       changeId: english.status === "applied" ? (english.change?.id ?? "") : "",
-      goalId: goal.id,
       decision: { status: "undone", timeZone: TIME_ZONE },
+      goalId: goal.id,
     });
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([
@@ -334,8 +334,8 @@ describe("exam option choices", () => {
       if (undo) {
         await decidePathChange({
           changeId,
-          goalId: goal.id,
           decision: { status: "undone", timeZone: TIME_ZONE },
+          goalId: goal.id,
         });
       }
 

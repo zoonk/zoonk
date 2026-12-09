@@ -389,8 +389,8 @@ describe("a chapter test-out sent and read back", () => {
 
     await decidePathChange({
       changeId: changeId ?? "",
-      goalId: goal.id,
       decision: { status: "undone" },
+      goalId: goal.id,
     });
 
     await expect(

@@ -1,5 +1,4 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
 import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type PlanOperation } from "../plan-contract";

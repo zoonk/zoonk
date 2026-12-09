@@ -4,7 +4,6 @@ import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
 import { useStatsPages } from "@/app/[lang]/(app)/(stats)/_components/stats-pages";
 import { getMenu } from "@/lib/menu";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
-import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { type LearnBuddy, useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
 import { useExtracted } from "next-intl";
 import {

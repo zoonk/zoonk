@@ -189,8 +189,8 @@ describe("placement Undo restores the plan", () => {
     await expect(
       decidePathChange({
         changeId: finished.completion.changeId,
-        goalId: goal.id,
         decision: { status: "undone" },
+        goalId: goal.id,
       }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
@@ -234,8 +234,8 @@ describe("placement Undo restores the plan", () => {
     await expect(
       decidePathChange({
         changeId: finished.completion.changeId,
-        goalId: goal.id,
         decision: { status: "undone" },
+        goalId: goal.id,
       }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
