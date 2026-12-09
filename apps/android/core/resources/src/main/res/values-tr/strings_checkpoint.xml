@@ -4,7 +4,6 @@
   "checkpoint_after_lessons": "cb87484891473bfc2b8c905f27071c7d5964c20220bfea7d0758bccf7d300e19",
   "checkpoint_answers": "dffcda18b1e579742bee99d5668bcd8290d5a1330ea8d78214d3acb9cbe160c3",
   "checkpoint_answers_button": "8ee568f9d0b7e0959fcb615f16633d3677cf99952aed99d174cdd1b0265f75df",
-  "checkpoint_badge": "bb04d2bccff96bd2989c1eb096a147da7e0bd7bf3e21e71d9824d6c56c577124",
   "checkpoint_beat": "47b31a45fe7e464375fc26b7200ec19a2b1e0ae739ca8573ad72a3e22fc386aa",
   "checkpoint_blocked": "001da65df308977d54d3c4fded809c1604047b18fdadcca762a867d519b59220",
   "checkpoint_every_answered": "c7eab8ee130d4d1f81968db4cd2666874371a9354af653cb0d9b791046a65dda",
@@ -106,7 +105,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">%1$s. aşama tamamlandı</string>
     <string name="checkpoint_phase_complete_plain">Aşama tamamlandı</string>
-    <string name="checkpoint_badge">Tuzak avcısı rozeti</string>
     <string name="checkpoint_next_phase">Sonraki aşama</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">%1$d. aşama</string>

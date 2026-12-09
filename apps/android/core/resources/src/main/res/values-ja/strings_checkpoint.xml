@@ -4,7 +4,6 @@
   "checkpoint_after_lessons": "6503df06842e2de94e930bd1b222f474c5bdde257afd5cc1ee166e6157d4f155",
   "checkpoint_answers": "cdca993060d201c6d99cae6f0deab5941eefa96c27798b83d020a8b489c04c1f",
   "checkpoint_answers_button": "253e6d51c03fabff070ec454048007b9cee986a75fa0dbd7d3954dd0befd2b44",
-  "checkpoint_badge": "66dad14987f016aae86aed33ea00e2ff92b87166abbcac0a4bf265c6ad5d8381",
   "checkpoint_beat": "0c38bca6f74653eb1146debd47757692b152760789ef7c686ea49724a167f2a8",
   "checkpoint_blocked": "583ba43e838f45a65a427210d375788d938605944968daa58a1e7b4be3780ce2",
   "checkpoint_every_answered": "ead2e452026fce18a7cc9ce8c791e40665a37aa90e1696821b5c8893a2d86b04",
@@ -102,7 +101,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">フェーズ%1$s完了</string>
     <string name="checkpoint_phase_complete_plain">フェーズ完了</string>
-    <string name="checkpoint_badge">ひっかけハンターのバッジ</string>
     <string name="checkpoint_next_phase">次のフェーズ</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">フェーズ%1$d</string>

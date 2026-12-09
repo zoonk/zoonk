@@ -4,7 +4,6 @@
   "checkpoint_after_lessons": "1068c4fd9d4f39211b62556a94056b175ff75e46385c4c6af8acd10ad388506c",
   "checkpoint_answers": "7b535e80eb86feacd7c528a9a05cb5392f05cfe1be88caab41d65edb1a9dea51",
   "checkpoint_answers_button": "617b5814c09024ef6f37463423e1cbd356542af0a13011a2927becea0bc5da03",
-  "checkpoint_badge": "2256260b5bdbe219d84ad507e877964f2bdc685d2d27de13e49bde7f4ce45ab2",
   "checkpoint_beat": "a0dcf2aaa7f090aeb2d3195dd9ae54d3fcc7680ac5dc6d389a829744cceee382",
   "checkpoint_blocked": "1b6fd7c49a2736393455c664b6ea07cd54df83406bc240f5dbefedbadf6c79cd",
   "checkpoint_every_answered": "c4b08a971871e33623084689b3e0b682cb2154a6016cd22604a9eea57207bc65",
@@ -114,7 +113,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">Etap %1$s ukończony</string>
     <string name="checkpoint_phase_complete_plain">Etap ukończony</string>
-    <string name="checkpoint_badge">Odznaka za wykrywanie pułapek</string>
     <string name="checkpoint_next_phase">Następny etap</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">Etap %1$d</string>

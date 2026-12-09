@@ -711,6 +711,7 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             passMark = read.passMark,
             brainPower = earnedBrainPower(this, outcome.passed),
             badge = outcome.passed && checkpoint.reward.badge,
+            wins = checkpoint.result?.wins,
         )
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }
@@ -866,7 +867,7 @@ private fun WonDetails(
     rows: ResultRows,
     phase: CheckpointPhase?,
 ) {
-    if (rows.phaseComplete || rows.badge) {
+    if (rows.phaseComplete) {
         Section(stringResource(R.string.checkpoint_rewards)) {
             if (rows.phaseComplete) {
                 DetailRow(
@@ -875,7 +876,6 @@ private fun WonDetails(
                         ?: stringResource(R.string.checkpoint_phase_complete_plain),
                 )
             }
-            if (rows.badge) DetailRow(R.drawable.ic_search_check, stringResource(R.string.checkpoint_badge))
         }
     }
     rows.nextPhase?.let { next ->

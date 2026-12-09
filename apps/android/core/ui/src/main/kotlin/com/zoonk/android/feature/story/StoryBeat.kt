@@ -47,6 +47,8 @@ sealed interface StoryBeat {
         val passMark: Int,
         val brainPower: Long,
         val badge: Boolean,
+        /** The challenges won once this win counted; null in a story told before they were counted. */
+        val wins: Long? = null,
     ) : StoryBeat
 
     data class Level(
@@ -227,6 +229,7 @@ private fun StudyStoryBeatDuelOutcome.toBeat(): StoryBeat.DuelOutcome =
         passMark = passMark.toInt(),
         brainPower = brainPower,
         badge = badgeId != null,
+        wins = wins,
     )
 
 private fun StudyStoryBeatMilestone.toBeat(): StoryBeat.Milestone? =

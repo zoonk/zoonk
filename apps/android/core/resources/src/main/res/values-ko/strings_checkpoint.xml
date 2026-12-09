@@ -4,7 +4,6 @@
   "checkpoint_after_lessons": "e50abd7f465fe41cf10a994dddeaf3cd5c3dd85c935f87f063f32037b7482965",
   "checkpoint_answers": "5c8371c54adb1d31cacc3e605b7f757c26a651e7171caea11e6c01b54fabf6db",
   "checkpoint_answers_button": "d3686714971a2ccf644481e4383d1d6cd0ac2a17665a267a61a51c2e3b0a230f",
-  "checkpoint_badge": "34ff79ec4e735376f307cc305555e3d44ed22a66c760e03f67b2c358166ba22b",
   "checkpoint_beat": "213303c9ecebc2aa46091ad4d2beedd7e46f2c2d124c8d1f1f8eeb5bbb49775c",
   "checkpoint_blocked": "fd49d6c10aa43e951d5d1c0599e64c34e16e05f17312947afa61be0d1906c989",
   "checkpoint_every_answered": "ce150d31d58e3e82eed21768f23ae5c4c345ac8f4d3d27de6b784f940b610f13",
@@ -102,7 +101,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">%1$s단계 완료</string>
     <string name="checkpoint_phase_complete_plain">단계 완료</string>
-    <string name="checkpoint_badge">함정 사냥꾼 배지</string>
     <string name="checkpoint_next_phase">다음 단계</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">%1$d단계</string>
