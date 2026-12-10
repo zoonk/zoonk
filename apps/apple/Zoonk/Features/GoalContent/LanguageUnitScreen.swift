@@ -501,7 +501,8 @@ struct LanguageUnitContent: View {
                       (try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text),
                       legibility: legibilityWeight
                     )
-                    .foregroundStyle(.mutedForeground)
+                    .typeStyle(.body)
+                    .foregroundStyle(Color(.foreground))
                   }
                 }
               }

@@ -527,9 +527,7 @@ private fun UnitReference(
                                     if (steps != null) {
                                         GrammarTipSteps(steps.language, steps.steps, scale = TipScale.Row)
                                     } else {
-                                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
-                                            RichText(tip.text, style = MaterialTheme.typography.bodyMedium)
-                                        }
+                                        RichText(tip.text, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
                             }

@@ -66,7 +66,7 @@ export function UnitGrammarTips({
           {tip.tip ? (
             <GrammarTipSteps size="row" tip={tip.tip} />
           ) : (
-            <div className="text-muted-foreground text-sm">{renderText(tip.text)}</div>
+            <div className="text-foreground text-sm">{renderText(tip.text)}</div>
           )}
         </li>
       ))}
