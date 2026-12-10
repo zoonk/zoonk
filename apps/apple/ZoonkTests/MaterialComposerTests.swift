@@ -318,6 +318,28 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.items.map(\.value), ["notes.pdf"])
   }
 
+  /// The only file taken out while a send with no words waits on it: nothing is left, so nothing
+  /// goes, not even a goal made up from no material.
+  func testRemovingTheOnlyFileWhileAWordlessSendWaitsSendsNothing() async throws {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer()
+    let upload = UploadGate()
+    let file = BoxMaterial(kind: .file, value: "notes.pdf", isAdding: true)
+    let sent = SentSources()
+
+    composer.add(file) { try await upload.wait() }
+    composer.send(onboarding: onboarding) { sent.ids = $0.map(\.id) }
+    try await waitForTestCondition { upload.isWaiting }
+
+    composer.remove(file.id)
+    upload.open(.success(AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)))
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertNil(sent.ids, "no goal goes")
+    XCTAssertNil(composer.failure)
+    XCTAssertTrue(composer.items.isEmpty)
+  }
+
   /// Two files uploading, the goal sent, then the first taken out before its upload answers.
   private func sendThenRemoveTheFirstFile() async throws -> (
     MaterialComposer, SentSources, UploadGate, UploadGate

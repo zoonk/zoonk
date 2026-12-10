@@ -220,8 +220,9 @@ final class MaterialComposer {
   }
 
   /// Sends once every piece is added: a file still being added is waited for, held text is added
-  /// now, and the words go only once all of it is in. A failure says why and sends nothing.
-  /// `wordsAreMaterial` sends typed words as text, for an answer to an ask.
+  /// now, and the words go only once all of it is in. A failure says why and sends nothing, and so
+  /// does a send left with no material and no words. `wordsAreMaterial` sends typed words as text,
+  /// for an answer to an ask.
   func send(
     words typed: String = "", wordsAreMaterial: Bool = false,
     language: String? = nil, onboarding: OnboardingStore,
@@ -279,7 +280,11 @@ final class MaterialComposer {
           return
         }
 
-        try await submit(sources)
+        // Everything sent was taken out while it waited, and no words go with it: nothing is left
+        // to send.
+        if !sources.isEmpty || !words.isEmpty {
+          try await submit(sources)
+        }
       } catch is CancellationError {
       } catch {
         if visit == self.visit {
