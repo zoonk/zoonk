@@ -371,7 +371,7 @@ private fun ColumnScope.Entry(
 
     // A goal waiting on its material goes as the box shows it: nothing here changes it meanwhile.
     val waiting = vm.heldGoal != null || vm.isRegistering
-    GoalExamples(examples = rememberGoalExamples(), onPick = { vm.submit(it, language) }, enabled = !waiting)
+    GoalExamples(examples = rememberGoalExamples(), onPick = { vm.pickExample(it, language) }, enabled = !waiting)
 
     val open = openText?.let { key -> composer.chips.find { it.key == key && it.text != null } }
     if (openText != null && open == null) LaunchedEffect(openText) { openText = null }

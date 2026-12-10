@@ -504,6 +504,45 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun aFileThatFailsWhileAHeldPasteIsRegisteredSendsNothing() {
+        val registration = CompletableDeferred<ApiException?>()
+        val file = CompletableDeferred<ApiException?>()
+        api.attachTurns += listOf(registration, file)
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+        addFile()
+        rule.runOnUiThread { file.complete(ApiException(ApiError.Unavailable)) }
+        rule.waitForIdle()
+        rule.runOnUiThread { registration.complete(null) }
+        rule.waitForIdle()
+
+        assertTrue(api.understandCalls.isEmpty())
+        rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertExists()
+    }
+
+    @Test
+    fun anExampleSentWhileMaterialIsBeingAddedShowsInTheBoxAsItWaits() {
+        api.attachGate = CompletableDeferred()
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        addFile()
+
+        val example = appString(R.string.goal_box_example_topic)
+        rule.onNodeWithText(example).performClick()
+        rule.waitForIdle()
+        assertEquals(example, vm().words.text.toString())
+
+        api.attachGate?.complete(Unit)
+        rule.waitForIdle()
+
+        assertEquals(example, api.understandCalls.single().goal)
+    }
+
+    @Test
     fun aHeldPasteThatCantBeRegisteredSendsNothingAndStaysInTheBox() {
         api.attachFailure = ApiException(ApiError.Unavailable)
         show()
