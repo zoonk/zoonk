@@ -2,7 +2,13 @@ import { type ConnectLanguageConversationResult } from "@zoonk/core/language/con
 import { type endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-language-conversation-connection";
 import { type redeemLiveCallSdp } from "@zoonk/core/language/conversations/redeem-live-call-sdp";
 import { type StartLanguageConversationResult } from "@zoonk/core/language/conversations/start-language-conversation";
-import { createErrorResponse, errors, httpStatus, slowDownError } from "./api-errors";
+import {
+  createErrorResponse,
+  errors,
+  httpStatus,
+  quietServerError,
+  slowDownError,
+} from "./api-errors";
 import { signUpRequiredError, usageDecisionError } from "./lesson-player-errors";
 import { studySessionError } from "./study-session-errors";
 
@@ -136,11 +142,13 @@ export function languageError(status: LanguageRefusal, notFoundMessage = "Resour
         status: httpStatus.conflict,
       });
     case "callsPaused":
-      return createErrorResponse({
-        code: "CALLS_PAUSED",
-        message: "Calls are paused. Try again later.",
-        status: 503,
-      });
+      return quietServerError(
+        createErrorResponse({
+          code: "CALLS_PAUSED",
+          message: "Calls are paused. Try again later.",
+          status: 503,
+        }),
+      );
     case "retryable": {
       const response = createErrorResponse({
         code: "CALL_RETRYABLE",

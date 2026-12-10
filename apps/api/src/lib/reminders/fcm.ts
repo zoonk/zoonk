@@ -2,7 +2,7 @@ import { hasFirebaseServiceAccount, sendFirebaseMessage } from "@zoonk/auth/goog
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type PushOutcome, classifyFcmAnswer } from "./push-outcome";
 import { type ReminderText } from "./reminder-copy";
 
@@ -20,7 +20,7 @@ export async function sendFcmReminder({
 }): Promise<PushOutcome> {
   if (!hasFirebaseServiceAccount()) {
     if (getEnvironment() === "production") {
-      logError("FCM isn't configured, so Android study reminders aren't sent.");
+      reportFailure("FCM isn't configured, so Android study reminders aren't sent");
     }
 
     return { status: "skipped" };
@@ -41,7 +41,7 @@ export async function sendFcmReminder({
   );
 
   if (error) {
-    logError("FCM study reminder failed", error);
+    reportFailure("FCM study reminder failed", { error });
     return { status: "unknown" };
   }
 

@@ -15,6 +15,8 @@ import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-
 import { isResearchedGoalKind } from "@zoonk/core/goals/goal-research";
 import { recordGoalGeneration } from "@zoonk/core/goals/record-goal-generation";
 import { type GoalKind } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type z } from "zod";
 import { type goalGenerationSchema } from "./openapi/schemas/content-generation";
 
@@ -89,19 +91,42 @@ export async function startGoalGeneration({
   return generation;
 }
 
+/** A start that fails never undoes the goal; asking again starts it. */
+export async function startGoalGenerationOrReport(input: {
+  goal: GoalRef;
+  researchId?: string | null;
+}): Promise<GoalGeneration | null> {
+  const { data, error } = await safeAsync(() => startGoalGeneration(input));
+
+  if (error) {
+    reportFailure("A goal's run didn't start", { error, tags: { "goal.id": input.goal.id } });
+    return null;
+  }
+
+  return data;
+}
+
 type GoalResearch = { goalId: string; researchId: string };
 
+async function startGoalResearchOrReport(goal: GoalRef): Promise<GoalResearch | null> {
+  const { data: researchId, error } = await safeAsync(() => startResearch({ goalId: goal.id }));
+
+  if (error) {
+    reportFailure("A goal's research didn't start", { error, tags: { "goal.id": goal.id } });
+    return null;
+  }
+
+  return { goalId: goal.id, researchId };
+}
+
 async function startGoalResearch(goals: readonly GoalRef[]): Promise<GoalResearch[]> {
-  const runs = await Promise.allSettled(
+  const runs = await Promise.all(
     goals
       .filter((goal) => isResearchedGoalKind(goal.kind))
-      .map(async (goal) => {
-        const researchId = await startResearch({ goalId: goal.id });
-        return { goalId: goal.id, researchId };
-      }),
+      .map((goal) => startGoalResearchOrReport(goal)),
   );
 
-  return runs.flatMap((run) => (run.status === "fulfilled" ? [run.value] : []));
+  return runs.filter((run) => run !== null);
 }
 
 async function startGoalContent({
@@ -111,16 +136,16 @@ async function startGoalContent({
   goals: readonly GoalRef[];
   research: readonly GoalResearch[];
 }): Promise<GoalGeneration[]> {
-  const started = await Promise.allSettled(
+  const started = await Promise.all(
     goals.map((goal) =>
-      startGoalGeneration({
+      startGoalGenerationOrReport({
         goal,
         researchId: research.find((entry) => entry.goalId === goal.id)?.researchId,
       }),
     ),
   );
 
-  return started.flatMap((entry) => (entry.status === "fulfilled" ? [entry.value] : []));
+  return started.filter((generation) => generation !== null);
 }
 
 function toGenerationKind(kind: GoalKind): GoalGeneration["kind"] {
@@ -128,8 +153,8 @@ function toGenerationKind(kind: GoalKind): GoalGeneration["kind"] {
 }
 
 /**
- * A start that fails never undoes the goal; the client can start it again. A run a goal already
- * saved (a card confirmed again) is followed instead of paid for twice, and only missing work starts.
+ * A start that fails is reported and never undoes the goal. A run a goal already saved (a card
+ * confirmed again) is followed instead of paid for twice, and only missing work starts.
  */
 export async function startGoalWork(goals: readonly GoalRef[], saved: readonly SavedRuns[] = []) {
   const savedFor = (goal: GoalRef) => saved.find((run) => run.goalId === goal.id);

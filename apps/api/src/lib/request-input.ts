@@ -67,10 +67,10 @@ export async function readAudioForm<T>(
   request: Request,
   schema: z.ZodType<T>,
 ): Promise<{ audio: { bytes: Uint8Array; mediaType: string }; fields: T }> {
-  const { data: form } = await safeAsync(() => request.formData());
+  const { data: form, error } = await safeAsync(() => request.formData());
   const audio = form?.get("audio");
 
-  if (!form || !(audio instanceof File)) {
+  if (error || !(audio instanceof File)) {
     throw refuse("Send the recording as the `audio` file field");
   }
 

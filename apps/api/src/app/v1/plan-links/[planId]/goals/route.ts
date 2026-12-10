@@ -1,24 +1,14 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { startGoalGeneration } from "@/lib/goal-content";
+import { startGoalGenerationOrReport } from "@/lib/goal-content";
 import { planLinkPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { startGoalFromPathLink } from "@zoonk/core/plans/start-goal-from-plan-link";
-import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
-
-async function startLinkedGoalGeneration(goal: Parameters<typeof startGoalGeneration>[0]["goal"]) {
-  const { error } = await safeAsync(() => startGoalGeneration({ goal }));
-
-  if (error) {
-    logError("[planLinkGoals] The goal's run didn't start:", error);
-  }
-}
 
 async function startFromLink(
   request: NextRequest,
@@ -33,7 +23,7 @@ async function startFromLink(
 
   switch (result.status) {
     case "created":
-      await startLinkedGoalGeneration(result.goal);
+      await startGoalGenerationOrReport({ goal: result.goal });
       return NextResponse.json(result.goal, { status: CREATED });
     case "owner":
       return NextResponse.json(result.goal);

@@ -13,11 +13,11 @@ import { offerTutorTool } from "@zoonk/core/lesson-questions/offer-tutor-tool";
 import { proposeTutorPlanChange } from "@zoonk/core/lesson-questions/propose-tutor-plan-change";
 import { type MemoryChange } from "@zoonk/core/memory/memory-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { logError } from "@zoonk/utils/logger";
+import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
 import { isStepCount, simulateReadableStream, streamText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { after } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { POST as postAnswer } from "./route";
 import type * as NextServer from "next/server";
 
@@ -42,8 +42,6 @@ vi.mock("@zoonk/core/lesson-questions/answer-lifecycle", () => ({
   failLessonQuestionAnswer: vi.fn(),
   rememberLessonQuestionAnswer: vi.fn(),
 }));
-
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
 
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof NextServer>()),
@@ -294,6 +292,27 @@ function createGoalTutorGeneration({
   } as unknown as ReturnType<typeof streamGoalTutorAnswer>;
 }
 
+/** What reached Sentry and the console while the test ran, as in production. */
+function recordFailures() {
+  const sent: FailureReport[] = [];
+  const logged = [vi.spyOn(console, "error"), vi.spyOn(console, "warn")];
+
+  vi.stubEnv("NODE_ENV", "production");
+  logged.forEach((spy) => spy.mockImplementation(() => null));
+  registerFailureReporter((report) => sent.push(report));
+
+  onTestFinished(() => {
+    globalThis.zoonkFailureReporter = undefined;
+    vi.unstubAllEnvs();
+    logged.forEach((spy) => spy.mockRestore());
+  });
+
+  return {
+    logged: (): unknown[] => logged.flatMap((spy): unknown[] => spy.mock.calls.flat()),
+    sent,
+  };
+}
+
 async function createAnswerResponse() {
   return postAnswer(new Request(`http://localhost/v1/questions/${QUESTION_ID}/answers`), {
     params: Promise.resolve({ questionId: QUESTION_ID }),
@@ -503,6 +522,7 @@ describe("lesson question answer route", () => {
   });
 
   it("keeps a saved answer done when memory can't learn from it", async () => {
+    const { sent } = recordFailures();
     vi.mocked(rememberLessonQuestionAnswer).mockRejectedValue(new Error("Session store down"));
 
     const response = await createAnswerResponse();
@@ -513,10 +533,7 @@ describe("lesson question answer route", () => {
     expect(body).toContain("data: [DONE]");
     expect(body).not.toContain('"type":"data-memory"');
     expect(failLessonQuestionAnswer).not.toHaveBeenCalled();
-
-    expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Memory Error]", {
-      questionId: QUESTION_ID,
-    });
+    expect(sent).toStrictEqual([]);
   });
 
   it("finishes persistence after the response stream is canceled", async () => {
@@ -580,7 +597,9 @@ describe("lesson question answer route", () => {
     );
   });
 
-  it("marks an exhausted provider failure as retryable without logging request content", async () => {
+  it("reports an exhausted provider failure once, marked retryable, without logging request content", async () => {
+    const { logged, sent } = recordFailures();
+
     const providerError = Object.assign(new Error("Provider failed"), {
       requestBodyValues: { prompt: "private lesson and learner question" },
     });
@@ -599,13 +618,16 @@ describe("lesson question answer route", () => {
 
     await Promise.all(afterTasks);
 
-    expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Answer Error]", {
-      name: "Error",
-      questionId: QUESTION_ID,
-      revision: 1,
-    });
+    expect(sent).toStrictEqual([
+      {
+        error: new Error(EMPTY_ANSWER_MESSAGE),
+        key: undefined,
+        operation: "Tutor answer failed",
+        tags: undefined,
+      },
+    ]);
 
-    expect(logError).not.toHaveBeenCalledWith(expect.anything(), providerError);
+    expect(logged()).not.toContain(providerError);
 
     expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
       answerShown: false,
@@ -1164,6 +1186,8 @@ describe("lesson question answer route", () => {
   });
 
   it("tells the model a lookup failed and still answers, without showing the error", async () => {
+    const { sent } = recordFailures();
+
     vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
       claim: {
         analytics: { distinctId: USER_ID, goalId: GOAL_ID },
@@ -1208,10 +1232,7 @@ describe("lesson question answer route", () => {
       { reason: "error", status: "unavailable", what: "noticeTopics" },
     ]);
 
-    expect(logError).toHaveBeenCalledWith("[Goal Tutor Lookup Error]", {
-      questionId: QUESTION_ID,
-      what: "noticeTopics",
-    });
+    expect(sent).toStrictEqual([]);
 
     expect(body).not.toContain("private-detail");
     expect(completeLessonQuestionAnswer).toHaveBeenCalledOnce();

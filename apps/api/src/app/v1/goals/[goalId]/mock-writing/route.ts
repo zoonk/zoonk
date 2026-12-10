@@ -8,10 +8,20 @@ import { getMockPaperWriting } from "@zoonk/core/exams/mocks/mock-paper-writing"
 import { safeAsync } from "@zoonk/utils/error";
 import { type NextRequest, NextResponse } from "next/server";
 import { getHookByToken } from "workflow/api";
+import { HookNotFoundError } from "workflow/errors";
 
 async function findPaperWriter(token: string): Promise<string | null> {
-  const { data: hook } = await safeAsync(() => getHookByToken(token));
-  return hook && (await isRunActive(hook.runId)) ? hook.runId : null;
+  const { data: hook, error } = await safeAsync(() => getHookByToken(token));
+
+  if (HookNotFoundError.is(error)) {
+    return null;
+  }
+
+  if (error) {
+    throw error;
+  }
+
+  return (await isRunActive(hook.runId)) ? hook.runId : null;
 }
 
 async function readMockWriting(

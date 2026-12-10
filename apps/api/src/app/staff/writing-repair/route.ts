@@ -8,7 +8,7 @@ import {
   listWrittenBlueprintRepairs,
   listWrittenGoalRepairs,
 } from "@zoonk/core/staff/repair-written-preparation";
-import { logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -85,7 +85,12 @@ async function repairWriting(request: Request) {
         );
 
         return { ...entry, runId, status: "reading" };
-      } catch {
+      } catch (error) {
+        reportFailure("Staff writing repair didn't start a reading", {
+          error,
+          tags: { "blueprint.id": entry.blueprintId },
+        });
+
         return { ...entry, status: "failed" };
       }
     }),

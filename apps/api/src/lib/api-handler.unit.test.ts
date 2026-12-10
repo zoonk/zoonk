@@ -1,17 +1,18 @@
-import { captureException } from "@sentry/nextjs";
 import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { assertTargetDates } from "@zoonk/core/plans/target-date-range";
-import { logError } from "@zoonk/utils/logger";
+import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { unstable_rethrow } from "next/navigation";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { errors } from "./api-errors";
 import { withApiErrorBoundary } from "./api-handler";
+import { languageError } from "./language-errors";
 import { readBody, readPathParams } from "./request-input";
 
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
 vi.mock("next/navigation", () => ({ unstable_rethrow: vi.fn() }));
+
+const sent: FailureReport[] = [];
 
 function post(body: string) {
   return new Request("http://localhost/v1/goals/1", { body, method: "POST" });
@@ -19,21 +20,45 @@ function post(body: string) {
 
 describe(withApiErrorBoundary, () => {
   beforeEach(() => {
+    sent.length = 0;
     vi.mocked(unstable_rethrow).mockReset();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => null);
+    registerFailureReporter((report) => sent.push(report));
   });
 
-  it("logs and reports unexpected failures to Sentry, and returns the standard internal error", async () => {
+  afterEach(() => {
+    globalThis.zoonkFailureReporter = undefined;
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("reports what a route threw once, under its route pattern, and answers the standard internal error", async () => {
+    const goalId = crypto.randomUUID();
     const failure = new Error("Database unavailable");
 
-    const wrappedHandler = withApiErrorBoundary(async () => {
-      throw failure;
-    });
+    const wrappedHandler = withApiErrorBoundary(
+      async (_request: Request, _context: { params: Promise<{ goalId: string }> }) => {
+        throw failure;
+      },
+    );
 
-    const response = await wrappedHandler();
+    const response = await wrappedHandler(
+      new Request(`http://localhost/v1/goals/${goalId}/plan-changes`, { method: "POST" }),
+      { params: Promise.resolve({ goalId }) },
+    );
 
     expect(unstable_rethrow).toHaveBeenCalledExactlyOnceWith(failure);
-    expect(logError).toHaveBeenCalledExactlyOnceWith("[Public API Error]", failure);
-    expect(captureException).toHaveBeenCalledExactlyOnceWith(failure);
+
+    expect(sent).toStrictEqual([
+      {
+        error: failure,
+        key: "POST /v1/goals/[goalId]/plan-changes",
+        operation: "API request failed",
+        tags: undefined,
+      },
+    ]);
+
     expect(response.status).toBe(500);
 
     await expect(response.json()).resolves.toStrictEqual({
@@ -41,7 +66,63 @@ describe(withApiErrorBoundary, () => {
     });
   });
 
-  it("rethrows Next.js control-flow errors before logging or serializing them", async () => {
+  it("reports a 5xx a route answers once, under its pattern and status, with no ids in the key", async () => {
+    const lessonId = crypto.randomUUID();
+    const runId = "wrun_01KCB6T4Q9XG1V3Y5ZB7N8M2PD";
+
+    const starts = withApiErrorBoundary(
+      async (_request: Request, _context: { params: Promise<{ lessonId: string }> }) =>
+        errors.internal(),
+    );
+
+    const events = withApiErrorBoundary(
+      async (_request: Request, _context: { params: Promise<{ generationId: string }> }) =>
+        errors.serviceUnavailable(),
+    );
+
+    const [started, streamed] = await Promise.all([
+      starts(
+        new Request(`http://localhost/v1/library/lessons/${lessonId}/starts`, { method: "POST" }),
+        { params: Promise.resolve({ lessonId }) },
+      ),
+      events(new Request(`http://localhost/v1/generations/${runId}/events?startIndex=3`), {
+        params: Promise.resolve({ generationId: runId }),
+      }),
+    ]);
+
+    expect([started.status, streamed.status]).toStrictEqual([500, 503]);
+
+    expect(sent).toStrictEqual([
+      {
+        error: undefined,
+        key: "POST /v1/library/lessons/[lessonId]/starts 500",
+        operation: "API request answered with a server error",
+        tags: undefined,
+      },
+      {
+        error: undefined,
+        key: "GET /v1/generations/[generationId]/events 503",
+        operation: "API request answered with a server error",
+        tags: undefined,
+      },
+    ]);
+  });
+
+  it("reports nothing for a deliberate 503 or an ordinary refusal", async () => {
+    const wrappedHandler = withApiErrorBoundary(async (request: Request) =>
+      request.method === "POST" ? languageError("callsPaused") : errors.notFound(),
+    );
+
+    const [paused, missing] = await Promise.all([
+      wrappedHandler(new Request("http://localhost/v1/mocks/1/speaking", { method: "POST" })),
+      wrappedHandler(new Request("http://localhost/v1/goals/1")),
+    ]);
+
+    expect([paused.status, missing.status]).toStrictEqual([503, 404]);
+    expect(sent).toStrictEqual([]);
+  });
+
+  it("rethrows Next.js control-flow errors before reporting or serializing them", async () => {
     const interruption = new Error("Prerender interrupted");
 
     vi.mocked(unstable_rethrow).mockImplementation(() => {
@@ -53,7 +134,7 @@ describe(withApiErrorBoundary, () => {
     });
 
     await expect(wrappedHandler()).rejects.toBe(interruption);
-    expect(logError).not.toHaveBeenCalled();
+    expect(sent).toStrictEqual([]);
   });
 
   it("answers a target date past what a plan reaches as the request's: 422 for a change, 400 for a query", async () => {
@@ -85,7 +166,7 @@ describe(withApiErrorBoundary, () => {
     });
   });
 
-  it("answers a path or body its schema refuses as the request's validation error", async () => {
+  it("answers a path or body its schema refuses as the request's validation error, without a report", async () => {
     const wrappedHandler = withApiErrorBoundary(
       async (request: Request, context: { params: Promise<unknown> }) => {
         await readPathParams(context, z.object({ goalId: uuidSchema() }));
@@ -112,8 +193,7 @@ describe(withApiErrorBoundary, () => {
       error: { code: "VALIDATION_ERROR", details: [{ path: ["minutes"] }] },
     });
 
-    expect(logError).not.toHaveBeenCalled();
-    expect(captureException).not.toHaveBeenCalled();
+    expect(sent).toStrictEqual([]);
   });
 
   it("answers a plan write other writes kept winning as a 409 to send again, not a server error", async () => {
@@ -129,7 +209,7 @@ describe(withApiErrorBoundary, () => {
       error: { code: "PLAN_CHANGE_CONFLICT" },
     });
 
-    expect(logError).not.toHaveBeenCalled();
+    expect(sent).toStrictEqual([]);
   });
 
   it("keeps any other ZodError a server error", async () => {

@@ -1,6 +1,6 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { startGoalGeneration, startGoalWork } from "@/lib/goal-content";
+import { startGoalGenerationOrReport, startGoalWork } from "@/lib/goal-content";
 import { coursePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
@@ -8,20 +8,14 @@ import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contr
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { isResearchedCourseStart } from "@zoonk/core/goals/goal-research";
 import { startCoursePath } from "@zoonk/core/goals/start-course-goal";
-import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
 
 async function startCourseGoalGeneration(goal: GoalPathView) {
-  const { error } = await safeAsync(async () => {
-    await (isResearchedCourseStart(goal) ? startGoalWork([goal]) : startGoalGeneration({ goal }));
-  });
-
-  if (error) {
-    logError("[courseGoals] The goal's run didn't start:", error);
-  }
+  await (isResearchedCourseStart(goal)
+    ? startGoalWork([goal])
+    : startGoalGenerationOrReport({ goal }));
 }
 
 async function startFromCourse(

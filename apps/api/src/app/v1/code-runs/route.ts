@@ -12,6 +12,7 @@ import {
   type CodeRunResult,
   codeRunInputSchema,
 } from "@zoonk/core/library/activities/programs/sandbox-contract";
+import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
 import { z } from "zod";
 
@@ -37,7 +38,13 @@ function streamRun(admission: Extract<RunAdmission, { status: "replay" | "start"
       } else {
         // A dropped connection must not stop a paid run before its row finishes.
         const running = admission.run((phase) => send("phase", { phase }));
-        after(running);
+
+        after(
+          running.catch((error: unknown) => {
+            reportFailure("Learner program run failed", { error });
+          }),
+        );
+
         send("result", await running);
       }
 
