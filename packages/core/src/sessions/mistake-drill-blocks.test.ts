@@ -11,8 +11,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
+import { answerBlockInOrder } from "./_test-utils/answer-block";
 import { SESSION_NOW, daysAgo } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
+import { readBlockPayload, toBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
 
@@ -102,6 +104,56 @@ describe("mistake drills in today's session", () => {
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
     ).resolves.toMatchObject({ status: "fixed" });
+  });
+
+  it("credits a mixed Review's capsule and drill answers separately", async () => {
+    const { block, item, session, user } = await drillBlockFixture({}, "review");
+    const capsule = await itemFixture({ content: choiceItemContent(), skillId: item.skillId });
+    const payload = readBlockPayload(block);
+
+    await prisma.studySessionBlock.update({
+      data: {
+        payload: toBlockPayload({
+          ...payload,
+          capsules: [
+            {
+              format: "rapidFire",
+              itemIds: [capsule.id],
+              key: `skill:${capsule.skillId}`,
+              lessonId: null,
+              skillIds: [capsule.skillId],
+              title: "Due",
+            },
+          ],
+        }),
+      },
+      where: { id: block.id },
+    });
+
+    await expect(
+      answerBlockInOrder({ blockId: block.id, sessionId: session.id }),
+    ).resolves.toMatchObject([
+      { feedback: { isCorrect: true }, status: "ready" },
+      { feedback: { isCorrect: true }, status: "ready" },
+    ]);
+
+    const before = await prisma.userProgress.findUnique({ where: { userId: user.id } });
+
+    await finishStudyBlock({ blockId: block.id, input: {}, sessionId: session.id });
+
+    const [progress, events] = await Promise.all([
+      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
+      prisma.learningEvent.findMany({ orderBy: { lessonKind: "asc" }, where: { userId: user.id } }),
+    ]);
+
+    expect(events).toMatchObject([
+      { correctAnswers: 1, kind: "review", lessonKind: "capsule" },
+      { correctAnswers: 1, kind: "review", lessonKind: "mistakeDrills" },
+    ]);
+
+    expect(events.reduce((sum, event) => sum + event.brainPower, 0)).toBe(
+      Number(progress.totalBrainPower - (before?.totalBrainPower ?? 0n)),
+    );
   });
 
   it("keeps a Review made only of drills in the ledger with the Brain Power it added", async () => {

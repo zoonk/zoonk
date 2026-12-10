@@ -41,6 +41,22 @@ export function scoreTestOut({
   };
 }
 
+/** A level needs separate evidence from reading and listening, even on the same topic. */
+export function scoreLevelTestOut(
+  results: readonly (OwnAnswer & { listening: boolean; skillId: string })[],
+) {
+  const byModality = Map.groupBy(results, ({ listening }) => listening);
+
+  const passed = [false, true].every((listening) =>
+    isSkillConfirmed({ answers: byModality.get(listening) ?? [] }),
+  );
+
+  return {
+    knownSkillIds: passed ? [...new Set(results.map(({ skillId }) => skillId))] : [],
+    passed,
+  };
+}
+
 export function testOutEventName(chapterId: string | null): TestEventContext["test"] {
   return chapterId ? "chapter_test_out" : "level_test_out";
 }

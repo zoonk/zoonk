@@ -2,15 +2,19 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getRequestPlatform } from "../../analytics/request-platform";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
-import { testEventContext, trackTestEvents } from "../../analytics/test-events";
-import { claimAssist } from "../../entitlements/claim-usage";
+import { trackTestEvents } from "../../analytics/test-events";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getAllowanceCacheTag } from "../../cache/tags";
+import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
+import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
-import { findOwnedGoal } from "../_utils/owned-goal";
+import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
+import { isLevelTestOutOffered } from "./_utils/level-topics";
 import { pickScopeQuestions } from "./_utils/scope-questions";
+import { testOutStartedEvent } from "./_utils/started-event";
 import { readQuestionRefs } from "./_utils/test-out-view";
 import { type TestOutScope } from "./test-out-contract";
-import { testOutEventName } from "./test-out-rules";
 
 export type TestOutStart =
   | { status: "ready"; testOutId: string }
@@ -25,6 +29,10 @@ export type TestOutStart =
   | { status: "nothingToSkip" }
   | { status: "unauthorized" };
 
+type OpenedSitting =
+  | (Exclude<TestOutStart, { status: "write" }> & { questions?: number })
+  | (Omit<Extract<TestOutStart, { status: "write" }>, "analytics"> & { recorded: boolean });
+
 function scopeWhere(scope: TestOutScope) {
   return "chapterId" in scope
     ? { chapterId: scope.chapterId, level: null }
@@ -34,7 +42,7 @@ function scopeWhere(scope: TestOutScope) {
 /**
  * The learner's tap on a test-out: goes on with their open sitting for this scope, or opens one with
  * its questions picked. When questions must be written first it says what, after claiming the AI
- * help a chapter's writing costs; the run writing them fills the sitting.
+ * help the writing costs; the run writing them fills the sitting.
  */
 export async function startTestOut({
   goalId,
@@ -58,64 +66,96 @@ export async function startTestOut({
     return { status: "ready", testOutId: open.id };
   }
 
-  const picked = await pickScopeQuestions({ goal, scope, tx: prisma, userId });
-
-  if (picked.status !== "ready") {
-    return picked;
-  }
-
-  if (picked.write && "chapterId" in scope) {
-    const decision = await claimAssist();
-
-    if (decision.status === "unauthorized") {
-      return decision;
-    }
-
-    if (decision.status !== "allowed") {
-      return { decision, status: "refused" };
-    }
-  }
-
-  const sitting = await writeLearnerChange({ userId }, async (tx) => {
+  const opened = await writeLearnerChange<OpenedSitting>({ userId }, async (tx) => {
     const current = await tx.testOut.findFirst({ orderBy: { createdAt: "desc" }, where });
 
     if (current && readQuestionRefs(current).length > 0) {
-      return unchanged({ id: current.id, started: false });
+      return unchanged({ status: "ready" as const, testOutId: current.id });
+    }
+
+    if (!current && "level" in scope) {
+      const latest = await tx.goal.findUnique({ where: { id: goalId, userId } });
+
+      if (latest?.kind !== "language" || !latest.targetLanguage) {
+        return unchanged({ status: "notFound" as const });
+      }
+
+      const offered = await isLevelTestOutOffered({
+        goal: latest,
+        goalId,
+        level: scope.level,
+        timeZone: getAnswerTimeZone({ goal: latest }),
+        tx,
+        userId,
+      });
+
+      if (!offered) {
+        return unchanged({ status: "nothingToSkip" as const });
+      }
+    }
+
+    const picked = await pickScopeQuestions({ goal, scope, tx, userId });
+
+    if (picked.status !== "ready") {
+      return unchanged(picked);
     }
 
     const data = { questions: picked.questions };
 
-    const saved = current
-      ? await tx.testOut.update({ data, where: { id: current.id } })
-      : await tx.testOut.create({ data: { ...data, ...scopeWhere(scope), goalId, userId } });
+    const sitting =
+      current ??
+      (await tx.testOut.create({ data: { ...data, ...scopeWhere(scope), goalId, userId } }));
 
-    return { id: saved.id, started: picked.questions.length > 0 };
+    if (picked.write) {
+      const viewer = await getEntitlementViewerFor(userId, tx);
+
+      if (!viewer) {
+        return unchanged({ status: "unauthorized" as const });
+      }
+
+      const { decision, recorded } = await claimUsageInWrite({
+        kind: "assist",
+        targetId: sitting.id,
+        transaction: tx,
+        viewer,
+      });
+
+      if (decision.status === "unauthorized") {
+        return unchanged(decision);
+      }
+
+      if (decision.status !== "allowed") {
+        return unchanged({ decision, status: "refused" as const });
+      }
+
+      return { recorded, status: "write" as const, testOutId: sitting.id, write: picked.write };
+    }
+
+    if (current) {
+      await tx.testOut.update({ data, where: { id: current.id } });
+    }
+
+    return { questions: picked.questions.length, status: "ready" as const, testOutId: sitting.id };
   });
 
-  if (sitting.started) {
+  if (opened.status === "write") {
+    if (opened.recorded) {
+      revalidateCacheTags([getAllowanceCacheTag(userId)]);
+    }
+
+    return {
+      analytics: { distinctId: userId, goalId, platform: await getRequestPlatform() },
+      status: "write",
+      testOutId: opened.testOutId,
+      write: opened.write,
+    };
+  }
+
+  if (opened.status === "ready" && opened.questions) {
     trackTestEvents(goal, [
-      {
-        name: "Test Started",
-        properties: {
-          ...testEventContext(goal, {
-            attemptId: sitting.id,
-            questions: picked.questions.length,
-            test: testOutEventName("chapterId" in scope ? scope.chapterId : null),
-          }),
-          ...("level" in scope && { level: scope.level }),
-          resumed: false,
-          row: "test_out",
-        },
-      },
+      testOutStartedEvent(goal, { ...scopeWhere(scope), id: opened.testOutId }, opened.questions),
     ]);
   }
 
-  return picked.write
-    ? {
-        analytics: { distinctId: userId, goalId, platform: await getRequestPlatform() },
-        status: "write",
-        testOutId: sitting.id,
-        write: picked.write,
-      }
-    : { status: "ready", testOutId: sitting.id };
+  return opened.status === "ready" ? { status: "ready", testOutId: opened.testOutId } : opened;
 }

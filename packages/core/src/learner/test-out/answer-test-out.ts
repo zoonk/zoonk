@@ -6,8 +6,9 @@ import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
 import { gradePlacementAnswer, parsePlacementItem } from "../placement/_utils/placement-items";
 import { persistLearnerAnswer, publishLearnerAnswer } from "../record-learner-answer";
+import { findOwnSitting, readOwnTestOut } from "./_utils/owned-test-out";
 import { loadSittingAnswers, readQuestionRefs } from "./_utils/test-out-view";
-import { type TestOutResult, findOwnSitting, readOwnTestOut } from "./get-test-out";
+import { type TestOutResult } from "./get-test-out";
 import { type TestOutAnswerInput } from "./test-out-contract";
 import { testOutEventName } from "./test-out-rules";
 

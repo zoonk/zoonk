@@ -2,7 +2,7 @@ import "server-only";
 import { setTimeout as wait } from "node:timers/promises";
 import { type Attempt, prisma } from "@zoonk/db";
 import { ANSWER_GRADE_CLAIM_TTL_MS } from "../../../learner/_utils/answer-grade-rules";
-import { takeWorkClaim } from "../../../learner/_utils/work-claim";
+import { releaseWorkClaim, takeWorkClaim } from "../../../learner/_utils/work-claim";
 import { writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { getWritingAttemptId } from "./writing-attempt-id";
 
@@ -13,7 +13,8 @@ function getClaimKey(attemptId: string): string {
 }
 
 export type EssayGradeClaim =
-  | { attemptId: string; status: "claimed" | "notAdmitted" }
+  | { attemptId: string; claimedAt: Date; status: "claimed" }
+  | { attemptId: string; status: "notAdmitted" }
   | { attemptId: string; saved: Attempt; status: "saved" };
 
 type ClaimRound = EssayGradeClaim | { attemptId: string; status: "taken" };
@@ -62,24 +63,25 @@ function claimRound({
           userId,
         });
 
-        return { attemptId, status: claimedAt ? "claimed" : "taken" };
+        return claimedAt
+          ? { attemptId, claimedAt, status: "claimed" }
+          : { attemptId, status: "taken" };
       }),
     );
   });
 }
 
-export async function releaseEssayGradeClaims({
-  attemptIds,
-  userId,
-}: {
-  attemptIds: readonly string[];
-  userId: string;
-}): Promise<void> {
-  if (attemptIds.length > 0) {
-    await prisma.workClaim.deleteMany({
-      where: { key: { in: attemptIds.map((id) => getClaimKey(id)) }, userId },
-    });
-  }
+export async function releaseEssayGradeClaims(claims: readonly EssayGradeClaim[]): Promise<void> {
+  await Promise.all(
+    claims.flatMap((claim) =>
+      claim.status === "claimed"
+        ? releaseWorkClaim(prisma, {
+            claimedAt: claim.claimedAt,
+            key: getClaimKey(claim.attemptId),
+          })
+        : [],
+    ),
+  );
 }
 
 /** The caller must release the claims it gets with `releaseEssayGradeClaims` once their grades are recorded or failed. */
@@ -99,10 +101,7 @@ export async function claimEssayGrades(input: {
     return settled;
   }
 
-  await releaseEssayGradeClaims({
-    attemptIds: settled.flatMap((claim) => (claim.status === "claimed" ? [claim.attemptId] : [])),
-    userId: input.userId,
-  });
+  await releaseEssayGradeClaims(settled);
 
   await wait(CLAIM_POLL_MS);
   return claimEssayGrades(input);

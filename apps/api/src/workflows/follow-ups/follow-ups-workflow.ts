@@ -42,6 +42,7 @@ import {
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { refreshPathStep } from "./steps/refresh-path-step";
+import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
 
@@ -98,6 +99,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
   switch (followUp.kind) {
     case "placeExamSkills":
       return placeExamSkills(followUp);
+    case "settleTestOutPlans":
+      return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
       return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":

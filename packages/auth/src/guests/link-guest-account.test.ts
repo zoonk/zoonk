@@ -51,6 +51,26 @@ describe(linkGuestAccount, () => {
     ).resolves.toStrictEqual({ ...receipt, userId: accountId });
   });
 
+  it("keeps a guest's open test-out when they sign in", async () => {
+    const [accountId, guestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+    ]);
+
+    const goal = await createGoal(guestId);
+
+    const sitting = await prisma.testOut.create({
+      data: { chapterId: randomUUID(), goalId: goal.id, userId: guestId },
+    });
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    await expect(prisma.testOut.findUnique({ where: { id: sitting.id } })).resolves.toStrictEqual({
+      ...sitting,
+      userId: accountId,
+    });
+  });
+
   it("marks the account's and the guest's plans changed", async () => {
     const { accountId, goalIds, guestId } = await createLearnersWithPlans();
     const before = await readMarks({ goalIds });

@@ -12,7 +12,7 @@ const CODE_NAME =
   /`(?<name>[A-Z][A-Za-z\d]*[a-z][A-Za-z\d]*|[a-z][a-z\d]*[A-Z][A-Za-z\d]*|[A-Z][A-Z\d]*(?:_[A-Z\d]+)+)`/gu;
 
 /** The component, function and constant names a guide writes in code spans, outside code blocks. */
-export function codeNames(markdown: string): string[] {
+function codeNames(markdown: string): string[] {
   const prose = markdown.replaceAll(/^(?:```|~~~)[^]*?^(?:```|~~~)[^\n]*$/gmu, "");
 
   return [...new Set([...prose.matchAll(CODE_NAME)].map((match) => match.groups?.name ?? ""))];

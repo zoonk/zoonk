@@ -1,3 +1,4 @@
+import { type APIRequestContext } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
@@ -22,6 +23,7 @@ import {
   skillFixture,
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
+import { z } from "zod";
 import { type Page, expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import { sortSteps } from "./onboarding-fixtures";
@@ -140,6 +142,35 @@ async function createTestOutLearner() {
   };
 }
 
+async function startChapterTest({
+  api,
+  chapterId,
+  goalId,
+  page,
+}: {
+  api: APIRequestContext;
+  chapterId: string;
+  goalId: string;
+  page: Page;
+}) {
+  const session = await page.request.get("/api/auth/get-session");
+
+  const {
+    session: { token },
+  } = z.object({ session: z.object({ token: z.string() }) }).parse(await session.json());
+
+  const start = await api.post(`${process.env.E2E_API_URL}/v1/goals/${goalId}/test-outs`, {
+    data: { chapterId },
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  await expect(start).toBeOK();
+
+  return z
+    .object({ generationId: z.string().nullable(), id: z.string() })
+    .parse(await start.json());
+}
+
 /** Each kind of question takes its own answer: a pick, picks, an order or pairs. */
 async function answerRight(page: Page) {
   const title = (text: string) => page.getByRole("heading", { exact: true, level: 2, name: text });
@@ -175,14 +206,25 @@ async function answerRight(page: Page) {
 test.describe("A chapter's test", () => {
   test("reopened from an old link whose run ended without its questions, says writing them failed and offers Try again", async ({
     browser,
+    request,
   }) => {
-    const { unwrittenChapterId, user } = await createTestOutLearner();
+    const { goal, unwrittenChapterId, user } = await createTestOutLearner();
     const page = await openAs(browser, user);
-    const runId = `wrun_${crypto.randomUUID()}`;
+
+    const { generationId: runId, id } = await startChapterTest({
+      api: request,
+      chapterId: unwrittenChapterId,
+      goalId: goal.id,
+      page,
+    });
+
+    if (!runId) {
+      throw new Error("Expected a run writing the chapter's questions");
+    }
 
     // Days after a run ends, its events are gone and only its status is left.
     await followRun({ events: [], page, runId, status: "completed" });
-    await page.goto(`/test-out/${unwrittenChapterId}?run=${runId}`);
+    await page.goto(`/test-out/${id}?run=${runId}`);
 
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();
@@ -190,11 +232,13 @@ test.describe("A chapter's test", () => {
 
   test("passes with every kind of question answered right, tells it on its own page, then what it earned, and Enter goes back to the chapter", async ({
     browser,
+    request,
   }) => {
     const { chapterId, goal, user } = await createTestOutLearner();
     const page = await openAs(browser, user);
 
-    await page.goto(`/test-out/${chapterId}`);
+    const { id } = await startChapterTest({ api: request, chapterId, goalId: goal.id, page });
+    await page.goto(`/test-out/${id}`);
     await expectHydrated(page.getByRole("button", { exact: true, name: "I don't know yet" }));
 
     for (let asked = 1; asked <= QUESTIONS; asked += 1) {

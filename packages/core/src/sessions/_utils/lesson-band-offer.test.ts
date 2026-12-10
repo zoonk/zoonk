@@ -4,17 +4,19 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { describe, expect, it } from "vitest";
+import { mockSession } from "../../_test-utils/mock-session";
 import { writeLanguageStepEvidence } from "../../language/levels/record-language-evidence";
+import { startTestOut } from "../../learner/test-out/start-test-out";
 import { recordLessonWindowAnswer } from "./record-lesson-window";
 
 describe("language lesson placement offers", () => {
   it.each([
-    { from: 2.5, offer: { kind: "levelTestOut", level: "B2" }, outlined: true },
-    { from: 2.5, offer: { kind: "quick" }, outlined: false },
-    { from: 2, offer: { kind: "quick" }, outlined: true },
+    { from: 2.5, offer: { kind: "levelTestOut", level: "B2" }, outlined: true, starts: "write" },
+    { from: 2.5, offer: { kind: "quick" }, outlined: false, starts: "nothingToSkip" },
+    { from: 2, offer: { kind: "quick" }, outlined: true, starts: "nothingToSkip" },
   ])(
     "selects the offer when an easy window closes from score $from with outlines $outlined",
-    async ({ from, offer, outlined }) => {
+    async ({ from, offer, outlined, starts }) => {
       const {
         goal,
         lessons: [lesson],
@@ -95,6 +97,12 @@ describe("language lesson placement offers", () => {
       await expect(
         prisma.learningEvent.findUnique({ where: { id: run.id } }),
       ).resolves.toMatchObject({ contentIds: { placementOffer: { ...offer, goalId: goal.id } } });
+
+      mockSession(userId);
+
+      await expect(
+        startTestOut({ goalId: goal.id, scope: { level: "B2" } }),
+      ).resolves.toMatchObject({ status: starts });
 
       await expect(
         prisma.languageSkillLevel.findUnique({

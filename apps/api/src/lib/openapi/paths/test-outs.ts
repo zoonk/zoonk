@@ -32,7 +32,7 @@ export const testOutPaths = {
     post: {
       ...common,
       description:
-        "Starts a test-out of a chapter or of a language level when the learner asks for it, or goes on with their open one of the same scope. Each topic it asks about takes one quick choice and three low-guess questions; a topic they all confirm has its lessons skipped, even when others don't. When questions are missing, a run writes them (shared with placement, reviews and practice; for a level, also one recording) and the response is 202 with the sitting still empty; a second request joins that run. For a chapter, each such start counts as small AI help, so a refusal is `SLOW_DOWN` or `USAGE_LIMIT_REACHED`.",
+        "Starts a test-out of a chapter or of a language level when the learner asks for it, or goes on with their open one of the same scope. Each topic it asks about takes one quick choice and three low-guess questions. A chapter skips the topics the answers confirm. A level needs separate confirmation in reading and listening. When questions are missing, a run writes them (shared with placement, reviews and practice; for a level, also one recording) and the response is 202 with the sitting still empty; a second request joins that run. Preparing a sitting counts as small AI help once. Existing questions are free, and resuming an admitted sitting uses the same claim.",
       operationId: "startTestOut",
       requestBody: {
         content: { "application/json": { schema: testOutScopeSchema } },
@@ -70,7 +70,7 @@ export const testOutPaths = {
     get: {
       ...common,
       description:
-        "The sitting as saved: its questions and how many are answered, or its result once finished. Nothing is written.",
+        "The sitting as saved: its questions and how many are answered, or its result once finished. If the last answer was saved before finishing, this returns the recovered result.",
       operationId: "getTestOut",
       requestParams: { path: goalTestOutPathParamsSchema },
       responses: { ...readErrors, "200": jsonResponse(testOutSchema, "The sitting") },

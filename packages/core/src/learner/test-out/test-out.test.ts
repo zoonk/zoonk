@@ -61,7 +61,10 @@ describe("a chapter's test-out", () => {
 
     await prisma.item.deleteMany({ where: { skillId: unwritten } });
 
-    const started = await startTestOut({ goalId: goal.id, scope: { chapterId } });
+    const start = () => startTestOut({ goalId: goal.id, scope: { chapterId } });
+    const [started, retry] = await Promise.all([start(), start()]);
+
+    expect(retry).toStrictEqual(started);
 
     expect(started).toMatchObject({
       analytics: { distinctId: user.id, goalId: goal.id },
@@ -126,6 +129,27 @@ describe("a chapter's test-out", () => {
     await expect(send(second)).resolves.toStrictEqual({ status: "notFound" });
   });
 
+  it("returns the result when a learner reopens after saving the last answer", async () => {
+    const { answer, chapterId, goal } = await chapterGoal();
+    const { id, questions } = await openTestOut({ goalId: goal.id, scope: { chapterId } });
+
+    for (const question of questions) {
+      // oxlint-disable-next-line no-await-in-loop -- A sitting saves answers in order.
+      const given = await answer(question);
+
+      // oxlint-disable-next-line no-await-in-loop -- A sitting saves answers in order.
+      await answerTestOut({
+        goalId: goal.id,
+        input: { answer: given, durationMs: 4000, itemId: question.itemId },
+        testOutId: id,
+      });
+    }
+
+    await expect(getTestOut({ goalId: goal.id, testOutId: id })).resolves.toMatchObject({
+      testOut: { result: { correct: 16, passed: true, total: 16 } },
+    });
+  });
+
   it("skips each topic its answers confirm even when the test isn't passed, and counts the sitting once", async () => {
     const { answer, chapterId, goal, planItems, skills, user } = await chapterGoal();
     const [confirmed] = skills;
@@ -162,6 +186,12 @@ describe("a chapter's test-out", () => {
     await expect(finishTestOut({ goalId: goal.id, testOutId: testOut.id })).resolves.toMatchObject({
       testOut: { celebration: null, result: { correct: 4, lessonsSkipped: 1, total: 13 } },
     });
+
+    await expect(
+      prisma.followUp.findFirst({
+        where: { input: { equals: testOut.id, path: ["testOutId"] }, userId: user.id },
+      }),
+    ).resolves.not.toBeNull();
 
     await expect(
       prisma.learningEvent.findMany({ where: { lessonKind: "testOut", userId: user.id } }),
@@ -288,7 +318,7 @@ async function writeTapQuestions({ setId, skillId }: { setId?: string; skillId: 
   );
 }
 
-async function levelGoal() {
+async function levelGoal(level = "C1") {
   const fixture = await languageGoalFixture();
   const [reading, listening, untested] = fixture.skills;
 
@@ -296,14 +326,25 @@ async function levelGoal() {
     throw new Error("Expected three topics");
   }
 
-  await prisma.skill.updateMany({
-    data: { cefrLevel: "C2" },
-    where: { id: { in: [reading.id, listening.id, untested.id] } },
-  });
+  const [goal] = await Promise.all([
+    prisma.goal.update({ data: { details: { level } }, where: { id: fixture.goal.id } }),
+    prisma.skill.updateMany({
+      data: { cefrLevel: "C2" },
+      where: { id: { in: [reading.id, listening.id, untested.id] } },
+    }),
+  ]);
 
   mockSession(fixture.user.id);
-  return { ...fixture, listening, reading };
+  return { ...fixture, goal, listening, reading };
 }
+
+const levelAnswer: NonNullable<Parameters<typeof takeTestOut>[0]["answer"]> = (question) => {
+  const at = (text: string) => question.options?.indexOf(text) ?? -1;
+
+  return "select" in question && question.select === "all"
+    ? { selectedIndexes: ["Option 1", "Option 2"].map((text) => at(text)) }
+    : { selectedIndex: at("Right answer") };
+};
 
 describe("a language level's test-out", () => {
   it("asks one reading and one listening topic, plays the recording, and skips only lessons teaching them", async () => {
@@ -319,13 +360,7 @@ describe("a language level's test-out", () => {
     const flush = runDeferredWork();
 
     const { finished, testOut } = await takeTestOut({
-      answer: (question) => {
-        const at = (text: string) => question.options?.indexOf(text) ?? -1;
-
-        return "select" in question && question.select === "all"
-          ? { selectedIndexes: ["Option 1", "Option 2"].map((text) => at(text)) }
-          : { selectedIndex: at("Right answer") };
-      },
+      answer: levelAnswer,
       goalId: goal.id,
       scope: { level: "C2" },
     });
@@ -358,7 +393,50 @@ describe("a language level's test-out", () => {
     expect(events.filter((event) => event.name === "Test Answered")).toHaveLength(8);
   });
 
-  it("writes a level's missing questions and recording without counting AI help", async () => {
+  it("requires reading and listening evidence even when both ask about the same topic", async () => {
+    const { goal, reading } = await levelGoal();
+    const media = await mediaAssetFixture({ durationMs: 30_000, kind: "audio" });
+    const set = await listeningSetFixture({ mediaAssetId: media.id });
+
+    await Promise.all([
+      writeTapQuestions({ skillId: reading.id }),
+      writeTapQuestions({ setId: set.id, skillId: reading.id }),
+    ]);
+
+    const { finished } = await takeTestOut({
+      answer: levelAnswer,
+      answered: 4,
+      goalId: goal.id,
+      scope: { level: "C2" },
+    });
+
+    expect(finished).toMatchObject({
+      testOut: { result: { correct: 4, lessonsSkipped: 0, passed: false, total: 4 } },
+    });
+  });
+
+  it("only starts a level that the learner is offered", async () => {
+    const { goal, user } = await levelGoal("A2");
+
+    await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toStrictEqual({
+      status: "nothingToSkip",
+    });
+
+    await prisma.goal.update({
+      data: {
+        details: { level: "C1", levelTest: { attempt: { attemptId: crypto.randomUUID() } } },
+      },
+      where: { id: goal.id },
+    });
+
+    await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toStrictEqual({
+      status: "nothingToSkip",
+    });
+
+    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("claims AI help for a level's missing questions and recording", async () => {
     const { goal, user } = await levelGoal();
 
     await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toMatchObject({
@@ -366,7 +444,9 @@ describe("a language level's test-out", () => {
       write: { listening: true },
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+    ).resolves.toBe(1);
   });
 
   it("keeps offering a level its learner left open, even after today's misses", async () => {

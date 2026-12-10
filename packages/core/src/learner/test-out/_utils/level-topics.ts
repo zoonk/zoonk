@@ -1,7 +1,11 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
+import {
+  readLevelTestAttempts,
+  readLevelTestSummary,
+} from "../../../language/level-test/read-level-test-summary";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { getItemAudienceFilter, getPublicMaterialFilters } from "../../../library/items/item-field";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
@@ -103,21 +107,54 @@ export async function availableLevelTestOut({
 }
 
 /** A level whose test-out the learner left open comes first, whatever happened since it started. */
-export async function nextLevelTestOut(
-  input: LevelAvailability & { levels: readonly TestOutLevel[] },
-): Promise<TestOutLevel | null> {
+export async function nextLevelTestOut({
+  goal,
+  ...input
+}: LevelAvailability & { goal: Pick<Goal, "details"> }): Promise<TestOutLevel | null> {
   const open = await (input.tx ?? prisma).testOut.findFirst({
     orderBy: { createdAt: "desc" },
     select: { level: true },
+    where: { finishedAt: null, goalId: input.goalId, level: { not: null }, userId: input.userId },
+  });
+
+  const summary = readLevelTestSummary(goal);
+
+  return (
+    levelTestOutLevelSchema.safeParse(open?.level).data ??
+    availableLevelTestOut({ ...input, levels: summary.eligibleTestOutLevels })
+  );
+}
+
+export async function isLevelTestOutOffered({
+  goal,
+  goalId,
+  level,
+  timeZone,
+  tx = prisma,
+  userId,
+}: LevelAvailability & { goal: Pick<Goal, "details">; level: TestOutLevel }): Promise<boolean> {
+  const { attempt } = readLevelTestAttempts(goal);
+
+  if (attempt && !attempt.result) {
+    return false;
+  }
+
+  const shownInPlan = await nextLevelTestOut({ goal, goalId, timeZone, tx, userId });
+
+  if (shownInPlan === level) {
+    return true;
+  }
+
+  const lessonOffer = await tx.learningEvent.findFirst({
+    select: { id: true },
     where: {
-      NOT: { questions: { equals: [] } },
-      finishedAt: null,
-      goalId: input.goalId,
-      level: { not: null },
+      contentIds: { equals: { goalId, kind: "levelTestOut", level }, path: ["placementOffer"] },
+      kind: "lesson",
+      userId,
     },
   });
 
-  return levelTestOutLevelSchema.safeParse(open?.level).data ?? availableLevelTestOut(input);
+  return lessonOffer !== null;
 }
 
 const BANK_INCLUDE = ITEM_SET_INCLUDE;

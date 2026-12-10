@@ -105,6 +105,10 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("rebuildGoalCurriculum"),
   }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("judgeGoalAudience") }),
+  z.object({
+    input: z.object({ goalId: uuidSchema(), testOutId: uuidSchema() }),
+    kind: z.literal("settleTestOutPlans"),
+  }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("refreshPath") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("researchGoal") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("prepareGoalWarmUp") }),
