@@ -95,8 +95,8 @@ One pattern the sentences use and the learner needs for this situation: a struct
   - `translation`: the sentence itself, exactly.
 {{/sameLanguage}}
 - `romanization`: as for sentences, or `null`.
-- `marks`: the part of `sentence` that is the pattern, copied exactly as `sentence` writes it, the shortest that shows this step ("Could you" in "Could you repeat the question?"; "Empezó" in "Empezó a llover"). The app underlines it. Two parts only when the pattern is split around other words ("ne" and "pas" in "Je ne fume pas").
-- `mistake`: on the step about the mistake, the wrong sentence learners say instead, the same as `sentence` except for that one mistake ("Could you to repeat the question?"). The app shows it crossed out above `sentence`. `null` on every other step, and when the trap is a correct sentence that means something else, which the step's `text` explains instead.
+- `marks`: the part of `sentence` that is the pattern, copied exactly as `sentence` writes it, the shortest that shows this step ("Could you" in "Could you repeat the question?"; "Empezó" in "Empezó a llover"). The app underlines it. Two parts only when the pattern is split around other words ("ne" and "pas" in "Je ne fume pas"). When the pattern is an ending, mark the whole word that carries it ("trabajo"), and `text` names the ending.
+- `mistake`: on the step about the mistake, the wrong sentence learners say instead, the same as `sentence` except for that one mistake ("Could you to repeat the question?"). The app shows it crossed out above `sentence`. One step in the tip has one at most; `null` on every other step, and when the trap is a correct sentence that means something else, which the step's `text` explains instead.
 
 # Practice
 
