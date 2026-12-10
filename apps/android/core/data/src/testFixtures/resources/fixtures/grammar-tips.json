@@ -66,11 +66,13 @@
       {
         "text": "Use “גר” for a man",
         "parts": [{ "text": "אני " }, { "text": "גר", "mark": true }, { "text": " בתל אביב" }],
+        "romanization": "Ani gar be-Tel Aviv",
         "translation": "I live in Tel Aviv"
       },
       {
         "text": "Use “גרה” for a woman",
         "parts": [{ "text": "אני " }, { "text": "גרה", "mark": true }, { "text": " בחיפה" }],
+        "romanization": "Ani gara be-Haifa",
         "translation": "I live in Haifa"
       }
     ]

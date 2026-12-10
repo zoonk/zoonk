@@ -23,12 +23,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.ui.richtext.drawChip
+import com.zoonk.android.ui.richtext.fallbackWeight
 import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.richtext.withChipRoom
 import com.zoonk.android.ui.theme.zoonk
@@ -70,6 +72,7 @@ fun ChangedLine(
         }
     val band = mark.copy(alpha = CHANGED_TINT)
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val measurer = rememberTextMeasurer(cacheSize = 1)
     val textStyle = inLanguage(style, language).copy(fontWeight = FontWeight.Medium)
     val density = LocalDensity.current
     val markSize = with(density) { (if (small) SMALL_MARK else MARK).toDp() }
@@ -87,10 +90,12 @@ fun ChangedLine(
         )
         Text(
             line,
-            Modifier.alignBy(FirstBaseline).drawBehind {
-                val laid = layout ?: return@drawBehind
-                runs.forEach { (start, end) -> drawChip(laid, start, end, band) }
-            },
+            Modifier
+                .alignBy(FirstBaseline)
+                .drawBehind {
+                    val laid = layout ?: return@drawBehind
+                    runs.forEach { (start, end) -> drawChip(laid, start, end, band) }
+                }.fallbackWeight(measurer) { layout },
             style = textStyle,
             onTextLayout = { layout = it },
         )

@@ -515,10 +515,14 @@ private fun UnitReference(
                         leading = { MarkIcon(R.drawable.ic_menu_book) },
                         count = unit.grammarTips.size,
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             unit.grammarTips.forEach { tip ->
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(tip.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        tip.title,
+                                        Modifier.semantics { heading() },
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    )
                                     val steps = tip.tip
                                     if (steps != null) {
                                         GrammarTipSteps(steps.language, steps.steps, scale = TipScale.Row)

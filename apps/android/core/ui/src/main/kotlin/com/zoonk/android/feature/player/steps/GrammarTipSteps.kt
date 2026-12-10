@@ -2,15 +2,18 @@ package com.zoonk.android.feature.player.steps
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.pattern.ChangedLine
 import com.zoonk.android.feature.pattern.changedWords
@@ -38,6 +41,8 @@ fun GrammarTipSteps(
     val correct = stringResource(R.string.player_language_tip_correct)
 
     val small = scale == TipScale.Row
+    // At a row's size the underline would reach the romanization's tone marks.
+    val romanizationClearance = with(LocalDensity.current) { 2.sp.toDp() }
 
     NumberedRows(steps.size, modifier, small) { index ->
         val step = steps[index]
@@ -60,7 +65,7 @@ fun GrammarTipSteps(
             step.romanization?.let {
                 Text(
                     it,
-                    Modifier.clearAndSetSemantics {},
+                    Modifier.padding(top = if (small) romanizationClearance else 0.dp).clearAndSetSemantics {},
                     MaterialTheme.colorScheme.onSurfaceVariant,
                     style = styles.romanization,
                 )

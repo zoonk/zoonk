@@ -43,15 +43,19 @@ fun NumberedRows(
     small: Boolean = false,
     row: @Composable ColumnScope.(index: Int) -> Unit,
 ) {
-    Column(modifier.semantics { collectionInfo = CollectionInfo(rowCount = count, columnCount = 1) }) {
+    Column(
+        modifier.semantics { collectionInfo = CollectionInfo(rowCount = count, columnCount = 1) },
+        verticalArrangement = Arrangement.spacedBy(if (small) 12.dp else 0.dp),
+    ) {
         repeat(count) { index ->
-            if (index > 0) HorizontalDivider()
+            if (index > 0 && !small) HorizontalDivider()
             NumberedLine(
-                index + 1,
+                // A list of one has nothing to count, so its row keeps the title's edge.
+                if (count > 1) index + 1 else null,
                 Modifier
                     .semantics(mergeDescendants = true) {
                         collectionItemInfo = CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
-                    }.padding(vertical = if (small) 8.dp else 12.dp),
+                    }.padding(vertical = if (small) 0.dp else 12.dp),
                 small,
             ) { row(index) }
         }
@@ -60,18 +64,20 @@ fun NumberedRows(
 
 @Composable
 fun NumberedLine(
-    number: Int,
+    number: Int?,
     modifier: Modifier = Modifier,
     small: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(if (small) 8.dp else 12.dp)) {
-        Text(
-            text = formatNumber(number.toDouble(), currentLocale()),
-            modifier = Modifier.alignByBaseline().widthIn(min = NUMBER_WIDTH).clearAndSetSemantics {},
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = (if (small) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium).monoNumber(),
-        )
+        if (number != null) {
+            Text(
+                text = formatNumber(number.toDouble(), currentLocale()),
+                modifier = Modifier.alignByBaseline().widthIn(min = NUMBER_WIDTH).clearAndSetSemantics {},
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = (if (small) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium).monoNumber(),
+            )
+        }
         Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
     }
 }
