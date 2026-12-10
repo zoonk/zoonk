@@ -19,7 +19,8 @@ export function getPlaces({
       certificates: facts.hasCertificates,
       completedLessons: false,
       exam: false,
-      mindMaps: false,
+      // Every learner can make maps of their own, with or without a goal.
+      mindMaps: true,
       readyMistakes: 0,
       savedLessons: false,
       speaking: false,
@@ -34,7 +35,6 @@ export function getPlaces({
     certificates: facts.hasCertificates,
     completedLessons: facts.completedLessonGoalIds.includes(goal.id),
     exam: goal.kind === "exam",
-    // Every learner can make maps of their own, whatever their goal.
     mindMaps: true,
     readyMistakes,
     savedLessons: facts.savedLessonGoalIds.includes(goal.id),
