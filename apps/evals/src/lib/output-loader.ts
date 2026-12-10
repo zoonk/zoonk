@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { isProcessRunning } from "@zoonk/utils/process";
 import { hash } from "./comparisons/identity";
 import { entries, readOptionalText, writeBytes } from "./comparisons/storage";
 import { getBaseTestCaseId } from "./test-case-runs";
@@ -25,19 +26,6 @@ export function findTestCaseForOutput({
   return task.testCases.find((testCase) => testCase.id === baseId) ?? null;
 }
 
-function isActive(pid: number) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ESRCH") {
-      return false;
-    }
-
-    throw error;
-  }
-}
-
 export async function withImageGeneration<T>(
   taskId: string,
   modelId: string,
@@ -57,7 +45,9 @@ export async function withImageGeneration<T>(
     if (
       markers.some(
         (file) =>
-          file.startsWith(prefix) && file !== owner && isActive(Number(file.slice(prefix.length))),
+          file.startsWith(prefix) &&
+          file !== owner &&
+          isProcessRunning(Number(file.slice(prefix.length))),
       )
     ) {
       throw new Error("This model is already generating images.");

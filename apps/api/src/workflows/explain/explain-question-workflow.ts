@@ -1,11 +1,11 @@
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
 import { EXPLANATION_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
+import { getImageScope } from "@zoonk/core/library/lessons/image-scope";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";
 import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
-import { getImageScope } from "../_shared/image-scope";
 import { repeatUntil } from "../_shared/repeat-until";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";

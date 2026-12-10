@@ -1,19 +1,9 @@
 /* oxlint-disable no-console -- This CLI prints where the capture went and how to attach it. */
-import { readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { assertBrowserLaunchAllowed } from "../../packages/testing/src/browser-preflight.ts";
-import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
-import { launchCaptureBrowser } from "../verify/screenshot.mts";
-import { signIn } from "../verify/sign-in.mts";
-import { SCHEMES, VIEWPORT_NAMES, pick } from "../verify/viewports.mts";
-import { readBuildInputs } from "./inputs.mts";
+import { VIEWPORT_NAMES } from "../verify/viewports.mts";
+import { captureFrom } from "./capture-side.mts";
 import { SIDES, buildOf } from "./media.mts";
-import { capturePersonaWait } from "./persona-wait.mts";
-import { readCheckoutBuild } from "./provenance.mts";
-import { type Steps, type VideoFormat, captureSide, hasFfmpeg, visitPaths } from "./record.mts";
-import { capturedBy } from "./redraw.mts";
 import { writeSection } from "./section.mts";
 
 const repository = resolve(import.meta.dirname, "../..");
@@ -63,30 +53,6 @@ function readArguments() {
   }
 }
 
-async function readSteps(file: string): Promise<Steps> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Checked below.
-  const imported = (await import(pathToFileURL(resolve(file)).href)) as { default?: unknown };
-
-  if (typeof imported.default !== "function") {
-    throw new TypeError(`${file} must export a default async function ({ page, shot }).`);
-  }
-
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The agent's own steps module.
-  return imported.default as Steps;
-}
-
-async function videoFormat(): Promise<VideoFormat> {
-  if (await hasFfmpeg()) {
-    return "mp4";
-  }
-
-  console.warn(
-    "FFmpeg isn't installed, so each video stays WebM, which iPhone and iPad apps can't play. Install it (on macOS: brew install ffmpeg) to save MP4.",
-  );
-
-  return "webm";
-}
-
 async function capture({ positionals, values }: ReturnType<typeof readArguments>) {
   const [sideName, ...paths] = positionals;
   const side = SIDES.find((name) => name === sideName);
@@ -95,65 +61,14 @@ async function capture({ positionals, values }: ReturnType<typeof readArguments>
     throw new Error(`Name a side, then paths or --steps, not both.\n\n${USAGE}`);
   }
 
-  const [path] = paths;
-
-  if (values.wait && (!path || paths.length !== 1 || !values.email || values.app !== "main")) {
-    throw new Error("--wait needs Main, --email and a single path from dev:persona.");
-  }
-
-  assertBrowserLaunchAllowed();
-
-  const video = values.video ? await videoFormat() : undefined;
-
   const out = resolve(values.out);
 
-  const baseUrl =
-    values.url ?? getServiceUrl({ currentDirectory: repository, serviceName: values.app });
-
-  const visit = values.wait && path ? capturePersonaWait(path) : visitPaths(paths);
-  const steps = values.steps ? await readSteps(values.steps) : visit;
-
-  const stepsDigest = capturedBy({
-    email: values.email,
-    steps: values.steps
-      ? await readFile(values.steps, "utf8")
-      : JSON.stringify(values.wait ? { paths, wait: true } : paths),
-  });
-
-  const checkout = await readCheckoutBuild({ app: values.app, repository });
-
-  const inputs =
-    checkout.current === undefined
-      ? undefined
-      : await readBuildInputs({ app: values.app, build: checkout.current, repository });
-
-  const signedIn = values.email
-    ? await signIn({
-        app: values.app,
-        baseUrl,
-        email: values.email,
-        mailboxUrl: getMailboxCaptureUrl(
-          getServiceUrl({ currentDirectory: repository, serviceName: "mailbox" }),
-        ),
-      })
-    : undefined;
-
-  const browser = await launchCaptureBrowser();
-
-  const items = await captureSide({
-    baseUrl,
-    browser,
-    checkout,
-    inputs,
+  const { baseUrl, items } = await captureFrom({
+    checkout: repository,
+    options: { ...values, paths },
     out,
-    schemes: pick(values.schemes, SCHEMES, "scheme"),
     side,
-    steps,
-    stepsDigest,
-    storageState: signedIn?.storageState,
-    video,
-    viewports: pick(values.viewports, VIEWPORT_NAMES, "viewport"),
-  }).finally(async () => browser.close());
+  });
 
   const unbound = items.filter((item) => buildOf(item).id === "unknown").length;
   const { report, written } = await writeSection({ out, repository });

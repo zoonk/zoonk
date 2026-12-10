@@ -45,6 +45,7 @@ import { runInOrder } from "@/lib/concurrency";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { getTaskById } from "@/tasks";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
+import { isProcessRunning } from "@zoonk/utils/process";
 import z from "zod";
 
 const string = { type: "string" } as const;
@@ -570,16 +571,7 @@ try {
       return false;
     }
 
-    try {
-      process.kill(Number(match.groups?.pid), 0);
-      return true;
-    } catch (error) {
-      if (error instanceof Error && "code" in error && error.code === "ESRCH") {
-        return false;
-      }
-
-      throw error;
-    }
+    return isProcessRunning(Number(match.groups?.pid));
   });
 
   if (occupied) {

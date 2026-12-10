@@ -122,10 +122,9 @@ describe("a lesson the learner asked to redo", () => {
     const second = lessons.slice(3, 6).map((lesson) => `lesson:${lesson.id}`);
 
     for (const stopKey of [REDO_KEY, ...second, "practice"]) {
-      // One skip at a time, as a learner taps them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       const setId = await readSetId(goal.id);
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await skipStop({ goalId: goal.id, setId, stopKey, timeZone: SET_ZONE });
     }
 
@@ -213,15 +212,14 @@ describe("a skill the learner keeps missing after going back to its lesson", () 
     await lessonSkillFixture({ lessonId: retake.lesson.id, skillId: skill.id });
 
     for (const [index, lesson] of second.entries()) {
-      // One lesson at a time, as a learner studies them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner studies them.
       await startedStop({
         goalId: goal.id,
         setId: opened.next.set.id,
         stopKey: `lesson:${lesson.id}`,
       });
 
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner studies them.
       await playLesson({ lessonId: lesson.id, steps: pick(rows, index + 3).steps });
     }
 

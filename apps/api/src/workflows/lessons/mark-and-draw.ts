@@ -1,9 +1,9 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { PICTURE_WAIT_MS } from "@zoonk/core/lesson-player/picture-wait";
+import { type ImageScope } from "@zoonk/core/library/lessons/image-scope";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { type ImageScope } from "../_shared/image-scope";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";

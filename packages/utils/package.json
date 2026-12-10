@@ -73,6 +73,7 @@
     "./plot-scale": "./src/plot-scale.ts",
     "./posthog": "./src/posthog.ts",
     "./private-blob-store": "./src/private-blob-store.ts",
+    "./process": "./src/process.ts",
     "./prompt-version": "./src/prompt-version.ts",
     "./reading-script": "./src/reading-script.ts",
     "./rounded-answer": "./src/rounded-answer.ts",
@@ -94,7 +95,8 @@
     "./usage-data": "./src/usage-data.ts",
     "./user-blobs": "./src/user-blobs.ts",
     "./uuid": "./src/uuid.ts",
-    "./uuid-schema": "./src/uuid-schema.ts"
+    "./uuid-schema": "./src/uuid-schema.ts",
+    "./waves": "./src/waves.ts"
   },
   "scripts": {
     "test": "vitest run",

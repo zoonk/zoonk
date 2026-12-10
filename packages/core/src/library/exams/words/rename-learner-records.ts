@@ -80,24 +80,30 @@ async function renameSubjectQuestions(tx: TransactionClient, goalIds: string[], 
 
   const threads = await tx.lessonQuestionThread.findMany({
     select: { id: true, subjectGoalId: true, subjectKey: true, userId: true },
-    where: { subjectGoalId: { in: goalIds }, subjectKey: { in: [...keys.keys()] } },
+    where: {
+      subjectGoalId: { in: goalIds },
+      subjectKey: { in: [...new Set([...keys.keys(), ...keys.values()])] },
+    },
   });
+
+  const threadKey = (thread: (typeof threads)[number], subjectKey: string | null) =>
+    JSON.stringify([thread.subjectGoalId, thread.userId, subjectKey]);
+
+  const taken = new Set(threads.map((thread) => threadKey(thread, thread.subjectKey)));
 
   for (const thread of threads) {
     const subjectKey = thread.subjectKey ? keys.get(thread.subjectKey) : undefined;
 
-    if (subjectKey && subjectKey !== thread.subjectKey) {
-      // A thread already under the new key keeps it; the old one stays reachable by its own key.
-      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      const taken = await tx.lessonQuestionThread.findFirst({
-        select: { id: true },
-        where: { subjectGoalId: thread.subjectGoalId, subjectKey, userId: thread.userId },
-      });
-
-      if (!taken) {
-        // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-        await tx.lessonQuestionThread.update({ data: { subjectKey }, where: { id: thread.id } });
-      }
+    // A thread already under the new key keeps it; the old one stays reachable by its own key.
+    if (
+      subjectKey &&
+      subjectKey !== thread.subjectKey &&
+      !taken.has(threadKey(thread, subjectKey))
+    ) {
+      // oxlint-disable-next-line no-await-in-loop -- Each thread gets its own key, in turn on the transaction's one connection.
+      await tx.lessonQuestionThread.update({ data: { subjectKey }, where: { id: thread.id } });
+      taken.delete(threadKey(thread, thread.subjectKey));
+      taken.add(threadKey(thread, subjectKey));
     }
   }
 

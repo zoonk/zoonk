@@ -24,8 +24,11 @@ import {
   loadLessonSpecInputs,
 } from "@zoonk/core/library/curriculum/lesson-spec-inputs";
 import { saveLessonSpecs } from "@zoonk/core/library/curriculum/save-lesson-specs";
-import { releaseStaleLessonClaims } from "@zoonk/core/library/generation/lesson-generation-state";
-import { prisma } from "@zoonk/db";
+import {
+  isLessonSpecSavedByRun,
+  readLessonSpecRunId,
+  releaseStaleLessonClaims,
+} from "@zoonk/core/library/generation/lesson-generation-state";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { isRunActive } from "../../_shared/run-activity";
 import { type LessonStreamStep } from "./lesson-progress-step";
@@ -61,12 +64,7 @@ async function claimSpec({ lessonId, workflowRunId }: SpecInput) {
     return claim;
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { specRunId: true },
-    where: { id: lessonId },
-  });
-
-  const ownerId = lesson?.specRunId;
+  const ownerId = await readLessonSpecRunId(lessonId);
 
   if (!ownerId || (await isRunActive(ownerId))) {
     return claim;
@@ -173,13 +171,8 @@ async function saveLessonPlan({
   judged: readonly JudgedPicture[];
   planned: PlannedLessonSpecs;
 }): Promise<LessonSpecOutcome> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { specRunId: true, specStatus: true },
-    where: { id: planned.lessonId },
-  });
-
   // The runtime runs a step's body again when its result was lost after the body ended.
-  if (lesson?.specStatus === "completed" && lesson.specRunId === planned.workflowRunId) {
+  if (await isLessonSpecSavedByRun(planned)) {
     return "ready";
   }
 

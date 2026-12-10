@@ -10,6 +10,7 @@
     "./define-eloqnt-config": "./src/define-eloqnt-config.ts"
   },
   "scripts": {
+    "i18n:extract-all": "node src/translations/extract-all.ts",
     "i18n:lint": "node src/translations/check-cli.ts",
     "test": "vitest run",
     "typecheck": "tsrs --noEmit"

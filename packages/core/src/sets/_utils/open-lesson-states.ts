@@ -25,12 +25,11 @@ export const writeOpenLessonStates: OnPathLessonStates = async (tx, { goalId, le
       : [];
   });
 
-  for (const { id, status } of changes) {
-    // One at a time: a transaction's connection runs one query at once.
-    // oxlint-disable-next-line no-await-in-loop
-    await tx.goalSetStop.update({
+  for (const [status, stops] of Map.groupBy(changes, (change) => change.status)) {
+    // oxlint-disable-next-line no-await-in-loop -- One statement per status, in turn on the transaction's one connection.
+    await tx.goalSetStop.updateMany({
       data: { finishedAt: status === "todo" ? null : now, status },
-      where: { id },
+      where: { id: { in: stops.map((stop) => stop.id) } },
     });
   }
 

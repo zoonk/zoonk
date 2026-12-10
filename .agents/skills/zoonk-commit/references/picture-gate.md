@@ -11,4 +11,4 @@ The PR's pictures pass `pnpm pr:media check` before the body goes up ([when](../
 
 The gate checks every after capture in the manifests above the body's pictures and under `tmp/pr-media`, even if the body shows only a few. Pass `--manifests <folder>` for each additional capture root.
 
-Right after `pnpm pr:capture after`, the check fails on "no read" and `media.md` isn't written: that's expected. It appears once the read is recorded and the check passes. CI doesn't run the check, and it can't see a picture that measures right and looks wrong: the read catches that.
+Right after `pnpm pr:capture after` (or `pnpm pr:prove`, which then exits 4), the check fails on "no read" and `media.md` isn't written: that's expected. It appears once the read is recorded and the check passes. CI doesn't run the check, and it can't see a picture that measures right and looks wrong: the read catches that.

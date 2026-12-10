@@ -33,10 +33,9 @@ async function playFirstSet({ chapters, goal, lessons }: Fixture) {
   const rows = chapters[0]?.rows ?? [];
 
   for (const [index, lesson] of lessons.slice(0, 3).entries()) {
-    // One lesson at a time, as a learner plays them.
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
     await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
     await playLesson({ lessonId: lesson.id, steps: rows[index]?.steps ?? [] });
   }
 }
@@ -58,11 +57,10 @@ describe("a set's closing practice", () => {
     await skip({ goalId: goal.id, stopKey: `lesson:${lessons[3]?.id}` });
 
     for (const [offset, lesson] of lessons.slice(4, 6).entries()) {
-      // One lesson at a time, as a learner plays them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
       await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
 
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
       await playLesson({
         lessonId: lesson.id,
         steps: fixture.chapters[0]?.rows[4 + offset]?.steps ?? [],
@@ -162,8 +160,7 @@ describe(skipStop, () => {
     const keys = lessons.slice(3, 6).map((lesson) => `lesson:${lesson.id}`);
 
     for (const stopKey of keys) {
-      // One skip at a time, as a learner taps them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await expect(skip({ goalId: goal.id, stopKey })).resolves.toMatchObject({
         status: "skipped",
         story: null,
