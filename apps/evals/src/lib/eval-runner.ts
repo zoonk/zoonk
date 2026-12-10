@@ -74,13 +74,15 @@ async function scoreOutput({
   task: RegisteredTask;
   testCase: TestCase;
 }): Promise<ScoredResult> {
+  const criteria = task.criteria ?? [];
+
   const scoreResult: TaskScoreResult = task.score
-    ? await task.score({ output: output.output, testCase } as never)
+    ? await task.score({ criteria, output: output.output, testCase } as never)
     : await generateScore({
+        criteria,
         expectations: getJudgeExpectations(testCase),
         output: output.output,
         prompt: output.userPrompt,
-        scoreCategories: task.scoreCategories,
       });
 
   logInfo(scoreResult.listeningReview?.conclusion ?? `Score: ${scoreResult.score}`);
@@ -90,11 +92,14 @@ async function scoreOutput({
   return {
     categoryScores: scoreResult.categoryScores,
     classification: scoreResult.classification,
+    codeCheck: scoreResult.codeCheck,
     itemsScored: scoreResult.itemsScored,
     judge: scoreResult.judge,
     keyFlaws: scoreResult.keyFlaws,
     listeningReview: scoreResult.listeningReview,
     outputHash: hashJson(output),
+    problems: scoreResult.problems,
+    score: scoreResult.score ?? undefined,
     steps: scoreResult.steps,
     testCase: testCaseWithRun,
   };
@@ -258,6 +263,7 @@ function combineOutputsAndResults(
       calls: output.calls,
       categoryScores: scored.categoryScores,
       classification: scored.classification,
+      codeCheck: scored.codeCheck,
       duration: output.duration,
       extraCalls: output.extraCalls,
       imageReview: scored.imageReview,
@@ -269,7 +275,9 @@ function combineOutputsAndResults(
       listeningReview: scored.listeningReview,
       output: output.output,
       outputTokens: output.outputTokens,
+      problems: scored.problems,
       reasoningTokens: output.reasoningTokens,
+      score: scored.score,
       steps: scored.steps,
       testCase: scored.testCase,
     }),

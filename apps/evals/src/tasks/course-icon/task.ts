@@ -4,9 +4,8 @@ import { SHARED_LIBRARY_IMAGE, readEvalImage, saveEvalImage } from "@/lib/image-
 import { judgeImage } from "@/lib/image-judge";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
-import { type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
+import { type Criterion, type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
 import { generateCourseIcon } from "@zoonk/ai/tasks/courses/course-icon";
-import { type ReadCriterion } from "../plain-language-criterion";
 import { type CourseIconInput, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "course-icon";
@@ -18,21 +17,21 @@ const subjectCriterion = {
     "The one object tells someone who hasn't started the course what it's about, at a glance, using the description to pick the right meaning of the title. Notice a wrong subject, a generic object that would fit many courses (a book, a lightbulb, a computer), or one only an expert would connect to the subject. A wrong or generic icon tells a visitor the wrong thing about the course they're deciding to start.",
   id: "subject",
   label: "Stands for the subject",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const styleCriterion = {
   expectations:
     "The course icon style: exactly one centered object with a clean silhouette, in smooth matte 3D with soft lighting and a subtle shadow, two to four colors, on plain white edge to edge, like an app icon. Notice a scene, a second object or props, a photo, a flat drawing, glossy plastic, a gradient or tinted background, or a frame. Icons sit side by side in the catalog, so one off the style looks broken next to the others.",
   id: "style",
   label: "Icon style",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const textCriterion = {
   expectations:
     "No letters, numbers or captions anywhere, including on the object itself. A symbol such as a currency sign is fine; a word or a number isn't. Text on an icon is unreadable at the size it's shown and can be in a language the learner doesn't read.",
   id: "text",
   label: "No text",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const scoreCategories = defineScoreCategories([
   {

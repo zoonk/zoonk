@@ -6,8 +6,8 @@ import {
   generateStepVariant,
 } from "@zoonk/ai/tasks/variants/step-variant";
 import { toVariantContent } from "@zoonk/core/library/variants/_utils/variant-content";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
-import { STEP_VARIANT_SCORE_CATEGORIES } from "./score-categories";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { STEP_VARIANT_CRITERIA } from "./criteria";
 import { TEST_CASES } from "./test-cases";
 
 type StepVariantOutput = Awaited<ReturnType<typeof generateStepVariant>>["data"];
@@ -47,7 +47,7 @@ export const stepVariantTask: Task<
   StepVariantOutput
 > = {
   codeChecks: checkOutput,
-  criteria: readCriteria(STEP_VARIANT_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...STEP_VARIANT_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Rewrite one lesson screen for the learner's field or tool, faithful to the original",
   generate: (input) => generateStepVariant({ ...input, country: input.country ?? null }),
@@ -72,6 +72,5 @@ export const stepVariantTask: Task<
     waits: "Prepared ahead in a workflow, before a learner needs it",
   },
   requiresAnswerKeyCheck: true,
-  scoreCategories: STEP_VARIANT_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

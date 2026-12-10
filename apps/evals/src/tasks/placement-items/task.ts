@@ -4,8 +4,7 @@ import {
   type PlacementItemsParams,
   type generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
-import { GENERATE_ITEMS_SCORE_CATEGORIES } from "../generate-items/score-categories";
-import { readCriteria } from "../plain-language-criterion";
+import { GENERATE_ITEMS_CRITERIA } from "../generate-items/criteria";
 import { checkPlacementItems, scorePlacementItems } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 import { generatePlacementItemsWithDrawings } from "./with-drawings";
@@ -15,7 +14,7 @@ export const placementItemsTask: Task<
   Awaited<ReturnType<typeof generatePlacementItems>>["data"]
 > = {
   codeChecks: checkPlacementItems,
-  criteria: readCriteria(GENERATE_ITEMS_SCORE_CATEGORIES),
+  criteria: GENERATE_ITEMS_CRITERIA,
   description:
     "Write placement questions for several skills in one call: quick ones (multiple choice, or true/false for an exam that judges assertions) and the low-guess tap questions that confirm them (match pairs, an order or select-all). Code checks per skill, then the generate-items judge rubric, so scores compare with single-skill writing",
   generate: (input) =>
@@ -42,6 +41,5 @@ export const placementItemsTask: Task<
   },
   requiresAnswerKeyCheck: true,
   score: scorePlacementItems,
-  scoreCategories: GENERATE_ITEMS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

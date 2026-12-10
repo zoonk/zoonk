@@ -8,8 +8,7 @@ import {
   type LevelTestQuestion,
   generateLevelTestBank,
 } from "@zoonk/ai/tasks/language/level-test-bank";
-import { readCriteria } from "../plain-language-criterion";
-import { LEVEL_TEST_BANK_SCORE_CATEGORIES } from "./score-categories";
+import { LEVEL_TEST_BANK_CRITERIA } from "./criteria";
 import { checkLevelTestBank, scoreLevelTestBank } from "./scorer";
 import { type LevelTestBankEvalInput, TEST_CASES } from "./test-cases";
 
@@ -48,7 +47,7 @@ async function generateBank({ productionCheck, ...input }: LevelTestBankEvalInpu
 
 export const levelTestBankTask: Task<LevelTestBankEvalInput, { questions: LevelTestQuestion[] }> = {
   codeChecks: checkLevelTestBank,
-  criteria: readCriteria(LEVEL_TEST_BANK_SCORE_CATEGORIES),
+  criteria: LEVEL_TEST_BANK_CRITERIA,
   description:
     "Write the placement test bank's questions for a language pair, 2 reading and 2 listening per level from A1 to C2 (the bank holds 12 of each, written by the same prompt): code checks, then a judge",
   generate: generateBank,
@@ -69,6 +68,5 @@ export const levelTestBankTask: Task<LevelTestBankEvalInput, { questions: LevelT
   },
   requiresAnswerKeyCheck: true,
   score: scoreLevelTestBank,
-  scoreCategories: LEVEL_TEST_BANK_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

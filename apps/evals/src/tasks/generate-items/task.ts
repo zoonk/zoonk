@@ -1,8 +1,7 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { type GenerateItemsParams, type generateItems } from "@zoonk/ai/tasks/items/generate-items";
-import { readCriteria } from "../plain-language-criterion";
-import { GENERATE_ITEMS_SCORE_CATEGORIES } from "./score-categories";
+import { GENERATE_ITEMS_CRITERIA } from "./criteria";
 import { checkGeneratedItems, scoreGeneratedItems } from "./scorer";
 import { type GenerateItemsExpected, TEST_CASES } from "./test-cases";
 import { generateItemsWithDrawings } from "./with-drawings";
@@ -13,7 +12,7 @@ export const generateItemsTask: Task<
   GenerateItemsExpected
 > = {
   codeChecks: checkGeneratedItems,
-  criteria: readCriteria(GENERATE_ITEMS_SCORE_CATEGORIES),
+  criteria: GENERATE_ITEMS_CRITERIA,
   description:
     "Write practice and exam items for a skill and format: code checks (one right answer, distinct options, a misconception per wrong option, math recomputed), then a judge on correctness and exam realism",
   generate: (input) => generateItemsWithDrawings({ ...input, country: input.country ?? null }),
@@ -39,6 +38,5 @@ export const generateItemsTask: Task<
   },
   requiresAnswerKeyCheck: true,
   score: scoreGeneratedItems,
-  scoreCategories: GENERATE_ITEMS_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

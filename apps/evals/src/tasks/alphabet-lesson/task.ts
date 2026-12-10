@@ -5,14 +5,14 @@ import {
   type GenerateAlphabetLessonParams,
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
-import { ALPHABET_LESSON_SCORE_CATEGORIES } from "./score-categories";
+import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { ALPHABET_LESSON_CRITERIA } from "./criteria";
 import { checkAlphabetLessonOutput, scoreAlphabetLesson } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 export const alphabetLessonTask: Task<GenerateAlphabetLessonParams, AlphabetLessonContent> = {
   codeChecks: checkAlphabetLessonOutput,
-  criteria: readCriteria(ALPHABET_LESSON_SCORE_CATEGORIES, PLAIN_LANGUAGE_CRITERION),
+  criteria: [...ALPHABET_LESSON_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
     "Write the first alphabet lesson for a non-Latin script: the letters, their sounds for the learner's language, real forms and a short intro: code checks, then a judge",
   generate: generateAlphabetLesson,
@@ -38,6 +38,5 @@ export const alphabetLessonTask: Task<GenerateAlphabetLessonParams, AlphabetLess
   },
   requiresAnswerKeyCheck: true,
   score: scoreAlphabetLesson,
-  scoreCategories: ALPHABET_LESSON_SCORE_CATEGORIES,
   testCases: TEST_CASES,
 };

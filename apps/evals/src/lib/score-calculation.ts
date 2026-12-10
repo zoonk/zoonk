@@ -1,6 +1,15 @@
+import { SCORING_JUDGE_MODEL_ID, SCORING_JUDGE_VERSION } from "./judge";
 import { type CategoryScore, type EvalResult, type ScoreStep } from "./types";
 
 const STEP_WEIGHTS = { majorErrors: 3, minorErrors: 2, potentialImprovements: 1 } as const;
+
+/** The text judges whose scores carry a version; the image judge and tasks' own judges don't. */
+const TEXT_JUDGES = new Set([SCORING_JUDGE_MODEL_ID, "openai/gpt-6-astra"]);
+
+type Scored = Pick<
+  EvalResult,
+  "categoryScores" | "imageReview" | "judge" | "listeningReview" | "score" | "steps"
+>;
 
 export function hasValidScore({
   imageReview,
@@ -9,13 +18,38 @@ export function hasValidScore({
   return !imageReview && !listeningReview;
 }
 
+export function fromOlderJudge({ judge }: Pick<EvalResult, "judge">): boolean {
+  return (
+    judge !== undefined && TEXT_JUDGES.has(judge.modelId) && judge.version !== SCORING_JUDGE_VERSION
+  );
+}
+
+/**
+ * The results whose scores can be averaged: an older judge version scored on another scale, so
+ * once a model has scores from the current judge, its older judge scores are left out.
+ */
+export function comparableScores<T extends Scored>(results: T[]): T[] {
+  const valid = results.filter((result) => hasValidScore(result));
+
+  return valid.some((result) => result.judge?.version === SCORING_JUDGE_VERSION)
+    ? valid.filter((result) => !fromOlderJudge(result))
+    : valid;
+}
+
+/** Results saved before scores were saved get theirs from the steps and categories they kept. */
 export function calculateScore({
   categoryScores,
-  steps,
+  score,
+  steps = [],
 }: {
   categoryScores?: CategoryScore[];
-  steps: ScoreStep[];
+  score?: number;
+  steps?: ScoreStep[];
 }): number {
+  if (score !== undefined) {
+    return score;
+  }
+
   if (categoryScores && categoryScores.length > 0) {
     const weightedTotal = categoryScores.reduce(
       (total, category) => total + category.score * category.weight,
