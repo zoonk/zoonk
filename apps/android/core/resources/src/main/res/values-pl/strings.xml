@@ -54,6 +54,7 @@
   "navigation_back": "c87f72b19e753321c0ca1680616b845d57290545613d36a68675bb6726a9f585",
   "navigation_buddy": "55786c0dea8e03a472545e3bdbe72bc038e8d3bf8aa3f8b30e981bc0a52b048d",
   "navigation_exam": "9afd11eb82c843208eea47633f25b3dbab89ff44f8050a085ce588aeee177ba7",
+  "navigation_lessons": "09527a46b5c094b9d26952c5a55563fced9bec6e971c93530b054e9d296988b9",
   "navigation_mind_maps": "ca89053c18576263f8fec099b9c721a321c747dba693bef2def021350d6f5f44",
   "navigation_mistakes": "0cb1429a887e4e45bec18784d627a52a628ae9aec121991494eeaa7acf1e3132",
   "navigation_mock_exam": "c12711e3c4178815e1b5c34fd72dd21e2989fdcdfeda5fa04ffb05508b8aa218",
@@ -92,6 +93,8 @@
     <string name="navigation_buddy">Kumpel</string>
     <string name="navigation_study">Nauka</string>
     <string name="navigation_mistakes">Zeszyt błędów</string>
+    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
+    <string name="navigation_lessons">Twoje lekcje</string>
     <string name="navigation_mock_exam">Egzamin próbny</string>
     <string name="navigation_exam">Twój egzamin</string>
     <string name="navigation_speaking">Mówienie</string>
@@ -207,5 +210,4 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">Brak znaków</string>
-    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
 </resources>

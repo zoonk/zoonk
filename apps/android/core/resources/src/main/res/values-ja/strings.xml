@@ -54,6 +54,7 @@
   "navigation_back": "4ef063f96f17a5f68644b30a479547093d308f9bb80c9c4c147d7d02313c86ce",
   "navigation_buddy": "9265a1cf6e6893392b4ba8ea900a7304356ab4a808abae2999a23dcd90319b64",
   "navigation_exam": "6ade78d888f9647bab9447f9b66a7a4df788ce34d95a9d9ef5b800fdd70c6313",
+  "navigation_lessons": "e05e7a44bc05364523358eb5e152b24adc098ffa25f81a3a6099bdaa634d431c",
   "navigation_mind_maps": "c8c9ccd06be93091cebcc5b964a1c5e639b9f454c370ca9307d8e9b5aa108e5f",
   "navigation_mistakes": "91fd88ad5426ea1caf4ecf33fdd6995705ce1a19928cf630bdb9c7183cd8180f",
   "navigation_mock_exam": "fcedcd70bb5e75253137d834ea2036f95ab224bd16fc24c4e605f98e51a5f3bb",
@@ -92,6 +93,8 @@
     <string name="navigation_buddy">相棒</string>
     <string name="navigation_study">学習</string>
     <string name="navigation_mistakes">間違いノート</string>
+    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
+    <string name="navigation_lessons">レッスン一覧</string>
     <string name="navigation_mock_exam">模試</string>
     <string name="navigation_exam">試験</string>
     <string name="navigation_speaking">スピーキング</string>
@@ -201,5 +204,4 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">文字は残っていません</string>
-    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
 </resources>

@@ -4,16 +4,20 @@
   "completed_lessons_all": "2cde2bbdf24bfcf27fa2b32e70c6374b06c5a3b11918848b67cc3362f6772c59",
   "completed_lessons_empty_description": "c211d4fb7feb8fc04a567ccfe3075d3846feab9e6eeb14ed6857e9cdd092ad3f",
   "completed_lessons_load_more_failed": "3fcef10c5c383fb7791e8f9909e576a1021138f6a524334ef93967a9aab76ce8",
-  "completed_lessons_loading_more": "2a22ac777ef0439be9dc4b7b14d37eb6fd4f9de73ec9d2768b59b40d7dd552d2"
+  "completed_lessons_loading_more": "2a22ac777ef0439be9dc4b7b14d37eb6fd4f9de73ec9d2768b59b40d7dd552d2",
+  "lessons_tab_completed": "f0b742d1c47b1cc1f93fa6d70b024089adbab6c61a23764b6103f12d28776530",
+  "lessons_tab_saved": "8ebc993d1f79ee5da8f04dbf1cf8767782fda624543f79e27dfb1d914916ef2f"
 }
 -->
 <resources>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
+    <string name="lessons_tab_completed">Abgeschlossen</string>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
+    <string name="lessons_tab_saved">Gespeichert</string>
     <!-- [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">Alle</string>
     <string name="completed_lessons_empty_description">Hier findest du deine abgeschlossenen Lektionen und kannst sie jederzeit noch einmal machen.</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->
     <string name="completed_lessons_loading_more">Wir laden weitere Lektionen…</string>
     <string name="completed_lessons_load_more_failed">Das Laden hat nicht geklappt. Versuch es noch einmal.</string>
-    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
-    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
 </resources>

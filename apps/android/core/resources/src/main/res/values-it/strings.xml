@@ -54,6 +54,7 @@
   "navigation_back": "1fd38a0333062b2b1c99910dadc726cb92fe649cefa33627b5d65e3fac75c586",
   "navigation_buddy": "09055f6b6ec16d7049fbfbba7572ceed5e9099b49a4488b93b8fac62ed883db2",
   "navigation_exam": "785bb6c0108e159f1386df2e762bdcc784a95443a062a50021638d600c77dbc5",
+  "navigation_lessons": "d98d70fba607148f42fb30aae6efe916593c0ffef92a00c42dcdd13a36579130",
   "navigation_mind_maps": "0f35da66c88fd3555d360af482473c1530f2fd305e3f7d8e05f186bd1028ab4b",
   "navigation_mistakes": "fe40096e78b2aa3226abe690f0dfc815036ee1980066c2038fe65b7acb8def2b",
   "navigation_mock_exam": "1fd7a760bdb9ce0e2087a3190c09544859d5bd5104c8e34902d2d04e1b2b8ff3",
@@ -92,6 +93,8 @@
     <string name="navigation_buddy">Socio</string>
     <string name="navigation_study">Studio</string>
     <string name="navigation_mistakes">Quaderno degli errori</string>
+    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
+    <string name="navigation_lessons">Le tue lezioni</string>
     <string name="navigation_mock_exam">Simulazione d’esame</string>
     <string name="navigation_exam">Il tuo esame</string>
     <string name="navigation_speaking">Parlato</string>
@@ -205,5 +208,4 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">Nessun carattere rimasto</string>
-    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
 </resources>

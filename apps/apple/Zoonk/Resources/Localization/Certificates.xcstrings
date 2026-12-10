@@ -1200,7 +1200,7 @@
       }
     },
     "Completed" : {
-      "comment" : "A certificate's fact: the day the learner finished the course or level.",
+      "comment" : "[certificate-fact] A certificate's fact: the day the learner finished the course or level.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

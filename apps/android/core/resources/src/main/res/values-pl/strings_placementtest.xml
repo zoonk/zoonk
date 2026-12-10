@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "placementtest_about": "158cfe4af5d3a2b8987f13ebaef3052b83f0ae42acd194f5114c35a6437e8d4c",
+  "placementtest_any_language_level_title": "75e6bd3e07a621b6165b68caf0fa9529456144b5fde3388988df72a43abdb541",
   "placementtest_choose_description": "15a2ae85d029921024638f9a2f4f05ece53f6b17f3f09707fc95c1200b22066c",
   "placementtest_done": "df41fce386fe5e1ec91c134c9c4bc07d9f065b8a570cf29b9fd21c9cba4ff501",
   "placementtest_finish_later": "dcea584478ad40cf440c1bfbb71ce77847cc59bf658788c15dda17618e1fea38",
@@ -9,13 +10,14 @@
   "placementtest_keeps_adjusting": "5552b261036638fd26dd13a1c2aababab8abf04b2afd4207cb37540b46ee143a",
   "placementtest_known_one": "c568817de705836a9fbe4feec505527ba47993c1a0a892dc2e9d9ea7ddcd2ec5",
   "placementtest_known_other": "5f6295cca41f5a269a1a898de179357264df0fecf773e5e0be4e483d3acdf5a7",
+  "placementtest_language_level_title": "d823f66e9aec7e37da16534157add0dde1c7087fef2071c852eeeb5fda6c43b5",
   "placementtest_lessons_skipped": "81ce5adb4438102a5754e7a94fc351b143280b30a8f6c45b2d873473b39194e8",
   "placementtest_listening_range": "c0b7bdece2161899aa7b517917da4efc302baa30b2a8f7a77f77a4de6429a211",
   "placementtest_no_lessons_skipped": "96dc7d0a4954b9b401b1f22b3e9ea0cc2abaf7dd00348e731c8867c5d6a7fc39",
   "placementtest_not_now": "7e542b9ca1da91ab228460d8c67bd47d654f5552c77e3ce92ee4018e7f9e0b56",
   "placementtest_not_tested": "cf4f3487f3a794fc06eea76b634ff07acaf42fab6cd3665e071e62a87b47fadc",
   "placementtest_offer_level": "4fa68222c8fab1921b8cbc33e3ad3cfc94b29856b6aa1dde02cbac68b163e02a",
-  "placementtest_offer_quick": "1668796683abe67579ce766103203477e28c90d5e61c9adbeb2baf949b98c4c3",
+  "placementtest_offer_quick": "29adb787e4babe901d3d25cbb827199dece57ca7a4ed1bec5bd6f62117e021c8",
   "placementtest_offer_title": "6d29d8350455dd0e6a838f21c5186d3158872e4f6e02b5235392d5be106f0cb3",
   "placementtest_reading_range": "132b0e7371c3f918f4d517c14f96052983f899eb1b16d62469f3ba1a51c1c289",
   "placementtest_retake_tomorrow": "4dbab84de6cbcaef22a50ae7d877de28ccfd1dc0f65b69f3fba482dc1283c2e3",
@@ -37,6 +39,9 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Sprawdź swoją wiedzę</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
+    <string name="placementtest_language_level_title">Test poziomu: %1$s</string>
+    <string name="placementtest_any_language_level_title">Test poziomu językowego</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">Nie pominięto żadnej lekcji</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -71,7 +76,7 @@
     <string name="placementtest_your_level">Twój poziom: %1$s</string>
     <string name="placementtest_keeps_adjusting">Lekcje na bieżąco dostosowują się do twoich odpowiedzi.</string>
     <string name="placementtest_offer_title">Wygląda na to, że to dla ciebie łatwe</string>
-    <string name="placementtest_offer_quick">Szybki test pozwoli pominąć lekcje, które już znasz.</string>
+    <string name="placementtest_offer_quick">Szybki test całego kursu może pominąć lekcje, które już znasz.</string>
     <string name="placementtest_offer_level">Krótki test pozwoli pominąć %1$s, jeśli już go znasz.</string>
     <string name="placementtest_where_to_start">Od czego chcesz zacząć?</string>
     <string name="placementtest_first_lesson">Pierwsza lekcja</string>
@@ -93,5 +98,4 @@
     <string name="placementtest_you_start_here">Zaczynasz tutaj</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Rozwiąż test ponownie</string>
-    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

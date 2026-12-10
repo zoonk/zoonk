@@ -119,6 +119,65 @@
         }
       }
     },
+    "%@ level test" : {
+      "comment" : "The test that finds a learner's level in a language, such as \"English level test\". {language} is a language name as in a sentence, like \"English\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstufungstest für %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba de nivel de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test de niveau en %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test di livello di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のレベル診断テスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 레벨 테스트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test poziomu: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste de nível de %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seviye tespit testi"
+          }
+        }
+      }
+    },
     "%@ level to reach" : {
       "comment" : "Titles the language level a learner picks to reach, like \"B2\". {language} is a language name as in a sentence, like \"English\".",
       "localizations" : {
@@ -995,6 +1054,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu konuda hazır bir kurs var"
+          }
+        }
+      }
+    },
+    "A quick test of the whole course can skip lessons you already know." : {
+      "comment" : "A lesson end's offer to take the quick test of what the learner knows",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kurzer Test für den ganzen Kurs kann Lektionen überspringen, die du schon kennst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una prueba rápida de todo el curso puede saltarse las lecciones que ya conoces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un test rapide sur tout le cours peut te faire sauter les leçons que tu connais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un test rapido su tutto il corso può saltare le lezioni che già conosci."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コース全体の簡単なテストで、すでに知っているレッスンをスキップできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코스 전체를 빠르게 테스트하면 이미 아는 레슨을 건너뛸 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybki test całego kursu może pominąć lekcje, które już znasz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um teste rápido do curso todo pode pular aulas que você já conhece."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm kursta yapacağın kısa bir test, zaten bildiğin dersleri atlayabilir."
           }
         }
       }
@@ -7605,6 +7723,64 @@
         }
       }
     },
+    "Language level test" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprach-Einstufungstest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba de nivel de idioma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test de niveau de langue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test di livello linguistico"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語学レベル診断テスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어 레벨 테스트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test poziomu językowego"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste de nível do idioma"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil seviye tespit testi"
+          }
+        }
+      }
+    },
     "Last cut-off" : {
       "comment" : "Row with the last published cut-off score",
       "localizations" : {
@@ -7962,6 +8138,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav gününe kadar dersler ve alıştırmalar"
+          }
+        }
+      }
+    },
+    "Let's start with your lessons" : {
+      "comment" : "Title when no test could be made for a goal; nothing is wrong",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fangen wir mit deinen Lektionen an"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empecemos por tus lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commençons par tes leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniziamo dalle tue lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンから始めましょう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨부터 시작해요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznijmy od twoich lekcji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos começar com suas aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerinle başlayalım"
           }
         }
       }
@@ -24269,16 +24504,6 @@
           }
         }
       }
-    },
-    "%@ level test" : {
-      "comment" : "The test that finds a learner's level in a language, such as \"English level test\". {language} is a language name as in a sentence, like \"English\"."
-    },
-    "A quick test of the whole course can skip lessons you already know." : {
-      "comment" : "A lesson end's offer to take the quick test of what the learner knows"
-    },
-    "Language level test" : {},
-    "Let's start with your lessons" : {
-      "comment" : "Title when no test could be made for a goal; nothing is wrong"
     }
   },
   "version" : "1.0"

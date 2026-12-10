@@ -1995,6 +1995,7 @@ msgctxt "y1Qr81"
 msgid "Level"
 msgstr "レベル"
 
+#. [certificate-fact] A certificate's fact: the day the learner finished the course or level.
 #: src/certificates/certificate-details.tsx
 msgctxt "95stPq"
 msgid "Completed"
@@ -4747,7 +4748,7 @@ msgstr "事実関係を確認しています…"
 #: src/generation/use-generation-copy.ts
 msgctxt "96HnMF"
 msgid "Writing questions for your test"
-msgstr ""
+msgstr "テストの問題を作成中"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
@@ -5021,7 +5022,7 @@ msgstr "その他"
 #: src/lessons/lessons-screen.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
-msgstr ""
+msgstr "レッスン一覧"
 
 #. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
@@ -6598,12 +6599,12 @@ msgstr "答えに合わせて、レッスンが調整されていきます。"
 #: src/language/level-test/use-level-test-name.ts
 msgctxt "cOFsvz"
 msgid "{language} level test"
-msgstr ""
+msgstr "{language}のレベル診断テスト"
 
 #: src/language/level-test/use-level-test-name.ts
 msgctxt "2n6ZiC"
 msgid "Language level test"
-msgstr ""
+msgstr "語学レベル診断テスト"
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -6736,12 +6737,12 @@ msgstr "ライティングのレベルが{level}に上がりました"
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
 msgid "up since you started"
-msgstr ""
+msgstr "開始時より上がっています"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "-OMMIa"
 msgid "down since you started"
-msgstr ""
+msgstr "開始時より下がっています"
 
 #. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
@@ -6973,13 +6974,13 @@ msgstr "もう読める"
 #: src/lessons/lessons-screen.tsx
 msgctxt "lessonsCompletedTab"
 msgid "Completed"
-msgstr ""
+msgstr "完了済み"
 
 #. [lessons-tab] A tab's name on Your lessons: the lessons the learner saved.
 #: src/lessons/lessons-screen.tsx
 msgctxt "lessonsSavedTab"
 msgid "Saved"
-msgstr ""
+msgstr "保存済み"
 
 #: src/listening/listening-player.tsx
 msgctxt "jKT4no"
@@ -9576,7 +9577,7 @@ msgstr "公式資料を読み込んでいます"
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "XoyADp"
 msgid "Let's start with your lessons"
-msgstr ""
+msgstr "レッスンから始めましょう"
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -11427,7 +11428,7 @@ msgstr "{count, plural, other {選択肢を#個選んでください。}}"
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"
 msgid "Lessons on what you already know come off your plan. No feedback until the end."
-msgstr ""
+msgstr "すでに知っている内容のレッスンは、学習計画から外れます。フィードバックは最後にまとめて届きます。"
 
 #: src/questions/test-out-aside.tsx
 msgctxt "LzwC46"
@@ -11435,9 +11436,9 @@ msgid "What a pass skips"
 msgstr "合格するとスキップできる内容"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "IQaNGj"
-msgid "A few questions on {topic}. Do well, and your plan skips what you already know."
-msgstr ""
+msgctxt "njfY_F"
+msgid "Questions on {topic}. Your plan skips what you already know."
+msgstr "{topic}についての問題です。学習計画では、すでに知っている内容をスキップします。"
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11446,14 +11447,14 @@ msgid "Start the test"
 msgstr "テストを始める"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "y8mWpf"
-msgid "We're writing a few questions for your test. It opens here when they're ready."
-msgstr ""
+msgctxt "3WqhRV"
+msgid "We're writing the questions for your test. It opens here when they're ready."
+msgstr "テストの問題を作成しています。準備ができると、ここに表示されます。"
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"
 msgid "These lessons stay in your plan, and your answers help them start in the right place."
-msgstr ""
+msgstr "これらのレッスンは学習計画に残り、答えに応じて適切なところから始められます。"
 
 #. The learner passed this test. "It" is what the test covered: a chapter or a level.
 #: src/questions/test-out-run.tsx
@@ -11748,7 +11749,7 @@ msgstr "すでに知っていれば、短いテストで{level}をスキップ�
 #: src/session/level-check-offer.tsx
 msgctxt "xnA9Dx"
 msgid "A quick test of the whole course can skip lessons you already know."
-msgstr ""
+msgstr "コース全体の簡単なテストで、すでに知っているレッスンをスキップできます。"
 
 #: src/session/moment-header.tsx
 msgctxt "uPG65F"

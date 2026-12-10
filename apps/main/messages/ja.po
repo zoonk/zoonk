@@ -179,7 +179,7 @@ msgstr "新しい目標"
 #: src/app/[lang]/(app)/(learn)/lessons/page.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
-msgstr ""
+msgstr "レッスン一覧"
 
 #. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
@@ -855,7 +855,7 @@ msgstr "試験の各分野とその準備状況、模試を確認できます。
 #: src/app/[lang]/(app)/(learn)/lessons/page.tsx
 msgctxt "6i9xFK"
 msgid "The lessons you finish and save, ready to do again anytime."
-msgstr ""
+msgstr "完了して保存したレッスンは、いつでももう一度学べます。"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 msgctxt "JKdNG-"
@@ -996,7 +996,7 @@ msgstr "いくつかの問題に答えるだけで、重点的に学ぶ分野が
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
 msgctxt "2n6ZiC"
 msgid "Language level test"
-msgstr ""
+msgstr "語学レベル診断テスト"
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
 msgctxt "Ye4GUJ"
@@ -2530,10 +2530,11 @@ msgctxt "UhkSyx"
 msgid "Terms of Use"
 msgstr "利用規約"
 
+#. [step-kind] A test-out page's title in the browser.
 #: src/app/[lang]/test-out/[testOutId]/page.tsx
-msgctxt "xu6eM8"
+msgctxt "stepKinds.xu6eM8"
 msgid "Test"
-msgstr ""
+msgstr "テスト"
 
 #: src/app/[lang]/test-out/[testOutId]/page.tsx
 #: src/components/catalog/chapter-strip.tsx
@@ -2541,10 +2542,11 @@ msgctxt "KGN7UU"
 msgid "This chapter"
 msgstr "この章"
 
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
 #: src/app/[lang]/test-out/[testOutId]/page.tsx
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
-msgstr ""
+msgstr "{language} {level}"
 
 #: src/app/[lang]/usage-data-notice.tsx
 msgctxt "publicFrame.zNLs8L"
@@ -4888,7 +4890,7 @@ msgstr "正解したかどうかがいつもわかりません。"
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.d2c9Wo"
 msgid "Your plan gives you about three lessons at a time."
-msgstr ""
+msgstr "学習計画では、一度に3レッスンほど取り組めます。"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.I56vjT"
@@ -4928,7 +4930,7 @@ msgstr "レッスンは数分で終わり、どの画面にも取り組む内容
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.Sgh35E"
 msgid "A few minutes."
-msgstr ""
+msgstr "数分。"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.ONIzu8"
@@ -5222,7 +5224,7 @@ msgstr "学習計画：自分のペースでレッスンを少しずつ | Zoonk"
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.IlfBlF"
 msgid "Open Zoonk and your next lessons are there."
-msgstr ""
+msgstr "Zoonkを開くと、次のレッスンが表示されます。"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.6Q1Odj"
@@ -6153,7 +6155,7 @@ msgstr "章の確認テスト"
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.2n6ZiC"
 msgid "Language level test"
-msgstr ""
+msgstr "語学レベル診断テスト"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.p3xJ23"
@@ -7009,7 +7011,7 @@ msgctxt "oDI_Rp"
 msgid "and {count} more"
 msgstr "ほか{count}項目"
 
-#. A certificate's fact: the day the learner finished the course or level.
+#. [certificate-fact] A certificate's fact: the day the learner finished the course or level.
 #: src/lib/certificates/certificate-study-view.ts
 msgctxt "95stPq"
 msgid "Completed"

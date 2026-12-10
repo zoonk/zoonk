@@ -10158,6 +10158,65 @@
         }
       }
     },
+    "Questions on %@. Your plan skips what you already know." : {
+      "comment" : "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen zu %@. Dein Plan überspringt, was du schon kennst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntas sobre %@. Tu plan se salta lo que ya sabes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questions sur %@. Ton plan saute ce que tu connais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domande su %@. Il tuo piano salta ciò che già conosci."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@についての問題です。学習計画では、すでに知っている内容をスキップします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 문제예요. 이미 아는 내용은 계획에서 건너뛰어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pytania z: %@. Twój plan pomija to, co już znasz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questões sobre %@. Seu plano pula o que você já sabe."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konusundaki sorular. Planında zaten bildiğin konular atlanır."
+          }
+        }
+      }
+    },
     "Questions on recordings, played as in the exam." : {
       "comment" : "What a listening Trickster duel asks, before its count is known.",
       "localizations" : {
@@ -11605,6 +11664,65 @@
         }
       }
     },
+    "Skip what you already know" : {
+      "comment" : "Over a test-out's first question: what the test is for",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen, was du schon weißt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sáltate lo que ya sabes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saute ce que tu connais déjà"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta ciò che sai già"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでに知っている内容をスキップする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 아는 내용 건너뛰기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń to, co już znasz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pule o que você já sabe"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten bildiklerini atla"
+          }
+        }
+      }
+    },
     "Start" : {
       "comment" : "[start-button] Starts a challenge.",
       "localizations" : {
@@ -11955,6 +12073,65 @@
         }
       }
     },
+    "Test" : {
+      "comment" : "[step-kind] Names a test-out's screen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테스트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test"
+          }
+        }
+      }
+    },
     "Test: %@" : {
       "localizations" : {
         "de" : {
@@ -12244,6 +12421,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Önce kavramı öğren, sonra uygula."
+          }
+        }
+      }
+    },
+    "The lesson is back in your plan." : {
+      "comment" : "After undoing a test-out's skip of one lesson.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lektion ist wieder in deinem Plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lección volvió a tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La leçon est de retour dans ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lezione è tornata nel tuo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンが学習計画に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨이 계획에 다시 포함됐어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcja wróciła do twojego planu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A aula voltou para o seu plano."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ders planına geri döndü."
           }
         }
       }
@@ -12772,6 +13008,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Burada bir tuzak var. Cevaplamadan önce onu bul."
+          }
+        }
+      }
+    },
+    "These lessons stay in your plan, and your answers help them start in the right place." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Lektionen bleiben in deinem Plan. Deine Antworten helfen, den richtigen Einstiegspunkt zu finden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas lecciones se quedan en tu plan y tus respuestas ayudan a empezar por el lugar adecuado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces leçons restent dans ton plan, et tes réponses nous aident à commencer au bon endroit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste lezioni restano nel tuo piano e le tue risposte aiutano a iniziare dal punto giusto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらのレッスンは学習計画に残り、答えに応じて適切なところから始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 레슨은 계획에 그대로 있고, 답변을 바탕으로 알맞은 곳부터 시작해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te lekcje zostaną w planie, a twoje odpowiedzi pomogą zacząć je od odpowiedniego miejsca."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essas aulas continuam no seu plano, e suas respostas ajudam a começar no ponto certo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dersler planında kalır. Cevapların, derslerin doğru yerden başlamasına yardımcı olur."
           }
         }
       }
@@ -14003,6 +14297,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrarlayan bir hata fark ettik"
+          }
+        }
+      }
+    },
+    "We're writing the questions for your test. It opens here when they're ready." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen die Fragen für deinen Test. Sobald sie fertig sind, kannst du ihn hier starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estamos preparando las preguntas de tu prueba. Se abrirá aquí cuando estén listas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous préparons les questions de ton test. Il s’ouvrira ici dès qu’elles seront prêtes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stiamo preparando le domande per il test. Si aprirà qui quando saranno pronte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テストの問題を作成しています。準備ができると、ここに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테스트 문제를 만들고 있어요. 준비되면 여기에 표시돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowujemy pytania do testu. Test otworzy się tutaj, gdy będą gotowe."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estamos preparando as questões do seu teste. Ele vai abrir aqui quando estiver pronto."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testin için soruları hazırlıyoruz. Hazır olduklarında burada açılacak."
           }
         }
       }
@@ -15588,21 +15940,7 @@
           }
         }
       }
-    },
-    "A few questions on %@. Do well, and your plan skips what you already know." : {
-      "comment" : "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
-    },
-    "Skip what you already know" : {
-      "comment" : "Over a test-out's first question: what the test is for"
-    },
-    "Test" : {
-      "comment" : "Names a test-out's screen"
-    },
-    "The lesson is back in your plan." : {
-      "comment" : "After undoing a test-out's skip of one lesson."
-    },
-    "These lessons stay in your plan, and your answers help them start in the right place." : {},
-    "We're writing a few questions for your test. It opens here when they're ready." : {}
+    }
   },
   "version" : "1.0"
 }

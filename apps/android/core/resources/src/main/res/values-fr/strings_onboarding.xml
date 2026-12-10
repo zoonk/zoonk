@@ -145,7 +145,7 @@
   "onboarding_placement_dont_know": "8c848bfbb1acf9bfdc9e0977aa88bd195396febe4ad5da17972bc2ba4672922d",
   "onboarding_placement_ready": "e866adb992b37db720d6beec66b1a024fd2b5e9c5fd2e29b89bd205e87996d0e",
   "onboarding_placement_stop": "827afd6644b168eead0a6d2d658a9f1f20bba442a632d85c4d819fb10e09ac5f",
-  "onboarding_placement_unavailable_title": "44f46f3b3215c37f9a71ef85387a43273db48c7cd0ac3c4c83a9244ecd63a7f6",
+  "onboarding_placement_unavailable_title": "f030a218afbb22b0b7866943a61ce6691aa28ed7b6ef71c4d4cf48d7a5456d9b",
   "onboarding_placement_waiting_material": "4d7cb5d1c9478c17ef0d25eecb96ef8364b80a9b79a5c4303e0f8d600facc5ec",
   "onboarding_placement_waiting_time": "abd23a4476c9ac8ed814d2eac43e334dfa95c065b27f4b8751e57bd0c5dd6a42",
   "onboarding_plan_answers_saved": "ff350bfc6d62fef652b807614e17a114fd87bb4548fbef520ac55c91228e4da7",
@@ -526,7 +526,7 @@
     <string name="onboarding_placement_confirm">Confirmer</string>
     <string name="onboarding_placement_stop">Arrêter et utiliser mes réponses</string>
     <string name="onboarding_placement_answer_failed">Ça n’a pas marché. Tes réponses sont conservées.</string>
-    <string name="onboarding_placement_unavailable_title">On verra ce que tu sais pendant tes premiers jours</string>
+    <string name="onboarding_placement_unavailable_title">Commençons par tes leçons</string>
     <string name="onboarding_language_test_use_app_in">Utiliser l’app en %1$s</string>
     <!-- Button on a listening question, after the learner played the message: they heard it and didn't understand it. -->
     <string name="onboarding_language_test_did_not_understand">Je n’ai pas compris</string>

@@ -1995,6 +1995,7 @@ msgctxt "y1Qr81"
 msgid "Level"
 msgstr "Level"
 
+#. [certificate-fact] A certificate's fact: the day the learner finished the course or level.
 #: src/certificates/certificate-details.tsx
 msgctxt "95stPq"
 msgid "Completed"
@@ -11435,9 +11436,9 @@ msgid "What a pass skips"
 msgstr "What a pass skips"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "IQaNGj"
-msgid "A few questions on {topic}. Do well, and your plan skips what you already know."
-msgstr "A few questions on {topic}. Do well, and your plan skips what you already know."
+msgctxt "njfY_F"
+msgid "Questions on {topic}. Your plan skips what you already know."
+msgstr "Questions on {topic}. Your plan skips what you already know."
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11446,9 +11447,9 @@ msgid "Start the test"
 msgstr "Start the test"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "y8mWpf"
-msgid "We're writing a few questions for your test. It opens here when they're ready."
-msgstr "We're writing a few questions for your test. It opens here when they're ready."
+msgctxt "3WqhRV"
+msgid "We're writing the questions for your test. It opens here when they're ready."
+msgstr "We're writing the questions for your test. It opens here when they're ready."
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"

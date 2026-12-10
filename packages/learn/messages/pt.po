@@ -1995,6 +1995,7 @@ msgctxt "y1Qr81"
 msgid "Level"
 msgstr "Nível"
 
+#. [certificate-fact] A certificate's fact: the day the learner finished the course or level.
 #: src/certificates/certificate-details.tsx
 msgctxt "95stPq"
 msgid "Completed"
@@ -4747,7 +4748,7 @@ msgstr "Conferindo os fatos…"
 #: src/generation/use-generation-copy.ts
 msgctxt "96HnMF"
 msgid "Writing questions for your test"
-msgstr ""
+msgstr "Preparando as questões do seu teste"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
@@ -5021,7 +5022,7 @@ msgstr "Mais"
 #: src/lessons/lessons-screen.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
-msgstr ""
+msgstr "Suas aulas"
 
 #. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
@@ -6598,12 +6599,12 @@ msgstr "Suas aulas vão se ajustando conforme você responde."
 #: src/language/level-test/use-level-test-name.ts
 msgctxt "cOFsvz"
 msgid "{language} level test"
-msgstr ""
+msgstr "Teste de nível de {language}"
 
 #: src/language/level-test/use-level-test-name.ts
 msgctxt "2n6ZiC"
 msgid "Language level test"
-msgstr ""
+msgstr "Teste de nível do idioma"
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -6736,12 +6737,12 @@ msgstr "Escrita subiu para {level}"
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "p8_2vf"
 msgid "up since you started"
-msgstr ""
+msgstr "subiu desde que você começou"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "-OMMIa"
 msgid "down since you started"
-msgstr ""
+msgstr "caiu desde que você começou"
 
 #. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
@@ -6973,13 +6974,13 @@ msgstr "Já consigo ler"
 #: src/lessons/lessons-screen.tsx
 msgctxt "lessonsCompletedTab"
 msgid "Completed"
-msgstr ""
+msgstr "Concluídas"
 
 #. [lessons-tab] A tab's name on Your lessons: the lessons the learner saved.
 #: src/lessons/lessons-screen.tsx
 msgctxt "lessonsSavedTab"
 msgid "Saved"
-msgstr ""
+msgstr "Salvas"
 
 #: src/listening/listening-player.tsx
 msgctxt "jKT4no"
@@ -9576,7 +9577,7 @@ msgstr "Lendo os documentos oficiais"
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "XoyADp"
 msgid "Let's start with your lessons"
-msgstr ""
+msgstr "Vamos começar com suas aulas"
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -11427,7 +11428,7 @@ msgstr "{count, plural, one {Escolha # alternativa.} other {Escolha # alternativ
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"
 msgid "Lessons on what you already know come off your plan. No feedback until the end."
-msgstr ""
+msgstr "Aulas sobre o que você já sabe saem do seu plano. Sem feedback até o fim."
 
 #: src/questions/test-out-aside.tsx
 msgctxt "LzwC46"
@@ -11435,9 +11436,9 @@ msgid "What a pass skips"
 msgstr "O que você pula ao passar"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "IQaNGj"
-msgid "A few questions on {topic}. Do well, and your plan skips what you already know."
-msgstr ""
+msgctxt "njfY_F"
+msgid "Questions on {topic}. Your plan skips what you already know."
+msgstr "Questões sobre {topic}. Seu plano pula o que você já sabe."
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11446,14 +11447,14 @@ msgid "Start the test"
 msgstr "Começar o teste"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "y8mWpf"
-msgid "We're writing a few questions for your test. It opens here when they're ready."
-msgstr ""
+msgctxt "3WqhRV"
+msgid "We're writing the questions for your test. It opens here when they're ready."
+msgstr "Estamos preparando as questões do seu teste. Ele vai abrir aqui quando estiver pronto."
 
 #: src/questions/test-out-run.tsx
 msgctxt "7mpxE_"
 msgid "These lessons stay in your plan, and your answers help them start in the right place."
-msgstr ""
+msgstr "Essas aulas continuam no seu plano, e suas respostas ajudam a começar no ponto certo."
 
 #. The learner passed this test. "It" is what the test covered: a chapter or a level.
 #: src/questions/test-out-run.tsx
@@ -11748,7 +11749,7 @@ msgstr "Um teste rápido pode pular {level} se você já souber esse conteúdo."
 #: src/session/level-check-offer.tsx
 msgctxt "xnA9Dx"
 msgid "A quick test of the whole course can skip lessons you already know."
-msgstr ""
+msgstr "Um teste rápido do curso todo pode pular aulas que você já conhece."
 
 #: src/session/moment-header.tsx
 msgctxt "uPG65F"

@@ -2530,8 +2530,9 @@ msgctxt "UhkSyx"
 msgid "Terms of Use"
 msgstr "Terms of Use"
 
+#. [step-kind] A test-out page's title in the browser.
 #: src/app/[lang]/test-out/[testOutId]/page.tsx
-msgctxt "xu6eM8"
+msgctxt "stepKinds.xu6eM8"
 msgid "Test"
 msgstr "Test"
 
@@ -2541,6 +2542,7 @@ msgctxt "KGN7UU"
 msgid "This chapter"
 msgstr "This chapter"
 
+#. [joined-parts] A language and a CEFR level, such as "Spanish B2": what a level's test covers.
 #: src/app/[lang]/test-out/[testOutId]/page.tsx
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
@@ -7009,7 +7011,7 @@ msgctxt "oDI_Rp"
 msgid "and {count} more"
 msgstr "and {count} more"
 
-#. A certificate's fact: the day the learner finished the course or level.
+#. [certificate-fact] A certificate's fact: the day the learner finished the course or level.
 #: src/lib/certificates/certificate-study-view.ts
 msgctxt "95stPq"
 msgid "Completed"

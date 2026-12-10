@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "placementtest_about": "2537a58356f43ff269ad32e19a45cb447e49c13bcf622b8b36f1b69960c7b35e",
+  "placementtest_any_language_level_title": "33487340bdadce369481ea00c278aed3df13464be0c5a38ba75726b85741de1d",
   "placementtest_choose_description": "326ac519773dedfcd53eb085a49c18a1d5f7e125d83f1fabfd6024b1ded9124e",
   "placementtest_done": "345e9b8bb499382a12c8b3339547b5134ab50681a1d8431b7f9647c319728ed4",
   "placementtest_finish_later": "aeb220280d117ad5f6fb6e19a94f5263cc4737a87401d3b8a39752d10677fbba",
@@ -9,13 +10,14 @@
   "placementtest_keeps_adjusting": "e584a031736dddc3cacbadf3bc013cc4a79cecee71944448e0eed5be52f1d3a4",
   "placementtest_known_one": "0c89af28ca5ab398382c8be8cf4d833fa1f68904d0ceb1b6227c65487c786ed1",
   "placementtest_known_other": "59ab3b474f38e6f0f9c30b403b3dadcd7948da8664c9d50bb74a59b741f5c073",
+  "placementtest_language_level_title": "dd630b5b24e7391eefc08ff4022a9da063fdf10ce07a3f825ecd872e8b6b6c10",
   "placementtest_lessons_skipped": "08c5ee7e856652695e34e8da537227a9e48ccf94917ca20cf83c359f8cd72494",
   "placementtest_listening_range": "b3d49f32655878f9cadf0a0c912dcc9a80f868bc561df30b2781f6cb97770674",
   "placementtest_no_lessons_skipped": "d7a3ff8f972afd0923c9757763ebf15e70fce9aea8330a9443b04d2ba6c8e529",
   "placementtest_not_now": "7154f6e2bd51b2f70a9f2c6ddf9c15ee21a1320fb01c90b98b05dc66a20664ed",
   "placementtest_not_tested": "ed6201182f8bf05b94c413c8cf162062b8664fe4e6ffd78746a526c1095bad94",
   "placementtest_offer_level": "10b0b7b7fe69cf3536f8d4536ec897153aa3cdfe20de9970b23f8260b9d51ade",
-  "placementtest_offer_quick": "f32b817b9c79e19f437b9744336e6a220419cc8251cbdc2911ef758dc284561c",
+  "placementtest_offer_quick": "acd2cc314cf05f196155af4c5460a576ef4ec1231cf369a19e12b244868bde61",
   "placementtest_offer_title": "5b83715559c9f79653534c63ec7861f2e56d547826b3cbc87eda5ec8c527749b",
   "placementtest_reading_range": "46926aa07af8f417594bb0c32737e9fb24e9e9f93c208077e6b8b3bdca3ae489",
   "placementtest_retake_tomorrow": "e9243b5a572d038d48d3358c3e80d20cee8aec8a06d4827337f4913c2b493ec5",
@@ -37,6 +39,9 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">知っていることをテストする</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
+    <string name="placementtest_language_level_title">%1$sのレベル診断テスト</string>
+    <string name="placementtest_any_language_level_title">語学レベル診断テスト</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">スキップしたレッスンはありません</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -68,7 +73,7 @@
     <string name="placementtest_your_level">%1$sのレベル</string>
     <string name="placementtest_keeps_adjusting">答えに合わせて、レッスンが調整されていきます。</string>
     <string name="placementtest_offer_title">簡単そうですね</string>
-    <string name="placementtest_offer_quick">すでに知っているレッスンを、簡単なテストでスキップできます。</string>
+    <string name="placementtest_offer_quick">コース全体の簡単なテストで、すでに知っているレッスンをスキップできます。</string>
     <string name="placementtest_offer_level">すでに知っていれば、短いテストで%1$sをスキップできます。</string>
     <string name="placementtest_where_to_start">どこから始めますか？</string>
     <string name="placementtest_first_lesson">最初のレッスン</string>
@@ -87,5 +92,4 @@
     <string name="placementtest_you_start_here">ここからスタート</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">レベル診断テストを受け直す</string>
-    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

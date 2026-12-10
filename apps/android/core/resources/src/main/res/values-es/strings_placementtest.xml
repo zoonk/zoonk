@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "placementtest_about": "809408a7cbe298b2c629478cac4564e5e56792cb8f123df8d792478348834ffb",
+  "placementtest_any_language_level_title": "4a10792c913aa599c645547184345e7396dde4d13860269e58545d3c4df1c451",
   "placementtest_choose_description": "4163b1c4efc75abff2df7c6b7f25b155a9c9e864aecefe7e76f16415c0cdfd5d",
   "placementtest_done": "7fdbf5462432e9e4424b189dab5ec6a67c54a7e83b24d42daabc048aa32b9959",
   "placementtest_finish_later": "a4202289af4c87dece4e694941bf7f0197d893ba6069dafdce27b011fb400d9b",
@@ -9,13 +10,14 @@
   "placementtest_keeps_adjusting": "71735709dd78671949aeeffdddae77126992ee37a298f1591471c8b94b7d4821",
   "placementtest_known_one": "863ff9a65e88e904636548aa4b3bab035602a714f8ab7d877cc5165f9020fd6e",
   "placementtest_known_other": "74380d7de78ed676b16e44b38e285410c6487b047d78fce386065139e7167db4",
+  "placementtest_language_level_title": "3afbefc97dbf159679c968f510f235651ac1671835ad850db506b7f98d459ff4",
   "placementtest_lessons_skipped": "c078e301a4cb3eadccd0b3dfd2959fea48d7adb2ba09660e6779e43bc46fa04d",
   "placementtest_listening_range": "8976ddb8fb34c3406bdd6cd3d6b71a94eb13edba6c505ce25c0a8fb562385c7f",
   "placementtest_no_lessons_skipped": "bbe79c435f90e5a3e9ff27fe78b5be035482660b17df3e287747d34f913a917d",
   "placementtest_not_now": "6b12849a10edd991bd418c82d98ef30572e35ee0b0bea1c3447b10c8984421ca",
   "placementtest_not_tested": "dedbdaac50436ede55ad4b45611b159b1d95395ea3814557351b6cba48d72790",
   "placementtest_offer_level": "93ff6a7ba3da0300e26fd2b1528900b3cbf0e4859f08d2e5369dd6f71960aa43",
-  "placementtest_offer_quick": "cf6e356c818c41e60432825d56cc429072c708f9989f11b9d1fd7aa13121fe26",
+  "placementtest_offer_quick": "182ed7d305300041164eeaab3357494c6f9213f87c4c491dce782f9b09f83d8f",
   "placementtest_offer_title": "3ddd227a20142cb058c9c36ed5620578b8777f0d3ea1bded7996a0d86c293d32",
   "placementtest_reading_range": "532f8f6348068b4cacf7472fc3c2f041ff56b12e3d4e128b33b56ce50af178fc",
   "placementtest_retake_tomorrow": "9698f5c51951db7b0770278027600d8838bb48441c191f485f9c547487ec140f",
@@ -37,6 +39,9 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Comprobar lo que sabes</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
+    <string name="placementtest_language_level_title">Prueba de nivel de %1$s</string>
+    <string name="placementtest_any_language_level_title">Prueba de nivel de idioma</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">No se saltaron lecciones</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -70,7 +75,7 @@
     <string name="placementtest_your_level">Tu nivel de %1$s</string>
     <string name="placementtest_keeps_adjusting">Tus lecciones se ajustan a medida que respondes.</string>
     <string name="placementtest_offer_title">Esto parece fácil para ti</string>
-    <string name="placementtest_offer_quick">Una prueba rápida puede saltar las lecciones que ya conoces.</string>
+    <string name="placementtest_offer_quick">Una prueba rápida de todo el curso puede saltarse las lecciones que ya conoces.</string>
     <string name="placementtest_offer_level">Una prueba corta puede saltar %1$s si ya lo sabes.</string>
     <string name="placementtest_where_to_start">¿Dónde te gustaría empezar?</string>
     <string name="placementtest_first_lesson">Primera lección</string>
@@ -91,5 +96,4 @@
     <string name="placementtest_you_start_here">Empiezas aquí</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Volver a hacer la prueba</string>
-    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

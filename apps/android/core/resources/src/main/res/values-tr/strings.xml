@@ -54,6 +54,7 @@
   "navigation_back": "e38116a47026b664007414dac152ba7f61de9cfe97035f6a5d374e57d910fc3c",
   "navigation_buddy": "48aa10c09f3ddc7f0747d2d2a02651f38e344cc267b1621eae29fa92ad5b9d17",
   "navigation_exam": "4905dcc49fde767dac484ad3c7bde5e9d1c0f7eac9e32c05888729f7949299c8",
+  "navigation_lessons": "ed63d0497aa02a08a36d4e02d20091002f9e6b2de52589d696dc2c92762c757a",
   "navigation_mind_maps": "e4844f2b2b3bade305fd95c3cdd2638d3d66964f39aa199f215bbb30d393429d",
   "navigation_mistakes": "5a73fbd5fb16fd8e67067e20d8ab90721659a22811b07bfe5427ff6635af91ee",
   "navigation_mock_exam": "74214a4486786faaa8df94b1b79746946f0c332e77b7b50b0bb5041bbcf3afde",
@@ -92,6 +93,8 @@
     <string name="navigation_buddy">Arkadaş</string>
     <string name="navigation_study">Çalışma</string>
     <string name="navigation_mistakes">Yanlış defteri</string>
+    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
+    <string name="navigation_lessons">Derslerin</string>
     <string name="navigation_mock_exam">Deneme sınavı</string>
     <string name="navigation_exam">Sınavın</string>
     <string name="navigation_speaking">Konuşma</string>
@@ -203,5 +206,4 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">Karakter kalmadı</string>
-    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
 </resources>

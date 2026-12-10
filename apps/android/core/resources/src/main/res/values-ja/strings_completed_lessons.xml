@@ -4,16 +4,20 @@
   "completed_lessons_all": "c9e208020ad9766cd3b3d50c0d59e9f19d65a236471afa8fb04576548b05312c",
   "completed_lessons_empty_description": "6bab0d652f831b1d06e76cc47f23b5092c4ae9030e2d7feef3cbd060fe98e9f3",
   "completed_lessons_load_more_failed": "def371152f50f5752f5e125a441952771c9c545dc5e5b179671196317b6f7e78",
-  "completed_lessons_loading_more": "a82bd016f5046d7702d6b802cfca9718f2706d5eb06a68bfa7689f2905f10809"
+  "completed_lessons_loading_more": "a82bd016f5046d7702d6b802cfca9718f2706d5eb06a68bfa7689f2905f10809",
+  "lessons_tab_completed": "3d42068001610a357edb4e8101fab2edc88626123fa4035a4bd774cf53e00a54",
+  "lessons_tab_saved": "9a5bb5d19ef6a45a1ee9d0720af35d8d2f10e128d0e454d015776929423ee465"
 }
 -->
 <resources>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
+    <string name="lessons_tab_completed">完了済み</string>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
+    <string name="lessons_tab_saved">保存済み</string>
     <!-- [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">すべて</string>
     <string name="completed_lessons_empty_description">完了したレッスンがここに表示され、いつでももう一度取り組めます。</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->
     <string name="completed_lessons_loading_more">レッスンを追加で読み込んでいます…</string>
     <string name="completed_lessons_load_more_failed">読み込めませんでした。もう一度試してください。</string>
-    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
-    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
 </resources>

@@ -54,6 +54,7 @@
   "navigation_back": "afa907f7f0a6a5cdca735e48e8ec9a6199bb04e2989a6c03dbcce0166e9b8ba4",
   "navigation_buddy": "035e2df5708432149f9d749da130efb0a897b579d0c33c8e0b774284680bb6e0",
   "navigation_exam": "8dd9ee40896da2e847bfb87fb072ed4a2d73b80cb5dbca50e073bd72bf3319a6",
+  "navigation_lessons": "d7657c268814e1b2012b9f3e0e7335a24171d1df68d741b21171bd29fd49fc72",
   "navigation_mind_maps": "324a68241b7d169e35fee3ff4af6f72dd461b60b3ce7b48ded59135e7fcfb3bc",
   "navigation_mistakes": "33c940f405b0aebe8ee852196c4570afd5188f05a1fd3d5b02864bcc9a6440a3",
   "navigation_mock_exam": "98b72c709d3c6873e3a292ed4e01a9470b9d20f229d3d9596eac4b35d2a131a6",
@@ -92,6 +93,8 @@
     <string name="navigation_buddy">Compa</string>
     <string name="navigation_study">Estudio</string>
     <string name="navigation_mistakes">Cuaderno de errores</string>
+    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
+    <string name="navigation_lessons">Tus lecciones</string>
     <string name="navigation_mock_exam">Simulacro de examen</string>
     <string name="navigation_exam">Tu examen</string>
     <string name="navigation_speaking">Expresión oral</string>
@@ -205,5 +208,4 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">No quedan caracteres</string>
-    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
 </resources>

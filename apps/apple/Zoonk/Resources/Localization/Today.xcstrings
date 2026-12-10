@@ -6399,6 +6399,65 @@
         }
       }
     },
+    "Your lessons" : {
+      "comment" : "Opens the page of the lessons the learner finished or saved",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Lektionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスン一覧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 레슨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerin"
+          }
+        }
+      }
+    },
     "Your next lessons" : {
       "comment" : "On Today, over the button that makes them ready: the lessons the learner studies next.",
       "localizations" : {
@@ -6575,9 +6634,6 @@
           }
         }
       }
-    },
-    "Your lessons" : {
-      "comment" : "Opens the page of the lessons the learner finished or saved"
     }
   },
   "version" : "1.0"

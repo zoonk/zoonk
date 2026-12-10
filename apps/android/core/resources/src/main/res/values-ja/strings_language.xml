@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "language_alphabet_anytime": "d15c283d7f92204126efa89c27fd3fc65a9e7a304b0a7c7e3a9d9298319cbf3f",
+  "language_alphabet_first_lesson": "0aa284a7a3290bc1f193bd11113d8df00b441e24f6d3d00fccffd1a46dd2b8e0",
   "language_alphabet_skip": "f3675a841de99f72abd1bbe840950506ee7cdef48b5ca0730c4a6742f69fd89d",
   "language_alphabet_skip_failed": "706f7fcf50d08bdb3d3af8a49b4476927934637465181447741bad381524e932",
   "language_can_already": "eef54cdd0bf2d96154ec8312fa66cb206c042818b2b6ae9df63927e0c5eb568f",
@@ -16,10 +18,10 @@
   "language_estimate_writing": "0d5e2f07e78b1501201947315eab35914e80707f28e15f958328172cf4984430",
   "language_estimates_note": "b91513d493ac11758cef7c160ec7125390f146f0f9036efa4a05a462024b3356",
   "language_estimates_rose": "a102dabd7ce0a9dbff9c350fb032c6f82904d89451c6ab78acfc30e1e96d0143",
-  "language_level_down": "65a3c2aa871e9285671f8dd5996871ac1cf971f8a1045773b60fbe16417c42e1",
+  "language_level_down": "918d63dd1a30371c09f4a7bfe72adfd354210b5f3560c889e395540c4eac0a65",
   "language_level_goal": "8e8cb95bce0d853740f18257f8cd9708bbffb1fbda606f8153c5dc263e871002",
   "language_level_toward_goal": "2b1889630e0d8bc11cdf94b5dd17846631490c1d131cbffde6738f006d73aa17",
-  "language_level_up": "710a6ba28bfe2120e0fa030ead3b58940d7d3c97e18b0bbf6ab10857c548c1fa",
+  "language_level_up": "172aadbe05c06009180e1d9f6c1a51509002cd02d988fbfea4e60d9dbd43b287",
   "language_levels_move": "ec7fcfb1f6b41bfb3ea37ae7b03ac2f306f6dfc42225054fb2f88b714111afc9",
   "language_pattern_noticed": "3e640e799841069d1a703ab49638bb607727f4da9daae84c0308dc8358c9485a",
   "language_pattern_typos": "2c7c44675efb74e3a4bbc66f6f475762b75df627fd150d18520fafb48464026e",
@@ -85,9 +87,9 @@
     <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started". -->
     <string name="language_estimate_trend">%1$s、%2$s</string>
     <!-- Read by TalkBack after a skill's level that went up since the learner started. -->
-    <string name="language_level_up">レベル診断テストのときより上がっています</string>
+    <string name="language_level_up">開始時より上がっています</string>
     <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
-    <string name="language_level_down">レベル診断テストのときより下がっています</string>
+    <string name="language_level_down">開始時より下がっています</string>
     <string name="language_levels_move">レベルは練習に応じて変わります。毎週、より正確に実力を表すようになります。</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">推定レベルをもとに練習の難しさを調整します。証明書は、学習計画で終えたレッスンに応じて取得できます。</string>
@@ -113,11 +115,13 @@
     <plurals name="language_say_again">
         <item quantity="other">%d語をもう一度声に出して言う</item>
     </plurals>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <string name="language_alphabet_first_lesson">最初のレッスン</string>
+    <string name="language_alphabet_anytime">いつでも練習</string>
     <string name="language_alphabet_skip">もう読める</string>
     <string name="language_alphabet_skip_failed">保存できませんでした。もう一度お試しください。</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">声に出して言う</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">文字体系</string>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
 </resources>

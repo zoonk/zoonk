@@ -2184,6 +2184,65 @@
         }
       }
     },
+    "The lessons you finish and save, ready to do again anytime." : {
+      "comment" : "What Your lessons shows, under its title until it can open",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeschlossene und gespeicherte Lektionen kannst du jederzeit wiederholen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las lecciones que terminas y guardas, listas para volver a hacerlas cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les leçons que tu termines et enregistres, prêtes à refaire quand tu veux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lezioni che completi e salvi, pronte da rifare quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了して保存したレッスンは、いつでももう一度学べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료하고 저장한 레슨은 언제든 다시 할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcje, które ukończysz i zapiszesz, gotowe do ponownego wykonania w dowolnym momencie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As aulas que você conclui ficam salvas, prontas para fazer de novo quando quiser."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlayıp kaydettiğin dersleri istediğin zaman yeniden çalışabilirsin."
+          }
+        }
+      }
+    },
     "The questions you got wrong, why, and practice until you get them right." : {
       "comment" : "What the mistakes notebook shows, under its title until it can open",
       "localizations" : {
@@ -2951,11 +3010,64 @@
         }
       }
     },
-    "The lessons you finish and save, ready to do again anytime." : {
-      "comment" : "What Your lessons shows, under its title until it can open"
-    },
     "Your lessons" : {
-      "comment" : "Study place listing the lessons the learner finished or saved, to do them again"
+      "comment" : "Study place listing the lessons the learner finished or saved, to do them again",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Lektionen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスン一覧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 레슨"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerin"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
