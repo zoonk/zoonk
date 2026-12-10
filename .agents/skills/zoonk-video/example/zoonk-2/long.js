@@ -57,7 +57,7 @@ __build((Z) => {
   const T = {
     en: {
       build: [195, 756],
-      dontKnow: [96, 680],
+      dontKnow: [84, 756],
       mean: [129, 202],
       check: [195, 756],
       review: [8, 184, 124, 26],
@@ -66,7 +66,7 @@ __build((Z) => {
     },
     pt: {
       build: [195, 756],
-      dontKnow: [88, 680],
+      dontKnow: [75, 756],
       mean: [90, 202],
       check: [195, 756],
       review: [8, 184, 158, 26],
@@ -222,7 +222,7 @@ __build((Z) => {
     K.tapAt(s, T.build[0], T.build[1], a0 + 3.95);
     cam(p, b0, 300, 1.7, 0.55);
     cam(p, b0 + 1.5, 270, 1.9, 0.55);
-    cam(p, b0 + 2.4, 520, 1.9, 0.7);
+    cam(p, b0 + 2.4, 600, 1.9, 0.7);
     K.tapAt(s, T.dontKnow[0], T.dontKnow[1], b0 + 3.15);
     cam(p, c0, 330, 1.9, 0.55);
     cam(p, c0 + 1.3, 430, 2.2, 1.2);
@@ -277,7 +277,7 @@ __build((Z) => {
       { at: d0, el: mist, trans: "push" },
     ]);
     focusIn(p, a0 + 0.15, [330, 1.7]);
-    cam(p, a0 + 2.4, 480, 1.8, 0.55);
+    cam(p, a0 + 2.4, 610, 1.7, 0.55);
     cam(p, b0, 230, 1.85, 0.55);
     Z.sfx("chime", b0 + 2.5);
     cam(p, c0, pt ? 250 : 230, 1.85, 0.55);
