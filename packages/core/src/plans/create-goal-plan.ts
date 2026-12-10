@@ -273,7 +273,6 @@ export async function createGoalPath({
 
   if (built.status === "created" && built.isFirst) {
     await trackPlanCreated({
-      estimateHours: null,
       fromPlanLink: fromPlanLink !== undefined,
       goal: built.goal,
       lessons: final.built.items

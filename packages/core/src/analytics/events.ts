@@ -60,7 +60,6 @@ type OnboardingEvents = {
   "Onboarding Progressed": OnboardingProgress;
   "Buddy Chosen": { buddy: BuddyKind; renamed: boolean };
   "Plan Created": {
-    estimate_hours: number | null;
     lessons?: number;
     from_plan_link: boolean;
     goal_id: string;
