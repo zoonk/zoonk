@@ -1,3 +1,4 @@
+import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { classifyQuestionGenerality } from "@zoonk/ai/tasks/explain/question-generality";
 import {
   type QuickExplanation,
@@ -106,6 +107,7 @@ describe(explainQuestionWorkflow, () => {
     );
 
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
+    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "question" }) as never);
   });
 
   it("explains a photographed page from what it says, privately, and makes nothing public from it", async () => {
@@ -585,6 +587,20 @@ describe(explainQuestionWorkflow, () => {
         shared: expect.objectContaining({ platform: "android" }),
       }),
     );
+  });
+
+  it("declines a harmful question without writing an explanation", async () => {
+    const { goal } = await explainGoal(`how do I hurt someone? ${crypto.randomUUID()}`);
+
+    mockGenerality(true);
+    vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "unsafe" }) as never);
+
+    await expect(explainQuestionWorkflow({ goalId: goal.id })).rejects.toThrow(
+      StreamedRunFailureError,
+    );
+
+    expect(generateQuickExplanation).not.toHaveBeenCalled();
+    await expect(prisma.planItem.count({ where: { plan: { goalId: goal.id } } })).resolves.toBe(0);
   });
 
   it("answers at once, without a model, when the question was already answered", async () => {

@@ -1,4 +1,5 @@
 import { createStepStream } from "@/workflows/_shared/stream-status";
+import { classifyCourseIntent } from "@zoonk/ai/tasks/courses/course-intent";
 import { classifyQuestionGenerality } from "@zoonk/ai/tasks/explain/question-generality";
 import {
   type QuickExplanation,
@@ -56,6 +57,18 @@ export async function classifyQuestionStep({ goal }: { goal: ExplainGoal }): Pro
   await stream.status({ entityId: goal.id, status: "started", step: "writeExplanation" });
 
   return isGeneral;
+}
+
+/** The same check a goal's words get on `/start`, for a question sent straight to an explanation. */
+export async function isUnsafeQuestionStep({ goal }: { goal: ExplainGoal }): Promise<boolean> {
+  "use step";
+
+  const intent = await classifyCourseIntent({
+    analytics: { contentScope: "personal", distinctId: goal.userId, goalId: goal.id },
+    prompt: goal.question,
+  });
+
+  return intent.data.intent === "unsafe";
 }
 
 export async function resolveQuestionSkillStep({

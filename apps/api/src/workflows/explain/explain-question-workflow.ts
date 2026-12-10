@@ -20,6 +20,7 @@ import {
   classifyQuestionStep,
   findExplanationGoFurtherStep,
   findGoFurtherCourseStep,
+  isUnsafeQuestionStep,
   linkExplanationToGoalStep,
   linkGoFurtherCourseStep,
   loadExplainGoalStep,
@@ -171,7 +172,14 @@ async function answerFromMaterial({
   context: Omit<WriteContext, "goal" | "ownerId">;
   goal: WriteContext["goal"];
 }): Promise<Answer> {
-  await waitForMaterialReading({ kind: "sources", sourceIds: goal.sourceIds });
+  const [unsafe] = await Promise.all([
+    isUnsafeQuestionStep({ goal }),
+    waitForMaterialReading({ kind: "sources", sourceIds: goal.sourceIds }),
+  ]);
+
+  if (unsafe) {
+    return { result: { goalId: goal.id, lessonId: null, status: "failed" } };
+  }
 
   const ownerId = goal.userId;
   const skill = await startGroundedExplanationStep({ goal });
@@ -215,7 +223,16 @@ async function answer({
     return answerFromMaterial({ context, goal });
   }
 
-  const ownerId = (await classifyQuestionStep({ goal })) ? null : goal.userId;
+  const [isGeneral, unsafe] = await Promise.all([
+    classifyQuestionStep({ goal }),
+    isUnsafeQuestionStep({ goal }),
+  ]);
+
+  if (unsafe) {
+    return { result: { goalId, lessonId: null, status: "failed" } };
+  }
+
+  const ownerId = isGeneral ? null : goal.userId;
 
   // Written while the identity search runs: discarding a fast model's draft when an earlier
   // explanation is reused costs less than the wait.
