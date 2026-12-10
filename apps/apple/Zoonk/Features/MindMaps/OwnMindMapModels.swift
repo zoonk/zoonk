@@ -17,9 +17,6 @@ struct OwnMindMap: Decodable, Equatable, Identifiable, Sendable {
     case notDrawn
 
     var isOnItsWay: Bool { self == .reading || self == .drawing }
-
-    /// The request ended with no map: its page says why instead of a title.
-    var madeNoMap: Bool { self == .failed || self == .refused || self == .notDrawn }
   }
 
   enum Visibility: String, Sendable {

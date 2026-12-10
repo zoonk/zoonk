@@ -53,10 +53,7 @@ struct OwnMindMapScreen: View {
             value?.image.flatMap { URL(string: $0.url) }, with: images,
             token: session.authenticatedSession?.bearerToken)
         }
-        // A request that made no map says so in its own title, as main's page does.
-        .taskTitle(
-          value.flatMap { $0.status.madeNoMap ? nil : $0.lockedTitle },
-          name: Text(value?.shownTitle ?? ""))
+        .taskTitle(value?.lockedTitle ?? Text(verbatim: ""), name: Text(value?.shownTitle ?? ""))
         .taskClose {
           Button(role: .close) {
             dismiss()
