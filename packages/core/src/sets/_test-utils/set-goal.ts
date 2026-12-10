@@ -175,29 +175,29 @@ export async function finishedSets({
 }) {
   const before = await prisma.goalSet.count({ where: { goalId, kind: "lessons" } });
 
-  for (const index of Array.from({ length: count }, (_, at) => at)) {
-    // One at a time, so the sets keep their order.
-    // oxlint-disable-next-line no-await-in-loop
-    await prisma.goalSet.create({
-      data: {
-        finishedAt: new Date(SET_NOW.getTime() - (count - index) * MS_PER_MINUTE),
-        goalId,
-        number: before + index + 1,
-        openedAt: new Date(SET_NOW.getTime() - (count - index + 1) * MS_PER_MINUTE),
-        phase: 0,
-        stops: {
-          create: [
-            {
-              finishedAt: SET_NOW,
-              key: `lesson:earlier-${before + index + 1}`,
-              kind: "lesson",
-              position: 0,
-              status: skipped ? "skipped" : "done",
-            },
-          ],
+  await Promise.all(
+    Array.from({ length: count }, (_, index) =>
+      prisma.goalSet.create({
+        data: {
+          finishedAt: new Date(SET_NOW.getTime() - (count - index) * MS_PER_MINUTE),
+          goalId,
+          number: before + index + 1,
+          openedAt: new Date(SET_NOW.getTime() - (count - index + 1) * MS_PER_MINUTE),
+          phase: 0,
+          stops: {
+            create: [
+              {
+                finishedAt: SET_NOW,
+                key: `lesson:earlier-${before + index + 1}`,
+                kind: "lesson",
+                position: 0,
+                status: skipped ? "skipped" : "done",
+              },
+            ],
+          },
+          title: "Earlier",
         },
-        title: "Earlier",
-      },
-    });
-  }
+      }),
+    ),
+  );
 }
