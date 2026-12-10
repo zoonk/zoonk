@@ -32,7 +32,7 @@
     "dev:stop": "node scripts/dev/stop.mts",
     "dev:remove-test-learners": "pnpm --filter api remove-test-learners",
     "e2e": "pnpm e2e:api && pnpm e2e:main",
-    "e2e:api": "pnpm --filter @zoonk/db db:setup:e2e && turbo build:e2e --filter api && pnpm --filter api e2e",
+    "e2e:api": "pnpm --filter @zoonk/db db:setup:e2e && turbo build:e2e --cache=local:rw --filter api && pnpm --filter api e2e",
     "e2e:main": "node scripts/dev/queue.mts node scripts/e2e/live-call-services.mts",
     "evals": "pnpm --silent --filter evals commands",
     "evals:remove": "./apps/evals/scripts/remove-test-cases.sh",
