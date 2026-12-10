@@ -1,4 +1,5 @@
 import { CHIP_CLASS } from "@/components/marketing/chip-class";
+import { NoSessionNote } from "@/components/public/no-account-note";
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import {
@@ -34,8 +35,11 @@ function MapThumbnail({ url }: { url: string | null }) {
   );
 }
 
+/** A guest's free maps and questions run out, so only a visitor reads it, from the first frame. */
 function FreeNote({ children }: { children: string }) {
-  return <p className="text-muted-foreground text-compact -mt-1">{children}</p>;
+  return (
+    <NoSessionNote className="text-muted-foreground text-compact -mt-1">{children}</NoSessionNote>
+  );
 }
 
 /**
