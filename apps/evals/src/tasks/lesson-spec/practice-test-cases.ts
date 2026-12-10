@@ -168,4 +168,52 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     level: "beginner",
     skills: ["Escrever um laço for com início, condição e passo"],
   }),
+  practiceCase({
+    chapterLessons: outlinedAfter([
+      "Pitch comparison",
+      "Pitch matching",
+      "Note duration",
+      "Musical rests",
+      "Melody",
+    ]),
+    chapterTitle: "Musical notes and melodies",
+    courseTitle: "Music",
+    expectations: `
+      - MUST be in US English
+      - Pitch and duration are things the learner hears, so the lesson plays notes: a keyboardFretboard or notationPlayer explored on an explanation or as practice, such as hearing a low and a high note and saying which is higher, or a short and a long note
+      - A regression to avoid (production, 10 Dec 2026): a lesson about a note's pitch and duration that never played a sound, with only explanations about humming and text checks
+    `,
+    expected: {},
+    id: "en-musical-notes",
+    language: "en",
+    lessonCanDo: "Make one steady sung sound with a clear height and length.",
+    lessonDescription: "Explore a single hummed note to understand its pitch and duration.",
+    lessonTitle: "Musical notes",
+    level: "beginner",
+    origin: "production",
+    skills: ["Recognize and make a musical note"],
+  }),
+  practiceCase({
+    chapterLessons: outlinedAfter(["Probability of a sum", "Independent events"]),
+    chapterTitle: "Chance with dice",
+    courseTitle: "Probability",
+    expectations: `
+      - MUST be in US English
+      - Listing every outcome of two dice is a grid where each cell combines a row and a column: the learner explores or fills a combinationGrid (rule "sum") rather than only reading a table of the 36 outcomes
+      - Checks keep the classic trap: counting 11 sums (2 to 12) as 11 equally likely outcomes instead of 36
+    `,
+    expected: {},
+    id: "en-two-dice-outcomes",
+    language: "en",
+    lessonCanDo: "List all the outcomes of rolling two dice and count how many give each sum",
+    lessonDescription:
+      "Why rolling two dice has 36 equally likely outcomes, and how many of them make each sum.",
+    lessonTitle: "Outcomes of two dice",
+    level: "beginner",
+    skills: ["List the outcomes of two dice and count the ways to make a sum"],
+  }),
 ];
+
+function outlinedAfter(titles: readonly string[]) {
+  return titles.map((title) => ({ order: "after" as const, title }));
+}
