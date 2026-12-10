@@ -13,7 +13,7 @@ export async function getChallengesPage(): Promise<MarketingPageContent> {
       {
         art: <ChallengeScene fight="part" />,
         body: t(
-          "When you finish a part of your plan, the challenge is ten questions on all of it. Get seven right to win.",
+          "When you finish a part of your plan, the challenge is up to ten questions on all of it. Get seven in ten right to win.",
         ),
         fix: t("A bigger one at the end of each part."),
         pain: t("One quiz doesn't tell me I know the whole chapter."),
@@ -40,11 +40,11 @@ export async function getChallengesPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans ten at the end of each part. Lose, and try again. Start free.",
+      "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans up to ten at the end of each part. Lose, and try again. Start free.",
     ),
     example: goals["learn-anything"],
     lead: t(
-      "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win.",
+      "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan comes a bigger one, up to ten questions: get seven in ten right to win.",
     ),
     questions: [
       {

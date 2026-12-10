@@ -3651,9 +3651,9 @@ msgid "Certificates for each course and level you finish | Zoonk"
 msgstr "Tamamladığın her kurs ve seviye için sertifikalar | Zoonk"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.rgA24t"
-msgid "When you finish a part of your plan, the challenge is ten questions on all of it. Get seven right to win."
-msgstr "Planının bir bölümünü bitirdiğinde, o bölümün tamamını kapsayan 10 soruluk bir meydan okuma seni bekler. Kazanmak için 7 soruyu doğru cevapla."
+msgctxt "marketing.7wB9WJ"
+msgid "When you finish a part of your plan, the challenge is up to ten questions on all of it. Get seven in ten right to win."
+msgstr "Planının bir aşamasını tamamladığında, meydan okuma o aşamadaki konulardan en fazla on soru içerir. Kazanmak için on sorudan yedisini doğru cevapla."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.DH045a"
@@ -3725,14 +3725,14 @@ msgid "I win, then forget it a month later."
 msgstr "Kazanıyorum, sonra bir ay içinde unutuyorum."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.nL9iys"
-msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans ten at the end of each part. Lose, and try again. Start free."
-msgstr "Zoonk’taki her planda yol boyunca meydan okumalar var: bir rakibe karşı beş soru, kazanmak için dört doğru cevap ve çoğu planda her kısmın sonunda on soru. Kaybedersen tekrar dene. Ücretsiz başla."
+msgctxt "marketing.G7NsBn"
+msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans up to ten at the end of each part. Lose, and try again. Start free."
+msgstr "Zoonk’taki her planda yol boyunca meydan okumalar var: bir rakibe karşı beş soru, kazanmak için dört doğru cevap ve çoğu planda her aşamanın sonunda en fazla on soru. Kaybedersen tekrar dene. Ücretsiz başla."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.xWczzj"
-msgid "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win."
-msgstr "Birkaç konuda bir, bir rakibe karşı 5 soruluk bir meydan okuma var; kazanmak için 4 soruyu doğru cevapla. Planının her bölümünün sonunda meydan okuma büyür: 10 soru, kazanmak için 7 doğru cevap."
+msgctxt "marketing.572Umm"
+msgid "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan comes a bigger one, up to ten questions: get seven in ten right to win."
+msgstr "Birkaç konuda bir, bir rakibe karşı beş soru: kazanmak için dördünü doğru cevapla. Planının her aşamasının sonunda daha büyük bir meydan okuma var; en fazla on soru. Kazanmak için on sorudan yedisini doğru cevapla."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.Jh_OcR"
@@ -4237,14 +4237,14 @@ msgid "Which Spanish, English or Portuguese will I learn?"
 msgstr "Hangi İspanyolca, İngilizce ya da Portekizceyi öğreneceğim?"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.t4Ofs7"
-msgid "Say you said it right with one tap, and it doesn't count against you."
-msgstr "Doğru söylediğini tek dokunuşla belirt; bu, puanını etkilemez."
+msgctxt "marketing.tEVTJr"
+msgid "When you practice saying words or go over your mistakes, one tap tells us you said it right, and it doesn't count against you."
+msgstr "Kelimeleri söylerken ya da yanlışlarını gözden geçirirken, tek dokunuşla doğru söylediğini bize bildirebilirsin; hata olarak sayılmaz."
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.J69aCG"
-msgid "What if it hears me wrong?"
-msgstr "Ya söylediklerimi yanlış anlarsa?"
+msgctxt "marketing.BWGgZs"
+msgid "What if the app hears me wrong?"
+msgstr "Uygulama beni yanlış anlarsa?"
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.abmgX1"
@@ -4433,9 +4433,9 @@ msgid "Each lesson and chapter on a subject comes with a mind map: the big idea 
 msgstr "Her ders ve konudaki ünite, ortasında ana kavramın, çevresinde de parçalarının yer aldığı tek sayfalık bir zihin haritası sunar."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.8DMgR5"
-msgid "Each lesson ends with its map, and a chapter's map comes when you finish the chapter. All of them stay on your Mind maps page."
-msgstr "Her dersin sonunda o dersin zihin haritası açılır; ünite haritasıysa üniteyi bitirince gelir. Hepsini Zihin haritalarım sayfanda bulabilirsin."
+msgctxt "marketing.NtjwV-"
+msgid "Each lesson ends with its map. Chapter maps are on your Mind maps page: open one you have, or ask for one, even before you finish the chapter."
+msgstr "Her ders kendi haritasıyla biter. Ünite haritalarını Zihin haritaları sayfanda bulabilirsin: sahip olduğun haritalardan birini aç ya da üniteyi bitirmeden bile bir tane iste."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.C0Fat3"

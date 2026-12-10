@@ -3651,9 +3651,9 @@ msgid "Certificates for each course and level you finish | Zoonk"
 msgstr "Certificati per ogni corso e livello che completi | Zoonk"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.rgA24t"
-msgid "When you finish a part of your plan, the challenge is ten questions on all of it. Get seven right to win."
-msgstr "Quando completi una parte del piano, affronti una sfida di dieci domande su tutto quello che hai studiato. Per vincere, devi rispondere correttamente a sette."
+msgctxt "marketing.7wB9WJ"
+msgid "When you finish a part of your plan, the challenge is up to ten questions on all of it. Get seven in ten right to win."
+msgstr "Quando completi una parte del tuo piano, affronti una sfida con un massimo di dieci domande su tutto ciò che hai studiato. Per vincere, devi rispondere correttamente ad almeno sette domande su dieci."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.DH045a"
@@ -3725,14 +3725,14 @@ msgid "I win, then forget it a month later."
 msgstr "Vinco, poi un mese dopo me ne dimentico."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.nL9iys"
-msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans ten at the end of each part. Lose, and try again. Start free."
-msgstr "Ogni piano di Zoonk include sfide lungo il percorso: cinque domande contro un rivale, quattro per vincere e, nella maggior parte dei piani, dieci alla fine di ogni parte. Se perdi, riprova. Inizia gratis."
+msgctxt "marketing.G7NsBn"
+msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans up to ten at the end of each part. Lose, and try again. Start free."
+msgstr "Ogni piano Zoonk include delle sfide: cinque domande contro un avversario, quattro risposte corrette per vincere e, nella maggior parte dei piani, una sfida fino a dieci domande alla fine di ogni parte. Se perdi, puoi riprovare. Inizia gratis."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.xWczzj"
-msgid "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win."
-msgstr "Ogni pochi argomenti, affronti un rivale in una sfida di cinque domande: per vincere, devi rispondere correttamente a quattro. Alla fine di ogni parte del piano, la sfida diventa di dieci domande, sette delle quali corrette per vincere."
+msgctxt "marketing.572Umm"
+msgid "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan comes a bigger one, up to ten questions: get seven in ten right to win."
+msgstr "Dopo alcuni argomenti, affronti una sfida di cinque domande contro un avversario: ne bastano quattro corrette per vincere. Alla fine di ogni parte del tuo piano arriva una sfida più grande, con un massimo di dieci domande: per vincere, devi rispondere correttamente ad almeno sette domande su dieci."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.Jh_OcR"
@@ -4237,14 +4237,14 @@ msgid "Which Spanish, English or Portuguese will I learn?"
 msgstr "Quale varietà di spagnolo, inglese o portoghese imparerò?"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.t4Ofs7"
-msgid "Say you said it right with one tap, and it doesn't count against you."
-msgstr "Tocca una volta per dire che l’hai pronunciato correttamente: non verrà conteggiato a tuo sfavore."
+msgctxt "marketing.tEVTJr"
+msgid "When you practice saying words or go over your mistakes, one tap tells us you said it right, and it doesn't count against you."
+msgstr "Quando ti eserciti a pronunciare le parole o ripassi i tuoi errori, basta un tocco per dirci che hai pronunciato una parola correttamente, senza che conti a tuo sfavore."
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.J69aCG"
-msgid "What if it hears me wrong?"
-msgstr "E se capisce male quello che dico?"
+msgctxt "marketing.BWGgZs"
+msgid "What if the app hears me wrong?"
+msgstr "E se l’app capisce male quello che dico?"
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.abmgX1"
@@ -4433,9 +4433,9 @@ msgid "Each lesson and chapter on a subject comes with a mind map: the big idea 
 msgstr "Ogni lezione e capitolo di una materia include una mappa mentale: l’idea principale al centro e le sue parti intorno, tutto su una pagina."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.8DMgR5"
-msgid "Each lesson ends with its map, and a chapter's map comes when you finish the chapter. All of them stay on your Mind maps page."
-msgstr "La mappa di ogni lezione è disponibile alla fine della lezione; quella di un capitolo arriva quando completi il capitolo. Le trovi tutte nella pagina Mappe mentali."
+msgctxt "marketing.NtjwV-"
+msgid "Each lesson ends with its map. Chapter maps are on your Mind maps page: open one you have, or ask for one, even before you finish the chapter."
+msgstr "Alla fine di ogni lezione trovi la relativa mappa. Le mappe dei capitoli sono nella pagina Mappe mentali: puoi aprirne una che hai già o chiederne una, anche prima di finire il capitolo."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.C0Fat3"

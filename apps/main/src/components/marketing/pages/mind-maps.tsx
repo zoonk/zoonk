@@ -49,7 +49,7 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
     questions: [
       {
         answer: t(
-          "Each lesson ends with its map, and a chapter's map comes when you finish the chapter. All of them stay on your Mind maps page.",
+          "Each lesson ends with its map. Chapter maps are on your Mind maps page: open one you have, or ask for one, even before you finish the chapter.",
         ),
         id: "where",
         question: t("Where do I find a mind map?"),

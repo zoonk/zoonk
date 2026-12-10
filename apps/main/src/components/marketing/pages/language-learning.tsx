@@ -88,9 +88,11 @@ export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
         question: t("Which Spanish, English or Portuguese will I learn?"),
       },
       {
-        answer: t("Say you said it right with one tap, and it doesn't count against you."),
+        answer: t(
+          "When you practice saying words or go over your mistakes, one tap tells us you said it right, and it doesn't count against you.",
+        ),
         id: "heard-wrong",
-        question: t("What if it hears me wrong?"),
+        question: t("What if the app hears me wrong?"),
       },
       {
         answer: t(

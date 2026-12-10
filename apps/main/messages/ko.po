@@ -3651,9 +3651,9 @@ msgid "Certificates for each course and level you finish | Zoonk"
 msgstr "마친 코스와 레벨마다 받는 인증서 | Zoonk"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.rgA24t"
-msgid "When you finish a part of your plan, the challenge is ten questions on all of it. Get seven right to win."
-msgstr "계획의 한 단계를 마치면 그 내용으로 문제 10개를 풀어요. 7개를 맞히면 이겨요."
+msgctxt "marketing.7wB9WJ"
+msgid "When you finish a part of your plan, the challenge is up to ten questions on all of it. Get seven in ten right to win."
+msgstr "계획의 한 단계를 마치면 해당 단계 전체에서 최대 10문제가 나오는 챌린지가 있어요. 10문제 중 7문제를 맞히면 이겨요."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.DH045a"
@@ -3725,14 +3725,14 @@ msgid "I win, then forget it a month later."
 msgstr "이기고 나면 한 달 뒤에 잊어버려요."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.nL9iys"
-msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans ten at the end of each part. Lose, and try again. Start free."
-msgstr "Zoonk의 모든 계획에는 중간중간 챌린지가 있어요. 상대와 문제 5개를 풀어 4개를 맞히면 이겨요. 대부분의 계획은 각 단계 끝에 문제 10개를 더 풀어요. 져도 다시 도전할 수 있어요. 무료로 시작해 보세요."
+msgctxt "marketing.G7NsBn"
+msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans up to ten at the end of each part. Lose, and try again. Start free."
+msgstr "모든 Zoonk 계획에는 중간중간 챌린지가 있어요. 상대와 문제 5개를 풀어 4개를 맞히면 이겨요. 대부분의 계획에서는 각 단계 끝에 최대 10문제가 나오는 더 큰 챌린지도 있어요. 져도 다시 도전해 보세요. 무료로 시작해 보세요."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.xWczzj"
-msgid "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win."
-msgstr "주제가 몇 개씩 끝날 때마다 라이벌과 문제 5개를 풀어요. 4개를 맞히면 이겨요. 계획의 각 단계가 끝날 때는 챌린지가 더 커져 문제 10개 중 7개를 맞혀야 해요."
+msgctxt "marketing.572Umm"
+msgid "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan comes a bigger one, up to ten questions: get seven in ten right to win."
+msgstr "몇 개의 주제를 배울 때마다 상대와 문제 5개를 풀어요. 4개를 맞히면 이겨요. 계획의 각 단계 끝에는 최대 10문제가 나오는 더 큰 챌린지가 있고, 10문제 중 7개를 맞히면 이겨요."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.Jh_OcR"
@@ -4237,14 +4237,14 @@ msgid "Which Spanish, English or Portuguese will I learn?"
 msgstr "어떤 스페인어, 영어 또는 포르투갈어를 배우나요?"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.t4Ofs7"
-msgid "Say you said it right with one tap, and it doesn't count against you."
-msgstr "한 번 탭해서 맞게 말했다고 표시하면 점수에 반영되지 않아요."
+msgctxt "marketing.tEVTJr"
+msgid "When you practice saying words or go over your mistakes, one tap tells us you said it right, and it doesn't count against you."
+msgstr "단어를 소리 내어 말하는 연습을 하거나 오답을 복습할 때, 한 번만 누르면 제대로 말했다고 알려 줄 수 있어요. 틀린 것으로 처리되지 않아요."
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.J69aCG"
-msgid "What if it hears me wrong?"
-msgstr "잘못 알아들으면 어떻게 하나요?"
+msgctxt "marketing.BWGgZs"
+msgid "What if the app hears me wrong?"
+msgstr "제가 한 말을 앱이 잘못 알아들으면 어떻게 되나요?"
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.abmgX1"
@@ -4433,9 +4433,9 @@ msgid "Each lesson and chapter on a subject comes with a mind map: the big idea 
 msgstr "과목 레슨과 챕터마다 한 페이지에 핵심 아이디어와 구성 요소를 담은 마인드맵이 제공돼요."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.8DMgR5"
-msgid "Each lesson ends with its map, and a chapter's map comes when you finish the chapter. All of them stay on your Mind maps page."
-msgstr "레슨을 마치면 마인드맵이 나오고, 챕터 마인드맵은 챕터를 끝내면 볼 수 있어요. 모두 마인드맵 페이지에 저장돼요."
+msgctxt "marketing.NtjwV-"
+msgid "Each lesson ends with its map. Chapter maps are on your Mind maps page: open one you have, or ask for one, even before you finish the chapter."
+msgstr "각 레슨은 해당 마인드맵으로 마무리돼요. 챕터 마인드맵은 마인드맵 페이지에서 볼 수 있어요. 이미 있는 마인드맵을 열거나, 챕터를 끝내기 전에도 새 마인드맵을 요청할 수 있어요."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.C0Fat3"

@@ -3651,9 +3651,9 @@ msgid "Certificates for each course and level you finish | Zoonk"
 msgstr "修了したコースやレベルごとの証明書 | Zoonk"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.rgA24t"
-msgid "When you finish a part of your plan, the challenge is ten questions on all of it. Get seven right to win."
-msgstr "学習計画の一部を終えると、その内容から10問出題されます。7問正解すると勝ちです。"
+msgctxt "marketing.7wB9WJ"
+msgid "When you finish a part of your plan, the challenge is up to ten questions on all of it. Get seven in ten right to win."
+msgstr "学習計画のモジュールを終えると、その全体から最大10問のチャレンジに挑戦できます。10問中7問正解すると勝利です。"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.DH045a"
@@ -3725,14 +3725,14 @@ msgid "I win, then forget it a month later."
 msgstr "勝ったのに、1か月後には忘れてしまいます。"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.nL9iys"
-msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans ten at the end of each part. Lose, and try again. Start free."
-msgstr "Zoonkのどの学習計画にも、途中でチャレンジがあります。ライバルとの5問に挑戦し、4問正解すると勝ちです。多くの学習計画では、各パートの最後に10問のチャレンジもあります。負けても、もう一度挑戦できます。無料で始められます。"
+msgctxt "marketing.G7NsBn"
+msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans up to ten at the end of each part. Lose, and try again. Start free."
+msgstr "Zoonkの学習計画には、途中で何度もチャレンジがあります。ライバルと5問勝負し、4問正解すると勝利です。多くの学習計画では、各モジュールの最後に最大10問のチャレンジもあります。負けても、もう一度挑戦できます。無料で始められます。"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.xWczzj"
-msgid "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan, the challenge grows to ten, seven to win."
-msgstr "トピックをいくつか学ぶごとに、ライバルと5問勝負します。4問正解すると勝ちです。学習計画の各パートの最後には、10問中7問正解を目指すチャレンジがあります。"
+msgctxt "marketing.572Umm"
+msgid "Every few topics, five questions against a rival: get four right to win. At the end of each part of your plan comes a bigger one, up to ten questions: get seven in ten right to win."
+msgstr "トピックをいくつか終えるごとに、ライバルと5問勝負します。4問正解すると勝利です。学習計画の各モジュールの最後には、最大10問の大きなチャレンジがあります。10問中7問正解すると勝利です。"
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.Jh_OcR"
@@ -4237,14 +4237,14 @@ msgid "Which Spanish, English or Portuguese will I learn?"
 msgstr "どの地域のスペイン語、英語、ポルトガル語を学べますか？"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.t4Ofs7"
-msgid "Say you said it right with one tap, and it doesn't count against you."
-msgstr "正しく言えたとワンタップで伝えれば、その分はカウントされません。"
+msgctxt "marketing.tEVTJr"
+msgid "When you practice saying words or go over your mistakes, one tap tells us you said it right, and it doesn't count against you."
+msgstr "単語を声に出して練習するときやミスを見直すとき、ワンタップで正しく言えたと伝えられます。これで不利になることはありません。"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.J69aCG"
-msgid "What if it hears me wrong?"
-msgstr "聞き取りが間違っていたらどうなりますか？"
+msgctxt "marketing.BWGgZs"
+msgid "What if the app hears me wrong?"
+msgstr "アプリに私の発音を聞き間違えられたらどうなりますか？"
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.abmgX1"
@@ -4433,9 +4433,9 @@ msgid "Each lesson and chapter on a subject comes with a mind map: the big idea 
 msgstr "科目のレッスンや章ごとに、マインドマップが付いています。中心に大事なポイントがあり、その周りに各要素がまとまった1ページです。"
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.8DMgR5"
-msgid "Each lesson ends with its map, and a chapter's map comes when you finish the chapter. All of them stay on your Mind maps page."
-msgstr "レッスンの最後にマインドマップが表示され、章のマインドマップは章を終えると表示されます。どれも「マインドマップ」ページに保存されます。"
+msgctxt "marketing.NtjwV-"
+msgid "Each lesson ends with its map. Chapter maps are on your Mind maps page: open one you have, or ask for one, even before you finish the chapter."
+msgstr "レッスンの最後に、そのレッスンのマップがあります。チャプターのマップは「マインドマップ」ページにあります。手元にあるマップを開いたり、チャプターを終える前に新しく作成するよう頼んだりできます。"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.C0Fat3"
