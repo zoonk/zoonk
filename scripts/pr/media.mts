@@ -28,7 +28,7 @@ export function fileName(text: string): string {
     .replaceAll(/^-|-$/gu, "");
 }
 
-export function pathWithin(from: string, path: string): string {
+function pathWithin(from: string, path: string): string {
   const inside = relative(from, path);
   const shown = inside.startsWith("..") || isAbsolute(inside) ? path : inside || ".";
   return shown.replaceAll("\\", "/");

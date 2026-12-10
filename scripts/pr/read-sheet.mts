@@ -8,7 +8,7 @@ import { writeSquint } from "../design/squint.mts";
 import { alignmentLines, summaryLine } from "../verify/alignment-summary.mts";
 import { readCaptures } from "../verify/alignment-validate.mts";
 import { evaluateFile } from "../verify/alignment.mts";
-import { VIDEO_EXTENSIONS, displayPath, fileName, pathWithin } from "./media.mts";
+import { VIDEO_EXTENSIONS, displayPath, fileName } from "./media.mts";
 
 const repository = resolve(import.meta.dirname, "../..");
 
@@ -115,7 +115,7 @@ function parseJson(text: string): unknown {
 }
 
 /** Every capture JSON under the folders the pictures came from, judged as `verify:alignment` judges it. */
-async function alignmentNumbers(folders: string[], root: string): Promise<string[]> {
+async function alignmentNumbers(folders: string[]): Promise<string[]> {
   const lines: string[] = [];
 
   for (const folder of folders) {
@@ -130,12 +130,7 @@ async function alignmentNumbers(folders: string[], root: string): Promise<string
       if (read.kind === "captures" && read.file.captures.length > 0) {
         const { findings, summary } = evaluateFile(read.file);
 
-        lines.push(
-          `- ${pathWithin(root, path)}`,
-          ...alignmentLines(findings),
-          summaryLine(summary),
-          "",
-        );
+        lines.push(`- ${displayPath(path)}`, ...alignmentLines(findings), summaryLine(summary), "");
       }
     }
   }
@@ -147,7 +142,7 @@ async function alignmentNumbers(folders: string[], root: string): Promise<string
 type Place = { link: (path: string) => string; name: string; path: string; sheet: string };
 
 async function pictureLines({ link, name, path, sheet }: Place): Promise<string[]> {
-  const id = pathWithin(repository, path);
+  const id = displayPath(path);
 
   if (VIDEO_EXTENSIONS.has(extname(path))) {
     return [`## ${id}`, "", `![${id}](${link(path)})`, "", "Watch it at full size.", ""];
@@ -188,7 +183,7 @@ async function pictureLines({ link, name, path, sheet }: Place): Promise<string[
 function sortLines(pictures: string[], link: (path: string) => string): string[] {
   return pictures.map((path) => {
     const before = beforeOf(path);
-    const id = pathWithin(repository, path);
+    const id = displayPath(path);
 
     return before
       ? `- ${id}: [before](${link(before)})`
@@ -215,7 +210,7 @@ async function writeReadingSheet({ inputs, sheet }: { inputs: string[]; sheet: s
   const sections: string[] = [];
 
   for (const [index, path] of pictures.entries()) {
-    const name = `${index + 1}-${fileName(pathWithin(repository, path))}`;
+    const name = `${index + 1}-${fileName(basename(path, extname(path)))}`;
     sections.push(...(await pictureLines({ link, name, path, sheet })));
   }
 
@@ -249,7 +244,7 @@ async function writeReadingSheet({ inputs, sheet }: { inputs: string[]; sheet: s
     "",
     "Reconcile what you wrote with what the alignment checks measured. Keep what you saw that they missed.",
     "",
-    ...(await alignmentNumbers(folders, repository)),
+    ...(await alignmentNumbers(folders)),
     "## Then the words",
     "",
     "- List every question a page asks together, apart from their answers, and check they read as one set.",

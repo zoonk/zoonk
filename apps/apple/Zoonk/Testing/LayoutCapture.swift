@@ -684,7 +684,6 @@
         "scale": window.screen.scale,
         "activeSurface": writer.activeSurface,
         "elements": elements,
-        "build": buildStamp,
         "measured": LayoutCounts.of(elements),
       ]
     }
@@ -710,18 +709,6 @@
         "contentSize": traits.preferredContentSizeCategory.rawValue,
         "scheme": traits.userInterfaceStyle == .dark ? "dark" : "light",
       ]
-    }
-
-    /// Written by the Debug build's "Stamp Debug Build" phase (`scripts/stamp-debug-build.sh`).
-    private static var buildStamp: Any {
-      guard let url = Bundle.main.url(forResource: "build-stamp", withExtension: "json"),
-        let data = try? Data(contentsOf: url),
-        let stamp = try? JSONSerialization.jsonObject(with: data)
-      else {
-        return ["commit": "unknown"]
-      }
-
-      return stamp
     }
   }
 

@@ -7,11 +7,8 @@ import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
-import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
-import java.io.File
-import java.security.MessageDigest
 
 /** What every Android module shares: SDKs, Kotlin, Compose, lint and the JVM unit tests. */
 internal fun Project.configureAndroid(android: CommonExtension) {
@@ -83,8 +80,6 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                     "zoonk.baseMaps",
                     rootProject.file("../../packages/core/src/library/activities/base-maps/generated"),
                 )
-                // Each picture's layout file names the build it came from, read when the tests run.
-                if (shots.isNotEmpty() && drawOnly != "true") test.jvmArgumentProviders.add(buildIdentity())
             }
         }
     }
@@ -114,44 +109,3 @@ internal const val TARGET_SDK = 37
 private const val MIN_SDK = 26
 
 internal abstract class TestJvms : BuildService<BuildServiceParameters.None>
-
-/**
- * The checkout the tests run from: its commit and a digest of what isn't committed (tracked changes and
- * untracked files), or "clean". Review pictures carry it, so a picture can be tied to its build.
- */
-private fun Project.buildIdentity(): CommandLineArgumentProvider {
-    val root = rootProject.layout.projectDirectory.asFile
-
-    fun git(vararg args: String) =
-        providers
-            .exec {
-                workingDir = root
-                commandLine("git", *args)
-            }.standardOutput.asBytes
-    // `:/` is the repository's top: run from apps/android, git would see only the files under it.
-    // Files `.gitattributes` marks `never-on-screen`, such as tests, can't change a picture.
-    val sources = arrayOf(":/", ":(top,exclude,attr:never-on-screen)")
-    val commit = git("rev-parse", "HEAD")
-    val changes = git("diff", "HEAD", "--binary", "--", *sources)
-    val untracked = git("ls-files", "--others", "--exclude-standard", "--full-name", "-z", "--", *sources)
-    val top = git("rev-parse", "--show-toplevel")
-    return CommandLineArgumentProvider {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val files = String(untracked.get()).split('\u0000').filter { it.isNotEmpty() }
-        val repository = File(String(top.get()).trim())
-        digest.update(changes.get())
-        files.forEach { name ->
-            digest.update(name.toByteArray())
-            File(repository, name).takeIf { it.isFile }?.let { digest.update(it.readBytes()) }
-        }
-        val uncommitted =
-            if (changes.get().isEmpty() &&
-                files.isEmpty()
-            ) {
-                "clean"
-            } else {
-                digest.digest().joinToString("") { "%02x".format(it) }
-            }
-        listOf("-Dzoonk.build.commit=${String(commit.get()).trim()}", "-Dzoonk.build.uncommitted=$uncommitted")
-    }
-}
