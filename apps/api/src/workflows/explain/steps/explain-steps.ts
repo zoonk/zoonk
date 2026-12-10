@@ -6,7 +6,11 @@ import {
   generateQuickExplanation,
 } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { findOrCreateGoalCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
-import { type ExplainGoal, loadExplainGoal } from "@zoonk/core/library/explanations/explain-goal";
+import {
+  type ExplainGoal,
+  declineExplanation,
+  loadExplainGoal,
+} from "@zoonk/core/library/explanations/explain-goal";
 import {
   type ExplanationStep,
   toExplanationSteps,
@@ -69,6 +73,13 @@ export async function isUnsafeQuestionStep({ goal }: { goal: ExplainGoal }): Pro
   });
 
   return intent.data.intent === "unsafe";
+}
+
+/** Saved on the question, so its page says why nothing was written and a retry asks no model. */
+export async function declineQuestionStep(goalId: string): Promise<void> {
+  "use step";
+
+  await declineExplanation(goalId);
 }
 
 export async function resolveQuestionSkillStep({

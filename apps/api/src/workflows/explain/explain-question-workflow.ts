@@ -18,6 +18,7 @@ import { explainProgressStep } from "./steps/explain-progress-step";
 import {
   type QuestionSkill,
   classifyQuestionStep,
+  declineQuestionStep,
   findExplanationGoFurtherStep,
   findGoFurtherCourseStep,
   isUnsafeQuestionStep,
@@ -33,7 +34,7 @@ import {
 export type ExplainQuestionResult = {
   goalId: string;
   lessonId: string | null;
-  status: "failed" | "missing" | "ready" | "reused";
+  status: "declined" | "failed" | "missing" | "ready" | "reused";
 };
 
 const MAX_WRITES = 2;
@@ -135,6 +136,15 @@ async function completeGoFurther({
   await linkGoFurther({ course, goal, lessonId });
 }
 
+async function decline(goalId: string): Promise<Answer> {
+  await declineQuestionStep(goalId);
+  return { result: { goalId, lessonId: null, status: "declined" } };
+}
+
+function getFailureReason(result: ExplainQuestionResult) {
+  return result.status === "declined" ? "declined" : "contentValidationFailed";
+}
+
 function hasSucceeded(result: ExplainQuestionResult): boolean {
   return result.status === "ready" || result.status === "reused";
 }
@@ -151,7 +161,7 @@ async function finish(result: ExplainQuestionResult): Promise<void> {
         }
       : {
           entityId: result.goalId,
-          reason: "contentValidationFailed",
+          reason: getFailureReason(result),
           status: "error",
           step: WORKFLOW_ERROR_STEP,
         },
@@ -178,7 +188,7 @@ async function answerFromMaterial({
   ]);
 
   if (unsafe) {
-    return { result: { goalId: goal.id, lessonId: null, status: "failed" } };
+    return decline(goal.id);
   }
 
   const ownerId = goal.userId;
@@ -217,6 +227,10 @@ async function answer({
     return { result: { goalId, lessonId: null, status: goal ? "ready" : "missing" } };
   }
 
+  if (goal.declined) {
+    return { result: { goalId, lessonId: null, status: "declined" } };
+  }
+
   const context = { analytics: { distinctId: goal.userId, goalId, platform }, workflowRunId };
 
   if (goal.sourceIds.length > 0) {
@@ -229,7 +243,7 @@ async function answer({
   ]);
 
   if (unsafe) {
-    return { result: { goalId, lessonId: null, status: "failed" } };
+    return decline(goalId);
   }
 
   const ownerId = isGeneral ? null : goal.userId;
@@ -326,6 +340,10 @@ export async function explainQuestionWorkflow({
 
   if (result.status === "missing") {
     throw new ExpectedRunFailureError("The question's goal no longer exists");
+  }
+
+  if (result.status === "declined") {
+    throw new ExpectedRunFailureError("The question is too harmful to explain");
   }
 
   if (!hasSucceeded(result)) {

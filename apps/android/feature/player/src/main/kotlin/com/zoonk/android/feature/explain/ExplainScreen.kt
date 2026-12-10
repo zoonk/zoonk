@@ -51,6 +51,7 @@ import com.zoonk.android.feature.player.LessonEndSlot
 import com.zoonk.android.feature.player.LessonPlayerExits
 import com.zoonk.android.feature.player.LessonReadouts
 import com.zoonk.android.feature.player.PlayingLesson
+import com.zoonk.android.feature.onboarding.start.DeclinedGoalPage
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -159,7 +160,13 @@ private fun ExplanationView(
 
     LaunchedEffect(explanation, (session as? SessionState.SignedIn)?.session) { viewModel.show(explanation) }
 
-    if (playable != null && (readsAtOnce || started)) {
+    if (explanation.status == Explanation.Status.DECLINED) {
+        TaskScaffold(onClose = navigator::closeTask, lonePage = true) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                DeclinedGoalPage(explanation.question) { finish(explanation, navigator) }
+            }
+        }
+    } else if (playable != null && (readsAtOnce || started)) {
         val exits = remember(navigator) { explainExits(navigator) }
 
         PlayingLesson(
@@ -220,6 +227,9 @@ internal fun ExplainWaiting(
     val run by viewModel.run.collectAsStateWithLifecycle()
     val ready = explanation.lesson != null
     val failed = run.status == GenerationRun.Status.Failed
+
+    // A run that stopped may have declined the question, which the explanation says once read again.
+    LaunchedEffect(failed) { if (failed) readAgain() }
 
     LaunchedEffect(run.status == GenerationRun.Status.Ready && !ready) {
         if (run.status == GenerationRun.Status.Ready && !ready) {

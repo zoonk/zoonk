@@ -24662,7 +24662,7 @@
     },
     "/goals/{goalId}/explanation": {
       "get": {
-        "description": "A quick explanation for one of the learner's questions: the story screens and one check, the \"Now you know\" recap and \"Want to go further?\" into the subject's Overview course. `preparing` while it's being written; ask again until it's `ready`.",
+        "description": "A quick explanation for one of the learner's questions: the story screens and one check, the \"Now you know\" recap and \"Want to go further?\" into the subject's Overview course. `preparing` while it's being written; ask again until it's `ready`, or `declined` for a question it won't answer.",
         "operationId": "getExplanation",
         "security": [
           {
@@ -61849,10 +61849,12 @@
           "status": {
             "type": "string",
             "enum": [
+              "declined",
               "preparing",
               "ready",
               "__unknown_api_value__"
-            ]
+            ],
+            "description": "`preparing` while it's being written, then `ready`. `declined` when the question asks for something that could hurt the learner or others, gambling or ways to cheat: nothing is written for it, and asking again changes nothing"
           },
           "title": {
             "type": "string"

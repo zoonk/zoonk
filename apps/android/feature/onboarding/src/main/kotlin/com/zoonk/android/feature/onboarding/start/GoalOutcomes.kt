@@ -31,6 +31,7 @@ import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.setup.PageActions
+import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
@@ -210,6 +211,15 @@ internal fun ColumnScope.ExplainGoal(
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.onboarding_explain_it)) }
     }
+}
+
+/** Main's `DeclinedGoal` as a page of its own, for a question its explanation won't answer. */
+@Composable
+fun DeclinedGoalPage(
+    goal: String,
+    onRetry: () -> Unit,
+) {
+    SetupColumn { DeclinedGoal(goal, onRetry) }
 }
 
 @Composable

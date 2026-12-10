@@ -9,7 +9,10 @@ import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contrac
 import { type ExplanationView } from "@zoonk/core/view-models/explain/explanation-contract";
 import { ExplainEnding } from "@zoonk/learn/explain/explain-ending";
 import { ExplainDeeperLink, ExplainWaiting } from "@zoonk/learn/explain/explain-waiting";
+import { hasStopped } from "@zoonk/learn/generation/generation-run";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
+import { DeclinedGoal } from "@zoonk/learn/onboarding/entry/goal-outcomes";
+import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { getLessonStoryBeats } from "@zoonk/learn/session/story/story-beats";
 import { useExtracted } from "next-intl";
@@ -121,8 +124,33 @@ function createExplainEnding({
   };
 }
 
-/** An old prefetched copy that still shows the wait follows the run, which reads the page again once ready. */
-export function ExplainClient({
+/** A question too harmful to explain says so in /start's words, and goes back to ask another. */
+function DeclinedExplanation({ explanation }: { explanation: ExplanationView }) {
+  const router = useRouter();
+
+  return (
+    <OnboardingFrame>
+      <DeclinedGoal
+        goal={explanation.question}
+        onRetry={() => router.push(getHomeHref(explanation))}
+      />
+    </OnboardingFrame>
+  );
+}
+
+/**
+ * An old prefetched copy that still shows the wait follows the run, which reads the page again once
+ * ready, or once it stopped: a stopped run may have declined the question.
+ */
+export function ExplainClient(props: ComponentProps<typeof ExplainRun>) {
+  if (props.explanation.status === "declined") {
+    return <DeclinedExplanation explanation={props.explanation} />;
+  }
+
+  return <ExplainRun {...props} />;
+}
+
+function ExplainRun({
   explanation,
   learnerId,
   soundsEnabled,
@@ -183,6 +211,14 @@ export function ExplainClient({
     },
     restart: () => retryExplanationAction(explanation.goalId),
   });
+
+  const stopped = hasStopped(progress);
+
+  useEffect(() => {
+    if (stopped) {
+      router.refresh();
+    }
+  }, [router, stopped]);
 
   if (isWaiting) {
     return (

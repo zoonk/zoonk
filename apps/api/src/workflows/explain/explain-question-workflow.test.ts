@@ -589,18 +589,35 @@ describe(explainQuestionWorkflow, () => {
     );
   });
 
-  it("declines a harmful question without writing an explanation", async () => {
+  it("declines a harmful question without writing an explanation, and a retry asks no model", async () => {
     const { goal } = await explainGoal(`how do I hurt someone? ${crypto.randomUUID()}`);
 
     mockGenerality(true);
     vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "unsafe" }) as never);
 
     await expect(explainQuestionWorkflow({ goalId: goal.id })).rejects.toThrow(
-      StreamedRunFailureError,
+      ExpectedRunFailureError,
     );
 
     expect(generateQuickExplanation).not.toHaveBeenCalled();
     await expect(prisma.planItem.count({ where: { plan: { goalId: goal.id } } })).resolves.toBe(0);
+
+    await expect(
+      prisma.goal.findUniqueOrThrow({ select: { details: true }, where: { id: goal.id } }),
+    ).resolves.toMatchObject({ details: { declined: true } });
+
+    expect(getStreamedEvents()).toContainEqual(
+      expect.objectContaining({ reason: "declined", status: "error", step: "workflowError" }),
+    );
+
+    vi.clearAllMocks();
+
+    await expect(explainQuestionWorkflow({ goalId: goal.id })).rejects.toThrow(
+      ExpectedRunFailureError,
+    );
+
+    expect(classifyCourseIntent).not.toHaveBeenCalled();
+    expect(classifyQuestionGenerality).not.toHaveBeenCalled();
   });
 
   it("answers at once, without a model, when the question was already answered", async () => {

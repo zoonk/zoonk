@@ -47,7 +47,12 @@ export const explanationResponseSchema = z
     recap: z
       .array(z.string())
       .meta({ description: '"Now you know": the summary, one idea per line' }),
-    status: z.enum(["preparing", "ready"]),
+    status: z
+      .enum(["declined", "preparing", "ready"])
+      .meta({
+        description:
+          "`preparing` while it's being written, then `ready`. `declined` when the question asks for something that could hurt the learner or others, gambling or ways to cheat: nothing is written for it, and asking again changes nothing",
+      }),
     title: z.string(),
   })
   .meta({ id: "Explanation" });

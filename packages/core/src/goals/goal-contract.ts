@@ -58,6 +58,7 @@ const CORE_DETAILS_KEYS: ReadonlySet<string> = new Set([
   "contentCountrySource",
   "countryDependent",
   "courseStart",
+  "declined",
   "examCountries",
   "focusTest",
   "languageFocus",

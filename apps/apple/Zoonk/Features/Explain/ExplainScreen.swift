@@ -66,7 +66,13 @@ private struct ExplanationView: View {
   }
 
   var body: some View {
-    if let lesson = explanation.lesson, readsAtOnce || hasStarted {
+    if explanation.status == .declined {
+      NavigationStack {
+        DeclinedOutcome(goal: explanation.question, onRetry: goHome)
+          .closesTask()
+          .barName(Text(explanation.title))
+      }
+    } else if let lesson = explanation.lesson, readsAtOnce || hasStarted {
       LessonPlayerScreen(
         lessonId: lesson.id, host: LessonHost(title: explanation.title, steps: lesson.steps),
         ending: ending)
@@ -88,12 +94,16 @@ private struct ExplanationView: View {
           explanation: explanation, completion: completion, correct: correct, answered: answered,
           reload: reload))
     } done: {
-      if explanation.hasStudyGoal {
-        router.showRoot(of: .today)
-      } else {
-        router.dismissTask()
-        router.open(.startGoal())
-      }
+      goHome()
+    }
+  }
+
+  private func goHome() {
+    if explanation.hasStudyGoal {
+      router.showRoot(of: .today)
+    } else {
+      router.dismissTask()
+      router.open(.startGoal())
     }
   }
 }
