@@ -138,7 +138,6 @@
   "tutor_suggest_mock_missed": "4b78658793fcedf76bd6e241a663cad5b7938c941e198f0a54a7bcbfffd4935d",
   "tutor_suggest_mock_practice": "49773bcbd3abd157f4216fbd23a2c4830bbd7b59912d6bebff007418935bbf82",
   "tutor_suggest_plan_next": "e9b70fecd0d235b2a86de083e24d21c4c32b1faaaf485ae48497b1aafda1b159",
-  "tutor_suggest_plan_today": "e8ca902ed9953b749a06f82333b8ccf7da24034c08f7de69eaa6c2fbe9f7e598",
   "tutor_suggest_simpler": "de4aca6072c1f5686ea2ef399bc6d9d25482a9cfbf2c3cbd83b08dcfc11b7a0d",
   "tutor_suggest_subject_cover": "0290c4d4d776ce1e8da502378069447d531bb3971125a08fee152220eda4f815",
   "tutor_suggest_subject_left": "33682b4ff4253a778d9803cbfec245179c6127709d5eda3e3cc6f0faf296e426",
@@ -221,7 +220,6 @@
     <string name="tutor_suggest_chapter">이 챕터를 마치면 뭘 할 수 있나요?</string>
     <string name="tutor_suggest_mock_practice">무엇부터 연습하면 좋을까요?</string>
     <string name="tutor_suggest_mock_missed">이 문제들을 왜 틀렸을까요?</string>
-    <string name="tutor_suggest_plan_today">오늘은 왜 이걸 공부하나요?</string>
     <string name="tutor_suggest_plan_next">다음에는 뭘 하나요?</string>
     <string name="tutor_suggest_subject_left">여기서 공부할 게 뭐가 남았나요?</string>
     <string name="tutor_suggest_subject_cover">내 계획에 이 내용이 다 들어 있나요?</string>

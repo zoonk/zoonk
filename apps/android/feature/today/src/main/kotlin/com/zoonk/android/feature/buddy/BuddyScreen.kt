@@ -331,7 +331,8 @@ private fun suggestions(
     val hasMistake = (mistakes.value?.total ?: 0) > 0
 
     return listOf(
-        TutorSuggestion(stringResource(if (hasToday) R.string.tutor_suggest_plan_today else R.string.buddy_page_suggest_plan_today)),
+        TutorSuggestion(stringResource(if (hasToday) R.string.tutor_suggest_why else R.string.buddy_page_suggest_next)),
+        TutorSuggestion(stringResource(R.string.buddy_page_suggest_known)),
         TutorSuggestion(stringResource(if (hasMistake) R.string.buddy_page_suggest_mistake else R.string.buddy_page_suggest_focus)),
     )
 }

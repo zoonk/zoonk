@@ -138,7 +138,6 @@
   "tutor_suggest_mock_missed": "2ff1d851b06c26f4fa0da361e95aadd719b0287d5ae81123c5a0df2cd0f1c61e",
   "tutor_suggest_mock_practice": "72dff95eaae0a4a2a40af160e7053afb9d74749e2387339008268b88b62fb016",
   "tutor_suggest_plan_next": "6ce8b1fb361955bdcc44db3ec14467e959c20ca22293c35415dc1a735e402725",
-  "tutor_suggest_plan_today": "3a687641732d7d0d08a0f3b5c710ad6b59e44adce4d936386cd89120fbb89092",
   "tutor_suggest_simpler": "6a5d23145d71fbc5d8214a86bf298a028886e81a1868aaae396daaf3e3923a85",
   "tutor_suggest_subject_cover": "5980cce919f797c37a76a5e83bfcdf28ac413bac5e9dd030a138f1c24a6ad602",
   "tutor_suggest_subject_left": "8cc39038f4aca968c9775b2cb3be62ff6710954597a46b33f2dc1998b4010d9c",
@@ -221,7 +220,6 @@
     <string name="tutor_suggest_chapter">Bu üniteyi bitirince neler yapabileceğim?</string>
     <string name="tutor_suggest_mock_practice">Önce neye çalışmalıyım?</string>
     <string name="tutor_suggest_mock_missed">Bu soruları neden yanlış yaptım?</string>
-    <string name="tutor_suggest_plan_today">Bugün neden bu konuya çalışıyorum?</string>
     <string name="tutor_suggest_plan_next">Sırada ne var?</string>
     <string name="tutor_suggest_subject_left">Burada çalışmam gereken neler kaldı?</string>
     <string name="tutor_suggest_subject_cover">Planım hepsini kapsıyor mu?</string>

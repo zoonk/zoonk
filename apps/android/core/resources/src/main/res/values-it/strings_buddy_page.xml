@@ -21,7 +21,6 @@
   "buddy_page_show_more": "a0d09efed7868497d3646ff411d7f1c196cc9e52322aac334d77e88b5a4f7fcc",
   "buddy_page_suggest_focus": "4a9f57ab1d1aafee8f3ec50ce8dcbc19d67811011eb6ea72ff170836dd8a99b9",
   "buddy_page_suggest_mistake": "5ebfae77be4a555d5f67d5d4bd0abff9e6f479582b21646c8d0b96c3473860a0",
-  "buddy_page_suggest_plan_today": "986cc8f58ee37828b23424481a9971a890db297d382c4ea704ef2826456c6932",
   "buddy_page_weekly_summary": "a70e0b8a649bdadc5f6a49c9afa8b92f8779e6e73db8a9c0886a8e9c9d45be8a"
 }
 -->
@@ -40,7 +39,6 @@
     <string name="buddy_page_goal_label">Il tuo obiettivo</string>
     <string name="buddy_page_goal_greeting">Ciao! Sono %1$s, il tuo socio di studio con l’IA. Dimmi cosa vuoi imparare e creerò il tuo piano.</string>
     <string name="buddy_page_placeholder">Chiedi quello che vuoi</string>
-    <string name="buddy_page_suggest_plan_today">Cosa prevede il mio piano per oggi?</string>
     <string name="buddy_page_suggest_mistake">Spiegami il mio ultimo errore</string>
     <string name="buddy_page_suggest_focus">Su cosa dovrei concentrarmi prima?</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->
