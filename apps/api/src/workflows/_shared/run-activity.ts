@@ -64,7 +64,6 @@ export function hasRunEnded(status: string): boolean {
   return !ACTIVE_STATUSES.has(status);
 }
 
-/** A sleep, or a step retry the step scheduled for later, says when the run moves next. */
 function readResumeAt(event: RunEvent): number {
   if (event.eventType === "wait_created") {
     return event.eventData.resumeAt.getTime();
