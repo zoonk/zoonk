@@ -19,7 +19,7 @@ export type DemoStep =
 /** `presses`: how many times a still presses Enter first, such as to show a worked example's steps. */
 export type DemoLessonStory = { presses?: number; steps: readonly DemoStep[]; title: string };
 
-function toCheckSteps(questions: readonly DemoQuestion[]): DemoStep[] {
+export function toCheckSteps(questions: readonly DemoQuestion[]): DemoStep[] {
   return questions.map((question) => ({ kind: "check", question }));
 }
 
