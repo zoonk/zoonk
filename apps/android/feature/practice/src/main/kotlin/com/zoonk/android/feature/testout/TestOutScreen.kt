@@ -4,6 +4,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,6 +68,7 @@ import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.MomentReadouts
+import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.limitLifted
@@ -74,6 +76,7 @@ import com.zoonk.android.ui.components.rememberPressFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.TestOut
 import com.zoonk.api.models.TestOutQuestion
@@ -139,8 +142,9 @@ fun TestOutScreen(
         }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
-    LaunchedEffect(ui.nothingToSkip) {
-        if (ui.nothingToSkip) route.chapterId?.let { navigator.open(AppRoute.Chapter(it)) } ?: close()
+    if (ui.nothingToSkip) {
+        TestOutNothingToSkip(close)
+        return
     }
 
     val outcome = ui.outcome
@@ -153,6 +157,19 @@ fun TestOutScreen(
 }
 
 private fun String.toUuid(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()
+
+/** An offer read before the plan already skipped what it covers: good news, and the way back is the task's close. */
+@Composable
+internal fun TestOutNothingToSkip(onClose: () -> Unit) {
+    TaskScaffold(onClose = onClose, lonePage = true) { padding ->
+        StatusMessage(
+            icon = R.drawable.ic_check_circle,
+            title = stringResource(R.string.testout_nothing_to_skip),
+            description = stringResource(R.string.testout_already_skipped),
+            modifier = Modifier.padding(padding),
+        ) {}
+    }
+}
 
 /** "Photosynthesis", "Spanish B2": a chapter by its name, a level with its language. */
 @Composable

@@ -25,7 +25,9 @@
     <string name="testout_passed">You passed the test</string>
     <string name="testout_not_passed">Not yet, and that\'s fine</string>
     <string name="testout_not_passed_detail">These lessons stay in your plan, and your answers help them start in the right place.</string>
-    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
+    <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
+    <string name="testout_nothing_to_skip">Nothing to skip</string>
+    <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Your plan already skips it.</string>
     <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">

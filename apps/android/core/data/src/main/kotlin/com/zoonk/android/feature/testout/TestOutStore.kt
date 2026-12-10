@@ -109,7 +109,7 @@ class TestOutStore(
     suspend fun start(
         goalId: UUID,
         subject: TestOutSubject,
-    ): MutationResult<StartTestOut200Response> = cache.mutate { session -> api.start(session, goalId, subject) }
+    ): MutationResult<StartTestOut200Response> = cache.mutate(invalidating = STARTED) { session -> api.start(session, goalId, subject) }
 
     /** The same answer sent again changes nothing. */
     suspend fun answer(
@@ -135,6 +135,9 @@ class TestOutStore(
     private companion object {
         val READ_DOMAINS = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSubscription)
         val ANSWERED = setOf(DataDomain.LearnerModel)
+
+        /** As on iOS: an offer the start finds out of date (nothing to skip) goes from the screen that showed it. */
+        val STARTED = setOf(DataDomain.LearnerModel, DataDomain.UserProgress)
         val FINISHED = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress)
         const val HOUR_MS = 3_600_000L
     }
