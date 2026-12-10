@@ -44,7 +44,7 @@ model User {
   attempts              Attempt[]
   mistakes              Mistake[]
   studySessions         StudySession[]
-  studySummaryVisits    StudySummaryVisit[]
+  studySummaryVisits    StudySummaryVisit[]       @ignore
   profileAnswers        ProfileAnswer[]
   learnerConditions     LearnerCondition[]
   memoryFacts           MemoryFact[]
