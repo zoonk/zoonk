@@ -52,7 +52,12 @@ export function BuddyStage({ energy }: { energy: number }) {
         <div className="flex flex-col gap-1.5">
           <StageChoice choices={KINDS} label="Buddy" onChange={setKind} value={kind} />
           <StageChoice choices={STAGES} label="Stage" onChange={setBeltColor} value={beltColor} />
-          <StageChoice choices={BUDDY_GLASSES} label="Glasses" onChange={setGlasses} value={glasses} />
+          <StageChoice
+            choices={BUDDY_GLASSES}
+            label="Glasses"
+            onChange={setGlasses}
+            value={glasses}
+          />
         </div>
       }
       current={take?.act ?? null}
