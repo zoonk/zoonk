@@ -71,14 +71,11 @@ sealed interface StartScreen {
     ) : StartScreen
 }
 
-/**
- * What survives process death: the screen, the words and the material already registered, not what was on its way or
- * the text still held on the device.
- */
+/** What survives process death: the screen, the words and the box's material, not what was on its way. */
 @Serializable
 data class StartFlowState(
     val screen: StartScreen = StartScreen.Entry,
-    val attached: List<AttachedSource> = emptyList(),
+    val material: List<KeptChip> = emptyList(),
     /** When the wait for the draft's read began on this device: its send, a Try again that starts it over or the screen opening on it. */
     val waitStartedAt: Long? = null,
     val attemptId: String? = null,
@@ -163,14 +160,14 @@ class StartGoalViewModel(
     var signUpAsked by mutableStateOf(attach)
         private set
 
-    /** The material in the box, registered material kept across a reclaimed process. */
+    /** The material in the box, kept across a reclaimed process. */
     val composer =
         MaterialComposer(
             store,
             viewModelScope,
             visit,
-            restored = saved.attached,
-            onSaved = { attached -> update { it.copy(attached = attached) } },
+            restored = saved.material,
+            onSaved = { material -> update { it.copy(material = material) } },
         )
 
     /** Text held on the device being registered before the goal goes with it. */
@@ -751,6 +748,7 @@ class StartGoalViewModel(
     /** Leaving the draft takes back what the tap that sent it allowed, so a later visit only reads it. */
     override fun onCleared() {
         draftId?.let(store::forgetSent)
+        composer.close()
     }
 
     private fun startWaitAgain() = update { it.copy(waitStartedAt = System.currentTimeMillis()) }

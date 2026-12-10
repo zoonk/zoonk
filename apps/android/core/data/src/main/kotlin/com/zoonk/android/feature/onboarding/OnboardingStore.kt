@@ -154,6 +154,8 @@ class OnboardingStore(
     private val sessions: SessionSource,
     /** When a refusal arrives, as [Limit.Reached.received] reads it. */
     private val clock: Clock = Clock.systemUTC(),
+    /** Where a goal box keeps the text it holds on the device, for a reclaimed process to find. */
+    val heldTexts: HeldTexts = HeldTexts.Unkept,
     private val startGuest: suspend () -> SignInResult,
 ) {
     /**

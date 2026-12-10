@@ -110,6 +110,7 @@ import com.zoonk.android.feature.mock.chooser.LiveMockStartApi
 import com.zoonk.android.feature.mock.chooser.MockStarter
 import com.zoonk.android.feature.mock.runner.LiveMockRunApi
 import com.zoonk.android.feature.mock.runner.MockRunStore
+import com.zoonk.android.feature.onboarding.FileHeldTexts
 import com.zoonk.android.feature.onboarding.LiveOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.pattern.LivePatternApi
@@ -356,6 +357,7 @@ class AppContainer private constructor(
             api = LiveOnboardingApi(api, baseMaps),
             cache = cache,
             sessions = sessions,
+            heldTexts = FileHeldTexts(File(context.noBackupFilesDir, "held-texts"), scope),
             startGuest = account::startAsGuest,
         )
     val warmUps = WarmUpStore(LiveWarmUpApi(api), cache, sessions)
