@@ -14,47 +14,47 @@ type UnderstoodExamTarget = "admission" | "position" | "score";
 /** `booked`: each candidate books their own day, so no notice ever sets it. */
 type UnderstoodExamDay = "booked" | "official";
 
-/** Every field present, null when the text didn't say. */
+/** Every field present: empty text or list, or a null choice or number, when the text didn't say. */
 export type RawUnderstoodGoal = {
   breadth: UnderstoodBreadth | null;
   /** A test the learner's own teacher or course sets, which no public notice describes. */
   classTest?: boolean;
-  contentCountry: string | null;
+  contentCountry: string;
   countryDependent: boolean;
   displayName?: string;
-  examCountries: string[] | null;
+  examCountries: string[];
   examDay: UnderstoodExamDay | null;
   examMonth: number | null;
-  examName: string | null;
+  examName: string;
   examNotBooked: boolean;
-  examOption: string | null;
-  examSubjects: string[] | null;
+  examOption: string;
+  examSubjects: string[];
   examTarget: UnderstoodExamTarget | null;
   examYear: number | null;
   followUps: string[];
-  institution: string | null;
+  institution: string;
   kind: UnderstoodGoalKind;
   languageFocus: LanguageFocus | null;
-  level: string | null;
-  nativeLanguage: string | null;
+  level: string;
+  nativeLanguage: string;
   ownLevel: UnderstoodOwnLevel | null;
   purpose: UnderstoodPurpose | null;
-  reason: string | null;
-  role: string | null;
+  reason: string;
+  role: string;
   subject: string;
   subjectIsDiscipline: boolean;
-  targetCourse: string | null;
-  targetDate: string | null;
-  targetLanguage: string | null;
-  targetPosition: string | null;
-  targetScore: string | null;
+  targetCourse: string;
+  targetDate: string;
+  targetLanguage: string;
+  targetPosition: string;
+  targetScore: string;
   title: string;
 };
 
 export type RawGoalUnderstanding = {
   goals: RawUnderstoodGoal[];
-  instrument: string | null;
-  question: string | null;
+  instrument: string;
+  question: string;
   route: GoalUnderstandingRoute;
 };
 
