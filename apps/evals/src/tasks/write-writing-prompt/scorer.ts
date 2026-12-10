@@ -1,7 +1,6 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { defineScoreCategories } from "@/lib/score-categories";
-import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import { type WritingPromptOutput } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { promptContent } from "@zoonk/core/library/items/write-writing-item";
 import { normalizeString } from "@zoonk/utils/string";
@@ -9,29 +8,26 @@ import { type WriteWritingPromptInput } from "./test-cases";
 
 const POINTS_PRECISION = 1e-9;
 
-export const WRITE_WRITING_PROMPT_SCORE_CATEGORIES = defineScoreCategories([
+export const WRITE_WRITING_PROMPT_CRITERIA: Criterion[] = [
   {
     expectations:
       "Judge the question as the exam's own board would set it for this task: its kind of text, its topic inside the task and the skills' field, a command a candidate can't misread, numbered aspects with their marks when the task has points, and nothing the screen already shows (line limit, total). For a drill, one short writing move on the drill skill. Score at most 6 when the question doesn't fit the task or its kind of text; at most 7 when it would look out of place in that exam.",
     id: "realism",
     label: "A question the board could set",
-    weight: 40,
   },
   {
     expectations:
       "Judge the private key as an examiner who will grade with it: an item with definite answers is keyed as aspects that are each one observable thing, earned whole or not at all, or in three steps when it asks to explain or justify; an item that asks to discuss, analyze or relate a topic is one aspect with four steps on how well the answer treats it; every requested item is covered, and every fact in the key points is correct and current (articles, dates, figures). The context invents no quote or figure attributed to a real source. Score at most 5 when a key fact is wrong; at most 7 when an aspect is a vague quality or a requested aspect has no aspect.",
     id: "key",
     label: "A key an examiner can grade with",
-    weight: 40,
   },
   {
     expectations:
       "The title names the topic in a few words and differs in substance from the used titles; assessedSkillIds hold only skills the answer exercises (never revising or proofreading for a whole answer; only the drill skill for a drill). Score at most 7 when the topic repeats a used title or a skill is credited without being exercised.",
     id: "fit",
     label: "Title and skills",
-    weight: 20,
   },
-]);
+];
 
 function checkPoints({
   input,
@@ -121,10 +117,10 @@ export const checkWriteWritingPrompt: TaskCodeChecks = ({ output, testCase }) =>
   };
 };
 
-export const scoreWriteWritingPrompt: TaskScorer = ({ output, testCase }) =>
+export const scoreWriteWritingPrompt: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkWriteWritingPrompt({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: WRITE_WRITING_PROMPT_SCORE_CATEGORIES,
     testCase,
   });

@@ -5,11 +5,10 @@ import { judgeImage } from "@/lib/image-judge";
 import { assertJudging } from "@/lib/judge";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
-import { type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
+import { type Criterion, type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type ReadCriterion } from "../plain-language-criterion";
 import { type MindMapImageInput, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "mind-map-image";
@@ -26,28 +25,28 @@ const layoutCriterion = {
     "Every part of the structure is on the map where it belongs: the title in the center, the central idea, each numbered branch with its sentence, bullets and a small sketch, the comparison when there is one and the summary line. Lines join the branches to the center, and nothing overlaps or is cut off. Notice a missing, repeated or cut-off part, branches out of order, and a sketch that shows something other than what its branch says. A missing part is a hole in what the learner reviews.",
   id: "layout",
   label: "Every part, clearly laid out",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const textCriterion = {
   expectations:
     "Every word is lettered exactly as the structure says, in its language, with its accents and symbols. Read the whole map letter by letter, the small bullets and the comparison too, and compare it with the structure. Notice a misspelled, changed, invented or missing word, and a symbol drawn so it reads as another (a ÷ that looks like +). The learner reviews from this sheet, so a wrong word is learned as written.",
   id: "text",
   label: "Every word as written",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const styleCriterion = {
   expectations:
     "A friendly hand-drawn study sheet: neat marker lettering, one soft color per branch, small colored-pencil sketches, on plain white paper that fills the whole image. Notice a photo, 3D, cream, beige or any other tinted or textured paper (compare the corners with pure white), a desk, a frame or border, and clutter. The map sits on a white lesson screen, so a tinted sheet looks like a photo pasted onto the page.",
   id: "style",
   label: "Mind-map style",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const legibilityCriterion = {
   expectations:
     "The text reads easily at full size: big enough, high contrast and never crammed, and sketches carry no words or numbers. Notice lettering too small or faint to read, text squeezed against a border or another box, and words inside sketches. A word the learner can't read is a part of the map they lose.",
   id: "legibility",
   label: "Legibility",
-} satisfies ReadCriterion;
+} satisfies Criterion;
 
 const scoreCategories = defineScoreCategories([
   { ...layoutCriterion, weight: 50 },

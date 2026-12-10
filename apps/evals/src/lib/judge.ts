@@ -26,6 +26,12 @@ import { type JudgeRun, type TokenUsage, toTokenUsage } from "./types";
 export const SCORING_JUDGE_MODEL_ID = "openai/gpt-6.2-astra";
 
 /**
+ * Recorded on every score the judge gives, and raised when a change to how it scores makes new
+ * scores mean something else, so scores from different versions are never averaged together.
+ */
+export const SCORING_JUDGE_VERSION = 2;
+
+/**
  * `off` scores nothing, `batch` sends judgments through OpenAI's Batch API at half the price and
  * waits for them, `live` calls the judge at once at the full price.
  */

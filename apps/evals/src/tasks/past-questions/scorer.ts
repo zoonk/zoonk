@@ -5,7 +5,6 @@ import {
   type PastQuestion,
 } from "@zoonk/ai/tasks/items/past-questions";
 import { checkPastQuestion } from "@zoonk/core/library/items/past-question-checks";
-import { PAST_QUESTIONS_SCORE_CATEGORIES } from "./score-categories";
 
 export const checkQuestions: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as ExtractPastQuestionsParams;
@@ -49,10 +48,10 @@ export const checkQuestions: TaskCodeChecks = ({ output, testCase }) => {
   };
 };
 
-export const scorePastQuestions: TaskScorer = ({ output, testCase }) =>
+export const scorePastQuestions: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkQuestions({ output: value, testCase }),
+    criteria,
     output,
-    scoreCategories: PAST_QUESTIONS_SCORE_CATEGORIES,
     testCase,
   });

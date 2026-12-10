@@ -4,8 +4,7 @@ import {
   type CourseOutlineParams,
   generateCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { readCriteria } from "../plain-language-criterion";
-import { COURSE_OUTLINE_SCORE_CATEGORIES } from "./score-categories";
+import { COURSE_OUTLINE_CRITERIA } from "./criteria";
 import { type CourseOutlineExpected, checkCourseOutlineOutput, scoreCourseOutline } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -17,7 +16,7 @@ export const courseOutlineTask: Task<
   CourseOutlineExpected
 > = {
   codeChecks: checkCourseOutlineOutput,
-  criteria: readCriteria(COURSE_OUTLINE_SCORE_CATEGORIES),
+  criteria: COURSE_OUTLINE_CRITERIA,
   description:
     "Write one level band of a shared course: chapters with objectives and tools, and every lesson's title, description, can-do line, minutes and skills",
   generate: (input) => generateCourseOutline({ ...input, country: input.country ?? null }),
