@@ -44,7 +44,7 @@ type Scored = {
   stats: TaskStats;
 };
 
-type Evidence = { compared: string[]; saved: string[]; scored: Scored[] };
+type Evidence = { compared: ChainModel[]; saved: string[]; scored: Scored[] };
 
 /**
  * A chain as its AI task declares it (`defaultModel`, `defaultReasoning`, and `fallbackModels` or
@@ -105,7 +105,7 @@ async function readChains(taskId: string): Promise<Chain[]> {
  * Models a saved blind comparison generated for the task, counted only while every case it froze
  * still has the same input and expectations: a comparison on changed cases is stale evidence.
  */
-async function readCompared(task: RegisteredTask): Promise<string[]> {
+async function readCompared(task: RegisteredTask): Promise<ChainModel[]> {
   const ids = await listComparisons(task.id);
   const current = new Map(task.testCases.map((testCase) => [testCase.id, testCase]));
 
@@ -130,12 +130,19 @@ async function readCompared(task: RegisteredTask): Promise<string[]> {
         manifest && fresh ? [manifest.variants.challenger, manifest.variants.incumbent] : [];
 
       return variants.flatMap((variant) =>
-        variant ? [variant.model.split(/[:@]/u)[0] ?? variant.model] : [],
+        variant
+          ? [
+              {
+                model: variant.model.split(/[:@]/u)[0] ?? variant.model,
+                reasoning: variant.reasoning,
+              },
+            ]
+          : [],
       );
     }),
   );
 
-  return [...new Set(models.flat())];
+  return models.flat();
 }
 
 async function readEvidence(task: RegisteredTask): Promise<Evidence> {
@@ -296,9 +303,24 @@ function auditChain({
   task: RegisteredTask;
 }): { findings: string[]; oneRunDefault: boolean } {
   const { compared, saved, scored } = evidence;
-  const current = new Set([...compared, ...scored.map((entry) => entry.gatewayModelId)]);
+  const current = new Set([
+    ...compared.map((entry) => entry.model),
+    ...scored.map((entry) => entry.gatewayModelId),
+  ]);
 
   const unevaluated = chain.models.flatMap(({ model, reasoning }) => {
+    const comparisons = compared.filter((entry) => entry.model === model);
+
+    if (comparisons.some((entry) => entry.reasoning === reasoning)) {
+      return [];
+    }
+
+    if (comparisons.length > 0 && !scored.some((entry) => entry.gatewayModelId === model)) {
+      return [
+        `compared only at ${[...new Set(comparisons.map((entry) => entry.reasoning))].join(", ")} reasoning, while the chain sends ${reasoning}: ${model}`,
+      ];
+    }
+
     if (current.has(model)) {
       const variants = scored.filter((entry) => entry.gatewayModelId === model);
 
