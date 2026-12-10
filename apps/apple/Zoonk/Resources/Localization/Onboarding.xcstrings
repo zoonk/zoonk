@@ -27295,6 +27295,9 @@
           }
         }
       }
+    },
+    "We couldn't read that page. Try another link or paste its text." : {
+      "comment" : "When a link the learner added leads to a page with nothing we can read on it. Nothing was added."
     }
   },
   "version" : "1.0"

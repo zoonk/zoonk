@@ -197,12 +197,15 @@ private struct GoalStartFlow: View {
             StepHeader(title: Text("What's your goal?", tableName: "Onboarding"))
 
             GoalEntrySections(
-              words: $words, error: error, composer: composer, onSubmit: submit)
+              words: $words, sendsFromBar: true, error: error, composer: composer,
+              onSubmit: submit)
           }
         }
         .bottomBar {
           if limitGate != nil {
             GoalLimitActions(limit: .activeGoals)
+          } else {
+            GoalEntrySubmit(words: words, composer: composer, onSubmit: submit)
           }
         }
         .onboardingColumn()

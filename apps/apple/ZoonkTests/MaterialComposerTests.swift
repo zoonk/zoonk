@@ -152,6 +152,29 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.items.first?.value, url)
   }
 
+  /// A link the API can't read says its page couldn't be read, not that it's a file of the wrong
+  /// kind, and the line goes once a chip is removed.
+  func testAnUnreadableLinkSaysItsPageAndRemovingAChipClearsIt() async throws {
+    let onboarding = makeStore(UploadServer(status: .unprocessableContent))
+    let notes = BoxMaterial(kind: .text, value: "Notes")
+    let composer = MaterialComposer(items: [notes])
+
+    XCTAssertTrue(paste("https://example.com/empty", into: composer, onboarding: onboarding))
+    try await waitForTestCondition { !composer.isAdding }
+
+    XCTAssertEqual(composer.items.map(\.id), [notes.id], "the link's chip leaves")
+    XCTAssertEqual(
+      composer.failure,
+      .line(MaterialComposer.message(for: OnboardingError.unsupported, adding: .link)))
+    XCTAssertNotEqual(
+      MaterialComposer.message(for: OnboardingError.unsupported, adding: .link).key,
+      MaterialComposer.message(for: OnboardingError.unsupported, adding: .file).key)
+
+    composer.remove(notes.id)
+
+    XCTAssertNil(composer.failure)
+  }
+
   /// An answer's material is added in its language with no goal: the answer links it, so removing
   /// it first leaves nothing linked.
   func testMaterialIsAddedWithNoGoal() async throws {
@@ -200,11 +223,15 @@ private actor UploadServer: ClientTransport {
 
   static let sourceID = "00000000-0000-4000-8000-0000000000e1"
 
-  private let fails: Bool
+  private let status: HTTPResponse.Status
   private(set) var uploads: [Upload] = []
 
   init(fails: Bool = false) {
-    self.fails = fails
+    status = fails ? .internalServerError : .created
+  }
+
+  init(status: HTTPResponse.Status) {
+    self.status = status
   }
 
   func send(
@@ -217,8 +244,15 @@ private actor UploadServer: ClientTransport {
     uploads.append(
       try JSONDecoder().decode(Upload.self, from: try await Data(collecting: body, upTo: .max)))
 
-    if fails {
-      return (HTTPResponse(status: .internalServerError), nil)
+    if status == .unprocessableContent {
+      return (
+        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
+        HTTPBody(#"{"error":{"code":"UNSUPPORTED","message":"Nothing to read"}}"#)
+      )
+    }
+
+    if status != .created {
+      return (HTTPResponse(status: status), nil)
     }
 
     return (

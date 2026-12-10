@@ -192,15 +192,16 @@ final class MaterialComposer {
       } catch is CancellationError {
         self?.items.removeAll { $0.id == item.id }
       } catch {
-        self?.failed(item.id, error, visit: visit)
+        self?.failed(item, error, visit: visit)
       }
     }
   }
 
-  /// Focus goes to the paperclip, or to the words where it isn't.
+  /// Focus goes to the paperclip, or to the words where it isn't. What adding said goes with it.
   func remove(_ id: String) {
     items.removeAll { $0.id == id }
     adding[id] = nil
+    failure = nil
     focus = .paperclip
 
     if openedID == id {
@@ -238,11 +239,16 @@ final class MaterialComposer {
         return
       }
 
+      var attaching: BoxMaterial.Kind?
+
       do {
         for item in items where item.isHeld {
+          attaching = item.kind
           let source = try await onboarding.attach(item.input(language: language))
           items.update(item.id) { $0.source = source }
         }
+
+        attaching = .text
 
         var sources = items.compactMap(\.source)
         let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -259,7 +265,7 @@ final class MaterialComposer {
       } catch is CancellationError {
       } catch {
         if visit == self.visit {
-          failure = MaterialFailure(error) { MaterialComposer.message(for: $0) }
+          failure = MaterialFailure(error) { MaterialComposer.message(for: $0, adding: attaching) }
         }
       }
 
@@ -299,6 +305,7 @@ final class MaterialComposer {
   }
 
   private func hold(_ item: BoxMaterial) {
+    failure = nil
     items.append(item)
     announce(item)
   }
@@ -315,12 +322,12 @@ final class MaterialComposer {
     announce(items[index])
   }
 
-  private func failed(_ id: String, _ error: Error, visit: Int) {
-    adding[id] = nil
-    items.removeAll { $0.id == id }
+  private func failed(_ item: BoxMaterial, _ error: Error, visit: Int) {
+    adding[item.id] = nil
+    items.removeAll { $0.id == item.id }
 
     if visit == self.visit {
-      failure = MaterialFailure(error) { MaterialComposer.message(for: $0) }
+      failure = MaterialFailure(error) { MaterialComposer.message(for: $0, adding: item.kind) }
     }
   }
 
@@ -337,7 +344,10 @@ final class MaterialComposer {
 }
 
 extension MaterialComposer {
-  nonisolated static func message(for error: Error) -> LocalizedStringResource {
+  /// A link the API can't read is a page with nothing on it to read, not a file of the wrong kind.
+  nonisolated static func message(
+    for error: Error, adding kind: BoxMaterial.Kind? = nil
+  ) -> LocalizedStringResource {
     switch error as? OnboardingError {
     case .limit(let limit) where limit.tier == "plus":
       LocalizedStringResource(
@@ -351,6 +361,12 @@ extension MaterialComposer {
       LocalizedStringResource(
         "You're adding material quickly. Try again in a few minutes.", table: "Onboarding",
         comment: "Material is added too quickly")
+    case .unsupported where kind == .link:
+      LocalizedStringResource(
+        "We couldn't read that page. Try another link or paste its text.", table: "Onboarding",
+        comment:
+          "When a link the learner added leads to a page with nothing we can read on it. Nothing was added."
+      )
     case .unsupported:
       LocalizedStringResource(
         "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.",

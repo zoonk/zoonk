@@ -326,7 +326,7 @@ private struct MaterialChip: View {
     case .file, .sent: "doc.text"
     case .photo: "photo"
     case .link: "link"
-    case .text: "note.text"
+    case .text: "text.pad.header"
     }
   }
 

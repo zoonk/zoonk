@@ -73,6 +73,21 @@ extension AppRouter {
     }
   }
 
+  /// Sends what the box holds once it holds something to send: its words, or material alone.
+  func submitGoal(
+    _ words: String, composer: MaterialComposer?, learner: LearnerSummaryStore,
+    onboarding: OnboardingStore, send: @escaping (String) -> Void
+  ) {
+    let goal = words.trimmingCharacters(in: .whitespacesAndNewlines)
+    let hasMaterial = !(composer?.items.isEmpty ?? true)
+
+    guard GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: hasMaterial) else { return }
+
+    sendGoal(
+      goal, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
+      send: send)
+  }
+
   /// Opens the start flow already reading the goal, with its wait and then what it understood: the
   /// tap that sent it is what starts it.
   func startGoal(_ goal: SentGoal, onboarding: OnboardingStore) {
@@ -200,9 +215,37 @@ enum GoalEntrySubmission {
   }
 }
 
+/// Main's `GoalEntrySubmit`: in the box on a section, in the bottom bar on Start.
+struct GoalEntrySubmit: View {
+  let words: String
+  var composer: MaterialComposer?
+  let onSubmit: (String) -> Void
+
+  @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(OnboardingStore.self) private var onboarding
+
+  var body: some View {
+    BusyButton(isBusy: composer?.isSending ?? false) {
+      router.submitGoal(
+        words, composer: composer, learner: learner, onboarding: onboarding, send: onSubmit)
+    } label: {
+      Text(
+        "Build my plan", tableName: "Onboarding",
+        comment: "Sends the typed goal to start building a plan")
+    }
+    .buttonStyle(.mainAction)
+    .disabled(
+      !GoalEntrySubmission.isEnabled(
+        words: words, canSubmitEmpty: !(composer?.items.isEmpty ?? true)))
+  }
+}
+
 struct GoalEntrySections: View {
   @Binding var words: String
   var isSection = false
+  /// Start's screen sends from its bottom bar, so the box keeps only the paperclip.
+  var sendsFromBar = false
   var showsExamples = true
   var showsFreeNote = false
   var error: GoalError?
@@ -231,14 +274,10 @@ struct GoalEntrySections: View {
           ? { router.carriesPaste($0, words: words, onboarding: onboarding) } : nil,
         onSubmit: submit
       ) {
-        BusyButton(isBusy: composer?.isSending ?? false, action: submit) {
-          Text(
-            "Build my plan", tableName: "Onboarding",
-            comment: "Sends the typed goal to start building a plan")
+        if !sendsFromBar {
+          GoalEntrySubmit(words: words, composer: composer, onSubmit: onSubmit)
+            .controlSize(.large)
         }
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .disabled(!GoalEntrySubmission.isEnabled(words: words, canSubmitEmpty: hasMaterial))
       }
       .layoutBlock(.card)
       .keepsOffFold()
@@ -282,20 +321,13 @@ struct GoalEntrySections: View {
     }
   }
 
-  private var hasMaterial: Bool { !(composer?.items.isEmpty ?? true) }
-
   private func submit() {
     submit(words)
   }
 
   private func submit(_ words: String) {
-    let goal = words.trimmingCharacters(in: .whitespacesAndNewlines)
-
-    guard GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: hasMaterial) else { return }
-
-    router.sendGoal(
-      goal, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
-      send: onSubmit)
+    router.submitGoal(
+      words, composer: composer, learner: learner, onboarding: onboarding, send: onSubmit)
   }
 
   private var placeholder: LocalizedStringResource {
