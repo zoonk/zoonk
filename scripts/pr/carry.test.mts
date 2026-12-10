@@ -11,7 +11,7 @@ import { type SameCode } from "./redraw.mts";
 
 const SIZE = 40;
 
-const drawnAlike: SameCode = async () => true;
+const drawnAlike: SameCode = () => true;
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
@@ -231,7 +231,7 @@ describe("a re-capture keeps the read of pictures whose pixels didn't change", (
       sameCode: drawnAlike,
     });
 
-    const other = await recapture({ picture: moved, sameCode: async () => false });
+    const other = await recapture({ picture: moved, sameCode: () => false });
 
     assert.deepEqual(shot.read, { ...READ, carriedFrom: sha256(await png()) });
     assert.deepEqual(readFileSync(join(shot.folder, RETAKEN)), await png());

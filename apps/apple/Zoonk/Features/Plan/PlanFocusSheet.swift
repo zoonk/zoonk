@@ -157,15 +157,8 @@ struct PlanFocusSheet: View {
           .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
         }
       }
-      .alert(
-        Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the plan"),
-        isPresented: Binding(get: { editor.failed }, set: { editor.failed = $0 })
-      ) {
-      } message: {
-        Text(
-          "Check your connection and try again.", tableName: "Plan",
-          comment: "Explains a failed save")
-      }
+      .saveFailedAlert(
+        isPresented: Binding(get: { editor.failed }, set: { editor.failed = $0 }))
     }
     .presentationDetents([.large])
     .onDisappear { editor.cancel() }

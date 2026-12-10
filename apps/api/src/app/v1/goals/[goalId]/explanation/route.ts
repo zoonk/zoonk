@@ -33,4 +33,4 @@ async function getGoalExplanation(
   );
 }
 
-export const GET = withApiErrorBoundary(getGoalExplanation);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/explanation", getGoalExplanation);

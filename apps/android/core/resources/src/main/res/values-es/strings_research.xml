@@ -20,7 +20,7 @@
   "research_unverified_title": "245810dec103cf81adf3a1ba9dcc34ba23fff39848605e64b37d95ea065d0b33",
   "research_upload_label": "2a9d04c7438fd153f50451fc92958f35a9bfc5f4e05d2b7a99b4f44d63e469f8",
   "research_upload_open": "f0387cc8e68a53e0a00bb269c1e0a88b5b773fa9237ba04ad3c6cb4719b0b719",
-  "research_upload_sending": "6155209097c3ea9217daca3c7d5933adc9920a11a4ad0c07b883ae9075cdcafd",
+  "research_upload_placeholder": "a386024f04bb24c325a8520894ad15f2e3bffa38c7802593e23821de9a98ff6c",
   "research_upload_thanks": "68224de5a7156d05bdb2b7163f6bed4cc5f8dc3992a269e0fc1066f68d184e34"
 }
 -->
@@ -30,8 +30,9 @@
     <!-- Opens the upload ask from Today's notice line. -->
     <string name="research_upload_open">Subir</string>
     <string name="research_upload_thanks">Gracias. Ya lo estamos leyendo y tu plan se actualizará en unos minutos.</string>
-    <string name="research_upload_sending">Enviando el material para leerlo…</string>
     <string name="research_not_now">Ahora no</string>
+    <!-- In the box under a study request: the words typed or pasted are the material. -->
+    <string name="research_upload_placeholder">Pega el texto o adjunta un archivo</string>
     <string name="research_class_title">Agrega el material de tu clase</string>
     <string name="research_class_body">El examen de tu profesor no está publicado en ningún sitio. Sube las diapositivas, los apuntes o la lista de temas para que tu plan siga lo que ves en clase.</string>
     <string name="research_class_action">Subir tu material</string>

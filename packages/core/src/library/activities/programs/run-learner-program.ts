@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type CodeRun, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../../cache/tags";
 import { claimUsageInTransaction } from "../../../entitlements/_utils/claim-usage-in-transaction";
@@ -144,9 +145,14 @@ async function claimRun({
   return { reuseName, row, status: "ready" };
 }
 
-type Attempt = { result: CodeRunResult; sandboxName: string } | { started: boolean };
+type Attempt =
+  | { result: CodeRunResult; sandboxName: string }
+  | { error?: unknown; started: boolean };
 
-/** `started` once the sandbox holds the program and begins compiling or running it. */
+/**
+ * `started` once the sandbox holds the program and begins compiling or running it; `error` is why
+ * the sandbox couldn't open or run it.
+ */
 async function attemptRun({
   input,
   onPhase,
@@ -160,13 +166,12 @@ async function attemptRun({
   runId: string;
   sandboxName: string;
 }): Promise<Attempt> {
-  const opened = await safeAsync(open);
+  const { data: sandbox, error: openError } = await safeAsync(open);
 
-  if (!opened.data) {
-    return { started: false };
+  if (!sandbox) {
+    return { error: openError, started: false };
   }
 
-  const sandbox = opened.data;
   let started = false;
 
   const executed = await safeAsync(() =>
@@ -183,7 +188,7 @@ async function attemptRun({
 
   if (executed.error) {
     await safeAsync(() => sandbox.stop());
-    return { started };
+    return { error: executed.error, started };
   }
 
   return { result: executed.data, sandboxName };
@@ -289,6 +294,14 @@ async function runClaimedProgram({
 
   if (attempt.error) {
     throw attempt.error;
+  }
+
+  if ("error" in attempt.data) {
+    reportFailure("A learner's program couldn't run", {
+      error: attempt.data.error,
+      key: claim.row.language,
+      tags: { "code_run.id": claim.row.id },
+    });
   }
 
   return result;

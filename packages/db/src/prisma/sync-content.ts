@@ -1,4 +1,4 @@
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import "dotenv/config";
 import { Client } from "pg";
 import { getContentDatabaseUrls } from "./_sync-content/config";
@@ -75,6 +75,7 @@ async function synchronizeConnectedClients({
     await source.query("COMMIT");
     await destination.query("COMMIT");
   } catch (error) {
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A rollback that fails ends with its connection; the sync's own error is thrown next.
     await Promise.allSettled([rollback(source), rollback(destination)]);
     throw error;
   }
@@ -90,6 +91,7 @@ async function synchronizeContent(): Promise<void> {
     await synchronizeConnectedClients({ destination, source });
     logInfo("Local zoonk curriculum content is synchronized");
   } finally {
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Closing a connection after the sync is done or failed has nothing left to lose.
     await Promise.allSettled([source.end(), destination.end()]);
   }
 }
@@ -97,6 +99,6 @@ async function synchronizeContent(): Promise<void> {
 try {
   await synchronizeContent();
 } catch (error) {
-  logError(error);
+  reportFailure("Syncing local content failed", { error });
   process.exitCode = 1;
 }

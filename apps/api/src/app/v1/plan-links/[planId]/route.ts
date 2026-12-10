@@ -18,4 +18,4 @@ async function readPlanLink(_request: Request, context: RouteContext<"/v1/plan-l
     : errors.notFound();
 }
 
-export const GET = withApiErrorBoundary(readPlanLink);
+export const GET = withApiErrorBoundary("/v1/plan-links/[planId]", readPlanLink);

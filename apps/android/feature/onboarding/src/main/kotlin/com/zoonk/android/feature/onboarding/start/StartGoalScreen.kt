@@ -2,6 +2,7 @@ package com.zoonk.android.feature.onboarding.start
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -15,9 +16,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -40,13 +50,15 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.onboarding.Choice
+import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.GoalLimitReason
+import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.subscription.ShownAllowance
-import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -68,7 +80,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
 import com.zoonk.api.models.PathGoalUnderstanding
@@ -112,6 +123,8 @@ fun StartGoalScreen(
     val upFront = caps.value?.goalStartLimit()
     val language = currentLocale().language
     val screen = vm.flow.screen
+    // While the sign-up line shows under the box, it's the one line about accounts: the free-start note gives way.
+    val signUpShown = !canAttach && screen == StartScreen.Entry && (vm.signUpAsked || vm.composer.chips.isNotEmpty())
     val actions =
         StartActions(
             createAccount = { navigator.open(AppRoute.Login) },
@@ -137,6 +150,10 @@ fun StartGoalScreen(
         when (screen) {
             StartScreen.Questions -> {
                 { vm.backToEntry("") }
+            }
+
+            StartScreen.Intent -> {
+                { vm.backToBox() }
             }
 
             is StartScreen.Draft -> {
@@ -172,7 +189,7 @@ fun StartGoalScreen(
                     .value.value
             }
         PageWithSupportingPane(
-            supportingPane = if (showsHowItWorks(upFront, draft)) ({ HowItWorks(hasAccount = canAttach) }) else null,
+            supportingPane = if (showsHowItWorks(upFront, draft)) ({ HowItWorks(freeNote = !canAttach && !signUpShown) }) else null,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) { paneBeside ->
             SetupColumn {
@@ -193,13 +210,17 @@ fun StartGoalScreen(
                             canAttach,
                             language,
                             actions,
-                            freeNote = !canAttach && !paneBeside,
-                            uploads = caps.value.shownAllowance(AllowanceItem.Kind.UPLOAD),
+                            freeNote = !canAttach && !paneBeside && !signUpShown,
+                            uploads = vm.composer.shownUploads(caps.value),
                         )
                     }
 
                     screen == StartScreen.Questions -> {
                         MaterialQuestions(vm, language, actions)
+                    }
+
+                    screen == StartScreen.Intent -> {
+                        IntentChoice(vm, store, language)
                     }
 
                     screen is StartScreen.Sending -> {
@@ -271,62 +292,153 @@ private fun ColumnScope.Entry(
     freeNote: Boolean,
     uploads: ShownAllowance?,
 ) {
-    val flow = vm.flow
-    val materialGoal = materialGoal(flow)
-    val submit = { words: String -> vm.submit(words, materialGoal, language) }
+    val composer = vm.composer
+    val resolver = LocalContext.current.contentResolver
+    val words = remember { FocusRequester() }
+    val paperclip = remember { FocusRequester() }
+    val keyboardInput = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
+    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    val showsPaperclip = !canAttach || canUpload
+    var openText by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { vm.takeHandedOver(canAttach, canUpload, language) }
 
     OnboardingHeading(
         stringResource(R.string.onboarding_start_title),
         if (route.planId != null) stringResource(R.string.onboarding_start_description_shared) else null,
     )
 
+    val shown = followedChips(store.sources, composer.chips, vm.gone)
     GoalBox(
         state = vm.words,
-        onSubmit = submit,
-        canSubmitEmpty = flow.attached.isNotEmpty() && flow.intent != null,
-        isSubmitting = vm.heldGoal != null,
+        onSubmit = { typed -> if (!canAttach && composer.chips.isNotEmpty()) actions.createAccount() else vm.submit(typed, language) },
+        canSubmitEmpty = composer.chips.isNotEmpty(),
+        isSubmitting = vm.heldGoal != null || vm.isRegistering,
+        focusRequester = words,
         pinSubmit = { button -> OnboardingActions { button() } },
-        leading = { MaterialButton(onClick = vm::toggleAttach, enabled = vm.materialLimitReached == null) },
+        leading =
+            if (showsPaperclip) {
+                {
+                    AttachButton(
+                        onFile = { file, preview -> vm.addFile(file, language, preview) },
+                        modifier = Modifier.focusRequester(paperclip),
+                        enabled = !composer.isFull,
+                        onSignUp = vm::askSignUp.takeUnless { canAttach },
+                        openAtStart = vm.opensAttach,
+                    )
+                }
+            } else {
+                null
+            },
+        attachments =
+            if (shown.isNotEmpty()) {
+                {
+                    Box {
+                        MaterialChips(
+                            shown,
+                            onRemove = { key ->
+                                vm.removeAttached(key)
+                                // Not the next chip's ✕: a learner still pressing Enter would remove that too.
+                                if (showsPaperclip && !composer.isFull) {
+                                    paperclip.requestFocus()
+                                } else if (keyboardInput) {
+                                    words.requestFocus()
+                                }
+                            },
+                            onOpen = { openText = it },
+                        )
+                        ComposerAnnouncements(composer)
+                    }
+                }
+            } else {
+                null
+            },
+        onPasteMaterial = { vm.paste(it, canAttach, canUpload, language) },
+        onReceiveFiles = { uris -> vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canAttach, canUpload, language) },
     )
 
     vm.heldGoal?.let { held ->
-        // Sent once the material on its way is added, so the goal carries it and its name.
-        if (!vm.isAttaching) LaunchedEffect(held) { vm.submit(held, materialGoal, language) }
+        // Sent once the material on its way is added, so the goal carries it.
+        if (!composer.isAdding) LaunchedEffect(held) { vm.sendHeld(language) }
     }
 
-    val shown = followedReads(store.sources, flow.attached)
-    if (shown.isNotEmpty()) AttachedChips(shown, vm.gone, vm.materialLimitReached, vm::removeAttached)
-    if (flow.attached.isNotEmpty() && !vm.isAttachOpen) MaterialIntentChoice(flow.intent, vm::setIntent)
-    // Under the choices: a read that settles while the learner picks one moves nothing above it.
-    UnreadableNote(shown, vm.gone)
-    if (vm.isAttachOpen && !canAttach) SignUpPrompt(actions.createAccount)
-    if (vm.isAttachOpen && canAttach) {
-        AttachPanel(
-            pending = vm.isAttaching,
-            failure = vm.attachFailure,
-            onFile = { vm.attachFile(it, language) },
-            onText = { vm.attachText(it, language) },
-            onLink = { vm.attachLink(it, language) },
-            onCreateAccount = actions.createAccount,
-            onSubscribe = actions.subscribe,
-            uploads = uploads,
-        )
-    }
+    ComposerNotes(composer, uploads, canAttach, vm.signUpAsked, actions.createAccount, actions.subscribe)
+    UnreadableNote(shown)
 
     GoalErrorAlert(vm.entryError, actions.createAccount, actions.openPlan, actions.subscribe)
 
     if (freeNote) StartFreeNote()
 
-    GoalExamples(examples = rememberGoalExamples(), onPick = submit)
+    // A goal waiting on its material goes as the box shows it: nothing here changes it meanwhile.
+    val waiting = vm.heldGoal != null || vm.isRegistering
+    GoalExamples(examples = rememberGoalExamples(), onPick = { vm.pickExample(it, language) }, enabled = !waiting)
+
+    val open = openText?.let { key -> composer.chips.find { it.key == key && it.text != null } }
+    if (openText != null && open == null) LaunchedEffect(openText) { openText = null }
+    open?.let { chip ->
+        val text = requireNotNull(chip.text)
+        val current = vm.words.text.trimEnd()
+        val fits = (if (current.isBlank()) 0 else current.length + 1) + text.length <= MAX_GOAL_LENGTH
+        HeldTextSheet(
+            text = text,
+            canPutBack = fits && !waiting,
+            onPutBack = {
+                openText = null
+                vm.putBack(chip.key)
+                words.requestFocus()
+            },
+            onRemove = {
+                openText = null
+                vm.removeAttached(chip.key)
+            },
+            onDismiss = { openText = null },
+        )
+    }
 }
 
+/** Material sent with no words: what the learner wants from it, one tap; Back returns to the box with all of it. */
 @Composable
-private fun materialGoal(flow: StartFlowState): String {
+private fun ColumnScope.IntentChoice(
+    vm: StartGoalViewModel,
+    store: OnboardingStore,
+    language: String,
+) {
+    VisitOf(vm.intentVisit)
     val notes = stringResource(R.string.onboarding_my_notes)
-    val titles = flow.attached.joinToString(", ") { it.title.ifBlank { notes } }
-    return stringResource(
-        if (flow.intent == MaterialIntent.Exam) R.string.onboarding_material_goal_exam else R.string.onboarding_material_goal_understand,
-        titles,
+    val titles = vm.composer.chips.joinToString(", ") { it.title.ifBlank { notes } }
+    val exam = stringResource(R.string.onboarding_material_goal_exam, titles)
+    val understand = stringResource(R.string.onboarding_material_goal_understand, titles)
+    var picked by rememberSaveable { mutableStateOf<MaterialIntent?>(null) }
+
+    OnboardingHeading(stringResource(R.string.onboarding_intent_title))
+    MaterialChips(followedChips(store.sources, vm.composer.chips))
+    ChoiceList(
+        choices =
+            listOf(
+                Choice(
+                    MaterialIntent.Exam,
+                    stringResource(R.string.onboarding_intent_exam),
+                    stringResource(R.string.onboarding_intent_exam_description),
+                ),
+                Choice(
+                    MaterialIntent.Understand,
+                    stringResource(R.string.onboarding_intent_understand),
+                    stringResource(R.string.onboarding_intent_understand_description),
+                ),
+                Choice(
+                    MaterialIntent.Questions,
+                    stringResource(R.string.onboarding_intent_questions),
+                    stringResource(R.string.onboarding_intent_questions_description),
+                ),
+            ),
+        value = null,
+        label = stringResource(R.string.onboarding_intent_label),
+        readOnly = vm.isRegistering,
+        busyValue = picked.takeIf { vm.isRegistering },
+        onChange = { intent ->
+            picked = intent
+            vm.pick(intent, if (intent == MaterialIntent.Exam) exam else understand, language)
+        },
     )
 }
 
@@ -420,7 +532,7 @@ private fun ColumnScope.DraftContent(
 
     LaunchedEffect(draft.id, draft.status, draft.generationId) { vm.follow(draft) }
     LaunchedEffect(draft.id, draft.status) {
-        vm.settle(draft) { read, question -> explanationInput(read, question, language) }
+        vm.settle(draft, language) { read, question -> explanationInput(read, question, language) }
     }
     LaunchedEffect(draft.activeGoalsLeft) { vm.readRoom(draft.activeGoalsLeft) }
 
@@ -613,7 +725,7 @@ private fun ColumnScope.MaterialQuestions(
 }
 
 @Composable
-private fun HowItWorks(hasAccount: Boolean) {
+private fun HowItWorks(freeNote: Boolean) {
     val steps =
         listOf(
             R.string.onboarding_how_it_works_say,
@@ -632,7 +744,7 @@ private fun HowItWorks(hasAccount: Boolean) {
                 lead = { Text((index + 1).toString(), style = MaterialTheme.typography.labelMedium.withTabularFigures()) },
             )
         }
-        if (!hasAccount) StartFreeNote()
+        if (freeNote) StartFreeNote()
     }
 }
 
@@ -645,7 +757,8 @@ private fun StartFreeNote() {
     )
 }
 
-private const val MAX_QUESTION_LENGTH = 500
+/** Core's `MAX_MATERIAL_QUESTION_LENGTH`: as long as a goal, so the words a goal was sent with can be asked. */
+private const val MAX_QUESTION_LENGTH = 2000
 
 /** "How it works" describes making a plan, so it isn't beside the goals-at-once gate or an explanation offer. */
 internal fun showsHowItWorks(

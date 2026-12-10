@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { list } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
 import {
@@ -50,7 +50,10 @@ async function removeLearners(learners: TestLearner[]): Promise<boolean> {
   );
 
   if (failures.length > 0) {
-    logError(`Couldn't remove these learners; run it again to finish:\n${failures.join("\n")}`);
+    reportFailure("Couldn't remove these learners; run it again to finish", {
+      details: failures.join("\n"),
+    });
+
     return false;
   }
 
@@ -73,7 +76,7 @@ async function canReachPrivateBlobStore(learner: TestLearner): Promise<boolean> 
   );
 
   if (error) {
-    logError(
+    reportFailure(
       "Couldn't reach the private Blob store. Sign in with the Vercel CLI, link apps/api to its Vercel project, and try again. If these learners have never stored files in Blob, rerun with PRIVATE_BLOB_STORE_ID= to clean up local data only.",
     );
 
@@ -111,7 +114,7 @@ async function removeTestLearners(): Promise<boolean> {
 try {
   process.exitCode = (await removeTestLearners()) ? 0 : 1;
 } catch (error) {
-  logError(error);
+  reportFailure("Removing test learners failed", { error });
   process.exitCode = 1;
 } finally {
   await prisma.$disconnect();

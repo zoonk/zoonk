@@ -2,6 +2,7 @@
 // it imports may come from node_modules.
 import { realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { startLoadRecorder } from "../dev/load-record.mts";
 import { generatePrismaClient } from "../dev/prisma-generate.mts";
 import { getPnpmCommand } from "../dev/process.mts";
 import { configureAndroidDebugSigning } from "./android-debug-signing.mts";
@@ -193,6 +194,7 @@ async function main(): Promise<void> {
   if (!process.env.CI) {
     // Each new worktree makes room for itself by clearing what idle ones left behind.
     startSweep();
+    startLoadRecorder();
   }
 
   log(`Ready in ${((performance.now() - started) / 1000).toFixed(2)}s.`);

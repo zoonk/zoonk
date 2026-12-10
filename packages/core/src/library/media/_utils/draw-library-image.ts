@@ -3,7 +3,7 @@ import { type ImageSceneParams, generateImageScene } from "@zoonk/ai/tasks/image
 import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { resolveLibraryIdentity } from "../../identity/resolve-library-identity";
 import { drawImage } from "./draw-image";
 import { canStorePicture } from "./picture-store";
@@ -140,7 +140,7 @@ export async function drawLibraryImage({
   );
 
   if (error) {
-    logError("The optional lesson picture could not be saved", error);
+    reportFailure("Lesson picture could not be saved", { error, key: "saveAsset" });
     return null;
   }
 

@@ -1,11 +1,17 @@
-import { logError } from "@zoonk/utils/logger";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { logWarning } from "@zoonk/utils/logger";
 import { StreamProviderError, streamText, tool } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createAnswerStream } from "./answer-stream";
+import type * as Logger from "@zoonk/utils/logger";
 
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
+vi.mock("@zoonk/utils/logger", async (importOriginal) => ({
+  ...(await importOriginal<typeof Logger>()),
+
+  logWarning: vi.fn(),
+}));
 
 const USAGE = {
   inputTokens: { cacheRead: 0, cacheWrite: 0, noCache: 1, total: 1 },
@@ -56,6 +62,43 @@ function modelCallingStuckTool() {
   });
 }
 
+/** The first call's stream fails with OpenAI's mid-stream 503; the next one answers. */
+function modelOverloadedOnce() {
+  let calls = 0;
+
+  return new MockLanguageModelV4({
+    doStream: async () => {
+      calls += 1;
+      const overloaded = calls === 1;
+
+      return {
+        stream: new ReadableStream({
+          start(controller) {
+            if (overloaded) {
+              controller.enqueue({
+                error: new StreamProviderError({ message: "Overloaded", statusCode: 503 }),
+                type: "error",
+              });
+            } else {
+              controller.enqueue({ id: "answer", type: "text-start" });
+              controller.enqueue({ delta: "Hello", id: "answer", type: "text-delta" });
+              controller.enqueue({ id: "answer", type: "text-end" });
+
+              controller.enqueue({
+                finishReason: { raw: "stop", unified: "stop" },
+                type: "finish",
+                usage: USAGE,
+              });
+            }
+
+            controller.close();
+          },
+        }),
+      };
+    },
+  });
+}
+
 async function readToEnd(stream: { fullStream: AsyncIterable<{ type: string }> }) {
   const parts: string[] = [];
 
@@ -80,13 +123,32 @@ describe(createAnswerStream, () => {
 
     createAnswerStream({ task: "goal-tutor" }).options.onError({ error });
 
-    expect(logError).toHaveBeenCalledExactlyOnceWith("[AI Answer Stream Error]", {
+    expect(logWarning).toHaveBeenCalledExactlyOnceWith("[AI Answer Stream Error]", {
       code: undefined,
       isRetryable: true,
       name: "AI_StreamProviderError",
       statusCode: 503,
       task: "goal-tutor",
     });
+  });
+
+  it("sends no failure report for an answer that recovers from a mid-stream 503", async () => {
+    vi.useFakeTimers();
+    const reports = recordFailureReports();
+    const answer = createAnswerStream({ task: "goal-tutor" });
+    const stream = streamText({ ...answer.options, model: modelOverloadedOnce(), prompt: "Hi" });
+    const text = stream.text;
+
+    await vi.runAllTimersAsync();
+
+    await expect(text).resolves.toBe("Hello");
+
+    expect(logWarning).toHaveBeenCalledWith(
+      "[AI Answer Stream Error]",
+      expect.objectContaining({ statusCode: 503 }),
+    );
+
+    expect(reports).toStrictEqual([]);
   });
 
   it("ends a model that stops sending, after the words it sent", async () => {
@@ -101,7 +163,7 @@ describe(createAnswerStream, () => {
     await expect(stream.steps).rejects.toThrow("Chunk timeout");
     expect(answer.wroteWords()).toBe(true);
 
-    expect(logError).toHaveBeenCalledWith("[AI Answer Stopped]", {
+    expect(logWarning).toHaveBeenCalledWith("[AI Answer Stopped]", {
       finishedSteps: 0,
       reason: expect.stringContaining("Chunk timeout"),
       runningTools: [],
@@ -130,7 +192,7 @@ describe(createAnswerStream, () => {
     await expect(stream.steps).rejects.toThrow();
     expect(answer.wroteWords()).toBe(false);
 
-    expect(logError).toHaveBeenCalledWith(
+    expect(logWarning).toHaveBeenCalledWith(
       "[AI Answer Stopped]",
       expect.objectContaining({ runningTools: ["lookUp"] }),
     );

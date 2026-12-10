@@ -341,7 +341,10 @@ class MindMapStore(
 
     /** Null when the session changed meanwhile. The reads say what came of it; a refusal that stops every map is written into the offer. */
     suspend fun create(key: ChapterKey): MindMapCreated? =
-        when (val result = cache.mutate(invalidating = setOf(DataDomain.Allowance)) { api.create(it, key) }) {
+        when (
+            val result =
+                cache.mutate(invalidating = setOf(DataDomain.Allowance), explained = { it.status == UNPROCESSABLE }) { api.create(it, key) }
+        ) {
             is MutationResult.Done -> readAgain(key)
             is MutationResult.Failed -> refused(result, key)
             MutationResult.Obsolete -> null

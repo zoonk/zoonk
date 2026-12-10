@@ -11,4 +11,4 @@ async function getAttempt(_request: Request, context: { params: Promise<{ attemp
   return result.status === "ready" ? NextResponse.json(result.attempt) : examError(result);
 }
 
-export const GET = withApiErrorBoundary(getAttempt);
+export const GET = withApiErrorBoundary("/v1/essays/attempts/[attemptId]", getAttempt);

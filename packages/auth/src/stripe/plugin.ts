@@ -1,7 +1,7 @@
 import { stripe } from "@better-auth/stripe";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { PAID_PLANS } from "@zoonk/utils/subscription";
 import { type BetterAuthPlugin } from "better-auth";
 import { createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
@@ -101,7 +101,7 @@ async function saveIfEnded(subscription: Stripe.Subscription) {
 /**
  * No webhook follows the save on the page a checkout returns to, and the learner landing back
  * should find their certificates issued: only the checkout's own learner, since the page takes any
- * checkout's id. A failure here only logs, so the learner who just paid still lands on their page;
+ * checkout's id. A failure here only warns, so the learner who just paid still lands on their page;
  * the webhook issues them again.
  */
 const settleReturnedCheckout = createAuthMiddleware(async (context) => {
@@ -129,7 +129,7 @@ const settleReturnedCheckout = createAuthMiddleware(async (context) => {
   });
 
   if (error) {
-    logError("Checking a returned checkout's subscription failed", { checkoutSessionId, error });
+    logWarning("Checking a returned checkout's subscription failed", { checkoutSessionId, error });
   }
 });
 

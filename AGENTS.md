@@ -57,7 +57,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 
 - **A task ends with one pull request,** however many areas it spans; only the user can ask for more than one. The agent that owns the task opens it and hands it back ready, green and reviewed ([zoonk-pull-request](.agents/skills/zoonk-pull-request/SKILL.md)). **Merging is the user's call:** never merge it or bring merging up, and when they ask, say what has settled and what's still open. Green says only that checks and reviews settled, not that the change is the right one.
 - Commit each change's own paths as it lands ([zoonk-commit](.agents/skills/zoonk-commit/SKILL.md)). A command guard blocks the git and `gh` commands we never run (staging everything, amend, force-push, skipping hooks, merging) and says why.
-- The PR shows what changed for a learner: screenshots before and after, a video for a flow or a wait, numbers for performance. Capture the before side before you edit ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
+- The PR shows what changed for a learner: screenshots before and after, a video for a flow or a wait, numbers for performance. `pnpm pr:prove` runs both sides the same way, a bug's test included ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
 
 ## Where to read
 
@@ -65,6 +65,7 @@ Skills (`.agents/skills/<name>/SKILL.md`) hold procedures; your harness lists th
 
 When you're:
 
+- **Finding where something lives, or which package may import which:** [Architecture map](.agents/guides/architecture.md)
 - **Writing TypeScript or JavaScript:** [TypeScript](.agents/guides/typescript.md)
 - **Building or changing React or Next.js UI:** [Web UI](.agents/guides/web.md), which routes to rendering, links, the frame, actions and localization
 - **Deciding or judging how a screen looks, reads or moves:** [zoonk-design](.agents/skills/zoonk-design/SKILL.md), [zoonk-motion](.agents/skills/zoonk-motion/SKILL.md)

@@ -118,6 +118,7 @@ struct TodaySuggestionCard<Content: View>: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(14)
     .panel()
+    .layoutBlock(.card)
     .listRowSeparator(.hidden)
     .listRowInsets(.vertical, 0)
   }
@@ -593,5 +594,6 @@ struct SuggestionSaveError: View {
       .typeStyle(.note)
       .foregroundStyle(.destructiveText)
       .announcesAlert(String(localized: Self.message))
+      .reportsShownFailure(.line)
   }
 }

@@ -1,3 +1,4 @@
+import com.zoonk.buildlogic.fixturePath
 import java.util.Properties
 
 plugins {
@@ -109,11 +110,8 @@ val todayFixtures = rootProject.file("../../packages/core/fixtures/today.json")
 val codeRunEvents = rootProject.file("../../packages/core/src/library/activities/programs/code-run-events.json")
 
 tasks.withType<Test>().configureEach {
-    inputs.file(nativeProfileFixtures)
-    inputs.file(codeRunEvents)
-    inputs.files(goalNextFixtures, todayFixtures)
-    systemProperty("zoonk.profileFixtures", nativeProfileFixtures.absolutePath)
-    systemProperty("zoonk.codeRunEvents", codeRunEvents.absolutePath)
-    systemProperty("zoonk.goalNextFixtures", goalNextFixtures.absolutePath)
-    systemProperty("zoonk.todayFixtures", todayFixtures.absolutePath)
+    fixturePath("zoonk.profileFixtures", nativeProfileFixtures)
+    fixturePath("zoonk.codeRunEvents", codeRunEvents)
+    fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
+    fixturePath("zoonk.todayFixtures", todayFixtures)
 }

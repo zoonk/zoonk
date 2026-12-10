@@ -14,4 +14,4 @@ async function estimateCourse(
   return NextResponse.json(estimate?.lessons ? estimate : null);
 }
 
-export const GET = withApiErrorBoundary(estimateCourse);
+export const GET = withApiErrorBoundary("/v1/courses/[courseId]/estimate", estimateCourse);

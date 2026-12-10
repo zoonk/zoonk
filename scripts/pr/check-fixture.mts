@@ -6,7 +6,6 @@ import { dirname, join, resolve } from "node:path";
 import { afterAll, onTestFinished } from "vitest";
 import { MS_PER_MINUTE } from "../../packages/utils/src/date.ts";
 import { checkPictures } from "./check.mts";
-import { type BuildInputs, INPUTS } from "./inputs.mts";
 import { type CaptureItem, type ManifestItem, type Read } from "./media.mts";
 
 export const CLEAN: Read = { at: "2026-11-14T12:00:00.000Z", by: "reader", findings: [] };
@@ -107,10 +106,7 @@ export function checkFixture() {
     };
   }
 
-  function capture(
-    items: ManifestItem[],
-    extra: { alignment?: unknown; inputs?: BuildInputs } = {},
-  ) {
+  function capture(items: ManifestItem[], extra: { alignment?: unknown } = {}) {
     const folder = mkdtempSync(join(repository, "capture-"));
 
     for (const item of items) {
@@ -121,10 +117,6 @@ export function checkFixture() {
 
     if (extra.alignment) {
       writeFileSync(join(folder, "alignment.json"), JSON.stringify(extra.alignment));
-    }
-
-    if (extra.inputs) {
-      writeFileSync(join(folder, INPUTS), JSON.stringify(extra.inputs));
     }
 
     return {

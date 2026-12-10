@@ -43,5 +43,5 @@ async function updateControls(request: NextRequest, context: PlacementContext) {
   return NextResponse.json(result.focusTest);
 }
 
-export const GET = withApiErrorBoundary(getPlacement);
-export const PATCH = withApiErrorBoundary(updateControls);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/placement", getPlacement);
+export const PATCH = withApiErrorBoundary("/v1/goals/[goalId]/placement", updateControls);

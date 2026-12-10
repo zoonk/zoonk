@@ -36,7 +36,7 @@ import {
 } from "@zoonk/core/library/curriculum/teaching-chapters";
 import { type CourseOutlineStepName } from "@zoonk/core/library/generation/generation-steps";
 import { type WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
@@ -341,5 +341,8 @@ export async function logReplanFailureStep(failure: {
 }): Promise<void> {
   "use step";
 
-  logError("[courseOutlineWorkflow] Goals waiting on a band couldn't take its lessons:", failure);
+  logWarning(
+    "[courseOutlineWorkflow] Goals waiting on a band re-plan at their next refresh:",
+    failure,
+  );
 }

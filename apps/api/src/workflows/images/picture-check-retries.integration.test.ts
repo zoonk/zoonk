@@ -4,8 +4,10 @@ import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
+import { findOwedMediaCheck } from "@zoonk/core/library/media/media-checks";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import {
@@ -16,11 +18,17 @@ import {
   sceneFor,
 } from "./_test-utils/image-results";
 import { pictureChecksWorkflow } from "./picture-checks-workflow";
+import type * as MediaChecks from "@zoonk/core/library/media/media-checks";
 
 vi.mock("@vercel/blob", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   del: vi.fn(),
 }));
+
+vi.mock("@zoonk/core/library/media/media-checks", async (importOriginal) => {
+  const original = await importOriginal<typeof MediaChecks>();
+  return { ...original, findOwedMediaCheck: vi.fn(original.findOwedMediaCheck) };
+});
 
 vi.mock("@zoonk/ai/tasks/images/image-check", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -217,6 +225,8 @@ describe("picture check durability", () => {
   });
 
   it("records a check that failed after its retries and checks the picture again in a later run", async () => {
+    const sent = recordFailureReports();
+
     const asset = await mediaAssetFixture({
       checkOwedAt: new Date(),
       scene: sceneFor(`a skin section ${randomUUID()}`),
@@ -229,6 +239,7 @@ describe("picture check durability", () => {
     const failed = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
 
     await expect(failed.returnValue).resolves.toStrictEqual({ passed: 0, removed: 0, replaced: 0 });
+    expect(sent).toStrictEqual([]);
 
     await expect(
       prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
@@ -242,6 +253,32 @@ describe("picture check durability", () => {
     await expect(
       prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
     ).resolves.toMatchObject({ checkFailures: 1, checkOwedAt: null });
+  });
+
+  it("reports a check that couldn't read what the picture owes, which no failure count records", async () => {
+    const sent = recordFailureReports();
+    const failure = new Error("Database unavailable");
+
+    const asset = await mediaAssetFixture({
+      checkOwedAt: new Date(),
+      scene: sceneFor(`a skin section ${randomUUID()}`),
+      url: `${STORED}${randomUUID()}.webp`,
+    });
+
+    vi.mocked(findOwedMediaCheck).mockRejectedValue(failure);
+
+    const run = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
+
+    await expect(run.returnValue).resolves.toStrictEqual({ passed: 0, removed: 0, replaced: 0 });
+    expect(checkLessonImage).not.toHaveBeenCalled();
+
+    expect(sent).toMatchObject([
+      {
+        error: { message: expect.stringContaining(failure.message) },
+        key: "pictureChecks",
+        operation: "Workflow branch failed",
+      },
+    ]);
   });
 
   it("checks no picture that owes no check or whose checks kept failing", async () => {

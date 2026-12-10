@@ -29,4 +29,4 @@ async function listCourses(request: Request) {
   return NextResponse.json(toCoursePageResponse({ offset, page }));
 }
 
-export const GET = withApiErrorBoundary(listCourses);
+export const GET = withApiErrorBoundary("/v1/courses", listCourses);

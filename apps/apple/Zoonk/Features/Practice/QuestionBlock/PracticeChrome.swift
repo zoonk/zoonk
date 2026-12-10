@@ -510,6 +510,7 @@ struct SaveFailureNotice<Line: View>: View {
         SaveFailureReportButton(action: onReport)
       }
     }
+    .reportsShownFailure(.answers)
   }
 }
 
@@ -527,7 +528,7 @@ extension SaveFailureNotice where Line == FailureLine {
     onReport: @escaping () -> Void
   ) {
     self.init(failures: failures, firstMessage: firstMessage, onReport: onReport) {
-      FailureLine(message: $0)
+      FailureLine(message: $0, reports: nil)
     }
   }
 }
@@ -640,10 +641,13 @@ struct PracticeRedirect: View {
   }
 }
 
+/// Reports a read that failed on our side once it shows, as `.loads` does for a resource.
 struct PracticeLoadFailureView: View {
   let error: APIError
   /// False inside a screen whose own main action stays, such as the notebook's list.
   var inBar = true
+  /// Nil for a resource's failure, which `.loads` already reported.
+  var reports: ShownFailure? = .page
   let retry: () -> Void
 
   var body: some View {
@@ -671,6 +675,7 @@ struct PracticeLoadFailureView: View {
       } retry: {
         retry()
       }
+      .reportsShownFailure(error == .unavailable ? reports : nil)
     }
   }
 }

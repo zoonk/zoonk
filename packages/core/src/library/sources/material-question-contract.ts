@@ -1,7 +1,9 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { MAX_GOAL_PROMPT_LENGTH } from "../../goals/goal-input-limits";
 
-export const MAX_MATERIAL_QUESTION_LENGTH = 500;
+/** A question typed in the goal box goes on to the material as asked, so it takes the goal's length. */
+export const MAX_MATERIAL_QUESTION_LENGTH = MAX_GOAL_PROMPT_LENGTH;
 const MAX_QUESTION_SOURCES = 5;
 const MIN_LANGUAGE_LENGTH = 2;
 const MAX_LANGUAGE_LENGTH = 10;

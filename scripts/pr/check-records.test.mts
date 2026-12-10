@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { describe, it, test } from "vitest";
 import CASES from "../verify/alignment-cases.json" with { type: "json" };
 import APPLE from "../verify/fixtures/apple-platform-limits.json" with { type: "json" };
+import { withVerdict } from "./alignment-report.mts";
 import { checkBody } from "./body-check.mts";
 import { CLEAN, checkFixture, kinds, sha256 } from "./check-fixture.mts";
 import { checkPictures } from "./check.mts";
@@ -227,6 +228,28 @@ describe("pr:media check, on a capture's measured layout", () => {
     );
 
     assert.match(refused.problems[0]?.detail ?? "", /isn't a capture the evaluator reads/u);
+  });
+});
+
+describe("a capture's layout verdict, taken once", () => {
+  const taken = CASES["conditions after, phone"];
+
+  it("holds a capture to the verdict it was taken with, so a rule that lands later owes no retake", async () => {
+    const stored = { captures: [taken], findings: [], summary: { notMeasured: 0, unresolved: 0 } };
+    const result = await capture([shot({ file: "a.png" })], { alignment: stored }).check();
+
+    assert.deepEqual(result.problems, []);
+  });
+
+  it("stores the evaluator's verdict with the captures, and none for a capture it can't read", () => {
+    const old = { findings: [{ level: "fail", message: "stale" }], summary: { unresolved: 1 } };
+    const judged = withVerdict({ ...old, captures: [taken] });
+    const unreadable = { ...taken, unit: "pt" };
+    const refused = withVerdict({ ...old, captures: [unreadable] });
+
+    assert.equal(judged.summary?.notMeasured, 4);
+    assert.ok(judged.findings?.every((finding) => finding.message !== "stale"));
+    assert.deepEqual(Object.keys(refused), ["captures"]);
   });
 });
 

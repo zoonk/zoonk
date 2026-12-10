@@ -4,6 +4,7 @@ import { type PickedIcon } from "@zoonk/core/library/marks/lesson-icons";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { waitForRunToken } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   claimLessonIconsStep,
   drawLessonIconStep,
@@ -34,8 +35,13 @@ async function drawIcon({
   try {
     await drawLessonIconStep({ analytics, iconId, need });
     return { iconId, name: need.name };
-  } catch {
-    await failLessonIconStep(iconId);
+  } catch (error) {
+    // A failed name is never drawn again, so the lesson keeps the mark without its icon.
+    await Promise.all([
+      failLessonIconStep(iconId),
+      reportFromWorkflow("Drawing a lesson icon failed", { error }),
+    ]);
+
     return { iconId: null, name: need.name };
   }
 }

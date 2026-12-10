@@ -6,4 +6,4 @@ function getFreePlan() {
   return NextResponse.json(getFreePlanLimits());
 }
 
-export const GET = withApiErrorBoundary(getFreePlan);
+export const GET = withApiErrorBoundary("/v1/free-plan", getFreePlan);

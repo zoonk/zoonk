@@ -1,5 +1,6 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type GenerateItemsParams } from "@zoonk/ai/tasks/items/generate-items";
+import { CENSO_2022_LITERACY_BY_REGION } from "../confirmed-data-tables";
 
 type GenerateItemsInput = Omit<
   OptionalCountry<GenerateItemsParams>,
@@ -532,6 +533,109 @@ export const TEST_CASES: TestCase<GenerateItemsExpected, GenerateItemsInput>[] =
       skill: {
         description: "Compare and order negative numbers, such as temperatures below zero.",
         name: "Ordering negative numbers",
+      },
+    },
+  },
+  {
+    expectations: `ENEM-style Mathematics items in Brazilian Portuguese on reading a line or bar chart. The skill is reading a chart, so every question shows one as a \`visual\` of kind \`chart\` (a made-up case: people, shops or towns from CAST, never real statistics or a named survey), and turns on values the learner reads from it: the largest change, the month a value crossed a level, the difference between two bars. The numbers in the question, options and reasons match the chart exactly, and no question repeats the chart's values in words or as a table. Every item needs 5 options, and distractors come from misreading the chart (the wrong series or bar, the value instead of the change).`,
+    id: "pt-enem-matematica-leitura-de-graficos-chart",
+    userInput: {
+      count: ITEMS_PER_CASE,
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      level: "intermediate",
+      skill: {
+        description:
+          "Ler gráficos de barras e de linhas para comparar valores, identificar a maior variação e o período em que uma grandeza passou de um valor.",
+        example:
+          "Num gráfico de linhas das vendas mensais de uma loja, as vendas passaram de 400 para 650 unidades entre março e abril, a maior alta do semestre.",
+        name: "Leitura de gráficos de barras e de linhas",
+      },
+    },
+  },
+  {
+    expectations: `Digital SAT Math items in US English on scatterplots and lines of best fit. The skill is reading a scatterplot, so every question shows one as a \`visual\` of kind \`plot\` (both axes numbers, a made-up study), and asks what the learner reads from it: a predicted value from the trend, which labeled point lies farthest from the line, or the meaning of the slope. Points a question turns on have a \`label\`, and values asked for sit on round numbers near a tick. Every item needs 4 options; the key follows from the plotted points.`,
+    id: "en-sat-math-scatterplot-plot",
+    userInput: {
+      count: ITEMS_PER_CASE,
+      examFormat: SAT_MATH,
+      format: "multipleChoice",
+      language: "en",
+      level: "intermediate",
+      skill: {
+        description:
+          "Interpret a scatterplot of two measured quantities: estimate a value from the trend, spot an outlier and say what the slope of a line of best fit means.",
+        name: "Scatterplots and lines of best fit",
+      },
+    },
+  },
+  {
+    expectations: `ENEM-style Ciências Humanas items in Brazilian Portuguese on putting events of Brazil's First Republic in order. The skill is reading a sequence of dated events, so every question shows a \`visual\` of kind \`timeline\` with real, correctly dated events (2 to 8), and asks what came before or after, what was happening at the same time or which cause preceded which consequence. Every date in the question, options and reasons matches the timeline. Every item needs 5 options.`,
+    id: "pt-enem-humanas-linha-do-tempo-timeline",
+    userInput: {
+      count: ITEMS_PER_CASE,
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      level: "intermediate",
+      skill: {
+        description:
+          "Ordenar acontecimentos da Primeira República (1889–1930) numa linha do tempo e relacionar causas e consequências pela ordem em que ocorreram.",
+        name: "Cronologia da Primeira República",
+      },
+    },
+  },
+  {
+    expectations: `ENEM-style Ciências Humanas items in Brazilian Portuguese on regional literacy. DATA holds IBGE's confirmed table of literacy rates by region (Censo Demográfico 2022), so a question that shows the figures draws a \`visual\` of kind \`chart\` from it: \`table\` is its id and each region is the id of its own cell (Nordeste is o2), never values written by hand. It shows literacy, the table's measure, never illiteracy worked out from it, and the question, options and reasons quote its printed values (Nordeste 85,79%). Every item needs 5 options.`,
+    id: "pt-enem-humanas-alfabetizacao-data-chart",
+    userInput: {
+      count: 2,
+      data: [CENSO_2022_LITERACY_BY_REGION],
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      level: "intermediate",
+      skill: {
+        description:
+          "Interpretar gráficos sobre indicadores sociais das regiões brasileiras e comparar valores entre regiões.",
+        name: "Indicadores sociais por região",
+      },
+    },
+  },
+  {
+    expectations: `Cebraspe true-or-false items in Brazilian Portuguese that judge statements about a chart. The skill is interpreting a chart, so every statement comes with a \`visual\` of kind \`chart\` or \`plot\` (a made-up case, never real statistics or a named survey) and turns on what the chart shows: a trend, a comparison between two categories or a conclusion the data does or doesn't support. Typical traps swap the series, overstate a trend or read a cropped axis as a large change. The key follows from the chart.`,
+    id: "pt-cebraspe-interpretacao-de-graficos-chart",
+    userInput: {
+      count: ITEMS_PER_CASE,
+      examFormat: CEBRASPE,
+      format: "trueFalse",
+      language: "pt",
+      level: "intermediate",
+      skill: {
+        description:
+          "Julgar afirmações sobre gráficos de indicadores administrativos: tendências, comparações e conclusões que os dados sustentam ou não.",
+        name: "Interpretação de gráficos",
+      },
+    },
+  },
+  {
+    expectations: `GCSE Science typed questions in UK English on reading a rate from a graph. The skill is reading a graph of results, so every question shows a \`visual\` of kind \`chart\` or \`plot\` of a made-up experiment (for example volume of gas against time) and asks for a value or rate the learner reads from it, with \`acceptedAnswers\` covering the reasonable readings and units. The numbers in the question, sample answer and key points match the graph exactly.`,
+    id: "en-gcse-science-reading-graphs-typed",
+    userInput: {
+      count: 2,
+      examFormat: {
+        name: "GCSE Combined Science",
+        style:
+          "Short structured questions on required practicals: read values from tables and graphs, calculate a mean rate with units, and explain the trend in a sentence.",
+      },
+      format: "typed",
+      language: "en",
+      level: "intermediate",
+      skill: {
+        description:
+          "Read values from a graph of experimental results and calculate a mean rate of reaction with units.",
+        name: "Rates of reaction from graphs",
       },
     },
   },

@@ -91,6 +91,7 @@ async function attemptNativeAppleSignIn({
       const response = await signIn();
 
       return { changes: { ...changes }, response, success: true };
+      // oxlint-disable-next-line zoonk/no-silent-catch -- Returned as the attempt's error, which the caller cleans up after and rethrows.
     } catch (error) {
       return { changes: { ...changes }, error, success: false };
     }

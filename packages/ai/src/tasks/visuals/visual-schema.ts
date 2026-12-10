@@ -188,6 +188,31 @@ export const writtenVisualSchema = z.union([
   tablePlotSchema,
 ]);
 
+/** What a question or set writer asks to draw: Anthropic can't compile all six kinds in one schema. */
+export const VISUAL_FAMILIES = ["chart", "plot", "map", "timeline"] as const;
+
+export type VisualFamily = (typeof VISUAL_FAMILIES)[number];
+
+/**
+ * One family's written visual. With `DATA`, a chart or plot may be made up or drawn from a table,
+ * so the writer can still fall back to a made-up case when no table shows what it needs.
+ */
+export function writtenVisualOf({ data, family }: { data: boolean; family: VisualFamily }) {
+  if (family === "map") {
+    return exampleMapSchema;
+  }
+
+  if (family === "timeline") {
+    return timelineVisualSchema;
+  }
+
+  if (family === "chart") {
+    return data ? z.union([exampleChartSchema, tableChartSchema]) : exampleChartSchema;
+  }
+
+  return data ? z.union([examplePlotSchema, tablePlotSchema]) : examplePlotSchema;
+}
+
 export const writtenChallengeVisualSchema = z.union([
   exampleMapSchema,
   exampleChartSchema.strict().extend({ series: z.array(chartSeriesSchema.strict()).min(1) }),

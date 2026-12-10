@@ -35,7 +35,10 @@ async function createLibraryLessonCompletion(
   }
 }
 
-export const POST = withApiErrorBoundary(createLibraryLessonCompletion);
+export const POST = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/completions",
+  createLibraryLessonCompletion,
+);
 
 async function readStory(
   request: NextRequest,
@@ -52,4 +55,4 @@ async function readStory(
   return NextResponse.json(outcome.story);
 }
 
-export const GET = withApiErrorBoundary(readStory);
+export const GET = withApiErrorBoundary("/v1/library/lessons/[lessonId]/completions", readStory);

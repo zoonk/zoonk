@@ -15,7 +15,7 @@ export async function createGoalsFromPlanLinkAction(
   const [draft] = parsed.success ? parsed.data.goals : [];
 
   if (!parsed.success || !draft || !isUuid(planId)) {
-    logRefusedInput("createGoalsFromPlanLinkAction", parsed.error);
+    await logRefusedInput("createGoalsFromPlanLinkAction", parsed.error);
     return { status: "failed" };
   }
 

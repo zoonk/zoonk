@@ -7,7 +7,7 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowUpIcon, FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { toHelpLimit } from "../../_components/comes-back-words";
 import { HelpLimitNotice } from "../../_components/help-limit-notice";
 import { SURFACE_CLASS } from "../../_components/surface";
@@ -147,13 +147,16 @@ function TurnAnswer({
   );
 }
 
+/** `firstQuestion` is asked as the screen opens, once: the learner already sent it. */
 export function MaterialQuestions({
   ask,
   buddy,
+  firstQuestion,
   sources,
 }: {
   ask: OnboardingActions["askMaterial"];
   buddy: LearnBuddy | null | undefined;
+  firstQuestion?: string;
   sources: AttachedSource[];
 }) {
   const t = useExtracted();
@@ -179,18 +182,13 @@ export function MaterialQuestions({
     }
   };
 
-  const submit = () => {
-    if (!trimmed || waiting) {
-      return;
-    }
-
+  const askQuestion = (asked: string) => {
     const id = crypto.randomUUID();
-    setQuestion("");
-    setTurns((previous) => [...previous, { id, outcome: null, question: trimmed }]);
+    setTurns((previous) => [...previous, { id, outcome: null, question: asked }]);
 
     void askWhenRead({
       language: locale,
-      question: trimmed,
+      question: asked,
       sourceIds: sources.map((source) => source.id),
     }).then((outcome) => {
       if (outcome) {
@@ -203,9 +201,31 @@ export function MaterialQuestions({
 
       // Left before the material was read: the question goes back to the box to be asked on return.
       setTurns((previous) => previous.filter((turn) => turn.id !== id));
-      setQuestion((typed) => typed || trimmed);
+      setQuestion((typed) => typed || asked);
     });
   };
+
+  const submit = () => {
+    if (!trimmed || waiting) {
+      return;
+    }
+
+    setQuestion("");
+    askQuestion(trimmed);
+  };
+
+  const askedFirst = useRef(false);
+
+  const askFirst = useEffectEvent(() => {
+    if (firstQuestion && !askedFirst.current) {
+      askedFirst.current = true;
+      askQuestion(firstQuestion);
+    }
+  });
+
+  useEffect(() => {
+    askFirst();
+  }, []);
 
   return (
     <OnboardingColumn>

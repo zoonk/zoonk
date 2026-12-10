@@ -1,6 +1,6 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { type ItemDrawing, generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { type DrawingRequest, type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type MockWritingSkill } from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
@@ -13,6 +13,7 @@ import {
 } from "@zoonk/core/lookahead/exam-format-skills";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { startPictureChecks } from "../../images/start-picture-checks";
+import { writeItemsWithDrawings } from "../item-drawings";
 import { checkMockOverlapStep } from "./check-mock-overlap-step";
 import { checkItemKeysStep } from "./item-keys-step";
 
@@ -56,16 +57,19 @@ export async function pickExamFormatSkillsStep(goalId: string): Promise<ExamForm
   return pickExamFormatSkills({ goalId });
 }
 
+/** A first call, or with `drawing` the questions it asked to show with a drawing of one family. */
 async function writeExamFormatItemsStep({
   analytics,
   count,
+  drawing,
   pick,
   mock,
   wait,
   workflowRunId,
-}: ExamFormatWrite & { count: number; wait: CallWait }): Promise<{
+}: ExamFormatWrite & { count: number; drawing?: ItemDrawing; wait: CallWait }): Promise<{
   items: GeneratedItem[];
   provenance: WrittenItems["provenance"];
+  requests: DrawingRequest[];
 }> {
   "use step";
 
@@ -79,6 +83,7 @@ async function writeExamFormatItemsStep({
     count,
     country: skill.country,
     data: tables,
+    drawing,
     examFormat: exam
       ? {
           ...exam,
@@ -109,7 +114,7 @@ async function writeExamFormatItemsStep({
       )
     : drawn;
 
-  return { items, provenance };
+  return { items, provenance, requests: data.requests };
 }
 
 async function storeExamFormatItemsStep({
@@ -168,13 +173,13 @@ export async function prepareSkillExamFormatItems({
 }: ExamFormatWrite & { count?: number; wait?: CallWait }): Promise<number> {
   const { skill } = pick;
 
-  const written = await writeExamFormatItemsStep({
-    analytics,
-    count,
-    mock,
-    pick,
-    wait,
-    workflowRunId,
+  const write = { analytics, mock, pick, wait, workflowRunId };
+  const first = await writeExamFormatItemsStep({ ...write, count });
+
+  const written = await writeItemsWithDrawings({
+    first,
+    writeDrawing: (drawing) =>
+      writeExamFormatItemsStep({ ...write, count: drawing.readings.length, drawing }),
   });
 
   const { kept } = await checkItemKeysStep({

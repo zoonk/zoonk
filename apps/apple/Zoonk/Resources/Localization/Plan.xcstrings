@@ -12966,7 +12966,7 @@
       }
     },
     "Couldn't save" : {
-      "comment" : "Title of an error saving the goal\nTitle of an error saving the plan",
+      "comment" : "Title of an error saving the goal or the plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {

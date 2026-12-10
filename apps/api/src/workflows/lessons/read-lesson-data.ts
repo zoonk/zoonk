@@ -48,6 +48,7 @@ async function loadLinkedDataStep({
 }
 
 export async function readLessonData(input: LessonDataRequest): Promise<ConfirmedDataTable[]> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Data only grounds the writer: without it the lesson is still written.
   const [named] = await Promise.allSettled([nameLessonDataStep(input)]);
 
   const tables =

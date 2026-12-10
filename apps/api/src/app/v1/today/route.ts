@@ -18,4 +18,4 @@ async function getToday(request: Request) {
   return NextResponse.json(serializePathToday(result.today));
 }
 
-export const GET = withApiErrorBoundary(getToday);
+export const GET = withApiErrorBoundary("/v1/today", getToday);

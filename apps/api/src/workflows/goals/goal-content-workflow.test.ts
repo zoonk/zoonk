@@ -245,7 +245,7 @@ const ITEMS_BY_FORMAT: Partial<Record<ItemFormat, GeneratedItem>> = { essay: fre
 
 function placementItemsFor({ format }: { format: ItemFormat }) {
   const items: GeneratedItem[] = [ITEMS_BY_FORMAT[format] ?? placementItem];
-  return taskResult({ items });
+  return taskResult({ items, requests: [] });
 }
 
 const trueFalsePlacementItem = {
@@ -266,6 +266,7 @@ function placementBatchFor(params: PlacementItemsParams) {
   return taskResult({
     skills: params.skills.map((skill) => ({
       quick: Array.from({ length: skill.quickCount }, () => quick),
+      requests: [],
       taps: Array.from({ length: skill.tapCount }, (_, index) => ({
         ...tapPlacementItem,
         question: `${tapPlacementItem.question} (${index + 1})`,
@@ -3110,8 +3111,8 @@ describe(goalContentWorkflow, () => {
       await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
     });
 
-    const errors = vi.spyOn(logger, "logError");
-    onTestFinished(() => errors.mockRestore());
+    const reports = vi.spyOn(logger, "reportFailure");
+    onTestFinished(() => reports.mockRestore());
     vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
 
     try {
@@ -3123,7 +3124,7 @@ describe(goalContentWorkflow, () => {
     }
 
     expect(
-      errors.mock.calls.filter(([message]) => String(message).includes("couldn't be reconciled")),
+      reports.mock.calls.filter(([, report]) => report?.key === "researchReconcile"),
     ).toStrictEqual([]);
 
     const [plan, added, proposals] = await Promise.all([
@@ -3191,19 +3192,22 @@ describe(goalContentWorkflow, () => {
     });
 
     vi.mocked(checkCoverage).mockRejectedValue(new Error("Provider unavailable"));
-    const error = vi.spyOn(logger, "logError");
+    const reports = vi.spyOn(logger, "reportFailure");
 
     try {
       await expect(
         goalContentWorkflow({ goalId: goal.id, researchId: "research-run" }),
       ).resolves.toMatchObject({ status: "built" });
 
-      expect(error).toHaveBeenCalledWith(
-        "[goalContentWorkflow] Research's reading couldn't be reconciled with the plan:",
-        { error: "Provider unavailable", goalId: goal.id, researchId: "research-run" },
+      expect(reports).toHaveBeenCalledWith(
+        "Workflow branch failed",
+        expect.objectContaining({
+          error: expect.objectContaining({ message: "Provider unavailable" }),
+          key: "researchReconcile",
+        }),
       );
     } finally {
-      error.mockRestore();
+      reports.mockRestore();
     }
 
     expect(checkCoverage).toHaveBeenCalledWith(expect.anything());
@@ -3623,7 +3627,9 @@ describe(goalContentWorkflow, () => {
       visual: null,
     };
 
-    vi.mocked(writeItemSet).mockImplementation(async () => taskResult(written) as never);
+    vi.mocked(writeItemSet).mockImplementation(async () =>
+      taskResult({ request: null, set: written }),
+    );
 
     vi.mocked(solveItems).mockImplementation(async ({ items }) =>
       taskResult({
@@ -3659,6 +3665,58 @@ describe(goalContentWorkflow, () => {
 
     expect(stored).not.toContain(wrongKey?.question);
     expect(stored).toContain(rightKey?.question);
+  });
+
+  it("writes a set around the drawing its first call asked for, and stores the drawing with it", async () => {
+    const blueprint = await examBlueprintFixture({ name: "Brazilian history exam" });
+    const { goal } = await newGoal({ examBlueprintId: blueprint.id, kind: "exam" });
+    const request = { kind: "timeline" as const, reading: "Which event came first" };
+
+    const timeline = {
+      events: [
+        { date: "1984", detail: null, label: "Diretas Já" },
+        { date: "1985", detail: null, label: "Indirect election" },
+        { date: "1988", detail: null, label: "New Constitution" },
+      ],
+      kind: "timeline" as const,
+      title: "Redemocratization",
+    };
+
+    const questions = [
+      setChoice("Which came first?", "Diretas Já", ["Diretas Já", "The 1988 Constitution"]),
+      setChoice("When was the Constitution signed?", "1988", ["1988", "1984"]),
+      setChoice("Which came after 1984?", "Indirect election", ["The election", "Diretas Já"]),
+    ];
+
+    vi.mocked(writeItemSet).mockImplementation(async ({ drawing }) =>
+      taskResult(
+        drawing
+          ? {
+              request: null,
+              set: { kind: "chart", questions, text: "", title: null, visual: timeline },
+            }
+          : { request, set: null },
+      ),
+    );
+
+    onTestFinished(() => {
+      vi.mocked(writeItemSet).mockReset();
+    });
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(writeItemSet).toHaveBeenCalledWith(
+      expect.objectContaining({ drawing: { family: "timeline", reading: request.reading } }),
+    );
+
+    const sets = await prisma.itemSet.findMany({
+      include: { items: true },
+      where: { examBlueprintId: blueprint.id },
+    });
+
+    expect(sets.length).toBeGreaterThan(0);
+    expect(sets[0]).toMatchObject({ content: { visual: { kind: "timeline" } }, kind: "chart" });
+    expect(sets[0]?.items.length).toBeGreaterThan(0);
   });
 
   it("writes a learn goal's graph once research decides it's no product, and only its coverage check waits for research's end", async () => {

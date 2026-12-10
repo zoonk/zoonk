@@ -1,4 +1,5 @@
 import {
+  CHECK_FAILURES,
   discardUnshownFile,
   findOwedMediaCheck,
   listOwedMediaChecks,
@@ -13,12 +14,14 @@ export async function findOwedMediaCheckStep(
   return findOwedMediaCheck(input);
 }
 
+/** True when this was the check's last try: the daily sweep retries the others. */
 export async function recordFailedMediaCheckStep(
   input: Parameters<typeof recordFailedMediaCheck>[0],
-): Promise<void> {
+): Promise<boolean> {
   "use step";
 
   await recordFailedMediaCheck(input);
+  return input.checkFailures + 1 >= CHECK_FAILURES;
 }
 
 export async function listOwedMediaChecksStep(

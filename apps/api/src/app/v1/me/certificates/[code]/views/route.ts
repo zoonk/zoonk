@@ -18,4 +18,4 @@ async function createView(
   return new Response(null, { status: 204 });
 }
 
-export const POST = withApiErrorBoundary(createView);
+export const POST = withApiErrorBoundary("/v1/me/certificates/[code]/views", createView);

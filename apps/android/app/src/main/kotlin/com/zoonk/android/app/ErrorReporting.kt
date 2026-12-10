@@ -1,10 +1,18 @@
 package com.zoonk.android.app
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import com.zoonk.android.data.ShownFailureReport
+import com.zoonk.android.data.ShownFailures
 import io.sentry.Breadcrumb
+import io.sentry.Sentry
+import io.sentry.SentryEvent
+import io.sentry.SentryLevel
 import io.sentry.SentryOptions
 import io.sentry.SpanDataConvention
 import io.sentry.android.core.SentryAndroid
+import io.sentry.protocol.Message
 import io.sentry.protocol.SentrySpan
 import java.util.regex.Pattern
 
@@ -15,6 +23,29 @@ internal fun startErrorReporting(context: Context) {
         options.dsn = BuildConfig.SENTRY_DSN
         options.configureReporting(apiBaseUrl = com.zoonk.android.data.BuildConfig.API_BASE_URL)
     }
+    ShownFailures.reporter = shownFailureReporter(online = context::isOnline, capture = Sentry::captureEvent)
+}
+
+/** As main's `reportShownFailure`: nothing while offline, else one event that Sentry groups by kind and screen. */
+internal fun shownFailureReporter(
+    online: () -> Boolean,
+    capture: (SentryEvent) -> Unit,
+): (ShownFailureReport) -> Unit = { report -> if (online()) capture(report.event()) }
+
+internal fun ShownFailureReport.event(): SentryEvent =
+    SentryEvent().apply {
+        message = Message().apply { message = "A learner was shown: $kind" }
+        level = SentryLevel.WARNING
+        fingerprints = listOf("shown-failure", kind, screen)
+        setTag("failure.route", "/$screen")
+        status?.let { setTag("failure.status", it.toString()) }
+        code?.let { setTag("failure.code", it) }
+    }
+
+private fun Context.isOnline(): Boolean {
+    val connectivity = getSystemService(ConnectivityManager::class.java) ?: return true
+    val network = connectivity.activeNetwork ?: return false
+    return connectivity.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
 }
 
 internal fun SentryOptions.configureReporting(apiBaseUrl: String) {

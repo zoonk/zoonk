@@ -34,4 +34,4 @@ async function postExamMove(
   return NextResponse.json({ generations, goal: result.goal, research }, { status: CREATED });
 }
 
-export const POST = withApiErrorBoundary(postExamMove);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/exam-moves", postExamMove);

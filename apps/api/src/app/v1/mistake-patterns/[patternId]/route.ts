@@ -20,4 +20,4 @@ async function getPattern(
   return NextResponse.json(result.pattern);
 }
 
-export const GET = withApiErrorBoundary(getPattern);
+export const GET = withApiErrorBoundary("/v1/mistake-patterns/[patternId]", getPattern);

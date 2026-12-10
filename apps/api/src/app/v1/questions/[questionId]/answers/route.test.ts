@@ -13,7 +13,7 @@ import { offerTutorTool } from "@zoonk/core/lesson-questions/offer-tutor-tool";
 import { proposeTutorPlanChange } from "@zoonk/core/lesson-questions/propose-tutor-plan-change";
 import { type MemoryChange } from "@zoonk/core/memory/memory-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { logError } from "@zoonk/utils/logger";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { isStepCount, simulateReadableStream, streamText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { after } from "next/server";
@@ -42,8 +42,6 @@ vi.mock("@zoonk/core/lesson-questions/answer-lifecycle", () => ({
   failLessonQuestionAnswer: vi.fn(),
   rememberLessonQuestionAnswer: vi.fn(),
 }));
-
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
 
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof NextServer>()),
@@ -503,6 +501,7 @@ describe("lesson question answer route", () => {
   });
 
   it("keeps a saved answer done when memory can't learn from it", async () => {
+    const sent = recordFailureReports();
     vi.mocked(rememberLessonQuestionAnswer).mockRejectedValue(new Error("Session store down"));
 
     const response = await createAnswerResponse();
@@ -513,10 +512,7 @@ describe("lesson question answer route", () => {
     expect(body).toContain("data: [DONE]");
     expect(body).not.toContain('"type":"data-memory"');
     expect(failLessonQuestionAnswer).not.toHaveBeenCalled();
-
-    expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Memory Error]", {
-      questionId: QUESTION_ID,
-    });
+    expect(sent).toStrictEqual([]);
   });
 
   it("finishes persistence after the response stream is canceled", async () => {
@@ -580,7 +576,10 @@ describe("lesson question answer route", () => {
     );
   });
 
-  it("marks an exhausted provider failure as retryable without logging request content", async () => {
+  it("reports an exhausted provider failure once, marked retryable, without logging request content", async () => {
+    const sent = recordFailureReports();
+    const logged = [vi.spyOn(console, "error"), vi.spyOn(console, "warn")];
+
     const providerError = Object.assign(new Error("Provider failed"), {
       requestBodyValues: { prompt: "private lesson and learner question" },
     });
@@ -599,13 +598,16 @@ describe("lesson question answer route", () => {
 
     await Promise.all(afterTasks);
 
-    expect(logError).toHaveBeenCalledExactlyOnceWith("[Lesson Question Answer Error]", {
-      name: "Error",
-      questionId: QUESTION_ID,
-      revision: 1,
-    });
+    expect(sent).toStrictEqual([
+      {
+        error: new Error(EMPTY_ANSWER_MESSAGE),
+        key: undefined,
+        operation: "Tutor answer failed",
+        tags: undefined,
+      },
+    ]);
 
-    expect(logError).not.toHaveBeenCalledWith(expect.anything(), providerError);
+    expect(logged.flatMap((spy): unknown[] => spy.mock.calls.flat())).not.toContain(providerError);
 
     expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
       answerShown: false,
@@ -615,8 +617,9 @@ describe("lesson question answer route", () => {
   });
 
   it.each(["notFound", "stale", "unauthorized"] as const)(
-    "marks the answer retryable when completion persistence returns %s",
+    "marks the answer retryable without a report when completion persistence returns %s",
     async (status) => {
+      const sent = recordFailureReports();
       vi.mocked(completeLessonQuestionAnswer).mockResolvedValue({ status });
       const response = await createAnswerResponse();
 
@@ -625,6 +628,8 @@ describe("lesson question answer route", () => {
       );
 
       await Promise.all(afterTasks);
+
+      expect(sent).toStrictEqual([]);
 
       expect(failLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith({
         answerShown: true,
@@ -1164,6 +1169,8 @@ describe("lesson question answer route", () => {
   });
 
   it("tells the model a lookup failed and still answers, without showing the error", async () => {
+    const sent = recordFailureReports();
+
     vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
       claim: {
         analytics: { distinctId: USER_ID, goalId: GOAL_ID },
@@ -1208,10 +1215,7 @@ describe("lesson question answer route", () => {
       { reason: "error", status: "unavailable", what: "noticeTopics" },
     ]);
 
-    expect(logError).toHaveBeenCalledWith("[Goal Tutor Lookup Error]", {
-      questionId: QUESTION_ID,
-      what: "noticeTopics",
-    });
+    expect(sent).toStrictEqual([]);
 
     expect(body).not.toContain("private-detail");
     expect(completeLessonQuestionAnswer).toHaveBeenCalledOnce();

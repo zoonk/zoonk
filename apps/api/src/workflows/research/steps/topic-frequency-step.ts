@@ -38,6 +38,7 @@ export async function lookUpTopicFrequencyStep({
 
   const today = new Date().toISOString().slice(0, "YYYY-MM-DD".length);
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The subjects found are saved, then the first failure is rethrown below.
   const results = await Promise.allSettled(
     lookup.subjects.map((subject) =>
       findSubjectFrequencyStep({ ...lookup, analytics, subjects: [subject], today }),

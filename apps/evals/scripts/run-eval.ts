@@ -6,9 +6,11 @@ import {
   getTestCaseLanguage,
   summarizeByLanguage,
 } from "@/lib/case-languages";
+import { assertWithinForecast } from "@/lib/comparisons/forecast";
 import { plural } from "@/lib/comparisons/words";
+import { runInOrder } from "@/lib/concurrency";
 import { getCallsCost } from "@/lib/cost";
-import { getTaskResults, removeModelResultRuns, runEval } from "@/lib/eval-runner";
+import { getTaskResults, removeModelResultRuns, scoreOutputs } from "@/lib/eval-runner";
 import {
   type EvalSummary,
   HISTORICAL_ATTEMPTS_NOTE,
@@ -23,6 +25,13 @@ import {
   formatPercent,
   formatSeconds,
 } from "@/lib/format";
+import {
+  type JudgeMode,
+  forgetUsedAnswers,
+  loadBatchAnswers,
+  setJudgeMode,
+  settleJudgeBatches,
+} from "@/lib/judge";
 import { meetsLatencyBudget } from "@/lib/latency";
 import {
   type ModelConfig,
@@ -32,6 +41,7 @@ import {
 } from "@/lib/models";
 import { generateOutputs } from "@/lib/output-generator";
 import { getAllOutputsForTask, removeModelOutputRuns } from "@/lib/output-loader";
+import { forecastTask, forecastTotal, formatForecast } from "@/lib/run-forecast";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
 import {
@@ -70,16 +80,56 @@ function fail(message: string): never {
   throw new Error(message);
 }
 
+function parseJudging({
+  fresh,
+  saved,
+  score,
+  "score-now": scoreNow,
+}: {
+  fresh: boolean;
+  saved: boolean;
+  score: boolean;
+  "score-now": boolean;
+}): JudgeMode {
+  if (saved && (fresh || score || scoreNow)) {
+    fail("--saved reads results without calling any model: drop --fresh, --score and --score-now.");
+  }
+
+  if (score && scoreNow) {
+    fail("Pass --score (a batch at half price) or --score-now (live, full price), not both.");
+  }
+
+  if (score) {
+    return "batch";
+  }
+
+  return scoreNow ? "live" : "off";
+}
+
+function parseLimitUsd(value: string | undefined): number {
+  const limitUsd = value === undefined ? 1 : Number(value);
+
+  if (!Number.isFinite(limitUsd) || limitUsd < 0) {
+    fail(`--limit-usd takes an amount in dollars: ${value}`);
+  }
+
+  return limitUsd;
+}
+
 function parseCliArgs() {
   const { values } = parseArgs({
     options: {
       case: { multiple: true, type: "string" },
+      confirm: { default: false, type: "boolean" },
       fresh: { default: false, type: "boolean" },
       language: { multiple: true, type: "string" },
       limit: { type: "string" },
+      "limit-usd": { type: "string" },
       model: { multiple: true, type: "string" },
       runs: { type: "string" },
       saved: { default: false, type: "boolean" },
+      score: { default: false, type: "boolean" },
+      "score-now": { default: false, type: "boolean" },
       task: { multiple: true, type: "string" },
     },
   });
@@ -101,9 +151,8 @@ function parseCliArgs() {
     );
   }
 
-  if (values.saved && values.fresh) {
-    fail("Pass --saved or --fresh, not both: --saved reads results without calling any model.");
-  }
+  const judging = parseJudging(values);
+  const limitUsd = parseLimitUsd(values["limit-usd"]);
 
   if (!values.saved) {
     modelIds
@@ -119,9 +168,12 @@ function parseCliArgs() {
 
   return {
     caseIds: values.case ?? [],
+    confirm: values.confirm,
     fresh: values.fresh,
+    judging,
     languages: values.language ?? [],
     limit: values.limit ? Number(values.limit) : undefined,
+    limitUsd,
     modelIds,
     runs,
     saved: values.saved,
@@ -173,83 +225,120 @@ function getRunIds(testCases: TestCase[], runsPerTestCase: number): Set<string> 
   return new Set(getTestCaseRunIds({ runsPerTestCase, testCases }));
 }
 
-async function generateAndScore({
-  fresh,
+/**
+ * Every model's sampled runs go before the first one is generated, so a run that's stopped and
+ * started again without `--fresh` regenerates them all instead of keeping a later model's old ones.
+ */
+async function clearRuns({
+  modelIds,
+  runIds,
+  task,
+}: {
+  modelIds: string[];
+  runIds: Set<string>;
+  task: RegisteredTask;
+}) {
+  await Promise.all(
+    modelIds.flatMap((modelId) => [
+      removeModelOutputRuns({ modelId, runIds, taskId: task.id }),
+      removeModelResultRuns({ modelId, runIds, taskId: task.id }),
+    ]),
+  );
+}
+
+async function generate({
   model,
   prices,
-  runIds,
   runs,
   task,
 }: {
-  fresh: boolean;
   model: ModelConfig;
   prices: GatewayPrices;
-  runIds: Set<string>;
   runs: number;
   task: RegisteredTask;
-}): Promise<{ spent: number }> {
-  if (fresh) {
-    await Promise.all([
-      removeModelOutputRuns({ modelId: model.id, runIds, taskId: task.id }),
-      removeModelResultRuns({ modelId: model.id, runIds, taskId: task.id }),
-    ]);
-  }
-
+}): Promise<number> {
   const { calls } = await meterWork(async () => {
     const generated = await generateOutputs(task, model.id, { runsPerTestCase: runs });
 
     if (isPricedFromOutputs(model.kind)) {
       recordCalls(generated.map((usage) => ({ modelId: model.gatewayModelId, usage })));
     }
-
-    return runEval(task, model.id, runIds);
   });
 
-  return { spent: getCallsCost({ calls, prices }) };
+  return getCallsCost({ calls, prices });
 }
 
-async function runModel({
-  fresh,
-  modelId,
+/**
+ * Scores every model's new outputs and returns what each model's scoring paid live. A batch judge
+ * needs two passes: the first asks for the judgments, the second reads them once the batch has
+ * answered. The batch is paid once for the whole task, so it's reported on its own line.
+ */
+async function scoreTask({
+  judging,
+  modelIds,
   prices,
   runIds,
-  runs,
-  saved,
   task,
 }: {
-  fresh: boolean;
-  modelId: string;
+  judging: JudgeMode;
+  modelIds: string[];
   prices: GatewayPrices;
   runIds: Set<string>;
-  runs: number;
-  saved: boolean;
   task: RegisteredTask;
-}) {
-  const model = getModelById(modelId) ?? fail(`Unknown model: ${modelId}`);
-  const run = saved ? null : await generateAndScore({ fresh, model, prices, runIds, runs, task });
+}): Promise<Map<string, number>> {
+  const spent = new Map<string, number>();
 
-  const evalResults: TaskEvalResults = (await getTaskResults(task.id, modelId, runIds)) ?? {
-    modelId,
-    outputs: [],
-    results: [],
-    taskId: task.id,
-  };
+  const pass = () =>
+    modelIds.reduce(async (previous, modelId) => {
+      const waiting = await previous;
+      const { calls, result } = await meterWork(() => scoreOutputs(task, modelId, runIds));
+      spent.set(modelId, (spent.get(modelId) ?? 0) + getCallsCost({ calls, prices }));
+      return waiting + result.waiting;
+    }, Promise.resolve(0));
 
-  return { evalResults, modelId, run };
+  if (judging === "batch") {
+    await loadBatchAnswers(task.id);
+  }
+
+  let waiting = await pass();
+
+  if (waiting > 0 && judging === "batch") {
+    const { calls, result: answered } = await meterWork(() => settleJudgeBatches(task.id));
+
+    process.stdout.write(
+      `${task.id}: the judge's batch cost ${formatDollars(getCallsCost({ calls, prices }))}.\n`,
+    );
+
+    if (answered > 0) {
+      waiting = await pass();
+    }
+  }
+
+  if (judging === "batch") {
+    await forgetUsedAnswers(task.id);
+  }
+
+  if (waiting > 0) {
+    process.stdout.write(
+      judging === "off"
+        ? `${task.id}: ${plural(waiting, "output")} left unscored. The judge runs only when asked: --score sends it as a batch at half price, --score-now calls it live.\n`
+        : `${task.id}: ${plural(waiting, "output")} still have no score. Run the same command again to send them to the judge again.\n`,
+    );
+  }
+
+  return spent;
 }
+
+type ModelRun = { evalResults: TaskEvalResults; modelId: string; spent: number | null };
 
 function reportModel({
   evalResults,
   modelId,
   prices,
-  run,
   sampled,
+  spent,
   task,
-}: Awaited<ReturnType<typeof runModel>> & {
-  prices: GatewayPrices;
-  sampled: number;
-  task: RegisteredTask;
-}): ReportRow {
+}: ModelRun & { prices: GatewayPrices; sampled: number; task: RegisteredTask }): ReportRow {
   const stats = getStatsFromResults({ evalResults, prices });
 
   return {
@@ -261,7 +350,7 @@ function reportModel({
     modelId,
     results: evalResults.results,
     sampled,
-    spent: run?.spent ?? getSpent(stats),
+    spent: spent ?? getSpent(stats),
     stats,
     summary: aggregateEvalResults(evalResults),
   };
@@ -343,38 +432,51 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
   ].join("\n");
 }
 
+type TaskPlan = { modelIds: string[]; runIds: Set<string>; task: RegisteredTask };
+
 async function runTask({
-  filters,
   fresh,
-  limit,
-  modelIds,
+  judging,
+  plan: { modelIds, runIds, task },
   prices,
   runs,
   saved,
-  task,
 }: {
-  filters: CaseFilters;
   fresh: boolean;
-  limit?: number;
-  modelIds: string[];
+  judging: JudgeMode;
+  plan: TaskPlan;
   prices: GatewayPrices;
   runs: number;
   saved: boolean;
-  task: RegisteredTask;
 }): Promise<ReportRow[]> {
-  const sampledTask = {
-    ...task,
-    testCases: sampleTestCases({ filters, limit, testCases: task.testCases }),
-  };
+  const generationSpent = new Map<string, number>();
 
-  const runIds = getRunIds(sampledTask.testCases, runs);
+  if (!saved && fresh) {
+    await clearRuns({ modelIds, runIds, task });
+  }
 
-  const models = await modelIds.reduce<Promise<Awaited<ReturnType<typeof runModel>>[]>>(
-    async (previous, modelId) => [
-      ...(await previous),
-      await runModel({ fresh, modelId, prices, runIds, runs, saved, task: sampledTask }),
-    ],
-    Promise.resolve([]),
+  if (!saved) {
+    await runInOrder(modelIds, async (modelId) => {
+      const model = getModelById(modelId) ?? fail(`Unknown model: ${modelId}`);
+      generationSpent.set(modelId, await generate({ model, prices, runs, task }));
+    });
+  }
+
+  const scoringSpent = saved ? null : await scoreTask({ judging, modelIds, prices, runIds, task });
+
+  const models: ModelRun[] = await Promise.all(
+    modelIds.map(async (modelId) => ({
+      evalResults: (await getTaskResults(task.id, modelId, runIds)) ?? {
+        modelId,
+        outputs: [],
+        results: [],
+        taskId: task.id,
+      },
+      modelId,
+      spent: scoringSpent
+        ? (generationSpent.get(modelId) ?? 0) + (scoringSpent.get(modelId) ?? 0)
+        : null,
+    })),
   );
 
   if (task.id !== "language-audio") {
@@ -428,42 +530,100 @@ async function runTask({
   });
 }
 
-async function runEvals({
+async function planTasks({
   caseIds,
-  fresh,
   languages,
   limit,
   modelIds,
   runs,
-  saved,
   tasks,
-}: ReturnType<typeof parseCliArgs>) {
+}: ReturnType<typeof parseCliArgs>): Promise<TaskPlan[]> {
   const filters = { caseIds, languages };
-  const prices = GATEWAY_PRICES;
 
-  const reports = await tasks.reduce<Promise<{ rows: ReportRow[]; task: RegisteredTask }[]>>(
-    async (previous, task) => [
+  return Promise.all(
+    tasks.map(async (task) => {
+      const sampled = {
+        ...task,
+        testCases: sampleTestCases({ filters, limit, testCases: task.testCases }),
+      };
+
+      return {
+        modelIds: modelIds.length > 0 ? modelIds : await savedModelIds(task.id),
+        runIds: getRunIds(sampled.testCases, runs),
+        task: sampled,
+      };
+    }),
+  );
+}
+
+/** Prints what the run will cost before any model is called and stops past `--limit-usd`. */
+async function checkForecast({
+  args,
+  plans,
+  prices,
+}: {
+  args: ReturnType<typeof parseCliArgs>;
+  plans: TaskPlan[];
+  prices: GatewayPrices;
+}) {
+  const forecasts = await Promise.all(
+    plans.map(async (plan) => ({
+      forecasts: await forecastTask({
+        fresh: args.fresh,
+        judging: args.judging,
+        models: plan.modelIds.map(
+          (modelId) => getModelById(modelId) ?? fail(`Unknown model: ${modelId}`),
+        ),
+        prices,
+        runIds: plan.runIds,
+        runs: args.runs,
+        task: plan.task,
+      }),
+      taskId: plan.task.id,
+    })),
+  );
+
+  const total = forecastTotal(forecasts.flatMap((item) => item.forecasts));
+
+  const judge = {
+    batch: "judge in a batch, half price",
+    live: "judge live, full price",
+    off: "no judge",
+  }[args.judging];
+
+  process.stdout.write(
+    [
+      `\nForecast (${judge}):`,
+      ...forecasts.map((item) => formatForecast(item.taskId, item.forecasts)),
+      `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)} (limit ${formatDollars(args.limitUsd)}).\n`,
+    ].join("\n"),
+  );
+
+  assertWithinForecast({ confirm: args.confirm, limit: args.limitUsd, ...total });
+}
+
+async function runEvals(args: ReturnType<typeof parseCliArgs>) {
+  const { caseIds, fresh, judging, runs, saved } = args;
+  const prices = GATEWAY_PRICES;
+  const plans = await planTasks(args);
+
+  if (!saved) {
+    await checkForecast({ args, plans, prices });
+  }
+
+  setJudgeMode(judging);
+
+  const reports = await plans.reduce<Promise<{ rows: ReportRow[]; task: RegisteredTask }[]>>(
+    async (previous, plan) => [
       ...(await previous),
-      {
-        rows: await runTask({
-          filters,
-          fresh,
-          limit,
-          modelIds: modelIds.length > 0 ? modelIds : await savedModelIds(task.id),
-          prices,
-          runs,
-          saved,
-          task,
-        }),
-        task,
-      },
+      { rows: await runTask({ fresh, judging, plan, prices, runs, saved }), task: plan.task },
     ],
     Promise.resolve([]),
   );
 
-  const totalSpent = reports
-    .flatMap((report) => report.rows)
-    .reduce((total, row) => total + row.spent, 0);
+  const totalSpent = saved
+    ? reports.flatMap((report) => report.rows).reduce((total, row) => total + row.spent, 0)
+    : getCallsCost({ calls: getMeteredCalls(), prices });
 
   const output = [
     ...reports.map((report) => formatReport(report)),

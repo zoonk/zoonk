@@ -1,6 +1,6 @@
 import "server-only";
 import { type SpokenTake, type TransactionClient } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { claimHeldTake } from "../../../spoken-takes/_utils/held-takes";
 import { pronunciationAnswerSchema, writePronunciationAnswer } from "./record-pronunciation-answer";
 
@@ -12,7 +12,11 @@ export async function countHeldReviewTake(tx: TransactionClient, take: SpokenTak
   const answer = pronunciationAnswerSchema.safeParse(take.context);
 
   if (!answer.success) {
-    logError(`[spokenTakes] Held take ${take.id} can't be read, so it's dropped:`, answer.error);
+    reportFailure("Held spoken take can't be read, so it's dropped", {
+      error: answer.error,
+      tags: { "spoken-take.id": take.id },
+    });
+
     return { events: [] };
   }
 

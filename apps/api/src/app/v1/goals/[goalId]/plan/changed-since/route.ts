@@ -25,4 +25,7 @@ async function readPlanChangedSince(
     : accessError(result.status);
 }
 
-export const GET = withApiErrorBoundary(readPlanChangedSince);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/plan/changed-since",
+  readPlanChangedSince,
+);

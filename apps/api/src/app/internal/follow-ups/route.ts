@@ -41,4 +41,4 @@ async function acceptFollowUps(request: Request) {
   return NextResponse.json({ runId }, { status: httpStatus.accepted });
 }
 
-export const POST = withApiErrorBoundary(acceptFollowUps);
+export const POST = withApiErrorBoundary("/internal/follow-ups", acceptFollowUps);

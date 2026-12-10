@@ -300,8 +300,10 @@ private struct MistakeListSections: View {
         }
       }
     } else if case .failed(let error) = resource.state {
-      PracticeLoadFailureView(error: error, inBar: false) { Task { await resource.refresh() } }
-        .listRowBackground(Color.clear)
+      PracticeLoadFailureView(error: error, inBar: false, reports: nil) {
+        Task { await resource.refresh() }
+      }
+      .listRowBackground(Color.clear)
     } else {
       ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
     }

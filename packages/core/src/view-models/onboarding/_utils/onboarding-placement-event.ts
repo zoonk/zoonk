@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { logWarning } from "@zoonk/utils/logger";
 import { type AnalyticsEvent } from "../../../analytics/events";
 import { type TestEventContext } from "../../../analytics/test-event-catalog";
 import { testEventContext, testSkipRow } from "../../../analytics/test-events";
@@ -96,7 +97,11 @@ export async function readOnboardingPlacementEvent({
     return null;
   }
 
-  const { data: offer } = await safeAsync(() => readOnboardingPlacementOffer(goal, "offer"));
+  const { data: offer, error } = await safeAsync(() => readOnboardingPlacementOffer(goal, "offer"));
+
+  if (error) {
+    logWarning("Reading a placement offer for its analytics event failed", error);
+  }
 
   return offer && "cold" in offer
     ? { name: "Test Offer Deferred", properties: testEventContext(goal, offer.cold) }

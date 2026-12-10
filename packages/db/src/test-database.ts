@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { isProcessRunning } from "@zoonk/utils/process";
 import { Client } from "pg";
 import {
   TEST_RUN_DATABASE_MARKER,
@@ -58,18 +59,9 @@ function dropStatement({ client, name }: { client: Client; name: string }): stri
   return `DROP DATABASE IF EXISTS ${client.escapeIdentifier(name)} WITH (FORCE)`;
 }
 
-function isRunning(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return getErrorCode(error) === "EPERM";
-  }
-}
-
 function isAbandoned({ name, prefix }: { name: string; prefix: string }): boolean {
   const pid = Number(name.slice(prefix.length));
-  return Number.isInteger(pid) && (pid === process.pid || !isRunning(pid));
+  return Number.isInteger(pid) && (pid === process.pid || !isProcessRunning(pid));
 }
 
 async function dropAbandonedCopies({

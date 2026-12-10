@@ -25033,7 +25033,7 @@
     },
     "/uploads": {
       "post": {
-        "description": "Counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, a link already stored, or text registered before counts nothing more. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use.",
+        "description": "A file or a link counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, or a link already stored, counts nothing more. Pasted text never counts for an account; a guest's is refused like a guest's file, asking for an account. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use.",
         "operationId": "createUpload",
         "security": [
           {
@@ -30226,7 +30226,7 @@
           "question": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 500
+            "maxLength": 2000
           },
           "sourceIds": {
             "minItems": 1,
@@ -60805,7 +60805,7 @@
           },
           "materialIntent": {
             "nullable": true,
-            "description": "What the learner wants from `sources`: `exam` to prepare for a test on it, `understand` to learn what it covers; null when they didn't choose or sent no material. The main goal created from the draft carries it in `details.materialIntent`",
+            "description": "What the learner wants from `sources`: `exam` to prepare for a test on it, `understand` to learn what it covers. The learner's choice when they sent one; otherwise read from their words once the draft is understood (null while it's read, for a public exam the material only helps with, and without material). The main goal created from the draft carries it in `details.materialIntent`. Clients send it back only when the learner chooses again",
             "type": "string",
             "enum": [
               "exam",
@@ -67856,7 +67856,8 @@
           "text": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200000
+            "maxLength": 200000,
+            "description": "Text the learner pasted, kept whole: a longer one is refused, never cut. It takes none of an account's uploads, is refused for a guest, and stays private"
           }
         },
         "required": [

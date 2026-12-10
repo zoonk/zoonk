@@ -4,6 +4,7 @@ import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { type SourceResearchPlan } from "@zoonk/ai/tasks/research/source-research-plan";
 import { hasOwnFreshnessChecks } from "@zoonk/core/library/sources/source-contract";
 import { type ResearchSourceTopic } from "@zoonk/core/library/sources/stored-research-sources";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { type ResearchAnalytics, toPlanAnalytics } from "./_utils/research-analytics";
 import { type ResearchResult } from "./research-result";
@@ -37,6 +38,7 @@ async function storeDocuments({
   language: string;
   topic: SourceTopic;
 }): Promise<{ stored: StoredSource[]; unreadable: FoundSourceDocument[] }> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A document that won't download is unreadable: a copy is searched for elsewhere, and a required part never found is recorded as not downloaded.
   const results = await Promise.allSettled(
     documents.map((document) => storeSource({ analytics, document, language, topic })),
   );
@@ -120,23 +122,24 @@ async function storeCopies({
     return [];
   }
 
-  const [search] = await Promise.allSettled([
-    findSourcesStep({
-      analytics: searchAnalytics,
-      plan,
-      serviceTier,
-      topic,
-      unreadable: lost.map((document) => document.url),
-    }),
-  ]);
+  const search = await findSourcesStep({
+    analytics: searchAnalytics,
+    plan,
+    serviceTier,
+    topic,
+    unreadable: lost.map((document) => document.url),
+  }).catch(async (error: unknown) => {
+    await reportFromWorkflow("Searching for copies of a source failed", { error });
+    return null;
+  });
 
-  if (search.status === "rejected" || search.value.documents.length === 0) {
+  if (!search || search.documents.length === 0) {
     return [];
   }
 
   const copies = await storeDocuments({
     analytics,
-    documents: search.value.documents,
+    documents: search.documents,
     language: plan.language,
     topic,
   });

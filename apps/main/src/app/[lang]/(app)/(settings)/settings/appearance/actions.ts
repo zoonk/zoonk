@@ -12,7 +12,7 @@ async function saveProfile(input: unknown): Promise<boolean> {
   const parsed = learningProfileUpdateSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("saveProfile", parsed.error);
+    await logRefusedInput("saveProfile", parsed.error);
     return false;
   }
 

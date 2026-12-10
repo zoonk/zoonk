@@ -1,5 +1,5 @@
-import { captureException } from "@sentry/nextjs";
 import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-questions";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, getWritable } from "workflow";
 import { mockHookConflict } from "../../../mocks/workflow";
@@ -14,7 +14,7 @@ import {
   listMockPrepWritesStep,
 } from "./steps/mock-question-steps";
 
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), flush: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({ flush: vi.fn() }));
 
 vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
 
@@ -145,6 +145,7 @@ describe(mockSupplyWorkflow, () => {
   });
 
   it("says a recount-complete paper is ready even when its shared texts fail", async () => {
+    const sent = recordFailureReports();
     const waited = paper(DAY_1, { allowStimulusSets: true, later: false });
     const scheduled = paper(DAY_2, { allowStimulusSets: true });
     const written: string[] = [];
@@ -170,9 +171,14 @@ describe(mockSupplyWorkflow, () => {
     expect(written).toStrictEqual([DAY_1, DAY_2]);
     expect(checkMockSupplyStep).toHaveBeenCalledWith(GOAL_ID, { priority: DAY_1 });
 
-    expect(captureException).toHaveBeenCalledExactlyOnceWith(error, {
-      tags: { "workflow.name": "mockSupplyWorkflow", "workflow.run_id": "test-run-id" },
-    });
+    expect(sent).toStrictEqual([
+      {
+        error,
+        key: "mockItemSets",
+        operation: "Workflow branch failed",
+        tags: { "workflow.name": undefined, "workflow.run_id": "test-run-id" },
+      },
+    ]);
 
     expect(streamedSteps(DAY_1).at(-1)).toBe("mockPaperReady:completed");
     expect(streamedSteps(DAY_2).at(-1)).toBe("mockPaperReady:completed");
@@ -215,6 +221,8 @@ describe(mockSupplyWorkflow, () => {
     ])(
       "keeps the question step open until written supply settles ($outcome)",
       async ({ failure, outcome }) => {
+        const sent = recordFailureReports();
+
         const writing = [
           {
             count: 1,
@@ -263,9 +271,7 @@ describe(mockSupplyWorkflow, () => {
 
         expect(streamedSteps(DAY_1)).toStrictEqual(["writeMockQuestions:started", ...outcome]);
 
-        expect(vi.mocked(captureException).mock.calls.map(([error]) => error)).toStrictEqual(
-          failure ? [failure] : [],
-        );
+        expect(sent.map(({ error }) => error)).toStrictEqual(failure ? [failure] : []);
       },
     );
 
@@ -318,6 +324,7 @@ describe(mockSupplyWorkflow, () => {
     });
 
     it("ends the wait when question writing fails", async () => {
+      const sent = recordFailureReports();
       const waited = paper(DAY_1, { later: false });
       plan([waited], [waited]);
       const error = new Error("Provider unavailable");
@@ -325,7 +332,7 @@ describe(mockSupplyWorkflow, () => {
 
       await mockSupplyWorkflow(waitedRequest());
 
-      expect(captureException).toHaveBeenCalledExactlyOnceWith(error, expect.any(Object));
+      expect(sent).toMatchObject([{ error, operation: "Preparing a mock paper failed" }]);
 
       expect(streamedSteps(DAY_1)).toStrictEqual([
         "writeMockQuestions:started",
@@ -378,6 +385,7 @@ describe(mockSupplyWorkflow, () => {
   ])(
     "reports a paper still missing $left of 2 questions after writing them: $reported (waited: $waited)",
     async ({ left, reported, waited }) => {
+      const sent = recordFailureReports();
       const key = waited ? DAY_1 : SCHEDULED;
       const short = paper(key, { later: !waited, writes: [QUESTIONS] });
 
@@ -394,8 +402,8 @@ describe(mockSupplyWorkflow, () => {
         waited ? waitedRequest() : { examBlueprintId: null, goalId: GOAL_ID, later: true },
       );
 
-      expect(vi.mocked(captureException).mock.calls.map(([error]) => String(error))).toStrictEqual(
-        reported ? [`Error: Mock paper ${key} is as short after its questions were written`] : [],
+      expect(sent.map(({ operation }) => operation)).toStrictEqual(
+        reported ? ["A mock paper is as short after its questions were written"] : [],
       );
     },
   );

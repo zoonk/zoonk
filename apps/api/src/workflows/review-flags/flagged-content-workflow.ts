@@ -1,5 +1,6 @@
 import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRunToken } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { pullLessonStep } from "../review-flags/steps/pull-lesson-step";
@@ -39,7 +40,10 @@ export async function flaggedContentWorkflow({
         startOnce(lessonContentWorkflow, [{ lessonId }], getLessonContentHookToken(lessonId)),
       ),
     ),
-    Promise.allSettled(drillGroups.map((group) => rewriteFlaggedDrills({ group, workflowRunId }))),
+    settle(
+      "flaggedDrills",
+      drillGroups.map((group) => rewriteFlaggedDrills({ group, workflowRunId })),
+    ),
   ]);
 
   await Promise.all(

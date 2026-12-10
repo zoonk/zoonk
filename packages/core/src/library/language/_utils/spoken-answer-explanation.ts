@@ -1,7 +1,7 @@
 import "server-only";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
-import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { findAnswerExplanation, saveAnswerExplanation } from "../../items/answer-explanations";
 import { type SpokenPracticeWord } from "./practice-words";
 
@@ -72,7 +72,7 @@ export async function getSpokenAnswerExplanation({
   );
 
   if (error) {
-    logError("Error explaining a spoken answer:", error);
+    reportFailure("Spoken answer explanation failed", { error: withoutPayload(error) });
     return null;
   }
 

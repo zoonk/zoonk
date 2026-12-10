@@ -14,5 +14,6 @@ type ExamWordsRun = {
 /** After a reading or a lookup adds text, in every language the exam already has words in. */
 export async function keepExamWordsWhole(run: ExamWordsRun): Promise<void> {
   const languages = await listExamWordLanguagesStep(run.examBlueprintId);
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A language whose wording fails stays owed, and the daily sweep words it again.
   await Promise.allSettled(languages.map((language) => ensureExamWords({ ...run, language })));
 }

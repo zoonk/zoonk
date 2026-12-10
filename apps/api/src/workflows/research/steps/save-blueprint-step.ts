@@ -14,7 +14,7 @@ import {
 } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { recordReusePolicy } from "@zoonk/core/library/sources/record-reuse-policy";
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { type BlueprintReading } from "./extract-blueprint-step";
 
@@ -155,10 +155,7 @@ export async function setAsideReadingStep({
     ? await setAsideNoticeReading({ identity, problems, sourceHash })
     : null;
 
-  logError("[blueprint] A reading still contradicts itself after a corrected re-read:", {
-    exam: formatExamName(identity),
-    examBlueprintId,
-    problem,
-    sourceHash,
+  reportFailure("An exam reading still contradicts itself after a corrected re-read", {
+    details: { exam: formatExamName(identity), examBlueprintId, problem, sourceHash },
   });
 }

@@ -20,4 +20,4 @@ async function getChangeNotices(request: NextRequest) {
   });
 }
 
-export const GET = withApiErrorBoundary(getChangeNotices);
+export const GET = withApiErrorBoundary("/v1/source-change-notices", getChangeNotices);

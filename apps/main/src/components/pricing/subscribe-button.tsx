@@ -5,7 +5,7 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PLUS_CTA_CLASS } from "./plus-cta";
@@ -97,7 +97,7 @@ export function SubscribeButton({ billingSwitch }: { billingSwitch: string }) {
 
     if (failure) {
       setRequestState("error");
-      logError("Subscription upgrade failed", { error: failure });
+      reportFailure("Couldn't start a Plus checkout", { error: failure, key: refusal?.code });
     }
   };
 

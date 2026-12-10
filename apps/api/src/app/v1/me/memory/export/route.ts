@@ -13,4 +13,4 @@ async function exportMemory() {
   return NextResponse.json(exported);
 }
 
-export const GET = withApiErrorBoundary(exportMemory);
+export const GET = withApiErrorBoundary("/v1/me/memory/export", exportMemory);

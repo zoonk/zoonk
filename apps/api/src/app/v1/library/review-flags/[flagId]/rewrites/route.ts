@@ -47,4 +47,7 @@ async function createReviewFlagRewrite(
   return NextResponse.json({ runId }, { status: httpStatus.accepted });
 }
 
-export const POST = withApiErrorBoundary(createReviewFlagRewrite);
+export const POST = withApiErrorBoundary(
+  "/v1/library/review-flags/[flagId]/rewrites",
+  createReviewFlagRewrite,
+);

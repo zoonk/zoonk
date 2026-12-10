@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/language/conversations/conversation-review";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { callContentWorkflow } from "./call-content-workflow";
 import { callMemoryWorkflow, getCallMemoryToken } from "./call-memory-workflow";
 import {
@@ -62,9 +63,15 @@ export async function conversationReviewWorkflow(
   }
 
   await endReviewedCallStep(input.connectionId);
-  const review = await reviewCall({ ...input, runId }).catch(() => null);
+
+  const review = await reviewCall({ ...input, runId }).catch(async (error: unknown) => {
+    await reportFromWorkflow("Reviewing a call failed", { error });
+    return null;
+  });
+
   const outcome = await settleReviewStep({ ...input, review, runId });
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The next call is written on its writing key whenever the learner or session preparation starts it.
   await writeNextCall(input).catch(() => null);
 
   // Not owed with oweFollowUps: that would store the transcript, which calls never keep.
@@ -74,7 +81,7 @@ export async function conversationReviewWorkflow(
     callMemoryWorkflow,
     [{ conversationId, timeZone, turns, userId }],
     getCallMemoryToken(conversationId),
-  ).catch(() => null);
+  ).catch((error: unknown) => reportFromWorkflow("Starting a call's memory failed", { error }));
 
   return outcome;
 }

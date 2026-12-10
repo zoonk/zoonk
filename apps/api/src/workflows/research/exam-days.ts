@@ -35,6 +35,7 @@ export async function lookUpExamDays({
   // A document the store couldn't download after its retries can't vouch for the days.
   const sourceId = finding.source
     ? await storeExamDaysSourceStep({ language: lookup.language, source: finding.source }).catch(
+        // oxlint-disable-next-line zoonk/no-silent-catch -- A publisher that won't serve its document leaves the days unvouched until the weekly lookup reads them again.
         () => null,
       )
     : null;

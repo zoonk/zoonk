@@ -6,7 +6,6 @@ import {
   type StepKind,
   type StepOptionPicture,
 } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { getExploreExpected } from "../../library/activities/activity-expected";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
@@ -29,6 +28,7 @@ import {
   type PlayableWordHints,
   type TeachingStepKind,
 } from "../playable-lesson";
+import { reportUnplayableStep } from "./report-unplayable-step";
 import { getScreenPictures } from "./screen-pictures";
 import { getStepCitation, markExplanationsNotInMaterial } from "./step-citation";
 
@@ -71,7 +71,7 @@ function buildTeachingStep<TKind extends TeachingStepKind>(
   const parsed = safeParseStepContent(kind, row.content);
 
   if (!parsed.success) {
-    logError(`[lesson-player] Step ${row.id} has invalid ${kind} content.`, parsed.error);
+    reportUnplayableStep({ defect: "invalidContent", error: parsed.error, row });
     return null;
   }
 
@@ -82,7 +82,7 @@ function buildTeachingStep<TKind extends TeachingStepKind>(
   });
 
   if (!content) {
-    logError(`[lesson-player] Step ${row.id} asks about a numbered picture it no longer has.`);
+    reportUnplayableStep({ defect: "pictureMissing", row });
     return null;
   }
 
@@ -219,7 +219,7 @@ function toExerciseInput({
     (SENTENCE_EXERCISE_KINDS.has(row.kind) && !sentence)
   ) {
     if (!row.retiredAt) {
-      logError(`[lesson-player] Step ${row.id} has no ${row.kind} word or sentence in its lesson.`);
+      reportUnplayableStep({ defect: "wordOrSentenceMissing", row });
     }
 
     return [];

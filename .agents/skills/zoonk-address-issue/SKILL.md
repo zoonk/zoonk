@@ -7,7 +7,7 @@ description: Use when asked to address, fix, work on, look into, triage or verif
 
 An issue is someone's report of a problem or an idea, not a spec. Agents file and address issues in parallel, so one problem often arrives as a few slightly different issues, and agents that take them separately end up with competing PRs. So find the related issues and open PRs first (minutes, against an hour to reproduce), make sure nobody else is on them, mark them In progress, question them, verify them, name what the learner gets, then address them together. The commands for each step are in [issue commands](references/commands.md).
 
-Being asked to address or verify an issue covers the issues related to it too, and is the go-ahead for what this skill does on GitHub for all of them: comments, closing, links, type, priority, labels and status. Every comment you post opens with the [disclosure](../zoonk-post-on-behalf/SKILL.md#the-disclosure).
+Being asked to address or verify an issue covers the issues related to it too, and is the go-ahead for what this skill does on GitHub for all of them: comments, closing, links, type, priority, labels and status. Comments read as [post-on-behalf](../zoonk-post-on-behalf/SKILL.md#how-it-reads) says.
 
 ## 1. Read it
 
@@ -68,7 +68,7 @@ When the design holds up, fix narrowly. When the better approach changes what le
 - **Enhancement:** check what our dependencies already offer ([zoonk-capability-research](../zoonk-capability-research/SKILL.md)) and build the simplest approach that serves learners best. A change to what learners pay for is the user's call: ask first, with your pick.
 - **New feature:** find who has the need and what Zoonk does today, then build it like an enhancement.
 
-Before you mark the PR ready, [check the outcome on the case](references/outcome.md#check-it-on-the-case) and open the PR body with its `## Outcome` section, which `pnpm pr:status` requires of a PR that fixes an issue.
+Before you mark the PR ready, [check the outcome on the case](references/outcome.md#check-it-on-the-case): its case opens the PR body's `## Problem` section, and what the branch produced on it goes under `## Proof` ([the PR description](../zoonk-commit/references/pr-description.md)).
 
 Then read the issues again: a comment added while you worked can widen one, and a related issue filed meanwhile belongs in this PR when it shares the fix. The PR body has a `Fixes #<n>` line for each issue it fixes, and a mention without `Fixes` for one it fixes only in part.
 

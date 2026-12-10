@@ -32,4 +32,4 @@ async function createAppleSubscription(request: NextRequest) {
   return NextResponse.json({ currentAccount, isActive: result.isActive });
 }
 
-export const POST = withApiErrorBoundary(createAppleSubscription);
+export const POST = withApiErrorBoundary("/v1/me/subscriptions/apple", createAppleSubscription);

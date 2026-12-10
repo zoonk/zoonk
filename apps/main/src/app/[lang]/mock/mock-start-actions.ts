@@ -23,7 +23,7 @@ export async function startAnytimeMockAction(
   const body = anytimeMockInputSchema.safeParse(input);
 
   if (!id.success || !body.success) {
-    logRefusedInput("startAnytimeMockAction", id.error ?? body.error);
+    await logRefusedInput("startAnytimeMockAction", id.error ?? body.error);
     return { status: "failed" };
   }
 

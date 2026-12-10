@@ -246,7 +246,7 @@ export async function completeLessonQuestionAnswer(input: CompleteLessonQuestion
     : outcome;
 }
 
-/** Shared, unsaved, or another learner's answers never affect memory; failures are logged without failing the answer. */
+/** Shared, unsaved, or another learner's answers never affect memory. */
 export async function rememberLessonQuestionAnswer({
   questionId,
 }: {

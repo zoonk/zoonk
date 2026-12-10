@@ -271,6 +271,7 @@ class SubscriptionStore(
                 cache.mutate(
                     invalidating = SUBSCRIPTION_DOMAINS,
                     replacing = { listOf(account.replacing(it.currentAccount)) },
+                    explained = { it.code in OTHER_ACCOUNT_CODES },
                 ) { current -> api.linkGooglePlay(current, purchaseToken) }
             // Linked or not, a state for a session that ended belongs to nobody on screen.
             if (fullAccount() != session) return

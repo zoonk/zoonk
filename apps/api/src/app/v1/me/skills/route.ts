@@ -17,4 +17,4 @@ async function listSkills(request: Request) {
   return NextResponse.json({ counts: result.counts, skills: result.skills });
 }
 
-export const GET = withApiErrorBoundary(listSkills);
+export const GET = withApiErrorBoundary("/v1/me/skills", listSkills);

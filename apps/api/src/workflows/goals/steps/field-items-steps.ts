@@ -1,5 +1,5 @@
-import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
-import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { type ItemDrawing, generateItems } from "@zoonk/ai/tasks/items/generate-items";
+import { type DrawingRequest, type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
@@ -13,6 +13,7 @@ import { resolveGoalField } from "@zoonk/core/library/items/goal-field";
 import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { startPictureChecks } from "../../images/start-picture-checks";
+import { writeItemsWithDrawings } from "../item-drawings";
 import { checkItemKeysStep } from "./item-keys-step";
 
 type FieldItemsWrite = {
@@ -43,6 +44,7 @@ export async function readGoalField(input: {
   goalId: string;
   workflowRunId: string;
 }): Promise<string | null> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Field practice is extra, and the next preparation sorts the field again.
   const [resolved] = await Promise.allSettled([resolveGoalFieldStep(input)]);
   return resolved.status === "fulfilled" ? resolved.value : null;
 }
@@ -65,11 +67,17 @@ export async function listLessonFieldItemTargetsStep(input: {
   return listLessonFieldItemTargets(input);
 }
 
+/** A first call, or with `drawing` the questions it asked to show with a drawing of one family. */
 async function writeFieldItemsStep({
   analytics,
+  drawing,
   target,
   workflowRunId,
-}: FieldItemsWrite): Promise<{ items: GeneratedItem[]; provenance: WrittenItems["provenance"] }> {
+}: FieldItemsWrite & { drawing?: ItemDrawing }): Promise<{
+  items: GeneratedItem[];
+  provenance: WrittenItems["provenance"];
+  requests: DrawingRequest[];
+}> {
   "use step";
 
   const { field, skill, usedSituations } = target;
@@ -80,6 +88,7 @@ async function writeFieldItemsStep({
     count: FIELD_ITEMS_PER_SKILL,
     country: skill.country,
     data: tables,
+    drawing,
     field,
     format: "multipleChoice",
     language: skill.language,
@@ -89,7 +98,11 @@ async function writeFieldItemsStep({
     usedSituations,
   });
 
-  return { items: drawGeneratedItems({ items: data.items, tables }), provenance };
+  return {
+    items: drawGeneratedItems({ items: data.items, tables }),
+    provenance,
+    requests: data.requests,
+  };
 }
 
 async function storeFieldItemsStep({
@@ -125,7 +138,12 @@ async function storeFieldItemsStep({
 
 export async function prepareSkillFieldItems(input: FieldItemsWrite): Promise<number> {
   const { analytics, target, workflowRunId } = input;
-  const written = await writeFieldItemsStep(input);
+  const first = await writeFieldItemsStep(input);
+
+  const written = await writeItemsWithDrawings({
+    first,
+    writeDrawing: (drawing) => writeFieldItemsStep({ ...input, drawing }),
+  });
 
   const { kept } = await checkItemKeysStep({
     analytics: toContentAnalytics({ analytics, scope: target.skill, workflowRunId }),

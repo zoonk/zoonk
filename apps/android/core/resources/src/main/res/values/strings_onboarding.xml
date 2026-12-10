@@ -147,23 +147,32 @@
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">musicianship</string>
 
-    <!-- The paperclip beside the goal box. -->
-    <string name="onboarding_study_material">Study your own material</string>
-    <string name="onboarding_material_description">Your plan and lessons will use it.</string>
-    <string name="onboarding_material_sign_up">Create a free account to add a PDF, a photo of your notes or any text to your goal.</string>
-    <string name="onboarding_upload_file">Upload a file</string>
-    <string name="onboarding_paste_text">Paste text</string>
-    <string name="onboarding_paste_link">Paste a link</string>
-    <string name="onboarding_paste_text_placeholder">Paste the syllabus, your notes or a chapter</string>
-    <string name="onboarding_add_text">Add text</string>
-    <string name="onboarding_link">Link</string>
-    <string name="onboarding_paste_link_placeholder">https://… an article, a class page or a PDF</string>
-    <string name="onboarding_add_link">Add link</string>
-    <string name="onboarding_adding_material">Adding your material…</string>
+    <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up">%1$s to add a PDF, a photo of your notes or any text to your goal.</string>
+    <!-- Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up_holding">%1$s to send your material with your goal.</string>
+    <!-- The goal box's paperclip, for screen readers. -->
+    <string name="onboarding_attach_material">Add a file or a photo</string>
+    <!-- The goal box's paperclip menu: the three ways to add material. -->
+    <string name="onboarding_attach_take_photo">Take photo</string>
+    <string name="onboarding_attach_photo_library">Photo library</string>
+    <string name="onboarding_attach_choose_file">Choose file</string>
+    <!-- Read by screen readers once material is added. %1$s is a file's name, a link or “Your text”. -->
+    <string name="onboarding_material_added">Added to your material: %1$s</string>
+    <!-- Screen reader action on a pasted text's chip: opens the whole text. -->
+    <string name="onboarding_open_text">Open</string>
+    <!-- On the sheet that shows a pasted text: moves it back into the goal box as words. -->
+    <string name="onboarding_put_back_text">Put back in the box</string>
+    <!-- [material] On the sheet that shows a pasted text: takes it out of the goal's material. -->
+    <string name="onboarding_remove_text">Remove</string>
+    <!-- Under the goal box when a paste is longer than one piece of material can hold. -->
+    <string name="onboarding_paste_too_long">This text is too long to add. Save it as a file and attach that instead.</string>
     <!-- Removes an attached file or text. %1$s is its title. -->
     <string name="onboarding_remove_material">Remove %1$s</string>
     <string name="onboarding_attach_slow_down">You\'re adding material quickly. Try again in a few minutes.</string>
     <string name="onboarding_attach_unsupported">We can\'t read this file. Try a PDF, a photo, Word, PowerPoint or text.</string>
+    <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
+    <string name="onboarding_attach_unreadable_link">We couldn\'t read that page. Try another link or paste its text.</string>
     <string name="onboarding_attach_sign_in">Create an account to add your own material.</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">We already read this document. Upload a different one.</string>
@@ -182,8 +191,8 @@
     <string name="onboarding_material_gone_state">Can\'t be read anymore</string>
     <!-- Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read. -->
     <string name="onboarding_material_reading_state">Being read</string>
-    <!-- Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5. -->
-    <string name="onboarding_material_limit">%1$s files is the most for one goal. Remove one to add another.</string>
+    <!-- Under the goal box when the learner has added as much material as a goal can use (files, photos, links and texts), so the paperclip is off. %1$s is that limit, like 5. -->
+    <string name="onboarding_material_limit">%1$s is the most for one goal. Remove one to add another.</string>
     <string name="onboarding_intent_title">What do you want to do?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">Prepare for an exam</string>

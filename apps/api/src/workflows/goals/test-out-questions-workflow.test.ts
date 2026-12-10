@@ -92,6 +92,7 @@ describe(testOutQuestionsWorkflow, () => {
       taskResult({
         skills: params.skills.map((skill) => ({
           quick: skill.quickCount > 0 ? [writtenItem] : [],
+          requests: [],
           taps: orderTaps(skill.tapCount),
         })),
       }),
@@ -134,6 +135,7 @@ describe(testOutQuestionsWorkflow, () => {
       taskResult({
         skills: params.skills.map((skill) => ({
           quick: skill.quickCount > 0 ? [writtenItem] : [],
+          requests: [],
           taps: [],
         })),
       }),
@@ -195,7 +197,11 @@ describe(testOutQuestionsWorkflow, () => {
 
     vi.mocked(generatePlacementItems).mockImplementation(async ({ skills: picks }) =>
       taskResult({
-        skills: picks.map(({ tapCount }) => ({ quick: [], taps: orderTaps(tapCount) })),
+        skills: picks.map(({ tapCount }) => ({
+          quick: [],
+          requests: [],
+          taps: orderTaps(tapCount),
+        })),
       }),
     );
 

@@ -18,12 +18,16 @@ const val ALLOWANCE_SHOWS_FROM = 3
 
 /**
  * Main's `findShownAllowance`: a free learner's allowance of [kind] once few enough are left to plan around,
- * as the cap that runs out first. Null for anyone whose plan has no such cap to plan around.
+ * as the cap that runs out first. Null for anyone whose plan has no such cap to plan around. [spent] is what the
+ * screen used that this read doesn't count yet, as main's `useSpendAllowance` counts it.
  */
-fun AllowanceResponse?.shownAllowance(kind: AllowanceItem.Kind): ShownAllowance? {
+fun AllowanceResponse?.shownAllowance(
+    kind: AllowanceItem.Kind,
+    spent: Int = 0,
+): ShownAllowance? {
     if (this == null || tier != AllowanceResponse.Tier.FREE) return null
     val item = item(kind) ?: return null
-    val remaining = item.remaining ?: return null
+    val remaining = item.remaining?.minus(spent)?.coerceAtLeast(0) ?: return null
     if (remaining > ALLOWANCE_SHOWS_FROM) return null
 
     val total =

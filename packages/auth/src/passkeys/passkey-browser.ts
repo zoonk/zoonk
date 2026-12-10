@@ -13,6 +13,7 @@ import {
 export async function signWithPasskey(
   options: PasskeyApprovalOptions,
 ): Promise<PasskeyAssertion | null> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A person who cancels or has no passkey here answers null, as documented above.
   const { data } = await safeAsync(() => startAuthentication({ optionsJSON: options }));
 
   const assertion = passkeyAssertionSchema.safeParse(data);

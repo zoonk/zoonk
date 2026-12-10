@@ -1,5 +1,6 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
+import { type ItemDrawing, generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import {
   type PlacementSkillItems,
@@ -19,10 +20,14 @@ import {
 } from "@zoonk/core/lookahead/placement-item-skills";
 import { isGoalInPlacementWeek } from "@zoonk/core/lookahead/placement-week";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import { settle } from "../../_shared/workflow-report";
 import { startPictureChecks } from "../../images/start-picture-checks";
 import { type PlacementSkillWrite, toPlacementItemBatches } from "../placement-item-batches";
 
 const DEFAULT_QUICK_COUNT = 1;
+
+/** A placement question decides whether a learner skips lessons, so it's written at high reasoning. */
+const PLACEMENT_REASONING = "high";
 
 type WriteContext = { analytics?: ContentAnalytics; workflowRunId: string };
 
@@ -228,12 +233,57 @@ export async function writePlacementBatchStep({
     targetLanguage: first.targetLanguage,
   });
 
-  const items = data.skills.map(({ quick, taps }) => ({
+  const items = data.skills.map(({ quick, requests, taps }) => ({
     quick: drawGeneratedItems({ items: quick, tables }),
+    requests,
     taps: drawGeneratedItems({ items: taps, tables }).filter((item) => isTapWorthStoring(item)),
   }));
 
   return { items, provenance };
+}
+
+/**
+ * The quick questions a batch asked to show with a drawing, for one skill and family. It reads the
+ * batch's tables, which the batch's storage checks its drawings against.
+ */
+export async function writePlacementDrawingStep({
+  analytics,
+  batchSkillIds,
+  drawing,
+  quickFormat,
+  skill,
+  wait = "soon",
+  workflowRunId,
+}: WriteContext & {
+  batchSkillIds: string[];
+  drawing: ItemDrawing;
+  quickFormat: PlacementQuickFormat;
+  skill: PlacementSkillBatch[number];
+  wait?: CallWait;
+}): Promise<{ items: GeneratedItem[]; provenance: PlacementProvenance }> {
+  "use step";
+
+  const tables = await loadSkillDataTables(batchSkillIds);
+
+  const { data, provenance } = await generateItems({
+    analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),
+    country: skill.country,
+    data: tables,
+    drawing,
+    examFormat: skill.exam,
+    format: quickFormat,
+    language: skill.language,
+    level: skill.level ?? "beginner",
+    practitioner: skill.audience === "practitioner",
+    reasoning: PLACEMENT_REASONING,
+    serviceTier: chooseServiceTier({ wait }),
+    skill: { description: skill.description, name: skill.name },
+    targetLanguage: skill.targetLanguage,
+    typical: skill.quickCount === 1,
+    usedSituations: skill.usedSituations,
+  });
+
+  return { items: drawGeneratedItems({ items: data.items, tables }), provenance };
 }
 
 /** The ids of the skills that got any question stored. */
@@ -254,7 +304,8 @@ export async function storePlacementBatchStep({
 
   const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
 
-  const stored = await Promise.allSettled(
+  const stored = await settle(
+    "placementItemStores",
     skills.map((skill, index) =>
       storePlacementItems({
         analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),

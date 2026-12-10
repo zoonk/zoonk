@@ -11,8 +11,8 @@ import {
   type TranscriptionModelId,
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { safeAsync, toError, withoutPayload } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import {
   MAX_SPOKEN_ANSWER_DURATION_MS,
   MAX_SPOKEN_AUDIO_BYTES,
@@ -71,7 +71,7 @@ async function transcribe(
   });
 
   if (error) {
-    logError(`Transcription with ${model ?? "the default model"} failed`, error);
+    logWarning(`Transcription with ${model ?? "the default model"} failed`, withoutPayload(error));
     return null;
   }
 
@@ -99,7 +99,7 @@ async function recognize({
   );
 
   if (error) {
-    logError("Azure Speech couldn't transcribe the recording", error);
+    logWarning("Azure Speech couldn't transcribe the recording", withoutPayload(error));
     return null;
   }
 
@@ -203,6 +203,7 @@ function isKinder(listen: AssessPronunciationSchema, than: AssessPronunciationSc
 }
 
 async function listenTwice(input: HearInput & { transcriberHeard?: string }) {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Every rejection is read below: thrown when no listen answered, warned when another did.
   const settled = await Promise.allSettled(
     Array.from({ length: JUDGE_LISTENS }, async () => {
       const { data } = await assessPronunciation({
@@ -228,6 +229,13 @@ async function listenTwice(input: HearInput & { transcriberHeard?: string }) {
 
   if (listens.length === 0 && failure) {
     throw failure.reason;
+  }
+
+  if (failure) {
+    logWarning(
+      "A pronunciation listen failed; grading with the other",
+      toError(failure.reason).name,
+    );
   }
 
   return listens;
@@ -323,7 +331,11 @@ async function hearWithModels({
     throw judged.error;
   }
 
-  logError("The thorough speech check failed; grading the transcript", judged.error);
+  logWarning(
+    "The thorough speech check failed; grading the transcript",
+    withoutPayload(judged.error),
+  );
+
   return heard;
 }
 

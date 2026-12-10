@@ -3,21 +3,17 @@
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useEffect, useEffectEvent, useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { useDraftGoals } from "./entry/draft-goals";
 import { DraftScreen } from "./entry/draft-screen";
 import { GoalStartEntry } from "./entry/goal-attachments";
-import { GoalExamples } from "./entry/goal-examples";
 import { GuestGoalGate } from "./entry/guest-goal-gate";
 import { useStartMaterial, useSubmitGoal } from "./entry/material-goal";
-import { MaterialQuestions } from "./entry/material-questions";
-import { forgetHandedOffGoal, getHandedOffGoal, getSentGoal } from "./entry/understanding-start";
+import { forgetHandedOffGoal, getHandedOffGoal } from "./entry/understanding-start";
 import { SendingGoal } from "./entry/understanding-wait";
 import { useDraftActions } from "./entry/use-draft-actions";
 import { useFollowSavedDraft } from "./entry/use-follow-saved-draft";
 import { useGoalCreation } from "./entry/use-goal-creation";
 import { useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
-import { OnboardingHowItWorks } from "./how-it-works";
 import {
   type GoalLimit,
   type OnboardingActions,
@@ -25,80 +21,22 @@ import {
   type OnboardingRoutes,
 } from "./onboarding-actions";
 import { OnboardingFrame } from "./onboarding-frame";
-import { useOnboardingSection } from "./onboarding-host";
 import { OnboardingRailProvider } from "./onboarding-rail";
+import {
+  MaterialScreen,
+  StartRail,
+  useExamplesThroughBox,
+  useExplanationStart,
+} from "./start-screens";
+import {
+  type StartState,
+  getBack,
+  getInitialState,
+  getScreenKey,
+  showsRail,
+  toDraftState,
+} from "./start-state";
 import { useFocusTitleOnNewScreen } from "./use-focus-title";
-
-type StartState =
-  | { error: GoalError | null; kind: "entry"; words: string }
-  | { kind: "questions" }
-  | { attemptId?: string; goal: string; kind: "sending"; sentAt: number }
-  | { draft: OnboardingDraftView; kind: "draft"; sentAt?: number };
-
-function getInitialState({
-  defaultGoal,
-  initialDraft,
-  takesHandedOffGoal,
-}: {
-  defaultGoal: string;
-  initialDraft: OnboardingDraftView | null;
-  takesHandedOffGoal: boolean;
-}): StartState {
-  if (initialDraft) {
-    return { draft: initialDraft, kind: "draft", sentAt: getSentGoal(initialDraft.id)?.sentAt };
-  }
-
-  const handedOff = takesHandedOffGoal ? getHandedOffGoal() : null;
-
-  return handedOff
-    ? {
-        attemptId: handedOff.attemptId,
-        goal: handedOff.goal,
-        kind: "sending",
-        sentAt: handedOff.sentAt,
-      }
-    : { error: null, kind: "entry", words: defaultGoal };
-}
-
-/** The draft's read goes on from the wait its send began, so its bar never starts over. */
-function toDraftState({
-  current,
-  draft,
-}: {
-  current: StartState;
-  draft: OnboardingDraftView;
-}): StartState {
-  const sentAt =
-    current.kind === "sending" || (current.kind === "draft" && current.draft.id === draft.id)
-      ? current.sentAt
-      : undefined;
-
-  return { draft, kind: "draft", sentAt };
-}
-
-function getScreenKey(state: StartState): string {
-  if (state.kind === "draft") {
-    return state.draft.status === "understood" ? `${state.draft.id}:read` : "wait";
-  }
-
-  return state.kind;
-}
-
-function getBack({
-  editDraft,
-  showEntry,
-  state,
-}: {
-  editDraft: (draft: OnboardingDraftView) => void;
-  showEntry: (entry: { words: string }) => void;
-  state: StartState;
-}): (() => void) | undefined {
-  if (state.kind === "questions") {
-    return () => showEntry({ words: "" });
-  }
-
-  return state.kind === "draft" ? () => editDraft(state.draft) : undefined;
-}
 
 export function StartFlow({
   needsAccount = false,
@@ -162,21 +100,6 @@ type GoalStartFlowProps = {
   takesHandedOffGoal?: boolean;
 };
 
-/** Embedded in another page, the goal box has no room for examples, so they go beside it. */
-function SectionExamples({ onPick }: { onPick: (goal: string) => void }) {
-  return useOnboardingSection() ? <GoalExamples onPick={onPick} /> : null;
-}
-
-/** "How it works" describes a plan's path, which an explanation offer doesn't have. */
-function showsRail({ atGoalLimit, state }: { atGoalLimit: boolean; state: StartState }): boolean {
-  const offersExplanation =
-    state.kind === "draft" &&
-    state.draft.status === "understood" &&
-    state.draft.understanding?.status === "explain";
-
-  return !atGoalLimit && !offersExplanation;
-}
-
 function GoalStartFlow({
   actions,
   buddy,
@@ -190,7 +113,6 @@ function GoalStartFlow({
   takesHandedOffGoal = false,
 }: GoalStartFlowProps) {
   const creation = useGoalCreation();
-  const { createExplanation } = useDraftGoals(actions);
   const material = useStartMaterial();
 
   const [state, setState] = useState<StartState>(() =>
@@ -230,23 +152,19 @@ function GoalStartFlow({
     setState({ error, kind: "entry", words });
   };
 
-  const startExplanation = ({
-    draft,
-    question,
-  }: {
-    draft: OnboardingDraftView;
-    question: string;
-  }) =>
-    creation.create({
-      onCreated: navigation.toExplanation,
-      run: () => createExplanation({ draft, question }),
-    });
+  const { answerOrExplain, startExplanation } = useExplanationStart({
+    actions,
+    creation,
+    material,
+    navigation,
+    toQuestions: (firstQuestion) => setState({ firstQuestion, kind: "questions" }),
+  });
 
   const submission = useSubmitUnderstanding({
     draftId: state.kind === "draft" ? state.draft.id : null,
     onDraft: showDraft,
     onError: showEntry,
-    onExplanation: startExplanation,
+    onExplanation: answerOrExplain,
     onMaterialUnavailable: ({ sourceIds, words }) => {
       material.markMissing(sourceIds);
       showEntry({ words });
@@ -275,6 +193,7 @@ function GoalStartFlow({
   const goalSend = useSubmitGoal({
     material,
     onAsk: () => setState({ kind: "questions" }),
+    onChoose: () => setState({ kind: "choose" }),
     understand: (sent) => void submission.send(sent),
   });
 
@@ -288,11 +207,10 @@ function GoalStartFlow({
   const onBack = getBack({ editDraft, showEntry, state });
   const bar = { backDisabled: creation.isCreating, onBack };
 
+  const examples = useExamplesThroughBox(goalSend.submit);
+
   const rail = showsRail({ atGoalLimit, state }) ? (
-    <>
-      {state.kind === "entry" && <SectionExamples onPick={goalSend.submit} />}
-      <OnboardingHowItWorks hasAccount={canAttach} />
-    </>
+    <StartRail examples={state.kind === "entry" ? examples : undefined} hasAccount={canAttach} />
   ) : null;
 
   return (
@@ -307,14 +225,19 @@ function GoalStartFlow({
             error={state.error}
             fromSharedPlan={fromSharedPlan}
             material={material}
+            {...examples.box}
             onSubmit={goalSend.submit}
             routes={routes}
           />
         )}
 
-        {state.kind === "questions" && (
-          <MaterialQuestions ask={actions.askMaterial} buddy={buddy} sources={material.attached} />
-        )}
+        <MaterialScreen
+          ask={actions.askMaterial}
+          buddy={buddy}
+          items={material.attached}
+          onChoose={(intent) => goalSend.submit({ attached: material.attached, intent, typed: "" })}
+          state={state}
+        />
 
         {state.kind === "sending" && (
           <SendingGoal attemptId={state.attemptId} goal={state.goal} since={state.sentAt} />

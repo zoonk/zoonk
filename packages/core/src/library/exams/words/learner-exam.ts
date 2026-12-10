@@ -1,7 +1,7 @@
 import "server-only";
 import { type ExamBlueprint, type TransactionClient, prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { z } from "zod";
 import {
   examEditionSchema,
@@ -82,7 +82,7 @@ function localize({
     throw new MissingExamWordsError({ language, missing });
   }
 
-  logError("[exam words] An exam is shown with text nobody wrote in the learner's language:", {
+  logWarning("[exam words] An exam is shown with text nobody wrote in the learner's language:", {
     examBlueprintId,
     language,
     missing: missing.length,
@@ -261,7 +261,7 @@ export async function loadLearnerExamCaptionReader({
       throw new MissingExamWordsError({ language, missing: [word] });
     }
 
-    logError("[exam words] An exam caption has no wording in the learner's language:", {
+    logWarning("[exam words] An exam caption has no wording in the learner's language:", {
       examBlueprintId: blueprint.id,
       language,
     });

@@ -30,7 +30,10 @@ const skill = { description: "Write an argumentative essay.", name: "Redação" 
 describe(generateItems, () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ items: [] }));
+
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({ drawings: [], items: [] }),
+    );
   });
 
   it("writes an exam's essay with the essay rules alone, without options, field or language lines", async () => {
@@ -265,5 +268,70 @@ describe(generateItems, () => {
 
     expect(withItemRules).toHaveBeenLastCalledWith("# Goal\n# Mock", expect.anything());
     expect(userPrompt).toContain("LEVEL: advanced");
+  });
+
+  it("sends the drawings a first call asks for back as requests, and its questions with none", async () => {
+    const question = {
+      context: null,
+      difficulty: "easy",
+      fixedOrder: false,
+      format: "multipleChoice",
+      image: null,
+      options: [],
+      question: "Which is colder?",
+    };
+
+    const request = { kind: "chart", reading: "The coldest month" };
+
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({
+        drawings: [request, { kind: "plot", reading: " " }],
+        items: [question],
+      }),
+    );
+
+    const { data } = await generateItems({
+      country: null,
+      format: "multipleChoice",
+      language: "en",
+      level: "beginner",
+      skill,
+    });
+
+    expect(data).toStrictEqual({ items: [{ ...question, visual: null }], requests: [request] });
+  });
+
+  it("writes the questions a request asked for, one per reading, with that drawing's rules and no picture", async () => {
+    const visual = { events: [], kind: "timeline", title: "Brazil, 1985–1988" };
+
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({
+        items: [{ format: "trueFalse", isTrue: true, statement: "S", visual }],
+      }),
+    );
+
+    const { data, userPrompt } = await generateItems({
+      count: 4,
+      country: null,
+      drawing: { family: "timeline", readings: ["What came first", "What came last"] },
+      format: "trueFalse",
+      language: "en",
+      level: "beginner",
+      skill,
+    });
+
+    expect(withItemRules).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ drawing: "timeline" }),
+    );
+
+    expect(userPrompt).toContain(
+      "COUNT: 2\n    DRAWING: timeline\n    READINGS:\n    - What came first\n    - What came last",
+    );
+
+    expect(data).toStrictEqual({
+      items: [{ format: "trueFalse", image: null, isTrue: true, statement: "S", visual }],
+      requests: [],
+    });
   });
 });

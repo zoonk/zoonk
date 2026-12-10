@@ -18,4 +18,4 @@ async function getRecap(request: Request) {
   return NextResponse.json(serializeWeeklyRecap(result.recap));
 }
 
-export const GET = withApiErrorBoundary(getRecap);
+export const GET = withApiErrorBoundary("/v1/me/weekly-recap", getRecap);

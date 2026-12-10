@@ -31,4 +31,4 @@ async function postMockSpeaking(
   return NextResponse.json(result.section);
 }
 
-export const POST = withApiErrorBoundary(postMockSpeaking);
+export const POST = withApiErrorBoundary("/v1/mocks/[blockId]/speaking", postMockSpeaking);

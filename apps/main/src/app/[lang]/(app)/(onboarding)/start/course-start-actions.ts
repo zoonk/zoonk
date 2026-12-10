@@ -10,6 +10,7 @@ import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contr
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
+import { parseFormField } from "@zoonk/utils/form";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
@@ -59,7 +60,7 @@ export async function startCourseAction({
   });
 
   if (!input.success || !isUuid(courseId)) {
-    logRefusedInput("startCourseAction", input.error);
+    await logRefusedInput("startCourseAction", input.error);
     return { status: "failed" };
   }
 
@@ -91,11 +92,6 @@ export async function startCourseAction({
   };
 }
 
-function readField(formData: FormData, name: string): string | null {
-  const value = formData.get(name);
-  return typeof value === "string" && value ? value : null;
-}
-
 function getFormDestination({
   locale,
   outcome,
@@ -122,9 +118,9 @@ function getFormDestination({
 
 /** Without JavaScript, someone without a session is asked to log in first: a guest is made in the browser. */
 export async function startCourseFormAction(formData: FormData): Promise<void> {
-  const courseId = readField(formData, "courseId") ?? "";
-  const chapterId = readField(formData, CHAPTER_PARAM);
-  const language = readField(formData, LOCALE_FIELD) ?? "";
+  const courseId = parseFormField(formData, "courseId") ?? "";
+  const chapterId = parseFormField(formData, CHAPTER_PARAM) || null;
+  const language = parseFormField(formData, LOCALE_FIELD) ?? "";
   const locale = isValidLocale(language) ? language : DEFAULT_LOCALE;
 
   const outcome = await startCourseAction({ chapterId, courseId, language: locale });

@@ -18,58 +18,105 @@ struct GoalStartEntry: View {
   var showsFreeNote = false
   /// Kept by the screen, so folding or unfolding iPhone Duo keeps what the learner typed.
   @Binding var goal: SentGoal
-  /// The screen's, which leaves it as its visit ends; the box offers material only with it.
-  var materialDraft: Binding<MaterialDraft>?
+  /// The screen's, which leaves it as its visit ends; the box takes material only with it.
+  var composer: MaterialComposer?
   var example: LocalizedStringResource?
 
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
     if part == .examples {
+      // Sent as the box sends: held text is added and goes with it.
       GoalExamplesSection { words in
         goal.words = words
-        send(words)
+        router.sendGoal(
+          words, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
+          send: send)
       }
+      // A goal waiting on its material goes as the box shows it.
+      .disabled(composer?.isSending ?? false)
     } else {
       GoalEntrySections(
         words: $goal.words, isSection: part != .box, showsExamples: part == .whole,
-        showsFreeNote: showsFreeNote,
-        canSubmitEmpty: !goal.material.isEmpty && goal.intent != nil,
-        materialDraft: part != .box ? materialDraft : nil,
-        example: example,
-        onSubmit: send,
-        attach: {
-          if part != .box, let materialDraft {
-            GoalMaterialButton(material: $goal.material, draft: materialDraft)
-          }
-        },
-        attached: {
-          if part != .box {
-            GoalMaterialChips(material: $goal.material)
-          }
-        },
-        attachment: {
-          if part != .box, let materialDraft {
-            GoalMaterialSections(
-              material: $goal.material, intent: $goal.intent, draft: materialDraft)
-          }
-        })
+        showsFreeNote: showsFreeNote, composer: part != .box ? composer : nil, example: example,
+        onSubmit: send)
     }
   }
 
   private func send(_ words: String) {
     router.startGoal(
-      SentGoal(words: words, material: goal.material, intent: goal.intent), onboarding: onboarding)
+      SentGoal(words: words, material: part != .box ? composer?.items ?? [] : []),
+      onboarding: onboarding)
   }
 }
 
 extension AppRouter {
+  /// A guest holding material goes to sign-up first, and everything stays in the box; otherwise the
+  /// goal goes once all its material is added.
+  func sendGoal(
+    _ words: String, composer: MaterialComposer?, canAttach: Bool, onboarding: OnboardingStore,
+    send: @escaping (String) -> Void
+  ) {
+    guard let composer else {
+      send(words)
+      return
+    }
+
+    if !canAttach, !composer.items.isEmpty {
+      composer.showsSignUp = true
+      present(.signIn)
+      return
+    }
+
+    composer.send(words: words, onboarding: onboarding) { _ in
+      send(words)
+    }
+  }
+
+  /// Sends what the box holds once it holds something to send: its words, or material alone.
+  func submitGoal(
+    _ words: String, composer: MaterialComposer?, learner: LearnerSummaryStore,
+    onboarding: OnboardingStore, send: @escaping (String) -> Void
+  ) {
+    let goal = words.trimmingCharacters(in: .whitespacesAndNewlines)
+    let hasMaterial = !(composer?.items.isEmpty ?? true)
+
+    guard GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: hasMaterial) else { return }
+
+    sendGoal(
+      goal, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
+      send: send)
+  }
+
   /// Opens the start flow already reading the goal, with its wait and then what it understood: the
   /// tap that sent it is what starts it.
   func startGoal(_ goal: SentGoal, onboarding: OnboardingStore) {
     onboarding.send(goal)
     open(.startGoal())
+  }
+
+  /// A box that takes no material carries a long paste or a lone link to Start, held there with
+  /// the words, so nothing is cut at the words' limit. A text too long to read is refused whole.
+  func carriesPaste(_ edit: TextEdit, words: String, onboarding: OnboardingStore) -> Bool {
+    let item: BoxMaterial
+
+    switch PastedMaterial(edit, limit: SentGoal.promptLimit) {
+    case .inline:
+      return false
+    case .link(let url):
+      item = BoxMaterial(kind: .link, value: url)
+    case .text(let text):
+      guard text.utf16.count <= PastedMaterial.maxTextLength else {
+        return true
+      }
+
+      item = BoxMaterial(kind: .text, value: text)
+    }
+
+    startGoal(SentGoal(words: words, material: [item], isHeld: true), onboarding: onboarding)
+    return true
   }
 }
 
@@ -77,12 +124,18 @@ struct SentGoal {
   static let promptLimit = 2000
 
   var words: String
-  var material: [AttachedSource] = []
+  /// All added by the time the goal is sent.
+  var material: [BoxMaterial] = []
+  /// Only as picked on "What do you want to do?" for this send: typed words say it themselves.
   var intent: MaterialIntent?
+  /// Carried to Start from a box that takes no material, to send from there.
+  var isHeld = false
 
   /// "Ask questions" starts no goal, so only the other choices go with the material.
   var sentMaterial: SentMaterial {
-    guard !material.isEmpty else {
+    let sources = material.compactMap(\.source)
+
+    guard !sources.isEmpty else {
       return SentMaterial()
     }
 
@@ -93,25 +146,29 @@ struct SentGoal {
       case .questions, nil: nil
       }
 
-    return SentMaterial(sourceIDs: material.map(\.id), intent: intent)
+    return SentMaterial(sourceIDs: sources.map(\.id), intent: intent)
   }
 
   var start: GoalStart {
-    let withMaterial = material.isEmpty ? nil : intent
-
-    if withMaterial == .questions {
-      return .questions
+    guard words.isEmpty, !material.isEmpty else {
+      return .goal(words)
     }
 
-    return .goal(words.isEmpty ? materialGoal(exam: withMaterial == .exam) : words)
+    return switch intent {
+    case nil: .choose
+    case .questions: .questions
+    case .exam: .goal(materialGoal(exam: true))
+    case .understand: .goal(materialGoal(exam: false))
+    }
   }
 
   private func materialGoal(exam: Bool) -> String {
-    let titles = material.map { source in
-      source.title.flatMap { $0.isEmpty ? nil : $0 }
-        ?? String(
+    let titles = material.map { item in
+      item.kind == .sent && item.source?.title?.isEmpty != false
+        ? String(
           localized: "my notes", table: "Onboarding",
           comment: "Pasted material without a title, inside a goal")
+        : item.title
     }
     .joined(separator: ", ")
 
@@ -127,22 +184,27 @@ struct SentGoal {
 
 extension SentGoal {
   /// The draft keeps the material it was sent with, so editing it brings that back, even on a
-  /// draft opened again later.
-  init(draft: OnboardingDraft) {
-    let intent: MaterialIntent? =
-      switch draft.materialIntent {
-      case .unrecognized: nil
-      case .exam: .exam
-      case .understand: .understand
-      case nil: nil
-      }
-
+  /// draft opened again later. What it was for isn't brought back: new words say it again.
+  init(draft: OnboardingDraft, keeping shown: [BoxMaterial] = []) {
     self.init(
       words: draft.prompt,
-      material: draft.sources.map {
-        AttachedSource(id: $0.id, title: $0.title, readStatus: $0.readStatus)
-      },
-      intent: intent)
+      material: draft.sources.map { sent in
+        shown.first { $0.source?.id == sent.id }
+          ?? BoxMaterial(
+            sent: AttachedSource(id: sent.id, title: sent.title, readStatus: sent.readStatus))
+      })
+  }
+}
+
+extension OnboardingDraft {
+  /// Main's: words sent with material that turn out to be a question are asked about that
+  /// material, answered from its pages, instead of opening an explanation by themselves.
+  var materialQuestion: String? {
+    guard case .PathGoalUnderstandingExplain? = understanding?.value1, !sources.isEmpty else {
+      return nil
+    }
+
+    return prompt
   }
 }
 
@@ -155,6 +217,8 @@ struct SentMaterial: Equatable, Sendable {
 }
 
 enum GoalStart: Equatable {
+  /// Material with no words: what it's for is asked first.
+  case choose
   case questions
   case goal(String)
 }
@@ -165,86 +229,81 @@ enum GoalEntrySubmission {
   }
 }
 
-struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
+/// Main's `GoalEntrySubmit`: in the box on a section, in the bottom bar on Start.
+struct GoalEntrySubmit: View {
+  let words: String
+  var composer: MaterialComposer?
+  let onSubmit: (String) -> Void
+
+  @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(OnboardingStore.self) private var onboarding
+
+  var body: some View {
+    BusyButton(isBusy: composer?.isSending ?? false) {
+      router.submitGoal(
+        words, composer: composer, learner: learner, onboarding: onboarding, send: onSubmit)
+    } label: {
+      Text(
+        "Build my plan", tableName: "Onboarding",
+        comment: "Sends the typed goal to start building a plan")
+    }
+    .buttonStyle(.mainAction)
+    .disabled(
+      !GoalEntrySubmission.isEnabled(
+        words: words, canSubmitEmpty: !(composer?.items.isEmpty ?? true)))
+  }
+}
+
+struct GoalEntrySections: View {
   @Binding var words: String
   var isSection = false
+  /// Start's screen sends from its bottom bar, so the box keeps only the paperclip.
+  var sendsFromBar = false
   var showsExamples = true
   var showsFreeNote = false
   var error: GoalError?
-  /// With material and what to do with it, the box may stay empty.
-  var canSubmitEmpty = false
-  /// The screen's material being added: sending while a file is still being added waits for it,
-  /// so the goal goes with it.
-  var materialDraft: Binding<MaterialDraft>?
+  /// The screen's material: sending waits for what's still being added and adds pasted text
+  /// first, so the goal goes with all of it.
+  var composer: MaterialComposer?
   var example: LocalizedStringResource?
   let onSubmit: (String) -> Void
-  /// Main's paperclip, at the box's leading edge across from "Build my plan".
-  @ViewBuilder var attach: () -> Attach
-  /// What the paperclip added, under the box in its section, so they sit as close as main's.
-  @ViewBuilder var attached: () -> Attached
-  /// What goes with the added material, after the box's section.
-  @ViewBuilder var attachment: () -> Attachment
 
-  @FocusState private var isFocused: Bool
+  @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
     Section {
-      VStack(spacing: 8) {
-        // Tops rather than first baselines: a vertical `TextField` reports its baseline above its
-        // first line, which dropped the hint under "I want to". Both are the lead role, so their
-        // first lines still share a baseline.
-        AccessibilityStack(alignment: .top, spacing: 8) {
-          Text(
-            "I want to", tableName: "Onboarding",
-            comment: "The goal box's label, before the learner's words"
-          )
-          .typeStyle(.lead.weight(.medium))
-          .foregroundStyle(Color(.foreground))
-          .accessibilityHidden(true)
-          .onTapGesture { isFocused = true }
-
-          MultilineTextField(
-            text: $words, limit: SentGoal.promptLimit,
-            prompt: Text(example ?? placeholder),
-            label: Text(
-              "I want to", tableName: "Onboarding",
-              comment: "The goal box's label, before the learner's words"),
-            onSubmit: submit
-          )
-          .typeStyle(.lead)
-          .lineLimit(1...6)
-          .focused($isFocused)
-          .submitLabel(.go)
-        }
-
-        HStack(alignment: .bottom, spacing: 4) {
-          attach()
-
-          Spacer(minLength: 0)
-
-          BusyButton(isBusy: isHolding, action: submit) {
-            Text(
-              "Build my plan", tableName: "Onboarding",
-              comment: "Sends the typed goal to start building a plan")
-          }
-          .buttonStyle(.mainAction)
-          .controlSize(.large)
-          .disabled(!GoalEntrySubmission.isEnabled(words: words, canSubmitEmpty: canSubmitEmpty))
+      MaterialBox(
+        words: $words, composer: composer,
+        lead: Text(
+          "I want to", tableName: "Onboarding",
+          comment: "The goal box's label, before the learner's words"),
+        prompt: Text(example ?? placeholder),
+        label: Text(
+          "I want to", tableName: "Onboarding",
+          comment: "The goal box's label, before the learner's words"),
+        isReadOnly: composer?.isSending ?? false,
+        carries: composer == nil
+          ? { router.carriesPaste($0, words: words, onboarding: onboarding) } : nil,
+        onSubmit: submit
+      ) {
+        if !sendsFromBar {
+          GoalEntrySubmit(words: words, composer: composer, onSubmit: onSubmit)
+            .controlSize(.large)
         }
       }
-      .padding(12)
-      .inputPanel(isFocused: isFocused)
       .layoutBlock(.card)
       .keepsOffFold()
-      .onChange(of: materialDraft?.wrappedValue.isAdding ?? false) { _, isAdding in
-        if !isAdding {
-          sendHeld()
-        }
-      }
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
 
-      attached()
+      if let composer {
+        MaterialBoxNotes(composer: composer)
+          .listRowSeparator(.hidden)
+          .listRowInsets(.top, 4)
+      }
     } header: {
       if isSection {
         SectionTitle(
@@ -253,7 +312,10 @@ struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
             comment: "Title of the section where a learner types a new goal"))
       }
     } footer: {
-      if showsFreeNote {
+      // The sign-up line under the box says it already.
+      if showsFreeNote,
+        !(composer.map { MaterialBoxNotes.showsSignUp($0, learner: learner) } ?? false)
+      {
         SectionFooter {
           Text(
             "Start free, no account needed.", tableName: "Onboarding",
@@ -262,8 +324,6 @@ struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
       }
     }
 
-    attachment()
-
     if let error {
       GoalErrorSection(error: error)
     }
@@ -271,41 +331,20 @@ struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
     if showsExamples {
       GoalExamplesSection { example in
         words = example
-        onSubmit(example)
+        submit(example)
       }
+      // A goal waiting on its material goes as the box shows it.
+      .disabled(composer?.isSending ?? false)
     }
   }
 
   private func submit() {
-    let goal = words.trimmingCharacters(in: .whitespacesAndNewlines)
-
-    guard GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: canSubmitEmpty) else { return }
-
-    isFocused = false
-
-    if let materialDraft, materialDraft.wrappedValue.isAdding {
-      materialDraft.wrappedValue.heldWords = goal
-    } else {
-      onSubmit(goal)
-    }
+    submit(words)
   }
 
-  private var isHolding: Bool {
-    materialDraft?.wrappedValue.heldWords != nil
-  }
-
-  /// Once the file is added, the held words go with it; if adding it failed, its failure shows and
-  /// nothing is sent.
-  private func sendHeld() {
-    guard let materialDraft, let held = materialDraft.wrappedValue.heldWords else {
-      return
-    }
-
-    materialDraft.wrappedValue.heldWords = nil
-
-    if materialDraft.wrappedValue.error == nil {
-      onSubmit(held)
-    }
+  private func submit(_ words: String) {
+    router.submitGoal(
+      words, composer: composer, learner: learner, onboarding: onboarding, send: onSubmit)
   }
 
   private var placeholder: LocalizedStringResource {

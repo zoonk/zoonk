@@ -19,4 +19,4 @@ async function listMilestones() {
   });
 }
 
-export const GET = withApiErrorBoundary(listMilestones);
+export const GET = withApiErrorBoundary("/v1/me/milestones", listMilestones);

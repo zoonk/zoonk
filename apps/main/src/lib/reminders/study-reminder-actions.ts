@@ -12,7 +12,7 @@ export async function claimStudyReminderOfferAction(input: unknown): Promise<boo
   const parsed = studyReminderOfferClaimSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("claimStudyReminderOfferAction", parsed.error);
+    await logRefusedInput("claimStudyReminderOfferAction", parsed.error);
     return false;
   }
 
@@ -24,7 +24,7 @@ export async function updateStudyReminderAction(input: unknown): Promise<boolean
   const parsed = studyReminderUpdateSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("updateStudyReminderAction", parsed.error);
+    await logRefusedInput("updateStudyReminderAction", parsed.error);
     return false;
   }
 

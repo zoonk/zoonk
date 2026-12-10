@@ -1,9 +1,10 @@
 # Show the change
 
-A reviewer sees what the change did without running it, from evidence of both sides measured the same way. Capture the before side first, before you edit; a reviewer can't check a before you describe from memory.
+A reviewer sees what the change did without running it, from evidence of both sides measured the same way. `pnpm pr:prove` runs both sides for you, before or after you edit ([capturing screens](capture.md)); a reviewer can't check a before you describe from memory.
 
 | The change                                                                                                    | The PR shows                                                                              |
 | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Fixes a bug                                                                                                   | The test that fails on `main` at the line that checks the bug, and passes here            |
 | Makes something faster, lighter or cheaper                                                                    | Each number before → after, with the difference and how it was measured                   |
 | Changes what a learner sees: layout, copy, color, a state, a new screen                                       | Screenshots before and after of the screens that show the change, on a phone and a laptop |
 | Changes something that moves or takes several steps: a flow, a transition, a wait, a loading state, a gesture | Those screenshots, and a video of each side doing the same steps                          |

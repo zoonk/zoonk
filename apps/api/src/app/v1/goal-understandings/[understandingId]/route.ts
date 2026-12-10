@@ -44,5 +44,11 @@ async function reviseGoalUnderstanding(request: NextRequest, context: Context) {
   return NextResponse.json(result.draft);
 }
 
-export const GET = withApiErrorBoundary(getGoalUnderstanding);
-export const PATCH = withApiErrorBoundary(reviseGoalUnderstanding);
+export const GET = withApiErrorBoundary(
+  "/v1/goal-understandings/[understandingId]",
+  getGoalUnderstanding,
+);
+export const PATCH = withApiErrorBoundary(
+  "/v1/goal-understandings/[understandingId]",
+  reviseGoalUnderstanding,
+);

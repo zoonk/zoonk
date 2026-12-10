@@ -8,6 +8,7 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.maps.BaseMaps
@@ -140,7 +141,7 @@ class TestOutStore(
         key: TestOutKey,
         draft: AnswersDraft,
     ): MutationResult<SubmitChapterTestOut200Response> =
-        cache.mutate(invalidating = SUBMITTED) { session ->
+        cache.mutate(invalidating = SUBMITTED, shows = ShownFailure.AnswersNotSent) { session ->
             api.submit(session, key, ChapterTestOutInput(draft.answers.map { it.input() }, UUID.fromString(draft.requestId), timeZone()))
         }
 

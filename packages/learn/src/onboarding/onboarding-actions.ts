@@ -111,7 +111,8 @@ export type GoalAttachActions = {
   link: (input: { language: string; url: string }) => Promise<AttachOutcome>;
   /** Null when it couldn't be checked. */
   readStatus: (sourceId: string) => Promise<SourceReadStatus | null>;
-  text: (input: { language: string; text: string }) => Promise<AttachOutcome>;
+  /** `title` names it, such as a paste's first line. */
+  text: (input: { language: string; text: string; title?: string }) => Promise<AttachOutcome>;
 };
 
 export type MaterialQuestionOutcome =

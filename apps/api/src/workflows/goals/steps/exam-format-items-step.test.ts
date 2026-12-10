@@ -33,7 +33,7 @@ async function pickFor(answerFormat: ExamFormatPick["answerFormat"]): Promise<Ex
 
 describe(prepareSkillExamFormatItems, () => {
   it("remembers a skill the writer found no number to work out in, and only for numbers", async () => {
-    vi.mocked(generateItems).mockResolvedValue(taskResult({ items: [] }));
+    vi.mocked(generateItems).mockResolvedValue(taskResult({ items: [], requests: [] }));
 
     const [numeric, severalPicks] = await Promise.all([
       pickFor({
@@ -60,7 +60,7 @@ describe(prepareSkillExamFormatItems, () => {
   });
 
   it("tells the writer the cases the skill's questions already use", async () => {
-    vi.mocked(generateItems).mockResolvedValue(taskResult({ items: [] }));
+    vi.mocked(generateItems).mockResolvedValue(taskResult({ items: [], requests: [] }));
 
     const pick = await pickFor({ entry: null, format: "multipleChoice", options: null, select: 1 });
     const usedSituations = ["Hector restocks at 80 units a week."];
@@ -112,7 +112,7 @@ describe(prepareSkillExamFormatItems, () => {
       visual: null,
     }));
 
-    vi.mocked(generateItems).mockResolvedValue(taskResult({ items }));
+    vi.mocked(generateItems).mockResolvedValue(taskResult({ items, requests: [] }));
 
     vi.mocked(checkRecallOverlap).mockResolvedValue(
       taskResult({ repeats: [{ candidate: 0, earlier: 0, reason: "The same assertion." }] }),
@@ -184,6 +184,7 @@ describe(prepareSkillExamFormatItems, () => {
           },
           { ...typed, acceptedAnswers: [], question: "Explain how ions form." },
         ],
+        requests: [],
       }),
     );
 
@@ -209,5 +210,99 @@ describe(prepareSkillExamFormatItems, () => {
       { content: expect.objectContaining({ acceptedAnswers: ["chloride"] }), mockOnly: true },
       { content: expect.objectContaining({ acceptedAnswers: ["sodium"] }), mockOnly: true },
     ]);
+  });
+
+  it("writes the questions its first call asked to draw in calls of their own, and stores them with the rest", async () => {
+    const pick = await pickFor({ entry: null, format: "multipleChoice", options: 2, select: 1 });
+
+    const typed = {
+      acceptedAnswers: ["chloride"],
+      context: null,
+      difficulty: "medium",
+      format: "typed",
+      image: null,
+      keyPoints: ["Names chloride."],
+      question: "Which ion has charge -1?",
+      sampleAnswer: "Chloride",
+      visual: null,
+    } satisfies GeneratedItem;
+
+    const chart = {
+      axisStart: null,
+      categories: ["Jan", "Feb"],
+      categoryLabel: "Month",
+      chart: "bar" as const,
+      kind: "chart" as const,
+      series: [{ name: "Sales", values: [300, 500] }],
+      title: "A bakery's sales",
+      unit: null,
+      valueLabel: "Loaves",
+    };
+
+    const timeline = {
+      events: [
+        { date: "1984", detail: null, label: "Diretas Já" },
+        { date: "1988", detail: null, label: "New Constitution" },
+      ],
+      kind: "timeline" as const,
+      title: "Redemocratization",
+    };
+
+    const drawn = (visual: typeof chart | typeof timeline, answer: string) => ({
+      ...typed,
+      acceptedAnswers: [answer],
+      keyPoints: [`Reads ${answer} from the drawing.`],
+      question: "What does the drawing show first?",
+      sampleAnswer: answer,
+      visual,
+    });
+
+    vi.mocked(generateItems).mockImplementation(async ({ drawing }) => {
+      if (drawing?.family === "chart") {
+        return taskResult({ items: [drawn(chart, "February")], requests: [] });
+      }
+
+      if (drawing?.family === "timeline") {
+        return taskResult({ items: [drawn(timeline, "1984")], requests: [] });
+      }
+
+      return taskResult({
+        items: [typed],
+        requests: [
+          { kind: "chart", reading: "The month with more sales" },
+          { kind: "timeline", reading: "What came first" },
+        ],
+      });
+    });
+
+    const written = await prepareSkillExamFormatItems({
+      pick: {
+        ...pick,
+        answerFormat: { entry: null, format: "typed", options: null, select: null },
+      },
+      workflowRunId: crypto.randomUUID(),
+    });
+
+    expect(generateItems).toHaveBeenCalledWith(
+      expect.objectContaining({
+        count: 1,
+        drawing: { family: "chart", readings: ["The month with more sales"] },
+      }),
+    );
+
+    expect(written).toBe(3);
+
+    const stored = await prisma.item.findMany({
+      select: { content: true },
+      where: { skillId: pick.skill.id },
+    });
+
+    expect(stored.map(({ content }) => content)).toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ acceptedAnswers: ["chloride"], visual: null }),
+        expect.objectContaining({ visual: expect.objectContaining({ kind: "chart" }) }),
+        expect.objectContaining({ visual: expect.objectContaining({ kind: "timeline" }) }),
+      ]),
+    );
   });
 });

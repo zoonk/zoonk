@@ -235,6 +235,7 @@ private struct LessonPlayerContent: View {
         "Check your connection and try again.", tableName: "Player",
         comment: "Explains a failed save")
     }
+    .reportsShownFailure(.change, when: store.scriptSwitchFailed)
     // A lesson opened while the saved session is still being checked waits for it, so it reads once.
     .task(id: session.state == .restoring ? nil : session.authenticatedSession?.bearerToken ?? "") {
       guard session.state != .restoring else {

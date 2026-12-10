@@ -67,7 +67,7 @@ async function keepPicture(path: string, to: string) {
  * A clean read of a picture redrawn from the same code by the same steps still holds, whatever a
  * shuffled order, the date or redraw timing moved; a read with an open finding is checked again.
  */
-async function redrawn({
+function redrawn({
   earlier,
   item,
   sameCode,
@@ -75,11 +75,11 @@ async function redrawn({
   earlier: CaptureItem;
   item: CaptureItem;
   sameCode?: SameCode;
-}): Promise<boolean> {
+}): boolean {
   const { read } = earlier;
   const clean = read && !read.findings.some((finding) => finding.state === "open");
   const sameSteps = earlier.steps === item.steps;
-  return Boolean(clean && sameSteps && sameCode && (await sameCode(earlier, item)));
+  return Boolean(clean && sameSteps && sameCode?.(earlier, item));
 }
 
 async function carryRead({
@@ -108,7 +108,7 @@ async function carryRead({
   if (
     sha256 &&
     (sha256 === item.sha256 ||
-      (await redrawn({ earlier, item, sameCode })) ||
+      redrawn({ earlier, item, sameCode }) ||
       (item.kind === "shot" && path && (await samePixels(path, picture))))
   ) {
     if (file && path && sha256 !== item.sha256) {
@@ -129,10 +129,10 @@ async function carryRead({
 
 /**
  * A picture captured again with the same pixels shows what was read, so its read and its
- * findings' states carry over, as does a clean read when `sameCode` says nothing that draws the
- * picture changed. One whose pixels changed otherwise keeps the read it retakes, with that picture
- * copied into `keep` (`folder` unless given), so its new read checks only the fixes. Each new
- * picture is its file in `folder`, or where `now` says.
+ * findings' states carry over, as does a clean read when `sameCode` says the same code drew it.
+ * One whose pixels changed otherwise keeps the read it retakes, with that picture copied into
+ * `keep` (`folder` unless given), so its new read checks only the fixes. Each new picture is its
+ * file in `folder`, or where `now` says.
  */
 export async function carryReads({
   folder,

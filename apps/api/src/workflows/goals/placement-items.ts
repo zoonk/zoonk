@@ -1,7 +1,11 @@
+import { combineTaskProvenance } from "@zoonk/ai/provenance/combine-task-provenance";
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { type PlacementSkillItems } from "@zoonk/ai/tasks/items/placement-items";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import { settle } from "../_shared/workflow-report";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { writeRequestedDrawings } from "./item-drawings";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
   type CheckedSkillItems,
@@ -12,6 +16,7 @@ import {
   pickPlacementBatchesStep,
   storePlacementBatchStep,
   writePlacementBatchStep,
+  writePlacementDrawingStep,
 } from "./steps/placement-items-steps";
 
 export type PlacementItemsWritten = { failed: number; written: number };
@@ -52,17 +57,62 @@ function countWritten({
 
 type SkillItem = { item: GeneratedItem; skill: number };
 
+type WrittenBatch = NonNullable<Awaited<ReturnType<typeof writePlacementBatchStep>>>;
+
+/**
+ * Writes the quick questions each skill asked to show with a drawing and adds them to that skill's
+ * quick questions, under the batch's provenance joined with theirs.
+ */
+async function addRequestedDrawings({
+  batch,
+  written,
+}: {
+  batch: PlacementBatch & { wait: CallWait };
+  written: WrittenBatch;
+}): Promise<WrittenBatch> {
+  const { quickFormat, skills, ...context } = batch;
+  const batchSkillIds = skills.map((skill) => skill.id);
+
+  const drawn = await Promise.all(
+    written.items.map(async ({ requests }, index) => {
+      const skill = skills[index];
+
+      return skill
+        ? writeRequestedDrawings({
+            requests,
+            writeDrawing: (drawing) =>
+              writePlacementDrawingStep({ ...context, batchSkillIds, drawing, quickFormat, skill }),
+          })
+        : [];
+    }),
+  );
+
+  const items: PlacementSkillItems[] = written.items.map((skillItems, index) => ({
+    ...skillItems,
+    quick: [...skillItems.quick, ...(drawn[index] ?? []).flatMap((write) => write.items)],
+  }));
+
+  const provenance = combineTaskProvenance([
+    written.provenance,
+    ...drawn.flat().map((write) => write.provenance),
+  ]);
+
+  return { items, provenance };
+}
+
 /** The batch's key checks run at the batch's own wait, so the first question stays a learner's call. */
 async function preparePlacementBatch(
   batch: PlacementBatch & { wait: CallWait },
 ): Promise<string[]> {
   const { analytics, quickFormat, skills, wait, workflowRunId } = batch;
   const [first] = skills;
-  const written = await writePlacementBatchStep(batch);
+  const batchWritten = await writePlacementBatchStep(batch);
 
-  if (!first || !written) {
+  if (!first || !batchWritten) {
     return [];
   }
+
+  const written = await addRequestedDrawings({ batch, written: batchWritten });
 
   const quick: SkillItem[] = written.items.flatMap((items, skill) =>
     items.quick.map((item) => ({ item, skill })),
@@ -130,7 +180,8 @@ export async function preparePlacementItems(
     priority.add(first);
   }
 
-  const results = await Promise.allSettled(
+  const results = await settle(
+    "placementBatches",
     batches.map((skills) =>
       preparePlacementBatch({
         analytics,

@@ -266,6 +266,7 @@ struct GoalSwitcher: View {
   var body: some View {
     menu
       .alert(failureTitle, isPresented: $showsFailure) {}
+      .reportsShownFailure(.change, when: showsFailure)
   }
 
   @ViewBuilder

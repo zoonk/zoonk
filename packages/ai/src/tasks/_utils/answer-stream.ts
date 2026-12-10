@@ -1,4 +1,4 @@
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { StreamProviderError } from "ai";
 
 /**
@@ -29,7 +29,8 @@ function describeReason(reason: unknown): string {
 /**
  * For an answer a learner waits for. A provider error's message and data can hold the prompt, so
  * only what failed is logged; a recovered 503 is logged too, so a burst of them shows. A stopped
- * answer logs how far it got and the tools still running, so the next stall names its step.
+ * answer logs how far it got and the tools still running, so the next stall names its step. These
+ * are warnings: the caller that saves the answer reports one that ended without it.
  * `wroteWords` says whether any of the answer's words streamed to the learner.
  */
 export function createAnswerStream({ task, tools }: { task: string; tools?: ToolDeadlines }) {
@@ -38,7 +39,7 @@ export function createAnswerStream({ task, tools }: { task: string; tools?: Tool
 
   const options = {
     onAbort: ({ reason, steps }: { reason?: unknown; steps: readonly unknown[] }) => {
-      logError("[AI Answer Stopped]", {
+      logWarning("[AI Answer Stopped]", {
         finishedSteps: steps.length,
         reason: describeReason(reason),
         runningTools: [...runningTools.values()],
@@ -51,7 +52,7 @@ export function createAnswerStream({ task, tools }: { task: string; tools?: Tool
     onError: ({ error }: { error: unknown }) => {
       const provider = StreamProviderError.isInstance(error) ? error : null;
 
-      logError("[AI Answer Stream Error]", {
+      logWarning("[AI Answer Stream Error]", {
         code: provider?.code,
         isRetryable: provider?.isRetryable,
         name: error instanceof Error ? error.name : typeof error,

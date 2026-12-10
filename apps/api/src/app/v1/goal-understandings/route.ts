@@ -64,4 +64,4 @@ async function createGoalUnderstanding(request: NextRequest) {
   return accessError(run.status);
 }
 
-export const POST = withApiErrorBoundary(createGoalUnderstanding);
+export const POST = withApiErrorBoundary("/v1/goal-understandings", createGoalUnderstanding);

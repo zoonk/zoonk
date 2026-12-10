@@ -269,7 +269,10 @@ struct TodayUploadRequestSection: View {
   /// Answered here, it thanks the learner while they stay and it's being read, whatever Today
   /// reads since.
   let answer: AnsweredUpload?
-  @Binding var draft: MaterialDraft
+  /// Today's, with room for one piece: typed words, or one file, photo, link or long paste.
+  let composer: MaterialComposer
+  /// Beside Today's own filled action in its bar, the card's send gives way to it.
+  let besideMainAction: Bool
   /// Today's, ended as its visit ends; true once Not now saved.
   let dismissal: VisitRequest<Bool>
   let onAnswered: (AttachedSource) -> Void
@@ -300,7 +303,7 @@ struct TodayUploadRequestSection: View {
             SuggestionDescription(Text(description))
 
             // A newer upload's failure takes its place.
-            if !answered, draft.error == nil, let unreadableTitle {
+            if !answered, composer.failure == nil, let unreadableTitle {
               let line = LocalizedStringResource.unreadableMaterial(title: unreadableTitle)
 
               SuggestionDescription(Text(line), color: .destructiveText)
@@ -326,35 +329,43 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  /// The ways to add the document and Not now, then what adding it said, under them as main's.
+  /// The composer whose words or one piece are the answer, sent by the card's own action at its
+  /// end, then what adding it said and Not now.
   @ViewBuilder private var actions: some View {
-    ButtonRow(wraps: true) {
-      MaterialAttachMenu(goal: (request.goalId, request.language), draft: $draft) {
-        Label {
-          Text(action)
-        } icon: {
-          Image(systemName: "arrow.up.doc")
-        }
-      } save: { source in
-        try await answer(with: source)
-      } onAttached: { source in
-        onAnswered(source)
-      }
-      .menuStyle(.button)
-      .buttonStyle(.outline)
+    let words = Binding {
+      composer.words
+    } set: {
+      composer.words = $0
+    }
 
+    MaterialBox(
+      words: words, composer: composer, language: request.language,
+      prompt: Text(
+        "Paste the text, or attach a file", tableName: "Today",
+        comment:
+          "Placeholder of the box that answers an ask for a goal's material: an exam notice, a study guide or class material"
+      ),
+      // Its words are the material itself, so they take as much as a pasted text does.
+      label: Text(action), limit: PastedMaterial.maxTextLength, style: .body, returnKey: .send,
+      onSubmit: send
+    ) {
+      BusyButton(isBusy: composer.isSending, action: send) {
+        Text(action)
+      }
+      .buttonStyle(besideMainAction ? .outline : .mainAction)
+      .controlSize(.small)
+      .disabled(!canSend)
+    }
+
+    MaterialBoxNotes(composer: composer)
+
+    ButtonRow(wraps: true) {
       BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
         Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
       }
       .buttonStyle(.outline)
     }
     .controlSize(.small)
-
-    MaterialAttachProgress(goal: (request.goalId, request.language), draft: $draft) { source in
-      try await answer(with: source)
-    } onAttached: { source in
-      onAnswered(source)
-    }
 
     if dismissal.outcome == false {
       FailureLine(
@@ -363,6 +374,31 @@ struct TodayUploadRequestSection: View {
           comment: "A change couldn't be saved")
       )
       .typeStyle(.note)
+    }
+  }
+
+  private var canSend: Bool {
+    !composer.items.isEmpty || !composer.words.trimmingCharacters(in: .whitespaces).isEmpty
+  }
+
+  /// The words or the one piece answer the ask once added.
+  private func send() {
+    guard canSend else {
+      return
+    }
+
+    // Added with no goal: the answer links it, so removing it or Not now leaves nothing linked.
+    composer.send(
+      words: composer.words, wordsAreMaterial: true, language: request.language,
+      onboarding: onboarding
+    ) { sources in
+      guard let source = sources.first else {
+        return
+      }
+
+      try await answer(with: source)
+      composer.clear()
+      onAnswered(source)
     }
   }
 

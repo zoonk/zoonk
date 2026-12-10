@@ -7,7 +7,7 @@ import { getLessonPictures } from "@zoonk/core/lesson-player/get-lesson-pictures
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonCompletionOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -27,7 +27,7 @@ export async function completeLibraryLessonAction({
   const input = libraryLessonCompletionInputSchema.safeParse(rawInput);
 
   if (!input.success) {
-    logRefusedInput("completeLibraryLessonAction", input.error);
+    await logRefusedInput("completeLibraryLessonAction", input.error);
     return { status: "failed" };
   }
 
@@ -36,7 +36,7 @@ export async function completeLibraryLessonAction({
   );
 
   if (error) {
-    logError("[completeLibraryLessonAction] Failed to complete a lesson:", error);
+    reportFailure("Failed to complete a lesson", { error, key: "completeLibraryLessonAction" });
     return { status: "failed" };
   }
 
@@ -55,7 +55,7 @@ export async function getLessonPicturesAction(
   const steps = stepIdsSchema.safeParse(stepIds);
 
   if (!idSchema.safeParse(lessonId).success || !steps.success) {
-    logRefusedInput("getLessonPicturesAction", steps.error);
+    await logRefusedInput("getLessonPicturesAction", steps.error);
     return [];
   }
 
@@ -64,7 +64,7 @@ export async function getLessonPicturesAction(
   );
 
   if (error) {
-    logError("[getLessonPicturesAction] Failed to read a lesson's pictures:", error);
+    reportFailure("Failed to read a lesson's pictures", { error, key: "getLessonPicturesAction" });
     return [];
   }
 

@@ -10,6 +10,8 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Replacement
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.profile.profileQuestion
@@ -80,6 +82,9 @@ sealed interface Refusal {
 
     data object Unsupported : Refusal
 
+    /** A link whose page has nothing the server can read: nothing was added. */
+    data object UnreadableLink : Refusal
+
     /** Research already read this upload for an earlier ask, so it needs a different one. */
     data object AlreadyRead : Refusal
 
@@ -111,11 +116,16 @@ sealed interface WriteOutcome<out T> {
     data object Obsolete : WriteOutcome<Nothing>
 }
 
+/** What a learner added: its kind picks its mark, and is unknown for material a draft brings back. */
+@Serializable
+enum class MaterialKind { File, Photo, Link, Text }
+
 @Serializable
 data class AttachedSource(
     val id: String,
     val title: String,
     val readStatus: SourceReadStatus = SourceReadStatus.READABLE,
+    val kind: MaterialKind? = null,
 )
 
 private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
@@ -146,6 +156,8 @@ class OnboardingStore(
     private val sessions: SessionSource,
     /** When a refusal arrives, as [Limit.Reached.received] reads it. */
     private val clock: Clock = Clock.systemUTC(),
+    /** Where a goal box keeps the text it holds on the device, for a reclaimed process to find. */
+    val heldTexts: HeldTexts = HeldTexts.Unkept,
     private val startGuest: suspend () -> SignInResult,
 ) {
     /**
@@ -185,6 +197,18 @@ class OnboardingStore(
     fun forgetSent(draftId: String) {
         sent -= draftId
     }
+
+    /**
+     * A paste a goal box outside Start doesn't keep as words, which Start holds as material once it opens. Kept in
+     * memory only, since a paste can be past what saved state holds and the clipboard still has it.
+     */
+    private var handed: PastedMaterial? = null
+
+    fun handOver(material: PastedMaterial) {
+        handed = material
+    }
+
+    fun takeHandedOver(): PastedMaterial? = handed.also { handed = null }
 
     /** Reads as whoever is signed in at each read: a visitor's first send signs in a guest while its run is followed. */
     val generations: GenerationSource =
@@ -357,6 +381,7 @@ class OnboardingStore(
                         invalidating = setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Memory),
                         replacing = { listOf(onboardings[it.goal.id.toString()].replacing(it)) },
                         refuse = { it.answerRefusal(clock.instant()) },
+                        shows = ShownFailure.AnswersNotSent,
                     ) { api.answer(it, goalId, input) }
                 } ?: WriteOutcome.Failed
             }.await()
@@ -380,14 +405,24 @@ class OnboardingStore(
         language: String,
     ) = write(setOf(DataDomain.InstrumentWaitlist)) { api.joinWaitlist(it, instrument, language) }
 
-    /** With a [goalId], the upload is that goal's source; without one, onboarding attaches it before the goal exists. */
+    /**
+     * With a [goalId], the upload is that goal's source; without one, onboarding attaches it before the goal exists. A
+     * pasted text's [title] names it wherever it shows again.
+     */
     suspend fun attachText(
         text: String,
         language: String,
         goalId: UUID? = null,
+        title: String? = null,
     ) = attach(
         CreateUploadRequest.CreateUploadRequestTextValue(
-            CreateUploadRequestText(language = language, kind = CreateUploadRequestText.Kind.TEXT, text = text, goalId = goalId),
+            CreateUploadRequestText(
+                language = language,
+                kind = CreateUploadRequestText.Kind.TEXT,
+                text = text,
+                goalId = goalId,
+                title = title,
+            ),
         ),
     )
 
@@ -401,12 +436,14 @@ class OnboardingStore(
                 URI(url).takeIf { it.scheme == "http" || it.scheme == "https" }
             } catch (e: URISyntaxException) {
                 null
-            } ?: return WriteOutcome.Refused(Refusal.Unsupported)
-        return attach(
-            CreateUploadRequest.CreateUploadRequestLinkValue(
-                CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri, goalId = goalId),
-            ),
-        )
+            } ?: return WriteOutcome.Refused(Refusal.UnreadableLink)
+        val outcome =
+            attach(
+                CreateUploadRequest.CreateUploadRequestLinkValue(
+                    CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri, goalId = goalId),
+                ),
+            )
+        return if (outcome == WriteOutcome.Refused(Refusal.Unsupported)) WriteOutcome.Refused(Refusal.UnreadableLink) else outcome
     }
 
     /**
@@ -478,11 +515,13 @@ class OnboardingStore(
         invalidating: Set<DataDomain> = emptySet(),
         replacing: (T) -> List<Replacement> = { emptyList() },
         refuse: (ApiException) -> Refusal? = { it.refusal(clock.instant()) },
+        shows: ShownFailure = ShownFailure.ChangeNotSaved,
         write: suspend (AuthenticatedSession) -> T,
     ): WriteOutcome<T> {
         val result =
             cache.mutate<WriteOutcome<T>>(
                 invalidating = invalidating,
+                shows = shows,
                 replacing = { outcome -> (outcome as? WriteOutcome.Done)?.let { replacing(it.value) }.orEmpty() },
             ) { session ->
                 try {
@@ -514,6 +553,7 @@ class OnboardingStore(
         write(
             setOf(DataDomain.LearnerModel),
             replacing = { listOf(placements[goalId].replacing(it.placement)) },
+            shows = ShownFailure.AnswersNotSent,
         ) { session ->
             val input =
                 PlacementAnswerInput(
@@ -589,7 +629,11 @@ class OnboardingStore(
         attemptId: UUID? = null,
         answerIndices: List<Long>? = null,
         audioDeferred: Boolean = false,
-    ) = write(setOf(DataDomain.LearnerModel), replacing = { listOf(levelTest(goalId, attemptId).replacing(it)) }) {
+    ) = write(
+        setOf(DataDomain.LearnerModel),
+        replacing = { listOf(levelTest(goalId, attemptId).replacing(it)) },
+        shows = ShownFailure.AnswersNotSent,
+    ) {
         api.answerLevelTest(
             it,
             goalId,
@@ -645,6 +689,7 @@ class OnboardingStore(
     ) = write(
         setOf(DataDomain.LearnerModel),
         replacing = { test: LanguageLevelTestOut -> listOf(levelTestOuts[LevelTestAttempt(goalId, attemptId)].replacing(test)) },
+        shows = ShownFailure.AnswersNotSent,
     ) {
         api.answerLevelTestOut(
             it,
@@ -725,11 +770,13 @@ val ANSWER_DEADLINE = 15.seconds
 
 /**
  * Sending these again can't change the answer, so they're refusals; a lost request, a sign-in that ended and "slow
- * down" go out again.
+ * down" go out again. A refusal the API doesn't name is reported: the app sent an answer the API can't take.
  */
 private fun ApiException.answerRefusal(receivedAt: Instant): Refusal? =
     refusal(receivedAt)?.takeUnless { it == Refusal.SlowDown }
-        ?: Refusal.Unsupported.takeIf { status?.let { it in 400..499 && it != 401 && it != 429 } == true }
+        ?: Refusal.Unsupported
+            .takeIf { status?.let { it in 400..499 && it != 401 && it != 429 } == true }
+            ?.also { ShownFailures.report(ShownFailure.AnswersNotSent, this) }
 
 /** Usage limits nest the limit under `details.limit`; goal limits send it as `details`; any other 429 asks to slow down. */
 internal fun ApiException.refusal(receivedAt: Instant): Refusal? =

@@ -32,6 +32,7 @@ import { MS_PER_HOUR, MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { tryExclusiveLock } from "../dev/exclusive-lock.mts";
 import { isInside, listProcessDirectories } from "./cleanup.mts";
 import { run } from "./postgres.mts";
+import { removeOrphanedProveBases } from "./prove-bases.mts";
 
 /** Build output nobody touched for this long belongs to a task that stopped; one that resumes rebuilds. */
 export const IDLE_MS = 12 * MS_PER_HOUR;
@@ -349,6 +350,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     }
   }
 
+  await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
   removeUnusedSwiftPackages({ now, remove });
   removeUnusedXcodeCas({ now, remove });
 

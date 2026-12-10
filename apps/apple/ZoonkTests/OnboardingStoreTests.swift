@@ -209,7 +209,8 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   /// A draft opened again later still has the material it was sent with, a photo with nothing to
-  /// read on it included, so new words on it start with that material and what it's for.
+  /// read on it included, so new words on it start with that material. What it was for isn't sent
+  /// back: the new words say it.
   func testNewWordsOnAReopenedDraftStartWithItsMaterial() async throws {
     var reopened = Self.draft(prompt: "test on Friday", goalsLeft: 2)
     reopened.materialIntent = .exam
@@ -230,7 +231,25 @@ final class OnboardingStoreTests: XCTestCase {
 
     XCTAssertEqual(start.goal, "biology test on Friday")
     XCTAssertEqual(start.sourceIds, [Self.sourceID, Self.otherSourceID])
-    XCTAssertEqual(start.materialIntent, .exam)
+    XCTAssertNil(start.materialIntent)
+  }
+
+  /// A question sent with material, from the box or as new words on a draft ("Read it again"), is
+  /// asked about that material in its words; without material it opens its explanation.
+  func testAQuestionWithMaterialIsAskedAboutItWhateverSentIt() {
+    var draft = Self.draft(prompt: "Why does mitosis need checkpoints?", goalsLeft: 2)
+    draft.status = .understood
+    draft.understanding = .init(
+      value1: .PathGoalUnderstandingExplain(
+        .init(question: "Mitosis checkpoints", status: .explain)))
+    XCTAssertNil(draft.materialQuestion, "with no material, it opens an explanation")
+
+    draft.sources = [.init(id: Self.sourceID, readStatus: .readable, title: "Cell cycle notes")]
+    XCTAssertEqual(draft.materialQuestion, "Why does mitosis need checkpoints?")
+
+    draft.understanding = .init(
+      value1: .PathGoalUnderstandingStatus(.init(status: .unclear)))
+    XCTAssertNil(draft.materialQuestion, "only a question is asked about the material")
   }
 
   /// A start refused for material that's gone names it by id, so the box marks just that.

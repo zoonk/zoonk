@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { getEnvironment } from "@zoonk/utils/environment";
+import { logWarning } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { GOOGLE_PLAY_PACKAGE_NAME } from "../google/service-account";
 import { consumeAppChallenge } from "../request-guards/app-challenge";
@@ -65,7 +66,12 @@ export async function hasPlayIntegrityProof({
     return false;
   }
 
-  const verdict = verdictSchema.safeParse(await decodePlayIntegrityToken(token).catch(() => null));
+  const decoded = await decodePlayIntegrityToken(token).catch((error: unknown) => {
+    logWarning("Google couldn't decode a Play Integrity token, so the request is refused", error);
+    return null;
+  });
+
+  const verdict = verdictSchema.safeParse(decoded);
 
   return (
     verdict.success &&

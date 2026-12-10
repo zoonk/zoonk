@@ -25,4 +25,4 @@ async function getLearnerSources(request: NextRequest) {
   });
 }
 
-export const GET = withApiErrorBoundary(getLearnerSources);
+export const GET = withApiErrorBoundary("/v1/sources", getLearnerSources);

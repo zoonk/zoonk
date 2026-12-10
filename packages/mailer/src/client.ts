@@ -1,6 +1,6 @@
 import { getEnvironment } from "@zoonk/utils/environment";
 import { type SafeReturn, toError } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { getLocalInboxUrl } from "./local-inbox";
 
 const apiUrl = "https://api.zeptomail.com/v1.1/email";
@@ -71,7 +71,10 @@ export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Res
     });
 
     if (!response.ok) {
-      logError("Email send failed", await response.text());
+      logWarning("ZeptoMail refused an email", {
+        body: await response.text(),
+        status: response.status,
+      });
 
       return {
         data: null,
@@ -83,6 +86,7 @@ export async function sendEmail(params: SendEmailParams): Promise<SafeReturn<Res
     }
 
     return { data: response, error: null };
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Returned as the result's error, which every caller decides.
   } catch (error) {
     return { data: null, error: toError(error) };
   }
@@ -108,8 +112,6 @@ async function handleMissingMailerApiKey(params: SendEmailParams): Promise<SafeR
     `${SENDERS[params.sender ?? "hello"].apiKeyName} is required to send email outside development.`,
   );
 
-  logError("Email send failed", error.message);
-
   return { data: null, error };
 }
 
@@ -124,7 +126,7 @@ async function captureDevelopmentEmail(params: SendEmailParams): Promise<SafeRet
     if (!response.ok) {
       const error = new Error(`Local email capture failed: ${response.statusText}`);
 
-      logError(error.message);
+      logWarning(error.message);
 
       return { data: null, error };
     }
@@ -133,7 +135,7 @@ async function captureDevelopmentEmail(params: SendEmailParams): Promise<SafeRet
   } catch (error) {
     const normalizedError = toError(error);
 
-    logError(`Local email inbox is unavailable at ${localInboxUrl}. Run pnpm dev to start it.`);
+    logWarning(`Local email inbox is unavailable at ${localInboxUrl}. Run pnpm dev to start it.`);
 
     return { data: null, error: normalizedError };
   }

@@ -44,4 +44,4 @@ async function createChange(
   return NextResponse.json({ change: result.change, reason: null, status: result.status });
 }
 
-export const POST = withApiErrorBoundary(createChange);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/changes", createChange);

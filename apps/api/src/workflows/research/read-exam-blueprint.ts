@@ -1,6 +1,7 @@
 import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { isContradiction } from "@zoonk/core/library/exams/reading-check";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import { prepareNoticeGraphRepairStep, repairNoticePlanStep } from "../goals/steps/notice-steps";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
@@ -11,7 +12,7 @@ import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
-import { logPartNumbersFailureStep, readPartNumbersStep } from "./steps/part-numbers-step";
+import { readPartNumbersStep } from "./steps/part-numbers-step";
 import {
   saveBlueprintStep,
   setAsideReadingStep,
@@ -161,13 +162,18 @@ export async function readExamBlueprint({
   }
 
   // Shares only refine the plan, so a reading whose share read fails is saved without them.
-  const withShares = await readDomainSharesStep({ ...read, reading }).catch(() => reading);
+  const withShares = await readDomainSharesStep({ ...read, reading }).catch(
+    async (error: unknown) => {
+      await reportFromWorkflow("Reading an exam's domain shares failed", { error });
+      return reading;
+    },
+  );
 
   // A subject's numbers per part only refine its share, so a reading whose read of them fails after
   // its retries is saved without them, with the failure on record.
   const withPartNumbers = await readPartNumbersStep({ ...read, reading: withShares }).catch(
     async (error: unknown) => {
-      await logPartNumbersFailureStep({ error: String(error), exam: read.exam, sourceIds });
+      await reportFromWorkflow("Reading an exam's numbers per part failed", { error });
       return withShares;
     },
   );

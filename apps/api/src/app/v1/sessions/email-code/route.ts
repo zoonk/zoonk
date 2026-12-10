@@ -26,4 +26,4 @@ async function createEmailCodeSessionRoute(request: NextRequest) {
   return NextResponse.json(session);
 }
 
-export const POST = withApiErrorBoundary(createEmailCodeSessionRoute);
+export const POST = withApiErrorBoundary("/v1/sessions/email-code", createEmailCodeSessionRoute);

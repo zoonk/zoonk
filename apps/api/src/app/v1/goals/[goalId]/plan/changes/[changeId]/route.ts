@@ -37,4 +37,7 @@ async function decideChange(
   return NextResponse.json(result.change);
 }
 
-export const POST = withApiErrorBoundary(decideChange);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/plan/changes/[changeId]",
+  decideChange,
+);

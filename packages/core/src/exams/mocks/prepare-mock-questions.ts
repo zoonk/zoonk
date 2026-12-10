@@ -121,10 +121,7 @@ export async function checkMockSupply(goalId: string, { priority }: { priority?:
   }
 
   if (result.urgentShort) {
-    captureMessage("Mock exam questions are still short after preparation", {
-      extra: { goalId },
-      level: "warning",
-    });
+    captureMessage("Mock exam questions are still short after preparation", { level: "warning" });
   }
 
   return priority
