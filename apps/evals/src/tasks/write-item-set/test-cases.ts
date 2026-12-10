@@ -196,4 +196,28 @@ export const TEST_CASES: TestCase<unknown, WriteItemSetInput>[] = [
       ],
     },
   },
+  {
+    expectations: `One ENEM Ciências Humanas set in Brazilian Portuguese built on a timeline: \`kind\` chart with a \`visual\` of kind \`timeline\` of real, correctly dated events of Brazil's redemocratization (2 to 8 events, such as the Diretas Já campaign, the 1985 indirect election and the 1988 Constitution). 3 multiple-choice questions with 5 options each that need the timeline: which event came before another, what was happening at the same time, and which cause preceded a consequence. Every date in the text, questions and reasons matches the timeline, and every question's \`evidence\` is exactly an event's label or date as the timeline shows it.`,
+    id: "pt-enem-humanas-linha-do-tempo",
+    userInput: {
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      questionCount: 3,
+      skills: [
+        {
+          description:
+            "Ordenar acontecimentos da redemocratização brasileira (1979–1989) e relacionar causas e consequências pela ordem em que ocorreram.",
+          level: "intermediate",
+          name: "Cronologia da redemocratização",
+        },
+        {
+          description:
+            "Ler uma linha do tempo e identificar acontecimentos simultâneos ou anteriores a um marco.",
+          level: "intermediate",
+          name: "Ler linhas do tempo",
+        },
+      ],
+    },
+  },
 ];

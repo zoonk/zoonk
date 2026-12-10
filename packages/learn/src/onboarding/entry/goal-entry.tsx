@@ -38,6 +38,7 @@ export function GoalEntry({
   goal,
   hasAccount,
   material,
+  onPick,
   sending = false,
   signUpHref,
 }: {
@@ -47,6 +48,8 @@ export function GoalEntry({
   goal: ReturnType<typeof useGoalFieldAction>;
   hasAccount: boolean;
   material?: GoalEntryMaterial;
+  /** An example picked: written in the box and sent. */
+  onPick: (example: string) => void;
   /** Sent, and waiting for material still being added before it goes. */
   sending?: boolean;
   signUpHref: string;
@@ -98,7 +101,11 @@ export function GoalEntry({
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 
-      <GoalExamples className={cn(section && "min-[72rem]:hidden")} onPick={goal.send} />
+      <GoalExamples
+        className={cn(section && "min-[72rem]:hidden")}
+        disabled={sending}
+        onPick={onPick}
+      />
     </OnboardingColumn>
   );
 }

@@ -315,6 +315,31 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun nothingTappedWhileTheGoalWaitsForItsMaterialChangesWhatItGoesWith() {
+        api.attachGate = CompletableDeferred()
+        api.uploadIds += listOf(FILE_ID, UPLOAD_ID)
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+        addFile()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithText(appString(R.string.goal_box_example_topic)).assertIsNotEnabled()
+        rule.onNodeWithText("BIO 110 — Introductory Biology").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_remove_text)).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_put_back_text)).assertDoesNotExist()
+
+        api.attachGate?.complete(Unit)
+        rule.waitForIdle()
+
+        val sent = api.understandCalls.single()
+        assertEquals("test on Friday", sent.goal)
+        assertEquals(setOf(FILE_ID, UPLOAD_ID).map(UUID::fromString).toSet(), sent.sourceIds?.toSet())
+    }
+
+    @Test
     fun aGoalSentWhileMaterialIsBeingAddedIsNotSentWhenTheLearnerComesBackAfterLeaving() {
         api.attachGate = CompletableDeferred()
         show()
@@ -476,6 +501,45 @@ class StartGoalFlowTest {
         val sent = api.understandCalls.single()
         assertEquals("test on Friday", sent.goal)
         assertEquals(setOf(UUID.fromString(UPLOAD_ID), UUID.fromString(FILE_ID)), sent.sourceIds.orEmpty().toSet())
+    }
+
+    @Test
+    fun aFileThatFailsWhileAHeldPasteIsRegisteredSendsNothing() {
+        val registration = CompletableDeferred<ApiException?>()
+        val file = CompletableDeferred<ApiException?>()
+        api.attachTurns += listOf(registration, file)
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+        addFile()
+        rule.runOnUiThread { file.complete(ApiException(ApiError.Unavailable)) }
+        rule.waitForIdle()
+        rule.runOnUiThread { registration.complete(null) }
+        rule.waitForIdle()
+
+        assertTrue(api.understandCalls.isEmpty())
+        rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertExists()
+    }
+
+    @Test
+    fun anExampleSentWhileMaterialIsBeingAddedShowsInTheBoxAsItWaits() {
+        api.attachGate = CompletableDeferred()
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        addFile()
+
+        val example = appString(R.string.goal_box_example_topic)
+        rule.onNodeWithText(example).performClick()
+        rule.waitForIdle()
+        assertEquals(example, vm().words.text.toString())
+
+        api.attachGate?.complete(Unit)
+        rule.waitForIdle()
+
+        assertEquals(example, api.understandCalls.single().goal)
     }
 
     @Test

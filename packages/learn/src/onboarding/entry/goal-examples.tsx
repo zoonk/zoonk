@@ -38,9 +38,11 @@ export function useGoalExamples(): GoalExample[] {
 
 export function GoalExamples({
   className,
+  disabled = false,
   onPick,
 }: {
   className?: string;
+  disabled?: boolean;
   onPick: (goal: string) => void;
 }) {
   const t = useExtracted();
@@ -54,7 +56,11 @@ export function GoalExamples({
 
       <ListGroup>
         {examples.map((example) => (
-          <ListRowButton key={example.label} onClick={() => onPick(example.label)}>
+          <ListRowButton
+            disabled={disabled}
+            key={example.label}
+            onClick={() => onPick(example.label)}
+          >
             {example.kind === "explain" ? (
               <ListRowIcon className="text-energy">
                 <ZapIcon />

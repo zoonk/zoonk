@@ -3,6 +3,7 @@ import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-ter
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
+import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import {
   type PlacementItemsParams,
@@ -157,6 +158,7 @@ function writtenFor(
         skill.quickCount > 0
           ? Array.from({ length: skill.quickCount }, () => quick(params.quickFormat)).flat()
           : [],
+      requests: [],
       taps: TAP_ITEMS.slice(0, skill.tapCount),
     })),
   });
@@ -334,6 +336,55 @@ describe(placementItemsWorkflow, () => {
         assetIds: [item.mediaAssetId],
       },
     ]);
+  });
+
+  it("writes a quick question its batch asked to draw in a call of its own, at high reasoning, for that skill", async () => {
+    const { goal, skillIds } = await goalWithSkills({ count: 1, kind: "exam" });
+    const reading = "The month the bakery sold the most";
+
+    const chart = {
+      axisStart: null,
+      categories: ["Jan", "Feb"],
+      categoryLabel: "Month",
+      chart: "bar" as const,
+      kind: "chart" as const,
+      series: [{ name: "Loaves", values: [300, 500] }],
+      title: "A bakery's sales",
+      unit: null,
+      valueLabel: "Loaves",
+    };
+
+    vi.mocked(generatePlacementItems).mockImplementation(async (params) =>
+      taskResult({
+        skills: params.skills.map((skill) => ({
+          quick: [],
+          requests: skill.quickCount > 0 ? [{ kind: "chart" as const, reading }] : [],
+          taps: [],
+        })),
+      }),
+    );
+
+    vi.mocked(generateItems).mockResolvedValue(
+      taskResult({ items: [{ ...QUICK_ITEMS.multipleChoice, visual: chart }], requests: [] }),
+    );
+
+    await expect(
+      placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds }),
+    ).resolves.toMatchObject({ failed: 0, written: 1 });
+
+    expect(generateItems).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        drawing: { family: "chart", readings: [reading] },
+        format: "multipleChoice",
+        reasoning: "high",
+      }),
+    );
+
+    const item = await prisma.item.findFirstOrThrow({
+      where: { format: "multipleChoice", skillId: { in: skillIds } },
+    });
+
+    expect(item.content).toMatchObject({ visual: { kind: "chart", title: chart.title } });
   });
 
   it("never stores a quick question whose key a blind solve doesn't reach, and keeps the one written beside it", async () => {
@@ -517,6 +568,7 @@ describe(placementItemsWorkflow, () => {
       taskResult({
         skills: params.skills.map((skill) => ({
           quick: skill.quickCount > 0 ? [QUICK_ITEMS.multipleChoice] : [],
+          requests: [],
           taps: skill.tapCount > 0 ? [fewPairs, order, fewOptions] : [],
         })),
       }),

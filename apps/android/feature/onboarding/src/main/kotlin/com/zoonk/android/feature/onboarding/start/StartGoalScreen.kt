@@ -369,7 +369,9 @@ private fun ColumnScope.Entry(
 
     if (freeNote) StartFreeNote()
 
-    GoalExamples(examples = rememberGoalExamples(), onPick = { vm.submit(it, language) })
+    // A goal waiting on its material goes as the box shows it: nothing here changes it meanwhile.
+    val waiting = vm.heldGoal != null || vm.isRegistering
+    GoalExamples(examples = rememberGoalExamples(), onPick = { vm.pickExample(it, language) }, enabled = !waiting)
 
     val open = openText?.let { key -> composer.chips.find { it.key == key && it.text != null } }
     if (openText != null && open == null) LaunchedEffect(openText) { openText = null }
@@ -379,7 +381,7 @@ private fun ColumnScope.Entry(
         val fits = (if (current.isBlank()) 0 else current.length + 1) + text.length <= MAX_GOAL_LENGTH
         HeldTextSheet(
             text = text,
-            canPutBack = fits,
+            canPutBack = fits && !waiting,
             onPutBack = {
                 openText = null
                 vm.putBack(chip.key)

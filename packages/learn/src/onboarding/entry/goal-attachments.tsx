@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
-import { startTransition, useEffect, useEffectEvent, useOptimistic, useRef, useState } from "react";
+import { startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError, useGoalLimitWords } from "../goal-errors";
@@ -105,6 +105,8 @@ function AttachableGoalEntry({
   onSendReady,
   onSubmit,
   routes,
+  showWaiting,
+  waiting,
 }: {
   attach: GoalAttachActions;
   canAttach: boolean;
@@ -116,6 +118,13 @@ function AttachableGoalEntry({
   onSendReady?: (send: (words: string) => void) => void;
   onSubmit: (sent: { attached: StartAttachment[]; typed: string }) => void;
   routes: OnboardingRoutes;
+  /** Shown from inside a transition, while a sent goal waits for its material. */
+  showWaiting: (waiting: boolean) => void;
+  /**
+   * The goal waits for its material and goes as the box shows it, so nothing can change the box
+   * meanwhile: not its words, a text put back in them, an example or a second send.
+   */
+  waiting: boolean;
 }) {
   const locale = useAppLocale();
   const uploads = useShownUploads();
@@ -123,7 +132,6 @@ function AttachableGoalEntry({
   const capped = Boolean(uploads?.limit) && canAttach;
   const [added, setAdded] = useState<AttachedSource | null>(null);
   const [heldWords, setHeldWords] = useState<string | null>(null);
-  const [waiting, showWaiting] = useOptimistic(false);
   // Always drawn, so it hears focus on the chips that come and go inside it.
   const entry = useRef<HTMLDivElement>(null);
   const paperclip = useRef<HTMLInputElement & HTMLButtonElement>(null);
@@ -148,6 +156,10 @@ function AttachableGoalEntry({
    * that don't go stay in the box. A guest's material needs an account, which keeps it for them.
    */
   const send = (words: string) => {
+    if (waiting) {
+      return;
+    }
+
     if (!canAttach && attached.length > 0) {
       carryMaterial({ items: attached, words });
       globalThis.location.assign(routes.signUp);
@@ -175,8 +187,16 @@ function AttachableGoalEntry({
 
   useTakeCarried({ goal, setItems: setAttached });
 
+  /** An example goes as the box shows it, so it's written in the words before it's sent. */
+  const pick = (example: string) => {
+    if (!waiting) {
+      goal.replace(example);
+      goal.send(example);
+    }
+  };
+
   useEffect(() => {
-    onSendReady?.(goal.send);
+    onSendReady?.(pick);
   });
 
   // Not the next chip's Remove: a learner still pressing Enter would remove what they added.
@@ -206,6 +226,7 @@ function AttachableGoalEntry({
         fromSharedPlan={fromSharedPlan}
         goal={goal}
         hasAccount={canAttach}
+        onPick={pick}
         material={{
           asksAccount: material.asksAccount,
           chips: attached.length > 0 && (
@@ -230,7 +251,7 @@ function AttachableGoalEntry({
       />
 
       <PastedTextSheet
-        fits={pasted.fits}
+        fits={pasted.fits && !waiting}
         item={pasted.opened}
         onClose={pasted.close}
         onPutBack={pasted.putBack}

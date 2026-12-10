@@ -269,7 +269,8 @@ class MaterialComposer(
                 }
             }
         }
-        return true
+        // A file added while the text was registered that couldn't be: nothing goes without it.
+        return failure == null
     }
 
     /** A draft's material back in the box; what this visit added keeps what only the device knows, such as its text. */
