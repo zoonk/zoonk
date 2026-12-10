@@ -125,19 +125,6 @@ describe("checkpoint answer recording", () => {
       userId: user.id,
     });
 
-    await prisma.studySession.update({
-      data: {
-        startSnapshot: {
-          brainPower: 0,
-          energy: 100,
-          preparation: null,
-          progress: null,
-          skillStates: { [skill.id]: "solid" },
-        },
-      },
-      where: { id: session.id },
-    });
-
     const ready = Promise.withResolvers<number>();
     const release = Promise.withResolvers<null>();
 

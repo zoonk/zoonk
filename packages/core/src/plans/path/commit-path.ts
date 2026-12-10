@@ -49,11 +49,10 @@ async function maintainChanges({
     },
   });
 
-  const stale = changes.flatMap(({ id, kind, payload, status }) =>
+  const stale = changes.flatMap(({ id, payload, status }) =>
     status === "proposed" &&
     !isPathProposal({
       goalKind: context.goal.kind,
-      kind,
       operations: parsePlanChangePayload(payload).operations,
     })
       ? [id]

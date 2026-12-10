@@ -56,9 +56,7 @@ export async function findStudyBlockFor({
     return owned;
   }
 
-  const block = owned.session.blocks.find(
-    (candidate) => candidate.id === blockId && candidate.status !== "pending",
-  );
+  const block = owned.session.blocks.find((candidate) => candidate.id === blockId);
 
   return block
     ? { block, session: owned.session, status: "ready", userId: owned.userId }

@@ -195,7 +195,7 @@ private fun CheckpointRead(
         is LoadState.Loaded -> {
             val checkpoint = read.value
             val intro =
-                plusRequired || checkpoint.status == Checkpoint.Status.PENDING ||
+                plusRequired ||
                     (checkpoint.status == Checkpoint.Status.SKIPPED && checkpoint.endedWithoutQuestions != true)
             val elsewhere =
                 when {

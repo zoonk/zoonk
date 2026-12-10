@@ -34,7 +34,6 @@
   "questions_pick_count": "820283360e9e21414e58aeaa0bf66385f5d7a7f0f3324846c50dcbb3e8d8f7d3",
   "questions_place_right": "340f7233ff2d4031ae9acaeb99bacf1cc48c565c0bb89a5c158c32c2a45d168d",
   "questions_place_wrong": "51e5cf95fb542a3db3665f88e0b8d883db56a0804c09c08be843c88382f600e9",
-  "questions_placement_note": "8a1fd72bdc8e970a1d55728a32fb424f6098d27147a4e926459b873307b55912",
   "questions_quoted_source": "670d7e7f926f8803e096a6e99eb292056962212ca1a5ff584c2678e16f25f3ca",
   "questions_read_again": "f597e45e8ecf55495e0f3ac218cdf94772fa864ce45eaab0aafd4f60590c5768",
   "questions_result": "07e82c87677694881bd451fb8b6148182e2b0996b66cf4b07760c274d7ed6792",
@@ -108,7 +107,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Frage %1$d von %2$d zu diesem Diagramm</string>
     <string name="questions_set_place_map">Frage %1$d von %2$d auf dieser Karte</string>
     <string name="questions_set_place_text">Frage %1$d von %2$d zu diesem Text</string>
-    <string name="questions_placement_note">Wir stimmen deinen Plan genauer ab. Eine falsche Antwort wird hier nicht als Fehler gespeichert.</string>
     <string name="questions_quoted_source">Frage aus einer früheren Prüfung · %1$s</string>
     <string name="questions_drill_spot_the_trap">Hier steckt eine Falle. Finde sie, bevor du antwortest.</string>
     <string name="questions_drill_no_guessing">Antworte nur, wenn du dir sicher bist. Es ist okay zu sagen, dass du unsicher bist.</string>

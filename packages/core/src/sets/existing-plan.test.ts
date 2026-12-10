@@ -74,7 +74,7 @@ async function datedPlanFixture() {
     }),
     planChangeFixture({
       kind: "edited",
-      payload: { operations: [{ kind: "setDailyMinutes", minutes: 30 }] },
+      payload: { operations: [{ kind: "setTargetDate", targetDate: null }] },
       planId: plan.id,
       status: "proposed",
     }),

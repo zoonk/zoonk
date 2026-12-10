@@ -773,7 +773,6 @@
     "./sessions/say-it-contract": "./src/sessions/say-it-contract.ts",
     "./sessions/say-it-listening": "./src/sessions/say-it-listening.ts",
     "./sessions/settle-owed-session-day": "./src/sessions/settle-owed-session-day.ts",
-    "./sessions/settle-session-plan": "./src/sessions/settle-session-plan.ts",
     "./sessions/start-study-block": "./src/sessions/start-study-block.ts",
     "./sets/ensure-open-set-for": "./src/sets/ensure-open-set-for.ts",
     "./sets/get-goal-next": "./src/sets/get-goal-next.ts",

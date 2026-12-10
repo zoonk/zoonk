@@ -12,8 +12,7 @@ import {
   readLevelTestDetails,
 } from "../../language/level-test/read-level-test-summary";
 import { readPlacementAttempt } from "../../learner/placement/_utils/placement-attempt-record";
-import { readPlacementNextLesson } from "../../learner/placement/_utils/placement-result";
-import { levelTestReceipt, placementPartReceipt } from "./test-out-receipt";
+import { levelTestReceipt } from "./test-out-receipt";
 
 function clearResult(result: LevelTestResult | undefined, receipt: string) {
   return result && levelTestReceipt(result.attemptId) === receipt
@@ -44,68 +43,6 @@ function restoreLevelTest(details: Goal["details"], receipt: string) {
     ...(completedAttempt &&
       completed && { completedAttempt: { ...completedAttempt, result: completed } }),
     ...(latest && { lastResult: latest }),
-  };
-}
-
-async function restorePlacement({
-  details,
-  goalId,
-  lessonsSkipped,
-  receipt,
-  tx,
-}: {
-  details: unknown;
-  goalId: string;
-  lessonsSkipped: number;
-  receipt: string;
-  tx: TransactionClient;
-}) {
-  const { attempt, finishedParts, result, ...rest } = readPlacementAttempt({ details });
-  const attemptId = attempt?.id ?? result?.attemptId;
-  const [receiptId] = receipt.split(":");
-
-  if (result?.courseStart && result.attemptId === receiptId) {
-    return null;
-  }
-
-  const part =
-    attemptId && attemptId === receiptId
-      ? finishedParts.find(
-          (finished) =>
-            placementPartReceipt(
-              attemptId,
-              finished.part,
-              finished.finish?.end === "stopped" ? finished.finish.answered : undefined,
-            ) === receipt,
-        )
-      : undefined;
-
-  const nextLesson =
-    result?.attemptId === receiptId ? await readPlacementNextLesson(goalId, tx) : null;
-
-  const updatedResult =
-    result && result.attemptId === receiptId
-      ? {
-          ...result,
-          lessonsSkipped: Math.max(0, result.lessonsSkipped - lessonsSkipped),
-          nextLesson,
-        }
-      : result;
-
-  if (!part && updatedResult === result) {
-    return null;
-  }
-
-  return {
-    ...rest,
-    attempt:
-      attempt && part
-        ? { ...attempt, lessonsSkipped: Math.max(0, attempt.lessonsSkipped - lessonsSkipped) }
-        : attempt,
-    finishedParts: finishedParts.map((finished) =>
-      finished === part ? { ...finished, lessonsSkipped: 0, testedOutPlanItemIds: [] } : finished,
-    ),
-    result: updatedResult,
   };
 }
 
@@ -141,7 +78,7 @@ function testContextFromReceipt({
     attemptId: kindOrId,
     part,
     parts: courseAttempt ? 1 : null,
-    questions: courseAttempt?.search?.questions ?? null,
+    questions: courseAttempt?.search.questions ?? null,
     test: "course",
   });
 }
@@ -149,12 +86,10 @@ function testContextFromReceipt({
 export async function undoTestOutResult({
   goal,
   receipt,
-  lessonsSkipped,
   tx,
 }: {
   goal: Pick<Goal, "id" | "planRevealedAt" | "userId">;
   receipt: string;
-  lessonsSkipped: number;
   tx: TransactionClient;
 }): Promise<TestEventContext | null> {
   const { id: goalId } = goal;
@@ -168,17 +103,10 @@ export async function undoTestOutResult({
     return null;
   }
 
-  const languageReceipt = receipt.startsWith("levelTest");
+  const levelTest = receipt.startsWith("levelTest") ? restoreLevelTest(details, receipt) : null;
 
-  const result = languageReceipt
-    ? restoreLevelTest(details, receipt)
-    : await restorePlacement({ details, goalId, lessonsSkipped, receipt, tx });
-
-  if (result) {
-    await tx.goal.update({
-      data: { details: { ...details, [languageReceipt ? "levelTest" : "placementTest"]: result } },
-      where: { id: goalId },
-    });
+  if (levelTest) {
+    await tx.goal.update({ data: { details: { ...details, levelTest } }, where: { id: goalId } });
   }
 
   return testContextFromReceipt({ details, goal, receipt });

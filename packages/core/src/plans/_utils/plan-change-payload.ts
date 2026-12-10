@@ -11,12 +11,9 @@ import { anyPlanOperationSchema } from "../plan-contract";
 const PLAN_CHANGE_KINDS = [
   "coverageChanged",
   "edited",
-  "estimateUpdated",
-  "missedDays",
   "mockReordered",
   "noticeChanged",
   "relearn",
-  "resumed",
   "testedOut",
 ] as const;
 

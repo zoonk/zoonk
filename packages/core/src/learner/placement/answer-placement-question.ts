@@ -17,7 +17,6 @@ import {
   publishLearnerAnswer,
 } from "../record-learner-answer";
 import { loadWritingSkillIds } from "../writing-skills";
-import { finishPlacementAttempt } from "./_utils/finish-placement-attempt";
 import { type PlacementState, loadPlacementWithSummary } from "./_utils/load-placement-state";
 import { SITTING_ANSWER_FILTER } from "./_utils/placement-answers";
 import { matchesAttempt, readPlacementAttempt } from "./_utils/placement-attempt-record";
@@ -190,7 +189,7 @@ async function recordPlacementAnswer({
 
     const analytics = answerEventContext({ course, goal, sitting, sittingAnswers });
 
-    if (attempt?.search) {
+    if (attempt) {
       await createLearnerAttempt({
         answeredAt: new Date(),
         input: {
@@ -247,7 +246,7 @@ export async function answerPlacementQuestion({
       itemId: input.itemId,
       userId: owned.userId,
     }),
-    previous?.search ? new Set<string>() : loadWritingSkillIds(goalId),
+    previous ? new Set<string>() : loadWritingSkillIds(goalId),
   ]);
 
   if (!item || written.has(item.skillId)) {
@@ -257,19 +256,6 @@ export async function answerPlacementQuestion({
   const graded = gradePlacementAnswer({ answer: input.answer, item });
   const { snapshot } = graded;
   const timeZone = getAnswerTimeZone({ goal: owned.goal, timeZone: input.timeZone });
-
-  if (previous && !previous.search && previous.id === input.attemptId) {
-    await finishPlacementAttempt({
-      attemptId: previous.id,
-      goal: owned.goal,
-      part: previous.part,
-      timeZone,
-    });
-
-    const { state: placement } = await loadPlacementWithSummary({ goalId, userId: owned.userId });
-
-    return { isCorrect: graded.isCorrect, placement, status: "ready" };
-  }
 
   const saved = await recordPlacementAnswer({
     attemptId: input.attemptId,

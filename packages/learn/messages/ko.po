@@ -11839,11 +11839,6 @@ msgctxt "YPgZJh"
 msgid "Steps, in your order"
 msgstr "내가 정한 단계 순서"
 
-#: src/session/question-block/placement-note.tsx
-msgctxt "LlY4Wv"
-msgid "Checking what you already know"
-msgstr "이미 아는 내용을 확인하고 있어요"
-
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"
 msgid "Leave. Your answers are saved."
@@ -12116,11 +12111,6 @@ msgstr "지금 연습하기"
 msgctxt "RBw4AC"
 msgid "Start {title}"
 msgstr "{title} 시작하기"
-
-#: src/session/use-block-copy.ts
-msgctxt "z0XIiH"
-msgid "What you already know"
-msgstr "이미 아는 내용"
 
 #: src/session/use-block-copy.ts
 msgctxt "n1W87b"

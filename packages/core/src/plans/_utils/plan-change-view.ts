@@ -51,7 +51,7 @@ export function toPlanChangeView({
     // Accepting works the change out again and asks again when its numbers moved.
     canApply:
       change.status === "proposed" &&
-      isPathProposal({ goalKind: goal.kind, kind: change.kind, operations: payload.operations }),
+      isPathProposal({ goalKind: goal.kind, operations: payload.operations }),
     canUndo: canUndoChange({ change, planVersion }),
     createdAt: change.createdAt.toISOString(),
     ...(payload.deepen && { deepen: payload.deepen }),

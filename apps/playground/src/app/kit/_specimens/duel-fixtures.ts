@@ -90,7 +90,6 @@ function question(index: number, answered: boolean | undefined): Question {
     left: null,
     mistakeId: null,
     options: asked?.options ?? [],
-    placement: false,
     question: asked?.question ?? "",
     quoted: false,
     right: null,

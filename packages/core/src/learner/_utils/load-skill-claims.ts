@@ -15,7 +15,6 @@ import {
   type SkillClaim,
   listAnsweredWrong,
   listKnownSkills,
-  listSkippedRechecks,
   listTakenToKnow,
   listToConfirm,
   readSkillClaims,
@@ -204,22 +203,6 @@ export async function loadSkillConfirmations({
   const answers = await loadAnswerEvents({ skillIds, tx, userId });
   const undone = await loadUndoneTestOuts(goalId, { timeZone, tx });
   return readSkillConfirmations([...answers, ...undone], today);
-}
-
-export async function loadSkippedRecheckSkills({
-  localDate,
-  ...input
-}: {
-  goalId: string;
-  localDate: Date;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<Set<string>> {
-  if (input.skillIds.length === 0) {
-    return new Set();
-  }
-
-  return listSkippedRechecks({ events: await loadClaimEvents(input), localDate });
 }
 
 export async function loadSkillEvidence({

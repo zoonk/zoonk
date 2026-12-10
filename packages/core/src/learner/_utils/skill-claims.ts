@@ -211,20 +211,6 @@ function readClaimStates(events: readonly ClaimEvent[]) {
     }, new Map<string, ClaimState & { since: Date }>());
 }
 
-export function listSkippedRechecks({
-  events,
-  localDate,
-}: {
-  events: readonly ClaimEvent[];
-  localDate: Date;
-}): Set<string> {
-  return new Set(
-    [...readClaimStates(events)].flatMap(([skillId, state]) =>
-      state.pendingRecheck && state.pendingRecheck < localDate ? [skillId] : [],
-    ),
-  );
-}
-
 export function readSkillConfirmations(events: readonly ClaimEvent[], today?: Date) {
   const confirmations = [...readClaimStates(events)].map(([skillId, state]) => ({
     skillId,

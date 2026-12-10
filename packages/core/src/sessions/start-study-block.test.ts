@@ -18,7 +18,7 @@ async function setup() {
 
   const blocks = await Promise.all([
     studySessionBlockFixture({ position: 0, sessionId: session.id, status: "active" }),
-    studySessionBlockFixture({ position: 1, sessionId: session.id, status: "pending" }),
+    studySessionBlockFixture({ position: 1, sessionId: session.id, status: "skipped" }),
   ]);
 
   mockSession(user.id);
@@ -26,15 +26,15 @@ async function setup() {
 }
 
 describe(startStudyBlock, () => {
-  it("resumes a started block and passes over a pending block from the same record", async () => {
+  it("resumes a started block and passes over a skipped block from the same record", async () => {
     const {
-      blocks: [active, pending],
+      blocks: [active, skipped],
       session,
     } = await setup();
 
     await expect(
-      startStudyBlock({ blockId: pending.id, input: { timeZone: "UTC" }, sessionId: session.id }),
-    ).resolves.toStrictEqual({ status: "notFound" });
+      startStudyBlock({ blockId: skipped.id, input: { timeZone: "UTC" }, sessionId: session.id }),
+    ).resolves.toStrictEqual({ status: "blockFinished" });
 
     await expect(
       startStudyBlock({ blockId: active.id, input: { timeZone: "UTC" }, sessionId: session.id }),

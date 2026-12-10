@@ -10,8 +10,6 @@ function getFollowUpKey(followUp: FollowUp): string {
   switch (followUp.kind) {
     case "placeExamSkills":
       return followUp.input.id;
-    case "settleSessionPlan":
-      return followUp.input.sessionId;
     case "settleSessionDay":
       return followUp.input.blockId ?? followUp.input.removalId ?? followUp.input.sessionId;
     case "judgeGoalAudience":

@@ -64,7 +64,7 @@ async function buildTargetedPractice({
 }): Promise<StopBlockData | null> {
   const used = new Set(
     session.blocks
-      .filter((block) => block.status !== "pending" && block.status !== "skipped")
+      .filter((block) => block.status !== "skipped")
       .flatMap((block) => getBlockItemIds(readBlockPayload(block))),
   );
 

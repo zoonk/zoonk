@@ -254,7 +254,7 @@ export function renameSettingNames(settings: unknown, names: Names): unknown {
 }
 
 /** A title can join several names, as a written test that takes two parts. */
-export function renameJoined(value: unknown, names: Names): unknown {
+function renameJoined(value: unknown, names: Names): unknown {
   return typeof value === "string"
     ? value
         .split(" / ")

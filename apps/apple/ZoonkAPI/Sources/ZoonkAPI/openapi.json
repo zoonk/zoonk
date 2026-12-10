@@ -31289,10 +31289,6 @@
                     "type": "string"
                   }
                 },
-                "placement": {
-                  "type": "boolean",
-                  "description": "A placement question of the goal's first week: it fine-tunes where the plan starts, is never saved as a mistake, and welcomes `{ dontKnow: true }`"
-                },
                 "question": {
                   "type": "string"
                 },
@@ -31377,7 +31373,6 @@
                 "left",
                 "mistakeId",
                 "options",
-                "placement",
                 "question",
                 "quoted",
                 "right",
@@ -57747,10 +57742,6 @@
                     "type": "string"
                   }
                 },
-                "placement": {
-                  "type": "boolean",
-                  "description": "A placement question of the goal's first week: it fine-tunes where the plan starts, is never saved as a mistake, and welcomes `{ dontKnow: true }`"
-                },
                 "question": {
                   "type": "string"
                 },
@@ -57835,7 +57826,6 @@
                 "left",
                 "mistakeId",
                 "options",
-                "placement",
                 "question",
                 "quoted",
                 "right",

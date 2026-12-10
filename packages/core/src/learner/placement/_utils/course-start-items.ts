@@ -74,7 +74,6 @@ export async function applyCourseStart({
     phases.length > 0 ? await skipClosedPhaseChallenges({ goalId, now, phases, tx }) : [];
 
   return {
-    confirmed: new Set<string>(),
     heldUntilTomorrow: false,
     partLessonsSkipped: countLessons(items),
     sharedItemIds: [],

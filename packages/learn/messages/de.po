@@ -11839,11 +11839,6 @@ msgctxt "YPgZJh"
 msgid "Steps, in your order"
 msgstr "Schritte in deiner Reihenfolge"
 
-#: src/session/question-block/placement-note.tsx
-msgctxt "LlY4Wv"
-msgid "Checking what you already know"
-msgstr "Wir prüfen, was du schon weißt"
-
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"
 msgid "Leave. Your answers are saved."
@@ -12116,11 +12111,6 @@ msgstr "Jetzt üben"
 msgctxt "RBw4AC"
 msgid "Start {title}"
 msgstr "{title} starten"
-
-#: src/session/use-block-copy.ts
-msgctxt "z0XIiH"
-msgid "What you already know"
-msgstr "Was du schon weißt"
 
 #: src/session/use-block-copy.ts
 msgctxt "n1W87b"
