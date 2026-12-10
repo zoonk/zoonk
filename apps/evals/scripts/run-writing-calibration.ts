@@ -55,12 +55,13 @@ const previous = existsSync(file)
       .map((line) => JSON.parse(line) as { cost: number; runId: string })
   : [];
 
-const previouslySpent = previous.reduce((sum, run) => sum + run.cost, 0);
 const keysRevision = frozenKeys ? getKeysRevision(frozenKeys, source) : null;
-const completed = new Set(previous.map(({ runId }) => runId));
 
 const measurableOnly = process.env.WRITING_CALIBRATION_MEASURABLE_ONLY === "1";
-const expectedKind = listCalibrationCohorts().find((cohort) => cohort.source === source)?.kind;
+
+const expectedKind = listCalibrationCohorts().find((cohort) =>
+  cohorts.some((job) => job.source === cohort.source),
+)?.kind;
 
 const measurable = [...Map.groupBy(cohorts, ({ answer }) => answer).values()]
   .filter((answers) =>
@@ -71,20 +72,24 @@ const measurable = [...Map.groupBy(cohorts, ({ answer }) => answer).values()]
   )
   .flat();
 
-const jobs = (measurableOnly ? measurable : cohorts)
-  .flatMap((job) => {
-    const fingerprint = createHash("sha256")
-      .update(JSON.stringify({ grader, input: job.input, writer }))
-      .digest("hex");
+const planned = (measurableOnly ? measurable : cohorts).flatMap((job) => {
+  const fingerprint = createHash("sha256")
+    .update(JSON.stringify({ grader, input: job.input, writer }))
+    .digest("hex");
 
-    return Array.from({ length: CALIBRATION_REPEATS }, (_, index) => ({
-      ...job,
-      fingerprint,
-      run: index + 1,
-      runId: `${job.source}/${job.answer}/${job.draw}/${index + 1}/${fingerprint}`,
-    }));
-  })
-  .filter(({ runId }) => !completed.has(runId));
+  return Array.from({ length: CALIBRATION_REPEATS }, (_, index) => ({
+    ...job,
+    fingerprint,
+    run: index + 1,
+    runId: `${job.source}/${job.answer}/${job.draw}/${index + 1}/${fingerprint}`,
+  }));
+});
+
+const plannedIds = new Set(planned.map(({ runId }) => runId));
+const done = previous.filter(({ runId }) => plannedIds.has(runId));
+const previouslySpent = done.reduce((sum, run) => sum + run.cost, 0);
+const completed = new Set(done.map(({ runId }) => runId));
+const jobs = planned.filter(({ runId }) => !completed.has(runId));
 
 process.stdout.write(
   `${source}: ${jobs.length} calls, forecast $${(jobs.length * forecast).toFixed(3)}, limit $${limit}\n`,
