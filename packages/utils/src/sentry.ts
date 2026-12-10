@@ -27,8 +27,8 @@ export function getSentryDataCollection() {
 type CaptureContext = { fingerprint: string[]; level?: "error"; tags: Record<string, string> };
 
 type FailureSender = {
-  captureException(error: unknown, context: CaptureContext): unknown;
-  captureMessage(message: string, context: CaptureContext): unknown;
+  captureException: (error: unknown, context: CaptureContext) => unknown;
+  captureMessage: (message: string, context: CaptureContext) => unknown;
 };
 
 /**
@@ -39,6 +39,7 @@ type FailureSender = {
 export function sendFailureReport(sentry: FailureSender, report: FailureReport): void {
   const { error, key, operation } = report;
   const scope = key ? [operation, key] : [operation];
+
   const tags = {
     ...report.tags,
     "failure.operation": operation,

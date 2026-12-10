@@ -29,6 +29,7 @@ describe(sendFailureReport, () => {
 
     expect(fingerprints[0]).toBe(fingerprints[1]);
     expect(fingerprints[2]).not.toBe(fingerprints[0]);
+
     expect(sent.map(({ title }) => title)).toStrictEqual([
       "Refused what its screen sent: renameGoal",
       "Refused what its screen sent: renameGoal",
