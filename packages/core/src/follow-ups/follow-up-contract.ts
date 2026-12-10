@@ -90,14 +90,6 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     input: z.object({
-      attemptId: uuidSchema(),
-      goalId: uuidSchema(),
-      skillIds: z.array(uuidSchema()),
-    }),
-    kind: z.literal("prepareLevelTestOut"),
-  }),
-  z.object({
-    input: z.object({
       goalId: uuidSchema(),
       level: z.enum(CEFR_LEVELS),
       pair: z.object({ language: z.string(), targetLanguage: z.string() }),

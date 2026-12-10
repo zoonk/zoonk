@@ -20,11 +20,6 @@ export const startLanguageLevelTestInputSchema = z
   .strict()
   .meta({ id: "StartLanguageLevelTestInput" });
 
-export const startLanguageLevelTestOutInputSchema = z
-  .object({ level: levelTestOutLevelSchema })
-  .strict()
-  .meta({ id: "StartLanguageLevelTestOutInput" });
-
 export const finishLanguageLevelTestInputSchema = z
   .object({ attemptId: uuidSchema().optional() })
   .strict()
