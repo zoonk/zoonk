@@ -188,6 +188,13 @@ export const writtenVisualSchema = z.union([
   tablePlotSchema,
 ]);
 
+/** A lesson writer's drawings, with a chart or plot drawn from a table only when it has `DATA`. */
+export function writtenLessonVisualOf({ data }: { data: boolean }): z.ZodType<WrittenVisual> {
+  return data
+    ? writtenVisualSchema
+    : z.union([exampleMapSchema, exampleChartSchema, timelineVisualSchema, examplePlotSchema]);
+}
+
 /** What a question or set writer asks to draw: Anthropic can't compile all six kinds in one schema. */
 export const VISUAL_FAMILIES = ["chart", "plot", "map", "timeline"] as const;
 

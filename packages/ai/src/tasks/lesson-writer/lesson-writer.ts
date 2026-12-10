@@ -26,15 +26,17 @@ import { normalizeLessonMap } from "./lesson-map";
 import rulesTemplate from "./lesson-writer.prompt.md";
 import voiceRules from "./voice.prompt.md";
 import { fitWrittenBounds } from "./written-lesson-bounds";
-import { type WrittenLesson, writtenLessonSchema } from "./written-lesson-schema";
+import {
+  type WrittenLesson,
+  type WrittenLessonScope,
+  writtenLessonSchemaOf,
+} from "./written-lesson-schema";
 
 const systemPrompt = rulesTemplate
   .replace("{{TYPED_QUESTION}}", () => typedQuestionRules.trim().replaceAll(/^/gmu, "  "))
   .replace("{{VOICE}}", () => voiceRules.trimEnd())
   .replace("{{ACTIVITY}}", () => activityRules.trimEnd())
   .replace("{{FORMATTING}}", () => formattingRules.trimEnd());
-
-const lessonOutput = schemaInPrompt(writtenLessonSchema, { repair: fitWrittenBounds });
 
 /**
  * `getLessonWriterModel` picks the first writer; each model falls back to the others, all from other
@@ -136,10 +138,20 @@ ${formatLessonProblems(problems)}
 `;
 }
 
+/** Both already pick prompt variants, so this adds no new system prompt to cache. */
+export function getWrittenLessonScope(params: LessonWritingContext): WrittenLessonScope {
+  return { data: Boolean(params.data?.length), shortAnswers: Boolean(params.shortAnswers) };
+}
+
 /** Callers run the lesson checks in `@zoonk/core` and send what fails to `fixLessonDraft`. */
 export async function writeLessonDraft(params: WriteLessonDraftParams) {
   const { analytics, model = defaultModel, reasoning, serviceTier, speed } = params;
   const { useFallback = true } = params;
+
+  const lessonOutput = schemaInPrompt(writtenLessonSchemaOf(getWrittenLessonScope(params)), {
+    repair: fitWrittenBounds,
+  });
+
   const instructions = `${buildSystemPrompt(params)}\n\n${lessonOutput.outputRules}`;
   const userPrompt = formatWriterPrompt(params);
 
