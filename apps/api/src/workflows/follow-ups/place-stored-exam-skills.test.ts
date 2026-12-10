@@ -16,7 +16,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { taskResult } from "../_test-utils/recorded-outputs";
-import { examWordingSweepWorkflow } from "../sweeps/exam-wording-sweep-workflow";
+import { startOwedExamWords } from "../sweeps/exam-wording-sweep-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
@@ -241,13 +241,13 @@ describe("placing pre-existing exam plans after their first wording", () => {
       }),
     );
 
-    await examWordingSweepWorkflow();
-    await examWordingSweepWorkflow();
+    await startOwedExamWords();
+    await startOwedExamWords();
 
     await expect(owed()).resolves.toStrictEqual([{ key: dirty?.id, revision: 0 }]);
 
     await followUpsWorkflow({ userId: user.id });
-    await examWordingSweepWorkflow();
+    await startOwedExamWords();
 
     await expect(owed()).resolves.toStrictEqual([]);
 

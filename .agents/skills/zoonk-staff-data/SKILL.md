@@ -64,14 +64,6 @@ When shared Library content is wrong (a lesson, screen, question, word, sentence
 - **The activities older lessons lack, for up to 1,000 lessons at once:** [draft activities](references/draft-activities.md).
 - **Any other model**, and a single screen's words or answer key: [fix operations](references/operations.md).
 
-### Audit shared clips
-
-Run `pnpm zoonk staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>` with a staff login that can propose fixes. Use a directory outside the repository for each audit. The command follows one job and periodically resumes stopped lanes. Run it again with the same cutoff to join an active job or check what still has no verdict.
-
-The audit covers shared Library recordings voiced before the cutoff and recordings without a voicing date. Each recording gets two listens: whether it says its text as a native speaker would (not another word, a translation or another language's sounds), and whether it adds speech or sounds around its text. It reuses saved verdicts for unchanged recordings, skips recordings covered by pending or unchanged rejected revoice fixes, and reserves up to 40,000 new checks across staff per rolling 24 hours.
-
-Review `audit-report.json` for unchecked clips and their reasons, stale recordings, and flagged clips without a supported voice. Each `audit-proposal-N.json` holds up to 250 revoice fixes. Check and propose them with the [usual content-fix commands](references/propose-a-fix.md).
-
 ## Local development
 
 `--api <url>` or `ZOONK_API_URL` points the CLI at another API, such as your checkout's local API URL from `pnpm dev`. Each API keeps its own login. Log in there as a seeded admin such as `owner@zoonk.test`, with the code from the local mailbox ([development guide](../../guides/local-app.md#sign-in)).
