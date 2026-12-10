@@ -154,4 +154,3 @@ struct BuddyAPI: BuddyAPIClient {
     }
   }
 }
-

@@ -57,7 +57,8 @@ struct MemoryInsightCard: View {
     .accessibilityLabel(
       Text(
         "From your recent answers", tableName: "Buddy",
-        comment: "Title of an insight from recent sessions"))
+        comment: "Title of an insight from recent sessions")
+    )
     .onChange(of: answered) {
       isResultFocused = answered
     }
