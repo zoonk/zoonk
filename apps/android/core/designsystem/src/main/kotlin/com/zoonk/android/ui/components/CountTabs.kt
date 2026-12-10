@@ -41,7 +41,7 @@ data class CountTab(
  * The tabs between a page's lists (to fix and fixed, chapters, lessons and saved): Material's tabs, each with how
  * many its list holds, its words starting on the column's edge. A page too narrow for them side by side (a book's
  * page beside the rail, a large text size) shares the row out equally with each count under its label, so no label
- * is ever cut.
+ * is ever cut; when even a share is narrower than a label's longest word, the row scrolls instead of breaking it.
  */
 @Composable
 fun CountTabs(
@@ -67,6 +67,15 @@ fun CountTabs(
                     }.toDp()
             } + (COUNT_GAP + TAB_PADDING * 2) * tabs.size
         val fits = natural <= maxWidth
+        val share = maxWidth / tabs.size - NARROW_TAB_PADDING * 2
+        val stacks =
+            !fits &&
+                tabs.indices.all { index ->
+                    val word =
+                        tabs[index].label.split(' ').maxOf { measurer.measure(it, labelStyle, softWrap = false).size.width }
+                    val count = measurer.measure(numbers[index], countStyle, softWrap = false).size.width
+                    with(density) { maxOf(word, count).toDp() } <= share
+                }
 
         val tab: @Composable (Int) -> Unit = { index ->
             val each = tabs[index]
@@ -79,7 +88,7 @@ fun CountTabs(
             ) {
                 val words =
                     if (each.spoken != null) Modifier.clearAndSetSemantics { contentDescription = each.spoken } else Modifier
-                val label = @Composable { Text(each.label, style = labelStyle, softWrap = !fits, textAlign = TextAlign.Center) }
+                val label = @Composable { Text(each.label, style = labelStyle, softWrap = stacks, textAlign = TextAlign.Center) }
                 val count =
                     @Composable {
                         if (numbers[index].isNotEmpty()) {
@@ -91,7 +100,7 @@ fun CountTabs(
                             )
                         }
                     }
-                if (fits) {
+                if (!stacks) {
                     Row(
                         words.padding(horizontal = TAB_PADDING),
                         horizontalArrangement = Arrangement.spacedBy(COUNT_GAP),
@@ -113,7 +122,7 @@ fun CountTabs(
             }
         }
 
-        if (fits) {
+        if (!stacks) {
             PrimaryScrollableTabRow(
                 selectedTabIndex = selected,
                 containerColor = MaterialTheme.colorScheme.surface,
