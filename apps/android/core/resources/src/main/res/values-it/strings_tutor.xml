@@ -82,7 +82,7 @@
   "tutor_offer_country_new_plan": "1179e2c1ee15233a96517cfb4b3cd1139f0e2ec27cf8c16055d6baf667df4940",
   "tutor_offer_country_title": "6341df4aeaca19b33bcf9a8eba8c29cec94fb4d38572d8d6ed2f18ce8c21665d",
   "tutor_offer_essay_final_weeks": "fd5d11fff11e5ffa203993d3ec992079311078b9e97a1ddbdf68a950c48a9202",
-  "tutor_offer_essay_lessons": "73b8d24e8010fe76d6c4a4776ca6b7aaa61112a0f89690578e0657d549695383",
+  "tutor_offer_essay_lessons": "43e28d4bfc28868a6853122369f589f35ed10400130476ef7986a7d12d8413bd",
   "tutor_offer_goal": "84a6ffc1dc5e93d31ea7b45d61de375bf7ab512fc51e60eeeabf694d03477678",
   "tutor_offer_goal_gate": "106ae4401ae9c6044048b7d4875c828509d317d78f32c5c4f1c6ce165c176109",
   "tutor_offer_home_country_description": "b279e6f472ae045fe6b4db9d968db628e1f01f54f8465312edb62ba291e8aa8a",
@@ -273,9 +273,9 @@
     <string name="tutor_offer_mock_gate">Per le simulazioni serve un abbonamento</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
     <plurals name="tutor_offer_essay_lessons">
-        <item quantity="one">Esercitazione sul tema circa ogni %d lezione del tuo piano, con valutazione di ogni bozza.</item>
-        <item quantity="many">Esercitazione sul tema circa ogni %d lezioni del tuo piano, con valutazione di ogni bozza.</item>
-        <item quantity="other">Esercitazione sul tema circa ogni %d lezioni del tuo piano, con valutazione di ogni bozza.</item>
+        <item quantity="one">Esercitazione prevista ogni %d lezione del tuo piano, con valutazione di ogni tema.</item>
+        <item quantity="many">Esercitazione prevista ogni %d lezioni del tuo piano, con valutazione di ogni tema.</item>
+        <item quantity="other">Esercitazione prevista ogni %d lezioni del tuo piano, con valutazione di ogni tema.</item>
     </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Esercitazioni nelle ultime settimane prima dell’esame, con un voto per ogni bozza.</string>

@@ -3094,9 +3094,9 @@ msgstr "Práctica en las últimas semanas antes del examen, con una calificació
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "MNqjOJ"
-msgid "{count, plural, one {Practiced about every # lesson in your plan, each draft graded.} other {Practiced about every # lessons in your plan, each draft graded.}}"
-msgstr "{count, plural, one {Se practica aproximadamente cada # lección de tu plan y se califica cada borrador.} many {Se practica aproximadamente cada # lecciones de tu plan y se califica cada borrador.} other {Se practica aproximadamente cada # lecciones de tu plan y se califica cada borrador.}}"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, one {Práctica cada lección de tu plan; cada borrador se califica.} other {Práctica cada # lecciones de tu plan; cada borrador se califica.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -11038,9 +11038,9 @@ msgid "Only the final weeks"
 msgstr "Solo en las últimas semanas"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fDxXpa"
-msgid "{count, plural, one {About every # lesson} other {About every # lessons}}"
-msgstr "{count, plural, one {Aproximadamente cada # lección} many {Aproximadamente cada # lecciones} other {Aproximadamente cada # lecciones}}"
+msgctxt "CqAhV9"
+msgid "{count, plural, one {Every lesson} other {Every # lessons}}"
+msgstr "{count, plural, one {Cada lección} other {Cada # lecciones}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11048,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "Cuándo practicar la redacción"
 
 #: src/plan/written-cadence.tsx
-msgctxt "gq4nv9"
-msgid "{count, plural, one {About every # lesson (recommended)} other {About every # lessons (recommended)}}"
-msgstr "{count, plural, one {Aproximadamente cada # lección (recomendado)} many {Aproximadamente cada # lecciones (recomendado)} other {Aproximadamente cada # lecciones (recomendado)}}"
+msgctxt "DgaI-O"
+msgid "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, one {Cada lección (recomendado)} other {Cada # lecciones (recomendado)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"

@@ -60,8 +60,8 @@
   "plan_building_description": "ae624dd58d76f494012883e072934d2bd3c615558a9c2f408b7146fe7c2fe016",
   "plan_building_eyebrow": "f0475ada06c2c84c525194b215d220c6a3d62d62f4cf586a9bd360394d2647f5",
   "plan_cadence_final_weeks": "0023fea27b77dad77211cffa41b7ec704a23eb7d3fe1dbd04185d217821206c2",
-  "plan_cadence_lessons": "7f24a71a6cb0801f5a2e5d6468ad93c5622b67b024efb6d017c49b33136b791c",
-  "plan_cadence_lessons_recommended": "e5117f19de7b75302e28b4c5d299feebf3c0c53a20743fa70663423931aef0f0",
+  "plan_cadence_lessons": "1f20200624a240d791d6c75cb1ff2b89eb1882b2636dd47b5d38e167339fa457",
+  "plan_cadence_lessons_recommended": "ca391b55c391fb05651f3b3d4b1a2c61ecb400327caeec0d75f7bd5c98739b5a",
   "plan_cancel": "57ec8a24e096ed0acb636b4c05d8e93a3d2e4867b7e4e70a889fd8e7225237d9",
   "plan_challenge_won": "01e32640058e84195373ef3b9a697d990c622592d12637106d8b4b8249761588",
   "plan_change_activities_back": "56d45511b0ebba4bbda055b032f36f1b8ca34a8353e7da005588f4f6f613ee17",
@@ -698,13 +698,13 @@
     <string name="plan_what_you_practice">Yapacağın alıştırmalar</string>
     <string name="plan_when_to_practice_writing">Yazma çalışması ne zaman yapılmalı</string>
     <plurals name="plan_cadence_lessons">
-        <item quantity="one">Yaklaşık her %d derste bir</item>
-        <item quantity="other">Yaklaşık her %d derste bir</item>
+        <item quantity="one">Her derste</item>
+        <item quantity="other">Her %d derste</item>
     </plurals>
     <string name="plan_cadence_final_weeks">Yalnızca son haftalarda</string>
     <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="one">Yaklaşık her %d derste bir (önerilen)</item>
-        <item quantity="other">Yaklaşık her %d derste bir (önerilen)</item>
+        <item quantity="one">Her derste (önerilir)</item>
+        <item quantity="other">Her %d derste (önerilir)</item>
     </plurals>
     <string name="plan_try_again">Tekrar dene</string>
     <string name="plan_full_course_switch">Sınavdan sonra çalışmaya devam et</string>

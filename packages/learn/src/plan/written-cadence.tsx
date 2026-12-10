@@ -26,7 +26,7 @@ export function useWrittenCadenceWords() {
     label: (cadence: WrittenCadence, practice: WrittenPractice) =>
       cadence === "finalWeeks"
         ? t("Only the final weeks")
-        : t("{count, plural, one {About every # lesson} other {About every # lessons}}", {
+        : t("{count, plural, one {Every lesson} other {Every # lessons}}", {
             count: practice.lessonsBetween[cadence],
           }),
   };
@@ -69,7 +69,7 @@ export function WrittenCadenceChoice({
         <option key={cadence} value={cadence}>
           {cadence === "weekly"
             ? t(
-                "{count, plural, one {About every # lesson (recommended)} other {About every # lessons (recommended)}}",
+                "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}",
                 { count: practice.lessonsBetween.weekly },
               )
             : words.label(cadence, practice)}

@@ -55,7 +55,7 @@ enum WrittenCadence: String, CaseIterable {
 
   static func recommended(_ practice: GoalPlan.WrittenPractice) -> String {
     String(
-      localized: "About every \(practice.lessonsBetween.weekly) lessons (recommended)",
+      localized: "Every \(practice.lessonsBetween.weekly) lessons (recommended)",
       table: "Plan",
       comment: "Written practice cadence, the one that improves writing the most")
   }
@@ -64,11 +64,11 @@ enum WrittenCadence: String, CaseIterable {
     switch self {
     case .weekly:
       String(
-        localized: "About every \(practice.lessonsBetween.weekly) lessons", table: "Plan",
+        localized: "Every \(practice.lessonsBetween.weekly) lessons", table: "Plan",
         comment: "Written practice cadence")
     case .biweekly:
       String(
-        localized: "About every \(practice.lessonsBetween.biweekly) lessons", table: "Plan",
+        localized: "Every \(practice.lessonsBetween.biweekly) lessons", table: "Plan",
         comment: "Written practice cadence")
     case .finalWeeks:
       String(localized: "Only the final weeks", table: "Plan", comment: "Written practice cadence")

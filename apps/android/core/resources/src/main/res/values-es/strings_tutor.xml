@@ -82,7 +82,7 @@
   "tutor_offer_country_new_plan": "e5363715e14c6c44c4d0205648215e36957691a4eab5838c3e220ad1744296b3",
   "tutor_offer_country_title": "fd3cbcc1f9712d68d7a0fdc11a574d88551dbe2e55dac4587c536de91ee4375e",
   "tutor_offer_essay_final_weeks": "ef0afea1a6f454a05d6ddc7baa4e31fb7659fba0b77c7b6a23ee22498de51d39",
-  "tutor_offer_essay_lessons": "bad95161928a86b7655d6898b53876ca2d061285a95f19ed90222e1e99cd984b",
+  "tutor_offer_essay_lessons": "e5328ba3525c826f57fea4812965552ab67ec3157e9cb287492347a1c948269c",
   "tutor_offer_goal": "c82a4788b6b89c5c791aa41114d56888b4c6190184bee9780a435d7f0ea97972",
   "tutor_offer_goal_gate": "ef935027f415caf2ce627ebd6008fd0cae411abd62e3c1a26d225df81a552e3d",
   "tutor_offer_home_country_description": "6e700c0f4a3c3af9c027fca59606383f1872077005e8231ffd55c65c1042c2fc",
@@ -273,9 +273,9 @@
     <string name="tutor_offer_mock_gate">Necesitas una suscripción para hacer simulacros</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
     <plurals name="tutor_offer_essay_lessons">
-        <item quantity="one">Se practica aproximadamente cada %d lección de tu plan y se califica cada borrador.</item>
-        <item quantity="many">Se practica aproximadamente cada %d lecciones de tu plan y se califica cada borrador.</item>
-        <item quantity="other">Se practica aproximadamente cada %d lecciones de tu plan y se califica cada borrador.</item>
+        <item quantity="one">Práctica cada lección de tu plan; cada borrador se califica.</item>
+        <item quantity="many">Práctica cada %d lecciones de tu plan; cada borrador se califica.</item>
+        <item quantity="other">Práctica cada %d lecciones de tu plan; cada borrador se califica.</item>
     </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Práctica en las últimas semanas antes del examen, con una calificación por borrador.</string>

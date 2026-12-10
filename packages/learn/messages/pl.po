@@ -3094,9 +3094,9 @@ msgstr "Ćwiczenia w ostatnich tygodniach przed egzaminem, z oceną każdej wers
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "MNqjOJ"
-msgid "{count, plural, one {Practiced about every # lesson in your plan, each draft graded.} other {Practiced about every # lessons in your plan, each draft graded.}}"
-msgstr "{count, plural, one {Wypracowanie piszesz w planie mniej więcej co # lekcję, a każde jest oceniane.} few {Wypracowanie piszesz w planie mniej więcej co # lekcje, a każde jest oceniane.} many {Wypracowanie piszesz w planie mniej więcej co # lekcji, a każde jest oceniane.} other {Wypracowanie piszesz w planie mniej więcej co # lekcji, a każde jest oceniane.}}"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, one {Ćwiczysz wypracowanie co # lekcję w swoim planie, a każda wersja jest oceniana.} few {Ćwiczysz wypracowanie co # lekcje w swoim planie, a każda wersja jest oceniana.} many {Ćwiczysz wypracowanie co # lekcji w swoim planie, a każda wersja jest oceniana.} other {Ćwiczysz wypracowanie po # lekcjach w swoim planie, a każda wersja jest oceniana.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -11038,9 +11038,9 @@ msgid "Only the final weeks"
 msgstr "Tylko w ostatnich tygodniach"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fDxXpa"
-msgid "{count, plural, one {About every # lesson} other {About every # lessons}}"
-msgstr "{count, plural, one {Mniej więcej co # lekcję} few {Mniej więcej co # lekcje} many {Mniej więcej co # lekcji} other {Mniej więcej co # lekcji}}"
+msgctxt "CqAhV9"
+msgid "{count, plural, one {Every lesson} other {Every # lessons}}"
+msgstr "{count, plural, one {Co # lekcję} few {Co # lekcje} many {Co # lekcji} other {Po # lekcjach}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11048,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "Kiedy ćwiczyć pisanie"
 
 #: src/plan/written-cadence.tsx
-msgctxt "gq4nv9"
-msgid "{count, plural, one {About every # lesson (recommended)} other {About every # lessons (recommended)}}"
-msgstr "{count, plural, one {Mniej więcej co # lekcję (zalecane)} few {Mniej więcej co # lekcje (zalecane)} many {Mniej więcej co # lekcji (zalecane)} other {Mniej więcej co # lekcji (zalecane)}}"
+msgctxt "DgaI-O"
+msgid "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, one {Co # lekcję (zalecane)} few {Co # lekcje (zalecane)} many {Co # lekcji (zalecane)} other {Po # lekcjach (zalecane)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"

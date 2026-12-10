@@ -103,7 +103,7 @@ export function EssayOffer({ href, offer }: { href: string; offer: Offer<"essay"
       : t({
           description: "Describes how often essay practice comes in the learner's plan.",
           message:
-            "{count, plural, one {Practiced about every # lesson in your plan, each draft graded.} other {Practiced about every # lessons in your plan, each draft graded.}}",
+            "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}",
           values: { count: offer.lessonsBetween },
         });
 

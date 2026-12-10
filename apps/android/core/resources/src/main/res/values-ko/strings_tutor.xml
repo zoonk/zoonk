@@ -82,7 +82,7 @@
   "tutor_offer_country_new_plan": "8c2bcfee352428709a94d7a20e16ae72f015d50c978191638ae252fe6e046611",
   "tutor_offer_country_title": "74e3eed7aca787735b05a613cf94e4346e32adf286c39a89de1b99f76630919a",
   "tutor_offer_essay_final_weeks": "da1c2614b5145634ac7ee814aba2c7dd41a056ca662ccc91a739ee6e247476d8",
-  "tutor_offer_essay_lessons": "7fa68e8774ff1a2e4e7b85ef536e4b5a5c198aa8a3667afea47f059fc2f5ce68",
+  "tutor_offer_essay_lessons": "a711004fad741d1c4ab80315939cb4a2ca7b5a248cba4c34462f1c2df4c06e4b",
   "tutor_offer_goal": "bc4682eac036a3c3b1b71a87eb6e153023aba0210004251061bfaa4a9751e89d",
   "tutor_offer_goal_gate": "afe477e8ee08887af61f05e22ad9460d6beb3e2feb6310580aaea1e57d07ad29",
   "tutor_offer_home_country_description": "bb8a7870d8976d4eb57efd1c10d3e2a54523922b56d4eac4bc2d46e09a8e13df",
@@ -271,7 +271,7 @@
     <string name="tutor_offer_mock_gate">모의고사를 보려면 구독이 필요해요</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
     <plurals name="tutor_offer_essay_lessons">
-        <item quantity="other">계획에서 약 %d레슨마다 에세이를 연습하고, 초안마다 채점해요.</item>
+        <item quantity="other">계획에 따라 레슨 %d회마다 에세이를 연습하고, 초안은 매번 채점해요.</item>
     </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">시험 전 마지막 몇 주 동안 연습하고, 쓴 글은 매번 채점받아요.</string>

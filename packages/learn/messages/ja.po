@@ -3094,9 +3094,9 @@ msgstr "試験直前の数週間に小論文を練習し、書くたびに採点
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "MNqjOJ"
-msgid "{count, plural, one {Practiced about every # lesson in your plan, each draft graded.} other {Practiced about every # lessons in your plan, each draft graded.}}"
-msgstr "{count, plural, other {学習計画では約#レッスンごとに小論文を練習し、下書きは毎回採点されます。}}"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, =1 {学習計画のレッスンごとに練習し、草稿を採点します。} other {学習計画の#レッスンごとに練習し、草稿を採点します。}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -11038,9 +11038,9 @@ msgid "Only the final weeks"
 msgstr "最後の数週間だけ"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fDxXpa"
-msgid "{count, plural, one {About every # lesson} other {About every # lessons}}"
-msgstr "{count, plural, other {約#レッスンごと}}"
+msgctxt "CqAhV9"
+msgid "{count, plural, one {Every lesson} other {Every # lessons}}"
+msgstr "{count, plural, =1 {レッスンごと} other {#レッスンごと}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11048,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "ライティングを練習するタイミング"
 
 #: src/plan/written-cadence.tsx
-msgctxt "gq4nv9"
-msgid "{count, plural, one {About every # lesson (recommended)} other {About every # lessons (recommended)}}"
-msgstr "{count, plural, other {約#レッスンごと（おすすめ）}}"
+msgctxt "DgaI-O"
+msgid "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, =1 {レッスンごと（おすすめ）} other {#レッスンごと（おすすめ）}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"

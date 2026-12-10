@@ -82,7 +82,7 @@
   "tutor_offer_country_new_plan": "627cd6793528a177693b92fe9923cfa0c04fd5de8d24dbe695d4cfe4fcea8896",
   "tutor_offer_country_title": "1c43a916cf16088ca0424f2f214857ad7ba728ba22f203fcaf1f9dff5af2ce40",
   "tutor_offer_essay_final_weeks": "868e5566ae29c9a392eb6260543d15b6c28119202d9413d5750706042412c94e",
-  "tutor_offer_essay_lessons": "df1b5b95624c58e1ce789c5a8eb38a1bcd5b61c6428d94872b79dc0c473e66bd",
+  "tutor_offer_essay_lessons": "7f6b24cd1ccd225cde328d93a00468301487dbb00dcde2c5672a4c8bfa5ee1cf",
   "tutor_offer_goal": "098d3d189edd1d1ba22ed74044056d3e8b1a3803bfa0324ee97c3d45d7911dca",
   "tutor_offer_goal_gate": "45072c2635c0e22a2e8a177aac2c9f23c3d8245cab33eb6bcb7217927db5d15b",
   "tutor_offer_home_country_description": "5bef901105f4e3dfa51bd435ee19c873d0863e0ea1147491c1985086739a91c9",
@@ -274,10 +274,10 @@
     <string name="tutor_offer_mock_gate">Egzaminy próbne wymagają subskrypcji</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
     <plurals name="tutor_offer_essay_lessons">
-        <item quantity="one">Wypracowanie piszesz w planie mniej więcej co %d lekcję, a każde jest oceniane.</item>
-        <item quantity="few">Wypracowanie piszesz w planie mniej więcej co %d lekcje, a każde jest oceniane.</item>
-        <item quantity="many">Wypracowanie piszesz w planie mniej więcej co %d lekcji, a każde jest oceniane.</item>
-        <item quantity="other">Wypracowanie piszesz w planie mniej więcej co %d lekcji, a każde jest oceniane.</item>
+        <item quantity="one">Ćwiczysz wypracowanie co %d lekcję w swoim planie, a każda wersja jest oceniana.</item>
+        <item quantity="few">Ćwiczysz wypracowanie co %d lekcje w swoim planie, a każda wersja jest oceniana.</item>
+        <item quantity="many">Ćwiczysz wypracowanie co %d lekcji w swoim planie, a każda wersja jest oceniana.</item>
+        <item quantity="other">Ćwiczysz wypracowanie po %d lekcjach w swoim planie, a każda wersja jest oceniana.</item>
     </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Ćwiczenia w ostatnich tygodniach przed egzaminem, z oceną każdej wersji wypracowania.</string>

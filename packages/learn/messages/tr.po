@@ -3094,9 +3094,9 @@ msgstr "Planında sınavdan önceki son haftalarda yer alır ve her taslağa not
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "MNqjOJ"
-msgid "{count, plural, one {Practiced about every # lesson in your plan, each draft graded.} other {Practiced about every # lessons in your plan, each draft graded.}}"
-msgstr "{count, plural, one {Planında yaklaşık her # derste bir uygulanır; her taslak değerlendirilir.} other {Planında yaklaşık her # derste bir uygulanır; her taslak değerlendirilir.}}"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, one {Planındaki her # derste bir kompozisyon çalışması yapılır; her taslak puanlanır.} other {Planındaki her # dersin ardından kompozisyon çalışması yapılır; her taslak puanlanır.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -11038,9 +11038,9 @@ msgid "Only the final weeks"
 msgstr "Yalnızca son haftalarda"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fDxXpa"
-msgid "{count, plural, one {About every # lesson} other {About every # lessons}}"
-msgstr "{count, plural, one {Yaklaşık her # derste bir} other {Yaklaşık her # derste bir}}"
+msgctxt "CqAhV9"
+msgid "{count, plural, one {Every lesson} other {Every # lessons}}"
+msgstr "{count, plural, one {Her derste} other {Her # derste}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11048,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "Yazma çalışması ne zaman yapılmalı"
 
 #: src/plan/written-cadence.tsx
-msgctxt "gq4nv9"
-msgid "{count, plural, one {About every # lesson (recommended)} other {About every # lessons (recommended)}}"
-msgstr "{count, plural, one {Yaklaşık her # derste bir (önerilen)} other {Yaklaşık her # derste bir (önerilen)}}"
+msgctxt "DgaI-O"
+msgid "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, one {Her derste (önerilir)} other {Her # derste (önerilir)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"

@@ -130,8 +130,8 @@
     <string name="tutor_offer_mock_gate">Mock exams need a subscription</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
     <plurals name="tutor_offer_essay_lessons">
-        <item quantity="one">Practiced about every %d lesson in your plan, each draft graded.</item>
-        <item quantity="other">Practiced about every %d lessons in your plan, each draft graded.</item>
+        <item quantity="one">Practiced every %d lesson in your plan, each draft graded.</item>
+        <item quantity="other">Practiced every %d lessons in your plan, each draft graded.</item>
     </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Practiced in the final weeks before the exam, each draft graded.</string>

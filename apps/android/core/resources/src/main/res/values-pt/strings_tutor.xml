@@ -82,7 +82,7 @@
   "tutor_offer_country_new_plan": "a97fbfdb21423e28d9e1c990aef0c318aa2b6ec8158bb5501f648ca6b3eccc99",
   "tutor_offer_country_title": "5055ebc5bf011e3c233409156225b1b2e0491b0b34d17179484ee07a18eb268b",
   "tutor_offer_essay_final_weeks": "c73b0e614bbc677c91cddf1b19c1a40cbc8c342ff3770d13f4916e9caecbe67d",
-  "tutor_offer_essay_lessons": "0715995c9183496669f47f20663e3e76235a81e670fae3138cd1db7b3d5e05fc",
+  "tutor_offer_essay_lessons": "d9ca2b41df48d448e23d70afc4a17ba247983b2818fd243eab46e219a9584649",
   "tutor_offer_goal": "86d9b5fc1e1b42347f13bee15f79edc40f17e3e5bdcc26504adf6ef7bd71fe47",
   "tutor_offer_goal_gate": "3d738763167869c1499b0e47b912a7d7d62f3dd31a117dac5c1dc0b1d1b147dc",
   "tutor_offer_home_country_description": "d2ee4d61299cc9b95cc72267a12cc4801c9a646f479f768be7e1db843468af02",
@@ -273,9 +273,9 @@
     <string name="tutor_offer_mock_gate">Para fazer simulados, é preciso assinar</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
     <plurals name="tutor_offer_essay_lessons">
-        <item quantity="one">Prática de redação a cada %d aula do seu plano, com cada rascunho corrigido.</item>
-        <item quantity="many">Prática de redação a cada %d aulas do seu plano, com cada rascunho corrigido.</item>
-        <item quantity="other">Prática de redação a cada %d aulas do seu plano, com cada rascunho corrigido.</item>
+        <item quantity="one">Praticado a cada %d aulas do seu plano, com correção de cada rascunho.</item>
+        <item quantity="many">Praticado a cada %d aulas do seu plano, com correção de cada rascunho.</item>
+        <item quantity="other">Praticado a cada %d aulas do seu plano, com correção de cada rascunho.</item>
     </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Prática nas últimas semanas antes da prova, com correção de cada rascunho.</string>

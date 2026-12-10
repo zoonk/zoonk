@@ -351,7 +351,7 @@ struct TutorToolOfferCard: View {
     }
 
     return Text(
-      "Practiced about every \(lessonsBetween) lessons in your plan, each draft graded.",
+      "Practiced every \(lessonsBetween) lessons in your plan, each draft graded.",
       tableName: "Tutor",
       comment: "Describes how often essay practice comes in the learner's plan.")
   }

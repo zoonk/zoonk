@@ -82,7 +82,7 @@
   "tutor_offer_country_new_plan": "2a5373c3727585437cab05580355438b062978d4ef0f260cc31e52f2af3e6532",
   "tutor_offer_country_title": "fb251f73bc61a77f18179b82bb90e0923da731cfeb13da2b7cff6aa9f4b8b8f3",
   "tutor_offer_essay_final_weeks": "4685541d4a0d24de7e3240b3864e1d8ca8c31e78d6431cb14e7290e1c6b0b1ae",
-  "tutor_offer_essay_lessons": "42cd98cfd796f458738f37c0ec6c89132b6fa07bb39dc32eaa679511cc8f7b78",
+  "tutor_offer_essay_lessons": "cfe749a9d6fcbfd4c313b4ff73ace0dcb8b59130dd9463398cd8d1af693c2333",
   "tutor_offer_goal": "a70f998dd771e2976f7f2ab06ffaa6e5b8b3af227c0352949c354513d8cb1856",
   "tutor_offer_goal_gate": "1a235507d2a716e0e6b524692ee1f276dd62d12c5145251994fe18df882848b3",
   "tutor_offer_home_country_description": "25c31e977865a49dfc537d8ab14fe7deda9deb75575b70b08befffa877844c25",
@@ -271,7 +271,7 @@
     <string name="tutor_offer_mock_gate">模試にはサブスクリプションが必要です</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
     <plurals name="tutor_offer_essay_lessons">
-        <item quantity="other">学習計画では約%dレッスンごとに小論文を練習し、下書きは毎回採点されます。</item>
+        <item quantity="other">学習計画の%dレッスンごとに練習し、草稿を採点します。</item>
     </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">試験直前の数週間に小論文を練習し、書くたびに採点を受けられます。</string>

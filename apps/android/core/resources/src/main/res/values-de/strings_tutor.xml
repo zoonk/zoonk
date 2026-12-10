@@ -82,7 +82,7 @@
   "tutor_offer_country_new_plan": "6180c7ec13cc55f44fbc821bd38b15f553080334e3b27ed366930e8e797c84ea",
   "tutor_offer_country_title": "cdf84a7866408d050d92d2871ec0b9e56e65b399b290d8f32df1591b8c43bda6",
   "tutor_offer_essay_final_weeks": "a2f1124362d96d9bb0887e4dab9a2d4cdc01dd0739aff2591060a3984ca43be6",
-  "tutor_offer_essay_lessons": "f1ab66cb9f3faddff77616377864c169833881e5fe60413e5b12465a30194fc6",
+  "tutor_offer_essay_lessons": "c1083c6dd1e9906147c544d99f99af9e5c8e6c2a5f161baf55074c7211b01820",
   "tutor_offer_goal": "938d1a5d3a4b7f96d9b94fdcd91fd5c61a76207cd615e52d46b2688ecedbdbf1",
   "tutor_offer_goal_gate": "4c699edbdc03b9a1de88e7b470c1e2e2b2548cbd4cb725599866e97cf17085f5",
   "tutor_offer_home_country_description": "373d006e34c7dc3fee4048e0db167ccdaa444dd5b8a41ad29a1efa2b48a99ba6",
@@ -272,8 +272,8 @@
     <string name="tutor_offer_mock_gate">Für Probeprüfungen brauchst du ein Abo</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
     <plurals name="tutor_offer_essay_lessons">
-        <item quantity="one">Etwa pro %d Lektion in deinem Plan wird geübt, jeder Entwurf wird bewertet.</item>
-        <item quantity="other">Etwa pro %d Lektionen in deinem Plan wird geübt, jeder Entwurf wird bewertet.</item>
+        <item quantity="one">Aufsatztraining gibt es in deinem Plan nach jeweils %d Lektion, jeder Entwurf wird bewertet.</item>
+        <item quantity="other">Aufsatztraining gibt es in deinem Plan nach jeweils %d Lektionen, jeder Entwurf wird bewertet.</item>
     </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Aufsatzübungen in den letzten Wochen vor der Prüfung. Jeder Entwurf wird bewertet.</string>

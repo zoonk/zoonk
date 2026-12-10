@@ -60,8 +60,8 @@
   "plan_building_description": "269fab99e20257f1339ed2a53744e9ea5322aa09cb7b2c8bf5a80029b092b6d3",
   "plan_building_eyebrow": "7c7c93b8fbcaa8ae1d6a99dd2c2f8b3bf4108250cf69432da85f478001018c1f",
   "plan_cadence_final_weeks": "9631865afe2b6636de0f45d2e6c07523849a75b91e1fea8947a72484bd1584ae",
-  "plan_cadence_lessons": "58d2d2015e5b3e365338936f484846d0c6d5f76b8ae4f1cfdd5fadd18a874e02",
-  "plan_cadence_lessons_recommended": "af6eaf7dfe4ba03eae12df6fa2c54aa05c5e4d3ef3b4139d2c570d6cbb42cecc",
+  "plan_cadence_lessons": "5707de69bfd52ba699937bc43cf291954a1bad2ced38f7fa29ee3bd8047b2420",
+  "plan_cadence_lessons_recommended": "78bccccc6418548bcb075e707d87c19a465e84af77ec754ce5bcbe1b6afeece2",
   "plan_cancel": "824454a3774b06d69b4fe4d10b0dec13e6588bbfef88fb57ff02164d4bcba937",
   "plan_challenge_won": "bb37edba31a08ae97e260409dc3bdadba2af929245f84e6164cac8f0f9a62a4e",
   "plan_change_activities_back": "0751a21ced69158bd9ce3f8b3d9c714e85b8decf932a57beced3efda8f7a06a4",
@@ -669,11 +669,11 @@
     <string name="plan_what_you_practice">練習内容</string>
     <string name="plan_when_to_practice_writing">ライティングを練習するタイミング</string>
     <plurals name="plan_cadence_lessons">
-        <item quantity="other">約%dレッスンごと</item>
+        <item quantity="other">%dレッスンごと</item>
     </plurals>
     <string name="plan_cadence_final_weeks">最後の数週間だけ</string>
     <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="other">約%dレッスンごと（おすすめ）</item>
+        <item quantity="other">%dレッスンごと（おすすめ）</item>
     </plurals>
     <string name="plan_try_again">もう一度試す</string>
     <string name="plan_full_course_switch">試験後も学習を続ける</string>

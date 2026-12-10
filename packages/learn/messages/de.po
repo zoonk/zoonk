@@ -3094,9 +3094,9 @@ msgstr "Aufsatzübungen in den letzten Wochen vor der Prüfung. Jeder Entwurf wi
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "MNqjOJ"
-msgid "{count, plural, one {Practiced about every # lesson in your plan, each draft graded.} other {Practiced about every # lessons in your plan, each draft graded.}}"
-msgstr "{count, plural, one {Etwa pro # Lektion in deinem Plan wird geübt, jeder Entwurf wird bewertet.} other {Etwa pro # Lektionen in deinem Plan wird geübt, jeder Entwurf wird bewertet.}}"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, one {Aufsatztraining gibt es in deinem Plan nach jeweils # Lektion, jeder Entwurf wird bewertet.} other {Aufsatztraining gibt es in deinem Plan nach jeweils # Lektionen, jeder Entwurf wird bewertet.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -11038,9 +11038,9 @@ msgid "Only the final weeks"
 msgstr "Nur in den letzten Wochen"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fDxXpa"
-msgid "{count, plural, one {About every # lesson} other {About every # lessons}}"
-msgstr "{count, plural, one {Etwa pro # Lektion} other {Etwa pro # Lektionen}}"
+msgctxt "CqAhV9"
+msgid "{count, plural, one {Every lesson} other {Every # lessons}}"
+msgstr "{count, plural, one {Jede Lektion} other {Alle # Lektionen}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11048,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "Wann du Schreiben übst"
 
 #: src/plan/written-cadence.tsx
-msgctxt "gq4nv9"
-msgid "{count, plural, one {About every # lesson (recommended)} other {About every # lessons (recommended)}}"
-msgstr "{count, plural, one {Etwa pro # Lektion (empfohlen)} other {Etwa pro # Lektionen (empfohlen)}}"
+msgctxt "DgaI-O"
+msgid "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, one {Jede Lektion (empfohlen)} other {Alle # Lektionen (empfohlen)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"

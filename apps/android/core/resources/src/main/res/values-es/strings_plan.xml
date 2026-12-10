@@ -60,8 +60,8 @@
   "plan_building_description": "2c92b5909e5e8536a92bd7927bbca0778d1133bdcb9a659f8569d6a58915f1ac",
   "plan_building_eyebrow": "b8b553b5d93755550521fea4a95d65ce6aa4eb9c45bfadf0c43bdf9e3e46cb0b",
   "plan_cadence_final_weeks": "58a2f2f610a6c8d91456eb4ea8e92047e8866d316900f1a0c39f9b1f9c081d55",
-  "plan_cadence_lessons": "656df05c7d400e337a8fb2aac62a5d2d7c242da064d262cde013b60eed10158f",
-  "plan_cadence_lessons_recommended": "4cbec8307115865fb02ebbb9ae3e08d098ab8998b921907a933ca5791d545699",
+  "plan_cadence_lessons": "c4ffa5edf6dc47d088abd4821896946edc18f8ed95039cab6f0c9af7bd7bde70",
+  "plan_cadence_lessons_recommended": "0235b9adeebc2e996f9d2130f55e72ba67bb6346404bdbc40cf9d3c01a216a2a",
   "plan_cancel": "113f9c511d044be0f4d68f210c2138b3669f6b3fdcacea73765c809e1f413b09",
   "plan_challenge_won": "e05a81fdc3ff80ac5b6abe8bf01262965b2aef9c6d6bc1a3e4e1a7153071e7d6",
   "plan_change_activities_back": "b700a4b102a2a0a34fcfe64142affe9db42ddddabcd4b1d71d3e724a97e36539",
@@ -727,15 +727,15 @@
     <string name="plan_what_you_practice">Lo que practicas</string>
     <string name="plan_when_to_practice_writing">Cuándo practicar la redacción</string>
     <plurals name="plan_cadence_lessons">
-        <item quantity="one">Aproximadamente cada %d lección</item>
-        <item quantity="many">Aproximadamente cada %d lecciones</item>
-        <item quantity="other">Aproximadamente cada %d lecciones</item>
+        <item quantity="one">Cada lección</item>
+        <item quantity="many">Cada %d lecciones</item>
+        <item quantity="other">Cada %d lecciones</item>
     </plurals>
     <string name="plan_cadence_final_weeks">Solo en las últimas semanas</string>
     <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="one">Aproximadamente cada %d lección (recomendado)</item>
-        <item quantity="many">Aproximadamente cada %d lecciones (recomendado)</item>
-        <item quantity="other">Aproximadamente cada %d lecciones (recomendado)</item>
+        <item quantity="one">Cada lección (recomendado)</item>
+        <item quantity="many">Cada %d lecciones (recomendado)</item>
+        <item quantity="other">Cada %d lecciones (recomendado)</item>
     </plurals>
     <string name="plan_try_again">Reintentar</string>
     <string name="plan_full_course_switch">Seguir estudiando después del examen</string>

@@ -3094,9 +3094,9 @@ msgstr "시험 전 마지막 몇 주 동안 연습하고, 쓴 글은 매번 채�
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "MNqjOJ"
-msgid "{count, plural, one {Practiced about every # lesson in your plan, each draft graded.} other {Practiced about every # lessons in your plan, each draft graded.}}"
-msgstr "{count, plural, other {계획에서 약 #레슨마다 에세이를 연습하고, 초안마다 채점해요.}}"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, =1 {계획에 따라 레슨마다 에세이를 연습하고, 초안은 매번 채점해요.} other {계획에 따라 레슨 #회마다 에세이를 연습하고, 초안은 매번 채점해요.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -11038,9 +11038,9 @@ msgid "Only the final weeks"
 msgstr "마지막 몇 주만"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fDxXpa"
-msgid "{count, plural, one {About every # lesson} other {About every # lessons}}"
-msgstr "{count, plural, other {약 #레슨마다}}"
+msgctxt "CqAhV9"
+msgid "{count, plural, one {Every lesson} other {Every # lessons}}"
+msgstr "{count, plural, =1 {레슨마다} other {레슨 #회마다}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11048,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "쓰기 연습 시기"
 
 #: src/plan/written-cadence.tsx
-msgctxt "gq4nv9"
-msgid "{count, plural, one {About every # lesson (recommended)} other {About every # lessons (recommended)}}"
-msgstr "{count, plural, other {약 #레슨마다 (권장)}}"
+msgctxt "DgaI-O"
+msgid "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, =1 {레슨마다 (추천)} other {레슨 #회마다 (추천)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"
