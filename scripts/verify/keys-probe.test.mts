@@ -54,6 +54,15 @@ test("reads both sidebars, their toggle, the enabled main action and the task cl
   assert.equal(readSidebar("start"), "0 data-sidebar-collapsed=true");
 });
 
+test("skips a keycap hidden in place, as a main action's ⏎ is under an open dialog", () => {
+  document.body.innerHTML = `<button data-enter="bound" aria-keyshortcuts="Enter">Continue
+    <kbd data-slot="shortcut-kbd" data-shortcut="main">⏎</kbd></button>`;
+
+  assert.equal(readHooks().keycaps.length, 1);
+  document.querySelector("kbd")?.setAttribute("style", "visibility: hidden");
+  assert.deepEqual(readHooks().keycaps, []);
+});
+
 function locator(nodes: Element[]) {
   return {
     all: async () => nodes.map((node) => locator([node])),

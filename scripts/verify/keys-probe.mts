@@ -106,7 +106,7 @@ export function readHooks() {
       .filter((element) => drawn(element) && !element.matches(":disabled, [aria-disabled=true]"))
       .map(identify),
     keycaps: [...document.querySelectorAll("[data-slot=shortcut-kbd][data-shortcut]")]
-      .filter(drawn)
+      .filter((keycap) => drawn(keycap) && getComputedStyle(keycap).visibility !== "hidden")
       .flatMap((keycap) => {
         const host = keycap.closest("a, button, label, [role]");
 
