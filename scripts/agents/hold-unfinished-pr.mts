@@ -149,22 +149,21 @@ export function holdReason({
     ...(delegated.length > 0
       ? [
           `PR ${prs.map((pr) => `#${pr.number}`).join(", ")} is ready while tasks this thread delegated haven't reported: ${delegated.join("; ")}.`,
-          "Their findings would land after the owner merges. Mark the PR a draft and end your turn until each reports, replace a review that can't run with the cross-model review guide's same-family fallback, or cancel a task you no longer need with `task_cancel`. Watching the PR doesn't settle this.",
+          "The user would start reviewing before their findings land. Mark the PR a draft and end your turn until each reports, replace a review that can't run with the cross-model review guide's same-family fallback, or cancel a task you no longer need with `task_cancel`. Watching the PR doesn't settle this.",
         ]
       : []),
     ...running.map((pr) => `PR #${pr.number} still has work running: ${summarize(pr.running)}.`),
     ...(running.length > 0
       ? [
-          `Ending the turn now hands it back unfinished. Call T3 Code's \`watch_pull_request\` for it (until "checks") and end your turn. On each wake, run \`pnpm pr:status <pr>\` and handle what it reports; unwatch and hand back only once it says the PR is done.`,
+          `Ending the turn now leaves it unwatched. Call T3 Code's \`watch_pull_request\` for it (until "checks") and end your turn. On each wake, run \`pnpm pr:status <pr>\` and handle what it reports; unwatch it only once it says the PR is settled.`,
         ]
       : []),
     ...unresolved.map(
-      (pr) =>
-        `PR #${pr.number} has ${pr.unresolvedThreads} unresolved review thread(s), and GitHub won't merge it until every one is resolved.`,
+      (pr) => `PR #${pr.number} has ${pr.unresolvedThreads} unresolved review thread(s).`,
     ),
     ...(unresolved.length > 0
       ? [
-          "Judge, answer and resolve each thread (zoonk-pull-request, step 3), push the fixes in one batch and watch the PR again; hand back only once `pnpm pr:status <pr>` says it's done. A thread that needs the owner's decision still gets a reply saying so and is resolved, and goes in your handoff.",
+          "Judge, answer and resolve each thread (zoonk-pull-request, step 3), push the fixes in one batch and watch the PR again until `pnpm pr:status <pr>` says it's settled. A thread that needs the owner's decision still gets a reply saying so and is resolved, and goes in your handoff.",
         ]
       : []),
   ].join("\n");

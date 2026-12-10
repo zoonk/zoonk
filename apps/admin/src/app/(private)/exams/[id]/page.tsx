@@ -17,6 +17,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExamActions } from "./exam-actions";
 import { ExamBlueprint } from "./exam-blueprint";
+import { ExamDaysLookup } from "./exam-days-lookup";
 import { ExamEditionHistory } from "./exam-edition-history";
 import {
   ExamChecking,
@@ -86,7 +87,15 @@ async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id
           <>
             <ExamTotals exam={exam} />
 
-            <AdminDetailColumns aside={<ExamChecking exam={exam} />}>
+            <AdminDetailColumns
+              aside={
+                <>
+                  <ExamChecking exam={exam} />
+
+                  <ExamDaysLookup examBlueprintId={exam.id} />
+                </>
+              }
+            >
               <ExamEditionDates exam={exam} />
 
               <Suspense fallback={<AdminSectionSkeleton description />}>

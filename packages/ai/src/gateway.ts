@@ -13,11 +13,11 @@ const isTest = isTestEnvironment();
 const noAiSpend = isAiSpendDisabled();
 
 function gatewayFetch() {
-  if (noAiSpend) {
-    return noAiSpendGatewayFetch;
+  if (isTest) {
+    return blockTestGatewayFetch;
   }
 
-  return isTest ? blockTestGatewayFetch : undefined;
+  return noAiSpend ? noAiSpendGatewayFetch : undefined;
 }
 
 export const zoonkGateway = createGateway({

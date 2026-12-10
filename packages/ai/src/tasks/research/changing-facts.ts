@@ -9,6 +9,10 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import systemPrompt from "./changing-facts.prompt.md";
 
+/**
+ * Only the eval runs this generation route, to measure generation models against the decider that
+ * production asks (`DECISION_MODEL` below).
+ */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 

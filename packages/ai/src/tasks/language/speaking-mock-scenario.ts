@@ -14,7 +14,8 @@ import mockPrompt from "./speaking-mock-scenario.prompt.md";
 
 /**
  * Usually written ahead, so the next try starts at once. Luna scored 9.3 on the IELTS and 8.7 on
- * the TOEFL mock (27 Sep 2026).
+ * the TOEFL mock (27 Sep 2026). Haiku 5.5 scored 8.40 at $1.57 per 1k on 3 mocks × 2 runs (9 Dec
+ * 2026), against Luna's 9.53 at $0.97.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;

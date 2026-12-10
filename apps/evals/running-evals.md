@@ -61,7 +61,7 @@ A task with subjective quality also sets:
 
 Judged tasks still declare a weighted rubric with `defineScoreCategories` as their `scoreCategories`, as `skill-graph` does. Weights must total 100; the judge scores each category on its own. Readers get `criteria`, never the weights.
 
-When learners wait on the task, set a `latencyBudget` (`{ p50, p95 }` in seconds), as `step-variant` does. A model counts as a fit only when both its p50 and p95 are within the budget. See [Latency Budgets](#latency-budgets).
+When learners wait on the task, set a `latencyBudget` (`{ p50, p95 }` in seconds), as `background-placement` does. A model counts as a fit only when both its p50 and p95 are within the budget. See [Latency Budgets](#latency-budgets).
 
 To compare evaluation models on a classifier, add an `evaluate` route next to `generate`. `createChoiceEvaluation` and `createBooleanEvaluation` (in `src/lib/evaluation-routes.ts`) run the classifier the task exports next to its generation function (such as `courseIntentClassifier`) and map the answer back to the task's output, so the same scorer grades both kinds of model.
 
@@ -111,6 +111,14 @@ pnpm --filter evals eval:run --task course-intent --model typesafe-ai/jev --mode
 Generation runs at most four calls at a time so a model's own requests don't slow each other down. "Spent" is what the run paid. Every text and decision model call counts as it ends, so an answer that then fails its schema or a task's checks, or that a task retries, still counts. Images (with their per-image fee) and GPT-Live seconds count from the outputs the run wrote. Saved outputs and scores the run reuses cost nothing again. A saved score is reused only while its output and its case's `expectations` and `expected` are unchanged: change either and the run scores that output again, and until it does, the leaderboard leaves the old score out; with `--saved`, "Spent" is what the sampled cases' saved outputs and judge calls cost. A run that fails prints what its model calls cost before the failure. A run scores only its sampled case runs, so an older run number left in an outputs file is never judged. A model's own search fees, which its provider bills to our key (`find-official-sources`'s `native` cases), speech and transcription calls, image or GPT-Live calls that fail, and decision calls whose answer fails validation aren't included.
 
 A saved output's cost is every text call its run made, including drafts it set aside; an output saved before runs were metered counts only its kept answer. A case run that fails keeps its calls beside the outputs: `--saved` counts them in "Spent", and "Cost / 1k runs" spreads them over the runs that succeeded.
+
+## Auditing Model Choices
+
+`eval:audit` reads every task's production chain (`defaultModel`, `defaultReasoning` and `fallbackModels` or `defaultFallbackModels` in the AI task its eval calls) against the saved scores and comparisons, without calling a model. It lists, per task, a text chain whose models all come from one provider, the chain models never evaluated on that task, scored only before its cases or inputs changed, or scored only at another reasoning level, the families (OpenAI, Anthropic, Google) with no current score, and, for code-checked tasks, any rival run at least twice per case that the task's comparison trade would take: more right (any gain when quality comes first or it costs no more), or as right and saving the trade's share of cost, or its seconds when the learner waits. It ends with the defaults that have a case with fewer than two scored runs and the AI tasks no eval calls. Each line is a lead for a [model check](../../.agents/skills/zoonk-model-check/SKILL.md), not a verdict. It finds a chain through the AI task modules an eval's `task.ts` or `generate.ts` imports, and skips a module whose task has an eval of its own.
+
+```bash
+pnpm --filter evals eval:audit
+```
 
 ## Language Coverage
 

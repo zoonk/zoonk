@@ -199,6 +199,25 @@ function phoneLines({
   };
 }
 
+/** The bar's one line: a failure first, then why approving waits. */
+function barNote({
+  notice,
+  waiting,
+}: {
+  notice: keyof typeof NOTICES | null;
+  waiting?: React.ReactNode;
+}): React.ReactNode {
+  if (notice) {
+    return (
+      <p className="text-destructive-text" role="alert">
+        {NOTICES[notice]}
+      </p>
+    );
+  }
+
+  return waiting;
+}
+
 /**
  * The page's one decision, in the shared bottom bar: reject, then approve with a passkey (the way
  * to add one, without a passkey). Approving applies only the fixes the approver read here: the
@@ -247,17 +266,7 @@ export function ReviewBar({
   const { approveClass, sharedLine } = phoneLines({ finishing, fixIds, reject });
 
   return (
-    <BottomBar
-      note={
-        notice ? (
-          <p className="text-destructive-text" role="alert">
-            {NOTICES[notice]}
-          </p>
-        ) : (
-          waiting
-        )
-      }
-    >
+    <BottomBar note={barNote({ notice, waiting })}>
       <BottomBarActions>
         {reject && "fixId" in reject && <RejectForm className={sharedLine} fixId={reject.fixId} />}
         {reject && "label" in reject && (

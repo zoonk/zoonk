@@ -14,14 +14,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
-import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.BIA
 import com.zoonk.android.data.DraftStore
@@ -29,7 +27,6 @@ import com.zoonk.android.data.FakeSessionApi
 import com.zoonk.android.data.MemoryCredentials
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.account
-import com.zoonk.android.feature.subscription.SubscriptionScreen
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.testing.appString
@@ -173,10 +170,6 @@ class AccountScreenshots {
                         }
                     }
                 Task { signIn.codeSentTo?.let { CodeEntry(signIn, it) } }
-            },
-            "subscription-visitor" to {
-                val context = LocalContext.current
-                SubscriptionScreen(remember { AppContainer.preview(context) }, rememberAppNavigator())
             },
             "setup" to {
                 val form = remember { ProfileFormViewModel(stores.second, account(BIA).user, SavedStateHandle()) }
