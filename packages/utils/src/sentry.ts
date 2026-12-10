@@ -54,9 +54,7 @@ function withoutErrorPayloads<Event extends ExceptionEvent>(
 }
 
 /** A console call is a breadcrumb on every event, and what was logged beside it can name a learner. */
-function dropConsoleBreadcrumb<Crumb extends { category?: string }>(
-  crumb: Crumb,
-): Crumb | null {
+function dropConsoleBreadcrumb<Crumb extends { category?: string }>(crumb: Crumb): Crumb | null {
   return crumb.category === "console" ? null : crumb;
 }
 
