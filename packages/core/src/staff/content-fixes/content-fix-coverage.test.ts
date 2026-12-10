@@ -127,6 +127,7 @@ const NOT_FIXED: Record<string, string> = {
   StudyReminder: ONE_LEARNERS,
   StudySession: ONE_LEARNERS,
   StudySessionBlock: ONE_LEARNERS,
+  TestOut: ONE_LEARNERS,
   Subscription: SIGN_IN,
   UsageRecord: SIGN_IN,
   User: SIGN_IN,
