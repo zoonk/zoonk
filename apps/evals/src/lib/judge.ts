@@ -238,13 +238,16 @@ async function checkBatch(entry: BatchStore["batches"][number]) {
     return { answered: [], progress: `${status.requestCounts?.completed ?? 0}/${total}` };
   }
 
-  if (status.status === "failed") {
-    logError(
-      `OpenAI batch ${entry.batch.id} ended early: ${status.error?.message ?? status.rawStatus}`,
-    );
+  if (status.status === "completed") {
+    // A failed download throws with the batch still saved, so a rerun reads it instead of paying.
+    return { answered: await collectBatch(entry), progress: null };
   }
 
-  // An expired or cancelled batch still has the answers it finished, so they're read either way.
+  logError(
+    `OpenAI batch ${entry.batch.id} ended early: ${status.error?.message ?? status.rawStatus}`,
+  );
+
+  // An expired or cancelled batch keeps the answers it finished, and may have none to read.
   const answered = await collectBatch(entry).catch((error: unknown) => {
     logError(`No answers to read from ${entry.batch.id}: ${String(error)}`);
     return [];
