@@ -18,6 +18,7 @@ import {
 import {
   type TutorAnswerRun,
   finishTutorAnswer,
+  isEndedByLearner,
   rememberTutorAnswer,
   startTutorAnswer,
 } from "@zoonk/core/lesson-questions/tutor-answer";
@@ -168,7 +169,9 @@ async function createLessonQuestionAnswer(
       after(
         consumeStream({
           onError: (error) => {
-            reportFailure("Tutor answer failed", { error });
+            if (!isEndedByLearner(error)) {
+              reportFailure("Tutor answer failed", { error });
+            }
           },
           stream,
         }),
