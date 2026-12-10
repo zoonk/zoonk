@@ -6,7 +6,7 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 
 /** A finished question and answer in the buddy's conversation; a proposed change rides on an answer. */
-export type DemoTutorTurn = { answer: string; planChange: PlanChangeView | null; question: string };
+type DemoTutorTurn = { answer: string; planChange: PlanChangeView | null; question: string };
 
 export type DemoTutorStory = { greeting: string; turns: readonly DemoTutorTurn[] };
 

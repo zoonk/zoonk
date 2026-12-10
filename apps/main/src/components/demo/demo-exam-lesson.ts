@@ -18,7 +18,7 @@ export type DemoStep =
 
 export type DemoLessonStory = { steps: readonly DemoStep[]; title: string };
 
-export function toCheckSteps(questions: readonly DemoQuestion[]): DemoStep[] {
+function toCheckSteps(questions: readonly DemoQuestion[]): DemoStep[] {
   return questions.map((question) => ({ kind: "check", question }));
 }
 
