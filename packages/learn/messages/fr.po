@@ -4758,9 +4758,9 @@ msgid "Checking the facts…"
 msgstr "Vérification des faits…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "84wriC"
-msgid "Writing questions on this chapter"
-msgstr "Préparation de questions sur ce chapitre"
+msgctxt "96HnMF"
+msgid "Writing questions for your test"
+msgstr ""
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
