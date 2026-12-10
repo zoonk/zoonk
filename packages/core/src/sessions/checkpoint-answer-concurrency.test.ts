@@ -383,7 +383,7 @@ describe("checkpoint answer recording", () => {
     });
 
     await prisma.studySessionBlock.update({
-      data: { completedAt: new Date(), status: "completed" },
+      data: { completedAt: new Date(), finishedOn: session.localDate, status: "completed" },
       where: { id: block.id },
     });
 
@@ -425,7 +425,7 @@ describe("checkpoint answer recording", () => {
           await tx.studySessionBlock.update({
             data:
               change === "completed"
-                ? { completedAt: new Date(), status: "completed" }
+                ? { completedAt: new Date(), finishedOn: session.localDate, status: "completed" }
                 : { payload: toBlockPayload({ itemIds: [] }) },
             where: { id: block.id },
           });

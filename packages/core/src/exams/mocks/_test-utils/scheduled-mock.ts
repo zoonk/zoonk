@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -7,10 +8,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { pickItemInMock } from "../../../_test-utils/shown-choice";
-import {
-  checkpointItemFixture,
-  sessionGoalFixture,
-} from "../../../sessions/_test-utils/session-goal";
+import { sessionGoalFixture } from "../../../sessions/_test-utils/session-goal";
 import { toBlockPayload } from "../../../sessions/block-payload";
 import { getMock } from "../get-mock";
 import { saveMockAnswer } from "../save-mock-answer";
@@ -61,12 +59,12 @@ export async function scheduledMockSetup(
     where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
   });
 
-  const [mockItem] = await Promise.all([
-    checkpointItemFixture({ kind: "mock", planId: fixture.plan.id, position: 10 }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
-  ]);
+  await prisma.subscription.create({
+    data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+  });
+
+  // The dated plan's mock row this block named is gone, so the id names nothing.
+  const planItemId = randomUUID();
 
   mockSession(user.id);
 
@@ -85,13 +83,13 @@ export async function scheduledMockSetup(
         rematch: false,
         timeLimitMinutes: minutes,
       },
-      planItemId: mockItem.id,
+      planItemId,
     }),
     sessionId: record.id,
     status: "active",
   });
 
-  return { ...fixture, blockId: block.id, mockItem, user };
+  return { ...fixture, blockId: block.id, planItemId, user };
 }
 
 export async function runningMock(blockId: string) {

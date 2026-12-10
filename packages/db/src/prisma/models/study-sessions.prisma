@@ -6,15 +6,6 @@ enum StudyBlockKind {
   checkpoint
 }
 
-enum StudySessionStatus {
-  /// Unused: the activity record no longer has a lifecycle.
-  planned
-  /// Unused: the activity record no longer has a lifecycle.
-  active
-  /// Unused: the activity record no longer has a lifecycle.
-  completed
-}
-
 enum StudyBlockStatus {
   /// Legacy blocks can still be pending when an earlier essay link is reopened.
   pending
@@ -23,56 +14,25 @@ enum StudyBlockStatus {
   skipped
 }
 
-enum StudyFreshStart {
-  /// Unused: the activity record no longer assigns a fresh start.
-  welcomeBack @map("welcome_back")
-  /// Unused: the activity record no longer assigns a fresh start.
-  newWeek     @map("new_week")
-  /// Unused: the activity record no longer assigns a fresh start.
-  newPhase    @map("new_phase")
-}
-
 /// One activity record per goal and learner-local day. Better Auth owns `Session`.
 model StudySession {
-  id                 String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId             String              @map("user_id") @db.Uuid
-  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  goalId             String?             @map("goal_id") @db.Uuid
-  goal               Goal?               @relation(fields: [goalId], references: [id], onDelete: SetNull)
-  localDate          DateTime            @map("local_date") @db.Date
-  /// Unused.
-  status             StudySessionStatus? @default(planned) @ignore
-  /// Unused.
-  plannedMinutes     Int?                @default(0) @map("planned_minutes") @ignore @db.SmallInt
-  /// Unused.
-  planVersion        Int?                @map("plan_version") @ignore
-  /// Unused.
-  freshStart         StudyFreshStart?    @map("fresh_start") @ignore
+  id              String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId          String              @map("user_id") @db.Uuid
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId          String?             @map("goal_id") @db.Uuid
+  goal            Goal?               @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  localDate       DateTime            @map("local_date") @db.Date
   /// The saved reward basis for session settlement queued by the previous release.
-  startSnapshot      Json?               @map("start_snapshot")
-  /// Unused.
-  endSnapshot        Json?               @map("end_snapshot") @ignore
+  startSnapshot   Json?               @map("start_snapshot")
   /// Empty until the day's missions are picked.
-  missions           Json                @default("{}")
-  /// Unused.
-  remedialGeneration Json?               @map("remedial_generation") @ignore
-  /// Unused.
-  fullMealAt         DateTime?           @map("full_meal_at") @ignore
-  startedAt          DateTime?           @map("started_at")
+  missions        Json                @default("{}")
+  startedAt       DateTime?           @map("started_at")
   /// The goal's one Review of this local day, claimed when it's started or skipped.
-  reviewClaimedAt    DateTime?           @map("review_claimed_at")
-  /// Unused.
-  endedAt            DateTime?           @map("ended_at") @ignore
-  /// Unused.
-  stoppedAt          DateTime?           @map("stopped_at") @ignore
-  /// Unused.
-  summaryStopId      String?             @map("summary_stop_id") @ignore @db.Uuid
-  /// Unused.
-  stopSummaryVisitId String?             @map("stop_summary_visit_id") @ignore @db.Uuid
-  createdAt          DateTime            @default(now()) @map("created_at")
-  updatedAt          DateTime            @default(now()) @updatedAt @map("updated_at")
-  blocks             StudySessionBlock[]
-  attempts           Attempt[]
+  reviewClaimedAt DateTime?           @map("review_claimed_at")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @default(now()) @updatedAt @map("updated_at")
+  blocks          StudySessionBlock[]
+  attempts        Attempt[]
 
   @@unique([userId, goalId, localDate], name: "userGoalDate")
   @@index([userId, localDate])
@@ -108,7 +68,7 @@ model StudySessionBlock {
   startedAt        DateTime?             @map("started_at")
   completedAt      DateTime?             @map("completed_at")
   /// The learner-local date it was finished on, which can be later than its session's `localDate`.
-  /// Required once released. Applies to completed blocks; unfinished blocks keep null.
+  /// Null until the block is completed; a trigger refuses a completed block without it at commit.
   finishedOn       DateTime?             @map("finished_on") @db.Date
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")

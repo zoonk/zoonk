@@ -42,7 +42,7 @@ function readSavedItems(input: BuildPathInput): BuiltPathItem[] {
 
     const unitCall = readUnitCallFact(item.facts);
 
-    if (kind === "mock" || kind === "review" || (kind === "checkpoint" && !unitCall)) {
+    if (kind === "checkpoint" && !unitCall) {
       return [];
     }
 

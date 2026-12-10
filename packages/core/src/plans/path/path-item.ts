@@ -2,8 +2,6 @@ import { type PlanItem, type PlanItemKind } from "@zoonk/db";
 import { getUnitCallKey } from "../path/plan-items";
 import { getBossKey, getLessonKey, getSkillKey } from "../path/plan-units";
 
-export type PathItemKind = Exclude<PlanItemKind, "mock" | "review">;
-
 export type PathItem = Pick<
   PlanItem,
   "chapterId" | "lessonId" | "lessons" | "phase" | "skillId" | "status"
@@ -12,7 +10,7 @@ export type PathItem = Pick<
   id: string | null;
   /** The same for an item before and after it's saved. */
   key: string;
-  kind: PathItemKind;
+  kind: PlanItemKind;
   title: string;
 };
 

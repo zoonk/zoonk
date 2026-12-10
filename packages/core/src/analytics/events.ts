@@ -59,13 +59,7 @@ type OnboardingEvents = {
   "Goal Typed": { has_attachment: boolean; attempt_id?: string; submitted_at?: number };
   "Onboarding Progressed": OnboardingProgress;
   "Buddy Chosen": { buddy: BuddyKind; renamed: boolean };
-  "Plan Created": {
-    estimate_hours: number | null;
-    lessons?: number;
-    from_plan_link: boolean;
-    goal_id: string;
-    phases: number;
-  };
+  "Plan Created": { lessons?: number; from_plan_link: boolean; goal_id: string; phases: number };
   /** `position` is the card's place in the deck, from 1. Both carry `goal_kind` as a shared property. */
   "Warm-Up Answered": {
     card_id: string;

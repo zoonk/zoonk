@@ -102,10 +102,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "placeExamSkills":
       return placeExamSkills(followUp);
     case "refreshPlanSuggestion":
-    case "refreshStudyDay":
-    case "prepareSession":
       // Only the balanced-language suggestion survives the removal of calendar work.
-      return followUp.kind === "refreshPlanSuggestion" && followUp.input.focus === "balanced"
+      return followUp.input.focus === "balanced"
         ? retryPlanConflicts(refreshPlanSuggestionStep, { ...followUp.input, userId })
         : undefined;
     case "refreshPath":

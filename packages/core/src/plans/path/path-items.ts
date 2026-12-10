@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import { type PlanItem, type PlanItemKind, type TransactionClient, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { readOwnedGoal } from "../../learner/facts/owned-goal";
@@ -10,7 +10,7 @@ import { readUnitCallFact } from "../_utils/unit-call-fact";
 import { type BuiltPathItem, buildPath } from "./build-path";
 import { hasSavedPath } from "./compute-path";
 import { loadPathInputs } from "./load-path-inputs";
-import { type PathItem, type PathItemKind, getItemKey } from "./path-item";
+import { type PathItem, getItemKey } from "./path-item";
 
 export { type PathItem } from "./path-item";
 
@@ -28,12 +28,8 @@ type SavedItem = Pick<
   | "titleSnapshot"
 >;
 
-/** Mocks, reviews and weekly challenges were placed on days, so a saved one isn't on the path. */
-function getPathKind({ facts, kind }: Pick<SavedItem, "facts" | "kind">): PathItemKind | null {
-  if (kind === "mock" || kind === "review") {
-    return null;
-  }
-
+/** Weekly challenges were placed on days, so a saved one isn't on the path. */
+function getPathKind({ facts, kind }: Pick<SavedItem, "facts" | "kind">): PlanItemKind | null {
   return kind === "checkpoint" && !readUnitCallFact(facts) ? null : kind;
 }
 
