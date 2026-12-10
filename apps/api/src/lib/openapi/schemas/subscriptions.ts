@@ -18,6 +18,20 @@ export const freePlanResponseSchema = z
     activeGoals: freePlanLimitSchema.meta({
       description: "Goals a free account can have at a time",
     }),
+    callMinutesPer30Days: freePlanLimitSchema.meta({
+      description:
+        "Minutes of speaking calls a free account has in the preceding 30 times 24 hours, beside its daily limit",
+    }),
+    callMinutesPerDay: freePlanLimitSchema.meta({
+      description: "Minutes of speaking calls a free account has each day",
+    }),
+    chapterMindMapsPer30Days: freePlanLimitSchema.meta({
+      description:
+        "Chapter mind maps a free account can get in the preceding 30 times 24 hours, beside its daily limit. A lesson's own map doesn't count",
+    }),
+    chapterMindMapsPerDay: freePlanLimitSchema.meta({
+      description: "Chapter mind maps a free account can get each day",
+    }),
     guestLessons: freePlanLimitSchema.meta({
       description: "Lessons a guest can start before creating an account",
     }),
@@ -30,6 +44,10 @@ export const freePlanResponseSchema = z
     }),
     tutorMessagesPerDay: freePlanLimitSchema.meta({
       description: "Messages a free account can send its study buddy each day",
+    }),
+    uploadsPer30Days: freePlanLimitSchema.meta({
+      description:
+        "Files a free account can upload in the preceding 30 times 24 hours, beside its daily limit",
     }),
     uploadsPerDay: freePlanLimitSchema.meta({
       description: "Files a free account can upload each day",
