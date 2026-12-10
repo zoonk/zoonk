@@ -131,6 +131,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/memory/memory-relevance": { selectRelevantMemoryFacts: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-check": { checkMindMapImage: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-image": { generateMindMapImage: vi.fn() },
+  "@zoonk/ai/tasks/mind-maps/mind-map-request": { readMindMapRequest: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-structure": { generateMindMapStructure: vi.fn() },
   "@zoonk/ai/tasks/mistakes/mistake-cause": { classifyMistakeCause: vi.fn() },
   "@zoonk/ai/tasks/plans/plan-edit-intent": { interpretPlanEdit: vi.fn() },

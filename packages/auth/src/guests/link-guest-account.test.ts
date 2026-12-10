@@ -148,6 +148,67 @@ describe(linkGuestAccount, () => {
     ).resolves.toStrictEqual([accountVisit, { ...guestVisit, userId: accountId }]);
   });
 
+  it("moves a guest's mind maps and map requests, keeping the account's save of the same map", async () => {
+    const [accountId, guestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+    ]);
+
+    const map = (visibility: "private" | "public", ownerId: string | null) =>
+      prisma.mindMap.create({
+        data: {
+          identityKey: randomUUID(),
+          language: "en",
+          normalizedTitle: "cells",
+          ownerId,
+          scope: "",
+          title: "Cells",
+          visibility,
+        },
+      });
+
+    const [privateMap, publicMap] = await Promise.all([
+      map("private", guestId),
+      map("public", null),
+    ]);
+
+    const request = (userId: string, clientKey: string, mindMapId: string) => ({
+      clientKey,
+      inputHash: clientKey,
+      language: "en",
+      mindMapId,
+      status: "linked" as const,
+      userId,
+    });
+
+    const saved = `saved:${publicMap.id}`;
+
+    await prisma.learnerMindMap.createMany({
+      data: [
+        request(guestId, "guest-request", privateMap.id),
+        request(guestId, saved, publicMap.id),
+        request(accountId, saved, publicMap.id),
+      ],
+    });
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    await expect(
+      prisma.mindMap.findUniqueOrThrow({ where: { id: privateMap.id } }),
+    ).resolves.toMatchObject({ ownerId: accountId });
+
+    const rows = await prisma.learnerMindMap.findMany({
+      orderBy: { clientKey: "asc" },
+      select: { clientKey: true, mindMapId: true, userId: true },
+      where: { userId: { in: [accountId, guestId] } },
+    });
+
+    expect(rows).toStrictEqual([
+      { clientKey: "guest-request", mindMapId: privateMap.id, userId: accountId },
+      { clientKey: saved, mindMapId: publicMap.id, userId: accountId },
+    ]);
+  });
+
   it("marks the account before it takes any lock of its own rows", async () => {
     const { accountId, guestId } = await createLearnersWithPlans();
 
