@@ -19,7 +19,7 @@ function OverBoundNote({ count }: { count: number }) {
       </a>{" "}
       {t({
         description:
-          "After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). {count} is how many such files.",
+          "After the link “Create a free account”, under material a visitor without one added to a free tool's box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. {count} is how many such pieces.",
         message: "{count, plural, one {to add it.} other {to add them.}}",
         values: { count },
       })}

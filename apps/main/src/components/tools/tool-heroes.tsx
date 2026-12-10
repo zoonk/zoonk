@@ -37,9 +37,7 @@ function MapThumbnail({ url }: { url: string | null }) {
 
 /** A guest's free maps and questions run out, so only a visitor reads it, from the first frame. */
 function FreeNote({ children }: { children: string }) {
-  return (
-    <NoSessionNote className="text-muted-foreground text-compact -mt-1">{children}</NoSessionNote>
-  );
+  return <NoSessionNote className="text-muted-foreground text-compact">{children}</NoSessionNote>;
 }
 
 /**
@@ -52,8 +50,11 @@ export async function MapMakerHero() {
 
   return (
     <div className="flex flex-col gap-4">
-      <MapMaker id="map-maker" standalone />
-      <FreeNote>{t("Free, no account needed.")}</FreeNote>
+      <MapMaker
+        id="map-maker"
+        note={<FreeNote>{t("Free, no account needed.")}</FreeNote>}
+        standalone
+      />
       <nav aria-label={t("Example maps")} className="flex flex-wrap items-center gap-2">
         {maps.map(({ outline: { title }, picture }) => (
           <Link
@@ -74,10 +75,5 @@ export async function MapMakerHero() {
 export async function AskHero() {
   const t = await getExtracted("marketing");
 
-  return (
-    <div className="flex flex-col gap-4">
-      <AskBox id="ask-box" />
-      <FreeNote>{t("Free, no account needed.")}</FreeNote>
-    </div>
-  );
+  return <AskBox id="ask-box" note={<FreeNote>{t("Free, no account needed.")}</FreeNote>} />;
 }

@@ -1,15 +1,17 @@
 "use client";
 
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { type MakeMindMapOutcome, makeMindMapAction } from "@/lib/mind-maps/make-mind-map-action";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import { ToolNoteSlot } from "./tool-note-slot";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
 
 type Refusal = Exclude<MakeMindMapOutcome, { status: "made" | "materialUnavailable" }>;
@@ -25,11 +27,25 @@ function isSameAsk(ask: Ask | null, { sourceIds, words }: Omit<Ask, "clientKey">
   );
 }
 
+/** A cap stamped with when it arrived, so its dated line follows this device's clock. */
+function stampRefusal(refusal: Refusal): Refusal {
+  if (refusal.status !== "limitReached") {
+    return refusal;
+  }
+
+  const arrived = { receivedAt: Date.now() };
+  return { ...refusal, limit: { ...refusal.limit, ...arrived } };
+}
+
 const LINK_CLASS = "text-foreground font-medium underline underline-offset-4";
 
-function RefusalLine({ refusal }: { refusal: Refusal }) {
+const limitNotice = createOnDemand(() => import("./tool-limit-notice"));
+
+function RefusalLine({ refusal, standalone }: { refusal: Refusal; standalone: boolean }) {
   const t = useExtracted("mindMapMaker");
   const signUp = useSignUpHref();
+  const limit = refusal.status === "limitReached" ? refusal.limit : null;
+  const ToolLimitNotice = limitNotice.useModule({ enabled: limit !== null })?.ToolLimitNotice;
 
   if (refusal.status === "signUpRequired") {
     return (
@@ -46,23 +62,10 @@ function RefusalLine({ refusal }: { refusal: Refusal }) {
     );
   }
 
-  if (refusal.status === "limitReached") {
-    const { limit } = refusal;
-    const plus = "tier" in limit && limit.tier === "plus";
-
-    return (
-      <p className="text-muted-foreground text-sm" role="alert">
-        {t("No more new mind maps for now.")}
-        {!plus && (
-          <>
-            {" "}
-            <Link className={LINK_CLASS} href="/subscription">
-              {t("Subscribe")}
-            </Link>
-          </>
-        )}
-      </p>
-    );
+  if (limit) {
+    return ToolLimitNotice ? (
+      <ToolLimitNotice limit={{ kind: "maps", limit }} standalone={standalone} />
+    ) : null;
   }
 
   return (
@@ -81,10 +84,13 @@ function RefusalLine({ refusal }: { refusal: Refusal }) {
 export function MapMaker({
   defaultWords,
   id,
+  note,
   standalone = false,
 }: {
   defaultWords?: string | null;
   id?: string;
+  /** The page's line under the box, whose place a refusal takes. */
+  note?: ReactNode;
   standalone?: boolean;
 }) {
   const t = useExtracted("mindMapMaker");
@@ -134,7 +140,7 @@ export function MapMaker({
         return;
       }
 
-      setRefusal(outcome);
+      setRefusal(stampRefusal(outcome));
     },
   });
 
@@ -163,7 +169,10 @@ export function MapMaker({
 
       <ToolAttachmentsSlot box={box} part="notices" standalone={standalone} />
 
-      {refusal && <RefusalLine refusal={refusal} />}
+      <ToolNoteSlot
+        note={note}
+        refused={refusal && <RefusalLine refusal={refusal} standalone={standalone} />}
+      />
     </div>
   );
 }

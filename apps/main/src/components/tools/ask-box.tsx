@@ -2,7 +2,7 @@
 
 import { createOnboardingGoalsAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -17,20 +17,21 @@ import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import { ToolNoteSlot } from "./tool-note-slot";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
 
 type Refusal = Exclude<CreateGoalsOutcome, { status: "created" }>;
 
 const LINK_CLASS = "text-foreground font-medium underline underline-offset-4";
 
-const limitWords = createOnDemand(() => import("./ask-limit-words"));
+const limitNotice = createOnDemand(() => import("./tool-limit-notice"));
 
 function LimitLine({ limit }: { limit: GoalLimit }) {
   const t = useExtracted("askBox");
   const signUp = useSignUpHref();
   const needsAccount = needsAccountFor(limit.reason);
-  const LimitWords = limitWords.useModule({ enabled: !needsAccount })?.AskLimitWords;
+  const ToolLimitNotice = limitNotice.useModule({ enabled: !needsAccount })?.ToolLimitNotice;
 
   if (needsAccount) {
     return (
@@ -47,21 +48,19 @@ function LimitLine({ limit }: { limit: GoalLimit }) {
     );
   }
 
-  if (!LimitWords) {
-    return null;
-  }
+  return ToolLimitNotice ? (
+    <ToolLimitNotice limit={{ kind: "explanations", limit }} standalone />
+  ) : null;
+}
 
-  return (
-    <p className="text-muted-foreground text-sm" role="alert">
-      <LimitWords limit={limit} />
-      {limit.reason === "monthlyExplanations" && (
-        <>
-          {" "}
-          <Link className={LINK_CLASS} href="/subscription">
-            {t("Subscribe")}
-          </Link>
-        </>
-      )}
+function Refused({ refusal }: { refusal: Refusal }) {
+  const t = useExtracted("askBox");
+
+  return refusal.status === "limitReached" ? (
+    <LimitLine limit={refusal} />
+  ) : (
+    <p className="text-destructive-text text-sm" role="alert">
+      {t("We couldn't send your question. Try again.")}
     </p>
   );
 }
@@ -72,7 +71,7 @@ function LimitLine({ limit }: { limit: GoalLimit }) {
  * The goal is named by the question's first line, cut to a title's length; the whole question is
  * what gets explained.
  */
-export function AskBox({ id }: { id?: string }) {
+export function AskBox({ id, note }: { id?: string; note?: ReactNode }) {
   const t = useExtracted("askBox");
   const locale = useAppLocale();
   const router = useRouter();
@@ -80,7 +79,7 @@ export function AskBox({ id }: { id?: string }) {
 
   const thisPage = t({
     description:
-      "The Ask a question box's button when the learner attached a photo of a page and typed nothing: explain what's on it.",
+      "The question asked for the learner when they attached a photo or a file to the Ask a question box and typed nothing: explain what's on it.",
     message: "Explain this page",
   });
 
@@ -142,22 +141,12 @@ export function AskBox({ id }: { id?: string }) {
             "The Ask a question box starts with this word; the visitor types what to explain after it, as in “Explain how inflation works”.",
           message: "Explain",
         })}
-        submit={
-          box.hasMaterial && !box.hasWords
-            ? thisPage
-            : t({ description: "The Ask a question box's button.", message: "Explain it" })
-        }
+        submit={t({ description: "The Ask a question box's button.", message: "Explain it" })}
       />
 
       <ToolAttachmentsSlot box={box} part="notices" standalone />
 
-      {refusal?.status === "limitReached" && <LimitLine limit={refusal} />}
-
-      {refusal?.status === "failed" && (
-        <p className="text-destructive-text text-sm" role="alert">
-          {t("We couldn't send your question. Try again.")}
-        </p>
-      )}
+      <ToolNoteSlot note={note} refused={refusal && <Refused refusal={refusal} />} />
     </div>
   );
 }
