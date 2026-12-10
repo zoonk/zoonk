@@ -1,15 +1,17 @@
 import "server-only";
 import { Output, generateText } from "ai";
+import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { buildProviderOptions, chooseServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
   type MindMapStructure,
   mindMapStructureSchema,
   normalizeMindMapStructure,
 } from "./mind-map-schema";
-import systemPrompt from "./mind-map-structure.prompt.md";
+import promptTemplate from "./mind-map-structure.prompt.md";
 
 /**
  * Haiku 5.5 kept closer to what the lessons say than Gemini 3.8 Flash, which once wrote a fact no
@@ -33,8 +35,18 @@ export type MindMapChapter = {
   title: string;
 };
 
-export type MindMapStructureParams = {
-  chapter: MindMapChapter;
+/** A topic map is shared: it's written from its title and scope line, never from anyone's words. */
+export type MindMapTopic = { language: string; scope: string; title: string };
+
+/** A learner's own material and what they asked of it; the map made from it stays theirs. */
+export type MindMapMaterial = { language: string; request: string | null; text: string };
+
+type MindMapSource =
+  | { chapter: MindMapChapter }
+  | { topic: MindMapTopic }
+  | { material: MindMapMaterial };
+
+export type MindMapStructureParams = MindMapSource & {
   analytics?: AiGenerationContext;
   model?: string;
   useFallback?: boolean;
@@ -55,7 +67,7 @@ function formatLesson(lesson: MindMapLesson, index: number): string {
   ].join("\n");
 }
 
-function buildUserPrompt(chapter: MindMapChapter): string {
+function buildChapterPrompt(chapter: MindMapChapter): string {
   return [
     `LANGUAGE: ${getPromptLanguageName({ language: chapter.language })}`,
     `CHAPTER: ${chapter.title}`,
@@ -66,22 +78,57 @@ function buildUserPrompt(chapter: MindMapChapter): string {
   ].join("\n");
 }
 
+function buildUserPrompt(source: MindMapSource): string {
+  if ("chapter" in source) {
+    return buildChapterPrompt(source.chapter);
+  }
+
+  if ("topic" in source) {
+    const { language, scope, title } = source.topic;
+
+    return [
+      `LANGUAGE: ${getPromptLanguageName({ language })}`,
+      `TOPIC: ${title}`,
+      `SCOPE: ${scope}`,
+    ].join("\n");
+  }
+
+  const { language, request, text } = source.material;
+
+  return [
+    `LANGUAGE: ${getPromptLanguageName({ language })}`,
+    formatUntrustedInput({ ...(request && { REQUEST: request }), MATERIAL: text }),
+  ].join("\n\n");
+}
+
+function buildSystemPrompt(source: MindMapSource): string {
+  return selectPromptVariants({
+    template: promptTemplate,
+    variants: {
+      chapter: "chapter" in source,
+      material: "material" in source,
+      topic: "topic" in source,
+    },
+  });
+}
+
 /**
  * It's the map itself for screen readers and when a picture fails its check. Throws when the
  * answer isn't a usable map, so the caller's retry writes it again.
  */
 export async function generateMindMapStructure({
   analytics,
-  chapter,
   model = defaultModel,
   useFallback = true,
+  ...source
 }: MindMapStructureParams): Promise<{
   data: MindMapStructure;
   provenance: Awaited<ReturnType<typeof runTaskGeneration>>["provenance"];
   systemPrompt: string;
   userPrompt: string;
 }> {
-  const userPrompt = buildUserPrompt(chapter);
+  const systemPrompt = buildSystemPrompt(source);
+  const userPrompt = buildUserPrompt(source);
 
   const providerOptions = buildProviderOptions({
     fallbackModels,
@@ -100,7 +147,8 @@ export async function generateMindMapStructure({
         prompt: userPrompt,
         providerOptions,
       }),
-    libraryInput: true,
+    // Only a chapter's lessons or a topic's title are library input; material is a learner's own.
+    libraryInput: !("material" in source),
     systemPrompt,
     task: "mind-map-structure",
   });

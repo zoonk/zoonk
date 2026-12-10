@@ -10,7 +10,8 @@ import { formatLocalContext } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { imageRequestSchema } from "../images/image-request-schema";
 import { MAX_CHECK_OPTIONS } from "../lesson-writer/written-lesson-schema";
-import systemPrompt from "./quick-explanation.prompt.md";
+import materialPrompt from "./quick-explanation-material.prompt.md";
+import basePrompt from "./quick-explanation.prompt.md";
 
 /**
  * The first screen should show in about 20 seconds. Luna scored 8.68 and Terra 8.89 for eight times
@@ -45,6 +46,8 @@ export type QuickExplanation = z.infer<typeof quickExplanationSchema>;
 
 export type QuickExplanationParams = {
   question: string;
+  /** The learner's own page or document, read as text: the explanation stays theirs. */
+  material?: string | null;
   language: string;
   /** The country the content the question comes from is set in; null is the language's own. */
   country: string | null;
@@ -58,16 +61,19 @@ export async function generateQuickExplanation({
   analytics,
   country,
   language,
+  material,
   model = defaultModel,
   question,
   reasoning,
   useFallback = true,
 }: QuickExplanationParams) {
+  const systemPrompt = material ? `${basePrompt}\n${materialPrompt}` : basePrompt;
+
   const userPrompt = `
     LANGUAGE: ${getPromptLanguageName({ language, region: country })}
 ${formatLocalContext({ country, language })}
 
-${formatUntrustedInput({ QUESTION: question })}
+${formatUntrustedInput({ QUESTION: question, ...(material && { MATERIAL: material }) })}
   `;
 
   const providerOptions = buildProviderOptions({
