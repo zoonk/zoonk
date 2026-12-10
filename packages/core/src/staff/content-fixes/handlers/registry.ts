@@ -27,6 +27,7 @@ import {
   stepSourcesSet,
 } from "./shared-sources";
 import { mediaAltSet, scenarioSet, skillSet, tutorAnswerSet, warmUpSet } from "./shared-text";
+import { standaloneMindMapSet } from "./standalone-mind-map";
 import { examGraph, languageGraph } from "./structure-graphs";
 import { chapterLessons, courseChapters } from "./structure-placements";
 import { chapterSkills, lessonSkills, skillPrerequisites } from "./structure-skills";
@@ -60,6 +61,7 @@ export const FIX_HANDLERS = [
   lessonSourcesSet,
   stepSourcesSet,
   mindMapSet,
+  standaloneMindMapSet,
   itemSetReplace,
   itemSetRestore,
   courseSet,

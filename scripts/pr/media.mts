@@ -357,5 +357,5 @@ export function renderMedia({
     }),
   );
 
-  return { attachments, markdown: ["## Before and after", "", ...panels].join("\n") };
+  return { attachments, markdown: ["### Before and after", "", ...panels].join("\n") };
 }

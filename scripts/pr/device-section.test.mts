@@ -12,7 +12,7 @@ import { sha256File } from "./provenance.mts";
 
 const LINE = "Pixel 9, Android 16; build not verified, installed 2026-11-15T10:00:00.000Z, app 1.0";
 
-const HEADING = "## On a device (layout not measured)";
+const HEADING = "### On a device (layout not measured)";
 
 const png = await sharp({ create: { background: "#fff", channels: 4, height: 8, width: 8 } })
   .png()
@@ -108,7 +108,7 @@ describe("a device picture shown anywhere but in the section the tool writes", (
 describe("the section pnpm pr:media device-section prints", () => {
   it("passes as printed, between blank lines, measured pictures elsewhere in the body", async () => {
     const { check, section, today } = await fixture();
-    const result = await check(`## Before and after\n\n![Today](${today})\n\n${section}\n`);
+    const result = await check(`### Before and after\n\n![Today](${today})\n\n${section}\n`);
 
     assert.deepEqual(result.problems, []);
     assert.equal(result.checked, 2);

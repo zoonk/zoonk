@@ -1,0 +1,185 @@
+import "server-only";
+import { type DemoScreen } from "@/lib/public/demo-screens";
+import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
+import { type MemoryView } from "@zoonk/core/memory/memory-contract";
+import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
+import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { getCallStory, getSpeakingTaskStory } from "./demo-call-story";
+import { getCertificateStory } from "./demo-certificate-story";
+import { getDialogueLesson } from "./demo-dialogue-story";
+import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
+import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
+import { getCustomersLesson, getLightLesson, getSqlLesson } from "./demo-lesson-stories";
+import { type DemoMockStory, getMockStory } from "./demo-mock";
+import { getPercentScreens, getReviewLesson } from "./demo-percent-story";
+import { getExamPlan, getSolutionPlan, toToday } from "./demo-plan-story";
+import {
+  type ExamplePlan,
+  type MorePlansSolution,
+  getMaterialPlan,
+  getMorePlans,
+} from "./demo-plans-story";
+import {
+  type DemoLevelStory,
+  type DemoReviewStory,
+  type DemoTestOutStory,
+  getLevelStory,
+  getMockReviewStory,
+  getTestOutStory,
+} from "./demo-practice-story";
+import {
+  type DemoNotebookStory,
+  type DemoUnderstoodStory,
+  getNotebookStory,
+  getReminderStory,
+  getUnderstoodStory,
+} from "./demo-study-story";
+import { type DemoTutorStory, getMemoryStory, getTutorStory } from "./demo-tutor-story";
+import {
+  type DemoCriterionCard,
+  type DemoWritingStory,
+  getWritingStory,
+} from "./demo-writing-story";
+
+export type DemoStory =
+  | { kind: "call"; call: LanguageConversationView }
+  | { kind: "certificate"; facts: CertificateFacts }
+  | { kind: "criterion"; card: DemoCriterionCard }
+  | { kind: "duel"; duel: DemoDuelStory }
+  | { kind: "lesson"; answered: boolean; finished?: boolean; lesson: DemoLessonStory }
+  | { kind: "level"; level: DemoLevelStory }
+  | { kind: "mockReview"; review: DemoReviewStory }
+  | { kind: "memory"; memory: MemoryView }
+  | { kind: "mock"; mock: DemoMockStory }
+  | { kind: "notebook"; notebook: DemoNotebookStory }
+  | { kind: "plan"; today: GoalTodayView }
+  | { kind: "reminders"; reminder: StudyReminderView }
+  | { kind: "testOut"; testOut: DemoTestOutStory }
+  | { kind: "tutor"; tutor: DemoTutorStory }
+  | { kind: "understood"; understood: DemoUnderstoodStory }
+  | { kind: "writing"; writing: DemoWritingStory };
+
+async function getMorePlanStory(slug: MorePlansSolution, index: 0 | 1): Promise<DemoStory> {
+  const plans = await getMorePlans(slug);
+  return { kind: "plan", today: toToday(plans[index]) };
+}
+
+async function getMaterialPlanStory(): Promise<DemoStory> {
+  const { goal, understood } = await getUnderstoodStory("biology");
+  const plan: ExamplePlan = await getMaterialPlan(goal, understood.draft.title);
+  return { kind: "plan", today: toToday(plan) };
+}
+
+function lessonStory(lesson: DemoLessonStory, finished = false): DemoStory {
+  return { answered: false, finished, kind: "lesson", lesson };
+}
+
+async function getPercentLesson(screen: "chart" | "worked"): Promise<DemoLessonStory> {
+  const [screens, { title }] = await Promise.all([getPercentScreens(), getExamLesson()]);
+  return { presses: screen === "worked" ? 2 : undefined, steps: [screens[screen]], title };
+}
+
+async function getCriterionStory(id: string): Promise<DemoStory> {
+  const { cards } = await getWritingStory();
+  const card = cards.find((item) => item.id === id);
+
+  if (!card) {
+    throw new Error(`No example criterion ${id}`);
+  }
+
+  return { card, kind: "criterion" };
+}
+
+const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
+  call: async () => ({ call: await getCallStory({ completed: false }), kind: "call" }),
+  "call-feedback": async () => ({ call: await getCallStory({ completed: true }), kind: "call" }),
+  "call-speaking-task": async () => ({ call: await getSpeakingTaskStory(), kind: "call" }),
+  "certificate-course": async () => ({
+    facts: await getCertificateStory("course"),
+    kind: "certificate",
+  }),
+  "certificate-language": async () => ({
+    facts: await getCertificateStory("languageLevel"),
+    kind: "certificate",
+  }),
+  duel: async () => ({ duel: await getDuelStory({ won: false }), kind: "duel" }),
+  "duel-won": async () => ({ duel: await getDuelStory({ won: true }), kind: "duel" }),
+  "exam-question": async () => ({ answered: false, kind: "lesson", lesson: await getExamLesson() }),
+  "lesson-chart": async () => lessonStory(await getPercentLesson("chart")),
+  "lesson-customers": async () => lessonStory(await getCustomersLesson()),
+  "lesson-dialogue": async () => lessonStory(await getDialogueLesson()),
+  "lesson-done": async () => lessonStory(await getPercentLesson("chart"), true),
+  "lesson-light": async () => lessonStory(await getLightLesson()),
+  "lesson-sql": async () => lessonStory(await getSqlLesson()),
+  "lesson-try": async () => lessonStory(await getExamLesson()),
+  "lesson-worked": async () => lessonStory(await getPercentLesson("worked")),
+  "level-result": async () => ({ kind: "level", level: await getLevelStory() }),
+  mistake: async () => ({ answered: true, kind: "lesson", lesson: await getExamLesson() }),
+  "mistake-try": async () => lessonStory(await getExamLesson()),
+  "mock-result": async () => ({ kind: "mock", mock: await getMockStory() }),
+  "mock-review": async () => ({ kind: "mockReview", review: await getMockReviewStory() }),
+  notebook: async () => ({ kind: "notebook", notebook: await getNotebookStory() }),
+  "plan-career-change": async () => ({
+    kind: "plan",
+    today: toToday(await getSolutionPlan("career-change")),
+  }),
+  "plan-career-change-1": () => getMorePlanStory("career-change", 0),
+  "plan-career-change-2": () => getMorePlanStory("career-change", 1),
+  "plan-exam-0": async () => ({ kind: "plan", today: toToday(await getExamPlan(0)) }),
+  "plan-exam-1": async () => ({ kind: "plan", today: toToday(await getExamPlan(1)) }),
+  "plan-exam-2": async () => ({ kind: "plan", today: toToday(await getExamPlan(2)) }),
+  "plan-grow-your-business": async () => ({
+    kind: "plan",
+    today: toToday(await getSolutionPlan("grow-your-business")),
+  }),
+  "plan-grow-your-business-1": () => getMorePlanStory("grow-your-business", 0),
+  "plan-grow-your-business-2": () => getMorePlanStory("grow-your-business", 1),
+  "plan-language-learning": async () => ({
+    kind: "plan",
+    today: toToday(await getSolutionPlan("language-learning")),
+  }),
+  "plan-language-learning-1": () => getMorePlanStory("language-learning", 0),
+  "plan-language-learning-2": () => getMorePlanStory("language-learning", 1),
+  "plan-learn-anything": async () => ({
+    kind: "plan",
+    today: toToday(await getSolutionPlan("learn-anything")),
+  }),
+  "plan-learn-anything-1": () => getMorePlanStory("learn-anything", 0),
+  "plan-learn-anything-2": () => getMorePlanStory("learn-anything", 1),
+  "plan-material": getMaterialPlanStory,
+  "plan-school-and-college": async () => ({
+    kind: "plan",
+    today: toToday(await getSolutionPlan("school-and-college")),
+  }),
+  "plan-school-and-college-1": () => getMorePlanStory("school-and-college", 0),
+  "plan-school-and-college-2": () => getMorePlanStory("school-and-college", 1),
+  reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
+  "review-question": async () => lessonStory(await getReviewLesson()),
+  "test-out": () => Promise.resolve({ kind: "testOut", testOut: getTestOutStory() }),
+  "tutor-another": async () => ({ kind: "tutor", tutor: await getTutorStory("another") }),
+  "tutor-customers": async () => ({ kind: "tutor", tutor: await getTutorStory("customers") }),
+  "tutor-memory": async () => ({ kind: "memory", memory: await getMemoryStory() }),
+  "tutor-practice": async () => ({ kind: "tutor", tutor: await getTutorStory("practice") }),
+  "tutor-why": async () => ({ kind: "tutor", tutor: await getTutorStory("why") }),
+  "understood-biology": async () => ({
+    kind: "understood",
+    understood: await getUnderstoodStory("biology"),
+  }),
+  "understood-marketing": async () => ({
+    kind: "understood",
+    understood: await getUnderstoodStory("marketing"),
+  }),
+  "understood-notes": async () => ({
+    kind: "understood",
+    understood: await getUnderstoodStory("notes"),
+  }),
+  "writing-arguments": () => getCriterionStory("arguments"),
+  "writing-language": () => getCriterionStory("language"),
+  "writing-result": async () => ({ kind: "writing", writing: await getWritingStory() }),
+  "writing-structure": () => getCriterionStory("structure"),
+};
+
+export function getDemoStory(screen: DemoScreen): Promise<DemoStory> {
+  return STORIES[screen]();
+}

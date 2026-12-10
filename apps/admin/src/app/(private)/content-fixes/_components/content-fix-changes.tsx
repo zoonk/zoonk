@@ -34,6 +34,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   LessonSource: "Lesson citations",
   LessonWord: "Lesson word",
   MediaAsset: "Media asset",
+  MindMap: "Topic mind map",
   Organization: "Brand",
   Product: "Product",
   ProductRelease: "Product release",
@@ -215,11 +216,13 @@ export async function ContentFixChanges({
           return <PlanChange change={change} key={key} />;
         }
 
+        const label = fix.rowLabels.get(rowKeyOf(change)) ?? MODEL_LABELS[change.model];
+        // A lone change to the row the fix is named after needs no heading of its own.
+        const named = fix.changes.length === 1 && label === fix.location.trail.at(-1);
+
         return (
           <li className="flex flex-col gap-1" key={key}>
-            <h3 className="text-sm font-semibold">
-              {fix.rowLabels.get(rowKeyOf(change)) ?? MODEL_LABELS[change.model]}
-            </h3>
+            {named ? null : <h3 className="text-sm font-semibold">{label}</h3>}
             <ChangeBody change={change} compact={compact} names={fix.names} />
             {change.model === "Step" && change.op === "set" && (
               <FixMarks

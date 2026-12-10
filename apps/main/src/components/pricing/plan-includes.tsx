@@ -3,6 +3,11 @@ import { PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/pa
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 
+/** A number never ends a line apart from the word it counts, such as "10 messages". */
+export function keepNumbersWithWords(text: string) {
+  return text.replaceAll(/(?<=\d) /gu, "\u00A0");
+}
+
 /** In a plan's card the summary is the card's own line; on a page it is a section's title. */
 export function PlanIncludes({
   items,
@@ -28,7 +33,7 @@ export function PlanIncludes({
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
           <CheckItem className="text-sm leading-5" key={item.id}>
-            {item.text}
+            {keepNumbersWithWords(item.text)}
           </CheckItem>
         ))}
       </ul>

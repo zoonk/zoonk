@@ -17,6 +17,10 @@ const COMMANDS = [
     "eval:listen",
     "Write a page of audio clips to listen to, from saved language-audio runs or new text",
   ],
+  [
+    "eval:audit",
+    "List model choices to recheck: chain models never evaluated, missing families, cheaper code-checked matches",
+  ],
   ["eval:languages", "Check every task has English and Portuguese cases"],
   ["eval:spoken-grading", "Grade the real-voice recordings the way lessons do"],
   ["eval:gate-rates", "How often each lesson writer passed its quality review in production"],

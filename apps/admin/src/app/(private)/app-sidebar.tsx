@@ -13,6 +13,7 @@ import {
 } from "@zoonk/ui/components/sidebar";
 import { SidebarSearch, SidebarToggle, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
+import { cn } from "@zoonk/ui/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -57,7 +58,7 @@ function AdminNav({ counts, onNavigate, pathname }: AdminNavProps & { pathname: 
   return adminNavigation.map((group) => (
     <SidebarSection
       aria-label={group.label ?? "Home"}
-      className="lg:gap-0"
+      className="snap-start lg:gap-0"
       key={group.label ?? "home"}
       label={group.label}
     >
@@ -77,7 +78,7 @@ function AdminNav({ counts, onNavigate, pathname }: AdminNavProps & { pathname: 
           >
             <Link
               aria-current={current ? "page" : undefined}
-              className={SIDEBAR_ITEM_CLASS}
+              className={cn(SIDEBAR_ITEM_CLASS, "snap-start lg:h-7.5")}
               data-slot="sidebar-item"
               href={url}
               onNavigate={onNavigate}
@@ -109,7 +110,8 @@ function AdminSidebarContent({
 }: AdminSidebarProps & { onNavigate?: () => void }) {
   return (
     <>
-      <SidebarBody className="gap-3 lg:gap-2">
+      {/* The items fit a 900 px laptop window; a shorter one scrolls by whole items. */}
+      <SidebarBody className="snap-y snap-mandatory scroll-pt-3 gap-3 lg:gap-2">
         <Suspense fallback={<AdminNav counts={counts} onNavigate={onNavigate} pathname={null} />}>
           <CurrentAdminNav counts={counts} onNavigate={onNavigate} />
         </Suspense>

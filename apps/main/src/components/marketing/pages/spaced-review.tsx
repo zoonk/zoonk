@@ -1,82 +1,78 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { getLanguageExample } from "../language-lessons";
 import { type MarketingPageContent } from "../marketing-page";
-import { ReviewTimeline, ReviewToday } from "../scenes/day-scenes";
-import { MistakeNotebook } from "../scenes/exam-scenes";
-import { LanguageLessonStep } from "../scenes/lesson-step-scenes";
+import { PhoneScreens } from "../marketing-stage";
+import { getFreeQuestion } from "./shared-questions";
 
 export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
-  const [t, goals, { lessons }] = await Promise.all([
+  const [t, goals, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
-    getLanguageExample(),
+    getFreeQuestion(),
   ]);
 
-  const topics = lessons.titles;
-
   return {
-    art: <ReviewTimeline />,
+    art: (
+      <PhoneScreens
+        priority
+        screens={[
+          {
+            alt: t({
+              description: "Describes a picture of the app for screen readers: a review question.",
+              message: "A review question from an earlier lesson on percents.",
+            }),
+            screen: "review-question",
+          },
+        ]}
+      />
+    ),
     beats: [
       {
-        art: <ReviewToday rows={topics} />,
-        body: t(
-          "After your first lesson of the day, a short review brings back what's due: ten questions at most.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a study plan's next lessons.",
+                  message: "A study plan's next lessons, with a short review among them.",
+                }),
+                screen: "plan-exam-0",
+              },
+            ]}
+          />
         ),
-        fix: t("One short review a day."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("Reviewing takes all my time."),
-      },
-      {
-        art: <MistakeNotebook rows={topics.slice(0, 2)} />,
-        body: t(
-          "A wrong answer also goes to your notebook, and leaves it only when you get it right on a later day.",
-        ),
-        fix: t("What you miss gets its own practice."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("The ones I miss are the ones I never review."),
-      },
-      {
-        art: <LanguageLessonStep />,
-        body: t("A review asks you a question, like a lesson does, so you remember by using it."),
-        fix: t("Reviews ask, they don't just show."),
-        pain: t("Flashcards feel like a chore."),
+        body: t("Reviews sit between your lessons, so there's nothing extra to plan."),
+        caption: t({
+          description:
+            "What an example shows: the next lessons in a study plan, a review among them.",
+          message: "A review in your plan",
+        }),
+        headline: t("Reviews come with your lessons."),
       },
     ],
+    caption: t({
+      description: "What an example shows: a question from an earlier lesson in a review.",
+      message: "A review question",
+    }),
     description: t(
-      "Zoonk brings back what you learned in days, then weeks, then months, and sooner when you miss it. Reviews are already in your study plan. Start free.",
+      "Zoonk brings back what you learned right before you'd forget it, with short reviews between your lessons. Start free.",
     ),
-    example: goals["language-learning"],
-    lead: t(
-      "What you learn comes back in days, then weeks, then months, and sooner when you miss it. It's already in your plan.",
-    ),
+    example: goals["exam-prep"],
     questions: [
       {
-        answer: t(
-          "It depends on how well you know it: days at first, then weeks, then months, up to a year apart.",
-        ),
+        answer: t("Later each time you get it right, and sooner when you miss it."),
         id: "often",
         question: t("How often does something come back?"),
       },
       {
         answer: t("Yes. Words and grammar come back the same way."),
-        id: "language",
+        id: "languages",
         question: t("Does it work for languages?"),
       },
-      {
-        answer: t("Yes. It's part of every plan."),
-        id: "free",
-        question: t("Is spaced review free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["mistake-review", "language-learning", "exam-prep", "study-plan", "short-lessons"],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What spaced review works with",
-      }),
-    },
+    related: ["mistake-review", "study-plan", "short-lessons"],
     title: t("Spaced review: remember what you learn | Zoonk"),
   };
 }

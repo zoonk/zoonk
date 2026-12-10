@@ -13,6 +13,7 @@ type MapState = Pick<
   | "imageHeight"
   | "imageUrl"
   | "imageWidth"
+  | "redrawOwedAt"
   | "status"
   | "structure"
   | "thumbnailUrl"
@@ -24,9 +25,12 @@ export function toCheckedImage(map: MapState) {
   return map.imageCheckedAt ? toMindMapImage(map) : null;
 }
 
-/** A map is `ready` once its run finished; one whose run stopped updating it failed. */
+/**
+ * A map is `ready` once its run finished, and stays ready while a fixed outline's picture is drawn
+ * again; one whose run stopped updating it failed.
+ */
 export function getMapProgress({ map, now }: { map: MapState; now: Date }) {
-  if (map.status === "completed" && toMindMapOutline(map.structure)) {
+  if ((map.status === "completed" || map.redrawOwedAt) && toMindMapOutline(map.structure)) {
     return "ready" as const;
   }
 

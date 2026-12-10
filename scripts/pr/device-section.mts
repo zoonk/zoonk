@@ -94,7 +94,7 @@ export function deviceSection(shots: DeviceShot[]): string {
     table(shots.slice(index * COLUMNS, (index + 1) * COLUMNS)),
   );
 
-  return [`## ${DEVICE_HEADING}`, ...tables].join("\n\n");
+  return [`### ${DEVICE_HEADING}`, ...tables].join("\n\n");
 }
 
 /**

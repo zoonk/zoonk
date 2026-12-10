@@ -194,15 +194,10 @@ class SubscriptionScreenshots {
 private val LIMITS =
     FreePlan(
         activeGoals = 1,
-        callMinutesPer30Days = 5,
-        callMinutesPerDay = 2,
-        chapterMindMapsPer30Days = 10,
-        chapterMindMapsPerDay = 3,
         guestLessons = 3,
         lessonsPer30Days = 20,
         tutorMessagesPer30Days = 100,
         tutorMessagesPerDay = 10,
-        uploadsPer30Days = 10,
         uploadsPerDay = 1,
     )
 

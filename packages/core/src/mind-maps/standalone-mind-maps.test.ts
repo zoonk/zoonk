@@ -16,7 +16,12 @@ import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { readOwnFile } from "../files/read-own-file";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
-import { deleteOwnMindMap, shareOwnMindMap, stopSharingOwnMindMap } from "./change-own-mind-maps";
+import {
+  deleteOwnMindMap,
+  savePublicMindMap,
+  shareOwnMindMap,
+  stopSharingOwnMindMap,
+} from "./change-own-mind-maps";
 import { getOwnMindMap, listOwnMindMaps } from "./own-mind-maps";
 import { getSharedMindMap } from "./public-mind-maps";
 import { requestMindMap } from "./request-mind-map";
@@ -410,5 +415,31 @@ describe("standalone mind maps", () => {
     ).resolves.toBe(1);
 
     await expect(prisma.mindMap.count({ where: { ownerId: user.id } })).resolves.toBe(1);
+  });
+
+  it("keeps one saved row when the same public map is saved twice at once", async () => {
+    const title = `Tides ${randomUUID().slice(0, 8)}`;
+    readAs(topicReading(title));
+
+    const user = await signedIn();
+    const requested = await submit("tides");
+    const made = await runRequest(requested.id);
+    await drawRun(made.status === "linked" ? made.mindMapId : "");
+    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+
+    const saves = await Promise.all([
+      savePublicMindMap(map.slug ?? ""),
+      savePublicMindMap(map.slug ?? ""),
+    ]);
+
+    const ids = saves.map((save) => (save.status === "ready" ? save.mindMap.id : save.status));
+
+    expect(new Set(ids).size).toBe(1);
+
+    await expect(
+      prisma.learnerMindMap.count({
+        where: { mindMapId: map.id, origin: "saved", userId: user.id },
+      }),
+    ).resolves.toBe(1);
   });
 });

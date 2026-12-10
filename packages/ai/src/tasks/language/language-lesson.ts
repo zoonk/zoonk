@@ -25,7 +25,10 @@ import basePrompt from "./language-lesson.prompt.md";
  * (EN 9.18, PT 8.74) at $12.96/1k; Luna at high reasoning scored 8.33 and wrote an English
  * speaker's instructions in Portuguese. Gemini 3.8 Flash (7.36) is below the floor, so it's only an
  * outage route. Gemini 4 Hydrogen scored 7.93 to Terra's 8.84 at $107/1k against $13/1k (18 Nov
- * 2026).
+ * 2026). Haiku 5.5 (6.75) and Sonnet 5.5 (6.60) scored lower still. On the later steps, twice per
+ * case (9 Dec 2026), Flash wrote activities at 7.89 to Terra's 9.34 ($41 against $8/1k, 76 s p50)
+ * and fixes at 8.91 to 10.00, every output valid: slow and weaker, but usable while OpenAI is down.
+ * Haiku 5.5 wrote activities better (7.95 at $3.18/1k) but failed the fix's schema on all 22 runs.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

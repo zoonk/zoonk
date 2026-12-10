@@ -1,72 +1,75 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { PlanAfterMock } from "../scenes/mock-scenes";
-import { CareerPlan, LevelResult, PlacementResult } from "../scenes/plan-scenes";
+import { PhoneScreens } from "../marketing-stage";
+import { getFreeQuestion } from "./shared-questions";
 
 export async function getSkipWhatYouKnowPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <PlacementResult />,
+    art: (
+      <PhoneScreens
+        priority
+        screens={[
+          {
+            alt: t({
+              description:
+                "Describes a picture of the app for screen readers: a level test's result.",
+              message:
+                "A level test's result: the level found, the lessons skipped and the first lesson left.",
+            }),
+            screen: "level-result",
+          },
+        ]}
+      />
+    ),
     beats: [
       {
-        art: <LevelResult />,
-        body: t(
-          "For a language, a level test places you on the CEFR scale, from A1 to C2, and your plan starts there.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a test-out's result.",
+                  message:
+                    "A test's result: the lessons of a part the learner already knew, skipped.",
+                }),
+                screen: "test-out",
+              },
+            ]}
+          />
         ),
-        fix: t("A level test puts you where you are."),
-        link: { label: t("How language learning works"), slug: "language-learning" },
-        pain: t("I'm not a beginner in this language."),
-      },
-      {
-        art: <CareerPlan />,
-        body: t(
-          "Any part of your plan can be skipped with a short test. Pass it and you move past it.",
-        ),
-        fix: t("Test out of any part, any time."),
-        link: { label: t("How a career plan works"), slug: "career-change" },
-        pain: t("I learned this at work. Do I have to do the lessons?"),
-      },
-      {
-        art: <PlanAfterMock />,
-        body: t(
-          "After a practice exam, the topics you clearly know get an offer to skip their lessons.",
-        ),
-        fix: t("A practice exam offers to skip what you know."),
-        link: { label: t("How mock exams work"), slug: "mock-exams" },
-        pain: t("I ace a practice test, then study the same thing again."),
+        body: t("Already know a later part of your plan? Take its test, and its lessons come off."),
+        caption: t({
+          description: "What an example shows: a test that skipped part of a plan.",
+          message: "Lessons skipped",
+        }),
+        headline: t("Test out of a part you know."),
       },
     ],
+    caption: t({
+      description: "What an example shows: a language level test's result.",
+      message: "A level test",
+    }),
     description: t(
-      "A short test at the start of your Zoonk plan finds what you already know and skips it, and you can test out of any part of your plan later. Start free.",
+      "A short test at the start finds what you already know, and your plan skips it. Later, test out of any part you know. Start free.",
     ),
-    example: goals["career-change"],
-    lead: t(
-      "A short test at the start finds what you already know and skips it. Later, you can test out of any part of your plan.",
-    ),
+    example: goals["language-learning"],
     questions: [
       {
-        answer: t("Yes. The test at the start and testing out of a part are in every plan."),
-        id: "free",
-        question: t("Is the short test free?"),
-      },
-      {
-        answer: t(
-          "Yes. A level test places you from A1 to C2, and your plan starts at your level.",
-        ),
-        id: "language",
+        answer: t("Yes. A short test finds your level, and your plan starts there."),
+        id: "languages",
         question: t("Does it work for languages?"),
       },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["career-change", "language-learning", "study-plan", "mock-exams", "short-lessons"],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What skipping works with",
-      }),
-    },
+    related: ["study-plan", "mock-exams", "short-lessons"],
     title: t("Skip what you know: a short test finds your level | Zoonk"),
   };
 }

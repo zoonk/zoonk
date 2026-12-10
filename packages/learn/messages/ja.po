@@ -225,6 +225,8 @@ msgstr "学習済み"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/language/unit/practice-conversation.tsx
+#: src/mind-maps/own-map-parts.tsx
+#: src/mind-maps/own-map-stops.tsx
 #: src/onboarding/entry/attach-panel.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
@@ -347,6 +349,7 @@ msgstr "ダウンロード"
 #: src/_components/edit-text-dialog.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
+#: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
@@ -1095,6 +1098,7 @@ msgstr "{count, plural, other {#レッスン}}"
 #: src/_components/subscribe-gate.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/language/unit/practice-conversation.tsx
+#: src/mind-maps/own-map-stops.tsx
 #: src/today/today-status-rows.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -1970,6 +1974,7 @@ msgid "Wear them"
 msgstr "相棒にかける"
 
 #: src/certificates/certificate-copy-button.tsx
+#: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "コピーしました"
@@ -1980,6 +1985,7 @@ msgid "Copy"
 msgstr "コピー"
 
 #: src/certificates/certificate-copy-button.tsx
+#: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "リンクをコピーする"
@@ -2043,7 +2049,7 @@ msgstr "リンクを知っていれば、誰でもこの証明書を見られま
 
 #. The kind of document, above the learner's name on a certificate.
 #: src/certificates/certificate-drawing.tsx
-msgctxt "zaINXN"
+msgctxt "certificateDrawing.zaINXN"
 msgid "Certificate of completion"
 msgstr "修了証明書"
 
@@ -2325,6 +2331,7 @@ msgid "Post on"
 msgstr "投稿先"
 
 #: src/certificates/certificate-sharing.tsx
+#: src/mind-maps/own-map-controls.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "共有する"
@@ -5029,6 +5036,7 @@ msgstr "、学習中"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
+#: src/mind-maps/own-map-controls.tsx
 #: src/onboarding/start-over-menu.tsx
 msgctxt "I5NMJ8"
 msgid "More"
@@ -5044,6 +5052,8 @@ msgstr "保存したレッスン"
 #. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/mind-maps-screen.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
 #: src/session/use-block-copy.ts
 #: src/syllabus/subject-more.tsx
 msgctxt "Z9Sg5E"
@@ -5470,7 +5480,9 @@ msgctxt "1TOMnj"
 msgid "Listening"
 msgstr "リスニング"
 
+#. A step while a mind map is made: what the learner asked is being read.
 #: src/language/_utils/use-skill-name.ts
+#: src/mind-maps/own-map-parts.tsx
 msgctxt "MOK_yK"
 msgid "Reading"
 msgstr "リーディング"
@@ -5484,8 +5496,10 @@ msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "スピーキング"
 
+#. A step while a mind map is made: its ideas are being written.
 #: src/language/_utils/use-skill-name.ts
 #: src/language/unit/unit-mistakes.tsx
+#: src/mind-maps/own-map-parts.tsx
 #: src/plan/plan-activities.tsx
 msgctxt "GoReDj"
 msgid "Writing"
@@ -7077,6 +7091,7 @@ msgid "Edit"
 msgstr "編集"
 
 #: src/memory/memory-fact-row.tsx
+#: src/mind-maps/own-map-controls.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "削除"
@@ -7232,6 +7247,7 @@ msgstr "全画面表示"
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "Vxnu0A"
 msgid "Its picture had mistakes, so here's the mind map as text."
 msgstr "図に間違いがあったため、マインドマップをテキストで表示しています。"
@@ -7304,6 +7320,7 @@ msgstr "マインドマップ：{title}。{idea}"
 
 #: src/mind-maps/mind-map-index-rows.tsx
 #: src/mind-maps/mind-map-viewer.tsx
+#: src/mind-maps/own-map-controls.tsx
 msgctxt "1Ed5Dt"
 msgid "As text"
 msgstr "テキスト表示"
@@ -7366,6 +7383,22 @@ msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
 msgstr "「{title}」は保存済み"
 
+#: src/mind-maps/mind-map-share-sheet.tsx
+msgctxt "LW1ha8"
+msgid "Share this map"
+msgstr "このマインドマップを共有"
+
+#: src/mind-maps/mind-map-share-sheet.tsx
+msgctxt "UgnzJk"
+msgid "Anyone with the link can see this map. Your file stays private."
+msgstr "リンクを知っている人は誰でもこのマインドマップを見られます。ファイルは非公開のままです。"
+
+#: src/mind-maps/mind-map-share-sheet.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "WhiGBX"
+msgid "Stop sharing"
+msgstr "共有を停止"
+
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Ktc-vQ"
@@ -7426,6 +7459,12 @@ msgctxt "mindMapsSavedTab"
 msgid "Saved"
 msgstr "保存済み"
 
+#. A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
+#: src/mind-maps/mind-maps-screen.tsx
+msgctxt "PeLLG7"
+msgid "Yours"
+msgstr "自分のマップ"
+
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "1Eu-N_"
 msgid "Chapters with no map yet"
@@ -7456,6 +7495,143 @@ msgstr "マップの作成も無料レッスンの上限に含まれます。"
 msgctxt "Q3GPLT"
 msgid "Create all"
 msgstr "すべて作成する"
+
+#: src/mind-maps/own-map-controls.tsx
+#: src/plan/use-share-plan.ts
+msgctxt "zU_q1N"
+msgid "Link copied"
+msgstr "リンクをコピーしました"
+
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "gaSWIv"
+msgid "We couldn't share this map. Try again."
+msgstr "マインドマップを共有できませんでした。もう一度お試しください。"
+
+#: src/mind-maps/own-map-controls.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "a6TGxl"
+msgid "We couldn't stop sharing. Try again."
+msgstr "共有を停止できませんでした。もう一度お試しください。"
+
+#: src/mind-maps/own-map-controls.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "T3M_P6"
+msgid "The link no longer opens this map."
+msgstr "このリンクからマインドマップを開けなくなりました。"
+
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "GkRQDR"
+msgid "Delete this map?"
+msgstr "このマインドマップを削除しますか？"
+
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "ldnJ-5"
+msgid "Its link stops working. Files you added stay in your library."
+msgstr "リンクは使えなくなります。追加したファイルはライブラリに残ります。"
+
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "i587uT"
+msgid "It leaves your list. Anyone can still find the map itself."
+msgstr "一覧から削除されます。マインドマップ自体は引き続き誰でも見つけられます。"
+
+#. A button that downloads a mind map's picture as a PNG file.
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "3HzddH"
+msgid "Download as PNG"
+msgstr "PNG形式でダウンロード"
+
+#. A step while a mind map is made: its picture is being drawn.
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "jPQp7Q"
+msgid "Drawing"
+msgstr "描画中"
+
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "1KxA3D"
+msgid "Open {title}"
+msgstr "「{title}」を開く"
+
+#: src/mind-maps/own-map-parts.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "viXE32"
+msgid "Private"
+msgstr "非公開"
+
+#. After the link “Create a free account”, under a mind map a visitor made without one.
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "Js08Sy"
+msgid "to keep it."
+msgstr "して保存できます。"
+
+#: src/mind-maps/own-map-stops.tsx
+msgctxt "f85YGP"
+msgid "Maps close to it"
+msgstr "似ているマインドマップ"
+
+#: src/mind-maps/own-map-stops.tsx
+msgctxt "f5D4Lt"
+msgid "We haven't drawn this one yet"
+msgstr "このマインドマップはまだ描画されていません"
+
+#. After the link “Create a free account”, when a visitor's map isn't drawn yet and they have no account.
+#: src/mind-maps/own-map-stops.tsx
+msgctxt "rbxCHs"
+msgid "to make more maps."
+msgstr "もっとマインドマップを作る"
+
+#. After the link “Subscribe”, when a learner's map isn't drawn yet.
+#: src/mind-maps/own-map-stops.tsx
+msgctxt "QWBWfT"
+msgid "to make more maps now."
+msgstr "と、今すぐマインドマップをもっと作れます。"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "y7-AgT"
+msgid "Your mind map"
+msgstr "自分のマインドマップ"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "pf4s2D"
+msgid "We couldn't delete this map. Try again."
+msgstr "マインドマップを削除できませんでした。もう一度お試しください。"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "BhZS6M"
+msgid "We can't make a map of that"
+msgstr "その内容ではマインドマップを作成できません"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "別のトピックをお試しください。"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "_9uU8b"
+msgid "We couldn't make this map"
+msgstr "このマインドマップを作成できませんでした"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ya3Qru"
+msgid "Something went wrong on our side. Try again."
+msgstr "こちらで問題が発生しました。もう一度お試しください。"
+
+#. Under a mind map in the learner's list while it's still being made.
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "20CmSl"
+msgid "Being made"
+msgstr "作成中"
+
+#. A button and a sheet's title: make a new mind map.
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "z0D6wH"
+msgid "New map"
+msgstr "新しいマインドマップ"
+
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "DU6a7Z"
+msgid "Your maps"
+msgstr "自分のマインドマップ"
 
 #: src/mind-maps/use-mind-map-saves.ts
 msgctxt "w16BF2"
@@ -10938,11 +11114,6 @@ msgstr "練習"
 msgctxt "U1dGge"
 msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
 msgstr "{count, plural, other {間違えた問題があったため、{topics}を学習計画に戻しました。}}"
-
-#: src/plan/use-share-plan.ts
-msgctxt "zU_q1N"
-msgid "Link copied"
-msgstr "リンクをコピーしました"
 
 #: src/plan/use-short-list.ts
 msgctxt "WeWUAR"

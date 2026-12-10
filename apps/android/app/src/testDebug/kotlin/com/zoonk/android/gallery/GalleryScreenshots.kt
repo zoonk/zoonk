@@ -114,7 +114,7 @@ class GalleryScreenshots {
             val slug = gallerySections[section].title.lowercase().replace(' ', '-')
             write(
                 "$prefix-${"%02d".format(Locale.ROOT, section + 1)}-$slug",
-                compose.onNodeWithTag(SHOT).captureRender().asAndroidBitmap(),
+                compose.onNodeWithTag(SHOT).captureRender(showsFailure = gallerySections[section].title == "Load failed").asAndroidBitmap(),
             )
         }
     }

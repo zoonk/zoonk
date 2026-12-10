@@ -1,0 +1,98 @@
+import { type Page } from "@playwright/test";
+import { prisma } from "@zoonk/db";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { normalizeString } from "@zoonk/utils/string";
+import { expect, test } from "./fixtures";
+
+/** A one-pixel picture, so the map has a picture without a file to serve. */
+const PICTURE =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HJ4BAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+
+const MAP_PAGE = /\/mind-maps\/[0-9a-f-]{36}$/u;
+
+function structure(title: string) {
+  return {
+    branches: ["Moon", "Sun", "Coast"].map((name) => ({
+      drawing: name,
+      explanation: `What the ${name} does`,
+      points: [name],
+      title: name,
+    })),
+    centralIdea: "The Moon pulls the sea",
+    comparison: null,
+    summary: "Tides rise and fall twice a day",
+    title,
+  };
+}
+
+/** A public map someone already asked for, finished and checked, under the words a visitor types. */
+async function createPublicMap(title: string) {
+  const now = new Date();
+
+  return prisma.mindMap.create({
+    data: {
+      generatedAt: now,
+      identityKey: normalizeString(title),
+      imageCheckedAt: now,
+      imageHeight: 1,
+      imageUrl: PICTURE,
+      imageWidth: 1,
+      language: "en",
+      normalizedTitle: normalizeString(title),
+      scope: "How tides work",
+      slug: `tides-${uniqueTag(8).toLowerCase()}`,
+      status: "completed",
+      structure: structure(title),
+      thumbnailUrl: PICTURE,
+      title,
+      visibility: "public",
+    },
+  });
+}
+
+async function makeMap(page: Page, words: string) {
+  await page.goto("/features/mind-maps");
+  await page.getByRole("textbox", { name: "A mind map of" }).fill(words);
+  await page.getByRole("button", { name: "Make my map" }).click();
+
+  await expect(page).toHaveURL(MAP_PAGE);
+}
+
+test.describe("Mind map maker", () => {
+  test("a visitor's topic becomes a guest's map, waiting at its own address", async ({ page }) => {
+    const words = `Volcanoes under the sea ${uniqueTag()}`;
+
+    await makeMap(page, words);
+
+    // E2E has no model, so reading the request stays in progress, as it does while a model reads.
+    await expect(page.getByRole("heading", { name: words })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Reading" })).toBeAttached();
+
+    const id = new URL(page.url()).pathname.split("/").at(-1) ?? "";
+
+    const row = await prisma.learnerMindMap.findUniqueOrThrow({
+      select: { user: { select: { isAnonymous: true } }, words: true },
+      where: { id },
+    });
+
+    expect(row).toEqual({ user: { isAnonymous: true }, words });
+
+    await page.reload();
+
+    await expect(page.getByRole("heading", { name: words })).toBeVisible();
+  });
+
+  test("a topic someone already mapped opens finished, with nothing to wait for", async ({
+    page,
+  }) => {
+    const title = `Tides ${uniqueTag()}`;
+    await createPublicMap(title);
+
+    await makeMap(page, title.toLowerCase());
+
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download as PNG" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Reading" })).toHaveCount(0);
+  });
+});

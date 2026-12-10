@@ -1,6 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { logRefusedInput } from "@/lib/refused-input";
@@ -46,6 +47,10 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
   if (!parsed.success) {
     logRefusedInput("createOnboardingGoalsAction", parsed.error);
     return { status: "failed" };
+  }
+
+  if (await isBotGuest()) {
+    return { reason: "signUpRequired", status: "limitReached" };
   }
 
   const response = await postAsLearner({ body: parsed.data, path: "/v1/goals" });

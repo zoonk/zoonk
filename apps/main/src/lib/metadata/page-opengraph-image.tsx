@@ -17,11 +17,9 @@ import {
   isSolutionSlug,
 } from "@/lib/public/marketing-pages";
 import { COURSE_CATEGORIES, type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
-import { getExtracted } from "next-intl/server";
 import { ArtTile, CoverImage, createShareCardImage } from "./catalog-opengraph-image";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
-import { getOpenGraphText } from "./open-graph-word-break";
-import { PAPER_COLORS, WORRY_TINT } from "./paper-palette";
+import { PAPER_COLORS } from "./paper-palette";
 import { ShareCardIcon } from "./share-card-icon";
 import { getRenderableImageSrc } from "./share-card-image-src";
 import { MarkList, getFeatureMark, getMark, getSolutionMark } from "./share-card-marks";
@@ -34,7 +32,6 @@ export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
   ...COURSE_CATEGORIES.map((category) => `/courses/${category}`),
 ];
 
-const WORRY_WEIGHT = 500;
 const PLAN_INSET = 44;
 const SUMMARY_SIZE = 24;
 
@@ -63,43 +60,10 @@ const SUBJECT_IMAGES = new Map(
 /** The courses card shows the first subjects' pictures, as the catalog's first row does. */
 const CATALOG_PREVIEW = ["science", "languages", "math", "history"] as const;
 
-/** A visitor's worry, drawn as their message, as the page's first screen draws it. */
-function Worry({ language, text }: { language: string; text: string }) {
-  return (
-    <span
-      style={{
-        background: WORRY_TINT,
-        borderRadius: "24px 24px 24px 6px",
-        display: "flex",
-        flexWrap: "wrap",
-        fontSize: 34,
-        fontWeight: getOpenGraphTitleWeight(text, WORRY_WEIGHT),
-        letterSpacing: "-0.01em",
-        lineHeight: 1.3,
-        padding: "12px 22px 14px",
-        textWrap: "balance",
-      }}
-    >
-      {getOpenGraphText({ language, text })}
-    </span>
-  );
-}
-
 async function createMarketingCard({ locale, slug }: { locale: string; slug: MarketingSlug }) {
-  const [t, heroes] = await Promise.all([
-    getExtracted({ locale, namespace: "marketing" }),
-    getMarketingHeroes(locale),
-  ]);
-
-  const { pain, promise } = heroes[slug];
+  const heroes = await getMarketingHeroes(locale);
+  const { promise } = heroes[slug];
   const mark = getMark(slug);
-
-  const worry = t({
-    description:
-      "Wraps a sentence a visitor might say in your language's quotation marks, such as “…” or « … ».",
-    message: "“{quote}”",
-    values: { quote: pain },
-  });
 
   return createShareCardImage({
     art: (
@@ -108,7 +72,6 @@ async function createMarketingCard({ locale, slug }: { locale: string; slug: Mar
       </ArtTile>
     ),
     language: locale,
-    lead: <Worry language={locale} text={worry} />,
     title: promise,
   });
 }

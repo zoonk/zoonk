@@ -1,6 +1,6 @@
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
 import { VisitorSummarySeed } from "@/components/learner/learner-summary-seed";
-import { SolutionMark } from "@/components/marketing/marketing-marks";
+import { SolutionIcon } from "@/components/marketing/marketing-marks";
 import { GoalForm } from "@/components/public/goal-form";
 import { JsonLd } from "@/components/public/json-ld";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
@@ -57,7 +57,7 @@ export default async function HomePage() {
 
   const examples = SOLUTION_SLUGS.map((slug) => ({
     id: slug,
-    mark: <SolutionMark slug={slug} />,
+    mark: <SolutionIcon slug={slug} />,
     words: goals[slug],
   }));
 

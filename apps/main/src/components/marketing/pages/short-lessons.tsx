@@ -1,112 +1,110 @@
+import { AskHero } from "@/components/tools/tool-heroes";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
+import { TryDemo } from "../demo-action";
 import { type MarketingPageContent } from "../marketing-page";
-import { ExamLessons } from "../scenes/exam-scenes";
-import { LessonStep } from "../scenes/lesson-step-scenes";
-import { MindMap } from "../scenes/mind-map-scenes";
-import { SavedMiss } from "../scenes/practice-scenes";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { PhoneScreens } from "../marketing-stage";
+import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
 
 export async function getShortLessonsPage(): Promise<MarketingPageContent> {
-  const [t, goals, aiQuestion] = await Promise.all([
+  const [t, goals, aiQuestion, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
+    getFreeQuestion(),
   ]);
 
-  const limits = getFreePlanLimits();
+  const question = t(
+    "A short lesson's question on percent change, with three answers to choose from.",
+  );
 
   return {
-    art: <LessonStep />,
+    action: (
+      <TryDemo
+        label={t({
+          description: "Opens a short example lesson a visitor can try.",
+          message: "Try a lesson",
+        })}
+        screen="lesson-try"
+      />
+    ),
+    art: <PhoneScreens priority screens={[{ alt: question, screen: "exam-question" }]} />,
     beats: [
       {
-        art: <SavedMiss />,
-        body: t(
-          "You see right away whether you got it, the right answer and one line of why. A miss is saved to come back another day.",
+        art: (
+          <PhoneScreens
+            screens={[
+              { alt: question, screen: "exam-question" },
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a worked example.",
+                  message: "A worked example: a percent change solved one step at a time.",
+                }),
+                screen: "lesson-worked",
+              },
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a lesson screen with a chart.",
+                  message: "A lesson screen with a bar chart of sales by month.",
+                }),
+                screen: "lesson-chart",
+              },
+            ]}
+          />
         ),
-        fix: t("Check each answer as you go."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I never know if I got it."),
+        body: t("Questions to answer, examples worked out step by step, and charts to read."),
+        caption: t({
+          description: "What an example shows: three screens of one short lesson.",
+          message: "Three screens of one lesson",
+        }),
+        headline: t("Every lesson does something different."),
       },
       {
-        art: <ExamLessons />,
-        body: t(
-          "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: the end of a lesson.",
+                  message: "A finished lesson: Brain Power earned and the minutes it took.",
+                }),
+                screen: "lesson-done",
+              },
+            ]}
+          />
         ),
-        fix: t("Do one, or a few."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("I can't fit a course into my day."),
-      },
-      {
-        art: <MindMap />,
-        body: t(
-          "A lesson on a subject ends with a mind map: the idea and its parts, to look back at any time.",
-        ),
-        fix: t("Each lesson on one page."),
-        link: { label: t("How mind maps work"), slug: "mind-maps" },
-        pain: t("I finish a lesson and it's a blur."),
+        body: t("Do one on a busy day or several on a free one."),
+        caption: t({
+          description: "What an example shows: the end of a lesson.",
+          message: "Lesson complete",
+        }),
+        headline: t("Done in a few minutes."),
       },
     ],
+    caption: t({
+      description: "What an example shows: a question in a short lesson.",
+      message: "A lesson on percent change",
+    }),
     description: t(
-      "Zoonk lessons take a few minutes and give you something to do on every screen, with each answer checked as you go. Do one, or keep going. Start free.",
+      "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. Free, no account needed.",
     ),
-    example: goals["exam-prep"],
-    lead: t(
-      "Each lesson takes a few minutes and gives you something to do on every screen, with each answer checked as you go.",
-    ),
+    example: goals["learn-anything"],
     questions: [
       {
-        answer: t("A few minutes. Your plan shows the minutes for each one."),
-        id: "length",
-        question: t("How long is a lesson?"),
-      },
-      {
         answer: t(
-          "Answer questions, put steps in order and match pairs. Some subjects let you run code, query a table, read a map or a chart, or play notes.",
+          "Yes. Take a photo of the page and ask about it, or just send it, and the lesson explains what's on it. It's yours alone.",
         ),
-        id: "what-you-do",
-        question: t("What do I do in a lesson?"),
-      },
-      {
-        answer: t(
-          "Lessons start from something you already know and use an everyday example for the hard part. If you already work in the field, tell us and they're written for someone who does.",
-        ),
-        id: "level",
-        question: t("What if I'm a complete beginner?"),
-      },
-      {
-        answer: t(
-          "Yes. Zoonk works in your phone's browser. The iPhone and Android apps are coming soon.",
-        ),
-        id: "phone",
-        question: t("Can I study on my phone?"),
-      },
-      {
-        answer: t(
-          "You can try {guest} lessons with no account. A free account gives you {lessons} lessons a month.",
-          {
-            guest: String(limits.guestLessons ?? 0),
-            lessons: String(limits.lessonsPer30Days ?? 0),
-          },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Are lessons free?"),
+        id: "photo",
+        question: t("Can I ask about a page from my book?"),
       },
       aiQuestion,
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "study-plan",
-        "mind-maps",
-        "mistake-review",
-        "spaced-review",
-        "learn-anything",
-        "exam-prep",
-      ],
-      title: t("What short lessons work with"),
-    },
-    title: t("Short lessons: learn a few minutes at a time | Zoonk"),
+    related: ["study-plan", "mind-maps", "mistake-review"],
+    title: t("Ask a question, get a short lesson that explains it | Zoonk"),
+    tool: <AskHero />,
   };
 }

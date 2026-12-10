@@ -1,69 +1,93 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
+import { ExampleMindMap } from "../example-mind-map";
 import { type MarketingPageContent } from "../marketing-page";
-import { MistakeNotebook } from "../scenes/exam-scenes";
-import { SchoolPlan } from "../scenes/material-scenes";
-import { MatrixMindMap } from "../scenes/mind-map-scenes";
-import { LinearAlgebraChat } from "../scenes/tutor-chat-scenes";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { PhoneScreens } from "../marketing-stage";
+import { getFreeQuestion } from "./shared-questions";
+import { SolutionHero } from "./solution-hero";
 
 export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
-  const [t, goals, aiQuestion] = await Promise.all([
+  const [t, goals, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
-    getAiLessonsQuestion(),
+    getFreeQuestion(),
   ]);
 
-  const limits = getFreePlanLimits();
-
   return {
-    art: <SchoolPlan />,
+    art: null,
     beats: [
       {
-        art: <MatrixMindMap />,
-        body: t(
-          "Every lesson and every chapter has a mind map, so you see the big idea and its parts before the details.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: what Zoonk read from an attached file.",
+                  message:
+                    "What Zoonk read from a file of class notes: the goal, and the file the plan will follow.",
+                }),
+                screen: "understood-notes",
+              },
+            ]}
+          />
         ),
-        fix: t("A whole chapter on one page."),
-        link: { label: t("How mind maps work"), slug: "mind-maps" },
-        pain: t("I can't see how it all fits together."),
-      },
-      {
-        art: <LinearAlgebraChat />,
-        body: t({
-          description:
-            "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-          message:
-            "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are.",
+        body: t("Attach your class notes or slides, and the plan follows them."),
+        caption: t({
+          description: "What an example shows: what Zoonk read from a file of class notes.",
+          message: "Class notes, read",
         }),
-        fix: t("Ask the question you didn't ask in class."),
-        link: { label: t("How asking works"), slug: "personal-tutor" },
-        pain: t("I'm too embarrassed to ask in class."),
+        feature: "your-own-material",
+        headline: t("Can it follow my own class?"),
       },
       {
-        art: <MistakeNotebook rows={[t("Determinants"), t("Matrix multiplication")]} />,
-        body: t(
-          "A wrong answer is saved with the reason you missed it. It comes back another day and leaves only when you get it right.",
+        art: <ExampleMindMap id="percent" />,
+        body: t("Each lesson and chapter comes with a map of how its ideas connect."),
+        caption: t({
+          description: "What an example mind map is about: a math topic.",
+          message: "Math",
+        }),
+        feature: "mind-maps",
+        headline: t("How do I review before the test?"),
+        inset: "thin",
+      },
+      {
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a conversation with the study buddy.",
+                  message:
+                    "A learner asks why a percent change divides by where it started, and the buddy explains.",
+                }),
+                screen: "tutor-why",
+              },
+            ]}
+          />
         ),
-        fix: t("Every miss comes back until you get it right."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I study the night before and go blank on the test."),
+        body: t("Ask about the exercise you're on, and get an answer from your lesson."),
+        caption: t({
+          description:
+            "What an example shows: a question to the study buddy about a lesson on percents.",
+          message: "A question about percent change",
+        }),
+        feature: "personal-tutor",
+        headline: t("What if I don't get it?"),
       },
     ],
     description: t(
       "Upload your class slides, notes or syllabus, and Zoonk builds a study plan from them: short lessons on what your exam covers, a few at a time. Start free.",
     ),
     example: goals["school-and-college"],
-    lead: t(
-      "Upload your slides, notes or syllabus. We build a plan from them and teach what your exam covers, a few short lessons at a time.",
-    ),
+    hero: <SolutionHero slug="school-and-college" />,
     questions: [
       {
         answer: t(
-          "PDF, Word and PowerPoint files, text files, photos, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal.",
+          "PDF, Word and PowerPoint files, text files, photos, scanned pages, pasted text or a link to a page.",
         ),
-        id: "upload",
+        id: "what",
         question: t("What can I upload?"),
       },
       {
@@ -73,33 +97,19 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
         id: "university",
         question: t("Does it work for university?"),
       },
-      {
-        answer: t(
-          "You start free, no account needed. A free account gives you {lessons} lessons a month and {uploads} uploads a day.",
-          {
-            lessons: String(limits.lessonsPer30Days ?? 0),
-            uploads: String(limits.uploadsPerDay ?? 0),
-          },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is it free?"),
-      },
-      aiQuestion,
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "your-own-material",
-        "mind-maps",
-        "personal-tutor",
-        "mistake-review",
-        "mock-exams",
-        "spaced-review",
-        "study-plan",
-        "short-lessons",
-      ],
-      title: t("Everything your class plan comes with"),
-    },
+    related: [
+      "your-own-material",
+      "study-plan",
+      "short-lessons",
+      "mind-maps",
+      "personal-tutor",
+      "mistake-review",
+      "spaced-review",
+      "mock-exams",
+      "study-reminders",
+    ],
     title: t("School and college: a study plan from your class material | Zoonk"),
   };
 }

@@ -268,6 +268,8 @@ export const examEditionSchema = z.object({
       dates: z.array(examDateSchema),
       /** The exam days of each basis a later one replaced: a plan may still sit on one's estimate. */
       earlier: z.array(examDateSchema).optional(),
+      /** What the last finished lookup found: the edition's own days, an estimate's basis, or nothing. */
+      found: z.enum(["estimate", "nothing", "official"]).optional(),
     })
     .nullable()
     .optional(),

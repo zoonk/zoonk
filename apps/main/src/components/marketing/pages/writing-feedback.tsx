@@ -1,44 +1,105 @@
+import { getWritingStory } from "@/components/demo/demo-writing-story";
+import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getExampleExam } from "@/lib/public/examples/exams";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { MockStart } from "../scenes/mock-scenes";
-import { EssayErrors, EssayFeedback, VersionChange } from "../scenes/proof-scenes";
+import { ExampleSwitch } from "../example-chips";
+import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
+import { PhoneScreens, SceneBlock } from "../marketing-stage";
+import { getFreeQuestion } from "./shared-questions";
+
+const CRITERION_SCREENS = {
+  arguments: "writing-arguments",
+  language: "writing-language",
+  structure: "writing-structure",
+} as const;
+
+function isCriterion(id: string): id is keyof typeof CRITERION_SCREENS {
+  return Object.hasOwn(CRITERION_SCREENS, id);
+}
 
 export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const [t, locale, goals, writing, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getAppLocale(),
+    getExampleGoals(),
+    getWritingStory(),
+    getFreeQuestion(),
+  ]);
+
+  const exam = getExampleExam({ firstGoal: goals["exam-prep"], locale, part: "essay" });
+  const cards = writing.cards.filter((card) => isCriterion(card.id));
+
+  const criterionAlt = (name: string) =>
+    t({
+      description:
+        "Describes a picture of the app for screen readers: the comment on one criterion of an essay.",
+      message: "The comment on {criterion}: the passage it's about and what would make it better.",
+      values: { criterion: name },
+    });
 
   return {
-    art: <EssayFeedback />,
+    art: (
+      <PhoneScreens
+        priority
+        screens={[
+          {
+            alt: t({
+              description: "Describes a picture of the app for screen readers: an essay's result.",
+              message:
+                "An essay's result: what improved since the last version, the next step and a level for each criterion.",
+            }),
+            screen: "writing-result",
+          },
+        ]}
+      />
+    ),
     beats: [
       {
-        art: <EssayErrors />,
-        body: t("We quote each language error from your text and show the fix."),
-        fix: t("Language errors, quoted and fixed."),
-        pain: t("My grammar loses me points."),
-      },
-      {
-        art: <VersionChange />,
-        body: t("Hand in a new version and see which criteria went up."),
-        fix: t("See what changed since your last version."),
-        pain: t("I rewrite it and can't tell if it's better."),
-      },
-      {
-        art: <MockStart />,
-        body: t(
-          "In a practice exam, the written part runs on the same clock and is scored the same way. Mock exams come with a subscription.",
+        art: null,
+        body: t("Each comment quotes your own sentence and shows a way to write it better."),
+        headline: t("Your own sentences, and how to improve them."),
+        stage: (
+          <ExampleSwitch
+            examples={cards.map((card) => ({ id: card.id, label: card.name }))}
+            formId={GOAL_FORM_ID}
+            label={t({
+              description:
+                "Before chips that each show the comment on one criterion of an example essay.",
+              message: "See:",
+            })}
+            slides={cards.map((card) => (
+              <SceneBlock
+                key={card.id}
+                scene={{
+                  art: (
+                    <PhoneScreens
+                      screens={[
+                        {
+                          alt: criterionAlt(card.name),
+                          screen: isCriterion(card.id) ? CRITERION_SCREENS[card.id] : card.id,
+                        },
+                      ]}
+                    />
+                  ),
+                  caption: card.name,
+                }}
+                slug="writing-feedback"
+                stageClassName="h-[24rem] sm:h-[28rem]"
+              />
+            ))}
+          />
         ),
-        fix: t("Write under the exam's clock."),
-        link: { label: t("How mock exams work"), slug: "mock-exams" },
-        pain: t("Under the clock, my essays fall apart."),
       },
     ],
+    caption: t({
+      description: "What an example shows: an essay's graded result.",
+      message: "An essay, graded",
+    }),
     description: t(
-      "Write your essay and Zoonk scores it by your exam's own criteria, with a comment on each and the language errors marked. Rewrite it and see what changed. Start free.",
+      "Write your exam's essay and get feedback by its criteria: what improved, what to work on next, quoted from your own text. Start free.",
     ),
-    example: goals["exam-prep"],
-    lead: t(
-      "Write your essay and we score it by the exam's criteria, with a comment on each and the language errors marked. Rewrite it and see what changed.",
-    ),
+    example: exam.goal,
     questions: [
       {
         answer: t(
@@ -54,29 +115,9 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
         id: "official",
         question: t("Is the score official?"),
       },
-      {
-        answer: t(
-          "Yes, with a free account, in any exam plan with a written part. Mock exams, where you write under the clock, come with a subscription.",
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is writing feedback free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "exam-prep",
-        "mock-exams",
-        "language-learning",
-        "mistake-review",
-        "school-and-college",
-      ],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What writing feedback works with",
-      }),
-    },
+    related: ["mock-exams", "mistake-review", "personal-tutor"],
     title: t("Writing feedback by your exam's own criteria | Zoonk"),
   };
 }

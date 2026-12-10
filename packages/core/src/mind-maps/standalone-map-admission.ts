@@ -17,7 +17,8 @@ import { updateMindMapListing } from "./_utils/map-listing";
 import { isRunActive } from "./_utils/mind-map-view";
 import { type MindMapRequestFacts } from "./standalone-map-requests";
 
-async function pickSlug({
+/** A public map's page address from its title, numbered when another map has it. */
+export async function pickSlug({
   title,
   transaction,
 }: {

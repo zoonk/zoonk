@@ -6,11 +6,12 @@ vi.mock("server-only", () => ({}));
 
 const audio = new Uint8Array([1, 2, 3]);
 
-/** Outside tests, with Azure set up, so the call reaches the stubbed network. */
+/** Outside tests, with Azure set up and paid AI on, so the call reaches the stubbed network. */
 function setUpAzure() {
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("VITEST", "false");
   vi.stubEnv("E2E_TESTING", "false");
+  vi.stubEnv("ZOONK_NO_AI_SPEND", "0");
   vi.stubEnv("AZURE_SPEECH_KEY", "azure-test-key");
   vi.stubEnv("AZURE_SPEECH_REGION", "westeurope");
 }

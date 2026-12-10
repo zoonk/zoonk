@@ -11,8 +11,11 @@ import { listWrittenTasks, updateWrittenTasks } from "./written-task-ids";
 
 /**
  * Its own read, since the blueprint reading's schema is at the most states Gemini serves (a new
- * field there fails every reading). Low reasoning, like the formats read beside it. Untuned: no
- * model comparison has run on its eval yet.
+ * field there fails every reading). Low reasoning, like the formats read beside it. On 6 notices
+ * × 2 runs (9 Dec 2026), Luna linked every task right on 10 runs at $4/1k, Gemini 3.8 Flash on 10
+ * at $14, Terra on 11 at $40 and Haiku 5.5 on 12 at $48. Every miss was the Câmara notice, which
+ * gives each specialty its own paper; five more runs of it alone went Luna 4, Terra 3 and Haiku 1
+ * right, so the cheapest stays.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

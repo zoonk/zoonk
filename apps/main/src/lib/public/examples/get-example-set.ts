@@ -80,7 +80,3 @@ export async function getLocaleExampleExamDate(
 
   return { daysLeft: daysBetweenIsoDays({ from: today, to: isoDate }), isoDate };
 }
-
-export async function getExampleExamDate(): Promise<ExampleExamDate | null> {
-  return getLocaleExampleExamDate(getSupportedLocaleFromLanguage(await lang()));
-}

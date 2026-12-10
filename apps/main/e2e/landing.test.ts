@@ -42,9 +42,9 @@ test.describe("Solutions and features", () => {
     page,
   }) => {
     await page.goto("/features/study-plan");
-    await pickShortLessons(page);
+    await pickMockExams(page);
 
-    await expect(page).toHaveURL(/\/features\/short-lessons$/u);
+    await expect(page).toHaveURL(/\/features\/mock-exams$/u);
   });
 });
 
@@ -52,22 +52,22 @@ test.describe("Solutions and features", () => {
  * Opening the menu shows its rows, which starts their prefetch; under `instant()` nothing the server
  * renders at the click arrives, so the page must come whole from that prefetch.
  */
-async function pickShortLessons(page: Page) {
+async function pickMockExams(page: Page) {
   const trigger = page.getByRole("button", { exact: true, name: "Features" });
   await expectHydrated(trigger);
 
-  const prefetched = waitForStaticPagePrefetch(page, "/features/short-lessons");
+  const prefetched = waitForStaticPagePrefetch(page, "/features/mock-exams");
   await trigger.click();
   await prefetched;
 
   await instant(page, async () => {
     await page
       .locator("#features-menu")
-      .getByRole("link", { name: /^Short lessons/u })
+      .getByRole("link", { name: /^Mock exams/u })
       .click();
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Short lessons, a few minutes each." }),
+      page.getByRole("heading", { level: 1, name: "Mock exams timed like the real one." }),
     ).toBeVisible();
   });
 }

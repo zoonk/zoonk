@@ -76,6 +76,12 @@ Warm-up deck repair
                                            prepares the deck for its current exam or subject; a
                                            shared one is reused.
 
+Example mind maps
+  staff seed-example-maps [--apply]        Preview adding the marketing pages' example mind maps
+                                           as public map pages, one per language. --apply adds
+                                           those not there yet. Run after each deploy that
+                                           changes them.
+
 Shared clip audit
   staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>
                                            Start or rejoin an audit of shared recordings voiced before the cutoff:

@@ -1,5 +1,6 @@
 import { countEms } from "@/lib/certificates/certificate-layout";
 import { FEATURE_MARKS } from "@/lib/public/feature-marks";
+import { FEATURE_HUES } from "@/lib/public/marketing-hues";
 import {
   type FeatureSlug,
   type MarketingSlug,
@@ -8,11 +9,11 @@ import {
 } from "@/lib/public/marketing-pages";
 import { SOLUTION_MARKS } from "@/lib/public/solution-marks";
 import { getKindIcon } from "@zoonk/learn/_components/kind-tile";
-import { type LucideIcon } from "lucide-react";
+import { type LucideIcon, MessageCircleQuestionIcon } from "lucide-react";
 import { ART_SIZE, ArtTile } from "./catalog-opengraph-image";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { getOpenGraphPieces, getOpenGraphText } from "./open-graph-word-break";
-import { KIND_COLORS, SUBJECT_COLORS, TONE_COLORS } from "./paper-palette";
+import { HUE_COLORS, SUBJECT_COLORS } from "./paper-palette";
 import { ShareCardIcon } from "./share-card-icon";
 
 export type Mark = { icon: LucideIcon; text: string; tint: string };
@@ -76,12 +77,18 @@ export function getSolutionMark(slug: SolutionSlug): Mark {
 
 export function getFeatureMark(slug: FeatureSlug): Mark {
   const mark = FEATURE_MARKS[slug];
+  const colors = HUE_COLORS[FEATURE_HUES[slug]];
 
-  if (typeof mark === "string") {
-    return { icon: getKindIcon(mark), ...KIND_COLORS[mark] };
+  // A share card draws icons only, so the two faces take the icons their kinds have in the app.
+  if (mark === "buddy") {
+    return { icon: MessageCircleQuestionIcon, ...colors };
   }
 
-  return { icon: mark.icon, ...TONE_COLORS[mark.tone] };
+  if (mark === "trickster") {
+    return { icon: getKindIcon("challenge"), ...colors };
+  }
+
+  return { icon: mark, ...colors };
 }
 
 export function getMark(slug: MarketingSlug): Mark {

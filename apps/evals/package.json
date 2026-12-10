@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "commands": "tsx scripts/commands.ts",
+    "eval:audit": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/audit-models.ts",
     "eval:compare": "tsx --conditions=react-server --env-file-if-exists=.env --import ../../scripts/dev/register-core-imports.mts scripts/compare.ts",
     "eval:comparison": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/comparison.ts",
     "eval:gate-rates": "tsx scripts/gate-rates.ts",
