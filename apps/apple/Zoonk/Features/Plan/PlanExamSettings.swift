@@ -147,7 +147,7 @@ enum WrittenCadence: String, CaseIterable {
         comment: "Says the written practice cadence changed")
     case .biweekly:
       String(
-        localized: "Writing practice half as often from now on.", table: "Plan",
+        localized: "Writing practice half as often as recommended from now on.", table: "Plan",
         comment: "Says the written practice cadence changed")
     case .finalWeeks:
       String(

@@ -9,6 +9,7 @@ import {
   readGoalConnections,
 } from "../../plans/goal-connections";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { buildGoalNext } from "../../sets/_utils/load-goal-next";
 import { loadSetFacts } from "../../sets/_utils/set-facts";
@@ -36,9 +37,11 @@ type LessonFacts = { canDo: string | null; goalConnection: string | null };
 /** What a set's lessons let the learner do and, on a narrow goal, what each settles in its question. */
 async function loadLessonFacts({
   goal,
+  graph,
   stops,
 }: {
   goal: Goal;
+  graph: PlanGraph | null;
   stops: readonly GoalStop[];
 }): Promise<ReadonlyMap<string, LessonFacts>> {
   const lessonIds = stops.flatMap((stop) =>
@@ -49,21 +52,16 @@ async function loadLessonFacts({
     return new Map();
   }
 
-  const [lessons, plan] = await Promise.all([
-    prisma.lesson.findMany({
-      select: {
-        canDo: true,
-        id: true,
-        skills: { orderBy: { createdAt: "asc" }, select: { skillId: true } },
-      },
-      where: { id: { in: lessonIds } },
-    }),
-    goal.kind === "learn"
-      ? prisma.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } })
-      : null,
-  ]);
+  const lessons = await prisma.lesson.findMany({
+    select: {
+      canDo: true,
+      id: true,
+      skills: { orderBy: { createdAt: "asc" }, select: { skillId: true } },
+    },
+    where: { id: { in: lessonIds } },
+  });
 
-  const connections = plan ? readGoalConnections(plan.graph) : NO_CONNECTIONS;
+  const connections = goal.kind === "learn" && graph ? readGoalConnections(graph) : NO_CONNECTIONS;
 
   return new Map(
     lessons.map((lesson) => [
@@ -121,7 +119,7 @@ export async function loadPlanDayContext({
   const stops =
     next?.status === "set" ? [...next.set.stops, ...(next.review ? [next.review] : [])] : [];
 
-  const lessons = await loadLessonFacts({ goal, stops });
+  const lessons = await loadLessonFacts({ goal, graph: facts?.graph ?? null, stops });
 
   return {
     ...(facts?.longTask && { mocksInPlan: facts.longTask.mocksAllowed }),

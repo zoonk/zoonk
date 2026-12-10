@@ -229,7 +229,7 @@
     <string name="plan_change_easier">Easier lessons from now on.</string>
     <string name="plan_change_usual_difficulty">Lessons at the usual difficulty from now on.</string>
     <string name="plan_change_writing_weekly">Writing practice as often as recommended from now on.</string>
-    <string name="plan_change_writing_biweekly">Writing practice half as often from now on.</string>
+    <string name="plan_change_writing_biweekly">Writing practice half as often as recommended from now on.</string>
     <string name="plan_change_writing_final_weeks">Writing practice only in the final weeks from now on.</string>
     <string name="plan_change_extras_added">Exam strategy added to your plan.</string>
     <string name="plan_change_extras_removed">Exam strategy isn\'t in your plan.</string>

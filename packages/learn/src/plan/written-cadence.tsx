@@ -16,7 +16,7 @@ export function useWrittenCadenceWords() {
   const t = useExtracted();
 
   const changes: Record<WrittenCadence, string> = {
-    biweekly: t("Writing practice half as often from now on."),
+    biweekly: t("Writing practice half as often as recommended from now on."),
     finalWeeks: t("Writing practice only in the final weeks from now on."),
     weekly: t("Writing practice as often as recommended from now on."),
   };
