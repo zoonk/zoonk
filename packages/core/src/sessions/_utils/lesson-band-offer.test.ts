@@ -4,7 +4,9 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { describe, expect, it } from "vitest";
+import { mockSession } from "../../_test-utils/mock-session";
 import { writeLanguageStepEvidence } from "../../language/levels/record-language-evidence";
+import { startTestOut } from "../../learner/test-out/start-test-out";
 import { recordLessonWindowAnswer } from "./record-lesson-window";
 
 describe("language lesson placement offers", () => {
@@ -95,6 +97,14 @@ describe("language lesson placement offers", () => {
       await expect(
         prisma.learningEvent.findUnique({ where: { id: run.id } }),
       ).resolves.toMatchObject({ contentIds: { placementOffer: { ...offer, goalId: goal.id } } });
+
+      if (offer.kind === "levelTestOut") {
+        mockSession(userId);
+
+        await expect(
+          startTestOut({ goalId: goal.id, scope: { level: "B2" } }),
+        ).resolves.toMatchObject({ status: "write", write: { listening: true } });
+      }
 
       await expect(
         prisma.languageSkillLevel.findUnique({

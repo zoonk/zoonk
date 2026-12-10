@@ -2,7 +2,10 @@ import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
-import { readLevelTestSummary } from "../../../language/level-test/read-level-test-summary";
+import {
+  readLevelTestAttempts,
+  readLevelTestSummary,
+} from "../../../language/level-test/read-level-test-summary";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { getItemAudienceFilter, getPublicMaterialFilters } from "../../../library/items/item-field";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
@@ -91,7 +94,7 @@ export async function listLevelTopicIds({
 }
 
 /** The first of these levels with a topic a test-out could still skip. */
-async function availableLevelTestOut({
+export async function availableLevelTestOut({
   levels,
   ...input
 }: LevelAvailability & { levels: readonly TestOutLevel[] }): Promise<TestOutLevel | null> {
@@ -120,6 +123,38 @@ export async function nextLevelTestOut({
     levelTestOutLevelSchema.safeParse(open?.level).data ??
     availableLevelTestOut({ ...input, levels: summary.eligibleTestOutLevels })
   );
+}
+
+export async function isLevelTestOutOffered({
+  goal,
+  goalId,
+  level,
+  timeZone,
+  tx = prisma,
+  userId,
+}: LevelAvailability & { goal: Pick<Goal, "details">; level: TestOutLevel }): Promise<boolean> {
+  const { attempt } = readLevelTestAttempts(goal);
+
+  if (attempt && !attempt.result) {
+    return false;
+  }
+
+  const shownInPlan = await nextLevelTestOut({ goal, goalId, timeZone, tx, userId });
+
+  if (shownInPlan === level) {
+    return true;
+  }
+
+  const lessonOffer = await tx.learningEvent.findFirst({
+    select: { id: true },
+    where: {
+      contentIds: { equals: { goalId, kind: "levelTestOut", level }, path: ["placementOffer"] },
+      kind: "lesson",
+      userId,
+    },
+  });
+
+  return lessonOffer !== null;
 }
 
 const BANK_INCLUDE = ITEM_SET_INCLUDE;

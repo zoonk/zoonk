@@ -10,7 +10,7 @@ import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
-import { nextLevelTestOut } from "./_utils/level-topics";
+import { isLevelTestOutOffered } from "./_utils/level-topics";
 import { pickScopeQuestions } from "./_utils/scope-questions";
 import { testOutStartedEvent } from "./_utils/started-event";
 import { readQuestionRefs } from "./_utils/test-out-view";
@@ -80,15 +80,16 @@ export async function startTestOut({
         return unchanged({ status: "notFound" as const });
       }
 
-      const offered = await nextLevelTestOut({
+      const offered = await isLevelTestOutOffered({
         goal: latest,
         goalId,
+        level: scope.level,
         timeZone: getAnswerTimeZone({ goal: latest }),
         tx,
         userId,
       });
 
-      if (offered !== scope.level) {
+      if (!offered) {
         return unchanged({ status: "nothingToSkip" as const });
       }
     }
