@@ -1,7 +1,7 @@
 // The Zoonk 2.0 vertical cut (9:16).
 // Text and CTA stay inside the shared safe box: x 120–960, y 270–1250.
 __build((Z) => {
-  const { div, tl, icon } = Z;
+  const { div, tl } = Z;
   const C = Z.C;
   const B = Z.BAR;
   const PX = 540;
@@ -38,30 +38,38 @@ __build((Z) => {
       tOut,
     );
   const brandHtml = `<span style="width:54px;height:54px;color:var(--ink);display:block">${K.LOGO}</span><span style="font-weight:640;font-size:40px;letter-spacing:-0.035em">Zoonk <span style="color:var(--muted-fg);font-weight:500">2.0</span></span>`;
+  // The hook: the brand over the real goal screen, framed on its question and box, as the loop's first and last frame.
+  const HOOK_TOP = 420;
+  const HOOK_ZOOM = 2.3;
+  const hook = (L) => {
+    const brand = div("abs row", L, brandHtml);
+    brand.style.cssText += ";left:0;right:0;top:300px;justify-content:center;gap:16px";
+    const p = K.phone(L, { x: PX, y: HOOK_TOP + 434 });
+    gsap.set(p.phone, { scale: HOOK_ZOOM, transformOrigin: "50% 0%" });
+    return { brand, p };
+  };
 
-  // 1. Hook: brand + goal box typing
+  // 1. Hook: the goal typed into the real goal screen, then "Build my plan" under it
   let [t0, t1] = seg(2);
   let L = K.scene(t0, t1, { fadeIn: 0, fadeOut: 0 });
-  const brand = div("abs row", L, brandHtml);
-  brand.style.cssText += ";left:0;right:0;top:300px;justify-content:center;gap:16px";
-  const q = div("abs hero", L, C.whatAchieve);
-  q.style.cssText += ";left:0;right:0;top:410px;font-size:76px";
-  K.fit(q, 840);
-  const boxCss =
-    "left:120px;width:840px;top:640px;border:3px solid var(--ink);box-shadow:0 0 0 7px oklch(0 0 0 / 8%), 0 40px 80px -30px rgb(0 0 0/18%);border-radius:40px;padding:36px 40px 30px;background:#fff";
-  const boxHtml = (
-    inner,
-  ) => `<div style="font-size:56px;letter-spacing:-0.03em;line-height:1.2"><b style="font-weight:560">${C.iWantTo}</b> ${inner}</div>
-    <div class="row" style="justify-content:space-between;margin-top:30px"><span style="color:var(--muted-fg)">${icon("paperclip", 38, 1.8)}</span><div class="btn gbtn" style="height:80px;padding:0 36px;font-size:31px;border-radius:22px">${C.build}</div></div>`;
-  const box = div("abs", L, boxHtml(`<span class="gt" style="font-weight:420"></span>`));
-  box.style.cssText = boxCss;
-  const end = Z.type(box.querySelector(".gt"), C.vGoal, 0.35, {
-    cps: 16,
-    seed: 5,
-    caretUntil: 4.2,
-  });
-  Z.tap(box.querySelector(".gbtn"), end + 0.45);
-  tl.to([box, q, brand], { y: -60, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, t1 - 0.45);
+  const h1 = hook(L);
+  const typingFrames = MANIFESTS[Z.lang]["typing-exam"];
+  const typed = typingFrames.at(-1).chars;
+  const typeAt = t0 + 0.35;
+  const perChar = 1 / 16;
+  const frames = typingFrames.length;
+  const typing = K.seq(h1.p.screen, "typing-exam", typeAt, typeAt + frames * 2 * perChar);
+  gsap.set(typing, { autoAlpha: 1 });
+  for (let i = 1; i <= typed; i++) Z.sfx("key", typeAt + i * perChar);
+  const typedEnd = typeAt + typed * perChar;
+  // "Build my plan" is pinned at the bottom of the screen, so the camera pulls back to it before the tap.
+  tl.to(h1.p.phone, { scale: 1.6, duration: 0.7, ease: "swing" }, typedEnd + 0.25);
+  K.tapAt(h1.p.screen, 195, 756, typedEnd + 1.2);
+  tl.to(
+    [h1.brand, h1.p.phone],
+    { y: "-=60", autoAlpha: 0, duration: 0.45, ease: "power2.in" },
+    t1 - 0.45,
+  );
 
   // 2. The whole path
   [t0, t1] = seg(2);
@@ -180,13 +188,7 @@ __build((Z) => {
   back.style.background = "var(--ground)";
   gsap.set(back, { autoAlpha: 0 });
   tl.set(back, { autoAlpha: 1 }, t1 - 0.5);
-  const b2 = div("abs", back, boxHtml(`<span class="caret"></span>`));
-  b2.style.cssText = boxCss;
-  const q2 = div("abs hero", back, C.whatAchieve);
-  q2.style.cssText = q.style.cssText;
-  const br2 = div("abs row", back, brandHtml);
-  br2.style.cssText = brand.style.cssText;
+  const h2 = hook(back);
+  gsap.set(K.seq(h2.p.screen, "typing-exam", 0, 0, { to: 1 }), { autoAlpha: 1 });
   Z.end(t1);
-
-  K.typeSfx();
 });

@@ -54,6 +54,7 @@ export const story = {
       diagnosticOptions: ["A line chart", "A pie chart", "A table of totals"],
     },
     exam: {
+      goalText: "pass the SAT in March",
       title: "SAT in March",
       name: "SAT",
       badge: "S",
@@ -181,6 +182,7 @@ export const story = {
       diagnosticOptions: ["Um gráfico de linhas", "Um gráfico de pizza", "Uma tabela de totais"],
     },
     exam: {
+      goalText: "passar no Enem em novembro",
       title: "Enem 2027",
       name: "Enem",
       badge: "E",

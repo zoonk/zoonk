@@ -83,7 +83,7 @@ __build((Z) => {
     box.style.cssText =
       "left:240px;width:1440px;top:385px;min-height:240px;border:3px solid var(--ink);box-shadow:0 0 0 7px oklch(0 0 0 / 8%), 0 40px 80px -30px rgb(0 0 0/18%);border-radius:40px;padding:38px 46px;background:#fff";
     box.innerHTML = `<div style="display:flex;gap:22px;font-size:66px;letter-spacing:-0.03em;line-height:1.2"><b style="font-weight:560;white-space:nowrap">${C.iWantTo}</b><span class="gt" style="font-weight:420"></span></div>
-      <div class="row" style="justify-content:space-between;margin-top:26px"><span style="color:var(--muted-fg)">${icon("paperclip", 36, 1.8)}</span><div class="btn" style="height:72px;padding:0 34px;font-size:28px;border-radius:20px">${C.build}</div></div>`;
+      <div class="row" style="margin-top:26px"><span style="color:var(--muted-fg)">${icon("paperclip", 36, 1.8)}</span></div>`;
     const el = box.querySelector(".gt");
     const r = Z.rand(11);
     const plan = [

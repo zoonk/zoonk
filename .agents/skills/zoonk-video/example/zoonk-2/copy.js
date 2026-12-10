@@ -12,7 +12,6 @@ window.COPY = {
       "Become a data analyst.",
     ],
     iWantTo: "I want to",
-    build: "Build my plan",
     questions: ["Where do I start?", "What do I study today?", "What if I miss a day?"],
     tagline: "A plan for your goal.",
     areas: ["Tests and exams", "Languages", "New career", "Any subject"],
@@ -27,8 +26,6 @@ window.COPY = {
     vZu: "Stuck? Ask Zu.",
     vEnergy: ["Take a break.", "Nothing resets."],
     vAny: ["Any goal.", "Exams, languages, a new career."],
-    vGoal: "pass the SAT in March",
-    whatAchieve: "What do you<br>want to achieve?",
     thumbTitle: "A plan<br>for your goal.",
   },
   pt: {
@@ -43,7 +40,6 @@ window.COPY = {
       "Virar analista de dados.",
     ],
     iWantTo: "Quero",
-    build: "Criar meu plano",
     questions: ["Por onde eu começo?", "O que eu estudo hoje?", "E se eu perder um dia?"],
     tagline: "Um plano para o seu objetivo.",
     areas: ["Provas e concursos", "Idiomas", "Nova carreira", "Qualquer assunto"],
@@ -57,8 +53,6 @@ window.COPY = {
     vZu: "Travou? Pergunte<br>para o Zu.",
     vEnergy: ["Tire uma folga.", "Nada zera."],
     vAny: ["Qualquer objetivo.", "Provas, idiomas, nova carreira."],
-    vGoal: "passar no Enem em novembro",
-    whatAchieve: "O que você quer<br>alcançar?",
     thumbTitle: "Um plano para<br>o seu objetivo.",
   },
 };
