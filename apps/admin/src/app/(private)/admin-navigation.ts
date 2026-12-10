@@ -124,3 +124,9 @@ export const adminPages: AdminNavItem[] = [
   MISSING_AUDIO_PAGE,
   CLI_LOGINS_PAGE,
 ];
+
+/** A record or a tile wears its page's icon, the one the sidebar and the palette show for it. */
+export function pageIcon(href: string): LucideIcon {
+  const path = href.split("?")[0];
+  return adminPages.find((page) => page.url === path)?.icon ?? CpuIcon;
+}
