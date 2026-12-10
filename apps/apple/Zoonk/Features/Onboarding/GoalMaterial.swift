@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -60,7 +61,7 @@ extension GoalMaterialButton {
 }
 
 /// Its muted ink overrides the borderless style's disabled look, so it fades as ghost buttons do.
-private struct Paperclip: View {
+struct Paperclip: View {
   @Environment(\.isEnabled) private var isEnabled
 
   var body: some View {
@@ -173,7 +174,7 @@ struct GoalMaterialChips: View {
 /// nothing to read on them, in one line as main's. After the choices of what to do with it, not
 /// under the chips: a read ends while the learner is choosing, and the line would push the choice
 /// under their finger.
-private struct MaterialUnreadSection: View {
+struct MaterialUnreadSection: View {
   let material: [AttachedSource]
 
   var body: some View {
@@ -537,7 +538,7 @@ struct MaterialDraft {
   }
 }
 
-/// The ways to add a source: a file, pasted text or a link.
+/// The ways to add a source: a photo, a file, pasted text or a link.
 struct MaterialAttachMenu<Label: View>: View {
   /// A goal's material is read in its language and kept with it; onboarding's has no goal yet.
   var goal: (id: String, language: String)?
@@ -552,6 +553,9 @@ struct MaterialAttachMenu<Label: View>: View {
 
   @Environment(OnboardingStore.self) private var onboarding
   @State private var isImporting = false
+  @State private var isTakingPhoto = false
+  @State private var isPickingPhoto = false
+  @State private var pickedPhoto: PhotosPickerItem?
 
   var body: some View {
     Menu {
@@ -574,9 +578,50 @@ struct MaterialAttachMenu<Label: View>: View {
         $draft.add({ try await attach(file) }, save: save, then: onAttached)
       }
     }
+    .photosPicker(isPresented: $isPickingPhoto, selection: $pickedPhoto, matching: .images)
+    .onChange(of: pickedPhoto) { _, picked in
+      guard let picked else {
+        return
+      }
+
+      pickedPhoto = nil
+      addPhoto { try await picked.loadTransferable(type: PickedPhoto.self) }
+    }
+    .fullScreenCover(isPresented: $isTakingPhoto) {
+      PhotoCamera { image in
+        addPhoto { PickedPhoto(image: image) }
+      }
+      .ignoresSafeArea()
+    }
   }
 
   @ViewBuilder private var ways: some View {
+    if PhotoCamera.isAvailable {
+      Button {
+        isTakingPhoto = true
+      } label: {
+        SwiftUI.Label {
+          Text(
+            "Take Photo", tableName: "Onboarding",
+            comment: "In the paperclip's menu: takes a photo of notes or a page to add as material")
+        } icon: {
+          Image(systemName: "camera")
+        }
+      }
+    }
+
+    Button {
+      isPickingPhoto = true
+    } label: {
+      SwiftUI.Label {
+        Text(
+          "Photo Library", tableName: "Onboarding",
+          comment: "In the paperclip's menu: picks a photo of notes or a page to add as material")
+      } icon: {
+        Image(systemName: "photo.on.rectangle")
+      }
+    }
+
     Button {
       isImporting = true
     } label: {
@@ -608,6 +653,24 @@ struct MaterialAttachMenu<Label: View>: View {
         Image(systemName: "link")
       }
     }
+  }
+
+  /// Shrunk on the device, then added as a file is.
+  private func addPhoto(_ load: @escaping () async throws -> PickedPhoto?) {
+    $draft.add(
+      { [onboarding, goal] in
+        guard let picked = try await load() else {
+          throw CocoaError(.fileReadUnknown)
+        }
+
+        let image = picked.image
+        let name = picked.name
+        let file = try await Task.detached {
+          try PhotoMaterial.prepare(image, named: name)
+        }.value
+
+        return try await onboarding.attachFile(file, goal: goal)
+      }, save: save, then: onAttached)
   }
 
   private func attach(_ file: URL) async throws -> AttachedSource {
@@ -713,6 +776,12 @@ extension MaterialDraft {
       LocalizedStringResource(
         "Create an account to add your own material.", table: "Onboarding",
         comment: "Only accounts add material")
+    case .guestMaterialBound:
+      LocalizedStringResource(
+        "Without an account, we read one page or a short text. Create a free account to add this file.",
+        table: "Onboarding",
+        comment:
+          "A guest added a file longer than one page or a short text; nothing they typed is lost")
     case .unreadable(let title):
       .unreadableMaterial(title: title)
     case .alreadyRead:

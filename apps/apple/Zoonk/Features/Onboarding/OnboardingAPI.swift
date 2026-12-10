@@ -30,6 +30,9 @@ enum OnboardingError: Error, Equatable, Sendable {
   case goalLimit(OnboardingLimit)
   /// A guest once the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`).
   case signUpRequired
+  /// A guest's file past what they can add without an account, one page or a short text
+  /// (`SIGN_UP_REQUIRED` with `details.bound`). It's refused whole, never cut.
+  case guestMaterialBound
   /// Too many new goals at once (`SLOW_DOWN`).
   case slowDown
   case unsupported
@@ -841,7 +844,7 @@ struct OnboardingAPI: Sendable {
   static func error(_ payload: Components.Schemas._Error) -> OnboardingError {
     switch payload.error.code {
     case "SIGN_UP_REQUIRED":
-      return .signUpRequired
+      return hasBound(payload.error.details) ? .guestMaterialBound : .signUpRequired
     case "SLOW_DOWN":
       return .slowDown
     case "USAGE_LIMIT_REACHED":
@@ -856,6 +859,11 @@ struct OnboardingAPI: Sendable {
     default:
       return .failed(.unavailable)
     }
+  }
+
+  private static func hasBound(_ details: OpenAPIValueContainer?) -> Bool {
+    let details = details?.value as? [String: (any Sendable)?]
+    return (details?["bound"] ?? nil) != nil
   }
 
   private static func sourceIDs(from details: OpenAPIValueContainer?) -> [String]? {
