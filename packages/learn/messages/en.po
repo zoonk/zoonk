@@ -1529,9 +1529,9 @@ msgstr "Couldn't load more conversations. Try again."
 
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/mistakes/mistakes-notebook.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "aWpBzj"
 msgid "Show more"
 msgstr "Show more"
@@ -2888,40 +2888,32 @@ msgctxt "IYHV78"
 msgid "Challenge wins"
 msgstr "Challenge wins"
 
-#: src/completed-lessons/completed-lessons-row.tsx
-#: src/completed-lessons/completed-lessons-screen.tsx
-#: src/journey/plan-sections.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
-msgctxt "odE1Ih"
-msgid "Completed lessons"
-msgstr "Completed lessons"
-
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
 msgid "Subjects"
 msgstr "Subjects"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "TwcPrx"
 msgid "Modules"
 msgstr "Modules"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/plan/shared-plan-path.tsx
 msgctxt "P7djTu"
 msgid "Phases"
 msgstr "Phases"
 
-#. [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson.
-#: src/completed-lessons/completed-lessons-screen.tsx
+#. [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson.
+#: src/completed-lessons/completed-lessons-view.tsx
 msgctxt "completedLessonsAll"
 msgid "All"
 msgstr "All"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Lessons you finish show up here, so you can do them again anytime."
@@ -3178,12 +3170,6 @@ msgid "Practice"
 msgstr "Practice"
 
 #: src/conversation/tutor-plan-change.tsx
-#: src/plan/plan-rebuild-notice.tsx
-msgctxt "pTY-Gt"
-msgid "Getting your new plan ready"
-msgstr "Getting your new plan ready"
-
-#: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
 msgctxt "PxpLj-"
 msgid "Your plan stays as it was."
@@ -3196,11 +3182,6 @@ msgstr "Your plan stays as it was."
 msgctxt "nzNqsl"
 msgid "Undone. Your plan is back as it was."
 msgstr "Undone. Your plan is back as it was."
-
-#: src/conversation/tutor-plan-change.tsx
-msgctxt "KoauMa"
-msgid "This suggestion no longer applies."
-msgstr "This suggestion no longer applies."
 
 #: src/conversation/tutor-plan-change.tsx
 msgctxt "k6RpkN"
@@ -5032,11 +5013,11 @@ msgid "More"
 msgstr "More"
 
 #: src/journey/plan-sections.tsx
-#: src/saved-lessons/saved-lessons-row.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
-msgctxt "BwmLVN"
-msgid "Saved lessons"
-msgstr "Saved lessons"
+#: src/lessons/lessons-row.tsx
+#: src/lessons/lessons-screen.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Your lessons"
 
 #. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
@@ -6983,6 +6964,18 @@ msgctxt "PvuXWm"
 msgid "I can already read it"
 msgstr "I can already read it"
 
+#. [lessons-tab] A tab's name on Your lessons: the lessons the learner finished.
+#: src/lessons/lessons-screen.tsx
+msgctxt "lessonsCompletedTab"
+msgid "Completed"
+msgstr "Completed"
+
+#. [lessons-tab] A tab's name on Your lessons: the lessons the learner saved.
+#: src/lessons/lessons-screen.tsx
+msgctxt "lessonsSavedTab"
+msgid "Saved"
+msgstr "Saved"
+
 #: src/listening/listening-player.tsx
 msgctxt "jKT4no"
 msgid "Listen again as often as you like."
@@ -7332,7 +7325,7 @@ msgstr "Remove {title} from saved maps"
 
 #. [unsave] Remove a mind map or lesson from the learner’s saved items.
 #: src/mind-maps/mind-map-index-rows.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
 msgstr "Remove"
@@ -7408,7 +7401,7 @@ msgid "Saved maps"
 msgstr "Saved maps"
 
 #: src/mind-maps/mind-maps-screen.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "g41uEF"
 msgid "No longer available"
 msgstr "No longer available"
@@ -10121,30 +10114,6 @@ msgctxt "wZi8IG"
 msgid "{count, plural, one {−# lesson} other {−# lessons}}"
 msgstr "{count, plural, one {−# lesson} other {−# lessons}}"
 
-#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "wEr1sG"
-msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-
-#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "lHx69x"
-msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-
-#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "iuXLr1"
-msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-
-#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "Jo3L0d"
-msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
-
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-audience-text.ts
 msgctxt "ftO1OT"
@@ -10418,6 +10387,11 @@ msgid "Keep studying this one until then."
 msgstr "Keep studying this one until then."
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "pTY-Gt"
+msgid "Getting your new plan ready"
+msgstr "Getting your new plan ready"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
 msgid "Your new plan is ready."
 msgstr "Your new plan is ready."
@@ -10585,12 +10559,6 @@ msgstr "{count, plural, one {# prerequisite} other {# prerequisites}} · first l
 msgctxt "vTRlTp"
 msgid "Set your exam date to around {date}?"
 msgstr "Set your exam date to around {date}?"
-
-#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
-#: src/plan/use-change-sentence.ts
-msgctxt "8CYih_"
-msgid "You skipped most of your calls lately."
-msgstr "You skipped most of your calls lately."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "r84WhO"
@@ -11739,16 +11707,21 @@ msgid "Saved"
 msgstr "Saved"
 
 #. What screen readers say for Remove, naming the lesson.
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "mezuKn"
 msgid "Remove {title} from saved lessons"
 msgstr "Remove {title} from saved lessons"
 
-#. Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
-#: src/saved-lessons/saved-lessons-screen.tsx
+#. On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed.
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "feDKq9"
 msgid "Tap the bookmark in any lesson."
 msgstr "Tap the bookmark in any lesson."
+
+#: src/saved-lessons/saved-lessons-view.tsx
+msgctxt "BwmLVN"
+msgid "Saved lessons"
+msgstr "Saved lessons"
 
 #. Taking the lesson out of the saved lessons didn't work, so it's still saved.
 #: src/saved-lessons/use-lesson-saves.ts
