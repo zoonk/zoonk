@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { normalizeString } from "@zoonk/utils/string";
 import { expect, test } from "./fixtures";
@@ -76,7 +77,7 @@ test.describe("Mind map maker", () => {
 
     // E2E has no model, so reading the request stays in progress, as it does while a model reads.
     await expect(page.getByRole("heading", { name: words })).toBeVisible();
-    await expect(page.getByRole("status").filter({ hasText: "Reading" })).toBeAttached();
+    await expect(page.getByRole("status").filter({ hasText: "Understanding" })).toBeAttached();
 
     const id = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
@@ -103,7 +104,7 @@ test.describe("Mind map maker", () => {
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(page.getByRole("link", { name: "Download as PNG" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
-    await expect(page.getByRole("status").filter({ hasText: "Reading" })).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Understanding" })).toHaveCount(0);
   });
 
   test("a guest's file past their uploads asks for an account, never to try again", async ({
@@ -116,13 +117,14 @@ test.describe("Mind map maker", () => {
 
     await page.goto("/features/mind-maps");
 
-    await page
-      .getByLabel("Add a file or a photo")
-      .setInputFiles({
-        buffer: Buffer.from("%PDF-1.4"),
-        mimeType: "application/pdf",
-        name: "notes.pdf",
-      });
+    const paperclip = page.getByLabel("Add a file or a photo");
+    await expectHydrated(paperclip);
+
+    await paperclip.setInputFiles({
+      buffer: Buffer.from("%PDF-1.4"),
+      mimeType: "application/pdf",
+      name: "notes.pdf",
+    });
 
     await expect(page.getByText("That's all you can try without an account")).toBeVisible();
     await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
