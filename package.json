@@ -56,6 +56,7 @@
     "perf:traces": "node scripts/perf/check-traced-files.mts",
     "pr:capture": "node scripts/pr/capture.mts",
     "pr:media": "node scripts/pr/media-cli.mts",
+    "pr:prove": "node scripts/pr/prove.mts",
     "pr:status": "node scripts/pr/status.mts",
     "sounds": "node scripts/sounds/render.mts",
     "start": "node scripts/dev/start.mts --production",
