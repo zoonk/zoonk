@@ -137,6 +137,10 @@ export function SceneBlock({
 export const HERO_STAGE_CLASS =
   "h-[clamp(14rem,calc(100svh-30rem),25rem)] sm:h-[28rem] lg:h-[34rem] xl:h-[36rem]";
 
+/** A hero with chips under its stage gives a phone's first screen the chips' row back. */
+export const HERO_SWITCH_STAGE_CLASS =
+  "h-[clamp(12rem,calc(100svh-36rem),25rem)] sm:h-[28rem] lg:h-[34rem] xl:h-[36rem]";
+
 /** A real screen on a stage: which capture, and what it shows for a screen reader. */
 export type StageScreen = { alt: string; screen: string };
 

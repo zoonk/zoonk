@@ -3,7 +3,7 @@ import { getExtracted } from "next-intl/server";
 import { ExampleSwitch } from "../example-chips";
 import { getSolutionNames } from "../marketing-names";
 import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
-import { HERO_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
+import { HERO_SWITCH_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
 import { getFreeQuestion } from "./shared-questions";
 
 const EXAMPLES = [
@@ -42,7 +42,7 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
         caption: names[example.slug].name,
       }}
       slug="study-plan"
-      stageClassName={HERO_STAGE_CLASS}
+      stageClassName={HERO_SWITCH_STAGE_CLASS}
     />
   ));
 

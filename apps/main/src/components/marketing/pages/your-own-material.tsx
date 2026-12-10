@@ -1,7 +1,7 @@
 import { getExtracted } from "next-intl/server";
 import { ExampleSwitch } from "../example-chips";
 import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
-import { HERO_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
+import { HERO_SWITCH_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
 import { getSampleFiles } from "./sample-files";
 import { getFreeQuestion } from "./shared-questions";
 
@@ -77,7 +77,7 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
               caption: file.label,
             }}
             slug="your-own-material"
-            stageClassName={HERO_STAGE_CLASS}
+            stageClassName={HERO_SWITCH_STAGE_CLASS}
           />
         ))}
       />

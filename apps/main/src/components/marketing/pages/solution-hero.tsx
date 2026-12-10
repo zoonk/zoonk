@@ -5,7 +5,7 @@ import { getExtracted } from "next-intl/server";
 import { ExampleSwitch } from "../example-chips";
 import { getFeatureNames } from "../marketing-names";
 import { GOAL_FORM_ID } from "../marketing-page";
-import { HERO_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
+import { HERO_SWITCH_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
 
 const PLAN_SCREENS: Readonly<
   Record<MorePlansSolution, readonly [DemoScreen, DemoScreen, DemoScreen]>
@@ -77,7 +77,7 @@ export async function SolutionHero({ slug }: { slug: MorePlansSolution }) {
             caption: studyPlan,
           }}
           slug={slug}
-          stageClassName={HERO_STAGE_CLASS}
+          stageClassName={HERO_SWITCH_STAGE_CLASS}
         />
       ))}
     />

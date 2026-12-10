@@ -6,7 +6,7 @@ import { getExtracted } from "next-intl/server";
 import { TryDemo } from "../demo-action";
 import { ExampleSwitch } from "../example-chips";
 import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
-import { HERO_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
+import { HERO_SWITCH_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
 import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
 
 /** A question to try, the mock result and a mistake coming back: one learner's exam through all three. */
@@ -136,7 +136,7 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
         caption: exam.label,
       }}
       slug="exam-prep"
-      stageClassName={HERO_STAGE_CLASS}
+      stageClassName={HERO_SWITCH_STAGE_CLASS}
     />
   ));
 
