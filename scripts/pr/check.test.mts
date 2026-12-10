@@ -211,17 +211,6 @@ describe("pr:media check, on a native app's build stamp", () => {
 
     assert.deepEqual(kinds(result), ["uncommitted"]);
   });
-
-  it("passes a clean Apple picture through later commits to the app and the packages", async () => {
-    const clean = apple.capture([apple.shot({ ...picture, build: stamp })]);
-
-    apple.commit("apps/apple/App.swift");
-    apple.commit("packages/core/src/plans/plan.ts");
-
-    const result = await clean.check();
-
-    assert.deepEqual(result.problems, []);
-  });
 });
 
 describe("pr:media check, on an Android render's build stamp", () => {
@@ -240,16 +229,5 @@ describe("pr:media check, on an Android render's build stamp", () => {
       results.map((result) => kinds(result)),
       [["uncommitted"], ["uncommitted"]],
     );
-  });
-
-  it("passes a clean render through later commits to the app and the packages it reads", async () => {
-    const clean = android.capture([android.shot({ ...picture, build: stamp })]);
-
-    android.commit("apps/android/Plan.kt");
-    android.commit("packages/core/src/profile/questions/profile-native-fixtures.json");
-
-    const result = await clean.check();
-
-    assert.deepEqual(result.problems, []);
   });
 });

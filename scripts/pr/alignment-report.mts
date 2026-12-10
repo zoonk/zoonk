@@ -5,7 +5,6 @@ import { type Problem } from "./report.mts";
 
 export type JudgedAlignment = AlignmentReport & { refused?: string };
 
-/** A folder's captures, judged by the one evaluator whatever wrote them. */
 function judge(report: AlignmentReport): JudgedAlignment {
   if (!report.captures?.length) {
     return report;
