@@ -18,7 +18,11 @@ val AppRoute.screen: String
 
             AppRoute.MockChooser, is AppRoute.Mock -> "mock"
 
-            is AppRoute.MindMaps, is AppRoute.MindMap, is AppRoute.MindMapStudy -> "mind-maps"
+            is AppRoute.MindMaps, is AppRoute.MindMap, is AppRoute.MindMapStudy, is AppRoute.OwnMindMap -> "mind-maps"
+
+            is AppRoute.PublicMindMap -> "map"
+
+            is AppRoute.SharedMindMap -> "m"
 
             AppRoute.Mistakes, is AppRoute.MistakePractice -> "mistakes"
 

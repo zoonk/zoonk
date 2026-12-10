@@ -399,17 +399,17 @@ fun AttachedChips(
             items.forEach { item ->
                 val status =
                     when {
-                        item.id in gone -> ChipStatus.Gone
-                        item.readStatus == SourceReadStatus.UNREADABLE -> ChipStatus.Unreadable
-                        item.readStatus == SourceReadStatus.READING -> ChipStatus.Reading
-                        else -> ChipStatus.Read
+                        item.id in gone -> ToolChipStatus.Gone
+                        item.readStatus == SourceReadStatus.UNREADABLE -> ToolChipStatus.Unreadable
+                        item.readStatus == SourceReadStatus.READING -> ToolChipStatus.Reading
+                        else -> ToolChipStatus.Read
                     }
                 AttachedChip(item, status, onRemove)
             }
             overBound.forEach { refused ->
                 AttachedChip(
                     AttachedSource(refused.id, refused.title),
-                    ChipStatus.OverBound,
+                    ToolChipStatus.OverBound,
                     onRemove,
                     reason = overBoundReason(refused.bound),
                 )
@@ -469,7 +469,7 @@ private fun MaterialNote(text: String) {
 @Composable
 private fun materialTitle(item: AttachedSource) = item.title.ifBlank { stringResource(R.string.onboarding_your_text) }
 
-private enum class ChipStatus { Read, Reading, Unreadable, Gone, OverBound }
+private enum class ToolChipStatus { Read, Reading, Unreadable, Gone, OverBound }
 
 /** What a guest's refused material is past, in a few words on its chip. */
 @Composable
@@ -485,18 +485,18 @@ private fun overBoundReason(bound: String): String =
 @Composable
 private fun AttachedChip(
     item: AttachedSource,
-    status: ChipStatus,
+    status: ToolChipStatus,
     onRemove: (String) -> Unit,
     reason: String? = null,
 ) {
     val title = materialTitle(item)
-    val unreadable = status != ChipStatus.Read && status != ChipStatus.Reading
+    val unreadable = status != ToolChipStatus.Read && status != ToolChipStatus.Reading
     val state =
         when (status) {
-            ChipStatus.Read, ChipStatus.OverBound -> null
-            ChipStatus.Reading -> stringResource(R.string.onboarding_material_reading_state)
-            ChipStatus.Unreadable -> stringResource(R.string.onboarding_material_unreadable_state)
-            ChipStatus.Gone -> stringResource(R.string.onboarding_material_gone_state)
+            ToolChipStatus.Read, ToolChipStatus.OverBound -> null
+            ToolChipStatus.Reading -> stringResource(R.string.onboarding_material_reading_state)
+            ToolChipStatus.Unreadable -> stringResource(R.string.onboarding_material_unreadable_state)
+            ToolChipStatus.Gone -> stringResource(R.string.onboarding_material_gone_state)
         }
     val colors = MaterialTheme.colorScheme
     // Main's icons are sized in rem, so they grow with the text; sp converts as the text does, nonlinear scaling included.
@@ -511,7 +511,7 @@ private fun AttachedChip(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (status == ChipStatus.Reading) {
+            if (status == ToolChipStatus.Reading) {
                 // Drawn inside the icon's box, as main's spinner replaces its icon.
                 Box(Modifier.size(icon), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(Modifier.size(icon - 2.dp), color = LocalContentColor.current, strokeWidth = 2.dp)
