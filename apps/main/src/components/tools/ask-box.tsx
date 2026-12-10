@@ -7,7 +7,6 @@ import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getPastedTitle } from "@zoonk/learn/onboarding/entry/pasted-material";
-import { useGoalLimitText } from "@zoonk/learn/onboarding/goal-errors";
 import {
   type CreateGoalsOutcome,
   type GoalLimit,
@@ -15,7 +14,7 @@ import {
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
-import { cn } from "@zoonk/ui/lib/utils";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -25,12 +24,15 @@ type Refusal = Exclude<CreateGoalsOutcome, { status: "created" }>;
 
 const LINK_CLASS = "text-foreground font-medium underline underline-offset-4";
 
+const limitWords = createOnDemand(() => import("./ask-limit-words"));
+
 function LimitLine({ limit }: { limit: GoalLimit }) {
   const t = useExtracted("askBox");
   const signUp = useSignUpHref();
-  const said = useGoalLimitText(limit);
+  const needsAccount = needsAccountFor(limit.reason);
+  const LimitWords = limitWords.useModule({ enabled: !needsAccount })?.AskLimitWords;
 
-  if (needsAccountFor(limit.reason)) {
+  if (needsAccount) {
     return (
       <p className="text-muted-foreground text-sm" role="alert">
         <a className={LINK_CLASS} href={signUp}>
@@ -45,9 +47,13 @@ function LimitLine({ limit }: { limit: GoalLimit }) {
     );
   }
 
+  if (!LimitWords) {
+    return null;
+  }
+
   return (
-    <p className={cn("text-muted-foreground text-sm", said.hidden && "invisible")} role="alert">
-      {said.text}
+    <p className="text-muted-foreground text-sm" role="alert">
+      <LimitWords limit={limit} />
       {limit.reason === "monthlyExplanations" && (
         <>
           {" "}
