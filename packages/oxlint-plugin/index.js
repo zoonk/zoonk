@@ -3,6 +3,7 @@ import buddyInAsk from "./rules/buddy-in-ask.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
 import motionReducedForm from "./rules/motion-reduced-form.js";
+import noAppDatabase from "./rules/no-app-database.js";
 import noBareHookWait from "./rules/no-bare-hook-wait.js";
 import noCurrentPromptVersion from "./rules/no-current-prompt-version.js";
 import noCustomRetry from "./rules/no-custom-retry.js";
@@ -40,6 +41,7 @@ export default eslintCompatPlugin({
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
     "motion-reduced-form": motionReducedForm,
+    "no-app-database": noAppDatabase,
     "no-bare-hook-wait": noBareHookWait,
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
