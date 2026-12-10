@@ -1,11 +1,29 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
+import { ALPHABET_IDENTITY_PREFIX } from "../alphabet/alphabet-identity";
 import { listStoredLanguageReviewScreens } from "./language-review-screens";
 
 export type StoredLanguageLesson = NonNullable<
   Awaited<ReturnType<typeof findPublishedLanguageLesson>>
 >;
+
+/** Why a published language lesson can't take a drafted screen, or null when it can. */
+export function findLanguageLessonSkip(lesson: StoredLanguageLesson | null): string | null {
+  if (!lesson?.targetLanguage) {
+    return "Not a language lesson.";
+  }
+
+  if (lesson.identityKey.startsWith(ALPHABET_IDENTITY_PREFIX)) {
+    return "An alphabet lesson.";
+  }
+
+  if (lesson.contentStatus !== "completed" || lesson.steps.length === 0) {
+    return "Not written yet.";
+  }
+
+  return null;
+}
 
 export async function findPublishedLanguageLesson(lessonId: string) {
   return prisma.lesson.findUnique({

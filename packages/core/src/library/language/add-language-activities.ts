@@ -19,26 +19,20 @@ import {
 } from "./_utils/place-language-activities";
 import {
   type StoredLanguageLesson,
+  findLanguageLessonSkip,
   findPublishedLanguageLesson,
   toPublishedLanguageReviewScreens,
 } from "./_utils/published-language-lesson";
-import { ALPHABET_IDENTITY_PREFIX } from "./alphabet/alphabet-identity";
 
 type Analytics = Parameters<typeof generateLanguageLessonActivities>[0]["analytics"];
 
 type StoredStep = StoredLanguageLesson["steps"][number];
 
 function findSkipReason(lesson: StoredLanguageLesson | null): string | null {
-  if (!lesson?.targetLanguage) {
-    return "Not a language lesson.";
-  }
+  const skip = findLanguageLessonSkip(lesson);
 
-  if (lesson.identityKey.startsWith(ALPHABET_IDENTITY_PREFIX)) {
-    return "An alphabet lesson.";
-  }
-
-  if (lesson.contentStatus !== "completed" || lesson.steps.length === 0) {
-    return "Not written yet.";
+  if (skip || !lesson) {
+    return skip;
   }
 
   if (lesson.steps.some((step) => step.kind === "activity" && !readActivityTemplate(step))) {

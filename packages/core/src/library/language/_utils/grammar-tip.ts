@@ -10,7 +10,8 @@ export const MAX_TIP_STEPS = 3;
 
 const LETTER = /[\p{L}\p{M}\p{N}]/u;
 
-function isSameText(text: string, other: string): boolean {
+/** A text and its translation that read the same, so the translation adds nothing. */
+export function isSameText(text: string, other: string): boolean {
   return normalizeDistractorKey(text) === normalizeDistractorKey(other);
 }
 

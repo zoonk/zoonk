@@ -15,10 +15,10 @@ import { readLanguageLessonInputs } from "./_utils/language-lesson-inputs";
 import { languageTipScriptProblem } from "./_utils/lesson-script";
 import {
   type StoredLanguageLesson,
+  findLanguageLessonSkip,
   findPublishedLanguageLesson,
   toPublishedLanguageReviewScreens,
 } from "./_utils/published-language-lesson";
-import { ALPHABET_IDENTITY_PREFIX } from "./alphabet/alphabet-identity";
 
 type Analytics = Parameters<typeof generateLanguageLessonTip>[0]["analytics"];
 type TipContent = { text: string; tip: GrammarTip; title: string };
@@ -33,23 +33,11 @@ const REASON =
   "Breaks the grammar tip into steps with examples so learners can read and use the rule as they practice.";
 
 function findSkipReason(lesson: StoredLanguageLesson | null): string | null {
-  if (!lesson || lesson.ownerId || lesson.visibility === "private") {
+  if (lesson && (lesson.ownerId || lesson.visibility === "private")) {
     return "Not a Library lesson.";
   }
 
-  if (!lesson.targetLanguage) {
-    return "Not a language lesson.";
-  }
-
-  if (lesson.identityKey.startsWith(ALPHABET_IDENTITY_PREFIX)) {
-    return "An alphabet lesson.";
-  }
-
-  if (lesson.contentStatus !== "completed" || lesson.steps.length === 0) {
-    return "Not written yet.";
-  }
-
-  return null;
+  return findLanguageLessonSkip(lesson);
 }
 
 async function readTipLesson(lessonId: string) {

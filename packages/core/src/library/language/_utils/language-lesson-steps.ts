@@ -1,10 +1,9 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { type StepKind } from "@zoonk/db";
-import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { isSentenceToSay } from "../spoken-answer-match";
-import { grammarTipText, toStoredGrammarTip } from "./grammar-tip";
+import { grammarTipText, isSameText, toStoredGrammarTip } from "./grammar-tip";
 import { buildLanguageActivities } from "./language-lesson-activities";
 
 export type LanguageStepToSave = {
@@ -31,10 +30,6 @@ function step(kind: StepKind, content: object, ids: Partial<LanguageStepToSave> 
 
 function rotate<TItem>(items: readonly TItem[]): TItem[] {
   return [...items.slice(1), ...items.slice(0, 1)];
-}
-
-function isSameText(text: string, translation: string): boolean {
-  return normalizeDistractorKey(text) === normalizeDistractorKey(translation);
 }
 
 /** What a spoken screen copies from its sentence, so it reads and grades without a join. */
