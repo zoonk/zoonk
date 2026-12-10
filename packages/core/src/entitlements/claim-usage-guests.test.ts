@@ -57,9 +57,13 @@ describe("guest usage", () => {
     });
   });
 
-  it("lets a guest start one goal and no tutor, uploads or AI conversations", async () => {
+  it("lets a guest start one goal, two uploads and no tutor or AI conversations", async () => {
     const guest = await useGuest();
-    await usageRecordsFixture({ count: 1, kind: "goal", userId: guest.id });
+
+    await Promise.all([
+      usageRecordsFixture({ count: 1, kind: "goal", userId: guest.id }),
+      usageRecordsFixture({ count: 2, kind: "upload", userId: guest.id }),
+    ]);
 
     const claims = await Promise.all(
       (["goal", "tutorMessage", "upload", "conversation"] as const).map((kind) =>
