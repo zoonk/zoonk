@@ -176,7 +176,7 @@ async function answerPathChange({
 
   if (
     change.status !== "proposed" ||
-    !isPathProposal({ goalKind, kind: change.kind, operations: payload.operations })
+    !isPathProposal({ goalKind, operations: payload.operations })
   ) {
     return { status: "gone" as const };
   }

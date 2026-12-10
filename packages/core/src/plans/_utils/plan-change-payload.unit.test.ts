@@ -38,13 +38,4 @@ describe(parsePlanChangePayload, () => {
     expect(acceptsPartName("x".repeat(80))).toBe(true);
     expect(acceptsPartName("x".repeat(81))).toBe(false);
   });
-
-  it("keeps a mixed old proposal's operations so the retired one can invalidate it", () => {
-    const operations = [
-      { areas: ["Math"], kind: "focusAreas" },
-      { kind: "setDailyMinutes", minutes: 30 },
-    ];
-
-    expect(parsePlanChangePayload({ operations }).operations).toStrictEqual(operations);
-  });
 });
