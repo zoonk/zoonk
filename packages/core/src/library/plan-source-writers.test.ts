@@ -476,7 +476,7 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["lesson.updateMany"],
     },
   ],
-  "library/products/release-offers.ts": [
+  "library/products/whats-new-chapter.ts": [
     {
       verdict: "covered",
       why: "a release's new skills are read only once a chapter teaching them is placed, which marks",
