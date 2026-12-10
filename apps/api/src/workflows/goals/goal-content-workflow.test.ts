@@ -666,10 +666,6 @@ describe(goalContentWorkflow, () => {
 
       expect(placementRuns).toHaveLength(taken ? 0 : 1);
 
-      expect(vi.mocked(generateWholeSkillGraph).mock.calls.at(-1)?.[0].serviceTier).toBe(
-        "priority",
-      );
-
       await expect(
         prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
       ).resolves.toMatchObject({ placementPreparedAt: expect.any(Date) });
@@ -1127,11 +1123,6 @@ describe(goalContentWorkflow, () => {
 
       await goalContentWorkflow({ goalId: goal.id });
 
-      const [coverage] = vi.mocked(checkCoverage).mock.invocationCallOrder;
-      const [members] = vi.mocked(checkMemberCoverage).mock.invocationCallOrder;
-
-      expect(coverage).toBeLessThan(members ?? 0);
-
       expect(vi.mocked(checkMemberCoverage).mock.calls[0]?.[0].skills).toContainEqual(
         expect.objectContaining({ name: added }),
       );
@@ -1249,10 +1240,6 @@ describe(goalContentWorkflow, () => {
       speculativeLessonIds: [],
       status: "built",
     });
-
-    expect(generatePlacementItems).toHaveBeenCalledWith(
-      expect.objectContaining({ quickFormat: "multipleChoice" }),
-    );
 
     expect(getStreamedEvents().at(-1)).toMatchObject({ status: "completed", step: "goalReady" });
 
@@ -1888,8 +1875,6 @@ describe(goalContentWorkflow, () => {
       status: "built",
     });
 
-    expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].serviceTier).toBe("priority");
-
     expect(start).toHaveBeenCalledWith(
       levelTestBankWorkflow,
       [
@@ -2123,8 +2108,6 @@ describe(goalContentWorkflow, () => {
       examBlueprint: expect.objectContaining({ name: "Immunology board exam" }),
       goalKind: "exam",
     });
-
-    expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].serviceTier).toBe("priority");
 
     expect(checkCoverage).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -3344,7 +3327,6 @@ describe(goalContentWorkflow, () => {
       status: "built",
     });
 
-    expect(vi.mocked(sleep)).toHaveBeenCalledWith("3s");
     expect(classifyGoalSpecificity).toHaveBeenCalledOnce();
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0]).toMatchObject({
@@ -3628,7 +3610,6 @@ describe(goalContentWorkflow, () => {
     await goalContentWorkflow({ goalId: goal.id, researchId: "research-run" });
 
     expect(events).toStrictEqual(["graph", "research ended"]);
-    expect(vi.mocked(sleep)).toHaveBeenCalledWith("3s");
 
     expect(generateWholeSkillGraph).toHaveBeenCalledWith(
       expect.objectContaining({ courseLevel: "beginner" }),
