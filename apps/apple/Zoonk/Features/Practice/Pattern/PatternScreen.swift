@@ -388,7 +388,9 @@ private struct PatternCases: View {
   private var correctVersion: Text {
     Text(
       "Correct version", tableName: "Practice",
-      comment: "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.")
+      comment:
+        "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one."
+    )
   }
 }
 
