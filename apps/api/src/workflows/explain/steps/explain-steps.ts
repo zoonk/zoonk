@@ -20,6 +20,8 @@ import {
 } from "@zoonk/core/library/explanations/save-explanation";
 import { resolveLibraryIdentity } from "@zoonk/core/library/identity/resolve-library-identity";
 import { createSkill } from "@zoonk/core/library/skills/create-skill";
+import { loadOwnMaterialText } from "@zoonk/core/library/sources/own-material-text";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { type ExplanationStreamStep } from "./explain-progress-step";
 
@@ -103,6 +105,26 @@ async function findQuestionSkill({
   return { identityKey: resolution.identityKey, kind: "new" };
 }
 
+/**
+ * A question about the learner's own material is never shared or matched with anyone's
+ * explanation: its skill is the goal's own, so a second photo never reuses the first one's answer.
+ */
+export async function startGroundedExplanationStep({
+  goal,
+}: {
+  goal: ExplainGoal;
+}): Promise<QuestionSkill> {
+  "use step";
+
+  await using stream = createStepStream<ExplanationStreamStep>();
+  await stream.status({ entityId: goal.id, status: "started", step: "writeExplanation" });
+
+  return {
+    identityKey: scopeIdentityKey({ key: `explain:${goal.id}`, ownerId: goal.userId }),
+    kind: "new",
+  };
+}
+
 export async function writeExplanationStep({
   analytics,
   goal,
@@ -116,10 +138,16 @@ export async function writeExplanationStep({
 }> {
   "use step";
 
+  const material =
+    goal.sourceIds.length > 0
+      ? await loadOwnMaterialText({ query: goal.question, sourceIds: goal.sourceIds })
+      : null;
+
   const { data, provenance } = await generateQuickExplanation({
     analytics: toContentAnalytics({ analytics, scope: { ownerId }, workflowRunId }),
     country: goal.country,
     language: goal.language,
+    material,
     question: goal.question,
   });
 

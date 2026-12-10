@@ -229,7 +229,7 @@ export function MindMapsScreen({
 }: {
   actions: MindMapLibraryActions;
   hrefs: MindMapsHrefs;
-  /** The learner's sidebar lists the page (`hasMindMapsPage`), so from `lg` it has no way back. */
+  /** The learner's sidebar lists the page (`places.mindMaps`), so from `lg` it has no way back. */
   listed: boolean;
   mindMaps: MindMapsPage;
   /** The subject the page was opened from, whose maps start unfolded. */

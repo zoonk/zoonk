@@ -18,7 +18,7 @@ import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readUsageTotals } from "../../learner/facts/usage-totals";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { listGoalMindMaps } from "../../mind-maps/list-goal-mind-maps";
-import { hasMindMapsPage } from "../../mind-maps/mind-map-contract";
+import { hasChapterMindMaps } from "../../mind-maps/mind-map-contract";
 import { listReadyMistakes } from "../../mistakes/mistake-availability";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { listStopsLeft } from "../../sessions/missions/pick-goal-missions";
@@ -190,7 +190,7 @@ async function loadSetOffers(scope: GoalScope): Promise<Offers> {
 }
 
 async function loadMapOffer({ goal, owned }: GoalScope): Promise<Offer | undefined> {
-  if (owned.includes("hexagon") || !hasMindMapsPage(goal.kind)) {
+  if (owned.includes("hexagon") || !hasChapterMindMaps(goal.kind)) {
     return;
   }
 

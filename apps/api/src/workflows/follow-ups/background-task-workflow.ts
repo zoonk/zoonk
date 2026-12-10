@@ -34,6 +34,7 @@ export type BackgroundTask = Exclude<
       | "checkUploadVisibility"
       | "readUpload"
       | "makeChapterMindMap"
+      | "makeMindMap"
       | "prepareMockSupply"
       | "prepareGoalLessons"
       | "placeExamSkills"

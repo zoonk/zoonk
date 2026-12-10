@@ -176,6 +176,8 @@
     "./tasks/memory/memory-relevance": "./src/tasks/memory/memory-relevance.ts",
     "./tasks/mind-maps/mind-map-check": "./src/tasks/mind-maps/mind-map-check.ts",
     "./tasks/mind-maps/mind-map-image": "./src/tasks/mind-maps/mind-map-image.ts",
+    "./tasks/mind-maps/mind-map-request": "./src/tasks/mind-maps/mind-map-request.ts",
+    "./tasks/mind-maps/mind-map-request-schema": "./src/tasks/mind-maps/mind-map-request-schema.ts",
     "./tasks/mind-maps/mind-map-schema": "./src/tasks/mind-maps/mind-map-schema.ts",
     "./tasks/mind-maps/mind-map-structure": "./src/tasks/mind-maps/mind-map-structure.ts",
     "./tasks/mind-maps/mind-map-text": "./src/tasks/mind-maps/mind-map-text.ts",

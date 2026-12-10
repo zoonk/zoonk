@@ -89,7 +89,9 @@ import { memoryReconcileTask } from "./memory-reconcile/task";
 import { memoryRelevanceTask } from "./memory-relevance/task";
 import { mindMapCheckTask } from "./mind-map-check/task";
 import { mindMapImageTask } from "./mind-map-image/task";
+import { mindMapRequestTask } from "./mind-map-request/task";
 import { mindMapStructureTask } from "./mind-map-structure/task";
+import { mindMapTopicTask } from "./mind-map-topic/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
@@ -222,7 +224,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonImageTask,
       imageCheckTask,
       iconMatchTask,
+      mindMapRequestTask,
       mindMapStructureTask,
+      mindMapTopicTask,
       mindMapImageTask,
       mindMapCheckTask,
       courseIconTask,

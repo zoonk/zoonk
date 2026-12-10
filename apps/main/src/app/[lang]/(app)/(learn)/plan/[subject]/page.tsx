@@ -2,7 +2,7 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
-import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
+import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -62,7 +62,7 @@ async function SubjectBody({ params }: Props) {
   return (
     <SubjectScreenClient
       goalId={result.syllabus.goal.id}
-      hasMindMaps={hasMindMapsPage(result.syllabus.goal.kind)}
+      hasMindMaps={hasChapterMindMaps(result.syllabus.goal.kind)}
       subject={subject}
       syllabus={{
         examDocument: result.syllabus.examDocument,

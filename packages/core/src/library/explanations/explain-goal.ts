@@ -8,6 +8,8 @@ export type ExplainGoal = {
   isGuest: boolean;
   language: string;
   question: string;
+  /** The learner's own material the question is about; its explanation stays theirs. */
+  sourceIds: string[];
   title: string;
   userId: string;
   answered: boolean;
@@ -17,6 +19,7 @@ export type ExplainGoal = {
 export async function loadExplainGoal(goalId: string): Promise<ExplainGoal | null> {
   const goal = await prisma.goal.findUnique({
     include: {
+      goalSources: { select: { sourceId: true }, where: { origin: "upload" } },
       plan: {
         select: {
           items: {
@@ -46,6 +49,7 @@ export async function loadExplainGoal(goalId: string): Promise<ExplainGoal | nul
       typeof details.question === "string" && details.question.trim()
         ? details.question
         : goal.prompt,
+    sourceIds: goal.goalSources.map((source) => source.sourceId),
     title: goal.title,
     userId: goal.userId,
   };

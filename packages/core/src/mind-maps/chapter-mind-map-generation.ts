@@ -1,39 +1,26 @@
 import "server-only";
-import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
-import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
-import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
-import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { prisma } from "@zoonk/db";
-import { logInfo } from "@zoonk/utils/logger";
-import { readStoredFile } from "../files/read-stored-file";
 import { loadMindMapSource } from "./_utils/load-mind-map-source";
-import { saveMindMapImage } from "./_utils/save-mind-map-image";
+import {
+  type DrawingRows,
+  type DrawnMindMap,
+  type MindMapAnalytics,
+  type MindMapImageCheck,
+  checkMapImage,
+  drawMap,
+  removeMapImage,
+  showMap,
+  toDrawingContext,
+} from "./_utils/map-drawing";
 
-export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId"> & {
-  runId: string;
-};
+export type { DrawnMindMap, MindMapAnalytics, MindMapImageCheck } from "./_utils/map-drawing";
 
 async function findMindMap(chapterId: string) {
   return prisma.chapterMindMap.findUnique({
     include: { chapter: { select: { ownerId: true, visibility: true } } },
     where: { chapterId },
   });
-}
-
-function toContext({
-  analytics,
-  ownerId,
-}: {
-  analytics: MindMapAnalytics;
-  ownerId: string | null;
-}): AiGenerationContext {
-  return {
-    contentScope: ownerId ? "personal" : "shared",
-    distinctId: analytics.distinctId,
-    goalId: analytics.goalId,
-    traceId: analytics.runId,
-  };
 }
 
 /** Workflow bridge, not authorization: keeps a claimed map on its way while its lessons are written. */
@@ -141,7 +128,7 @@ export async function writeChapterMindMapStructure({
   }
 
   const { data, provenance } = await generateMindMapStructure({
-    analytics: toContext({ analytics, ownerId: map.chapter.ownerId }),
+    analytics: toDrawingContext({ analytics, libraryOnly: !map.chapter.ownerId }),
     chapter: source,
   });
 
@@ -158,51 +145,45 @@ export async function writeChapterMindMapStructure({
   return true;
 }
 
-const NO_IMAGE = {
-  imageHeight: null,
-  imageModel: null,
-  imageUrl: null,
-  imageWidth: null,
-  thumbnailUrl: null,
-} as const;
+function chapterRows(chapterId: string): DrawingRows {
+  return {
+    find: async () => {
+      const map = await findMindMap(chapterId);
 
-export type DrawnMindMap = { image: Uint8Array; model: string };
+      if (!map) {
+        return null;
+      }
+
+      const ownerId = map.chapter.visibility === "private" ? map.chapter.ownerId : null;
+
+      return {
+        ...map,
+        keepRunning: map.redrawOwedAt !== null,
+        libraryOnly: ownerId === null,
+        ownerId,
+      };
+    },
+    label: `Chapter ${chapterId}`,
+    update: ({ data, where }) =>
+      prisma.chapterMindMap.updateMany({ data, where: { ...where, chapterId } }),
+  };
+}
 
 /** Workflow bridge, not authorization; without corrections returns null for an already-stored picture. Store in a separate durable step to avoid paying twice. */
-export async function drawChapterMindMap({
+export function drawChapterMindMap({
   analytics,
   chapterId,
-  corrections = [],
+  corrections,
 }: {
   analytics: MindMapAnalytics;
   chapterId: string;
   corrections?: readonly string[];
 }): Promise<DrawnMindMap | null> {
-  const map = await findMindMap(chapterId);
-  const structure = mindMapStructureSchema.safeParse(map?.structure);
-
-  if (!map || !structure.success) {
-    throw new Error(`Chapter ${chapterId}'s mind map has no text to draw.`);
-  }
-
-  if (map.runId !== analytics.runId || (map.imageUrl && corrections.length === 0)) {
-    return null;
-  }
-
-  const ownerId = map.chapter.visibility === "private" ? map.chapter.ownerId : null;
-
-  const { data, provenance } = await generateMindMapImage({
-    analytics: toContext({ analytics, ownerId }),
-    corrections,
-    language: map.language,
-    structure: structure.data,
-  });
-
-  return { image: data.image, model: provenance.model };
+  return drawMap({ analytics, corrections, rows: chapterRows(chapterId) });
 }
 
 /** Workflow bridge, not authorization; show immediately, then check text afterward. Null drawn only finishes an already-stored map. Writes nothing once runId lost the map. */
-export async function showChapterMindMap({
+export function showChapterMindMap({
   chapterId,
   drawn,
   runId,
@@ -211,80 +192,22 @@ export async function showChapterMindMap({
   drawn: DrawnMindMap | null;
   runId: string;
 }): Promise<void> {
-  const map = await findMindMap(chapterId);
-
-  if (map?.runId !== runId) {
-    return;
-  }
-
-  if (!drawn) {
-    await prisma.chapterMindMap.updateMany({
-      data: {
-        generatedAt: map.generatedAt ?? new Date(),
-        status: map.redrawOwedAt ? "running" : "completed",
-      },
-      where: { chapterId, runId },
-    });
-
-    return;
-  }
-
-  const ownerId = map.chapter.visibility === "private" ? map.chapter.ownerId : null;
-  const saved = await saveMindMapImage({ image: drawn.image, ownerId });
-
-  await prisma.chapterMindMap.updateMany({
-    data: {
-      generatedAt: new Date(),
-      imageHeight: saved.height,
-      imageModel: drawn.model,
-      imageUrl: saved.url,
-      imageWidth: saved.width,
-      status: map.redrawOwedAt ? "running" : "completed",
-      thumbnailUrl: saved.thumbnailUrl,
-    },
-    where: { chapterId, runId },
-  });
+  return showMap({ drawn, rows: chapterRows(chapterId), runId });
 }
 
-export type MindMapImageCheck = { imageUrl: string | null; passed: boolean; problems: string[] };
-
 /** Workflow bridge, not authorization; runs after display and treats maps without a picture as passed. */
-export async function checkChapterMindMapImage({
+export function checkChapterMindMapImage({
   analytics,
   chapterId,
 }: {
   analytics: MindMapAnalytics;
   chapterId: string;
 }): Promise<MindMapImageCheck> {
-  const map = await findMindMap(chapterId);
-  const structure = mindMapStructureSchema.safeParse(map?.structure);
-
-  if (!map?.imageUrl || !structure.success) {
-    return { imageUrl: null, passed: true, problems: [] };
-  }
-
-  const ownerId = map.chapter.visibility === "private" ? map.chapter.ownerId : null;
-  const image = await readStoredFile({ url: map.imageUrl });
-
-  const { data } = await checkMindMapImage({
-    analytics: toContext({ analytics, ownerId }),
-    image,
-    language: map.language,
-    structure: structure.data,
-  });
-
-  if (!data.passed) {
-    logInfo("[mind-maps] A mind map's picture failed its text check", {
-      chapterId,
-      problems: data.problems,
-    });
-  }
-
-  return { imageUrl: map.imageUrl, passed: data.passed, problems: data.problems };
+  return checkMapImage({ analytics, rows: chapterRows(chapterId) });
 }
 
 /** Workflow bridge, not authorization; removes only the named current image link of a map runId still owns and preserves the file for open readers. */
-export async function removeChapterMindMapImage({
+export function removeChapterMindMapImage({
   chapterId,
   imageUrl,
   runId,
@@ -293,7 +216,7 @@ export async function removeChapterMindMapImage({
   imageUrl: string;
   runId: string;
 }): Promise<void> {
-  await prisma.chapterMindMap.updateMany({ data: NO_IMAGE, where: { chapterId, imageUrl, runId } });
+  return removeMapImage({ imageUrl, rows: chapterRows(chapterId), runId });
 }
 
 /** Workflow bridge, not authorization; runId must still own the map. */
