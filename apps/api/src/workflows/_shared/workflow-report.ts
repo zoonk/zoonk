@@ -10,7 +10,11 @@ type BranchFailure = { error: unknown; name: string };
  */
 export async function reportFromWorkflow(
   operation: string,
-  { details, error }: { details?: unknown; error?: unknown } = {},
+  {
+    details,
+    error,
+    tags,
+  }: { details?: unknown; error?: unknown; tags?: Record<string, string> } = {},
 ): Promise<void> {
   "use step";
 
@@ -21,7 +25,7 @@ export async function reportFromWorkflow(
     details,
     error,
     key: getWorkflowShortName(workflowName),
-    tags: { "workflow.run_id": workflowRunId },
+    tags: { ...tags, "workflow.run_id": workflowRunId },
   });
 
   await flushReports();

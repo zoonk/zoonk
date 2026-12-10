@@ -64,7 +64,7 @@ async function readUpload(sourceId: string) {
 }
 
 describe("reading an upload", () => {
-  it("reports a page it couldn't read once its failed reading is saved", async () => {
+  it("reports a page it couldn't read once its failed reading is saved, without the page's error", async () => {
     const sent = recordFailureReports();
     const upload = await owedUpload();
     failSecondPage();
@@ -75,11 +75,12 @@ describe("reading an upload", () => {
       prisma.source.findUniqueOrThrow({ where: { id: upload.id } }),
     ).resolves.toMatchObject({ extractedText: "Page one\f", readState: "failed" });
 
-    expect(sent).toMatchObject([
+    expect(sent).toStrictEqual([
       {
-        error: expect.objectContaining({ message: "The page's text couldn't be read" }),
+        error: undefined,
         key: "readUploadWorkflow",
         operation: "Reading an upload failed",
+        tags: { "upload.failure": "pageUnreadable", "workflow.run_id": expect.any(String) },
       },
     ]);
   });
