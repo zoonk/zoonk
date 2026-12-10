@@ -139,7 +139,7 @@ describe(checkLanguageDraft, () => {
 
     const result = await draftLessonActivities({ lessonId: lesson.id });
 
-    if (result.status !== "drafted") {
+    if (result.status !== "drafted" || !("setScreens" in result)) {
       throw new Error(`Expected a draft, got ${JSON.stringify(result)}`);
     }
 
@@ -366,9 +366,13 @@ describe(checkLanguageDraft, () => {
 
     const result = await draftLessonActivities({ lessonId: lesson.id });
 
-    if (result.status !== "drafted") {
+    if (result.status !== "drafted" || !("setScreens" in result)) {
       throw new Error(`Expected a draft, got ${JSON.stringify(result)}`);
     }
+
+    expect(vi.mocked(generateLanguageLessonActivities)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasPatternTable: true }),
+    );
 
     expect(result.added).toStrictEqual([{ screen: old + 1, template: "dialogue" }]);
     expect(result.reason).toMatch(/^Rewrites the lesson's dialogue/u);

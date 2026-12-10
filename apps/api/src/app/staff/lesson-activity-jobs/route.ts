@@ -13,14 +13,14 @@ export const POST = withApiErrorBoundary(
     switch (result.status) {
       case "started":
       case "joined":
-        await runLanes(result.job.id);
+        await runLanes(result.job);
 
         return NextResponse.json(
           { job: result.job, status: result.status },
           { status: httpStatus.accepted },
         );
       case "busy":
-        await runLanes(result.job.id);
+        await runLanes(result.job);
 
         return createErrorResponse({
           code: "BUSY",

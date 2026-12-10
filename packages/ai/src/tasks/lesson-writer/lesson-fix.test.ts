@@ -168,7 +168,7 @@ describe(fixLessonDraft, () => {
     });
   });
 
-  it("reads the typed answers' rules only for a lesson whose learners' exams ask written answers", async () => {
+  it("reads the typed answers' rules and schema only for a lesson whose learners' exams ask written answers", async () => {
     vi.mocked(generateText).mockResolvedValue(
       createGenerateTextResult({ screens: [], summary: null }),
     );
@@ -183,6 +183,9 @@ describe(fixLessonDraft, () => {
     expect(written.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
       "Fix the lesson.\nFix typed answers.\nKeep the rest.",
     );
+
+    expect(picked.systemPrompt).not.toContain('"const":"typedAnswer"');
+    expect(written.systemPrompt).toContain('"const":"typedAnswer"');
   });
 
   it("tells the fix the mock's cases only when there are some", async () => {

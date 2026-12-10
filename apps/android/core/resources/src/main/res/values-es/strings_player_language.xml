@@ -19,6 +19,8 @@
   "player_language_pronunciation_tip": "0c531cc5ab4afdab04d6d3ea2283a4f164ac06ce71bbb51765c97fbf62bac122",
   "player_language_remove": "21274364169eafc1aeca18b071679aa591b8479301dfb528c1b6ea49de1bb238",
   "player_language_show_translation": "42d1cbffdfd595f8b78e6ca92602d3313c7a5d8c0e4cb3cb86de21b0bc2d9af2",
+  "player_language_tip_correct": "a52d83f8d424b92965de5f30d6096147de9dd9f38426fede279ffb6637527f4c",
+  "player_language_tip_wrong": "fa5a8274f222d3901ef5f76a8ecfbdb40cdf2d5d5a88541827d0440ca2276785",
   "player_language_translate": "fe343639bb19d874ef2ae28d0c149dd6dd6aa70fa19a97d5650fd7207abf2e51",
   "player_language_usage": "71a9feb2c08bf509ebce97dff251e017c06a0ec315645a370f1e43ac33adc91c",
   "player_language_vocabulary": "0bab6f7c0389aacb48a2cd31b43ba2c8056a24f4e2da26851bce1f4ab39690cd",
@@ -65,4 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Espacio %1$d: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Une los pares.</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">Incorrecto</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <string name="player_language_tip_correct">Versión correcta</string>
 </resources>

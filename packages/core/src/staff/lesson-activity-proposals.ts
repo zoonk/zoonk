@@ -5,6 +5,7 @@ import { inWaves } from "@zoonk/utils/waves";
 import { z } from "zod";
 import {
   type LessonActivitiesDraft,
+  type LessonDraftKind,
   readLessonActivitiesSource,
 } from "../library/lessons/add-lesson-activities";
 import { readJob } from "./_utils/lesson-activity-job";
@@ -23,14 +24,23 @@ const pageSchema = z.strictObject({
 const BATCH_REASON =
   "Lets learners do each lesson's skill in the activity built for it, as lessons written since activities became common do.";
 
+const TIP_BATCH_REASON =
+  "Rewrites older grammar tips as steps with examples so learners can read and use each rule as they practice.";
+
 /** Reads a few lessons at once, so a page's checks share the database pool with learners. */
 const KEYS_AT_ONCE = 8;
 
-async function readCurrentKeys(lessonIds: readonly string[]) {
+async function readCurrentKeys({
+  kind,
+  lessonIds,
+}: {
+  kind: LessonDraftKind;
+  lessonIds: readonly string[];
+}) {
   const read = await inWaves(
     lessonIds,
     KEYS_AT_ONCE,
-    async (id) => [id, await readLessonActivitiesSource(id)] as const,
+    async (id) => [id, await readLessonActivitiesSource(id, kind)] as const,
   );
 
   return new Map<string, string | null>(read);
@@ -43,16 +53,20 @@ type Proposal = {
   proposal: { fixes: ReturnType<typeof toFix>[]; reason: string };
 };
 
+function toChanges(lesson: Extract<LessonActivitiesDraft, { status: "drafted" }>) {
+  if ("setStep" in lesson) {
+    const { content, id } = lesson.setStep;
+    return [{ id, model: "Step", set: { content } }];
+  }
+
+  return [
+    ...(lesson.setPlan ? [{ id: lesson.lessonId, model: "Lesson", setPlan: lesson.setPlan }] : []),
+    { id: lesson.lessonId, model: "Lesson", setScreens: lesson.setScreens },
+  ];
+}
+
 function toFix(lesson: Extract<LessonActivitiesDraft, { status: "drafted" }>) {
-  return {
-    changes: [
-      ...(lesson.setPlan
-        ? [{ id: lesson.lessonId, model: "Lesson", setPlan: lesson.setPlan }]
-        : []),
-      { id: lesson.lessonId, model: "Lesson", setScreens: lesson.setScreens },
-    ],
-    reason: lesson.reason,
-  };
+  return { changes: toChanges(lesson), reason: lesson.reason };
 }
 
 function isDrafted(
@@ -99,7 +113,11 @@ export function readLessonActivitiesProposal(input: unknown) {
       });
 
       const byLesson = new Map(drafts.map((draft) => [draft.lessonId, draft.draft]));
-      const current = await readCurrentKeys(items.map(({ targetId }) => targetId));
+
+      const current = await readCurrentKeys({
+        kind: job.kind,
+        lessonIds: items.map(({ targetId }) => targetId),
+      });
 
       // A draft whose lesson changed since, such as a plan correction approved meanwhile, would
       // propose undoing it, so it's left out and named.
@@ -113,7 +131,12 @@ export function readLessonActivitiesProposal(input: unknown) {
       });
 
       return {
-        data: { page, pages: job.proposals, proposal: { fixes, reason: BATCH_REASON }, stale },
+        data: {
+          page,
+          pages: job.proposals,
+          proposal: { fixes, reason: job.kind === "tip" ? TIP_BATCH_REASON : BATCH_REASON },
+          stale,
+        },
         rows: fixes.length,
       };
     },

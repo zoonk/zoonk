@@ -20,7 +20,7 @@ type RawSkillGraphSkill = {
   course: string;
   description: string;
   estimatedLessons: number;
-  examWeight: number | null;
+  examWeight?: number;
   extra?: boolean;
   key: string;
   level: CourseLevel;
@@ -260,7 +260,7 @@ function toGraphSkill({
     course,
     description: toPlainLine(skill.description),
     estimatedLessons: toSkillLessons(skill.estimatedLessons),
-    examWeight: toExamWeight(skill.examWeight),
+    examWeight: toExamWeight(skill.examWeight ?? null),
     key: skill.key,
     level: skill.level,
     ...(skill.libraryId && { libraryId: skill.libraryId }),

@@ -23,45 +23,49 @@ export type { GoalUnderstanding, UnderstoodGoal } from "./understood-goal";
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 
-/** Flat, with nullable fields, so every provider's structured output reads it the same way. */
+/**
+ * Flat, so every provider's structured output reads it the same way. Text and lists the words don't
+ * give are empty, so only choices and numbers are nullable: Claude Sonnet refuses a schema with more
+ * than 16 nullable fields.
+ */
 const goalSchema = z.object({
   breadth: z.enum(["field", "bounded"]).nullable(),
-  contentCountry: z.string().nullable(),
+  contentCountry: z.string(),
   countryDependent: z.boolean(),
   displayName: z.string(),
-  examCountries: z.array(z.string()).nullable(),
+  examCountries: z.array(z.string()),
   examDay: z.enum(["official", "booked"]).nullable(),
   examMonth: z.number().nullable(),
-  examName: z.string().nullable(),
+  examName: z.string(),
   examNotBooked: z.boolean(),
-  examOption: z.string().nullable(),
-  examSubjects: z.array(z.string()).nullable(),
+  examOption: z.string(),
+  examSubjects: z.array(z.string()),
   examTarget: z.enum(["admission", "score", "position"]).nullable(),
   examYear: z.number().nullable(),
   followUps: z.array(z.string()),
-  institution: z.string().nullable(),
+  institution: z.string(),
   kind: z.enum(["learn", "exam", "language"]),
   languageFocus: z.enum(LANGUAGE_FOCUSES).nullable(),
-  level: z.string().nullable(),
-  nativeLanguage: z.string().nullable(),
+  level: z.string(),
+  nativeLanguage: z.string(),
   ownLevel: z.enum(["none", "basic", "intermediate", "advanced"]).nullable(),
   purpose: z.enum(["overview", "deep", "work", "careerChange", "refresh", "other"]).nullable(),
-  reason: z.string().nullable(),
-  role: z.string().nullable(),
+  reason: z.string(),
+  role: z.string(),
   subject: z.string(),
   subjectIsDiscipline: z.boolean(),
-  targetCourse: z.string().nullable(),
-  targetDate: z.string().nullable(),
-  targetLanguage: z.string().nullable(),
-  targetPosition: z.string().nullable(),
-  targetScore: z.string().nullable(),
+  targetCourse: z.string(),
+  targetDate: z.string(),
+  targetLanguage: z.string(),
+  targetPosition: z.string(),
+  targetScore: z.string(),
   title: z.string(),
 });
 
 const materialSchema = z.object({
   goals: z.array(goalSchema),
-  instrument: z.string().nullable(),
-  question: z.string().nullable(),
+  instrument: z.string(),
+  question: z.string(),
   route: z.enum(["goals", "explain", "instrument", "unsafe", "unclear"]),
 }) satisfies z.ZodType<RawGoalUnderstanding>;
 

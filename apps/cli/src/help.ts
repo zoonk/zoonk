@@ -108,6 +108,11 @@ Lesson activities
                                            unchanged since, replays its draft without model calls.
       --ids-file <file>                    Read the lesson ids from a file, in that order
       --resume <jobId>                     Follow a job you started, and write its files again
+  staff lesson-tips <lessonId>... --out <dir>
+                                           Rewrite older published language lessons' grammar tips
+                                           as steps with examples. Uses the same job limit and
+                                           writes the same proposal files as lesson-activities.
+                                           Accepts --ids-file <file> or --resume <jobId>.
 
 Content fixes (proposed here, approved by a staff person in Admin with a passkey)
   staff fixes propose [--check] <file.json>  Propose the fix or batch in the file, and print its review

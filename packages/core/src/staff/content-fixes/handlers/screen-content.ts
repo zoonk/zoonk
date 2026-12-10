@@ -17,6 +17,7 @@ import {
   safeParseStepContent,
 } from "../../../library/steps/contract/step-contract";
 import { type Json } from "../_utils/resolved-change";
+import { resolveExplanationTip } from "./explanation-tip";
 import { romanizationProblem, screenScriptProblem } from "./screen-language";
 
 function field(content: unknown, key: string) {
@@ -147,6 +148,33 @@ function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null 
   return problems.length > 0 ? problems.join(" ") : null;
 }
 
+type ScreenContentEdit<TContent extends Json> = Omit<DataCheck, "content"> & {
+  content: TContent;
+  kind: StepKind;
+  language?: string | null;
+};
+
+export function prepareScreenContent(edit: ScreenContentEdit<Record<string, Json>>): {
+  content: Record<string, Json>;
+  problem: string | null;
+};
+export function prepareScreenContent(edit: ScreenContentEdit<Json>): {
+  content: Json;
+  problem: string | null;
+};
+export function prepareScreenContent(edit: ScreenContentEdit<Json>) {
+  const tip = isJsonObject(edit.content)
+    ? resolveExplanationTip({ ...edit, content: edit.content })
+    : { content: edit.content };
+
+  if ("problem" in tip) {
+    return { content: edit.content, problem: tip.problem };
+  }
+
+  const { content } = tip;
+  return { content, problem: screenContentProblem({ ...edit, content }) };
+}
+
 /** `language` is the lesson's language learned, which a language lesson's exercises are written in. */
 export function screenContentProblem({
   before,
@@ -154,13 +182,7 @@ export function screenContentProblem({
   kind,
   language,
   tables,
-}: {
-  before?: Json;
-  content: Json;
-  kind: StepKind;
-  language?: string | null;
-  tables: DataTables;
-}): string | null {
+}: ScreenContentEdit<Json>): string | null {
   const parsed = safeParseStepContent(kind, content);
 
   if (!parsed.success) {

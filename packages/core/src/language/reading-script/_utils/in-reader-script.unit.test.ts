@@ -56,4 +56,46 @@ describe(inReaderScript, () => {
     expect(inReaderScript(stored, { language: "ru", script: "Latn" })).toBe(stored);
     expect(inReaderScript(stored, { language: null, script: "Latn" })).toBe(stored);
   });
+
+  describe("a Serbian grammar tip", () => {
+    const tip = {
+      language: "sr",
+      steps: [
+        {
+          mistake: "Ја је студент",
+          parts: [{ text: "Ја " }, { mark: true, text: "сам" }, { text: " студент" }],
+          romanization: "Ja sam student",
+          text: "Use “sam” with “ja”",
+          translation: "I am a student",
+        },
+        {
+          parts: [{ text: "Ти " }, { mark: true, text: "си" }, { text: " студент" }],
+          romanization: "Ti si student",
+          text: "Use “si” with “ti”",
+          translation: "You are a student",
+        },
+      ],
+    };
+
+    it("writes every part and the mistake in Latin letters and leaves out the romanization", () => {
+      expect(inReaderScript({ tip }, latin)).toStrictEqual({
+        tip: {
+          language: "sr",
+          steps: [
+            {
+              mistake: "Ja je student",
+              parts: [{ text: "Ja " }, { mark: true, text: "sam" }, { text: " student" }],
+              text: "Use “sam” with “ja”",
+              translation: "I am a student",
+            },
+            {
+              parts: [{ text: "Ti " }, { mark: true, text: "si" }, { text: " student" }],
+              text: "Use “si” with “ti”",
+              translation: "You are a student",
+            },
+          ],
+        },
+      });
+    });
+  });
 });

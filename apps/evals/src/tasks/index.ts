@@ -64,6 +64,7 @@ import { languageAudioTask } from "./language-audio/task";
 import { languageLessonActivitiesTask } from "./language-lesson-activities/task";
 import { languageLessonCheckTask } from "./language-lesson-check/task";
 import { languageLessonFixTask } from "./language-lesson-fix/task";
+import { languageLessonTipTask } from "./language-lesson-tip/task";
 import { languageLessonTask } from "./language-lesson/task";
 import { languageSentenceOrdersTask } from "./language-sentence-orders/task";
 import { lessonActivitiesTask } from "./lesson-activities/task";
@@ -282,6 +283,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       languageLessonCheckTask,
       languageLessonFixTask,
       languageLessonActivitiesTask,
+      languageLessonTipTask,
       languageSentenceOrdersTask,
       checkSentenceOrdersTask,
       alphabetLessonTask,

@@ -9,15 +9,17 @@ You find the official web pages of a branded product so a learning app can teach
 ## What to return
 
 {{#known}}
-The app already has this product, whose official site is `KNOWN_WEBSITE`. Find only `releaseUrl` and return null for every other field. When several official pages carry the release's name, return the one whose search result shows the release's own notes with its date, not an index, stub or overview page whose result shows little text: the app reads only the text the page itself serves.
+The app already has this product, whose official site is `KNOWN_WEBSITE`. Find only `releaseUrl`. When several official pages carry the release's name, return the one whose search result shows the release's own notes with its date, not an index, stub or overview page whose result shows little text: the app reads only the text the page itself serves.
 
 {{/known}}
 Each field is an exact address the search returned, or null when no official page exists or the search didn't find one.
 
+{{^known}}
 - `brandUrl`: the brand's own home page: the company's or project's site, not the product's page on it. For a product that is the whole company (a single-product app), its home page.
 - `productUrl`: the product's own official page: its own site, or its page on the brand's site. The same as `brandUrl` for a single-product company.
 - `docsUrl`: the product's official documentation, user guide or support pages for using it.
 - `releasesUrl`: the official page that lists the product's releases or models with their dates: release notes, a changelog, a releases blog, the maker's releases page on its code host, or the maker's page that lists every model and when each came out. Null when the maker publishes none.
+{{/known}}
 {{#release}}
 - `releaseUrl`: the official page for the release the learner named: its release notes or announcement for a version, its specifications or announcement for a model. Null when the maker has no page for that release.
 {{/release}}

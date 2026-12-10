@@ -10,41 +10,41 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
   return {
     breadth: null,
     classTest: false,
-    contentCountry: null,
+    contentCountry: "",
     countryDependent: false,
-    examCountries: null,
+    examCountries: [],
     examDay: null,
     examMonth: null,
-    examName: null,
+    examName: "",
     examNotBooked: false,
-    examOption: null,
-    examSubjects: null,
+    examOption: "",
+    examSubjects: [],
     examTarget: null,
     examYear: null,
     followUps: [],
-    institution: null,
+    institution: "",
     kind: "learn",
     languageFocus: null,
-    level: null,
-    nativeLanguage: null,
+    level: "",
+    nativeLanguage: "",
     ownLevel: null,
     purpose: null,
-    reason: null,
-    role: null,
+    reason: "",
+    role: "",
     subject: "Quantum physics",
     subjectIsDiscipline: false,
-    targetCourse: null,
-    targetDate: null,
-    targetLanguage: null,
-    targetPosition: null,
-    targetScore: null,
+    targetCourse: "",
+    targetDate: "",
+    targetLanguage: "",
+    targetPosition: "",
+    targetScore: "",
     title: "Understand quantum physics",
     ...overrides,
   };
 }
 
 function raw(overrides: Partial<RawGoalUnderstanding> = {}): RawGoalUnderstanding {
-  return { goals: [rawGoal()], instrument: null, question: null, route: "goals", ...overrides };
+  return { goals: [rawGoal()], instrument: "", question: "", route: "goals", ...overrides };
 }
 
 function readGoals(goals: RawUnderstoodGoal[]) {
@@ -291,7 +291,7 @@ describe(normalizeGoalUnderstanding, () => {
     const result = normalizeGoalUnderstanding({
       raw: raw({
         goals: [
-          rawGoal({ kind: "language", targetLanguage: null, title: "Speak better" }),
+          rawGoal({ kind: "language", targetLanguage: "", title: "Speak better" }),
           rawGoal({
             kind: "language",
             nativeLanguage: "es",
@@ -577,7 +577,7 @@ describe(normalizeGoalUnderstanding, () => {
     ).toStrictEqual({ route: "unclear" });
 
     expect(
-      normalizeGoalUnderstanding({ raw: raw({ question: null, route: "explain" }), today: TODAY }),
+      normalizeGoalUnderstanding({ raw: raw({ question: "", route: "explain" }), today: TODAY }),
     ).toStrictEqual({ route: "unclear" });
   });
 

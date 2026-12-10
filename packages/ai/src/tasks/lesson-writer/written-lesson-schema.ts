@@ -6,9 +6,9 @@ import {
   type LessonScreenKind,
   isPlannedActivity,
 } from "../lesson-spec/lesson-spec-rules";
-import { writtenVisualSchema } from "../visuals/visual-schema";
+import { writtenLessonVisualOf, writtenVisualSchema } from "../visuals/visual-schema";
 
-const MIN_OPTIONS = 2;
+export const MIN_OPTIONS = 2;
 export const MAX_GUESS_OPTIONS = 4;
 export const MAX_CHECK_OPTIONS = 5;
 const MIN_WORKED_STEPS = 2;
@@ -121,7 +121,7 @@ const mathCheckScreenWithBasis = mathCheckScreen.extend({ basis });
 const typedAnswerScreenWithBasis = typedAnswerScreen.extend({ basis });
 
 /** The lesson map; code cleans it without cutting ideas (`normalizeLessonMap`). */
-const lessonMapSchema = z.object({
+export const lessonMapSchema = z.object({
   shape: z.enum(LESSON_MAP_SHAPES),
   ideas: z.array(z.object({ label: z.string(), text: z.string() })),
 });
@@ -140,31 +140,50 @@ export const WRITTEN_SCREEN_SCHEMAS = {
   workedExample: workedExampleScreen,
 } as const;
 
-function screenUnion<LEAD extends z.ZodRawShape>(lead: LEAD) {
+/**
+ * What a lesson call can write: a chart or plot drawn from a table only with `DATA`, and a typed
+ * answer only for exams that ask short written answers, so a call never reads shapes core rejects.
+ */
+export type WrittenLessonScope = { data: boolean; shortAnswers: boolean };
+
+function screenUnion<LEAD extends z.ZodRawShape>({
+  data,
+  lead,
+  shortAnswers,
+}: WrittenLessonScope & { lead: LEAD }) {
+  const drawing = writtenLessonVisualOf({ data }).nullable();
+
   const withLead = <SHAPE extends z.ZodRawShape>(screen: z.ZodObject<SHAPE>) =>
     z.object({ ...lead, ...screen.shape });
 
+  const drawn = <SHAPE extends z.ZodRawShape>(screen: z.ZodObject<SHAPE>) =>
+    withLead(screen.extend({ visual: drawing }));
+
   return z.union([
-    withLead(hookGuessScreen),
-    withLead(hookTextScreen),
-    withLead(explanationScreen),
-    withLead(workedExampleScreen),
-    withLead(checkScreenWithBasis),
+    drawn(hookGuessScreen),
+    drawn(hookTextScreen),
+    drawn(explanationScreen),
+    drawn(workedExampleScreen),
+    drawn(checkScreenWithBasis),
     withLead(mathCheckScreenWithBasis),
-    withLead(typedAnswerScreenWithBasis),
+    ...(shortAnswers ? [drawn(typedAnswerScreenWithBasis)] : []),
     withLead(activityScreen),
   ]);
 }
 
-const writtenScreenSchema = screenUnion({});
+export function writtenLessonSchemaOf(scope: WrittenLessonScope) {
+  return z.object({
+    screens: z.array(screenUnion({ ...scope, lead: {} })),
+    summary: lessonMapSchema,
+  });
+}
 
 /** A screen with its number first, the shape the fix reads its lesson in and answers in. */
-export const numberedScreenSchema = screenUnion({ screen: z.number().int() });
+export function numberedScreenSchemaOf(scope: WrittenLessonScope) {
+  return screenUnion({ ...scope, lead: { screen: z.number().int() } });
+}
 
-export const writtenLessonSchema = z.object({
-  screens: z.array(writtenScreenSchema),
-  summary: lessonMapSchema,
-});
+const writtenScreenSchema = screenUnion({ data: true, lead: {}, shortAnswers: true });
 
 export type WrittenScreen = z.infer<typeof writtenScreenSchema>;
 export type WrittenScreenKind = WrittenScreen["kind"];
@@ -177,9 +196,7 @@ export type LessonMap = {
 };
 
 /** The writer's lesson, its map already through `normalizeLessonMap`. */
-export type WrittenLesson = Omit<z.infer<typeof writtenLessonSchema>, "summary"> & {
-  summary: LessonMap;
-};
+export type WrittenLesson = { screens: WrittenScreen[]; summary: LessonMap };
 
 const WRITTEN_KINDS_BY_SCREEN: Readonly<Record<LessonScreenKind, readonly WrittenScreenKind[]>> = {
   activity: ["activity"],

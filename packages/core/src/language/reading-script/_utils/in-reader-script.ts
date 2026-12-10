@@ -46,6 +46,18 @@ function isAlphabetStep(value: Record<string, unknown>): boolean {
   return value.kind === "alphabet";
 }
 
+function joinParts(parts: unknown): string | null {
+  if (!Array.isArray(parts)) {
+    return null;
+  }
+
+  const texts = parts.flatMap((part) =>
+    isPlainObject(part) && typeof part.text === "string" ? [part.text] : [],
+  );
+
+  return texts.length === parts.length ? texts.join("") : null;
+}
+
 /**
  * The texts beside a romanization that conversion rewrote, which are the language's text: a
  * translation beside it is in the learner's language, which never converts.
@@ -57,9 +69,14 @@ function getConvertedTexts({
   converted: Record<string, unknown>;
   original: Record<string, unknown>;
 }): string[] {
-  return Object.entries(converted).flatMap(([key, text]) =>
-    typeof text === "string" && text !== original[key] ? [text] : [],
-  );
+  const sentence = joinParts(converted.parts);
+
+  return [
+    ...Object.entries(converted).flatMap(([key, text]) =>
+      typeof text === "string" && text !== original[key] ? [text] : [],
+    ),
+    ...(sentence !== null && sentence !== joinParts(original.parts) ? [sentence] : []),
+  ];
 }
 
 /** A romanization stays only while the text it spells still needs one. */
@@ -90,12 +107,14 @@ function withRomanizations({
   walk: Walk;
 }): Record<string, unknown> {
   const { romanization, romanizations } = converted;
+  const { romanization: _read, ...rest } = converted;
   const texts = getConvertedTexts({ converted, original });
+  const drops = typeof romanization === "string" && !keepsRomanization(texts, romanization);
 
   return {
-    ...converted,
-    ...(typeof romanization === "string" &&
-      !keepsRomanization(texts, romanization) && { romanization: null }),
+    ...(drops ? rest : converted),
+    // A grammar tip step's romanization is optional, never null, so one it no longer needs goes.
+    ...(drops && !("parts" in converted) && { romanization: null }),
     ...(isPlainObject(romanizations) && {
       romanizations: withoutReadRomanizations(romanizations, walk),
     }),

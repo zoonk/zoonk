@@ -5,7 +5,9 @@ import {
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
 import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
+import { MAX_TIP_STEPS } from "./grammar-tip";
 import { isRomanizationOf, toStoredRomanization } from "./romanization";
+import { cleanMarks } from "./tip-marks";
 
 const BLANK = "[BLANK]";
 
@@ -116,33 +118,19 @@ function cleanWords({
   }));
 }
 
-function readAsItIs(
-  sentence: LanguageLessonContent["sentences"][number],
-): LanguageLessonContent["sentences"][number] {
-  return {
-    ...sentence,
-    translation: sentence.sentence,
-    translationDistractors: sentence.distractors,
-  };
-}
-
 function cleanSentences({
   content,
-  sameLanguage,
   targetLanguage,
 }: {
   content: LanguageLessonContent;
-  sameLanguage: boolean;
   targetLanguage: string;
 }): LanguageLessonContent["sentences"] {
-  const sentences = content.sentences
-    .map((sentence) => (sameLanguage ? readAsItIs(sentence) : sentence))
-    .map((sentence) => ({
-      ...sentence,
-      explanation: cleanText(sentence.explanation),
-      sentence: cleanText(sentence.sentence),
-      translation: cleanText(sentence.translation),
-    }));
+  const sentences = content.sentences.map((sentence) => ({
+    ...sentence,
+    explanation: cleanText(sentence.explanation),
+    sentence: cleanText(sentence.sentence),
+    translation: cleanText(sentence.translation),
+  }));
 
   return uniqueBy(sentences, (sentence) => normalizeDistractorKey(sentence.sentence))
     .filter((sentence) => sentence.translation && sentence.explanation)
@@ -243,6 +231,46 @@ function cleanDialogue(
   );
 }
 
+type WrittenTipStep = LanguageLessonContent["tip"]["steps"][number];
+
+export function cleanLanguageTip({
+  tip,
+  sameLanguage,
+  targetLanguage,
+}: {
+  tip: LanguageLessonContent["tip"];
+  sameLanguage: boolean;
+  targetLanguage: string;
+}): LanguageLessonContent["tip"] {
+  const steps = tip.steps.map((step): WrittenTipStep => {
+    const sentence = cleanText(step.sentence);
+    const mistake = cleanOptional(step.mistake);
+
+    return {
+      marks: cleanMarks({ language: targetLanguage, marks: step.marks, sentence }),
+      mistake: mistake === sentence ? null : mistake,
+      romanization: cleanRomanization({
+        language: targetLanguage,
+        romanization: step.romanization,
+        text: sentence,
+      }),
+      sentence,
+      text: cleanText(step.text),
+      translation: sameLanguage ? sentence : cleanText(step.translation),
+    };
+  });
+
+  const firstMistake = steps.findIndex((step) => step.mistake);
+
+  return {
+    steps: steps
+      .map((step, index) => (index === firstMistake ? step : { ...step, mistake: null }))
+      .filter((step) => step.text && step.sentence && step.translation)
+      .slice(0, MAX_TIP_STEPS),
+    title: cleanText(tip.title),
+  };
+}
+
 export function cleanLanguageActivities(
   activities: LanguageLessonActivities,
 ): LanguageLessonActivities {
@@ -266,16 +294,9 @@ export function cleanLanguageLesson({
   return {
     ...cleanLanguageActivities(content),
     practice: cleanPractice(content),
-    sentences: cleanSentences({ content, sameLanguage, targetLanguage }),
+    sentences: cleanSentences({ content, targetLanguage }),
     summary: content.summary.map(cleanText).filter(Boolean),
-    tip: {
-      examples: content.tip.examples.map((example) => ({
-        sentence: cleanText(example.sentence),
-        translation: cleanText(sameLanguage ? example.sentence : example.translation),
-      })),
-      text: cleanText(content.tip.text),
-      title: cleanText(content.tip.title),
-    },
+    tip: cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
     words: cleanWords({ content, knownWords, sameLanguage, targetLanguage }),
     writing: cleanWriting(content),
   };

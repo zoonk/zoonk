@@ -76,8 +76,8 @@ describe(writeLessonActivities, () => {
     vi.mocked(generateText).mockResolvedValueOnce(
       createGenerateTextResult({
         screens: [
-          { content: "{}", kind: "activity", screen: 2, template: "categorize" },
-          { content: "{}", kind: "activity", screen: 1, template: "codeRunner" },
+          { content: "{}", screen: 2 },
+          { content: "{}", screen: 1 },
         ],
       }),
     );
@@ -89,6 +89,7 @@ describe(writeLessonActivities, () => {
     ]);
 
     expect(systemPrompt).not.toMatch(/\{\{[A-Z_#/]/u);
+    expect(systemPrompt).not.toContain("`template`");
     expect(userPrompt).toContain("2. activity, written as: activity");
     expect(userPrompt).toContain("SCREENS_TO_WRITE: 2");
     expect(userPrompt).not.toContain("EARLIER_TRY");

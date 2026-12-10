@@ -14,6 +14,10 @@ import type * as Ai from "ai";
 /** Where the schema the answer follows starts, after the writer's rules. */
 const OUTPUT_FORMAT = "\n\n# Output format";
 
+function outputRules(systemPrompt: string) {
+  return systemPrompt.split(OUTPUT_FORMAT)[1];
+}
+
 vi.mock("server-only", () => ({}));
 
 vi.mock("./lesson-writer.prompt.md", () => ({
@@ -279,6 +283,53 @@ describe(writeLessonDraft, () => {
     expect(written.userPrompt).toContain(
       "3. application, written as: check or mathCheck or typedAnswer\n",
     );
+  });
+
+  it("asks for a chart drawn from a table only with DATA and a typed answer only for short answers", async () => {
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({ screens: [], summary: EMPTY_MAP }),
+    );
+
+    const params = {
+      activityTemplates: [],
+      chapterTitle: "Temperature",
+      country: null,
+      courseTitle: "Weather",
+      language: "en",
+      level: "intermediate",
+      spec: spec([screen("hook"), screen("explanation"), screen("application")]),
+    } satisfies Parameters<typeof writeLessonDraft>[0];
+
+    const table = {
+      geography: "Brazil",
+      id: "t1",
+      language: "pt",
+      measure: "Mean temperature",
+      observations: [
+        { column: null, id: "c1", printed: "20", row: "2020", status: "value", value: 20 },
+        { column: null, id: "c2", printed: "21", row: "2021", status: "value", value: 21 },
+      ],
+      period: "2020-2021",
+      population: null,
+      publication: "Annual climate",
+      publisher: "INMET",
+      sourceHash: "hash",
+      sourceId: "source",
+      title: "Mean temperature by year",
+      unit: "°C",
+      url: "https://example.gov/table",
+    } satisfies NonNullable<Parameters<typeof writeLessonDraft>[0]["data"]>[number];
+
+    const [plain, withData, written] = await Promise.all([
+      writeLessonDraft(params),
+      writeLessonDraft({ ...params, data: [table] }),
+      writeLessonDraft({ ...params, shortAnswers: true }),
+    ]);
+
+    expect(outputRules(plain.systemPrompt)).not.toContain('"observations"');
+    expect(outputRules(plain.systemPrompt)).not.toContain('"const":"typedAnswer"');
+    expect(outputRules(withData.systemPrompt)).toContain('"observations"');
+    expect(outputRules(written.systemPrompt)).toContain('"const":"typedAnswer"');
   });
 
   it("falls back to the chain's other models, each from another family", async () => {

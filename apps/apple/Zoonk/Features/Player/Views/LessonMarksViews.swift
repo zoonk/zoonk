@@ -4,9 +4,6 @@ import SwiftUI
 /// together, so this draws both.
 struct LessonScreenText: View {
   let title: String?
-  /// An explanation's title is main's heading over its text; a worked example's is its
-  /// problem, asked as a question.
-  var titleIsHeading = false
   let text: String
   let marks: StepMarks?
 
@@ -14,9 +11,9 @@ struct LessonScreenText: View {
     let parts = marks.map { LessonTextParts(text, marks: $0) }
     let cornerIcon = parts?.example == nil ? marks?.icon : nil
 
-    VStack(alignment: .leading, spacing: titleIsHeading ? 8 : 20) {
+    VStack(alignment: .leading, spacing: 8) {
       if let title {
-        titleText(title)
+        LessonStepHeading(title: title)
           .besideCornerIcon(cornerIcon)
 
         screenText(parts)
@@ -29,25 +26,24 @@ struct LessonScreenText: View {
   }
 
   @ViewBuilder
-  private func titleText(_ title: String) -> some View {
-    if titleIsHeading {
-      LessonRichText(title)
-        .typeStyle(.stepHeading)
-        .foregroundStyle(Color(.foreground))
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
-    } else {
-      LessonQuestionText(text: title)
-    }
-  }
-
-  @ViewBuilder
   private func screenText(_ parts: LessonTextParts?) -> some View {
     if let parts {
       LessonMarkedText(parts: parts, icon: marks?.icon)
     } else {
       LessonTextBlocks(text)
     }
+  }
+}
+
+struct LessonStepHeading: View {
+  let title: String
+
+  var body: some View {
+    LessonRichText(title)
+      .typeStyle(.stepHeading)
+      .foregroundStyle(Color(.foreground))
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityAddTraits(.isHeader)
   }
 }
 

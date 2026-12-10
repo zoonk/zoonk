@@ -68,7 +68,6 @@ export async function gradeWriting({
       onTopicQuote: null,
       zeroKind: signedLine ? "identification" : null,
       zeroQuote: signedLine,
-      zeroRuleIndex: null,
     };
 
     const feedback = buildWritingFeedback({

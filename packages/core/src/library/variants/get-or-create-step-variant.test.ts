@@ -12,6 +12,14 @@ const original = {
   image: { alt: "A price tag cut by a quarter.", prompt: "A price tag." },
   text: "A 25% discount takes a quarter off the price.",
   title: "Discounts",
+  visual: {
+    events: [
+      { date: "Monday", detail: null, label: "R$ 40" },
+      { date: "Friday", detail: null, label: "R$ 30" },
+    ],
+    kind: "timeline",
+    title: "The price of a box of gloves",
+  },
 };
 
 function mockVariant(data: WrittenVariant, wait?: Promise<unknown>) {
@@ -37,15 +45,11 @@ function mockVariant(data: WrittenVariant, wait?: Promise<unknown>) {
   });
 }
 
-const version: WrittenVariant = {
-  everydayExample: "Ignored: the original's slot stays.",
-  explore: null,
-  image: null,
+const version = {
   kind: "explanation",
   text: "On a ward, 25% off a R$ 40 box of gloves saves R$ 10.",
   title: "A quarter off",
-  visual: null,
-};
+} as const satisfies WrittenVariant;
 
 const TOOL = { key: "google-sheets", workflowRunId: "test-run" } as const;
 
@@ -55,7 +59,7 @@ async function createStep(attrs: { content?: object; kind?: StepKind } = {}) {
 }
 
 describe(getOrCreateStepVariant, () => {
-  it("writes a version once, keeping the example-line slot but not the picture, then reuses it", async () => {
+  it("writes a version once, keeping the example-line slot and the drawing but not the picture, then reuses it", async () => {
     const step = await createStep();
     mockVariant(version);
 
@@ -69,6 +73,7 @@ describe(getOrCreateStepVariant, () => {
       exampleLineSlot: original.exampleLineSlot,
       text: version.text,
       title: version.title,
+      visual: original.visual,
     });
 
     expect(generateStepVariant).toHaveBeenCalledOnce();

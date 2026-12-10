@@ -91,6 +91,32 @@ describe("staff lesson activities", () => {
     });
   });
 
+  it("carries the tip kind through start, admission and resume", async () => {
+    await signIn();
+    const lessonIds = [randomUUID()];
+    const response = await post({ kind: "tip", lessonIds });
+
+    expect(response.status).toBe(202);
+
+    const { job } = (await response.json()) as { job: { id: string; kind: string } };
+
+    expect(job.kind).toBe("tip");
+    expect(startedLanes()).toStrictEqual([[{ jobId: job.id, kind: "tip", lane: 0 }]]);
+
+    await expect(post({ lessonIds })).resolves.toMatchObject({ status: 409 });
+    await expect(post({ kind: "tip", lessonIds })).resolves.toMatchObject({ status: 202 });
+
+    vi.mocked(start).mockClear();
+
+    const resumed = await resumeJob(
+      staffRequest({ body: {}, path: `/staff/lesson-activity-jobs/${job.id}` }),
+      { params: Promise.resolve({ jobId: job.id }) },
+    );
+
+    await expect(resumed.json()).resolves.toMatchObject({ job: { id: job.id, kind: "tip" } });
+    expect(startedLanes()).toStrictEqual([[{ jobId: job.id, kind: "tip", lane: 0 }]]);
+  });
+
   it("needs a staff login that can propose, and a valid list of lessons", async () => {
     sendStaffAuthorization();
 

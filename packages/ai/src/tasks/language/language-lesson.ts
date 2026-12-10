@@ -1,6 +1,4 @@
 import "server-only";
-import { isSameLanguage } from "@zoonk/utils/languages";
-import { getReadingScripts } from "@zoonk/utils/reading-script";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -18,6 +16,17 @@ import { type LessonProblem, formatLessonProblems } from "../lesson-writer/forma
 import { fillRespellingRules } from "./_utils/respelling-rules";
 import activitiesPrompt from "./language-lesson-activities.prompt.md";
 import fixPrompt from "./language-lesson-fix.prompt.md";
+import {
+  type LanguageLessonActivities,
+  type LanguageLessonContent,
+  buildActivitiesSchema,
+  buildLessonSchema,
+  completeLesson,
+  completePatternTable,
+  dialogueSchema,
+  readLessonShape,
+  toWrittenShape,
+} from "./language-lesson-schema";
 import basePrompt from "./language-lesson.prompt.md";
 
 /**
@@ -34,136 +43,46 @@ const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
 /**
- * A learner who reads the app in the language they're learning gets definitions instead of
- * translations, and nothing compared with another language. A fix, or adding activities to a
- * published lesson, appends its rules to the writer's.
+ * A fix, or adding activities to a published lesson, appends its rules to the writer's. Adding
+ * activities keeps only the rules for the screens it writes.
  */
-function getSystemPrompt({
+export function getSystemPrompt({
   addendum,
   learnerLanguage,
+  patternTable = true,
   targetLanguage,
+  wholeLesson = true,
 }: Pick<LanguageLessonParams, "learnerLanguage" | "targetLanguage"> & {
   addendum?: string;
+  patternTable?: boolean;
+  wholeLesson?: boolean;
 }): string {
-  const sameLanguage = isSameLanguage({ learnerLanguage, targetLanguage });
-  const twoScripts = getReadingScripts(targetLanguage).length > 0;
+  const { romanize, sameLanguage } = readLessonShape({ learnerLanguage, targetLanguage });
 
   const writerPrompt = fillRespellingRules({
     learnerLanguage,
     template: selectPromptVariants({
       template: basePrompt,
-      variants: { bilingual: !sameLanguage, romanize: !twoScripts, sameLanguage, twoScripts },
+      variants: { bilingual: !sameLanguage, patternTable, romanize, sameLanguage, wholeLesson },
     }),
   });
+
+  const fullAddendum = addendum
+    ? selectPromptVariants({ template: addendum, variants: { patternTable } })
+    : null;
 
   return fillPromptLanguages({
     learnerLanguage,
     targetLanguage,
-    template: addendum ? `${writerPrompt}\n${addendum}` : writerPrompt,
+    template: fullAddendum ? `${writerPrompt}\n${fullAddendum}` : writerPrompt,
   });
 }
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: words come before the sentences that use them, and the tip before its practice and pattern. */
-const schema = z.object({
-  words: z
-    .array(
-      z.object({
-        word: z.string(),
-        translation: z.string(),
-        pronunciation: z.string(),
-        romanization: z.string().nullable(),
-        tip: z.string().nullable(),
-        note: z.string().nullable(),
-        distractors: z.array(z.string()).min(1),
-      }),
-    )
-    .min(1),
-  sentences: z
-    .array(
-      z.object({
-        sentence: z.string(),
-        translation: z.string(),
-        explanation: z.string(),
-        romanization: z.string().nullable(),
-        distractors: z.array(z.string()),
-        translationDistractors: z.array(z.string()),
-        speakingPrompt: z.string().nullable(),
-      }),
-    )
-    .min(1),
-  tip: z.object({
-    title: z.string(),
-    text: z.string(),
-    examples: z.array(z.object({ sentence: z.string(), translation: z.string() })),
-  }),
-  practice: z
-    .array(
-      z.object({
-        question: z.string().nullable(),
-        template: z.string(),
-        answer: z.string(),
-        distractors: z.array(z.string()).min(1),
-        feedback: z.string(),
-      }),
-    )
-    .min(1),
-  patternTable: z
-    .object({
-      prompt: z.string(),
-      modelWord: z.string(),
-      modelMeaning: z.string().nullable(),
-      newWord: z.string(),
-      newMeaning: z.string().nullable(),
-      rows: z
-        .array(
-          z.object({
-            label: z.string(),
-            labelMeaning: z.string().nullable(),
-            model: z.string(),
-            answer: z.string(),
-            blank: z.boolean(),
-          }),
-        )
-        .min(2),
-      choices: z.array(z.string()).min(2),
-      explanation: z.string(),
-    })
-    .nullable(),
-  dialogue: z
-    .object({
-      prompt: z.string(),
-      scene: z.string(),
-      lines: z
-        .array(
-          z.object({ speaker: z.enum(["them", "you"]), text: z.string(), translation: z.string() }),
-        )
-        .min(1),
-      replies: z
-        .array(
-          z.object({
-            text: z.string(),
-            translation: z.string(),
-            isBest: z.boolean(),
-            why: z.string(),
-          }),
-        )
-        .min(2),
-      explanation: z.string(),
-    })
-    .nullable(),
-  writing: z.object({
-    prompt: z.string(),
-    answers: z.array(z.string()).min(1),
-    keyPoints: z.array(z.string()).min(1),
-  }),
-  summary: z.array(z.string()).min(1),
-});
-/* oxlint-enable eslint/sort-keys */
-
-const activitiesSchema = schema.pick({ dialogue: true, patternTable: true });
-
-export type LanguageLessonContent = z.infer<typeof schema>;
-export type LanguageLessonActivities = z.infer<typeof activitiesSchema>;
+export type {
+  LanguageLessonActivities,
+  LanguageLessonContent,
+  LanguageLessonTip,
+} from "./language-lesson-schema";
 
 export type LanguageLessonInputs = {
   learnerLanguage: string;
@@ -214,13 +133,15 @@ ${formatList(params.knownWords)}
   `;
 }
 
-async function runLanguageLessonTask<TOutput>({
+export async function runLanguageLessonTask<TOutput, TData>({
+  complete,
   instructions,
   output,
   params,
   task,
   userPrompt,
 }: {
+  complete: (written: TOutput) => TData;
   instructions: string;
   output: z.ZodType<TOutput>;
   params: LanguageLessonParams;
@@ -261,7 +182,7 @@ async function runLanguageLessonTask<TOutput>({
   });
 
   return {
-    data: result.output,
+    data: complete(result.output),
     provenance,
     systemPrompt: instructions,
     usage: result.usage,
@@ -275,8 +196,9 @@ async function runLanguageLessonTask<TOutput>({
  */
 export async function generateLanguageLesson(params: LanguageLessonParams) {
   return runLanguageLessonTask({
+    complete: completeLesson,
     instructions: getSystemPrompt(params),
-    output: schema,
+    output: buildLessonSchema(readLessonShape(params)),
     params,
     task: "language-lesson",
     userPrompt: formatLanguageLessonInputs(params),
@@ -293,11 +215,12 @@ export type FixLanguageLessonParams = LanguageLessonParams & {
 
 /** Returns the whole lesson; the writer may leave it unchanged when it finds a problem isn't real. */
 export async function fixLanguageLesson(params: FixLanguageLessonParams) {
+  const shape = readLessonShape(params);
   const screens = params.screens.map((screen, index) => ({ screen: index + 1, ...screen }));
 
   const userPrompt = `${formatLanguageLessonInputs(params)}
 LESSON:
-${JSON.stringify(params.lesson, null, 1)}
+${JSON.stringify(toWrittenShape({ lesson: params.lesson, shape }), null, 1)}
 
 SCREENS:
 ${JSON.stringify(screens, null, 1)}
@@ -307,15 +230,16 @@ ${formatLessonProblems(params.problems)}
 `;
 
   return runLanguageLessonTask({
+    complete: completeLesson,
     instructions: getSystemPrompt({ ...params, addendum: fixPrompt }),
-    output: schema,
+    output: buildLessonSchema(shape),
     params,
     task: "language-lesson-fix",
     userPrompt,
   });
 }
 
-type PublishedLanguageLesson = {
+export type PublishedLanguageLesson = {
   words: { word: string; translation: string }[];
   sentences: { sentence: string; translation: string }[];
   tip: { title: string; text: string };
@@ -323,20 +247,46 @@ type PublishedLanguageLesson = {
 
 export type LanguageLessonActivitiesParams = LanguageLessonParams & {
   lesson: PublishedLanguageLesson;
+  /** A lesson that has a pattern table keeps it, so only its dialogue is written. */
+  hasPatternTable: boolean;
 };
 
-/** A published lesson's missing pattern table and dialogue, each null where it doesn't fit. */
+/**
+ * A published lesson's dialogue and, when it has none, its pattern table, each null where it
+ * doesn't fit.
+ */
 export async function generateLanguageLessonActivities(params: LanguageLessonActivitiesParams) {
+  const patternTable = !params.hasPatternTable;
+  const { sameLanguage } = readLessonShape(params);
+
   const userPrompt = `${formatLanguageLessonInputs(params)}
 LESSON:
 ${JSON.stringify(params.lesson, null, 1)}
 `;
 
+  const instructions = getSystemPrompt({
+    ...params,
+    addendum: activitiesPrompt,
+    patternTable,
+    wholeLesson: false,
+  });
+
+  const run = { instructions, params, task: "language-lesson-activities", userPrompt };
+
+  if (!patternTable) {
+    return runLanguageLessonTask({
+      ...run,
+      complete: ({ dialogue }): LanguageLessonActivities => ({ dialogue, patternTable: null }),
+      output: z.object({ dialogue: dialogueSchema.nullable() }),
+    });
+  }
+
   return runLanguageLessonTask({
-    instructions: getSystemPrompt({ ...params, addendum: activitiesPrompt }),
-    output: activitiesSchema,
-    params,
-    task: "language-lesson-activities",
-    userPrompt,
+    ...run,
+    complete: (written): LanguageLessonActivities => ({
+      dialogue: written.dialogue,
+      patternTable: completePatternTable(written.patternTable),
+    }),
+    output: buildActivitiesSchema({ sameLanguage }),
   });
 }

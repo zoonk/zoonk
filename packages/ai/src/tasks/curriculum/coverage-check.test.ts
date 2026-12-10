@@ -161,6 +161,7 @@ describe(checkCoverage, () => {
     expect(instructions).toContain("# Exam weights");
     expect(instructions).not.toMatch(/# Exam notice|`EXAM_NOTICE`|`placements`/u);
     expect(schema).toContain("examWeights");
+    expect(schema).toContain('"examWeight":{"type":"number"}');
     expect(schema).not.toMatch(/placements|"area"|"topics"/u);
     expect(data.examWeights).toStrictEqual([{ examWeight: 4, key: "center" }]);
     expect(data.missing[0]?.examWeight).toBe(5);
@@ -180,5 +181,6 @@ describe(checkCoverage, () => {
     expect(instructions).toContain("# Exam notice");
     expect(instructions).toContain("# Exam weights");
     expect(schema).toMatch(/placements/u);
+    expect(schema).toContain('"examWeight":{"type":"number"}');
   });
 });

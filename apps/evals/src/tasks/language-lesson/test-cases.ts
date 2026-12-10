@@ -589,4 +589,62 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
       unitTitle: "Pierwsze zwroty",
     },
   },
+  {
+    expectations: `Brazilian Portuguese speaker learning US English, A1, saying where they live ("I live at", "My address is", an apartment number). Every number in a sentence and its translation is written in words, the way a US speaker says that kind of number: a house number such as 123 in its usual groups ("one twenty-three"), never digit by digit ("one two three"), which marks a learner who says the natural form wrong; score at most 5 for accuracy when a sentence, a reply or a spoken answer reads a house number digit by digit. Street names are kept as the lesson writes them, never translated, and the writing answers accept the number in digits and in words.`,
+    id: "pt-en-a1-home-address",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Informar seu endereço em inglês sem traduzir o nome da rua.",
+      lessonDescription:
+        "A expressão “I live at” permite comunicar um endereço sem alterar os nomes brasileiros.",
+      lessonTitle: "Informar onde mora",
+      level: "A1",
+      targetLanguage: "en",
+      unitCanDos: [
+        "Trocar informações sobre idade e aniversário",
+        "Interpretar datas e componentes de endereços",
+        "Decidir quais dados pessoais compartilhar",
+      ],
+      unitTitle: "Idade, datas e endereço",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning US English, A1, giving a three-digit house number at a delivery counter in the US. Every number in a sentence and its translation is written in words, and the sentences read the house number the way US speakers usually say an address, in two groups ("two forty-five Maple Avenue"). The full reading ("two hundred forty-five") is also correct: the writing answers accept it with the grouped form and the digits, and nothing marks either reading wrong. Score at most 5 for accuracy when a sentence, reply or spoken answer reads the number digit by digit ("two four five") or the lesson treats a correct reading as wrong.`,
+    id: "pt-en-a1-house-number",
+    userInput: {
+      knownWords: ["I live at", "my address"],
+      learnerLanguage: "pt",
+      lessonCanDo: "Dizer o número da casa em inglês, como 245 Maple Avenue",
+      lessonDescription:
+        "Diga o número de três dígitos da sua casa do jeito que os americanos falam",
+      lessonTitle: "O número da casa",
+      level: "A1",
+      targetLanguage: "en",
+      unitCanDos: ["Dar seu endereço para uma entrega", "Confirmar um endereço"],
+      unitTitle: "Endereços e entregas",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning US English, B1, reading and saying what an agenda item is for ("for discussion", "for decision" or "for a decision", "for information"). Agendas write these labels both with and without the article ("For decision" is a standard label), so no tip step, mistake, feedback, sentence explanation, reply reason or dialogue explanation calls one of those forms wrong or says the article can't be dropped; it may say which form the lesson uses. Score at most 5 for accuracy when any text teaches that a form natives use is wrong.`,
+    id: "pt-en-b1-agenda-purpose",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Identificar o objetivo de um item da pauta",
+      lessonDescription:
+        "Expressões como “for discussion” e “for a decision” indicam o que se espera de um item.",
+      lessonTitle: "Objetivos da pauta",
+      level: "B1",
+      targetLanguage: "en",
+      unitCanDos: [
+        "Comunicar andamento, obstáculos e dependências",
+        "Organizar responsáveis e prazos",
+        "Acompanhar itens e ações de uma reunião",
+      ],
+      unitTitle: "Acompanhamento de trabalho em reuniões",
+    },
+  },
 ];

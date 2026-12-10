@@ -69,6 +69,8 @@ import com.zoonk.android.feature.goalcontent.FinishedActions
 import com.zoonk.android.feature.goalcontent.PracticeOutcome
 import com.zoonk.android.feature.goalcontent.PracticeState
 import com.zoonk.android.feature.plan.planGoal
+import com.zoonk.android.feature.player.steps.GrammarTipSteps
+import com.zoonk.android.feature.player.steps.TipScale
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
@@ -513,11 +515,18 @@ private fun UnitReference(
                         leading = { MarkIcon(R.drawable.ic_menu_book) },
                         count = unit.grammarTips.size,
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             unit.grammarTips.forEach { tip ->
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(tip.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-                                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        tip.title,
+                                        Modifier.semantics { heading() },
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    )
+                                    val steps = tip.tip
+                                    if (steps != null) {
+                                        GrammarTipSteps(steps.language, steps.steps, scale = TipScale.Row)
+                                    } else {
                                         RichText(tip.text, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }

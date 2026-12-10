@@ -1,6 +1,6 @@
 import "server-only";
 import { Output, generateText } from "ai";
-import { type z } from "zod";
+import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
@@ -8,7 +8,11 @@ import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
-import { WRITTEN_SCREEN_SCHEMAS } from "../lesson-writer/written-lesson-schema";
+import {
+  MAX_CHECK_OPTIONS,
+  MIN_OPTIONS,
+  WRITTEN_SCREEN_SCHEMAS,
+} from "../lesson-writer/written-lesson-schema";
 import { NO_INSTALL_TOOL_KEY } from "./step-variant-key";
 import noInstallPrompt from "./step-variant-no-install.prompt.md";
 import toolPrompt from "./step-variant-tool.prompt.md";
@@ -45,8 +49,27 @@ const noInstallSystemPrompt = `${basePrompt}\n${noInstallPrompt}`;
 export const VARIANT_SCREEN_KINDS = ["explanation", "workedExample", "check"] as const;
 type VariantScreenKind = (typeof VARIANT_SCREEN_KINDS)[number];
 
-type VariantScreenSchemas = Pick<typeof WRITTEN_SCREEN_SCHEMAS, VariantScreenKind>;
-export type WrittenVariant = z.infer<VariantScreenSchemas[VariantScreenKind]>;
+const LEFT_TO_CODE = { image: true, visual: true } as const;
+const { check, explanation, workedExample } = WRITTEN_SCREEN_SCHEMAS;
+const checkOptions = check.shape.options;
+
+/**
+ * A version rewrites only the words: core keeps the original screen's drawing and shows a version
+ * without a picture. With all six kinds of drawing, Claude Sonnet 5.5 refused the schema as a
+ * grammar too large to compile.
+ */
+const VARIANT_SCHEMAS = {
+  check: check.omit(LEFT_TO_CODE).extend({
+    options: z
+      .array(checkOptions.element.omit({ picture: true }))
+      .min(MIN_OPTIONS)
+      .max(MAX_CHECK_OPTIONS),
+  }),
+  explanation: explanation.omit({ ...LEFT_TO_CODE, everydayExample: true, explore: true }),
+  workedExample: workedExample.omit(LEFT_TO_CODE),
+} satisfies Record<VariantScreenKind, z.ZodType>;
+
+export type WrittenVariant = z.infer<(typeof VARIANT_SCHEMAS)[VariantScreenKind]>;
 
 export type GenerateStepVariantParams = {
   /** The tool as the model reads it, or `NO_INSTALL_TOOL_KEY`. */
@@ -104,7 +127,7 @@ export async function generateStepVariant(params: GenerateStepVariantParams) {
   });
 
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
-  const schema: z.ZodType<WrittenVariant> = WRITTEN_SCREEN_SCHEMAS[params.screen.kind];
+  const schema: z.ZodType<WrittenVariant> = VARIANT_SCHEMAS[params.screen.kind];
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

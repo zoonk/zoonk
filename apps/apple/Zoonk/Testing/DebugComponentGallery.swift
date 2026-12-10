@@ -38,6 +38,8 @@
               DebugIconButtons()
             } else if DebugPlanStates.sections.contains(section) {
               DebugPlanStates.view(section)
+            } else if DebugGrammarTip.handles(section) {
+              DebugGrammarTip(key: section)
             } else if section == "lessonBar" {
               DebugLessonBar()
             } else if section == "pronunciation" {

@@ -6,7 +6,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import { GENERATED_ITEM_SCHEMAS } from "./item-schemas";
+import { type GeneratedItem, UNDRAWN_ITEM_SCHEMAS } from "./item-schemas";
 import systemPrompt from "./past-questions.prompt.md";
 
 /**
@@ -28,20 +28,25 @@ const MAX_PAPER_LENGTH = 200_000;
 
 export type PastQuestionFormat = "multipleChoice" | "trueFalse";
 
+/**
+ * A copy draws nothing: a question whose answer needs a figure is left out, and asking for a
+ * picture marks one. The six kinds of drawing put the schema at 17 union fields, over the 16
+ * Claude Sonnet and Opus accept, and cost input on every paper.
+ */
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: where the question is from comes before the copy. */
 function questionSchema(format: PastQuestionFormat) {
   return z.object({
     number: z.string(),
     citation: z.string(),
     skill: z.number().int(),
-    item: GENERATED_ITEM_SCHEMAS[format],
+    item: UNDRAWN_ITEM_SCHEMAS[format],
   });
 }
 /* oxlint-enable eslint/sort-keys */
 
-type QuestionSchema = ReturnType<typeof questionSchema>;
-
-export type PastQuestion = z.infer<QuestionSchema>;
+export type PastQuestion = Omit<z.infer<ReturnType<typeof questionSchema>>, "item"> & {
+  item: Extract<GeneratedItem, { format: PastQuestionFormat }>;
+};
 
 export type ExtractPastQuestionsParams = {
   exam: string;
@@ -108,7 +113,10 @@ export async function extractPastQuestions(params: ExtractPastQuestionsParams) {
     task: "past-questions",
   });
 
-  const questions: PastQuestion[] = result.output.questions;
+  const questions: PastQuestion[] = result.output.questions.map((question) => ({
+    ...question,
+    item: { ...question.item, visual: null },
+  }));
 
   return { data: { questions }, provenance, systemPrompt, usage: result.usage, userPrompt };
 }
