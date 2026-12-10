@@ -63,7 +63,7 @@ async function SharedMapBody({ params }: Props) {
 
 export default function SharedMapPage(props: Props) {
   return (
-    <PublicPage>
+    <PublicPage phoneStart>
       <ClientMessagesProvider scope="learn">
         <MainLearnProvider>
           <div className={cn(PUBLIC_CONTAINER_CLASS, "pt-4 pb-20 sm:pt-8 lg:pt-12")}>

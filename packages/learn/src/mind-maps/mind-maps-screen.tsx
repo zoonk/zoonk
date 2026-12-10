@@ -2,7 +2,6 @@
 
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import {
@@ -41,7 +40,7 @@ import {
 } from "./mind-map-index-rows";
 import { useMindMapPlace } from "./mind-map-resume";
 import { NotMadeYet, useShownStop } from "./not-made-yet";
-import { OwnMindMapsList } from "./own-mind-maps-list";
+import { MindMapsTitle, OwnMindMapsList } from "./own-mind-maps-list";
 import { toSavedMapKey } from "./use-mind-map-saves";
 import { type MindMapsLibrary, useMindMapsLibrary } from "./use-mind-maps-library";
 
@@ -291,11 +290,10 @@ export function MindMapsScreen({
       data-slot="mind-maps"
     >
       <DetailAside>
-        <DetailHero>
-          <DetailHeroText>
-            <DetailTitle>{t("Mind maps")}</DetailTitle>
-          </DetailHeroText>
-        </DetailHero>
+        <MindMapsTitle
+          maker={yours.maker}
+          newMap={current !== YOURS_TAB || yours.maps.length > 0}
+        />
       </DetailAside>
 
       <PageTabsGroup>

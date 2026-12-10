@@ -4,10 +4,9 @@ import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { LearnLink } from "../learn-link";
-import { toMindMapSrc } from "./_utils/mind-map-urls";
+import { MindMapPictureButton } from "./mind-map-viewer";
 
 type Step = "drawing" | "reading" | "writing";
 
@@ -83,28 +82,10 @@ export function PictureSlot({
   onOpen: () => void;
   title: string;
 }) {
-  const t = useExtracted();
   const { image } = map;
 
   if (image) {
-    return (
-      <button
-        aria-label={t("Open {title}", { title })}
-        className="focus-visible:ring-ring/50 bg-card outline-border block aspect-square w-full overflow-hidden rounded-xl outline -outline-offset-1 focus-visible:ring-[3px]"
-        onClick={onOpen}
-        type="button"
-      >
-        {/* oxlint-disable-next-line next/no-img-element -- @zoonk/learn doesn't depend on next/image; maps are stored, optimized webp files. */}
-        <img
-          alt=""
-          className="size-full object-cover"
-          decoding="async"
-          height={image.height}
-          src={toMindMapSrc(image.url)}
-          width={image.width}
-        />
-      </button>
-    );
+    return <MindMapPictureButton image={image} onOpen={onOpen} title={title} />;
   }
 
   if (map.status === "ready") {
@@ -112,17 +93,6 @@ export function PictureSlot({
   }
 
   return <Skeleton className="aspect-square w-full rounded-xl" data-slot="mind-map-picture-slot" />;
-}
-
-export function PrivateMark() {
-  const t = useExtracted();
-
-  return (
-    <span className="text-muted-foreground ms-2 inline-flex align-middle">
-      <LockIcon aria-hidden="true" className="size-5" />
-      <span className="sr-only">{t("Private")}</span>
-    </span>
-  );
 }
 
 export function GuestKeep({ signUp }: { signUp: string }) {

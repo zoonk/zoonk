@@ -5,7 +5,7 @@ import {
   type MindMapOutline as Outline,
 } from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { DownloadIcon, TextIcon } from "lucide-react";
+import { DownloadIcon, Maximize2Icon, TextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import {
@@ -23,6 +23,51 @@ import { MindMapDescription, useMindMapAlt } from "./mind-map-description";
 import { MindMapOutline } from "./mind-map-outline";
 import { type MindMapSave, MindMapSaveButton } from "./mind-map-save-button";
 import { usePanZoom } from "./use-pan-zoom";
+
+/**
+ * The map's picture on its page, which opens it full size to zoom: on a phone its small print is
+ * too small to read in place, so a mark in its corner says it opens.
+ */
+export function MindMapPictureButton({
+  image,
+  onOpen,
+  priority = false,
+  title,
+}: {
+  image: Pick<MindMapImage, "height" | "url" | "width">;
+  onOpen: () => void;
+  /** The page's first picture, fetched before the rest. */
+  priority?: boolean;
+  title: string;
+}) {
+  const t = useExtracted();
+
+  return (
+    <button
+      aria-label={t("Open {title}", { title })}
+      className="group/picture focus-visible:ring-ring/50 bg-card outline-border relative block aspect-square w-full overflow-hidden rounded-xl outline -outline-offset-1 focus-visible:ring-[3px]"
+      onClick={onOpen}
+      type="button"
+    >
+      {/* oxlint-disable-next-line next/no-img-element -- @zoonk/learn doesn't depend on next/image; maps are stored, optimized webp files. */}
+      <img
+        alt=""
+        className="size-full object-cover"
+        decoding="async"
+        fetchPriority={priority ? "high" : undefined}
+        height={image.height}
+        src={toMindMapSrc(image.url)}
+        width={image.width}
+      />
+      <span
+        aria-hidden="true"
+        className="bg-background/90 text-foreground ring-border group-hover/picture:bg-background absolute inset-e-3 bottom-3 flex size-8 items-center justify-center rounded-md ring-1 [&_svg]:size-4"
+      >
+        <Maximize2Icon />
+      </span>
+    </button>
+  );
+}
 
 /**
  * Downloads the map as PNG, drawn in the browser from the stored picture; where that can't run,

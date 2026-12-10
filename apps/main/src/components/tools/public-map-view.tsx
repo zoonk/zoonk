@@ -1,5 +1,6 @@
 "use client";
 
+import { PageStartMark } from "@/components/public/page-start";
 import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { postFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
@@ -7,10 +8,13 @@ import {
   type MindMapImage,
   type MindMapOutline as Outline,
 } from "@zoonk/core/mind-maps/mind-map-contract";
-import { toMindMapSrc } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { MindMapOutline } from "@zoonk/learn/mind-maps/mind-map-outline";
 import { MindMapSaveButton } from "@zoonk/learn/mind-maps/mind-map-save-button";
-import { MindMapDownloadLink, MindMapViewer } from "@zoonk/learn/mind-maps/mind-map-viewer";
+import {
+  MindMapDownloadLink,
+  MindMapPictureButton,
+  MindMapViewer,
+} from "@zoonk/learn/mind-maps/mind-map-viewer";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
@@ -153,26 +157,24 @@ export function PublicMapView({
   const [viewing, setViewing] = useState(false);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-12" data-slot="public-map">
-      <div className="min-w-0 lg:col-span-7">
+    <div
+      className="grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12"
+      data-slot="public-map"
+    >
+      <h1 className="text-headline long-words text-balance lg:col-span-5 lg:col-start-8 lg:row-start-1">
+        {title}
+      </h1>
+
+      <div className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        {/* A visitor's phone shows the start pinned at its foot once the map has scrolled away. */}
+        <PageStartMark />
         {image ? (
-          <button
-            aria-label={t("Open {title}", { title })}
-            className="focus-visible:ring-ring/50 bg-card outline-border block aspect-square w-full overflow-hidden rounded-xl outline -outline-offset-1 focus-visible:ring-[3px]"
-            onClick={() => setViewing(true)}
-            type="button"
-          >
-            {/* oxlint-disable-next-line next/no-img-element -- A stored, optimized webp map; its square is held by the button. */}
-            <img
-              alt=""
-              className="size-full object-cover"
-              decoding="async"
-              fetchPriority="high"
-              height={image.height}
-              src={toMindMapSrc(image.url)}
-              width={image.width}
-            />
-          </button>
+          <MindMapPictureButton
+            image={image}
+            onOpen={() => setViewing(true)}
+            priority
+            title={title}
+          />
         ) : (
           outline === null && <Skeleton className="aspect-square w-full rounded-xl" />
         )}
@@ -180,9 +182,7 @@ export function PublicMapView({
         {!image && outline && <MindMapOutline outline={outline} />}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
-        <h1 className="text-headline long-words text-balance">{title}</h1>
-
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:row-start-2">
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {image && (
             <MindMapDownloadLink

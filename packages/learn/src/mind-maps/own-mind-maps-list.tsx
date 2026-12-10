@@ -2,9 +2,9 @@
 
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
+import { DetailHero, DetailTitle } from "@zoonk/ui/components/detail";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { LockIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
@@ -17,44 +17,59 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
+import { TITLE_ROW_CLASS } from "../_components/title-row";
 import { LearnPageBar } from "../shell/learn-bar";
 import { MindMapSlot } from "./mind-map-slot";
 
+/** What the row says under the title: that it's on its way, or who can open it when only the learner can. */
+function useRowState(map: OwnMindMapView): string | null {
+  const t = useExtracted();
+
+  if (map.status === "reading" || map.status === "drawing") {
+    return t({
+      description: "Under a mind map in the learner's list while it's still being made.",
+      message: "Being made",
+    });
+  }
+
+  if (map.visibility !== "private") {
+    return null;
+  }
+
+  return map.shareCode
+    ? t({
+        description:
+          "Under a mind map in the learner's list that only they can open, made from their own material, whose link they shared: anyone with the link can see it.",
+        message: "Shared by link",
+      })
+    : t({
+        description:
+          "Under a mind map in the learner's list made from their own material: only they can open it.",
+        message: "Only you can see it",
+      });
+}
+
 function OwnMapRow({ href, map }: { href: string; map: OwnMindMapView }) {
   const t = useExtracted();
-  const waiting = map.status === "reading" || map.status === "drawing";
+  const state = useRowState(map);
 
   return (
     <ListRowLink href={href}>
       <ListRowLeading className="py-2">
-        <MindMapSlot filled thumbnailUrl={map.image?.thumbnailUrl ?? null}>
-          {map.visibility === "private" && <LockIcon className="text-muted-foreground size-4" />}
-        </MindMapSlot>
+        <MindMapSlot filled thumbnailUrl={map.image?.thumbnailUrl ?? null} />
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle className="flex items-center gap-1.5">
-          <span className="min-w-0 truncate">{map.title ?? map.words ?? t("Your mind map")}</span>
-          {map.visibility === "private" && (
-            <>
-              <LockIcon aria-hidden="true" className="text-muted-foreground size-3.5 shrink-0" />
-              <span className="sr-only">{t("Private")}</span>
-            </>
-          )}
-        </ListRowTitle>
-        {waiting && (
-          <ListRowDescription>
-            {t({
-              description: "Under a mind map in the learner's list while it's still being made.",
-              message: "Being made",
-            })}
-          </ListRowDescription>
-        )}
+        <ListRowTitle>{map.title ?? map.words ?? t("Your mind map")}</ListRowTitle>
+        {state && <ListRowDescription>{state}</ListRowDescription>}
       </ListRowContent>
     </ListRowLink>
   );
 }
 
-/** "New map": the maker's box in a sheet, over the list it adds to. */
+/**
+ * "New map": the maker's box in a sheet, over the list it adds to. It ends the page's title row, as
+ * a page's own action does where no bar holds it.
+ */
 function NewMapSheet({ maker }: { maker: React.ReactNode }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
@@ -67,7 +82,6 @@ function NewMapSheet({ maker }: { maker: React.ReactNode }) {
   return (
     <>
       <Button
-        className="self-start"
         icon={<PlusIcon aria-hidden="true" />}
         onClick={() => setOpen(true)}
         size="sm"
@@ -108,16 +122,31 @@ export function OwnMindMapsList({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <NewMapSheet maker={maker} />
-      <ListGroup aria-label={t("Your maps")} as="ul">
-        {maps.map((map) => (
-          <li key={map.id}>
-            <OwnMapRow href={href(map.id)} map={map} />
-          </li>
-        ))}
-      </ListGroup>
-    </div>
+    <ListGroup aria-label={t("Your maps")} as="ul">
+      {maps.map((map) => (
+        <li key={map.id}>
+          <OwnMapRow href={href(map.id)} map={map} />
+        </li>
+      ))}
+    </ListGroup>
+  );
+}
+
+/** A title and the page's "New map" at its end, which the maker inline under it makes needless. */
+export function MindMapsTitle({ maker, newMap }: { maker: React.ReactNode; newMap: boolean }) {
+  const t = useExtracted();
+
+  return (
+    <DetailHero>
+      <div className={TITLE_ROW_CLASS}>
+        <DetailTitle>{t("Mind maps")}</DetailTitle>
+        {newMap && (
+          <div>
+            <NewMapSheet maker={maker} />
+          </div>
+        )}
+      </div>
+    </DetailHero>
   );
 }
 
@@ -149,11 +178,7 @@ export function OwnMindMapsScreen({
       }
       data-slot="own-mind-maps"
     >
-      <DetailHero>
-        <DetailHeroText>
-          <DetailTitle>{t("Mind maps")}</DetailTitle>
-        </DetailHeroText>
-      </DetailHero>
+      <MindMapsTitle maker={maker} newMap={maps.length > 0} />
       <DetailContent>
         <OwnMindMapsList href={href} maker={maker} maps={maps} />
       </DetailContent>

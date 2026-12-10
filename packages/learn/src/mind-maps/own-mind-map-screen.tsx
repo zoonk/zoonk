@@ -12,7 +12,7 @@ import { MindMapOutline } from "./mind-map-outline";
 import { MindMapShareSheet } from "./mind-map-share-sheet";
 import { MindMapViewer } from "./mind-map-viewer";
 import { DeleteDialog, MapActions, MapMenu, useShare } from "./own-map-controls";
-import { GuestKeep, MapProgress, PictureSlot, PrivateMark } from "./own-map-parts";
+import { GuestKeep, MapProgress, PictureSlot } from "./own-map-parts";
 import { NotDrawn, StopScreen } from "./own-map-stops";
 import { type OwnMindMapActions, type OwnMindMapLinks } from "./own-mind-map-actions";
 
@@ -104,14 +104,12 @@ function MapBody({
     <>
       <DetailHero>
         <DetailHeroText>
-          <DetailTitle>
-            {title}
-            {map.visibility === "private" && <PrivateMark />}
-          </DetailTitle>
+          <DetailTitle>{title}</DetailTitle>
         </DetailHeroText>
       </DetailHero>
 
-      <DetailContent className="max-w-xl">
+      {/* The map is the page's one thing: on a wide screen it takes the room a shared map's page gives it. */}
+      <DetailContent className="max-w-3xl">
         {!ready && <MapProgress map={map} />}
 
         <PictureSlot map={map} onOpen={() => setViewing(true)} title={title} />
@@ -236,9 +234,7 @@ export function OwnMindMapScreen({
         />
       )}
 
-      {map.status === "notDrawn" && (
-        <NotDrawn guest={guest} links={links} maker={Maker} map={map} />
-      )}
+      {map.status === "notDrawn" && <NotDrawn guest={guest} links={links} map={map} />}
 
       {map.status === "refused" && (
         <StopScreen title={t("We can't make a map of that")}>

@@ -276,8 +276,9 @@ export function NotMadeYet({
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>
           {t({
-            description: "Heading over the chapters whose mind map hasn't been made yet.",
-            message: "No map yet",
+            description:
+              "Heading over the chapters whose mind map hasn't been made yet, each with a button that makes it.",
+            message: "Chapters without a map",
           })}
         </PageSectionTitle>
         <PageSectionDetail>

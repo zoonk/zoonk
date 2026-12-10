@@ -233,7 +233,11 @@ export function MapActions({
           size="lg"
           variant="outline"
         >
-          {t("As text")}
+          {t({
+            description:
+              "A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them.",
+            message: "Read as text",
+          })}
         </Button>
       )}
     </div>
