@@ -35,6 +35,8 @@ struct GoalStartEntry: View {
           words, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
           send: send)
       }
+      // A goal waiting on its material goes as the box shows it.
+      .disabled(composer?.isSending ?? false)
     } else {
       GoalEntrySections(
         words: $goal.words, isSection: part != .box, showsExamples: part == .whole,
@@ -331,6 +333,8 @@ struct GoalEntrySections: View {
         words = example
         submit(example)
       }
+      // A goal waiting on its material goes as the box shows it.
+      .disabled(composer?.isSending ?? false)
     }
   }
 

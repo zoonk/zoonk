@@ -184,8 +184,13 @@ struct MaterialBox<Send: View>: View {
     }
   }
 
-  /// Put back only while the words and the text fit the words' limit together.
+  /// Put back only while the words and the text fit the words' limit together, and never into
+  /// words a goal waiting on its material already took.
   private func fits(_ item: BoxMaterial) -> Bool {
+    guard composer?.isSending != true else {
+      return false
+    }
+
     let separator = words.isEmpty ? 0 : 1
     return words.utf16.count + separator + item.value.utf16.count <= limit
   }
