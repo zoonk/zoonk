@@ -101,7 +101,9 @@ import com.zoonk.android.feature.maps.LiveBaseMapApi
 import com.zoonk.android.feature.memory.LiveMemoryApi
 import com.zoonk.android.feature.memory.MemoryStore
 import com.zoonk.android.feature.mindmaps.LiveMindMapApi
+import com.zoonk.android.feature.mindmaps.LiveOwnMindMapApi
 import com.zoonk.android.feature.mindmaps.MindMapStore
+import com.zoonk.android.feature.mindmaps.OwnMindMapStore
 import com.zoonk.android.feature.mistakes.LiveMistakesApi
 import com.zoonk.android.feature.mistakes.LiveNotebookApi
 import com.zoonk.android.feature.mistakes.MistakesNotebookStore
@@ -258,6 +260,7 @@ class AppContainer private constructor(
     val plans = PlanStore(LivePlanApi(api), cache, learnerSummary.summary)
     val goalContent = GoalContentStore(LiveGoalContentApi(api), cache)
     val mindMaps = MindMapStore(LiveMindMapApi(api, images), cache)
+    val ownMindMaps = OwnMindMapStore(LiveOwnMindMapApi(api), cache)
 
     // Account and Plus (L1).
     val account = AccountStore(LiveAccountApi(api), sessions, cache)
