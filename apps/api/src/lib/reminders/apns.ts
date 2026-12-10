@@ -7,6 +7,7 @@ import { getString } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type PushOutcome, classifyApnsAnswer } from "./push-outcome";
 import { type ReminderText } from "./reminder-copy";
+import { reportUndeliveredReminder } from "./report-undelivered";
 
 const PRODUCTION_HOST = "https://api.push.apple.com";
 const SANDBOX_HOST = "https://api.sandbox.push.apple.com";
@@ -161,9 +162,20 @@ export async function sendApnsReminder({
   );
 
   if (error) {
-    reportFailure("APNs study reminder failed", { error });
+    reportUndeliveredReminder({ error, failure: "errored", provider: "apns" });
     return { status: "unknown" };
   }
 
-  return classifyApnsAnswer(data);
+  const outcome = classifyApnsAnswer(data);
+
+  if (outcome.status === "unknown") {
+    reportUndeliveredReminder({
+      failure: "refused",
+      provider: "apns",
+      reason: data.reason,
+      status: data.status,
+    });
+  }
+
+  return outcome;
 }
