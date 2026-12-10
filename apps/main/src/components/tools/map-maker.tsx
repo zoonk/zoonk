@@ -112,7 +112,6 @@ export function MapMaker({
         attachLabel={t("Add a file or a photo")}
         box={box}
         chips={<ToolAttachmentsSlot box={box} part="chips" standalone={standalone} />}
-        defaultValue={defaultWords ?? undefined}
         example={t({
           description:
             "The example in the mind map maker's box, after “A mind map of”: a school topic.",

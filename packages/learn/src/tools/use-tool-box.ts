@@ -2,7 +2,7 @@
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { safeAsync } from "@zoonk/utils/error";
-import { useState, useTransition } from "react";
+import { startTransition, useState, useTransition } from "react";
 import { useShownUploads } from "../onboarding/entry/attach-notices";
 import { useGoalFieldAction } from "../onboarding/entry/goal-field";
 import { type StartAttachment } from "../onboarding/entry/material-goal";
@@ -41,6 +41,8 @@ export function useToolBox({
 }) {
   const [attached, setAttached] = useState<StartAttachment[]>([]);
   const [added, setAdded] = useState<AttachedSource | null>(null);
+  // The form resets to these as it sends, so words that don't go stay in the box.
+  const [heldWords, setHeldWords] = useState<string | null>(null);
   const [hasWords, setHasWords] = useState(Boolean(defaultValue?.trim()));
   const [sending, startSending] = useTransition();
   const capped = Boolean(useShownUploads()?.limit);
@@ -63,7 +65,9 @@ export function useToolBox({
     setItems: setAttached,
   });
 
-  const send = (words: string) =>
+  const send = (words: string) => {
+    startTransition(() => setHeldWords(words));
+
     startSending(async () => {
       const ready = await material.prepare().catch(() => null);
       const sourceIds = ready?.filter((item) => isSendable(item)).map((item) => item.id);
@@ -78,8 +82,15 @@ export function useToolBox({
         onFailed();
       }
     });
+  };
 
-  const goal = useGoalFieldAction({ canSendEmpty: hasMaterial, defaultValue, onSend: send });
+  const shownWords = heldWords ?? defaultValue;
+
+  const goal = useGoalFieldAction({
+    canSendEmpty: hasMaterial,
+    defaultValue: shownWords,
+    onSend: send,
+  });
 
   const field = {
     ...goal,
@@ -98,6 +109,8 @@ export function useToolBox({
     added,
     attached,
     capped,
+    /** What the box holds after a send that didn't leave the page. */
+    defaultValue: shownWords,
     field,
     hasMaterial,
     hasWords,

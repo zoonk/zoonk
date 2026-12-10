@@ -14,7 +14,6 @@ export function ToolBox({
   attachLabel,
   box,
   chips,
-  defaultValue,
   example,
   id,
   label,
@@ -23,8 +22,6 @@ export function ToolBox({
   attachLabel: string;
   box: ToolBoxState;
   chips?: React.ReactNode;
-  /** Words already in the box, such as a request sent again. */
-  defaultValue?: string;
   example: string;
   id?: string;
   label: string;
@@ -33,7 +30,7 @@ export function ToolBox({
 }) {
   return (
     <ComposerBox
-      defaultValue={defaultValue}
+      defaultValue={box.defaultValue}
       example={example}
       goal={box.field}
       id={id}

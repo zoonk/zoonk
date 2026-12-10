@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { normalizeString } from "@zoonk/utils/string";
 import { expect, test } from "./fixtures";
+import { pasteInto } from "./paste";
 
 /** A one-pixel picture, so the map has a picture without a file to serve. */
 const PICTURE =
@@ -101,19 +102,23 @@ test.describe("Mind map maker", () => {
   }) => {
     const words = `Coral reefs ${uniqueTag()}`;
     const box = page.getByRole("textbox", { name: "A mind map of" });
+    const make = page.getByRole("button", { name: "Make my map" });
 
     await page.goto("/features/mind-maps");
     await box.fill(words);
-    await page.getByRole("button", { name: "Add a file or a photo" }).click();
-    await page.getByRole("button", { name: "Paste text" }).click();
-    await page.getByRole("textbox", { name: "Your text" }).fill("Reefs grow slowly. ".repeat(700));
-    await page.getByRole("button", { name: "Add text" }).click();
+    await pasteInto(box, "Reefs grow slowly. ".repeat(700));
+
+    await expect(page.getByRole("list", { name: "Your material" })).toContainText("Reefs grow");
+    await expect(box).toHaveValue(words);
+
+    // Pasted text waits on the device until it's sent; a guest's past their bounds stops the send.
+    await make.click();
 
     await expect(page.getByRole("list", { name: "Your material" })).toContainText("Too much text");
     await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
     await expect(box).toHaveValue(words);
 
-    await page.getByRole("button", { name: "Make my map" }).click();
+    await make.click();
 
     await expect(page).toHaveURL(MAP_PAGE);
 
