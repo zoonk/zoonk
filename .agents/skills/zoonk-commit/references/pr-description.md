@@ -4,6 +4,8 @@ Describe the concrete problem and resulting behavior for a reviewer who has not 
 
 For each piece the PR adds or redraws (a component, a part of a screen, a rule), name where the product already does the same thing, or write "none found" with what you searched ([find the piece](../../zoonk-design/SKILL.md#find-the-piece-before-you-build-one)). Reviewers compare the two.
 
+A `feat` PR that changes no marketing page says in a **Marketing pages** section which pages it checked and why none changed ([the pages change with the product](../../zoonk-design/references/marketing-pages.md)).
+
 List under **Judgment calls** every call you made instead of asking (what you chose, in a line, and why) and every departure from a rule (the screen or code, the rule, what shipped instead and why), so the user can keep or overrule each one ([make the call](../../../../AGENTS.md#scope-and-completion), [when a rule looks wrong](../../../guides/exceptions.md)).
 
 Leave out a section on how the change was checked (the tests, walks, reviews and commands you ran): verify and CI hold the branch to them, and they go in your handoff, not the body.

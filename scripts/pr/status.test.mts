@@ -8,6 +8,7 @@ function facts(overrides: Partial<PrFacts> = {}): PrFacts {
     blogPosts: [],
     blogPreview: { status: "missing", url: null },
     body: "",
+    changedPaths: [],
     checks: [
       { name: "code-quality", outcome: "passed", workflow: "Code Quality" },
       { name: "vitest", outcome: "passed", workflow: "Vitest" },

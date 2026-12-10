@@ -41,6 +41,7 @@ export type PrFacts = {
   blogPosts: string[];
   blogPreview: BlogPreview;
   body: string;
+  changedPaths: string[];
   checks: Check[];
   closesIssues: boolean;
   conflicts: boolean;
@@ -298,6 +299,11 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     runs,
   });
 
+  const changedPaths = filesOutput
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => z.object({ path: z.string() }).parse(JSON.parse(line)).path);
+
   const comments = commentsOutput
     .split("\n")
     .filter(Boolean)
@@ -339,6 +345,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     blogPosts,
     blogPreview,
     body: view.body,
+    changedPaths,
     checks,
     closesIssues: view.closingIssuesReferences.length > 0,
     conflicts: view.mergeable === "CONFLICTING",

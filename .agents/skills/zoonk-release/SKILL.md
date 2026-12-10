@@ -76,4 +76,6 @@ This creates the tag on the release commit and publishes the release. To publish
 
 A failed run means the release didn't ship: say so in the handoff's first line, and hold anything that announces it, such as its blog post, until a release of that version deploys (the post's PR fails code quality until then).
 
+Check the [marketing pages](../zoonk-design/references/marketing-pages.md) against the notes; drift no open PR or thread fixes gets one thread from `main`.
+
 Hand back with the release link, its tag and commit, the deployment's result, the PRs you cut for length (so the user can bring one back) and the commits left for the next release.
