@@ -16,8 +16,9 @@
   "buddy_page_remembers": "9ed368023fa7d2ae9afc289cb90b462afeca767ce23e95d616618ad10fa8ca03",
   "buddy_page_show_more": "758522051a3e94a123c189eaf077dcc92c179255268da3121ac90bf30dfb9a3f",
   "buddy_page_suggest_focus": "e2366061876326583dcb5cafe28e71a97f039372a95e321e95f60bfb46ed4677",
+  "buddy_page_suggest_known": "95212209035f173b19de290e94756c2f7c190a84e134633b5d9d50f504a74fc7",
   "buddy_page_suggest_mistake": "6ce0e7b334621452e9068fb7b9a05fc054da1eaff23f1149c999755aed5690b8",
-  "buddy_page_suggest_plan_today": "082b34407df7bd0d8dd3bc63d23b8102db3db32e77002545141dcbb923b9044b",
+  "buddy_page_suggest_next": "8b21d9e54cc3f9a665251c00f831f4e3ca2db07284e6e218783d635b7bea8bd0",
   "buddy_page_weekly_summary": "04b4c99226f3160d4ac894b1498c9e197d829909a32017db2514044bf25c073e"
 }
 -->
@@ -32,7 +33,8 @@
     <string name="buddy_page_goal_label">目標</string>
     <string name="buddy_page_goal_greeting">こんにちは！わたしは%1$sです。学習の相棒としてお手伝いするAIです。学びたいことを教えてください。学習計画を作ります。</string>
     <string name="buddy_page_placeholder">何でも聞いてください</string>
-    <string name="buddy_page_suggest_plan_today">今日の学習計画はどうなっていますか？</string>
+    <string name="buddy_page_suggest_next">次は何を勉強すればいいですか？</string>
+    <string name="buddy_page_suggest_known">知っていることはスキップできますか？</string>
     <string name="buddy_page_suggest_mistake">直前の間違いを説明してもらえますか？</string>
     <string name="buddy_page_suggest_focus">まず何に集中すればいいですか？</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->

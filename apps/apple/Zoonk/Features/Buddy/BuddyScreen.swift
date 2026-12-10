@@ -414,14 +414,19 @@ private struct BuddyContent: View {
         ? TutorSuggestion(
           id: "today",
           label: String(
-            localized: "Why am I studying this today?", table: "Buddy",
+            localized: "Why am I studying this?", table: "Buddy",
             comment: "A question to the buddy, sent with one tap"))
         : TutorSuggestion(
           id: "today",
           label: String(
-            localized: "What's in my plan for today?", table: "Buddy",
+            localized: "What should I study next?", table: "Buddy",
             comment: "A question to the buddy, sent with one tap")
         ),
+      TutorSuggestion(
+        id: "known",
+        label: String(
+          localized: "Can I skip what I already know?", table: "Buddy",
+          comment: "A question to the buddy, sent with one tap")),
       hasMistake
         ? TutorSuggestion(
           id: "mistake",

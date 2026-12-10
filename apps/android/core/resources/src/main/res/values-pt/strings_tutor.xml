@@ -141,7 +141,6 @@
   "tutor_suggest_mock_missed": "f08664d5c783134dc9d9385aa0034bd98c7b9f236324cdc24e262689b6092abc",
   "tutor_suggest_mock_practice": "05ee69fda492288c8917563d2739c8dda1cf0204c2552156f86fa8e83c3350ac",
   "tutor_suggest_plan_next": "042b7c007d776ba70a5f450be8b208c7cd051e3ab432cf444239acdf97799089",
-  "tutor_suggest_plan_today": "bdc3b0ae1a708611bee6b88d8ec5661b430f3021c3e9ae931ec5d338805198d2",
   "tutor_suggest_simpler": "f7d42d1656ffdbf2fbd32a56a596fcb92209427b46d3cb5788b74ce20f40a048",
   "tutor_suggest_subject_cover": "a3e615a3cd0af335440104fd903943907e0b71ed9f9c1a02028f8706a560600c",
   "tutor_suggest_subject_left": "6e7b457a470cdceafdc70d5985e8d0c51187943fc5cc3246a21a1147b4d78d90",
@@ -224,7 +223,6 @@
     <string name="tutor_suggest_chapter">O que vou conseguir fazer depois deste capítulo?</string>
     <string name="tutor_suggest_mock_practice">O que devo praticar primeiro?</string>
     <string name="tutor_suggest_mock_missed">Por que errei essas questões?</string>
-    <string name="tutor_suggest_plan_today">Por que estou estudando isso hoje?</string>
     <string name="tutor_suggest_plan_next">O que vem depois?</string>
     <string name="tutor_suggest_subject_left">O que falta estudar aqui?</string>
     <string name="tutor_suggest_subject_cover">Meu plano cobre tudo isso?</string>

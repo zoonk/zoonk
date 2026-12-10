@@ -323,7 +323,7 @@ class BuddyScreenshots {
 
         val ROWS by lazy {
             listOf(
-                BuddyConversation(CONVERSATION, "I want to study less this week", NOW),
+                BuddyConversation(CONVERSATION, "Can I skip what I already know?", NOW),
                 BuddyConversation("a1", "Why does the membrane let water through but not salt?", NOW - 1.days),
                 BuddyConversation("a2", "Can we swap Friday's lesson for a review?", NOW - 3.days),
             )
@@ -336,9 +336,9 @@ class BuddyScreenshots {
         val TURNS by lazy {
             listOf(
                 turn("q1", TutorTurn.Status.Completed, "Today you're learning **cell membranes**, since they open the next topic.")
-                    .copy(question = "Why am I studying this today?", createdAt = NOW - 1.days),
-                turn("q2", TutorTurn.Status.Completed, "Sure: I made this week lighter. Take a look below.")
-                    .copy(question = "I want to study less this week", createdAt = NOW),
+                    .copy(question = "Why am I studying this?", createdAt = NOW - 1.days),
+                turn("q2", TutorTurn.Status.Completed, "Yes: your next lessons skip what you showed you know.")
+                    .copy(question = "Can I skip what I already know?", createdAt = NOW),
             )
         }
 
