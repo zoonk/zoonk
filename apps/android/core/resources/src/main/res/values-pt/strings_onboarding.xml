@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "onboarding_add_link": "2f03d2bc6a48a9cf22cfe66895f25c8c3879d9acae0403bb301b366926b91c93",
-  "onboarding_add_text": "6326ca9503f46740bb236dd03f5c6c477ee57d5e868681811c3cbdbbeef4d6a3",
-  "onboarding_adding_material": "877f624dd99cfd62143ebe6c3aa776ad3bf36a54f6deb68b82ca529a97eca1cc",
   "onboarding_admission_placeholder": "081e808ff13d54c990b2f4476a036cb3dfafa1b8f3e4e79ab7dc66ae3c0d84f6",
   "onboarding_admission_title": "533d1ff3d82d95c97357b73a8f54cf531823e9ebbc76edb1f62b869736bb904f",
   "onboarding_aim_change": "06dcf7835c37e8393137ecc8dddfbf3a52775fc40bfc51a8daf54fbb8c92ab06",
@@ -17,9 +14,14 @@
   "onboarding_answers_saved": "d9684bc1e7722e806b39b1f2fc1b62b598ec3ecc9c269c73219ad5cba69574fe",
   "onboarding_ask": "3b6758b380bcc1312891e440ac8df077fd860daa55b3e2ea93cef44993f732e7",
   "onboarding_attach_already_read": "ecd9a04f17a5f1826be2715f373a060611baef8cdb81953eb87126f453575d7b",
+  "onboarding_attach_choose_file": "4adeb34a17cbe0d86767eec006df191224bcbf64174058e5846f24879d0d55b2",
   "onboarding_attach_failed": "2cf215505c268d35bc7ce880bf383bdf82d5035488862cc9c785575faa8cee45",
+  "onboarding_attach_material": "30e7ef12a1146e9b38e9b02d31d1abaf3f4c334cd6a745edf575a6d484619ffb",
+  "onboarding_attach_photo_library": "22875fe889abae80efb108fe6ea82a134dd2e47341aaa135c7823e64647001a7",
   "onboarding_attach_sign_in": "115ed77db1b47d938fc949492f74e2d011852ec44b2872302f66d07b9bd3e002",
   "onboarding_attach_slow_down": "b53e9e78f73f1a77cf50580d21850067bfe62403480b8e0a7086a3d96a860fc8",
+  "onboarding_attach_take_photo": "8fe1cd45f0b7ca338546b2f1e509812ea98dfa90ec948910946e7171199f6b6f",
+  "onboarding_attach_unreadable_link": "bd04e0e2dcb1b9f89db511a9499e0d9ac5f129222e3f349f4052ef8610760459",
   "onboarding_attach_unsupported": "5ff0f39e40c136f357eb29285c93b701f80b5893858f1785973542c1726722b7",
   "onboarding_back_to_today": "89b8592290f2571b6fb5a55a740d9f2e4e9c4b7404a62eea07b316f0fab78eca",
   "onboarding_buddy_description": "f9fb1507f8031b3222a2843c98b10ae2ab92d7aec0940e194ba89a664455d585",
@@ -117,15 +119,14 @@
   "onboarding_limit_guest": "bb0dd743d50803e6ed89f4bb82abc0dc0e7b9cb96da33205001aa08a9ae3630d",
   "onboarding_limit_sign_up_required": "f8ed7c5b80569bf74a53ae98499d174d7904eb313ad4e04e856d4ff33c5e48cb",
   "onboarding_limit_slow_down": "6fd4653b31f2cb09a846477f029ad89761f40ee92c85f77d558cf05ffcc6d47a",
-  "onboarding_link": "759a3fd51867e61d649c5ef68eb1b4f61814bffaf684432fa1c88fd8118df114",
   "onboarding_looks_right": "092cf30a2403c77b40084a26e667899c69e1712981b1c2e46b07f4dc2aeba6e9",
-  "onboarding_material_description": "44484a42df4f517698995ba5593f5085360596a354af9752865fadbbef6c4dd5",
+  "onboarding_material_added": "a61ceaa6f0001b7577d1c6b46da895a9cd9195bfd43235e98e002a79e9bfba27",
   "onboarding_material_goal_exam": "296ed7f736de51cb75b8e2867f180ffbac19f5b3fc5357969d650211521d0d26",
   "onboarding_material_goal_understand": "ac13e9b51effa9cd8d2e0ddb8c799414a7536d5d2e02e2bcb001e6e4a3593248",
   "onboarding_material_gone_state": "15292942c3062ed01924c56b6f1405a3134753cc11d4d6fc12c97e98a86e9e17",
-  "onboarding_material_limit": "0844943f864f245f62c13f5a9cac5e6f8cfcfdbd99bca607b1ba572696590643",
+  "onboarding_material_limit": "70cef85231f3f3e69c799dff98ff2662a119edb55d65f853a3f57e7d2b520480",
   "onboarding_material_reading_state": "d47ee85faefedde36a79e8f27a90f0c0e470fa3b911f8bbaae722cb2009cff30",
-  "onboarding_material_sign_up": "9c06170e80a61ecf04cc53fc6fc1988ba69115b4ddd3c1c5ff76da63cd7b5e35",
+  "onboarding_material_sign_up": "f72be2d02a8936bc961117714f679b4df3dbf8fa0c05a09f1df7d825f2046f46",
   "onboarding_material_unread_one": "d25b9f161684a3bf59c9e339c5a57acfa787e7d3ca314d9ae07cb30d9a111d7c",
   "onboarding_material_unread_some": "dfc087ecd69a40f7b9ac8f6e632e79fb01f695775863a567765fc51867f8e33c",
   "onboarding_material_unreadable_one": "a517387f230e7642e69552a32ec75d38a11e72b259eba95ebceddc09a886710a",
@@ -136,10 +137,8 @@
   "onboarding_musicianship_subject": "178964df2d04795b2d81227f43cdb21b267085c92f0b414f28720c834242a33f",
   "onboarding_musicianship_title": "43c5796332c547281b086e159119f6a00dc3e88877bb71675d8d834b5925fd8f",
   "onboarding_my_notes": "2240228e835b0b63a6641fa64c2913fd2d6adfb0086d9cc4246075a4a04ef2ec",
-  "onboarding_paste_link": "b9e25fb17cb8a3af682c5d184daa5055de056c7c8cf03227aa4b8a4634176f2c",
-  "onboarding_paste_link_placeholder": "af3c1cde59cf645d0707e6dfe02ac533e428914a8f25abaea1a31641ae87f870",
-  "onboarding_paste_text": "bbc32a4207ea0f3bb7c12ded4e7005ea6c7151f777d45be8aac043b91543d848",
-  "onboarding_paste_text_placeholder": "66500062805aaa171b6f974f5799575560f1fef8a3b7b4c3a2c0a04da45c64dc",
+  "onboarding_open_text": "686c1a60f581db40c32ad0883fad87ccc4a4c13c839758991842d3fd3073ba71",
+  "onboarding_paste_too_long": "88191905d215c0050dd1cb11fe43ad3e4c9dae6c64b262d642141d782f0b572b",
   "onboarding_placement_answer_failed": "dc315ea7e40da9cd12686d3981efe28490609e16dffbc6466d0f9f27495b01e3",
   "onboarding_placement_confirm": "1208dd241d8e4b37ec44a7a575c298eef6250fb55827791c2890355bfa005dcd",
   "onboarding_placement_dont_know": "b03bea579c0b9952514ca26cc118a8265db2f32a6223e47c61d058c1da0fbd14",
@@ -166,6 +165,7 @@
   "onboarding_purpose_refresh_description": "9b5b4ba7d00fb61d77873ca5c8bc67e6800038c176ffa2db4e91fe8944d9a9c7",
   "onboarding_purpose_title": "7f6db166be366e2a0937e5a3e714a700cda2d275dc09c8119e010a6ad6f1aa23",
   "onboarding_purpose_work": "8d3df1e768516e6e13484d79bbbe43e27b484631efb0a36ed031970b2ebd272b",
+  "onboarding_put_back_text": "bf9272d0aa6923b44efe78bbdad340d9db692b49e7ae4e3bff625d8554a5d8a3",
   "onboarding_question_failed": "31986071ea74ba4ee0279c62be3fba7c98674a9cb361842028e38bc7df8fd827",
   "onboarding_question_placeholder": "69cef61a14a176aa0ca8af56a8b64505470c7ea6215a270105708433646f321c",
   "onboarding_question_sign_in": "13f9c0d50703d68d49e188ed15c602320383cf11c8cfb497cd9dd2f2478dce76",
@@ -194,6 +194,7 @@
   "onboarding_reason_work_description": "29d52b5a686c6860001661547303080502c59b6049cc2e804dd2848dd91111a3",
   "onboarding_reason_your_words": "c5a5fc5766e0e72fa73a8ba0d5e31da1b9e8187ce14fcabf236f7906f925e144",
   "onboarding_remove_material": "81b9841b1fbb22b72709c9a15f1c7f79905f51febd74b45b5c8cbb9709598d47",
+  "onboarding_remove_text": "f6e28610c94b150264d64cdc485a139fc9c1ffeb97105eb4ee65c9f1d0c06fd2",
   "onboarding_reveal_building_description": "888bc71111a949e721c88b144938cb956284db81726ff13e535ec26dd98ce8e4",
   "onboarding_reveal_building_title": "95f31573e287ba8d45ae98cb2dac63c8e8e16cbc5acd97b7481c953b63762a89",
   "onboarding_reveal_choosing": "bb43ad5801f9d7f35c15bbaf7bece4335775c3acd9db129600f95741abe8b9a5",
@@ -278,7 +279,6 @@
   "onboarding_start_over_description": "482dd6739670763b343dd564be1163df13b4d7a2e50bc7d648f5f78d2569f3b7",
   "onboarding_start_over_title": "0b71241c71c6f2d74ca46b2dffb069f29004637cce94fe371a1531e9abc98818",
   "onboarding_start_title": "853c19de032e11724d4493c5c107ef20fa3f96701ee2dc30e1f466215a430bc3",
-  "onboarding_study_material": "b150107ef993454c49438a1c649a37df38658681d0efb4efafb221135ba754da",
   "onboarding_subjects_description": "db25bc4a18f66d6349bb80906c56df0bc73db38d560808ae4b25a8b4aa3a26db",
   "onboarding_subjects_label": "de282a0bdfa17d5d636e7701f152a6f0804484bff36f55e606d917e9316bf9f5",
   "onboarding_subjects_title": "2f94e6baf6d8627a9b4a0846d388e91396a8aef928c7e591f393ba10c56f8c64",
@@ -294,7 +294,6 @@
   "onboarding_understood_locked_line_one": "0ef9b81d07a5e51619b6e217d67a9ef75b57b2958ad867ed934fed398316aafb",
   "onboarding_understood_locked_title": "78f81b96ff853406f6c3d8c3c93fc3d5037c071fe790d901c96e5a4d4f0a7133",
   "onboarding_understood_title": "7a8f1a5d8961a6ff9a01c1f81a4728ec51ad9d3137dae9efc94665a80a032f4d",
-  "onboarding_upload_file": "e6c7609943a0fa9aead409bb4deecc6f6e34fcf0fd17d8192cd291d6d16afda6",
   "onboarding_uploads_left": "3337026face6c3a7173b5222e2ce8b7c836b4590895f955f706c39e6d3fe50b7",
   "onboarding_use_this_date": "bf9e4939558bc15e0c02136a5bd33b06ab8bf369f5ad3b06a96c3f8c3bae317a",
   "onboarding_variety_description": "0490a3f22cb0a132b6c4daf16b07af62e9f0c5de9e5b44f351c77739c39eddfc",
@@ -455,23 +454,30 @@
     <string name="onboarding_musicianship_title">Formação musical para %1$s</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">formação musical</string>
-    <!-- The paperclip beside the goal box. -->
-    <string name="onboarding_study_material">Estude seu próprio material</string>
-    <string name="onboarding_material_description">Seu plano e suas aulas vão usar esse material.</string>
-    <string name="onboarding_material_sign_up">Crie uma conta grátis para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo.</string>
-    <string name="onboarding_upload_file">Enviar arquivo</string>
-    <string name="onboarding_paste_text">Colar texto</string>
-    <string name="onboarding_paste_link">Colar link</string>
-    <string name="onboarding_paste_text_placeholder">Cole o conteúdo programático, suas anotações ou um capítulo</string>
-    <string name="onboarding_add_text">Adicionar texto</string>
-    <string name="onboarding_link">Link</string>
-    <string name="onboarding_paste_link_placeholder">https://… um artigo, uma página de aula ou um PDF</string>
-    <string name="onboarding_add_link">Adicionar link</string>
-    <string name="onboarding_adding_material">Adicionando seu material…</string>
+    <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up">%1$s para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo.</string>
+    <!-- The goal box's paperclip, for screen readers. -->
+    <string name="onboarding_attach_material">Adicionar arquivo ou foto</string>
+    <!-- The goal box's paperclip menu: the three ways to add material. -->
+    <string name="onboarding_attach_take_photo">Tirar foto</string>
+    <string name="onboarding_attach_photo_library">Biblioteca de fotos</string>
+    <string name="onboarding_attach_choose_file">Escolher arquivo</string>
+    <!-- Read by screen readers once material is added. %1$s is a file's name, a link or “Your text”. -->
+    <string name="onboarding_material_added">Adicionado ao seu material: %1$s</string>
+    <!-- Screen reader action on a pasted text's chip: opens the whole text. -->
+    <string name="onboarding_open_text">Abrir</string>
+    <!-- On the sheet that shows a pasted text: moves it back into the goal box as words. -->
+    <string name="onboarding_put_back_text">Devolver à caixa</string>
+    <!-- [material] On the sheet that shows a pasted text: takes it out of the goal's material. -->
+    <string name="onboarding_remove_text">Remover</string>
+    <!-- Under the goal box when a paste is longer than one piece of material can hold. -->
+    <string name="onboarding_paste_too_long">Este texto é longo demais para adicionar. Salve o texto em um arquivo e anexe-o.</string>
     <!-- Removes an attached file or text. %1$s is its title. -->
     <string name="onboarding_remove_material">Remover %1$s</string>
     <string name="onboarding_attach_slow_down">Você está adicionando material muito rápido. Tente de novo em alguns minutos.</string>
     <string name="onboarding_attach_unsupported">A gente não consegue ler este arquivo. Tente um PDF, uma foto, um arquivo Word, PowerPoint ou de texto.</string>
+    <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
+    <string name="onboarding_attach_unreadable_link">Não conseguimos ler essa página. Tente outro link ou cole o texto dela.</string>
     <string name="onboarding_attach_sign_in">Crie uma conta para adicionar seu próprio material.</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">A gente já leu esse documento. Envie outro.</string>
@@ -490,8 +496,8 @@
     <string name="onboarding_material_gone_state">Não dá mais para ler</string>
     <!-- Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read. -->
     <string name="onboarding_material_reading_state">Sendo lido</string>
-    <!-- Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5. -->
-    <string name="onboarding_material_limit">Você pode anexar no máximo %1$s arquivos a um objetivo. Remova um para adicionar outro.</string>
+    <!-- Under the goal box when the learner has added as much material as a goal can use (files, photos, links and texts), so the paperclip is off. %1$s is that limit, like 5. -->
+    <string name="onboarding_material_limit">O limite por objetivo é %1$s. Remova um item para adicionar outro.</string>
     <string name="onboarding_intent_title">O que você quer fazer?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">Me preparar para uma prova</string>
