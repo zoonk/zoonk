@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
@@ -134,6 +135,20 @@ test.describe("A goal sent with the learner's material", () => {
       }),
     ).resolves.toMatchObject({ origin: "upload" });
   });
+});
+
+test("a syllabus pasted in the Plan's box before its code arrives opens Start with it as material, not as the goal", async ({
+  userWithoutProgress: page,
+}) => {
+  const release = await holdScripts(page);
+
+  await page.goto("/plan", { waitUntil: "domcontentloaded" });
+  await page.getByRole("textbox", { name: "I want to" }).fill(LONG_NOTES);
+  await release();
+
+  await expect(page).toHaveURL(/\/start$/u);
+  await expect(page.getByRole("list", { name: "Your material" })).toContainText(NOTES_TITLE);
+  await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue("");
 });
 
 test.describe("Material sent with the learner's words, or without any", () => {

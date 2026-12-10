@@ -134,13 +134,15 @@ export function useAttachMaterial({
     files,
     selectionLength,
     text,
-    wordsLength,
+    words,
   }: {
     files: readonly File[];
     selectionLength: number;
     text: string;
-    wordsLength: number;
+    words: string;
   }): boolean => {
+    const wordsLength = words.length;
+
     if (files.length > 0) {
       addFiles(files);
       return true;

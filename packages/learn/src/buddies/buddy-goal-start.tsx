@@ -69,11 +69,7 @@ export function BuddyGoalStart({
       <div className="mt-auto flex flex-col gap-2.5 pt-6 pb-3 lg:pb-6">
         <GoalChips onPick={goal.fill} />
 
-        <GoalBox
-          defaultValue={draft}
-          goal={goal}
-          onPaste={getCarryingPaste({ field: goal.field.ref, onCarried: onOpenStart })}
-        >
+        <GoalBox defaultValue={draft} goal={goal} onPaste={getCarryingPaste(onOpenStart)}>
           <GoalFieldSubmit>{t("Build my plan")}</GoalFieldSubmit>
         </GoalBox>
       </div>

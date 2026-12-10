@@ -70,17 +70,11 @@ export function takeCarriedMaterial(): { items: StartAttachment[]; words: string
  * A box with no room for material (the Plan's, the buddy's) carries a long paste or a lone link to
  * Start with its words instead of cutting it. True when it was carried, so the host opens Start.
  */
-export function carryPastedMaterial({
-  paste,
-  words,
-}: {
-  paste: GoalPaste;
-  words: string;
-}): boolean {
+export function carryPastedMaterial(paste: GoalPaste): boolean {
   const pasted = toPastedMaterial({
     pasted: paste.text,
     selectionLength: paste.selectionLength,
-    wordsLength: paste.wordsLength,
+    wordsLength: paste.words.length,
   });
 
   if (pasted.kind === "inline") {
@@ -88,20 +82,14 @@ export function carryPastedMaterial({
   }
 
   const item = pasted.kind === "link" ? toHeldLink(pasted.url) : toHeldText(pasted.text);
-  carryMaterial({ items: [item], words });
+  carryMaterial({ items: [item], words: paste.words });
   return true;
 }
 
 /** The paste handler of a box that carries material to Start; `onCarried` opens Start. */
-export function getCarryingPaste({
-  field,
-  onCarried,
-}: {
-  field: React.RefObject<HTMLTextAreaElement | null>;
-  onCarried: () => void;
-}) {
+export function getCarryingPaste(onCarried: () => void) {
   return (paste: GoalPaste): boolean => {
-    const carried = carryPastedMaterial({ paste, words: field.current?.value ?? "" });
+    const carried = carryPastedMaterial(paste);
 
     if (carried) {
       onCarried();

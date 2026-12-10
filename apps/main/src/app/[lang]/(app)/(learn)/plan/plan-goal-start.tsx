@@ -15,10 +15,7 @@ export function PlanGoalStart() {
   const router = useRouter();
 
   return (
-    <GoalBox
-      goal={goal}
-      onPaste={getCarryingPaste({ field: goal.field.ref, onCarried: () => router.push("/start") })}
-    >
+    <GoalBox goal={goal} onPaste={getCarryingPaste(() => router.push("/start"))}>
       <GoalFieldSubmit>{t("Build my plan")}</GoalFieldSubmit>
     </GoalBox>
   );

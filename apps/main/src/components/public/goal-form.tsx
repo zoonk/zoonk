@@ -108,9 +108,9 @@ export function GoalForm({
   // A paste made before the page's code arrived landed in the box whole: it goes on as one would.
   const takeEarlyPaste = useEffectEvent(() => {
     const text = fieldRef.current?.value ?? "";
-    const paste = { files: [], selectionLength: 0, text, wordsLength: 0 };
+    const paste = { files: [], selectionLength: 0, text, words: "" };
 
-    if (text.trim() && carryPastedMaterial({ paste, words: "" })) {
+    if (text.trim() && carryPastedMaterial(paste)) {
       router.push("/start");
     }
   });
@@ -175,12 +175,9 @@ export function GoalForm({
                 const field = event.currentTarget;
 
                 const carried = carryPastedMaterial({
-                  paste: {
-                    files: [],
-                    selectionLength: field.selectionEnd - field.selectionStart,
-                    text: event.clipboardData.getData("text/plain"),
-                    wordsLength: field.value.length,
-                  },
+                  files: [],
+                  selectionLength: field.selectionEnd - field.selectionStart,
+                  text: event.clipboardData.getData("text/plain"),
                   words: field.value,
                 });
 

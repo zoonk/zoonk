@@ -15,13 +15,8 @@ import { useLocalGoalExample } from "./use-local-goal-example";
 
 type GoalAction = ReturnType<typeof useGoalFieldAction>;
 
-/** What a paste brings: files (a copied photo) or text, and where in the words it lands. */
-export type GoalPaste = {
-  files: File[];
-  selectionLength: number;
-  text: string;
-  wordsLength: number;
-};
+/** What a paste brings: files (a copied photo) or text, and the box's own words it lands in. */
+export type GoalPaste = { files: File[]; selectionLength: number; text: string; words: string };
 
 /** True when the material took it, so it never lands in the words. */
 export type GoalPasteHandler = (paste: GoalPaste) => boolean;
@@ -35,7 +30,7 @@ function toPaste(field: HTMLTextAreaElement, transfer: DataTransfer): GoalPaste 
     files: [...transfer.files],
     selectionLength: field.selectionEnd - field.selectionStart,
     text: transfer.getData("text/plain"),
-    wordsLength: field.value.length,
+    words: field.value,
   };
 }
 
@@ -62,7 +57,7 @@ function useWordsLimit({
       return;
     }
 
-    if (onPaste({ files: [], selectionLength: 0, text: words, wordsLength: 0 })) {
+    if (onPaste({ files: [], selectionLength: 0, text: words, words: "" })) {
       goal.replace("");
     }
   });

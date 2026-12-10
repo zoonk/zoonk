@@ -109,7 +109,7 @@ export function RequestMaterialBox({
                   files: [...event.clipboardData.files],
                   selectionLength: field.selectionEnd - field.selectionStart,
                   text: event.clipboardData.getData("text/plain"),
-                  wordsLength: field.value.length,
+                  words: field.value,
                 });
 
                 if (handled) {
