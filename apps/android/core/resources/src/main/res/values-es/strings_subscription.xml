@@ -23,7 +23,7 @@
   "subscription_answer_unlimited": "b926f2f05f152d71c8494ce76b1c114973ac6f1f642d365afbaf4dc24b174aee",
   "subscription_benefit_buddy": "ff3420c65e34aa0829f534432807d8fc132d39c7c2bb76ffc78162a29c4cff64",
   "subscription_benefit_calls": "b378a7f21b57937ad8f16274d419ef8ea5f30287d05d241f84dcf593d736d0c5",
-  "subscription_benefit_certificates": "2b0f5aaffb212b019895ef088209c9c0f12c299764221aedb5338fc25db4cce0",
+  "subscription_benefit_certificates": "52efbaa1abf7c4eea7afc0ceeb37a6cb3d2a7baa67a1e1da555bbfde14c46885",
   "subscription_benefit_exam": "6ab5c43a06dee2d5cd62ee003563871b4e7217e3125c21059d2ade285cbf8f72",
   "subscription_benefit_mocks": "495851e8c4fa073ef9dd8107d61a22fb7335763cc41f11ed453df421553e7e7d",
   "subscription_benefits_summary": "8d8c9b8f1dd7499399eeb16c24b648f10f70ef9b6162a157ed5c2b1c26a75fe9",
@@ -134,7 +134,7 @@
     <string name="subscription_benefit_mocks">Simulacros, con el mismo límite de tiempo que el examen real</string>
     <string name="subscription_benefit_buddy">Un compa de estudio con IA cuando no sepas cómo seguir</string>
     <string name="subscription_benefit_calls">Más llamadas para practicar la expresión oral</string>
-    <string name="subscription_benefit_certificates">Un certificado por cada nivel que completes</string>
+    <string name="subscription_benefit_certificates">Un certificado por cada carrera y nivel que completes</string>
     <string name="subscription_start_free">Empezar gratis</string>
     <string name="subscription_no_card_needed">No necesitas tarjeta.</string>
     <!-- In the Free plan card, where the button would be, for a learner already on Free. -->

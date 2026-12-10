@@ -423,7 +423,7 @@ struct PlusBenefits: View {
           "More speaking practice calls", tableName: "Subscriptions"))
       benefit(
         Text(
-          "A certificate for every level you finish", tableName: "Subscriptions"))
+          "A certificate for every course and level you finish", tableName: "Subscriptions"))
     }
   }
 

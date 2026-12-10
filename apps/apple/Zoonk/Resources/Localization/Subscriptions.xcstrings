@@ -1155,60 +1155,60 @@
         }
       }
     },
-    "A certificate for every level you finish" : {
+    "A certificate for every course and level you finish" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Zertifikat für jedes Level, das du abschließt"
+            "value" : "Ein Zertifikat für jeden Kurs und jedes Level, das du abschließt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un certificado por cada nivel que completes"
+            "value" : "Un certificado por cada carrera y nivel que completes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un certificat pour chaque niveau que tu termines"
+            "value" : "Un certificat pour chaque cours et chaque niveau que tu termines"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un certificato per ogni livello che completi"
+            "value" : "Un certificato per ogni corso e livello che completi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レベルを修了するたびに証明書を取得"
+            "value" : "コースやレベルを完了するたびに証明書を発行"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레벨을 마칠 때마다 받는 인증서"
+            "value" : "완료한 코스와 레벨마다 인증서 제공"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certyfikat za każdy ukończony poziom"
+            "value" : "Certyfikat za każdy ukończony kurs i poziom"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um certificado para cada nível que você concluir"
+            "value" : "Um certificado para cada curso e nível que você concluir"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamamladığın her seviye için bir sertifika"
+            "value" : "Bitirdiğin her kurs ve seviye için sertifika"
           }
         }
       }
