@@ -39,7 +39,10 @@ export async function getSolutionNames(locale?: string): Promise<Record<Solution
       name: t("Language learning"),
     },
     "learn-anything": {
-      line: t("A course from scratch, or a short answer"),
+      line: t({
+        description: "The one line under Any subject in menus and cards: what a visitor gets.",
+        message: "A course on anything you're curious about",
+      }),
       name: t({
         description: "A page for people learning any subject out of curiosity.",
         message: "Any subject",

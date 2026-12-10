@@ -3,6 +3,7 @@ import { type DemoScreen } from "@/lib/public/demo-screens";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { ExampleSwitch } from "../example-chips";
+import { getFeatureNames } from "../marketing-names";
 import { GOAL_FORM_ID } from "../marketing-page";
 import { HERO_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
 
@@ -30,11 +31,14 @@ const PLAN_SCREENS: Readonly<
 
 /** A solution's hero: one example goal's plan at a time, and chips that show another's and fill the goal box. */
 export async function SolutionHero({ slug }: { slug: MorePlansSolution }) {
-  const [t, goals, more] = await Promise.all([
+  const [t, goals, more, features] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getMorePlans(slug),
+    getFeatureNames(),
   ]);
+
+  const studyPlan = features["study-plan"].name;
 
   const examples = [goals[slug], more[0].goal, more[1].goal].map((goal, index) => ({
     goal,
@@ -70,12 +74,7 @@ export async function SolutionHero({ slug }: { slug: MorePlansSolution }) {
                 ]}
               />
             ),
-            caption: t({
-              description:
-                "What an example shows: the study plan for a goal, written after “I want to”.",
-              message: "A plan to {goal}",
-              values: { goal },
-            }),
+            caption: studyPlan,
           }}
           slug={slug}
           stageClassName={HERO_STAGE_CLASS}

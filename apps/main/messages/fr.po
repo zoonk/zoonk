@@ -4315,10 +4315,11 @@ msgctxt "marketing.STxsc-"
 msgid "Language learning"
 msgstr "Apprentissage des langues"
 
+#. The one line under Any subject in menus and cards: what a visitor gets.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.Nkwf-6"
-msgid "A course from scratch, or a short answer"
-msgstr "Un cours pour partir de zéro, ou une réponse rapide"
+msgctxt "marketing.h39ngG"
+msgid "A course on anything you're curious about"
+msgstr "Un cours sur tout ce qui t’intéresse"
 
 #. A page for people learning any subject out of curiosity.
 #: src/components/marketing/marketing-names.ts
@@ -5877,12 +5878,6 @@ msgstr "Sauter ce que tu connais déjà : un petit test trouve ton niveau | Zoo
 msgctxt "marketing.N7wuJz"
 msgid "A study plan to {goal}: one lesson done, the next one ready, and a practice after them."
 msgstr "Un plan pour {goal} : une leçon terminée, la suivante prête, puis une séance d’entraînement."
-
-#. What an example shows: the study plan for a goal, written after “I want to”.
-#: src/components/marketing/pages/solution-hero.tsx
-msgctxt "marketing.u9m1Ly"
-msgid "A plan to {goal}"
-msgstr "Un plan pour {goal}"
 
 #. Describes a picture of the app for screen readers: a review question.
 #: src/components/marketing/pages/spaced-review.tsx

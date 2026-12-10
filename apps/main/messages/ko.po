@@ -4315,10 +4315,11 @@ msgctxt "marketing.STxsc-"
 msgid "Language learning"
 msgstr "언어 학습"
 
+#. The one line under Any subject in menus and cards: what a visitor gets.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.Nkwf-6"
-msgid "A course from scratch, or a short answer"
-msgstr "처음부터 배우는 코스 또는 짧은 답변"
+msgctxt "marketing.h39ngG"
+msgid "A course on anything you're curious about"
+msgstr "궁금한 주제는 무엇이든 배울 수 있는 코스"
 
 #. A page for people learning any subject out of curiosity.
 #: src/components/marketing/marketing-names.ts
@@ -5877,12 +5878,6 @@ msgstr "이미 아는 내용 건너뛰기: 짧은 테스트로 수준 확인 | Z
 msgctxt "marketing.N7wuJz"
 msgid "A study plan to {goal}: one lesson done, the next one ready, and a practice after them."
 msgstr "{goal} 학습 계획: 레슨 하나 완료, 다음 레슨 준비 완료, 그다음은 연습"
-
-#. What an example shows: the study plan for a goal, written after “I want to”.
-#: src/components/marketing/pages/solution-hero.tsx
-msgctxt "marketing.u9m1Ly"
-msgid "A plan to {goal}"
-msgstr "{goal} 학습 계획"
 
 #. Describes a picture of the app for screen readers: a review question.
 #: src/components/marketing/pages/spaced-review.tsx

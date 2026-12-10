@@ -57,14 +57,18 @@ export function ExampleSwitch({
         </div>
       ))}
 
-      <div className="mt-1 flex flex-wrap items-center gap-2" role="group" aria-label={label}>
-        <span aria-hidden="true" className="text-muted-foreground text-reading me-1">
+      <div
+        aria-label={label}
+        className="-mx-4 mt-1 flex scrollbar-none items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        role="group"
+      >
+        <span aria-hidden="true" className="text-muted-foreground text-reading me-1 shrink-0">
           {label}
         </span>
         {examples.map((example, index) => (
           <button
             aria-pressed={index === shown}
-            className={CHIP_CLASS}
+            className={cn(CHIP_CLASS, "shrink-0 whitespace-nowrap sm:shrink sm:whitespace-normal")}
             key={example.id}
             onClick={() => {
               setShown(index);

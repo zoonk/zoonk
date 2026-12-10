@@ -8,8 +8,9 @@
  * pnpm --filter main marketing:stills --base <Main's URL> [--screen <id>] [--locale <code>]
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { type Browser, type Page, chromium } from "@playwright/test";
 import sharp from "sharp";
@@ -34,7 +35,7 @@ const THEMES = ["light", "dark"] as const;
 const AT_ONCE = 6;
 
 /** Time for a late font or picture after the network goes quiet. */
-const SETTLE_MS = 300;
+const SETTLE_MS = 800;
 
 /** Room around a screen's marked detail in its card's square, in CSS pixels. */
 const DETAIL_PADDING = 16;
@@ -96,14 +97,33 @@ async function readScreens(): Promise<string[]> {
   return [...new Set(screens)].toSorted();
 }
 
+/** How much of a still's content hash its file name carries. */
+const HASH_LENGTH = 8;
+
+/**
+ * Saves a still under a name that carries its content's hash, such as `mock-result/en-light-hero-
+ * 3f9a1c2e.webp`, so a new capture gets a new address that no image cache has seen. The capture it
+ * replaces is deleted.
+ */
 async function save({ image, name }: { image: Buffer; name: string }): Promise<StillFile> {
   const webp = await sharp(image).webp({ quality: QUALITY }).toBuffer();
   const { height, width } = await sharp(webp).metadata();
-  const path = join(STILLS, name);
+  const hash = createHash("sha256").update(webp).digest("hex").slice(0, HASH_LENGTH);
+  const file = `${name}-${hash}.webp`;
+  const folder = join(STILLS, dirname(name));
+  const prefix = `${basename(name)}-`;
 
-  await mkdir(join(path, ".."), { recursive: true });
-  await writeFile(path, webp);
-  return { height, src: `/marketing/stills/${name}`, width };
+  await mkdir(folder, { recursive: true });
+  const earlier = await readdir(folder);
+
+  await Promise.all(
+    earlier
+      .filter((entry) => entry.startsWith(prefix) && entry !== basename(file))
+      .map((entry) => rm(join(folder, entry))),
+  );
+
+  await writeFile(join(STILLS, file), webp);
+  return { height, src: `/marketing/stills/${file}`, width };
 }
 
 type Box = { height: number; left: number; top: number; width: number };
@@ -122,8 +142,8 @@ function centered({
 }
 
 /**
- * The square a card shows: the screen's marked detail (the score band, the two fighters) with a
- * little room around it, or the screen's top when it marks none. A square taller than the screen
+ * The square a card shows: the screen's marked detail (the score band, the two fighters) and what
+ * follows it, or the screen's top when it marks none. A square taller than the screen
  * goes on in the screen's own background, so a card never stretches it.
  */
 async function cropDetail({ detail, image }: { detail: Box | null; image: Buffer }) {
@@ -140,12 +160,11 @@ async function cropDetail({ detail, image }: { detail: Box | null; image: Buffer
     start: box.left * SCALE,
   });
 
-  const top = centered({
-    length: box.height * SCALE,
-    limit: height,
-    size: kept,
-    start: box.top * SCALE,
-  });
+  // From just above the detail, so what's under it fills the square, never what's over it.
+  const top = Math.min(
+    Math.max(0, Math.round((box.top - DETAIL_PADDING) * SCALE)),
+    Math.max(0, height - kept),
+  );
 
   const { data } = await sharp(image)
     .extract({ height: 1, left: 0, top: height - 1, width: 1 })
@@ -155,11 +174,13 @@ async function cropDetail({ detail, image }: { detail: Box | null; image: Buffer
 
   const [red = WHITE, green = WHITE, blue = WHITE] = data;
 
-  return sharp(image)
+  // sharp resizes before it extends, so the square is made first and resized after.
+  const square = await sharp(image)
     .extract({ height: kept, left, top, width: side })
     .extend({ background: `rgb(${red}, ${green}, ${blue})`, bottom: side - kept })
-    .resize(DETAIL_PIXELS, DETAIL_PIXELS)
     .toBuffer();
+
+  return sharp(square).resize(DETAIL_PIXELS, DETAIL_PIXELS).toBuffer();
 }
 
 /**
@@ -264,7 +285,7 @@ async function captureOne({
 
   const name = `${screen}/${locale}-${theme}`;
 
-  const hero = await save({ image, name: `${name}-hero.webp` });
+  const hero = await save({ image, name: `${name}-hero` });
 
   if (!CARD_SCREENS.has(screen)) {
     return { hero };
@@ -272,7 +293,7 @@ async function captureOne({
 
   const detail = await save({
     image: await cropDetail({ detail: measured.detail, image }),
-    name: `${name}-detail.webp`,
+    name: `${name}-detail`,
   });
 
   return { detail, hero };
@@ -297,7 +318,7 @@ async function mindMapDetails(manifest: Manifest) {
         .toBuffer();
 
       // oxlint-disable-next-line no-await-in-loop -- As above.
-      const detail = await save({ image: crop, name: `mind-map/${locale}-detail.webp` });
+      const detail = await save({ image: crop, name: `mind-map/${locale}-detail` });
       const hero = { height: picture.height, src: picture.url, width: picture.width };
 
       manifest["mind-map"] = {
