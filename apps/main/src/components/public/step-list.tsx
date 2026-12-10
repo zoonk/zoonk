@@ -7,7 +7,6 @@ import {
   ListRowDescription,
   ListRowLeading,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { DayMeter, type DaySegmentState } from "@zoonk/learn/today/day-segments";
@@ -18,7 +17,6 @@ export type StepListItem = {
   detail?: string;
   id: string;
   kind: LearnKind;
-  minutes?: number;
   state: "ahead" | "current" | "done";
   title: string;
 };
@@ -29,7 +27,7 @@ const SEGMENT_STATE: Record<StepListItem["state"], DaySegmentState> = {
   done: "done",
 };
 
-function StepRow({ minutesText, step }: { minutesText: string | null; step: StepListItem }) {
+function StepRow({ step }: { step: StepListItem }) {
   const done = step.state === "done";
 
   return (
@@ -43,8 +41,6 @@ function StepRow({ minutesText, step }: { minutesText: string | null; step: Step
           <ListRowTitle className={cn(done && "text-muted-foreground")}>{step.title}</ListRowTitle>
           {!done && step.detail && <ListRowDescription>{step.detail}</ListRowDescription>}
         </ListRowContent>
-
-        {!done && minutesText && <ListRowTrailing>{minutesText}</ListRowTrailing>}
       </ListRowBody>
     </ListRow>
   );
@@ -52,21 +48,15 @@ function StepRow({ minutesText, step }: { minutesText: string | null; step: Step
 
 export function StepList({
   className,
-  minutesText,
   steps,
 }: {
   className?: string;
-  minutesText?: (minutes: number) => string;
   steps: readonly StepListItem[];
 }) {
   return (
     <ListGroup className={cn("isolate", className)} role="list">
       {steps.map((step) => (
-        <StepRow
-          key={step.id}
-          minutesText={minutesText && step.minutes ? minutesText(step.minutes) : null}
-          step={step}
-        />
+        <StepRow key={step.id} step={step} />
       ))}
     </ListGroup>
   );

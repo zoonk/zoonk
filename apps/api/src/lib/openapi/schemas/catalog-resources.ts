@@ -259,7 +259,6 @@ export const chapterLessonListResponseSchema = z
 export const catalogLessonSchema = z
   .object({
     description: z.string(),
-    estimatedMinutes: z.int().nonnegative(),
     firstScreen: z
       .discriminatedUnion("kind", [
         firstQuestionSchema,

@@ -505,11 +505,6 @@ msgid "Keep going with {course}"
 msgstr "Continue avec {course}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-first-screen.tsx
-msgctxt "QNnsRX"
-msgid "{minutes, plural, one {# minute} other {# minutes}}."
-msgstr "{minutes, plural, one {# minute} other {# minutes}}."
-
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-first-screen.tsx
 #: src/components/catalog/first-question.tsx
 msgctxt "1aiBvA"
 msgid "No account needed."
@@ -2703,11 +2698,6 @@ msgid "Quick question"
 msgstr "Petite question"
 
 #: src/components/catalog/first-question.tsx
-msgctxt "Ekbc8q"
-msgid "Your answer starts the {minutes}-minute lesson."
-msgstr "Ta réponse lance la leçon de {minutes} min."
-
-#: src/components/catalog/first-question.tsx
 msgctxt "_RN6WO"
 msgid "Your answer starts the lesson."
 msgstr "Ta réponse lance la leçon."
@@ -2723,9 +2713,9 @@ msgid "You've started this lesson. It picks up where you left off."
 msgstr "Tu as commencé cette leçon. Elle reprend là où tu en étais."
 
 #: src/components/catalog/try-lesson.tsx
-msgctxt "iHnKCj"
-msgid "Try a lesson · free · {time}"
-msgstr "Essaie une leçon · c’est gratuit · {time}"
+msgctxt "0oYQ6C"
+msgid "Try a lesson · free"
+msgstr ""
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
@@ -2802,12 +2792,6 @@ msgstr "S’entraîner"
 msgctxt "marketing.gegfoA"
 msgid "Conversation"
 msgstr "Conversation"
-
-#. How long a short lesson takes, such as “3 min”: the number drawn large.
-#: src/components/marketing/feature-minis.tsx
-msgctxt "marketing.a-oHjQ"
-msgid "{minutes, plural, one {# min} other {# min}}"
-msgstr "{minutes, plural, one {# min} other {# min}}"
 
 #: src/components/marketing/feature-minis.tsx
 msgctxt "marketing.-z_cSw"
@@ -7115,3 +7099,9 @@ msgstr "Débutant"
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "Intermédiaire"
+
+#. The learner opened a test to skip lessons, but their plan already skips all of them.
+#: src/lib/test-out/use-start-test-out.ts
+msgctxt "EptiEN"
+msgid "Nothing to skip: your plan already skips these lessons."
+msgstr ""

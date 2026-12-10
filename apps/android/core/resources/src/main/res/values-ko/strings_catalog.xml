@@ -36,10 +36,8 @@
   "catalog_goal_example": "c0d2684119c102d200df54b79068185f4757e2aefc0f34f4c1f2a44685dde64d",
   "catalog_goal_example_enem": "105108e223a1e2dd561d7929f68848cefbe1b4d2f0cf1d069bb1006375a5fadc",
   "catalog_guess_chip": "003548d292305eb63f85b5f5ea966ee50e370301e73986dd183d42b03f46c728",
-  "catalog_guess_note": "c7131a8617bad35b7a1f717ec35e14aac147b2a4307215c6ccad30084d4a4784",
   "catalog_ideas": "037f90d72ae88b96ef2d971ea3cca0c81d59579eac2764a15991a8adc79c417a",
   "catalog_keep_going_with": "fb81235d2967cb16fa975bbe2811f06c39d8d27cf0775e2a699b5662f90a1795",
-  "catalog_lesson_minutes": "0efc23caba81d50d6fa74fc14b747f2296b625fe1f54bf57dfcb90eae7b75728",
   "catalog_lesson_started": "57219d0526ed22f60879e3a910f8eff570ab7a8ed836349cacf21b4ece73b67a",
   "catalog_lessons": "9ae90bc9cf9c7e6af44b21c90e752c964caf43fdb4e8eb4a5dd0055f93b12267",
   "catalog_level_advanced": "b6cf6fd0db5added6e916da353c32d29ca72812f989a6e13d9518d006704477c",
@@ -87,7 +85,6 @@
   "catalog_title": "a0049692f8902383184e93e6ca213508d370c060f8388ae2d335a16e2596f0e8",
   "catalog_try_lesson": "e3361cabeb7b7bf727d7732f1bcdd35e3fee81a26f07402182ee077bce2deb4f",
   "catalog_try_place": "0bd91b5ab3debce5ae48a0eb7ba89635b35795bb15c3eca1a2198735218f9c7b",
-  "catalog_try_title": "a03189cc4ca1bc7ef9edc8eb6b48c55842c4e4891210c5efe2467210cd4a71a8",
   "catalog_what_you_learn": "8c3afa29db41b2495a770ad16b143d8957d556617de1b9d0f4ce9f1f911054c5",
   "catalog_you_are_here": "fa8e1e80f7ca8a303c43d1b0d5e3aa12e4d82323b09a59a322b75ee93c512820"
 }
@@ -142,12 +139,10 @@
     <string name="catalog_continue_plan">계획 이어가기</string>
     <string name="catalog_try_lesson">레슨 체험하기</string>
     <string name="catalog_start_free">계정 없이 무료로 시작해 보세요.</string>
-    <string name="catalog_try_title">레슨 체험하기 · 무료 · %1$s</string>
     <string name="catalog_try_place">%1$s · 레슨 %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">예상일 뿐, 점수에는 반영되지 않아요</string>
     <string name="catalog_quick_question">간단한 문제</string>
-    <string name="catalog_guess_note">답을 고르면 %1$s분 레슨이 시작돼요.</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">한 번에 몇 개씩 레슨</string>
     <string name="catalog_plan_how">다음 레슨 몇 개를 공부한 뒤 짧은 연습을 해요. 이미 아는 내용은 계획에서 건너뛰어요.</string>
@@ -195,9 +190,6 @@
     <string name="catalog_start_lesson">레슨 시작하기</string>
     <string name="catalog_start_this_lesson">이 레슨 시작하기</string>
     <string name="catalog_open_course">코스 열기</string>
-    <plurals name="catalog_lesson_minutes">
-        <item quantity="other">%1$d분.</item>
-    </plurals>
     <plurals name="catalog_ideas">
         <item quantity="other">개념 %1$d개</item>
     </plurals>

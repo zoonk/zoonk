@@ -228,7 +228,7 @@ private struct SpokenServer: ClientTransport {
   private static let lesson = #"""
     {"status": "ready", "tutorSuggestions": [], "lesson": {
       "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Visitar um apartamento",
-      "description": "", "estimatedMinutes": 5, "language": "pt", "canDo": null, "chapter": null,
+      "description": "", "language": "pt", "canDo": null, "chapter": null,
       "level": "beginner", "skills": [], "summary": null, "targetLanguage": "en", "steps": [
         {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0, "kind": "spokenAnswer",
          "content": {"language": "en", "prompt": "Fale em voz alta",

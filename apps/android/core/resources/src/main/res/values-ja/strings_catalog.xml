@@ -36,10 +36,8 @@
   "catalog_goal_example": "15bff295d064530d6c506207254c5578fe02aff5587f3ac4b3629bc6409fe108",
   "catalog_goal_example_enem": "939cc7ac84e91f9479b0e34d01cb1672af06e193945cdb4de58169e19b4031c5",
   "catalog_guess_chip": "c182ce7f65e81c439b2840045ff7d142aec1ce47980fb59c4e1c410c1c10d363",
-  "catalog_guess_note": "3d45d281bbe96e7c2bd40d1ad3922a505dd9c6aea4906c9c254214fe49878960",
   "catalog_ideas": "6d80f34d2db3e3b5f3a6a79835f951e31a1882524796f161ec6efd01ac9b9a76",
   "catalog_keep_going_with": "cd52bcac2dcaebf9da0889b1f9209ed32137be502afda14c82661a92e0f13e14",
-  "catalog_lesson_minutes": "319635709756648b610cba4ba72f42d5f6f96a7e8c7e342a4ca491b177e676e9",
   "catalog_lesson_started": "c18a8c5164f9343f729b353de9b28da9ac70b1f75a8d1e82989f955f9f3d60ea",
   "catalog_lessons": "2b0b6f5ead922a31e7a4e30126992af477c6df69ae697f05408fae7df468d9dc",
   "catalog_level_advanced": "f35726f9b6b63f641e37158149c5d46a7307f4f8dd709172d1729207af04f0a1",
@@ -87,7 +85,6 @@
   "catalog_title": "f9c63a40478b4c95da6620ec8cf5db7a745cec1213dab39cb9be50ed31f7e4e8",
   "catalog_try_lesson": "4a39fcb0a7f1e517b4eff24c7dfef891ed194e09fe4fbe1e9d51fbc87369ce73",
   "catalog_try_place": "78068a7496f52570a445445e375df919d0fad2c501e6be962f50b8949e15d925",
-  "catalog_try_title": "a2fce8e1ccc6f91b6f34c6ac904afd7aaef2e5bd219000fc1866b69f94c18e1d",
   "catalog_what_you_learn": "5b6dd423c4c200b2205a963bb8e470817958e53f07f46bc1a1ae565aca1b9fb2",
   "catalog_you_are_here": "d78771c4331a9fef7379c1de2172dade0988ed059a79c267bcaaf94114eeec21"
 }
@@ -142,12 +139,10 @@
     <string name="catalog_continue_plan">学習計画を続ける</string>
     <string name="catalog_try_lesson">レッスンを試す</string>
     <string name="catalog_start_free">アカウントなしで、無料で始められます。</string>
-    <string name="catalog_try_title">レッスンを体験する · 無料 · %1$s</string>
     <string name="catalog_try_place">%1$s · レッスン%2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">予想なので、スコアには影響しません</string>
     <string name="catalog_quick_question">まずは1問</string>
-    <string name="catalog_guess_note">答えると、%1$s分のレッスンが始まります。</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">レッスンを少しずつ</string>
     <string name="catalog_plan_how">次のレッスンを進めてから、短い練習に取り組みます。学習計画では、すでに知っている内容がスキップされます。</string>
@@ -195,9 +190,6 @@
     <string name="catalog_start_lesson">レッスンを始める</string>
     <string name="catalog_start_this_lesson">このレッスンを始める</string>
     <string name="catalog_open_course">コースを開く</string>
-    <plurals name="catalog_lesson_minutes">
-        <item quantity="other">%1$d分。</item>
-    </plurals>
     <plurals name="catalog_ideas">
         <item quantity="other">学ぶポイント%1$d個</item>
     </plurals>

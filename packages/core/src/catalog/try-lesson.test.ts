@@ -50,7 +50,6 @@ describe(getCourseTryLesson, () => {
     expect(pick).toStrictEqual({
       chapterTitle: "Chapter 2",
       lessonId: guessed!.id,
-      minutes: guessed!.estimatedMinutes,
       number: 1,
       screen: {
         context: null,

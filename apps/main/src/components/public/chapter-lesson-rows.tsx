@@ -1,7 +1,6 @@
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { Link } from "@/i18n/navigation";
 import { getLessonHref } from "@/lib/public/public-hrefs";
-import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { CURRENT_ROW_CLASS, LIST_ROW_INTERACTIVE_CLASS } from "@zoonk/learn/_components/list-group";
 import { ROUTE_CLASS, ROUTE_ROWS_CLASS, RouteMark } from "@zoonk/learn/_components/route-line";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -16,7 +15,7 @@ const ITEM_CLASS = cn(
   "has-[>a:hover:not([aria-current])]:[--route-fill:color-mix(in_srgb,var(--muted)_70%,var(--background))] has-[>a[aria-current]]:[--route-fill:var(--muted)]",
 );
 
-export async function ChapterLessonRows({
+export function ChapterLessonRows({
   chapter,
   className,
   currentLessonId,
@@ -27,7 +26,6 @@ export async function ChapterLessonRows({
   currentLessonId?: string;
   params: { brandSlug: string; courseSlug: string };
 }) {
-  const formatMinutes = await getMinutesFormatter();
   const last = chapter.lessons.length - 1;
 
   return (
@@ -60,10 +58,6 @@ export async function ChapterLessonRows({
               </span>
 
               <span className="min-w-0 flex-1 text-sm leading-5 font-medium">{lesson.title}</span>
-
-              <span className="text-muted-foreground shrink-0 font-mono text-xs leading-5 whitespace-nowrap tabular-nums">
-                {formatMinutes(lesson.estimatedMinutes)}
-              </span>
             </Link>
           </li>
         );

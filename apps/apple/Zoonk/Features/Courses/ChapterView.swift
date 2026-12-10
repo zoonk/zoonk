@@ -314,13 +314,11 @@ private struct ChapterLessonsSection: View {
           value: CourseDestination.lesson(
             LessonReference(
               chapter: chapter, chapterNumber: number, id: lesson.id, lessonCount: lessons.count,
-              minutes: lesson.estimatedMinutes, number: offset + 1, title: lesson.displayTitle()))
+              number: offset + 1, title: lesson.displayTitle()))
         ) {
           ListRow(Text(lesson.displayTitle())) {
             Text(offset + 1, format: .number)
               .typeStyle(.data)
-          } trailing: {
-            Text(studyDuration(minutes: lesson.estimatedMinutes))
           }
         }
       }

@@ -265,7 +265,7 @@ private func makeCourseChapter(
     language: payload.language,
     lessonCount: payload.lessonCount,
     lessons: payload.lessons.map {
-      CourseOutlineLesson(estimatedMinutes: $0.estimatedMinutes, id: $0.id, title: $0.title)
+      CourseOutlineLesson(id: $0.id, title: $0.title)
     },
     level: makeCourseLevel(payload.level),
     objectives: payload.objectives,
