@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
@@ -31,7 +30,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.format.currentLocale
@@ -51,9 +49,8 @@ data class CountTab(
 
 /**
  * The tabs between a page's lists (to fix and fixed, chapters, lessons and saved): Material's tabs, each with how
- * many its list holds, its words starting on the column's edge. A page too narrow for them side by side (a book's
- * page beside the rail, a large text size) shares the row out equally with each count under its label, so no label
- * is ever cut; when even a share is narrower than a label's longest word, the row scrolls instead of breaking it.
+ * many its list holds beside its label, its words starting on the column's edge. A page too narrow for them (a book's
+ * page beside the rail, a large text size) scrolls the row, as main's tabs do, so a label is never cut or broken.
  */
 @Composable
 fun CountTabs(
@@ -79,15 +76,6 @@ fun CountTabs(
                     }.toDp()
             } + (COUNT_GAP + TAB_PADDING * 2) * tabs.size
         val fits = natural <= maxWidth
-        val share = maxWidth / tabs.size - NARROW_TAB_PADDING * 2
-        val stacks =
-            !fits &&
-                tabs.indices.all { index ->
-                    val word =
-                        tabs[index].label.split(' ').maxOf { measurer.measure(it, labelStyle, softWrap = false).size.width }
-                    val count = measurer.measure(numbers[index], countStyle, softWrap = false).size.width
-                    with(density) { maxOf(word, count).toDp() } <= share
-                }
 
         val tab: @Composable (Int) -> Unit = { index ->
             val each = tabs[index]
@@ -100,60 +88,33 @@ fun CountTabs(
             ) {
                 val words =
                     if (each.spoken != null) Modifier.clearAndSetSemantics { contentDescription = each.spoken } else Modifier
-                val label = @Composable { Text(each.label, style = labelStyle, softWrap = stacks, textAlign = TextAlign.Center) }
-                val count =
-                    @Composable {
-                        if (numbers[index].isNotEmpty()) {
-                            Text(
-                                numbers[index],
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = countStyle,
-                                softWrap = false,
-                            )
-                        }
-                    }
-                if (!stacks) {
-                    Row(
-                        words.padding(horizontal = TAB_PADDING),
-                        horizontalArrangement = Arrangement.spacedBy(COUNT_GAP),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        label()
-                        count()
-                    }
-                } else {
-                    // Under its label, the count leaves the label the tab's whole width.
-                    Column(
-                        words.padding(horizontal = NARROW_TAB_PADDING, vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        label()
-                        count()
+                Row(
+                    words.padding(horizontal = TAB_PADDING),
+                    horizontalArrangement = Arrangement.spacedBy(COUNT_GAP),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(each.label, style = labelStyle, softWrap = false)
+                    if (numbers[index].isNotEmpty()) {
+                        Text(
+                            numbers[index],
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = countStyle,
+                            softWrap = false,
+                        )
                     }
                 }
             }
         }
 
-        when {
-            fits -> {
-                PrimaryScrollableTabRow(
-                    selectedTabIndex = selected,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    edgePadding = 0.dp,
-                    minTabWidth = 0.dp,
-                ) { tabs.indices.forEach { tab(it) } }
-            }
-
-            stacks -> {
-                PrimaryTabRow(
-                    selectedTabIndex = selected,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ) { tabs.indices.forEach { tab(it) } }
-            }
-
-            else -> {
-                ScrollingTabs(tabs.size, selected, tab)
-            }
+        if (fits) {
+            PrimaryScrollableTabRow(
+                selectedTabIndex = selected,
+                containerColor = MaterialTheme.colorScheme.surface,
+                edgePadding = 0.dp,
+                minTabWidth = 0.dp,
+            ) { tabs.indices.forEach { tab(it) } }
+        } else {
+            ScrollingTabs(tabs.size, selected, tab)
         }
     }
 }
@@ -186,8 +147,7 @@ private fun ScrollingTabs(
     }
 }
 
-/** Material's tab sides, and half of them where the tabs share a narrow row. */
+/** Material's tab sides. */
 private val TAB_PADDING = 16.dp
-private val NARROW_TAB_PADDING = 8.dp
 private val COUNT_GAP = 6.dp
 private val TAB_HEIGHT = 48.dp
