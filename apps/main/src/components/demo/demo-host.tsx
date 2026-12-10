@@ -62,7 +62,7 @@ export function DemoHost({
           )}
           data-slot="demo-content"
         >
-          {title && <PageTitle className="mb-6">{title}</PageTitle>}
+          {title && <PageTitle className="mt-3 mb-6">{title}</PageTitle>}
           {children}
         </div>
       </div>
