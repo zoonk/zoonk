@@ -174,6 +174,23 @@
     <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
     <string name="onboarding_attach_unreadable_link">We couldn\'t read that page. Try another link or paste its text.</string>
     <string name="onboarding_attach_sign_in">Create an account to add your own material.</string>
+    <!-- The paperclip beside the goal box. -->
+    <string name="onboarding_study_material">Study your own material</string>
+    <string name="onboarding_upload_file">Upload a file</string>
+    <string name="onboarding_paste_text">Paste text</string>
+    <string name="onboarding_paste_link">Paste a link</string>
+    <string name="onboarding_paste_text_placeholder">Paste the syllabus, your notes or a chapter</string>
+    <string name="onboarding_add_text">Add text</string>
+    <string name="onboarding_link">Link</string>
+    <string name="onboarding_paste_link_placeholder">https://… an article, a class page or a PDF</string>
+    <string name="onboarding_add_link">Add link</string>
+    <string name="onboarding_adding_material">Adding your material…</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
+    <string name="onboarding_over_bound_pages">More than one page</string>
+    <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
+    <string name="onboarding_over_bound_characters">Too much text</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
+    <string name="onboarding_over_bound_size">Over 5 MB</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">We already read this document. Upload a different one.</string>
     <string name="onboarding_attach_failed">We couldn\'t add that. Try again in a moment.</string>

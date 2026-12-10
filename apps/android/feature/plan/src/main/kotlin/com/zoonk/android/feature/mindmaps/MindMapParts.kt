@@ -259,19 +259,19 @@ private fun Points(points: List<String>) {
  */
 @Composable
 internal fun rememberSavePicture(
-    maps: MindMapViewModel,
+    save: (url: String, to: Uri) -> Unit,
     image: MindMapImage,
     chapterTitle: String,
 ): () -> Unit {
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PICTURE_TYPE)) { uri ->
-            if (uri != null) maps.savePicture(image.url, uri)
+            if (uri != null) save(image.url, uri)
         }
 
     return { launcher.launch(mindMapFileName(chapterTitle)) }
 }
 
-private const val PICTURE_TYPE = "image/webp"
+private const val PICTURE_TYPE = "image/png"
 
 /** Keys reach a screen only from focus inside it; this takes that focus as the screen opens, without a stop for TalkBack. */
 @Composable

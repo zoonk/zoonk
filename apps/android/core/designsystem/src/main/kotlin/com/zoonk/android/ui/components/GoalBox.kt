@@ -124,7 +124,8 @@ private class PasteAsMaterial(
  * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
  * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it. [wordsStyle] sets a
  * box inside a card at the card's text size, and [submitOutlined] gives its send way to a page's own main action.
- * [maxLength] caps the words: a goal's by default, more where the words are the material themselves.
+ * [maxLength] caps the words: a goal's by default, more where the words are the material themselves. [label] and
+ * [submitLabel] make it another tool's box, as the mind map maker's "A mind map of" and Make my map.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -149,6 +150,7 @@ fun GoalBox(
     wordsStyle: TextStyle? = null,
     submitOutlined: Boolean = false,
     maxLength: Int = MAX_GOAL_LENGTH,
+    label: String? = null,
 ) {
     var askedForWords by rememberSaveable { mutableStateOf(false) }
 
@@ -173,7 +175,7 @@ fun GoalBox(
 
     state.ObserveEdits { askedForWords = false }
     val line = if (isAskingForWords) stringResource(R.string.goal_box_write_first) else note
-    val label = hiddenLabel ?: stringResource(R.string.goal_box_label)
+    val label = hiddenLabel ?: label ?: stringResource(R.string.goal_box_label)
     val colors = MaterialTheme.colorScheme
     val words = (wordsStyle ?: MaterialTheme.zoonkType.lead.copy(lineHeight = GOAL_LINE_HEIGHT)).copy(color = colors.onSurface)
     val interaction = remember { MutableInteractionSource() }

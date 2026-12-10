@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "onboarding_add_link": "fd4d15ba1efa17e40fa3bc257b808ab0b198a262617a4ecf592a6c0829548901",
+  "onboarding_add_text": "2071917698b9489fa18f164310750f8579d8bc45112613575d3e67a351d5f86c",
+  "onboarding_adding_material": "33b7871102c7b3de8f98c5991c5c62056231659d0f88abf516274635501df213",
   "onboarding_admission_placeholder": "3049cad37c18a73af1392f75fa2fc9f4046e5215d137930aae22134237af9b26",
   "onboarding_admission_title": "e112594df1cf0b65574c19ffbca67b64f69b072a7eea1977d5aeaf6f7f4528a1",
   "onboarding_aim_change": "4bd8eba6f8237f2133fb6e63b917b39ea6e5f4cabfbe06e71a6d636e35c253df",
@@ -119,6 +122,7 @@
   "onboarding_limit_guest": "4ac0933bc0e80ce45243e27673b4fdb7ab599ff2acee1b19f178e96c42e05dc5",
   "onboarding_limit_sign_up_required": "37919bc7b2674a90aac8650bf6522bcd2cf1f3d69942b485670fbf48eaa3bcab",
   "onboarding_limit_slow_down": "62345cf5d7791c85192bf0f822307c28fcf222a249f1e9aa858f6365b437f8f3",
+  "onboarding_link": "40bea94c759ffa03a2b5b23cbd0a6d7947e70755322ef86252f61ba18b2beb60",
   "onboarding_looks_right": "5d5ab80d9975e8334aac03a0940b814aee9e583160a230d3237e573aaceec026",
   "onboarding_material_added": "11f926b31ccadeda4e704ff4d6b1ac1445847c55b11bb53022c983b9ff0202e7",
   "onboarding_material_goal_exam": "13889a7336ad9a86b5ff8103dff00989b122a69e0578cf25aed5f933498a1d50",
@@ -139,6 +143,13 @@
   "onboarding_musicianship_title": "6c5e6b273aa112219a9a3b54e32f927dce3eff2aafbac730607ed407b4467f43",
   "onboarding_my_notes": "89cd51846fc36e4490e59f38cf8841d11664ccf71df820886a404787f59a86b3",
   "onboarding_open_text": "1377515dd0ef61fa9a730147aee5974ae872ee62c7e7da3ca11d4ec15376fb3b",
+  "onboarding_over_bound_characters": "0f11268ccaaa1562f81cb051bb8b9405098f4cf7a6dc2d4ad522db995aad70be",
+  "onboarding_over_bound_pages": "806ad8c60b18e82785e3b13bb7ffe418efcd46f944ac7db6674a79c7a821e57d",
+  "onboarding_over_bound_size": "0003a2134409e29ec16e90d2c8e31443ef4b9c813bd55e259944c0b51f8f2328",
+  "onboarding_paste_link": "ad3ddc1eeb88ef2e8a4f322d08f46e0452e259db81f547e92847ae29228c8b0d",
+  "onboarding_paste_link_placeholder": "2b011902329a34a3c385eca1991e79cb128d3683882cd517f1c73b0945ef757e",
+  "onboarding_paste_text": "e8493920e4fbf0d05bcfa59e5889c77dba4d516b7be55972fbf36c5ad8f98b23",
+  "onboarding_paste_text_placeholder": "b57166bfc47f41fb6033ad9a9cae4995f693cc37096cc727dee8542eb2399976",
   "onboarding_paste_too_long": "d04226ef4be2dd6044c8f3c629b926c5baac9803218bbbcaf2b66e9711b2529c",
   "onboarding_placement_answer_failed": "b97a0d588515833eda87682dde49d30e78d19f6630d4a9b0c045dce5b5db9070",
   "onboarding_placement_confirm": "262a6a0249caed36c29650e25890ff2284442f5271a6b7d769d66ef8ef11f660",
@@ -280,6 +291,7 @@
   "onboarding_start_over_description": "0ad03e0db5cbfa6098d66fa2756e737d22569d376c63ac59992b4ca0440d395a",
   "onboarding_start_over_title": "4b7a16682b14a0a4693676b44d618baa8b177ea5aef277162e548998af9f63d5",
   "onboarding_start_title": "f4d8f63f1e78c5f251f926b38d662e634a9b424efe387c212aa0f0f2d1409dbd",
+  "onboarding_study_material": "cdc4055f3c47b51431bbd84b2a68c89cbfcb2b3b3de1f3380dd97c7a8bec38cd",
   "onboarding_subjects_description": "f11c84d168f18128664ac12af8440bf808e3b3feb0c5b8132dd33e0d3a919ef9",
   "onboarding_subjects_label": "3d8677b2d2ad0c85ff0db7df1771ea058b4052fc1d3c2a33deb98fea265a57f6",
   "onboarding_subjects_title": "7a2e96b15596cf81d4113ecf46c0f8f2da032d05ef2cfa63cba08088a31c4218",
@@ -295,6 +307,7 @@
   "onboarding_understood_locked_line_one": "9289d0d7ed147819617719ff97c9f89b936e5f216adf603c6909ce1afb36561a",
   "onboarding_understood_locked_title": "7cd725a06a0d54404b0549640607f2ccb0577c0c0e94f86a0bcb7ed0757487c3",
   "onboarding_understood_title": "20ee9b743cf1e19a3184660b91421189895c02a2bb4deb57bcf2124f7d10814e",
+  "onboarding_upload_file": "d01541b890e3c3db306109368d4de283145a716cdbae09068ef1c63876f0ed88",
   "onboarding_uploads_left": "7b5b576b0d1891213164aca1fb7e46a594327cff06e9887f36e61ccf7b46c1ac",
   "onboarding_use_this_date": "d7cae458cace5fd68ad4af2f9493f65557ba2ad2af1207f0aa1342aed579432e",
   "onboarding_variety_description": "498621860843e63c75262b60a845ef48e3b4b0141549749f44fd3f3bd5b3d5f7",
@@ -482,6 +495,23 @@
     <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
     <string name="onboarding_attach_unreadable_link">On n’a pas réussi à lire cette page. Essaie avec un autre lien ou colle son texte.</string>
     <string name="onboarding_attach_sign_in">Crée un compte pour ajouter tes propres documents.</string>
+    <!-- The paperclip beside the goal box. -->
+    <string name="onboarding_study_material">Étudie tes propres documents</string>
+    <string name="onboarding_upload_file">Importer un fichier</string>
+    <string name="onboarding_paste_text">Coller du texte</string>
+    <string name="onboarding_paste_link">Coller un lien</string>
+    <string name="onboarding_paste_text_placeholder">Colle le programme, tes notes ou un chapitre</string>
+    <string name="onboarding_add_text">Ajouter le texte</string>
+    <string name="onboarding_link">Lien</string>
+    <string name="onboarding_paste_link_placeholder">https://… un article, une page de cours ou un PDF</string>
+    <string name="onboarding_add_link">Ajouter le lien</string>
+    <string name="onboarding_adding_material">Ajout de tes documents…</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
+    <string name="onboarding_over_bound_pages">Plus d’une page</string>
+    <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
+    <string name="onboarding_over_bound_characters">Trop de texte</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
+    <string name="onboarding_over_bound_size">Plus de 5 Mo</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">On a déjà lu ce document. Importes-en un autre.</string>
     <string name="onboarding_attach_failed">Nous n’avons pas pu l’ajouter. Réessaie dans un instant.</string>

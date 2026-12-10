@@ -349,6 +349,24 @@ sealed interface AppRoute : NavKey {
         val start: String? = null,
     ) : AppRoute
 
+    /** One of the learner's own maps (main's `/mind-maps/{id}`): its wait and then the map, at one address. */
+    @Serializable
+    data class OwnMindMap(
+        val mindMapId: String,
+    ) : AppRoute
+
+    /** A public map anyone opens by its address (main's `/map/{slug}`). */
+    @Serializable
+    data class PublicMindMap(
+        val slug: String,
+    ) : AppRoute
+
+    /** A private map its owner shared by a link (main's `/m/{code}`). */
+    @Serializable
+    data class SharedMindMap(
+        val code: String,
+    ) : AppRoute
+
     @Serializable
     data class Pronunciation(
         val goalId: String? = null,
@@ -473,7 +491,8 @@ val AppRoute.presentation: Presentation
             is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
-            is AppRoute.MindMapStudy, is AppRoute.Pronunciation, is AppRoute.Conversation, is AppRoute.Explain,
+            is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
+            is AppRoute.Pronunciation, is AppRoute.Conversation, is AppRoute.Explain,
             is AppRoute.PlanLink, AppRoute.Login,
             -> Presentation.Task
 
@@ -484,13 +503,13 @@ val AppRoute.requirement: Requirement
     get() =
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
-            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.MindMap, is AppRoute.MindMapStudy,
+            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMap, is AppRoute.MindMapStudy,
             AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons, is AppRoute.Speaking, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.Goal
 
-            // Main's Plan without a goal offers its own goal box.
-            is AppRoute.Plan,
+            // Main's Plan without a goal offers its own goal box; every learner can make mind maps of their own.
+            is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,
             is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
             AppRoute.Reminders, AppRoute.Profile,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
@@ -516,7 +535,8 @@ val AppRoute.homeTab: AppTab
     get() =
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
-            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps,
+            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
+            is AppRoute.SharedMindMap,
             -> AppTab.Plan
 
             is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection -> AppTab.Buddy

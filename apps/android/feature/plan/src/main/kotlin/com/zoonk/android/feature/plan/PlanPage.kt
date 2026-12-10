@@ -469,11 +469,11 @@ internal fun PlanContent(
                         }
                         item(key = "more", contentType = "more") {
                             MoreSection(
-                                links,
+                                links::open,
                                 savedLessons = savedLessonsRow,
                                 completedLessons = completedLessonsRow,
                                 mindMaps = mindMapsRow,
-                                exam = !asideBeside,
+                                exam = !asideBeside && links.hasExam,
                                 tests = focusTest,
                             )
                         }

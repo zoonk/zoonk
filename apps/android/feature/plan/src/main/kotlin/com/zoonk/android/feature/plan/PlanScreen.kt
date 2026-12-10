@@ -15,6 +15,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +39,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.LocalNavigationSuiteType
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
@@ -397,7 +399,8 @@ private fun PlanLoadFailed(
 /**
  * Main's Plan without a goal to plan (none yet, or only a quick explanation): Build my plan reads the words at once, and
  * goal setup opens on the draft it saved, already reading them. On an open book it faces the goal's examples, as Today's
- * does, and an example sends the same way.
+ * does, and an example sends the same way. Where no drawer lists Mind maps, More holds the way there, which every
+ * learner has.
  */
 @Composable
 private fun PlanNoGoal(
@@ -442,6 +445,16 @@ private fun PlanNoGoal(
                 onOpenPlan = { navigator.open(AppRoute.Plan()) },
                 onSubscribe = { navigator.open(AppRoute.Subscription) },
             )
+            if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) {
+                MoreSection(
+                    navigator::open,
+                    savedLessons = false,
+                    completedLessons = false,
+                    mindMaps = true,
+                    exam = false,
+                    modifier = Modifier.padding(top = 24.dp),
+                )
+            }
         }
     }
 }

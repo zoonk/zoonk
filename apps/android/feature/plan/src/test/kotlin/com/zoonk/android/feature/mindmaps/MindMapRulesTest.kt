@@ -24,8 +24,8 @@ class MindMapRulesTest {
 
     @Test
     fun aSavedPictureIsNamedForItsChapterInPlainLetters() {
-        assertEquals("ondas-e-som.webp", mindMapFileName("Ondas e Som!"))
-        assertEquals("funcoes-e-graficos-1.webp", mindMapFileName("Funções e Gráficos 1"))
-        assertEquals("mind-map.webp", mindMapFileName("…"))
+        assertEquals("ondas-e-som.png", mindMapFileName("Ondas e Som!"))
+        assertEquals("funcoes-e-graficos-1.png", mindMapFileName("Funções e Gráficos 1"))
+        assertEquals("mind-map.png", mindMapFileName("…"))
     }
 }

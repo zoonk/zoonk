@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mindmaps_review_progress">Map %1$d of %2$d</string>
     <string name="mindmaps_review_empty">There are no maps to study here yet.</string>
     <string name="mindmaps_finish_review">Finish review</string>
@@ -140,4 +140,67 @@
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Text</string>
     <string name="mindmaps_zoom_hint">Tap the map to zoom in</string>
+    <!-- A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
+    <string name="mindmaps_tab_yours">Yours</string>
+    <string name="mindmaps_new_map">New map</string>
+    <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
+    <string name="mindmaps_maker_label">A mind map of</string>
+    <string name="mindmaps_maker_placeholder">photosynthesis</string>
+    <string name="mindmaps_make">Make my map</string>
+    <string name="mindmaps_your_map">Your mind map</string>
+    <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
+    <string name="mindmaps_private">Private</string>
+    <string name="mindmaps_link_copied">Link copied</string>
+    <string name="mindmaps_share">Share</string>
+    <string name="mindmaps_share_title">Share this map</string>
+    <string name="mindmaps_share_private">Anyone with the link can see this map. Your file stays private.</string>
+    <string name="mindmaps_copy_link">Copy link</string>
+    <string name="mindmaps_stop_sharing">Stop sharing</string>
+    <string name="mindmaps_delete">Delete</string>
+    <string name="mindmaps_delete_title">Delete this map?</string>
+    <string name="mindmaps_cancel">Cancel</string>
+    <string name="mindmaps_more">More options</string>
+    <string name="mindmaps_create_account">Create a free account</string>
+    <string name="mindmaps_not_drawn">We haven\'t drawn this one yet</string>
+    <!-- Under a mind map in the learner's list while it's still being made. -->
+    <string name="mindmaps_own_being_made">Being made</string>
+    <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->
+    <string name="mindmaps_stage_understanding">Understanding</string>
+    <!-- A step under a progress bar while a mind map is made: its outline of ideas is being written. Not a school subject or a language skill. Sits under a third of a phone's width. -->
+    <string name="mindmaps_stage_outlining">Outlining</string>
+    <!-- A step under a progress bar while a mind map is made: its picture is being drawn. Not a school subject or a language skill. Sits under a third of a phone's width. -->
+    <string name="mindmaps_stage_drawing">Drawing</string>
+    <!-- What screen readers say a tap on a learner's mind map picture does. %1$s is the map's title. -->
+    <string name="mindmaps_open_named">Open %1$s</string>
+    <!-- A button that downloads a mind map's picture as a PNG file. -->
+    <string name="mindmaps_download_png">Download as PNG</string>
+    <!-- After the link “Create a free account”, under a mind map a visitor made without one. -->
+    <string name="mindmaps_to_keep_it">to keep it.</string>
+    <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map or their map isn't drawn yet. -->
+    <string name="mindmaps_to_make_more">to make more maps.</string>
+    <!-- After the link “Subscribe”, when a learner's map isn't drawn yet. -->
+    <string name="mindmaps_to_make_more_now">to make more maps now.</string>
+    <string name="mindmaps_subscribe">Subscribe</string>
+    <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
+    <string name="mindmaps_no_more_for_now">No more new mind maps for now.</string>
+    <string name="mindmaps_start_failed">We couldn\'t start your map. Try again.</string>
+    <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
+    <string name="mindmaps_add_material">Add a file or a photo</string>
+    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
+    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
+        <item quantity="one">to add it.</item>
+        <item quantity="other">to add them.</item>
+    </plurals>
+    <string name="mindmaps_refused_title">We can\'t make a map of that</string>
+    <string name="mindmaps_refused_line">Try another topic.</string>
+    <string name="mindmaps_own_failed_title">We couldn\'t make this map</string>
+    <string name="mindmaps_own_failed_line">Something went wrong on our side. Try again.</string>
+    <string name="mindmaps_delete_private">Its link stops working. Files you added stay in your library.</string>
+    <string name="mindmaps_delete_public">It leaves your list. Anyone can still find the map itself.</string>
+    <string name="mindmaps_delete_failed">We couldn\'t delete this map. Try again.</string>
+    <string name="mindmaps_share_failed">We couldn\'t share this map. Try again.</string>
+    <string name="mindmaps_stop_sharing_failed">We couldn\'t stop sharing. Try again.</string>
+    <string name="mindmaps_link_stopped">The link no longer opens this map.</string>
+    <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
+    <string name="mindmaps_understand_title">understand %1$s</string>
 </resources>

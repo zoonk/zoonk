@@ -46,7 +46,7 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- The pages main's assetlinks.json lets the app open: shared plans and the sign-in return. -->
+            <!-- The pages main's assetlinks.json lets the app open: shared plans, mind maps and the sign-in return. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -57,11 +57,17 @@
                 <data android:host="www.zoonk.com" />
                 <data android:pathPrefix="/plan-link/" />
                 <data android:pathPattern="/.*/plan-link/.*" />
+                <data android:pathPrefix="/map/" />
+                <data android:pathPattern="/.*/map/.*" />
+                <data android:pathPrefix="/m/" />
+                <data android:pathPattern="/.*/m/.*" />
+                <data android:pathPrefix="/mind-maps/" />
+                <data android:pathPattern="/.*/mind-maps/.*" />
                 <data android:path="/auth/apple" />
             </intent-filter>
         </activity>
 
-        <!-- Certificate pictures the share sheet and printing read, and photos the camera takes for material, in the app's cache. -->
+        <!-- What the app hands other apps from its cache: certificate and mind map pictures to share or print, and the camera's photo of a page. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

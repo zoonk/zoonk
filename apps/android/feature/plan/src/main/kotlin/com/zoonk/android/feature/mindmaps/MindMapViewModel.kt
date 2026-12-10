@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.mindmaps
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,6 +11,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.api.models.SavedMindMap
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.util.UUID
@@ -38,16 +42,20 @@ class MindMapViewModel(
     private val session: AuthenticatedSession,
     private val goalId: UUID,
     private val currentSession: () -> AuthenticatedSession?,
-    private val files: (Uri) -> OutputStream? = { null },
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    files: (Uri) -> OutputStream? = { null },
+    io: CoroutineDispatcher = Dispatchers.IO,
+    encode: (ByteArray) -> ByteArray? = ::pngOf,
 ) : ViewModel() {
     private val keptSaved = KeptRows<SavedMindMap, MindMapTarget> { it.target }
 
     /** This visit to the screen that saves: what its saves lead to is said only on it. */
     val visit = Visit(onEnd = keptSaved::clear)
 
+    private val pictures =
+        MapPictureSaves(viewModelScope, visit, { url -> store.picture(session, url) }, { currentSession() == session }, files, io, encode)
+
     /** Whether a picture was written where the learner chose, which the screen says in the app's snackbars. */
-    val pictureSaved = visit.outcome<PictureSave>()
+    val pictureSaved get() = pictures.saved
 
     private val locals = MutableStateFlow<Map<UUID, MindMapLocal>>(emptyMap())
     val requests: StateFlow<Map<UUID, MindMapLocal>> = locals.asStateFlow()
@@ -143,40 +151,70 @@ class MindMapViewModel(
         }
     }
 
-    /**
-     * Writes to the file the learner picked at [to] only for the session that asked, and says nothing once it ended; what
-     * it wrote is said only on the visit that asked, though the file is written after the screen went too.
-     */
+    /** Saves the picture at [url] where the learner picked, as a PNG ([MapPictureSaves]). */
     fun savePicture(
+        url: String,
+        to: Uri,
+    ) = pictures.save(url, to)
+
+    override fun onCleared() = stopWatching()
+
+    private companion object {
+        const val MAX_MISSES = 3
+    }
+}
+
+/**
+ * A map's picture saved where the learner picked ([files] opens it, from the application's content resolver), as a PNG
+ * anything opens ([encode]). It writes only for the session that asked ([isCurrent]) and says nothing once it ended;
+ * what it wrote is said only on the [visit] that asked, though the file is written after the screen went too.
+ */
+class MapPictureSaves(
+    private val scope: CoroutineScope,
+    private val visit: Visit,
+    private val fetch: suspend (url: String) -> ByteArray?,
+    private val isCurrent: () -> Boolean,
+    private val files: (Uri) -> OutputStream?,
+    private val io: CoroutineDispatcher,
+    private val encode: (ByteArray) -> ByteArray?,
+) {
+    /** Whether a picture was written where the learner chose, which the screen says in the app's snackbars. */
+    val saved = visit.outcome<PictureSave>()
+
+    fun save(
         url: String,
         to: Uri,
     ) {
         val started = visit.number
-        viewModelScope.launch {
-            val bytes = store.picture(session, url)
-            if (!isCurrent) return@launch
-            val written = bytes != null && withContext(io) { isCurrent && write(to, bytes) }
-            if (isCurrent) pictureSaved.send(started, if (written) PictureSave.Saved else PictureSave.Failed)
+        scope.launch {
+            val bytes = fetch(url)
+            if (!isCurrent()) return@launch
+            val written = bytes != null && withContext(io) { isCurrent() && write(to, bytes) }
+            if (isCurrent()) saved.send(started, if (written) PictureSave.Saved else PictureSave.Failed)
         }
     }
-
-    private val isCurrent get() = currentSession() == session
-
-    override fun onCleared() = stopWatching()
 
     private fun write(
         to: Uri,
         bytes: ByteArray,
-    ): Boolean =
-        try {
-            files(to)?.use { it.write(bytes) } != null
+    ): Boolean {
+        val png = encode(bytes) ?: return false
+        return try {
+            files(to)?.use { it.write(png) } != null
         } catch (e: IOException) {
             false
         } catch (e: SecurityException) {
             false
         }
+    }
+}
 
-    private companion object {
-        const val MAX_MISSES = 3
+/** The stored picture (WebP) as a PNG, which every app and every computer opens; null when it can't be read. */
+fun pngOf(bytes: ByteArray): ByteArray? {
+    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+    return ByteArrayOutputStream().use { out ->
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        bitmap.recycle()
+        out.toByteArray()
     }
 }

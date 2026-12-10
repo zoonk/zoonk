@@ -135,14 +135,14 @@ private fun usedUp(
     used: Long,
 ) = limit != null && used >= limit
 
-/** Main's `toMindMapFileName`: "Ondas e som" saves as "ondas-e-som.webp". */
+/** Main's `toMindMapFileName`: "Ondas e som" saves as "ondas-e-som.png". */
 fun mindMapFileName(title: String): String {
     val words =
         WORD
             .findAll(Normalizer.normalize(title, Normalizer.Form.NFD).replace(MARK, "").lowercase())
             .map { it.value }
             .toList()
-    return "${words.ifEmpty { listOf("mind-map") }.joinToString("-")}.webp"
+    return "${words.ifEmpty { listOf("mind-map") }.joinToString("-")}.png"
 }
 
 private val MARK = Regex("\\p{M}")

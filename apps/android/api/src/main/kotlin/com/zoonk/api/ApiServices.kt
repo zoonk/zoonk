@@ -19,6 +19,7 @@ import com.zoonk.api.apis.LibraryApi
 import com.zoonk.api.apis.LibraryLessonsApi
 import com.zoonk.api.apis.MemoryApi
 import com.zoonk.api.apis.MilestonesApi
+import com.zoonk.api.apis.MindMapsApi
 import com.zoonk.api.apis.MistakesApi
 import com.zoonk.api.apis.OnboardingApi
 import com.zoonk.api.apis.PlansApi
@@ -91,6 +92,7 @@ class ApiServices(
     val libraryLessons: LibraryLessonsApi by lazy { retrofit.create() }
     val memory: MemoryApi by lazy { retrofit.create() }
     val milestones: MilestonesApi by lazy { retrofit.create() }
+    val mindMaps: MindMapsApi by lazy { retrofit.create() }
     val mistakes: MistakesApi by lazy { retrofit.create() }
     val onboarding: OnboardingApi by lazy { retrofit.create() }
     val plans: PlansApi by lazy { retrofit.create() }

@@ -46,9 +46,11 @@ import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.StartLanguageLevelTestOutInput
 import com.zoonk.api.models.TapAnswer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -75,6 +77,14 @@ sealed interface Refusal {
 
     /** A guest once the day's AI budget all guests share is spent, or an action that needs an account. */
     data object SignUpRequired : Refusal
+
+    /**
+     * A guest's material past what a guest can add, refused whole: [bound] is `pages` (more than one), `characters` (too
+     * much text) or `size` (over [GUEST_MAX_UPLOAD_BYTES], caught before it's sent).
+     */
+    data class GuestBound(
+        val bound: String,
+    ) : Refusal
 
     data object SlowDown : Refusal
 
@@ -127,6 +137,20 @@ data class AttachedSource(
 )
 
 private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
+
+/**
+ * A guest's material the API refused whole ([Refusal.GuestBound]): it stays beside the box as a chip that says why, and
+ * is never sent. [title] names what was picked, empty for pasted text.
+ */
+@Serializable
+data class OverBoundMaterial(
+    val id: String,
+    val title: String,
+    val bound: String,
+)
+
+/** The biggest file a guest can add, as the API's upload token allows it. */
+const val GUEST_MAX_UPLOAD_BYTES = 5L * 1024 * 1024
 
 private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
 
@@ -451,16 +475,20 @@ class OnboardingStore(
         file: PickedFile,
         language: String,
         goalId: UUID? = null,
-    ): WriteOutcome<AttachedSource> =
-        attach { session ->
+        guest: Boolean = false,
+    ): WriteOutcome<AttachedSource> {
+        val sent = if (file.isPhoto) withContext(Dispatchers.IO) { file.shrunkPhoto() } else file
+        // The upload token refuses a guest's bigger file anyway; saying so first spares the upload.
+        if (guest && (sent.size ?: 0) > GUEST_MAX_UPLOAD_BYTES) return WriteOutcome.Refused(Refusal.GuestBound(SIZE_BOUND))
+        return attach { session ->
             val extension =
                 UPLOAD_EXTENSION
-                    .find(file.name.trim())
+                    .find(sent.name.trim())
                     ?.value
                     ?.lowercase()
                     .orEmpty()
             val pathname = "sources/${session.accountId}/${UUID.randomUUID()}$extension"
-            api.uploadFile(session, pathname, file)
+            api.uploadFile(session, pathname, sent)
             api.attach(
                 session,
                 CreateUploadRequest.CreateUploadRequestFileValue(
@@ -469,11 +497,12 @@ class OnboardingStore(
                         kind = CreateUploadRequestFile.Kind.FILE,
                         pathname = pathname,
                         goalId = goalId,
-                        fileName = file.name,
+                        fileName = sent.name,
                     ),
                 ),
             )
         }
+    }
 
     suspend fun askMaterial(
         question: String,
@@ -749,6 +778,14 @@ data class UsageLimit(
         }
 }
 
+/** A guest's upload refused whole names the bound it's past. */
+@Serializable
+private class GuestBoundDetails(
+    val bound: String? = null,
+)
+
+private const val SIZE_BOUND = "size"
+
 @Serializable
 private class LimitDetails(
     val limit: UsageLimit,
@@ -769,7 +806,7 @@ private fun ApiException.answerRefusal(receivedAt: Instant): Refusal? =
 internal fun ApiException.refusal(receivedAt: Instant): Refusal? =
     when (code) {
         "SIGN_UP_REQUIRED", "ACCOUNT_REQUIRED" -> {
-            Refusal.SignUpRequired
+            details?.decode<GuestBoundDetails>()?.bound?.let(Refusal::GuestBound) ?: Refusal.SignUpRequired
         }
 
         "SLOW_DOWN", "RATE_LIMIT_EXCEEDED" -> {

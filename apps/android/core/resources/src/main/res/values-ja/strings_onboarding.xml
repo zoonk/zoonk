@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "onboarding_add_link": "b973f0cc57198f9da34538d6f6efbdb40027c5fb8cabfc7952a411e678889f8c",
+  "onboarding_add_text": "22f726a587178cfcd72134e62e47b3060aba900624fca3cbd00ddd5121cef619",
+  "onboarding_adding_material": "a35b237f82d469ddc9214f0fcadd5bd1a41466aae49289e2491ae4b2ee19288c",
   "onboarding_admission_placeholder": "a8ba7b01173de710cbba399752319fa8352a716f47968dcf4923d7952c071709",
   "onboarding_admission_title": "b6b60fbcf97e21f85dd9ef302c5f6da8be38a155104e1c3197fbbcbc9022ff5a",
   "onboarding_aim_change": "11fbe2a885f26b71c03c0cb12206871168dc7ba6b8a37ebf449974b01123f650",
@@ -119,6 +122,7 @@
   "onboarding_limit_guest": "5fc865c6afd14ba968c1de0b8d1835c3b2347221ce3cdc42fafea91f06789749",
   "onboarding_limit_sign_up_required": "536e537ec53aeb02218c5fb948c96ea6db3fb5d9ea544aaf37db0b78ca13555e",
   "onboarding_limit_slow_down": "a7a25183c2b7899e9ab733ac5f9953ef007bedfcc2a8dd4d37a4dd993f2db4a2",
+  "onboarding_link": "7af7a55c2708e902e1d6ad526b56bf0197fa38a01fe02c95af404cdff437ed75",
   "onboarding_looks_right": "e7a3ce6cd26c75d1e63a4587564f166ddaadbddb6d70acc8740a6ef59a044d00",
   "onboarding_material_added": "6b244877d67131c5b3404c349252688fd12b15346a50a777705e27bc9138637a",
   "onboarding_material_goal_exam": "3ef455ff654e973b505ce6a01f35069019def15a6d04d280fbbb108e539c94c7",
@@ -139,6 +143,13 @@
   "onboarding_musicianship_title": "0adde0dca5691a8b2103605f760cb3eb62e40d65751d823d6dc4045951874988",
   "onboarding_my_notes": "39cf9540acc66a031e0ae878b5d9360691a3330cbc61b5f9e4c93ef91f491976",
   "onboarding_open_text": "a76f6e1fc04d84ac7017a2889f0eb72a1a2aee063f0eae38f25575bf9a791dd8",
+  "onboarding_over_bound_characters": "0ee7f6c6acf7218811f9e4f925110d9767ed44a4ea86d26d6de2cd0dcffb686e",
+  "onboarding_over_bound_pages": "d480b5262fa107d6586b8738cdc15bfbad4e3075331013f44facc8fb98ef560d",
+  "onboarding_over_bound_size": "9d935d88737d98d8eb2fad9b6515b48c02fd123a4fccb0516f59fb3a7ca41605",
+  "onboarding_paste_link": "0a1731269c36f190ee7bef3e3a0861d860d6aaf88b52350d3e6d2abf328e6990",
+  "onboarding_paste_link_placeholder": "15cd6ff5739d7485fa22d8b55d9f10338aebd7e30c161068634957f19bffbaf7",
+  "onboarding_paste_text": "8126a31b71d0320038e45f540a8b72297013965287668a8a458f8f19ad07d8ec",
+  "onboarding_paste_text_placeholder": "bc5c49cba56cc5e9bdbedc54342154c9cbd078e42311ce14bb3447d27db5095c",
   "onboarding_paste_too_long": "54a5950f6955e6aad3a037bd5d5ce74efeec3d6a56149d9b172370ec183d9e8c",
   "onboarding_placement_answer_failed": "2610c70abc59c425f63405d074992e497a80f2f23988f8186bcd00230cd6087c",
   "onboarding_placement_confirm": "4358b2bb592ae544460bef70bbcf0cad3e58143691093a7b0316bb87a4c01e48",
@@ -280,6 +291,7 @@
   "onboarding_start_over_description": "1c56b2d482e9f5341cde25a3d10da75f65299f5bc6645e6c6e31e8a680f6f495",
   "onboarding_start_over_title": "86d6f294f50acb2672516761bec100d76bdda65bc73fdb145176c4332edc511c",
   "onboarding_start_title": "0c7ca354ad15fa6c65e44b72c1138b96edcfc05fa985ba4eebb27554e977f69c",
+  "onboarding_study_material": "cf15f7da30c4695e0560335cc1606219aef11b7028d682b881a7c804cbb01875",
   "onboarding_subjects_description": "d960487c7ac14646b35ebd1da39db6147f9dfa36aeccbfaa7c2488378473f87f",
   "onboarding_subjects_label": "a09836ec95a763540547c0c78a89b37305a98dc2d62c0dd46636b203e21cfdd2",
   "onboarding_subjects_title": "dd42819d4864da6240f581531452f5c43f2c4a3415199c85a4369170727b570b",
@@ -295,6 +307,7 @@
   "onboarding_understood_locked_line_one": "1f2a8007e2bdbea1b3bc80cb2ae2583b0b4f316b748ab176ef3cdb4b136b35f9",
   "onboarding_understood_locked_title": "f2e339b4451d6ea2f5bd79fca1a58a6c2c8249c6c1515990eea3c4c93c126f38",
   "onboarding_understood_title": "4102c7b0f707390c1fb6edb20f70bceedd0eff47efeee04510776335fb2f7cc7",
+  "onboarding_upload_file": "ec871e3e59cc4c60d2d753d707a804d2ff9a29de750db90e6e20b0c21f3ddc7c",
   "onboarding_uploads_left": "b6c2d3df5444fb8a9a90b68b1e8d2895ab6a64b29967bb21a615abf266edf95d",
   "onboarding_use_this_date": "7d10133f3b9330e094e66f7a2e383305527debe0836854a589a4d5b62e7fa7b3",
   "onboarding_variety_description": "af036ce2e9d3c04cdd2cee02bd8599feb3cd8fff31e1ab272ae6a4db75faea1f",
@@ -480,6 +493,23 @@
     <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
     <string name="onboarding_attach_unreadable_link">そのページを読み取れませんでした。別のリンクを試すか、テキストを貼り付けてください。</string>
     <string name="onboarding_attach_sign_in">アカウントを作成すると、自分の資料を追加できます。</string>
+    <!-- The paperclip beside the goal box. -->
+    <string name="onboarding_study_material">自分の資料で学ぶ</string>
+    <string name="onboarding_upload_file">ファイルをアップロードする</string>
+    <string name="onboarding_paste_text">テキストを貼り付ける</string>
+    <string name="onboarding_paste_link">リンクを貼り付ける</string>
+    <string name="onboarding_paste_text_placeholder">シラバスやメモ、本の1章分を貼り付ける</string>
+    <string name="onboarding_add_text">テキストを追加する</string>
+    <string name="onboarding_link">リンク</string>
+    <string name="onboarding_paste_link_placeholder">https://… 記事や授業のページ、PDFなど</string>
+    <string name="onboarding_add_link">リンクを追加する</string>
+    <string name="onboarding_adding_material">資料を追加しています…</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
+    <string name="onboarding_over_bound_pages">1ページ超</string>
+    <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
+    <string name="onboarding_over_bound_characters">文字数超過</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
+    <string name="onboarding_over_bound_size">5MB超</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">この資料はすでに読み込み済みです。別の資料をアップロードしてください。</string>
     <string name="onboarding_attach_failed">追加できませんでした。少し待ってからもう一度お試しください。</string>

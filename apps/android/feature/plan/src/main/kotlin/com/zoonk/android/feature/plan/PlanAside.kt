@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -24,7 +25,7 @@ import com.zoonk.api.models.PlanSteering
  */
 @Composable
 internal fun MoreSection(
-    links: PlanLinks,
+    open: (AppRoute) -> Unit,
     savedLessons: Boolean,
     completedLessons: Boolean,
     mindMaps: Boolean,
@@ -32,29 +33,29 @@ internal fun MoreSection(
     modifier: Modifier = Modifier,
     tests: (@Composable () -> Unit)? = null,
 ) {
-    val showsExam = exam && links.hasExam
-    if (tests == null && !savedLessons && !completedLessons && !mindMaps && !showsExam) return
+    if (tests == null && !savedLessons && !completedLessons && !mindMaps && !exam) return
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_more))
         val rows =
             buildList<@Composable () -> Unit> {
                 tests?.let(::add)
-                if (showsExam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams), links::mocks) }
+                if (exam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams)) { open(AppRoute.MockChooser) } }
                 if (savedLessons) {
                     add {
-                        LinkRow(
-                            R.drawable.ic_bookmark,
-                            stringResource(R.string.navigation_saved_lessons),
-                            links::savedLessons,
-                        )
+                        LinkRow(R.drawable.ic_bookmark, stringResource(R.string.navigation_saved_lessons)) { open(AppRoute.SavedLessons) }
                     }
                 }
                 if (completedLessons) {
-                    add { LinkRow(R.drawable.ic_history, stringResource(R.string.navigation_completed_lessons), links::completedLessons) }
+                    add {
+                        LinkRow(
+                            R.drawable.ic_history,
+                            stringResource(R.string.navigation_completed_lessons),
+                        ) { open(AppRoute.CompletedLessons) }
+                    }
                 }
-                if (mindMaps) add { LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps), links::mindMaps) }
-                if (showsExam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.plan_about_exam), links::exam) }
+                if (mindMaps) add { LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps)) { open(AppRoute.MindMaps()) } }
+                if (exam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.plan_about_exam)) { open(AppRoute.Exam()) } }
             }
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             rows.forEachIndexed { index, row ->

@@ -1,22 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "mindmaps_add_material": "1d93c338f7d246897c2a3e87457db887d72c78dc3950e9467b553131d5a16b44",
   "mindmaps_alt": "3600de1f1280d3e9fb172b32e70f58a1027276783906a90c7f850e883546c16e",
   "mindmaps_alt_chapter": "32bf5ea3f402c4e5173bb3a9e1ca713416277067a8a25b7538b2db96eb6339f0",
   "mindmaps_alt_sentence": "b3c0115c00ba8e9f7c6e2f687dd38e34292418ec4c9ba936ec06da4408f6325c",
   "mindmaps_as_text": "5cf54c0898e1e22b20f8d8221367decba95ed6accdc85585f3f7d0b0091d1e1a",
   "mindmaps_as_text_note": "08cbf4a2e2967d9ce339ae3a00e05e2892c81137cc432f034b5c12c42a3ab476",
   "mindmaps_being_made": "a35ebfceeaa88b4c2b0d3f3fa4a3d0c8a40205cedfeafc35b9312a272ac2b55c",
+  "mindmaps_cancel": "eb6b7d1435a6a965e158cdd2f29f27402f360276fa81126ad83638c2ae3836f1",
   "mindmaps_chapter_count": "42a759dd7f7ef2fc96aef5067a23edc4162a39a2ea35b35bc8b1cd48421813b8",
   "mindmaps_chapter_finished": "616586994a6641aa6234a1919f26b68184b85cb1191796f5555ade1f5e88fed2",
   "mindmaps_chapter_map": "0a753ebf5f719fddae2b9c455595b253d20274b2d26a0351e40aaf63a396e36a",
   "mindmaps_chapter_number": "2c1f1d51fb44844abd6c1929f9d3de3d0c4adc686b4e8d6c1bbd3a8b4ae1cf8d",
   "mindmaps_chapters_with_no_map": "b834020d4b9f081e35cfa1065329c6ee547d189e3271720d4590b10f911188ba",
+  "mindmaps_copy_link": "aa48c4db5a0fcdd655958adc670c97f448f2a7f73839d8550c851104112d8c6e",
   "mindmaps_create": "6baf318ab485765ffcc73d97ae957b469f353903a0b83e3b544631c789cf82d8",
+  "mindmaps_create_account": "7c91eef726cf19b19dbe8dd76f697b1e7499032a2d88979e873f9b4358f817c4",
   "mindmaps_create_all": "1f9b9464d49d3c6e6b9a0aa4822c20828b07c4de2d2d8359b2a2da3431dd55ff",
   "mindmaps_create_spoken": "c642b459c7b94fcc16a1c8ff69bb388cc5a6cb9874db97e0d0a342aaafd5695d",
+  "mindmaps_delete": "ad899f81c2b87428309e3b8a6e6d6eed840345d0135e52ef05622327adec4283",
+  "mindmaps_delete_failed": "ce55a3ee406925e6458133b28837df9af5c54915fc8623d3988525ad72ca26cd",
+  "mindmaps_delete_private": "d734a147e0ed1788f345f442787b251efd803ea28b98e2e99bdb1cbb12519b63",
+  "mindmaps_delete_public": "c1f163ab6c6b95d8b9d65f78df299293acd78f7380e2969e49a4e5e693ad58c5",
+  "mindmaps_delete_title": "1e610610ae3d16fdfd018bdfb7042620d2cd9e65eaf49d4ac83c09d1609810db",
   "mindmaps_done": "a4eeb47e648a48de419cbe370ac0d6d147aded8c1b2cee394dad9c263039cbbb",
   "mindmaps_download": "c6c4ef3c31ed4cc05847e161eda22e7421162f0bdc5d635e75cfbbd76dd90b75",
+  "mindmaps_download_png": "84ac42701759454f4ccdf304cbcef06f9e4ee2250ba5c6d340c53b5c8f00c35f",
   "mindmaps_drawing": "d88412a6dfbe0faad1e97d6fd5f7665082b93f1c92cc980baad34bcb4a2014c9",
   "mindmaps_drawing_wait": "f48a7cc3a317724552331148a96e60e302bb8c2f82a69467ab3c904c416c8498",
   "mindmaps_empty": "63d13c6402503777be0c6590d4540da32221df82516ab57f3b319a895a17a755",
@@ -33,17 +43,33 @@
   "mindmaps_lessons_first_free": "d4f4f4f00b1e80e5d049c551c0433454307fccdd9fd72e04a513d8b3cc863aaa",
   "mindmaps_lessons_first_plus": "23e610d87d4fdf9970d8e1a2d5125b1e09ca7567fdec374928a481e38ec2fae0",
   "mindmaps_lessons_to_write": "b9f4568ff3ee15eeba4876e70870d3d7fc2630a2a7440650642e551e2df1466c",
+  "mindmaps_link_copied": "22d9a4c1e5f22c6623056cb7bc30bb00732ed3d166f8c20860c7da8b46d644fb",
+  "mindmaps_link_stopped": "d058b026ac68ad967eae6fb73cc486b843ec6ee9684e04545ac2dbb3614e946a",
+  "mindmaps_make": "b53ea9251e89d27513e26b135927353e90408bdf1bbef3ef81cfe8191dea4295",
+  "mindmaps_maker_label": "208da76ae66a054a064cea57efd87349bb62c68461acded800a63bc4c802884d",
+  "mindmaps_maker_placeholder": "d3b12fd2b43fa199e377fbdb4d98cdb9a68de7c92cf657a730c9ec82d52b3221",
   "mindmaps_map_gone": "df3f61ef1d34ea410f369c8c856e816d16b51aed6468b6c1e9c2c89e245d1c35",
+  "mindmaps_more": "2d3cc54d43d18819d1a315c3cce6c943f769c9d0929b03041cd40e5ff132f237",
+  "mindmaps_new_map": "1997ebc41b770fbcf99fb984d0678b223700f0c71b2ecd27edc8c95fe55782bd",
   "mindmaps_next": "444685710f8eb154a784f0d2eed20f1601ec5c04a2eeb2b41e543a747615ce84",
   "mindmaps_no_longer_available": "895a5655e7de3240f672abb6f24af317956f177d07df6f3e1bcc2d28096f5282",
+  "mindmaps_no_more_for_now": "0865345e7e49e333b9817a3af64f4210f95951ab68a211b8e99a35050fb8ef93",
+  "mindmaps_not_drawn": "f33030ab0e0d28657491a045a9a7f0b4292f32f011b972f1d998f9072ec762b1",
   "mindmaps_open": "5fffd0435577f427958e0e6389553551761187edde5ed88ccac9b571a566d0e5",
   "mindmaps_open_chapter": "1e0c377f4784e0fe0e9e1f789c07b90d2a2384696513cae1da2d3ce683d81af6",
   "mindmaps_open_lesson": "282fb26096fc95a971d9ef7f3965efaadf4c8d57bed26ee56eb43eae479c5ae0",
+  "mindmaps_open_named": "faa3541841e642b301dda8bae61ded69f26ac4dbfa02f17f3b130d316d35d76e",
   "mindmaps_open_spoken": "4f49306bfbe0752903f6d14a0837baaaaede6f0bee8435a2cf5b2e293426b2c7",
   "mindmaps_options": "9debd818dc3b48b58ea27b410daae7800d620970e56d3ad38e70a025bfd9308b",
   "mindmaps_other_chapters": "3eeadb67fc78ab530c7329abd87dee259d87ef08798bed0c481972b9d17caec0",
+  "mindmaps_own_being_made": "7a4d69de99b12798f7c766086db72cefc9f471e5d19905e7f1c78a98aae954dc",
+  "mindmaps_own_failed_line": "02a235ac23e2a13d1af5588741c183e4d977446aebece2bab961fe6e7526476a",
+  "mindmaps_own_failed_title": "15090a85c4a7a9fc2c6a2cd2c3e2bc0a018816e7ec3c3c8da054d4269ec3ab5d",
   "mindmaps_previous": "7ea41e66412b1f448090f075e39282689498a9c381600d68511b5289c7696941",
+  "mindmaps_private": "9fb4b04deaf0d5fadaad2a010831cf9d40a6c2dc30aaaddbf62e463a6a1bfa10",
   "mindmaps_ready": "dffdd162f0144d7998be93acfd953a7a72a597211a0b792a4ea508e3a80244e9",
+  "mindmaps_refused_line": "d00c9c04a8a135c59ca8c4f003ac989281cded7d6b851162ed29f5aee65c373c",
+  "mindmaps_refused_title": "1904d29d5a0843469e570174b4ec4f94d3fc4c43fe1292365fc0680e85e7af77",
   "mindmaps_remove": "128dc00cde1dbfca579da4fbec5845ddaa405edb4c77d123d51e4adaea76ddf7",
   "mindmaps_remove_map_failed": "1fee5b127d17042442187e6dd0368c4d2f6af03479ddafbc6a7eac4e185408ca",
   "mindmaps_remove_spoken": "f5b3ab142863422f8fd552e2c406094aa87bd87ed9bf47b6482d64a116f5b022",
@@ -59,31 +85,49 @@
   "mindmaps_saved_empty": "2a5e36f326c156fc69dd6e9ff218fd0976ca7a58957a2780e8d7a365cee547a9",
   "mindmaps_saved_named": "d32bdb803a61c536d62b31bafee244b6227444cff6c9ffe0bdce1ebd0494fc6e",
   "mindmaps_saved_state": "80438167e711e394111ea24b9b5c7d4297caa1fd9e668cd0268dba3a15eec950",
+  "mindmaps_share": "5f411b074784df2d5d1e2f2a7292e025900fbdb5a2143413d898b16725d5b500",
+  "mindmaps_share_failed": "04a22b9ca8450b3883bca9f44db448f715d568a0245b35a35e8b11e391de8aa9",
+  "mindmaps_share_private": "bdb42d5084c777b5cea2d30c75e18ed9238808f34314d818b430e4a6c670e74a",
+  "mindmaps_share_title": "f31e6ed0cd0fea3b38bc22bdfd1f384efda130c11cad1e90aabdd52cd21b4843",
   "mindmaps_show_all": "2d897bb618e4efb10c876e77cc387a4b2a663f9695f7b8d8c73927e7965c5402",
   "mindmaps_shown_as": "61289214d15a0a2e22c5f6177943d93487fc9d54fb4bf0038b3e7af39e3bdd27",
   "mindmaps_shown_as_text": "943d780a5d4f23ca742bc022487dfa29f0f12af9736f2549efc8baf29f9cddba",
   "mindmaps_shown_map": "aa433ac31cb378f2dcdb7fc5dca2c0e1775f883c730eddc47fc0de343170dfc9",
   "mindmaps_shown_text": "30cfe1a3fa254f544119fad266daf93d50a097a9ba4b342006e59810d3cbac9c",
+  "mindmaps_stage_drawing": "6ef29589103616741ce50043ac10829735091816f42db2d72973ea21890306a9",
+  "mindmaps_stage_outlining": "ace9f713d29917023d8f902b3e403485bed2207c014d92392c6cdca170ace2c3",
+  "mindmaps_stage_understanding": "20eceb0cfe1c96d18257a0623ec3991f61fbc15f6e8207b38216c3cae6f4cb70",
+  "mindmaps_start_failed": "e63a0f97461ac8b2f7218f47582844a262a5551177575d48d2f5ae02409f794b",
   "mindmaps_start_from_first": "5f8da31bdab99ba9fa5cada678c6c9dc0b8c09a4d2b3a33a5636d10c534939ba",
+  "mindmaps_stop_sharing": "87cc30ee7eb836d7882347bd99abf9f8a58b2ec692176616aa339bb7f6d8934b",
+  "mindmaps_stop_sharing_failed": "ba75ce4c613ae559332913f74bc822d2c4554be049c09f1957edf46ae3ef99f7",
   "mindmaps_study": "9306a8076d4b064cd9040644e80b05aae44875a70207393cb39ada2c1679e5de",
+  "mindmaps_subscribe": "cd0eb232aecb7fc85dec464b134bbfa3ce6b6e7036091d21ca43694f59e49b5a",
   "mindmaps_tab_chapters": "47524aa55d18f05919df4d931193ad530876c6615d6a7b42816298a7f3850610",
   "mindmaps_tab_lessons": "7b4543e8225ff1a28ff06e9d83d7f5c8cd8c40193b1036791777dda72f44c807",
   "mindmaps_tab_saved": "36f89c49f7e3a33b365f3b9884428622dad8d42f78b3c5981d0d1c9eee7aa694",
   "mindmaps_tab_spoken": "69a2c1f7cfa6fc633cb84db16ab2339962c9b50497d0e85762259676405f6a53",
+  "mindmaps_tab_yours": "28df8a2450bd8749a1b89216d6135232451bc4137ce985abfa488b4781907455",
+  "mindmaps_to_add_material": "90886cf7dd7753e294759441b6c60e2fb9aa7970266996630f8325863f461e8e",
+  "mindmaps_to_keep_it": "9d6bffff1066eaa5ed7659656ddf3c5a909be23b2213f16746969f35ea0ada0c",
+  "mindmaps_to_make_more": "8628217d3c668ba3b9211a689b92b8fbe6e8be3f26da3eb869450e748af6aaa2",
+  "mindmaps_to_make_more_now": "a708b2f39baae0506d545a8c550a774478829bf3349ead31782c9e5d89169b0d",
   "mindmaps_try_again": "3fc5f500977d86f201aea97265926ad9734c744db3133d4e6441900105cc9165",
   "mindmaps_try_again_spoken": "cacc114ffb8d259fda645f14cf33d23e76fcd357be982cd41bd4c6ca74c58842",
+  "mindmaps_understand_title": "a44afabd9c1cd1fad3cf7c6b92854a895e58abe0627f869b6fd32f3e38996533",
   "mindmaps_unreachable": "99e6c001c997627cd95f63048c61a29e1189e9dffcbfe3d7e64fcf0e6545e45e",
   "mindmaps_unsave": "611b8e0971a6829542ad5328947972c339f180520762e385b452a2784355169c",
   "mindmaps_viewer_hint": "3fc58f812606360e18f40b5c58d8d54180bf3ed7c28e6bcfbc13c8f6bb0f6d75",
   "mindmaps_writing_lessons": "ad9c10df3b69ab9ca35ab37098e6750cb137421b28ba2ef3306f2dd43e4d035e",
   "mindmaps_writing_lessons_wait": "b4b41bf177ba95f4b6f8921248ae4b9f17cf6dcf99c6877defd7cc1703f417c2",
+  "mindmaps_your_map": "3ec901c991ea2c92ea23fc8e76daf5104245628185584f088b21fb72712f33b3",
   "mindmaps_zoom": "eedcdd63c984c7d6ca81ddcf46b5a8011f2ff73deda6690121f41ac428206904",
   "mindmaps_zoom_hint": "73faa4d9dd069654d60872122fb312abb0cc9723fc19b99918860ca17206482d",
   "mindmaps_zoom_in": "c4c9d7f160537bc2f68d505e978f810954c7eeb5d2e5885b76db2225961acd42",
   "mindmaps_zoom_out": "1438a347326823f3c10d04590d3a2048986d8e74703d88680ba75e104ebadbad"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mindmaps_review_progress">전체 %2$d개 맵 중 %1$d번째</string>
     <string name="mindmaps_review_empty">여기에는 아직 학습할 마인드맵이 없어요.</string>
     <string name="mindmaps_finish_review">복습 마치기</string>
@@ -215,4 +259,66 @@
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">글</string>
     <string name="mindmaps_zoom_hint">맵을 탭하면 확대돼요</string>
+    <!-- A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
+    <string name="mindmaps_tab_yours">내 마인드맵</string>
+    <string name="mindmaps_new_map">새 지도</string>
+    <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
+    <string name="mindmaps_maker_label">마인드맵 주제</string>
+    <string name="mindmaps_maker_placeholder">광합성</string>
+    <string name="mindmaps_make">내 지도 만들기</string>
+    <string name="mindmaps_your_map">내 마인드맵</string>
+    <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
+    <string name="mindmaps_private">비공개</string>
+    <string name="mindmaps_link_copied">링크를 복사했어요</string>
+    <string name="mindmaps_share">공유</string>
+    <string name="mindmaps_share_title">이 지도 공유</string>
+    <string name="mindmaps_share_private">링크가 있는 사람은 누구나 이 지도를 볼 수 있어요. 파일은 비공개로 유지돼요.</string>
+    <string name="mindmaps_copy_link">링크 복사</string>
+    <string name="mindmaps_stop_sharing">공유 중지</string>
+    <string name="mindmaps_delete">삭제</string>
+    <string name="mindmaps_delete_title">이 지도를 삭제할까요?</string>
+    <string name="mindmaps_cancel">취소</string>
+    <string name="mindmaps_more">옵션 더 보기</string>
+    <string name="mindmaps_create_account">무료 계정 만들기</string>
+    <string name="mindmaps_not_drawn">아직 이 지도를 그리지 않았어요</string>
+    <!-- Under a mind map in the learner's list while it's still being made. -->
+    <string name="mindmaps_own_being_made">만드는 중</string>
+    <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->
+    <string name="mindmaps_stage_understanding">요청 내용 이해 중</string>
+    <!-- A step under a progress bar while a mind map is made: its outline of ideas is being written. Not a school subject or a language skill. Sits under a third of a phone's width. -->
+    <string name="mindmaps_stage_outlining">아이디어 개요 작성 중</string>
+    <!-- A step under a progress bar while a mind map is made: its picture is being drawn. Not a school subject or a language skill. Sits under a third of a phone's width. -->
+    <string name="mindmaps_stage_drawing">그리는 중</string>
+    <!-- What screen readers say a tap on a learner's mind map picture does. %1$s is the map's title. -->
+    <string name="mindmaps_open_named">%1$s 열기</string>
+    <!-- A button that downloads a mind map's picture as a PNG file. -->
+    <string name="mindmaps_download_png">PNG로 다운로드</string>
+    <!-- After the link “Create a free account”, under a mind map a visitor made without one. -->
+    <string name="mindmaps_to_keep_it">계속 보관하려면.</string>
+    <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map or their map isn't drawn yet. -->
+    <string name="mindmaps_to_make_more">마인드맵을 더 만들려면</string>
+    <!-- After the link “Subscribe”, when a learner's map isn't drawn yet. -->
+    <string name="mindmaps_to_make_more_now">지금 더 많은 마인드맵을 만들 수 있어요.</string>
+    <string name="mindmaps_subscribe">구독하기</string>
+    <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
+    <string name="mindmaps_no_more_for_now">지금은 새 마인드맵을 더 만들 수 없어요.</string>
+    <string name="mindmaps_start_failed">마인드맵을 시작하지 못했어요. 다시 시도해 보세요.</string>
+    <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
+    <string name="mindmaps_add_material">파일 또는 사진 추가</string>
+    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
+    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
+        <item quantity="other">추가하려면.</item>
+    </plurals>
+    <string name="mindmaps_refused_title">이 주제로는 마인드맵을 만들 수 없어요</string>
+    <string name="mindmaps_refused_line">다른 주제를 시도해 보세요.</string>
+    <string name="mindmaps_own_failed_title">이 마인드맵을 만들지 못했어요</string>
+    <string name="mindmaps_own_failed_line">저희 쪽에서 문제가 생겼어요. 다시 시도해 보세요.</string>
+    <string name="mindmaps_delete_private">링크가 더 이상 작동하지 않아요. 추가한 파일은 라이브러리에 그대로 남아요.</string>
+    <string name="mindmaps_delete_public">목록에서 사라져요. 마인드맵 자체는 누구나 계속 찾을 수 있어요.</string>
+    <string name="mindmaps_delete_failed">이 마인드맵을 삭제하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="mindmaps_share_failed">이 마인드맵을 공유하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="mindmaps_stop_sharing_failed">공유를 중지하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="mindmaps_link_stopped">이제 링크를 열어도 이 마인드맵이 표시되지 않아요.</string>
+    <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
+    <string name="mindmaps_understand_title">%1$s 이해하기</string>
 </resources>

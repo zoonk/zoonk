@@ -36,12 +36,20 @@ function RefusalLine({ refusal }: { refusal: Refusal }) {
   }
 
   if (refusal.status === "limitReached") {
+    const { limit } = refusal;
+    const plus = "tier" in limit && limit.tier === "plus";
+
     return (
       <p className="text-muted-foreground text-sm" role="alert">
-        {t("No more new mind maps for now.")}{" "}
-        <Link className={LINK_CLASS} href="/subscription">
-          {t("Subscribe")}
-        </Link>
+        {t("No more new mind maps for now.")}
+        {!plus && (
+          <>
+            {" "}
+            <Link className={LINK_CLASS} href="/subscription">
+              {t("Subscribe")}
+            </Link>
+          </>
+        )}
       </p>
     );
   }
