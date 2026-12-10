@@ -1,5 +1,7 @@
 import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { isValidLocale } from "@zoonk/utils/locale";
+import { registerFailureReporter } from "@zoonk/utils/logger";
+import { sendFailureReport } from "@zoonk/utils/sentry";
 import { createSharedImport } from "@zoonk/utils/shared-import";
 import { type RouterTransitionType } from "next";
 
@@ -69,6 +71,7 @@ export function startSentryAfterPageLoad() {
   globalThis.addEventListener("error", holdUncaughtError);
   globalThis.addEventListener("unhandledrejection", holdUnhandledRejection);
   globalThis.addEventListener("online", startWhenBackOnline);
+  registerFailureReporter((report) => hold((sdk) => sendFailureReport(sdk, report)));
 
   void afterPageLoad()
     .then(loadSdk)

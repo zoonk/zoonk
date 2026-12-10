@@ -1,3 +1,5 @@
+import { type FailureReport } from "./logger";
+
 const SENTRY_PII_FIELD_DENYLIST = ["forwarded", "-ip", "remote-", "via", "-user"];
 
 /**
@@ -22,83 +24,38 @@ export function getSentryDataCollection() {
   };
 }
 
-/**
- * Node prints its own process warnings (deprecations, experimental flags) through `console.error`,
- * so the console capture would report every cold start's warning as an error. They aren't
- * failures, and the platform's runtime, not our code, raises most of them.
- */
-export const IGNORED_SERVER_ERRORS = [/^\(node:\d+\) (?:\[\w+\] )?\w*Warning: /u];
+type CaptureContext = { fingerprint: string[]; level?: "error"; tags: Record<string, string> };
 
-/**
- * A log without an Error has no type, and its stack is marked synthetic. Sentry titles a synthetic
- * exception by its top frame (`<anonymous>`, inside the console capture) instead of its type and
- * line.
- */
-const LOGGED_ERROR_TYPE = "console.error";
-
-const ID_PATTERN = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
-
-type Breadcrumb = { category?: string; data?: Record<string, unknown>; message?: string };
-
-type ConsoleEvent = {
-  breadcrumbs?: Breadcrumb[];
-  exception?: {
-    values?: { mechanism?: { synthetic?: boolean }; type?: string | null; value?: string }[];
-  };
-  extra?: Record<string, unknown>;
-  logger?: string;
-  message?: string;
+type FailureSender = {
+  captureException(error: unknown, context: CaptureContext): unknown;
+  captureMessage(message: string, context: CaptureContext): unknown;
 };
 
-function withoutIds(text: string): string {
-  return text.replaceAll(ID_PATTERN, ":id");
-}
-
-function readLine(logged: unknown, fallback: string): string {
-  const first: unknown = Array.isArray(logged) ? logged.at(0) : undefined;
-  return typeof first === "string" ? withoutIds(first) : fallback;
-}
-
-/** Each console call is a breadcrumb on every event, so it keeps its line and drops its values. */
-function withoutLoggedValues(crumb: Breadcrumb): Breadcrumb {
-  if (crumb.category !== "console") {
-    return crumb;
-  }
-
-  const { arguments: logged, ...data } = crumb.data ?? {};
-  return { ...crumb, data, message: readLine(logged, "A log") };
-}
-
 /**
- * What was logged reaches Sentry as its line, never the values logged beside it, which can name a
- * learner or hold their words: a log without an Error is titled by its line alone, and console
- * breadcrumbs keep only theirs. Ids in a line become `:id`, so one failure is one issue. A logged
- * Error keeps its own message, as an uncaught one does.
+ * One issue per operation and key, so a newly failing action or route opens its own. A thrown
+ * Error keeps its message and stack, as an uncaught one does; anything else is titled by its
+ * operation and key, never by the values logged with it.
  */
-export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Event): Event {
-  const breadcrumbs = event.breadcrumbs?.map(withoutLoggedValues);
+export function sendFailureReport(sentry: FailureSender, report: FailureReport): void {
+  const { error, key, operation } = report;
+  const scope = key ? [operation, key] : [operation];
+  const tags = { "failure.operation": operation, ...(key && { "failure.key": key }) };
 
-  if (event.logger !== "console") {
-    return breadcrumbs ? { ...event, breadcrumbs } : event;
+  if (error instanceof Error) {
+    sentry.captureException(error, { fingerprint: ["{{ default }}", ...scope], tags });
+    return;
   }
 
-  const { arguments: logged, ...extra } = event.extra ?? {};
-  const line = readLine(logged, "A logged error");
-  const joined = event.message;
+  sentry.captureMessage(scope.join(": "), {
+    fingerprint: ["failure", ...scope],
+    level: "error",
+    tags,
+  });
+}
 
-  return {
-    ...event,
-    ...(breadcrumbs && { breadcrumbs }),
-    exception: event.exception && {
-      ...event.exception,
-      values: event.exception.values?.map((value) => ({
-        ...value,
-        ...(value.mechanism && { mechanism: { ...value.mechanism, synthetic: false } }),
-        type: value.type ?? LOGGED_ERROR_TYPE,
-        value: value.value === joined ? line : value.value && withoutIds(value.value),
-      })),
-    },
-    extra: { ...extra, log: line },
-    message: joined === undefined ? undefined : line,
-  };
+/** A console call is a breadcrumb on every event, and what was logged beside it can name a learner. */
+export function dropConsoleBreadcrumb<Crumb extends { category?: string }>(
+  crumb: Crumb,
+): Crumb | null {
+  return crumb.category === "console" ? null : crumb;
 }

@@ -52,6 +52,11 @@
             "importNames": ["getLocale"],
             "allowTypeImports": true,
             "message": "Use getAppLocale from @/i18n/locale for routing and content. next-intl's locale is for formatting."
+          },
+          {
+            "name": "@sentry/nextjs",
+            "importNames": ["captureException", "captureMessage"],
+            "message": "Report a failure with reportFailure from @zoonk/utils/logger: it opens one Sentry issue per operation and key, in the browser and on the server."
           }
         ]
       }
@@ -193,13 +198,21 @@
     "zoonk/one-question-action-bar": "error",
     "zoonk/one-stage": "error",
     "zoonk/shortcut-keys": "error",
+    "zoonk/static-failure-operation": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error",
     "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [
     {
-      "files": ["apps/*/src/i18n/locale.ts", "packages/learn/src/_utils/locale.ts"],
+      "files": [
+        "apps/*/sentry.*.config.ts",
+        "apps/*/src/i18n/locale.ts",
+        "packages/core/src/analytics/sentry-browser-sdk.ts",
+        "packages/core/src/entitlements/_utils/guest-spend-budget.ts",
+        "packages/core/src/exams/mocks/prepare-mock-questions.ts",
+        "packages/learn/src/_utils/locale.ts"
+      ],
       "rules": { "eslint/no-restricted-imports": "off" }
     },
     {
@@ -380,10 +393,26 @@
       ],
       "rules": { "zoonk/no-custom-retry": "error" }
     },
+    {
+      "files": [
+        "apps/api/src/**",
+        "apps/main/src/**",
+        "packages/ai/src/**",
+        "packages/auth/src/**",
+        "packages/core/src/**",
+        "packages/db/src/**",
+        "packages/mailer/src/**"
+      ],
+      "rules": { "zoonk/no-silent-catch": "error" }
+    },
     { "files": ["packages/core/src/**"], "rules": { "zoonk/visible-mistakes": "error" } },
     {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
-      "rules": { "zoonk/no-custom-retry": "off", "zoonk/visible-mistakes": "off" }
+      "rules": {
+        "zoonk/no-custom-retry": "off",
+        "zoonk/no-silent-catch": "off",
+        "zoonk/visible-mistakes": "off"
+      }
     },
     {
       "files": [

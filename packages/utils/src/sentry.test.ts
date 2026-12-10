@@ -1,99 +1,52 @@
 import { describe, expect, it } from "vitest";
-import { IGNORED_SERVER_ERRORS, keepLoggedErrorsAnonymous } from "./sentry";
+import { sendFailureReport } from "./sentry";
 
-const LEARNER = "01a246c7-9094-78b6-9054-720ee49487ec";
+type Sent = { context: { fingerprint: string[] }; kind: string; title: string };
 
-describe(keepLoggedErrorsAnonymous, () => {
-  it("keeps a logged error's line without the values logged beside it or the ids in it", () => {
-    const event = keepLoggedErrorsAnonymous({
-      exception: { values: [{ value: `No memory row for ${LEARNER}` }] },
-      extra: {
-        arguments: [`Could not read memory for learner ${LEARNER}.`, LEARNER, { goal: "x" }],
-      },
-      logger: "console",
-    });
+function recordReports(reports: Parameters<typeof sendFailureReport>[1][]): Sent[] {
+  const sent: Sent[] = [];
 
-    expect(event).toStrictEqual({
-      exception: { values: [{ type: "console.error", value: "No memory row for :id" }] },
-      extra: { log: "Could not read memory for learner :id." },
-      logger: "console",
-      message: undefined,
-    });
-  });
+  const sentry = {
+    captureException: (error: unknown, context: Sent["context"]) =>
+      sent.push({ context, kind: "exception", title: String(error) }),
+    captureMessage: (title: string, context: Sent["context"]) =>
+      sent.push({ context, kind: "message", title }),
+  };
 
-  it("titles a log without an Error by its line, never the values joined after it", () => {
-    const joined = "Email send failed learner@example.com bounced";
+  reports.forEach((report) => sendFailureReport(sentry, report));
+  return sent;
+}
 
-    const mechanism = { handled: true, type: "auto.core.capture_console" };
+describe(sendFailureReport, () => {
+  it("opens one issue per operation and key, so a newly failing action gets its own", () => {
+    const sent = recordReports([
+      { key: "renameGoal", operation: "Refused what its screen sent" },
+      { key: "renameGoal", operation: "Refused what its screen sent" },
+      { key: "saveAnswer", operation: "Refused what its screen sent" },
+    ]);
 
-    const event = keepLoggedErrorsAnonymous({
-      exception: { values: [{ mechanism: { ...mechanism, synthetic: true }, value: joined }] },
-      extra: { arguments: ["Email send failed", "learner@example.com bounced"] },
-      logger: "console",
-      message: joined,
-    });
+    const fingerprints = sent.map(({ context }) => context.fingerprint.join("|"));
 
-    expect(event).toStrictEqual({
-      exception: {
-        values: [
-          {
-            mechanism: { ...mechanism, synthetic: false },
-            type: "console.error",
-            value: "Email send failed",
-          },
-        ],
-      },
-      extra: { log: "Email send failed" },
-      logger: "console",
-      message: "Email send failed",
-    });
-  });
-
-  it("keeps only the line of each console breadcrumb, on every event", () => {
-    const event = keepLoggedErrorsAnonymous({
-      breadcrumbs: [
-        {
-          category: "console",
-          data: { arguments: [`Saved for ${LEARNER}`, "learner@example.com"], logger: "console" },
-          message: `Saved for ${LEARNER} learner@example.com`,
-        },
-        { category: "http", data: { url: "/v1/goals" } },
-      ],
-      exception: { values: [{ value: "boom" }] },
-    });
-
-    expect(event.breadcrumbs).toStrictEqual([
-      { category: "console", data: { logger: "console" }, message: "Saved for :id" },
-      { category: "http", data: { url: "/v1/goals" } },
+    expect(fingerprints[0]).toBe(fingerprints[1]);
+    expect(fingerprints[2]).not.toBe(fingerprints[0]);
+    expect(sent.map(({ title }) => title)).toStrictEqual([
+      "Refused what its screen sent: renameGoal",
+      "Refused what its screen sent: renameGoal",
+      "Refused what its screen sent: saveAnswer",
     ]);
   });
 
-  it("leaves an error reported on purpose as it was sent", () => {
-    const event = {
-      exception: { values: [{ value: `Run ${LEARNER} failed` }] },
-      extra: { keep: 1 },
-    };
+  it("sends a thrown Error with its stack, still grouped by operation and key", () => {
+    const [sent] = recordReports([
+      { error: new Error("timeout"), key: "lessonStart", operation: "Failed to respond" },
+    ]);
 
-    expect(keepLoggedErrorsAnonymous(event)).toBe(event);
-  });
-});
-
-function isIgnored(line: string) {
-  return IGNORED_SERVER_ERRORS.some((pattern) => pattern.test(line));
-}
-
-describe("ignored server errors", () => {
-  it("drops the warnings Node prints through console.error", () => {
-    const experimental =
-      "(node:8) ExperimentalWarning: vm.USE_MAIN_CONTEXT_DEFAULT_LOADER is an experimental feature";
-
-    expect(isIgnored(experimental)).toBe(true);
-    expect(isIgnored("(node:12) [DEP0040] DeprecationWarning: The `punycode` module")).toBe(true);
-    expect(isIgnored("(node:12) DeprecationWarning: Buffer() is deprecated")).toBe(true);
-  });
-
-  it("keeps errors the app logs, even when they mention a warning", () => {
-    expect(isIgnored("Email send failed")).toBe(false);
-    expect(isIgnored("Warning: plan refresh failed for (node:1)")).toBe(false);
+    expect(sent).toStrictEqual({
+      context: expect.objectContaining({
+        fingerprint: ["{{ default }}", "Failed to respond", "lessonStart"],
+      }),
+      kind: "exception",
+      title: "Error: timeout",
+    });
   });
 });
