@@ -75,6 +75,8 @@ export async function prepareWarmUp({
     warmUpId
       ? { entityId: goalId, status: "completed", step: "warmUpReady", warmUpId }
       : { entityId: goalId, status: "completed", step: "warmUpFailed" },
+  ).catch((error: unknown) =>
+    reportFromWorkflow("Telling a learner their warm-up is ready failed", { error }),
   );
 }
 

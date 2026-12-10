@@ -159,15 +159,17 @@ export function buildPlan({
     input.rebuild || input.audience
       ? Promise.resolve(null)
       : decided
-          .then((scope) =>
-            prepareWarmUp({
-              context,
-              goalId: input.goalId,
-              scope: keepMaterialPrivate({ inputs: initial, scope }),
-            }),
-          )
-          // oxlint-disable-next-line zoonk/no-silent-catch -- prepareWarmUp reports a deck it couldn't prepare; a scope that can't be decided fails the plan build, which reports it.
-          .catch(() => null);
+          // oxlint-disable-next-line zoonk/no-silent-catch -- A scope that can't be decided fails the plan build, which reports it.
+          .catch(() => null)
+          .then(
+            (scope) =>
+              scope &&
+              prepareWarmUp({
+                context,
+                goalId: input.goalId,
+                scope: keepMaterialPrivate({ inputs: initial, scope }),
+              }),
+          );
 
   const plan = buildScopedPlan({ context, decided, initial, input });
   return { plan, warmUp };

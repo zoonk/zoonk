@@ -8,6 +8,7 @@ import {
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
+import { WorkflowRunCancelledError, WorkflowRunFailedError } from "workflow/errors";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { reportFromWorkflow } from "../_shared/workflow-report";
@@ -136,7 +137,19 @@ async function startOpeningLesson({
     return {
       cache: request.cache,
       ready: async () => {
-        const result = await run.returnValue;
+        // A lesson run that failed reports itself, and one that was cancelled was stopped on purpose.
+        const result = await run.returnValue.catch((error: unknown) => {
+          if (WorkflowRunFailedError.is(error) || WorkflowRunCancelledError.is(error)) {
+            return null;
+          }
+
+          throw error;
+        });
+
+        if (!result) {
+          return false;
+        }
+
         return result.status === "busy" ? followLesson(lessonId) : result.status === "ready";
       },
     };
@@ -193,14 +206,15 @@ export function openGoal({
     return null;
   };
 
-  const written = known
-    .then((found) => (found ? null : writeOpening({ context, inputs, scope })))
-    .catch((error: unknown) => reportOpeningFailure(error));
+  const saved = known
+    .then(async (found) => {
+      if (found) {
+        return found;
+      }
 
-  const saved = Promise.all([known, written])
-    .then(([found, opening]) =>
-      opening ? saveOpeningLesson({ context, inputs, opening, scope }) : found,
-    )
+      const opening = await writeOpening({ context, inputs, scope });
+      return saveOpeningLesson({ context, inputs, opening, scope });
+    })
     .catch((error: unknown) => reportOpeningFailure(error));
 
   const writing = saved
@@ -219,18 +233,18 @@ export function openGoal({
       return null;
     });
 
-  const settled = Promise.all([saved, writing]).then(([opening, ready]) =>
-    opening && ready
-      ? reportReady({ ...ready, goalId: goal.id, lessonId: opening.lesson.id })
-      : null,
-  );
+  const settled = Promise.all([saved, writing])
+    .then(([opening, ready]) =>
+      opening && ready
+        ? reportReady({ ...ready, goalId: goal.id, lessonId: opening.lesson.id })
+        : null,
+    )
+    .catch(async (error: unknown) => {
+      await reportFromWorkflow("Telling a learner their first lesson is ready failed", { error });
+      return null;
+    });
 
-  return {
-    // oxlint-disable-next-line zoonk/no-silent-catch -- Only says when the lesson is ready: a write that fails is reported by the lesson's own run.
-    settled: settled.catch(() => null),
-    skill: saved.then((opening) => opening?.skill ?? null),
-    started: writing,
-  };
+  return { settled, skill: saved.then((opening) => opening?.skill ?? null), started: writing };
 }
 
 export function stageAudienceOpening({
