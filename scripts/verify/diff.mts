@@ -5,7 +5,14 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { getString, isJsonObject } from "../../packages/utils/src/json.ts";
 import { addsVulnerability, auditDependencies } from "./dependencies.mts";
-import { type ChangedFile, auditDiff, parseDiff, renderAudit, ruleId } from "./diff-audit.mts";
+import {
+  type ChangedFile,
+  auditDiff,
+  auditTestWeight,
+  parseDiff,
+  renderAudit,
+  ruleId,
+} from "./diff-audit.mts";
 import { auditDuplication } from "./duplication.mts";
 import { type Workspace } from "./plan-check.mts";
 import { renderPlan } from "./plan-render.mts";
@@ -108,6 +115,7 @@ const tracked = lines(
 
 const flags = [
   ...auditDiff(files, (path) => /^\s*["']use client["']/mu.test(read(path))),
+  ...auditTestWeight(files),
   ...auditWaterfalls(files, read),
   ...auditDuplication(files, tracked, read),
   ...auditStrings(files, { read, readBase }),
