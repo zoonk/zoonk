@@ -6599,7 +6599,7 @@ msgstr "Não foi possível criar seu mapa. Tente de novo."
 #: src/components/tools/map-maker.tsx
 msgctxt "mindMapMaker.OV01iJ"
 msgid "Add a file or a photo"
-msgstr "Adicionar um arquivo ou uma foto"
+msgstr "Adicionar arquivo ou foto"
 
 #. The example in the mind map maker's box, after “A mind map of”: a school topic.
 #: src/components/tools/map-maker.tsx
