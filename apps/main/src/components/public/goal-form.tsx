@@ -17,7 +17,15 @@ import {
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useId, useRef, useState, useTransition } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { PageStartMark } from "./page-start";
 
 export type GoalFormExample = { id: string; mark: ReactNode; words: string };
@@ -96,6 +104,20 @@ export function GoalForm({
   const [sending, startSending] = useTransition();
   const reset = useResetWhenDone();
   const [picked, setPicked] = useState<string | null>(null);
+
+  // A paste made before the page's code arrived landed in the box whole: it goes on as one would.
+  const takeEarlyPaste = useEffectEvent(() => {
+    const text = fieldRef.current?.value ?? "";
+    const paste = { files: [], selectionLength: 0, text, wordsLength: 0 };
+
+    if (text.trim() && carryPastedMaterial({ paste, words: "" })) {
+      router.push("/start");
+    }
+  });
+
+  useEffect(() => {
+    takeEarlyPaste();
+  }, []);
 
   const pick = (choice: GoalFormExample) => {
     const field = fieldRef.current;

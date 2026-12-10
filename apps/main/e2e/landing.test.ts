@@ -1,6 +1,6 @@
 import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
-import { expectHydrated } from "@zoonk/e2e/hydration";
+import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { type Page, expect, test } from "./fixtures";
 import { waitForStaticPagePrefetch } from "./full-prefetch";
 import { stopRuns } from "./generation-run";
@@ -51,6 +51,19 @@ test.describe("Home page", () => {
     await expect(page).toHaveURL(/\/start$/u);
     await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
     await expect(field).toHaveValue("pass my bio exam on May 12");
+  });
+
+  test("a syllabus pasted before the page's code arrives opens Start with it whole as material", async ({
+    page,
+  }) => {
+    const release = await holdScripts(page);
+
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.getByRole("textbox", { name: "I want to" }).fill(LONG_NOTES);
+    await release();
+
+    await expect(page).toHaveURL(/\/start$/u);
+    await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
   });
 });
 

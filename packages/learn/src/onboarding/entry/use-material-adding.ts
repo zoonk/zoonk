@@ -68,6 +68,8 @@ export function useMaterialAdding({
   setItems: React.Dispatch<React.SetStateAction<StartAttachment[]>>;
 }) {
   const pending = useRef(new Map<string, Promise<StartAttachment | null>>());
+  // Taken out of the box while on their way: how they end is no longer the learner's concern.
+  const removed = useRef(new Set<string>());
   const gone = useRef(false);
   const spend = useSpendAllowance();
 
@@ -94,8 +96,11 @@ export function useMaterialAdding({
         spend("upload", -1);
       }
 
-      const page = item.kind === "link" && outcome.status === "unsupported";
-      setFailure(page ? { status: "unreadableLink" } : outcome);
+      if (!removed.current.has(item.id)) {
+        const page = item.kind === "link" && outcome.status === "unsupported";
+        setFailure(page ? { status: "unreadableLink" } : outcome);
+      }
+
       return null;
     }
 
@@ -169,5 +174,10 @@ export function useMaterialAdding({
     return added.every((item) => item !== null) ? added : null;
   };
 
-  return { forget: (id: string) => pending.current.delete(id), prepare, start };
+  const forget = (id: string) => {
+    pending.current.delete(id);
+    removed.current.add(id);
+  };
+
+  return { forget, prepare, start };
 }
