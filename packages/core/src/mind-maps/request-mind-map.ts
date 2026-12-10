@@ -312,9 +312,14 @@ export async function requestMindMap(input: MindMapRequestInput): Promise<MindMa
     return { sourceIds: [], status: "materialUnavailable" };
   }
 
+  // The ids as sent, so the same submit hashes the same after an upload is merged into a shared copy.
   const sent: SentRequest = {
     clientKey: input.clientKey,
-    inputHash: hashInput({ language: input.language, sourceIds: own.resolved, words }),
+    inputHash: hashInput({
+      language: input.language,
+      sourceIds: [...new Set(input.sourceIds)],
+      words,
+    }),
     language: input.language,
     sourceIds: own.resolved,
     words,

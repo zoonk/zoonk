@@ -13,6 +13,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
+import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../_test-utils/merged-upload";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { readOwnFile } from "../files/read-own-file";
 import { getMindMapIdentityKey } from "../library/identity/kinds/mind-map-identity";
@@ -24,6 +25,7 @@ import {
   shareOwnMindMap,
   stopSharingOwnMindMap,
 } from "./change-own-mind-maps";
+import { type MindMapRequestInput } from "./own-map-contract";
 import { getOwnMindMap, listOwnMindMaps } from "./own-mind-maps";
 import { getSharedMindMap } from "./public-mind-maps";
 import { requestMindMap } from "./request-mind-map";
@@ -418,6 +420,28 @@ describe("standalone mind maps", () => {
     });
 
     await expect(countUsage({ kind: "mindMap", userId: user.id })).resolves.toBe(1);
+  });
+
+  it("answers a submit sent again with its map after the upload it names was merged into a shared copy", async () => {
+    const user = await signedIn();
+    const { upload } = await uploadWithSharedCopyFixture(user.id);
+
+    const input: MindMapRequestInput = {
+      clientKey: randomUUID(),
+      language: "en",
+      sourceIds: [upload.id],
+      words: "Map the exam dates",
+    };
+
+    const first = await requestMindMap(input);
+    await mergeIntoSharedCopy(upload);
+
+    expect(first.status).toBe("ready");
+
+    await expect(requestMindMap(input)).resolves.toMatchObject({
+      mindMap: { id: first.status === "ready" ? first.mindMap.id : "" },
+      status: "ready",
+    });
   });
 
   it("keeps a private map, its picture and its title out of every other account's reach", async () => {
