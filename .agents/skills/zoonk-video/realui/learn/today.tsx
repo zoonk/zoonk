@@ -272,8 +272,8 @@ function TodayView({ lang, q }: ViewProps) {
 }
 
 /**
- * Thu, Nov 5, back after a day away (Tuesday stopped after one lesson): the same set where it was
- * left, Wednesday a plain ring, nothing owed, and a new day's missions.
+ * Thu, Nov 5, back after a day away, where `today&done=3` left Tuesday: the set it opened, Tuesday's
+ * study time on its ring, Wednesday a plain ring, nothing owed, and a new day's missions.
  */
 function TodayBackView({ lang, q }: ViewProps) {
   useScrollTo(q, "[data-slot=today-week]");
@@ -282,10 +282,10 @@ function TodayBackView({ lang, q }: ViewProps) {
     <Screen
       lang={lang}
       today={buildToday({
-        done: 1,
+        done: 3,
         lang,
         lessonDoneToday: false,
-        studied: { "2026-11-03": minutesOf(1) * 60 },
+        studied: { "2026-11-03": minutesOf(3) * 60 },
         today: "2026-11-05",
       })}
     />
