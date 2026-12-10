@@ -13,7 +13,7 @@ data class TitledTip(
 
 /**
  * A real grammar tip from `fixtures/grammar-tips.json` by [name]: `spanish`, `english` (for a Portuguese reader, with a
- * mistake), `chinese` (romanized), `chinese-mistake`, `hebrew` or `german` (two marks). [sameLanguage] drops the
+ * mistake), `chinese` (romanized), `chinese-mistake`, `hebrew`, `german` (two marks) or `german-reorder` (a word-order mistake). [sameLanguage] drops the
  * translations, as for a learner who reads the app in the tip's language.
  */
 fun grammarTip(

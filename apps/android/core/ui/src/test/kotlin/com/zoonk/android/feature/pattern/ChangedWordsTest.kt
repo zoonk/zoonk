@@ -5,34 +5,51 @@ import org.junit.Test
 
 class ChangedWordsTest {
     @Test
-    fun marksTheWordsBetweenWhatTheSentencesShareAtEachEnd() {
+    fun marksASwappedWordOnBothSides() {
         assertEquals(
-            ChangedWords("", "I live ", "here since 2020.") to ChangedWords("", "I've lived ", "here since 2020."),
-            changedWords("I live here since 2020.", "I've lived here since 2020."),
+            listOf(ChangedPart("I live", true), ChangedPart(" here", false)) to
+                listOf(ChangedPart("I've lived", true), ChangedPart(" here", false)),
+            changedWords("I live here", "I've lived here"),
         )
     }
 
     @Test
-    fun keepsASharedStartAndEndAroundAOneWordChange() {
+    fun marksOnlyTheWordsAReorderMoved() {
         assertEquals(
-            ChangedWords("Eu comi dois ", "pão", "") to ChangedWords("Eu comi dois ", "pães", ""),
-            changedWords("Eu comi dois pão", "Eu comi dois pães"),
+            listOf(ChangedPart("Ich ", false), ChangedPart("anrufe", true), ChangedPart(" dich morgen", false)) to
+                listOf(
+                    ChangedPart("Ich ", false),
+                    ChangedPart("rufe", true),
+                    ChangedPart(" dich morgen ", false),
+                    ChangedPart("an", true),
+                ),
+            changedWords("Ich anrufe dich morgen", "Ich rufe dich morgen an"),
+        )
+    }
+
+    @Test
+    fun marksAnAddedWordOnItsSideAlone() {
+        assertEquals(
+            listOf(ChangedPart("Could you ", false), ChangedPart("to", true), ChangedPart(" help me?", false)) to
+                listOf(ChangedPart("Could you help me?", false)),
+            changedWords("Could you to help me?", "Could you help me?"),
         )
     }
 
     @Test
     fun comparesByCharacterWhenNeitherSentenceHasASpace() {
         assertEquals(
-            ChangedWords("我吃", "", "饭") to ChangedWords("我吃", "了", "饭"),
-            changedWords("我吃饭", "我吃了饭"),
+            listOf(ChangedPart("我吃饭", false), ChangedPart("了", true)) to
+                listOf(ChangedPart("我吃", false), ChangedPart("了", true), ChangedPart("饭", false)),
+            changedWords("我吃饭了", "我吃了饭"),
         )
     }
 
     @Test
-    fun keepsComparingByWordWhenOneSentenceHasASpace() {
+    fun marksNothingInIdenticalSentences() {
         assertEquals(
-            ChangedWords("", "我吃饭", "") to ChangedWords("", "我 吃了饭", ""),
-            changedWords("我吃饭", "我 吃了饭"),
+            listOf(ChangedPart("Ich bin hier", false)) to listOf(ChangedPart("Ich bin hier", false)),
+            changedWords("Ich bin hier", "Ich bin hier"),
         )
     }
 }

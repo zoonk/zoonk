@@ -2,57 +2,38 @@ package com.zoonk.android.feature.pattern
 
 import java.text.BreakIterator
 
-/** One side of [changedWords]: the words it shares at the start ([before]) and the end ([after]), and its own between. */
-data class ChangedWords(
-    val before: String,
-    val changed: String,
-    val after: String,
+/** A run of a sentence, plain or [changed]. */
+data class ChangedPart(
+    val text: String,
+    val changed: Boolean,
 )
 
 /**
- * Where two sentences differ, by whole words: the words they share at the start and at the end stay plain, and what's
- * between is the change, as "live" in "I live here" against "I've lived here". Sentences written without spaces
- * (Chinese, Japanese) compare by character instead, as "了" in "我吃饭" against "我吃了饭". Each side comes back with its
- * own changed words.
+ * Where two sentences differ, word by word: the words both share in order stay plain and every other word is marked,
+ * so "Ich anrufe dich morgen" against "Ich rufe dich morgen an" marks "anrufe" on one side and "rufe" and "an" on the
+ * other. Sentences written without spaces (Chinese, Japanese) compare by character instead. Each side comes back as its
+ * runs, the answer's first.
  */
 fun changedWords(
     answer: String,
     correct: String,
-): Pair<ChangedWords, ChangedWords> {
+): Pair<List<ChangedPart>, List<ChangedPart>> {
     val byCharacter = answer.none(Char::isWhitespace) && correct.none(Char::isWhitespace)
-    val answerUnits = units(answer, byCharacter)
-    val correctUnits = units(correct, byCharacter)
-    val head = shared(answerUnits, correctUnits)
-    val tail = shared(answerUnits.drop(head).asReversed(), correctUnits.drop(head).asReversed())
+    val answerTokens = tokens(answer, byCharacter)
+    val correctTokens = tokens(correct, byCharacter)
+    val (answerChanged, correctChanged) =
+        markChanged(answerTokens.filterNot(::isSpace), correctTokens.filterNot(::isSpace))
 
-    fun split(units: List<String>) =
-        ChangedWords(
-            before = units.take(head).joinToString(""),
-            changed = units.subList(head, units.size - tail).joinToString(""),
-            after = units.takeLast(tail).joinToString(""),
-        )
-
-    return split(answerUnits) to split(correctUnits)
+    return parts(answerTokens, answerChanged) to parts(correctTokens, correctChanged)
 }
 
-/** Each word with the spaces after it, or each character as the reader sees one, so joining them gives the sentence back. */
-private fun units(
+private fun isSpace(token: String) = token.isNotEmpty() && token.all(Char::isWhitespace)
+
+/** Words and the spaces between them, or each character as the reader sees one. */
+private fun tokens(
     text: String,
     byCharacter: Boolean,
-): List<String> = if (byCharacter) characters(text) else words(text)
-
-private fun words(text: String): List<String> {
-    val words = mutableListOf<String>()
-    var start = 0
-    for (index in 1 until text.length) {
-        if (text[index - 1].isWhitespace() && !text[index].isWhitespace()) {
-            words += text.substring(start, index)
-            start = index
-        }
-    }
-    if (start < text.length) words += text.substring(start)
-    return words
-}
+): List<String> = if (byCharacter) characters(text) else Regex("\\s+|\\S+").findAll(text).map { it.value }.toList()
 
 private fun characters(text: String): List<String> {
     val breaks = BreakIterator.getCharacterInstance().apply { setText(text) }
@@ -67,11 +48,64 @@ private fun characters(text: String): List<String> {
     return characters
 }
 
-private fun shared(
-    one: List<String>,
-    other: List<String>,
-): Int {
-    var count = 0
-    while (count < one.size && count < other.size && one[count] == other[count]) count += 1
-    return count
+/**
+ * Which words of each side fall outside the longest run of words both share in order. On a tie the correct side's word
+ * counts as the change first, so a word that moved is marked on both lines, as 了 in 我吃饭了 against 我吃了饭.
+ */
+private fun markChanged(
+    answer: List<String>,
+    correct: List<String>,
+): Pair<BooleanArray, BooleanArray> {
+    // common[i][j]: how many words answer from i and correct from j share in order.
+    val common = Array(answer.size + 1) { IntArray(correct.size + 1) }
+    for (i in answer.indices.reversed()) {
+        for (j in correct.indices.reversed()) {
+            common[i][j] = if (answer[i] == correct[j]) common[i + 1][j + 1] + 1 else maxOf(common[i + 1][j], common[i][j + 1])
+        }
+    }
+
+    val answerChanged = BooleanArray(answer.size) { true }
+    val correctChanged = BooleanArray(correct.size) { true }
+    var i = 0
+    var j = 0
+    while (i < answer.size && j < correct.size) {
+        when {
+            answer[i] == correct[j] -> {
+                answerChanged[i] = false
+                correctChanged[j] = false
+                i += 1
+                j += 1
+            }
+
+            common[i][j + 1] >= common[i + 1][j] -> {
+                j += 1
+            }
+
+            else -> {
+                i += 1
+            }
+        }
+    }
+    return answerChanged to correctChanged
+}
+
+/** Runs of plain and changed text. A space is changed only between two changed words, so a mark never starts or ends on one. */
+private fun parts(
+    tokens: List<String>,
+    wordChanged: BooleanArray,
+): List<ChangedPart> {
+    var word = -1
+    val parts = mutableListOf<ChangedPart>()
+    tokens.forEach { token ->
+        val changed =
+            if (isSpace(token)) {
+                wordChanged.getOrElse(word) { false } && wordChanged.getOrElse(word + 1) { false }
+            } else {
+                word += 1
+                wordChanged.getOrElse(word) { false }
+            }
+        val last = parts.lastOrNull()
+        if (last?.changed == changed) parts[parts.lastIndex] = last.copy(text = last.text + token) else parts += ChangedPart(token, changed)
+    }
+    return parts
 }

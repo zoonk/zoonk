@@ -26,7 +26,11 @@
       },
       {
         "text": "Depois, o verbo sem mudar nada",
-        "parts": [{ "text": "Could you " }, { "text": "speak", "mark": true }, { "text": " more slowly?" }],
+        "parts": [
+          { "text": "Could you " },
+          { "text": "speak", "mark": true },
+          { "text": " more slowly?" }
+        ],
         "translation": "Você poderia falar mais devagar?"
       },
       {
@@ -87,16 +91,37 @@
       }
     ]
   },
+  "german-reorder": {
+    "title": "Verbos que se separam",
+    "language": "de",
+    "steps": [
+      {
+        "text": "O verbo fica em segundo lugar",
+        "parts": [
+          { "text": "Ich " },
+          { "text": "rufe", "mark": true },
+          { "text": " dich morgen an" }
+        ],
+        "translation": "Eu te ligo amanhã"
+      },
+      {
+        "text": "Não junte a partícula ao verbo",
+        "parts": [{ "text": "Ich rufe dich morgen an" }],
+        "translation": "Eu te ligo amanhã",
+        "mistake": "Ich anrufe dich morgen"
+      }
+    ]
+  },
   "chinese-mistake": {
-    "title": "Saying something is done with 了",
+    "title": "Saying you didn't do something",
     "language": "zh",
     "steps": [
       {
-        "text": "Put 了 right after the verb",
-        "parts": [{ "text": "我吃了饭" }],
-        "romanization": "Wǒ chī le fàn",
-        "translation": "I ate",
-        "mistake": "我了吃饭"
+        "text": "To say you didn't, use 没, without 了",
+        "parts": [{ "text": "我没吃饭" }],
+        "romanization": "Wǒ méi chī fàn",
+        "translation": "I didn't eat",
+        "mistake": "我不吃了饭"
       }
     ]
   }

@@ -18,6 +18,7 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.isLanguageStep
+import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lessonMap
 import com.zoonk.android.feature.player.engine.pickChallengeChoice
@@ -142,6 +143,35 @@ fun StepView(
     val explained = LocalStepChecked.current && step.kind != StepKind.Challenge
     if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
+
+/**
+ * Whether [StepView] draws anything on the learner's page ([StepPart.Turn]): a picture, a visual, options, a field or a
+ * canvas. A screen without one (a summary, an explanation with nothing beside its text, a grammar tip) reads as one
+ * centered column even where the window could show two pages.
+ */
+val LessonStep.drawsTurn: Boolean
+    get() =
+        when (val content = content) {
+            is StepContent.Summary, is StepContent.Map, is StepContent.Unsupported -> {
+                false
+            }
+
+            is StepContent.Explanation -> {
+                image != null || isOwnPictureDrawing || content.content.visual != null || content.explore != null
+            }
+
+            is StepContent.Fact -> {
+                image != null || isOwnPictureDrawing || content.content.visual != null
+            }
+
+            is StepContent.Language -> {
+                content.kind != StepKind.Alphabet
+            }
+
+            else -> {
+                true
+            }
+        }
 
 /**
  * The number keys a screen's views take while they show ([StepActions.takeKeyPicks], [StepActions.takeNumberKeys]), for a

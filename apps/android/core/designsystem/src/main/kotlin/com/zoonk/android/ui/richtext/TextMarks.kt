@@ -130,7 +130,7 @@ internal fun DrawScope.drawTextMarks(
         when (mark.kind) {
             TextMarkKind.Highlight -> spans.forEach { drawHighlight(it, em, highlight) }
             TextMarkKind.Code -> drawCodeChip(spans, em, code)
-            TextMarkKind.Underline -> drawUnderline(underlineStroke(spans, em), em, ink)
+            TextMarkKind.Underline -> drawUnderline(underlineStroke(spans, em, underlineWidth(em)), em, ink)
         }
     }
 }
@@ -178,6 +178,58 @@ fun withWordBoxRoom(
         .Builder(text)
         .apply { spaces.forEach { addStyle(SpanStyle(letterSpacing = HIGHLIGHT_OUTSET.em), it, it + 1) } }
         .toAnnotatedString()
+}
+
+/**
+ * [text] with a changed run's chip padding kept between each of [runs] and the characters beside it, as main's
+ * `px-0.5` pushes them away. Letter spacing spreads half before and half after a character, so a space takes the
+ * padding once and anything else twice, which keeps the chip clear of it ([withCodeRoom]).
+ */
+fun withChipRoom(
+    text: AnnotatedString,
+    runs: List<Pair<Int, Int>>,
+): AnnotatedString {
+    val inRun = { index: Int -> runs.any { (start, end) -> index in start until end } }
+    val beside =
+        runs
+            .flatMap { (start, end) -> listOf(start - 1, end) }
+            .filter { it in text.indices && text[it] != '\n' && !inRun(it) }
+            .distinct()
+    if (beside.isEmpty()) return text
+    return AnnotatedString
+        .Builder(text)
+        .apply {
+            beside.forEach { index ->
+                val room = if (text[index].isWhitespace()) CHIP_PADDING else CHIP_PADDING * 2
+                addStyle(SpanStyle(letterSpacing = room), index, index + 1)
+            }
+        }.toAnnotatedString()
+}
+
+/**
+ * Main's chip behind a changed run (`rounded-sm px-0.5`): Geist's own height around the words, from its ascent to its
+ * descent, a little padding beside them and soft corners, on each line the run covers. Where the run wraps, each line's
+ * piece is a whole chip, as main's `box-decoration-clone`.
+ */
+fun DrawScope.drawChip(
+    layout: TextLayoutResult,
+    start: Int,
+    end: Int,
+    color: Color,
+) {
+    val em = layout.em()
+    val pad = CHIP_PADDING.toPx()
+    layout.lineSpans(start, end).forEach { span ->
+        val left = (span.left - pad).coerceAtLeast(0f)
+        val right = (span.right + pad).coerceAtMost(size.width)
+        val top = span.baseline - em * GEIST_ASCENT
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(left, top),
+            size = Size(right - left, em * (GEIST_ASCENT + GEIST_DESCENT)),
+            cornerRadius = CornerRadius(CHIP_RADIUS.toPx()),
+        )
+    }
 }
 
 fun DrawScope.drawWordBox(
@@ -243,43 +295,46 @@ private fun DrawScope.drawHighlight(
 }
 
 /**
- * A pen's underline, as the concept draws it ("Lousa"): one wavy stroke just under the descenders,
- * as points on each line the phrase covers. The stroke runs along the whole phrase and its waves
- * keep their length at the text's size, so a phrase that wraps gives each line its slice of the
- * same stroke, never a whole squiggle squeezed into a short word. The pen lifts with a small curl
- * only where the phrase ends, never at a line break, and only in left-to-right text.
+ * Main's pen underline (`hand-underline`): one gently waving stroke just under the descenders, as points on each line
+ * the phrase covers. The stroke runs along the whole phrase and its waves keep their length at the text's size, so a
+ * phrase that wraps gives each line its slice of the same stroke. The pen lifts in a small hook over the end of the
+ * phrase's last character, never at a line break and only in left-to-right text, and the ink, its round ends included,
+ * stays within the phrase, so it never reaches under the next character.
  */
 internal fun underlineStroke(
     spans: List<LineSpan>,
     em: Float,
+    width: Float = em * UNDERLINE_WIDTH,
 ): List<List<Offset>> {
-    val length = spans.sumOf { (it.right - it.left).toDouble() }.toFloat()
-    // The curl turns the way left-to-right text runs; right-to-left text keeps the stroke alone.
-    val last = spans.lastOrNull()
-    val curl = if (last == null || last.rtl) 0f else minOf(em * CURL_LENGTH, length / 3, last.right - last.left)
-    val step = em / 6
-    val starts = spans.runningFold(0f) { start, span -> start + span.right - span.left }
+    val inset = width / 2
+    val lines = spans.map { it.copy(left = it.left + inset, right = it.right - inset) }.filter { it.right > it.left }
+    val length = lines.sumOf { (it.right - it.left).toDouble() }.toFloat()
+    // The hook turns the way left-to-right text runs; right-to-left text keeps the stroke alone.
+    val last = lines.lastOrNull()
+    val curl = if (last == null || last.rtl) 0f else minOf(em * CURL_LENGTH, length / 2, last.right - last.left)
+    val step = em / 12
+    val starts = lines.runningFold(0f) { start, span -> start + span.right - span.left }
 
-    return spans.zip(starts).mapNotNull { (span, start) ->
+    return lines.zip(starts).map { (span, start) ->
         val end = start + span.right - span.left
-        if (end <= start) return@mapNotNull null
         val between = (floor(start / step).toInt() + 1..ceil(end / step).toInt() - 1).map { it * step }
 
         (listOf(start) + between + end).map { at ->
-            val lift = if (at > length - curl) em * CURL_LIFT * ((at - (length - curl)) / curl).pow(2) else 0f
-            val depth =
-                em * (PEN_DROP + PEN_SWAY * sin(TAU * at / (em * PEN_WAVE)) + PEN_RIPPLE * sin(TAU * at / (em * RIPPLE_WAVE) + 1.3f))
+            val lift = if (curl > 0 && at > length - curl) em * CURL_LIFT * ((at - (length - curl)) / curl).pow(2) else 0f
+            val depth = em * (PEN_DROP + PEN_SWAY * sin(TAU * at / (em * PEN_WAVE)))
             Offset(if (span.rtl) span.right - (at - start) else span.left + (at - start), span.baseline + depth - lift)
         }
     }
 }
+
+private fun DrawScope.underlineWidth(em: Float) = maxOf(em * UNDERLINE_WIDTH, 1.5.dp.toPx())
 
 private fun DrawScope.drawUnderline(
     lines: List<List<Offset>>,
     em: Float,
     color: Color,
 ) {
-    val stroke = Stroke(maxOf(em * UNDERLINE_WIDTH, 1.5.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val stroke = Stroke(underlineWidth(em), cap = StrokeCap.Round, join = StrokeJoin.Round)
     lines.forEach { drawPath(it.toPath(), color, style = stroke) }
 }
 
@@ -295,16 +350,20 @@ private const val HIGHLIGHT_OUTSET = 0.12f
 private const val HIGHLIGHT_CORNER = 0.25f
 private const val TAU = 2 * PI.toFloat()
 
-// In ems: the pen's height below the baseline, its sway and the length of one wave, with a faster
-// ripple over it as a hand's; the curl's length and lift.
-private const val PEN_DROP = 0.27f
-private const val PEN_SWAY = 0.05f
-private const val PEN_WAVE = 6.5f
-private const val PEN_RIPPLE = 0.015f
-private const val RIPPLE_WAVE = 3.7f
-private const val CURL_LENGTH = 0.7f
-private const val CURL_LIFT = 0.12f
-private const val UNDERLINE_WIDTH = 0.12f
+// In ems, as main's drawing at its size: the pen's height below the baseline, its sway and the length of one wave; the
+// hook's length and lift; the stroke's width.
+private const val PEN_DROP = 0.29f
+private const val PEN_SWAY = 0.04f
+private const val PEN_WAVE = 4.5f
+private const val CURL_LENGTH = 0.3f
+private const val CURL_LIFT = 0.15f
+private const val UNDERLINE_WIDTH = 0.117f
+
+// Geist's ascent and descent in ems, the height main's inline background fills; the chip's padding and corners.
+private const val GEIST_ASCENT = 1.005f
+private const val GEIST_DESCENT = 0.295f
+private val CHIP_PADDING = 2.sp
+private val CHIP_RADIUS = 6.sp
 
 private const val WORD_LINE_DROP_EM = 0.17f
 private const val WORD_WAVE_DROP_EM = 0.24f

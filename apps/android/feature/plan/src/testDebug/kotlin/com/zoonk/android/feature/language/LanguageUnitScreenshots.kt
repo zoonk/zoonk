@@ -144,6 +144,10 @@ class LanguageUnitScreenshots {
     fun grammarTipsDark() = tips("unit-tips-phone-dark", dark = true)
 
     @Test
+    @Config(qualifiers = "w1280dp-h2000dp-xhdpi")
+    fun grammarTipsTablet() = tips("unit-tips-tablet")
+
+    @Test
     @Config(qualifiers = "w411dp-h3600dp-xxhdpi")
     fun grammarTipsLargeFont() {
         RuntimeEnvironment.setFontScale(2f)
