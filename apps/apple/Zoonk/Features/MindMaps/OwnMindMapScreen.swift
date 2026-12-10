@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 struct OwnMindMapScreen: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.imageLoader) private var images
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(OwnMindMapsStore.self) private var store
   @Environment(SessionStore.self) private var session
 
@@ -268,25 +269,35 @@ struct OwnMindMapScreen: View {
   }
 
   /// Main's actions under a finished map: on a phone Download takes the first row and the other
-  /// two share the second; where there's room, one row.
+  /// two share the second; where there's room, one row; at the largest text sizes, a row each.
   private func actions(_ map: OwnMindMap) -> some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 8) {
-        download(map)
-        share(map)
-        asText(map)
-      }
-      .fixedSize()
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      VStack(spacing: 8) {
-        download(map)
-          .frame(maxWidth: .infinity)
-        HStack(spacing: 8) {
+    Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(spacing: 8) {
+          download(map)
           share(map)
-            .frame(maxWidth: .infinity)
           asText(map)
-            .frame(maxWidth: .infinity)
+        }
+      } else {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 8) {
+            download(map)
+            share(map)
+            asText(map)
+          }
+          .fixedSize()
+          .frame(maxWidth: .infinity, alignment: .leading)
+
+          VStack(spacing: 8) {
+            download(map)
+              .frame(maxWidth: .infinity)
+            HStack(spacing: 8) {
+              share(map)
+                .frame(maxWidth: .infinity)
+              asText(map)
+                .frame(maxWidth: .infinity)
+            }
+          }
         }
       }
     }
