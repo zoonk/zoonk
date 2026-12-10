@@ -200,7 +200,12 @@ function hasEvidence({
     return quotesLabel({ labels: getVisibleChartLabels(visual), quoted });
   }
 
-  return set.kind === "chart" || (quoted.length > 0 && normalizeString(set.text).includes(quoted));
+  if (visual?.kind === "timeline") {
+    const labels = visual.events.flatMap(({ date, label }) => [date, label]);
+    return quotesLabel({ labels, quoted });
+  }
+
+  return quoted.length > 0 && normalizeString(set.text).includes(quoted);
 }
 
 function checkQuestion({
