@@ -108,7 +108,7 @@ function AttachedChip({
       <span className="truncate">{title}</span>
       {state && <span className="sr-only">{`, ${state}`}</span>}
       {overBound && (
-        <span className="shrink-0 font-medium whitespace-nowrap">
+        <span className="shrink-0 font-medium whitespace-nowrap before:me-1.5 before:font-normal before:content-['·'/'']">
           <span className="sr-only">{", "}</span>
           {overBound}
         </span>
