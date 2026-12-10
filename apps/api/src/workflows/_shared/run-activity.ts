@@ -8,6 +8,7 @@ import { finishStalledGoalRebuild } from "../goals/cancel-stalled-rebuild";
 /**
  * Every step attempt records its start and end, and none outlasts a function's longest run (under
  * 15 minutes), so a run quiet for twice that stopped without ending, as a crash or restart leaves it.
+ * A run that waits records until when: a sleep, or a sleep beside a hook (`waitForAnswer`).
  */
 const STALLED_AFTER_MS = 30 * 60 * 1000;
 

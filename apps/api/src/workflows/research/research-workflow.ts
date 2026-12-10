@@ -3,6 +3,7 @@ import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
 import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
+import { waitForAnswer } from "../_shared/wait-for-answer";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { getGoalContentToken, goalContentWorkflow } from "../goals/goal-content-workflow";
 import { type ResearchAnalytics, toResearchAnalytics } from "./_utils/research-analytics";
@@ -47,8 +48,9 @@ export function getExamCountryToken(goalId: string): string {
 
 /**
  * Another country's exam by the same name is another exam, so none is read before the learner says
- * whose. Their answer owes this research (`researchGoal`), which wakes this wait; the goal is read
- * again once the wait exists, so an answer saved just before it is never missed.
+ * whose. Their answer owes this research (`researchGoal`), which wakes this wait, or starts a new run
+ * once the wait has ended; the goal is read again once the wait exists, so an answer saved just
+ * before it is never missed.
  */
 async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | null> {
   if (!goal.awaitingCountry) {
@@ -67,7 +69,7 @@ async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | nu
     return current;
   }
 
-  await answered;
+  await waitForAnswer(answered);
   const latest = await loadResearchGoalStep(goal.id);
 
   return latest?.awaitingCountry ? null : latest;
