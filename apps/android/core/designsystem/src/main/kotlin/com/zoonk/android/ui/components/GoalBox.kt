@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
@@ -270,6 +271,7 @@ fun GoalBox(
                         }
                     ControlsAtEndWhenWide(
                         words = wordsLine,
+                        buttonUnder = pinSubmit == null,
                         attachments = attachments?.let { { Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) { it() } } },
                         controls = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -480,23 +482,28 @@ val LocalControlsBesideWords = compositionLocalOf { false }
  * Main's box at `@xl`: once the panel is [WIDE_BOX] wide, the controls (the paperclip, and Build my plan when it's in
  * the panel) sit at the end of the words' line, centered on it, with the material under both; narrower, they're a row
  * of their own under the material. One layout for both, so the words keep their field (and its focus) across a resize.
+ * A drawn button in that row ([buttonUnder]) has only the panel's room under its edge, so the words give up the air
+ * over their line and sit as far from the panel's top as the button does from its bottom.
  */
 @Composable
 private fun ControlsAtEndWhenWide(
     words: (@Composable () -> Unit)?,
+    buttonUnder: Boolean,
     attachments: (@Composable () -> Unit)?,
     controls: @Composable () -> Unit,
 ) = BoxWithConstraints {
     // The same composition either way, so crossing the width only moves the controls.
     val wide = words != null && maxWidth >= WIDE_BOX
+    val lift = if (buttonUnder && !wide) WORDS_PADDING else 0.dp
     CompositionLocalProvider(LocalControlsBesideWords provides wide) {
-        ControlsLayout(wide, words, attachments, controls)
+        ControlsLayout(wide, lift, words, attachments, controls)
     }
 }
 
 @Composable
 private fun ControlsLayout(
     wide: Boolean,
+    lift: Dp,
     words: (@Composable () -> Unit)?,
     attachments: (@Composable () -> Unit)?,
     controls: @Composable () -> Unit,
@@ -513,13 +520,14 @@ private fun ControlsLayout(
         val wordsWidth = width - beside
         val wordsPlaceable = wordsParts.firstOrNull()?.measure(loose.copy(minWidth = wordsWidth, maxWidth = wordsWidth))
         val attachmentsPlaceable = attachmentParts.firstOrNull()?.measure(loose.copy(maxWidth = width))
-        val wordsHeight = wordsPlaceable?.height ?: 0
+        val rise = if (wordsPlaceable == null) 0 else lift.roundToPx()
+        val wordsHeight = (wordsPlaceable?.height ?: 0) - rise
         val lineHeight = if (wide) maxOf(wordsHeight, controlsPlaceable.height) else wordsHeight
         val attachmentsHeight = attachmentsPlaceable?.height ?: 0
         val height = lineHeight + attachmentsHeight + if (wide) 0 else controlsPlaceable.height
 
         layout(width, height) {
-            wordsPlaceable?.placeRelative(0, 0)
+            wordsPlaceable?.placeRelative(0, -rise)
             attachmentsPlaceable?.placeRelative(0, lineHeight)
             if (wide) {
                 controlsPlaceable.placeRelative(width - controlsPlaceable.width, (lineHeight - controlsPlaceable.height) / 2)
