@@ -88,7 +88,8 @@ private val GoalInput =
  * an intent are already chosen), and Enter in an empty box asks for them. [leading] holds the attach button; [placeholder] is a page's own
  * example, as the catalog's is. [hiddenLabel] makes it main's buddy box: no visible "I want to" (TalkBack reads
  * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
- * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it.
+ * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it. [label] and
+ * [submitLabel] make it another tool's box, as the mind map maker's "A mind map of" and Make my map.
  */
 @Composable
 fun GoalBox(
@@ -103,6 +104,8 @@ fun GoalBox(
     placeholder: String? = null,
     hiddenLabel: String? = null,
     pinSubmit: (@Composable (button: @Composable () -> Unit) -> Unit)? = null,
+    label: String? = null,
+    submitLabel: String? = null,
 ) {
     var askedForWords by rememberSaveable { mutableStateOf(false) }
 
@@ -127,7 +130,7 @@ fun GoalBox(
 
     state.ObserveEdits { askedForWords = false }
     val line = if (isAskingForWords) stringResource(R.string.goal_box_write_first) else note
-    val label = hiddenLabel ?: stringResource(R.string.goal_box_label)
+    val label = hiddenLabel ?: label ?: stringResource(R.string.goal_box_label)
     val colors = MaterialTheme.colorScheme
     val words = MaterialTheme.zoonkType.lead.copy(color = colors.onSurface, lineHeight = GOAL_LINE_HEIGHT)
     val interaction = remember { MutableInteractionSource() }
@@ -183,7 +186,7 @@ fun GoalBox(
                         busy = isSubmitting,
                         size = ButtonSize.Large,
                     ) {
-                        Text(stringResource(R.string.goal_box_submit))
+                        Text(submitLabel ?: stringResource(R.string.goal_box_submit))
                     }
                 }
                 val inPanel: @Composable () -> Unit = { if (pinSubmit == null) submitButton(Modifier) }

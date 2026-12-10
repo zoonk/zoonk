@@ -497,7 +497,7 @@ private fun SmallMapMark(shown: MindMapShown) {
 }
 
 @Composable
-private fun MapGlyph() {
+internal fun MapGlyph() {
     Icon(painterResource(R.drawable.ic_lan), contentDescription = null, Modifier.size(16.dp), tint = MaterialTheme.zoonk.kindMindMap)
 }
 

@@ -140,4 +140,41 @@
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Text</string>
     <string name="mindmaps_zoom_hint">Tap the map to zoom in</string>
+    <!-- The tab of the maps the learner made from their own words or files, beside the chapters' maps. -->
+    <string name="mindmaps_tab_yours">Yours</string>
+    <string name="mindmaps_new_map">New map</string>
+    <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
+    <string name="mindmaps_maker_label">A mind map of</string>
+    <string name="mindmaps_maker_placeholder">photosynthesis</string>
+    <string name="mindmaps_make">Make my map</string>
+    <string name="mindmaps_your_map">Your map</string>
+    <string name="mindmaps_being_drawn">Being drawn</string>
+    <string name="mindmaps_own_failed_short">Didn\'t finish</string>
+    <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
+    <string name="mindmaps_private">Private</string>
+    <string name="mindmaps_guest_bound">Without an account, a map can be made from one photo or one page.</string>
+    <string name="mindmaps_write_failed">That didn\'t go through. Try again.</string>
+    <string name="mindmaps_link_copied">Link copied</string>
+    <string name="mindmaps_share">Share</string>
+    <string name="mindmaps_share_title">Share this map</string>
+    <string name="mindmaps_share_private">Anyone with the link can see this map. Your file stays private.</string>
+    <string name="mindmaps_copy_link">Copy link</string>
+    <string name="mindmaps_stop_sharing">Stop sharing</string>
+    <string name="mindmaps_delete">Delete</string>
+    <string name="mindmaps_delete_title">Delete this map?</string>
+    <string name="mindmaps_delete_body">It leaves your maps for good. Files you attached stay yours.</string>
+    <string name="mindmaps_cancel">Cancel</string>
+    <string name="mindmaps_more">More options</string>
+    <!-- The three parts of the wait for a new map: reading what was asked, writing the map's words, drawing its picture. -->
+    <string name="mindmaps_stage_reading">Reading</string>
+    <string name="mindmaps_stage_writing">Writing</string>
+    <string name="mindmaps_stage_drawing">Drawing</string>
+    <string name="mindmaps_open_picture">Open the picture</string>
+    <string name="mindmaps_guest_keep">Create a free account to keep this map.</string>
+    <string name="mindmaps_create_account">Create a free account</string>
+    <string name="mindmaps_not_drawn">We haven\'t drawn this one yet</string>
+    <string name="mindmaps_near_matches">Maps close to it</string>
+    <string name="mindmaps_account_more">An account lets you make more maps.</string>
+    <string name="mindmaps_refused">We can\'t make a map of that. Try another topic.</string>
+    <string name="mindmaps_own_failed">This map didn\'t finish. Try again.</string>
 </resources>
