@@ -5,6 +5,7 @@ import { TaskClose } from "@zoonk/learn/_components/task-close";
 import { TaskHeader, TaskHeaderBar, TaskHeaderSide } from "@zoonk/learn/_components/task-header";
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
 import { PreviewLink } from "@zoonk/player/preview/preview-link";
+import { PageTitle } from "@zoonk/ui/components/page-top";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
@@ -27,6 +28,7 @@ export function DemoHost({
   children,
   fullScreen,
   heading,
+  title,
 }: {
   back: string;
   backLabel: string;
@@ -35,6 +37,8 @@ export function DemoHost({
   fullScreen: boolean;
   /** The page's title for a screen that draws none of its own, such as a lesson's player. */
   heading?: string;
+  /** A title the product's page draws over the screen, such as Memory's, shown as it does. */
+  title?: string;
 }) {
   return (
     <LearnProvider adapters={DEMO_ADAPTERS}>
@@ -58,6 +62,7 @@ export function DemoHost({
           )}
           data-slot="demo-content"
         >
+          {title && <PageTitle className="mb-6">{title}</PageTitle>}
           {children}
         </div>
       </div>

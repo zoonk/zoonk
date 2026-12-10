@@ -360,6 +360,7 @@ msgstr "Über dich"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
+#: src/app/[lang]/demo/[screen]/page.tsx
 msgctxt "dVx3yz"
 msgid "Memory"
 msgstr "Gedächtnis"
@@ -2127,12 +2128,6 @@ msgstr "Gespräch"
 msgctxt "marketing.SKaj3y"
 msgid "An example certificate"
 msgstr "Beispielzertifikat"
-
-#. The title of a page showing what the study buddy remembers about an example learner, read by screen readers.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.Phqiqy"
-msgid "What your buddy remembers"
-msgstr "Was sich dein Buddy merkt"
 
 #. The title of a page showing an example conversation with the study buddy, read by screen readers.
 #: src/app/[lang]/demo/[screen]/page.tsx
