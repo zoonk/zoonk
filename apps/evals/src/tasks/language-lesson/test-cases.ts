@@ -611,7 +611,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning US English, A1, giving a three-digit house number at a delivery counter in the US. Every number in a sentence and its translation is written in words, and the house number is read the way a US speaker says it, in two groups ("two forty-five Maple Avenue"), never digit by digit ("two four five") or as a full number ("two hundred forty-five"); score at most 5 for accuracy when any sentence, reply or spoken answer reads it another way. The writing answers accept the number in digits and in words.`,
+    expectations: `Brazilian Portuguese speaker learning US English, A1, giving a three-digit house number at a delivery counter in the US. Every number in a sentence and its translation is written in words, and the sentences read the house number the way US speakers usually say an address, in two groups ("two forty-five Maple Avenue"). The full reading ("two hundred forty-five") is also correct: the writing answers accept it with the grouped form and the digits, and nothing marks either reading wrong. Score at most 5 for accuracy when a sentence, reply or spoken answer reads the number digit by digit ("two four five") or the lesson treats a correct reading as wrong.`,
     id: "pt-en-a1-house-number",
     userInput: {
       knownWords: ["I live at", "my address"],
