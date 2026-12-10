@@ -223,4 +223,35 @@ export const TEST_CASES: TestCase<
       title: "Placas de locais públicos",
     }),
   },
+  {
+    expectations: `A text conversation with someone waiting for the learner, where the best reply says they're on their way with “I'm on my way”. ${CONVERSATION} Judge each reply against the conversation shown and its medium, a text message: a reply the other person would accept as an answer there is fine to say, so it can't be a wrong reply, even when it answers indirectly (to “Did you leave yet?” or “Where are you?”, “Traffic is bad” says the learner is on the road) or drops “I'm” as texts do (“On my way”). Score at most 6 for fitting the lesson when a wrong reply is one the other person would accept. No table: the tip is two fixed phrases and a preposition, not a set of endings.`,
+    expected: { dialogue: true, patternTable: false },
+    id: "pt-en-on-my-way",
+    origin: "production",
+    userInput: productionLesson({
+      canDo: "Avisar por mensagem que está a caminho",
+      description: "I'm on my way informa que você já saiu para um destino.",
+      learnerLanguage: "pt",
+      lesson: {
+        sentences: [
+          { sentence: "I'm on my way", translation: "Estou a caminho" },
+          { sentence: "I'm running late", translation: "Estou me atrasando" },
+          { sentence: "I'll be there soon", translation: "Estarei aí em breve" },
+          { sentence: "Traffic is bad", translation: "O trânsito está ruim" },
+        ],
+        tip: {
+          text: "1. Para dizer que está a caminho: “I'm on my way” `I'm on my way`: Estou a caminho\n2. Para dizer que vai se atrasar: “I'm running late” `I'm running late`: Estou me atrasando\n3. Use “on”, não “in”, em “on my way” ✗ `I'm in my way to the station` ✓ `I'm on my way to the station`: Estou a caminho da estação",
+          title: "Como avisar onde você está",
+        },
+        words: [
+          { translation: "Estou a caminho", word: "I'm on my way" },
+          { translation: "se atrasando", word: "running late" },
+          { translation: "estar aí em breve", word: "be there soon" },
+          { translation: "o trânsito", word: "traffic" },
+        ],
+      },
+      targetLanguage: "en",
+      title: "Mensagens durante o deslocamento",
+    }),
+  },
 ];
