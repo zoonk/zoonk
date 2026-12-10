@@ -86,9 +86,10 @@ extension View {
     transformEnvironment(\.shownFailures) { $0.screen = screen }
   }
 
-  /// Reports `failure` once each time it shows: as this view appears with `isShown`, or as
-  /// `isShown` turns true. A nil failure is one the screen expects, such as a code that isn't right,
-  /// and is never reported.
+  /// Reports `failure` once each time it shows: as this view appears with `isShown`, as `isShown`
+  /// turns true, or as the failure on screen changes, such as a retry that was offline and now
+  /// fails. A nil failure is one the screen expects, such as a code that isn't right, and is never
+  /// reported.
   func reportsShownFailure(_ failure: ShownFailure?, when isShown: Bool = true) -> some View {
     modifier(ShownFailureReporting(failure: failure, isShown: isShown))
   }
@@ -100,11 +101,13 @@ private struct ShownFailureReporting: ViewModifier {
   let failure: ShownFailure?
   let isShown: Bool
 
+  private var shown: ShownFailure? { isShown ? failure : nil }
+
   func body(content: Content) -> some View {
     content
-      .onChange(of: isShown, initial: true) {
-        if isShown, let failure {
-          shownFailures.report(failure)
+      .onChange(of: shown, initial: true) {
+        if let shown {
+          shownFailures.report(shown)
         }
       }
   }
