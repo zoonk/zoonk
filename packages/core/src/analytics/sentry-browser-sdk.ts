@@ -35,6 +35,14 @@ function keepFirewallStoppedWrites(event: ErrorEvent): ErrorEvent | null {
   return isFirewallStoppedWrite(event) ? event : null;
 }
 
+/**
+ * Nothing reads the browser's traces, and while on, its tracing names every event by the page's
+ * address, codes included, even with no trace sent.
+ */
+function withoutTracing<Item extends { name: string }>(defaults: Item[]): Item[] {
+  return defaults.filter(({ name }) => name !== "BrowserTracing");
+}
+
 export function startSentry() {
   const privacy = getSentryPrivacyOptions();
 
@@ -45,7 +53,8 @@ export function startSentry() {
       return kept && privacy.beforeSend(kept, hint);
     },
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    integrations: [
+    integrations: (defaults) => [
+      ...withoutTracing(defaults),
       httpClientIntegration({
         failedRequestStatusCodes: [FIREWALL_DENY_STATUS, FIREWALL_CHALLENGE_STATUS],
       }),
