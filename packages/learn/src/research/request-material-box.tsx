@@ -111,6 +111,7 @@ export function RequestMaterialBox({
                 // The words here are the material, so a paste that becomes a chip takes them with it.
                 const handled = material.paste({
                   files: [...event.clipboardData.files],
+                  onTaken: () => setWords(""),
                   selectionLength: value.length,
                   text: `${value.slice(0, selectionStart)}${pasted}${value.slice(selectionEnd)}`,
                   words: value,

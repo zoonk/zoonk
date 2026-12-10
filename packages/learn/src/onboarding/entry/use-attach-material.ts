@@ -129,14 +129,19 @@ export function useAttachMaterial({
     return item;
   };
 
-  /** True when the paste became material, so the words keep nothing of it. */
+  /**
+   * True when the paste became material, so the words keep nothing of it. `onTaken` runs only when
+   * it became a chip, not when it was refused.
+   */
   const paste = ({
     files,
+    onTaken,
     selectionLength,
     text,
     words,
   }: {
     files: readonly File[];
+    onTaken?: () => void;
     selectionLength: number;
     text: string;
     words: string;
@@ -170,6 +175,7 @@ export function useAttachMaterial({
     }
 
     lastPasted.current = pasted.kind === "link" ? addLink(pasted.url) : addText(pasted.text);
+    onTaken?.();
     return true;
   };
 
