@@ -21,11 +21,9 @@ import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noPromptWording from "./rules/no-prompt-wording.js";
-import noRouteCoreMock from "./rules/no-route-core-mock.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
 import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
-import noWorkflowStepMock from "./rules/no-workflow-step-mock.js";
 import oneAnswerOption from "./rules/one-answer-option.js";
 import oneGlyphButton from "./rules/one-glyph-button.js";
 import oneQuestionActionBar from "./rules/one-question-action-bar.js";
@@ -50,8 +48,6 @@ export default eslintCompatPlugin({
     "motion-reduced-form": motionReducedForm,
     "no-app-database": noAppDatabase,
     "no-prompt-wording": noPromptWording,
-    "no-route-core-mock": noRouteCoreMock,
-    "no-workflow-step-mock": noWorkflowStepMock,
     "no-bare-hook-wait": noBareHookWait,
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
