@@ -18,8 +18,8 @@
     <string name="testout_rule">Lessons on what you already know come off your plan. No feedback until the end.</string>
     <string name="testout_aside_title">What a pass skips</string>
     <plurals name="testout_lessons_left">
-        <item quantity="one">%d lesson left</item>
-        <item quantity="other">%d lessons left</item>
+        <item quantity="one">%d lesson</item>
+        <item quantity="other">%d lessons</item>
     </plurals>
 
     <string name="testout_passed">You passed the test</string>
