@@ -4,7 +4,7 @@ import { answerTimeZoneSchema } from "../learner/contract";
 const MAX_QUOTE_LENGTH = 64;
 
 /** Names the numbers a proposal shows: it changes whenever its `effect` does, whoever wrote it. */
-export const planChangeQuoteSchema = z
+const planChangeQuoteSchema = z
   .string()
   .max(MAX_QUOTE_LENGTH)
   .meta({

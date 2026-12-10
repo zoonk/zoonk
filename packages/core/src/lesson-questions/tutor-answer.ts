@@ -255,8 +255,7 @@ export function isEndedByLearner(error: unknown): boolean {
 /**
  * Call once the answer's stream has ended. Saves the answer, or marks it failed and throws for the
  * route to report unless `isEndedByLearner`. The confirmation is saved as the answer only when the
- * model acted without words; it comes back when it was. `planChange` is the learner's open audience
- * switch when it was put under this answer.
+ * model acted without words; it comes back when it was.
  */
 export async function finishTutorAnswer({
   confirmation,
@@ -264,7 +263,7 @@ export async function finishTutorAnswer({
 }: {
   confirmation: string | null;
   run: TutorAnswerRun;
-}): Promise<{ confirmation: string | null; planChange: PlanChangeView | null; saved: string }> {
+}): Promise<{ confirmation: string | null; saved: string }> {
   const { target } = run;
 
   try {
@@ -279,7 +278,6 @@ export async function finishTutorAnswer({
 
     return {
       confirmation: finished.confirmation,
-      planChange: result.planChange,
       saved: run.reader ? inReadingScript({ ...run.reader, text: saved }) : saved,
     };
   } catch (error) {

@@ -1,6 +1,5 @@
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
-import { needsMemberCheck } from "@zoonk/core/library/curriculum/add-member-skills";
 import {
   pinGraphToCourse,
   toStartedCourseIds,
@@ -120,7 +119,6 @@ async function createPlanAndOutlines({
     graph,
     idsByKey,
     initialCourseStart,
-    membersChecked: built.membersChecked ?? !needsMemberCheck(inputs),
     platform: context.analytics.platform ?? null,
     provenance,
     replacementOpening: opening,

@@ -43,7 +43,6 @@ import {
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { refreshPathStep } from "./steps/refresh-path-step";
-import { refreshPlanSuggestionStep } from "./steps/refresh-plan-suggestion-step";
 import { settleSessionPlanStep } from "./steps/settle-session-plan-step";
 
 const MAX_PASSES = 20;
@@ -101,11 +100,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
   switch (followUp.kind) {
     case "placeExamSkills":
       return placeExamSkills(followUp);
-    case "refreshPlanSuggestion":
-      // Only the balanced-language suggestion survives the removal of calendar work.
-      return followUp.input.focus === "balanced"
-        ? retryPlanConflicts(refreshPlanSuggestionStep, { ...followUp.input, userId })
-        : undefined;
     case "refreshPath":
       return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":
@@ -200,9 +194,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "rememberOnboarding":
     case "suggestProfileTools":
     case "updateLessonsShowing": {
-      const token = getBackgroundTaskToken(followUp);
-      const delayedOffer = followUp.kind === "judgeGoalAudience" && followUp.input.offerAt;
-      const ask = delayedOffer ? token : `${token}:${followUp.id}:${followUp.revision}`;
+      const ask = `${getBackgroundTaskToken(followUp)}:${followUp.id}:${followUp.revision}`;
       await startOnce(backgroundTaskWorkflow, [followUp], ask);
       return;
     }

@@ -382,7 +382,7 @@ class TodayViewModel(
         val started = visit
 
         viewModelScope.launch {
-            val result = store.answerInsight(insight, accepted = true)
+            val result = store.answerInsight(insight)
             isAnsweringInsight = false
             if (visit != started || result == MutationResult.Obsolete) return@launch
             insightAnswers += insight.id to if (result is MutationResult.Done) InsightAnswer.Noted else InsightAnswer.Failed

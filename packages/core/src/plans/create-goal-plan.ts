@@ -44,7 +44,6 @@ async function keepKnownSkills({
 
 type GraphPlanning = {
   droppedNoticeSkillIds: readonly string[];
-  membersMark: { membersCheckedAt?: Date | null };
   primaryCourseId?: string;
   followUp?: GoalRebuildFollowUp;
   followNotice: boolean;
@@ -79,7 +78,6 @@ async function prepareGoalLayout({
 async function planFromGraph({
   droppedNoticeSkillIds,
   followUp,
-  membersMark,
   primaryCourseId,
   followNotice,
   goalId,
@@ -139,11 +137,6 @@ async function planFromGraph({
   const layout = await prepareGoalLayout({ context, primaryCourseId, replacementOpening, state });
 
   if (!isFirst && layout.same) {
-    await prisma.plan.updateMany({
-      data: membersMark,
-      where: { id: context.plan.id, version: context.plan.version },
-    });
-
     return { computed: layout.computed, goal, isFirst, status: "unchanged" as const };
   }
 
@@ -153,7 +146,6 @@ async function planFromGraph({
 
   const plan = {
     ...provenance,
-    ...membersMark,
     ...(isFirst ? { setupTasks } : {}),
     ...(isFirst && waitsForNotice ? { noticeWaitUntil: getNoticeWaitEnd(new Date()) } : {}),
   };
@@ -202,7 +194,6 @@ async function hasEarlierFinish(goalId: string): Promise<boolean> {
 export async function createGoalPath({
   droppedNoticeSkillIds = [],
   followUp,
-  membersCheckedAt,
   primaryCourseId,
   followNotice = false,
   fromPlanLink,
@@ -220,8 +211,6 @@ export async function createGoalPath({
    */
   followNotice?: boolean;
   followUp?: GoalRebuildFollowUp;
-  /** Null leaves the graph's member check owed to the daily sweep; omitted keeps the plan's mark. */
-  membersCheckedAt?: Date | null;
   primaryCourseId?: string;
   fromPlanLink?: { audience: Goal["audience"] };
   goalId: string;
@@ -252,7 +241,6 @@ export async function createGoalPath({
       goalId,
       graph: planGraphSchema.parse(graph),
       linkedAudience: fromPlanLink?.audience,
-      membersMark: membersCheckedAt === undefined ? {} : { membersCheckedAt },
       primaryCourseId,
       provenance,
       replacementOpening,

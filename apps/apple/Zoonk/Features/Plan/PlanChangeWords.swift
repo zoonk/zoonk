@@ -81,7 +81,7 @@ enum PlanChangeWords {
     }
 
     if ["proposed", "declined", "replaced"].contains(status) {
-      return asked(source: source, operations: operations, reason: reason)
+      return asked(operations: operations, reason: reason)
     }
 
     return Words(
@@ -103,7 +103,7 @@ enum PlanChangeWords {
       ? nil : String(localized: "Done.", table: "Plan", comment: "A plan change was applied")
   }
 
-  private static func asked(source: String, operations: [PlanChangeOperation], reason: String?)
+  private static func asked(operations: [PlanChangeOperation], reason: String?)
     -> Words
   {
     if let around = estimatedDateQuestion(operations) {
@@ -111,7 +111,7 @@ enum PlanChangeWords {
     }
 
     if let only = operations.first, operations.count == 1, let own = question(only) {
-      return Words(title: own, why: reason ?? sourceReason(source))
+      return Words(title: own, why: reason)
     }
 
     return Words(
@@ -132,18 +132,6 @@ enum PlanChangeWords {
 
     let date = PlanDate.format(target, .sentence, today: PlanDate.today())
     return String(localized: "Set your exam date to around \(date)?", table: "Plan")
-  }
-
-  /// Main's `useSourceReason`: why a proposal the plan made by itself is asked, where it saved no
-  /// reason of its own.
-  private static func sourceReason(_ source: String) -> String? {
-    source == "unitCallSkips"
-      ? String(
-        localized: "You skipped most of your calls lately.", table: "Plan",
-        comment:
-          "Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units."
-      )
-      : nil
   }
 
   /// A change the plan made by itself says why in one sentence.

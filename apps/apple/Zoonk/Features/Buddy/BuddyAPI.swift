@@ -35,9 +35,8 @@ protocol BuddyAPIClient: Sendable {
   func wins(cursor: String?, token: String) async throws -> ChallengeWinsPage
   func save(_ buddy: BuddyChoice, token: String) async throws
   func wear(_ glasses: BuddyGlasses, token: String) async throws
-  /// The insight as the answer left it; nil when it was answered elsewhere.
-  func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
-    async throws -> MemoryInsight?
+  /// Acknowledges a tip; the insight as the answer left it, nil when it was answered elsewhere.
+  func answer(insightId: String, token: String) async throws -> MemoryInsight?
 }
 
 struct BuddyAPI: BuddyAPIClient {
@@ -132,11 +131,8 @@ struct BuddyAPI: BuddyAPIClient {
     }
   }
 
-  func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
-    async throws -> MemoryInsight?
-  {
-    let body: Components.Schemas.MemoryInsightAnswer = try StudyJSON.recode(
-      InsightAnswerBody(status: accepted ? "accepted" : "dismissed", quote: quote))
+  func answer(insightId: String, token: String) async throws -> MemoryInsight? {
+    let body = Components.Schemas.MemoryInsightAnswer(status: .accepted)
 
     return try await clients.perform(token: token) { client in
       let output = try await client.answerMemoryInsight(
@@ -159,8 +155,3 @@ struct BuddyAPI: BuddyAPIClient {
   }
 }
 
-/// `MemoryInsightAnswer`: accepting a plan change insight sends back the quote the learner saw.
-private struct InsightAnswerBody: Encodable {
-  let status: String
-  let quote: PlanChangeQuote?
-}

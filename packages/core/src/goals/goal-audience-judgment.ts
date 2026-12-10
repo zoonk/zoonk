@@ -18,10 +18,6 @@ import {
   findAudienceGoal,
   readAudienceInputs,
 } from "./_utils/goal-audience-evidence";
-import {
-  retireInferredAudienceProposals,
-  writeRevealedAudienceProposal,
-} from "./_utils/goal-audience-proposal";
 import { setGoalRebuildAudience } from "./goal-rebuild-follow-up";
 
 // A claim from a stopped workflow expires after one maximum-length step.
@@ -96,10 +92,6 @@ async function claimGoalAudience({
           },
           where: { id: goalId },
         });
-
-        if (goal.plan) {
-          await retireInferredAudienceProposals({ planId: goal.plan.id, tx });
-        }
 
         if (!goal.planRevealedAt) {
           await setGoalRebuildAudience({ db: tx, goal });
@@ -208,9 +200,8 @@ export async function saveGoalAudienceVerdict({
 
       const audience = practitioner ? "practitioner" : "general";
 
-      if (goal.planRevealedAt && goal.plan && built) {
-        await writeRevealedAudienceProposal({ audience, goal, hash, planId: goal.plan.id, tx });
-      } else if (built) {
+      // A plan the learner has seen keeps its lessons: the verdict only leans the tutor's answers.
+      if (built && !goal.planRevealedAt) {
         await setGoalRebuildAudience({
           audience: getBuiltAudience(goal) === audience ? undefined : audience,
           db: tx,
@@ -223,53 +214,6 @@ export async function saveGoalAudienceVerdict({
   );
 
   if (saved) {
-    refreshAudience(userId);
-  }
-}
-
-export async function offerSavedGoalAudience(goalId: string) {
-  const plan = await prisma.plan.findUnique({
-    select: { goal: { select: { userId: true } }, id: true },
-    where: { goalId },
-  });
-
-  if (!plan) {
-    return;
-  }
-
-  const { userId } = plan.goal;
-
-  const changed = await writeLearnerChange({ lockPlanIds: [plan.id], userId }, async (tx) => {
-    const goal = await findAudienceGoal(tx, goalId);
-
-    if (
-      !goal?.planRevealedAt ||
-      goal.userId !== userId ||
-      goal.audienceChoice ||
-      !goal.audienceEvidenceHash ||
-      goal.audienceJudgedPractitioner === null
-    ) {
-      return unchanged(false);
-    }
-
-    const { hash } = await readAudienceInputs({ goal, tx });
-
-    if (hash !== goal.audienceEvidenceHash) {
-      return unchanged(false);
-    }
-
-    const result = await writeRevealedAudienceProposal({
-      audience: goal.audienceJudgedPractitioner ? "practitioner" : "general",
-      goal,
-      hash: goal.audienceEvidenceHash,
-      planId: plan.id,
-      tx,
-    });
-
-    return result !== null;
-  });
-
-  if (changed) {
     refreshAudience(userId);
   }
 }

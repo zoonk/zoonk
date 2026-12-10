@@ -70,9 +70,6 @@ class FakeTodayApi(
         resumeFailure?.let { throw it }
     }
 
-    /** The quotes insight answers sent, in order. */
-    val insightQuotes = mutableListOf<String?>()
-
     /** What an insight answer comes back as; the answered insight when null. */
     var insightAnswer: MemoryInsight? = null
 
@@ -83,14 +80,10 @@ class FakeTodayApi(
     override suspend fun answerInsight(
         session: AuthenticatedSession,
         insightId: UUID,
-        accepted: Boolean,
-        quote: String?,
     ): MemoryInsight {
-        insightQuotes += quote
         insightGate?.await()
         insightFailure?.let { throw it }
-        return insightAnswer
-            ?: decodeFixture("memory-insight", "id" to insightId.toString(), "status" to if (accepted) "accepted" else "dismissed")
+        return insightAnswer ?: decodeFixture("memory-insight", "id" to insightId.toString(), "status" to "accepted")
     }
 
     /** The answer a suggested goal's Start or Not now saves; held as long as it suspends. */

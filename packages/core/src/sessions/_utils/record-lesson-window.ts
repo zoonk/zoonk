@@ -14,12 +14,7 @@ import { getStepLanguageSkill } from "../../language/levels/skill-level-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { getRunStudySessionId } from "../../lesson-player/_utils/lesson-runs";
 import { toIsoDate } from "../../plans/path/plan-date";
-import { offerAudienceFromWindow } from "./audience-window-offer";
-import {
-  type ClosedLivingPlanWindow,
-  readLivingPlanWindow,
-  recordLivingPlanAnswers,
-} from "./living-plan-window";
+import { type ClosedLivingPlanWindow, recordLivingPlanAnswers } from "./living-plan-window";
 
 async function selectPlacementOffer({
   goal,
@@ -116,15 +111,10 @@ export async function recordLessonWindowAnswer(
   const goal = await tx.goal.findFirst({
     orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
     select: {
-      audience: true,
-      audienceChoice: true,
-      createdAt: true,
       details: true,
       id: true,
       kind: true,
       livingPlanWindow: true,
-      plan: { select: { id: true } },
-      planRevealedAt: true,
       targetLanguage: true,
       timezone: true,
       updatedAt: true,
@@ -142,7 +132,6 @@ export async function recordLessonWindowAnswer(
   }
 
   const answers = [{ isCorrect, skillId }];
-  const before = readLivingPlanWindow(goal.livingPlanWindow).closed;
 
   const closed = await saveLessonWindow(tx, {
     answers,
@@ -157,14 +146,7 @@ export async function recordLessonWindowAnswer(
     return;
   }
 
-  const audienceOffer =
-    goal.kind === "learn"
-      ? await offerAudienceFromWindow({ before, goal: { ...goal, userId }, tx, window: closed })
-      : null;
-
-  const placementOffer = audienceOffer
-    ? null
-    : await selectPlacementOffer({ goal, now: at, tx, userId, window: closed });
+  const placementOffer = await selectPlacementOffer({ goal, now: at, tx, userId, window: closed });
 
   if (placementOffer) {
     await tx.$executeRaw`

@@ -27,7 +27,7 @@ function InsightNotice({ insight }: { insight: MemoryInsightView }) {
   const gotIt = () =>
     startTransition(async () => {
       const { data: saved } = await safeAsync(() =>
-        actions.answerInsight({ insightId: insight.id, quote: null, status: "accepted" }),
+        actions.answerInsight({ insightId: insight.id, status: "accepted" }),
       );
 
       setState(saved ? "noted" : "failed");
@@ -74,11 +74,10 @@ function useShownInsight(insight: MemoryInsightView | null): MemoryInsightView |
   return insight ?? shown;
 }
 
-/** A change to the plan is answered on the Plan, so only what Today can settle in a row shows here. */
 export function TodayInsight() {
   const analytics = useLearnAnalytics();
   const { today } = useTodayScreen();
-  const insight = useShownInsight(today.insight?.kind === "planChange" ? null : today.insight);
+  const insight = useShownInsight(today.insight);
 
   useEffect(() => {
     if (insight) {

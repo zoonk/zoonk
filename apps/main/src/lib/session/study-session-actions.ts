@@ -105,7 +105,7 @@ export async function answerMemoryInsightAction(
 
   const { data: result, error } = await safeAsync(() =>
     respondToMemoryInsight({
-      input: { quote: parsed.data.quote, status: parsed.data.status },
+      input: { status: parsed.data.status },
       insightId: parsed.data.insightId,
     }),
   );

@@ -1064,10 +1064,10 @@ describe(goalContentWorkflow, () => {
 
     async function loadPlanNames(goalId: string) {
       const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
-      return { names: planNamesSchema.parse(plan.graph).skills.map((skill) => skill.name), plan };
+      return { names: planNamesSchema.parse(plan.graph).skills.map((skill) => skill.name) };
     }
 
-    it("adds the member its graph leaves out between its neighbors and marks the plan checked", async () => {
+    it("adds the member its graph leaves out between its neighbors", async () => {
       const { goal } = await newGoal();
       listMissingSecond();
 
@@ -1084,13 +1084,12 @@ describe(goalContentWorkflow, () => {
         }),
       );
 
-      const { names, plan } = await loadPlanNames(goal.id);
+      const { names } = await loadPlanNames(goal.id);
       const [first, third] = graph.skills.map((skill) => skill.name);
       const at = names.findIndex((name) => name.startsWith("Explain the second step"));
 
       expect(names).toHaveLength(graph.skills.length + 1);
       expect(names.slice(at - 1, at + 2)).toStrictEqual([first, names[at], third]);
-      expect(plan.membersCheckedAt).toBeInstanceOf(Date);
     });
 
     it("checks the members after the reference check, on the graph it covered", async () => {
@@ -1138,7 +1137,7 @@ describe(goalContentWorkflow, () => {
       );
     });
 
-    it("keeps the learner's plan when the check fails, leaving the check owed", async () => {
+    it("keeps the learner's plan when the check fails", async () => {
       const { goal } = await newGoal();
       vi.mocked(checkMemberCoverage).mockRejectedValue(new Error("Provider unavailable"));
 
@@ -1146,10 +1145,9 @@ describe(goalContentWorkflow, () => {
         status: "built",
       });
 
-      const { names, plan } = await loadPlanNames(goal.id);
+      const { names } = await loadPlanNames(goal.id);
 
       expect(names).toHaveLength(graph.skills.length);
-      expect(plan.membersCheckedAt).toBeNull();
     });
 
     it("owes no check for a goal built from the learner's own material", async () => {
@@ -1160,10 +1158,6 @@ describe(goalContentWorkflow, () => {
       await goalContentWorkflow({ goalId: goal.id });
 
       expect(checkMemberCoverage).not.toHaveBeenCalled();
-
-      await expect(loadPlanNames(goal.id)).resolves.toMatchObject({
-        plan: { membersCheckedAt: expect.any(Date) },
-      });
     });
   });
 
@@ -2136,7 +2130,6 @@ describe(goalContentWorkflow, () => {
     expect(planSkillIdsOf(laterPlan)).toStrictEqual(planSkillIdsOf(firstPlan));
     expect(skillLevelRuns()).toHaveLength(1);
     expect(checkMemberCoverage).not.toHaveBeenCalled();
-    expect(laterPlan.membersCheckedAt).toBeInstanceOf(Date);
   });
 
   it("plans two learners who answered the same at once from one graph", async () => {

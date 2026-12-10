@@ -135,17 +135,11 @@ struct TutorPlanChangeCard: View {
     }
   }
 
-  private var switchesAudience: Bool {
-    (try? PracticeJSON.recode(change, as: Facts.self))?.effect?.audience != nil
-  }
-
   private var statusLine: String? {
     switch change.status {
     case .unrecognized: nil
     case .applied:
-      switchesAudience
-        ? String(localized: "Getting your new plan ready", table: "Plan")
-        : PlanChangeWords.appliedLine()
+      PlanChangeWords.appliedLine()
     case .declined:
       String(
         localized: "Your plan stays as it was.", table: "Tutor")
@@ -153,14 +147,7 @@ struct TutorPlanChangeCard: View {
       String(
         localized: "Undone. Your plan is back as it was.", table: "Tutor")
     case .replaced:
-      switchesAudience
-        ? String(
-          localized: "This suggestion no longer applies.", table: "Today",
-          comment:
-            "After the learner tried to accept a plan suggestion that what they told us since no longer backs; it was withdrawn"
-        )
-        : String(
-          localized: "A newer suggestion replaced this one.", table: "Tutor")
+      String(localized: "A newer suggestion replaced this one.", table: "Tutor")
     case .proposed:
       nil
     }

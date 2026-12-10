@@ -58,18 +58,14 @@ class LiveTodayApi(
     override suspend fun answerInsight(
         session: AuthenticatedSession,
         insightId: UUID,
-        accepted: Boolean,
-        quote: String?,
-    ): MemoryInsight {
-        val status = if (accepted) MemoryInsightAnswer.Status.ACCEPTED else MemoryInsightAnswer.Status.DISMISSED
-        return perform {
+    ): MemoryInsight =
+        perform {
             api
                 .clients(
                     session,
                 ).memory
-                .answerMemoryInsight(insightId, MemoryInsightAnswer(quote = quote, status = status))
+                .answerMemoryInsight(insightId, MemoryInsightAnswer(status = MemoryInsightAnswer.Status.ACCEPTED))
         }.insight
-    }
 
     override suspend fun todayChanged(
         session: AuthenticatedSession,

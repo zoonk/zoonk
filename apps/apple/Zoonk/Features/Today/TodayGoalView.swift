@@ -37,8 +37,7 @@ struct TodayGoalView: View {
   @State private var uploadDismissal = VisitRequest<Bool>()
   /// Today stops carrying an insight once it's answered, so its card keeps it to show the answer.
   @State private var answeredInsight: MemoryInsight?
-  @State private var insightAnswers: [String: Bool] = [:]
-  @State private var repricedInsights: [String: MemoryInsight] = [:]
+  @State private var answeredInsightIDs: Set<String> = []
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
   @State private var uploadComposer = MaterialComposer(capacity: 1)
   @State private var suggestedGoalAnswer = SuggestedGoalAnswer()
@@ -259,10 +258,9 @@ struct TodayGoalView: View {
         Section {
           MemoryInsightCard(
             insight: insight,
-            answer: Binding(
-              get: { insightAnswers[insight.id] }, set: { insightAnswers[insight.id] = $0 }),
-            repriced: Binding(
-              get: { repricedInsights[insight.id] }, set: { repricedInsights[insight.id] = $0 }),
+            answered: Binding(
+              get: { answeredInsightIDs.contains(insight.id) },
+              set: { _ in answeredInsightIDs.insert(insight.id) }),
             saving: insightAnswer
           ) {
             holdShownNotice()
@@ -524,8 +522,7 @@ struct TodayGoalView: View {
     tapTask.outcome = nil
     answeredUpload = nil
     answeredInsight = nil
-    insightAnswers = [:]
-    repricedInsights = [:]
+    answeredInsightIDs = []
     UsageAnalytics.track(.todayViewed)
     countNotice()
   }

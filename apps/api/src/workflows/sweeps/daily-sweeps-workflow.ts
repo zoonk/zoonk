@@ -30,7 +30,6 @@ import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clip
 import { listLessonsOwingClipsStep } from "../lessons/steps/lesson-clips-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
-import { checkOwedPlanMembers } from "../plans/member-check-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import {
   examNoticePlansWorkflow,
@@ -69,7 +68,6 @@ type SweepCounts = {
   levelTestAudio: number;
   levelTestBankChecks: number;
   levelTestQuestionsRemoved: number;
-  memberChecks: number;
   memoryFactsPurged: number;
   oauthRecordsPurged: number;
   pictureChecks: number;
@@ -257,7 +255,6 @@ async function sweep(): Promise<SweepCounts> {
     levelTestAnswers: checkLevelTestAnswersStep(),
     levelTestAudio: voiceOwedLevelTestAudio(),
     levelTestBanks: checkOwedLevelTestBanks(),
-    memberChecks: checkOwedPlanMembers(),
     mindMapRedraws: startOwedMindMapRedraws(),
     mockSupply: listDueMockGoalsStep().then((goals) =>
       Promise.all(goals.map((goal) => startMockSupply(goal))),
@@ -289,7 +286,6 @@ async function sweep(): Promise<SweepCounts> {
     levelTestAudio: countOf(swept.levelTestAudio),
     levelTestBankChecks: countOf(swept.levelTestBanks),
     levelTestQuestionsRemoved: countOf(swept.levelTestAnswers),
-    memberChecks: countOf(swept.memberChecks),
     memoryFactsPurged: countOf(swept.facts),
     oauthRecordsPurged: access.oauthRecordsPurged,
     pictureChecks: countOf(swept.pictures),
