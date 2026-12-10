@@ -2,8 +2,8 @@ import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material
 import { prisma } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun } from "workflow/api";
 import { startUploadReading } from "./read-upload-workflow";
@@ -26,8 +26,6 @@ vi.mock("@zoonk/ai/tasks/material/transcribe-material", async (importOriginal) =
   ...(await importOriginal<object>()),
   transcribeMaterial: vi.fn(),
 }));
-
-const sent: FailureReport[] = [];
 
 async function owedUpload() {
   const owner = await userFixture();
@@ -66,19 +64,8 @@ async function readUpload(sourceId: string) {
 }
 
 describe("reading an upload", () => {
-  beforeEach(() => {
-    sent.length = 0;
-    vi.stubEnv("NODE_ENV", "production");
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    registerFailureReporter((report) => sent.push(report));
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    globalThis.zoonkFailureReporter = undefined;
-  });
-
   it("reports a page it couldn't read once its failed reading is saved", async () => {
+    const sent = recordFailureReports();
     const upload = await owedUpload();
     failSecondPage();
 
@@ -98,6 +85,7 @@ describe("reading an upload", () => {
   });
 
   it("stays quiet when the learner uploaded it again while it was read", async () => {
+    const sent = recordFailureReports();
     const upload = await owedUpload();
 
     failSecondPage(() =>

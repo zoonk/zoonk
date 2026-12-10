@@ -5,7 +5,8 @@ import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-b
 import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { prisma } from "@zoonk/db";
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { type FailureReport } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
 import { type Run, getRun, start } from "workflow/api";
@@ -75,16 +76,10 @@ function audioSettled(pair: ReturnType<typeof uniquePair>, audioFailures: number
 }
 
 function recordReports(): FailureReport[] {
-  const sent: FailureReport[] = [];
-
-  vi.stubEnv("NODE_ENV", "production");
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  registerFailureReporter((report) => sent.push(report));
+  const sent = recordFailureReports();
   registerFailedRunReports();
 
   onTestFinished(() => {
-    vi.unstubAllEnvs();
-    globalThis.zoonkFailureReporter = undefined;
     globalThis.zoonkFailedRunReports?.();
     globalThis.zoonkFailedRunReports = undefined;
   });

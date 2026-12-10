@@ -1,5 +1,5 @@
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { describe, expect, it } from "vitest";
 import { WorkflowRunNotFoundError } from "workflow/errors";
 import { mockLastRunEvent, mockRunRecord } from "../../../../../mocks/workflow-runtime";
 import { GET as getGeneration } from "./route";
@@ -8,16 +8,7 @@ describe("GET /v1/generations/{generationId}", () => {
   it("returns a retryable service error if the workflow store is unavailable, reported once with its error", async () => {
     const generationId = "wrun_unavailable";
     const error = new Error("Workflow storage unavailable");
-    const sent: FailureReport[] = [];
-
-    vi.stubEnv("NODE_ENV", "production");
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    registerFailureReporter((report) => sent.push(report));
-
-    onTestFinished(() => {
-      vi.unstubAllEnvs();
-      globalThis.zoonkFailureReporter = undefined;
-    });
+    const sent = recordFailureReports();
 
     mockRunRecord.mockRejectedValueOnce(error);
 

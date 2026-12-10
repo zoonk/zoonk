@@ -1,6 +1,6 @@
 import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-questions";
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, getWritable } from "workflow";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
@@ -96,19 +96,9 @@ function streamedSteps(key: string) {
     .map((event) => `${String(event.step)}:${String(event.status)}`);
 }
 
-const sent: FailureReport[] = [];
-
 describe(mockSupplyWorkflow, () => {
   beforeEach(() => {
     vi.mocked(pickMockSetTargetsStep).mockReset().mockResolvedValue([]);
-    sent.length = 0;
-    vi.stubEnv("NODE_ENV", "production");
-    registerFailureReporter((report) => sent.push(report));
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    globalThis.zoonkFailureReporter = undefined;
   });
 
   it.each([true, false])("prioritizes the waiting paper when waiting is %s", async (waiting) => {
@@ -155,6 +145,7 @@ describe(mockSupplyWorkflow, () => {
   });
 
   it("says a recount-complete paper is ready even when its shared texts fail", async () => {
+    const sent = recordFailureReports();
     const waited = paper(DAY_1, { allowStimulusSets: true, later: false });
     const scheduled = paper(DAY_2, { allowStimulusSets: true });
     const written: string[] = [];
@@ -230,6 +221,8 @@ describe(mockSupplyWorkflow, () => {
     ])(
       "keeps the question step open until written supply settles ($outcome)",
       async ({ failure, outcome }) => {
+        const sent = recordFailureReports();
+
         const writing = [
           {
             count: 1,
@@ -331,6 +324,7 @@ describe(mockSupplyWorkflow, () => {
     });
 
     it("ends the wait when question writing fails", async () => {
+      const sent = recordFailureReports();
       const waited = paper(DAY_1, { later: false });
       plan([waited], [waited]);
       const error = new Error("Provider unavailable");
@@ -391,6 +385,7 @@ describe(mockSupplyWorkflow, () => {
   ])(
     "reports a paper still missing $left of 2 questions after writing them: $reported (waited: $waited)",
     async ({ left, reported, waited }) => {
+      const sent = recordFailureReports();
       const key = waited ? DAY_1 : SCHEDULED;
       const short = paper(key, { later: !waited, writes: [QUESTIONS] });
 

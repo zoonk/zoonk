@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { runLearnerProgram } from "@zoonk/core/library/activities/programs/run-learner-program";
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { after } from "next/server";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { POST as postCodeRun } from "./route";
 import type * as NextServer from "next/server";
 
@@ -76,18 +76,8 @@ describe("POST /v1/code-runs", () => {
   });
 
   it("reports a run that fails after the response once, from the task that outlives it", async () => {
-    const sent: FailureReport[] = [];
+    const sent = recordFailureReports();
     const failure = new Error("Sandbox unavailable");
-
-    vi.stubEnv("NODE_ENV", "production");
-    const logged = vi.spyOn(console, "error").mockImplementation(() => null);
-    registerFailureReporter((report) => sent.push(report));
-
-    onTestFinished(() => {
-      globalThis.zoonkFailureReporter = undefined;
-      vi.unstubAllEnvs();
-      logged.mockRestore();
-    });
 
     vi.mocked(runLearnerProgram).mockResolvedValueOnce({
       run: () => Promise.reject(failure),

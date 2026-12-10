@@ -1,9 +1,9 @@
 import { PlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { assertTargetDates } from "@zoonk/core/plans/target-date-range";
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { unstable_rethrow } from "next/navigation";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { errors } from "./api-errors";
 import { withApiErrorBoundary } from "./api-handler";
@@ -12,28 +12,17 @@ import { readBody, readPathParams } from "./request-input";
 
 vi.mock("next/navigation", () => ({ unstable_rethrow: vi.fn() }));
 
-const sent: FailureReport[] = [];
-
 function post(body: string) {
   return new Request("http://localhost/v1/goals/1", { body, method: "POST" });
 }
 
 describe(withApiErrorBoundary, () => {
   beforeEach(() => {
-    sent.length = 0;
     vi.mocked(unstable_rethrow).mockReset();
-    vi.stubEnv("NODE_ENV", "production");
-    vi.spyOn(console, "error").mockImplementation(() => null);
-    registerFailureReporter((report) => sent.push(report));
-  });
-
-  afterEach(() => {
-    globalThis.zoonkFailureReporter = undefined;
-    vi.unstubAllEnvs();
-    vi.restoreAllMocks();
   });
 
   it("reports what a route threw once, under its route pattern, and answers the standard internal error", async () => {
+    const sent = recordFailureReports();
     const goalId = crypto.randomUUID();
     const failure = new Error("Database unavailable");
 
@@ -67,6 +56,7 @@ describe(withApiErrorBoundary, () => {
   });
 
   it("reports a 5xx a route answers once, under its pattern and status, with no ids in the key", async () => {
+    const sent = recordFailureReports();
     const lessonId = crypto.randomUUID();
     const runId = "wrun_01KCB6T4Q9XG1V3Y5ZB7N8M2PD";
 
@@ -109,6 +99,8 @@ describe(withApiErrorBoundary, () => {
   });
 
   it("reports nothing for a deliberate 503 or an ordinary refusal", async () => {
+    const sent = recordFailureReports();
+
     const wrappedHandler = withApiErrorBoundary(async (request: Request) =>
       request.method === "POST" ? languageError("callsPaused") : errors.notFound(),
     );
@@ -123,6 +115,7 @@ describe(withApiErrorBoundary, () => {
   });
 
   it("rethrows Next.js control-flow errors before reporting or serializing them", async () => {
+    const sent = recordFailureReports();
     const interruption = new Error("Prerender interrupted");
 
     vi.mocked(unstable_rethrow).mockImplementation(() => {
@@ -167,6 +160,8 @@ describe(withApiErrorBoundary, () => {
   });
 
   it("answers a path or body its schema refuses as the request's validation error, without a report", async () => {
+    const sent = recordFailureReports();
+
     const wrappedHandler = withApiErrorBoundary(
       async (request: Request, context: { params: Promise<unknown> }) => {
         await readPathParams(context, z.object({ goalId: uuidSchema() }));
@@ -197,6 +192,8 @@ describe(withApiErrorBoundary, () => {
   });
 
   it("answers a plan write other writes kept winning as a 409 to send again, not a server error", async () => {
+    const sent = recordFailureReports();
+
     const wrappedHandler = withApiErrorBoundary(async () => {
       throw new PlanConflictError();
     });

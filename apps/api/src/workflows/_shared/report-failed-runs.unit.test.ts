@@ -1,14 +1,12 @@
 import { flush } from "@sentry/nextjs";
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type RunFailedHookParams, registerLifecycleHooks } from "workflow/api";
 import { registerFailedRunReports } from "./report-failed-runs";
 
 vi.mock("@sentry/nextjs", () => ({ flush: vi.fn() }));
 
 const WORKFLOW_NAME = "workflow//./src/workflows/research/research-workflow//researchWorkflow";
-
-const sent: FailureReport[] = [];
 
 function failedRun(cause: unknown): RunFailedHookParams {
   const error = Object.assign(new Error("Workflow run failed"), { cause, errorCode: "USER_ERROR" });
@@ -38,19 +36,11 @@ function registerReports() {
 
 describe(registerFailedRunReports, () => {
   beforeEach(() => {
-    sent.length = 0;
-    vi.stubEnv("NODE_ENV", "production");
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    registerFailureReporter((report) => sent.push(report));
     vi.mocked(flush).mockResolvedValue(true);
   });
 
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    globalThis.zoonkFailureReporter = undefined;
-  });
-
   it("reports the error that ended a run under its workflow, with the run to search by, before the handler returns", async () => {
+    const sent = recordFailureReports();
     const cause = new Error('Step "extractBlueprintStep" failed after 3 retries: Gateway timeout');
 
     await registerReports()(failedRun(cause));
@@ -68,6 +58,7 @@ describe(registerFailedRunReports, () => {
   });
 
   it("reports the run's own failure when nothing was thrown in it, such as a replay that timed out", async () => {
+    const sent = recordFailureReports();
     const params = failedRun(null);
 
     await registerReports()(params);
@@ -76,6 +67,7 @@ describe(registerFailedRunReports, () => {
   });
 
   it("reports a run that failed after telling its readers so: the learner got nothing", async () => {
+    const sent = recordFailureReports();
     const cause = revived("StreamedRunFailureError", "Another writer never finished the questions");
 
     await registerReports()(failedRun(cause));
@@ -84,6 +76,8 @@ describe(registerFailedRunReports, () => {
   });
 
   it("doesn't report a run that ended as failed for an expected reason", async () => {
+    const sent = recordFailureReports();
+
     await registerReports()(
       failedRun(revived("ExpectedRunFailureError", "The question's goal no longer exists")),
     );

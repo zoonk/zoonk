@@ -1,6 +1,6 @@
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { getWorld } from "workflow/runtime";
 import { mockLastRunEvent, resetWorkflowRuntimeMock } from "../../../mocks/workflow-runtime";
@@ -58,11 +58,8 @@ describe("run activity", () => {
   });
 
   it("observes a lookup error as unknown, a warning its caller recovers from rather than a report", async () => {
-    const sent: FailureReport[] = [];
-    vi.stubEnv("NODE_ENV", "production");
-    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
-    registerFailureReporter((report) => sent.push(report));
-    onTestFinished(() => (globalThis.zoonkFailureReporter = undefined));
+    const sent = recordFailureReports();
+    const warning = vi.spyOn(console, "warn");
 
     vi.mocked(getRun).mockImplementationOnce(() => {
       throw new Error("Workflow storage unavailable");

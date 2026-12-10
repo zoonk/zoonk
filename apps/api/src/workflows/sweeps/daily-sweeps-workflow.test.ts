@@ -35,9 +35,9 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
-import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -115,17 +115,8 @@ function bankRow(checkedAt: Date | null, model = "test") {
 describe(dailySweepsWorkflow, () => {
   it("reports a sweep that failed under its name, once the others are done, and counts it as nothing done", async () => {
     const error = new Error("Database unavailable");
-    const sent: FailureReport[] = [];
-
-    vi.stubEnv("NODE_ENV", "production");
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    const sent = recordFailureReports();
     vi.spyOn(sweepSteps, "purgeMemoryFactsStep").mockRejectedValueOnce(error);
-    registerFailureReporter((report) => sent.push(report));
-
-    onTestFinished(() => {
-      vi.unstubAllEnvs();
-      globalThis.zoonkFailureReporter = undefined;
-    });
 
     const result = await dailySweepsWorkflow(scheduledRun());
 
