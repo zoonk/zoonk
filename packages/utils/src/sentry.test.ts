@@ -17,6 +17,14 @@ function recordReports(reports: Parameters<typeof sendFailureReport>[1][]): Sent
   return sent;
 }
 
+function thrownHere() {
+  return new Error("timeout");
+}
+
+function thrownThere() {
+  return new TypeError("fetch failed");
+}
+
 describe(sendFailureReport, () => {
   it("opens one issue per operation and key, so a newly failing action gets its own", () => {
     const sent = recordReports([
@@ -37,17 +45,17 @@ describe(sendFailureReport, () => {
     ]);
   });
 
-  it("sends a thrown Error with its stack, still grouped by operation and key", () => {
-    const [sent] = recordReports([
-      { error: new Error("timeout"), key: "lessonStart", operation: "Failed to respond" },
+  it("keeps one operation and key one issue, whatever was thrown and from wherever", () => {
+    const sent = recordReports([
+      { error: thrownHere(), key: "lessonStart", operation: "Failed to respond" },
+      { error: thrownThere(), key: "lessonStart", operation: "Failed to respond" },
+      { key: "lessonStart", operation: "Failed to respond" },
     ]);
 
-    expect(sent).toStrictEqual({
-      context: expect.objectContaining({
-        fingerprint: ["{{ default }}", "Failed to respond", "lessonStart"],
-      }),
-      kind: "exception",
-      title: "Error: timeout",
-    });
+    expect(sent.map(({ kind }) => kind)).toStrictEqual(["exception", "exception", "message"]);
+
+    expect(new Set(sent.map(({ context }) => context.fingerprint.join("|")))).toStrictEqual(
+      new Set(["failure|Failed to respond|lessonStart"]),
+    );
   });
 });

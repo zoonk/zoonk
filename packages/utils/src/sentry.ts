@@ -32,13 +32,14 @@ type FailureSender = {
 };
 
 /**
- * One issue per operation and key, so a newly failing action or route opens its own. A thrown
- * Error keeps its message and stack, as an uncaught one does; anything else is titled by its
- * operation and key, never by the values logged with it.
+ * One issue per operation and key, whatever was thrown, so a newly failing action or route opens
+ * its own and one failing from two places stays one. A thrown Error goes with its stack; anything
+ * else is titled by its operation and key, never by the values logged with it.
  */
 export function sendFailureReport(sentry: FailureSender, report: FailureReport): void {
   const { error, key, operation } = report;
   const scope = key ? [operation, key] : [operation];
+  const fingerprint = ["failure", ...scope];
 
   const tags = {
     ...report.tags,
@@ -47,15 +48,11 @@ export function sendFailureReport(sentry: FailureSender, report: FailureReport):
   };
 
   if (error instanceof Error) {
-    sentry.captureException(error, { fingerprint: ["{{ default }}", ...scope], tags });
+    sentry.captureException(error, { fingerprint, tags });
     return;
   }
 
-  sentry.captureMessage(scope.join(": "), {
-    fingerprint: ["failure", ...scope],
-    level: "error",
-    tags,
-  });
+  sentry.captureMessage(scope.join(": "), { fingerprint, level: "error", tags });
 }
 
 /** A console call is a breadcrumb on every event, and what was logged beside it can name a learner. */
