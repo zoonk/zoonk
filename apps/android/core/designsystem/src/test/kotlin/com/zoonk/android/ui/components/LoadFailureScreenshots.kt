@@ -84,7 +84,7 @@ class LoadFailureScreenshots {
         listOf("page", "embedded", "rows").forEach {
             scenario = it
             compose.waitForIdle()
-            writeRender(File(folder, "$it-$size.png"), compose.onRoot().captureRender().asAndroidBitmap())
+            writeRender(File(folder, "$it-$size.png"), compose.onRoot().captureRender(showsFailure = it != "rows").asAndroidBitmap())
         }
     }
 }

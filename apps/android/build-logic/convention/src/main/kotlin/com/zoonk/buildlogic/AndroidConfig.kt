@@ -71,9 +71,12 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 test.jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=240m")
                 test.maxHeapSize = "2g"
                 test.enabled = runsTests
-                // Review screenshots are written only on demand: `-Pzoonk.shots=<folder>`.
+                // Review screenshots are written only on demand: `-Pzoonk.shots=<folder>`. CI adds
+                // `-Pzoonk.drawOnly=true`, which runs the renders without writing a picture or its layout.
                 val shots = providers.gradleProperty("zoonk.shots").getOrElse("")
+                val drawOnly = providers.gradleProperty("zoonk.drawOnly").getOrElse("false")
                 test.systemProperty("zoonk.shots", shots)
+                test.systemProperty("zoonk.drawOnly", drawOnly)
                 // `-Pzoonk.locale=<code>` runs every Robolectric test under that locale (LocaleConfigConfigurer).
                 test.systemProperty("zoonk.locale", providers.gradleProperty("zoonk.locale").getOrElse(""))
                 // Core's base-map drawings, which `FixtureBaseMaps` reads as the API serves them.
@@ -84,7 +87,7 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                     .withPathSensitivity(PathSensitivity.RELATIVE)
                 test.systemProperty("zoonk.baseMaps", baseMaps.absolutePath)
                 // Each picture's layout file names the build it came from, read when the tests run.
-                if (shots.isNotEmpty()) test.jvmArgumentProviders.add(buildIdentity())
+                if (shots.isNotEmpty() && drawOnly != "true") test.jvmArgumentProviders.add(buildIdentity())
             }
         }
     }
