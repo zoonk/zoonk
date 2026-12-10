@@ -1,7 +1,8 @@
 import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { isValidLocale } from "@zoonk/utils/locale";
+import { registerFailureReporter } from "@zoonk/utils/logger";
+import { sendFailureReport } from "@zoonk/utils/sentry";
 import { createSharedImport } from "@zoonk/utils/shared-import";
-import { type RouterTransitionType } from "next";
 
 const importSentrySdk = () => import("./sentry-browser-sdk");
 
@@ -30,6 +31,7 @@ function holdUnhandledRejection(event: PromiseRejectionEvent) {
 }
 
 function startWhenBackOnline() {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
   void loadSdk().catch(() => null);
 }
 
@@ -57,6 +59,7 @@ function hold(report: Report) {
   }
 
   held.push(report);
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
   void loadSdk().catch(() => null);
 }
 
@@ -69,9 +72,11 @@ export function startSentryAfterPageLoad() {
   globalThis.addEventListener("error", holdUncaughtError);
   globalThis.addEventListener("unhandledrejection", holdUnhandledRejection);
   globalThis.addEventListener("online", startWhenBackOnline);
+  registerFailureReporter((report) => hold((sdk) => sendFailureReport(sdk, report)));
 
   void afterPageLoad()
     .then(loadSdk)
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
     .catch(() => null);
 }
 
@@ -79,14 +84,12 @@ export function reportError(error: unknown) {
   hold((sdk) => sdk.captureException(error));
 }
 
-const UUID_SEGMENT = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu;
-
-function readScreen(): { route: string; screen: string } {
+/** The address's first segment past the language, as the apps name a screen: never an id or a code. */
+function readScreen(): string {
   const segments = globalThis.location.pathname.split("/").filter(Boolean);
   const path = isValidLocale(segments[0] ?? "") ? segments.slice(1) : segments;
-  const route = path.map((segment) => (UUID_SEGMENT.test(segment) ? ":id" : segment));
 
-  return { route: `/${route.join("/")}`, screen: path[0] ?? "home" };
+  return path[0] ?? "home";
 }
 
 /**
@@ -98,17 +101,13 @@ export function reportShownFailure(kind: string) {
     return;
   }
 
-  const { route, screen } = readScreen();
+  const screen = readScreen();
 
   hold((sdk) =>
     sdk.captureMessage(`A learner was shown: ${kind}`, {
       fingerprint: ["shown-failure", kind, screen],
       level: "warning",
-      tags: { "failure.route": route },
+      tags: { "failure.route": `/${screen}` },
     }),
   );
-}
-
-export function reportRouterTransition(url: string, navigationType: RouterTransitionType) {
-  started?.captureRouterTransitionStart(url, navigationType);
 }

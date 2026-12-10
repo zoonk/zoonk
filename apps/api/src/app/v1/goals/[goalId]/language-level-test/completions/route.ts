@@ -24,4 +24,7 @@ async function finishLevelTest(
   return NextResponse.json({ levels: result.levels, result: result.result });
 }
 
-export const POST = withApiErrorBoundary(finishLevelTest);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/language-level-test/completions",
+  finishLevelTest,
+);

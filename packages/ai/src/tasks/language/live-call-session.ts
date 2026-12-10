@@ -123,6 +123,7 @@ async function isAlreadyEnded(response: Response): Promise<boolean> {
     return false;
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A body that isn't JSON just isn't OpenAI's "already ended" answer.
   const body: unknown = await response.json().catch(() => null);
   const error = isJsonObject(body) ? body.error : null;
 
@@ -155,6 +156,7 @@ export async function hangUpLiveCallSession(providerSessionId: string): Promise<
     return "alreadyEnded";
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The status alone is thrown next when the body can't be read.
   const body = await response.text().catch(() => "");
   throw new Error(`The provider didn't hang up the Live session (${response.status}): ${body}`);
 }

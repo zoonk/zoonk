@@ -872,7 +872,7 @@ struct MaterialBoxNotes: View {
         }
 
         if let unread = MaterialUnread.message(composer.items.compactMap(\.source)) {
-          FailureLine(message: unread)
+          FailureLine(message: unread, reports: nil)
         }
       }
       .announcesStatus(composer.fullLine.map { String(localized: $0) })
@@ -1114,13 +1114,14 @@ extension [BoxMaterial] {
 /// its day while the screen is open; anything else is one line.
 enum MaterialFailure: Equatable {
   case notice(HelpLimit)
-  case line(LocalizedStringResource)
+  /// `isFailure`: failed on our side, rather than a limit or the material the line explains.
+  case line(LocalizedStringResource, isFailure: Bool)
 
   init(_ error: Error, line: (Error) -> LocalizedStringResource) {
     if case .limit(let limit) = error as? OnboardingError, limit.help.isMonthly {
       self = .notice(limit.help)
     } else {
-      self = .line(line(error))
+      self = .line(line(error), isFailure: (error as? OnboardingError)?.isAnswer != true)
     }
   }
 }
@@ -1133,8 +1134,8 @@ struct MaterialFailureView: View {
     switch failure {
     case .notice(let limit):
       LimitNotice(limit: limit, kind: kind, mark: kind == .uploads ? "paperclip" : "lock")
-    case .line(let message):
-      FailureLine(message: message)
+    case .line(let message, let isFailure):
+      FailureLine(message: message, reports: isFailure ? .line : nil)
     }
   }
 }

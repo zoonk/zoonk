@@ -167,7 +167,8 @@ struct ConversationResultView: View {
   /// A new card being written keeps "Try again" busy, and says it opens by itself.
   private var barNote: BarNote? {
     if let startFailure {
-      BarNote(startFailureMessage(startFailure))
+      BarNote(
+        startFailureMessage(startFailure), reports: startFailure == .failed ? .line : nil)
     } else if isWritingAgain {
       BarNote(writingAgain, tone: .status)
     } else {

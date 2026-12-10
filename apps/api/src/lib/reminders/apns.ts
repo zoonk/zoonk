@@ -4,9 +4,10 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type PushOutcome, classifyApnsAnswer } from "./push-outcome";
 import { type ReminderText } from "./reminder-copy";
+import { reportUndeliveredReminder } from "./report-undelivered";
 
 const PRODUCTION_HOST = "https://api.push.apple.com";
 const SANDBOX_HOST = "https://api.sandbox.push.apple.com";
@@ -58,6 +59,7 @@ type ApnsAnswer = { reason: string | null; retryAfter: string | null; status: nu
 function readReason(body: string): string | null {
   try {
     return getString(JSON.parse(body), "reason");
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A 200 has no body, and a reason Apple didn't send in JSON only means the answer is read by its status.
   } catch {
     return null;
   }
@@ -130,7 +132,7 @@ export async function sendApnsReminder({
 
   if (!config) {
     if (getEnvironment() === "production") {
-      logError("APNs isn't configured, so iPhone study reminders aren't sent.");
+      reportFailure("APNs isn't configured, so iPhone study reminders aren't sent");
     }
 
     return { status: "skipped" };
@@ -160,9 +162,20 @@ export async function sendApnsReminder({
   );
 
   if (error) {
-    logError("APNs study reminder failed", error);
+    reportUndeliveredReminder({ error, failure: "errored", provider: "apns" });
     return { status: "unknown" };
   }
 
-  return classifyApnsAnswer(data);
+  const outcome = classifyApnsAnswer(data);
+
+  if (outcome.status === "unknown") {
+    reportUndeliveredReminder({
+      failure: "refused",
+      provider: "apns",
+      reason: data.reason,
+      status: data.status,
+    });
+  }
+
+  return outcome;
 }

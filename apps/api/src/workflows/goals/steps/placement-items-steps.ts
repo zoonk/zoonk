@@ -19,6 +19,7 @@ import {
 } from "@zoonk/core/lookahead/placement-item-skills";
 import { isGoalInPlacementWeek } from "@zoonk/core/lookahead/placement-week";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
+import { settle } from "../../_shared/workflow-report";
 import { startPictureChecks } from "../../images/start-picture-checks";
 import { type PlacementSkillWrite, toPlacementItemBatches } from "../placement-item-batches";
 
@@ -254,7 +255,8 @@ export async function storePlacementBatchStep({
 
   const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
 
-  const stored = await Promise.allSettled(
+  const stored = await settle(
+    "placementItemStores",
     skills.map((skill, index) =>
       storePlacementItems({
         analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),

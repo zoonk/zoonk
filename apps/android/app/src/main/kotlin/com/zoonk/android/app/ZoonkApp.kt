@@ -60,6 +60,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -89,6 +90,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.shell.GoalSwitcher
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountMenu
@@ -114,6 +116,7 @@ import com.zoonk.android.navigation.gatedEntries
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.navigation.rememberEntries
 import com.zoonk.android.navigation.rememberStoryHost
+import com.zoonk.android.navigation.screen
 import com.zoonk.android.navigation.section
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
@@ -156,6 +159,8 @@ fun ZoonkApp(
         if (current is SessionState.SignedIn && shown.startsAnother(current)) navigator.popToRoots(keeping = AppRoute.Login)
         shown = shown.after(current)
     }
+
+    LaunchedEffect(navigator) { snapshotFlow { navigator.currentRoute.screen }.collect { ShownFailures.screen = it } }
 
     LaunchedEffect(link) {
         if (link != null) {

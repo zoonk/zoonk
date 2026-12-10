@@ -3,7 +3,7 @@ import { RUNS_PER_TEST_CASE } from "@/tasks";
 import { GatewayError } from "@ai-sdk/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall, meterBilledCalls } from "@zoonk/ai/provenance/billed-calls";
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, logWarning, reportFailure } from "@zoonk/utils/logger";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { generationSourceHash } from "./comparisons/generation-source";
 import { hash, hashJson } from "./comparisons/identity";
@@ -181,9 +181,7 @@ function extractSuccessfulOutputs(results: PromiseSettledResult<OutputEntry>[]):
       return [result.value];
     }
 
-    logError(
-      `Error generating output: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`,
-    );
+    reportFailure("Generating an eval output failed", { error: result.reason });
 
     return [];
   });
@@ -342,7 +340,7 @@ export async function generateComparisonRun(args: {
       throw error;
     }
 
-    logError(`Generation failed for ${attempt.testCaseId}: ${attempt.message}`);
+    logWarning(`Generation failed for ${attempt.testCaseId}: ${attempt.message}`);
 
     return {
       costUsd: getFailedRunsCost({

@@ -32,4 +32,4 @@ async function deleteCurrentSessionRoute(request: NextRequest) {
   });
 }
 
-export const DELETE = withApiErrorBoundary(deleteCurrentSessionRoute);
+export const DELETE = withApiErrorBoundary("/v1/sessions/current", deleteCurrentSessionRoute);

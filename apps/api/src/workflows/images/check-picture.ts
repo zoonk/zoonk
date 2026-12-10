@@ -5,6 +5,7 @@ import {
   recordFailedMediaCheckStep,
 } from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   type PictureAnalytics,
   checkPictureStep,
@@ -14,7 +15,14 @@ import {
   replacePictureStep,
 } from "./steps/picture-check-steps";
 
-export type PictureCheckStatus = "missing" | "passed" | "removed" | "replaced" | "skipped";
+/** `failed`: the check gave up and its failure was counted, so the daily sweep retries it or stops. */
+export type PictureCheckStatus =
+  | "failed"
+  | "missing"
+  | "passed"
+  | "removed"
+  | "replaced"
+  | "skipped";
 
 async function redrawPicture({
   analytics,
@@ -48,7 +56,13 @@ async function checkOwedPicture({
   }
 
   const { findings } = check;
-  const redraw = await redrawPicture({ analytics, assetId, findings }).catch(() => null);
+
+  const redraw = await redrawPicture({ analytics, assetId, findings }).catch(
+    async (error: unknown) => {
+      await reportFromWorkflow("Redrawing a rejected picture failed", { error });
+      return null;
+    },
+  );
 
   if (!redraw) {
     await removePictureStep(assetId);
@@ -56,7 +70,12 @@ async function checkOwedPicture({
   }
 
   try {
-    const recheck = await checkPictureStep({ analytics, assetId, redraw }).catch(() => null);
+    const recheck = await checkPictureStep({ analytics, assetId, redraw }).catch(
+      async (error: unknown) => {
+        await reportFromWorkflow("Checking a redrawn picture failed", { error });
+        return null;
+      },
+    );
 
     if (recheck?.status !== "passed") {
       await removePictureStep(assetId);
@@ -91,7 +110,10 @@ export async function checkPicture(input: {
   try {
     return await checkOwedPicture(input);
   } catch (error) {
-    await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId });
-    throw error;
+    if (await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId })) {
+      await reportFromWorkflow("Checking a picture ran out of tries", { error });
+    }
+
+    return "failed";
   }
 }

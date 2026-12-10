@@ -24,4 +24,7 @@ async function getLessonChallengeTeam(
   return NextResponse.json(outcome.team, { headers: { "Cache-Control": "no-store" } });
 }
 
-export const GET = withApiErrorBoundary(getLessonChallengeTeam);
+export const GET = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/challenge-team",
+  getLessonChallengeTeam,
+);

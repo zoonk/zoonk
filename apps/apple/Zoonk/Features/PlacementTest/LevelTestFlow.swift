@@ -632,7 +632,7 @@ struct LevelTestScreen: View {
         // The offer's test-out card and its picked choice come from the plan, so it waits for it.
         case .loaded where !plan.state.hasContent:
           if case .failed(let error) = plan.state {
-            PracticeLoadFailureView(error: error) { Task { await plan.refresh() } }
+            PracticeLoadFailureView(error: error, reports: nil) { Task { await plan.refresh() } }
           } else {
             StepLoading()
           }
@@ -650,7 +650,7 @@ struct LevelTestScreen: View {
           }
           .id(session.authenticatedSession)
         case .failed(let error):
-          PracticeLoadFailureView(error: error) { Task { await standing.refresh() } }
+          PracticeLoadFailureView(error: error, reports: nil) { Task { await standing.refresh() } }
         case .empty:
           NotFoundView()
         case .idle, .loading:

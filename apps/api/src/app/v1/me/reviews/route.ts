@@ -17,4 +17,4 @@ async function getReviewSchedule(request: Request) {
   return NextResponse.json({ dueToday: result.schedule.dueToday });
 }
 
-export const GET = withApiErrorBoundary(getReviewSchedule);
+export const GET = withApiErrorBoundary("/v1/me/reviews", getReviewSchedule);

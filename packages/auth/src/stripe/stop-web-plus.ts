@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";
 import { stripeClient } from "./client";
 import { reportSubscriptionChange } from "./subscription-events";
@@ -82,7 +82,10 @@ async function voidOpenInvoice(subscription: Stripe.Subscription): Promise<void>
   const { error } = await safeAsync(() => stripeClient.invoices.voidInvoice(invoice.id));
 
   if (error) {
-    logError("Voiding an unpaid Plus invoice failed", { error, invoice: invoice.id });
+    reportFailure("Voiding an unpaid Plus invoice failed", {
+      error,
+      tags: { "stripe.invoice": invoice.id },
+    });
   }
 }
 

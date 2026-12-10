@@ -41,4 +41,4 @@ async function createUpload(request: NextRequest) {
   );
 }
 
-export const POST = withApiErrorBoundary(createUpload);
+export const POST = withApiErrorBoundary("/v1/uploads", createUpload);

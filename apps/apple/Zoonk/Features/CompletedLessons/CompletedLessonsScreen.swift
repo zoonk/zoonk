@@ -86,7 +86,7 @@ private struct CompletedLessonsList: View {
       }
       .lonePage()
     case .failed(let error) where chips == nil:
-      PracticeLoadFailureView(error: error) {
+      PracticeLoadFailureView(error: error, reports: nil) {
         Task { await lessons.refresh() }
       }
     case .idle where chips == nil, .loading where chips == nil:
@@ -144,7 +144,7 @@ private struct CompletedLessonsList: View {
         }
       }
     case .failed(let error):
-      PracticeLoadFailureView(error: error) {
+      PracticeLoadFailureView(error: error, reports: nil) {
         Task { await lessons.refresh() }
       }
     default:

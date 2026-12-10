@@ -6,6 +6,7 @@ const LETTERS = /\p{L}{2}/u;
 function decode(segment: string): string {
   try {
     return decodeURIComponent(segment);
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A path that isn't valid percent-encoding is searched as typed.
   } catch {
     return segment;
   }

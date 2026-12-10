@@ -15,4 +15,4 @@ async function openLesson(
   return result.status === "ready" ? NextResponse.json(result.lesson) : accessError(result.status);
 }
 
-export const POST = withApiErrorBoundary(openLesson);
+export const POST = withApiErrorBoundary("/v1/me/mistakes/[mistakeId]/lesson", openLesson);

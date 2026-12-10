@@ -2,7 +2,7 @@ import "server-only";
 import { type Attempt } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { NOTHING_REACHED, type Reached } from "../../sessions/reached";
 import { type MistakePracticeAnswerInput } from "../contract";
 import { settleMistakePractice } from "../finish-mistake-practice";
@@ -123,7 +123,7 @@ export async function countRunSoFar({
   );
 
   if (error) {
-    logError("[answerMistakePractice] Failed to count the run:", error);
+    reportFailure("Mistake practice run not counted", { error });
   }
 
   return data?.status === "ready" ? data.result.reached : NOTHING_REACHED;

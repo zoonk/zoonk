@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { loginRefusal } from "../content-fixes/_utils/response";
 import { runClipAuditLanes } from "./_utils/run-lanes";
 
-export const POST = withApiErrorBoundary(async (request: Request) => {
+export const POST = withApiErrorBoundary("/staff/audit-clips", async (request: Request) => {
   const result = await startClipAudit(() => request.json());
 
   switch (result.status) {

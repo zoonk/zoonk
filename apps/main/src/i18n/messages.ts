@@ -64,6 +64,7 @@ function mergeOnce(key: string, load: () => Promise<Messages>): Promise<Messages
 
   const loading = load();
   merged.set(key, loading);
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Only drops the failed load so the next render tries again; the caller awaits the same promise and gets the failure.
   loading.catch(() => merged.delete(key));
   return loading;
 }

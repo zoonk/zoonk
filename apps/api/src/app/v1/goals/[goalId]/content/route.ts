@@ -17,4 +17,4 @@ async function getContent(_request: Request, context: RouteContext<"/v1/goals/[g
   return NextResponse.json(result.content);
 }
 
-export const GET = withApiErrorBoundary(getContent);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/content", getContent);

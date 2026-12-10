@@ -1,7 +1,7 @@
 import "server-only";
 import { getApiDeploymentHeaders } from "@zoonk/core/security/api-deployment";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { API_URL } from "@zoonk/utils/url";
 import { headers } from "next/headers";
 
@@ -42,13 +42,14 @@ export async function postAsLearner({
       method: "POST",
     });
 
+    // oxlint-disable-next-line zoonk/no-silent-catch -- An answer without a JSON body is read by its status alone.
     const json: unknown = await response.json().catch(() => null);
 
     return response.ok
       ? { json, ok: true, status: response.status }
       : { json, ok: false, status: response.status };
   } catch (error) {
-    logError("[postAsLearner] Failed to reach the API:", error);
+    reportFailure("Main couldn't reach the API for a learner", { error });
     return { json: null, ok: false, status: null };
   }
 }

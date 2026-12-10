@@ -6,6 +6,7 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.api.models.Challenge
 import com.zoonk.api.models.ChallengeGeneration
@@ -68,12 +69,30 @@ class ChallengeStore(
         planItemId: UUID,
         afterWriting: Boolean,
     ): MutationResult<ChallengeStart> =
-        cache.mutate(invalidating = OPENED) { session -> api.start(session, planItemId, StudyBlockStart(afterWriting, timeZone())) }
+        cache.mutate(invalidating = OPENED, explained = { it.isChallengeRefusal(afterWriting) }) { session ->
+            api.start(session, planItemId, StudyBlockStart(afterWriting, timeZone()))
+        }
 
     suspend fun writeQuestions(planItemId: UUID): MutationResult<ChallengeGeneration> =
-        cache.mutate(invalidating = emptySet()) { session -> api.writeQuestions(session, planItemId) }
+        cache.mutate(
+            invalidating = emptySet(),
+            shows = ShownFailure.PreparationNotStarted,
+        ) { session -> api.writeQuestions(session, planItemId) }
 
     private companion object {
         val OPENED = setOf(DataDomain.Goals, DataDomain.UserSession)
     }
 }
+
+/** A challenge whose lessons remain. */
+const val CHALLENGE_LESSONS_REMAIN = "CONFLICT"
+
+/** A kept intro can say Start after another device already finished this block. */
+const val CHALLENGE_FINISHED = "BLOCK_FINISHED"
+
+/** Its questions aren't written yet: a start before writing writes them. */
+const val CHALLENGE_QUESTIONS_NEEDED = "QUESTIONS_NEEDED"
+
+/** What a challenge's start answers on purpose, which its screen acts on rather than fail. */
+fun MutationResult.Failed.isChallengeRefusal(afterWriting: Boolean): Boolean =
+    code == CHALLENGE_LESSONS_REMAIN || code == CHALLENGE_FINISHED || (code == CHALLENGE_QUESTIONS_NEEDED && !afterWriting)

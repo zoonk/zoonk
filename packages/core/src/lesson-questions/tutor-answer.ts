@@ -16,7 +16,7 @@ import {
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { listGoalTutorPages } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { keepAllowedMarkdownLinks } from "@zoonk/utils/markdown-links";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { replaceEmDashes } from "@zoonk/utils/string";
@@ -81,7 +81,7 @@ function startGoalTutorAnswer(
     );
 
     if (error) {
-      logError("[Goal Tutor Plan Change Error]", { questionId: claim.questionId });
+      logWarning("[Goal Tutor Plan Change Error]", { error, questionId: claim.questionId });
       return { reason: "error", status: "notPossible" };
     }
 
@@ -112,7 +112,7 @@ function startGoalTutorAnswer(
     );
 
     if (error) {
-      logError("[Goal Tutor App Tool Error]", { questionId: claim.questionId });
+      logWarning("[Goal Tutor App Tool Error]", { error, questionId: claim.questionId });
       return { reason: "unavailable", status: "unavailable", tool };
     }
 
@@ -129,7 +129,11 @@ function startGoalTutorAnswer(
     );
 
     if (error) {
-      logError("[Goal Tutor Lookup Error]", { questionId: claim.questionId, what: request.what });
+      logWarning("[Goal Tutor Lookup Error]", {
+        error,
+        questionId: claim.questionId,
+        what: request.what,
+      });
     }
 
     return !data || data.status === "unauthorized"
@@ -235,10 +239,24 @@ async function readCompletion({
   };
 }
 
+/** The learner asked again or deleted the question while this answer ran, so it has no place to save. */
+class SupersededAnswerError extends Error {
+  override name = "SupersededAnswerError";
+}
+
 /**
- * Call once the answer's stream has ended. Saves the answer, or marks it failed and throws. The
- * confirmation is saved as the answer only when the model acted without words; it comes back when
- * it was. `planChange` is the learner's open audience switch when it was put under this answer.
+ * True when the learner ended the answer themselves, by leaving (an abort) or asking again, so its
+ * failure is no one's to fix. The SDK's own deadlines abort with a `TimeoutError` instead.
+ */
+export function isEndedByLearner(error: unknown): boolean {
+  return error instanceof Error && ["AbortError", "SupersededAnswerError"].includes(error.name);
+}
+
+/**
+ * Call once the answer's stream has ended. Saves the answer, or marks it failed and throws for the
+ * route to report unless `isEndedByLearner`. The confirmation is saved as the answer only when the
+ * model acted without words; it comes back when it was. `planChange` is the learner's open audience
+ * switch when it was put under this answer.
  */
 export async function finishTutorAnswer({
   confirmation,
@@ -254,7 +272,7 @@ export async function finishTutorAnswer({
     const result = await completeLessonQuestionAnswer({ ...finished.completion, ...target });
 
     if (result.status !== "updated") {
-      throw new Error(`Lesson question answer was not persisted: ${result.status}`);
+      throw new SupersededAnswerError(`Lesson question answer was not persisted: ${result.status}`);
     }
 
     const saved = replaceEmDashes(finished.completion.answer);
@@ -265,12 +283,6 @@ export async function finishTutorAnswer({
       saved: run.reader ? inReadingScript({ ...run.reader, text: saved }) : saved,
     };
   } catch (error) {
-    logError("[Lesson Question Answer Error]", {
-      name: error instanceof Error ? error.name : typeof error,
-      questionId: target.questionId,
-      revision: target.revision,
-    });
-
     await failLessonQuestionAnswer({
       answerShown: run.answer.wroteWords(),
       questionId: target.questionId,
@@ -281,7 +293,7 @@ export async function finishTutorAnswer({
   }
 }
 
-/** Call after `finishTutorAnswer`: the answer is saved by then, so a failure is logged and changes nothing. */
+/** Call after `finishTutorAnswer`: the answer is saved by then, so a failure is a warning and changes nothing. */
 export async function rememberTutorAnswer(target: TutorAnswerTarget): Promise<MemoryChange[]> {
   if (target.shareAnswer) {
     return [];
@@ -292,7 +304,7 @@ export async function rememberTutorAnswer(target: TutorAnswerTarget): Promise<Me
   );
 
   if (error) {
-    logError("[Lesson Question Memory Error]", { questionId: target.questionId });
+    logWarning("[Lesson Question Memory Error]", { error, questionId: target.questionId });
     return [];
   }
 

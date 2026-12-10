@@ -1,6 +1,7 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import { settle } from "../_shared/workflow-report";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
@@ -130,7 +131,8 @@ export async function preparePlacementItems(
     priority.add(first);
   }
 
-  const results = await Promise.allSettled(
+  const results = await settle(
+    "placementBatches",
     batches.map((skills) =>
       preparePlacementBatch({
         analytics,

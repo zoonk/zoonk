@@ -17,4 +17,4 @@ async function getMap(_request: Request, context: RouteContext<"/v1/goals/[goalI
   return NextResponse.json(result.map);
 }
 
-export const GET = withApiErrorBoundary(getMap);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/map", getMap);

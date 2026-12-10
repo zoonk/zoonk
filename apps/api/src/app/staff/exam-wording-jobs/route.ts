@@ -8,7 +8,7 @@ import { NextResponse } from "next/server";
 import { repairScopeRequired } from "../_utils/response";
 import { loginRefusal } from "../content-fixes/_utils/response";
 
-export const POST = withApiErrorBoundary(async () => {
+export const POST = withApiErrorBoundary("/staff/exam-wording-jobs", async () => {
   const result = await getStaffActor(STAFF_REPAIR_SCOPE);
 
   if (result.status === "ready") {

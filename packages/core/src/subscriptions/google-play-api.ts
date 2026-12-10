@@ -18,8 +18,8 @@ const HTTP_GONE = 410;
 /** Statuses for a token Google doesn't know, or no longer reports (expired more than 60 days ago). */
 const INVALID_PURCHASE_STATUSES = new Set([HTTP_BAD_REQUEST, HTTP_NOT_FOUND]);
 
-function toGooglePlayError(error: unknown): never {
-  throw error instanceof GoogleApiError
+function toGooglePlayError(error: unknown): unknown {
+  return error instanceof GoogleApiError
     ? new GooglePlayError(error.reason, { cause: error })
     : error;
 }
@@ -28,12 +28,14 @@ export function getGooglePlayServiceAccount() {
   try {
     return getGoogleServiceAccount();
   } catch (error) {
-    return toGooglePlayError(error);
+    throw toGooglePlayError(error);
   }
 }
 
 function callAndroidPublisher(path: string, body?: unknown) {
-  return callGoogleApi(`${ANDROID_PUBLISHER_URL}/${path}`, body).catch(toGooglePlayError);
+  return callGoogleApi(`${ANDROID_PUBLISHER_URL}/${path}`, body).catch((error: unknown) => {
+    throw toGooglePlayError(error);
+  });
 }
 
 /** 401 and 403 mean the service account lacks Play Console access or its key was revoked. */

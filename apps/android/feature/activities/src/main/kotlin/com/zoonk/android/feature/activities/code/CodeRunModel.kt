@@ -151,5 +151,3 @@ internal fun codeRunModel(key: String): CodeRunModel {
 }
 
 private const val SERVER_ERROR = 500
-
-private const val CODE_TOO_LONG = "CODE_TOO_LONG"

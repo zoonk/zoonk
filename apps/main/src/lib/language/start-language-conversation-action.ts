@@ -39,7 +39,7 @@ export async function startLanguageConversationAction(
   const input = languageConversationStartInputSchema.safeParse(request);
 
   if (!input.success) {
-    logRefusedInput("startLanguageConversationAction", input.error);
+    await logRefusedInput("startLanguageConversationAction", input.error);
     return null;
   }
 

@@ -197,7 +197,7 @@ private struct ExplanationOutline: View {
               "Something went wrong on our side", table: "Explain",
               comment:
                 "The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows."
-            ))
+            ), reports: retryFailed ? .preparationNotStarted : .preparationFailed)
         } else {
           Text(stillWriting)
         }

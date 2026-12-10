@@ -33,4 +33,7 @@ async function answerSuggestedGoal(
   return result.status === "unauthorized" ? errors.unauthorized() : errors.notFound();
 }
 
-export const PATCH = withApiErrorBoundary(answerSuggestedGoal);
+export const PATCH = withApiErrorBoundary(
+  "/v1/me/suggested-goals/[suggestionId]",
+  answerSuggestedGoal,
+);

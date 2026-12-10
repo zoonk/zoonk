@@ -37,5 +37,5 @@ async function joinWaitlist(request: NextRequest) {
   return NextResponse.json({ entry: result.entry });
 }
 
-export const GET = withApiErrorBoundary(listEntries);
-export const POST = withApiErrorBoundary(joinWaitlist);
+export const GET = withApiErrorBoundary("/v1/me/instrument-waitlist", listEntries);
+export const POST = withApiErrorBoundary("/v1/me/instrument-waitlist", joinWaitlist);

@@ -3,6 +3,7 @@ import { createHook } from "workflow";
 import { start } from "workflow/api";
 import { listOwedMediaChecksStep } from "../_shared/media-check-steps";
 import { startOnce } from "../_shared/run-token";
+import { settleEach } from "../_shared/workflow-report";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
@@ -85,10 +86,6 @@ type SweepCounts = {
 export type DailySweepsResult =
   | { runId: string; status: "alreadyRan" }
   | (SweepCounts & { status: "swept" });
-
-function countOf(result: PromiseSettledResult<number>): number {
-  return result.status === "fulfilled" ? result.value : 0;
-}
 
 async function checkFreshness(): Promise<number> {
   const targets = await listDueFreshnessTargetsStep();
@@ -236,89 +233,75 @@ async function startExamNoticeRepairs(): Promise<void> {
   } while (after);
 }
 
+const NOTHING_PURGED = { oauthRecordsPurged: 0, recordsPurged: 0, sessionsPurged: 0 };
+
+/** A branch that failed was reported by `settleEach` and counts as nothing done. */
+function countOf(count: number | undefined): number {
+  return count ?? 0;
+}
+
 async function sweep(): Promise<SweepCounts> {
-  const [
-    checks,
-    guests,
-    facts,
-    runs,
-    items,
-    flagged,
-    retired,
-    verifications,
-    access,
-    followUps,
-    courseReleases,
-    pictures,
-    speechClips,
-    levelTestBanks,
-    levelTestAudio,
-    levelTestAnswers,
-    sentenceOrders,
-    skillLevels,
-    memberChecks,
-    spokenTakesCounted,
-    spokenTakesDeleted,
-    silentAudio,
-    lessonClips,
-  ] = await Promise.allSettled([
-    checkFreshness(),
-    deleteGuests(),
-    purgeMemoryFactsStep(),
-    purgeEvaluationRunsStep(),
-    recalibrateItemDifficultiesStep(),
-    rewriteFlaggedContent(),
-    deleteRetiredStepsStep(),
-    purgeExpiredVerificationsStep(),
-    purgeExpiredAuthRecordsStep(),
-    startOldFollowUps(),
-    // Also catches an update whose start failed.
-    updateCoursesBehind(),
-    checkOwedPictures(),
-    checkOwedSpeechClips(),
-    checkOwedLevelTestBanks(),
-    voiceOwedLevelTestAudio(),
-    checkLevelTestAnswersStep(),
-    writeOwedSentenceOrders(),
-    tagOwedSkillLevels(),
-    checkOwedPlanMembers(),
-    countAbandonedSpokenTakes(),
-    deleteExpiredSpokenTakes(),
-    voiceSilentAudio(),
-    voiceOwedLessonClips(),
-    writeOwedGoalConnections(),
-    startOwedMindMapRedraws(),
-    startExamNoticeRepairs(),
-    startOwedExamWords(),
-    listDueMockGoalsStep().then((goals) => Promise.all(goals.map((goal) => startMockSupply(goal)))),
-  ]);
+  const swept = await settleEach({
+    access: purgeExpiredAuthRecordsStep(),
+    checks: checkFreshness(),
+    courseReleases: updateCoursesBehind(),
+    examNoticeRepairs: startExamNoticeRepairs(),
+    examWords: startOwedExamWords(),
+    facts: purgeMemoryFactsStep(),
+    flagged: rewriteFlaggedContent(),
+    followUps: startOldFollowUps(),
+    goalConnections: writeOwedGoalConnections(),
+    guests: deleteGuests(),
+    items: recalibrateItemDifficultiesStep(),
+    lessonClips: voiceOwedLessonClips(),
+    levelTestAnswers: checkLevelTestAnswersStep(),
+    levelTestAudio: voiceOwedLevelTestAudio(),
+    levelTestBanks: checkOwedLevelTestBanks(),
+    memberChecks: checkOwedPlanMembers(),
+    mindMapRedraws: startOwedMindMapRedraws(),
+    mockSupply: listDueMockGoalsStep().then((goals) =>
+      Promise.all(goals.map((goal) => startMockSupply(goal))),
+    ),
+    pictures: checkOwedPictures(),
+    retired: deleteRetiredStepsStep(),
+    runs: purgeEvaluationRunsStep(),
+    sentenceOrders: writeOwedSentenceOrders(),
+    silentAudio: voiceSilentAudio(),
+    skillLevels: tagOwedSkillLevels(),
+    speechClips: checkOwedSpeechClips(),
+    spokenTakesCounted: countAbandonedSpokenTakes(),
+    spokenTakesDeleted: deleteExpiredSpokenTakes(),
+    verifications: purgeExpiredVerificationsStep(),
+  });
+
+  const access = swept.access ?? NOTHING_PURGED;
 
   return {
-    accessRecordsPurged: access.status === "fulfilled" ? access.value.recordsPurged : 0,
-    courseReleaseUpdates: countOf(courseReleases),
-    evaluationRunsPurged: countOf(runs),
-    flaggedContentStarted: flagged.status === "fulfilled" && flagged.value,
-    followUpsStarted: countOf(followUps),
-    freshnessChecks: countOf(checks),
-    guestsDeleted: countOf(guests),
-    itemsRecalibrated: countOf(items),
-    lessonClips: countOf(lessonClips),
-    levelTestAudio: countOf(levelTestAudio),
-    levelTestBankChecks: countOf(levelTestBanks),
-    levelTestQuestionsRemoved: countOf(levelTestAnswers),
-    memberChecks: countOf(memberChecks),
-    memoryFactsPurged: countOf(facts),
-    oauthRecordsPurged: access.status === "fulfilled" ? access.value.oauthRecordsPurged : 0,
-    pictureChecks: countOf(pictures),
-    retiredStepsDeleted: countOf(retired),
-    sentenceOrders: countOf(sentenceOrders),
-    sessionsPurged: access.status === "fulfilled" ? access.value.sessionsPurged : 0,
-    silentAudio: countOf(silentAudio),
-    skillLevels: countOf(skillLevels),
-    speechClipChecks: countOf(speechClips),
-    spokenTakesCounted: countOf(spokenTakesCounted),
-    spokenTakesDeleted: countOf(spokenTakesDeleted),
-    verificationsPurged: countOf(verifications),
+    accessRecordsPurged: access.recordsPurged,
+    courseReleaseUpdates: countOf(swept.courseReleases),
+    evaluationRunsPurged: countOf(swept.runs),
+    flaggedContentStarted: swept.flagged === true,
+    followUpsStarted: countOf(swept.followUps),
+    freshnessChecks: countOf(swept.checks),
+    guestsDeleted: countOf(swept.guests),
+    itemsRecalibrated: countOf(swept.items),
+    lessonClips: countOf(swept.lessonClips),
+    levelTestAudio: countOf(swept.levelTestAudio),
+    levelTestBankChecks: countOf(swept.levelTestBanks),
+    levelTestQuestionsRemoved: countOf(swept.levelTestAnswers),
+    memberChecks: countOf(swept.memberChecks),
+    memoryFactsPurged: countOf(swept.facts),
+    oauthRecordsPurged: access.oauthRecordsPurged,
+    pictureChecks: countOf(swept.pictures),
+    retiredStepsDeleted: countOf(swept.retired),
+    sentenceOrders: countOf(swept.sentenceOrders),
+    sessionsPurged: access.sessionsPurged,
+    silentAudio: countOf(swept.silentAudio),
+    skillLevels: countOf(swept.skillLevels),
+    speechClipChecks: countOf(swept.speechClips),
+    spokenTakesCounted: countOf(swept.spokenTakesCounted),
+    spokenTakesDeleted: countOf(swept.spokenTakesDeleted),
+    verificationsPurged: countOf(swept.verifications),
   };
 }
 

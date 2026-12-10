@@ -41,4 +41,4 @@ async function startGoalStop(
   }
 }
 
-export const POST = withApiErrorBoundary(startGoalStop);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/stops", startGoalStop);

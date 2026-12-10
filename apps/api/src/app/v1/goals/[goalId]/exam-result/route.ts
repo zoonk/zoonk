@@ -30,4 +30,4 @@ async function putExamResult(
   return NextResponse.json(result.result);
 }
 
-export const PUT = withApiErrorBoundary(putExamResult);
+export const PUT = withApiErrorBoundary("/v1/goals/[goalId]/exam-result", putExamResult);

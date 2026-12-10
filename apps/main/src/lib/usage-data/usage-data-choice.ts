@@ -54,6 +54,7 @@ export function readRequestCountry(): void {
 
   void fetch(COUNTRY_PATH, { cache: "no-store" })
     .then(notifyUsageDataChoice)
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Without a country the choice is asked as for any country, and the next page load asks again.
     .catch(() => null)
     .finally(() => {
       readingCountry = false;

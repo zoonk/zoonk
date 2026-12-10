@@ -1,5 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { type MediaAsset } from "@zoonk/db";
+import { type SafeReturn } from "@zoonk/utils/error";
 import { claimAssist } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
 import { getSession } from "../users/get-session";
@@ -21,11 +23,20 @@ import { getSpeechClipKey } from "./speech-clip-key";
 type RequestSpeechClipResult =
   | { status: "unauthorized" }
   | { status: "invalid" }
-  | { status: "failed" }
+  | { error: Error; status: "failed" }
   | RefusedUsage
   | { clip: SpeechClip; status: "ready" };
 
-/** Requires a signed-in learner or guest. Call only after a learner action: a new clip spends AI help. */
+function toResult(voiced: SafeReturn<MediaAsset>): RequestSpeechClipResult {
+  return voiced.error
+    ? { error: voiced.error, status: "failed" }
+    : { clip: toSpeechClip(voiced.data), status: "ready" };
+}
+
+/**
+ * Requires a signed-in learner or guest. Call only after a learner action: a new clip spends AI help.
+ * A failed clip carries its error, without the learner's words, for the caller to report.
+ */
 export async function requestSpeechClip(input: SpeechClipInput): Promise<RequestSpeechClipResult> {
   const session = await getSession();
 
@@ -52,8 +63,7 @@ export async function requestSpeechClip(input: SpeechClipInput): Promise<Request
   const pending = getPendingSpeechClip(reuseKey);
 
   if (pending) {
-    const prepared = await pending;
-    return prepared ? { clip: toSpeechClip(prepared), status: "ready" } : { status: "failed" };
+    return toResult(await pending);
   }
 
   if (parsed.data.text.length > NEW_SPEECH_CLIP_MAX_CHARACTERS) {
@@ -75,5 +85,5 @@ export async function requestSpeechClip(input: SpeechClipInput): Promise<Request
     waitingLearnerId: session.user.id,
   });
 
-  return created ? { clip: toSpeechClip(created), status: "ready" } : { status: "failed" };
+  return toResult(created);
 }

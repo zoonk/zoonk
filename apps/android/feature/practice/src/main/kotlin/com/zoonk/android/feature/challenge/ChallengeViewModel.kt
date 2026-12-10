@@ -105,12 +105,11 @@ class ChallengeViewModel(
         afterWriting: Boolean,
     ): Outcome =
         when {
-            failed.code in REREAD_CODES -> {
+            failed.code == CHALLENGE_LESSONS_REMAIN -> {
                 Outcome.Reread
             }
 
-            // A kept intro can say Start after another device already finished this block.
-            failed.code == "BLOCK_FINISHED" -> {
+            failed.code == CHALLENGE_FINISHED -> {
                 challenge.state.value.value
                     ?.blockId
                     ?.let(::openBlock)
@@ -125,7 +124,7 @@ class ChallengeViewModel(
                 Outcome.SignUpRequired
             }
 
-            failed.code == "QUESTIONS_NEEDED" && !afterWriting -> {
+            failed.code == CHALLENGE_QUESTIONS_NEEDED && !afterWriting -> {
                 write()
             }
 
@@ -247,8 +246,5 @@ class ChallengeViewModel(
     private companion object {
         const val SLOW_MILLIS = 10_000L
         const val TIMEOUT_MILLIS = 45_000L
-
-        // A challenge whose lessons remain returns a conflict.
-        val REREAD_CODES = setOf("CONFLICT")
     }
 }

@@ -32,4 +32,4 @@ async function repairStart(request: Request) {
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(repairStart);
+export const POST = withApiErrorBoundary("/staff/language-start-repair", repairStart);

@@ -1,6 +1,7 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { settle } from "../_shared/workflow-report";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { listListeningPartsToPrepareStep, preparePartSet } from "./steps/listening-sets-steps";
 import { voiceListeningRecording } from "./voice-listening-recording";
@@ -32,7 +33,8 @@ async function prepareListeningRecordings(
 
   const context = { analytics, wait, workflowRunId };
 
-  const voiced = await Promise.allSettled(
+  const voiced = await settle(
+    "listeningParts",
     unready.parts.map(async (part) => {
       const setId = await preparePartSet({ ...context, exam: unready.exam, part });
       return setId ? voiceListeningRecording({ ...context, setId }) : false;

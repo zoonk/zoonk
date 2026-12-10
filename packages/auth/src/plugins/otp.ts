@@ -1,4 +1,5 @@
 import { sendEmail } from "@zoonk/mailer";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type EmailOTPOptions } from "better-auth/plugins";
 import { after } from "next/server";
 import { EMAIL_MONO_FONT, EMAIL_MUTED_COLOR, EMAIL_TEXT_STYLE } from "../email-style";
@@ -14,5 +15,11 @@ export const sendVerificationOTP: EmailOTPOptions["sendVerificationOTP"] = async
 
   const htmlBody = `<div style="${EMAIL_TEXT_STYLE}"><p style="margin:0 0 6px;color:${EMAIL_MUTED_COLOR}">${t.otpIntro}</p><p style="margin:0 0 20px;font-family:${EMAIL_MONO_FONT};font-size:36px;line-height:1.1;font-weight:600;letter-spacing:0.08em">${otp}</p><p style="margin:0 0 24px">${t.otpExpiry}</p><p style="margin:0;font-size:12px;color:${EMAIL_MUTED_COLOR}">${t.otpDisclaimer}</p></div>`;
 
-  after(() => sendEmail({ htmlBody, subject, to: email }));
+  after(async () => {
+    const { error } = await sendEmail({ htmlBody, subject, to: email });
+
+    if (error) {
+      reportFailure("Sign-in code email failed", { error });
+    }
+  });
 };

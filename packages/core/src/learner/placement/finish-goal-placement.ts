@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { logWarning } from "@zoonk/utils/logger";
 import { testEventContext, testSkipRow, trackTestEvents } from "../../analytics/test-events";
 import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
 import { loadPlacementPlan } from "../_utils/goal-skill-graph";
@@ -46,7 +47,12 @@ async function declinePlacement(goal: Goal) {
     return;
   }
 
-  const { data: topics } = await safeAsync(() => loadCoursePlacementTopics(goal.id));
+  const { data: topics, error } = await safeAsync(() => loadCoursePlacementTopics(goal.id));
+
+  if (error) {
+    logWarning("Reading placement topics for the skipped test's event failed", error);
+  }
+
   const { attempt } = readPlacementAttempt(declined);
 
   const questions =

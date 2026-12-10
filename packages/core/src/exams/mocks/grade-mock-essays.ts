@@ -62,6 +62,7 @@ async function gradeEssays({
 }) {
   const areas = owned.goal && essays.length > 0 ? await loadSkillAreas(owned.goal.id) : null;
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Every grade that finished is saved first; the first rejection is thrown below.
   const grades = await Promise.allSettled(
     essays.map(async (essay) => {
       const common = {

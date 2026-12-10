@@ -43,6 +43,7 @@ export async function readGoalField(input: {
   goalId: string;
   workflowRunId: string;
 }): Promise<string | null> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Field practice is extra, and the next preparation sorts the field again.
   const [resolved] = await Promise.allSettled([resolveGoalFieldStep(input)]);
   return resolved.status === "fulfilled" ? resolved.value : null;
 }

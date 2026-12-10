@@ -20,4 +20,4 @@ async function getChapterProgress(
   return NextResponse.json(progress);
 }
 
-export const GET = withApiErrorBoundary(getChapterProgress);
+export const GET = withApiErrorBoundary("/v1/chapters/[chapterId]/progress", getChapterProgress);

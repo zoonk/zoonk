@@ -1,7 +1,7 @@
-import { type ErrorEvent, httpClientIntegration, init } from "@sentry/nextjs";
-import { getSentryDataCollection } from "@zoonk/utils/sentry";
+import { type ErrorEvent, type EventHint, httpClientIntegration, init } from "@sentry/nextjs";
+import { getSentryPrivacyOptions } from "@zoonk/utils/sentry";
 
-export { captureException, captureMessage, captureRouterTransitionStart } from "@sentry/nextjs";
+export { captureException, captureMessage } from "@sentry/nextjs";
 
 const READ_METHODS = new Set(["GET", "HEAD"]);
 const FIREWALL_DENY_STATUS = 403;
@@ -27,30 +27,37 @@ function isFirewallStoppedWrite(event: ErrorEvent): boolean {
   return !READ_METHODS.has(method) && "x-vercel-mitigated" in headers;
 }
 
-/** Sentry's HTTP client events carry the raw URL, skipping `urlQueryParams` filtering. */
-function withoutQuery(event: ErrorEvent): ErrorEvent {
-  const url = event.request?.url;
-  return url ? { ...event, request: { ...event.request, url: url.split(/[?#]/u)[0] } } : event;
-}
-
 function keepFirewallStoppedWrites(event: ErrorEvent): ErrorEvent | null {
   if (!isHttpClientError(event)) {
     return event;
   }
 
-  return isFirewallStoppedWrite(event) ? withoutQuery(event) : null;
+  return isFirewallStoppedWrite(event) ? event : null;
+}
+
+/**
+ * Nothing reads the browser's traces, and while on, its tracing names every event by the page's
+ * address, codes included, even with no trace sent.
+ */
+function withoutTracing<Item extends { name: string }>(defaults: Item[]): Item[] {
+  return defaults.filter(({ name }) => name !== "BrowserTracing");
 }
 
 export function startSentry() {
+  const privacy = getSentryPrivacyOptions();
+
   init({
-    beforeSend: keepFirewallStoppedWrites,
-    dataCollection: getSentryDataCollection(),
+    ...privacy,
+    beforeSend: (event: ErrorEvent, hint: EventHint) => {
+      const kept = keepFirewallStoppedWrites(event);
+      return kept && privacy.beforeSend(kept, hint);
+    },
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    integrations: [
+    integrations: (defaults) => [
+      ...withoutTracing(defaults),
       httpClientIntegration({
         failedRequestStatusCodes: [FIREWALL_DENY_STATUS, FIREWALL_CHALLENGE_STATUS],
       }),
     ],
-    tracesSampleRate: 0.1,
   });
 }

@@ -27,4 +27,7 @@ async function checkObjectives(
   return NextResponse.json(result.check);
 }
 
-export const POST = withApiErrorBoundary(checkObjectives);
+export const POST = withApiErrorBoundary(
+  "/v1/language-conversations/[conversationId]/objective-checks",
+  checkObjectives,
+);

@@ -1,7 +1,7 @@
 import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing-contract";
@@ -224,17 +224,17 @@ export function toBlockPayload(fields: Partial<BlockPayload>): BlockPayload {
   return { ...EMPTY_BLOCK_PAYLOAD, shufflesOptions: true, ...fields };
 }
 
-/** Logs invalid stored payloads and returns an empty payload rather than interrupting the day. */
+/** Reports invalid stored payloads and returns an empty payload rather than interrupting the day. */
 export function readBlockPayload(
   block: Pick<StudySessionBlock, "payload"> & { id?: string },
 ): BlockPayload {
   const parsed = blockPayloadSchema.safeParse(block.payload);
 
   if (!parsed.success) {
-    logError(
-      `Study block ${block.id ?? "(unstarted)"} has a payload that doesn't match its schema.`,
-      parsed.error,
-    );
+    reportFailure("Study block payload doesn't match its schema", {
+      error: parsed.error,
+      ...(block.id && { tags: { "block.id": block.id } }),
+    });
 
     return EMPTY_BLOCK_PAYLOAD;
   }

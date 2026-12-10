@@ -3110,8 +3110,8 @@ describe(goalContentWorkflow, () => {
       await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
     });
 
-    const errors = vi.spyOn(logger, "logError");
-    onTestFinished(() => errors.mockRestore());
+    const reports = vi.spyOn(logger, "reportFailure");
+    onTestFinished(() => reports.mockRestore());
     vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
 
     try {
@@ -3123,7 +3123,7 @@ describe(goalContentWorkflow, () => {
     }
 
     expect(
-      errors.mock.calls.filter(([message]) => String(message).includes("couldn't be reconciled")),
+      reports.mock.calls.filter(([, report]) => report?.key === "researchReconcile"),
     ).toStrictEqual([]);
 
     const [plan, added, proposals] = await Promise.all([
@@ -3191,19 +3191,22 @@ describe(goalContentWorkflow, () => {
     });
 
     vi.mocked(checkCoverage).mockRejectedValue(new Error("Provider unavailable"));
-    const error = vi.spyOn(logger, "logError");
+    const reports = vi.spyOn(logger, "reportFailure");
 
     try {
       await expect(
         goalContentWorkflow({ goalId: goal.id, researchId: "research-run" }),
       ).resolves.toMatchObject({ status: "built" });
 
-      expect(error).toHaveBeenCalledWith(
-        "[goalContentWorkflow] Research's reading couldn't be reconciled with the plan:",
-        { error: "Provider unavailable", goalId: goal.id, researchId: "research-run" },
+      expect(reports).toHaveBeenCalledWith(
+        "Workflow branch failed",
+        expect.objectContaining({
+          error: expect.objectContaining({ message: "Provider unavailable" }),
+          key: "researchReconcile",
+        }),
       );
     } finally {
-      error.mockRestore();
+      reports.mockRestore();
     }
 
     expect(checkCoverage).toHaveBeenCalledWith(expect.anything());

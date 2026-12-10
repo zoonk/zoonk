@@ -24,4 +24,7 @@ async function updateLibraryLessonClock(
   return NextResponse.json(outcome);
 }
 
-export const POST = withApiErrorBoundary(updateLibraryLessonClock);
+export const POST = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/clock",
+  updateLibraryLessonClock,
+);

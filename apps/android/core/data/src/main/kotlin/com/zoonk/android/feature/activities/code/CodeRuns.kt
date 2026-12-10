@@ -86,7 +86,7 @@ class LiveCodeRuns(
     ): Flow<CodeRunUpdate> =
         channelFlow {
             val result =
-                cache.mutate(invalidating = setOf(DataDomain.Allowance)) { session ->
+                cache.mutate(invalidating = setOf(DataDomain.Allowance), explained = { it.code == CODE_TOO_LONG }) { session ->
                     var finished: ProgramRun? = null
                     admitted(session, requestId, language, code).collect { event ->
                         when (event) {
@@ -205,3 +205,6 @@ internal fun ApiClients.codeRunEvents(
     }
 
 private fun isUuid(text: String) = runCatching { UUID.fromString(text) }.isSuccess
+
+/** A program longer than the largest one that runs, with `details.maxBytes`: the runner says so. */
+const val CODE_TOO_LONG = "CODE_TOO_LONG"

@@ -13,6 +13,7 @@ function getOriginHost(headers: Headers): string | null {
 
   try {
     return new URL(origin).host;
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A malformed Origin is a foreign one, which the route refuses.
   } catch {
     return null;
   }

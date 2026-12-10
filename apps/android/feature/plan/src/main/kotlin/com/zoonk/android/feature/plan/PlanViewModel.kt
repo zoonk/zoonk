@@ -408,7 +408,7 @@ class PlanViewModel(
                 return@launch
             }
             val saved = (result as? MutationResult.Done)?.value
-            val refused = result is MutationResult.Failed && result.code == PLAN_CHANGE_INVALID
+            val refused = result is MutationResult.Failed && result.code == PlanStore.PLAN_CHANGE_INVALID
             // The recommendation was the plan's before this change, even when the plan can't be read again.
             if (saved != null) dropBasesAdvice()
             val shown = if (saved != null) store.awaitWritesShown(goalId) else null
@@ -569,7 +569,6 @@ class PlanViewModel(
     private companion object {
         const val TOO_MANY_REQUESTS = 429
         const val UNPROCESSABLE = 422
-        const val PLAN_CHANGE_INVALID = "PLAN_CHANGE_INVALID"
     }
 }
 

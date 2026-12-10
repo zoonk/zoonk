@@ -75,6 +75,7 @@ async function sumPlayedMs(input: Input): Promise<number | null> {
  */
 export async function readPlayedMs(bytes: Uint8Array): Promise<number | null> {
   using input = new Input({ formats: [WEBM, MP4], source: new BufferSource(bytes) });
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A file no app records doesn't decode; null refuses it as unplayable.
   const { data } = await safeAsync(() => sumPlayedMs(input));
 
   return data;

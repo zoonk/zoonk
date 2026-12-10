@@ -3,6 +3,7 @@ import { readLessonActivitiesProposal } from "@zoonk/core/staff/lesson-activity-
 import { staffResponse } from "../../../../_utils/response";
 
 export const GET = withApiErrorBoundary(
+  "/staff/lesson-activity-jobs/[jobId]/proposals/[page]",
   async (
     _request: Request,
     context: RouteContext<"/staff/lesson-activity-jobs/[jobId]/proposals/[page]">,

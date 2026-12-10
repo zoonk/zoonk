@@ -7,6 +7,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionStore
+import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.toApiError
 import com.zoonk.api.ApiJson
@@ -34,7 +36,7 @@ class AccountStore(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code)
+            accountFailure(e.toApiError(), (e as? ApiException)?.code, (e as? ApiException)?.status)
         }
 
     suspend fun signInWithEmailCode(
@@ -69,7 +71,7 @@ class AccountStore(
         username: String? = null,
     ): AccountFailure? {
         val result =
-            cache.mutate(invalidating = setOf(DataDomain.UserSession)) { session ->
+            cache.mutate(invalidating = setOf(DataDomain.UserSession), explained = { it.code == USERNAME_TAKEN }) { session ->
                 session to
                     api.updateProfile(session, name, username)
             }
@@ -82,7 +84,7 @@ class AccountStore(
 
             is MutationResult.Failed -> {
                 when {
-                    result.code == "CONFLICT" -> AccountFailure.UsernameTaken
+                    result.code == USERNAME_TAKEN -> AccountFailure.UsernameTaken
                     result.error == ApiError.Network -> AccountFailure.Network
                     else -> AccountFailure.Save
                 }
@@ -156,6 +158,7 @@ class AccountStore(
                 }
 
                 else -> {
+                    ShownFailures.report(ShownFailure.ChangeNotSaved, e)
                     AccountDeletion.Failed(AccountFailure.Delete)
                 }
             }
@@ -173,7 +176,7 @@ class AccountStore(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code)
+            accountFailure(e.toApiError(), (e as? ApiException)?.code, (e as? ApiException)?.status, ShownFailure.ChangeNotSaved)
         }
 
     /** After deletion: the session belonged to an account that no longer exists. */
@@ -220,9 +223,12 @@ enum class AccountFailure {
     Delete,
 }
 
+/** The generic failure is reported as [shows], once per failed request, so call it once per answer. */
 fun accountFailure(
     error: ApiError,
     code: String?,
+    status: Int? = null,
+    shows: ShownFailure = ShownFailure.SignInFailed,
 ): AccountFailure =
     when {
         error == ApiError.Network -> AccountFailure.Network
@@ -232,5 +238,7 @@ fun accountFailure(
         code == "EMAIL_SIGN_IN_CODE_INVALID" -> AccountFailure.WrongCode
         code == "EMAIL_SIGN_IN_CODE_EXPIRED" -> AccountFailure.CodeExpired
         code == "EMAIL_SIGN_IN_CODE_LOCKED" -> AccountFailure.CodeLocked
-        else -> AccountFailure.SignIn
+        else -> AccountFailure.SignIn.also { ShownFailures.report(shows, error, status, code) }
     }
+
+private const val USERNAME_TAKEN = "CONFLICT"

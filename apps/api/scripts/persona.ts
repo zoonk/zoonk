@@ -5,7 +5,7 @@ import { SCENARIO_STATES } from "@zoonk/core/seed/seed";
 import { prisma } from "@zoonk/db";
 import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import {
@@ -271,7 +271,7 @@ async function writePersona() {
 try {
   await writePersona();
 } catch (error) {
-  logError(error instanceof Error ? error.message : error);
+  reportFailure("Persona copy failed", { details: error instanceof Error ? error.message : error });
   process.exitCode = 1;
 } finally {
   await prisma.$disconnect();

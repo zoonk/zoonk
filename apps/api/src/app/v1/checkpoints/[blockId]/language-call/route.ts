@@ -24,4 +24,7 @@ async function getLanguageCheckpointCall(
   return NextResponse.json(call);
 }
 
-export const GET = withApiErrorBoundary(getLanguageCheckpointCall);
+export const GET = withApiErrorBoundary(
+  "/v1/checkpoints/[blockId]/language-call",
+  getLanguageCheckpointCall,
+);

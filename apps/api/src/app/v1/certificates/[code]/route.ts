@@ -22,4 +22,4 @@ async function readCertificate(
   });
 }
 
-export const GET = withApiErrorBoundary(readCertificate);
+export const GET = withApiErrorBoundary("/v1/certificates/[code]", readCertificate);

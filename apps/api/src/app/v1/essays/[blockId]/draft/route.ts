@@ -30,4 +30,4 @@ async function putDraft(request: Request, context: { params: Promise<{ blockId: 
   }
 }
 
-export const PUT = withApiErrorBoundary(putDraft);
+export const PUT = withApiErrorBoundary("/v1/essays/[blockId]/draft", putDraft);

@@ -85,6 +85,7 @@ async function buildScopedPlan({
     scope,
   }).catch(async (error: unknown) => {
     // The first lesson's run outlives this one once it has started.
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Only waits for those starts to end: each reports its own failure, and the build's error is rethrown.
     await Promise.allSettled([opening?.started, replacement?.playable]);
     throw error;
   });
@@ -158,14 +159,17 @@ export function buildPlan({
     input.rebuild || input.audience
       ? Promise.resolve(null)
       : decided
-          .then((scope) =>
-            prepareWarmUp({
-              context,
-              goalId: input.goalId,
-              scope: keepMaterialPrivate({ inputs: initial, scope }),
-            }),
-          )
-          .catch(() => null);
+          // oxlint-disable-next-line zoonk/no-silent-catch -- A scope that can't be decided fails the plan build, which reports it.
+          .catch(() => null)
+          .then(
+            (scope) =>
+              scope &&
+              prepareWarmUp({
+                context,
+                goalId: input.goalId,
+                scope: keepMaterialPrivate({ inputs: initial, scope }),
+              }),
+          );
 
   const plan = buildScopedPlan({ context, decided, initial, input });
   return { plan, warmUp };

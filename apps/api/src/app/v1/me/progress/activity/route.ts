@@ -33,4 +33,4 @@ async function getCurrentUserActivityRoute() {
   });
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserActivityRoute);
+export const GET = withApiErrorBoundary("/v1/me/progress/activity", getCurrentUserActivityRoute);

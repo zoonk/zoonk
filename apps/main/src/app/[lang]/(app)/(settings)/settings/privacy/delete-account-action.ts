@@ -3,7 +3,7 @@
 import { getAuthError } from "@zoonk/auth/errors";
 import { deleteShownAccount } from "@zoonk/core/users/delete-current-user";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 
 export type DeleteAccountResult = "deleted" | "failed" | "otherAccount" | "signInAgain";
 
@@ -25,6 +25,6 @@ export async function deleteAccountAction(shownUserId: unknown): Promise<DeleteA
     return "signInAgain";
   }
 
-  logError("[deleteAccountAction] Failed to delete the account:", error);
+  reportFailure("Failed to delete an account", { error, key: "deleteAccountAction" });
   return "failed";
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { addDays } from "../../plans/path/plan-date";
 import { checksProductPage } from "../products/product-pages";
 import { findNewestReleaseSearch, isReleasesPageUnread } from "../products/product-releases";
@@ -45,7 +45,7 @@ async function refreshSafely(sourceId: string) {
   const { data, error } = await safeAsync(() => refreshWebSource(sourceId));
 
   if (error) {
-    logError(`Freshness check for source ${sourceId} failed; retrying at the next check.`, error);
+    logWarning(`Freshness check for source ${sourceId} failed; retrying at the next check.`, error);
   }
 
   return data;

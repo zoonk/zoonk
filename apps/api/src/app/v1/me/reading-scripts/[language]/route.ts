@@ -33,4 +33,4 @@ async function putReadingScript(
   return NextResponse.json(result.readingScript);
 }
 
-export const PUT = withApiErrorBoundary(putReadingScript);
+export const PUT = withApiErrorBoundary("/v1/me/reading-scripts/[language]", putReadingScript);

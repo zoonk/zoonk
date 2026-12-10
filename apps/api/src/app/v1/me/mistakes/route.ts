@@ -31,4 +31,4 @@ async function listMistakes(request: Request) {
   });
 }
 
-export const GET = withApiErrorBoundary(listMistakes);
+export const GET = withApiErrorBoundary("/v1/me/mistakes", listMistakes);

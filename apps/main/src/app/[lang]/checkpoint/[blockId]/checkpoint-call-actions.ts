@@ -24,7 +24,7 @@ export async function startCheckpointCallAction(blockId: string) {
   const input = languageConversationStartInputSchema.safeParse({ blockId, kind: "checkpoint" });
 
   if (!input.success) {
-    logRefusedInput("startCheckpointCallAction", input.error);
+    await logRefusedInput("startCheckpointCallAction", input.error);
     return { status: "failed" } as const;
   }
 
