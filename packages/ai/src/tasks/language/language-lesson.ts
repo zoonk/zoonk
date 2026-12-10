@@ -39,7 +39,7 @@ const fallbackModels = ["google/gemini-3.8-flash"] as const;
  * translations, and nothing compared with another language. A fix, or adding activities to a
  * published lesson, appends its rules to the writer's.
  */
-function getSystemPrompt({
+export function getSystemPrompt({
   addendum,
   learnerLanguage,
   targetLanguage,
@@ -172,9 +172,11 @@ const schema = z.object({
 /* oxlint-enable eslint/sort-keys */
 
 const activitiesSchema = schema.pick({ dialogue: true, patternTable: true });
+export const tipSchema = schema.pick({ tip: true });
 
 export type LanguageLessonContent = z.infer<typeof schema>;
 export type LanguageLessonActivities = z.infer<typeof activitiesSchema>;
+export type LanguageLessonTip = z.infer<typeof tipSchema>;
 
 export type LanguageLessonInputs = {
   learnerLanguage: string;
@@ -225,7 +227,7 @@ ${formatList(params.knownWords)}
   `;
 }
 
-async function runLanguageLessonTask<TOutput>({
+export async function runLanguageLessonTask<TOutput>({
   instructions,
   output,
   params,
@@ -326,7 +328,7 @@ ${formatLessonProblems(params.problems)}
   });
 }
 
-type PublishedLanguageLesson = {
+export type PublishedLanguageLesson = {
   words: { word: string; translation: string }[];
   sentences: { sentence: string; translation: string }[];
   tip: { title: string; text: string };
