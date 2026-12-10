@@ -68,7 +68,7 @@ export function useMaterialAdding({
   setItems: React.Dispatch<React.SetStateAction<StartAttachment[]>>;
 }) {
   const pending = useRef(new Map<string, Promise<StartAttachment | null>>());
-  // Taken out of the box while on their way: how they end is no longer the learner's concern.
+  // Taken out of the box, a chip's own id or the source it became, until that source lands again.
   const removed = useRef(new Set<string>());
   const gone = useRef(false);
   const spend = useSpendAllowance();
@@ -104,6 +104,12 @@ export function useMaterialAdding({
       return null;
     }
 
+    // Taken out while on its way: it neither lands nor replaces another chip of the same source.
+    if (removed.current.has(item.id)) {
+      return null;
+    }
+
+    removed.current.delete(outcome.source.id);
     const title = getAddedTitle({ item, source: outcome.source });
 
     const added = {
