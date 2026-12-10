@@ -1,5 +1,6 @@
 import {
   BUDDY_EXPRESSIONS,
+  BUDDY_GLASSES,
   BUDDY_KINDS,
   CHARACTER_IDLE_RULES,
   CHARACTER_LIGHT_RULES,
@@ -25,7 +26,7 @@ import {
   renderCode,
 } from "../_components/doc";
 import { ActsTable } from "./_components/acts-table";
-import { BuddyStage, GLASSES } from "./_components/buddy-stage";
+import { BuddyStage } from "./_components/buddy-stage";
 import { SPECIMEN_ENERGY, SizeSpecimen } from "./_components/size-specimen";
 import { TricksterStage } from "./_components/trickster-stage";
 
@@ -117,7 +118,7 @@ const MEDAL_SIZES = ["size-4", "size-5", "size-11", "size-24"] as const;
 function GlassesGrid() {
   return (
     <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-      {GLASSES.map((pair) => (
+      {BUDDY_GLASSES.map((pair) => (
         <Cell key={pair.value} label={pair.label}>
           <div className="flex w-full flex-col gap-2">
             <div className="bg-muted flex aspect-square items-center justify-center rounded-xl">

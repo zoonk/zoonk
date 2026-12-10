@@ -8,6 +8,7 @@ function catalog(
   messages: (Partial<Catalog["messages"][number]> & { english: string })[],
 ): ReadCatalog {
   return {
+    encode: () => [],
     locales: ["de", "pt"],
     messages: messages.map((message, index) => ({
       comment: "",
@@ -17,7 +18,6 @@ function catalog(
     })),
     name: packageName,
     packageName,
-    write: async () => {},
   };
 }
 
