@@ -6,7 +6,7 @@ import XCTest
 /// Review renders of written estimates and answers, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test-mac ONLY_TESTING=ZoonkTests/WrittenStandingRenderTests`.
 /// On a simulator (`make test`) with `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the level grade a zero
-/// rule zeroes is also measured into the folder's `measured/`, as `pr:media adopt` takes a render.
+/// rule zeroes is also measured into the folder's `measured/`, as `pnpm verify:alignment` reads a render.
 @MainActor
 final class WrittenStandingRenderTests: XCTestCase {
   private static let states: [(name: String, standing: String, range: String)] = [

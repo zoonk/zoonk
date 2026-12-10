@@ -128,10 +128,10 @@
         "resources",
         {
           "kind": "script",
-          "name": "Stamp Debug Build",
+          "name": "Finish String Extraction Record",
           "run-on-every-build": true,
           "shell": "/bin/sh",
-          "script": "scripts/stamp-debug-build.sh",
+          "script": "scripts/finish-string-extraction.sh",
         },
         {
           "kind": "script",
