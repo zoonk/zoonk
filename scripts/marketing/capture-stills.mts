@@ -132,6 +132,22 @@ async function pressThrough(page: Page) {
   }
 }
 
+/**
+ * Where a screen whose result sits low, such as a finished lesson, starts its still: the top of
+ * the highest thing its `data-still-top` selector names, from the content's top. Null when unmarked.
+ */
+function measureStart(page: Page): Promise<number | null> {
+  return page.evaluate(() => {
+    const root = document.querySelector("[data-slot=demo-content]")?.getBoundingClientRect();
+    const marker = document.querySelector("[data-still-top]");
+    const selector = marker instanceof HTMLElement ? marker.dataset.stillTop : null;
+    const nodes = selector && marker ? [...marker.querySelectorAll(selector)] : [];
+    const tops = nodes.map((node) => node.getBoundingClientRect().top);
+
+    return tops.length > 0 ? Math.min(...tops) - (root?.top ?? 0) : null;
+  });
+}
+
 async function captureOne({
   base,
   browser,
@@ -187,9 +203,6 @@ async function captureOne({
 
     const top = root?.top ?? 0;
     const left = root?.left ?? 0;
-    const topMarker = document.querySelector("[data-still-top]");
-    const topInner = topMarker instanceof HTMLElement ? topMarker.dataset.stillTop : null;
-    const start = (topInner ? topMarker?.querySelector(topInner) : null)?.getBoundingClientRect();
 
     return {
       // A wrapper drawn as `contents` has no box of its own, so the whole content area counts.
@@ -202,26 +215,32 @@ async function captureOne({
             width: detail.width,
           }
         : null,
-      // A screen whose result sits low, such as a finished lesson, starts its still there.
-      start: start ? start.top - top : null,
     };
   });
 
-  const start = measured.start === null ? 0 : Math.max(0, Math.round(measured.start - TOP_PADDING));
+  const marked = await measureStart(page);
+  const start = marked === null ? 0 : Math.max(0, Math.round(marked - TOP_PADDING));
 
   const measuredLines = await measureLines(page);
 
   const lines = measuredLines
     .map((line) => ({ bottom: line.bottom - start, top: line.top - start }))
-    .filter((line) => line.bottom > 0);
+    .filter((line) => line.top >= 0);
+
+  const edge = Math.min(
+    (measured.contentHeight ?? box.height) - start,
+    box.height - start,
+    MAX_HEIGHT - box.y - start,
+    STILL_MAX_HEIGHT,
+  );
+
+  // A still that starts at its result also ends with it, as much room under it as over it.
+  const lastLine = Math.max(
+    ...lines.filter((line) => line.bottom < edge).map((line) => line.bottom),
+  );
 
   const height = clearBelow({
-    edge: Math.min(
-      (measured.contentHeight ?? box.height) - start,
-      box.height - start,
-      MAX_HEIGHT - box.y - start,
-      STILL_MAX_HEIGHT,
-    ),
+    edge: marked === null ? edge : Math.min(edge, Math.ceil(lastLine + TOP_PADDING)),
     lines,
   });
 
