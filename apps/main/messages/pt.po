@@ -6525,6 +6525,22 @@ msgctxt "iES0bT"
 msgid "See prices"
 msgstr "Ver preços"
 
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.d82w2J"
+msgid "Create a free account"
+msgstr "Criar uma conta grátis"
+
+#. After the link “Create a free account”, when a visitor without one asks for more explanations.
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.z5xyH-"
+msgid "to ask more."
+msgstr "para fazer mais perguntas."
+
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.gczcC5"
+msgid "Subscribe"
+msgstr "Assinar"
+
 #. The Ask a question box's button when the learner attached a photo of a page and typed nothing: explain what's on it.
 #: src/components/tools/ask-box.tsx
 msgctxt "askBox.2hwv92"
@@ -6553,17 +6569,6 @@ msgstr "Explicar"
 msgctxt "askBox.n-6wcY"
 msgid "Explain it"
 msgstr "Explicar"
-
-#: src/components/tools/ask-box.tsx
-msgctxt "askBox.d82w2J"
-msgid "Create a free account"
-msgstr "Criar uma conta grátis"
-
-#. After the link “Create a free account”, when a visitor without one asks for more explanations.
-#: src/components/tools/ask-box.tsx
-msgctxt "askBox.z5xyH-"
-msgid "to ask more."
-msgstr "para fazer mais perguntas."
 
 #: src/components/tools/ask-box.tsx
 msgctxt "askBox.FSdXLW"
@@ -6618,6 +6623,11 @@ msgstr "Um mapa mental sobre"
 msgctxt "mindMapMaker.tUT7pH"
 msgid "Make my map"
 msgstr "Criar meu mapa"
+
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.KfxIA7"
+msgid "We couldn't remove this map. Try again."
+msgstr "Não foi possível remover este mapa. Tente de novo."
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.Tmh7Dm"
