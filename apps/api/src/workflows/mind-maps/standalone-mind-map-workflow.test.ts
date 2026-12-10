@@ -180,7 +180,8 @@ describe(mindMapRequestWorkflow, () => {
 
   it("sweeps a fixed outline's owed redraw through the map's own run token", async () => {
     const title = `Rivers ${randomUUID().slice(0, 8)}`;
-    await mindMapRequestWorkflow({ learnerMapId: (await topicRequest(title)).id });
+    const request = await topicRequest(title);
+    await mindMapRequestWorkflow({ learnerMapId: request.id });
     const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
 
     await prisma.mindMap.update({
@@ -197,11 +198,15 @@ describe(mindMapRequestWorkflow, () => {
     );
   });
 
-  it.each([false, true])(
-    "settles a fixed outline's redraw with the outline ready (failure: %s)",
-    async (fails) => {
+  it.each([
+    { checkedAt: expect.any(Date), fails: false },
+    { checkedAt: null, fails: true },
+  ])(
+    "settles a fixed outline's redraw with the outline ready (failure: $fails)",
+    async ({ checkedAt, fails }) => {
       const title = `Oceans ${randomUUID().slice(0, 8)}`;
-      await mindMapRequestWorkflow({ learnerMapId: (await topicRequest(title)).id });
+      const request = await topicRequest(title);
+      await mindMapRequestWorkflow({ learnerMapId: request.id });
       const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
 
       await prisma.mindMap.update({
@@ -224,7 +229,7 @@ describe(mindMapRequestWorkflow, () => {
       await expect(
         prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
       ).resolves.toMatchObject({
-        imageCheckedAt: fails ? null : expect.any(Date),
+        imageCheckedAt: checkedAt,
         redrawAttempts: 1,
         redrawOwedAt: null,
         status: "completed",
