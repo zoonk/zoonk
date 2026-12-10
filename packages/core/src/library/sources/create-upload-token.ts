@@ -6,6 +6,7 @@ import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { claimUsage } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { getSession } from "../../users/get-session";
+import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
 import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
 
 const TOKEN_LIFETIME_MINUTES = 15;
@@ -46,7 +47,10 @@ export function getUploadClaimId(key: string): string {
   return getHashedUuid(key);
 }
 
-/** Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing counts against the upload allowance. */
+/**
+ * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing counts against
+ * the upload allowance. A guest's token takes a smaller file, which Blob enforces.
+ */
 export async function createSourceUploadToken({
   pathname,
 }: {
@@ -70,7 +74,7 @@ export async function createSourceUploadToken({
 
   const token = await issueSignedToken({
     allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
-    maximumSizeInBytes: MAX_SOURCE_UPLOAD_BYTES,
+    maximumSizeInBytes: session.user.isAnonymous ? GUEST_MAX_UPLOAD_BYTES : MAX_SOURCE_UPLOAD_BYTES,
     operations: ["put"],
     pathname,
     validUntil: Date.now() + TOKEN_LIFETIME_MS,

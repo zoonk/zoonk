@@ -8,6 +8,7 @@ import courseItemRules from "./library-identity-course-items.prompt.md";
 import courseRules from "./library-identity-course.prompt.md";
 import basePrompt from "./library-identity-decision.prompt.md";
 import imageRules from "./library-identity-image.prompt.md";
+import mindMapRules from "./library-identity-mind-map.prompt.md";
 import researchSourceRules from "./library-identity-research-source.prompt.md";
 import skillRules from "./library-identity-skill.prompt.md";
 import sourceRules from "./library-identity-source.prompt.md";
@@ -48,6 +49,11 @@ const REUSE_CRITERIA: Readonly<Record<LibraryIdentityKind, { false: string; true
       "It teaches other, broader or narrower skills, a different level or language, or only belongs to courses on another subject.",
     true: "The candidate lesson teaches the requested skills at the requested level for this goal, in a course on the requested course's subject.",
   },
+  mindMap: {
+    false:
+      "It maps a broader, narrower or neighboring topic, another meaning of the words, or another audience, exam or level than the request names.",
+    true: "The candidate maps the requested topic as a whole, for the audience, exam or level the request names, only titled differently.",
+  },
   researchSource: {
     false:
       "It is about a neighboring topic, another country or version, or it is a summary, a seller's page or a forum instead of an official document.",
@@ -69,6 +75,7 @@ const DECISION_PROMPTS: Readonly<Record<LibraryIdentityKind, string>> = {
   course: [basePrompt, courseRules].join("\n"),
   image: [basePrompt, imageRules].join("\n"),
   lesson: [basePrompt, courseItemRules, chapterLessonRules].join("\n"),
+  mindMap: [basePrompt, mindMapRules].join("\n"),
   researchSource: [basePrompt, researchSourceRules].join("\n"),
   skill: [basePrompt, courseItemRules, skillRules].join("\n"),
   source: [basePrompt, sourceRules].join("\n"),

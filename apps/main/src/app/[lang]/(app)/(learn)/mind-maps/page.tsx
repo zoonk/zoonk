@@ -3,7 +3,7 @@ import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getCurrentGoal } from "@/lib/learn/current-goal";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { listGoalMindMaps } from "@zoonk/core/mind-maps/list-goal-mind-maps";
-import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
+import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import {
   MEASURED_CLASS,
   PAGE_COLUMN_CLASS,
@@ -59,7 +59,7 @@ async function MindMapsBody() {
     // A switch of goal on this page starts its lists over: rows kept for one goal never show in another.
     <MindMapsClient
       key={goal.id}
-      listed={hasMindMapsPage(goal.kind)}
+      listed={hasChapterMindMaps(goal.kind)}
       mindMaps={toMindMapsPage(result.mindMaps)}
       tier={allowance?.tier ?? "free"}
     />

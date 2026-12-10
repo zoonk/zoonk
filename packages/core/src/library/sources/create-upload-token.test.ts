@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { createSourceUploadToken, isOwnUploadPathname } from "./create-upload-token";
+import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
 import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-contract";
 
 function uploadPathname(userId: string) {
@@ -166,15 +167,22 @@ describe(createSourceUploadToken, () => {
     ).resolves.toMatchObject({ status: "ready" });
   });
 
-  it("refuses guests, whose plan has no uploads", async () => {
+  it("gives a guest two small uploads, so a blurry photo can be taken again", async () => {
     const guest = await userFixture();
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
     mockGuestSession(guest.id);
 
-    await expect(
-      createSourceUploadToken({ pathname: `sources/${guest.id}/edital.pdf` }),
-    ).resolves.toStrictEqual({
-      limit: { limit: 0, period: "total", resource: "upload", tier: "guest" },
+    const sign = () => createSourceUploadToken({ pathname: uploadPathname(guest.id) });
+
+    await expect(sign()).resolves.toMatchObject({ status: "ready" });
+    await expect(sign()).resolves.toMatchObject({ status: "ready" });
+
+    expect(issueSignedToken).toHaveBeenLastCalledWith(
+      expect.objectContaining({ maximumSizeInBytes: GUEST_MAX_UPLOAD_BYTES }),
+    );
+
+    await expect(sign()).resolves.toStrictEqual({
+      limit: { limit: 2, period: "total", resource: "upload", tier: "guest" },
       status: "limitReached",
     });
   });

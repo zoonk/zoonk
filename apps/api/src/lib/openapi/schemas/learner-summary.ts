@@ -188,7 +188,7 @@ const learnerSummarySchema = z
           .boolean()
           .meta({
             description:
-              "The active goal has a Mind maps page (`GET /goals/{goalId}/mind-maps`): a learn or exam goal, from its first day; never a language's or a quick explanation",
+              "The learner has the Mind maps place: always true, since every learner can make maps of their own (`GET /mind-maps`). A learn or exam goal also has chapter maps there (`GET /goals/{goalId}/mind-maps`)",
           }),
         readyMistakes: z
           .int()

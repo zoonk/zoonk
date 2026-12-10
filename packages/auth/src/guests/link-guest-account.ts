@@ -96,6 +96,7 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
     transaction.chapter.updateMany({ data: ownedByAccount, where: ownedByGuest }),
     transaction.lesson.updateMany({ data: ownedByAccount, where: ownedByGuest }),
     transaction.mediaAsset.updateMany({ data: ownedByAccount, where: ownedByGuest }),
+    transaction.mindMap.updateMany({ data: ownedByAccount, where: ownedByGuest }),
     transaction.source.updateMany({ data: ownedByAccount, where: ownedByGuest }),
     transaction.examBlueprint.updateMany({ data: ownedByAccount, where: ownedByGuest }),
   ]);

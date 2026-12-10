@@ -22,6 +22,10 @@ import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { getChapterMindMapToken, toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
+import {
+  getMindMapRequestToken,
+  mindMapRequestWorkflow,
+} from "../mind-maps/mind-map-request-workflow";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import {
@@ -59,6 +63,14 @@ function startSentenceOrders(lessonId: string) {
     sentenceOrdersWorkflow,
     [{ lessonId, wait: "soon" }],
     getSentenceOrdersToken(lessonId),
+  );
+}
+
+function startMindMapRequest(learnerMapId: string) {
+  return startOnce(
+    mindMapRequestWorkflow,
+    [{ learnerMapId }],
+    getMindMapRequestToken(learnerMapId),
   );
 }
 
@@ -181,6 +193,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
 
       return;
     }
+    case "makeMindMap":
+      return startMindMapRequest(followUp.input.learnerMapId);
     case "askToCancelSecondStorePlus":
     case "checkFactSensitivity":
     case "classifyMistakeCause":

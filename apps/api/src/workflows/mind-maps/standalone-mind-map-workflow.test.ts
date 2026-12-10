@@ -1,0 +1,179 @@
+import { randomUUID } from "node:crypto";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
+import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
+import { readMindMapRequest } from "@zoonk/ai/tasks/mind-maps/mind-map-request";
+import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
+import { uploadImage } from "@zoonk/core/images/upload-image";
+import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getStartMock } from "../_test-utils/start-mock";
+import { TEST_IMAGE, imageProvenance } from "../images/_test-utils/image-results";
+import { mindMapRequestWorkflow } from "./mind-map-request-workflow";
+import { standaloneMindMapWorkflow } from "./standalone-mind-map-workflow";
+
+const structure = {
+  branches: ["Magma", "Eruption", "Lava"].map((title) => ({
+    drawing: "a volcano",
+    explanation: `${title} in one sentence.`,
+    points: [`A point on ${title}`],
+    title,
+  })),
+  centralIdea: "Volcanoes release molten rock.",
+  comparison: null,
+  summary: "Pressure pushes magma up until it erupts.",
+  title: "Volcanoes",
+};
+
+function check(passed: boolean) {
+  return {
+    data: {
+      missing: [],
+      passed,
+      problems: passed ? [] : ["words that aren't in the map's text: 'Magam'"],
+      transcript: [],
+      unknown: [],
+    },
+    provenance: imageProvenance,
+  };
+}
+
+async function topicRequest(title: string) {
+  const user = await userFixture();
+
+  vi.mocked(readMindMapRequest).mockResolvedValue({
+    data: { listable: true, scope: "topic", scopeLine: "For school", searchTerms: [], title },
+    provenance: imageProvenance,
+    systemPrompt: "",
+    userPrompt: "",
+  });
+
+  return prisma.learnerMindMap.create({
+    data: {
+      clientKey: randomUUID(),
+      inputHash: randomUUID(),
+      language: "en",
+      userId: user.id,
+      words: title.toLowerCase(),
+    },
+  });
+}
+
+function drawingStarts() {
+  return getStartMock().mock.calls.filter(([workflow]) => workflow === standaloneMindMapWorkflow);
+}
+
+describe(mindMapRequestWorkflow, () => {
+  beforeEach(() => {
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
+    vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
+
+    vi.mocked(generateMindMapStructure).mockResolvedValue({
+      data: structure,
+      provenance: imageProvenance,
+      systemPrompt: "",
+      userPrompt: "",
+    });
+
+    vi.mocked(generateMindMapImage).mockResolvedValue({
+      data: { image: TEST_IMAGE, mediaType: "image/webp" },
+      prompt: "",
+      provenance: imageProvenance,
+    });
+
+    vi.mocked(checkMindMapImage).mockResolvedValue(check(true));
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
+    );
+
+    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
+      Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("starts one drawing run for two requests of one topic, which finishes the map once its picture passed", async () => {
+    const title = `Volcanoes ${randomUUID().slice(0, 8)}`;
+    const [first, second] = [await topicRequest(title), await topicRequest(title)];
+
+    await Promise.all([
+      mindMapRequestWorkflow({ learnerMapId: first.id }),
+      mindMapRequestWorkflow({ learnerMapId: second.id }),
+    ]);
+
+    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+
+    expect(drawingStarts().map(([, args, options]) => ({ args, options }))).toStrictEqual([
+      {
+        args: [{ analytics: { distinctId: expect.any(String) }, mindMapId: map.id }],
+        options: { hook: { token: `standalone-mind-map:${map.id}` } },
+      },
+    ]);
+
+    await standaloneMindMapWorkflow({ mindMapId: map.id });
+
+    await expect(
+      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+    ).resolves.toMatchObject({
+      imageCheckedAt: expect.any(Date),
+      imageUrl: expect.any(String),
+      status: "completed",
+    });
+
+    await expect(
+      prisma.learnerMindMap.findMany({
+        orderBy: { origin: "asc" },
+        select: { mindMapId: true, origin: true, status: true },
+        where: { id: { in: [first.id, second.id] } },
+      }),
+    ).resolves.toStrictEqual([
+      { mindMapId: map.id, origin: "made", status: "linked" },
+      { mindMapId: map.id, origin: "reused", status: "linked" },
+    ]);
+  });
+
+  it("keeps the outline and drops a picture whose words fail their check twice", async () => {
+    const title = `Glaciers ${randomUUID().slice(0, 8)}`;
+    const request = await topicRequest(title);
+
+    await mindMapRequestWorkflow({ learnerMapId: request.id });
+    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+
+    vi.mocked(checkMindMapImage).mockResolvedValue(check(false));
+    await standaloneMindMapWorkflow({ mindMapId: map.id });
+
+    expect(generateMindMapImage).toHaveBeenCalledTimes(2);
+
+    await expect(
+      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+    ).resolves.toMatchObject({
+      imageCheckedAt: null,
+      imageUrl: null,
+      status: "completed",
+      structure,
+    });
+  });
+
+  it("fails the map and the run when drawing fails, so asking again draws it free", async () => {
+    const title = `Deserts ${randomUUID().slice(0, 8)}`;
+    const request = await topicRequest(title);
+
+    await mindMapRequestWorkflow({ learnerMapId: request.id });
+    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+
+    vi.mocked(generateMindMapImage).mockRejectedValueOnce(new Error("draw failed"));
+
+    await expect(standaloneMindMapWorkflow({ mindMapId: map.id })).rejects.toThrow("draw failed");
+
+    await expect(
+      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+    ).resolves.toMatchObject({ status: "failed" });
+  });
+});

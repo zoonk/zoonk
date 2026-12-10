@@ -9,6 +9,7 @@ import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -104,6 +105,50 @@ describe(explainQuestionWorkflow, () => {
     );
 
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
+  });
+
+  it("explains a photographed page from what it says, privately, and makes nothing public from it", async () => {
+    const page = `Problem 3: a train leaves at 9:40 and arrives at 11:05. ${crypto.randomUUID()}`;
+    const { goal, user } = await explainGoal("Explain this page");
+
+    const source = await sourceFixture({
+      extractedText: page,
+      kind: "upload",
+      ownerId: user.id,
+      visibility: "private",
+    });
+
+    await learnerSourceFixture({ goalId: goal.id, sourceId: source.id, userId: user.id });
+
+    vi.mocked(generateQuickExplanation).mockResolvedValue(
+      taskResult(
+        explanation(`Travel time ${crypto.randomUUID().slice(0, 8)}`),
+        "openai/gpt-6-luna",
+      ),
+    );
+
+    const result = await explainQuestionWorkflow({ goalId: goal.id });
+
+    expect(result.status).toBe("ready");
+    expect(classifyQuestionGenerality).not.toHaveBeenCalled();
+    expect(generateSearchTerms).not.toHaveBeenCalled();
+
+    expect(generateQuickExplanation).toHaveBeenCalledWith(
+      expect.objectContaining({ material: expect.stringContaining(page) }),
+    );
+
+    const [lesson, stored] = await Promise.all([
+      prisma.lesson.findUniqueOrThrow({
+        include: { skills: { include: { skill: true } } },
+        where: { id: result.lessonId ?? "" },
+      }),
+      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+    ]);
+
+    expect(lesson).toMatchObject({ ownerId: user.id, visibility: "private" });
+    expect(lesson.skills[0]?.skill).toMatchObject({ ownerId: user.id, visibility: "private" });
+    expect(stored.primaryCourseId).toBeNull();
+    expect(start).not.toHaveBeenCalledWith(courseOutlineWorkflow, expect.anything());
   });
 
   it("answers a general question as a shared explanation and outlines its Overview course", async () => {

@@ -27,6 +27,45 @@ async function createLearnersWithPlans() {
   return { accountId, goalIds: goals.map((goal) => goal.id), guestId };
 }
 
+function createMindMap({
+  ownerId,
+  visibility,
+}: {
+  ownerId: string | null;
+  visibility: "private" | "public";
+}) {
+  return prisma.mindMap.create({
+    data: {
+      identityKey: randomUUID(),
+      language: "en",
+      normalizedTitle: "cells",
+      ownerId,
+      scope: "",
+      title: "Cells",
+      visibility,
+    },
+  });
+}
+
+function mapRequest({
+  clientKey,
+  mindMapId,
+  userId,
+}: {
+  clientKey: string;
+  mindMapId: string;
+  userId: string;
+}) {
+  return {
+    clientKey,
+    inputHash: clientKey,
+    language: "en",
+    mindMapId,
+    status: "linked" as const,
+    userId,
+  };
+}
+
 describe(linkGuestAccount, () => {
   it("transfers a guest's writing admission without changing its date or prompt exposure", async () => {
     const [accountId, guestId] = await Promise.all([
@@ -146,6 +185,45 @@ describe(linkGuestAccount, () => {
         where: { userId: { in: [accountId, guestId] } },
       }),
     ).resolves.toStrictEqual([accountVisit, { ...guestVisit, userId: accountId }]);
+  });
+
+  it("moves a guest's mind maps and map requests, keeping the account's save of the same map", async () => {
+    const [accountId, guestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+    ]);
+
+    const [privateMap, publicMap] = await Promise.all([
+      createMindMap({ ownerId: guestId, visibility: "private" }),
+      createMindMap({ ownerId: null, visibility: "public" }),
+    ]);
+
+    const saved = `saved:${publicMap.id}`;
+
+    await prisma.learnerMindMap.createMany({
+      data: [
+        mapRequest({ clientKey: "guest-request", mindMapId: privateMap.id, userId: guestId }),
+        mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: guestId }),
+        mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: accountId }),
+      ],
+    });
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    await expect(
+      prisma.mindMap.findUniqueOrThrow({ where: { id: privateMap.id } }),
+    ).resolves.toMatchObject({ ownerId: accountId });
+
+    const rows = await prisma.learnerMindMap.findMany({
+      orderBy: { clientKey: "asc" },
+      select: { clientKey: true, mindMapId: true, userId: true },
+      where: { userId: { in: [accountId, guestId] } },
+    });
+
+    expect(rows).toStrictEqual([
+      { clientKey: "guest-request", mindMapId: privateMap.id, userId: accountId },
+      { clientKey: saved, mindMapId: publicMap.id, userId: accountId },
+    ]);
   });
 
   it("marks the account before it takes any lock of its own rows", async () => {
