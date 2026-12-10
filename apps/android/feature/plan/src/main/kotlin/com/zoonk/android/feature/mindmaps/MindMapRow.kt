@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.mindmaps
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -484,6 +485,18 @@ internal fun MapMark(
             }
         }
     }
+}
+
+/** A map's square while it has no picture, filled and quiet, holding only what [content] puts in it. */
+@Composable
+internal fun FilledMapMark(content: @Composable () -> Unit = {}) {
+    Box(
+        Modifier
+            .size(MARK_SIZE)
+            .clip(RoundedCornerShape(MARK_CORNER))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        contentAlignment = Alignment.Center,
+    ) { content() }
 }
 
 /** The list's small mark: the map's glyph, or a spinner while the map is on its way. */

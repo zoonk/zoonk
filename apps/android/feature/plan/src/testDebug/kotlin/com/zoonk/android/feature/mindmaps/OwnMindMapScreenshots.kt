@@ -25,6 +25,8 @@ import coil3.asImage
 import coil3.decode.DataSource
 import coil3.intercept.Interceptor
 import coil3.request.SuccessResult
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
@@ -32,9 +34,6 @@ import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.ui.components.Limit
-import com.zoonk.android.ui.components.LimitPeriod
-import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.unfoldBook
@@ -52,6 +51,8 @@ import com.zoonk.api.models.SharedMindMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -143,11 +144,35 @@ class OwnMindMapScreenshots {
         )
     }
 
+    /** A guest's box holding their words and pasted text past what a guest can add, refused whole by the API. */
+    private val guestMaker by lazy {
+        val session = FakeSession(SESSION)
+        val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+        val api =
+            FakeOnboardingApi().apply {
+                attachFailure = ApiException(ApiError.Unavailable, "SIGN_UP_REQUIRED", 403, buildJsonObject { put("bound", "characters") })
+            }
+        MindMapMakerViewModel(
+            OwnMindMapStore(NoOwnMindMapApi, cache),
+            OnboardingStore(api, cache, session) { SignInResult.SignedIn },
+            SavedStateHandle(),
+        ).apply {
+            words.edit { replace(0, length, "the water cycle") }
+            attachText("Evaporation, condensation and precipitation…", "en")
+        }
+    }
+
     private fun screens(): List<Pair<String, @Composable () -> Unit>> {
         val box: @Composable (Modifier) -> Unit = { MindMapMaker(maker, NoSources.sources, {}, it) }
-        val yours = YoursTab(listOf(READY_PUBLIC, READY_PRIVATE, DRAWING_LISTED), open = {}, maker = box)
+        val yours = YoursTab(listOf(READY_PUBLIC, READY_PRIVATE, DRAWING_LISTED, DRAWING_PRIVATE), open = {}, maker = box)
         return listOf<Pair<String, @Composable () -> Unit>>(
             "yours-empty" to { OwnMindMapsPage(YoursTab(emptyList(), open = {}, maker = box), back = {}) },
+            "yours-empty-guest-over-bound" to {
+                OwnMindMapsPage(
+                    YoursTab(emptyList(), open = {}, maker = { MindMapMaker(guestMaker, NoSources.sources, {}, it, guest = true) }),
+                    back = {},
+                )
+            },
             "yours" to { OwnMindMapsPage(yours, back = {}) },
             "mind-maps-with-yours" to {
                 MindMapsPage(goalMindMaps(), MindMapsState(mapCaps = MapCaps(3, 30)), MindMapsActions({}, {}, {}, {}), yours = yours)
@@ -159,7 +184,7 @@ class OwnMindMapScreenshots {
             "own-ready-guest" to { Own(READY_PRIVATE, OwnMapState(isGuest = true)) },
             "own-ready-no-picture" to { Own(own(OwnMindMap.Status.READY, outline = true)) },
             "own-not-drawn-guest" to { Own(NOT_DRAWN, OwnMapState(isGuest = true)) },
-            "own-not-drawn-free" to { Own(NOT_DRAWN, OwnMapState(cap = Limit.Reached(LimitTier.Free, LimitPeriod.Day))) },
+            "own-not-drawn-free" to { Own(NOT_DRAWN) },
             "own-refused" to { Own(own(OwnMindMap.Status.REFUSED, title = null, words = "my neighbor's address")) },
             "own-failed" to { Own(own(OwnMindMap.Status.FAILED, title = null)) },
         )
@@ -243,6 +268,14 @@ class OwnMindMapScreenshots {
                 id = 2,
             )
         val DRAWING_LISTED = own(OwnMindMap.Status.DRAWING, title = "The French Revolution", outline = true, id = 3)
+        val DRAWING_PRIVATE =
+            own(
+                OwnMindMap.Status.READING,
+                title = null,
+                words = "Notes from Tuesday's lecture",
+                visibility = OwnMindMap.Visibility.PRIVATE,
+                id = 4,
+            )
         val NOT_DRAWN =
             own(
                 OwnMindMap.Status.NOT_DRAWN,

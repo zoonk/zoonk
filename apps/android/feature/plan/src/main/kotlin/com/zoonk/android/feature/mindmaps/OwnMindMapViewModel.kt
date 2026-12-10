@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import java.io.OutputStream
 import java.util.UUID
 
-/** What the learner did to their map that the screen follows: its link to share, a write that didn't, the map gone. */
+/** What the learner did to their map that the screen follows: its link to share, the link stopped, a write that didn't, the map gone. */
 sealed interface OwnMapOutcome {
     /** The address to hand on: a public map's page, or a private map's link. */
     data class Shared(
@@ -23,10 +23,17 @@ sealed interface OwnMapOutcome {
         val slug: String?,
     ) : OwnMapOutcome
 
+    data object StoppedSharing : OwnMapOutcome
+
     data object Deleted : OwnMapOutcome
 
-    data object Failed : OwnMapOutcome
+    /** The [write] that didn't go through, so the screen says which. */
+    data class Failed(
+        val write: OwnMapWrite,
+    ) : OwnMapOutcome
 }
+
+enum class OwnMapWrite { Share, StopSharing, Delete }
 
 /**
  * One of the learner's maps, for the session that opened it: sharing it, stopping sharing, deleting it and saving its
@@ -95,7 +102,7 @@ class OwnMindMapViewModel(
                 }
 
                 is MutationResult.Failed -> {
-                    outcome.send(started, OwnMapOutcome.Failed)
+                    outcome.send(started, OwnMapOutcome.Failed(OwnMapWrite.Share))
                 }
 
                 MutationResult.Obsolete -> {}
@@ -117,10 +124,11 @@ class OwnMindMapViewModel(
             when (store.stopSharing(id)) {
                 is MutationResult.Done -> {
                     isSharing = false
+                    outcome.send(started, OwnMapOutcome.StoppedSharing)
                 }
 
                 is MutationResult.Failed -> {
-                    outcome.send(started, OwnMapOutcome.Failed)
+                    outcome.send(started, OwnMapOutcome.Failed(OwnMapWrite.StopSharing))
                 }
 
                 MutationResult.Obsolete -> {}
@@ -140,7 +148,7 @@ class OwnMindMapViewModel(
                 }
 
                 is MutationResult.Failed -> {
-                    outcome.send(started, OwnMapOutcome.Failed)
+                    outcome.send(started, OwnMapOutcome.Failed(OwnMapWrite.Delete))
                 }
 
                 MutationResult.Obsolete -> {}

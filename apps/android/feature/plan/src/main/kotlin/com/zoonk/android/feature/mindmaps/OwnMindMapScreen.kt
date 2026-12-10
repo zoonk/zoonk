@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -20,7 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -38,18 +42,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -61,6 +72,9 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
+import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
+import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
@@ -72,16 +86,13 @@ import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DropdownMenu
-import com.zoonk.android.ui.components.Limit
-import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LimitTier
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
@@ -89,11 +100,13 @@ import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.NearMindMap
 import com.zoonk.api.models.OwnMindMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Locale
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
@@ -124,22 +137,36 @@ fun OwnMindMapScreen(
             OwnMindMapViewModel(app.ownMindMaps, app.mindMaps, host.session, id, { app.sessions.current }, files::openOutputStream)
         }
     val maker = rememberMindMapMaker(app)
+    val sender = viewModel(key = "own-mind-map-goal-$id") { GoalSenderViewModel(app.onboarding, app.analytics) }
+    val goalWords = rememberTextFieldState()
     val context = LocalContext.current
     val language = currentLocale().language
+    val guest = host.tier() == LimitTier.Guest
 
     VisitOf(vm.visit)
+    SentGoalOpens(sender, goalWords, navigator)
     ActOn(vm.outcome) { outcome ->
         when (outcome) {
             is OwnMapOutcome.Shared -> {
                 outcome.slug?.let { context.shareLink(AppLink.webUrl("/map/$it", language)) }
             }
 
+            OwnMapOutcome.StoppedSharing -> {
+                app.snackbars.show(R.string.mindmaps_link_stopped)
+            }
+
             OwnMapOutcome.Deleted -> {
                 close()
             }
 
-            OwnMapOutcome.Failed -> {
-                app.snackbars.show(R.string.mindmaps_write_failed)
+            is OwnMapOutcome.Failed -> {
+                app.snackbars.show(
+                    when (outcome.write) {
+                        OwnMapWrite.Share -> R.string.mindmaps_share_failed
+                        OwnMapWrite.StopSharing -> R.string.mindmaps_stop_sharing_failed
+                        OwnMapWrite.Delete -> R.string.mindmaps_delete_failed
+                    },
+                )
             }
         }
     }
@@ -152,7 +179,7 @@ fun OwnMindMapScreen(
             CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
                 OwnMindMapPage(
                     map = map,
-                    state = OwnMapState(isGuest = host.tier() == LimitTier.Guest, cap = host.cap(), busy = vm.busy, sharing = vm.isSharing),
+                    state = OwnMapState(isGuest = guest, busy = vm.busy, sharing = vm.isSharing),
                     actions =
                         OwnMapActions(
                             close = close,
@@ -170,8 +197,11 @@ fun OwnMindMapScreen(
                                 }
                             },
                         ),
-                    maker = { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier) },
+                    maker = { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest = guest) },
                     prefill = maker::prefill,
+                    understand = { title ->
+                        UnderstandBox(title, goalWords, sender, navigator)
+                    },
                 )
             }
         }
@@ -212,10 +242,46 @@ private fun FollowWhileDrawn(
     }
 }
 
+/**
+ * The goal box under a finished map, its words already "understand" the map's title: sending it starts a plan on the
+ * map's topic, as Start would.
+ */
+@Composable
+private fun UnderstandBox(
+    title: String,
+    words: TextFieldState,
+    sender: GoalSenderViewModel,
+    navigator: AppNavigator,
+) {
+    val locale = currentLocale()
+    val understand = stringResource(R.string.mindmaps_understand_title, inSentence(title, locale))
+    LaunchedEffect(understand) { if (words.text.isEmpty()) words.edit { replace(0, length, understand) } }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        GoalBox(state = words, onSubmit = { sender.send(it, locale.language) }, isSubmitting = sender.isSending, placeholder = title)
+        GoalErrorAlert(
+            sender.error,
+            onCreateAccount = { navigator.open(AppRoute.Login) },
+            onOpenPlan = { navigator.open(AppRoute.Plan()) },
+            onSubscribe = { navigator.open(AppRoute.Subscription) },
+        )
+    }
+}
+
+/**
+ * A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a name like "DNA", or in
+ * German, which capitalizes every noun.
+ */
+internal fun inSentence(
+    title: String,
+    locale: Locale,
+): String {
+    val words = title.trimEnd('.', '?', '!')
+    val lower = locale.language != "de" && words.length > 1 && words[0].isUpperCase() && words[1].isLowerCase()
+    return if (lower) words.substring(0, 1).lowercase(locale) + words.substring(1) else words
+}
+
 internal data class OwnMapState(
     val isGuest: Boolean = false,
-    /** What stops a new map now, for a learner whose maps are used up. */
-    val cap: Limit? = null,
     val busy: Boolean = false,
     val sharing: Boolean = false,
 )
@@ -239,12 +305,13 @@ internal fun OwnMindMapPage(
     actions: OwnMapActions,
     maker: @Composable (Modifier) -> Unit,
     prefill: (String) -> Unit = {},
+    understand: @Composable (title: String) -> Unit = {},
 ) {
     var zoomed by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     val outline = map.outline
     val image = map.image
-    val title = map.title ?: map.words ?: stringResource(R.string.mindmaps_your_map)
+    val title = ownMapTitle(map)
     val save = image?.let { rememberSavePicture(actions.savePicture, it, title) }
 
     if (zoomed && outline != null) {
@@ -254,11 +321,12 @@ internal fun OwnMindMapPage(
     }
 
     val made = map.status == OwnMindMap.Status.READY || map.onItsWay
+    val listed = map.status != OwnMindMap.Status.REFUSED && map.status != OwnMindMap.Status.NOT_DRAWN
     TaskScaffold(
         onClose = actions.close,
-        // A request that made no map shows the learner's words in the page, not over it.
-        title = { if (made) LessonTitle(title) },
-        actions = { if (made && !map.onItsWay) MapMenu(map, actions, onDelete = { deleting = true }) },
+        // A request that made no map says why in the page, not over it.
+        title = { if (made) MapTitle(title, isPrivate = map.visibility == OwnMindMap.Visibility.PRIVATE) },
+        actions = { if (listed) MapMenu(map, actions, onDelete = { deleting = true }) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             BeforeFold { beforeFold ->
@@ -268,20 +336,22 @@ internal fun OwnMindMapPage(
                 ) {
                     when (map.status) {
                         OwnMindMap.Status.READING, OwnMindMap.Status.DRAWING, OwnMindMap.Status.READY -> {
-                            MapAndWords(map, state, actions, save, onZoom = { zoomed = true })
+                            MapAndWords(map, title, state, actions, save, onZoom = { zoomed = true })
+                            if (map.status == OwnMindMap.Status.READY) understand(title)
                         }
 
                         OwnMindMap.Status.NOT_DRAWN -> {
-                            NotDrawn(map, state, actions)
+                            LaunchedEffect(map.id) { map.words?.let(prefill) }
+                            NotDrawn(map, state, actions, maker)
                         }
 
                         OwnMindMap.Status.REFUSED -> {
-                            NoMap(map, R.string.mindmaps_refused, maker)
+                            NoMap(R.string.mindmaps_refused_title, R.string.mindmaps_refused_line, maker)
                         }
 
                         OwnMindMap.Status.FAILED, OwnMindMap.Status.UNKNOWN_DEFAULT_OPEN_API -> {
                             LaunchedEffect(map.id) { map.words?.let(prefill) }
-                            NoMap(map, R.string.mindmaps_own_failed, maker)
+                            NoMap(R.string.mindmaps_own_failed_title, R.string.mindmaps_own_failed_line, maker)
                         }
                     }
                 }
@@ -289,60 +359,134 @@ internal fun OwnMindMapPage(
         }
     }
 
-    if (state.sharing) ShareSheet(map, title, actions)
+    if (state.sharing) ShareSheet(map, title, state, actions)
     if (deleting) {
-        DeleteDialog(onConfirm = {
-            deleting = false
-            actions.delete()
-        }, onDismiss = { deleting = false })
+        DeleteDialog(
+            isPrivate = map.visibility == OwnMindMap.Visibility.PRIVATE,
+            onConfirm = {
+                deleting = false
+                actions.delete()
+            },
+            onDismiss = { deleting = false },
+        )
     }
 }
 
-/** The meter while it's on its way, the picture's square, what to do with a finished map, and its words. */
+/** The map's name in the top bar, with the lock of a map only the learner opens. */
+@Composable
+private fun MapTitle(
+    title: String,
+    isPrivate: Boolean,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        LessonTitle(title, Modifier.weight(1f, fill = false))
+        if (isPrivate) PrivateLock(Modifier.size(16.dp))
+    }
+}
+
+/**
+ * The meter while it's on its way, the picture's square, what to do with a finished map, and its words: while it's
+ * made, where its picture failed its check, or when the learner asks for them.
+ */
 @Composable
 private fun MapAndWords(
     map: OwnMindMap,
+    title: String,
     state: OwnMapState,
     actions: OwnMapActions,
     save: (() -> Unit)?,
     onZoom: () -> Unit,
 ) {
+    var asText by rememberSaveable { mutableStateOf(false) }
     val outline = map.outline
     val ready = map.status == OwnMindMap.Status.READY
     if (map.onItsWay) MapMeter(map.stage)
-    if (map.image != null || !ready) PictureSlot(map, onZoom = onZoom.takeIf { ready && outline != null })
+    if (map.image != null || !ready) PictureSlot(map, title, onZoom = onZoom.takeIf { ready && outline != null })
     if (ready) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            save?.let {
-                OutlinedButton(onClick = it, leadingIcon = { ButtonIcon(R.drawable.ic_download) }) {
-                    Text(stringResource(R.string.mindmaps_download))
-                }
-            }
-            OutlinedButton(onClick = actions.share, busy = state.busy, leadingIcon = { ButtonIcon(R.drawable.ic_share) }) {
-                Text(stringResource(R.string.mindmaps_share))
-            }
-        }
-        if (state.isGuest) GuestKeep(actions.navigate)
+        MapActions(
+            save = save,
+            share = actions.share,
+            sharing = state.busy && !state.sharing,
+            asText = asText.takeIf { map.image != null && outline != null },
+            onAsText = { asText = !asText },
+        )
+        if (state.isGuest) AccountLine(stringResource(R.string.mindmaps_to_keep_it), onCreateAccount = { actions.navigate(AppRoute.Login) })
     }
-    if (ready && map.image == null) MindMapLine(stringResource(R.string.mindmaps_as_text_note))
-    outline?.let { MindMapOutlineText(it) }
+    if (outline != null && !(ready && map.image != null && !asText)) {
+        if (ready && map.image == null) MindMapLine(stringResource(R.string.mindmaps_as_text_note))
+        MindMapOutlineText(outline)
+    }
 }
 
-/** Where the map stands: reading the request, writing its words, drawing its picture. */
-internal enum class MapStage { Reading, Writing, Drawing }
+/**
+ * Download, Share and As text: on a phone Download takes the first row and the other two share the second, as web
+ * lays them out; with room they sit in one row.
+ */
+@Composable
+private fun MapActions(
+    save: (() -> Unit)?,
+    share: () -> Unit,
+    sharing: Boolean,
+    asText: Boolean?,
+    onAsText: () -> Unit,
+) {
+    val download: @Composable (Modifier) -> Unit = { modifier ->
+        save?.let {
+            OutlinedButton(onClick = it, modifier = modifier, leadingIcon = { ButtonIcon(R.drawable.ic_download) }) {
+                Text(stringResource(R.string.mindmaps_download_png), maxLines = 1)
+            }
+        }
+    }
+    val rest: @Composable (Modifier) -> Unit = { modifier ->
+        OutlinedButton(onClick = share, modifier = modifier, busy = sharing, leadingIcon = { ButtonIcon(R.drawable.ic_share) }) {
+            Text(stringResource(R.string.mindmaps_share), maxLines = 1)
+        }
+        asText?.let { shown ->
+            OutlinedButton(
+                onClick = onAsText,
+                modifier = modifier.semantics { toggleableState = ToggleableState(shown) },
+                colors =
+                    ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (shown) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                        contentColor = if (shown) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                    ),
+                leadingIcon = { ButtonIcon(R.drawable.ic_notes) },
+            ) { Text(stringResource(R.string.mindmaps_as_text), maxLines = 1) }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= ACTIONS_IN_A_ROW) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                download(Modifier)
+                rest(Modifier)
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                download(Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { rest(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+/** Main's `sm`: from there web keeps the three actions in one row. */
+private val ACTIONS_IN_A_ROW = 480.dp
+
+/** Where the map stands: understanding the request, outlining its ideas, drawing its picture. */
+internal enum class MapStage { Understanding, Outlining, Drawing }
 
 internal val OwnMindMap.stage: MapStage
     get() =
         when {
-            status == OwnMindMap.Status.READING -> MapStage.Reading
-            outline == null -> MapStage.Writing
+            status == OwnMindMap.Status.READING -> MapStage.Understanding
+            outline == null -> MapStage.Outlining
             else -> MapStage.Drawing
         }
 
 /** Three parts, each named, the one under way moving: no time is promised, only where the map is. */
 @Composable
 private fun MapMeter(stage: MapStage) {
-    val labels = listOf(R.string.mindmaps_stage_reading, R.string.mindmaps_stage_writing, R.string.mindmaps_stage_drawing)
+    val labels = listOf(R.string.mindmaps_stage_understanding, R.string.mindmaps_stage_outlining, R.string.mindmaps_stage_drawing)
     val spoken = stringResource(labels[stage.ordinal])
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics {
@@ -390,107 +534,121 @@ private fun MapMeter(stage: MapStage) {
     }
 }
 
-/** The picture's square, held from the first frame; empty and quiet until the picture passed its check. */
+/** The picture's square, held from the first frame; filled and quiet until the picture passed its check. */
 @Composable
 private fun PictureSlot(
     map: OwnMindMap,
+    title: String,
     onZoom: (() -> Unit)?,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.lg)
     val image = map.image
-    val alt = mindMapAlt(map.outline, map.title ?: map.words.orEmpty())
-    val zoomLabel = stringResource(R.string.mindmaps_open_picture)
+    val alt = mindMapAlt(map.outline, title)
+    val zoomLabel = stringResource(R.string.mindmaps_open_named, title)
     Box(
         Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .then(if (image != null) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier)
             .then(if (onZoom != null) Modifier.clickable(onClickLabel = zoomLabel, onClick = onZoom) else Modifier),
-        contentAlignment = Alignment.Center,
     ) {
         if (image != null) {
             MapPicture(image.url, contentDescription = alt, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-        } else {
-            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { MapGlyph() }
         }
     }
 }
 
-/** A guest's map lives only in this app until they make an account, which keeps it. */
-@Composable
-private fun GuestKeep(navigate: (AppRoute) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        MindMapLine(stringResource(R.string.mindmaps_guest_keep))
-        OutlinedButton(onClick = { navigate(AppRoute.Login) }) { Text(stringResource(R.string.mindmaps_create_account)) }
-    }
-}
-
-/** "We haven't drawn this one yet": the words kept, the closest maps first, then what lets the learner make more. */
+/**
+ * "We haven't drawn this one yet": the closest maps first, free to open; then what lets the learner make more; then the
+ * box, holding their words.
+ */
 @Composable
 private fun NotDrawn(
     map: OwnMindMap,
     state: OwnMapState,
     actions: OwnMapActions,
+    maker: @Composable (Modifier) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.mindmaps_not_drawn), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-        map.words?.let { YourWords(it) }
+    StopTitle(R.string.mindmaps_not_drawn)
+    if (map.nearMatches.isNotEmpty()) NearMatches(map.nearMatches) { actions.navigate(AppRoute.PublicMindMap(it)) }
+    if (state.isGuest) {
+        AccountLine(stringResource(R.string.mindmaps_to_make_more), onCreateAccount = { actions.navigate(AppRoute.Login) })
+    } else {
+        LinkThenWords(
+            stringResource(R.string.mindmaps_subscribe),
+            stringResource(R.string.mindmaps_to_make_more_now),
+            onClick = { actions.navigate(AppRoute.Subscription) },
+        )
     }
-    if (map.nearMatches.isNotEmpty()) {
-        Column {
-            SectionHeader(stringResource(R.string.mindmaps_near_matches), Modifier.padding(bottom = 8.dp))
-            Column {
-                map.nearMatches.forEachIndexed { index, near ->
-                    Divided(index > 0) { NearMatchRow(near) { actions.navigate(AppRoute.PublicMindMap(near.slug)) } }
+    maker(Modifier)
+}
+
+/** The closest public maps, two to a row on a phone and three with room, each its picture over its title. */
+@Composable
+private fun NearMatches(
+    maps: List<NearMindMap>,
+    open: (String) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (maxWidth >= ACTIONS_IN_A_ROW) 3 else 2
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            maps.chunked(columns).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { near -> NearMatch(near, Modifier.weight(1f)) { open(near.slug) } }
+                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
         }
     }
-    if (state.isGuest) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            MindMapLine(stringResource(R.string.mindmaps_account_more))
-            Button(onClick = { actions.navigate(AppRoute.Login) }) { Text(stringResource(R.string.mindmaps_create_account)) }
+}
+
+@Composable
+private fun NearMatch(
+    near: NearMindMap,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(ZoonkRadius.lg)
+    Column(
+        modifier.clip(shape).clickable(onClick = onClick, role = Role.Button),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .then(if (near.thumbnailUrl != null) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier),
+        ) {
+            near.thumbnailUrl?.let { MapPicture(it, contentDescription = null, modifier = Modifier.fillMaxSize()) }
         }
-    } else {
-        state.cap?.let { MindMapLimit(it, LimitSubject.MindMaps, actions.navigate) }
+        Text(near.title, style = MaterialTheme.typography.titleSmall)
     }
 }
 
+/** The heading of a request that made no map, which the page starts at since its top bar names nothing. */
 @Composable
-private fun NearMatchRow(
-    near: NearMindMap,
-    onClick: () -> Unit,
-) {
-    ListRow(headline = { Text(near.title) }, onClick = onClick, leading = { MapMark(near.thumbnailUrl, MindMapShown.Ready) })
-}
-
-/** What the learner typed, kept as they wrote it. */
-@Composable
-private fun YourWords(words: String) {
+private fun StopTitle(title: Int) {
     Text(
-        words,
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(ZoonkRadius.lg))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(ZoonkRadius.lg))
-            .padding(16.dp),
-        style = MaterialTheme.typography.bodyLarge,
+        stringResource(title),
+        Modifier.pageTitle().semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.titleLarge,
     )
 }
 
-/** A request that made no map: what the learner asked, why, and the box to ask again. */
+/** A request that made no map: why, in a heading and a line, and the box to ask again. */
 @Composable
 private fun NoMap(
-    map: OwnMindMap,
+    title: Int,
     line: Int,
     maker: @Composable (Modifier) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        map.words?.takeIf { map.status == OwnMindMap.Status.REFUSED }?.let { YourWords(it) }
-        Text(stringResource(line), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyLarge)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StopTitle(title)
+        Text(stringResource(line), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
     maker(Modifier)
 }
@@ -528,11 +686,12 @@ private fun MapMenu(
     }
 }
 
-/** A private map's link: who can open it, the link to copy, and the way to stop it. */
+/** A private map's link: who can open it, the link itself, the way to copy it, and the way to stop it. */
 @Composable
 private fun ShareSheet(
     map: OwnMindMap,
     title: String,
+    state: OwnMapState,
     actions: OwnMapActions,
 ) {
     val clipboard = LocalClipboard.current
@@ -540,11 +699,22 @@ private fun ShareSheet(
     val language = currentLocale().language
     val link = map.shareCode?.let { AppLink.webUrl("/m/$it", language) }
     TitledSheet(title = stringResource(R.string.mindmaps_share_title), onDismiss = actions.closeShare) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            MapMark(map.image?.thumbnailUrl, MindMapShown.Ready)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            map.image?.let { MapMark(it.thumbnailUrl, MindMapShown.Ready) }
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         }
         MindMapLine(stringResource(R.string.mindmaps_share_private))
+        link?.let {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    it,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                )
+            }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = {
@@ -558,22 +728,24 @@ private fun ShareSheet(
                 enabled = link != null,
                 leadingIcon = { ButtonIcon(R.drawable.ic_content_copy) },
             ) { Text(stringResource(R.string.mindmaps_copy_link)) }
-            OutlinedButton(onClick = actions.stopSharing, modifier = Modifier.fillMaxWidth(), busy = false) {
+            OutlinedButton(onClick = actions.stopSharing, modifier = Modifier.fillMaxWidth(), busy = state.busy) {
                 Text(stringResource(R.string.mindmaps_stop_sharing))
             }
         }
     }
 }
 
+/** A private map's link stops working; a public map leaves the list but stays anyone's to find. */
 @Composable
 private fun DeleteDialog(
+    isPrivate: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.mindmaps_delete_title)) },
-        text = { Text(stringResource(R.string.mindmaps_delete_body)) },
+        text = { Text(stringResource(if (isPrivate) R.string.mindmaps_delete_private else R.string.mindmaps_delete_public)) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.mindmaps_delete)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mindmaps_cancel)) } },
     )

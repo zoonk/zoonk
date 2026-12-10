@@ -3,25 +3,27 @@ package com.zoonk.android.feature.mindmaps
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,9 +39,11 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.OwnMindMap
 import com.zoonk.api.models.Source
@@ -65,55 +69,54 @@ internal fun LazyListScope.yoursTab(yours: YoursTab) {
     }
 }
 
-/** A map of the learner's: its thumbnail (with a lock when it's private), its title, and a spinner while it's on its way. */
+/** A map's title wherever it shows: its own, its outline's, the learner's words, or "Your mind map". */
+@Composable
+internal fun ownMapTitle(map: OwnMindMap): String =
+    map.title ?: map.outline?.title ?: map.words ?: stringResource(R.string.mindmaps_your_map)
+
+/** A map of the learner's: its picture or a quiet square, its title with a lock when it's private, and "Being made" while it's on its way. */
 @Composable
 internal fun OwnMindMapRow(
     map: OwnMindMap,
     onClick: () -> Unit,
 ) {
-    val title = map.title ?: map.words ?: stringResource(R.string.mindmaps_your_map)
+    val isPrivate = map.visibility == OwnMindMap.Visibility.PRIVATE
     ListRow(
-        headline = { Text(title) },
+        headline = {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(ownMapTitle(map), Modifier.weight(1f, fill = false))
+                if (isPrivate) PrivateLock(Modifier.size(14.dp))
+            }
+        },
         onClick = onClick,
         leading = { OwnMapMark(map) },
-        supporting =
-            when {
-                map.onItsWay -> {
-                    { Text(stringResource(R.string.mindmaps_being_drawn)) }
-                }
-
-                map.status == OwnMindMap.Status.FAILED -> {
-                    { Text(stringResource(R.string.mindmaps_own_failed_short)) }
-                }
-
-                else -> {
-                    null
-                }
-            },
+        supporting = if (map.onItsWay) ({ Text(stringResource(R.string.mindmaps_own_being_made)) }) else null,
     )
 }
 
-/** The map's mark, and on a private map a lock on its corner: only the learner opens it, unless they share its link. */
+/** The map's picture, or until it has one a filled square, holding a lock on a private map. */
 @Composable
 internal fun OwnMapMark(map: OwnMindMap) {
-    val shown = if (map.onItsWay) MindMapShown.Drawing else MindMapShown.Ready
-    Box {
-        MapMark(map.image?.thumbnailUrl, shown)
-        if (map.visibility == OwnMindMap.Visibility.PRIVATE) {
-            Surface(
-                Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 4.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_lock),
-                    contentDescription = stringResource(R.string.mindmaps_private),
-                    modifier = Modifier.padding(3.dp).size(12.dp),
-                )
-            }
-        }
+    val thumbnail = map.image?.thumbnailUrl
+    if (thumbnail != null) {
+        MapMark(thumbnail, MindMapShown.Ready)
+    } else {
+        FilledMapMark { if (map.visibility == OwnMindMap.Visibility.PRIVATE) PrivateLock(Modifier.size(16.dp), spoken = false) }
     }
+}
+
+/** Only the learner opens a private map, unless they share its link. */
+@Composable
+internal fun PrivateLock(
+    modifier: Modifier = Modifier,
+    spoken: Boolean = true,
+) {
+    Icon(
+        painterResource(R.drawable.ic_lock),
+        contentDescription = if (spoken) stringResource(R.string.mindmaps_private) else null,
+        modifier = modifier,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The maker's view model for a screen that shows its box, for the session that screen shows. */
@@ -135,6 +138,7 @@ internal fun MindMapMaker(
     sources: KeyedResources<String, Source>,
     navigate: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
+    guest: Boolean = false,
     onMade: () -> Unit = {},
 ) {
     val language = currentLocale().language
@@ -150,7 +154,12 @@ internal fun MindMapMaker(
             onSubmit = { maker.make(language) },
             canSubmitEmpty = maker.attached.isNotEmpty(),
             isSubmitting = maker.isAsking || maker.held != null,
-            leading = { MaterialButton(onClick = maker::toggleAttach, enabled = !maker.materialFull) },
+            leading =
+                if (maker.materialFull) {
+                    null
+                } else {
+                    { MaterialButton(onClick = maker::toggleAttach, contentDescription = stringResource(R.string.mindmaps_add_material)) }
+                },
             placeholder = stringResource(R.string.mindmaps_maker_placeholder),
             label = stringResource(R.string.mindmaps_maker_label),
             submitLabel = stringResource(R.string.mindmaps_make),
@@ -162,13 +171,21 @@ internal fun MindMapMaker(
         }
 
         val shown = followedReads(sources, maker.attached)
-        if (shown.isNotEmpty()) AttachedChips(shown, maker.gone, limitReached = null, onRemove = maker::remove)
+        if (shown.isNotEmpty() || maker.overBound.isNotEmpty()) {
+            AttachedChips(shown, maker.gone, limitReached = null, onRemove = maker::remove, overBound = maker.overBound)
+        }
         UnreadableNote(shown, maker.gone)
+        if (maker.overBound.isNotEmpty()) {
+            AccountLine(
+                pluralStringResource(R.plurals.mindmaps_to_add_material, maker.overBound.size),
+                onCreateAccount = { navigate(AppRoute.Login) },
+            )
+        }
         if (maker.isAttachOpen) {
             AttachControls(
                 pending = maker.isAttaching,
                 failure = maker.attachFailure,
-                onFile = { maker.attachFile(it, language) },
+                onFile = { maker.attachFile(it, language, guest) },
                 onText = { maker.attachText(it, language) },
                 onLink = { maker.attachLink(it, language) },
                 onCreateAccount = { navigate(AppRoute.Login) },
@@ -180,7 +197,10 @@ internal fun MindMapMaker(
     }
 }
 
-/** Why the last ask made no map: a limit as the app words it, or a line; material that's gone is marked on its chip. */
+/**
+ * Why the last ask made no map, as web says it: an account for a guest, no more maps for now with the way to more, or a
+ * line to try again; material that's gone is marked on its chip.
+ */
 @Composable
 private fun MakerRefusal(
     refusal: MindMapAsked?,
@@ -188,28 +208,78 @@ private fun MakerRefusal(
 ) {
     when (refusal) {
         is MindMapAsked.Refused -> {
-            if (refusal.bound != null) {
-                MindMapLine(stringResource(R.string.mindmaps_guest_bound), error = true)
+            when (val limit = refusal.limit) {
+                Limit.SignUpRequired -> {
+                    AccountLine(stringResource(R.string.mindmaps_to_make_more), onCreateAccount = { navigate(AppRoute.Login) })
+                }
+
+                is Limit.Reached, is Limit.SlowDown -> {
+                    val subscribe = limit !is Limit.Reached || (limit.tier != LimitTier.Plus && limit.liftedByPlus)
+                    WordsThenLink(
+                        stringResource(R.string.mindmaps_no_more_for_now),
+                        stringResource(R.string.mindmaps_subscribe).takeIf { subscribe },
+                        onClick = { navigate(AppRoute.Subscription) },
+                    )
+                }
             }
-            MindMapLimit(refusal.limit, refusal.subject, navigate)
         }
 
         MindMapAsked.Unreachable -> {
-            MindMapLine(stringResource(R.string.mindmaps_unreachable), error = true)
+            MindMapLine(stringResource(R.string.mindmaps_start_failed), error = true)
         }
 
         is MindMapAsked.MaterialGone, is MindMapAsked.Made, null -> {}
     }
 }
 
-/** What a refusal ran out of, as the limits word it: the reading of typed words is the day's AI help. */
-private val MindMapAsked.Refused.subject: LimitSubject
-    get() =
-        when (resource) {
-            "assist", "aiSpend" -> LimitSubject.Help
-            "upload" -> LimitSubject.Uploads
-            else -> LimitSubject.MindMaps
-        }
+/** "Create a free account" as a link, then [words] after it: "to keep it.", "to make more maps." */
+@Composable
+internal fun AccountLine(
+    words: String,
+    onCreateAccount: () -> Unit,
+) {
+    LinkThenWords(stringResource(R.string.mindmaps_create_account), words, onCreateAccount)
+}
+
+/** A link, then the [words] that finish its sentence, as web writes "Create a free account to keep it.". */
+@Composable
+internal fun LinkThenWords(
+    link: String,
+    words: String,
+    onClick: () -> Unit,
+) {
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(statusLink(link, onClick)) }
+            append(" ")
+            append(words)
+        },
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+/** [words], then a link after them when there's one: "No more new mind maps for now. Subscribe". */
+@Composable
+private fun WordsThenLink(
+    words: String,
+    link: String?,
+    onClick: () -> Unit,
+) {
+    Text(
+        buildAnnotatedString {
+            append(words)
+            if (link != null) {
+                append(" ")
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(statusLink(link, onClick)) }
+            }
+        },
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
 
 @Composable
 internal fun MindMapLine(

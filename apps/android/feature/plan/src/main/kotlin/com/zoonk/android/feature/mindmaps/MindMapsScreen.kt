@@ -112,8 +112,9 @@ fun MindMapsScreen(
     val own by app.ownMindMaps.list.collectShown()
     val maker = rememberMindMapMaker(app)
     var newMap by rememberSaveable { mutableStateOf(false) }
+    val guest = host.tier() == LimitTier.Guest
     val makerBox: @Composable (Modifier) -> Unit = { modifier ->
-        MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, onMade = { newMap = false })
+        MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest = guest, onMade = { newMap = false })
     }
     val yours =
         own.value?.let { listed ->

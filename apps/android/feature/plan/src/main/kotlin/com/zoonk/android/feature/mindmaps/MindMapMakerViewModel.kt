@@ -14,7 +14,9 @@ import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.AttachedSource
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.OverBoundMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
+import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.canAttachMaterial
 import kotlinx.coroutines.launch
@@ -53,6 +55,12 @@ class MindMapMakerViewModel(
     var attached by mutableStateOf(savedAttached)
         private set
 
+    private var savedOverBound by handle.saved(key = "mapOverBound") { emptyList<OverBoundMaterial>() }
+
+    /** A guest's material past their bounds: it stays as a chip that says why, and is never sent. */
+    var overBound by mutableStateOf(savedOverBound)
+        private set
+
     /** Attached material the last ask found gone, marked until it's removed. */
     var gone by mutableStateOf(emptySet<String>())
         private set
@@ -77,7 +85,7 @@ class MindMapMakerViewModel(
 
     val canAttach: Boolean get() = !isAttaching && attachFailure.canAttachMaterial(Instant.now())
 
-    val materialFull: Boolean get() = attached.size >= MAX_MAP_SOURCES
+    val materialFull: Boolean get() = attached.size + overBound.size >= MAX_MAP_SOURCES
 
     /** The words the box starts with, as a map that wasn't made gives them back. */
     fun prefill(text: String) {
@@ -92,24 +100,31 @@ class MindMapMakerViewModel(
     fun remove(id: String) {
         gone -= id
         keepAttached(attached.filterNot { it.id == id })
+        keepOverBound(overBound.filterNot { it.id == id })
     }
 
+    /** [guest] catches a file over a guest's size before it's sent. */
     fun attachFile(
         file: PickedFile,
         language: String,
-    ) = attach { material.attachFile(file, language) }
+        guest: Boolean,
+    ) = attach(file.name) { material.attachFile(file, language, guest = guest) }
 
     fun attachText(
         text: String,
         language: String,
-    ) = attach { material.attachText(text, language) }
+    ) = attach("") { material.attachText(text, language) }
 
     fun attachLink(
         url: String,
         language: String,
-    ) = attach { material.attachLink(url, language) }
+    ) = attach(url) { material.attachLink(url, language) }
 
-    private fun attach(add: suspend () -> WriteOutcome<AttachedSource>) {
+    /** [title] names what was picked, for the chip of material a guest can't add. */
+    private fun attach(
+        title: String,
+        add: suspend () -> WriteOutcome<AttachedSource>,
+    ) {
         if (!canAttach || materialFull) return
         isAttaching = true
         attachFailed.clear()
@@ -128,7 +143,13 @@ class MindMapMakerViewModel(
 
                 else -> {
                     held = null
-                    attachFailed.send(started, outcome)
+                    val bound = ((outcome as? WriteOutcome.Refused)?.refusal as? Refusal.GuestBound)?.bound
+                    if (bound != null) {
+                        isAttachOpen = false
+                        keepOverBound(overBound + OverBoundMaterial("over-bound-${UUID.randomUUID()}", title, bound))
+                    } else {
+                        attachFailed.send(started, outcome)
+                    }
                 }
             }
             isAttaching = false
@@ -154,6 +175,7 @@ class MindMapMakerViewModel(
                 is MindMapAsked.Made -> {
                     words.clearText()
                     keepAttached(emptyList())
+                    keepOverBound(emptyList())
                     isAttachOpen = false
                     made.send(started, MadeMap(asked.map.id))
                 }
@@ -175,6 +197,11 @@ class MindMapMakerViewModel(
     private fun keepAttached(value: List<AttachedSource>) {
         attached = value
         savedAttached = value
+    }
+
+    private fun keepOverBound(value: List<OverBoundMaterial>) {
+        overBound = value
+        savedOverBound = value
     }
 }
 

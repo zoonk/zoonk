@@ -122,14 +122,10 @@ sealed interface MindMapAsked {
         val map: OwnMindMap,
     ) : MindMapAsked
 
-    /**
-     * The words or the material can't go further now: [resource] is what ran out (`assist` for reading the words,
-     * `mindMap`, `upload`), and [bound] the guest's bound a file passed (`pages`, `characters`).
-     */
+    /** The words or the material can't go further now: [resource] is what ran out (`assist` for reading the words, `mindMap`, `upload`). */
     data class Refused(
         val limit: Limit,
         val resource: String? = null,
-        val bound: String? = null,
     ) : MindMapAsked
 
     /** Attached material that's no longer the learner's to map. */
@@ -203,7 +199,7 @@ class OwnMindMapStore(
         }
         val limit = Limit.of(result, clock.instant()) ?: return MindMapAsked.Unreachable
         val resource = ((details?.get("limit") as? JsonObject)?.get("resource") as? JsonPrimitive)?.contentOrNull
-        return MindMapAsked.Refused(limit, resource, (details?.get("bound") as? JsonPrimitive)?.contentOrNull)
+        return MindMapAsked.Refused(limit, resource)
     }
 
     /** Takes the map off the learner's list; a public map stays for everyone else. */
