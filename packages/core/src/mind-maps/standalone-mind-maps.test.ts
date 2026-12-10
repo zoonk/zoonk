@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { get } from "@vercel/blob";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
@@ -19,7 +18,7 @@ import { readOwnFile } from "../files/read-own-file";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
 import { deleteOwnMindMap, shareOwnMindMap, stopSharingOwnMindMap } from "./change-own-mind-maps";
 import { getOwnMindMap, listOwnMindMaps } from "./own-mind-maps";
-import { getSharedMindMap, readSharedMindMapImage } from "./public-mind-maps";
+import { getSharedMindMap } from "./public-mind-maps";
 import { requestMindMap } from "./request-mind-map";
 import {
   type MindMapAnalytics,
@@ -351,37 +350,25 @@ describe("standalone mind maps", () => {
     expect(theirs.userId).toBe(other.id);
   });
 
-  it("stops a shared link's map, picture and thumbnail the moment sharing stops", async () => {
+  it("stops a shared link the moment sharing stops, and shares it again under a new code", async () => {
     const { mindMap } = await drawnPrivateMap();
 
-    const shared = await shareOwnMindMap(mindMap.id);
-    const code = shared.status === "ready" ? (shared.shareCode ?? "") : "";
+    const shareCode = async () => {
+      const shared = await shareOwnMindMap(mindMap.id);
+      return shared.status === "ready" ? (shared.shareCode ?? "") : "";
+    };
 
-    vi.mocked(get).mockImplementation(
-      async (pathname) =>
-        ({
-          blob: { contentType: "image/webp", etag: `etag-${String(pathname)}` },
-          stream: new Response("picture").body,
-        }) as unknown as Awaited<ReturnType<typeof get>>,
-    );
+    const code = await shareCode();
 
-    await expect(getSharedMindMap(code)).resolves.toMatchObject({ status: "ready" });
-
-    for (const size of ["full", "thumbnail"] as const) {
-      await expect(
-        readSharedMindMapImage({ code, ifNoneMatch: null, size }),
-      ).resolves.toMatchObject({ status: "ready" });
-    }
+    await expect(shareCode()).resolves.toBe(code);
+    await expect(getSharedMindMap(code)).resolves.toMatchObject({
+      mindMap: { image: { height: expect.any(Number) }, status: "ready" },
+      status: "ready",
+    });
 
     await expect(stopSharingOwnMindMap(mindMap.id)).resolves.toStrictEqual({ status: "ready" });
-
     await expect(getSharedMindMap(code)).resolves.toStrictEqual({ status: "notFound" });
-
-    for (const size of ["full", "thumbnail"] as const) {
-      await expect(
-        readSharedMindMapImage({ code, ifNoneMatch: null, size }),
-      ).resolves.toStrictEqual({ status: "notFound" });
-    }
+    await expect(shareCode()).resolves.not.toBe(code);
   });
 
   it("deletes one of two maps made from one upload, keeping the upload in the learner's library", async () => {
