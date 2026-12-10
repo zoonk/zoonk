@@ -370,13 +370,17 @@ describe(requestSpeechClip, () => {
 
     vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
       data: null,
-      error: Object.assign(new Error("Bad Request"), { requestBodyValues: { input: text } }),
+      error: Object.assign(new Error(`Bad Request: ${text}`), {
+        name: "AI_APICallError",
+        requestBodyValues: { input: text },
+        statusCode: 400,
+      }),
     });
 
     const result = await requestSpeechClip({ language: "it", text });
     const error = result.status === "failed" ? result.error : null;
 
-    expect(error?.message).toBe("Bad Request");
+    expect(error?.message).toBe("AI_APICallError (status 400)");
     expect(format(error)).not.toContain(text);
   });
 });
