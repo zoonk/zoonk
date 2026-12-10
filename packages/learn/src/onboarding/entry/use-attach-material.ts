@@ -192,8 +192,6 @@ export function useAttachMaterial({
     return item.text ?? item.url ?? null;
   };
 
-  const putBack = (id: string) => setItems((current) => current.filter((item) => item.id !== id));
-
   return {
     addFiles,
     askAccount: () => setAsksAccount(true),
@@ -202,7 +200,6 @@ export function useAttachMaterial({
     left,
     paste,
     prepare: adding.prepare,
-    putBack,
     remove,
     undoPaste,
   };

@@ -21,10 +21,7 @@ export function usePastedText({
 }: {
   attached: readonly StartAttachment[];
   goal: Pick<ReturnType<typeof useGoalFieldAction>, "field" | "fill" | "replace">;
-  material: Pick<
-    ReturnType<typeof useAttachMaterial>,
-    "paste" | "putBack" | "remove" | "undoPaste"
-  >;
+  material: Pick<ReturnType<typeof useAttachMaterial>, "paste" | "remove" | "undoPaste">;
 }) {
   const [open, setOpen] = useState<{ fits: boolean; id: string } | null>(null);
   // The words as a paste became a chip, so undo knows nothing was typed since.
@@ -64,7 +61,7 @@ export function usePastedText({
   const putBack = (item: StartAttachment) => {
     const words = readWords();
     setOpen(null);
-    material.putBack(item.id);
+    material.remove(item.id);
     goal.fill(words.trim() ? `${words.trimEnd()}\n${item.text}` : (item.text ?? ""));
   };
 

@@ -166,7 +166,8 @@ function AttachableGoalEntry({
     const ready = await material.prepare();
     setWaiting(false);
 
-    if (ready && left === leaves.current) {
+    // Everything sent was taken out while it waited, and no words went with it: nothing is left to send.
+    if (ready && (ready.length > 0 || words.trim()) && left === leaves.current) {
       onSubmit({ attached: ready, typed: words });
     }
   };
