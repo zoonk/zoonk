@@ -20,7 +20,7 @@
   "research_unverified_title": "9eee45462c2dc40990f695c7d7cc81f74436232deb5250c65f0f6e142024cdfb",
   "research_upload_label": "fa1fd2a2e1df3397170325b9a9e7c9471d2eaa05a76033184e96d904f148942a",
   "research_upload_open": "92a94c5dc03abd6b3a80dc494a3084aa923032a54422b059a7b740240f317506",
-  "research_upload_placeholder": "556857bfd871cc07488de534b37bbe67f0cec3929c617ecefb4aeef8ba6cdf95",
+  "research_upload_placeholder": "d7dab779378645e11e702705069ed4bf54b4db887b050403a610a2fdc2403fca",
   "research_upload_thanks": "6d11ca2787f8e415d73c2828e4b3e6a10b76d232f5aa01746795a201c20f7bb2"
 }
 -->
@@ -32,7 +32,7 @@
     <string name="research_upload_thanks">Merci. Nous le lisons et ton plan sera mis à jour dans quelques minutes.</string>
     <string name="research_not_now">Pas maintenant</string>
     <!-- In the box under a study request: the words typed or pasted are the material. -->
-    <string name="research_upload_placeholder">Saisis ou colle les sujets, ou joins un fichier</string>
+    <string name="research_upload_placeholder">Colle le texte ou joins un fichier</string>
     <string name="research_class_title">Ajoute tes documents de cours</string>
     <string name="research_class_body">Le contrôle de ton professeur n’est publié nulle part. Importe les diapositives, les notes ou la liste des sujets pour que ton plan suive ton cours.</string>
     <string name="research_class_action">Importer tes documents</string>

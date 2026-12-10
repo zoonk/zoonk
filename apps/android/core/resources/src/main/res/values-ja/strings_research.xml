@@ -20,7 +20,7 @@
   "research_unverified_title": "7f3862f9db800e63dfb27504488900a1c28c8b377873633c62e5ed4ab3f0a6d3",
   "research_upload_label": "0c0e75ed0e1b9238a275522810da540f2192e85b6a6a83a8ba83900d85a6bd66",
   "research_upload_open": "77dbb6f71fa431056fe61753813c3f327a4bc657434281a6b226deef4f340881",
-  "research_upload_placeholder": "8147487badf20ad6c94f75d474198d4d3681ff91f52c70729f4bee3a2ab25303",
+  "research_upload_placeholder": "b870128f3b79edc78c264172739dcb1f656208555c8a0cf01a8870b3d46273e7",
   "research_upload_thanks": "32570f3dcd756f29f0c613fdd79323c80bc5e8655ee92646aec27a7da7c23cf6"
 }
 -->
@@ -32,7 +32,7 @@
     <string name="research_upload_thanks">ありがとうございます。資料の内容を確認しています。数分後に学習計画が更新されます。</string>
     <string name="research_not_now">今はやめておく</string>
     <!-- In the box under a study request: the words typed or pasted are the material. -->
-    <string name="research_upload_placeholder">トピックを入力または貼り付けるか、ファイルを添付</string>
+    <string name="research_upload_placeholder">テキストを貼り付けるか、ファイルを添付</string>
     <string name="research_class_title">授業の資料を追加する</string>
     <string name="research_class_body">先生が作るテストは公開されていません。授業に沿った学習計画を作れるように、スライドやノート、トピックの一覧をアップロードしてください。</string>
     <string name="research_class_action">資料をアップロードする</string>

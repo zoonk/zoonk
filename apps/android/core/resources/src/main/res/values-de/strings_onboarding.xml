@@ -127,6 +127,7 @@
   "onboarding_material_limit": "b51c29c447d5c82e69a400d2c706885ca9b303a8d2271fd7ad84722ee981748a",
   "onboarding_material_reading_state": "ea3160eef930fb22edf0fe21df0571d2689e15cea12aa26a49c17569cc1b4746",
   "onboarding_material_sign_up": "2d979113c969540ce5e2768708f3872f8e9487bbea085cfcfeac5c88fb82b606",
+  "onboarding_material_sign_up_holding": "361983153981b2474dc10606c8a29928a28f8e92376c23bab974bbd215b03016",
   "onboarding_material_unread_one": "cd14412cc6928b5f4ad1e2b1927395f8ddd79ea6f234cbf6a59ea69441b732e7",
   "onboarding_material_unread_some": "17042d4b69d76f26940290daf6ec0a69aa96361b4e137fdeca3478504b0b903d",
   "onboarding_material_unreadable_one": "9dcb87dd867c4a825b3e81b5f932e39348bb53f6deaa011b1675f39c5e122b07",
@@ -455,6 +456,8 @@
     <string name="onboarding_musicianship_subject">musikalische Grundlagen</string>
     <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
     <string name="onboarding_material_sign_up">%1$s, um ein PDF, ein Foto deiner Notizen oder beliebigen Text zu deinem Ziel hinzuzufügen.</string>
+    <!-- Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up_holding">%1$s, um dein Material zusammen mit deinem Ziel zu senden.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Datei oder Foto hinzufügen</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

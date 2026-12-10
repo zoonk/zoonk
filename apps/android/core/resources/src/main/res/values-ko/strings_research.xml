@@ -20,7 +20,7 @@
   "research_unverified_title": "42019770da26348de02261013a704669a9631cc47947b7e972616dcb9d4227e8",
   "research_upload_label": "0195a112ea63f7e46c305c58f30cbaf061fe24de38d0ea67fc11c2e0355f1031",
   "research_upload_open": "098b5cc8902cc247a76459ae26d91355cb9fee8396180e66682fa5df22454c13",
-  "research_upload_placeholder": "936cc304e17cdf2fa207757b9e3489ca479f7fe4d4ec841fa846c8d94f1a1a10",
+  "research_upload_placeholder": "e94b4935c953481b844fd51fe4b0348ab9e7b50d18a6c171845246bfc4a9fb7c",
   "research_upload_thanks": "2bf76f9f612feae152409ce628b99151eb19c533027551fff9eec13b4c4b16ea"
 }
 -->
@@ -32,7 +32,7 @@
     <string name="research_upload_thanks">고마워요. 지금 문서를 읽고 있어요. 몇 분 후에 계획이 업데이트돼요.</string>
     <string name="research_not_now">나중에</string>
     <!-- In the box under a study request: the words typed or pasted are the material. -->
-    <string name="research_upload_placeholder">주제를 입력하거나 붙여넣고 파일을 첨부하세요</string>
+    <string name="research_upload_placeholder">텍스트를 붙여넣거나 파일을 첨부하세요</string>
     <string name="research_class_title">수업 자료 추가하기</string>
     <string name="research_class_body">선생님이 내는 시험은 어디에도 공개되어 있지 않아요. 수업에 맞춰 계획을 세울 수 있도록 슬라이드나 필기, 주제 목록을 올려 주세요.</string>
     <string name="research_class_action">내 자료 올리기</string>

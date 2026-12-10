@@ -60,6 +60,65 @@
         }
       }
     },
+    "**Create a free account** to send your material with your goal." : {
+      "comment" : "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Kostenloses Konto erstellen**, um dein Material zusammen mit deinem Ziel einzureichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crear una cuenta gratis** para enviar tu material junto con tu objetivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crée un compte gratuit** pour envoyer tes documents avec ton objectif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crea un account gratuito** per inviare il tuo materiale insieme al tuo obiettivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標と一緒に資料を送るには、**無料アカウントを作成する**必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표와 자료를 함께 보내려면 **무료 계정 만들기**"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Utwórz bezpłatne konto**, aby przesłać materiały razem z celem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crie uma conta grátis** para enviar seu material junto com seu objetivo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materyalini hedefinle birlikte göndermek için **ücretsiz bir hesap oluştur**."
+          }
+        }
+      }
+    },
     "%@ level to reach" : {
       "comment" : "Titles the language level a learner picks to reach, like \"B2\". {language} is a language name as in a sentence, like \"English\".",
       "localizations" : {
@@ -24327,9 +24386,6 @@
           }
         }
       }
-    },
-    "**Create a free account** to send your material with your goal." : {
-      "comment" : "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it."
     }
   },
   "version" : "1.0"

@@ -20,7 +20,7 @@
   "research_unverified_title": "2333093f409f6eff4d71b9c607545cc5a90ee3f909b4f6a3cf0d945d88ec4964",
   "research_upload_label": "8a07cd54f512ac3e23bfd4feb781d22879531842fbb0f10849d9e0dd9d970469",
   "research_upload_open": "6baacff59dc284ebdc7101f021dc6035b25b8d7171ab610cc9d74e0a5ba104c9",
-  "research_upload_placeholder": "74b31a811f75de5b96252b147d267c2cebb9ba8583e5d98e4e20aeb401a24c37",
+  "research_upload_placeholder": "1e818d75ebf4e0eee50908c8d2a0268e1838e20d5419a48b07ce128e919ac8bb",
   "research_upload_thanks": "1137491a8a03f926cb726a546eb409e4002fc04bf988cdd18010f166e0f5a577"
 }
 -->
@@ -32,7 +32,7 @@
     <string name="research_upload_thanks">Valeu! A gente está lendo o documento e seu plano vai ser atualizado em alguns minutos.</string>
     <string name="research_not_now">Agora não</string>
     <!-- In the box under a study request: the words typed or pasted are the material. -->
-    <string name="research_upload_placeholder">Digite ou cole os tópicos, ou anexe um arquivo</string>
+    <string name="research_upload_placeholder">Cole o texto ou anexe um arquivo</string>
     <string name="research_class_title">Adicione o material da sua aula</string>
     <string name="research_class_body">A prova do seu professor não está publicada em nenhum lugar. Envie os slides, suas anotações ou a lista de tópicos para seu plano acompanhar o conteúdo da aula.</string>
     <string name="research_class_action">Enviar seu material</string>

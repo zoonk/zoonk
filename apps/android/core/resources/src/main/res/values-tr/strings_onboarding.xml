@@ -127,6 +127,7 @@
   "onboarding_material_limit": "6304fa9843c2399486b7b20a0e8c42ccf053b01f93cd377db03ed92e841adf1c",
   "onboarding_material_reading_state": "031bce8cce86e8b9de03f5d5b29cbf9276be1d8e72d0d776eef1ed1f6ed34bfd",
   "onboarding_material_sign_up": "9c5b0afd8bb46cb240cfb7252856344f421a2562c4e1fb71b744ea22be720ba1",
+  "onboarding_material_sign_up_holding": "c3066213923f1d7f1a6a98b3045ee93064553d6c421027a86c7311a6f391f684",
   "onboarding_material_unread_one": "3c9d5624ac006f4195f2a372d22f68156d3997cdbd2ecd39cf17b8834d3fae7b",
   "onboarding_material_unread_some": "efd13946010f4087012178b713ba9c7bf1efa2d7acd7c8bdd8713228ea11d9ea",
   "onboarding_material_unreadable_one": "d8117037b2e5cbd1628fb937506cc1063ab5a54fae9b40593a03430714d5238e",
@@ -455,6 +456,8 @@
     <string name="onboarding_musicianship_subject">müzik temelleri</string>
     <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
     <string name="onboarding_material_sign_up">Hedefine PDF, notlarının fotoğrafını veya herhangi bir metni eklemek için %1$s.</string>
+    <!-- Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up_holding">Materyalini hedefinle birlikte göndermek için %1$s.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Dosya veya fotoğraf ekle</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

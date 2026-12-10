@@ -127,6 +127,7 @@
   "onboarding_material_limit": "7ffee6535e8937a30b6356749af784c300d4a52b4876fd2ed31a5b97efb202d6",
   "onboarding_material_reading_state": "77c56514eb92707b7b59454625a53aad1dfff2f604f28b22719c9b2259982819",
   "onboarding_material_sign_up": "95983bbf851342809ccf54b042273fab4dbb4418cde6a139cbe4b0f987969c85",
+  "onboarding_material_sign_up_holding": "3659c673d101933c4d516f074bc5066523667f925e0bc8e7cb25d9f7a0a787ed",
   "onboarding_material_unread_one": "e6ac9dda76796f568a36e27b2038627576c2835117e89aa8ad89b3ffb7e1dc17",
   "onboarding_material_unread_some": "f5338a61f32f59ea66b69c07aa0885d516bc3855f1ffeb13a1432e1f4baba555",
   "onboarding_material_unreadable_one": "1044dedb18b4f5fe3ec6576f8ffe55b6fe001fbf757ef9ad5d2baebbe33090a6",
@@ -456,6 +457,8 @@
     <string name="onboarding_musicianship_subject">formazione musicale</string>
     <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
     <string name="onboarding_material_sign_up">%1$s per aggiungere un PDF, una foto dei tuoi appunti o qualsiasi testo al tuo obiettivo.</string>
+    <!-- Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up_holding">%1$s per inviare il tuo materiale insieme al tuo obiettivo.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Aggiungi un file o una foto</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

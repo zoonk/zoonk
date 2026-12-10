@@ -127,6 +127,7 @@
   "onboarding_material_limit": "5d30f59ee6df8537fd58f3a74b830bafaa7d2ee80d427bc5813d91aa660ce59d",
   "onboarding_material_reading_state": "37e5ea1990a8adede71d59be26e0c1fda257156024c3e27ed024fb63bba005e0",
   "onboarding_material_sign_up": "38442683d7d4b7256ad76872377cc34849494fa06870a190267f970d6e53b4d4",
+  "onboarding_material_sign_up_holding": "a0a88ef420785a725a8e0d69c561ab2da8c3deec1baa84c61505f26ff1cc99ef",
   "onboarding_material_unread_one": "a1db888e175f774b4bff431e91da4650ae2a7852b47e137e3c3982e27da93589",
   "onboarding_material_unread_some": "afe299042d8df093790e670eea78c1bd9005291ea3858d338b4ba412f443eb4d",
   "onboarding_material_unreadable_one": "f6a5517fd476ea6a2bae0ce51dca8503bcfb846d28f5b56e015a473e6a564c1a",
@@ -454,6 +455,8 @@
     <string name="onboarding_musicianship_subject">音楽の基礎</string>
     <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
     <string name="onboarding_material_sign_up">%1$sすると、目標にPDFやノートの写真、テキストを追加できます。</string>
+    <!-- Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up_holding">%1$sすると、目標と一緒に資料を送れます。</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">ファイルまたは写真を追加</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

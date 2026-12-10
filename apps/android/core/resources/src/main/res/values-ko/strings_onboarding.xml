@@ -127,6 +127,7 @@
   "onboarding_material_limit": "cec6f33f753e6a79c166b1bb70d9e39add6e1f9cde65efcaf05d93368314291c",
   "onboarding_material_reading_state": "84bebe040b276384662b9d7b8149b89a4eab5ede9e9b7a901eb66bbb33b0d795",
   "onboarding_material_sign_up": "8586cb9ae12e7196bbe283bf23cce16fbd6643f3e78e19d52ea23168bfe8746d",
+  "onboarding_material_sign_up_holding": "e9a7e9658c1a0c4c128a127eaee042a6eabf1388716d89e86ce8eecf4fbe6de4",
   "onboarding_material_unread_one": "ba4fc34c41e6ab5607f2b5155fb1adffece709aa9813f0e89d334d13b0912c63",
   "onboarding_material_unread_some": "2ee6822d760d774811c4ce0c7857d251e51875ef29fa2355c6c1459aed7cd70a",
   "onboarding_material_unreadable_one": "e68fcff90ec7278655a3f8e31aeb989dbceb7f5d487904f1c22e79bc9c5bf614",
@@ -454,6 +455,8 @@
     <string name="onboarding_musicianship_subject">음악 기초</string>
     <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
     <string name="onboarding_material_sign_up">목표에 PDF, 노트 사진 또는 텍스트를 추가하려면 %1$s(으)로 이동하세요.</string>
+    <!-- Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up_holding">목표와 함께 자료를 보내려면 %1$s을(를) 눌러 주세요.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">파일 또는 사진 추가</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->

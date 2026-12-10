@@ -20,7 +20,7 @@
   "research_unverified_title": "bace9b7eaface638cf362f93c15c706eac882b6af8eb4e7d4690c706f1092680",
   "research_upload_label": "434bbde7256a59d2c828f32511ba0bc21eed38989890c0ac097313ff6dcbb2a9",
   "research_upload_open": "c124f941aff606aa4f3c64dde5dc0d06b7b19bf63d73539baf14f66972f40347",
-  "research_upload_placeholder": "7101fc78e64f7db2ddb2a5e1813bb7aae4919bbd56dff11763e2705c75c581cd",
+  "research_upload_placeholder": "75df173b4477d5b34dc98393ef528a255e6222f32d0d8ab2e65492c87ac8bb1c",
   "research_upload_thanks": "d56b63d811d77097e52db56d9a0279ed042b5d828464c3dcc5902298fad747a7"
 }
 -->
@@ -32,7 +32,7 @@
     <string name="research_upload_thanks">Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut.</string>
     <string name="research_not_now">Nie teraz</string>
     <!-- In the box under a study request: the words typed or pasted are the material. -->
-    <string name="research_upload_placeholder">Wpisz lub wklej tematy albo załącz plik</string>
+    <string name="research_upload_placeholder">Wklej tekst lub dołącz plik</string>
     <string name="research_class_title">Dodaj materiały z zajęć</string>
     <string name="research_class_body">Sprawdzian przygotowany przez twojego nauczyciela nie jest nigdzie opublikowany. Prześlij slajdy, notatki lub listę tematów, żeby dopasować plan do twoich zajęć.</string>
     <string name="research_class_action">Prześlij swoje materiały</string>
