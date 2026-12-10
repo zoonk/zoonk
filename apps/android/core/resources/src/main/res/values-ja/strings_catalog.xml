@@ -3,6 +3,7 @@
 {
   "catalog_after_this_chapter": "eb90c4c15c94c4486c653164752ce87ca522e1abd7c66554062f67f26f11fb8b",
   "catalog_all": "12900628da83e32f3cb48ca2097ef7954fabf598544f1d279bfd84a2cc0495f5",
+  "catalog_answer_starts_lesson": "5a63b417b005a7b72910b65e1146e870716cfc53d0dd4f6c59691bf0121995b5",
   "catalog_audience": "3ff980f7f66abe306a1ffe109ca39bdf0db5b0a24ad21cc33ce5e57cbedcb0f7",
   "catalog_build_plan": "ae9a35c3ff393e244408a5b49fd5bfc536ff484a1f0cbb468b85cc00165a63ed",
   "catalog_categories": "c96f0ed9c1281a58be55d001925468d5e2102ffcfe91a05e9bc6c09e76bc8d57",
@@ -83,6 +84,7 @@
   "catalog_subtitle": "a77462aafbcd5f77cf7892e557d46b60cfac103599f37577d0b8afd419f1490a",
   "catalog_this_chapter": "a501703ea8693d81638ba777314b2c9ba0170463f99847681e5bb0febbb17a0f",
   "catalog_title": "f9c63a40478b4c95da6620ec8cf5db7a745cec1213dab39cb9be50ed31f7e4e8",
+  "catalog_try_free": "22e1ac60e9ae956ce453050dcd4eb21a12e404fd3b0e5003f35aa779f1ca7c22",
   "catalog_try_lesson": "4a39fcb0a7f1e517b4eff24c7dfef891ed194e09fe4fbe1e9d51fbc87369ce73",
   "catalog_try_place": "78068a7496f52570a445445e375df919d0fad2c501e6be962f50b8949e15d925",
   "catalog_what_you_learn": "5b6dd423c4c200b2205a963bb8e470817958e53f07f46bc1a1ae565aca1b9fb2",
@@ -139,10 +141,12 @@
     <string name="catalog_continue_plan">学習計画を続ける</string>
     <string name="catalog_try_lesson">レッスンを試す</string>
     <string name="catalog_start_free">アカウントなしで、無料で始められます。</string>
+    <string name="catalog_try_free">レッスンを無料で試す</string>
     <string name="catalog_try_place">%1$s · レッスン%2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">予想なので、スコアには影響しません</string>
     <string name="catalog_quick_question">まずは1問</string>
+    <string name="catalog_answer_starts_lesson">答えるとレッスンが始まります。</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">レッスンを少しずつ</string>
     <string name="catalog_plan_how">次のレッスンを進めてから、短い練習に取り組みます。学習計画では、すでに知っている内容がスキップされます。</string>

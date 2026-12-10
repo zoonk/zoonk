@@ -3,6 +3,7 @@
 {
   "catalog_after_this_chapter": "a4579816e47b60b4d93115dd99cd1ebbd119d1b161759092e0bdf2c90ca7304e",
   "catalog_all": "43b58d2471eeb171aa90d107377c4ca9a5566dd69b083124a42d9667008ba450",
+  "catalog_answer_starts_lesson": "c134ef123e1914ebd73794d132b27e9cbd32507212c6395a6f6f5a9e4394b354",
   "catalog_audience": "3e5d64321a24f1e45d65969670642032a160bbcc3a76c1498f051d3d44ee1114",
   "catalog_build_plan": "aa48286b08fcfcd67d08aa25882f4ca0f0632ce5d66c2ac3edf3d8b706002b9d",
   "catalog_categories": "50b823803c7dd65f73a8141c3c2603f55ca7eb904cff1690c3806d30c94f8556",
@@ -83,6 +84,7 @@
   "catalog_subtitle": "87b13381dcca593086f433fc9717d92a93eb0e903960429d31cd188e3708122a",
   "catalog_this_chapter": "f53f7fb3e2d767d0b0abb1ee804838a7b560796cd6159f0fcc7aedd5fe28c2b6",
   "catalog_title": "156f645f096c7171eb6508235e5f3aff9a463ef353ac284c2cdfbedfa339a00a",
+  "catalog_try_free": "012066659f8bb4f7797db298b725614132eb5bdfd366aaf6ecc88a2499f3b055",
   "catalog_try_lesson": "dede8d9e137709061210b0a4e2f9300dbde7cc1f86af0233e5a45879a1117059",
   "catalog_try_place": "7ea7ba86fbf2b2b69f01a54e066e1a355aabaeccb1389b68585054d3b95c11bc",
   "catalog_what_you_learn": "28f3efecec319204e18b427bd0b9f0d8ca5b423bfbf8ae9ed7e899dd3c20ed42",
@@ -142,10 +144,12 @@
     <string name="catalog_continue_plan">Planına devam et</string>
     <string name="catalog_try_lesson">Bir ders dene</string>
     <string name="catalog_start_free">Ücretsiz başla, hesap gerekmez.</string>
+    <string name="catalog_try_free">Bir ders dene · ücretsiz</string>
     <string name="catalog_try_place">%1$s · ders %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Sadece bir tahmin, puanlanmaz</string>
     <string name="catalog_quick_question">Kısa bir soru</string>
+    <string name="catalog_answer_starts_lesson">Cevapladığında ders başlar.</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">Her seferinde birkaç ders</string>
     <string name="catalog_plan_how">Sonraki birkaç dersi çalışırsın, ardından bunlarla ilgili kısa bir alıştırma yaparsın. Planın zaten bildiklerini atlar.</string>

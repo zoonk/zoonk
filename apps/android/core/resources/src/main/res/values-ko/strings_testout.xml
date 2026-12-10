@@ -13,6 +13,7 @@
   "testout_lessons_off": "150563e29bca53a5167a2e2323266c2cc2b9e5dd8b52f0e5f040d33f14cc0d97",
   "testout_not_passed": "d9f443afcae5cd08aa0b1fad272877e284ffe1f3f5d9fb60eed08e5595152156",
   "testout_not_passed_detail": "77a9f39928c701b4fde87bc8840660ad4ffc928cd229887afdeb382efa853e1a",
+  "testout_nothing_to_skip": "7d7e1d50e7a4c1b6cab475fb49f9e59237b683979a10846d55e3265a75adc870",
   "testout_passed": "1a223c5d1a5d7af9d3b62e9fe0a949cd77d17347288b49675902fa70b731cff8",
   "testout_rule": "f8dc611019e51f1db430b24fe16c52638bd3c6c0cf61f948f574b5913025d31c",
   "testout_start": "b4e04bebaa3174b1e10c18763bed95c8699a2bb126449a2b87566e6bc58978cc",
@@ -46,7 +47,9 @@
     <string name="testout_passed">테스트를 통과했어요</string>
     <string name="testout_not_passed">아직은 아니지만 괜찮아요</string>
     <string name="testout_not_passed_detail">이 레슨은 계획에 그대로 있고, 답변을 바탕으로 알맞은 곳부터 시작해요.</string>
-    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
+    <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
+    <string name="testout_nothing_to_skip">건너뛸 레슨이 없어요</string>
+    <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">계획에서 이미 건너뛴 챕터예요.</string>
     <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">

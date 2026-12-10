@@ -13,6 +13,7 @@
   "testout_lessons_off": "4c510e1d5f4b6914022f9ebf1937322c5adab2d987c212d9c6daf1c6ad9a9b45",
   "testout_not_passed": "ef9a262bb4eaf5cfc14c1be74ada7ac61f98e0e369363a63cc20ff2311902531",
   "testout_not_passed_detail": "6c14fbb06b68571323f7ba27d70b08e134b09b213539286fd504a3059fe88a53",
+  "testout_nothing_to_skip": "ddb654da21014b4ac4867449e6f9d109886377d65de7ca83100d82a17b110a87",
   "testout_passed": "c00e15ff62b3c36f6eee32e8c61d977ea65c32a725165dc21458bb858f22c94c",
   "testout_rule": "e029e19ed7a0dfe7289f06e7db198752ca530e3af0feb67122d74c52c8c6320d",
   "testout_start": "51dc189f4710fdb9486d201afaa98509667d61d8a81d1eb976e053dd60d0e4de",
@@ -48,7 +49,9 @@
     <string name="testout_passed">Você passou no teste</string>
     <string name="testout_not_passed">Ainda não, e tudo bem</string>
     <string name="testout_not_passed_detail">Essas aulas continuam no seu plano, e suas respostas ajudam a começar no ponto certo.</string>
-    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
+    <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
+    <string name="testout_nothing_to_skip">Nada para pular</string>
+    <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Seu plano já pula esse capítulo.</string>
     <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">

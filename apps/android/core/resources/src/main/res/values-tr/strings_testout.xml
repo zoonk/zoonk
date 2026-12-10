@@ -13,6 +13,7 @@
   "testout_lessons_off": "5000c4131bc4d4b4b19ee0fc41dddaf029e8b650809732bb7b4db9660b011e6a",
   "testout_not_passed": "cce217b46c4c84ea174b62d17579a137f7ae3bf7eb8701cf0448f8908293d432",
   "testout_not_passed_detail": "5b7195d7c7ed313152811c206ee470a987577046393bd87105ea127b73fe90eb",
+  "testout_nothing_to_skip": "6986f1153f2c7658b4d87849abd586d97b59f5172183c66c442c3f0d69efba3d",
   "testout_passed": "03b7105682dae75a93f571d8876f59a90fa01792eced8e763197f25c6c03398c",
   "testout_rule": "7b67dd7b01cb3c6ec102346a3a0e114805d168a71e4a3ff9f4e3778345afdc3c",
   "testout_start": "8598ce9c1cb3ec2cabf029de508796207cd54c1580f2cc8f99f0ffbf354f3ffc",
@@ -47,7 +48,9 @@
     <string name="testout_passed">Testi geçtin</string>
     <string name="testout_not_passed">Henüz olmadı, sorun değil</string>
     <string name="testout_not_passed_detail">Bu dersler planında kalır. Cevapların, derslerin doğru yerden başlamasına yardımcı olur.</string>
-    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
+    <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
+    <string name="testout_nothing_to_skip">Atlanacak ders yok</string>
+    <!-- The learner passed this test, or opened one their plan had already skipped. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Planın bu üniteyi zaten atlıyor.</string>
     <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">

@@ -3,6 +3,7 @@
 {
   "catalog_after_this_chapter": "eef22f42b039a4a952dc0490fcded5f9f7bd4e4eda792d7c9c8d3114cd0c9388",
   "catalog_all": "df89c2338c37525ca361de9af2c695e3c0a2f28c83660ec93216e9ab9653d613",
+  "catalog_answer_starts_lesson": "596b0f31869255834088be8b3529199bc29a4cc15482e69eb5fb9f397432395f",
   "catalog_audience": "3742c2a59385e9f9983635bf41250465a128f808a7cfc470785425ffdee98c5d",
   "catalog_build_plan": "dfb89f03bfb7b159165ee231cb99f342722d7320cc49f5c6dbfe75ed47b0ba19",
   "catalog_categories": "9841f18e1d7d701819ca76c62a4674c67ec6262a0467a55c631c6412a1dbc18f",
@@ -83,6 +84,7 @@
   "catalog_subtitle": "4e650424ce79fec6c18c9279d139526677ca5c2530636b863cb987f2b025be30",
   "catalog_this_chapter": "d5b40bef141baa0611d2c7a00ae76dbebeec9583d9e22f157fa063d81a49af30",
   "catalog_title": "646c3cddebb4767b2bb817e9329ca457db7918016854a0de3aef8c792439eeab",
+  "catalog_try_free": "08e7a0e6860f8417cb58094bab033f117975b7e990e386afeb102791fafa464e",
   "catalog_try_lesson": "dc1d3c4302091c11f36def2e26fe67d36987b147a542b90b39f8d5193c55359b",
   "catalog_try_place": "3fe547c89190359a0631cfbdbe2483917c655ab93009fc2b13926c9b77b35c74",
   "catalog_what_you_learn": "4b8ff49ed74f391c4753c3daa4d549d0f85e08b501cfe68e1100e38472cd1a41",
@@ -145,10 +147,12 @@
     <string name="catalog_continue_plan">Continuar seu plano</string>
     <string name="catalog_try_lesson">Experimentar uma aula</string>
     <string name="catalog_start_free">Comece grátis, sem precisar de conta.</string>
+    <string name="catalog_try_free">Experimente uma aula · grátis</string>
     <string name="catalog_try_place">%1$s · aula %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Só um palpite, não vale ponto</string>
     <string name="catalog_quick_question">Pergunta rápida</string>
+    <string name="catalog_answer_starts_lesson">Ao responder, você começa a aula.</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">Poucas aulas por vez</string>
     <string name="catalog_plan_how">Você estuda as próximas aulas e depois faz uma prática rápida sobre elas. Seu plano pula o que você já sabe.</string>

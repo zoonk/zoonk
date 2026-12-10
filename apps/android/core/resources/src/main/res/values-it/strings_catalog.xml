@@ -3,6 +3,7 @@
 {
   "catalog_after_this_chapter": "fa95cb1474030a38739072d14dee4c9bebcb219e5f3220f4507a8fb2c2212fa1",
   "catalog_all": "a3a206528629484a7a1269894f8a6405573cee445b98d59062ebd45c68242684",
+  "catalog_answer_starts_lesson": "03decf3163ccb4b0fff401124d1811deec4952420e3b095df399543fb30fa438",
   "catalog_audience": "9a732f26f56c149da39b5d2e23264b8c5e13fd18e4bd415b11ae379baa363963",
   "catalog_build_plan": "7d40d2570e94e5be5e6720129796f354a25de499a103981a025a108f1fb2033f",
   "catalog_categories": "78193f0acdb67eaa2388a7ae036ce7d4c08e0bd38132efe205ad02daef0468ed",
@@ -83,6 +84,7 @@
   "catalog_subtitle": "4e81e77522953e2b7d1a5e7234509be838bb6336d183591edb57c9e57c271fb1",
   "catalog_this_chapter": "09db9012fa14ebab501a0cc52d90fd5d804d33dc9c519e98606870cb5b84177e",
   "catalog_title": "a1e30725156d30de28badb496324cf06a8f51c876ef27dafbfc873cb1162fc03",
+  "catalog_try_free": "02765445581299a4bb49885fdb4cd3a77366bdad86965500b387d7bdac2f671a",
   "catalog_try_lesson": "54713760961146221e78c0708d34eb689db8e6fb1d8803f702b4246546d04a33",
   "catalog_try_place": "7ec8a4019f2726fdb7cbdea9718dc42a81b4a1c9f7cc0c23c00345d6bcab9997",
   "catalog_what_you_learn": "574ad34eaa3f084993e24574e59b2cffcb12ee80d508e16d9a0f070b2dce74b5",
@@ -145,10 +147,12 @@
     <string name="catalog_continue_plan">Continua il tuo piano</string>
     <string name="catalog_try_lesson">Prova una lezione</string>
     <string name="catalog_start_free">Inizia gratis, non serve un account.</string>
+    <string name="catalog_try_free">Prova una lezione · gratis</string>
     <string name="catalog_try_place">%1$s · lezione %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">È solo un’ipotesi, non conta</string>
     <string name="catalog_quick_question">Una domanda al volo</string>
+    <string name="catalog_answer_starts_lesson">La lezione inizia quando rispondi.</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">Poche lezioni alla volta</string>
     <string name="catalog_plan_how">Studia le prossime lezioni, poi fai un breve esercizio su quello che hai imparato. Il piano salta ciò che sai già.</string>

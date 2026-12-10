@@ -3,6 +3,7 @@
 {
   "catalog_after_this_chapter": "7b0f80434295cbbc0b53278a6805294ce46580d64c78815fe324a61d4ef3dd94",
   "catalog_all": "6896cd8657aa1ccea454f4012976fb8a3e47f138400c3541d1081c3cfef93d73",
+  "catalog_answer_starts_lesson": "142631cc47f2796bced6b513613851cbd2de44d74f4033ce6462c44cc195a997",
   "catalog_audience": "4464115d8f9030e1949c2353768485ca90a2d3a6e799dd6e91aabe9d51414c6b",
   "catalog_build_plan": "da61b126a083f8e0ad266257319e21ba306af7492eddcf4f76d756f8e3484674",
   "catalog_categories": "324964534ea23ab4e3c90b7538416392b7fd3bac929dff32d014010a88c1af35",
@@ -83,6 +84,7 @@
   "catalog_subtitle": "54fdbed265cbf02e17d39da3993033f6e2c92c6dbe9bbb2204b3e90af748b3e7",
   "catalog_this_chapter": "37e80e022da325ac00cf5f2e6f6b990c7ccf6e14c58ef4ecb453aada8c1a838f",
   "catalog_title": "a0049692f8902383184e93e6ca213508d370c060f8388ae2d335a16e2596f0e8",
+  "catalog_try_free": "a334f5241bfb15eb51ab1bcebec14b665465dde2bb15dee3ab7b7e1d024dfea2",
   "catalog_try_lesson": "e3361cabeb7b7bf727d7732f1bcdd35e3fee81a26f07402182ee077bce2deb4f",
   "catalog_try_place": "0bd91b5ab3debce5ae48a0eb7ba89635b35795bb15c3eca1a2198735218f9c7b",
   "catalog_what_you_learn": "8c3afa29db41b2495a770ad16b143d8957d556617de1b9d0f4ce9f1f911054c5",
@@ -139,10 +141,12 @@
     <string name="catalog_continue_plan">계획 이어가기</string>
     <string name="catalog_try_lesson">레슨 체험하기</string>
     <string name="catalog_start_free">계정 없이 무료로 시작해 보세요.</string>
+    <string name="catalog_try_free">레슨 체험하기 · 무료</string>
     <string name="catalog_try_place">%1$s · 레슨 %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">예상일 뿐, 점수에는 반영되지 않아요</string>
     <string name="catalog_quick_question">간단한 문제</string>
+    <string name="catalog_answer_starts_lesson">문제에 답하면 레슨이 시작돼요.</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">한 번에 몇 개씩 레슨</string>
     <string name="catalog_plan_how">다음 레슨 몇 개를 공부한 뒤 짧은 연습을 해요. 이미 아는 내용은 계획에서 건너뛰어요.</string>

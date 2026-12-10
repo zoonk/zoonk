@@ -2715,7 +2715,7 @@ msgstr "이미 시작한 레슨이에요. 마지막으로 학습한 곳부터 �
 #: src/components/catalog/try-lesson.tsx
 msgctxt "0oYQ6C"
 msgid "Try a lesson · free"
-msgstr ""
+msgstr "레슨 체험하기 · 무료"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
@@ -7104,4 +7104,4 @@ msgstr "중급"
 #: src/lib/test-out/use-start-test-out.ts
 msgctxt "EptiEN"
 msgid "Nothing to skip: your plan already skips these lessons."
-msgstr ""
+msgstr "건너뛸 레슨이 없어요. 계획에서 이 레슨은 이미 모두 건너뛰기로 되어 있어요."

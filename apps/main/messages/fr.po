@@ -2715,7 +2715,7 @@ msgstr "Tu as commencé cette leçon. Elle reprend là où tu en étais."
 #: src/components/catalog/try-lesson.tsx
 msgctxt "0oYQ6C"
 msgid "Try a lesson · free"
-msgstr ""
+msgstr "Essayer une leçon · gratuite"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
@@ -7104,4 +7104,4 @@ msgstr "Intermédiaire"
 #: src/lib/test-out/use-start-test-out.ts
 msgctxt "EptiEN"
 msgid "Nothing to skip: your plan already skips these lessons."
-msgstr ""
+msgstr "Rien à sauter : ton plan les a déjà sautées."
