@@ -1,4 +1,5 @@
 import {
+  addBreadcrumb,
   captureException,
   captureMessage,
   createStackParser,
@@ -8,6 +9,7 @@ import {
   linkedErrorsIntegration,
   requestDataIntegration,
   setCurrentClient,
+  startSpan,
 } from "@sentry/core";
 import { ServerRuntimeClient, nodeStackLineParser } from "@sentry/core/server";
 import { afterEach, describe, expect, it } from "vitest";
@@ -84,6 +86,7 @@ function startRecordingClient(): { client: ServerRuntimeClient; envelopes: strin
     dsn: DSN,
     integrations: [linkedErrorsIntegration(), requestDataIntegration()],
     stackParser: createStackParser(nodeStackLineParser()),
+    tracesSampleRate: 1,
     transport: (options) =>
       createTransport(options, async ({ body }) => {
         envelopes.push(typeof body === "string" ? body : new TextDecoder().decode(body));
@@ -145,6 +148,7 @@ describe(getSentryPrivacyOptions, () => {
           cookie: `tz=${PRIVATE}`,
           host: "zoonk.com",
           referer: `https://accounts.google.com/?user=${PRIVATE}`,
+          "x-vercel-protection-bypass": PRIVATE,
         },
         method: "GET",
         query_string: `code=${PRIVATE}&state=${PRIVATE}&error_description=${PRIVATE}`,
@@ -187,5 +191,50 @@ describe(getSentryPrivacyOptions, () => {
     expect(sent).toContain("API request failed: GET /v1/usernames/[username]/availability");
     expect(sent).toContain("TypeError");
     expect(sent).toContain("sentry.test.ts");
+  });
+
+  it("sends no breadcrumb, so what was logged or clicked before a failure stays out of it", async () => {
+    const { client, envelopes } = startRecordingClient();
+
+    addBreadcrumb({ category: "ui.click", message: `button[aria-label="Remove ${PRIVATE}.pdf"]` });
+    addBreadcrumb({ category: "console", message: PRIVATE });
+
+    sendFailureReport(
+      { captureException, captureMessage },
+      { key: "saveAnswer", operation: "Refused what its screen sent" },
+    );
+
+    await client.flush();
+
+    expect(envelopes).toHaveLength(1);
+    expect(envelopes.join("\n")).not.toContain(PRIVATE);
+  });
+
+  it("sends a span's request by its origin, never the path a credential can sit in", async () => {
+    const { client, envelopes } = startRecordingClient();
+    const url = `https://androidpublisher.googleapis.com/purchases/subscriptions/tokens/${PRIVATE}`;
+
+    startSpan({ name: "POST /v1/subscriptions/google-play", op: "http.server" }, () =>
+      startSpan(
+        {
+          attributes: {
+            "http.request.method": "GET",
+            "url.full": url,
+            "url.path": `/tokens/${PRIVATE}`,
+          },
+          name: `GET ${url}`,
+          op: "http.client",
+        },
+        () => null,
+      ),
+    );
+
+    await client.flush();
+
+    const sent = envelopes.join("\n");
+
+    expect(envelopes.length).toBeGreaterThan(0);
+    expect(sent).not.toContain(PRIVATE);
+    expect(sent).toContain("GET https://androidpublisher.googleapis.com");
   });
 });

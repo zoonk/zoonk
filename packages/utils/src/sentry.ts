@@ -1,14 +1,16 @@
 import { isProviderError, withoutPayload } from "./error";
 import { type FailureReport } from "./logger";
 
-const SENTRY_PII_FIELD_DENYLIST = ["forwarded", "-ip", "remote-", "via", "-user"];
-
-/** A page's address can carry a sign-in callback's code and state in its query. */
-const SENTRY_HEADER_DENYLIST = [...SENTRY_PII_FIELD_DENYLIST, "referer"];
+/**
+ * Headers can carry credentials, such as a cache bypass secret, and a referring page's query. The
+ * browser's firewall check reads `x-vercel-mitigated` off a failed request's response.
+ */
+const SENTRY_REQUEST_HEADERS = ["content-type", "host", "user-agent"];
+const SENTRY_RESPONSE_HEADERS = ["content-type", "x-vercel-mitigated"];
 
 /**
- * Sentry v11 collects more by default; this keeps identifying fields filtered and user details,
- * cookies, request bodies, URL queries, database values and AI/GraphQL content off.
+ * Sentry v11 collects more by default; this keeps user details, cookies, most headers, request
+ * bodies, URL queries, a stack frame's local values, database values and AI/GraphQL content off.
  */
 function getSentryDataCollection() {
   return {
@@ -19,10 +21,10 @@ function getSentryDataCollection() {
     graphQL: { document: false, variables: false },
     httpBodies: [],
     httpHeaders: {
-      request: { deny: SENTRY_HEADER_DENYLIST },
-      response: { deny: SENTRY_HEADER_DENYLIST },
+      request: { allow: SENTRY_REQUEST_HEADERS },
+      response: { allow: SENTRY_RESPONSE_HEADERS },
     },
-    stackFrameVariables: true,
+    stackFrameVariables: false,
     urlQueryParams: false,
     userInfo: false,
   };
@@ -85,17 +87,49 @@ function withoutLearnerData<Event extends SentEvent>(
   };
 }
 
-/** A console call is a breadcrumb on every event, and what was logged beside it can name a learner. */
-function dropConsoleBreadcrumb<Crumb extends { category?: string }>(crumb: Crumb): Crumb | null {
-  return crumb.category === "console" ? null : crumb;
+/** Address attributes a span gets from a request; `http.route` names its route without values. */
+const SPAN_ADDRESS_ATTRIBUTES = new Set([
+  "http.fragment",
+  "http.query",
+  "http.target",
+  "http.url",
+  "url.fragment",
+  "url.full",
+  "url.path",
+  "url.query",
+]);
+
+const URL_PATTERN = /https?:\/\/\S+/gu;
+
+function toOrigins(text: string): string {
+  return text.replaceAll(URL_PATTERN, (url) => getRequestOrigin(url) ?? "");
 }
 
-/** What every Sentry client of ours, server, edge or browser, keeps off the events it sends. */
+/** A provider's path can carry a credential, such as a Google Play purchase token. */
+function withoutSpanAddress<Span extends { attributes: Record<string, unknown>; name: string }>(
+  span: Span,
+): Span {
+  const attributes = Object.entries(span.attributes)
+    .filter(([key]) => !SPAN_ADDRESS_ATTRIBUTES.has(key))
+    .map(([key, value]): [string, unknown] => [
+      key,
+      typeof value === "string" ? toOrigins(value) : value,
+    ]);
+
+  return { ...span, attributes: Object.fromEntries(attributes), name: toOrigins(span.name) };
+}
+
+/**
+ * What every Sentry client of ours, server, edge or browser, keeps off what it sends. Breadcrumbs
+ * are off: a console line, a clicked button's label and a request's address can each name a learner
+ * or carry a credential, and every report says what failed on its own.
+ */
 export function getSentryPrivacyOptions() {
   return {
-    beforeBreadcrumb: dropConsoleBreadcrumb,
     beforeSend: withoutLearnerData,
+    beforeSendSpan: withoutSpanAddress,
     dataCollection: getSentryDataCollection(),
+    maxBreadcrumbs: 0,
   };
 }
 
