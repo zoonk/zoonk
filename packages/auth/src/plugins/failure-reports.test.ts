@@ -86,10 +86,8 @@ async function postToCallback({
     }),
   );
 
-  const location = posted.headers.get("location") ?? "";
-  const followed = await auth.handler(
-    new Request(new URL(location, BASE_URL), { headers: cookies }),
-  );
+  const location = new URL(posted.headers.get("location") ?? "", BASE_URL);
+  const followed = await auth.handler(new Request(location, { headers: cookies }));
 
   return { followed, location };
 }
@@ -121,7 +119,7 @@ describe("auth failure reports", () => {
       fields: { error: "server_error", state },
     });
 
-    expect(location).toContain(`${BETTER_AUTH_BASE_PATH}/callback/google?`);
+    expect(location.pathname).toBe(`${BETTER_AUTH_BASE_PATH}/callback/google`);
     expect(followed.headers.get("location")).toContain("error=server_error");
 
     expect(reports).toStrictEqual([
