@@ -1,7 +1,5 @@
 "use client";
 
-import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
-import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";
@@ -15,21 +13,15 @@ import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components
 import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { useFormatProgressShare } from "../_utils/percent";
 import { useExamQuestionCount } from "../exam/use-exam-question-count";
-import { LeftOutTopicsLine } from "./left-out-topics";
 import { namesModules } from "./names-modules";
 import { SharedExamsNote, useAlsoIn } from "./shared-exams";
 import { SubjectGroups } from "./subject-groups";
 import { CourseWeightsNote, QuestionsSourceNote } from "./syllabus-notes";
 import { type SyllabusSectionSubject, type SyllabusSectionView } from "./syllabus-section-view";
+import { type SyllabusView } from "./syllabus-types";
 import { getSubjectShare, useSubjectProgress } from "./use-subject-progress";
 
 const SECTION_TITLE_ID = "journey-syllabus-title";
-
-export function hasSyllabusSection<Syllabus extends SyllabusSectionView>(
-  syllabus: Syllabus | null,
-): syllabus is Syllabus {
-  return syllabus !== null && hasSubjectPages({ goalKind: syllabus.goal.kind, syllabus });
-}
 
 function useSectionTitle(syllabus: SyllabusSectionView): string {
   const t = useExtracted();
@@ -54,8 +46,8 @@ function BarsMeaning({ syllabus }: { syllabus: SyllabusSectionView }) {
 }
 
 /**
- * How far into the subject, as its bar. One the plan leaves out is an empty dashed track, as the
- * phases the time can't reach are; its reason is on the subject's page and said aloud here.
+ * How far into the subject, as its bar. One the plan leaves out is an empty dashed track; its reason
+ * is on the subject's page and said aloud here.
  */
 function SubjectMeter({
   notPlanned,
@@ -110,7 +102,6 @@ function SubjectRow({
           </ListRowTitle>
 
           {alsoIn && <ListRowDescription>{alsoIn}</ListRowDescription>}
-          <LeftOutTopicsLine count={subject.leftOut.length} />
         </span>
 
         <span className="text-muted-foreground hidden text-right font-mono text-xs whitespace-nowrap tabular-nums @2xl/subjects:block">

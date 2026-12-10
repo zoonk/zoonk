@@ -1,127 +1,121 @@
 import SwiftUI
 
-enum RevealPlacement {
-  case setup
-  case today
-}
-
+/// "Your plan is ready" with the goal's name under it, which Today leaves out: the name is already
+/// in its switcher. While its first lessons are chosen it says so.
 struct RevealHeading: View {
   let goalName: String
-  let placement: RevealPlacement
+  var preparing = false
 
-  var goalLine: String? {
-    placement == .setup ? goalName : nil
-  }
+  @Environment(\.revealStart) private var todayStart
 
   var body: some View {
     StepHeader(
-      title: Text(.planReady), description: goalLine.map { Text(verbatim: $0) },
-      linesUpWithSteps: false, buddy: .cheer)
+      title: preparing
+        ? Text(
+          "Choosing your first lessons", tableName: "Onboarding",
+          comment: "The plan's first screen while its first lessons are being chosen")
+        : Text(.planReady),
+      description: todayStart == nil ? Text(verbatim: goalName) : nil,
+      linesUpWithSteps: false)
   }
 }
 
-/// Main's `RevealReadouts`: what the plan asks a day and when it ends, over its phases: the Plan's
-/// own top. It opens the plan's editor, where the time and the date change.
-struct RevealReadouts: View {
-  let context: PlanContext
-  let adjust: () -> Void
+/// Main's `getFirstSet`: the plan's first set and the stop Start opens; nil while its lessons are
+/// being chosen.
+struct RevealFirstSet: Equatable {
+  let next: NextSet
+  let stop: GoalStop
+
+  init?(_ next: GoalNext?) {
+    guard case .set(let set) = next,
+      let stop = set.set.stops.first(where: { $0.key == set.nextKey })
+    else {
+      return nil
+    }
+
+    self.next = set
+    self.stop = stop
+  }
+}
+
+/// Main's `FirstSetRows`: the set's lessons, the one Start opens as the highlighted tile, which
+/// does what the bar's Start does. "Start here" before any of them is done, "Up next" after.
+struct RevealFirstSetSection: View {
+  let first: RevealFirstSet
+  let isBusy: Bool
+  let start: () -> Void
 
   var body: some View {
-    Button(action: adjust) {
-      readouts
-    }
-    .tint(.primary)
-    .accessibilityElement(children: .combine)
-    .accessibilityHint(
-      Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them"))
-  }
+    let isUntouched = first.next.set.stops.first?.key == first.stop.key
 
-  private var readouts: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .lastTextBaseline, spacing: 12) {
-          timeReadout
-          Spacer(minLength: 0)
-          PlanEndReadout(context: context)
-        }
-
-        VStack(alignment: .leading, spacing: 4) {
-          timeReadout
-          PlanEndReadout(context: context)
+    Section {
+      ForEach(first.next.set.stops) { stop in
+        if stop.key == first.stop.key {
+          Button(action: start) {
+            StopTile(stop: stop, isBusy: isBusy, showsSummary: false)
+              .contentShape(.rect)
+          }
+          .tint(.primary)
+          .disabled(isBusy)
+          .accessibilityBusy(isBusy)
+          .listRowSeparator(.hidden)
+        } else {
+          StopRow(stop: stop)
         }
       }
-      // Main's chevron sits beside the readouts; the meter under them runs the column's width.
-      .disclosureChevron()
-
-      if !context.plan.meterPhases.isEmpty {
-        PhasesMeter(phases: context.plan.meterPhases)
-      }
-    }
-    .layoutBlock(.readout)
-  }
-
-  /// The time a day, big; a week that isn't the same every day says which days or the weekend's
-  /// time under it.
-  @ViewBuilder private var timeReadout: some View {
-    let schedule = context.plan.schedule
-    let time = planDurationText(minutes: Double(schedule.shape.weekdays))
-
-    if schedule.shape.weekend == nil, schedule.weekdayMinutes.allSatisfy({ $0 > 0 }) {
-      FigureLine(
-        AttributedString(
-          localized: "**\(time)** a day", table: "Onboarding",
-          comment:
-            "The plan's time a day on its reveal, the time drawn large, like \"15 min a day\""
-        ))
-    } else {
-      VStack(alignment: .leading, spacing: 4) {
-        FigureLine(AttributedString(time).strong)
-
-        Text(verbatim: weekLine)
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-      }
-      .accessibilityElement(children: .combine)
+    } header: {
+      SectionTitle(
+        isUntouched
+          ? Text(
+            "Start here", tableName: "Onboarding",
+            comment:
+              "Over the first few lessons of a plan that was just made, the first one highlighted.")
+          : Text("Up next", tableName: "Onboarding", comment: "Over the plan's next lessons"))
     }
   }
+}
 
-  private var weekLine: String {
-    let schedule = context.plan.schedule
+/// Main's `RevealPathRow`: what the rest of the plan holds behind one row, by its subjects or its
+/// chapters, opening the path.
+struct RevealPathRow: View {
+  let context: PlanContext
+  let syllabus: Resource<GoalSyllabus>
+  let open: () -> Void
 
-    if let weekend = schedule.shape.weekend {
+  var body: some View {
+    if let count {
+      Section {
+        Button(action: open) {
+          ListRow(Text("Your path", tableName: "Plan", comment: "Opens the plan's phases")) {
+            Image(systemName: "map")
+          } trailing: {
+            Text(verbatim: count)
+          }
+          .disclosureChevron()
+          .contentShape(.rect)
+        }
+        .tint(.primary)
+      }
+    }
+  }
+
+  /// "6 chapters", or an exam's "5 subjects".
+  private var count: String? {
+    if let syllabus = syllabus.value, syllabus.hasSubjectPages {
       return String(
-        localized: "\(planDurationText(minutes: Double(weekend))) on weekends",
-        table: "Onboarding",
-        comment: "Under the plan's time a day when weekends have their own time")
+        localized: "\(syllabus.subjects.count) subjects", table: "Plan", locale: .appLanguage,
+        comment: "How many subjects a plan's path holds")
     }
 
-    return studyDaysText(schedule.weekdayMinutes)
-  }
-}
+    let chapters = context.plan.phases.reduce(0) { total, phase in
+      total + phase.chapters.filter { !$0.isWritingAhead && !$0.title.isEmpty }.count
+    }
 
-extension AttributedString {
-  fileprivate var strong: AttributedString {
-    var copy = self
-    copy.inlinePresentationIntent = .stronglyEmphasized
-    return copy
-  }
-}
-
-extension StudyBlock {
-  var opensFromReveal: Bool {
-    !isFinished && waitReason == nil
-  }
-}
-
-extension StudyDay {
-  /// Main's `findRevealStart`: the day's next step when it can open now; nil sends the reveal's
-  /// action to Today instead.
-  var revealStart: StudyBlock? {
-    nextBlock.flatMap { $0.opensFromReveal ? $0 : nil }
-  }
-
-  var hasFinishedStep: Bool {
-    blocks.contains(where: \.isFinished)
+    return chapters > 0
+      ? String(
+        localized: "\(chapters) chapters", table: "Plan", locale: .appLanguage,
+        comment: "How many chapters a subject has")
+      : nil
   }
 }
 
@@ -133,56 +127,22 @@ enum RevealStartFailure {
 
 extension EnvironmentValues {
   /// Today keeps the reveal's start above its states: ending the reveal swaps Today's reveal for
-  /// the day before the step opens.
+  /// Today before the step opens.
   @Entry var revealStart: VisitRequest<RevealStartFailure>?
 }
 
-/// What the reveal's action does: lesson 1, the day's next step, or Today when nothing opens yet.
-enum RevealAction: Equatable {
-  /// A step of the first day is done.
-  case keepGoing
-  case lessonOne
-  case step
-  case today
-
-  init(_ day: StudyDay?) {
-    if day?.hasFinishedStep == true {
-      self = .keepGoing
-    } else if let step = day?.revealStart {
-      self = step.kind == .learn ? .lessonOne : .step
-    } else {
-      self = .today
-    }
-  }
-
-  var label: Text {
-    switch self {
-    case .keepGoing:
-      Text(
-        "Continue", tableName: "Onboarding",
-        comment: "Opens the plan's next step once a lesson of its first day is done")
-    case .lessonOne:
-      Text("Start lesson 1", tableName: "Onboarding")
-    case .step:
-      Text("Start", tableName: "Onboarding", comment: "[start-button] Opens the plan's first step")
-    case .today:
-      Text("Go to Today", tableName: "Onboarding")
-    }
-  }
-}
-
-/// The reveal's action: it opens the day's next step the way Today's row does, so the learner
+/// The reveal's action: it opens the first set's next stop the way Today's does, so the learner
 /// comes back from it to Today; with none to open, Today. Either way the reveal ends first: until
 /// that's saved, Today brings the learner back to it, so a failed save stays there to try again.
 @MainActor
 struct RevealStarter {
   let router: AppRouter
   let markRevealed: () async throws -> Void
-  /// The step opens over Today, and the session screen reads the day from it.
+  /// The stop opens over Today, which reads what's next.
   let readToday: () async -> Void
-  let open: (StudyBlock, StudyDay) async -> MutationResult<StudyDestination>
+  let open: () async -> MutationResult<StudyDestination>
 
-  func start(on day: StudyDay?) async -> RevealStartFailure? {
+  func start(opens: Bool) async -> RevealStartFailure? {
     let shown = router.shown
 
     do {
@@ -200,21 +160,12 @@ struct RevealStarter {
       return nil
     }
 
-    guard let day, let next = day.revealStart else {
+    guard opens else {
       router.showRoot(of: .today)
       return nil
     }
 
-    if day.waitsForStart(next) {
-      router.showRoot(of: .today)
-      router.showIntro(of: next)
-      return nil
-    }
-
-    switch await open(next, day) {
-    // The day changed under the reveal: it reads the day again, as Today would.
-    case .done(.changed):
-      break
+    switch await open() {
     case .done(let destination) where !Task.isCancelled && router.shown == shown:
       router.showRoot(of: .today)
       router.openStudy(destination)
@@ -225,37 +176,5 @@ struct RevealStarter {
     }
 
     return nil
-  }
-}
-
-/// Main's `RevealFirstStep`: what starts now, at the head of the plan, held like Today's next row.
-/// Tapping it does what the screen's action does. A row of the path it heads.
-struct RevealFirstStep: View {
-  let block: StudyBlock
-  /// Nothing is done yet: a lesson is the plan's first.
-  let isFirst: Bool
-  let isBusy: Bool
-  let start: () -> Void
-
-  var body: some View {
-    Button(action: start) {
-      ListRow(
-        Text(verbatim: block.displayTitle),
-        description: isFirst && block.kind == .learn
-          ? Text("Lesson 1", tableName: "Onboarding") : nil
-      ) {
-        KindMark(kind: block.learnKind)
-      } trailing: {
-        Text(studyDuration(minutes: block.estimatedMinutes))
-          .coveredBySpinner(isBusy, alignment: .trailing)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .disclosureChevron()
-      .paddedAsDividedRow()
-    }
-    .foregroundStyle(.primary)
-    .padsItselfAsDividedRow()
-    .accessibilityBusy(isBusy)
-    .currentRow()
   }
 }

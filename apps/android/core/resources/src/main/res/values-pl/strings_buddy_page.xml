@@ -5,10 +5,7 @@
   "buddy_page_choose": "9b89581393d1c7d61b4239b7808d515b786d8e3226cd5067fbd43e16c4c30fcc",
   "buddy_page_conversations": "1cb09fd1fbe6189fd4fb9b303abcfc1d6877e146493c3a0bd2260742fbd2a0a6",
   "buddy_page_conversations_more_failed": "318ca2d63d7e246ecca0fcd864a3d7a0725c818f6db116c8e9afb63ff7792a27",
-  "buddy_page_count": "518c079fe373bfe1e5f16c79c8929e04a3e6de296f61bbac0c9cbdea2090488f",
   "buddy_page_energy_named": "a4fe232c86987aacdf4b5a8460110f90dbd92d4371a25f1d5f172bd6ecd085c1",
-  "buddy_page_glasses_description": "6ef1ec78e5cce6d3127ffbadbb532827d2f8d24b64ad491f8e65663486d4ecfa",
-  "buddy_page_glasses_named": "6b55bad5544331d6b656deaabfd6f1c42e6548b85fd6043266557af5586c0317",
   "buddy_page_goal_greeting": "7ab9533f1456becbecc3fe5f7a64b7dd3e6acb5da5c493cca41853caece0941e",
   "buddy_page_goal_label": "f8663439b4e3877ae187735479ad03f6a9351f517cf107529e9f1e28d05c5932",
   "buddy_page_goal_placeholder": "2efa14ecb0d8398bdde85ae1b98d2b16af1ae63db3acfa3844301bdf48cfa68e",
@@ -17,12 +14,11 @@
   "buddy_page_past_conversations": "48ca03df11a1dc7cf9bc51b115f32cabecf25a65e9102fcc7959647b18926848",
   "buddy_page_placeholder": "665155520fbf7cb01ade2b2def4bb48d058b2282d7f769578aea89b54b206923",
   "buddy_page_remembers": "a5680268e9c220eb9aa45cd6dc438e425ec2cfc21899136c2e15c5fbc1a0f3d8",
-  "buddy_page_save_failed": "ab084f1e66eb0e1c11407b0ced720cd1d3e96149f6a84549c55d2a02f1b29542",
   "buddy_page_show_more": "ab966b43b1aa71eec6180163f47f84f779425c44286731be2b2234fcb464521c",
   "buddy_page_suggest_focus": "c7e6292e955ad8c4595fe50ea5bfc3fad28070678ee5e350614a21685a5a3cf9",
-  "buddy_page_suggest_lighter": "b70bd7a3200b9884041362223d84aff2ea1029b58ba3644e75ce2090056c80a3",
+  "buddy_page_suggest_known": "4e46c6cbba7af15c0b67eb9629269531d601ca50659b71369ff153ce971a64a9",
   "buddy_page_suggest_mistake": "fbc795af1390da5256238577df71ced4a945fd251e50e6d338aeaa83bc969a86",
-  "buddy_page_suggest_plan_today": "699fc9fdc9392c622c43f8bc13978e36e0711b9428e3922828445fb8da79f506",
+  "buddy_page_suggest_next": "642eb90f1d6bb91b95227071a0c1c0e03f6df91ca65927a14f85232d9c66391e",
   "buddy_page_weekly_summary": "6b0dc77f698e9749c692e082b8326cf811084ceec78f08749f5311da090a4c08"
 }
 -->
@@ -30,19 +26,15 @@
     <string name="buddy_page_change">Zmień kumpla: %1$s</string>
     <string name="buddy_page_choose">Wybierz swojego kumpla</string>
     <string name="buddy_page_weekly_summary">Podsumowanie tygodnia</string>
-    <!-- Names the glasses the learner has collected for their study buddy, as a menu item that opens them; %1$s is the buddy's name. A name, not an action. -->
-    <string name="buddy_page_glasses_named">Okulary: %1$s</string>
     <string name="buddy_page_past_conversations">Wcześniejsze czaty</string>
-    <string name="buddy_page_count">%1$s z %2$s</string>
-    <string name="buddy_page_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie.</string>
     <string name="buddy_page_goal_placeholder">Czego chcesz się nauczyć</string>
     <string name="buddy_page_goal_label">Twój cel</string>
     <string name="buddy_page_goal_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan.</string>
     <string name="buddy_page_placeholder">Zapytaj o cokolwiek</string>
-    <string name="buddy_page_suggest_plan_today">Co mam w planie na dziś?</string>
-    <string name="buddy_page_suggest_lighter">Chcę się mniej uczyć w tym tygodniu</string>
+    <string name="buddy_page_suggest_next">Czego mam się teraz uczyć?</string>
+    <string name="buddy_page_suggest_known">Czy mogę pominąć to, co już znam?</string>
     <string name="buddy_page_suggest_mistake">Wyjaśnij mój ostatni błąd</string>
     <string name="buddy_page_suggest_focus">Na czym mam się najpierw skupić?</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->
@@ -55,6 +47,4 @@
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">Energia: %1$s</string>
     <string name="buddy_page_remembers">Co pamięta %1$s</string>
-    <!-- Under the buddy's glasses: the learner picks a pair they've earned, and the buddy wears it. -->
-    <string name="buddy_page_glasses_description">Wybierz jedną ze zdobytych par.</string>
 </resources>

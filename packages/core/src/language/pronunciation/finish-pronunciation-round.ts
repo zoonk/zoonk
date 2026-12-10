@@ -8,7 +8,10 @@ import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goa
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { publishLearnerAnswer } from "../../learner/record-learner-answer";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
+import { grantGlasses } from "../../milestones/grant-glasses";
+import { prefersGlasses } from "../../milestones/load-ceremony";
 import { applySessionProgress } from "../../sessions/_utils/session-progress";
+import { findWeekBeat } from "../../sessions/_utils/week-beat";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
@@ -75,7 +78,10 @@ function getRoundSeconds(answers: readonly RoundAnswer[]): number {
 
 function toRoundResult(
   event: Pick<LearningEvent, "brainPower" | "correctAnswers" | "incorrectAnswers">,
-): Omit<PronunciationRoundResult, "ceremony" | "certificates" | "missionMoment" | "reached"> {
+): Omit<
+  PronunciationRoundResult,
+  "ceremony" | "certificates" | "missionMoment" | "reached" | "week"
+> {
   return {
     brainPower: event.brainPower,
     correct: event.correctAnswers,
@@ -161,9 +167,11 @@ export async function finishPronunciationRound({
         userId,
       });
 
+      const glasses = await grantGlasses(tx, { glasses: "shutter", userId });
+
       const recorded = await recordLearningEvent(tx, {
         brainPower,
-        contentIds: { pronunciationRoundId: roundId },
+        contentIds: { pronunciationRoundId: roundId, ...(glasses && { glasses }) },
         correctAnswers: correct,
         endedAt: lock.completedAt,
         energyDelta,
@@ -193,6 +201,7 @@ export async function finishPronunciationRound({
   const source = { id: roundId, kind: "pronunciationRound" };
 
   const celebration = await celebrateProgress({
+    preferredGlasses: prefersGlasses(settled.event.contentIds, "shutter"),
     progress: settled.progress,
     settleDay: () => settleLearnerMissions({ source, timeZone, userId }),
     userId,
@@ -200,13 +209,15 @@ export async function finishPronunciationRound({
 
   revalidateCacheTags([getUserProgressCacheTag(userId)]);
 
-  return {
-    result: await withActivityMissionMoment({
+  const [result, week] = await Promise.all([
+    withActivityMissionMoment({
       result: { ...toRoundResult(settled.event), ...celebration },
       source,
       timeZone,
       userId,
     }),
-    status: "ready",
-  };
+    findWeekBeat({ activityId: settled.event.id, userId }),
+  ]);
+
+  return { result: { ...result, week }, status: "ready" };
 }

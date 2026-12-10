@@ -1,7 +1,7 @@
 import "server-only";
 import { NO_INSTALL_TOOL_KEY } from "@zoonk/ai/tasks/variants/step-variant-key";
 import { type StepKind, type StepVariant, prisma } from "@zoonk/db";
-import { type PlanToolChoice, parsePlanSettings } from "../../plans/planner/plan-state";
+import { type PlanToolChoice, parsePlanSettings } from "../../plans/path/plan-state";
 import { findLearnerLessonPlan } from "../_utils/learner-lesson-plan";
 import { getToolKey, parseChapterTools } from "../chapters/chapter-tools";
 import { getGoalField } from "../items/item-field";

@@ -11,7 +11,7 @@ import { type WritingPrompt, writtenItemSchema } from "../../exams/essays/writin
 import { getWrittenPartMinimum } from "../../exams/scoring/written-points";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { getWritingSkillIds } from "../../learner/writing-skills";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { toProvenanceData } from "../_utils/library-rows";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { findExamSkillGraph } from "../curriculum/exam-skill-graph";

@@ -12,7 +12,6 @@
   "mindmaps_chapter_map": "fc20e9996bd4cbbe83d7fa853965e421a9187aa83684507cce6e9ad35593a6a7",
   "mindmaps_chapter_number": "b30a89682edb2724b90cafe25bae92743cfce652762def7623bcd4c16e0a5fae",
   "mindmaps_chapters_with_no_map": "b0bdf3d4a90ad34db9f20c9ee37b9aa4932d24d89201e8fa8ed5203f3cc672d7",
-  "mindmaps_count": "4f760b9a51d64860ff431a5ad37c2b880b55d260117584a31056cfcad1582002",
   "mindmaps_create": "20ba98b33ef74264933bded81d27dec5d06ef8baff7ac018f3357ec1bc3df028",
   "mindmaps_create_all": "6a2288b11992c4b7960f7f9a07efc7344f5a9712a9a80f35e01db0015024ea78",
   "mindmaps_create_spoken": "985c93abb4f59c854375f603719967489fc5157a08a2f0c3731b3472591eb6c5",
@@ -49,7 +48,6 @@
   "mindmaps_remove_map_failed": "424ba4ed55fdde03ae08311b2437b6423d79dc9fbbda7b88c24172a6e556aa39",
   "mindmaps_remove_spoken": "6b446f62e1fa343270979d28d299b1c98baf769192aa72a5d175a2acf456e4bf",
   "mindmaps_review_empty": "cc2bbd057e0d751c956600f9cdd432146bdf520f8ac6ccda89ca2175597e8c0a",
-  "mindmaps_review_offer": "7f5147bd9d16f6b963849a02f3a3f94f55a135c2319261c976722dc0b52409b0",
   "mindmaps_review_progress": "dda00e9f97cca78b3e568c9e690f79fe880fbcf23defc67bd022506dddd4a231",
   "mindmaps_row_description_finish": "0363567a8d9eaa953787a305c1afb713c7c5882272ce865c96dc17c8e8daa59b",
   "mindmaps_row_title": "1add169b837a05b2bfa858a79d67af31d2104a39d0ebd0290990acde20f2b860",
@@ -86,16 +84,6 @@
 }
 -->
 <resources>
-    <plurals name="mindmaps_count">
-        <item quantity="one">%d mapa</item>
-        <item quantity="many">%d mapas</item>
-        <item quantity="other">%d mapas</item>
-    </plurals>
-    <plurals name="mindmaps_review_offer">
-        <item quantity="one">Repasar %d mapa mental</item>
-        <item quantity="many">Repasar %d mapas mentales</item>
-        <item quantity="other">Repasar %d mapas mentales</item>
-    </plurals>
     <string name="mindmaps_review_progress">Mapa %1$d de %2$d</string>
     <string name="mindmaps_review_empty">Aún no hay mapas para estudiar aquí.</string>
     <string name="mindmaps_finish_review">Terminar repaso</string>

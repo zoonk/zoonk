@@ -29,9 +29,9 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
       {
         art: <MockTrend />,
         body: t(
-          "Your plan puts one on the same day of the week every few weeks, with full-length ones in the final stretch. Each one adds a bar, so you see where you're heading.",
+          "Your plan brings one up now and then, and one a week in the last month. Start one yourself whenever you like. Each adds a bar, so you see where you're heading.",
         ),
-        fix: t("Mock exams on your calendar, all the way to exam day."),
+        fix: t("Mock exams all the way to exam day."),
         pain: t("One mock isn't enough to know."),
       },
     ],
@@ -64,13 +64,6 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
         ),
         id: "which",
         question: t("Which exams have mock exams?"),
-      },
-      {
-        answer: t(
-          "Yes. Take half the exam, one subject, or a shorter one with multiple-choice questions only.",
-        ),
-        id: "shorter",
-        question: t("Can I take a shorter one?"),
       },
       {
         answer: t(

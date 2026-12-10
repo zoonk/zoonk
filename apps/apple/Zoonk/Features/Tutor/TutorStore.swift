@@ -248,13 +248,19 @@ final class TutorConversation {
       invalidating: decision == .declined ? [] : [.goals, .userSession]
     ) { identity in
       try await api.decidePlanChange(
-        goalId: goalId, changeId: change.id, decision: decision, quote: change.quote,
+        goalId: goalId, changeId: change.id, decision: decision, quote: change.quote?.value1,
         token: identity.bearerToken)
     }
 
     switch result {
     case .done(let decided):
-      update(turnID) { $0.planChange = decided }
+      var updated = change
+      updated.canApply = decided.canApply
+      updated.canUndo = decided.canUndo
+      updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
+      updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
+      updated.effect = decided.effect.map { .init(value1: $0.value1) }
+      update(turnID) { $0.planChange = updated }
       return .done(())
     case .failed(let error):
       return .failed(error)
@@ -325,7 +331,13 @@ final class TutorConversation {
       }
 
       missionMoment = asked.missionMoment
-      var changed: Set<DataDomain> = asked.missionMoment == nil ? [] : [.userSession]
+      // A learner's first question earns the Diamond glasses, which the collection and the buddy
+      // count read as progress.
+      var changed: Set<DataDomain> = [.userProgress]
+
+      if asked.missionMoment != nil {
+        changed.insert(.userSession)
+      }
 
       if case .plan = scope {
         changed.insert(.buddyConversations)

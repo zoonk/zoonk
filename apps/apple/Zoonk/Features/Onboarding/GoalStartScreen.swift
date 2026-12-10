@@ -299,7 +299,7 @@ private struct GoalStartFlow: View {
   }
 
   private var offersExplanation: Bool {
-    guard case .GoalUnderstandingExplain? = shownDraft?.understanding?.value1 else {
+    guard case .PathGoalUnderstandingExplain? = shownDraft?.understanding?.value1 else {
       return false
     }
 

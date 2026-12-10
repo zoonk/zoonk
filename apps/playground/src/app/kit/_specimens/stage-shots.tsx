@@ -62,7 +62,7 @@ function getTaskEndShots(arrives: boolean): Record<string, StageShot> {
       body: (
         <>
           <StageObject>
-            <Buddy expression="kind" />
+            <Buddy expression="happy" />
           </StageObject>
           <StageTitle>Review complete</StageTitle>
           <StageReadouts>

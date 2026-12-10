@@ -1,7 +1,6 @@
 enum FollowUpKind {
   placeExamSkills            @map("place_exam_skills")
-  refreshStudyDay            @map("refresh_study_day")
-  prepareSession             @map("prepare_session")
+  refreshPath                @map("refresh_path")
   prepareGoalLessons         @map("prepare_goal_lessons")
   prepareGoalWarmUp          @map("prepare_goal_warm_up")
   judgeGoalAudience          @map("judge_goal_audience")

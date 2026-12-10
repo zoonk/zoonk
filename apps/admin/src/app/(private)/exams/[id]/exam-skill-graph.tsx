@@ -5,7 +5,7 @@ import { AdminTableRow } from "@/components/admin-table-row";
 import { BarList } from "@/components/bar-list";
 import { type AdminExam } from "@/data/exams/get-exam";
 import { formatCount } from "@/lib/format";
-import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { TableCell } from "@zoonk/ui/components/table";
 
 const SKILL_COLUMNS: AdminTableColumn[] = [

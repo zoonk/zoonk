@@ -77,7 +77,7 @@ struct ShellGate<Content: View>: View {
       }
     } description: {
       Text(
-        "Tell us what you want to learn, and we'll plan every day until you get there.",
+        "Tell us what you want to learn, and we'll plan your lessons until you get there.",
         tableName: "Navigation",
         comment: "Explains what starting a goal does, on a page that needs one")
     }
@@ -107,7 +107,7 @@ struct ShellGate<Content: View>: View {
           PageHeader(
             title,
             supporting: Text(
-              "Tell us what you want to learn, and we'll plan every day until you get there.",
+              "Tell us what you want to learn, and we'll plan your lessons until you get there.",
               tableName: "Navigation",
               comment: "Explains what starting a goal does, on a page that needs one"))
         }

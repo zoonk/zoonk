@@ -164,11 +164,8 @@ export const languageUnitViewSchema = z
           lessonId: uuidSchema(),
           minutes: z.int().min(0),
           plan: z
-            .enum(["planned", "setAside", "notPlanned"])
-            .meta({
-              description:
-                "Where the learner's plan has it, as `ChapterLesson.plan` says: `planned` and `setAside` count in the Plan's unit row, `notPlanned` is one the plan leaves out",
-            }),
+            .enum(["planned", "notPlanned"])
+            .meta({ description: "Whether the lesson counts in the Plan's unit row." }),
           state: z
             .enum(["done", "next", "upcoming"])
             .meta({

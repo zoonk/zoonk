@@ -12,7 +12,7 @@ struct FarTopicSheet: View {
   let title: String
   /// Its row's line under the title, until the topic turns out to have nothing left to get ready:
   /// a start with nothing to start would be a line with no action.
-  let line: Text
+  let line: Text?
 
   private enum Request: Equatable {
     case idle

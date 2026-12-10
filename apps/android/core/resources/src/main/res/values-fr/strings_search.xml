@@ -9,7 +9,7 @@
   "search_buddy_keyword": "e5db3f47706a86e9f63f713d3da6ba11c42144d1919d2b4b9d22b0544614f44b",
   "search_clear": "08e1fcb916691b7d137f667dd01812435958b24b52cef33ee1717ba80e467483",
   "search_close": "30d9358ea2c4882483a500442eb76d1e7f0b1561d9aba6e72dbf199dea085f29",
-  "search_continue": "faf270633ec865a23e7d0b6f018cea22d01e714fdf300822614c7132a79b50fa",
+  "search_collection_keywords": "0ce6e4c4a562441f895af79306f17dcfa3cb3c7785ce80002c7659d344793997",
   "search_continue_failed": "db0767ef4fbd80881471723d6779c30fe49af91c92c2ea1ccc5e9255efa6216e",
   "search_group_account": "5ecba928a0a656d6c7d0b5efa3f205a5056c54590704382de82be663d6df6732",
   "search_group_actions": "f2d3098e490e17a6484ccf2435df397b047fb729bb0724d41ec66b42a68b6fcf",
@@ -26,7 +26,7 @@
   "search_language": "d6fdc5cbf85ed085999f5fe335558f6f6a123026d8eaaf34e3d2a551d82adc42",
   "search_log_in": "2a79b0990317549a031a528cb84d54a54b2e8a3ee5122416f9759cd910fd3b41",
   "search_log_out": "ad4c80c9264fb42300f98659e44b871b169cf38d0749cc3f079896986c607732",
-  "search_logbook": "c0ff1602931dc58f58f068df25e194df01989161d3bc125a8c940743c11a79f1",
+  "search_logbook": "5992678ae82651ec9d740661cfd7903b8688586c8f4888bb9055bcf747ed3220",
   "search_memory": "b8c1c263c57c7d2f9d5d1c9f73435198c44f697dd643d751dc1e5e315f4c48be",
   "search_mistakes_notebook": "1a9eeba4deacf64bb8a6a8f62d3db530c492bfa298a147c3438e58e5a189269b",
   "search_mock_exam": "3a81d6e2d577c67afa543d33c0edf211cd8e2c08f89bf93a63a7ac32101b1b42",
@@ -45,7 +45,7 @@
   "search_subscription": "965a0953e3cb8e29425ce2c1da2b8f1ed88ee540b3fd06183cf80c2e2688c4a3",
   "search_switch_goal": "1d101de054ac938761a893a7e22e6d5f04a301f92650843879cc62e0a2749475",
   "search_take_mock": "19d1993760a00fb5d07767a2e0570cebbaca98f1ab0dd25617b721726b0a66c4",
-  "search_take_mock_detail": "cac64dee4ff96314f032af70cc2b62afd3284265c50c66d3556d6b85a2b16b7e"
+  "search_take_mock_detail": "abd2c9a935ef20567cd6d6b2c06da621693d106d445182044af2daa52ec7f50d"
 }
 -->
 <resources>
@@ -65,16 +65,17 @@
     <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Aide</string>
     <string name="search_group_ask">Poser une question</string>
-    <string name="search_continue">Continuer la séance du jour</string>
     <string name="search_take_mock">Passer un examen blanc</string>
-    <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
-    <string name="search_take_mock_detail">Journée complète, demi-journée ou une matière</string>
+    <!-- Under "Take a mock exam": the sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject. -->
+    <string name="search_take_mock_detail">l’examen entier ou une partie</string>
     <string name="search_practice_mistakes">Corriger tes erreurs</string>
     <string name="search_ask_buddy">Demander à %1$s…</string>
     <string name="search_start_new_goal">Commencer un nouvel objectif</string>
     <string name="search_buddy_keyword">Binôme</string>
+    <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
+    <string name="search_collection_keywords">badges, trophée, médaille</string>
     <string name="search_mistakes_notebook">Carnet d’erreurs</string>
-    <string name="search_logbook">Journal de bord</string>
+    <string name="search_logbook">Bilan de la semaine</string>
     <string name="search_switch_goal">Passer à %1$s</string>
     <string name="search_mock_exam">Examen blanc %1$s</string>
     <string name="search_home">Page d’accueil</string>

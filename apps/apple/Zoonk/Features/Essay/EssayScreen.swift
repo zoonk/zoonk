@@ -86,9 +86,9 @@ private struct EssayLoader: View {
   }
 }
 
-/// A writing block before its question is admitted, as the learner's own day lists it: the task's
-/// name and time with "Write", the day's grading used up, or a block the day no longer lists, which
-/// a re-read of the exam's notice removed. Nothing starts until the learner taps.
+/// A written answer's stop before its question is admitted: its name and time with "Write", or a stop
+/// the set no longer holds, which a re-read of the exam's notice removed. Nothing starts until the
+/// learner taps.
 private struct UnstartedWriting: View {
   @Environment(TodayStore.self) private var today
   @Environment(\.dismiss) private var dismiss
@@ -104,21 +104,12 @@ private struct UnstartedWriting: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity)
           .lonePage()
           .toolbar { close }
-      case .loaded(.day(let view)):
-        if let block = view.session.blocks.first(where: { $0.id == blockId }) {
-          if let unit = block.writingUnit {
-            WritingStartView(
-              blockId: blockId, start: Self.start(of: block),
-              task: .init(
-                title: WritingLabels.taskTitle(
-                  unit: unit, task: block.writingTask, fallback: block.title)
-                  ?? WritingLabels.header(unit),
-                minutes: block.estimatedMinutes),
-              unasked: unit, onReady: onReady)
-          } else {
-            NotFoundView()
-              .toolbar { close }
-          }
+      case .loaded(.goal):
+        if let stop = today.stop(blockID: blockId)?.stop {
+          WritingStartView(
+            blockId: blockId, start: nil,
+            task: .init(title: stop.title ?? WritingLabels.header(.answer), minutes: stop.minutes),
+            unasked: .answer, onReady: onReady)
         } else {
           WritingStartView(blockId: blockId, start: .unavailable, onReady: onReady)
         }
@@ -135,34 +126,26 @@ private struct UnstartedWriting: View {
       Button(role: .close) { dismiss() }
     }
   }
-
-  /// The day's grading used up refuses before a question is asked for; anything else waits for
-  /// "Write".
-  static func start(of block: StudyBlock) -> WritingStart? {
-    guard let returnsOn = block.writingAvailability?.returnsOn else { return nil }
-
-    return .limitReached(
-      returnsOn: returnsOn,
-      task: .init(
-        description: block.title ?? "", distinctLines: block.writingTask?.distinctLines,
-        lines: block.writingTask?.lines, minutes: block.estimatedMinutes,
-        number: block.writingTask?.number, points: block.writingTask?.points,
-        total: block.writingTask?.total, unit: block.writingUnit))
-  }
 }
 
 private struct EssayContent: View {
   @Environment(PracticeStore.self) private var practice
   @Environment(ExamStore.self) private var store
   @Environment(AppRouter.self) private var router
+  @Environment(StudySessionStore.self) private var sessions
   @Environment(\.dismiss) private var dismiss
   @State private var writer: EssayWriter
-  @State private var finishing = VisitRequest<Bool>()
+  @State private var finishing = VisitRequest<Finish>()
   @State private var finishFailures = 0
   @State private var sheet: Sheet?
   @State private var showsSaveReport = false
   /// A close whose save didn't get through asks first: the text is kept on this device.
   @State private var asksToLeave = false
+
+  private enum Finish {
+    case finished(BlockMoment?)
+    case failed
+  }
 
   enum Sheet: String, Identifiable {
     case question
@@ -182,7 +165,7 @@ private struct EssayContent: View {
     content
       .studySkipOptions(
         writer.answers.isEmpty && writer.status != .grading
-          ? .task(.block(essay.blockId), sessionID: essay.sessionId) : nil,
+          ? .task(blockID: essay.blockId) : nil,
         beforeSkip: { await writer.flush() }
       )
       .navigationTitle(WritingLabels.header(essay.writing.unit))
@@ -426,7 +409,7 @@ private struct EssayContent: View {
         perform: { showsSaveReport = true }))
   }
 
-  /// The finished block goes on to the session.
+  /// The session tells what the answer earned, then goes on.
   private func finish() {
     let essay = essay
 
@@ -439,18 +422,25 @@ private struct EssayContent: View {
         })
 
       switch result {
-      case .done:
+      case .done(let completion):
         writer.discardKeptDraft()
-        return true
-      case .failed: return false
+        return .finished(try? StudyJSON.recode(completion, as: BlockMoment.self))
+      case .failed: return .failed
       case .obsolete: return nil
       }
-    } then: { done in
-      if done == true {
+    } then: { finish in
+      switch finish {
+      case .finished(let moment):
         finishFailures = 0
-        dismiss()
-      } else if done == false {
-        finishFailures += 1
+
+        if let moment {
+          sessions.finished(moment)
+          router.tell(ToldStory(moment))
+        } else {
+          dismiss()
+        }
+      case .failed: finishFailures += 1
+      case nil: break
       }
     }
   }

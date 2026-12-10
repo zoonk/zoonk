@@ -15,16 +15,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -48,33 +44,23 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.DailyTimePicker
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pageTitle
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkOutline
-import com.zoonk.api.models.PlanLinkOutlinePhasesInner
-import com.zoonk.api.models.PlanPhase
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 @Composable
 fun PlanLinkScreen(
@@ -107,7 +93,7 @@ internal fun PlanLinkScreen(
     navigator: AppNavigator,
     room: PlanLinkRoom? = null,
 ) {
-    val vm = viewModel { PlanLinkViewModel(store, createSavedStateHandle()) }
+    val vm = viewModel { PlanLinkViewModel(store) }
     VisitOf(vm.visit)
     ActOn(vm.started) { navigator.showRoot(AppTab.Plan) }
     val resource = store.planLinks[route.planId]
@@ -179,7 +165,7 @@ internal fun PlanLinkScreen(
                                 )
                             }
                         } else if (signedIn) {
-                            StartForm(vm, shown.value.dailyTimes)
+                            StartForm(vm)
                         } else {
                             Note(stringResource(R.string.planlink_signed_out))
                         }
@@ -227,13 +213,8 @@ private fun Heading(link: PlanLink) {
 }
 
 @Composable
-private fun StartForm(
-    vm: PlanLinkViewModel,
-    times: List<Long>,
-) {
+private fun StartForm(vm: PlanLinkViewModel) {
     Column(Modifier.widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.planlink_minutes_label), fontWeight = FontWeight.Medium)
-        DailyTimePicker(times, vm.minutes, stringResource(R.string.onboarding_schedule_time_label), vm::pick)
         vm.failure?.let {
             Text(
                 stringResource(if (it == StartFailure.Refused) R.string.planlink_refused else R.string.planlink_failed),

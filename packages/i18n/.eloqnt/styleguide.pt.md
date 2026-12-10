@@ -19,7 +19,6 @@
 - “topic”: “tópico”, not “assunto” or “tema”
 - “notice” (official exam announcement): “edital”, never “edital oficial”
 - “syllabus” (what an exam's notice or a class covers): “conteúdo programático”
-- “learning” (study days): “estudo”
 - “goal”: “objetivo”, not “meta”, for the learner's goal and for the goal of a call, lesson or activity alike; it's masculine: “seu objetivo”, “um novo objetivo”
 - “start a goal”: “começar um objetivo”
 - “check” (an answer): “conferir”; “grade” (an essay) and “fix” (a mistake): “corrigir”
@@ -74,7 +73,6 @@
 - “Broken” / “Held” (shield): “Quebrado” / “Resistiu”
 - “Phase challenge”: “Desafio da fase”, not “avaliação”, “ponto de controle”, or “etapa”
 - “Step” the learner takes or follows (the next step, a solution’s or worked example’s steps, a run’s steps): “passo” (“Próximo passo”, “Passo 2”); “etapa” only for a stage of a process or a flow (“as etapas da fotossíntese”, “nas próximas etapas”)
-- “Weekly challenge”: “Desafio semanal”
 - “Mock exam”, including speaking mocks: “Simulado”, not “prova simulada” or “simulação”
 - A mock exam’s “Not sure” (the button and the mark it leaves on an answer): “Em dúvida”
 - “Logbook”: “Diário de bordo”
@@ -86,15 +84,8 @@
 
 - “Paused” (a plan's state): “Em pausa”; paused goal: “Pausado”
 - “Finished” (plan or goal): “Concluído”
-- “Up to date” (a plan's state): “Em dia”, not “Atualizado”
-- “Date passed”, “Exam date passed” (formerly “Past date”): “Passou da data”, not “Encerrado”, “Expirado”, or “Vencido”
-- “Needs adjusting”: “Precisa de ajustes”
-- “Too tight”: “Apertado demais”
-- “End date” (a plan’s): “data final”, not “data de término”
-- “left out”: “ficar de fora”, not “pulado” or “ignorado”
 - “skipped” (known through placement): “pulado”, not “ignorado”
 - Whom a goal's lessons are written for: “I work in this field”: “Trabalho nessa área”, not “Já atuo”; “I'm new to this field”: “Estou começando nessa área”; “the field's terms and cases”: “os termos e casos da área”; “Finished lessons stay done”: “As aulas concluídas continuam concluídas”
-- “Daily study time”, the setting's name, and “Time a day” as a label (how long the learner studies each day): “Tempo diário”, not “Tempo por dia”
 
 ## Buddy names
 

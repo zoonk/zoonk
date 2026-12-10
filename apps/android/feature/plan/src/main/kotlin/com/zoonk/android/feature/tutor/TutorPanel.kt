@@ -102,7 +102,7 @@ fun rememberTutor(
                     ->
                     app.onboarding.sendAttempt(AnalyticsEvent.GoalTyped(hasAttachment = false), app.analytics, goal, language)
                 },
-                openMission = app.studyOpener::openMission,
+                openMission = app.goalStops::startBlock,
             )
         }
     SideEffect {
@@ -405,7 +405,7 @@ private fun tutorSuggestions(
         }
 
         is TutorScope.Plan -> {
-            listOf(suggestion(R.string.tutor_suggest_plan_today), suggestion(R.string.tutor_suggest_plan_next))
+            listOf(suggestion(R.string.tutor_suggest_why), suggestion(R.string.tutor_suggest_plan_next))
         }
 
         is TutorScope.Subject -> {

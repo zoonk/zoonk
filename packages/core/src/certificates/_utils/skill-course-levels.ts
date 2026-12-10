@@ -2,8 +2,8 @@ import "server-only";
 import { type CourseLevel, type Plan, type PlanItem, type TransactionClient } from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { type PlanScope } from "../../plans/_utils/half-studied";
-import { isStandIn } from "../../plans/planner/plan-item-rules";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { isStandIn } from "../../plans/path/plan-item-rules";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 
 const LEVEL_ORDER: readonly CourseLevel[] = Object.values(COURSE_LEVELS);
 

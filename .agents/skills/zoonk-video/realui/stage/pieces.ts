@@ -11,14 +11,14 @@ const PHONE = 430;
 /** Room under a piece whose rows arrive with a short rise, so its crop never cuts the last one on the way. */
 const RISE: [number, number, number, number] = [0, 0, 18, 0];
 
-type Screen = "goal" | "reveal" | "time" | "today";
+type Screen = "goal" | "reveal" | "today";
 
 export type PieceOptions = {
   /** The app's wide layout; the phone's otherwise. */
   wide: boolean;
   /** A width other than the piece's own. */
   w?: number;
-  /** More of the view's parameters, such as "typed=0" or "minutes=155". */
+  /** More of the view's parameters, such as "typed=0". */
   query?: string;
 };
 
@@ -69,54 +69,36 @@ export const pieces = {
       hide: CHROME,
       radius: 0,
     }),
-    /** The time a day, the days until the date and what that time covers. */
-    plan: (who, o) => ({
+    /** The first set: its line of stops and its lessons, the first one large. */
+    set: (who, o) => ({
       ...base("reveal", who, o, 660),
-      crop: ['[data-slot="reveal-plan"]'],
+      crop: ['[data-slot="stops-line"]', '[data-slot="first-set"]'],
       pad: RISE,
       hide: CHROME,
       radius: 0,
     }),
-    /** A language goal's path of phases, or an exam's subjects. */
+    /** The row to the rest of the plan: a language goal's phases, or an exam's subjects. */
     structure: (who, o) => ({
       ...base("reveal", who, o, 700),
-      crop: ['[data-slot="reveal-structure"]'],
+      crop: ['[data-slot="reveal-path"]'],
       pad: RISE,
       hide: CHROME,
       radius: 0,
-    }),
-  },
-  time: {
-    /** "How much time can you study each day?" */
-    heading: (who, o) => ({
-      ...base("time", who, o, 480),
-      crop: [HEADING],
-      hide: CHROME,
-      radius: 0,
-    }),
-    /** The time picked and what it covers by the date, with the offer to cover everything. */
-    answer: (who, o) => ({
-      ...base("time", who, o, 480),
-      crop: ['[data-slot="schedule-time"]'],
-      pad: [8, 0, 10, 10],
-      hide: CHROME,
-      radius: 0,
-      wait: '[data-slot="schedule-time"] p',
     }),
   },
   today: {
-    /** "Today", the minutes left, the day's bar and its lessons, with the row for the ones still being prepared. */
+    /** "Today" and the open set: its name, its meter, its lessons and the next set's row. */
     day: (who, o) => ({
       ...base("today", who, o, PHONE),
-      crop: ['[data-slot="page-header"]', '[data-slot="today-session"]'],
+      crop: ['[data-slot="page-header"]', '[data-slot="today-set"]'],
       pad: [10, 12, RISE[2], 12],
       hide: TAB_CHROME,
       radius: 0,
     }),
-    /** "This week", the day's place in it. */
+    /** The missions and the week's rings. */
     week: (who, o) => ({
       ...base("today", who, o, PHONE),
-      crop: ['[data-slot="today-week"]'],
+      crop: ['[data-slot="today-status"]'],
       pad: RISE,
       hide: TAB_CHROME,
       radius: 0,

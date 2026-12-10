@@ -1,18 +1,15 @@
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getChallenge } from "../../checkpoints/get-challenge";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { mockConditionsSchema } from "./mock-contract";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { startMock } from "./start-mock";
 import { submitMockSection } from "./submit-mock-section";
-
-const UTC = "UTC";
 
 function afterTheClock({ minutes, running }: { minutes: number; running: { minutes: number } }) {
   return new Date(SESSION_NOW.getTime() + (running.minutes + minutes) * MS_PER_MINUTE);
@@ -121,16 +118,12 @@ describe("a mock whose time ran out while the learner was away", () => {
     });
   });
 
-  it("lets the learner take the plan's mock again from its challenge, in a new sitting", async () => {
-    const { blockId, mockItem } = await scheduledMockSetup();
+  it("lets the learner take the plan's mock again, in a new sitting", async () => {
+    const { blockId } = await scheduledMockSetup();
     await startMock({ blockId, input: {} });
     const running = await answerRight({ blockId, count: 1 });
 
     vi.setSystemTime(afterTheClock({ minutes: 11, running }));
-
-    await expect(
-      getChallenge({ input: { timeZone: UTC }, planItemId: mockItem.id }),
-    ).resolves.toMatchObject({ challenge: { blockId, status: "ready" }, status: "ready" });
 
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
@@ -146,8 +139,7 @@ describe("a mock whose time ran out while the learner was away", () => {
   });
 
   it("leaves a mock taken any time out of the exam's entry, so a new one starts afresh", async () => {
-    const { goal, mockItem } = await scheduledMockSetup();
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: mockItem.id } });
+    const { goal } = await scheduledMockSetup();
     const first = await startAnytime(goal.id);
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + MS_PER_DAY));

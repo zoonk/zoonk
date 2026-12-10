@@ -1,7 +1,6 @@
 import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
-import { loadLessonsForSkills } from "../../sessions/_utils/load-plan-lessons";
+import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { REINFORCEMENT_LESSONS, getMissedSkills } from "../checkpoint-rules";
 import { type CheckpointResult } from "./checkpoint-results";
@@ -9,10 +8,8 @@ import { type CheckpointResult } from "./checkpoint-results";
 export async function loadCheckpointReinforcement({
   block,
   userId,
-  paceFactor,
 }: {
   block: StudySessionBlock | null;
-  paceFactor?: number;
   userId: string;
 }) {
   const payload = block ? readBlockPayload(block) : null;
@@ -39,28 +36,19 @@ export async function loadCheckpointReinforcement({
     return [];
   }
 
-  const session =
-    paceFactor === undefined
-      ? await prisma.studySession.findUnique({
-          select: { goal: { select: { plan: { select: { settings: true } } } } },
-          where: { id: block.sessionId },
-        })
-      : null;
-
-  return loadLessonsForSkills({
-    limit: REINFORCEMENT_LESSONS,
-    paceFactor: paceFactor ?? parsePlanSettings(session?.goal?.plan?.settings).pace?.factor,
-    skillIds,
+  return prisma.lesson.findMany({
+    orderBy: { id: "asc" },
+    select: { id: true },
+    take: REINFORCEMENT_LESSONS,
+    where: { ...startableLessonWhere(userId), skills: { some: { skillId: { in: skillIds } } } },
   });
 }
 
 export async function loadResultReinforcement({
   result,
   userId,
-  paceFactor,
 }: {
   result: CheckpointResult | null;
-  paceFactor?: number;
   userId: string;
 }) {
   if (!result || result.passed || !result.studySessionBlockId || !result.studySessionId) {
@@ -75,5 +63,5 @@ export async function loadResultReinforcement({
     },
   });
 
-  return loadCheckpointReinforcement({ block, paceFactor, userId });
+  return loadCheckpointReinforcement({ block, userId });
 }

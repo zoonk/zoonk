@@ -29,7 +29,6 @@ function build(finished: string[]) {
   return buildChapterLessons({
     chapterId: "chapter",
     connections,
-    deadline: false,
     finishedLessonIds: new Set(finished),
     items: [],
     lessons,
@@ -62,7 +61,6 @@ describe(buildChapterLessons, () => {
   it("puts none on a chapter of a goal without sentences", () => {
     const rows = buildChapterLessons({
       chapterId: "chapter",
-      deadline: false,
       finishedLessonIds: new Set(),
       items: [],
       lessons,

@@ -1,6 +1,5 @@
 import { MATCH_SIDE_TARGET } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemFormat } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleave } from "@zoonk/utils/interleave";
 import { isJsonObject } from "@zoonk/utils/json";
 import { segmentWords } from "@zoonk/utils/string";
@@ -160,57 +159,7 @@ export function pickCapsuleItems({
 }
 
 /** Returns the earliest skill due date, or null until any skill has been answered. */
-export function getCapsuleOpening(skills: readonly { due: Date | null }[]): Date | null {
-  const dues = skills.flatMap((skill) => (skill.due ? [skill.due.getTime()] : []));
-  return dues.length > 0 ? new Date(Math.min(...dues)) : null;
-}
-
-/** Accepts UTC-midnight day labels; past-due reviews move to tomorrow and reviews on/after the goal's date return null. */
-export function capReviewDay({
-  day,
-  targetDate,
-  today,
-}: {
-  day: Date;
-  targetDate: Date | null;
-  today: Date;
-}): Date | null {
-  const next = new Date(Math.max(day.getTime(), today.getTime() + MS_PER_DAY));
-  return !targetDate || next < targetDate ? next : null;
-}
 
 /** Always includes the first capsule even if it exceeds maxQuestions. */
-function takeCapsules<T extends { itemIds: readonly string[] }>({
-  capsules,
-  maxQuestions,
-}: {
-  capsules: readonly T[];
-  maxQuestions: number;
-}): T[] {
-  return capsules.filter((_, index) => {
-    const questions = capsules
-      .slice(0, index + 1)
-      .reduce((sum, capsule) => sum + capsule.itemIds.length, 0);
-
-    return index === 0 || questions <= maxQuestions;
-  });
-}
 
 /** maxQuestions permits at least one capsule, but room is a hard limit that may exclude even the first. */
-export function takeReviewCapsules<T extends { itemIds: readonly string[] }>({
-  capsules,
-  maxQuestions = Number.POSITIVE_INFINITY,
-  room,
-}: {
-  capsules: readonly T[];
-  maxQuestions?: number;
-  room: number;
-}): T[] {
-  const first = capsules[0];
-
-  if (!first || first.itemIds.length > room) {
-    return [];
-  }
-
-  return takeCapsules({ capsules, maxQuestions: Math.min(maxQuestions, room) });
-}

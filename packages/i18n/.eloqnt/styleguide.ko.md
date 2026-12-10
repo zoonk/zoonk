@@ -63,7 +63,7 @@
 - “examiner” / “another candidate” (the AI's roles in a speaking exam): “면접관” / “다른 응시자”
 - “prerequisite”: “사전 지식”
 - “musicianship”: “음악 기초”
-- “study time”, the daily amount: “학습 시간”; the time of day the learner studies: “학습 시간대”
+- “study time”, the time spent studying: “학습 시간”; the time of day the learner studies: “학습 시간대”
 - “You've reached today's study time”: “오늘 학습 시간을 다 채웠어요”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus 계속 이용하기”
 
@@ -85,7 +85,6 @@
 - “the Trickster”: “트릭스터”
 - “Broken” / “Held” (shield): “깨짐” / “버팀”
 - “Phase challenge”: “단계 챌린지”
-- “Weekly challenge”: “주간 챌린지”
 - “Mock exam”, including speaking mocks: “모의고사”
 - “Logbook”: “학습 일지”
 - “Fading” (needs review): “잊혀 가는 중”
@@ -100,15 +99,8 @@
 ## Plan terminology
 
 - The learner's “background” in a field (“Your background”, “Change background”): “경험”, not “배경”, which reads as a picture's backdrop
-- “Pace”: “페이스”; the “Up to date” status (formerly “On pace” / “Keeping pace”): “계획대로”
 - “Finished”: “완료”
-- “Date passed”, “Exam date passed” (formerly “Past date”): “날짜 지남”, not “만료” or “종료”
-- “Needs adjusting”: “조정 필요”
-- “Too tight”: “너무 빠듯함”
-- “left out”: “제외”, not “건너뜀”
 - “Skip” (the learner's choice) and “skipped” (a test showed it's known): “건너뛰기” / “건너뜀”
-- “Time a day” as a label or a setting's name (how long the learner studies each day; formerly “Daily time”): “하루 학습 시간”
-- “rest day”: “쉬는 날”
 
 ## Buddy names
 

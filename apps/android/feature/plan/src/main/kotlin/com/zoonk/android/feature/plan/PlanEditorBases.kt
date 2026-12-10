@@ -12,7 +12,6 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -40,14 +38,13 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.readOnlyFieldState
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.api.models.PlanBase
-import com.zoonk.api.models.PlanBaseMinutes
-import com.zoonk.api.models.PlanBases
-import com.zoonk.api.models.PlanChangePreview
+import com.zoonk.api.models.PathBase
+import com.zoonk.api.models.PathBaseLessons
+import com.zoonk.api.models.PathBases
+import com.zoonk.api.models.PathPlanChangePreview
 import kotlinx.coroutines.delay
 
-/** Main's `PlanBases`: how to study what an exam's or a goal's final work builds on. */
+/** Main's `PathBases`: how to study what an exam's or a goal's final work builds on. */
 @Composable
 internal fun PlanBases(
     page: PlanEditorState,
@@ -80,7 +77,7 @@ internal fun PlanBases(
 @Composable
 internal fun ColumnScope.BasesChoices(
     page: PlanEditorState,
-    bases: PlanBases,
+    bases: PathBases,
     edits: PlanEdits,
     draft: BasesDraft,
     onDraft: (BasesDraft) -> Unit,
@@ -89,7 +86,7 @@ internal fun ColumnScope.BasesChoices(
     var attempt by remember { mutableIntStateOf(0) }
     val pending = edits.isPending(PlanPart.Bases)
 
-    fun choiceOf(item: PlanBase) = draft.choices[item.skillId] ?: item.choice
+    fun choiceOf(item: PathBase) = draft.choices[item.skillId] ?: item.choice
 
     val changed =
         bases.items.mapNotNull { item ->
@@ -117,8 +114,8 @@ internal fun ColumnScope.BasesChoices(
     val shared = sharedChoice(open, ::choiceOf)
 
     fun choose(
-        items: List<PlanBase>,
-        choice: PlanBase.Choice,
+        items: List<PathBase>,
+        choice: PathBase.Choice,
     ) {
         onDraft(draft.copy(choices = draft.choices + items.associate { it.skillId to it.chooseFor(choice, choiceOf(it)) }))
     }
@@ -140,7 +137,7 @@ internal fun ColumnScope.BasesChoices(
             }
         },
         actions = {
-            if (operations.isNotEmpty()) PreviewOutcome(page.dateKind, check, onRetry = { attempt++ })
+            if (operations.isNotEmpty()) PreviewOutcome(check, onRetry = { attempt++ })
             Button(
                 busy = pending,
                 onClick = { edits.change(PlanPart.Bases, operations, PlanAsker.Sheet(draft.opening)) },
@@ -154,11 +151,11 @@ internal fun ColumnScope.BasesChoices(
 
 @Composable
 private fun AllBasesChoice(
-    items: List<PlanBase>,
-    value: PlanBase.Choice?,
-    recommended: PlanBase.Choice?,
+    items: List<PathBase>,
+    value: PathBase.Choice?,
+    recommended: PathBase.Choice?,
     enabled: Boolean,
-    onChoose: (PlanBase.Choice) -> Unit,
+    onChoose: (PathBase.Choice) -> Unit,
 ) {
     val locale = currentLocale()
 
@@ -174,10 +171,10 @@ private fun AllBasesChoice(
                 markRoom = stringResource(R.string.plan_recommended),
                 marked = choice == recommended,
                 trailing =
-                    if (choice == PlanBase.Choice.SKIP) {
+                    if (choice == PathBase.Choice.SKIP) {
                         null
                     } else {
-                        formatMinutes(minutesOf(items) { it.chooseFor(choice, it.choice) }.toInt(), locale)
+                        lessonCount(lessonsOf(items) { it.chooseFor(choice, it.choice) }.toInt())
                     },
             )
         }
@@ -186,11 +183,11 @@ private fun AllBasesChoice(
 
 @Composable
 private fun BasesBySubject(
-    areas: Map<String, List<PlanBase>>,
-    choiceOf: (PlanBase) -> PlanBase.Choice,
+    areas: Map<String, List<PathBase>>,
+    choiceOf: (PathBase) -> PathBase.Choice,
     startOpen: Boolean,
     enabled: Boolean,
-    onChoose: (List<PlanBase>, PlanBase.Choice) -> Unit,
+    onChoose: (List<PathBase>, PathBase.Choice) -> Unit,
 ) {
     var open by remember { mutableStateOf(startOpen) }
 
@@ -211,22 +208,22 @@ private fun BasesBySubject(
 @Composable
 private fun SubjectChoice(
     area: String,
-    items: List<PlanBase>,
-    choiceOf: (PlanBase) -> PlanBase.Choice,
+    items: List<PathBase>,
+    choiceOf: (PathBase) -> PathBase.Choice,
     enabled: Boolean,
-    onChoose: (PlanBase.Choice) -> Unit,
+    onChoose: (PathBase.Choice) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val value = sharedChoice(listOpen(items), choiceOf)
-    val minutes = minutesOf(items, choiceOf)
+    val lessons = lessonsOf(items, choiceOf)
     val studied = items.all { it.studied }
     val names = joinList(items.map { if (it.studied) stringResource(R.string.plan_base_studied_name, it.name) else it.name })
     val options = openChoices(items)
     val shown = if (value != null && value !in options) listOf(value) + options else options
 
     @Composable
-    fun label(choice: PlanBase.Choice) =
-        if (studied && choice == PlanBase.Choice.ESSENTIAL) stringResource(R.string.plan_base_studied) else baseChoiceName(choice)
+    fun label(choice: PathBase.Choice) =
+        if (studied && choice == PathBase.Choice.ESSENTIAL) stringResource(R.string.plan_base_studied) else baseChoiceName(choice)
 
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it && enabled }) {
         OutlinedTextField(
@@ -238,10 +235,8 @@ private fun SubjectChoice(
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             supportingText = {
                 Text(
-                    if (minutes >
-                        0
-                    ) {
-                        stringResource(R.string.plan_base_names_time, names, formatMinutes(minutes.toInt(), currentLocale()))
+                    if (lessons > 0) {
+                        stringResource(R.string.plan_base_names_time, names, lessonCount(lessons.toInt()))
                     } else {
                         names
                     },
@@ -265,7 +260,6 @@ private fun SubjectChoice(
 
 @Composable
 private fun PreviewOutcome(
-    dateKind: GoalDateKind,
     check: Check,
     onRetry: () -> Unit,
 ) {
@@ -288,7 +282,7 @@ private fun PreviewOutcome(
                 if (preview.unchanged) {
                     Note(stringResource(R.string.plan_stays_as_it_is))
                 } else {
-                    PlanEffectDiff(preview.effect, dateKind = dateKind)
+                    PlanEffectDiff(preview.effect)
                 }
             }
         }
@@ -315,11 +309,11 @@ private sealed interface Check {
     data object Failed : Check
 
     data class Ready(
-        val preview: PlanChangePreview,
+        val preview: PathPlanChangePreview,
     ) : Check
 }
 
-private fun checkOf(preview: PlanChangePreview?): Check =
+private fun checkOf(preview: PathPlanChangePreview?): Check =
     if (preview == null || !preview.ready || (!preview.unchanged && preview.effect == null)) Check.Failed else Check.Ready(preview)
 
 /** A moment after the choices last changed, and again when the plan does; a result counts only for the choices it checked. */
@@ -345,9 +339,9 @@ private fun rememberPreviewCheck(
 private const val PREVIEW_DELAY_MS = 300L
 
 @Composable
-private fun basesSummary(bases: PlanBases): String {
+private fun basesSummary(bases: PathBases): String {
     val count = bases.items.size
-    val time = formatMinutes(bases.items.sumOf { it.choice.minutesIn(it.minutes) }.toInt(), currentLocale())
+    val time = lessonCount(lessonsOf(bases.items) { it.choice }.toInt())
     val plural =
         when (
             bases.items
@@ -355,66 +349,70 @@ private fun basesSummary(bases: PlanBases): String {
                 .toSet()
                 .singleOrNull()
         ) {
-            PlanBase.Choice.UNKNOWN_DEFAULT_OPEN_API, null -> R.plurals.plan_bases_mixed
-            PlanBase.Choice.DEEP -> R.plurals.plan_bases_deep
-            PlanBase.Choice.QUICK -> R.plurals.plan_bases_quick
-            PlanBase.Choice.SKIP -> R.plurals.plan_bases_skip
-            PlanBase.Choice.ESSENTIAL -> R.plurals.plan_bases_essential
+            PathBase.Choice.UNKNOWN_DEFAULT_OPEN_API, null -> R.plurals.plan_bases_mixed
+            PathBase.Choice.DEEP -> R.plurals.plan_bases_deep
+            PathBase.Choice.QUICK -> R.plurals.plan_bases_quick
+            PathBase.Choice.SKIP -> R.plurals.plan_bases_skip
+            PathBase.Choice.ESSENTIAL -> R.plurals.plan_bases_essential
         }
     return pluralStringResource(plural, count, count, time)
 }
 
 @Composable
-private fun baseChoiceName(choice: PlanBase.Choice): String {
+private fun baseChoiceName(choice: PathBase.Choice): String {
     return stringResource(
         when (choice) {
-            PlanBase.Choice.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            PlanBase.Choice.DEEP -> R.string.plan_base_deep
-            PlanBase.Choice.ESSENTIAL -> R.string.plan_base_essential
-            PlanBase.Choice.QUICK -> R.string.plan_base_quick
-            PlanBase.Choice.SKIP -> R.string.plan_base_skip
+            PathBase.Choice.UNKNOWN_DEFAULT_OPEN_API -> return ""
+            PathBase.Choice.DEEP -> R.string.plan_base_deep
+            PathBase.Choice.ESSENTIAL -> R.string.plan_base_essential
+            PathBase.Choice.QUICK -> R.string.plan_base_quick
+            PathBase.Choice.SKIP -> R.string.plan_base_skip
         },
     )
 }
 
 /** A studied prerequisite takes only the depth beyond its core. */
-internal fun PlanBase.minutesFor(choice: PlanBase.Choice): Long =
+internal fun PathBase.lessonsFor(choice: PathBase.Choice): Long =
     when {
-        !studied -> choice.minutesIn(minutes)
-        choice == PlanBase.Choice.DEEP -> (minutes.deep - minutes.essential).coerceAtLeast(0)
+        !studied -> choice.lessonsIn(lessons)
+        choice == PathBase.Choice.DEEP -> (lessons.deep - lessons.essential).coerceAtLeast(0)
         else -> 0
     }
 
-private fun PlanBase.Choice.minutesIn(minutes: PlanBaseMinutes): Long =
+private fun PathBase.Choice.lessonsIn(lessons: PathBaseLessons): Long =
     when (this) {
-        PlanBase.Choice.UNKNOWN_DEFAULT_OPEN_API -> 0
-        PlanBase.Choice.DEEP -> minutes.deep
-        PlanBase.Choice.ESSENTIAL -> minutes.essential
-        PlanBase.Choice.QUICK -> minutes.quick
-        PlanBase.Choice.SKIP -> 0
+        PathBase.Choice.UNKNOWN_DEFAULT_OPEN_API -> 0
+        PathBase.Choice.DEEP -> lessons.deep
+        PathBase.Choice.ESSENTIAL -> lessons.essential
+        PathBase.Choice.QUICK -> lessons.quick
+        PathBase.Choice.SKIP -> 0
     }
 
-internal fun minutesOf(
-    items: List<PlanBase>,
-    choiceOf: (PlanBase) -> PlanBase.Choice,
-): Long = items.sumOf { it.minutesFor(choiceOf(it)) }
+/** Main's `countBaseLessons`: the lessons the bases hold at each one's choice, without the ones already studied. */
+internal fun lessonsOf(
+    items: List<PathBase>,
+    choiceOf: (PathBase) -> PathBase.Choice,
+): Long = items.sumOf { it.lessonsFor(choiceOf(it)) }
+
+@Composable
+private fun lessonCount(count: Int): String = pluralStringResource(R.plurals.plan_lesson_count, count, count)
 
 /** A choice the prerequisite isn't open to keeps its current one. */
-internal fun PlanBase.chooseFor(
-    choice: PlanBase.Choice,
-    current: PlanBase.Choice,
-): PlanBase.Choice = if (choices.any { it.value == choice.value }) choice else current
+internal fun PathBase.chooseFor(
+    choice: PathBase.Choice,
+    current: PathBase.Choice,
+): PathBase.Choice = if (choices.any { it.value == choice.value }) choice else current
 
-internal fun openChoices(items: List<PlanBase>): List<PlanBase.Choice> =
-    PlanBase.Choice.entries.filter { choice ->
-        choice != PlanBase.Choice.UNKNOWN_DEFAULT_OPEN_API &&
+internal fun openChoices(items: List<PathBase>): List<PathBase.Choice> =
+    PathBase.Choice.entries.filter { choice ->
+        choice != PathBase.Choice.UNKNOWN_DEFAULT_OPEN_API &&
             items.any { item -> item.choices.any { it.value == choice.value } }
     }
 
 /** The prerequisites still to study, or all of them when every one is studied. */
-internal fun listOpen(items: List<PlanBase>): List<PlanBase> = items.filterNot { it.studied }.ifEmpty { items }
+internal fun listOpen(items: List<PathBase>): List<PathBase> = items.filterNot { it.studied }.ifEmpty { items }
 
 internal fun sharedChoice(
-    items: List<PlanBase>,
-    choiceOf: (PlanBase) -> PlanBase.Choice,
-): PlanBase.Choice? = items.map(choiceOf).toSet().singleOrNull()
+    items: List<PathBase>,
+    choiceOf: (PathBase) -> PathBase.Choice,
+): PathBase.Choice? = items.map(choiceOf).toSet().singleOrNull()

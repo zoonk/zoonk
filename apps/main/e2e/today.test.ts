@@ -1,35 +1,59 @@
 import { prisma } from "@zoonk/db";
-import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
-import { createE2EUser } from "@zoonk/e2e/fixtures/users";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
-import { DAYS_PER_WEEK, MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getStructure } from "./anytime-mock-exams";
 import { expect, test } from "./fixtures";
-import { carryLessons, openAs } from "./study-day";
+import { ANSWERED } from "./onboarding-fixtures";
+import { goOnTo, openAs, playStudyLesson, waitForLessonStart } from "./study-flow";
+import { CHAPTERS, createStudySet, findTodayStart, seedMockStop } from "./study-set";
 
-test.describe("Today without a session to start", () => {
-  test("follows a different device zone through the action and shows its day", async ({
+const RETIRED_PLAN_WORDS = /\b(?:behind|missed|catch up|days ahead|rest day|minutes a day)\b/iu;
+
+test.describe("Today", () => {
+  test("a different local day updates the week and keeps the same open lesson", async ({
     browser,
   }) => {
-    const user = await createE2EUser(getBaseURL());
+    const storedZone = "Etc/GMT+12";
     const deviceZone = "Pacific/Kiritimati";
     const deviceDay = getDateInTimeZone({ date: new Date(), timeZone: deviceZone });
-    const storedZone = "Etc/GMT+12";
+    const { goal, user } = await createStudySet({ goal: { timezone: storedZone } });
 
-    const goal = await goalFixture({
-      targetDate: new Date(deviceDay.getTime() + 10 * MS_PER_DAY),
-      timezone: storedZone,
-      userId: user.id,
+    const before = await browser.newContext({
+      storageState: user.storageState,
+      timezoneId: storedZone,
     });
 
-    const { lesson } = await playableLessonFixture({ steps: ["check"] });
+    const first = await before.newPage();
+    await first.goto("/today");
 
-    await Promise.all([
-      learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-      planFixture({ goalId: goal.id, items: [{ lessonId: lesson.id }] }),
+    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    await findTodayStart(first).click();
+    await playStudyLesson(first);
+    await goOnTo(first, "Finding the new price");
+    await first.getByRole("link", { name: "Leave" }).click();
+
+    await expect(first).toHaveURL(/\/today$/u);
+
+    const nextLesson = first.getByRole("link", { exact: true, name: "Finding the new price" });
+    const nextHref = await nextLesson.getAttribute("href");
+
+    // The server has no test clock. Put the activity on an earlier day before opening Today again.
+    const past = new Date(
+      getDateInTimeZone({ date: new Date(), timeZone: storedZone }).getTime() - 4 * MS_PER_DAY,
+    );
+
+    await first.context().close();
+
+    await prisma.$transaction([
+      prisma.attempt.updateMany({ data: { localDate: past }, where: { userId: user.id } }),
+      prisma.studySessionBlock.updateMany({
+        data: { finishedOn: past },
+        where: { session: { goalId: goal.id } },
+      }),
+      prisma.studySession.updateMany({ data: { localDate: past }, where: { goalId: goal.id } }),
     ]);
 
     const context = await browser.newContext({
@@ -51,73 +75,192 @@ test.describe("Today without a session to start", () => {
       deviceDay,
     );
 
-    // The saved zone brings another day, which starts Today over; the week sheet opens on that day.
-    await page.reload();
-    await page.getByRole("button", { name: /days? studied this week$/u }).click();
+    await expect(page.getByRole("img", { name: "1 of 3 done" })).toBeVisible();
+
+    await expect(
+      page.getByRole("link", { exact: true, name: "Finding the new price" }),
+    ).toHaveAttribute("href", nextHref ?? "");
+
+    await expect(page.getByRole("main")).not.toContainText(RETIRED_PLAN_WORDS, {
+      useInnerText: true,
+    });
+
+    await page.getByRole("button", { name: /^(?:This week|\d+ days? this week)$/u }).click();
 
     await expect(page.getByText(`${weekday}: today`, { exact: true })).toBeAttached();
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(1);
 
     await context.close();
   });
 
-  test("Keep learning on a rest day adds the plan's next lessons, those earlier days left first, and opens the first", async ({
+  test("the day's first finished lesson offers a Review, and Skip returns to the set", async ({
     browser,
   }) => {
-    const user = await createE2EUser(getBaseURL());
-    const goal = await goalFixture({ dailyMinutes: 10, timezone: "UTC", userId: user.id });
-    const today = toUTCMidnight(new Date());
-
-    const weekdayMinutes = Array.from({ length: DAYS_PER_WEEK }, (_, weekday) =>
-      weekday === today.getUTCDay() ? 0 : goal.dailyMinutes,
-    );
-
-    const [session, upcoming] = await Promise.all([
-      studySessionFixture({ goalId: goal.id, plannedMinutes: 0, userId: user.id }),
-      Promise.all(
-        ["Next lesson 1", "Next lesson 2"].map((title) =>
-          playableLessonFixture({ lesson: { estimatedMinutes: 3, title }, steps: ["check"] }),
-        ),
-      ),
-      learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-    ]);
-
-    await planFixture({
-      goalId: goal.id,
-      items: upcoming.map(({ lesson }, index) => ({
-        lessonId: lesson.id,
-        position: 3 + index,
-        scheduledFor: new Date(today.getTime() + 2 * MS_PER_DAY),
-        titleSnapshot: lesson.title,
-      })),
-      settings: { weekdayMinutes },
+    const { chapters, user } = await createStudySet({
+      goal: { createdAt: new Date(Date.now() - 5 * MS_PER_DAY) },
     });
 
-    const missed = await carryLessons({ count: 2, goalId: goal.id });
+    const item = chapters[1]?.items[0];
+
+    if (!item) {
+      throw new Error("Review needs a question from this plan");
+    }
+
+    await mistakeFixture({
+      createdAt: new Date(Date.now() - 3 * MS_PER_DAY),
+      itemId: item.id,
+      skillId: item.skillId,
+      userId: user.id,
+    });
 
     const page = await openAs(browser, user);
     await page.goto("/today");
 
-    const keepLearning = page.getByRole("button", { name: "Keep learning" });
+    const review = page
+      .getByRole("region", { name: "Percentages" })
+      .getByText("Review", { exact: true });
 
-    await keepLearning.click();
+    await expect(review).toBeHidden();
 
-    await expect(page).toHaveURL(new RegExp(`/learn/${missed[0]?.id}\\?session=`, "u"));
-    await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+    await findTodayStart(page).click();
+    await playStudyLesson(page);
+    await goOnTo(page, "Review");
+
+    const today = await page.context().newPage();
+    await today.goto("/today");
 
     await expect(
-      prisma.studySessionBlock.findMany({
-        orderBy: { position: "asc" },
-        select: { kind: true, lessonId: true },
-        where: { sessionId: session.id },
-      }),
-    ).resolves.toStrictEqual(
-      [...missed, ...upcoming.map(({ lesson }) => lesson)].map((lesson) => ({
-        kind: "learn",
-        lessonId: lesson.id,
-      })),
-    );
+      today
+        .getByRole("region", { name: "Percentages" })
+        .getByRole("button", { name: /^Review\b/u }),
+    ).toBeVisible();
 
-    await page.context().close();
+    await today.close();
+
+    await page.getByRole("button", { name: "More options for Review" }).click();
+    await page.getByRole("menuitem", { name: "Skip this review" }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Finding the new price" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await playStudyLesson(page);
+    await goOnTo(page, "Comparing discounts");
+    await page.getByRole("link", { name: "Leave" }).click();
+
+    await expect(page.getByRole("img", { name: "2 of 3 done" })).toBeVisible();
+    await expect(review).toBeHidden();
+
+    await expect(page.getByRole("main")).not.toContainText(RETIRED_PLAN_WORDS, {
+      useInnerText: true,
+    });
   });
+
+  test("a plan saved by the previous release opens its path and starts a lesson", async ({
+    browser,
+  }) => {
+    const { goal, lesson, plan, user } = await createStudySet({
+      goal: { details: { answered: [...ANSWERED, "placement"] } },
+      legacy: true,
+    });
+
+    const readPlan = () =>
+      prisma.plan.findUniqueOrThrow({
+        include: { items: { orderBy: { position: "asc" } } },
+        where: { id: plan.id },
+      });
+
+    const before = await readPlan();
+    const withdrawn = CHAPTERS[0].lessons[1];
+    const page = await openAs(browser, user);
+    const main = page.getByRole("main");
+
+    expect(before).toMatchObject({
+      inputsKey: null,
+      items: expect.arrayContaining([
+        expect.objectContaining({ lessonId: lesson.id, status: "skipped" }),
+        expect.objectContaining({ status: "skipped", titleSnapshot: withdrawn }),
+      ]),
+    });
+
+    await page.goto("/plan");
+
+    const path = main.getByRole("region", { name: "Your path" });
+
+    await expect(path.getByText("Percentages", { exact: true })).toBeVisible();
+    await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });
+
+    await page.goto("/today");
+
+    const set = main.getByRole("region", { name: "Percentages" });
+
+    await expect(set.getByRole("img", { name: "0 of 3 done" })).toBeVisible();
+    await expect(set.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+    await expect(main.getByText(withdrawn, { exact: true })).toBeHidden();
+    await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });
+    await expect(readPlan()).resolves.toStrictEqual(before);
+
+    const started = waitForLessonStart(page, lesson.id);
+    await findTodayStart(page).click();
+
+    const response = await started;
+
+    expect(response.ok()).toBe(true);
+
+    await expect
+      .poll(readPlan)
+      .toMatchObject({
+        inputsKey: expect.stringMatching(/^path:/u),
+        items: expect.arrayContaining([
+          expect.objectContaining({ lessonId: lesson.id, status: "todo" }),
+        ]),
+      });
+
+    const saved = await readPlan();
+
+    expect(saved.items.map((item) => item.titleSnapshot)).not.toContain(withdrawn);
+
+    await playStudyLesson(page);
+
+    await expect
+      .poll(() =>
+        prisma.studySessionBlock.findFirst({
+          where: { lessonId: lesson.id, session: { goalId: goal.id } },
+        }),
+      )
+      .toMatchObject({ status: "completed" });
+  });
+});
+
+test("a mock is its own stop and skipping it opens the next lessons", async ({ browser }) => {
+  const blueprint = await examBlueprintFixture({ structure: getStructure({ written: false }) });
+
+  const { goal, lesson, user } = await createStudySet({
+    goal: { examBlueprintId: blueprint.id, kind: "exam" },
+  });
+
+  await Promise.all([
+    seedMockStop(goal.id),
+    prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    }),
+  ]);
+
+  const page = await openAs(browser, user);
+  await page.goto("/today");
+
+  await expect(page.getByRole("button", { name: /^Mock exam\b/u })).toBeVisible();
+  await expect(page.getByText("Then: Percentages", { exact: true })).toBeVisible();
+  await expect(findTodayStart(page)).toHaveAccessibleName("Start");
+
+  await page.getByRole("button", { exact: true, name: "Skip" }).click();
+
+  await expect(page.getByRole("region", { name: "Percentages" })).toBeVisible();
+  await expect(page.getByRole("link", { exact: true, name: lesson.title })).toBeVisible();
+  await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeHidden();
+
+  await expect(
+    prisma.goalSetStop.findFirstOrThrow({ where: { kind: "mock", set: { goalId: goal.id } } }),
+  ).resolves.toMatchObject({ blockId: null, status: "skipped" });
 });

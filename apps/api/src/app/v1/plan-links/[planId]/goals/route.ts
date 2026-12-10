@@ -4,8 +4,8 @@ import { startGoalGeneration } from "@/lib/goal-content";
 import { planLinkPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
-import { startGoalFromPlanLink } from "@zoonk/core/plans/start-goal-from-plan-link";
+import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { startGoalFromPathLink } from "@zoonk/core/plans/start-goal-from-plan-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
@@ -25,11 +25,11 @@ async function startFromLink(
   context: RouteContext<"/v1/plan-links/[planId]/goals">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, planLinkStartInputSchema),
+    readBody(request, pathLinkStartInputSchema),
     readPathParams(context, planLinkPathParamsSchema),
   ]);
 
-  const result = await startGoalFromPlanLink({ input: body, planId: path.planId });
+  const result = await startGoalFromPathLink({ input: body, planId: path.planId });
 
   switch (result.status) {
     case "created":
@@ -45,6 +45,8 @@ async function startFromLink(
         message: "This plan has no public subject; send a title for the new goal",
         status: httpStatus.unprocessableEntity,
       });
+    case "notExam":
+      return errors.unprocessableEntity("Only exam goals have an exam date");
     case "unauthorized":
       return errors.unauthorized();
     case "invalidReference":

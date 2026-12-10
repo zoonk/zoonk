@@ -228,7 +228,7 @@ export async function attemptExamWording(
     });
 
     return goal?.examBlueprintId
-      ? wordExam({ examBlueprintId: goal.examBlueprintId, language: goal.language }, owner)
+      ? wordExam({ ...goal, examBlueprintId: goal.examBlueprintId, partNamesCanWait: true }, owner)
       : false;
   }
 

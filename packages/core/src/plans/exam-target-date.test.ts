@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
 
 /** A Monday in 2020, before the learning events other tests write. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -56,7 +56,7 @@ async function planExamGoal({
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const planned = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
   return { goalId: goal.id, targetDate: planned.targetDate?.toISOString().slice(0, 10) ?? null };

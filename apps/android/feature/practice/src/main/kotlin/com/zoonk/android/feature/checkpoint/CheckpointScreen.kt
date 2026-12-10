@@ -1,20 +1,16 @@
 package com.zoonk.android.feature.checkpoint
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -31,27 +27,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,13 +50,9 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.player.SessionMove
-import com.zoonk.android.feature.player.SessionMoveEffects
-import com.zoonk.android.feature.player.SessionMoveFailure
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.practice.ListeningSet
@@ -98,22 +80,19 @@ import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
-import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.MeterSize
-import com.zoonk.android.feature.story.MomentBuddy
 import com.zoonk.android.feature.story.ShieldPlates
 import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.feature.story.StoryTask
-import com.zoonk.android.feature.story.queue
 import com.zoonk.android.feature.story.storyBeats
+import com.zoonk.android.feature.story.storyNext
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
-import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterActorState
 import com.zoonk.android.ui.characters.TricksterArt
@@ -123,8 +102,6 @@ import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.ModalBottomSheet
@@ -144,16 +121,10 @@ import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
-import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
-import com.zoonk.android.ui.scaffold.onPageSpan
-import com.zoonk.android.ui.scaffold.pageFold
-import com.zoonk.android.ui.scaffold.taskAsideBeside
-import com.zoonk.android.ui.theme.layoutEnd
+import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.CheckpointPhase
@@ -180,12 +151,11 @@ fun CheckpointScreen(
     val viewModel =
         viewModel(
             key = "checkpoint:$blockId:${runAccount(app)}",
-        ) { CheckpointViewModel(blockId, app.checkpoints, sessionId, app.studyOpener) }
+        ) { CheckpointViewModel(blockId, app.checkpoints) }
     val duel by viewModel.duel.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
-    SessionMoveEffects(viewModel.sessionMover, navigator::leaveTaskFor)
     BackHandler(onBack = viewModel::close)
 
     when (val shown = duel) {
@@ -303,7 +273,7 @@ internal fun DuelPlayWithMenu(
 ) {
     val checkpoint = duel.read.checkpoint
     val canSkip = duel.state.verdicts.isEmpty() && !duel.state.pending
-    val skip = studyBlockSkip(app, navigator, checkpoint.sessionId, select = { it.id == checkpoint.blockId }, canSkip = canSkip)
+    val skip = studyBlockSkip(app, navigator, canSkip = canSkip) { it.blockId == checkpoint.blockId }
     CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
         DuelPlay(duel, viewModel, app)
     }
@@ -544,6 +514,7 @@ private fun DuelAside(
     if (count.decision != DuelDecision.Lost) Prize(read)
 }
 
+/** Main's prize row: what winning, or finishing, earns. */
 @Composable
 private fun Prize(read: CheckpointRead) {
     val points =
@@ -552,66 +523,23 @@ private fun Prize(read: CheckpointRead) {
                 .toDouble(),
             currentLocale(),
         )
-    val phase = read.checkpoint.phase?.let { (it.index + 1).toString() }
-    DetailRow(
-        icon = R.drawable.ic_psychology,
-        title = stringResource(if (read.isDuel) R.string.checkpoint_winning else R.string.checkpoint_finishing),
-        trailing =
-            pointsText(
-                if (phase != null && read.checkpoint.reward.phaseComplete) {
-                    stringResource(R.string.checkpoint_prize_phase, points, phase)
-                } else {
-                    stringResource(R.string.checkpoint_prize, points)
-                },
-                points,
-            ),
-    )
-}
-
-/** Only the points read as Brain Power: "+30 · phase 1 done" colors the "+30". */
-@Composable
-private fun pointsText(
-    text: String,
-    points: String,
-): AnnotatedString {
-    val brain = SpanStyle(color = MaterialTheme.zoonk.brainText)
-    return buildAnnotatedString {
-        append(text)
-        text.indexOf(points).takeIf { it >= 0 }?.let { start ->
-            addStyle(brain, if (start > 0 && text[start - 1] == '+') start - 1 else start, start + points.length)
-        }
-    }
-}
-
-@Composable
-private fun DetailRow(
-    @DrawableRes icon: Int,
-    title: String,
-    detail: String? = null,
-    trailing: AnnotatedString? = null,
-) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(
-            painterResource(icon),
+            painterResource(R.drawable.ic_psychology),
             contentDescription = null,
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium)
-            detail?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
-        }
-        // At most half the row, so a large font wraps the value instead of squeezing the title.
-        trailing?.let {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.TopEnd) {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = layoutEnd(),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
+        Text(
+            stringResource(if (read.isDuel) R.string.checkpoint_winning else R.string.checkpoint_finishing),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            stringResource(R.string.checkpoint_prize, points),
+            color = MaterialTheme.zoonk.brainText,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -650,9 +578,8 @@ private fun DuelEndStory(
     navigator: AppNavigator,
 ) {
     val completion = duel.state.completion
-    val move = viewModel.sessionMover?.move ?: SessionMove()
-    val won = outcome.passed
-    val rematch = if (won) null else duelRematch(duel)
+    val next = remember(completion) { completion?.storyNext }
+    val rematch = if (outcome.passed) null else duelRematch(duel) { navigator.leaveTaskFor(AppRoute.Challenge(it.toString())) }
     val answers = completion?.checkpoint?.answers.orEmpty()
     var reviewing by rememberSaveable { mutableStateOf(false) }
     val beats = remember(duel.read, duel.state.verdicts, completion, outcome) { duel.endBeats(outcome) }
@@ -662,10 +589,8 @@ private fun DuelEndStory(
         live = completion != null,
         onClose = viewModel::close,
         navigate = navigator::open,
-        queue = completion?.queue,
-        onDone = viewModel::continueOn,
-        doneBusy = move.busy,
-        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        next = next,
+        onDone = { if (next == null) viewModel.close() else navigator.leaveTaskFor(next.route) },
         secondAction = { beat ->
             if ((beat is StoryBeat.DuelOutcome || beat is StoryBeat.Done) && answers.isNotEmpty()) {
                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
@@ -711,6 +636,7 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             passMark = read.passMark,
             brainPower = earnedBrainPower(this, outcome.passed),
             badge = outcome.passed && checkpoint.reward.badge,
+            wins = checkpoint.result?.wins,
         )
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }
@@ -724,7 +650,8 @@ private fun PlainResult(
     navigator: AppNavigator,
 ) {
     val completion = duel.state.completion
-    val move = viewModel.sessionMover?.move ?: SessionMove()
+    val next = remember(completion) { completion?.storyNext }
+    val goOn = { if (next == null) viewModel.close() else navigator.leaveTaskFor(next.route) }
     val earned = remember(completion) { completion?.storyBeats(StoryTask.Checkpoint).orEmpty().filterNot { it is StoryBeat.Done } }
 
     Story(
@@ -732,12 +659,10 @@ private fun PlainResult(
         live = completion != null,
         onClose = viewModel::close,
         navigate = navigator::open,
-        queue = completion?.queue,
-        onDone = viewModel::continueOn,
-        doneBusy = move.busy,
-        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        next = next,
+        onDone = goOn,
         openingSound = SoundCue.Done,
-        opening = { page -> PlainResultPage(duel, viewModel, app, page) },
+        opening = { page -> PlainResultPage(duel, viewModel, app, page, goOn) },
     )
 }
 
@@ -748,23 +673,20 @@ private fun PlainResultPage(
     viewModel: CheckpointViewModel,
     app: AppContainer,
     page: StoryOpening,
+    onDone: () -> Unit,
 ) {
     ResultScreen {
-        val checkpoint = duel.read.checkpoint
         val outcome = duel.outcome()
-        val won = outcome != null
-        val rows = resultRows(duel, won)
         val answers =
             duel.state.completion
                 ?.checkpoint
                 ?.answers
                 .orEmpty()
         var reviewing by rememberSaveable { mutableStateOf(false) }
-        var span by remember { mutableStateOf<PageSpan?>(null) }
 
-        BoxWithConstraints(Modifier.onPageSpan { span = it }) {
-            // An open book splits the result into its own two pages, with no rail beside it.
-            val folded = pageFold(maxWidth, span) != null
+        BoxWithConstraints {
+            // As main's, the answers sit under the outcome where an aside would show, and in a sheet on a phone.
+            val docked = outcome != null && answers.isNotEmpty() && supportingPaneBeside(maxWidth, panesTouch = true)
 
             TaskScaffold(
                 onClose = viewModel::close,
@@ -773,11 +695,11 @@ private fun PlainResultPage(
                 bottomBar = {
                     TaskActionBar {
                         TaskActions(back = { StepBackButton(onClick = {}, enabled = false) }) { width ->
-                            if (answers.isNotEmpty() && !taskAsideBeside()) {
+                            if (answers.isNotEmpty() && !docked) {
                                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
                             }
                             Button(
-                                onClick = { page.next?.invoke(1) ?: viewModel.continueOn() },
+                                onClick = { page.next?.invoke(1) ?: onDone() },
                                 modifier = width,
                                 busy = page.doneBusy,
                             ) {
@@ -786,15 +708,7 @@ private fun PlainResultPage(
                         }
                     }
                 },
-                // As main's, the challenge's name titles the details beside the result, not the bar over it.
-                aside =
-                    outcome?.takeIf { !rows.isEmpty && !folded }?.let {
-                        TaskAside(
-                            title = eyebrow(checkpoint),
-                        ) { ResultDetails(duel, rows, won) }
-                    },
             ) { padding ->
-                val wide = taskAsideBeside()
                 ResultPages(
                     modifier = Modifier.padding(padding),
                     withMoment = false,
@@ -809,41 +723,25 @@ private fun PlainResultPage(
                                 style = MaterialTheme.typography.headlineSmall,
                             )
                             MomentReadouts(
-                                brainPower = earnedBrainPower(duel, won),
+                                brainPower = earnedBrainPower(duel, won = true),
                                 score = MomentScore(outcome.total, outcome.correct),
                             )
                         }
                     },
-                    next = {
-                        if (outcome != null && !wide && !rows.isEmpty) ResultDetails(duel, rows, won)
-                        if (outcome != null && wide && answers.isNotEmpty()) Review(duel, answers, app)
-                    },
+                    next = { if (docked) Review(duel, answers, app) },
                 )
             }
-        }
 
-        if (reviewing) {
-            ModalBottomSheet(onDismissRequest = { reviewing = false }) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
-                    Review(duel, answers, app, titleStyle = MaterialTheme.typography.titleLarge)
+            if (reviewing && !docked) {
+                ModalBottomSheet(onDismissRequest = { reviewing = false }) {
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
+                        Review(duel, answers, app, titleStyle = MaterialTheme.typography.titleLarge)
+                    }
                 }
             }
         }
     }
 }
-
-@Composable
-private fun ResultDetails(
-    duel: Duel,
-    rows: ResultRows,
-    won: Boolean,
-) {
-    if (won) WonDetails(rows, duel.read.checkpoint.phase) else NotWonDetails(rows, duel.state.reinforcementLessons)
-}
-
-@Composable
-private fun phaseLabel(phase: CheckpointPhase): String =
-    phase.name.ifEmpty { stringResource(R.string.checkpoint_phase_name, phase.index + 1) }
 
 @Composable
 private fun Section(
@@ -858,71 +756,6 @@ private fun Section(
             Text(title, modifier = Modifier.semantics { heading() }, style = titleStyle)
         }
         content()
-    }
-}
-
-@Composable
-private fun WonDetails(
-    rows: ResultRows,
-    phase: CheckpointPhase?,
-) {
-    if (rows.phaseComplete || rows.badge) {
-        Section(stringResource(R.string.checkpoint_rewards)) {
-            if (rows.phaseComplete) {
-                DetailRow(
-                    R.drawable.ic_flag,
-                    phase?.let { stringResource(R.string.checkpoint_phase_complete, (it.index + 1).toString()) }
-                        ?: stringResource(R.string.checkpoint_phase_complete_plain),
-                )
-            }
-            if (rows.badge) DetailRow(R.drawable.ic_search_check, stringResource(R.string.checkpoint_badge))
-        }
-    }
-    rows.nextPhase?.let { next ->
-        Section(stringResource(R.string.checkpoint_next_phase)) { DetailRow(R.drawable.ic_arrow_forward, phaseLabel(next)) }
-    }
-}
-
-@Composable
-private fun NotWonDetails(
-    rows: ResultRows,
-    lessons: Int,
-) {
-    Section(stringResource(R.string.checkpoint_whats_next)) {
-        when (rows.retry) {
-            Checkpoint.Retry.UNKNOWN_DEFAULT_OPEN_API -> {}
-
-            Checkpoint.Retry.PASSED -> {
-                DetailRow(
-                    R.drawable.ic_check,
-                    stringResource(R.string.checkpoint_passed_later),
-                    stringResource(R.string.checkpoint_phase_done),
-                )
-            }
-
-            Checkpoint.Retry.TOMORROW, Checkpoint.Retry.OPEN -> {
-                DetailRow(
-                    R.drawable.ic_replay,
-                    stringResource(
-                        if (rows.retry ==
-                            Checkpoint.Retry.TOMORROW
-                        ) {
-                            R.string.checkpoint_new_try_tomorrow
-                        } else {
-                            R.string.checkpoint_new_try_next
-                        },
-                    ),
-                    if (lessons == 0) {
-                        stringResource(R.string.checkpoint_nothing_lost)
-                    } else {
-                        pluralStringResource(R.plurals.checkpoint_after_lessons, lessons, lessons)
-                    },
-                )
-            }
-
-            null -> {}
-        }
-        rows.nextPhase?.let { DetailRow(R.drawable.ic_arrow_forward, stringResource(R.string.checkpoint_next_phase_open, phaseLabel(it))) }
     }
 }
 

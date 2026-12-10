@@ -97,9 +97,7 @@ async function readCourse({
   return offer ? { cold: { parts: 1, questions: offer.questions, test: "course" } } : null;
 }
 
-const SUBJECT_QUESTIONS = new Set<OnboardingStep>(
-  ONBOARDING_QUESTIONS.filter((question) => question !== "schedule"),
-);
+const SUBJECT_QUESTIONS = new Set<OnboardingStep>(ONBOARDING_QUESTIONS);
 
 export function hasSubjectQuestions(steps: OnboardingStep[]): boolean {
   return steps.some((step) => SUBJECT_QUESTIONS.has(step));

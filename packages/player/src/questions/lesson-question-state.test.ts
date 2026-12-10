@@ -647,24 +647,20 @@ describe("a question the tutor limit refuses", () => {
 
 function planChange(overrides: Partial<PlanChangeView>): PlanChangeView {
   return {
-    behind: null,
     canApply: true,
     canUndo: false,
     createdAt: "2026-08-21T12:00:00.000Z",
-    days: null,
     effect: null,
     examDocument: "notice",
     id: "0198ca70-9c50-7000-8000-0000000000c1",
     kind: "edited",
-    lessonsSkipped: 0,
+    lessonsKnown: 0,
     officialDate: null,
-    operations: [{ kind: "setDailyMinutes", minutes: 60 }],
+    operations: [{ areas: ["Redação"], kind: "skipAreas" }],
     quote: "quote",
     reason: "One hour a day.",
-    seen: false,
     source: "planEdit",
     status: "proposed",
-    todaySession: null,
     ...overrides,
   };
 }

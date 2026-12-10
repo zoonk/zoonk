@@ -25,11 +25,6 @@ struct PlanSoFar<Lead: View>: View {
                 .foregroundStyle(.mutedForeground)
             }
 
-            if let daysLeft = fact.daysLeft {
-              Text(daysLeft)
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
-            }
           }
           .accessibilityElement(children: .combine)
         }
@@ -47,12 +42,11 @@ struct PlanFact: Identifiable, Equatable {
   let id: String
   let label: LocalizedStringResource
   let value: String
-  var daysLeft: String?
   var note: String?
 
   /// `today` is the goal's today, `YYYY-MM-DD`.
   static func all(
-    of goal: Components.Schemas.Goal, today: String, locale: Locale = .current
+    of goal: Components.Schemas.PathGoal, today: String, locale: Locale = .current
   ) -> [PlanFact] {
     let details = try? PracticeJSON.recode(goal.details, as: Details.self)
     let understood = (try? UnderstoodFacts(goal)).map {
@@ -66,14 +60,13 @@ struct PlanFact: Identifiable, Equatable {
         label: LocalizedStringResource(
           "Goal", table: "Onboarding", comment: "Row naming an understood goal"),
         value: goal.displayName),
-      date(of: goal, answered: details?.answered ?? [], today: today),
+      examDate(of: goal, answered: details?.answered ?? []),
     ].compactMap { $0 }
       + (understood ?? []).map {
         PlanFact(id: $0.id, label: $0.label, value: $0.value, note: $0.note)
       }
       + [
         level(details, of: goal), audience(of: goal),
-        time(of: goal, answered: details?.answered ?? []),
       ].compactMap {
         $0
       }
@@ -106,41 +99,26 @@ struct PlanFact: Identifiable, Equatable {
     }
   }
 
-  private static func date(
-    of goal: Components.Schemas.Goal, answered: [String], today: String
-  ) -> PlanFact? {
-    let label =
-      goal.kind == .exam
-      ? LocalizedStringResource(
-        "Exam date", table: "Onboarding", comment: "Row with an exam's date")
-      : LocalizedStringResource(
-        "End date", table: "Onboarding", comment: "Row with the date a goal aims for")
-
-    guard let targetDate = goal.targetDate else {
-      return answered.contains("targetDate")
-        ? PlanFact(
-          id: "date", label: label,
-          value: goal.kind == .exam
-            ? String(
-              localized: "To be confirmed", table: "Onboarding",
-              comment: "An exam date that isn't out yet")
-            : String(localized: "None set", table: "Plan"))
-        : nil
+  /// Main's `useExamDateFact`: only an exam has a date, a fact about the exam.
+  private static func examDate(of goal: Components.Schemas.PathGoal, answered: [String])
+    -> PlanFact?
+  {
+    guard goal.kind == .exam, goal.examDate != nil || answered.contains("targetDate") else {
+      return nil
     }
 
-    let days = PlanDate.days(from: today, to: targetDate)
-
     return PlanFact(
-      id: "date", label: label, value: PlanDate.longText(targetDate),
-      // Never "0 days": Portuguese's singular covers 0, and a date that's today gets asked again.
-      daysLeft: days > 0
-        ? String(
-          localized: "\(days) days", table: "Onboarding", locale: .appLanguage,
-          comment: "How long until a goal's date")
-        : nil)
+      id: "date",
+      label: LocalizedStringResource(
+        "Exam date", table: "Onboarding", comment: "Row with an exam's date"),
+      value: goal.examDate.map { PlanDate.format($0, .row, today: $0, year: .always) }
+        ?? String(
+          localized: "To be confirmed", table: "Onboarding",
+          comment: "An exam date that isn't out yet"))
   }
 
-  private static func level(_ details: Details?, of goal: Components.Schemas.Goal) -> PlanFact? {
+  private static func level(_ details: Details?, of goal: Components.Schemas.PathGoal) -> PlanFact?
+  {
     guard let details else {
       return nil
     }
@@ -185,7 +163,7 @@ struct PlanFact: Identifiable, Equatable {
     }
   }
 
-  private static func audience(of goal: Components.Schemas.Goal) -> PlanFact? {
+  private static func audience(of goal: Components.Schemas.PathGoal) -> PlanFact? {
     guard GoalAudience(goal.audience)?.built == .practitioner else {
       return nil
     }
@@ -198,17 +176,5 @@ struct PlanFact: Identifiable, Equatable {
           "Row with whom the learner's lessons are written for, such as \"For professionals\""
       ),
       value: AudienceWords.name(.practitioner))
-  }
-
-  private static func time(of goal: Components.Schemas.Goal, answered: [String]) -> PlanFact? {
-    guard answered.contains("schedule") else {
-      return nil
-    }
-
-    return PlanFact(
-      id: "time",
-      label: LocalizedStringResource(
-        "Time a day", table: "Onboarding", comment: "Label of the daily study time picker"),
-      value: planDurationText(minutes: Double(goal.dailyMinutes)))
   }
 }

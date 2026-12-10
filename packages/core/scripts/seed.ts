@@ -7,7 +7,7 @@ import {
 } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { logError } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
-import { SCENARIO_STATES, seed, seedPersonaCopy } from "../src/seed/seed";
+import { SCENARIO_STATES, seedPath as seed, seedPathPersonaCopy } from "../src/seed/seed";
 
 function isPersonaName(value: string): value is SeedPersonaName {
   return SEED_PERSONA_NAMES.some((name) => name === value);
@@ -41,6 +41,7 @@ async function copyPersona({
 }) {
   const planDay = toWholeNumber(day);
   const awayDays = toWholeNumber(away);
+
   const scenarioState = SCENARIO_STATES.find((known) => known === state);
 
   if (
@@ -57,7 +58,7 @@ async function copyPersona({
     );
   }
 
-  return seedPersonaCopy({
+  return seedPathPersonaCopy({
     awayDays,
     copyKey,
     day: planDay,

@@ -2,36 +2,24 @@ import { gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { recordLearnerAnswer } from "../../learner/record-learner-answer";
-import { buildExamIdentityKey } from "../../library/exams/exam-identity";
-import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
-import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
+import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
-import { getStudyBlock } from "../../sessions/get-study-block";
-import { getStudySession } from "../../sessions/get-study-session";
-import { getStudySessionSummary } from "../../sessions/get-study-session-summary";
-import { openStudyBlock } from "../../sessions/open-block";
-import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
-import { getTodayView } from "../../view-models/today/get-today-view";
+import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import { CGU } from "../mocks/_test-utils/cgu-written";
-import { pickWrittenTestDays } from "../mocks/written-test-schedule";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
-import { readEssayContent } from "./_utils/essay-content";
-import { loadSessionProduce } from "./_utils/load-produce";
 import { createWritingBlock } from "./create-writing-block";
 import { getEssay } from "./get-essay";
 import { getWritingAttempt } from "./get-writing-attempt";
 import { saveWritingDraft } from "./save-writing-draft";
 import { startWriting } from "./start-writing";
 import { submitEssay } from "./submit-essay";
-import { writtenAnswerSchema } from "./writing-contract";
 
 // Stub the two model boundaries and run the planner, prompt bank, admissions and recorder on PostgreSQL.
 vi.mock("@zoonk/ai/tasks/grading/grade-essay", () => ({ gradeWritingEvidence: vi.fn() }));
@@ -64,7 +52,6 @@ async function setup(structure = CGU) {
 
   const goal = await goalFixture({
     createdAt: NOW,
-    dailyMinutes: 240,
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,
     kind: "exam",
@@ -95,19 +82,14 @@ async function setup(structure = CGU) {
 }
 
 async function openWritingDay(goalId: string) {
-  const today = await getTodayStudySession({ goalId, timeZone: "UTC" });
+  const opened = await createWritingBlock({ goalId, taskKey: "short" });
 
-  if (today.status !== "ready") {
-    throw new Error("Expected the exam study day to open");
+  if (opened.status !== "ready") {
+    throw new Error(opened.status);
   }
 
-  const block = today.session.blocks.find(({ kind }) => kind === "produce");
-
-  if (!block) {
-    throw new Error("Expected a whole-answer block");
-  }
-
-  return { block, sessionId: today.session.id };
+  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: opened.blockId } });
+  return { block, sessionId: block.sessionId };
 }
 
 function useModelFixtures(skillId: string) {
@@ -168,131 +150,6 @@ function useModelFixtures(skillId: string) {
 describe("CGU written exam preparation", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("names a refused extra task before issuing its prompt and marks it unavailable on read", async () => {
-    const { goal, user } = await setup();
-    const short = { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 };
-    const long = { distinctLines: true, lines: 60, number: 2, points: 70, total: 2 };
-
-    await expect(getTodayView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
-      status: "ready",
-      today: {
-        session: {
-          blocks: expect.arrayContaining([
-            expect.objectContaining({ title: "Short question", writingTask: short }),
-          ]),
-          status: "unstarted",
-        },
-      },
-    });
-
-    const scheduled = await openWritingDay(goal.id);
-    const created = await createWritingBlock({ goalId: goal.id, taskKey: "long" });
-
-    if (created.status !== "ready") {
-      throw new Error(created.status);
-    }
-
-    const { blockId } = created;
-    const readSyllabus = () => getSyllabusView({ goalId: goal.id });
-
-    expect(scheduled.block).toMatchObject({ title: "Short question", writingTask: short });
-
-    await expect(readSyllabus()).resolves.toMatchObject({
-      syllabus: {
-        writtenPractice: {
-          subjects: [
-            {
-              points: {
-                tasks: [
-                  { key: "short", writingTask: short },
-                  { key: "long", writingTask: long },
-                ],
-              },
-              writeActions: expect.arrayContaining([
-                {
-                  availability: { status: "available" },
-                  blockId,
-                  taskKey: "long",
-                  writingTask: long,
-                },
-              ]),
-            },
-          ],
-        },
-      },
-    });
-
-    await prisma.writingAdmission.createMany({
-      data: Array.from({ length: 6 }, () => ({
-        extra: true,
-        id: crypto.randomUUID(),
-        itemIds: [],
-        localDate: new Date("2026-09-30"),
-        userId: user.id,
-      })),
-    });
-
-    await expect(startWriting({ blockId })).resolves.toStrictEqual({
-      returnsOn: "2026-10-01",
-      status: "limitReached",
-      task: {
-        description: "Long question",
-        distinctLines: true,
-        lines: 60,
-        minutes: 140,
-        number: 2,
-        points: 70,
-        taskKey: "long",
-        total: 2,
-        unit: "answer",
-        writingTask: long,
-      },
-      unit: "answer",
-    });
-
-    await expect(getEssay({ blockId })).resolves.toStrictEqual({ status: "notFound" });
-
-    const tomorrow = { returnsOn: "2026-10-01", status: "tomorrow" };
-
-    await expect(
-      getStudySession({ input: {}, sessionId: scheduled.sessionId }),
-    ).resolves.toMatchObject({
-      session: {
-        blocks: expect.arrayContaining([
-          expect.objectContaining({
-            id: blockId,
-            writingAvailability: tomorrow,
-            writingTask: long,
-          }),
-          expect.objectContaining({
-            id: scheduled.block.id,
-            writingAvailability: { status: "available" },
-            writingTask: short,
-          }),
-        ]),
-      },
-    });
-
-    await expect(readSyllabus()).resolves.toMatchObject({
-      syllabus: {
-        writtenPractice: {
-          subjects: [
-            {
-              writeActions: expect.arrayContaining([
-                { availability: tomorrow, blockId, taskKey: "long", writingTask: long },
-              ]),
-            },
-          ],
-        },
-      },
-    });
-
-    const stranger = await userFixture();
-    mockSession(stranger.id);
-
-    await expect(startWriting({ blockId })).resolves.toStrictEqual({ status: "notFound" });
-  });
-
   it("keeps the issued CGU basis, credits only written evidence, and grades a completed block's rewrite once", async () => {
     const { blueprint, goal, user, writing } = await setup();
     useModelFixtures(writing.id);
@@ -334,28 +191,12 @@ describe("CGU written exam preparation", () => {
 
     const shortTask = { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 };
 
-    function draftBlock(hasWritingDraft: boolean) {
-      return {
-        blocks: expect.arrayContaining([
-          expect.objectContaining({ hasWritingDraft, id: block.id }),
-        ]),
-      };
-    }
-
-    async function expectSessionDraftFlag(hasWritingDraft: boolean) {
-      await expect(getStudySession({ input: {}, sessionId })).resolves.toMatchObject({
-        session: draftBlock(hasWritingDraft),
-        status: "ready",
-      });
-    }
-
     async function expectDraftFlag(hasWritingDraft: boolean) {
-      await expectSessionDraftFlag(hasWritingDraft);
+      const essay = await getEssay({ blockId: block.id });
 
-      await expect(getTodayView({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
-        status: "ready",
-        today: { session: draftBlock(hasWritingDraft) },
-      });
+      expect(essay.status === "ready" && Boolean(essay.essay.draft?.text.trim())).toBe(
+        hasWritingDraft,
+      );
     }
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
@@ -429,11 +270,6 @@ describe("CGU written exam preparation", () => {
 
     vi.setSystemTime(new Date(NOW.getTime() + 2 * MS_PER_DAY));
 
-    const continued = await openWritingDay(goal.id);
-
-    expect(continued.block.id).toBe(block.id);
-    expect(continued.sessionId).toBe(sessionId);
-
     const continuedEssay = await getEssay({ blockId: block.id });
 
     expect(continuedEssay).toMatchObject({
@@ -497,7 +333,7 @@ describe("CGU written exam preparation", () => {
       status: "ready",
     });
 
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
       syllabus: {
         writtenPractice: {
           subjects: [
@@ -526,7 +362,24 @@ describe("CGU written exam preparation", () => {
 
     await expect(
       finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId }),
+    ).resolves.toMatchObject({
+      completion: {
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({ key: "halfMoon", kind: "milestone" }),
+          ]),
+        },
+      },
+      status: "ready",
+    });
+
+    await expect(
+      finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId }),
     ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      prisma.milestone.count({ where: { key: "halfMoon", kind: "glasses", userId: goal.userId } }),
+    ).resolves.toBe(1);
 
     const originalSession = await prisma.studySession.findUniqueOrThrow({
       where: { id: sessionId },
@@ -558,7 +411,7 @@ describe("CGU written exam preparation", () => {
       }),
     ).resolves.toMatchObject({ draft: { revision: 1 }, status: "ready" });
 
-    await expectSessionDraftFlag(true);
+    await expectDraftFlag(true);
 
     vi.mocked(gradeWritingEvidence).mockRejectedValueOnce(
       new Error("Grading is temporarily unavailable"),
@@ -576,7 +429,7 @@ describe("CGU written exam preparation", () => {
     expect(result).toMatchObject({ grade: { kind: "levels" }, status: "writingGraded" });
     expect(concurrent).toStrictEqual(result);
 
-    await expectSessionDraftFlag(false);
+    await expectDraftFlag(false);
 
     await expect(
       submitEssay({ blockId: block.id, input: { ...rewritten, text: "A stale duplicate." } }),
@@ -601,181 +454,6 @@ describe("CGU written exam preparation", () => {
     mockSession(other.id);
 
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
-  });
-
-  it("keeps completed writing in Today and session summaries after content changes", async () => {
-    const { blueprint, goal, writing } = await setup();
-    useModelFixtures(writing.id);
-    const { block, sessionId } = await openWritingDay(goal.id);
-    const request = await startWriting({ blockId: block.id });
-
-    if (request.status !== "needsPrompt") {
-      throw new Error(request.status);
-    }
-
-    const { itemId, write } = await writingPromptRunFixture(request.input);
-    await write();
-    const started = await startWriting({ blockId: block.id });
-
-    if (started.status !== "ready") {
-      throw new Error(started.status);
-    }
-
-    await expect(
-      submitEssay({
-        blockId: block.id,
-        input: { admissionId: started.admissionId, durationMs: 1000, text: TEXT, timeZone: "UTC" },
-      }),
-    ).resolves.toMatchObject({ status: "writingGraded" });
-
-    await expect(
-      finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId }),
-    ).resolves.toMatchObject({ status: "ready" });
-
-    async function readCompletion() {
-      const [session, today, summary] = await Promise.all([
-        getStudySession({ input: {}, sessionId }),
-        getTodayView({ goalId: goal.id, timeZone: "UTC" }),
-        getStudySessionSummary({ input: { timeZone: "UTC" }, sessionId }),
-      ]);
-
-      const saved =
-        session.status === "ready" && session.session.blocks.find(({ id }) => id === block.id);
-
-      const day =
-        today.status === "ready" &&
-        today.today.session?.blocks.find(
-          (candidate) => "id" in candidate && candidate.id === block.id,
-        );
-
-      return {
-        day: day && { answered: day.answered, status: day.status, writingTask: day.writingTask },
-        saved: saved && {
-          answered: saved.answered,
-          status: saved.status,
-          writingTask: saved.writingTask,
-        },
-        summary: summary.status === "ready" && {
-          brainPower: summary.summary.brainPower,
-          correct: summary.summary.correct,
-          questions: summary.summary.questions,
-        },
-      };
-    }
-
-    const before = await readCompletion();
-
-    const completed = {
-      answered: 1,
-      status: "completed",
-      writingTask: { lines: 30, number: 1, total: 2 },
-    };
-
-    expect(before).toMatchObject({ day: completed, saved: completed, summary: { questions: 1 } });
-
-    const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
-    const content = readEssayContent(item);
-
-    if (!content) {
-      throw new Error("Expected the completed writing prompt");
-    }
-
-    await prisma.item.update({
-      data: { content: { ...content, question: "Revised question" } },
-      where: { id: itemId },
-    });
-
-    await expect(readCompletion()).resolves.toStrictEqual(before);
-
-    await prisma.item.delete({ where: { id: itemId } });
-
-    expect.soft(await readCompletion()).toStrictEqual(before);
-
-    const structure = structuredClone(CGU);
-    const task = structure.mock?.sections.find(({ kind }) => kind === "written")?.tasks?.[0];
-
-    if (!task) {
-      throw new Error("Expected the original task");
-    }
-
-    task.key = "corrected";
-    await prisma.examBlueprint.update({ data: { structure }, where: { id: blueprint.id } });
-
-    await expect(readCompletion()).resolves.toStrictEqual(before);
-  });
-
-  it("drops an unissued task from the day and Continue after the notice is read again", async () => {
-    const { blueprint, goal } = await setup();
-    const { block, sessionId } = await openWritingDay(goal.id);
-    const content = readBlueprintContent(blueprint);
-    const written = content.structure.mock?.sections.find(({ kind }) => kind === "written");
-
-    if (!written?.tasks) {
-      throw new Error("Expected written tasks");
-    }
-
-    const identity = { ...blueprint, country: "BR", role: blueprint.id };
-
-    const [source] = await Promise.all([
-      sourceFixture(),
-      prisma.examBlueprint.update({
-        data: { identityKey: buildExamIdentityKey(identity), role: identity.role },
-        where: { id: blueprint.id },
-      }),
-    ]);
-
-    written.tasks = written.tasks.filter(({ key }) => key !== "short");
-
-    const reread = await saveExamBlueprint({
-      content: { ...content, edition: { ...content.edition, sourceHash: source.contentHash } },
-      identity,
-      provenance: {
-        generatedAt: NOW.toISOString(),
-        model: "fixture",
-        promptVersion: "fixture",
-        runId: "fixture",
-      },
-      reread: true,
-      sourceId: source.id,
-    });
-
-    expect(reread.blueprint.id).toBe(blueprint.id);
-
-    const day = await getStudySession({ input: {}, sessionId });
-
-    if (day.status !== "ready") {
-      throw new Error(day.status);
-    }
-
-    const [next] = day.session.blocks;
-
-    expect(day.session.blocks).toMatchObject([{ title: "Long question" }]);
-    expect(day.session.nextBlockId).toBe(next?.id);
-    expect(next?.id).not.toBe(block.id);
-
-    await expect(
-      openStudyBlock({ target: { expectedBlockId: block.id, kind: "next", sessionId } }),
-    ).resolves.toMatchObject({ opening: { blockId: next?.id, kind: "essay" } });
-
-    const detail = await getStudyBlock({ blockId: block.id, sessionId });
-
-    expect(detail).toMatchObject({
-      detail: { block: { title: "Short question", writingUnit: "answer" } },
-      status: "ready",
-    });
-
-    expect(detail.status === "ready" && detail.detail.block).not.toHaveProperty("writingTask");
-
-    await expect(startWriting({ blockId: block.id })).resolves.toMatchObject({
-      status: "taskRemoved",
-      unit: "answer",
-    });
-
-    await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
-
-    await expect(
-      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
-    ).resolves.toMatchObject({ status: "skipped" });
   });
 
   it("writes a new prompt when the only unseen prompt uses superseded points", async () => {
@@ -823,84 +501,5 @@ describe("CGU written exam preparation", () => {
       content: { writing: { points: 30 } },
       retiredAt: null,
     });
-  });
-
-  it("gives a free learner a whole-answer block on a date chosen for a written test", async () => {
-    const { goal, user, writing } = await setup();
-    useModelFixtures(writing.id);
-
-    const studyDays = Array.from({ length: 28 }, (_, offset) => ({
-      date: new Date(NOW.getTime() + offset * MS_PER_DAY).toISOString().slice(0, 10),
-      minutes: 240,
-    }));
-
-    const [middle] = pickWrittenTestDays({ sectionMinutes: 210, studyDays, targetDate: TARGET });
-
-    expect(middle).toBe("2026-10-14");
-
-    const today = new Date(`${middle}T00:00:00Z`);
-
-    const { itemId, write } = await writingPromptRunFixture({
-      count: 1,
-      goalId: goal.id,
-      taskKey: "long",
-      unit: "answer",
-      userId: user.id,
-    });
-
-    await write();
-
-    const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
-
-    await attemptFixture({
-      answer: {
-        conditions: {
-          admissionId: crypto.randomUUID(),
-          estimatedLines: 8,
-          origin: "block",
-          timed: false,
-          version: "firstDraft",
-        },
-        examBlueprintId: item.examBlueprintId,
-        grade: {
-          criteria: [],
-          errors: [],
-          ignoredFrom: null,
-          kind: "levels",
-          nextStep: null,
-          progress: null,
-        },
-        itemId,
-        text: TEXT,
-        writing: writtenAnswerSchema.shape.writing.parse({
-          ...readEssayContent(item)?.writing,
-          part: null,
-        }),
-      },
-      answeredAt: new Date(today.getTime() - MS_PER_DAY),
-      itemId,
-      userId: user.id,
-    });
-
-    vi.setSystemTime(new Date(`${middle}T12:00:00Z`));
-
-    await expect(
-      loadSessionProduce({
-        goal,
-        planSettings: { startDate: "2026-09-30" },
-        today,
-        userId: user.id,
-      }),
-    ).resolves.toBeNull();
-
-    const { block, sessionId } = await openWritingDay(goal.id);
-    const blocks = await prisma.studySessionBlock.findMany({ where: { sessionId } });
-
-    expect(blocks.find(({ id }) => id === block.id)).toMatchObject({
-      kind: "produce",
-      payload: { writing: { taskKey: "short", unit: "answer" } },
-    });
-
-    expect(blocks.some(({ kind }) => kind === "checkpoint")).toBe(false);
   });
 });

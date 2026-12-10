@@ -16,7 +16,7 @@ import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { goalOpeningSkillSchema } from "@zoonk/core/library/curriculum/opening-graph";
-import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-profile-question";
 import { skipProfileQuestions } from "@zoonk/core/profile/questions/skip-profile-questions";
 import { prisma } from "@zoonk/db";

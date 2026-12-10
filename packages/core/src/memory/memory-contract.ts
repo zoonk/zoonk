@@ -8,8 +8,8 @@ import {
 } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type PathEffect } from "../plans/path/path-effect-contract";
 import { type PlanChangeQuote, quoteSeenSchema } from "../plans/plan-decision-contract";
-import { type PlanEffect } from "../plans/planner/plan-effect";
 import { MAX_MEMORY_STATEMENT_LENGTH } from "./memory-limits";
 
 const MAX_UNDO_CHANGES = 10;
@@ -163,9 +163,9 @@ export type MemoryInsightView = {
   status: MemoryInsightStatus;
   planChange: {
     canApply: boolean;
-    effect: PlanEffect | null;
+    effect: PathEffect | null;
     id: string;
-    quote: PlanChangeQuote;
+    quote: PlanChangeQuote | null;
     status: "applied" | "proposed";
   } | null;
   createdAt: Date;

@@ -9,7 +9,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { claimLibraryGeneration } from "../claims/generation-claim";
@@ -191,7 +191,7 @@ export async function linkExplanationToGoal({
   skill: { id: string; name: string };
   title: string;
 }): Promise<void> {
-  await createGoalPlan({
+  await createGoalPath({
     goalId,
     graph: {
       phases: [{ milestone: null, name: title }],

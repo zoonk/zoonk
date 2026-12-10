@@ -5,22 +5,12 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
-import { signedInCourseGoal } from "../_test-utils/course-goal";
-import { getPlanTabView } from "./get-plan-view";
+import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
+import { getPlanTabPathView } from "./get-plan-view";
 
-async function readStates() {
-  const result = await getPlanTabView();
-  return result.status === "ready" ? result.view.plan.phases.map((phase) => phase.state) : [];
-}
-
-async function readStatus() {
-  const result = await getPlanTabView();
-  return result.status === "ready" ? result.view.plan.status : null;
-}
-
-describe(getPlanTabView, () => {
+describe(getPlanTabPathView, () => {
   it("shows the first active goal when none was picked yet, as Today does", async () => {
     const user = await userFixture();
 
@@ -32,9 +22,35 @@ describe(getPlanTabView, () => {
     await prisma.goal.update({ data: { status: "paused" }, where: { id: paused.goal.id } });
     mockSession(user.id);
 
-    await expect(getPlanTabView()).resolves.toMatchObject({
+    await expect(getPlanTabPathView()).resolves.toMatchObject({
       status: "ready",
       view: { goal: { id: active.goal.id }, plan: { planId: active.plan.id } },
+    });
+  });
+
+  it("opens the plan and marks the goal ready once its path questions are answered", async () => {
+    const user = await userFixture();
+    const { goal } = await learnerGoalFixture({ phases: [1], userId: user.id });
+
+    await prisma.goal.update({
+      data: {
+        details: {
+          answered: ["contentCountry", "level", "purpose", "reason", "role"],
+          placementDeclined: true,
+        },
+        planRevealedAt: null,
+      },
+      where: { id: goal.id },
+    });
+
+    mockAccountSession({ user });
+
+    await expect(getPlanTabPathView({ goalId: goal.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(getLearnerSummary()).resolves.toMatchObject({
+      goals: expect.arrayContaining([expect.objectContaining({ id: goal.id, isSettingUp: false })]),
     });
   });
 
@@ -90,7 +106,7 @@ describe(getPlanTabView, () => {
 
     mockSession(user.id);
 
-    await expect(getPlanTabView()).resolves.toMatchObject({
+    await expect(getPlanTabPathView()).resolves.toMatchObject({
       status: "ready",
       view: {
         plan: {
@@ -102,21 +118,15 @@ describe(getPlanTabView, () => {
                   skills: ["Read a fraction as a division"],
                   state: "done",
                   testedOut: true,
-                  title: "Quantum physics",
+                  title: "Read a fraction as a division",
                   writing: false,
                 },
-                {
-                  skills: [],
-                  state: "current",
-                  testedOut: false,
-                  title: "Vectors",
-                  writing: false,
-                },
+                { skills: [], state: "current", testedOut: false, title: "Vectors", writing: true },
                 {
                   skills: [],
                   state: "upcoming",
                   testedOut: false,
-                  title: "Quantum physics",
+                  title: "Add vectors",
                   writing: true,
                 },
               ],
@@ -127,88 +137,20 @@ describe(getPlanTabView, () => {
     });
   });
 
-  it("marks no phase current once nothing is left, but keeps one whose challenge waits", async () => {
-    const { goal, plan } = await signedInCourseGoal({
-      statuses: ["done", "testedOut", "done", "done"],
-    });
-
-    await expect(readStates()).resolves.toStrictEqual(["done", "done"]);
-
-    await prisma.planItem.updateMany({
-      data: { status: "skipped" },
-      where: { planId: plan.id, position: 3 },
-    });
-
-    await expect(readStates()).resolves.toStrictEqual(["done", "done"]);
-
-    await prisma.goal.update({
-      data: { targetDate: new Date("2099-01-01T00:00:00.000Z") },
-      where: { id: goal.id },
-    });
-
-    await expect(readStates()).resolves.toStrictEqual(["done", "unfinished"]);
-
-    await planItemFixture({ kind: "boss", phase: 1, planId: plan.id, titleSnapshot: "Challenge" });
-
-    await expect(readStates()).resolves.toStrictEqual(["done", "current"]);
-  });
-
-  it("reads finished pace from the work completed, and past its date with lessons left", async () => {
-    const { goal, plan } = await signedInCourseGoal({ statuses: ["done", "done", "done", "done"] });
-    const today = new Date();
-
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { planId: plan.id },
-    });
-
-    await Promise.all(
-      items.map((item, index) =>
-        prisma.planItem.update({
-          data: {
-            scheduledFor: new Date(
-              Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 5 + index),
-            ),
-          },
-          where: { id: item.id },
-        }),
-      ),
-    );
-
-    await expect(readStatus()).resolves.toStrictEqual({ kind: "finished" });
-
-    await Promise.all([
-      prisma.planItem.updateMany({
-        data: { status: "skipped" },
-        where: { planId: plan.id, position: 3 },
-      }),
-      prisma.goal.update({
-        data: {
-          targetDate: new Date(
-            Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 1),
-          ),
-        },
-        where: { id: goal.id },
-      }),
-    ]);
-
-    await expect(readStatus()).resolves.toStrictEqual({ kind: "pastDate", lessons: 1 });
-  });
-
   it("says when there's no goal, no session or someone else's goal", async () => {
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
     const { goal } = await learnerGoalFixture({ phases: [1], userId: other.id });
 
     mockSession(user.id);
 
-    await expect(getPlanTabView()).resolves.toStrictEqual({ status: "noGoal" });
+    await expect(getPlanTabPathView()).resolves.toStrictEqual({ status: "noGoal" });
 
-    await expect(getPlanTabView({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(getPlanTabPathView({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",
     });
 
     mockSession(null);
 
-    await expect(getPlanTabView()).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(getPlanTabPathView()).resolves.toStrictEqual({ status: "unauthorized" });
   });
 });

@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { normalizeString } from "@zoonk/utils/string";
 import { fixtureProvenance } from "./_utils/fixture-attrs";
 import { courseFixture } from "./courses";
@@ -204,10 +203,6 @@ export async function reachLanguageCheckpointFixture({
     prisma.planItem.updateMany({
       data: { status: "done" },
       where: { id: { not: checkpoint.id }, planId: plan.id },
-    }),
-    prisma.planItem.update({
-      data: { scheduledFor: toUTCMidnight(new Date()) },
-      where: { id: checkpoint.id },
     }),
     prisma.plan.update({
       data: { phases: [...phases, { name: "The next unit" }] },

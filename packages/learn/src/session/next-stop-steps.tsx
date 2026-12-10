@@ -3,7 +3,11 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type PhaseStatus, getPhaseProgress } from "../generation/_utils/phase-progress";
-import { type LessonKind, getGenerationKind } from "../generation/generation-kinds";
+import {
+  type GenerationKind,
+  type LessonKind,
+  getGenerationKind,
+} from "../generation/generation-kinds";
 import { type GenerationRun, toHeldRun } from "../generation/generation-run";
 import { getActiveStepLabel } from "../generation/generation-step-label";
 import { PhaseStatusText } from "../generation/generation-wait";
@@ -16,6 +20,31 @@ const DOT_CLASS: Record<PhaseStatus, string> = {
   pending: "bg-surface-3 size-2",
 };
 
+/** What a stop that isn't a lesson can wait for before it starts. */
+export type StopWritingKind =
+  | Extract<GenerationKind, "challengeQuestions" | "mockPaper">
+  | "writingPrompt";
+
+function useReadyText() {
+  const t = useExtracted();
+
+  return (kind: LessonKind | StopWritingKind): string => {
+    switch (kind) {
+      case "challenge":
+      case "challengeQuestions":
+        return t("Your challenge is ready");
+      case "lesson":
+        return t("Your lesson is ready");
+      case "mockPaper":
+        return t("Your mock exam is ready");
+      case "writingPrompt":
+        return t("Your question is ready");
+      default:
+        return kind satisfies never;
+    }
+  };
+}
+
 /**
  * The next stop being written, as one line under its title: a dot for each of the run's real steps
  * and the name of the one it's on. `held` is a lesson written while the learner stayed on the
@@ -27,15 +56,14 @@ export function WritingSteps({
   run,
 }: {
   held: boolean;
-  kind: LessonKind;
+  kind: LessonKind | StopWritingKind;
   run: GenerationRun;
 }) {
-  const t = useExtracted();
   const copy = useGenerationCopy(kind);
   const shown = held ? toHeldRun(run) : run;
   const progress = getPhaseProgress({ definition: getGenerationKind(kind), run: shown });
   const step = getActiveStepLabel({ copy: copy.phases, progress, run: shown });
-  const ready = kind === "challenge" ? t("Your challenge is ready") : t("Your lesson is ready");
+  const ready = useReadyText()(kind);
 
   return (
     <div className="flex min-h-6 items-center gap-4" data-slot="writing-steps">

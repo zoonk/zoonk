@@ -18,6 +18,7 @@ import {
   requestAnswerExplanation,
   requestExampleLine,
 } from "@/lib/lessons/lesson-help-requests";
+import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { checkLessonStep } from "@/lib/lessons/lesson-step-check";
 import { takeStudyNavigation } from "@/lib/lessons/wait-for-user-activation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
@@ -29,7 +30,6 @@ import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
-import { type StudyBlockOpening } from "@zoonk/core/sessions/open-block-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
   LessonPlayerProvider,
@@ -52,6 +52,22 @@ export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLe
 
 const DEFAULT_ROUTING: LessonRouting = { exit: "/", exitTo: null, nextLesson: null };
 
+/**
+ * The address opened a stop of the goal's set. Once it's started the address names its session, so a
+ * reload goes on with the lesson, or reads its story back after it's finished, whatever set is open.
+ */
+function keepStudySession({
+  opening,
+  sessionId,
+}: {
+  opening: LessonOpening;
+  sessionId: string | null;
+}) {
+  if (opening && sessionId) {
+    history.replaceState(null, "", `${location.pathname}?${STUDY_SESSION_PARAM}=${sessionId}`);
+  }
+}
+
 function createAdapters({
   goalId,
   learnerId,
@@ -64,7 +80,7 @@ function createAdapters({
   /** The active goal: a lesson is saved from one, so without it the player has no bookmark. */
   goalId: string | null;
   opening: LessonOpening;
-  onOpened: (opening: StudyBlockOpening) => void;
+  onOpened: () => void;
   learnerId: string | null;
   lessonId: string;
   studySessionId: string | null;
@@ -95,6 +111,7 @@ function createAdapters({
         onOpened,
         onSession: (id) => {
           visit.sessionId = id;
+          keepStudySession({ opening, sessionId: id });
         },
         opening,
         renderedLearnerId: learnerId ?? undefined,
@@ -163,38 +180,7 @@ function LessonPlayerVisit({
         goalId: lessonGoalId,
         learnerId,
         lessonId: lesson.id,
-        onOpened: (destination) => {
-          if (destination.kind === "session") {
-            router.replace(
-              destination.blockId
-                ? `/session?block=${destination.blockId}`
-                : `/session?session=${destination.sessionId}`,
-            );
-          } else if (destination.kind === "lesson") {
-            router.replace(
-              `/learn/${destination.lessonId}?session=${destination.sessionId}&block=${destination.blockId}`,
-            );
-          } else if (
-            destination.kind === "unwrittenLesson" ||
-            destination.kind === "preparingLesson"
-          ) {
-            router.replace(`/session?block=${destination.blockId}`);
-          } else if (destination.kind === "challenge") {
-            router.replace(
-              `/challenge/${destination.planItemId}?session=${destination.sessionId}&block=${destination.blockId}`,
-            );
-          } else if (destination.kind === "checkpoint" || destination.kind === "mock") {
-            router.replace(
-              destination.kind === "mock"
-                ? `/mock/${destination.blockId}?session=${destination.sessionId}`
-                : `/checkpoint/${destination.blockId}?session=${destination.sessionId}`,
-            );
-          } else if (destination.kind === "essay") {
-            router.replace(`/essay/${destination.blockId}`);
-          } else {
-            router.replace("/today");
-          }
-        },
+        onOpened: () => router.replace("/today"),
         opening,
         studySessionId,
         targetLanguage: lesson.targetLanguage,
@@ -240,7 +226,13 @@ function LessonPlayerVisit({
 
   if (reopenedBlockId) {
     redirect({
-      href: { pathname: "/session", query: { [SESSION_BLOCK_PARAM]: reopenedBlockId } },
+      href: {
+        pathname: "/session",
+        query: {
+          [SESSION_BLOCK_PARAM]: reopenedBlockId,
+          ...(studySessionId && { [STUDY_SESSION_PARAM]: studySessionId }),
+        },
+      },
       locale,
     });
   }

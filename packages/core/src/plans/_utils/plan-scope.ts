@@ -2,7 +2,7 @@ import "server-only";
 import { type Goal, type Plan, type PlanItem, type TransactionClient } from "@zoonk/db";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
-import { type PlanGraphSkill, parsePlanGraph } from "../planner/plan-state";
+import { type PlanGraphSkill, parsePlanGraph } from "../path/plan-state";
 import { type CountedLesson, type PlanScope, type UnwrittenLessons } from "./half-studied";
 import { loadGoalPlannerLessons } from "./planner-lessons";
 import { getWorkProgress } from "./work-progress";

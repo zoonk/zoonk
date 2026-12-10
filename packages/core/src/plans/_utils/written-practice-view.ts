@@ -7,6 +7,7 @@ import { getWritingScope, writingNeedsChoice } from "../../exams/essays/_utils/w
 import { indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
 import { canCalibrateWritingTask } from "../../exams/essays/writing-rubric-policy";
 import { projectWrittenParts } from "../../exams/estimates/written-projection";
+import { FINAL_STRETCH_DAYS } from "../../exams/final-stretch/final-stretch-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readExtraWritingLimit } from "../../learner/facts/extra-writing";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -15,19 +16,13 @@ import { type WrittenSample, readWrittenSamples } from "../../learner/facts/writ
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { getWrittenTestAreas } from "../planner/graph-areas";
-import { fromIsoDate, toIsoDate } from "../planner/plan-calendar";
-import { type PlanGraph, type PlanSettings } from "../planner/plan-state";
-import { keptWritingArea, planWritingScope } from "../planner/plan-writing-scope";
-import { isShortExam } from "../planner/short-exam-plan";
-import { getEffectiveCadence, getFinalWeeksStart } from "../planner/written-cadence";
+import { getWrittenTestAreas } from "../path/graph-areas";
+import { addDays, toIsoDate } from "../path/plan-date";
+import { type PlanGraph, type PlanSettings } from "../path/plan-state";
+import { keptWritingArea, planWritingScope } from "../path/plan-writing-scope";
 import { type WrittenPractice } from "../written-practice-contract";
 import { getWrittenPartShare } from "./written-part-share";
 import { getWrittenTrendShares } from "./written-trend-shares";
-
-function getPlanStart({ createdAt, settings }: { createdAt: Date; settings: PlanSettings }) {
-  return settings.startDate ? fromIsoDate(settings.startDate) : fromIsoDate(toIsoDate(createdAt));
-}
 
 export function getWrittenPracticeView({
   goal,
@@ -35,7 +30,7 @@ export function getWrittenPracticeView({
   noticeParts = [],
   settings,
 }: {
-  goal: Pick<Goal, "createdAt" | "kind" | "targetDate">;
+  goal: Pick<Goal, "kind" | "targetDate">;
   graph: PlanGraph;
   noticeParts?: readonly string[];
   settings: PlanSettings;
@@ -44,26 +39,15 @@ export function getWrittenPracticeView({
     keptWritingArea(settings.skippedAreas),
   );
 
-  const { targetDate } = goal;
-  const planStart = getPlanStart({ createdAt: goal.createdAt, settings });
-
-  if (
-    goal.kind !== "exam" ||
-    parts.length === 0 ||
-    (noticeParts.length === 0 && targetDate && isShortExam({ planStart, targetDate }))
-  ) {
+  if (goal.kind !== "exam" || parts.length === 0) {
     return null;
   }
 
-  const schedule = { cadence: settings.writtenCadence, planStart, targetDate };
-
-  const hasFinalWeeks =
-    targetDate !== null &&
-    getEffectiveCadence({ ...schedule, cadence: "finalWeeks" }) === "finalWeeks";
-
   return {
-    cadence: getEffectiveCadence(schedule),
-    finalWeeksFrom: hasFinalWeeks ? toIsoDate(getFinalWeeksStart({ planStart, targetDate })) : null,
+    cadence: settings.writtenCadence,
+    finalWeeksFrom: goal.targetDate
+      ? toIsoDate(addDays(goal.targetDate, -FINAL_STRETCH_DAYS))
+      : null,
     parts,
   };
 }

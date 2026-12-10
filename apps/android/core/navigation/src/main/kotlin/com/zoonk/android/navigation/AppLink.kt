@@ -1,9 +1,6 @@
 package com.zoonk.android.navigation
 
 import com.zoonk.android.data.AppleCallback
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import java.net.URI
 import java.net.URISyntaxException
 import java.net.URLDecoder
@@ -11,34 +8,6 @@ import java.util.UUID
 
 /** Main's URLs as routes: App Links, and the paths the app's own content links (a buddy answer's `/session?block=…`). */
 object AppLink {
-    private fun lessonOpening(query: Map<String, String>): String? {
-        if (query["block"] != null) {
-            return buildJsonObject {
-                put(
-                    "target",
-                    buildJsonObject {
-                        put("kind", "block")
-                        put("blockId", query.getValue("block"))
-                    },
-                )
-            }.toString()
-        }
-        if (listOf("goal", "day", "ref").none { it in query }) return null
-        return runCatching {
-            buildJsonObject {
-                put("goalId", query.getValue("goal"))
-                put("shownDate", query.getValue("day"))
-                put(
-                    "target",
-                    buildJsonObject {
-                        put("kind", "ref")
-                        put("ref", Json.parseToJsonElement(query.getValue("ref")))
-                    },
-                )
-            }.toString()
-        }.getOrDefault("invalid")
-    }
-
     const val SITE_URL = "https://www.zoonk.com"
 
     /** Must match the API's `APP_LINK_URL`, where its `/auth/apple/android` sends Apple sign-in back. */
@@ -145,8 +114,12 @@ object AppLink {
                         AppRoute.Buddy(ask = query["ask"])
                     }
 
+                    "collection" -> {
+                        AppRoute.Collection
+                    }
+
                     "exam" -> {
-                        AppRoute.Exam
+                        AppRoute.Exam(speaking = query["section"] == "speaking")
                     }
 
                     "mind-maps" -> {
@@ -223,10 +196,10 @@ object AppLink {
 
                     "session" -> {
                         AppRoute.Session(
-                            blockId = query["block"],
                             goalId = query["goal"],
-                            stopped = !query["stopped"].isNullOrEmpty(),
-                            summaryRequested = query["summary"] == "1",
+                            stopKey = query["stop"],
+                            blockId = query["block"],
+                            sessionId = query["session"],
                         )
                     }
 
@@ -314,7 +287,12 @@ object AppLink {
                     }
 
                     "learn" -> {
-                        AppRoute.Lesson(second, sessionId = session, firstAnswer = query["answer"], opening = lessonOpening(query))
+                        val blockId = query["block"]
+                        if (blockId == null && listOf("goal", "day", "ref", "set", "stop").any { it in query }) {
+                            null
+                        } else {
+                            AppRoute.Lesson(second, sessionId = session, firstAnswer = query["answer"], blockId = blockId)
+                        }
                     }
 
                     "pattern" -> {
@@ -404,7 +382,6 @@ object AppLink {
     ) = AppRoute.CourseStart(
         courseId = courseId,
         chapterId = query["chapter"],
-        dailyMinutes = query["minutes"]?.toIntOrNull(),
     )
 
     /** The first value of each parameter, without empty ones (main reads `?goal=` as no goal). */

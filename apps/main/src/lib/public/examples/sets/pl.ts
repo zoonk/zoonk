@@ -2,8 +2,8 @@ import { type ExampleSet } from "../example-set";
 
 export const pl: ExampleSet = {
   career: {
-    goal: "zostać analitykiem danych w pół roku",
-    name: "Analityk danych w pół roku",
+    goal: "zostać analitykiem danych",
+    name: "Analityk danych",
     skipped: "Podstawy SQL",
     topics: [
       { lessons: 6, title: "JOIN-y w SQL" },
@@ -14,14 +14,13 @@ export const pl: ExampleSet = {
     ],
   },
   exam: {
-    day: [
-      { detail: "Powtórka", kind: "review", minutes: 6, title: "Funkcja kwadratowa" },
-      { detail: "Matematyka", kind: "practice", minutes: 7, title: "Zadania z prawdopodobieństwa" },
-      { detail: "Język polski", kind: "lesson", minutes: 8, title: '"Lalka" Prusa' },
-      { detail: "Powtórka", kind: "review", minutes: 4, title: "Genetyka" },
-    ],
     goal: () => "przygotować się do matury w maju",
     headline: "Zdać maturę",
+    lessons: {
+      next: "Ciągi",
+      title: "Funkcja kwadratowa",
+      titles: ["Wierzchołek paraboli", "Miejsca zerowe", "Nierówności kwadratowe"],
+    },
     mock: {
       firm: ["Planimetria", "Prawdopodobieństwo"],
       minutes: 180,

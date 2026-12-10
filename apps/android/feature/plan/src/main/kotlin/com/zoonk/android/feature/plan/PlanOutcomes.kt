@@ -21,61 +21,26 @@ internal sealed interface PlanAsker {
         val item: SlotItem.Choice,
     ) : PlanAsker
 
-    /** An offer's lessons, added once its check showed today's numbers: a failure says so in the app's snackbar. */
-    data class Offer(
-        val item: SlotItem,
-    ) : PlanAsker
-
     /** A save whose failure the app's snackbar says. */
     data object SaysFailure : PlanAsker
-
-    /** Move date, after which the keyboard goes to the time picked, while the editor opening that asked lasts. */
-    data object MoveDate : PlanAsker
 }
-
-/** Who asked for the time that covers everything, and so acts on what was found. */
-internal sealed interface TimeAsker {
-    data object MoveDate : TimeAsker
-
-    data class Coverage(
-        val intent: CoverageIntent,
-    ) : TimeAsker
-
-    /** [request] tells a search put off or superseded from the one the suggestion waits for. */
-    data class PastDate(
-        val request: Int,
-    ) : TimeAsker
-}
-
-/** What the search found for the ask marked [ask]. */
-internal data class TimeFound<A : Any>(
-    val ask: A,
-    val outcome: TimeToCoverOutcome,
-)
-
-/** [asker]'s search, asked while its opening's visit was the one numbered [started]. */
-internal class TimeAsk(
-    val asker: TimeAsker,
-    val started: Int,
-)
 
 /**
- * What a plan save or search leads to on whatever asked, held for that asker's visit: the Plan's, or an
+ * What a plan save leads to on whatever asked, held for that asker's visit: the Plan's, or an
  * opening inside it, which ends when it closes, so what it asked never reaches a later opening.
  */
 @Stable
 internal class PlanOutcomes(
     visit: Visit = Visit(),
     endTools: () -> Unit = {},
-    endSuggestion: () -> Unit = {},
 ) {
-    /** The Adjust plan editor's opening, whose Move date asks and whose pickers open inside it: it ends when the editor closes. */
+    /** The Adjust plan editor's opening, whose pickers open inside it: it ends when the editor closes. */
     val editor = visit.opening()
 
     val tools = editor.opening(endTools)
 
-    /** The suggestion slot's item while its sheet or panel shows, whose searches ask: it ends when that goes. */
-    val suggestion = visit.opening(endSuggestion)
+    /** The suggestion slot's item while its sheet or panel shows: it ends when that goes. */
+    val suggestion = visit.opening()
 
     /** The language's country picker inside the editor while it shows. */
     val varietyPicker = editor.opening()
@@ -96,31 +61,4 @@ internal class PlanOutcomes(
     val countrySaved = countryPicker.outcome<Unit>()
 
     val audienceSaved = editor.outcome<Unit>()
-
-    /** Move date saved the date: the keyboard goes to the time picked. */
-    val dateMoved = editor.outcome<Unit>()
-
-    val moveDateFound = editor.outcome<TimeToCoverOutcome>()
-
-    val coverageFound = suggestion.outcome<TimeFound<CoverageIntent>>()
-
-    val pastDateFound = suggestion.outcome<TimeFound<Int>>()
-
-    fun ask(asker: TimeAsker) =
-        TimeAsk(
-            asker,
-            when (asker) {
-                TimeAsker.MoveDate -> editor.number
-                is TimeAsker.Coverage, is TimeAsker.PastDate -> suggestion.number
-            },
-        )
-
-    fun found(
-        ask: TimeAsk,
-        outcome: TimeToCoverOutcome,
-    ) = when (val asker = ask.asker) {
-        TimeAsker.MoveDate -> moveDateFound.send(ask.started, outcome)
-        is TimeAsker.Coverage -> coverageFound.send(ask.started, TimeFound(asker.intent, outcome))
-        is TimeAsker.PastDate -> pastDateFound.send(ask.started, TimeFound(asker.request, outcome))
-    }
 }

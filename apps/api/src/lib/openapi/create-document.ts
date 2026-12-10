@@ -45,6 +45,7 @@ import { feedbackPaths } from "./paths/feedback";
 import { filePaths } from "./paths/files";
 import { generationPaths } from "./paths/generations";
 import { goalMapPaths } from "./paths/goal-maps";
+import { goalNextPaths } from "./paths/goal-next";
 import { goalPaths } from "./paths/goals";
 import { guestPaths } from "./paths/guests";
 import { instrumentWaitlistPaths } from "./paths/instrument-waitlist";
@@ -81,10 +82,8 @@ import { skillOutlinePaths } from "./paths/skill-outlines";
 import { speechClipPaths } from "./paths/speech-clips";
 import { spokenTakePaths } from "./paths/spoken-takes";
 import { staffPaths } from "./paths/staff";
-import { studyBlockSkipPaths } from "./paths/study-block-skips";
 import { studyReminderPaths } from "./paths/study-reminder";
 import { studySessionPaths } from "./paths/study-sessions";
-import { studySummaryVisitPaths } from "./paths/study-summary-visits";
 import { subscriptionPaths } from "./paths/subscriptions";
 import { todayPaths } from "./paths/today";
 import { usernamePaths } from "./paths/usernames";
@@ -174,6 +173,7 @@ const paths = withInternalErrorResponses({
   ...placementPaths,
   ...goalPaths,
   ...goalMapPaths,
+  ...goalNextPaths,
   ...planPaths,
   ...planAdvicePaths,
   ...planChangedSincePaths,
@@ -189,9 +189,7 @@ const paths = withInternalErrorResponses({
   ...onboardingPaths,
   ...researchSourcePaths,
   ...studyReminderPaths,
-  ...studyBlockSkipPaths,
   ...studySessionPaths,
-  ...studySummaryVisitPaths,
   ...todayPaths,
   ...warmUpPaths,
   ...writingGradePaths,

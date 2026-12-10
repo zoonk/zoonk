@@ -1,6 +1,6 @@
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -18,35 +18,21 @@ import { startLanguageConversation } from "../../language/conversations/start-la
 import { practiceMistakePattern } from "../../language/patterns/practice-mistake-pattern";
 import { answerPronunciationReview } from "../../language/pronunciation/answer-pronunciation-review";
 import { finishPronunciationRound } from "../../language/pronunciation/finish-pronunciation-round";
-import {
-  setupPlayableLesson,
-  stepOfKind,
-} from "../../lesson-player/_test-utils/playable-lesson-setup";
-import { checkLessonStep } from "../../lesson-player/check-lesson-step";
-import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
-import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
-import * as planning from "../../plans/_utils/replan";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { getTodayView } from "../../view-models/today/get-today-view";
-import { SESSION_NOW, SESSION_TODAY, sessionGoalFixture } from "../_test-utils/session-goal";
-import { saveDayBeforeActivity } from "../ensure-study-session";
-import { openStudyDay } from "../open-study-day";
-import { saveDayForMission } from "../save-day-for-mission";
+import { getToday } from "../../view-models/today/get-today";
+import { SESSION_NOW, SESSION_TODAY } from "../_test-utils/session-goal";
 import { readMissionDocument } from "./catalog";
 
 const TIME_ZONE = "UTC";
 
 async function readShownMissions(goalId: string) {
-  const result = await getTodayView({ goalId, timeZone: TIME_ZONE });
+  const result = await getToday({ goalId, timeZone: TIME_ZONE });
 
   if (result.status !== "ready") {
     throw new Error(`Expected Today, got ${result.status}`);
   }
 
-  expect(result.today.session.status).toBe("unstarted");
-
-  return result.today.session.missions.map((mission) => mission.kind);
+  return result.today.missions.map((mission) => mission.kind);
 }
 
 async function readSavedMissions(goalId: string) {
@@ -144,27 +130,6 @@ describe("an activity done from Today before the learner starts the day", () => 
     vi.useRealTimers();
   });
 
-  it("opens one day when Start is tapped while a drill saves it", async () => {
-    const { goal, user } = await languageGoalFixture();
-    mockSession(user.id);
-
-    await prisma.goal.update({ data: { timezone: TIME_ZONE }, where: { id: goal.id } });
-
-    const pattern = await patternFixture({ goalId: goal.id, userId: user.id });
-    const shown = await readShownMissions(goal.id);
-
-    const [drilled, opened] = await Promise.all([
-      practiceMistakePattern({ input: drillInput(), patternId: pattern.id }),
-      openStudyDay({ goalId: goal.id, shownDate: toIsoDate(SESSION_TODAY), timeZone: TIME_ZONE }),
-    ]);
-
-    expect(opened.status).toBe("opened");
-
-    expect(drilled).toMatchObject({ status: "ready" });
-
-    await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
-  });
-
   it("credits a question to the buddy to the day Today showed", async () => {
     const [{ goal, user }, { lesson }] = await Promise.all([
       languageGoalFixture(),
@@ -185,49 +150,6 @@ describe("an activity done from Today before the learner starts the day", () => 
     expect(question).toMatchObject({
       missionMoment: { completed: ["askBuddy"] },
       status: "created",
-    });
-
-    await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
-  });
-
-  it("completes the day's block of a lesson played from its chapter", async () => {
-    const { lesson, skill, steps, user } = await setupPlayableLesson({
-      steps: ["hook", "explanation", "check", "summary"],
-    });
-
-    const goal = await goalFixture({ timezone: TIME_ZONE, userId: user.id });
-
-    await planFixture({
-      goalId: goal.id,
-      items: [{ lessonId: lesson.id, skillId: skill.id, titleSnapshot: lesson.title }],
-    });
-
-    const shown = await readShownMissions(goal.id);
-
-    expect(shown).toContain("somethingNew");
-
-    const started = await startLibraryLesson({
-      input: { timeZone: TIME_ZONE },
-      lessonId: lesson.id,
-    });
-
-    const runId = started.status === "started" ? started.run.runId : "";
-
-    await checkLessonStep({
-      input: {
-        answer: { kind: "check", optionId: "likely" },
-        durationMs: 4000,
-        runId,
-        timeZone: TIME_ZONE,
-      },
-      stepId: stepOfKind(steps, "check").id,
-    });
-
-    await expect(
-      completeLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: lesson.id }),
-    ).resolves.toMatchObject({
-      completion: { studyBlock: { completedMissions: ["somethingNew"] } },
-      status: "completed",
     });
 
     await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
@@ -353,94 +275,5 @@ describe("an activity done from Today before the learner starts the day", () => 
     ]);
 
     await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
-});
-
-describe("an activity on a day that offers no missions", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ now: SESSION_NOW, toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("saves nothing and never runs the planner on a rest day", async () => {
-    const user = await userFixture();
-
-    const { goal, plan, skills } = await sessionGoalFixture({
-      challengesDone: true,
-      userId: user.id,
-    });
-
-    const weekdayMinutes = [45, 45, 45, 0, 45, 45, 45];
-
-    await prisma.plan.update({
-      data: {
-        graph: {
-          phases: [{ milestone: "Basics", name: "Basics" }],
-          skills: skills.map((skill) => ({
-            area: null,
-            lessons: 1,
-            name: skill.name,
-            phase: 0,
-            skillId: skill.id,
-            weight: null,
-          })),
-        },
-        settings: { startDate: "2026-09-29", weekdayMinutes },
-      },
-      where: { id: plan.id },
-    });
-
-    const planner = vi.spyOn(planning, "computePlan");
-    const activity = { goalId: goal.id, timeZone: TIME_ZONE, userId: user.id };
-
-    await saveDayBeforeActivity(activity);
-    await saveDayBeforeActivity(activity);
-
-    expect(planner).not.toHaveBeenCalled();
-    await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(0);
-
-    planner.mockRestore();
-  });
-});
-
-describe("a tap on one of Today's missions", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ now: SESSION_NOW, toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("saves the learner's day of the goal once, and nobody else's", async () => {
-    const [{ goal, user }, other] = await Promise.all([
-      languageGoalFixture(),
-      languageGoalFixture(),
-    ]);
-
-    mockSession(user.id);
-    const shown = await readShownMissions(goal.id);
-
-    await saveDayForMission({ goalId: other.goal.id, timeZone: TIME_ZONE });
-    mockSession(null);
-    await saveDayForMission({ goalId: goal.id, timeZone: TIME_ZONE });
-
-    await expect(
-      Promise.all([readSavedMissions(goal.id), readSavedMissions(other.goal.id)]),
-    ).resolves.toStrictEqual([[], []]);
-
-    mockSession(user.id);
-    await saveDayForMission({ goalId: goal.id, timeZone: TIME_ZONE });
-
-    const planner = vi.spyOn(planning, "computePlan");
-    await saveDayForMission({ goalId: goal.id, timeZone: TIME_ZONE });
-
-    expect(planner).not.toHaveBeenCalled();
-    await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
-
-    planner.mockRestore();
   });
 });

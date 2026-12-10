@@ -21,11 +21,8 @@ import { getLibraryOutlineStats } from "@/lib/public/library-outline";
 import { getCourseUrl } from "@/lib/public/public-canonical";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/public/structured-data";
-import { getPageCoursePlanExample } from "@zoonk/core/catalog/course-plan-example";
-import {
-  type CoursePlanExample,
-  isDatedEstimate,
-} from "@zoonk/core/catalog/course-plan-example-contract";
+import { getPageCoursePathExample } from "@zoonk/core/catalog/course-plan-example";
+import { type CoursePlanExample } from "@zoonk/core/catalog/course-plan-example-contract";
 import { pickTryLesson } from "@zoonk/core/catalog/try-lesson";
 import {
   getCoursePromise,
@@ -63,7 +60,6 @@ function CourseHero({
   exam,
   isOtherLanguage,
   locale,
-  pace,
   promise,
   subject,
   tryId,
@@ -73,7 +69,6 @@ function CourseHero({
   exam: CoursePlanExample["exam"];
   isOtherLanguage: boolean;
   locale: SupportedLocale;
-  pace: number | null;
   promise: string | null;
   subject: Subject;
   tryId: string | null;
@@ -114,7 +109,7 @@ function CourseHero({
 
       <PlanLine start={exam ? "exam" : "known"} />
 
-      <CourseStart courseId={course.id} pace={pace} tryId={tryId} />
+      <CourseStart courseId={course.id} tryId={tryId} />
     </section>
   );
 }
@@ -147,13 +142,7 @@ function CourseFirstScreen({
   );
 }
 
-function getChapterTitles(outline: LibraryOutline): Map<string, string> {
-  return new Map(
-    outline.levels.flatMap((band) => band.chapters.map((chapter) => [chapter.id, chapter.title])),
-  );
-}
-
-async function CourseClosing({ courseId, pace }: { courseId: string; pace: number | null }) {
+async function CourseClosing({ courseId }: { courseId: string }) {
   const t = await getExtracted();
   const titleId = `course-closing-${courseId}`;
 
@@ -181,7 +170,7 @@ async function CourseClosing({ courseId, pace }: { courseId: string; pace: numbe
         }
       />
 
-      <CourseStart className="mt-5 sm:mt-6" courseId={courseId} pace={pace} pricing />
+      <CourseStart className="mt-5 sm:mt-6" courseId={courseId} pricing />
     </RouteStop>
   );
 }
@@ -206,27 +195,29 @@ export async function LibraryCoursePage({
   const t = await getExtracted();
   const levelLabels = await getLevelLabels({ audience: course.audience });
 
-  const [tryLesson, plan] = await Promise.all([
+  const [tryLesson, examPlan] = await Promise.all([
     pickTryLesson(outline.levels.flatMap((band) => band.chapters)),
-    getPageCoursePlanExample(course),
+    course.format === "exam" ? getPageCoursePathExample(course) : null,
   ]);
 
   const subject = getSubject(course.categories);
   const tryId = getTryLessonId(course.id);
-  const pace = plan.pace?.minutes ?? null;
-  const estimate = plan.pace?.estimate;
-  const weeks = estimate && !isDatedEstimate(estimate) ? estimate : null;
-  const areas = estimate && isDatedEstimate(estimate) ? estimate : null;
+  const areas = examPlan?.chapterAreas ?? null;
+
+  const firstChapter =
+    course.format === "exam"
+      ? undefined
+      : outline.levels
+          .flatMap((band) => band.chapters)
+          .find((chapter) => chapter.lessons.length > 0);
 
   const planTitleId = `course-plan-${course.id}`;
 
   const planWindow = (onRoute: boolean) =>
-    weeks &&
-    pace && (
+    firstChapter && (
       <CoursePlanWindow
-        chapterTitles={getChapterTitles(outline)}
-        estimate={weeks}
-        minutes={pace}
+        firstChapter={firstChapter}
+        lessonCount={stats.lessonCount}
         onRoute={onRoute}
         titleId={planTitleId}
       />
@@ -287,10 +278,10 @@ export async function LibraryCoursePage({
                 <CourseHero
                   contentCountry={outline.contentCountry}
                   course={course}
-                  exam={plan.exam}
+                  exam={examPlan?.exam ?? null}
                   isOtherLanguage={isOtherLanguage}
                   locale={locale}
-                  pace={pace}
+
                   promise={promise}
                   subject={subject}
                   tryId={tryLesson ? tryId : null}
@@ -300,7 +291,7 @@ export async function LibraryCoursePage({
               tryCard={tryCard}
             />
 
-            {tryCard && weeks && (
+            {tryCard && firstChapter && (
               <RouteStop aria-labelledby={planTitleId} className={STOP_CLASS}>
                 {planWindow(true)}
               </RouteStop>
@@ -318,7 +309,7 @@ export async function LibraryCoursePage({
               areas={areas}
             />
 
-            <CourseClosing courseId={course.id} pace={pace} />
+            <CourseClosing courseId={course.id} />
           </Route>
         </Page>
       </div>

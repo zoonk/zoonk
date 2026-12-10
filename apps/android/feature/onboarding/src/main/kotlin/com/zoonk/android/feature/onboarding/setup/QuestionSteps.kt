@@ -57,6 +57,8 @@ import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.DateLeaf
+import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationFailureNotice
@@ -69,24 +71,22 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.ExamChoicePick
-import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingAnswerInputBuddy
-import com.zoonk.api.models.OnboardingAnswerInputExamChoice
-import com.zoonk.api.models.OnboardingAnswerInputFollowUps
-import com.zoonk.api.models.OnboardingAnswerInputLevel
-import com.zoonk.api.models.OnboardingAnswerInputPurpose
-import com.zoonk.api.models.OnboardingAnswerInputReason
-import com.zoonk.api.models.OnboardingAnswerInputRole
-import com.zoonk.api.models.OnboardingAnswerInputTarget
-import com.zoonk.api.models.OnboardingAnswerInputTargetDate
-import com.zoonk.api.models.OnboardingDateProblem
-import com.zoonk.api.models.OnboardingDateProblemNoSitting
-import com.zoonk.api.models.OnboardingExamDays
-import com.zoonk.api.models.OnboardingExamSubjectsInner
+import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInputBuddy
+import com.zoonk.api.models.PathOnboardingAnswerInputExamChoice
+import com.zoonk.api.models.PathOnboardingAnswerInputFollowUps
+import com.zoonk.api.models.PathOnboardingAnswerInputLevel
+import com.zoonk.api.models.PathOnboardingAnswerInputPurpose
+import com.zoonk.api.models.PathOnboardingAnswerInputRole
+import com.zoonk.api.models.PathOnboardingAnswerInputTarget
+import com.zoonk.api.models.PathOnboardingAnswerInputTargetDate
+import com.zoonk.api.models.PathOnboardingDateProblem
+import com.zoonk.api.models.PathOnboardingDateProblemNoSitting
+import com.zoonk.api.models.PathOnboardingExamDays
+import com.zoonk.api.models.PathOnboardingExamSubjectsInner
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.Instant
@@ -204,40 +204,40 @@ internal fun StepHeading(
 internal fun ColumnScope.PurposeStep(
     subject: String,
     pending: Boolean,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
-    var purpose by rememberSaveable { mutableStateOf<OnboardingAnswerInputPurpose.Purpose?>(null) }
-    val answer = { picked: OnboardingAnswerInputPurpose.Purpose ->
+    var purpose by rememberSaveable { mutableStateOf<PathOnboardingAnswerInputPurpose.Purpose?>(null) }
+    val answer = { picked: PathOnboardingAnswerInputPurpose.Purpose ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputPurposeValue(
-                OnboardingAnswerInputPurpose(picked, OnboardingAnswerInputPurpose.Question.PURPOSE),
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputPurposeValue(
+                PathOnboardingAnswerInputPurpose(picked, PathOnboardingAnswerInputPurpose.Question.PURPOSE),
             ),
         )
     }
     val choices =
         listOf(
             Choice(
-                OnboardingAnswerInputPurpose.Purpose.OVERVIEW,
+                PathOnboardingAnswerInputPurpose.Purpose.OVERVIEW,
                 stringResource(R.string.onboarding_purpose_overview),
                 stringResource(R.string.onboarding_purpose_overview_description),
             ),
             Choice(
-                OnboardingAnswerInputPurpose.Purpose.DEEP,
+                PathOnboardingAnswerInputPurpose.Purpose.DEEP,
                 stringResource(R.string.onboarding_purpose_deep),
                 stringResource(R.string.onboarding_purpose_deep_description),
             ),
-            Choice(OnboardingAnswerInputPurpose.Purpose.WORK, stringResource(R.string.onboarding_purpose_work)),
+            Choice(PathOnboardingAnswerInputPurpose.Purpose.WORK, stringResource(R.string.onboarding_purpose_work)),
             Choice(
-                OnboardingAnswerInputPurpose.Purpose.CAREER_CHANGE,
+                PathOnboardingAnswerInputPurpose.Purpose.CAREER_CHANGE,
                 stringResource(R.string.onboarding_purpose_career_change),
                 stringResource(R.string.onboarding_purpose_career_change_description),
             ),
             Choice(
-                OnboardingAnswerInputPurpose.Purpose.REFRESH,
+                PathOnboardingAnswerInputPurpose.Purpose.REFRESH,
                 stringResource(R.string.onboarding_purpose_refresh),
                 stringResource(R.string.onboarding_purpose_refresh_description),
             ),
-            Choice(OnboardingAnswerInputPurpose.Purpose.OTHER, stringResource(R.string.onboarding_purpose_other)),
+            Choice(PathOnboardingAnswerInputPurpose.Purpose.OTHER, stringResource(R.string.onboarding_purpose_other)),
         )
 
     StepForm(
@@ -263,14 +263,14 @@ internal fun ColumnScope.LevelStep(
     initial: LevelChoice?,
     testMinutes: Int,
     pending: Boolean,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     var level by remember { mutableStateOf(initial) }
     val answer = { picked: LevelChoice ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputLevelValue(
-                OnboardingAnswerInputLevel(
-                    OnboardingAnswerInputLevel.Question.LEVEL,
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputLevelValue(
+                PathOnboardingAnswerInputLevel(
+                    PathOnboardingAnswerInputLevel.Question.LEVEL,
                     level = (picked as? LevelChoice.Own)?.level,
                     // The learner asked for the test, so it starts without its offer.
                     requestPlacement = true.takeIf { picked == LevelChoice.QuickTest },
@@ -301,22 +301,22 @@ internal fun LevelChoiceList(
     val choices: List<Choice<LevelChoice>> =
         listOf(
             Choice<LevelChoice>(
-                LevelChoice.Own(OnboardingAnswerInputLevel.Level.NONE),
+                LevelChoice.Own(PathOnboardingAnswerInputLevel.Level.NONE),
                 stringResource(R.string.onboarding_level_none),
                 stringResource(R.string.onboarding_level_none_description),
             ),
             Choice(
-                LevelChoice.Own(OnboardingAnswerInputLevel.Level.BASIC),
+                LevelChoice.Own(PathOnboardingAnswerInputLevel.Level.BASIC),
                 stringResource(R.string.onboarding_level_basic),
                 stringResource(R.string.onboarding_level_basic_description),
             ),
             Choice(
-                LevelChoice.Own(OnboardingAnswerInputLevel.Level.INTERMEDIATE),
+                LevelChoice.Own(PathOnboardingAnswerInputLevel.Level.INTERMEDIATE),
                 stringResource(R.string.onboarding_level_intermediate),
                 stringResource(R.string.onboarding_level_intermediate_description),
             ),
             Choice(
-                LevelChoice.Own(OnboardingAnswerInputLevel.Level.ADVANCED),
+                LevelChoice.Own(PathOnboardingAnswerInputLevel.Level.ADVANCED),
                 stringResource(R.string.onboarding_level_advanced),
                 stringResource(R.string.onboarding_level_advanced_description),
             ),
@@ -332,10 +332,10 @@ internal fun LevelChoiceList(
 @Composable
 internal fun ColumnScope.SubjectsLevelStep(
     subject: String,
-    subjects: List<OnboardingExamSubjectsInner>,
+    subjects: List<PathOnboardingExamSubjectsInner>,
     initialKnown: List<String>,
     pending: Boolean,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     var known by rememberSaveable { mutableStateOf(initialKnown.filter { name -> subjects.any { it.name == name } }) }
     val label = stringResource(R.string.onboarding_subjects_label)
@@ -348,15 +348,18 @@ internal fun ColumnScope.SubjectsLevelStep(
         pending = pending,
         onContinue = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputLevelValue(
-                    OnboardingAnswerInputLevel(OnboardingAnswerInputLevel.Question.LEVEL, knownSubjects = known, level = null),
+                PathOnboardingAnswerInput.PathOnboardingAnswerInputLevelValue(
+                    PathOnboardingAnswerInputLevel(PathOnboardingAnswerInputLevel.Question.LEVEL, knownSubjects = known, level = null),
                 ),
             )
         },
         onSkip = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputLevelValue(
-                    OnboardingAnswerInputLevel(OnboardingAnswerInputLevel.Question.LEVEL, level = OnboardingAnswerInputLevel.Level.NONE),
+                PathOnboardingAnswerInput.PathOnboardingAnswerInputLevelValue(
+                    PathOnboardingAnswerInputLevel(
+                        PathOnboardingAnswerInputLevel.Question.LEVEL,
+                        level = PathOnboardingAnswerInputLevel.Level.NONE,
+                    ),
                 ),
             )
         },
@@ -388,13 +391,13 @@ internal fun ColumnScope.TextStep(
     subject: String,
     pending: Boolean,
     words: UnsentWords,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     val value = words.values[0]
     val answer = { text: String? ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputTargetValue(
-                OnboardingAnswerInputTarget(OnboardingAnswerInputTarget.Question.TARGET, text),
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputTargetValue(
+                PathOnboardingAnswerInputTarget(PathOnboardingAnswerInputTarget.Question.TARGET, text),
             ),
         )
     }
@@ -447,13 +450,13 @@ internal fun ColumnScope.FollowUpsStep(
     questions: List<String>,
     pending: Boolean,
     words: UnsentWords,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     val answers = words.values
     val send = { values: List<String?> ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputFollowUpsValue(
-                OnboardingAnswerInputFollowUps(values, OnboardingAnswerInputFollowUps.Question.FOLLOW_UPS),
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputFollowUpsValue(
+                PathOnboardingAnswerInputFollowUps(values, PathOnboardingAnswerInputFollowUps.Question.FOLLOW_UPS),
             ),
         )
     }
@@ -481,7 +484,7 @@ internal fun ColumnScope.RoleStep(
     careerChange: Boolean,
     pending: Boolean,
     words: UnsentWords,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     val role = words.values[0]
     val second = words.values[1]
@@ -497,23 +500,27 @@ internal fun ColumnScope.RoleStep(
         pending = pending,
         onContinue = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputRoleValue(
+                PathOnboardingAnswerInput.PathOnboardingAnswerInputRoleValue(
                     if (careerChange) {
-                        OnboardingAnswerInputRole(
-                            OnboardingAnswerInputRole.Question.ROLE,
+                        PathOnboardingAnswerInputRole(
+                            PathOnboardingAnswerInputRole.Question.ROLE,
                             role = answer(role),
                             targetPosition = answer(second),
                         )
                     } else {
-                        OnboardingAnswerInputRole(OnboardingAnswerInputRole.Question.ROLE, role = answer(role), tasks = answer(second))
+                        PathOnboardingAnswerInputRole(
+                            PathOnboardingAnswerInputRole.Question.ROLE,
+                            role = answer(role),
+                            tasks = answer(second),
+                        )
                     },
                 ),
             )
         },
         onSkip = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputRoleValue(
-                    OnboardingAnswerInputRole(OnboardingAnswerInputRole.Question.ROLE),
+                PathOnboardingAnswerInput.PathOnboardingAnswerInputRoleValue(
+                    PathOnboardingAnswerInputRole(PathOnboardingAnswerInputRole.Question.ROLE),
                 ),
             )
         },
@@ -553,7 +560,8 @@ internal fun ColumnScope.RoleStep(
 }
 
 /**
- * An exam's notice day is offered first; "Another date" picks the learner's own. A date that passed
+ * Main's `DateStep`, asked only for an exam: the day its calendar gives is offered first, to confirm; "Another date" picks
+ * the learner's own, and not knowing it yet is the other answer. A date that passed
  * or is today ([problem]) starts the screen empty and says so; a month with no sitting offers the
  * closest ones. Days count in the goal's [timeZone], UTC without one, as core counts them. A
  * [booked] exam's day is the learner's own booking, so not having booked it yet is the other answer.
@@ -562,59 +570,46 @@ internal fun ColumnScope.RoleStep(
 internal fun ColumnScope.DateStep(
     subject: String,
     booked: Boolean,
-    exam: OnboardingExamDays?,
+    exam: PathOnboardingExamDays?,
     initialDate: LocalDate?,
-    problem: OnboardingDateProblem?,
+    problem: PathOnboardingDateProblem?,
     timeZone: String?,
     pending: Boolean,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     val examDay = exam?.days?.firstOrNull()?.toJavaLocalDate()
     val gone =
-        problem is OnboardingDateProblem.OnboardingDateProblemPassedValue ||
-            problem is OnboardingDateProblem.OnboardingDateProblemTodayValue
+        problem is PathOnboardingDateProblem.PathOnboardingDateProblemPassedValue ||
+            problem is PathOnboardingDateProblem.PathOnboardingDateProblemTodayValue
     val kept = initialDate.takeUnless { gone }
     var otherDate by rememberSaveable { mutableStateOf(examDay == null || (kept != null && kept != examDay)) }
-    val passedNote =
-        initialDate?.takeIf { gone }?.let {
-            if (problem is OnboardingDateProblem.OnboardingDateProblemTodayValue) {
-                stringResource(R.string.onboarding_date_is_today)
-            } else {
-                stringResource(R.string.onboarding_date_passed, formatDate(it, currentLocale(), DateStyle.Long))
-            }
-        }
     val answer = { date: LocalDate? ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputTargetDateValue(
-                OnboardingAnswerInputTargetDate(OnboardingAnswerInputTargetDate.Question.TARGET_DATE, date?.toKotlinLocalDate()),
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputTargetDateValue(
+                PathOnboardingAnswerInputTargetDate(PathOnboardingAnswerInputTargetDate.Question.TARGET_DATE, date?.toKotlinLocalDate()),
             ),
         )
     }
 
     if (exam != null && examDay != null && !otherDate) {
-        val locale = currentLocale()
-        val second = exam.days.getOrNull(1)?.toJavaLocalDate()
+        val today = LocalDate.now(goalZone(timeZone))
         StepForm(
             title =
-                if (second == null) {
-                    stringResource(R.string.onboarding_exam_on, formatDate(examDay, locale, DateStyle.Day))
-                } else {
-                    stringResource(
-                        R.string.onboarding_exam_on_two,
-                        formatDate(examDay, locale, DateStyle.Day),
-                        formatDate(second, locale, DateStyle.Day),
-                    )
-                },
-            description =
-                listOfNotNull(passedNote, exam.estimated.takeIf { it }?.let { stringResource(R.string.onboarding_exam_expected) })
-                    .joinSentences(),
+                stringResource(
+                    if (exam.days.size > 1) R.string.onboarding_exam_dates_confirm else R.string.onboarding_exam_date_confirm,
+                ),
+            description = exam.estimated.takeIf { it }?.let { stringResource(R.string.onboarding_exam_expected) },
             subject = subject,
             skipLabel = stringResource(R.string.onboarding_another_date),
             skipIcon = R.drawable.ic_calendar_month,
             pending = pending,
             onContinue = { answer(examDay) },
             onSkip = { otherDate = true },
-        )
+        ) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                exam.days.forEach { DateLeaf(it.toJavaLocalDate(), size = DateLeafSize.Page, today = today) }
+            }
+        }
         return
     }
 
@@ -623,18 +618,17 @@ internal fun ColumnScope.DateStep(
     val today = LocalDate.now(goalZone(timeZone))
     val picked = date?.let(LocalDate::parse)
     val noSitting =
-        (problem as? OnboardingDateProblem.OnboardingDateProblemNoSittingValue)
+        (problem as? PathOnboardingDateProblem.PathOnboardingDateProblemNoSittingValue)
             ?.value
             ?.takeIf { picked != null && YearMonth.from(picked) == YearMonth.from(it.month.toJavaLocalDate()) }
 
     StepForm(
-        title = stringResource(if (booked) R.string.onboarding_date_title_booked else R.string.onboarding_date_title),
-        description = passedNote,
+        title = stringResource(R.string.onboarding_date_title_booked),
         subject = subject,
         pending = pending,
         onContinue = { answer(picked?.takeIf { it > today }) },
         onSkip = { answer(null) },
-        skipLabel = if (booked) stringResource(R.string.onboarding_date_not_booked) else null,
+        skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_date_dont_know),
     ) {
         val shown = picked?.let { formatDate(it, currentLocale(), DateStyle.LongYear) }.orEmpty()
         val label = stringResource(R.string.onboarding_date_label)
@@ -673,7 +667,7 @@ internal fun ColumnScope.DateStep(
 
 @Composable
 private fun NoSittingLine(
-    noSitting: OnboardingDateProblemNoSitting,
+    noSitting: PathOnboardingDateProblemNoSitting,
     pending: Boolean,
     onUse: (LocalDate) -> Unit,
 ) {
@@ -745,15 +739,15 @@ internal fun ColumnScope.ExamChoiceStep(
     subject: String,
     choices: List<ExamChoice>,
     pending: Boolean,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     var picks by rememberSaveable { mutableStateOf(choices.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }) }
     val takes = choices.sumOf { it.take }
     val answer = { picked: Map<String, List<String>> ->
         onAnswer(
-            OnboardingAnswerInput.OnboardingAnswerInputExamChoiceValue(
-                OnboardingAnswerInputExamChoice(
-                    OnboardingAnswerInputExamChoice.Question.EXAM_CHOICE,
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputExamChoiceValue(
+                PathOnboardingAnswerInputExamChoice(
+                    PathOnboardingAnswerInputExamChoice.Question.EXAM_CHOICE,
                     choices = choices.mapNotNull { choice -> picked[choice.group]?.let { ExamChoicePick(choice.group, it) } },
                     timeZone = TimeZone.getDefault().id,
                 ),
@@ -775,8 +769,8 @@ internal fun ColumnScope.ExamChoiceStep(
             } else {
                 {
                     onAnswer(
-                        OnboardingAnswerInput.OnboardingAnswerInputExamChoiceValue(
-                            OnboardingAnswerInputExamChoice(OnboardingAnswerInputExamChoice.Question.EXAM_CHOICE, choices = null),
+                        PathOnboardingAnswerInput.PathOnboardingAnswerInputExamChoiceValue(
+                            PathOnboardingAnswerInputExamChoice(PathOnboardingAnswerInputExamChoice.Question.EXAM_CHOICE, choices = null),
                         ),
                     )
                 }
@@ -822,7 +816,7 @@ internal fun ColumnScope.ExamChoiceStep(
 @Composable
 internal fun ColumnScope.BuddyStep(
     pending: Boolean,
-    onAnswer: (OnboardingAnswerInput) -> Unit,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     var kind by rememberSaveable { mutableStateOf(BuddyKind.Zu) }
     val name = rememberTextFieldState()
@@ -833,8 +827,8 @@ internal fun ColumnScope.BuddyStep(
         pending = pending,
         onContinue = {
             onAnswer(
-                OnboardingAnswerInput.OnboardingAnswerInputBuddyValue(
-                    OnboardingAnswerInputBuddy(
+                PathOnboardingAnswerInput.PathOnboardingAnswerInputBuddyValue(
+                    PathOnboardingAnswerInputBuddy(
                         BuddyInput(
                             kind = BuddyInput.Kind.entries.first { it.value == kind.key },
                             name =
@@ -843,7 +837,7 @@ internal fun ColumnScope.BuddyStep(
                                     .trim()
                                     .ifEmpty { null },
                         ),
-                        OnboardingAnswerInputBuddy.Question.BUDDY,
+                        PathOnboardingAnswerInputBuddy.Question.BUDDY,
                     ),
                 ),
             )

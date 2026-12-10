@@ -24,20 +24,6 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
         \.resumeGoal,
         ResumeGoal(isBusy: changes.isSaving, failure: changes.resumeFailure, action: resume)
       )
-      .confirmationDialog(
-        Text("Resume this goal?", tableName: "Plan"),
-        isPresented: Bindable(changes).confirmsResume, titleVisibility: .visible
-      ) {
-        Button {
-          set(.active)
-        } label: {
-          Text("Resume", tableName: "Plan", comment: "Confirms resuming the paused goal")
-        }
-      } message: {
-        Text(
-          "Your plan picks up from today, starting with the lessons planned for the days you paused.",
-          tableName: "Plan", comment: "Explains how resuming the paused goal changes its plan")
-      }
       .archiveGoalConfirmation(isPresented: $isArchiving) {
         set(.archived)
       }
@@ -150,7 +136,7 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
   }
 
   private func resume() {
-    changes.resume(goalId: goal.id, store: store, router: router)
+    changes.set(.active, goalId: goal.id, store: store, router: router)
   }
 
   private func set(_ status: GoalStatusChange) {
@@ -169,31 +155,7 @@ final class GoalChanges {
   var failure: GoalStatusOutcome?
   /// Said over the paused page's bar, where its Resume is.
   private(set) var resumeFailure: GoalStatusOutcome?
-  /// Resuming changes the plan, so it asks first.
-  var confirmsResume = false
   @ObservationIgnored private let tasks = ScreenTasks()
-
-  /// Resuming asks first only when it changes the plan (the pause left lessons behind).
-  func resume(goalId: String, store: PlanStore, router: AppRouter) {
-    resumeFailure = nil
-    isSaving = true
-
-    tasks.run {
-      let preview = store.resumeChangesPlan(goalId: goalId)
-      await preview.load()
-
-      guard !Task.isCancelled else {
-        return
-      }
-
-      if preview.value == true {
-        self.isSaving = false
-        self.confirmsResume = true
-      } else {
-        await self.change(.active, goalId: goalId, store: store, router: router)
-      }
-    }
-  }
 
   func set(_ status: GoalStatusChange, goalId: String, store: PlanStore, router: AppRouter) {
     tasks.run {
@@ -206,7 +168,6 @@ final class GoalChanges {
     isSaving = false
     failure = nil
     resumeFailure = nil
-    confirmsResume = false
   }
 
   private func change(

@@ -63,7 +63,7 @@ __build((Z) => {
   Z.tap(box.querySelector(".gbtn"), end + 0.45);
   tl.to([box, q, brand], { y: -60, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, t1 - 0.45);
 
-  // 2. A plan for every day
+  // 2. The whole path
   [t0, t1] = seg(2);
   L = K.scene(t0, t1, { fadeIn: 0.25 });
   top(L, C.vPlan, null, t0 + 0.15);

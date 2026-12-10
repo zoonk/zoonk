@@ -18,7 +18,6 @@ import { getStudyBlockStory } from "../../sessions/get-study-block-story";
 import { settleOwedSessionDay } from "../../sessions/settle-owed-session-day";
 import { writeLanguageStepEvidence } from "../levels/record-language-evidence";
 import { dismissMistakePattern } from "./dismiss-mistake-pattern";
-import { findFreshMistakePatternWithDrill } from "./find-fresh-pattern";
 import { checkMistakePattern } from "./find-mistake-pattern";
 import { getMistakePattern } from "./get-mistake-pattern";
 import { practiceMistakePattern } from "./practice-mistake-pattern";
@@ -324,10 +323,6 @@ describe("mistake patterns", () => {
       status: "ready",
     });
 
-    await expect(
-      findFreshMistakePatternWithDrill({ goalId: goal.id, language: "en", userId: user.id }),
-    ).resolves.toMatchObject({ id: pattern.id });
-
     const session = await studySessionFixture({
       goalId: goal.id,
       localDate: getDateInTimeZone({ date: new Date(), timeZone: "America/Sao_Paulo" }),
@@ -377,14 +372,15 @@ describe("mistake patterns", () => {
     ).resolves.toMatchObject({
       status: "ready",
       story: {
-        beats: [
-          {
+        beats: expect.arrayContaining([
+          expect.objectContaining({
             brainPower: result.result.brainPower,
             correct: result.result.correct,
             kind: "done",
             total: result.result.total,
-          },
-        ],
+          }),
+          expect.objectContaining({ kind: "week" }),
+        ]),
         completionId: block.id,
       },
     });

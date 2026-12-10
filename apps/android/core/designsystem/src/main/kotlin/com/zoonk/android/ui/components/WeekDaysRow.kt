@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * Main's week row: the days edge to edge across the column, the first and last on its edges and equal gaps between,
@@ -36,13 +37,22 @@ fun WeekDayCell(
 ) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         ring()
-        Text(
-            text = letter,
-            color = if (today) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (today) FontWeight.Medium else null,
-            style = MaterialTheme.typography.labelSmall,
-        )
+        WeekDayLetter(letter, today)
     }
+}
+
+/** Main's `WeekDayLetter`: a day's letter under its ring, in the small labels' mono face, today's in ink. */
+@Composable
+fun WeekDayLetter(
+    letter: String,
+    today: Boolean,
+) {
+    Text(
+        text = letter,
+        color = if (today) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        fontWeight = if (today) FontWeight.Medium else null,
+        style = MaterialTheme.zoonkType.eyebrow,
+    )
 }
 
 /** A week day's ring, the same on Today, the Plan and the weekly recap. */

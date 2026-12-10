@@ -83,3 +83,19 @@ extension View {
       .fixedSize(horizontal: !wraps, vertical: true)
   }
 }
+
+/// Main's `FrequencyChip`: "Asked a lot" on a soft amber tint, never color alone. Show it only where
+/// it sets some rows apart (`setsApart`).
+struct FrequencyChip: View {
+  var body: some View {
+    Text("Asked a lot", tableName: "Plan", comment: "A topic past exams asked often")
+      .chip(filled: true, fill: Color.warning.opacity(0.15), foreground: Color(.foreground))
+  }
+}
+
+/// "Asked a lot" on every row tells nothing, so it marks rows only when it sets some apart:
+/// `asked` says which are.
+func setsApart(_ asked: [Bool]) -> Bool {
+  let frequent = asked.filter { $0 }.count
+  return frequent > 0 && frequent < asked.count
+}

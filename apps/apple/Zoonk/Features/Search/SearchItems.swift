@@ -8,12 +8,16 @@ struct SearchItem: Equatable, Identifiable {
     case open(AppRoute)
     case present(AppSheet)
     case select(AppTab)
+    /// The goal's next stop, started as a tap on Today starts it.
+    case startStop(StopRequest)
     case switchGoal(String)
   }
 
   let id: String
   let title: String
   let systemImage: String
+  /// Quiet words at the row's end, such as how long it takes.
+  var meta: String?
   var badge = 0
   var keywords: String?
   let action: Action
@@ -90,15 +94,12 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
   let places = summary.places
   var items: [SearchItem] = []
 
-  if (summary.todayBlocksLeft ?? 0) > 0 {
+  if let next = summary.next, let goalID = summary.activeGoalID {
     items.append(
       SearchItem(
-        id: "continue",
-        title: String(
-          localized: "Continue today's session", table: "Search",
-          comment: "Search action that continues the day's session"),
-        systemImage: "play",
-        action: .open(.session)))
+        id: "continue", title: next.displayTitle, systemImage: "play",
+        meta: next.minutes.map { studyDuration(minutes: $0) },
+        action: .startStop(StopRequest(goalID: goalID, setID: next.setID, stopKey: next.key))))
   }
 
   if places.exam {
@@ -152,6 +153,18 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
         localized: "Buddy", table: "Search", comment: "Search word that finds the buddy by role"),
       action: .select(.buddy)),
     SearchItem(
+      id: "collection", title: String(localized: CollectionCopy.title), systemImage: "eyeglasses",
+      keywords: [
+        String(localized: "Glasses", table: "Buddy", comment: "Title of the buddy's glasses"),
+        String(localized: CollectionCopy.challengeWins),
+        String(
+          localized: "badges, trophy, medal", table: "Search",
+          comment:
+            "Words people type to find the Collection in the search, never shown. Add the words people use in this language."
+        ),
+      ].joined(separator: " "),
+      action: .open(.collection)),
+    SearchItem(
       id: "mistakes", title: String(localized: AppTab.mistakes.title),
       systemImage: AppTab.mistakes.systemImage, badge: places.readyMistakes,
       action: .open(.mistakes)),
@@ -175,7 +188,7 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
       action: .present(.account(.certificates))))
 
   if places.exam {
-    items.append(place(.exam, route: .exam))
+    items.append(place(.exam, route: .exam()))
   }
 
   if places.speaking {

@@ -10,7 +10,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
-import { getProgressView } from "./get-progress-view";
+import { getPathProgressView } from "./get-progress-view";
 
 const daysAgo = (days: number) => new Date(Date.now() - days * MS_PER_DAY);
 
@@ -51,22 +51,22 @@ function solidSkill({ skillId, userId }: { skillId: string; userId: string }) {
   });
 }
 
-describe(getProgressView, () => {
+describe(getPathProgressView, () => {
   it("requires a session and an own goal", async () => {
     const { goal } = await setup();
 
     mockSession(null);
 
-    await expect(getProgressView()).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(getPathProgressView()).resolves.toStrictEqual({ status: "unauthorized" });
 
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(getProgressView({ goalId: goal.id })).resolves.toStrictEqual({
+    await expect(getPathProgressView({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",
     });
 
-    await expect(getProgressView()).resolves.toStrictEqual({ status: "noGoal" });
+    await expect(getPathProgressView()).resolves.toStrictEqual({ status: "noGoal" });
   });
 
   it("shows preparation with what's fading, and open mistakes", async () => {
@@ -79,7 +79,7 @@ describe(getProgressView, () => {
       mistakeFixture({ skillId: skills[1]?.id ?? null, status: "fixed", userId: user.id }),
     ]);
 
-    const result = await getProgressView();
+    const result = await getPathProgressView();
     const progress = result.status === "ready" ? result.progress : null;
 
     expect(progress?.goal).toMatchObject({ id: goal.id, title: goal.title });
@@ -97,7 +97,7 @@ describe(getProgressView, () => {
       fadedSkill({ days: 2, skillId: skills[1]?.id ?? "", userId: user.id }),
     ]);
 
-    const result = await getProgressView();
+    const result = await getPathProgressView();
     const needed = result.status === "ready" ? result.progress.stillNeeded : null;
 
     expect(needed?.rule).toBe("solid");
@@ -109,11 +109,9 @@ describe(getProgressView, () => {
       [chapters[0]?.id, ["Skill 2"], 2],
       [chapters[1]?.id, ["Skill 3", "Skill 4"], 2],
     ]);
-
-    expect(needed?.areas.map((area) => area.minutes)).toStrictEqual([4, 8]);
   });
 
-  it("asks an exam for Solid only on skills that weigh a lot, timed by the planner", async () => {
+  it("asks an exam for Solid only on skills that weigh a lot", async () => {
     const { goal, plan, skills, user } = await setup();
 
     await prisma.goal.update({ data: { kind: "exam" }, where: { id: goal.id } });
@@ -142,7 +140,7 @@ describe(getProgressView, () => {
       skills.map((skill) => fadedSkill({ days: 2, skillId: skill.id, userId: user.id })),
     );
 
-    const result = await getProgressView();
+    const result = await getPathProgressView();
     const needed = result.status === "ready" ? result.progress.stillNeeded : null;
 
     expect(needed?.rule).toBe("examWeighted");
@@ -150,15 +148,13 @@ describe(getProgressView, () => {
     expect(needed?.areas.flatMap((area) => area.left.map((item) => item.name))).toStrictEqual([
       "Skill 2",
     ]);
-
-    expect(needed?.minutes).toBeGreaterThan(0);
   });
 
   it("keeps a quick explanation's progress without a preparation to show", async () => {
     const { goal } = await setup();
     await prisma.goal.update({ data: { kind: "explain" }, where: { id: goal.id } });
 
-    const result = await getProgressView();
+    const result = await getPathProgressView();
 
     expect(result).toMatchObject({
       progress: { preparation: null, stillNeeded: { areas: [], left: 0 } },

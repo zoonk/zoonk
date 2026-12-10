@@ -1,9 +1,10 @@
 import { t } from "../../_utils/localize";
+import { seedId } from "../../_utils/seed-id";
 import { physicsCourse } from "../../library/physics/physics-course";
 import { type SeedAttempt, type SeedLearner } from "../types";
 
 const SMALL_WORLD_CHALLENGE = t("Challenge: A very small world", "Desafio: Um mundo muito pequeno");
-const TRICKSTER_DUEL = t("Duel with the Trickster", "Duelo com o Trapaceiro");
+const TRICKSTER_DUEL = t("Duel with the Trickster", "Duelo com o Pegadinha");
 
 const lessonAnswers: SeedAttempt[] = (
   [
@@ -63,11 +64,11 @@ export const lucasBuddy: SeedLearner = {
   buddy: { glasses: "star", kind: "otto", name: "Otto" },
   email: "v2-buddy@zoonk.test",
   goal: {
+    activityTime: "21:00",
     course: physicsCourse,
     createdDay: -18,
-    dailyMinutes: 15,
     details: {
-      answered: ["purpose", "targetDate", "level", "buddy", "placement", "schedule"],
+      answered: ["purpose", "targetDate", "level", "buddy", "placement"],
       level: "none",
       levelNote: t("nothing yet", "nada ainda"),
       purpose: "overview",
@@ -104,14 +105,20 @@ export const lucasBuddy: SeedLearner = {
       "I want to understand quantum physics without having to do the math",
       "quero entender física quântica sem precisar fazer conta",
     ),
-    studyTime: "21:00",
     title: t("Understand quantum physics", "Entender física quântica"),
   },
   history: {
     accuracy: 0.8,
     checkpoints: [
-      { correct: 8, day: -13, title: SMALL_WORLD_CHALLENGE, total: 10 },
-      { correct: 7, day: -4, title: TRICKSTER_DUEL, total: 10 },
+      { correct: 8, day: -13, title: SMALL_WORLD_CHALLENGE, total: 10, win: "boss" },
+      { correct: 7, day: -4, title: TRICKSTER_DUEL, total: 10, win: "boss" },
+      ...[-20, -16, -8, -2].map((day) => ({
+        correct: 5,
+        day,
+        title: TRICKSTER_DUEL,
+        total: 6,
+        win: { weeklyPlanItemId: seedId(`lucas-collection-win:${day}`) },
+      })),
     ],
     days: 18,
     energy: 68,
@@ -135,9 +142,10 @@ export const lucasBuddy: SeedLearner = {
     },
   ],
   milestones: [
+    { day: -20, key: "aviator", kind: "glasses", shown: true },
     { day: -13, key: "star", kind: "glasses", shown: true },
-    { bossDay: -13, day: -13, key: "trapHunter", kind: "badge", shown: true },
-    { bossDay: -4, day: -4, key: "trapHunter", kind: "badge", shown: true },
+    { day: -10, key: "diamond", kind: "glasses", shown: true },
+    { day: -5, key: "catEye", kind: "glasses", shown: true },
   ],
   name: "Lucas Pereira",
   session: { finished: 0, started: true },

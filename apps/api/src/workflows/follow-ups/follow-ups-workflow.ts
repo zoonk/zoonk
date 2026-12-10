@@ -42,9 +42,8 @@ import {
   requestOwedMindMapStep,
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
+import { refreshPathStep } from "./steps/refresh-path-step";
 import { refreshPlanSuggestionStep } from "./steps/refresh-plan-suggestion-step";
-import { refreshStudyDayStep } from "./steps/refresh-study-day-step";
-import { refreshTestedOutPlanStep } from "./steps/refresh-tested-out-plan-step";
 import { settleSessionPlanStep } from "./steps/settle-session-plan-step";
 
 const MAX_PASSES = 20;
@@ -96,35 +95,28 @@ async function placeExamSkills({
 
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
 // oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind start its workflow.
-async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
+async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
   const { userId } = followUp;
 
   switch (followUp.kind) {
     case "placeExamSkills":
-      await placeExamSkills(followUp);
-      return;
-    case "refreshStudyDay":
-      await retryPlanConflicts(refreshStudyDayStep, { ...followUp.input, userId });
-      return;
+      return placeExamSkills(followUp);
     case "refreshPlanSuggestion":
-      await retryPlanConflicts(refreshPlanSuggestionStep, { ...followUp.input, userId });
-      return;
+      // Only the balanced-language suggestion survives the removal of calendar work.
+      return followUp.input.focus === "balanced"
+        ? retryPlanConflicts(refreshPlanSuggestionStep, { ...followUp.input, userId })
+        : undefined;
+    case "refreshPath":
+      return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":
-      await retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
-      return;
+      return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
     case "settleSessionPlan":
-      await settleSessionPlanStep({ ...followUp.input, userId });
-      return;
+      return settleSessionPlanStep({ ...followUp.input, userId });
     case "prepareMockSupply":
-      await startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
-      return;
-    case "prepareSession":
-      await start(sessionPreparationWorkflow, [{ sessionId: followUp.input.sessionId, userId }]);
-      return;
+      return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
     case "prepareGoalLessons":
-      await refreshTestedOutPlanStep({ goalId: followUp.input.goalId, userId });
-      await start(sessionPreparationWorkflow, [{ ...followUp.input, userId }]);
-      return;
+      await retryPlanConflicts(refreshPathStep, { goalId: followUp.input.goalId });
+      return start(sessionPreparationWorkflow, [{ ...followUp.input, userId }]);
     case "prepareLevelTestBank":
       await startLevelTestBank({
         analytics: { distinctId: userId, goalId: followUp.input.goalId },
@@ -173,8 +165,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "writeLesson":
       return startLessonContent(await requestLessonWritingStep(followUp.input, userId));
     case "writeSentenceOrders":
-      await startSentenceOrders(followUp.input.lessonId);
-      return;
+      return startSentenceOrders(followUp.input.lessonId);
     case "makeChapterMindMap": {
       const { chapterId, goalId, launch } = followUp.input;
 

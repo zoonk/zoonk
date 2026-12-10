@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mock_title">Mock exam %1$d</string>
-    <!-- A scheduled mock's start time, before it opens: "Opens 1:30 PM". -->
-    <string name="mock_opens_at">Opens %1$s</string>
     <!-- A scheduled mock that is as long as the real exam. -->
     <string name="mock_full_length">Full length</string>
     <!-- A scheduled mock that is half as long as the real exam. -->
     <string name="mock_half_length">Half length</string>
-    <!-- A row on a scheduled mock's page that opens the sheet to move it to another day. -->
-    <string name="mock_change_date">Change date</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Net %1$s of %2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -193,4 +189,6 @@
     <string name="mock_writing_time_left">About %1$s left</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="mock_writing_done">Done</string>
+    <!-- On a mock exam's result: the least points, like "60", or share, like "40%", an exam or one of its tests asks for to pass. -->
+    <string name="mock_result_minimum">Minimum: %1$s</string>
 </resources>

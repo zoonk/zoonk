@@ -1,7 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { toIsoDate } from "../planner/plan-calendar";
-import { parsePlanSettings } from "../planner/plan-state";
+import { parsePlanSettings } from "../path/plan-state";
 import { readLessonRedos } from "./lesson-redos";
 
 /** The caller holds the learner's plan locks before taking the block lock. */
@@ -11,7 +10,6 @@ export async function settleLessonRedo(
     blockId,
     goalId,
     lessonId,
-    localDate,
     redoId,
     userId,
   }: {
@@ -34,14 +32,9 @@ export async function settleLessonRedo(
 
   const settings = parsePlanSettings(plan.settings);
   const redos = readLessonRedos(settings);
-  const completedOn = toIsoDate(localDate);
 
   const match = redos.find(
-    (redo) =>
-      redo.id === redoId &&
-      redo.lessonId === lessonId &&
-      redo.status === "pending" &&
-      redo.from <= completedOn,
+    (redo) => redo.id === redoId && redo.lessonId === lessonId && redo.status === "pending",
   );
 
   if (!match) {
@@ -52,13 +45,9 @@ export async function settleLessonRedo(
     data: {
       settings: {
         ...settings,
-        lessonRedos: redos.map((redo) => {
-          const { scheduledFor: _reserved, ...completed } = redo;
-
-          return redo.id === match.id
-            ? { ...completed, completedOn, status: "done" as const }
-            : redo;
-        }),
+        lessonRedos: redos.map((redo) =>
+          redo.id === match.id ? { ...redo, status: "done" as const } : redo,
+        ),
       },
     },
     where: { id: plan.id },

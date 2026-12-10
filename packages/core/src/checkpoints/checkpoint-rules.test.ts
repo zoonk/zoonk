@@ -61,26 +61,20 @@ describe(getMissedSkills, () => {
   });
 });
 
-function day(offset: number): Date {
-  return new Date(Date.UTC(2026, 9, 1 + offset));
-}
-
 function planItem({
   id,
   kind = "lesson",
   phase,
   position,
-  scheduledFor = null,
   skillId = null,
 }: {
   id: string;
   kind?: PlanItemKind;
   phase: number;
   position: number;
-  scheduledFor?: Date | null;
   skillId?: string | null;
 }) {
-  return { chapterId: null, id, kind, lessonId: null, phase, position, scheduledFor, skillId };
+  return { chapterId: null, id, kind, lessonId: null, phase, position, skillId };
 }
 
 describe(getBossSkillIds, () => {
@@ -116,7 +110,6 @@ describe(getBossSkillIds, () => {
       itemSkillIds,
       items,
       skills,
-      targetDate: null,
     });
 
   it("asks the skills its phase finished", () => {
@@ -130,190 +123,6 @@ describe(getBossSkillIds, () => {
 
   it("asks everything studied up to a phase that has no lessons", () => {
     expect(askedBy("boss-3")).toStrictEqual(["atoms", "light", "spin"]);
-  });
-});
-
-describe("an exam window's challenge", () => {
-  const examWindows = [
-    planItem({ id: "a1", phase: 0, position: 0, scheduledFor: day(1), skillId: "algebra" }),
-    planItem({ id: "g1", phase: 0, position: 1, scheduledFor: day(3), skillId: "geometry" }),
-    planItem({ id: "w0", kind: "boss", phase: 0, position: 2, scheduledFor: day(5) }),
-    planItem({ id: "g2", phase: 1, position: 3, scheduledFor: day(7), skillId: "geometry" }),
-    planItem({ id: "a2", phase: 1, position: 4, scheduledFor: day(8), skillId: "algebra" }),
-    planItem({ id: "t1", phase: 1, position: 5, scheduledFor: day(9), skillId: "trig" }),
-    planItem({ id: "w1", kind: "boss", phase: 1, position: 6, scheduledFor: day(10) }),
-    planItem({ id: "s1", phase: 2, position: 7, scheduledFor: day(11), skillId: "stats" }),
-    planItem({ id: "w2", kind: "boss", phase: 2, position: 8, scheduledFor: day(12) }),
-  ];
-
-  const skills = [
-    { id: "algebra", phase: 0 },
-    { id: "geometry", phase: 0 },
-    { id: "trig", phase: 1 },
-    { id: "stats", phase: 2 },
-  ];
-
-  const graphSkills = [
-    { lessons: 3, skillId: "algebra" },
-    { lessons: 6, skillId: "geometry" },
-    { lessons: 3, skillId: "trig" },
-    { lessons: 3, skillId: "stats" },
-  ];
-
-  const itemSkillIds = new Map(
-    examWindows.map((item) => [item.id, item.skillId ? [item.skillId] : []]),
-  );
-
-  function askedBy(
-    id: string,
-    options: { graphSkills?: typeof graphSkills; items?: typeof examWindows } = {},
-  ) {
-    const items = options.items ?? examWindows;
-
-    return getBossSkillIds({
-      boss: items.find((item) => item.id === id) ?? planItem({ id, phase: 0, position: 0 }),
-      graphSkills: options.graphSkills ?? graphSkills,
-      itemSkillIds,
-      items,
-      skills,
-      targetDate: null,
-    });
-  }
-
-  it("leaves out a skill whose core lessons come after its day", () => {
-    expect(askedBy("w0")).toStrictEqual(["algebra"]);
-  });
-
-  it("asks the next window's challenge a skill finished after the last one, and what it teaches", () => {
-    expect(askedBy("w1")).toStrictEqual(["algebra", "geometry", "trig"]);
-    expect(askedBy("w2")).toStrictEqual(["stats"]);
-  });
-
-  it("goes by the plan's days, not the lessons done ahead of them", () => {
-    const ahead = examWindows.map((item) =>
-      item.id === "g2" ? { ...item, completedAt: day(4), status: "done" as const } : item,
-    );
-
-    expect(askedBy("w0", { items: ahead })).toStrictEqual(["algebra"]);
-    expect(askedBy("w1", { items: ahead })).toStrictEqual(["algebra", "geometry", "trig"]);
-  });
-
-  it.each(["skipped", "testedOut"] as const)(
-    "does not ask an earlier phase's skill again for a %s lesson",
-    (status) => {
-      const items = examWindows.map((item) => (item.id === "a2" ? { ...item, status } : item));
-
-      expect(askedBy("w0", { items })).toStrictEqual(["algebra"]);
-      expect(askedBy("w1", { items })).toStrictEqual(["geometry", "trig"]);
-    },
-  );
-
-  it("asks what's finished, never a late skill, when the phase finished nothing new", () => {
-    const items = [
-      planItem({ id: "a1", phase: 0, position: 0, scheduledFor: day(1), skillId: "algebra" }),
-      planItem({ id: "w0", kind: "boss", phase: 0, position: 1, scheduledFor: day(2) }),
-      planItem({ id: "b1", phase: 1, position: 2, scheduledFor: day(3), skillId: "biology" }),
-      planItem({ id: "w1", kind: "boss", phase: 1, position: 3, scheduledFor: day(3) }),
-      planItem({ id: "b2", phase: 1, position: 4, scheduledFor: day(5), skillId: "biology" }),
-    ];
-
-    expect(
-      getBossSkillIds({
-        boss: items[3] ?? planItem({ id: "w1", phase: 1, position: 3 }),
-        graphSkills: [
-          { lessons: 3, skillId: "algebra" },
-          { lessons: 6, skillId: "biology" },
-        ],
-        itemSkillIds: new Map(items.map((item) => [item.id, item.skillId ? [item.skillId] : []])),
-        items,
-        skills: [{ id: "algebra" }, { id: "biology" }],
-        targetDate: null,
-      }),
-    ).toStrictEqual(["algebra"]);
-  });
-
-  it("asks nothing when no skill's core comes before the challenge", () => {
-    const longer = graphSkills.map((skill) =>
-      skill.skillId === "algebra" ? { ...skill, lessons: 6 } : skill,
-    );
-
-    expect(askedBy("w0", { graphSkills: longer })).toStrictEqual([]);
-  });
-});
-
-describe("a challenge before an exam's continuation", () => {
-  const items = [
-    planItem({ id: "a1", phase: 0, position: 0, scheduledFor: day(1), skillId: "a" }),
-    planItem({ id: "b1", phase: 0, position: 1, scheduledFor: day(2), skillId: "b" }),
-    planItem({ id: "c1", phase: 0, position: 2, scheduledFor: day(3), skillId: "c" }),
-    planItem({ id: "w0", kind: "boss", phase: 0, position: 3, scheduledFor: day(5) }),
-    planItem({ id: "c2", phase: 1, position: 4, scheduledFor: day(7), skillId: "c" }),
-    planItem({ id: "w1", kind: "boss", phase: 1, position: 5, scheduledFor: day(10) }),
-    planItem({ id: "a2", phase: 2, position: 6, scheduledFor: day(15), skillId: "a" }),
-    planItem({ id: "w2", kind: "boss", phase: 3, position: 7, scheduledFor: day(16) }),
-  ];
-
-  const plan = {
-    graphSkills: [
-      { lessons: 6, skillId: "a" },
-      { lessons: 3, skillId: "b" },
-      { lessons: 6, skillId: "c" },
-    ],
-    itemSkillIds: new Map(items.map((item) => [item.id, item.skillId ? [item.skillId] : []])),
-    items,
-    skills: ["a", "b", "c"].map((id) => ({ id })),
-    targetDate: day(12),
-  };
-
-  const boss = items[3]!;
-
-  it("ignores after-exam core items but keeps core items between the challenge and exam", () => {
-    expect(getBossSkillIds({ ...plan, boss })).toStrictEqual(["a", "b"]);
-
-    expect(
-      getBossSkillIds({ ...plan, boss, items: items.filter((item) => item.id !== "a2") }),
-    ).toStrictEqual(["a", "b"]);
-  });
-
-  it("anchors its core to the exam window when its estimate moves past the exam", () => {
-    const phases = [{ kind: "foundations" }, { kind: "practice" }, { kind: "afterExam" }];
-
-    expect(
-      getBossSkillIds({ ...plan, boss: { ...boss, scheduledFor: day(15) }, phases }),
-    ).toStrictEqual(["a", "b"]);
-  });
-
-  it("counts a required lesson on the exam day", () => {
-    const onExam = items.map((item) =>
-      item.id === "a2" ? { ...item, scheduledFor: day(12) } : item,
-    );
-
-    expect(getBossSkillIds({ ...plan, boss, items: onExam })).toStrictEqual(["b"]);
-
-    expect(getBossSkillIds({ ...plan, boss: { ...boss, scheduledFor: day(12) } })).toStrictEqual([
-      "a",
-      "b",
-    ]);
-  });
-
-  it("keeps the ordinary core rule without a date", () => {
-    expect(getBossSkillIds({ ...plan, boss, targetDate: null })).toStrictEqual(["b"]);
-  });
-
-  it("keeps undated required items and an undated challenge's ordinary core", () => {
-    const undated = items.map((item) =>
-      item.id === "a2" ? { ...item, scheduledFor: null } : item,
-    );
-
-    expect(getBossSkillIds({ ...plan, boss, items: undated })).toStrictEqual(["b"]);
-
-    expect(getBossSkillIds({ ...plan, boss: { ...boss, scheduledFor: null } })).toStrictEqual([
-      "b",
-    ]);
-  });
-
-  it("uses earlier challenges' pre-exam skills when an after-exam challenge selects unasked skills", () => {
-    expect(getBossSkillIds({ ...plan, boss: items[7]! })).toStrictEqual(["a", "b", "c"]);
   });
 });
 

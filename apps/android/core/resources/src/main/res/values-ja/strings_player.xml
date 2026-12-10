@@ -61,7 +61,7 @@
   "player_comes_back_at_end": "02e835395e7a01c8e5ecd03c3a640fbf97d8c5b70fbb82f3cac1bd1657212b50",
   "player_correction_right": "25de97fc9c6f8ed0fddb1cf612c87e9a84e58d6d5066576f16f9eae856f4965b",
   "player_correction_yours": "a55c2801c125827f46e6e970e76d5ea940332151da86413b74a6e2ca46cb1df6",
-  "player_course_size": "422db32ce0fc0faf46e37b4a2d331b279d4e5889459282f4bddf2714f308b970",
+  "player_course_size": "b58df06ca3d86c3388a5678691234675bb0c312c6ec305b00807574ca981d61d",
   "player_create_account_to_save": "69c59cff768b93116874af0bbbab22fd6620e6c1ce3a42b0fc5af59cc53319f6",
   "player_didnt_get_it": "585dacdb268e26e2f9a4d426c313b637d10901bd1c36ca2946291841d3b8c4af",
   "player_done": "697efb2878041c16960287cced06fe0a85e4be34e0ba3a19ff5a34df02a57dd6",
@@ -99,7 +99,6 @@
   "player_lesson_ready": "47e72635d6ae0169e2c8a38732c02976761eeeb99c49a07ad8b5f6dc52b83097",
   "player_listen": "07157dbc085270a7b63d641fd19cd41eaaaeed5d9fc5a7f8be169b65f63fa9bc",
   "player_next_lesson": "11595f8f8fd088f7ab8ecc109101dae82551e7ed72225d8e35331f3b1f171226",
-  "player_next_step_failed": "cfa823ac12b62a2a0b17a065adeea822f063318773edbfec3ae69b8879f2d33f",
   "player_not_found_description": "f5a78dba3e1d80b5eb6789f033dbd8d66d06fa4bf448cb4fd18670a274c23a5a",
   "player_not_found_title": "fd7c7bf9194bf0e302698a3476549a9faa4da8458b8c2bbeb6f5f6afc21c5ac8",
   "player_not_written_title": "7c6a0a2743f9e371a5e5b9d9165735a3d23ae4992c9a7ee2c9d55ab5eb08e308",
@@ -151,7 +150,6 @@
   "player_start_this_challenge": "8c1b6cbe5ee8b8a70dd2d65f6c92e8d54646cb932c8c019d417006403707ffa6",
   "player_start_this_lesson": "8a06e1ebf5cfd00eb1a14fc0d9421a303548fce39806e1a2f2d267142102afca",
   "player_stated": "4ae12e5f8f24b8b56e145bd6b59ae6fa593da673658aa61650220927e6e901c2",
-  "player_stop_failed": "8f480895cb030ca9410b47d6c4e1f93b0be99f7fcd962e1f553348bf7c19fa96",
   "player_summary": "662e443f1c50af361c3b3a3ef31819590792d7092b92938e7d2e658db059be66",
   "player_summary_ideas": "1693857678708108e9bde80eacae9c9432860ee9ab55def2f5928f61a3428820",
   "player_time_studied": "de809d138f482b1ab33389771eebbdf8d9351f3b123c45d02dfb518835869ec7",
@@ -404,13 +402,11 @@ Marks the learner's answer as wrong. -->
     <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
     <string name="player_time_studied">%1$s学習済み</string>
     <string name="player_next_lesson">次のレッスン</string>
-    <string name="player_next_step_failed">次のステップに進めませんでした。もう一度試してください。</string>
-    <string name="player_stop_failed">学習を終了できませんでした。もう一度試してください。</string>
     <string name="player_back_to_chapter">章に戻る</string>
     <string name="player_back_to_unit">ユニットに戻る</string>
     <string name="player_part_of">このレッスンを含むコース</string>
     <plurals name="player_course_size">
-        <item quantity="other">%1$s章 · 今のペースで約%2$s</item>
+        <item quantity="other">%1$s章 · 約%2$s</item>
     </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">

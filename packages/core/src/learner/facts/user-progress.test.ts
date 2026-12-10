@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { getUserProgress } from "../../progress/get-user-progress";
 import { getUserProgress as queryUserProgress } from "../../progress/progress-metrics";
-import { measureProgress } from "../../sessions/_utils/capture-snapshot";
 import { readUserProgress } from "./user-progress";
 
 const INSTANT = new Date("2026-07-12T12:00:00Z");
@@ -83,27 +82,5 @@ describe("persisted user progress request fact", () => {
       result: { currentEnergy: 80, totalBrainPower: 2000n },
       writes: 0,
     });
-
-    await prisma.userProgress.update({
-      data: { currentEnergy: 90, totalBrainPower: 3000n },
-      where: { userId: user.id },
-    });
-
-    const snapshot = await countDatabaseStatements(() =>
-      measureProgress({ now: INSTANT, timeZone: "UTC", userId: user.id }),
-    );
-
-    expect(snapshot).toMatchObject({ result: { brainPower: 3000, energy: 90 }, writes: 0 });
-
-    await prisma.userProgress.update({
-      data: { currentEnergy: 95, totalBrainPower: 4000n },
-      where: { userId: user.id },
-    });
-
-    const explicitDefault = await countDatabaseStatements(() =>
-      measureProgress({ now: INSTANT, progress: undefined, timeZone: "UTC", userId: user.id }),
-    );
-
-    expect(explicitDefault).toMatchObject({ result: { brainPower: 4000, energy: 95 }, writes: 0 });
   });
 });

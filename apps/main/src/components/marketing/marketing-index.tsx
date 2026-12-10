@@ -46,7 +46,7 @@ export async function getSolutionsIndexMetadata(): Promise<Metadata> {
   return {
     alternates: getLocalizedAlternates({ href: "/solutions", language }),
     description: t(
-      "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons for each day.",
+      "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons, a few at a time.",
     ),
     openGraph: getPageShareCardImage({
       alt: titles.solutions,

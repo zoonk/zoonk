@@ -3,22 +3,20 @@ import "server-only";
 import { type PastCheckpoint, type SeededPast } from "@zoonk/db/prisma/seed";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
-import {
-  listCheckpointQuestions,
-  loadCheckpointCandidates,
-} from "../checkpoints/_utils/checkpoint-candidates";
+import { loadCheckpointCandidates } from "../checkpoints/_utils/checkpoint-candidates";
 import {
   getPassMark,
   hasPassedCheckpoint,
   selectCheckpointItems,
 } from "../checkpoints/checkpoint-rules";
 import { readExamPicks } from "../exams/choices/exam-choices";
+import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { loadSkillAreas } from "../exams/mocks/_utils/mock-candidates";
 import { toPlannedConditions } from "../exams/mocks/_utils/mock-conditions";
 import { gradeMockItem } from "../exams/mocks/_utils/mock-item-grading";
 import { type MockItem, loadMockItems } from "../exams/mocks/_utils/mock-items";
 import { getAskedItemIds } from "../exams/mocks/_utils/mock-sections";
-import { planWeeklyMock } from "../exams/mocks/_utils/plan-weekly-mock";
+import { planFromBank } from "../exams/mocks/_utils/plan-from-bank";
 import { readMockStructure, readUnpickedChoices } from "../exams/mocks/_utils/read-mock-structure";
 import { type GradedMockAnswer, analyzeMock } from "../exams/mocks/mock-analysis";
 import { type MockAnswer } from "../exams/mocks/mock-answer-contract";
@@ -393,13 +391,18 @@ async function fillMock({
       })
     : null;
 
-  const [plan, settings, block] = await Promise.all([
+  const [plan, settings, block, setup] = await Promise.all([
     loadGoalPlan(goal.id),
     prisma.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } }),
     prisma.studySessionBlock.findUniqueOrThrow({ where: { id: checkpoint.blockId } }),
+    loadAnytimeMockSetup({ goal, wording: "store" }),
   ]);
 
-  if (!blueprint) {
+  const option =
+    setup.options.find((candidate) => candidate.kind === "objective") ??
+    setup.options.find((candidate) => candidate.kind === "full");
+
+  if (!blueprint || !option) {
     return;
   }
 
@@ -407,17 +410,10 @@ async function fillMock({
   const structure = readMockStructure({ blueprint, picks });
   const skillIds = plan.skills.map((skill) => skill.id);
 
-  const historicalItems = await listCheckpointQuestions({
-    examBlueprintId: goal.examBlueprintId,
-    skillIds,
-  });
-
-  const planned = await planWeeklyMock({
+  const { candidates, plan: planned } = await planFromBank({
     goal,
-    itemIds: historicalItems.map((item) => item.id),
-    skillIds,
-    structure,
-    today: checkpoint.localDate,
+    option,
+    setup,
     userId: goal.userId,
   });
 
@@ -435,7 +431,7 @@ async function fillMock({
   });
 
   const conditions = toPlannedConditions({
-    bank: planned,
+    bank: { candidates, outline: planned },
     blueprint,
     goal,
     plan: planned,

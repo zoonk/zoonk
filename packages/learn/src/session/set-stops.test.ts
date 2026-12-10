@@ -1,0 +1,111 @@
+import fixtures from "@zoonk/core/fixtures/goal-next.json";
+import { goalNextSchema } from "@zoonk/core/sets/set-contract";
+import { describe, expect, it } from "vitest";
+import {
+  type GoalNextSet,
+  countSetStops,
+  getSetLine,
+  getSetMeterParts,
+  getSetRows,
+} from "./set-stops";
+
+function read(name: keyof typeof fixtures): GoalNextSet {
+  const next = goalNextSchema.parse(fixtures[name]);
+
+  if (next.status !== "set") {
+    throw new Error(`${name} has no set`);
+  }
+
+  return next;
+}
+
+function withSkippedLast(next: GoalNextSet): GoalNextSet {
+  const last = next.set.stops.length - 1;
+
+  return {
+    ...next,
+    set: {
+      ...next.set,
+      stops: next.set.stops.map((stop, index) =>
+        index === last ? { ...stop, status: "skipped" } : stop,
+      ),
+    },
+  };
+}
+
+function drawLine(next: GoalNextSet) {
+  return getSetLine({ next }).map(({ kind, state }) => [kind, state]);
+}
+
+describe(getSetMeterParts, () => {
+  it("fills the stop under way as far as it's answered, and a known lesson whole", () => {
+    expect(
+      getSetMeterParts(read("lesson-under-way")).map(({ share, state }) => [state, share]),
+    ).toStrictEqual([
+      ["done", undefined],
+      ["done", undefined],
+      ["current", 0.5],
+      ["ahead", undefined],
+    ]);
+  });
+
+  it("keeps the set's place while the day's review comes next, and gives the review no part", () => {
+    expect(getSetMeterParts(read("review-next")).map(({ state }) => state)).toStrictEqual([
+      "done",
+      "done",
+      "current",
+      "ahead",
+    ]);
+  });
+
+  it("leaves a skipped stop out of the meter and its count", () => {
+    const next = withSkippedLast(read("review-next"));
+
+    expect(getSetMeterParts(next)).toHaveLength(3);
+    expect(countSetStops(next.set.stops)).toStrictEqual({ done: 2, total: 3 });
+  });
+});
+
+describe(getSetRows, () => {
+  it("puts the day's review after the stop it follows", () => {
+    expect(getSetRows(read("mid-set-review-later")).map(({ kind }) => kind)).toStrictEqual([
+      "lesson",
+      "lesson",
+      "review",
+      "lesson",
+      "practice",
+    ]);
+  });
+
+  it("puts a review that follows no stop first", () => {
+    const next = read("mid-set-review-later");
+    const review = next.review && { ...next.review, afterKey: null };
+
+    expect(getSetRows({ ...next, review })[0]?.kind).toBe("review");
+  });
+});
+
+describe(getSetLine, () => {
+  it("draws the review only while it's the stop the screen is about", () => {
+    expect(drawLine(read("review-next"))).toStrictEqual([
+      ["lesson", "done"],
+      ["lesson", "done"],
+      ["review", "next"],
+      ["lesson", "later"],
+      ["practice", "later"],
+    ]);
+
+    expect(drawLine(read("mid-set-review-later"))).toStrictEqual([
+      ["lesson", "done"],
+      ["lesson", "next"],
+      ["lesson", "later"],
+      ["practice", "later"],
+    ]);
+  });
+
+  it("keeps a skipped stop on the line", () => {
+    const line = getSetLine({ next: withSkippedLast(read("review-next")) });
+
+    expect(line.at(-1)?.state).toBe("skipped");
+  });
+});

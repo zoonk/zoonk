@@ -22,15 +22,16 @@ import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { SheetHeader } from "../_components/sheet-header";
 import { SIDE_DETAIL_PANE_CLASS } from "../_components/side-detail";
 import { SURFACE_CLASS } from "../_components/surface";
-import { type BuddyGlassesOption, BuddyGlassesPicker } from "../buddies/buddy-glasses-picker";
+import { BuddyGlassesPicker } from "../buddies/buddy-glasses-picker";
 import { BUDDY_GLASSES } from "../buddies/buddy-labels";
 import { type BuddyChoice, type BuddyLook, BuddyPicker } from "../buddies/buddy-picker";
 import { useBuddyName, useDefaultBuddyName } from "../buddies/use-buddy-name";
 
 export type AppearanceBuddy = { glasses: BuddyGlasses; kind: BuddyKind; name: string | null };
 
-function toGlassesOptions(available: BuddyGlasses[]): BuddyGlassesOption[] {
-  return BUDDY_GLASSES.map((glasses) => ({ earned: available.includes(glasses), glasses }));
+/** In the collection's order, the learner's own pairs only. */
+function toGlassesOptions(available: BuddyGlasses[]): BuddyGlasses[] {
+  return BUDDY_GLASSES.filter((glasses) => available.includes(glasses));
 }
 
 type SavedBuddy = {
@@ -39,7 +40,7 @@ type SavedBuddy = {
   picked: boolean;
 };
 
-type BuddyLooks = { glasses?: BuddyGlassesOption[]; look: BuddyLook };
+type BuddyLooks = { glasses?: BuddyGlasses[]; look: BuddyLook };
 
 function useBuddyDraft({ initial, picked }: SavedBuddy) {
   const defaultName = useDefaultBuddyName();

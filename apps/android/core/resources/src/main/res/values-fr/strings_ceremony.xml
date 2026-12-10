@@ -5,15 +5,29 @@
   "ceremony_belt_detail": "d04e0b50971c25d979516264360f0afe35b3aa8bdc4a04e443326b873499a303",
   "ceremony_belt_reached": "8b49d86d91e889bd6694e3e217d3ca946d79b130c86bc6754d987b3784ecfdd1",
   "ceremony_glasses_aviator": "f451fc653e694594bd2fa69f2f6b5bf444b972973446960a4ba21eed81c5ac9e",
-  "ceremony_glasses_aviator_detail": "f31a88f7a894602610ad5a123687ac56af77876919e46768dcea5c011d05a976",
+  "ceremony_glasses_aviator_detail": "a13f6437d12e452d235a6f20bb37e5f9a8be4283839f1dbe01cfd28c979b4021",
   "ceremony_glasses_cat_eye": "6d80bad7036b5c5e8b1fe5a93236cc5a5eda110be4a301223312391584cbb3bd",
-  "ceremony_glasses_cat_eye_detail": "bc148700692c03c5047e91e638b35b7c3d841413fafb49e5bbf97fe6e5abe548",
+  "ceremony_glasses_cat_eye_detail": "749e59fa0a8bf8cdf609186cd7221de49f37ec550ff16381df495654c086489e",
+  "ceremony_glasses_diamond": "4ed60496ffd36c8c004dd2a5e084fd2423ce46cae47419fca9422a90f41779f2",
+  "ceremony_glasses_diamond_detail": "0e52798fe5b8cc6e779139d82e62d5214d703d872b4c938e48bc4075932510da",
+  "ceremony_glasses_flip_up": "6f8319321776f5a4ab5c5aa08093550434737fc6823debab75975b4cc0ee15e5",
+  "ceremony_glasses_flip_up_detail": "32838ae8b5ed35b3f9e827a1942ce776505aa3b086bde3040f11d9f16eba7f5c",
+  "ceremony_glasses_goggles": "02277f627c279ff4814d2ddc25a9d35923a632874da58cc208e09a0fd1592c93",
+  "ceremony_glasses_goggles_detail": "67022a92363c6f68a6c5f81633a21ca618d5895091f77784e748f64a523ffb52",
+  "ceremony_glasses_half_moon": "ab5c891b249597d08cba37845c5b763c3475d021107b0645bccdd0b4f741c594",
+  "ceremony_glasses_half_moon_detail": "0ceabce14063c8c1dd73f91506fdad7238825c6d3ef99756da0652bc8470d259",
+  "ceremony_glasses_heart": "eb91d22fd0d973d2517d73df5048df12111447970dfdd81744a7697e298823be",
+  "ceremony_glasses_heart_detail": "1d1549eb16862707f1ac3f5d5ee593f8a5572923c2e37acff99d97651feddcb2",
+  "ceremony_glasses_hexagon": "8601d061755968a3711370ad65914c629cc5b5054d28647dff33930a8267fe1a",
+  "ceremony_glasses_hexagon_detail": "46a71850d4bb616712d616e5e7178733bf760d792f2f6debaf597448200df3db",
   "ceremony_glasses_monocle": "441a20bc2c72623ea3fe5b6cde0aaf4b5297346baa4173c3336ecd35a46200f5",
   "ceremony_glasses_monocle_detail": "1b8cc0baf4406f8831cf6f2ec234b7470b4dd6888db4ae26aa038cf090420cb7",
   "ceremony_glasses_new": "dc5e42d534d3a1e3850cb35b2ecf105a3fb966a3d6e2c213e6f3ddc8e32bbe04",
   "ceremony_glasses_new_detail": "9c2708c100a349660684227f8351fa35f29bf0d517595c0697e9347fda63ec43",
   "ceremony_glasses_retro": "0dfcce37cdf0c66fbf837210e41c8a60f1a5748b3645a29a91f8924bb76eda68",
   "ceremony_glasses_retro_detail": "b8779c1c63b244e5ae2c3488d3dc26d1a4422a1c866bb77d131adcb661eef543",
+  "ceremony_glasses_shutter": "5f57a2a0e9cd5d7210ae4e73f6d54087af9516219fe514f4892a9646c00c3d9a",
+  "ceremony_glasses_shutter_detail": "e3f9c7d990719ca91b3ec04bc1b386ce1ef03bed160bd4314cc2a98cb7d20808",
   "ceremony_glasses_star": "5a27b1d841a70137c4cf56fbc1dabab2679192983080cba72d183abc11e3be1d",
   "ceremony_glasses_star_detail": "f1bd15a14940f4d11109905aed0bca1b6868ba06ce6ecd5346fdcdd771efa842",
   "ceremony_grew_up": "9bf8fe9b30da7099bc64b5754e3142ecda42f961ef759e34f639ece334dfee32",
@@ -41,13 +55,27 @@
     <string name="ceremony_glasses_star">Des lunettes en forme d’étoile !</string>
     <string name="ceremony_glasses_star_detail">Pour avoir remporté ton premier défi.</string>
     <string name="ceremony_glasses_aviator">Lunettes d’aviateur !</string>
-    <string name="ceremony_glasses_aviator_detail">Pour avoir terminé ton premier combat hebdomadaire contre le Farceur.</string>
+    <string name="ceremony_glasses_aviator_detail">Pour avoir terminé ton premier combat contre le Farceur.</string>
     <string name="ceremony_glasses_cat_eye">Des lunettes œil de chat !</string>
-    <string name="ceremony_glasses_cat_eye_detail">Pour avoir terminé toutes les missions de la journée pendant 7 jours différents.</string>
+    <string name="ceremony_glasses_cat_eye_detail">Pour avoir étudié 7 jours différents.</string>
     <string name="ceremony_glasses_retro">Des lunettes rétro !</string>
     <string name="ceremony_glasses_retro_detail">Pour avoir terminé 50 révisions.</string>
     <string name="ceremony_glasses_monocle">Un monocle !</string>
     <string name="ceremony_glasses_monocle_detail">Pour avoir remporté le dernier défi de ton plan.</string>
+    <string name="ceremony_glasses_diamond">Lunettes diamant !</string>
+    <string name="ceremony_glasses_diamond_detail">Pour avoir posé ta première question.</string>
+    <string name="ceremony_glasses_heart">Lunettes cœur !</string>
+    <string name="ceremony_glasses_heart_detail">Pour avoir terminé ton premier appel.</string>
+    <string name="ceremony_glasses_shutter">Lunettes à persiennes !</string>
+    <string name="ceremony_glasses_shutter_detail">Pour avoir terminé ta première séance de prononciation.</string>
+    <string name="ceremony_glasses_half_moon">Lunettes demi-lune !</string>
+    <string name="ceremony_glasses_half_moon_detail">Pour avoir terminé ta première tâche d’écriture.</string>
+    <string name="ceremony_glasses_goggles">Lunettes de protection !</string>
+    <string name="ceremony_glasses_goggles_detail">Pour avoir terminé ton premier examen blanc.</string>
+    <string name="ceremony_glasses_hexagon">Lunettes hexagone !</string>
+    <string name="ceremony_glasses_hexagon_detail">Pour avoir enregistré ta première carte mentale.</string>
+    <string name="ceremony_glasses_flip_up">Lunettes relevables !</string>
+    <string name="ceremony_glasses_flip_up_detail">Pour avoir corrigé une ancienne erreur un autre jour.</string>
     <string name="ceremony_glasses_new">De nouvelles lunettes !</string>
     <string name="ceremony_glasses_new_detail">Elles accompagnent ton binôme.</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->

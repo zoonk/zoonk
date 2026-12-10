@@ -93,7 +93,7 @@ describe("held replay takes", () => {
     const [first, second, session] = await Promise.all([
       spokenMistake(user.id),
       spokenMistake(user.id),
-      studySessionFixture({ startedAt: new Date(), status: "active", userId: user.id }),
+      studySessionFixture({ startedAt: new Date(), userId: user.id }),
     ]);
 
     const block = await studySessionBlockFixture({

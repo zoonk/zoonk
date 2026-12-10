@@ -3,7 +3,7 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
+import { changeGoalPath } from "../../plans/change-goal-plan";
 import { PLAN_SHOWN, examTestGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { lowGuessTapItems } from "../_test-utils/placement-tap-items";
 import { loadEvidence, loadSeenPlacementItems } from "./_utils/placement-evidence";
@@ -156,11 +156,7 @@ describe("a finished Focus test after later study", () => {
 
     for (const kind of ["skipAreas", "restoreAreas"] as const) {
       // oxlint-disable-next-line no-await-in-loop -- Restore follows the persisted skip.
-      await changeGoalPlan({
-        goalId: goal.id,
-        input: { operations: [{ areas: ["Math"], kind }] },
-        trackAnalytics: false,
-      });
+      await changeGoalPath({ goalId: goal.id, input: { operations: [{ areas: ["Math"], kind }] } });
     }
 
     const read = await getGoalPlacement({ goalId: goal.id });

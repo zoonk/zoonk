@@ -14,7 +14,7 @@ import {
   stepOfKind,
 } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -44,13 +44,12 @@ async function plannedGoal(userId: string, title = "Get a UX job") {
   });
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     settings: { startDate: "2020-09-28" },
     title,
     userId,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const [chapter] = library.chapters;
 
@@ -118,12 +117,12 @@ async function askAndClaim({
   return { claim: claimed.claim, questionId: created.question.id };
 }
 
-function mockRestDay() {
+function mockFocus() {
   vi.mocked(interpretPlanEdit).mockResolvedValue({
     data: {
       leftOut: [],
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
-      summary: "Sundays stay free.",
+      operations: [{ areas: ["Portfolio"], kind: "focusAreas" }],
+      summary: "Portfolio comes first.",
       understood: true,
     },
     provenance: {
@@ -229,7 +228,7 @@ describe("the buddy on a screen inside a goal", () => {
   });
 
   it("looks up and changes the goal it was asked under when the learner opens another one mid-answer", async () => {
-    mockRestDay();
+    mockFocus();
     const { answering, asked, other } = await switchGoalsMidAnswer();
 
     await expect(
@@ -243,7 +242,7 @@ describe("the buddy on a screen inside a goal", () => {
     });
 
     await expect(
-      proposeTutorPlanChange({ ...answering, request: "Sunday is a rest day" }),
+      proposeTutorPlanChange({ ...answering, request: "Put Portfolio first" }),
     ).resolves.toMatchObject({ status: "proposed" });
 
     const [onAsked, onOther] = await Promise.all([
@@ -366,7 +365,7 @@ describe("the buddy on a screen inside a goal", () => {
     const answering = { questionId, revision: claim.revision };
 
     await expect(
-      proposeTutorPlanChange({ ...answering, request: "Sunday is a rest day" }),
+      proposeTutorPlanChange({ ...answering, request: "Put Portfolio first" }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(

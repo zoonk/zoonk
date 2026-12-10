@@ -94,14 +94,14 @@ export function serializeCurrentUserProgress(progress: CurrentUserProgress) {
   };
 }
 
-export function serializeLearningActivity(activity: LearningActivityData) {
+export function serializeLearningActivity(
+  activity: Omit<LearningActivityData, "days"> & {
+    days: (LearningActivityData["days"][number] & { studied: boolean })[];
+  },
+) {
   return {
     ...activity,
-    days: activity.days.map((day) => ({
-      date: serializeLogicalDate(day.date),
-      lessonCompletions: day.lessonCompletions,
-      timeSpentSeconds: day.timeSpentSeconds,
-    })),
+    days: activity.days.map((day) => ({ ...day, date: serializeLogicalDate(day.date) })),
   };
 }
 

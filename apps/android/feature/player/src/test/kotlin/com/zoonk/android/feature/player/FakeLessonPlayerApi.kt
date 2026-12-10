@@ -14,8 +14,6 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
-import com.zoonk.api.models.ChapterLesson
-import com.zoonk.api.models.GoalChapter
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
@@ -26,6 +24,8 @@ import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
+import com.zoonk.api.models.PathChapterLesson
+import com.zoonk.api.models.PathGoalChapter
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.JsonPrimitive
@@ -147,27 +147,17 @@ class FakeLessonPlayerApi(
         lessonId: String,
     ) = emptyList<String>()
 
-    var retryableStarts = 0
     val startRunIds = mutableListOf<String?>()
-    val startOpenings = mutableListOf<com.zoonk.api.models.LibraryLessonStartInputOpening?>()
     var startGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
-    var opened: com.zoonk.api.models.StudyBlockOpening? = null
 
     override suspend fun start(
         session: AuthenticatedSession,
         lessonId: String,
         studySessionId: String?,
         runId: String?,
-        opening: com.zoonk.api.models.LibraryLessonStartInputOpening?,
     ): LessonStart {
         startRunIds += runId
-        startOpenings += opening
-        if (retryableStarts > 0) {
-            retryableStarts--
-            throw ApiException(ApiError.Unavailable, status = 503)
-        }
         startGate?.await()
-        opened?.let { return LessonStart.Opened(it) }
         if (startFailures > 0) {
             startFailures--
             throw ApiException(ApiError.Network)
@@ -307,10 +297,10 @@ class FakeLessonPlayerApi(
     ): LessonFit? = null
 }
 
-private fun chapterLessons(): List<ChapterLesson> =
+private fun chapterLessons(): List<PathChapterLesson> =
     listOf(LESSON_ID to "done", DONE_LESSON_ID to "done", NEXT_LESSON_ID to "upcoming").map { (id, state) ->
         ApiJson.decodeFromString(
-            ChapterLesson.serializer(),
+            PathChapterLesson.serializer(),
             """{"lessonId":"$id","minutes":5,"plan":"planned","skillIds":[],"state":"$state","title":"Lesson","written":true}""",
         )
     }
@@ -322,7 +312,7 @@ class FakeChapterApi : GoalContentApi {
     override suspend fun chapter(
         session: AuthenticatedSession,
         key: ChapterKey,
-    ): GoalChapter {
+    ): PathGoalChapter {
         reads++
         gate?.await()
         return goalChapter().copy(lessons = chapterLessons())

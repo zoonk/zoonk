@@ -23,12 +23,15 @@ struct BuddyEditor: View {
       ZoonkList {
         BuddyPickerSections(kind: $choice.kind, name: $name, glasses: choice.glasses)
 
-        Section {
-          ForEach(BuddyGlasses.allCases.filter { $0 != .unrecognized }, id: \.self) { glasses in
-            glassesRow(glasses)
+        // The learner's own pairs, in the collection's order; the collection shows the rest.
+        if !ownedGlasses.isEmpty {
+          Section {
+            ForEach(ownedGlasses, id: \.self) { glasses in
+              glassesRow(glasses)
+            }
+          } header: {
+            SectionTitle(Text("Glasses", tableName: "Buddy", comment: "Opens the buddy's glasses"))
           }
-        } header: {
-          SectionTitle(Text("Glasses", tableName: "Buddy", comment: "Opens the buddy's glasses"))
         }
       }
       .onSubmit(saveChoice)
@@ -62,14 +65,15 @@ struct BuddyEditor: View {
     dismiss()
   }
 
-  private func glassesRow(_ glasses: BuddyGlasses) -> some View {
-    let isEarned = availableGlasses.contains(glasses)
-    let isWorn = choice.glasses == glasses
+  private var ownedGlasses: [BuddyGlasses] {
+    BuddyGlasses.allCases.filter { $0 != .unrecognized && availableGlasses.contains($0) }
+  }
 
-    return ChoiceRow(isPicked: isWorn, isLocked: !isEarned) {
+  private func glassesRow(_ glasses: BuddyGlasses) -> some View {
+    ChoiceRow(isPicked: choice.glasses == glasses) {
       choice.glasses = glasses
     } words: {
-      ChoiceWords(title: glasses.name, detail: isEarned ? nil : glasses.howToEarn)
+      ChoiceWords(title: glasses.name)
     }
   }
 }
@@ -185,110 +189,7 @@ private struct BuddyCard: View {
       .answerSurface(isPicked ? .picked : .idle, cornerRadius: Radius.xl)
     }
     .buttonStyle(.plain)
+    .layoutCellControl("card")
     .accessibilityAddTraits(isPicked ? .isSelected : [])
-  }
-}
-
-/// Nothing is random and nothing is sold: the earned pairs go on with one tap, the rest say how
-/// they're earned.
-struct BuddyGlassesPicker: View {
-  @Environment(\.dismiss) private var dismiss
-  @Environment(BuddyStore.self) private var store
-  /// Says a pair didn't go on, while the sheet is open.
-  @State private var saving = VisitRequest<Bool>()
-
-  let status: BuddyStatus
-
-  var body: some View {
-    NavigationStack {
-      ZoonkList {
-        if saving.outcome == false {
-          FailureLine(
-            message: LocalizedStringResource(
-              "We couldn't save your buddy. Try again.", table: "Buddy",
-              comment: "Saving the buddy failed"))
-        }
-
-        ForEach(status.glasses.filter { $0.glasses != .unrecognized }, id: \.glasses) { option in
-          let isWorn = store.status.value?.buddy.glasses == option.glasses.worn
-
-          ChoiceRow(
-            isPicked: isWorn, isLocked: !option.earned || status.buddy.kind == .unrecognized
-          ) {
-            let choice = BuddyChoice(
-              kind: status.buddy.kind, name: status.buddy.name, glasses: option.glasses.worn)
-            saving.run { [store] in await store.save(choice) }
-          } words: {
-            HStack(spacing: 12) {
-              BuddyFace(kind: status.buddy.kind, glasses: option.glasses.worn)
-                .typeStyle(.pageTitle.weight(.regular))
-                .opacity(option.earned ? 1 : 0.4)
-
-              VStack(alignment: .leading, spacing: 4) {
-                option.glasses.name
-                  .typeStyle(.rowTitle)
-                  .foregroundStyle(Color(.foreground))
-
-                if !option.earned {
-                  lockedDetail(option)
-                }
-              }
-            }
-          }
-        }
-      }
-      .navigationTitle(Text("Glasses", tableName: "Buddy", comment: "Title of the buddy's glasses"))
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .principal) {
-          VStack {
-            Text("Glasses", tableName: "Buddy", comment: "Title of the buddy's glasses")
-              .typeStyle(.body.weight(.semibold))
-            Text(
-              "Pick a pair you've earned.", tableName: "Buddy",
-              comment: "What the glasses list does"
-            )
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-          }
-        }
-      }
-      .sheetClose { dismiss() }
-    }
-    .presentationDetents([.medium, .large])
-    .onDisappear { saving.leave() }
-  }
-
-  @ViewBuilder
-  private func lockedDetail(_ option: Components.Schemas.GlassesProgress) -> some View {
-    let counted = option.glasses == .catEye || option.glasses == .retro
-
-    VStack(alignment: .leading, spacing: 6) {
-      // The lock sits right by its words, as main's does, not in a list row's icon column.
-      HStack(alignment: .firstTextBaseline, spacing: 4) {
-        Image(systemName: "lock.fill")
-          .imageScale(.small)
-          .accessibilityHidden(true)
-
-        if counted, option.glasses == .catEye {
-          Text(
-            "\(option.current) of \(option.target) days with every mission done",
-            tableName: "Buddy", comment: "Progress toward the cat-eye glasses")
-        } else if counted {
-          Text(
-            "\(option.current) of \(option.target) reviews", tableName: "Buddy",
-            comment: "Progress toward the retro glasses")
-        } else {
-          option.glasses.howToEarn
-        }
-      }
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-
-      if counted, option.target > 0 {
-        Meter(value: Double(option.current), total: Double(option.target), fill: .mutedForeground)
-          .accessibilityHidden(true)
-      }
-    }
   }
 }

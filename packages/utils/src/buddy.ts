@@ -2,7 +2,20 @@ import { BELT_COLORS_ORDER, type BeltColor } from "./belt-level";
 
 export type BuddyKind = "zu" | "noodle" | "beep" | "otto";
 
-export type BuddyGlasses = "round" | "star" | "aviator" | "catEye" | "retro" | "monocle";
+export type BuddyGlasses =
+  | "round"
+  | "star"
+  | "aviator"
+  | "catEye"
+  | "retro"
+  | "monocle"
+  | "diamond"
+  | "heart"
+  | "shutter"
+  | "halfMoon"
+  | "goggles"
+  | "hexagon"
+  | "flipUp";
 
 export type BuddyStage = "baby" | "young" | "adult";
 

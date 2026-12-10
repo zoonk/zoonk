@@ -1,6 +1,6 @@
 "use client";
 
-import { type TodayNoticeKind } from "@zoonk/core/view-models/today/today-notice";
+import { type GoalTodayNoticeKind } from "@zoonk/core/view-models/today/today-notice";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
@@ -10,7 +10,6 @@ import { TodayExamChoice } from "./today-exam-choice";
 import { TodayExamMoment } from "./today-exam-moment";
 import { TodayFocusTest } from "./today-focus-test";
 import { TodayInsight } from "./today-insight";
-import { TodayPlanChange } from "./today-plan-change";
 import { TodayRebuild } from "./today-rebuild";
 import { TodaySuggestedGoal } from "./today-suggested-goal";
 
@@ -18,9 +17,9 @@ import { TodaySuggestedGoal } from "./today-suggested-goal";
  * Today's notice follows its latest read until the learner touches it, so a notice due now replaces
  * an older one; from then on it stays for the visit, so answering it shows what the answer did.
  */
-function useShownNotice(picked: TodayNoticeKind | null) {
+function useShownNotice(picked: GoalTodayNoticeKind | null) {
   const { visit } = usePageVisit();
-  const [held, setHeld] = useState<{ kind: TodayNoticeKind; visit: number } | null>(null);
+  const [held, setHeld] = useState<{ kind: GoalTodayNoticeKind; visit: number } | null>(null);
   const kind = held?.visit === visit ? held.kind : picked;
 
   const hold = () => {
@@ -32,7 +31,7 @@ function useShownNotice(picked: TodayNoticeKind | null) {
   return { hold, kind, visit };
 }
 
-function NoticeOfKind({ kind }: { kind: TodayNoticeKind | null }) {
+function NoticeOfKind({ kind }: { kind: GoalTodayNoticeKind | null }) {
   const { notices } = useTodayScreen();
 
   switch (kind) {
@@ -44,8 +43,6 @@ function NoticeOfKind({ kind }: { kind: TodayNoticeKind | null }) {
       return <TodayFocusTest />;
     case "insight":
       return <TodayInsight />;
-    case "planChange":
-      return <TodayPlanChange />;
     case "practice":
       return notices.practice;
     case "rebuild":

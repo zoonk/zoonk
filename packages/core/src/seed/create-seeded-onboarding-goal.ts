@@ -14,7 +14,7 @@ export async function createSeededOnboardingGoal({
   state: "onboarding-level" | "plan-building";
 }): Promise<string> {
   const source = await prisma.goal.findUniqueOrThrow({ where: { id: sourceId } });
-  const { dailyMinutes, language, primaryCourseId, prompt, title, userId } = source;
+  const { language, primaryCourseId, prompt, title, userId } = source;
 
   if (source.kind !== "learn" || !primaryCourseId) {
     throw new Error(`--state ${state} needs a learn persona. Try Pedro, Lucas or Maya.`);
@@ -35,7 +35,6 @@ export async function createSeededOnboardingGoal({
       courseStart: building
         ? undefined
         : { country: course.country, courseId: primaryCourseId, details: { chapterId: null } },
-      dailyMinutes,
       draft: {
         details: building
           ? {
@@ -51,7 +50,7 @@ export async function createSeededOnboardingGoal({
         title,
       },
       id,
-      input: { studyTime: source.studyTime ?? undefined, timeZone: source.timezone ?? undefined },
+      input: { timeZone: source.timezone ?? undefined },
       testedLanguage: null,
       userId,
     });

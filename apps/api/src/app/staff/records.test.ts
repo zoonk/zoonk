@@ -69,7 +69,7 @@ describe("staff record routes", () => {
     expect(session?.fields.map((field) => field.name)).not.toContain("token");
 
     expect(body.models.find((model) => model.name === "FollowUp")?.fields).toContainEqual(
-      expect.objectContaining({ name: "kind", values: expect.arrayContaining(["prepareSession"]) }),
+      expect.objectContaining({ name: "kind", values: expect.arrayContaining(["refreshPath"]) }),
     );
   });
 

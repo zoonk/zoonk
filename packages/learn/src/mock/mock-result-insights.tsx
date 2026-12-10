@@ -94,7 +94,7 @@ function ConsistencyInsight({ result }: { result: MockResult }) {
     <Insight icon={ScaleIcon} title={t("Easy questions")}>
       <p>
         {t(
-          "You missed {count, plural, one {# easy question} other {# easy questions}}. Review those first.",
+          "{count, plural, one {Review # easy question first.} other {Review # easy questions first.}}",
           { count: coherence.easyWrong },
         )}
       </p>

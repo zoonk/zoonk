@@ -10,10 +10,10 @@ import { thirdsMath, thirdsQuestion } from "../../library/items/_test-utils/math
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
 import { runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { type MockAnswer } from "./mock-answer-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startMock } from "./start-mock";
 
 const CONTEXT = "A tree casts a 12 m shadow while a 2 m post casts a 3 m shadow.";
 

@@ -5,16 +5,17 @@ import { getActiveGoalsLeft } from "../../../entitlements/_utils/active-goals-le
 import { type EntitlementTier } from "../../../entitlements/contract";
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { getGoalLanguageFlag } from "../../../goals/_utils/goal-language-flag";
-import { type GoalCreateInput, type GoalDraft } from "../../../goals/goal-contract";
+import { type PathGoalCreateInput } from "../../../goals/goal-path-contract";
 import { withPlannableDate } from "../../../plans/target-date-range";
-import { type UnderstoodGoalView, type UnderstoodSchedule } from "../onboarding-contract";
+import { type UnderstoodGoalView } from "../onboarding-contract";
 import { parseStoredUnderstanding } from "./onboarding-draft";
 import { readDetail } from "./onboarding-goals";
+import { toPathGoalDraft } from "./path-draft-view";
 
 export type WaitingGoal = {
   displayName: string;
   id: string;
-  input: GoalCreateInput;
+  input: PathGoalCreateInput;
   languageFlag: string | null;
   locked: boolean;
 };
@@ -50,31 +51,18 @@ function findStartedCards(goals: readonly Goal[]): Map<string, StartedCard> {
   }, new Map<string, StartedCard>());
 }
 
-/** Its setup asks the day's time again, which then splits it with the goals typed with it. */
 function toWaitingInput({
   goal,
   place,
-  schedule,
   today,
 }: {
   goal: UnderstoodGoalView;
   place: number;
-  schedule: UnderstoodSchedule;
   today: string;
-}): GoalCreateInput {
-  const { details = {} } = goal.draft;
-  const answered = Array.isArray(details.answered) ? details.answered : [];
+}): PathGoalCreateInput {
+  const draft = toPathGoalDraft(withPlannableDate({ draft: goal.draft, today }));
 
-  const draft: GoalDraft = {
-    ...withPlannableDate({ draft: goal.draft, today }),
-    details: {
-      ...details,
-      answered: answered.filter((answer) => answer !== "schedule"),
-      onboardingPlace: place,
-    },
-  };
-
-  return { dailyMinutes: schedule.dailyMinutes, goals: [draft] };
+  return { goals: [{ ...draft, details: { ...draft.details, onboardingPlace: place } }] };
 }
 
 /**
@@ -124,7 +112,7 @@ export async function findWaitingGoals({
             {
               displayName: goal.draft.displayName ?? defaultDisplayName(goal.draft),
               id: `${draft.id}:${place}`,
-              input: toWaitingInput({ goal, place, schedule: understanding.schedule, today }),
+              input: toWaitingInput({ goal, place, today }),
               languageFlag: getGoalLanguageFlag(goal.draft),
               locked,
             },

@@ -1,0 +1,80 @@
+import { prisma } from "../../../packages/db/src/index.ts";
+import { goalFixture, planFixture } from "../../../packages/testing/src/fixtures/goals.ts";
+import { learningProfileFixture } from "../../../packages/testing/src/fixtures/learning-profiles.ts";
+import { libraryChapterFixture } from "../../../packages/testing/src/fixtures/library-chapters.ts";
+import { playableLessonFixture } from "../../../packages/testing/src/fixtures/playable-lessons.ts";
+import { type SeedContext } from "./seed.mts";
+import { FIRST_SET } from "./study-sets.mts";
+
+export async function seedFirstSet({ goal, state }: SeedContext) {
+  const failed = state === "failed-lesson";
+
+  const [chapter, following] = await Promise.all([
+    libraryChapterFixture({ title: FIRST_SET.title }),
+    libraryChapterFixture({ title: "How atoms bond" }),
+  ]);
+
+  const lessons = await Promise.all(
+    [...FIRST_SET.lessons, following.title].map(async (title, index) => {
+      const { lesson } = await playableLessonFixture({
+        lesson: {
+          contentStatus: failed && index === 0 ? "failed" : "completed",
+          estimatedMinutes: 3,
+          homeChapterId: index < FIRST_SET.lessons.length ? chapter.id : following.id,
+          title,
+        },
+        steps: ["explanation"],
+      });
+
+      return lesson;
+    }),
+  );
+
+  await Promise.all([
+    prisma.goalSet.deleteMany({ where: { goalId: goal.id } }),
+    prisma.plan.delete({ where: { goalId: goal.id } }),
+  ]);
+
+  await planFixture({
+    goalId: goal.id,
+    items: lessons.map((lesson, index) => ({
+      chapterId: lesson.homeChapterId,
+      lessonId: lesson.id,
+      minutes: lesson.estimatedMinutes,
+      phase: index < FIRST_SET.lessons.length ? 0 : 1,
+      titleSnapshot: lesson.title,
+    })),
+    phases: [{ name: FIRST_SET.title }, { name: following.title }],
+  });
+
+  return failed ? "/session" : "/today";
+}
+
+export async function seedFinishedGoal({ goal, now, userId }: SeedContext) {
+  const entry = await prisma.courseChapter.findFirstOrThrow({
+    include: { chapter: true },
+    orderBy: { position: "asc" },
+    where: { courseId: goal.primaryCourseId ?? "", level: "overview" },
+  });
+
+  const finished = await goalFixture({
+    primaryCourseId: entry.courseId,
+    title: goal.title,
+    userId,
+  });
+
+  const plan = await planFixture({
+    goalId: finished.id,
+    items: [{ chapterId: entry.chapterId, kind: "chapter", titleSnapshot: entry.chapter.title }],
+  });
+
+  await Promise.all([
+    prisma.planItem.updateMany({
+      data: { completedAt: now, status: "done" },
+      where: { planId: plan.id },
+    }),
+    learningProfileFixture({ activeGoalId: finished.id, userId }),
+  ]);
+
+  return "/today";
+}

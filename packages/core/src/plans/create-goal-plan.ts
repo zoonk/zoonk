@@ -1,30 +1,26 @@
 import "server-only";
-import { type Goal, type PlanSetupTask, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { type Goal, type PlanSetupTask, type TransactionClient, prisma } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
 import { unpinnedCourseSourceId } from "../goals/course-start-details";
 import { type GoalRebuildFollowUp } from "../goals/goal-rebuild-follow-up";
 import { type AudienceOpening } from "../library/curriculum/opening-graph";
-import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
-import { commitPlan } from "./_utils/commit-plan";
 import { type PlanContext } from "./_utils/plan-context";
 import { getExamTarget } from "./_utils/plan-exam-target";
 import { loadPlanAtToken } from "./_utils/plan-token";
-import { isPlanUnchanged } from "./_utils/plan-unchanged";
-import { ensureQuickBaseLessons, hasQuickBases } from "./_utils/quick-bases";
-import { planOnRecommendedBases } from "./_utils/recommended-bases";
-import { type ComputedPlan, computePlan } from "./_utils/replan";
 import { savePlanPrimaryCourse } from "./_utils/save-plan-primary-course";
 import { trackPlanCreated } from "./_utils/track-plan-created";
 import { checkNoticeLanding, getNoticeWaitEnd } from "./notice-wait";
+import { commitPath } from "./path/commit-path";
+import { computePath } from "./path/compute-path";
+import { followNoticeGraph } from "./path/follow-notice-graph";
+import { listListeningPastBasicsAreas } from "./path/listening-starts";
+import { isPathLesson } from "./path/path-progress";
+import { toIsoDate } from "./path/plan-date";
+import { type PlanGraph, planGraphSchema } from "./path/plan-state";
 import { withPlanRetry } from "./plan-conflict";
 import { listPlanSetupTasks } from "./plan-setup";
-import { followNoticeGraph } from "./planner/follow-notice-graph";
-import { toIsoDate } from "./planner/plan-calendar";
-import { type PlanGraph, parsePlanSettings, planGraphSchema } from "./planner/plan-state";
-
-const MINUTES_PER_HOUR = 60;
+import { refreshGoalPath } from "./refresh-goal-path";
 
 type Provenance = { generatedAt: Date; model: string; promptVersion: string; runId: string };
 
@@ -60,20 +56,24 @@ type GraphPlanning = {
   waitsForNotice: boolean;
 };
 
-function keepsCurrentGraph({
-  computed,
+async function prepareGoalLayout({
   context,
   primaryCourseId,
   replacementOpening,
+  state,
 }: Pick<GraphPlanning, "primaryCourseId" | "replacementOpening"> & {
-  computed: ComputedPlan;
   context: PlanContext;
-}): boolean {
-  return (
-    !replacementOpening &&
-    (!primaryCourseId || primaryCourseId === context.goal.primaryCourseId) &&
-    isPlanUnchanged({ computed, context })
-  );
+  state: PlanContext["state"];
+}) {
+  const computed = await computePath({ context, state });
+
+  return {
+    computed,
+    same:
+      !replacementOpening &&
+      (!primaryCourseId || primaryCourseId === context.goal.primaryCourseId) &&
+      computed.inputsKey === context.plan.inputsKey,
+  };
 }
 
 async function planFromGraph({
@@ -96,7 +96,6 @@ async function planFromGraph({
   }
 
   const { goal } = context;
-  const { id: planId, version } = context.plan;
   const isFirst = context.state.graph.skills.length === 0;
 
   const [target, skills] = await Promise.all([
@@ -121,32 +120,35 @@ async function planFromGraph({
       })
     : skills;
 
+  const pastBasics = isFirst ? await listListeningPastBasicsAreas({ goal, graph: reading }) : [];
+  const { settings } = context.state;
+
   const state = {
     goal: { ...context.state.goal, targetDate: target.targetDate },
     graph:
       firstCoursePlan && !followUp && unpinnedCourseSourceId(goal)
         ? { ...reading, editionCandidate: true }
         : reading,
-    settings: { ...context.state.settings, noticeDate: target.noticeDate },
+    settings: {
+      ...settings,
+      noticeDate: target.noticeDate,
+      pastBasicsAreas: [...new Set([...settings.pastBasicsAreas, ...pastBasics])],
+    },
   };
 
-  const planned = await computePlan({ context, mode: "forced", state });
+  const layout = await prepareGoalLayout({ context, primaryCourseId, replacementOpening, state });
 
-  const computed = isFirst ? await planOnRecommendedBases({ computed: planned, context }) : planned;
+  if (!isFirst && layout.same) {
+    await prisma.plan.updateMany({
+      data: membersMark,
+      where: { id: context.plan.id, version: context.plan.version },
+    });
 
-  if (!isFirst && keepsCurrentGraph({ computed, context, primaryCourseId, replacementOpening })) {
-    await prisma.plan.updateMany({ data: membersMark, where: { id: planId, version } });
-    return { computed, goal, isFirst, status: "unchanged" as const };
+    return { computed: layout.computed, goal, isFirst, status: "unchanged" as const };
   }
 
-  const answered = getAnsweredQuestions(isJsonObject(goal.details) ? goal.details : {});
-
   const setupTasks: PlanSetupTask[] = isFirst
-    ? [
-        "placement",
-        ...(answered.includes("schedule") ? [] : (["routine"] as const)),
-        ...(target.asksNotice ? (["notice"] as const) : []),
-      ]
+    ? ["placement", ...(target.asksNotice ? (["notice"] as const) : [])]
     : [];
 
   const plan = {
@@ -156,64 +158,31 @@ async function planFromGraph({
     ...(isFirst && waitsForNotice ? { noticeWaitUntil: getNoticeWaitEnd(new Date()) } : {}),
   };
 
-  await commitPlan({
-    change: null,
-    computed,
-    context,
-    extraWrites: async (tx) => {
-      await verifyGoalRebuild({ followUp, goalId, opening: replacementOpening, tx });
+  const extraWrites = async (tx: TransactionClient) => {
+    await verifyGoalRebuild({ followUp, goalId, opening: replacementOpening, tx });
 
-      await savePlanPrimaryCourse({
-        goal,
-        graph: computed.state.graph,
-        isFirst,
-        linkedAudience: computed.state.graph.skills.length > 0 ? linkedAudience : undefined,
-        primaryCourseId,
-        replacementOpening,
-        tx,
-      });
+    await savePlanPrimaryCourse({
+      goal,
+      graph: layout.computed.state.graph,
+      isFirst,
+      linkedAudience: layout.computed.state.graph.skills.length > 0 ? linkedAudience : undefined,
+      primaryCourseId,
+      replacementOpening,
+      tx,
+    });
 
-      if (followNotice) {
-        await checkNoticeLanding(tx, context.plan.id);
-      }
-
-      if (Object.keys(plan).length > 0) {
-        await tx.plan.update({ data: plan, where: { id: context.plan.id } });
-      }
-    },
-  });
-
-  return { computed, goal, isFirst, status: "created" as const };
-}
-
-function hasFinishedLessons(context: PlanContext): boolean {
-  return context.items.some((item) => item.kind === "lesson" && item.status === "done");
-}
-
-async function planAgainFromSaved(goalId: string): Promise<ComputedPlan | null> {
-  const saved = await prisma.plan.findUnique({ select: { settings: true }, where: { goalId } });
-  const settings = parsePlanSettings(saved?.settings);
-
-  if (hasQuickBases(settings)) {
-    await ensureQuickBaseLessons(settings);
-  }
-
-  return withPlanRetry(async () => {
-    const context = await loadPlanAtToken(goalId);
-
-    if (!(context && (hasQuickBases(context.state.settings) || hasFinishedLessons(context)))) {
-      return null;
+    if (followNotice) {
+      await checkNoticeLanding(tx, context.plan.id);
     }
 
-    const computed = await computePlan({ context, mode: "forced" });
-
-    if (isPlanUnchanged({ computed, context })) {
-      return null;
+    if (Object.keys(plan).length > 0) {
+      await tx.plan.update({ data: plan, where: { id: context.plan.id } });
     }
+  };
 
-    await commitPlan({ change: null, computed, context });
-    return computed;
-  });
+  await commitPath({ computed: layout.computed, context, extraWrites });
+
+  return { computed: layout.computed, goal, isFirst, status: "created" as const };
 }
 
 /**
@@ -221,7 +190,16 @@ async function planAgainFromSaved(goalId: string): Promise<ComputedPlan | null> 
  * the caller to try again later. Applies none of a new plan's setup: it returns the tasks still owed,
  * also when the plan was already built, for the goal's run to apply.
  */
-export async function createGoalPlan({
+async function hasEarlierFinish(goalId: string): Promise<boolean> {
+  const finished = await prisma.planItem.findFirst({
+    select: { id: true },
+    where: { kind: "lesson", plan: { goalId }, status: "done" },
+  });
+
+  return finished !== null;
+}
+
+export async function createGoalPath({
   droppedNoticeSkillIds = [],
   followUp,
   membersCheckedAt,
@@ -286,22 +264,26 @@ export async function createGoalPlan({
     return { setupTasks: [], status: "notFound" };
   }
 
-  const settled = await planAgainFromSaved(goalId);
+  const final = built.computed;
+
+  if (built.status === "created" && built.isFirst && (await hasEarlierFinish(goalId))) {
+    // Saving marks lessons finished before the plan existed; the path then goes on with their chapter.
+    await refreshGoalPath({ goalId });
+  }
 
   if (built.status === "created" && built.isFirst) {
-    const final = settled ?? built.computed;
-
     await trackPlanCreated({
-      estimateHours: final.built.estimate.totalMinutes / MINUTES_PER_HOUR,
       fromPlanLink: fromPlanLink !== undefined,
       goal: built.goal,
+      lessons: final.built.items
+        .filter(isPathLesson)
+        .reduce((total, item) => total + (item.lessons ?? 1), 0),
       phases: final.built.phases.length,
       platform,
     });
   }
 
-  return {
-    setupTasks: await listPlanSetupTasks(goalId),
-    status: built.status === "created" || settled ? "created" : "unchanged",
-  };
+  const setupTasks = await listPlanSetupTasks(goalId);
+
+  return { setupTasks, status: built.status };
 }

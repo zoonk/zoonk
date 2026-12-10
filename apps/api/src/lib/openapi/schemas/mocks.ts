@@ -127,17 +127,6 @@ export const mockPlanOfferResultSchema = z
   })
   .meta({ id: "MockPlanOfferResult" });
 
-export const mockWritingQuerySchema = z
-  .object({
-    planItemId: uuidSchema()
-      .optional()
-      .meta({
-        description:
-          "A scheduled mock's plan item, for its paper; without it, the mock the learner last asked to take any time",
-      }),
-  })
-  .meta({ id: "MockWritingQuery" });
-
 export const mockWritingSchema = z
   .object({
     generationId: z

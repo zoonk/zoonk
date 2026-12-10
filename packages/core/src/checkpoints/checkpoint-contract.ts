@@ -1,10 +1,10 @@
 import { type StudySessionBlock } from "@zoonk/db";
+import { type ExamDayChecklistItem } from "../exams/mocks/mock-contract";
 import { type TrueFalseLabels } from "../library/exams/true-false-labels";
 import { type BlockCheckpoint } from "../sessions/block-payload";
 import { isTricksterDuel } from "../sessions/brain-power";
 import { type StudyBlockQuestion } from "../sessions/study-block-question";
 import { type CheckpointReward } from "./checkpoint-reward";
-import { type ExamDayChecklistItem } from "./weekly-challenge-rules";
 
 export type CheckpointQuestion = StudyBlockQuestion;
 
@@ -54,7 +54,7 @@ export type CheckpointView = Pick<
   planItemId: string | null;
   questions: CheckpointQuestion[];
   reinforcementLessons: number;
-  result: { correct: number; passed: boolean; total: number } | null;
+  result: { correct: number; passed: boolean; total: number; wins?: number } | null;
   /** Failed phase retries: tomorrow if finished today, open when back in plan, passed after a later win; null otherwise. */
   retry: "open" | "passed" | "tomorrow" | null;
   reward: CheckpointReward;

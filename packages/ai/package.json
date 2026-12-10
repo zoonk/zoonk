@@ -181,7 +181,6 @@
     "./tasks/mind-maps/mind-map-text": "./src/tasks/mind-maps/mind-map-text.ts",
     "./tasks/mistakes/mistake-cause": "./src/tasks/mistakes/mistake-cause.ts",
     "./tasks/plans/plan-edit-intent": "./src/tasks/plans/plan-edit-intent.ts",
-    "./tasks/plans/plan-routine-fit": "./src/tasks/plans/plan-routine-fit.ts",
     "./tasks/plans/topic-skill-names": "./src/tasks/plans/topic-skill-names.ts",
     "./tasks/products/compare-release-lessons": "./src/tasks/products/compare-release-lessons.ts",
     "./tasks/profile/background-placement": "./src/tasks/profile/background-placement.ts",

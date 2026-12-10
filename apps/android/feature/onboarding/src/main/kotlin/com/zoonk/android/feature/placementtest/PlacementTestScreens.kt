@@ -66,7 +66,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.api.models.PlanPhase
+import com.zoonk.api.models.PathPhase
 
 /**
  * One way to start (main's `TestOfferCard`): a test with its kind's mark, the most it asks and its minutes as the
@@ -277,7 +277,7 @@ internal fun ColumnScope.PlacementResult(
             ?.chapters
             ?.indexOfFirst { it.start }
             ?.takeIf { it >= 0 }
-    val place = (result.chapter ?: start?.let { phaseKindName(PlanPhase.Kind.LEARN, it + 1) }).takeUnless { undone }
+    val place = (result.chapter ?: start?.let { phaseKindName(PathPhase.Kind.LEARN, it + 1) }).takeUnless { undone }
     val course = result.course.takeUnless { undone }
     SetupContent {
         // Where the learner starts, with its line and what was skipped, reads as one group; the next lesson is a step apart.

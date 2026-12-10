@@ -5,15 +5,29 @@
   "ceremony_belt_detail": "54fd93c0ad7107792b8d3976f732e59661bbd800448d6e3781fb9f8f293442eb",
   "ceremony_belt_reached": "c2cd1f3f11b9f6556c3a07945235e3e3ecd0b1782bec577d778c8ade235e4dc1",
   "ceremony_glasses_aviator": "cc4d05840479cdebb5461f0133beef9b179d32b3deb6548f2286e588748783a2",
-  "ceremony_glasses_aviator_detail": "0656b5280fcd5095b2823a40ac2b0e16aa727b78c67326ecf74e1d76117b1daf",
+  "ceremony_glasses_aviator_detail": "6ebb52b4a5e6b53881415612f3244829e7fec4370068bc2c1e5e7c953be0945c",
   "ceremony_glasses_cat_eye": "83af968962bf3eb97ac8b3a63588c47ac9c9c8e3176ed92c8c8adb767094012f",
-  "ceremony_glasses_cat_eye_detail": "dadf02fbbed03a4e60c0957757ada7ec26338065b40ea645bc440400c5d9bf7f",
+  "ceremony_glasses_cat_eye_detail": "19f54a58a72f11029e8bedd4321043f9de83aeaba73c51bb8c3660a4f123aac4",
+  "ceremony_glasses_diamond": "01ef474e867e297fc89abd7bf7fd3bfce8eecf67e5008d8e644a1b3106bbd534",
+  "ceremony_glasses_diamond_detail": "74c2636aaff2497cc62a99e6dd9ec8f7650012651f95e8091240d2301f968ca7",
+  "ceremony_glasses_flip_up": "f192281393ebed32c33b92c726ecaf533fdddae3ed1aacb97305fa0308402240",
+  "ceremony_glasses_flip_up_detail": "28c6e164c631a8fa9c35045c7d28dcb54f770ffa933286dfa2b8eec85060200b",
+  "ceremony_glasses_goggles": "98bcba5a35e5df2bb8e94f6e21559325d048aa6449731bec914d5f18288bc6ff",
+  "ceremony_glasses_goggles_detail": "49a48165dfe2e52a6c5bae56e28dd24424b1f27a3394b6505c1dce90ea7b27e7",
+  "ceremony_glasses_half_moon": "b726e917706e2d93f3ea9a7c3b3134b151556428706647b9afc57e88f428ab70",
+  "ceremony_glasses_half_moon_detail": "7cbabf2a1a1b455405e56c6d0e3cba742f358fc8728812686abfdfb0212c1bff",
+  "ceremony_glasses_heart": "bb7774fd5fe58d54501120ad3e5086c0a57c3652f83fdb262364a9f139566a38",
+  "ceremony_glasses_heart_detail": "6c1df9ca6bd317c36053d520b3dc21e06dd1318a401f5f4e316cb991ac1f5567",
+  "ceremony_glasses_hexagon": "07f35f0fb63dacf4b81b7fb2e3292d7d1fa5180be1c6f430a0342353489bcfd1",
+  "ceremony_glasses_hexagon_detail": "44ea2c950a4cd081906cbdbf30aa727ef4e438378c706d8cb952c14e0b9fb689",
   "ceremony_glasses_monocle": "c13ce5d8e38b3616840f00f86b7f2d961360a3f5f30ba6f66ca11b026536616e",
   "ceremony_glasses_monocle_detail": "b8970bd580bcf6933919579e52b3d6d92667724772266fabb61a12af51af5933",
   "ceremony_glasses_new": "011f65bf62195276b2186e6b281b6d2dbe4e4e307d2705b3a9d6cab45332d569",
   "ceremony_glasses_new_detail": "5b06de267bc2b2157bf8a9d1c41f48b46fe2ad75d98052b8df3c14ee623b29bc",
   "ceremony_glasses_retro": "8c5278c8e9e6b80f6d0987d99bce7e71c9ac0cc07ea5129dbd569a98ff44aecb",
   "ceremony_glasses_retro_detail": "cbbcdfeddb5a3545484973f5673428a3de13c230b0210f60620f4aa636efb47e",
+  "ceremony_glasses_shutter": "b9bfc0f37a8e68afd5d8fe3b5b413c7fe63903caec5fb4cb3d1457238d2cef25",
+  "ceremony_glasses_shutter_detail": "a74020444a478a6a5e43dbaee11b21f5a5e3f3de81d6b89d66d6c615a210d128",
   "ceremony_glasses_star": "baedfbc0330c69003bc7acbd0d849fa546af123230f9f7f3b21a03ba0ef8184d",
   "ceremony_glasses_star_detail": "c8938172887cebeb13d684cee633872ef01fb87e5184ff98687f409acf14d4ed",
   "ceremony_grew_up": "7fc6ff0c0f030d8c0240ba8e104fe8e765b7f908646bb65cfa372dd624f82978",
@@ -41,13 +55,27 @@
     <string name="ceremony_glasses_star">星形のメガネ！</string>
     <string name="ceremony_glasses_star_detail">チャレンジで初めて勝ったごほうびです。</string>
     <string name="ceremony_glasses_aviator">アビエーター型メガネ！</string>
-    <string name="ceremony_glasses_aviator_detail">初めての週間トリックスター戦を終えた記念です。</string>
+    <string name="ceremony_glasses_aviator_detail">初めてトリックスターとの戦いを終えた記念です。</string>
     <string name="ceremony_glasses_cat_eye">キャットアイ型メガネ！</string>
-    <string name="ceremony_glasses_cat_eye_detail">すべてのミッションを達成した日が合計7日になったごほうびです。</string>
+    <string name="ceremony_glasses_cat_eye_detail">別々の日に7日学習した記念です。</string>
     <string name="ceremony_glasses_retro">レトロなメガネ！</string>
     <string name="ceremony_glasses_retro_detail">復習を50回終えたごほうびです。</string>
     <string name="ceremony_glasses_monocle">片眼鏡！</string>
     <string name="ceremony_glasses_monocle_detail">学習計画の最後のチャレンジに勝ったごほうびです。</string>
+    <string name="ceremony_glasses_diamond">ダイヤモンドのメガネ！</string>
+    <string name="ceremony_glasses_diamond_detail">初めて質問したため。</string>
+    <string name="ceremony_glasses_heart">ハートのメガネ！</string>
+    <string name="ceremony_glasses_heart_detail">初めての会話を終えたため。</string>
+    <string name="ceremony_glasses_shutter">シャッターサングラス！</string>
+    <string name="ceremony_glasses_shutter_detail">初めての発音練習を終えたため。</string>
+    <string name="ceremony_glasses_half_moon">半月型のメガネ！</string>
+    <string name="ceremony_glasses_half_moon_detail">初めてのライティングタスクを終えたため。</string>
+    <string name="ceremony_glasses_goggles">ゴーグル！</string>
+    <string name="ceremony_glasses_goggles_detail">初めての模試を終えたため。</string>
+    <string name="ceremony_glasses_hexagon">六角形のメガネ！</string>
+    <string name="ceremony_glasses_hexagon_detail">初めてのマインドマップを保存したため。</string>
+    <string name="ceremony_glasses_flip_up">跳ね上げ式メガネ！</string>
+    <string name="ceremony_glasses_flip_up_detail">後日、以前間違えた問題に正解したため。</string>
     <string name="ceremony_glasses_new">新しいメガネ！</string>
     <string name="ceremony_glasses_new_detail">相棒と一緒にもらえます。</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->

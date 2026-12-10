@@ -78,9 +78,9 @@ final class PlanSubjectsRenderTests: XCTestCase {
     ) -> [String: Any] {
       [
         "areas": [], "chapters": [], "covers": [], "displayWeight": NSNull(), "group": NSNull(),
-        "imageUrl": NSNull(), "key": key, "lessonsDone": done, "lessonsKnown": known,
+        "imageUrl": NSNull(), "key": key, "leftOut": [], "lessonsDone": done, "lessonsKnown": known,
         "lessonsTotal": total, "mastery": NSNull(), "matrix": [], "name": name,
-        "nextDate": NSNull(), "notPlannedReason": NSNull(),
+        "notPlannedReason": NSNull(),
         "preparation": exam ? (preparation as Any) : NSNull(),
         "questions": exam ? (questions as Any? ?? NSNull()) : NSNull(), "share": NSNull(),
         "sharedWith": [], "shortName": name, "source": "notice", "topicFrequencySource": NSNull(),

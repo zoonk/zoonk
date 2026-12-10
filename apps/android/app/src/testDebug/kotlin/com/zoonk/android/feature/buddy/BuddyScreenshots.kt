@@ -5,7 +5,6 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -18,6 +17,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
@@ -30,6 +30,7 @@ import com.zoonk.android.data.ANA
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.settings.BuddyEditor
 import com.zoonk.android.feature.today.GoalMistakes
 import com.zoonk.android.feature.tutor.BuddyConversation
 import com.zoonk.android.feature.tutor.BuddyConversationList
@@ -41,10 +42,8 @@ import com.zoonk.android.feature.tutor.turn
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyGlasses
-import com.zoonk.android.ui.characters.BuddyGlassesPicker
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LocalClock
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -53,6 +52,7 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.BuddyStatus
+import com.zoonk.api.models.BuddyStatusCollection
 import com.zoonk.api.models.LearnerSummaryLevel
 import com.zoonk.api.models.Memory
 import com.zoonk.api.models.MistakeListAvailability
@@ -94,17 +94,25 @@ class BuddyScreenshots {
     fun phone() = capture("buddy-phone", dark = false)
 
     @Test
-    @OptIn(ExperimentalMaterial3Api::class)
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
-    fun lockedGlassesPhone() {
+    fun ownedGlassesPhone() {
         compose.setContent {
             ZoonkTheme {
-                ModalBottomSheet(onDismissRequest = {}) {
-                    BuddyGlassesPicker(BuddyLook(), setOf(BuddyGlasses.Round, BuddyGlasses.Star), BuddyGlasses.Round, onSelect = {})
-                }
+                BuddyEditor(
+                    look = BuddyLook(),
+                    name = "",
+                    isSaving = false,
+                    saveFailed = false,
+                    onClose = {},
+                    onSave = { _, _, _ -> },
+                    knownKind = true,
+                    knownGlasses = true,
+                    ownedGlasses = setOf(BuddyGlasses.Round, BuddyGlasses.Star),
+                )
             }
         }
-        val file = File(folder, "buddy-locked-glasses-phone.png").apply { parentFile?.mkdirs() }
+        compose.onNodeWithText(appString(R.string.buddy_glasses_star)).performScrollTo()
+        val file = File(folder, "buddy-owned-glasses-phone.png").apply { parentFile?.mkdirs() }
         writeRender(file, compose.onNode(isDialog()).captureRender().asAndroidBitmap())
     }
 
@@ -125,11 +133,25 @@ class BuddyScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun empty() = capture("buddy-empty", dark = false, turns = emptyList(), status = STATUS.copy(firstSteps = null), rows = emptyList())
+    fun empty() = capture("buddy-empty", dark = false, turns = emptyList(), status = STATUS, rows = emptyList())
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun blankOnANewDay() = capture("buddy-blank-new-day", dark = false, current = null)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun blankBeforeTheFirstWin() =
+        capture(
+            "buddy-blank-no-wins",
+            dark = false,
+            current = null,
+            status = STATUS.copy(collection = BuddyStatusCollection(pairs = 1, wins = 0)),
+        )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun blankOnANewDayDark() = capture("buddy-blank-new-day-dark", dark = true, current = null)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -301,7 +323,7 @@ class BuddyScreenshots {
 
         val ROWS by lazy {
             listOf(
-                BuddyConversation(CONVERSATION, "I want to study less this week", NOW),
+                BuddyConversation(CONVERSATION, "Can I skip what I already know?", NOW),
                 BuddyConversation("a1", "Why does the membrane let water through but not salt?", NOW - 1.days),
                 BuddyConversation("a2", "Can we swap Friday's lesson for a review?", NOW - 3.days),
             )
@@ -314,9 +336,9 @@ class BuddyScreenshots {
         val TURNS by lazy {
             listOf(
                 turn("q1", TutorTurn.Status.Completed, "Today you're learning **cell membranes**, since they open the next topic.")
-                    .copy(question = "Why am I studying this today?", createdAt = NOW - 1.days),
-                turn("q2", TutorTurn.Status.Completed, "Sure: I made this week lighter. Take a look below.")
-                    .copy(question = "I want to study less this week", createdAt = NOW),
+                    .copy(question = "Why am I studying this?", createdAt = NOW - 1.days),
+                turn("q2", TutorTurn.Status.Completed, "Yes: your next lessons skip what you showed you know.")
+                    .copy(question = "Can I skip what I already know?", createdAt = NOW),
             )
         }
 
@@ -326,17 +348,12 @@ class BuddyScreenshots {
                 {"belt":{"bpPerLevel":100,"bpToNextLevel":40,"color":"white","isMaxLevel":false,"level":2,"progressInLevel":60,"totalBrainPower":160},
                  "buddy":{"glasses":"round","kind":"zu","name":null,"picked":false},
                  "energy":{"current":64,"state":"awake","studiedToday":false},
-                 "firstSteps":{"done":1,"total":4,"steps":[
-                   {"kind":"somethingNew","status":"done"},
-                   {"kind":"askBuddy","status":"available","opens":{"kind":"buddy"}},
-                   {"kind":"review","status":"later","when":{"kind":"review"}},
-                   {"kind":"challenge","status":"later","when":{"kind":"challenge","date":"2026-11-02"}}]},
-                 "glasses":[{"current":1,"earned":true,"glasses":"round","target":1},{"current":2,"earned":false,"glasses":"star","target":7}],
+                 "collection":{"pairs":4,"wins":7},
                  "nextStage":{"belt":"yellow","brainPowerToGo":240,"stage":"young"},
                  "stage":"baby",
                  "thisWeek":{"fixes":0,"newIdeas":3,"reviews":1},
-                 "today":{"fullMeal":{"bonus":30,"earned":false},"goalId":"$GOAL","localDate":"2026-10-29","missions":[
-                   {"done":1,"kind":"somethingNew","status":"todo","total":2,"minutes":12,"opens":{"kind":"block","blockId":"$BLOCK"}},
+                 "today":{"goalId":"$GOAL","localDate":"2026-10-29","missions":[
+                   {"done":1,"kind":"somethingNew","status":"todo","total":2,"opens":{"kind":"stop","goalId":"$GOAL","setId":"$BLOCK","stopKey":"lesson:$BLOCK"}},
                    {"done":0,"kind":"askBuddy","status":"todo","total":1,"opens":{"kind":"buddy"}}]}}
                 """.trimIndent(),
             )

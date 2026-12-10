@@ -25,13 +25,20 @@ const STAGES: readonly { label: string; value: BeltColor }[] = [
   { label: "Adult", value: "blue" },
 ];
 
-const GLASSES: readonly { label: string; value: BuddyGlasses }[] = [
+export const GLASSES: readonly { label: string; value: BuddyGlasses }[] = [
   { label: "Round", value: "round" },
   { label: "Star", value: "star" },
   { label: "Aviator", value: "aviator" },
   { label: "Cat-eye", value: "catEye" },
   { label: "Retro", value: "retro" },
   { label: "Monocle", value: "monocle" },
+  { label: "Diamond", value: "diamond" },
+  { label: "Heart", value: "heart" },
+  { label: "Shutter", value: "shutter" },
+  { label: "Half-moon", value: "halfMoon" },
+  { label: "Goggles", value: "goggles" },
+  { label: "Hexagon", value: "hexagon" },
+  { label: "Flip-up", value: "flipUp" },
 ];
 
 export function BuddyStage({ energy }: { energy: number }) {

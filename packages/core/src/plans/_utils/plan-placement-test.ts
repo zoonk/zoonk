@@ -49,7 +49,7 @@ async function readLanguageRow(
 }
 
 async function readCourseRow({
-  context: { goal, timeZone, today },
+  context: { goal },
   placement,
   plan,
 }: {
@@ -58,7 +58,7 @@ async function readCourseRow({
   plan: GoalPlan;
 }): Promise<PlanView["placementTest"]> {
   const attemptPlacement = placement.attempt
-    ? await loadPlacementState({ goalId: goal.id, plan, timeZone, today, userId: goal.userId })
+    ? await loadPlacementState({ goalId: goal.id, plan, userId: goal.userId })
     : null;
 
   const attemptView = attemptPlacement?.attempt ?? null;

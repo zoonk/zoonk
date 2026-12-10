@@ -1,45 +1,23 @@
 import Foundation
 
-typealias StudyBlockOpening = Components.Schemas.StudyBlockOpening
-typealias StudyBlockOpeningTarget = Components.Schemas.StudyBlockOpeningTarget
-
-struct OpenedStudyDay: Decodable, Equatable, Sendable {
-  /// Nil when the day opened without a target, or its target can't start.
-  let opening: StudyBlockOpening?
-  let sessionId: String
-}
-
 /// Every write here starts only from a tap.
 protocol StudyAPIClient: Sendable {
   func getToday(token: String, timeZone: String) async throws -> TodayContent
-  func openDay(
-    token: String, goalID: String, shownDate: String, timeZone: String, target: DayTarget?
-  ) async throws -> OpenedStudyDay
-  /// The server decides where the block opens, and starts it when its screen doesn't.
-  func openBlock(token: String, target: StudyBlockOpeningTarget, timeZone: String) async throws
-    -> StudyBlockOpening
-  /// Nil when the session's day is over: more time goes to today's, from Today.
-  func addExtraBlock(token: String, sessionID: String, timeZone: String) async throws -> StudyBlock?
-  func setBlockSkipped(token: String, request: StudySkipRequest) async throws -> StudySkipResult
-  func catchUp(token: String, sessionID: String, timeZone: String) async throws
-  func stop(token: String, sessionID: String, timeZone: String) async throws
-  func getSession(token: String, sessionID: String) async throws -> StudyDay
-  func getBlockStory(token: String, block: CompletedStudyBlock) async throws -> CompletionStory?
-  func getSummary(token: String, sessionID: String) async throws -> SessionSummary
-  func claimSummaryVisit(
-    token: String, sessionID: String, visitID: UUID, kind: SummaryVisitKind
-  ) async throws -> SummaryVisitDecision
+  /// `afterWriting` once the run the last start named has ended, so it starts with what there is.
+  func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
+  func skipStop(token: String, request: StopRequest) async throws -> StopSkip
+  /// Only on the learner's tap, since it outlines the goal's next lessons with AI.
+  func prepareNext(token: String, goalID: String) async throws -> GoalNext
+  /// Ends once the run writing a stop's questions or prompt has, whether or not it wrote them all.
+  func followStopRun(token: String, run: String) async throws
+  func getBlockStory(token: String, block: StudyBlockPlace) async throws -> CompletionStory?
   func lessonReadiness(token: String, lessonID: String) async throws
     -> Components.Schemas.LessonReadiness
-  /// Only on the learner's tap, since it runs AI.
-  func writeLesson(token: String, lessonID: String) async throws -> LessonWritingOutcome
   /// Only on the learner's tap: opening a written question admits its grading, or writes it.
   func startWriting(token: String, blockID: String) async throws -> WritingStart
   /// How the lesson stands once no run writes it; `run` is the one the learner's tap started.
   func followWriting(token: String, lessonID: String, run: String?) async throws
     -> Components.Schemas.LessonReadiness
-  /// Only on the learner's tap, since it outlines the day's lessons with AI.
-  func prepareLessons(token: String, goalID: String) async throws
   /// Only on the learner's tap: research reads their uploads instead of searching again.
   func answerUploadRequest(token: String, goalID: String, sourceIDs: [String]) async throws
     -> UploadAnswer
@@ -48,44 +26,6 @@ protocol StudyAPIClient: Sendable {
   func markMilestoneShown(token: String, milestoneID: String) async throws
   func getWeeklyRecap(token: String, goalID: String?) async throws -> WeeklyRecap
   func getLanguageToday(token: String, goalID: String) async throws -> LanguageTodayView
-  func decidePlanChange(
-    token: String, goalID: String, changeID: String, decision: PlanChangeDecision,
-    quote: PlanChangeQuote?
-  ) async throws -> TodayView.PlanChange?
-}
-
-/// A tap that only opens the day (to add time or catch up) names none.
-enum DayTarget: Encodable, Equatable, Sendable {
-  case next(DayBlockRef)
-  case ref(DayBlockRef)
-
-  func encode(to encoder: any Encoder) throws {
-    var container = encoder.container(keyedBy: CodingKeys.self)
-
-    switch self {
-    case .next(let shown):
-      try container.encode("next", forKey: .kind)
-      try container.encode(shown, forKey: .shown)
-    case .ref(let ref):
-      try container.encode("ref", forKey: .kind)
-      try container.encode(ref, forKey: .ref)
-    }
-  }
-
-  private enum CodingKeys: String, CodingKey {
-    case kind, ref, shown
-  }
-}
-
-private struct OpenDayBody: Encodable {
-  let keepEmpty: Bool
-  let shownDate: String
-  let target: DayTarget?
-  let timeZone: String
-}
-
-private struct TimeZoneBody: Encodable {
-  let timeZone: String
 }
 
 private struct StatusBody: Encodable {
@@ -99,7 +39,7 @@ struct StudyAPI: StudyAPIClient {
     try await clients.perform(token: token) { client in
       switch try await client.getToday(query: .init(timeZone: timeZone)) {
       case .ok(let response):
-        return .day(try StudyJSON.recode(try response.body.json))
+        return .goal(try StudyJSON.recode(try response.body.json))
       case .notFound(let response):
         let problem: TodayProblem = try StudyJSON.recode(try response.body.json)
 
@@ -124,82 +64,79 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func openDay(
-    token: String, goalID: String, shownDate: String, timeZone: String, target: DayTarget?
-  ) async throws -> OpenedStudyDay {
-    let body = OpenDayBody(
-      keepEmpty: target == nil, shownDate: shownDate, target: target, timeZone: timeZone)
-
-    // Sent as its own JSON: the generated body drops the shown block's `null`s, which core needs.
-    let json = try JSONEncoder().encode(body)
-
-    return try await sendingAgainIfRetryable {
-      try await clients.perform(token: token, body: json) { client -> OpenedStudyDay? in
-        switch try await client.openStudyDay(
-          path: .init(goalId: goalID), body: .json(try StudyJSON.recode(body)))
-        {
-        case .ok(let response):
-          return try StudyJSON.recode(try response.body.json, as: OpenedStudyDay.self)
-        case .created(let response):
-          return try StudyJSON.recode(try response.body.json, as: OpenedStudyDay.self)
-        case .conflict(let response):
-          return try retryable(StudyJSON.recode(try response.body.json))
-        case .unauthorized:
-          throw APIError.unauthorized
-        case .notFound:
-          throw APIError.notFound
-        default:
-          throw APIError.unavailable
-        }
-      }
-    }
-  }
-
-  func openBlock(token: String, target: StudyBlockOpeningTarget, timeZone: String) async throws
-    -> StudyBlockOpening
+  func startStop(token: String, request: StopRequest, afterWriting: Bool) async throws -> StopStart
   {
-    try await sendingAgainIfRetryable {
-      try await clients.perform(token: token) { client -> StudyBlockOpening? in
-        switch try await client.openStudyBlock(
-          body: .json(.init(target: target, timeZone: timeZone)))
-        {
-        case .ok(let response):
-          return try response.body.json
-        case .conflict(let response):
-          return try retryable(StudyJSON.recode(try response.body.json))
-        case .unauthorized:
-          throw APIError.unauthorized
-        case .notFound:
-          throw APIError.notFound
-        default:
-          throw APIError.unavailable
-        }
-      }
-    }
-  }
-
-  func addExtraBlock(token: String, sessionID: String, timeZone: String) async throws -> StudyBlock?
-  {
-    let body = TimeZoneBody(timeZone: timeZone)
-
-    return try await clients.perform(token: token) { client in
-      switch try await client.createStudyExtraBlock(
-        path: .init(sessionId: sessionID), body: .json(try StudyJSON.recode(body)))
+    try await clients.perform(token: token) { client in
+      switch try await client.startGoalStop(
+        path: .init(goalId: request.goalID),
+        body: .json(
+          .init(
+            setId: request.setID, stopKey: request.stopKey,
+            timeZone: TimeZone.current.identifier, afterWriting: afterWriting ? true : nil)))
       {
-      case .created(let response):
-        do {
-          return try StudyJSON.recode(try response.body.json, as: StudyBlock.self)
-        } catch is UnsupportedAPIEnum {
-          return nil
+      case .ok(let response):
+        switch try response.body.json {
+        case .GoalStopStarted(let started):
+          return .started(started.opening, next: try GoalNext(started.next))
+        case .GoalStopChanged(let changed):
+          return .changed(try GoalNext(changed.next))
+        case .GoalStopStartUnknown:
+          throw APIError.unavailable
         }
+      case .accepted(let response):
+        let writing = try response.body.json
+
+        guard let content = StopWriting.Content(rawValue: writing.kind.rawValue) else {
+          throw APIError.unavailable
+        }
+
+        return .waiting(.writing(content, run: writing.generationId))
+      case .code402(let response):
+        let error = try response.body.json
+        return error.error.code == "PLUS_REQUIRED"
+          ? .plusRequired : .waiting(.refused(LessonPlayerAPI.refusal(error, status: 402)))
+      case .forbidden(let response):
+        return .waiting(
+          .refused(LessonPlayerAPI.refusal(try response.body.json, status: 403)))
+      case .tooManyRequests(let response):
+        return .waiting(
+          .refused(LessonPlayerAPI.refusal(try response.body.json, status: 429)))
       case .conflict(let response):
-        let problem = try StudyJSON.recode(try response.body.json, as: ExtraTimeProblem.self)
+        switch try response.body.json.error.code {
+        case "EXAM_CHOICE_REQUIRED": return .needsChoice
+        case "LESSON_SET_ASIDE": return .waiting(.setAside)
+        default: throw APIError.unavailable
+        }
+      case .unauthorized:
+        throw APIError.unauthorized
+      case .notFound:
+        throw APIError.notFound
+      default:
+        throw APIError.unavailable
+      }
+    }
+  }
 
-        guard problem.error.details?.reason == "dayOver" else {
+  func skipStop(token: String, request: StopRequest) async throws -> StopSkip {
+    try await clients.perform(token: token) { client in
+      switch try await client.skipGoalStop(
+        path: .init(goalId: request.goalID),
+        body: .json(
+          .init(
+            setId: request.setID, stopKey: request.stopKey,
+            timeZone: TimeZone.current.identifier)))
+      {
+      case .ok(let response):
+        switch try response.body.json {
+        case .GoalStopSkipped(let skipped):
+          return StopSkip(
+            next: try GoalNext(skipped.next), skipped: true,
+            story: skipped.story.flatMap { CompletionStory($0) })
+        case .GoalStopChanged(let changed):
+          return StopSkip(next: try GoalNext(changed.next), skipped: false, story: nil)
+        case .GoalStopSkipUnknown:
           throw APIError.unavailable
         }
-
-        return nil
       case .unauthorized:
         throw APIError.unauthorized
       case .notFound:
@@ -210,15 +147,16 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func setBlockSkipped(token: String, request: StudySkipRequest) async throws -> StudySkipResult {
-    let json = try JSONEncoder().encode(request)
-
-    return try await clients.perform(token: token, body: json) { client in
-      switch try await client.setStudyBlockSkipped(
-        path: .init(goalId: request.goalID), body: .json(try StudyJSON.recode(request)))
+  func prepareNext(token: String, goalID: String) async throws -> GoalNext {
+    try await clients.perform(token: token) { client in
+      switch try await client.prepareGoalNext(
+        path: .init(goalId: goalID),
+        body: .json(.init(timeZone: TimeZone.current.identifier)))
       {
       case .ok(let response):
-        return try StudyJSON.recode(try response.body.json)
+        return try GoalNext(try response.body.json)
+      case .accepted:
+        return .preparing(writing: true)
       case .unauthorized:
         throw APIError.unauthorized
       case .notFound:
@@ -229,56 +167,11 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func catchUp(token: String, sessionID: String, timeZone: String) async throws {
-    let body = TimeZoneBody(timeZone: timeZone)
-
-    try await clients.perform(token: token) { client in
-      switch try await client.createStudyCatchUpBlocks(
-        path: .init(sessionId: sessionID), body: .json(try StudyJSON.recode(body)))
-      {
-      case .ok:
-        return
-      case .unauthorized:
-        throw APIError.unauthorized
-      default:
-        throw APIError.unavailable
-      }
-    }
+  func followStopRun(token: String, run: String) async throws {
+    for try await _ in clients.generationEvents(id: run, token: token) {}
   }
 
-  func stop(token: String, sessionID: String, timeZone: String) async throws {
-    let body = TimeZoneBody(timeZone: timeZone)
-
-    try await clients.perform(token: token) { client in
-      switch try await client.createStudySessionStop(
-        path: .init(sessionId: sessionID), body: .json(try StudyJSON.recode(body)))
-      {
-      case .ok:
-        return
-      case .unauthorized:
-        throw APIError.unauthorized
-      default:
-        throw APIError.unavailable
-      }
-    }
-  }
-
-  func getSession(token: String, sessionID: String) async throws -> StudyDay {
-    try await clients.perform(token: token) { client in
-      switch try await client.getStudySession(path: .init(sessionId: sessionID)) {
-      case .ok(let response):
-        return try StudyJSON.recode(try response.body.json)
-      case .unauthorized:
-        throw APIError.unauthorized
-      case .notFound:
-        throw APIError.notFound
-      default:
-        throw APIError.unavailable
-      }
-    }
-  }
-
-  func getBlockStory(token: String, block: CompletedStudyBlock) async throws -> CompletionStory? {
+  func getBlockStory(token: String, block: StudyBlockPlace) async throws -> CompletionStory? {
     try await clients.perform(token: token) { client in
       switch try await client.getStudyBlockStory(
         path: .init(sessionId: block.sessionID, blockId: block.blockID))
@@ -289,45 +182,6 @@ struct StudyAPI: StudyAPIClient {
         return nil
       case .unauthorized:
         throw APIError.unauthorized
-      default:
-        throw APIError.unavailable
-      }
-    }
-  }
-
-  func getSummary(token: String, sessionID: String) async throws -> SessionSummary {
-    try await clients.perform(token: token) { client in
-      switch try await client.getStudySessionSummary(path: .init(sessionId: sessionID)) {
-      case .ok(let response):
-        return try StudyJSON.recode(try response.body.json)
-      case .unauthorized:
-        throw APIError.unauthorized
-      case .notFound:
-        throw APIError.notFound
-      default:
-        throw APIError.unavailable
-      }
-    }
-  }
-
-  func claimSummaryVisit(
-    token: String, sessionID: String, visitID: UUID, kind: SummaryVisitKind
-  ) async throws -> SummaryVisitDecision {
-    let body = Components.Schemas.StudySessionSummaryVisitInput(
-      kind: .init(rawValue: kind.rawValue), visitId: visitID.uuidString.lowercased())
-
-    return try await clients.perform(token: token) { client in
-      switch try await client.createStudySessionSummaryVisit(
-        path: .init(sessionId: sessionID), body: .json(body)
-      ) {
-      case .ok(let response):
-        return try response.body.json.first ? .first : .seen
-      case .conflict:
-        return .notReady
-      case .unauthorized:
-        throw APIError.unauthorized
-      case .notFound:
-        throw APIError.notFound
       default:
         throw APIError.unavailable
       }
@@ -358,10 +212,6 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func writeLesson(token: String, lessonID: String) async throws -> LessonWritingOutcome {
-    try await LessonPlayerAPI(clients: clients).writeLesson(id: lessonID, token: token)
-  }
-
   func startWriting(token: String, blockID: String) async throws -> WritingStart {
     try await ExamAPI(clients: clients).startWriting(token: token, blockId: blockID)
   }
@@ -385,35 +235,6 @@ struct StudyAPI: StudyAPIClient {
         throw APIError.unavailable
       }
     }
-  }
-
-  /// Nil when the change is out of date: answered elsewhere, or the plan moved on.
-  func decidePlanChange(
-    token: String, goalID: String, changeID: String, decision: PlanChangeDecision,
-    quote: PlanChangeQuote?
-  ) async throws -> TodayView.PlanChange? {
-    let body = try PlanChangeDecisionBody(decision, quote: quote).input
-
-    return try await clients.perform(token: token) { client in
-      switch try await client.decidePlanChange(
-        path: .init(goalId: goalID, changeId: changeID), body: .json(body))
-      {
-      case .ok(let response):
-        return try StudyJSON.recode(try response.body.json)
-      case .conflict:
-        return nil
-      case .unauthorized:
-        throw APIError.unauthorized
-      case .notFound:
-        throw APIError.notFound
-      default:
-        throw APIError.unavailable
-      }
-    }
-  }
-
-  func prepareLessons(token: String, goalID: String) async throws {
-    try await OnboardingAPI(clients: clients).prepareLessons(goalID: goalID, token: token)
   }
 
   func answerUploadRequest(token: String, goalID: String, sourceIDs: [String]) async throws
@@ -491,41 +312,4 @@ struct StudyAPI: StudyAPIClient {
       }
     }
   }
-}
-
-/// `EXTRA_TIME_UNAVAILABLE` says why in `details.reason`.
-private struct ExtraTimeProblem: Decodable {
-  struct Body: Decodable {
-    struct Details: Decodable {
-      let reason: String
-    }
-
-    let details: Details?
-  }
-
-  let error: Body
-}
-
-/// Nil for `STUDY_DAY_RETRYABLE`, which the API answers when the plan changed while the day opened.
-private func retryable<Value>(_ problem: APIProblem) throws -> Value? {
-  guard problem.error.code == "STUDY_DAY_RETRYABLE" else {
-    throw APIError.unavailable
-  }
-
-  return nil
-}
-
-/// The API asks for one more try after `STUDY_DAY_RETRYABLE`, in a request of its own.
-private func sendingAgainIfRetryable<Value>(_ send: () async throws -> Value?) async throws
-  -> Value
-{
-  if let value = try await send() {
-    return value
-  }
-
-  guard let value = try await send() else {
-    throw APIError.unavailable
-  }
-
-  return value
 }

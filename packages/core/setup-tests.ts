@@ -46,9 +46,6 @@ beforeEach(async () => {
   vi.clearAllMocks();
   vi.restoreAllMocks();
   await resetBoundaries();
-  // Imported here, after a file's own mocks are registered.
-  const { keepPaceOwn } = await import("./src/plans/_test-utils/keep-pace-own");
-  await keepPaceOwn();
 });
 
 // Test files share workers, so restore their globals between files.

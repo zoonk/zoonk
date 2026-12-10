@@ -44,7 +44,7 @@ describe("notice writes that keep plan inputs, with the planner", () => {
       await markPlanWrite(tx, plan);
 
       return tx.plan.update({
-        data: { estimateHours: 42, version: { increment: 1 } },
+        data: { runId: "concurrent-plan-write", version: { increment: 1 } },
         where: { id: plan.id },
       });
     });
@@ -65,9 +65,9 @@ describe("notice writes that keep plan inputs, with the planner", () => {
     expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      estimateHours: 42,
       inputVersion: plan.inputVersion + 1,
       noticeWaitUntil: new Date(NOW.getTime() + LANDING_MS),
+      runId: "concurrent-plan-write",
       version: plan.version + 1,
     });
 
@@ -102,7 +102,7 @@ describe("notice writes that keep plan inputs, with the planner", () => {
           await markPlanWrite(tx, plan);
 
           return tx.plan.update({
-            data: { estimateHours: 42, version: { increment: 1 } },
+            data: { runId: "concurrent-plan-write", version: { increment: 1 } },
             where: { id: plan.id },
           });
         });
@@ -121,9 +121,9 @@ describe("notice writes that keep plan inputs, with the planner", () => {
       await expect(
         prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
       ).resolves.toMatchObject({
-        estimateHours: 42,
         inputVersion: plan.inputVersion + 1,
         noticeWaitUntil: new Date(NOW.getTime() + LANDING_MS),
+        runId: "concurrent-plan-write",
         version: plan.version + 1,
       });
     },

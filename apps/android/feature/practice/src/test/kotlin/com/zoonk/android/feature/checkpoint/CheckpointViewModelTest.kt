@@ -7,11 +7,8 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.practice.studyFeedback
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
@@ -77,12 +74,8 @@ class CheckpointViewModelTest {
         return CheckpointStore(api, AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))) { "UTC" }
     }
 
-    private suspend fun TestScope.started(
-        store: CheckpointStore = store(),
-        sessionId: UUID? = null,
-        steps: SessionSteps? = null,
-    ): CheckpointViewModel {
-        val viewModel = CheckpointViewModel(read.blockId, store, sessionId, steps) { 0L }
+    private suspend fun TestScope.started(store: CheckpointStore = store()): CheckpointViewModel {
+        val viewModel = CheckpointViewModel(read.blockId, store) { 0L }
         viewModel.checkpoint.load()
         advanceUntilIdle()
         viewModel.begin((viewModel.checkpoint.state.value as LoadState.Loaded).value)
@@ -200,32 +193,5 @@ class CheckpointViewModelTest {
             saved.complete(Unit)
             advanceUntilIdle()
             assertEquals(true, viewModel.closed.value)
-        }
-
-    @Test
-    fun theResultGoesOnInTheSessionItWasOpenedFromAndClosesOtherwise() =
-        runTest(dispatcher) {
-            val sessionId = UUID.randomUUID()
-            val continued = mutableListOf<UUID>()
-            val steps =
-                object : SessionSteps {
-                    override suspend fun continueSession(sessionId: UUID): MutationResult<AppRoute> {
-                        continued += sessionId
-                        return MutationResult.Done(AppRoute.Session(sessionId = sessionId.toString()))
-                    }
-
-                    override suspend fun stop(sessionId: UUID): MutationResult<AppRoute> = error("Not stopped")
-                }
-
-            val fromSession = started(sessionId = sessionId, steps = steps)
-            fromSession.continueOn()
-            advanceUntilIdle()
-            assertEquals(listOf(sessionId), continued)
-            assertEquals(AppRoute.Session(sessionId = sessionId.toString()), fromSession.sessionMover?.route?.value)
-            assertEquals(false, fromSession.closed.value)
-
-            val fromPlan = started()
-            fromPlan.continueOn()
-            assertEquals(true, fromPlan.closed.value)
         }
 }

@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
 import { loadExamWritingSkillIdsForLearner } from "../writing-skills";
@@ -36,8 +35,7 @@ async function insertTestedOutStandIns(
     goalId,
     skills,
     testedOutAt,
-    timeZone,
-  }: { goalId: string; skills: readonly LeftOutSkill[]; testedOutAt: Date; timeZone: string },
+  }: { goalId: string; skills: readonly LeftOutSkill[]; testedOutAt: Date },
 ): Promise<string[]> {
   const plan = await tx.plan.findUnique({ select: { id: true }, where: { goalId } });
 
@@ -81,7 +79,6 @@ async function insertTestedOutStandIns(
       phase: skill.phase,
       planId: plan.id,
       position: after + index,
-      scheduledFor: getDateInTimeZone({ date: testedOutAt, timeZone }),
       skillId: skill.id,
       status: "testedOut" as const,
       titleSnapshot: nameOf.get(skill.id) ?? "",
@@ -98,7 +95,7 @@ export async function testOutKnownPlanItems(
   {
     goalId,
     testedOutAt,
-    timeZone,
+
     ...input
   }: TestOutInput & { goalId: string; testedOutAt: Date; timeZone: string },
 ): Promise<{
@@ -149,7 +146,7 @@ export async function testOutKnownPlanItems(
 
   const standInIds =
     leftOut.length > 0
-      ? await insertTestedOutStandIns(tx, { goalId, skills: leftOut, testedOutAt, timeZone })
+      ? await insertTestedOutStandIns(tx, { goalId, skills: leftOut, testedOutAt })
       : [];
 
   await awardLanguageLevelCertificates(tx, { finished: updated });

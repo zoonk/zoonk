@@ -141,7 +141,6 @@
   "tutor_suggest_mock_missed": "8825a584406bcf1e434afc3eded99e1d0e25f3772f74c9dcd90a54796c7daf5d",
   "tutor_suggest_mock_practice": "a30f396cc1f31fde094089a4b21916ae43b62cbe09178aa22bd5b59939be863e",
   "tutor_suggest_plan_next": "3b17a4c47bd95811cf010aff59407fe3cb3aee8a46ec95dd60c355659d65443c",
-  "tutor_suggest_plan_today": "83e5b59c5f21112f1207d05c9779707413245ff0fe7f6b3c585debdbd0c9d5cb",
   "tutor_suggest_simpler": "300a744694a97a415ad459c3ce10d3fe958bd19a979ca7824126c2fe81cd3451",
   "tutor_suggest_subject_cover": "e16a35fed31f096b08586820d2b10e89208c4582d535e802256a88013dc83c42",
   "tutor_suggest_subject_left": "72cb633103fe002fff24dcdbf639cedbb9b5d907ae71734c3c767a824393cbdb",
@@ -224,7 +223,6 @@
     <string name="tutor_suggest_chapter">この章を終えると、何ができるようになりますか？</string>
     <string name="tutor_suggest_mock_practice">まず何から練習すればいいですか？</string>
     <string name="tutor_suggest_mock_missed">なぜこれらの問題を間違えたのですか？</string>
-    <string name="tutor_suggest_plan_today">今日これを学ぶのはなぜですか？</string>
     <string name="tutor_suggest_plan_next">次は何ですか？</string>
     <string name="tutor_suggest_subject_left">この科目で、まだ学んでいないことは何ですか？</string>
     <string name="tutor_suggest_subject_cover">この科目の内容はすべて学習計画に入っていますか？</string>

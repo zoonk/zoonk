@@ -7,7 +7,6 @@ struct PlanStandingSheet: View {
   @Environment(ExamStore.self) private var exams
 
   let context: PlanContext
-  let syllabus: GoalSyllabus?
 
   var body: some View {
     ZoonkList {
@@ -58,11 +57,11 @@ struct PlanStandingSheet: View {
             : Text(
               "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam.",
               tableName: "Plan", comment: "How the exam preparation number is worked out"))
-      } else if let lessons = syllabus?.lessons {
-        let share = lessons.total > 0 ? min(1, Double(lessons.done) / Double(lessons.total)) : 0
+      } else {
+        let lessons = context.plan.numbers
 
         readout(
-          share: share, text: goalProgressPercent(share),
+          share: lessons.share, text: goalProgressPercent(lessons.share),
           line: Text(
             "The share of your plan's lessons you've studied or already knew.", tableName: "Plan",
             comment: "What the goal's progress number is made of"))
@@ -124,174 +123,6 @@ struct PlanStandingSheet: View {
     context.goal.kind == .exam
       ? Text("Your preparation", tableName: "Plan", comment: "Title of the exam preparation sheet")
       : Text("Your progress", tableName: "Plan", comment: "Title of the goal progress sheet")
-  }
-}
-
-/// "Your schedule": the plan's state, at most one sentence on what to do about it, and the week.
-struct PlanScheduleSheet: View {
-  @Environment(AppRouter.self) private var router
-  @Environment(\.dismiss) private var dismiss
-
-  let context: PlanContext
-  let adjust: () -> Void
-
-  var body: some View {
-    let plan = context.plan
-    let status =
-      plan.status
-      ?? GoalPlan.Status(
-        challenges: nil, days: nil, extraMinutesPerDay: nil, kind: .onTrack, lessons: nil)
-    let resting = planIsResting(status, isPaused: context.isPaused)
-
-    ZoonkList {
-      Section {
-        // Its answer sits under the status's words, so it's small, as main's sheet draws it.
-        VStack(alignment: .leading, spacing: 6) {
-          Text(planStatusText(status, isPaused: context.isPaused))
-            .typeStyle(.body.weight(.semibold))
-
-          if !resting, status.kind == .onTrack {
-            Text(verbatim: dailyTimeText(plan.schedule.shape, perDay: true).text)
-              .foregroundStyle(.mutedForeground)
-          }
-
-          if let sentence = sentence(status, resting: resting) {
-            Text(sentence)
-              .foregroundStyle(.mutedForeground)
-          }
-
-          if !resting, status.kind == .needsAdjusting {
-            Button(action: adjust) {
-              Text(
-                "Adjust plan", tableName: "Plan",
-                comment: "Opens the plan's settings to change them")
-            }
-            .buttonStyle(.outline)
-            .padding(.top, 4)
-          } else if !resting, status.kind == .behind, (status.lessons ?? 0) > 0 {
-            Button {
-              dismiss()
-              router.select(.today)
-            } label: {
-              Text(
-                "Today", tableName: "Plan",
-                comment: "Opens Today, which puts the lessons from earlier days first")
-            }
-            .buttonStyle(.outline)
-            .padding(.top, 4)
-          }
-        }
-        .controlSize(.small)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
-      }
-
-      Section {
-        PlanWeekRings(plan: plan, isExam: context.goal.kind == .exam)
-      } header: {
-        SectionTitle(
-          Text("This week", tableName: "Plan", comment: "Section of the plan's week")
-        ) {
-          if plan.weekTime.targetMinutes > 0 {
-            Text(
-              "\(planDurationText(minutes: Double(plan.weekTime.studiedMinutes))) of \(planDurationText(minutes: plan.weekTime.targetMinutes))",
-              tableName: "Plan", comment: "Time studied this week of the week's planned time"
-            )
-            .monospacedDigit()
-          }
-        }
-      }
-
-      Section {
-        PlanRouteLink(route: .logbook) {
-          Text("Weekly summary", tableName: "Plan")
-        }
-      }
-    }
-    .navigationTitle(
-      Text("Your schedule", tableName: "Plan", comment: "Title of the sheet about the plan's state")
-    )
-    .toolbarTitleDisplayMode(.inline)
-    .sheetClose { dismiss() }
-  }
-
-  private func sentence(_ status: GoalPlan.Status, resting: Bool) -> String? {
-    if resting {
-      return String(
-        localized: "Nothing is planned until you resume it.", table: "Plan",
-        comment: "Explains a paused goal")
-    }
-
-    let lessons = status.lessons ?? 0
-    let days = status.days ?? 0
-
-    switch status.kind {
-    case .behind where lessons > 0:
-      return String(
-        localized: "They come first on Today.", table: "Plan",
-        comment: "Where the lessons from earlier days a learner is behind on are")
-    case .behind:
-      let minutes = status.extraMinutesPerDay ?? 0
-
-      return String(
-        localized: "Study \(minutes) more min a day for \(days) days to be up to date.",
-        table: "Plan",
-        locale: .appLanguage,
-        comment:
-          "How much more time a day catches up with the plan; the first number is minutes, the second days"
-      )
-    case .needsAdjusting:
-      return String(
-        localized:
-          "Let's fit your plan to the time left. Study longer each day or pick a later date.",
-        table: "Plan")
-    case .pastDate:
-      return context.goal.kind == .exam
-        ? String(
-          localized: "Your exam date has passed with \(lessons) lessons left.", table: "Plan",
-          locale: .appLanguage, comment: "Lessons left once the exam's date passed")
-        : String(
-          localized: "Your end date has passed with \(lessons) lessons left.", table: "Plan",
-          locale: .appLanguage, comment: "Lessons left once the goal's end date passed")
-    case .challengesLeft:
-      return (status.challenges ?? 0) == 1
-        ? String(
-          localized: "Every lesson is done. Win the challenge to finish your plan.", table: "Plan",
-          comment: "What's left once every lesson is done: one challenge")
-        : String(
-          localized: "Every lesson is done. Win the challenges to finish your plan.",
-          table: "Plan", comment: "What's left once every lesson is done: several challenges")
-    case .ahead, .finished, .onTrack:
-      return nil
-    }
-  }
-}
-
-/// Today's week ring for each day, so both screens draw and say a day alike.
-private struct PlanWeekRings: View {
-  @ScaledMetric(relativeTo: .body) private var ringSize = 28.0
-
-  let plan: GoalPlan
-  let isExam: Bool
-
-  var body: some View {
-    WeekDaysRow {
-      ForEach(plan.week.days) { day in
-        VStack(spacing: 6) {
-          WeekDayRing(day: day.study, localDate: plan.today, size: ringSize)
-            .layoutAnchor("week-ring")
-
-          Text(PlanDate.weekdayLetter(day.date))
-            .typeStyle(.small.weight(day.study.isToday ? .bold : .regular))
-            .foregroundStyle(day.study.isToday ? Color(.foreground) : .mutedForeground)
-        }
-        .weekDayMark(width: ringSize)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(PlanDate.text(day.date, today: plan.today)))
-        .accessibilityValue(Text(day.study.status(on: plan.today, isExam: isExam)))
-      }
-    }
-    .padding(.vertical, 4)
   }
 }
 

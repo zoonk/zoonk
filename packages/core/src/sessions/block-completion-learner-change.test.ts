@@ -16,14 +16,14 @@ import { toBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
 
 const CASES = [
-  { kind: "practice", planStatus: "done", status: "completed" },
+  { kind: "practice", planStatus: null, status: "completed" },
   { kind: "learn", planStatus: "done", status: "completed" },
   { kind: "empty", planStatus: "todo", status: "skipped" },
 ] as const;
 
 type CompletionKind = (typeof CASES)[number]["kind"];
 
-const PLAN_KINDS = { empty: "boss", learn: "lesson", practice: "review" } as const;
+const PLAN_KINDS = { empty: "boss", learn: "lesson" } as const;
 
 async function setup(kind: CompletionKind) {
   const [user, skill, lesson] = await Promise.all([
@@ -35,18 +35,21 @@ async function setup(kind: CompletionKind) {
   const { goal, plan } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
   const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
-  const planItem = await planItemFixture({
-    kind: PLAN_KINDS[kind],
-    lessonId: kind === "learn" ? lesson.id : null,
-    planId: plan.id,
-    skillId: skill.id,
-  });
+  // A practice stop names no plan item.
+  const planItem =
+    kind === "practice"
+      ? null
+      : await planItemFixture({
+          kind: PLAN_KINDS[kind],
+          lessonId: kind === "learn" ? lesson.id : null,
+          planId: plan.id,
+          skillId: skill.id,
+        });
 
   const session = await studySessionFixture({
     goalId: goal.id,
     missions: { picks: [], version: 1 },
     startedAt: new Date(),
-    status: "active",
     userId: user.id,
   });
 
@@ -66,7 +69,7 @@ async function setup(kind: CompletionKind) {
             }
           : null,
       itemIds: [item.id],
-      planItemId: planItem.id,
+      planItemId: planItem?.id ?? null,
     }),
     position: 0,
     sessionId: session.id,
@@ -78,6 +81,7 @@ async function setup(kind: CompletionKind) {
     kind: "practice",
     position: 1,
     sessionId: session.id,
+    status: "pending",
   });
 
   await prepareCompletion({ block, item, kind, lesson, session, user });
@@ -145,9 +149,10 @@ async function assertCompleted({
     prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.block.id } }),
   ).resolves.toMatchObject({ status });
 
-  await expect(
-    prisma.planItem.findUniqueOrThrow({ where: { id: day.planItem.id } }),
-  ).resolves.toMatchObject({ status: planStatus });
+  const planItem =
+    day.planItem && (await prisma.planItem.findUniqueOrThrow({ where: { id: day.planItem.id } }));
+
+  expect(planItem?.status ?? null).toBe(planStatus);
 
   await expect(
     prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.later.id } }),
@@ -155,7 +160,7 @@ async function assertCompleted({
 
   await expect(
     prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
-  ).resolves.toMatchObject({ status: "active" });
+  ).resolves.toMatchObject({ startedAt: day.session.startedAt });
 }
 
 describe("block completions before the day finishes", () => {

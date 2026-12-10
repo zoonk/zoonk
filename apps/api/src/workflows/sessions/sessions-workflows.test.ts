@@ -8,7 +8,6 @@ import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
 import { generateStepVariant } from "@zoonk/ai/tasks/variants/step-variant";
-import { requestClaimQuestionsFor } from "@zoonk/core/lookahead/claim-questions";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -23,13 +22,8 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { start } from "workflow/api";
@@ -40,36 +34,12 @@ import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { sessionPreparationWorkflow } from "./session-preparation-workflow";
 
-vi.mock("@zoonk/core/lookahead/claim-questions", { spy: true });
-
-const TIME_ZONE = "UTC";
-
-function graphSkill(area: string, skillId: string) {
-  return { area, lessons: 1, name: skillId, phase: 0, skillId };
-}
-
-function writePlacementQuestions() {
+/** Writes each asked skill's tap questions as steps to put in order, which no guess gets right. */
+function writeTapQuestions() {
   vi.mocked(generatePlacementItems).mockImplementation(async (params) =>
     taskResult({
       skills: params.skills.map((skill) => ({
-        quick: Array.from({ length: skill.quickCount }, (_, index) => ({
-          context: null,
-          difficulty: "medium" as const,
-          fixedOrder: false,
-          format: "multipleChoice" as const,
-          image: null,
-          options: [
-            { isCorrect: true, misconception: null, reason: "Right.", text: "O nucléolo" },
-            {
-              isCorrect: false,
-              misconception: "Troca as estruturas",
-              reason: "No.",
-              text: "A carioteca",
-            },
-          ],
-          question: `Onde se formam os ribossomos? (${index})`,
-          visual: null,
-        })),
+        quick: [],
         taps: Array.from({ length: skill.tapCount }, (_, index) => ({
           difficulty: "medium" as const,
           format: "order" as const,
@@ -82,9 +52,41 @@ function writePlacementQuestions() {
   );
 }
 
+/** A goal whose learner said they know a topic's basics, so its plan passed over it, still to confirm. */
+async function passedOverTopic() {
+  const user = await userFixture();
+
+  const [goal, nucleus] = await Promise.all([
+    goalFixture({ details: { placementDeclined: true }, userId: user.id }),
+    skillFixture({ name: "Identificar as funções do núcleo" }),
+  ]);
+
+  await planFixture({
+    goalId: goal.id,
+    graph: {
+      phases: [{ milestone: null, name: "Fundamentos" }],
+      skills: [
+        {
+          area: "Biologia",
+          lessons: 1,
+          name: nucleus.name,
+          phase: 0,
+          skillId: nucleus.id,
+          weight: null,
+        },
+      ],
+    },
+    inputsKey: "path:claims",
+    settings: { baseChoices: [{ choice: "skip", skillId: nucleus.id }] },
+  });
+
+  writeTapQuestions();
+
+  return { goal, nucleus, user };
+}
+
 async function nurseWithWrittenLessons() {
   const user = await userFixture();
-  const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
   const [goal, chapter, skill] = await Promise.all([
     goalFixture({ details: { purpose: "work", role: "ICU nurse" }, userId: user.id }),
@@ -92,9 +94,12 @@ async function nurseWithWrittenLessons() {
     skillFixture(),
   ]);
 
-  const [plan, session, taught, challenge] = await Promise.all([
-    planFixture({ goalId: goal.id, settings: { tools: [{ choice: "none", name: "Python" }] } }),
-    studySessionFixture({ goalId: goal.id, localDate: today, userId: user.id }),
+  const [plan, taught, challenge] = await Promise.all([
+    planFixture({
+      goalId: goal.id,
+      inputsKey: "path:preparation-test",
+      settings: { tools: [{ choice: "none", name: "Python" }] },
+    }),
     playableLessonFixture({ steps: ["explanation"] }),
     playableLessonFixture({
       lesson: {
@@ -110,8 +115,6 @@ async function nurseWithWrittenLessons() {
 
   await Promise.all([
     lessonSkillFixture({ lessonId: taught.lesson.id, skillId: skill.id }),
-    studySessionBlockFixture({ lessonId: taught.lesson.id, position: 0, sessionId: session.id }),
-    studySessionBlockFixture({ lessonId: challenge.lesson.id, position: 1, sessionId: session.id }),
     planItemFixture({
       chapterId: chapter.id,
       lessonId: taught.lesson.id,
@@ -201,35 +204,26 @@ describe(sessionPreparationWorkflow, () => {
     vi.useRealTimers();
   });
 
-  it("starts a content run for each unwritten lesson of today's session and the next study day, for the client that asked", async () => {
+  it("writes the current set and starts the next set's first lesson in the background", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
-    const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
-    const [plan, session, todayLesson, written, tomorrowLesson] = await Promise.all([
-      planFixture({ goalId: goal.id }),
-      studySessionFixture({ goalId: goal.id, localDate: today, userId: user.id }),
-      libraryLessonFixture(),
-      libraryLessonFixture({ contentStatus: "completed" }),
-      libraryLessonFixture(),
-    ]);
+    const [plan, todayLesson, written, thirdLesson, nextSetLesson, ...laterLessons] =
+      await Promise.all([
+        planFixture({ goalId: goal.id, inputsKey: "path:preparation-test" }),
+        libraryLessonFixture(),
+        libraryLessonFixture({ contentStatus: "completed" }),
+        libraryLessonFixture(),
+        libraryLessonFixture(),
+        libraryLessonFixture(),
+        libraryLessonFixture(),
+      ]);
 
-    await Promise.all([
-      studySessionBlockFixture({ lessonId: todayLesson.id, position: 0, sessionId: session.id }),
-      studySessionBlockFixture({ lessonId: written.id, position: 1, sessionId: session.id }),
-      planItemFixture({
-        lessonId: todayLesson.id,
-        planId: plan.id,
-        position: 0,
-        scheduledFor: today,
-      }),
-      planItemFixture({
-        lessonId: tomorrowLesson.id,
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date(today.getTime() + 86_400_000),
-      }),
-    ]);
+    await Promise.all(
+      [todayLesson, written, thirdLesson, nextSetLesson, ...laterLessons].map((lesson, position) =>
+        planItemFixture({ lessonId: lesson.id, planId: plan.id, position }),
+      ),
+    );
 
     const result = await sessionPreparationWorkflow({
       goalId: goal.id,
@@ -239,8 +233,8 @@ describe(sessionPreparationWorkflow, () => {
     });
 
     expect(result).toStrictEqual({
-      laterLessonIds: [tomorrowLesson.id],
-      lessonIds: [todayLesson.id],
+      laterLessonIds: [nextSetLesson.id],
+      lessonIds: [todayLesson.id, thirdLesson.id],
       status: "prepared",
     });
 
@@ -263,12 +257,12 @@ describe(sessionPreparationWorkflow, () => {
       {
         analytics,
         forExam: false,
-        lessonId: tomorrowLesson.id,
+        lessonId: nextSetLesson.id,
         planGoalId: goal.id,
         planManifest: expect.objectContaining({
           goalId: goal.id,
           targets: expect.arrayContaining([
-            expect.objectContaining({ lessonId: tomorrowLesson.id }),
+            expect.objectContaining({ lessonId: nextSetLesson.id }),
           ]),
         }),
         wait: "later",
@@ -278,7 +272,7 @@ describe(sessionPreparationWorkflow, () => {
     expect(vi.mocked(createHook)).toHaveBeenCalledWith({ token: `session-prep:${user.id}` });
   });
 
-  it("writes the learner's personal layer over today's written lessons", async () => {
+  it("writes the learner's personal layer over the set's written lessons", async () => {
     const nurse = await nurseWithWrittenLessons();
     const { challenge, goal, taught, user } = nurse;
 
@@ -383,7 +377,6 @@ describe(sessionPreparationWorkflow, () => {
 
   it("outlines at the flex tier the first chapters of a skill due soon that no course teaches yet", async () => {
     const user = await userFixture();
-    const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
     const [goal, course, skill] = await Promise.all([
       goalFixture({ userId: user.id }),
@@ -412,24 +405,9 @@ describe(sessionPreparationWorkflow, () => {
     const [later, lesson] = await Promise.all([skillFixture(), libraryLessonFixture()]);
 
     await Promise.all([
-      planItemFixture({
-        lessonId: lesson.id,
-        planId: plan.id,
-        position: 0,
-        scheduledFor: new Date(today.getTime() + 86_400_000),
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 1,
-        scheduledFor: new Date(today.getTime() + 3 * 86_400_000),
-        skillId: skill.id,
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 2,
-        scheduledFor: new Date(today.getTime() + 30 * 86_400_000),
-        skillId: later.id,
-      }),
+      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0 }),
+      planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
+      planItemFixture({ planId: plan.id, position: 2, skillId: later.id }),
     ]);
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
@@ -447,7 +425,6 @@ describe(sessionPreparationWorkflow, () => {
 
   it("outlines today's stand-in as the band the learner waits on", async () => {
     const user = await userFixture();
-    const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
     const [goal, course, skill] = await Promise.all([
       goalFixture({ userId: user.id }),
@@ -473,7 +450,7 @@ describe(sessionPreparationWorkflow, () => {
       },
     });
 
-    await planItemFixture({ planId: plan.id, position: 0, scheduledFor: today, skillId: skill.id });
+    await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
@@ -482,14 +459,10 @@ describe(sessionPreparationWorkflow, () => {
     ]);
   });
 
-  it.each([
-    { background: true, days: 2, lessonDays: 1, when: "after tomorrow's lesson" },
-    { background: false, days: 0, lessonDays: 0, when: "today" },
-  ])(
+  it.each([{ background: false, when: "today" }])(
     "outlines the next chapter of a language skill whose stand-in is due $when",
-    async ({ background, days, lessonDays }) => {
+    async ({ background }) => {
       const user = await userFixture();
-      const today = getDateInTimeZone({ date: new Date(), timeZone: TIME_ZONE });
 
       const [course, skill, chapter, lesson] = await Promise.all([
         courseFixture({ language: "pt", outlineStatus: "completed", targetLanguage: "en" }),
@@ -528,19 +501,8 @@ describe(sessionPreparationWorkflow, () => {
         courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
         prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } }),
         chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-        planItemFixture({
-          lessonId: lesson.id,
-          planId: plan.id,
-          position: 0,
-          scheduledFor: new Date(today.getTime() + lessonDays * 86_400_000),
-          skillId: skill.id,
-        }),
-        planItemFixture({
-          planId: plan.id,
-          position: 1,
-          scheduledFor: new Date(today.getTime() + days * 86_400_000),
-          skillId: skill.id,
-        }),
+        planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, skillId: skill.id }),
+        planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
       ]);
 
       await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
@@ -618,28 +580,27 @@ describe(sessionPreparationWorkflow, () => {
     expect(generateConversationScenario).not.toHaveBeenCalled();
   });
 
-  it("writes a few questions for a topic the learner was taken to know that practice can't ask", async () => {
+  it("leaves the learner's lessons to a preparation that is already running", async () => {
     const user = await userFixture();
+    const goal = await goalFixture({ userId: user.id });
 
-    const [goal, nucleus] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      skillFixture({ name: "Identificar as funções do núcleo" }),
-    ]);
+    mockHookConflict({ returnValue: Promise.resolve(null), runId: "running-prep" });
 
-    const [session] = await Promise.all([
-      studySessionFixture({ goalId: goal.id, userId: user.id }),
-      planFixture({ goalId: goal.id }),
-    ]);
+    await expect(
+      sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
+    ).resolves.toStrictEqual({ status: "alreadyRunning" });
 
-    writePlacementQuestions();
+    expect(start).not.toHaveBeenCalled();
+  });
 
-    vi.mocked(requestClaimQuestionsFor).mockResolvedValueOnce({
-      analytics: { distinctId: user.id, goalId: goal.id, platform: null },
-      skillIds: [nucleus.id],
-      status: "start",
-    });
+  it("writes the tap questions that confirm a topic the learner passed over, once", async () => {
+    const { goal, nucleus, user } = await passedOverTopic();
 
-    await sessionPreparationWorkflow({ sessionId: session.id, userId: user.id });
+    const prepare = () =>
+      sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
+
+    await prepare();
+    await prepare();
 
     expect(generatePlacementItems).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -652,80 +613,16 @@ describe(sessionPreparationWorkflow, () => {
     ).resolves.toBe(3);
   });
 
-  it("writes the placement questions a subject the plan gained after placement lacks, in placement's first week only", async () => {
-    const user = await userFixture();
+  it("leaves a claim's questions to the preparation already writing the goal's", async () => {
+    const { goal, user } = await passedOverTopic();
 
-    const [goal, reading, english] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      skillFixture({ name: "Interpretar textos" }),
-      skillFixture({ name: "Ler textos em inglês" }),
-    ]);
-
-    await Promise.all([
-      planFixture({
-        goalId: goal.id,
-        graph: {
-          phases: [{ milestone: null, name: "Fundamentos" }],
-          skills: [
-            graphSkill("Língua Portuguesa", reading.id),
-            graphSkill("Língua Inglesa", english.id),
-          ],
-        },
-      }),
-      itemFixture({ skillId: reading.id }),
-      ...["Ler", "Inferir", "Concluir"].map((step) =>
-        itemFixture({
-          content: {
-            question: `Ordene a leitura. (${step})`,
-            reason: "Cada etapa depende da anterior.",
-            steps: ["Ler o título", "Ler o texto", step, "Responder"],
-          },
-          format: "order",
-          skillId: reading.id,
-        }),
-      ),
-    ]);
-
-    writePlacementQuestions();
-
-    await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
-
-    expect(vi.mocked(generatePlacementItems).mock.calls).toStrictEqual([
-      [
-        expect.objectContaining({
-          serviceTier: "flex",
-          skills: [expect.objectContaining({ name: english.name, quickCount: 0, tapCount: 3 })],
-        }),
-      ],
-    ]);
-
-    await expect(prisma.item.count({ where: { skillId: english.id } })).resolves.toBe(3);
-
-    vi.mocked(generatePlacementItems).mockClear();
-
-    await Promise.all([
-      prisma.goal.update({
-        data: { createdAt: new Date(Date.now() - 8 * 86_400_000) },
-        where: { id: goal.id },
-      }),
-      prisma.item.deleteMany({ where: { skillId: english.id } }),
-    ]);
+    mockHookConflict(
+      { returnValue: Promise.resolve(null), runId: "writing-questions" },
+      { tokens: /^placement-items:/u },
+    );
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
     expect(generatePlacementItems).not.toHaveBeenCalled();
-  });
-
-  it("leaves the learner's lessons to a preparation that is already running", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-
-    mockHookConflict({ returnValue: Promise.resolve(null), runId: "running-prep" });
-
-    await expect(
-      sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
-    ).resolves.toStrictEqual({ status: "alreadyRunning" });
-
-    expect(start).not.toHaveBeenCalled();
   });
 });

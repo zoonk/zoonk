@@ -5,22 +5,32 @@ import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BrainIcon, CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
+import { lazy } from "react";
 import { StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { StageEnergy, StageLevel } from "../../_components/stage-objects";
 import { toBeltColor } from "../../_utils/use-belt-name";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy, resolveLearnBuddy } from "../../buddies/use-buddy-name";
 import { toBuddyGlasses, useCeremonyCopy } from "../../ceremonies/use-ceremony-copy";
-import { type DuelRematch, DuelShowdown } from "../../checkpoints/duel-showdown";
+import { type DuelRematch } from "../../checkpoints/duel-showdown";
+import { loadDuelShowdown } from "../../checkpoints/load-duel-showdown";
+import { useLearnRoutes } from "../../learn-context";
 import { FinishedChapterMoment } from "../../mind-maps/finished-chapter-map";
+import { type ShownReminderAsk } from "../../reminders/reminder-offer";
 import { type StoryBeat } from "./story-beats";
 import { StageBurst } from "./story-burst";
 import { StageCertificate, useCertificateTitle } from "./story-certificate";
 import { StageChapter } from "./story-chapter";
 import { DoneScreen, STORY_BUDDY_CLASS } from "./story-done";
+import { useStoryHost } from "./story-host";
 import { MissionsBeat } from "./story-missions";
+import { NextLevelScreen } from "./story-next-level";
+import { SetDoneScreen } from "./story-set-done";
+import { WeekScreen } from "./story-week";
 
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
+
+const DuelShowdown = lazy(loadDuelShowdown);
 
 function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> }) {
   const t = useExtracted();
@@ -175,6 +185,19 @@ function ChapterScreen({
   );
 }
 
+function NextLevelBeat({ arrives, beat }: { arrives: boolean; beat: Beat<"nextLevel"> }) {
+  const host = useStoryHost();
+  const routes = useLearnRoutes();
+
+  return (
+    <NextLevelScreen
+      arrives={arrives}
+      courseHref={(course) => host?.courseHref?.(course) ?? routes.today}
+      offer={beat.offer}
+    />
+  );
+}
+
 export type StoryScreenFacts = {
   buddy: LearnBuddy | null;
   goalId: string | null;
@@ -185,16 +208,19 @@ export type StoryScreenFacts = {
 
 /** One beat's screen: its object, its title and its one label or row of readouts, for a `Stage`. */
 export function BeatScreen({
+  answer,
   arrives,
+  ask,
   beat,
   facts,
-  worn,
 }: {
+  /** What the learner chose on a screen with a choice, once made: the glasses worn, the reminder on. */
+  answer?: boolean;
   arrives: boolean;
+  /** The daily reminder the week's screen asks about; null when it doesn't. */
+  ask: ShownReminderAsk | null;
   beat: StoryBeat;
   facts: StoryScreenFacts;
-  /** A glasses screen's choice, once made. */
-  worn?: boolean;
 }) {
   switch (beat.kind) {
     case "done":
@@ -219,6 +245,7 @@ export function BeatScreen({
             outcome: beat.outcome,
             passMark: beat.passMark,
             rematch: beat.outcome === "lost" ? (facts.rematch ?? null) : null,
+            wins: beat.wins,
           }}
         />
       );
@@ -229,11 +256,24 @@ export function BeatScreen({
     case "missions":
       return <MissionsBeat arrives={arrives} beat={beat} buddy={facts.buddy} />;
     case "milestone":
-      return <MilestoneScreen arrives={arrives} beat={beat} buddy={facts.buddy} worn={worn} />;
+      return <MilestoneScreen arrives={arrives} beat={beat} buddy={facts.buddy} worn={answer} />;
     case "certificate":
       return <CertificateScreen arrives={arrives} facts={beat.certificate} />;
     case "chapter":
       return <ChapterScreen arrives={arrives} beat={beat} goalId={facts.goalId} />;
+    case "week":
+      return (
+        <WeekScreen
+          arrives={arrives}
+          ask={answer === undefined ? ask : null}
+          beat={beat}
+          reminded={answer}
+        />
+      );
+    case "setDone":
+      return <SetDoneScreen arrives={arrives} beat={beat} />;
+    case "nextLevel":
+      return <NextLevelBeat arrives={arrives} beat={beat} />;
     default:
       return beat satisfies never;
   }

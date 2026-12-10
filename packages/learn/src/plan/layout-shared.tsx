@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useOptimistic, useRef, useState } from "react";
+import { createContext, use, useOptimistic, useState } from "react";
 
 /**
  * What a request on the Plan started, held by the Plan screen above its layout switches: the
@@ -11,7 +11,6 @@ import { createContext, use, useOptimistic, useRef, useState } from "react";
 type Shared = {
   busy: readonly string[];
   addBusy: (key: string) => void;
-  marks: React.RefObject<Map<string, unknown>>;
   setValue: (key: string, value: unknown) => void;
   values: Readonly<Record<string, unknown>>;
 };
@@ -30,14 +29,11 @@ export function LayoutSharedProvider({ children }: { children: React.ReactNode }
   // settles, whichever copy started it.
   const [busy, addBusy] = useOptimistic<readonly string[], string>([], addKey);
   const [values, setValues] = useState<Readonly<Record<string, unknown>>>({});
-  const marks = useRef(new Map<string, unknown>());
 
   const setValue = (key: string, value: unknown) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  return (
-    <SharedContext value={{ addBusy, busy, marks, setValue, values }}>{children}</SharedContext>
-  );
+  return <SharedContext value={{ addBusy, busy, setValue, values }}>{children}</SharedContext>;
 }
 
 export function RequestScope({ children, name }: { children: React.ReactNode; name: string }) {
@@ -67,24 +63,6 @@ export function useSharedState<Value>(
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only this hook writes `key`, always with `Value`.
   const value = key in shared.values ? (shared.values[key] as Value) : initial;
   return [value, (next) => shared.setValue(key, next)];
-}
-
-type SharedMark<Value> = { read: () => Value; write: (value: Value) => void };
-
-/** A value every copy reads and writes outside render, such as which request is the latest. */
-export function useSharedMark<Value>(name: string, initial: Value): SharedMark<Value> {
-  const own = useRef(new Map<string, unknown>());
-  const scoped = useScopedKey(name);
-  const marks = scoped?.shared.marks ?? own;
-  const key = scoped?.key ?? name;
-
-  return {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only this hook writes `key`, always with `Value`.
-    read: () => (marks.current.has(key) ? (marks.current.get(key) as Value) : initial),
-    write: (value) => {
-      marks.current.set(key, value);
-    },
-  };
 }
 
 /**

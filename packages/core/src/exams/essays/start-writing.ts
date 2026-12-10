@@ -14,7 +14,6 @@ import {
   toLearnerExamGoal,
 } from "../../library/exams/words/learner-exam";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
-import { getStoredBlockWait } from "../../sessions/block-wait";
 import { startStudyBlock } from "../../sessions/start-study-block";
 import { getSession } from "../../users/get-session";
 import { listPracticeWritingTasks } from "./_utils/practice-writing-tasks";
@@ -166,19 +165,7 @@ export async function startWriting({
         return { status: "notFound" as const };
       }
 
-      const earlier =
-        writing.unit === "drill"
-          ? await tx.studySessionBlock.findUnique({
-              where: {
-                sessionPosition: { position: block.position - 1, sessionId: block.sessionId },
-              },
-            })
-          : null;
-
-      if (
-        (block.status === "skipped" && writing.admissionId) ||
-        getStoredBlockWait({ block, blocks: earlier ? [earlier] : [] })
-      ) {
+      if (block.status === "pending" || (block.status === "skipped" && writing.admissionId)) {
         return { status: "blockNotActive" as const, unit: writing.unit };
       }
 

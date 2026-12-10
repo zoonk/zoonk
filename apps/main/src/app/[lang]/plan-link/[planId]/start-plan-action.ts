@@ -3,7 +3,7 @@
 import { type CourseStartFailure } from "@/components/public/use-course-start";
 import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
 import { logRefusedInput } from "@/lib/refused-input";
-import { planLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { isUuid } from "@zoonk/utils/uuid";
 
 export type StartPlanState = { failure: CourseStartFailure } | { started: true } | null;
@@ -13,8 +13,7 @@ export async function startPlanAction(
   _state: StartPlanState,
   formData: FormData,
 ): Promise<StartPlanState> {
-  const input = planLinkStartInputSchema.safeParse({
-    dailyMinutes: Number(formData.get("dailyMinutes")),
+  const input = pathLinkStartInputSchema.safeParse({
     timeZone: formData.get("timeZone") || undefined,
   });
 

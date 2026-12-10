@@ -8,9 +8,6 @@ import { TaskMeta } from "./task-meta";
 /** Under a moment's title, so the title leads. */
 const LINE_SIZE = "text-2xl";
 
-/** Where the number is the moment itself: the day's bonus, the day's total. */
-const HERO_SIZE = "text-[2.5rem]";
-
 function ReadoutNumber({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -31,22 +28,14 @@ function readoutWords(chunks: React.ReactNode) {
   );
 }
 
-export function BrainPowerReadout({
-  delayMs,
-  hero = false,
-  points,
-}: {
-  delayMs?: number;
-  hero?: boolean;
-  points: number;
-}) {
+function BrainPowerReadout({ points }: { points: number }) {
   const t = useExtracted();
   const format = useFormatter();
 
   return t.rich("<number>+{points}</number> <words>Brain Power</words>", {
     number: () => (
-      <ReadoutNumber className={cn("text-brain-text", hero ? HERO_SIZE : LINE_SIZE)}>
-        <CountUp delayMs={delayMs} format={(value) => `+${format.number(value)}`} value={points} />
+      <ReadoutNumber className={cn("text-brain-text", LINE_SIZE)}>
+        <CountUp format={(value) => `+${format.number(value)}`} value={points} />
       </ReadoutNumber>
     ),
     points: format.number(points),

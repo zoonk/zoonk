@@ -5,7 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { sessionGoalFixture } from "../../sessions/_test-utils/session-goal";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
-import { loadSessionProduce } from "./_utils/load-produce";
+import { loadProduce } from "./_utils/load-produce";
 import { findWritingPrompts } from "./writing-supply";
 
 // Substitute the model boundary, while the item write and prompt picker use the test database.
@@ -65,19 +65,14 @@ describe("writing with an empty prompt bank", () => {
       userId: user.id,
     });
 
-    await expect(
-      loadSessionProduce({
-        goal,
-        planSettings: null,
-        today: new Date("2026-11-20"),
-        userId: user.id,
-      }),
-    ).resolves.toMatchObject({
-      minutes: 8,
-      pacing: "practice",
-      taskKey: "class-short-answer",
-      title: "Explain your conclusion",
-    });
+    await expect(loadProduce({ goal, planSettings: null, userId: user.id })).resolves.toMatchObject(
+      {
+        minutes: 8,
+        pacing: "practice",
+        taskKey: "class-short-answer",
+        title: "Explain your conclusion",
+      },
+    );
   });
 
   it.each([true, false])(
@@ -87,7 +82,7 @@ describe("writing with an empty prompt bank", () => {
       const initial = blueprintFirst ? await examBlueprintFixture({ structure }) : null;
 
       const { goal } = await sessionGoalFixture({
-        goal: { dailyMinutes: 15, examBlueprintId: initial?.id ?? null, kind: "exam" },
+        goal: { examBlueprintId: initial?.id ?? null, kind: "exam" },
         userId: user.id,
       });
 
@@ -107,12 +102,7 @@ describe("writing with an empty prompt bank", () => {
       ).resolves.toStrictEqual({ requests: [request], status: "missing" });
 
       await expect(
-        loadSessionProduce({
-          goal: linked,
-          planSettings: null,
-          today: new Date("2026-11-20"),
-          userId: user.id,
-        }),
+        loadProduce({ goal: linked, planSettings: null, userId: user.id }),
       ).resolves.toMatchObject({ minutes: 70, taskKey: "short", unit: "answer" });
 
       const writer = vi.mocked(writeWritingPrompt);

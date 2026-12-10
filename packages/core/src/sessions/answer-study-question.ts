@@ -26,7 +26,6 @@ import { type StudySessionRow, findOwnedStudyBlock } from "./_utils/study-sessio
 import { getBlockItemIds, readBlockPayload } from "./block-payload";
 import { getHyperdriveLevel, scoreAnswers } from "./brain-power";
 import { type StudyAnswerInput, type StudyAnswerResult } from "./contract";
-import { shouldSuggestPause } from "./pause-suggestion";
 
 async function isSkippedRecheck({
   item,
@@ -203,9 +202,9 @@ export async function answerStudyQuestion({
   }
 
   if (previous && block.kind !== "checkpoint") {
-    return settleSavedSessionRecheck({ attempt: previous, session, timeZone: input.timeZone }).then(
-      () => ({ status: "alreadyAnswered" as const }),
-    );
+    return settleSavedSessionRecheck({ attempt: previous, session }).then(() => ({
+      status: "alreadyAnswered" as const,
+    }));
   }
 
   const storedAnswer = getStoredCheckpointAnswer({ block, previous });
@@ -298,7 +297,6 @@ export async function answerStudyQuestion({
       hyperdrive: { level: getHyperdriveLevel(streak), streak },
       isCorrect: recorded.attempt.isCorrect,
       mistakeFixed: drill !== undefined && recorded.fixedMistakeIds.includes(drill.mistakeId),
-      pauseSuggested: shouldSuggestPause(answers.map((answer) => answer.isCorrect)),
       reinforcementLessons,
       savedToNotebook: recorded.mistake !== null,
       transcript,

@@ -86,11 +86,11 @@ import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.ChapterLesson
 import com.zoonk.api.models.FeedbackSubmissionContext
-import com.zoonk.api.models.GoalChapter
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MapSkill
+import com.zoonk.api.models.PathChapterLesson
+import com.zoonk.api.models.PathGoalChapter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -246,7 +246,7 @@ internal class ChapterViewModel(
 
 @Composable
 internal fun ChapterPage(
-    chapter: GoalChapter,
+    chapter: PathGoalChapter,
     practice: PracticeState,
     actions: ChapterActions,
     menu: (@Composable () -> Unit)? = null,
@@ -255,7 +255,7 @@ internal fun ChapterPage(
 ) {
     val shownMap = mindMap?.takeIf { it.shown }
     val lessons = remember(chapter.lessons) { chapter.lessons.map { it.listed() } }
-    val next = chapter.lessons.firstOrNull { it.state == ChapterLesson.State.NEXT }
+    val next = chapter.lessons.firstOrNull { it.state == PathChapterLesson.State.NEXT }
     val finished = lessons.everyLessonDone()
     val nextChapter = chapter.nextChapterId
 
@@ -304,27 +304,26 @@ internal fun ChapterPage(
     }
 }
 
-private fun ChapterLesson.listed() =
+private fun PathChapterLesson.listed() =
     ListedLesson(
         id = lessonId,
         title = title,
         minutes = minutes.toInt(),
-        done = state == ChapterLesson.State.DONE,
-        next = state == ChapterLesson.State.NEXT,
+        done = state == PathChapterLesson.State.DONE,
+        next = state == PathChapterLesson.State.NEXT,
         plan = plan.listed(),
         goalConnection = goalConnection,
     )
 
-private fun ChapterLesson.Plan.listed() =
+private fun PathChapterLesson.Plan.listed() =
     when (this) {
-        ChapterLesson.Plan.SET_ASIDE -> LessonPlan.SetAside
-        ChapterLesson.Plan.NOT_PLANNED -> LessonPlan.NotPlanned
+        PathChapterLesson.Plan.NOT_PLANNED -> LessonPlan.NotPlanned
         else -> LessonPlan.Planned
     }
 
 @Composable
 private fun ChapterHero(
-    chapter: GoalChapter,
+    chapter: PathGoalChapter,
     lessons: List<ListedLesson>,
 ) {
     val number = formatNumber(chapter.chapter.position.toDouble(), currentLocale())
@@ -341,7 +340,7 @@ private fun ChapterHero(
 
 @Composable
 private fun ChapterPractice(
-    chapter: GoalChapter,
+    chapter: PathGoalChapter,
     practice: PracticeState,
     actions: ChapterActions,
     finished: Boolean,
@@ -409,7 +408,7 @@ private fun practiceMessage(outcome: PracticeOutcome?): String? =
  */
 @Composable
 private fun ChapterReference(
-    chapter: GoalChapter,
+    chapter: PathGoalChapter,
     mindMap: ChapterMapSlot?,
     modifier: Modifier = Modifier,
     mapFirst: Boolean = false,
@@ -439,7 +438,7 @@ private fun ChapterReference(
 
 @Composable
 private fun ChapterSummary(
-    chapter: GoalChapter,
+    chapter: PathGoalChapter,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
 ) {

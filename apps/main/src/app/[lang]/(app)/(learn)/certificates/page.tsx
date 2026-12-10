@@ -2,7 +2,7 @@ import { AuthGatePage } from "@/components/auth-gate";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { MEASURED_CLASS, PAGE_COLUMN_CLASS, pageMeasureClass } from "@zoonk/learn/_components/page";
 import {
   type CertificateUpNext,
@@ -32,17 +32,8 @@ function toUpNext(goals: GoalView[]): CertificateUpNext[] {
     .filter((goal) => goal.status === "active" && CERTIFIED_GOAL_KINDS.has(goal.kind))
     .filter((goal) => goal.kind === "language" || goal.plan?.lessonsTotal)
     .map(
-      ({
-        displayName,
-        id,
-        kind,
-        languageFlag,
-        plan,
-        targetDate,
-        targetLanguage,
-        targetRegion,
-      }) => ({
-        endDate: targetDate ?? plan?.endDate ?? null,
+      ({ displayName, id, kind, languageFlag, examDate, plan, targetLanguage, targetRegion }) => ({
+        endDate: examDate,
         goal: { displayName, languageFlag, targetLanguage, targetRegion },
         id,
         progress:
@@ -54,7 +45,7 @@ function toUpNext(goals: GoalView[]): CertificateUpNext[] {
 async function CertificatesContent() {
   const [result, goals] = await Promise.all([
     listCurrentUserCertificates(),
-    listCurrentUserGoals(),
+    listCurrentUserGoalPaths(),
   ]);
 
   if (result.status !== "ready") {

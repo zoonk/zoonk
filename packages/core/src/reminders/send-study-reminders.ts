@@ -5,7 +5,7 @@ import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { findGoalsWithWork, getStudyReminderHold } from "./_utils/reminder-goals";
+import { findGoalsWithNext, getStudyReminderHold } from "./_utils/reminder-goals";
 import { getReminderPhone } from "./_utils/reminder-phone";
 import { isReminderQuiet } from "./_utils/reminder-quiet";
 import { getReminderWindow } from "./_utils/reminder-window";
@@ -115,14 +115,14 @@ export async function listDueStudyReminders(now: Date): Promise<string[]> {
 
 async function decideClaim({
   enabledAt,
+  localDate,
   now,
-  reminderTime,
   timeZone,
   userId,
 }: {
   enabledAt: Date | null;
+  localDate: Date;
   now: Date;
-  reminderTime: Date;
   timeZone: string;
   userId: string;
 }): Promise<"claimed" | "deferred" | "skipped"> {
@@ -132,13 +132,13 @@ async function decideClaim({
     return "skipped";
   }
 
-  const hold = await getStudyReminderHold({ now, reminderTime, userId });
+  const hold = await getStudyReminderHold({ localDate, now, userId });
 
   if (hold) {
     return hold;
   }
 
-  const goals = await findGoalsWithWork({ now, userId });
+  const goals = await findGoalsWithNext({ now, userId });
   return goals.length > 0 ? "claimed" : "skipped";
 }
 
@@ -176,8 +176,8 @@ export async function claimStudyReminder({
 
   const outcome = await decideClaim({
     enabledAt: reminder.enabledAt,
+    localDate: window.localDate,
     now,
-    reminderTime: window.startsAt,
     timeZone,
     userId,
   });
@@ -245,8 +245,8 @@ async function findDestination({
 }
 
 /**
- * Each channel checks again before sending, retries included: still on, same destination, work
- * left, not studying right now. Past the claimed window's end, which is never later than that
+ * Each channel checks again before sending, retries included: still on, same destination, something
+ * to go on with, no study that day. Past the claimed window's end, which is never later than that
  * day's midnight, it sends nothing.
  */
 export async function readStudyReminderDelivery({
@@ -266,8 +266,8 @@ export async function readStudyReminderDelivery({
 
   const [found, goals, hold] = await Promise.all([
     findDestination({ channel, now, userId }),
-    findGoalsWithWork({ now, userId }),
-    getStudyReminderHold({ now, reminderTime: now, userId }),
+    findGoalsWithNext({ now, userId }),
+    getStudyReminderHold({ localDate: claim.localDate, now, userId }),
   ]);
 
   const [first, ...rest] = goals;

@@ -197,11 +197,7 @@ describe(disputeSpokenTake, () => {
     const user = await userFixture();
     const { mistake, step } = await spokenMistake(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",
@@ -335,11 +331,7 @@ describe(disputeSpokenTake, () => {
     const [first, second] = [await spokenMistake(user.id), await spokenMistake(user.id)];
     mockSession(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",
@@ -388,11 +380,7 @@ describe(disputeSpokenTake, () => {
     const [first, second] = [await spokenMistake(user.id), await spokenMistake(user.id)];
     mockSession(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",

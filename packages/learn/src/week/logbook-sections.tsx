@@ -1,11 +1,22 @@
 "use client";
 
+import { getTrophy } from "@zoonk/core/milestones/milestone-rules";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { ArrowUpIcon, SearchCheckIcon, TrendingUpIcon } from "lucide-react";
+import { ArrowUpIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { GoalRing } from "../_components/goal-ring";
 import { KindMark, type LearnKind } from "../_components/kind-tile";
+import {
+  CURRENT_ROW_CLASS,
+  ListRow,
+  ListRowChevronSpace,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+} from "../_components/list-group";
 import { PageSectionTitle } from "../_components/page";
 import { StepDetail, StepHeader, StepRow, StepRows, StepTitle } from "../_components/step-card";
 import {
@@ -15,16 +26,14 @@ import {
   WeekDayLetterSkeleton,
   WeekDayRing,
 } from "../_components/week-row";
-import { useMomentDays } from "../_utils/iso-date";
 import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
-import { getRowClass } from "../today/today-block-row";
-import { ROW_MARK_CLASS } from "../today/today-row-mark";
+import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
+import { LearnLink } from "../learn-link";
 import { useLogbook } from "./logbook-context";
 
 export function WeekRings() {
   const t = useExtracted();
-  const { today } = useMomentDays();
   const { recap } = useLogbook();
   const studied = recap.days.filter((day) => day.studied).length;
 
@@ -40,7 +49,7 @@ export function WeekRings() {
     >
       {recap.days.map((day) => (
         <span className={WEEK_DAY_CLASS} key={day.date.toISOString()}>
-          <WeekDayRing day={day} localDate={new Date(`${today}T00:00:00Z`)} />
+          <WeekDayRing isToday={day.isToday} studied={day.studied} />
           <WeekDayLetter date={day.date} isToday={day.isToday} />
         </span>
       ))}
@@ -151,7 +160,15 @@ export function WeekReadouts() {
   );
 }
 
-function CountRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
+/** Rows beside one that opens a page keep its chevron's room, so their values end with its. */
+type RowEnd = { chevronSpace: boolean };
+
+function CountRow({
+  chevronSpace,
+  icon,
+  label,
+  value,
+}: RowEnd & { icon: React.ReactNode; label: string; value: number }) {
   const format = useFormatter();
 
   if (value === 0) {
@@ -163,24 +180,51 @@ function CountRow({ icon, label, value }: { icon: React.ReactNode; label: string
       {icon}
       <span className="min-w-0 flex-1 font-medium">{label}</span>
       <span className="shrink-0 font-mono font-medium tabular-nums">{format.number(value)}</span>
+      {chevronSpace && <ListRowChevronSpace />}
     </StepRow>
   );
 }
 
 function NameRow({
+  chevronSpace,
   children,
   icon,
   label,
-}: {
-  children: React.ReactNode;
-  icon: React.ReactNode;
-  label: string;
-}) {
+}: RowEnd & { children: React.ReactNode; icon: React.ReactNode; label: string }) {
   return (
     <StepRow>
       {icon}
       <span className="shrink-0 font-medium">{label}</span>
       <span className="text-muted-foreground min-w-0 flex-1 text-end">{children}</span>
+      {chevronSpace && <ListRowChevronSpace />}
+    </StepRow>
+  );
+}
+
+/** The week's challenge wins beside the trophy's medal as it stood at the week's end, opening the collection. */
+function ChallengeWinsRow({ count }: { count: number }) {
+  const format = useFormatter();
+  const label = useChallengeWinsLabel();
+  const { hrefs, recap } = useLogbook();
+  const trophy = getTrophy(recap.challengeWins);
+
+  if (count === 0 || !trophy) {
+    return null;
+  }
+
+  return (
+    <StepRow className="py-0">
+      <LearnLink
+        className="group/busy focus-visible:ring-ring/50 hover:text-foreground flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md py-2.75 outline-none focus-visible:ring-[3px]"
+        data-slot="logbook-challenge-wins"
+        href={hrefs.collection}
+      >
+        {/* Wider than the other rows' 16px marks so its rim shows the tier; it keeps their slot, so labels share one edge. */}
+        <ChallengeMedal className="-mx-0.5 size-5 shrink-0" tier={trophy.tier} />
+        <span className="min-w-0 flex-1 font-medium">{label}</span>
+        <span className="shrink-0 font-mono font-medium tabular-nums">{format.number(count)}</span>
+        <RowChevron />
+      </LearnLink>
     </StepRow>
   );
 }
@@ -200,26 +244,38 @@ export function WeekRows() {
   const formatShare = useFormatShare();
   const { recap } = useLogbook();
   const { fixes, newIdeas, reviews } = recap.buddyAte;
-  const badges = recap.badges.length;
+  const wins = recap.badges.length;
+  const chevronSpace = wins > 0;
   const { turnaround } = recap;
 
   return (
     <StepRows>
-      <CountRow icon={<KindRowMark kind="lesson" />} label={t("New topics")} value={newIdeas} />
-      <CountRow icon={<KindRowMark kind="review" />} label={t("Reviews done")} value={reviews} />
-      <CountRow icon={<KindRowMark kind="mistakes" />} label={t("Mistakes fixed")} value={fixes} />
       <CountRow
-        icon={<SearchCheckIcon aria-hidden="true" />}
-        label={t({
-          description: "A badge for catching the Trickster's traps.",
-          message: "{count, plural, one {Trap hunter badge} other {Trap hunter badges}}",
-          values: { count: badges },
-        })}
-        value={badges}
+        chevronSpace={chevronSpace}
+        icon={<KindRowMark kind="lesson" />}
+        label={t("New topics")}
+        value={newIdeas}
       />
+      <CountRow
+        chevronSpace={chevronSpace}
+        icon={<KindRowMark kind="review" />}
+        label={t("Reviews done")}
+        value={reviews}
+      />
+      <CountRow
+        chevronSpace={chevronSpace}
+        icon={<KindRowMark kind="mistakes" />}
+        label={t("Mistakes fixed")}
+        value={fixes}
+      />
+      <ChallengeWinsRow count={wins} />
 
       {turnaround && (
-        <NameRow icon={<TrendingUpIcon aria-hidden="true" />} label={t("Most improved")}>
+        <NameRow
+          chevronSpace={chevronSpace}
+          icon={<TrendingUpIcon aria-hidden="true" />}
+          label={t("Most improved")}
+        >
           {t({
             description:
               'A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".',
@@ -248,14 +304,16 @@ export function WeekUpNext() {
   return (
     <section aria-labelledby="week-up-next" className="flex w-full flex-col gap-2">
       <PageSectionTitle id="week-up-next">{t("Up next")}</PageSectionTitle>
-      <p className={getRowClass({ isNext: true })}>
-        <span className={ROW_MARK_CLASS}>
+      <ListRow className={CURRENT_ROW_CLASS}>
+        <ListRowLeading>
           <KindMark kind="lesson" />
-        </span>
-        <span className="min-w-0 flex-1 text-base font-semibold text-balance">
-          {nextFocus.title}
-        </span>
-      </p>
+        </ListRowLeading>
+        <ListRowContent>
+          <ListRowTitle className="text-base font-semibold text-balance">
+            {nextFocus.title}
+          </ListRowTitle>
+        </ListRowContent>
+      </ListRow>
     </section>
   );
 }

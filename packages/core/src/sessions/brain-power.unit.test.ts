@@ -3,7 +3,6 @@ import {
   type BlockOutcome,
   EMPTY_OUTCOME,
   type ScoredAnswer,
-  capExtraPractice,
   estimateBrainPower,
   getAnswersEnergyDelta,
   getOutcomeBonus,
@@ -106,14 +105,6 @@ describe(getOutcomeBonus, () => {
     expect(
       getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint: { kind: "weekly", passed: false } }),
     ).toBe(300);
-  });
-});
-
-describe(capExtraPractice, () => {
-  it("stops extra practice from earning past the daily cap", () => {
-    expect(capExtraPractice({ earned: 30, earnedToday: 0 })).toBe(30);
-    expect(capExtraPractice({ earned: 30, earnedToday: 25 })).toBe(15);
-    expect(capExtraPractice({ earned: 30, earnedToday: 60 })).toBe(0);
   });
 });
 

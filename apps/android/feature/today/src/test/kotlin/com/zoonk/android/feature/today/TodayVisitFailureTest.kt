@@ -3,17 +3,12 @@ package com.zoonk.android.feature.today
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.focustest.FocusTestStore
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.StudySessionStore
-import com.zoonk.android.feature.session.day
 import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.feature.session.todayRead
+import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
@@ -43,9 +38,8 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayVisitFailureTest {
     private val dispatcher = StandardTestDispatcher()
-    private val todayApi = FakeTodayApi(listOf(decodeFixture<Today>("today")))
-    private val study = FakeStudyApi()
-    private val read = TodayRead.Day(decodeFixture<Today>("today"), day())
+    private val todayApi = FakeTodayApi(listOf(todayResponse("mid-set")))
+    private val read = todayRead("mid-set")
     private val failure = ApiException(ApiError.Network)
     private val held = CompletableDeferred<Unit>()
     private var focusTestFails = false
@@ -66,16 +60,8 @@ class TodayVisitFailureTest {
                     error("Not used")
                 },
                 cache = cache,
-                sessions = StudySessionStore(FakeStudyApi(), cache) { "UTC" },
-                summary = cache.resource(Audience.SignedIn, emptySet()) { null },
-                timeZone = { "UTC" },
             )
-        return TodayViewModel(
-            StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
-            TodayStore(todayApi, cache, backgroundScope, timeZone = { "UTC" }),
-            PlanStore(FakePlanApi(), cache),
-            focusTests,
-        )
+        return todayViewModel(cache, TodayStore(todayApi, cache, backgroundScope, { "UTC" }), focusTests = focusTests)
     }
 
     /** [ask] once with its write held; the learner leaves before it fails ([leaveFirst]) or after it shows, then comes back. */
@@ -106,12 +92,6 @@ class TodayVisitFailureTest {
         visit(leaveFirst, { resume(GOAL) }) { resumeFailure }
     }
 
-    private fun catchUp(leaveFirst: Boolean) {
-        study.catchUpGate = held
-        study.catchUpFailure = failure
-        visit(leaveFirst, { catchUp(read) }) { catchUpFailed.takeIf { it } }
-    }
-
     private fun focusTest(leaveFirst: Boolean) {
         focusTestFails = true
         visit(leaveFirst, { dismissFocusTest(read, TodayFocusTest(minutes = 10)) }) { focusTestFailedOn }
@@ -121,7 +101,7 @@ class TodayVisitFailureTest {
         todayApi.insightGate = held
         todayApi.insightFailure = failure
         val insight = decodeFixture<MemoryInsight>("memory-insight", "id" to INSIGHT.toString(), "status" to "pending")
-        visit(leaveFirst, { answerInsight(insight, accepted = false) }) { insightAnswers[INSIGHT] }
+        visit(leaveFirst, { noteInsight(insight) }) { insightAnswers[INSIGHT] }
     }
 
     @Test
@@ -129,12 +109,6 @@ class TodayVisitFailureTest {
 
     @Test
     fun aResumeFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = resume(leaveFirst = false)
-
-    @Test
-    fun aCatchUpThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = catchUp(leaveFirst = true)
-
-    @Test
-    fun aCatchUpFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = catchUp(leaveFirst = false)
 
     @Test
     fun aFocusTestNotNowThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = focusTest(leaveFirst = true)

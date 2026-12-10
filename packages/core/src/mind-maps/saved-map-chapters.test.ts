@@ -208,8 +208,8 @@ describe("mind maps read from the saved plan", () => {
     expect(
       mindMaps.chapters.map(({ position, subject, title }) => [subject?.name, position, title]),
     ).toStrictEqual([
-      ["Língua Portuguesa", 1, "Grafia"],
-      ["Língua Portuguesa", 2, "Coesão"],
+      ["Língua Portuguesa", 1, "Coesão"],
+      ["Língua Portuguesa", 2, "Grafia"],
       ["Direito Constitucional", 1, "A Constituição"],
     ]);
   });

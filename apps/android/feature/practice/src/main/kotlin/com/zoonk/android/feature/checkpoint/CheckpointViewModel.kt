@@ -6,8 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.recode
-import com.zoonk.android.feature.player.SessionMover
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.TranscriptLine
 import com.zoonk.api.models.Checkpoint
@@ -30,8 +28,6 @@ data class Duel(
 class CheckpointViewModel(
     private val blockId: UUID,
     private val store: CheckpointStore,
-    private val sessionId: UUID? = null,
-    steps: SessionSteps? = null,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
     private val mutableDuel = MutableStateFlow<Duel?>(null)
@@ -40,8 +36,6 @@ class CheckpointViewModel(
     private val closing = MutableStateFlow(false)
     val closed: StateFlow<Boolean> = closing.asStateFlow()
     private var closeWhenFinished = false
-
-    internal val sessionMover = if (sessionId != null && steps != null) SessionMover(steps, viewModelScope) else null
 
     val checkpoint get() = store.checkpoints[blockId]
 
@@ -117,12 +111,6 @@ class CheckpointViewModel(
                 }
                 if (closeWhenFinished) closing.value = true
             }
-    }
-
-    /** The result's way on: opened from the session, its next step there (main's `/session`); otherwise back. */
-    fun continueOn() {
-        val mover = sessionMover
-        if (mover == null || finishing?.isActive == true) close() else sessionId?.let(mover::continueSession)
     }
 
     /** Leaving while the duel finishes waits for it: leaving the screen would cancel the save. */

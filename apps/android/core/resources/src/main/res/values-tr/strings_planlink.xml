@@ -4,14 +4,11 @@
   "planlink_eyebrow": "093fdeb8a8273af7afec50be8572d3de4c938511ee8ede644b9516e258a1cbf8",
   "planlink_failed": "feef02dd19e46f37d73e9529bfc106b56a29432e75432f6b0edb3227fcd7e343",
   "planlink_goals_held": "33bc9ad5132579e413a3f435534f9c5ffd5d5e89d2fb8717db1aa9a73b998c34",
-  "planlink_hours_of_study": "47db7324f17006c5502ede8b6706b2aec9e5b860e252bde46a936aa0c526b3ed",
   "planlink_make_it_yours": "8264740d8b2c8ecf36eef53918cde7ca75033c7e7b5b677fa81a8fd9ebf22012",
   "planlink_make_room": "e905e4d82f5d665efdb74a8d91886485113006dc4a7293cf53984262106b4790",
-  "planlink_minutes_label": "4990b6737308d645568c475419c289306e7bd626cb1ae3470ee3bd86148ba279",
-  "planlink_minutes_of_study": "7c8efe81f761aa397bdcd816260487ea9b0423132f41c82c134c73d5d8e855ed",
   "planlink_phases": "bdbafcbec535856dd8ecbad08777ae62037381da7b4b3e8fbca12f044fcdd943",
   "planlink_refused": "00a8f93b3dd7673c98b1c974613467b8dc18a0fb85b18c5c74b8355a7ad0d451",
-  "planlink_signed_out": "bebfc72a9b98a36aeef6c3377b049a6171464f8325d03690a312ac14c41785e9",
+  "planlink_signed_out": "b60f489cfcfdcc4e5e4483dcf63a255b8963c5430cf197b792a49e304c16a907",
   "planlink_start": "ffc16e7da44b748c3ddae7f2f52b0459ffcd9bed46ef40874c657a149fb42c18",
   "planlink_study_plan": "04f72ae9fb14d41547c3a39fde935ea06245a7ad668b41a049927cd03ccf177a",
   "planlink_this_plan": "9566a9d985d5978728fbb2f2b20373105f1d65221590c4198cf80bc45138ce80",
@@ -23,18 +20,13 @@
     <string name="planlink_eyebrow">Paylaşılan plan</string>
     <!-- A shared plan without a subject. -->
     <string name="planlink_study_plan">Çalışma planı</string>
-    <string name="planlink_minutes_label">Günde ne kadar zaman?</string>
     <!-- Starts the learner's own plan from a shared one. -->
     <string name="planlink_start">Kendi planına başla</string>
     <string name="planlink_make_it_yours">Aynı hedef için kendi planın olur. Plan, zaten bildiklerinden başlar.</string>
     <!-- Under a shared plan, for a reader who isn't signed in. -->
-    <string name="planlink_signed_out">Aynı hedef için, her gün ayırabildiğin süreye göre sana özel bir çalışma planı hazırlıyoruz. Ücretsiz başla, hesap açman gerekmez.</string>
+    <string name="planlink_signed_out">Aynı hedef için zaten bildiklerinden yola çıkan, sana özel bir çalışma planı hazırlarız. Ücretsiz başla, hesap gerekmez.</string>
     <string name="planlink_refused">Şu anda başka bir hedefe başlayamazsın. Önce bir hedefini bitir ya da duraklat.</string>
     <string name="planlink_failed">Olmadı. Birazdan tekrar dene.</string>
-    <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
-    <string name="planlink_minutes_of_study">Çalışma: %1$s dk.</string>
-    <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->
-    <string name="planlink_hours_of_study">Çalışma: %1$s sa.</string>
     <plurals name="planlink_phases">
         <item quantity="one">%d aşama</item>
         <item quantity="other">%d aşama</item>

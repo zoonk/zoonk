@@ -242,6 +242,12 @@ describe("mind maps study page", () => {
     expect(saves).toStrictEqual(asks.map(() => ({ saved: true, status: "ready" })));
     await expect(prisma.savedMindMap.count({ where: { goalId: goal.id } })).resolves.toBe(3);
 
+    await expect(
+      prisma.milestone.count({
+        where: { key: "hexagon", kind: "glasses", shownAt: null, userId: goal.userId },
+      }),
+    ).resolves.toBe(1);
+
     const list = await readyList(goal.id);
 
     expect(list.chapters[0]).toMatchObject({ chapterId: first, saved: true });

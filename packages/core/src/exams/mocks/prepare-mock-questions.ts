@@ -1,7 +1,6 @@
 import { captureMessage } from "@sentry/nextjs";
 import { getActiveSubscriptionFilter } from "@zoonk/auth/active-subscription";
-import { DbNull, type Goal, type Plan, type PlanItem, prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DbNull, type Goal, prisma } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
@@ -12,7 +11,7 @@ import {
 } from "../../learner/placement/placement-quick-format";
 import "server-only";
 import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { toListeningExam } from "../listening/listening-exam";
 import { type PartsToPrepare } from "../listening/prepare-listening-part";
 import { listAheadOptions } from "./_utils/ahead-options";
@@ -28,13 +27,7 @@ import {
   storedMockRequest,
 } from "./_utils/mock-supply-request";
 import { loadMockWriteSkills, planMockWrites } from "./_utils/mock-writes";
-import { loadMockBank, planFromMockBank, planScheduledFromBank } from "./_utils/plan-from-bank";
-import {
-  SCHEDULED_SUPPLY_PLAN_SELECT,
-  listScheduledSupplyOptions,
-} from "./_utils/scheduled-supply-options";
-import { planWrittenTestSupply } from "./_utils/written-test-supply";
-import { getPlannedItemIds } from "./mock-plan";
+import { loadMockBank, planFromMockBank } from "./_utils/plan-from-bank";
 import { type MockFormatShortfall } from "./mock-shortfall";
 import { listMissingMockWriting } from "./written-test-plan";
 
@@ -139,54 +132,13 @@ export async function checkMockSupply(goalId: string, { priority }: { priority?:
     : result.papers.length === 0;
 }
 
-type SupplyGoal = Goal & {
-  plan: (Pick<Plan, "graph" | "settings"> & { items: Pick<PlanItem, "scheduledFor">[] }) | null;
-};
-
-async function planScheduledSupply({
-  goal,
-  setup,
-}: {
-  goal: SupplyGoal;
-  setup: Awaited<ReturnType<typeof loadAnytimeMockSetup>>;
-}) {
-  const upcoming = await listScheduledSupplyOptions({ goal, plan: goal.plan });
-  const exclude = new Set<string>();
-  const papers = [];
-
-  for (const paper of upcoming) {
-    // oxlint-disable-next-line no-await-in-loop -- Each sitting skips the questions the sittings before it reserved.
-    const planned = await planScheduledFromBank({
-      ...paper,
-      exclude,
-      goal,
-      paperPlan: goal.plan,
-      setup,
-    });
-
-    papers.push({
-      key: paper.scheduledFor.toISOString(),
-      planned,
-      urgent: paper.scheduledFor.getTime() <= Date.now() + 3 * MS_PER_DAY,
-    });
-
-    for (const id of getPlannedItemIds(planned.plan)) {
-      exclude.add(id);
-    }
-  }
-
-  return { exclude, papers };
-}
-
 async function planAnytimeSupply({
-  exclude,
   goal,
   only,
   priority,
   reuse,
   setup,
 }: {
-  exclude: ReadonlySet<string>;
   goal: Goal;
   only?: string;
   priority?: string;
@@ -211,7 +163,7 @@ async function planAnytimeSupply({
     return [];
   }
 
-  const bank = await loadMockBank({ exclude, goal, reuse, setup, userId: goal.userId });
+  const bank = await loadMockBank({ goal, reuse, setup, userId: goal.userId });
 
   return options.map((option) => {
     const draft = planFromMockBank({ bank, option });
@@ -241,7 +193,7 @@ export async function listMockPrepWrites({
   only?: string;
 }): Promise<{ papers: MockQuestionWrites[]; urgentShort: boolean }> {
   const goal = await prisma.goal.findUnique({
-    include: { plan: { select: SCHEDULED_SUPPLY_PLAN_SELECT } },
+    include: { plan: { select: { graph: true } } },
     where: { id: goalId },
   });
 
@@ -258,18 +210,9 @@ export async function listMockPrepWrites({
     canReuseMockItems(prisma, goal.userId),
   ]);
 
-  const scheduled = await planScheduledSupply({ goal, setup });
+  const anytime = await planAnytimeSupply({ goal, only, priority, reuse, setup });
 
-  const anytime = await planAnytimeSupply({
-    exclude: scheduled.exclude,
-    goal,
-    only,
-    priority,
-    reuse,
-    setup,
-  });
-
-  const missing = [...scheduled.papers, ...anytime].filter(
+  const missing = anytime.filter(
     ({ key, planned }) => (!only || key === only) && !planned.complete,
   );
 
@@ -321,23 +264,7 @@ export async function listMockPrepWrites({
     };
   });
 
-  const writtenTests = planWrittenTestSupply({ goal, setup }).filter(
-    ({ key }) => !only || key === only,
-  );
-
-  return {
-    papers: [
-      ...papers,
-      ...writtenTests.map(({ key, writing }) => ({
-        key,
-        later: priority !== key,
-        quickFormat,
-        writes: [],
-        writing: toWritingSupply(writing, priority !== key),
-      })),
-    ],
-    urgentShort: [...missing, ...writtenTests].some(({ urgent }) => urgent),
-  };
+  return { papers, urgentShort: missing.some(({ urgent }) => urgent) };
 }
 
 export { pickMockSetTargets } from "./mock-set-targets";

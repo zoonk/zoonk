@@ -3,9 +3,9 @@ import { type LearnKind } from "@zoonk/learn/_components/kind-tile";
 import {
   AwardIcon,
   BellIcon,
-  CalendarDaysIcon,
   ChevronsRightIcon,
   type LucideIcon,
+  MapIcon,
   MessageCircleQuestionIcon,
   PaperclipIcon,
 } from "lucide-react";
@@ -29,7 +29,7 @@ export const FEATURE_MARKS: Readonly<
   "short-lessons": "lesson",
   "skip-what-you-know": { icon: ChevronsRightIcon, tone: "progress" },
   "spaced-review": "review",
-  "study-plan": { icon: CalendarDaysIcon, tone: "progress" },
+  "study-plan": { icon: MapIcon, tone: "progress" },
   "study-reminders": { icon: BellIcon, tone: "neutral" },
   "writing-feedback": "essay",
   "your-own-material": { icon: PaperclipIcon, tone: "neutral" },

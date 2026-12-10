@@ -1,16 +1,15 @@
 import { prisma } from "@zoonk/db";
 import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
-import { settleSessionDay } from "./_utils/settle-session-day";
 import { addAreaPracticeBlock } from "./add-area-practice-block";
 import { readBlockPayload } from "./block-payload";
-import { getStudySession } from "./get-study-session";
+import { QUESTION_CAP } from "./question-cap";
 
 async function setup({ itemsPerSkill = 2 }: { itemsPerSkill?: number } = {}) {
   const user = await userFixture();
@@ -45,50 +44,33 @@ describe(addAreaPracticeBlock, () => {
     vi.useRealTimers();
   });
 
-  it("keeps area practice outside the day count and first finish", async () => {
+  it("starts the practice in the goal's record of today, outside its set", async () => {
     const { chapters, goal, user } = await setup();
-    const before = await getTodayStudySession({ goalId: goal.id });
 
-    if (before.status !== "ready") {
-      throw new Error("Expected a day");
-    }
-
-    const extra = await addAreaPracticeBlock({
+    const started = await addAreaPracticeBlock({
       goalId: goal.id,
       input: { areaId: chapters[1]?.id ?? "", timeZone: "UTC" },
     });
 
-    if (extra.status !== "ready") {
-      throw new Error("Expected extra practice");
+    if (started.status !== "ready") {
+      throw new Error(`Expected a started practice, got ${started.status}`);
     }
 
-    const after = await getStudySession({ input: {}, sessionId: extra.sessionId });
-
-    expect(after).toMatchObject({ session: { sessionBar: before.session.sessionBar } });
-
-    await prisma.studySessionBlock.updateMany({
-      data: { completedAt: SESSION_NOW, status: "completed" },
-      where: { id: { not: extra.block.id }, sessionId: extra.sessionId },
-    });
-
-    await prisma.studySession.update({
-      data: {
-        plannedMinutes: before.session.blocks.reduce(
-          (sum, block) => sum + (block.estimatedMinutes ?? 0),
-          0,
-        ),
-      },
-      where: { id: extra.sessionId },
-    });
-
-    await settleSessionDay({ sessionId: extra.sessionId, timeZone: "UTC", userId: user.id });
-    const stored = await prisma.studySession.findUniqueOrThrow({ where: { id: extra.sessionId } });
-
-    expect(stored.endedAt).not.toBeNull();
+    expect(started.block).toMatchObject({ kind: "practice", status: "active" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: extra.block.id } }),
-    ).resolves.toMatchObject({ status: "pending" });
+      prisma.studySession.findUniqueOrThrow({
+        include: { blocks: true },
+        where: { id: started.sessionId },
+      }),
+    ).resolves.toMatchObject({
+      blocks: [{ id: started.block.id, startedAt: SESSION_NOW, status: "active" }],
+      goalId: goal.id,
+      localDate: new Date("2026-09-30"),
+      userId: user.id,
+    });
+
+    await expect(prisma.goalSet.count({ where: { goalId: goal.id } })).resolves.toBe(0);
   });
 
   it("requires a session, the learner's own goal and a known area", async () => {
@@ -110,13 +92,13 @@ describe(addAreaPracticeBlock, () => {
   });
 
   it("adds capped practice on only that area's skills, and a second tap opens the same block", async () => {
-    const { chapters, goal, skills } = await setup();
+    const { chapters, goal, skills } = await setup({ itemsPerSkill: 8 });
     const input = { areaId: chapters[1]?.id ?? "", timeZone: "UTC" };
 
     const first = await addAreaPracticeBlock({ goalId: goal.id, input });
 
     expect(first).toMatchObject({
-      block: { extra: true, kind: "practice", status: "pending", title: "Chapter 2" },
+      block: { kind: "practice", status: "active", title: "Chapter 2" },
       status: "ready",
     });
 
@@ -126,7 +108,7 @@ describe(addAreaPracticeBlock, () => {
     const items = await prisma.item.findMany({ where: { id: { in: itemIds } } });
     const areaSkillIds = new Set([skills[2]?.id, skills[3]?.id]);
 
-    expect(items.length).toBeGreaterThan(0);
+    expect(items).toHaveLength(QUESTION_CAP);
     expect(items.every((item) => areaSkillIds.has(item.skillId))).toBe(true);
 
     await expect(addAreaPracticeBlock({ goalId: goal.id, input })).resolves.toMatchObject({
@@ -178,6 +160,13 @@ describe(addAreaPracticeBlock, () => {
   it("opens the area's next lesson when nothing there is studied yet", async () => {
     const user = await userFixture();
     const { goal, lessons } = await sessionGoalFixture({ lessons: 2, userId: user.id });
+    const first = lessons[0]?.id ?? "";
+
+    await Promise.all([
+      libraryStepFixture({ lessonId: first }),
+      prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: first } }),
+    ]);
+
     mockSession(user.id);
 
     const result = await addAreaPracticeBlock({
@@ -186,7 +175,7 @@ describe(addAreaPracticeBlock, () => {
     });
 
     expect(result).toMatchObject({
-      block: { extra: true, kind: "learn", lessonId: lessons[0]?.id },
+      block: { kind: "learn", lessonId: lessons[0]?.id },
       status: "ready",
     });
   });

@@ -1,20 +1,11 @@
-import {
-  getFarTopicSkill,
-  isFarTopic,
-  sumPlannedLessons,
-} from "../../../plans/_utils/stand-in-lessons";
+import { getFarTopicSkill, sumPlannedLessons } from "../../../plans/_utils/stand-in-lessons";
 import { getWorkProgress, isWorkFinished } from "../../../plans/_utils/work-progress";
-import { getEarliestDate } from "../../../plans/planner/plan-calendar";
-import { isWritingItem } from "../../../plans/planner/plan-item-rules";
+import { isWritingItem } from "../../../plans/path/plan-item-rules";
 import { type SyllabusChapter } from "../syllabus-contract";
 import { uniquePlanItems } from "./subject-progress";
 import { type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
 
 export type KeyedChapter = SyllabusChapter & { key: string };
-
-export function getEarliestTodoDate(items: readonly SyllabusItem[]): string | null {
-  return getEarliestDate(items.filter((item) => item.status === "todo"));
-}
 
 /** Unwritten lessons get their own skill row instead of inflating the first chapter that teaches the skill. */
 export function chapterKeyOf(item: SyllabusItem): string {
@@ -39,25 +30,11 @@ function getChapterState({
 
 type UnnumberedChapter = Omit<KeyedChapter, "position">;
 
-function compareChapters(first: UnnumberedChapter, second: UnnumberedChapter): number {
-  const rank = (chapter: UnnumberedChapter) => {
-    if (chapter.state === "done") {
-      return "0";
-    }
-
-    return chapter.nextDate ? `1${chapter.nextDate}` : "2";
-  };
-
-  return rank(first).localeCompare(rank(second));
-}
-
-/** Order completed chapters first, then scheduled work; unwritten skills can be requested early only beyond outlinedUntil and when untaught. */
 function buildChapters({
   chapterTitles,
   items,
   lessonsOf,
   nextKey,
-  outlinedUntil,
   skillNames,
   taughtSkillIds,
 }: {
@@ -66,7 +43,6 @@ function buildChapters({
   /** How many lessons each item is (`countItemLessons`): a stand-in, the ones the plan teaches. */
   lessonsOf: (item: SyllabusItem) => number;
   nextKey: string | null;
-  outlinedUntil?: string | null;
   skillNames: ReadonlyMap<string, string>;
   taughtSkillIds: ReadonlySet<string>;
 }): KeyedChapter[] {
@@ -88,8 +64,8 @@ function buildChapters({
     const done = finished.length === inChapter.length;
     const standInTitle = first.skillId ? skillNames.get(first.skillId) : undefined;
     const writing = !written && isWritingItem(first) && !done;
-    const nextDate = getEarliestTodoDate(inChapter);
-    const far = isFarTopic({ nextDate, outlinedUntil, writing });
+
+    const far = writing && key !== nextKey;
 
     return [
       {
@@ -99,7 +75,6 @@ function buildChapters({
         known: done && inChapter.every((item) => getWorkProgress(item.status) === "testedOut"),
         lessonsDone: sum(finished),
         lessonsTotal: sum(inChapter),
-        nextDate,
         plannedLessons: writing ? sumPlannedLessons(inChapter) : null,
         skillId: getFarTopicSkill({ far, skillIds: [first.skillId], taughtSkillIds }),
         state: getChapterState({ done, key, nextKey }),
@@ -111,9 +86,7 @@ function buildChapters({
     ];
   });
 
-  return chapters
-    .toSorted(compareChapters)
-    .map((chapter, index) => ({ ...chapter, position: index + 1 }));
+  return chapters.map((chapter, index) => ({ ...chapter, position: index + 1 }));
 }
 
 type ChapterFacts = Omit<Parameters<typeof buildChapters>[0], "items">;

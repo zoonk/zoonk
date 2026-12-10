@@ -58,9 +58,8 @@ const TAG_FIELDS = [
 const SHAPE_NAMES: Record<string, (branch: Node, required: string[]) => string> = {
   AnytimeMockInputShape: () => "Practice",
   CoursePlanEstimate: (_, required) => (required.includes("firstDay") ? "Calendar" : "Areas"),
-  LibraryLessonStartInputOpening: () => "Day",
   MistakePracticeAnswerInput: (_, required) => (required.includes("stepId") ? "Step" : "Item"),
-  OnboardingDraftEdit: (fields) => {
+  PathOnboardingDraftEdit: (fields) => {
     const names = object(fields.field)?.enum;
     return Array.isArray(names) && names.includes("title") ? "Name" : "Details";
   },
@@ -93,7 +92,7 @@ function branchName({
 
   const mockTag = object(fields.mock)?.enum;
 
-  if ((owner === "StudyCheckpoint" || owner === "StudyCheckpointRef") && Array.isArray(mockTag)) {
+  if (owner === "StudyCheckpoint" && Array.isArray(mockTag)) {
     return mockTag[0] === true ? "Mock" : "Lesson";
   }
 

@@ -3,7 +3,7 @@ import { withApiImageUrls } from "@/lib/file-urls";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { NextResponse } from "next/server";
 
 async function getSyllabus(
@@ -12,13 +12,11 @@ async function getSyllabus(
 ) {
   const path = await readPathParams(context, goalPathParamsSchema);
 
-  const result = await getSyllabusView({ goalId: path.goalId });
+  const result = await getPathSyllabusView({ goalId: path.goalId });
 
-  if (result.status !== "ready") {
-    return learnerAccessError(result.status === "unauthorized" ? "unauthorized" : "notFound");
-  }
-
-  return NextResponse.json(withApiImageUrls(result.syllabus));
+  return result.status === "ready"
+    ? NextResponse.json(withApiImageUrls(result.syllabus))
+    : learnerAccessError(result.status === "unauthorized" ? "unauthorized" : "notFound");
 }
 
 export const GET = withApiErrorBoundary(getSyllabus);

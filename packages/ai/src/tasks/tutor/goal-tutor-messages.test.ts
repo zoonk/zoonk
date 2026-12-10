@@ -4,26 +4,15 @@ import { type PlanScopeContext } from "../lessons/lesson-question-context";
 import { createGoalTutorMessages } from "./goal-tutor-messages";
 
 const CONTEXT = {
-  catchUp: null,
   challenges: [],
   course: null,
-  estimate: { endDate: null, remainingHours: 0 },
   exam: null,
-  goal: {
-    cutoff: null,
-    dailyMinutes: 30,
-    kind: "exam",
-    target: null,
-    targetDate: "2026-11-08",
-    title: "ENEM",
-  },
+  goal: { cutoff: null, kind: "exam", target: null, targetDate: "2026-11-08", title: "ENEM" },
   language: "pt",
   mistakes: [],
-  next: [],
   phase: null,
   scope: { kind: "plan" },
   setup: null,
-  status: null,
   today: null,
   version: 1,
 } satisfies PlanScopeContext;
@@ -93,21 +82,17 @@ describe(createGoalTutorMessages, () => {
   });
 
   it("gives the model the host's link wherever the context points at something the app opens", () => {
-    const behind = {
+    const linked = {
       ...CONTEXT,
-      catchUp: {
-        lessons: [
-          { inToday: true, link: { blockId: "block-1", kind: "block" }, title: "Quórum" },
-          { inToday: false, link: { kind: "page", page: "today" }, title: "Votação" },
-        ],
-        offeredToday: false,
-        total: 2,
-      },
+      challenges: [
+        { kind: "challenge", link: { kind: "challenge", planItemId: "item-1" }, locked: false },
+        { kind: "challenge", link: { kind: "page", page: "today" }, locked: true },
+      ],
     } satisfies PlanScopeContext;
 
     const [context] = texts(
       createGoalTutorMessages({
-        contextSnapshot: behind,
+        contextSnapshot: linked,
         links: TEST_TUTOR_LINKS,
         priorTurns: [],
         question: FIRST,
@@ -115,7 +100,7 @@ describe(createGoalTutorMessages, () => {
     );
 
     expect(context?.text[0]).toContain(
-      '"lessons":[{"inToday":true,"link":"/block/block-1","title":"Quórum"},{"inToday":false,"link":"/today","title":"Votação"}]',
+      '"challenges":[{"kind":"challenge","link":"/challenge/item-1","locked":false},{"kind":"challenge","link":"/today","locked":true}]',
     );
   });
 });

@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     description: t(
-      "Write what you want to achieve in your own words. Zoonk asks only what's missing and builds a plan for your time. Start free, no account needed.",
+      "Write what you want to achieve in your own words. Zoonk asks only what's missing and builds your plan. Start free, no account needed.",
     ),
     title: t("Start with your goal"),
   };

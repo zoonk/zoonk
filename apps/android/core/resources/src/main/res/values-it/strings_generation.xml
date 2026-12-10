@@ -4,9 +4,9 @@
   "generation_connection_lost": "b098fd9ad71143cb608b466208649ee453788b5478950c647592d13fa1a24f0e",
   "generation_connection_lost_description": "96e04e7522b6c17eb00b623cbb09020f916575420b51ae8e81d1b8cbd84b5a03",
   "generation_curriculum": "52a2f2cfa1933aaf6d74a851682dbb08e6560cc1017bd80ec81532bcaa06e914",
-  "generation_curriculum_plan": "7e1eba51e6f531cb832f80e39141717ee3a6d05fee5b17d853184e94694e8019",
+  "generation_curriculum_plan": "95f15fd079c27f63d8d9c55025a9cbff3bbb0fb5e44c1f0c42a5912cd3dc0cf8",
   "generation_curriculum_plan_line_1": "c3bf4dd881ed3aea068999633dd6c593e21ff723ed0297242e71d6c6c8ecdbaf",
-  "generation_curriculum_plan_line_2": "d379bdba5b2b7893831a0a441e82189ca0259f9e03069bc7b33f6237888597d1",
+  "generation_curriculum_plan_line_2": "5ecbf3bc38a6c2d748e01095eff146834e4109082e966316986a4e70ead3da8b",
   "generation_curriculum_plan_line_3": "9b342ff7dfcbb237bc438e4567fc3a0ded28417ff49afca423ace7613e4cdc6f",
   "generation_failed_description": "69e41428882a91a403b193986503084d07b7402af5df7b491c4ea0ee32a723a8",
   "generation_failed_ours": "a92769aa4c534830dce8c1d139d3af168c0f3184a9c6441b02122641bd2834b8",
@@ -88,9 +88,9 @@
     <string name="generation_understanding_dates_line_1">Stiamo consultando il calendario dell’esame…</string>
     <string name="generation_understanding_dates_line_2">Stiamo cercando le date per l’anno in cui farai l’esame…</string>
     <string name="generation_curriculum">Stiamo creando il tuo piano</string>
-    <string name="generation_curriculum_plan">Stiamo adattando il piano alle tue giornate</string>
+    <string name="generation_curriculum_plan">Mettiamo in ordine le tue lezioni</string>
     <string name="generation_curriculum_plan_line_1">Stiamo cercando lezioni per il tuo obiettivo…</string>
-    <string name="generation_curriculum_plan_line_2">Stiamo distribuendo le abilità nei tuoi giorni di studio…</string>
+    <string name="generation_curriculum_plan_line_2">Mettiamo in ordine le competenze, così ognuna si basa sulla precedente…</string>
     <string name="generation_curriculum_plan_line_3">Stiamo salvando il tuo piano…</string>
     <string name="generation_placement">Stiamo preparando il tuo test</string>
     <string name="generation_placement_questions">Stiamo preparando le tue domande</string>

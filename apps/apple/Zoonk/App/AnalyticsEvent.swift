@@ -116,8 +116,7 @@ enum AnalyticsEvent: Equatable {
   case publicPageViewed(contentID: String, page: PublicPage)
   /// A story screen a finished task's Continue first opened: `position` of `length`, from 1.
   case storyScreenShown(length: Int, position: Int, screen: String)
-  case studyBlockPutBack(kind: StudyBlock.Kind, surface: StudySkipSurface)
-  case studyBlockSkipped(kind: StudyBlock.Kind, surface: StudySkipSurface)
+  case studyBlockSkipped(kind: StudyBlockKind, surface: StudySkipSurface)
   case subscriptionCheckoutStarted(BillingPeriod)
   case subscriptionGateShown
   /// A sitting's first question this visit: `waitMs` from the visit's start, `resumed` when the
@@ -154,7 +153,6 @@ enum AnalyticsEvent: Equatable {
     case .planLinkOpened: "Plan Link Opened"
     case .publicPageViewed: "Public Page Viewed"
     case .storyScreenShown: "Story Screen Shown"
-    case .studyBlockPutBack: "Study Block Put Back"
     case .studyBlockSkipped: "Study Block Skipped"
     case .subscriptionCheckoutStarted: "Subscription Checkout Started"
     case .subscriptionGateShown: "Subscription Gate Shown"
@@ -214,7 +212,7 @@ enum AnalyticsEvent: Equatable {
       ["content_id": contentID, "page": page.rawValue]
     case .storyScreenShown(let length, let position, let screen):
       ["length": length, "position": position, "screen": screen]
-    case .studyBlockPutBack(let kind, let surface), .studyBlockSkipped(let kind, let surface):
+    case .studyBlockSkipped(let kind, let surface):
       ["block_kind": kind.rawValue, "surface": surface.rawValue]
     case .subscriptionCheckoutStarted(let billingPeriod):
       ["billingPeriod": billingPeriod.rawValue, "plan": "plus"]

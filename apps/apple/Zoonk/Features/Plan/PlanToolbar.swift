@@ -18,7 +18,7 @@ struct PlanToolbar: ViewModifier {
     Section {
       if context.goal.kind == .exam {
         Button {
-          router.open(.exam)
+          router.open(.exam())
         } label: {
           Label {
             Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")
@@ -80,7 +80,8 @@ struct PlanToolbar: ViewModifier {
   }
 }
 
-/// Main's `PlanHeader`: "Adjust plan" and the "…" options after the title.
+/// Main's `PlanHeader`: "Adjust plan" and the "…" options after the title. A finished plan has
+/// nothing left to adjust: its next level is the way on.
 struct PlanHeaderActions: View {
   @Environment(\.planOptions) private var options
 
@@ -88,15 +89,28 @@ struct PlanHeaderActions: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      Button {
-        context.adjust(.top)
-      } label: {
-        Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
+      if context.plan.state != .finished, context.plan.hasChoices(for: context.goal) {
+        Button {
+          context.adjust(.top)
+        } label: {
+          Text(
+            "Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
       }
-      .buttonStyle(.outline)
-      .controlSize(.small)
 
       options
     }
+  }
+}
+
+extension GoalPlan {
+  /// Main's `hasPlanChoices`: whether the plan gives the learner anything to choose. A plan with
+  /// nothing to adjust has no editor.
+  func hasChoices(for goal: LearnerGoal) -> Bool {
+    goal.kind == .exam || goal.kind == .language || !tools.isEmpty
+      || bases?.items.isEmpty == false || goal.audience != nil
+      || goal.contentCountry?.editable == true
   }
 }

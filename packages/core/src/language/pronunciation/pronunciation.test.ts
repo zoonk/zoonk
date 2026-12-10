@@ -769,7 +769,20 @@ describe(finishPronunciationRound, () => {
     ]);
 
     expect(finished).toStrictEqual(again);
-    expect(finished).toMatchObject({ result: { correct: 1, total: 2 }, status: "ready" });
+
+    expect(finished).toMatchObject({
+      result: {
+        ceremony: { key: "shutter", kind: "glasses" },
+        correct: 1,
+        total: 2,
+        week: { kind: "week" },
+      },
+      status: "ready",
+    });
+
+    await expect(
+      prisma.milestone.count({ where: { key: "shutter", kind: "glasses", userId: user.id } }),
+    ).resolves.toBe(1);
 
     const events = await prisma.learningEvent.findMany({ where: { userId: user.id } });
 

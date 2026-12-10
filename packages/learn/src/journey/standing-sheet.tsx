@@ -1,7 +1,7 @@
 "use client";
 
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
-import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getLessonShare } from "@zoonk/core/view-models/syllabus/lesson-share";
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -23,8 +23,8 @@ export type JourneyStanding =
       forExam: boolean;
       kind: "preparation";
       lessons: SyllabusView["lessons"] | null;
-      preparation: NonNullable<ProgressView["preparation"]>;
-      stillNeeded: ProgressView["stillNeeded"];
+      preparation: NonNullable<PathProgressView["preparation"]>;
+      stillNeeded: PathProgressView["stillNeeded"];
       topics: PlanTopics | null;
     }
   | {

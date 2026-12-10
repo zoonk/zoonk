@@ -69,22 +69,11 @@ function LessonMark({ isNext, lesson }: { isNext: boolean; lesson: ListedLesson 
 }
 
 function LessonTrailing({ lesson }: { lesson: ListedLesson }) {
-  const t = useExtracted();
   const formatDuration = useFormatDuration();
-  const duration = lesson.minutes > 0 ? formatDuration(lesson.minutes) : null;
 
-  const anytime =
-    lesson.plan === "setAside" &&
-    lesson.state !== "done" &&
-    t({
-      description:
-        "On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it",
-      message: "Anytime",
-    });
-
-  const parts = [anytime, duration].filter(Boolean);
-
-  return parts.length > 0 ? <ListRowTrailing>{parts.join(" · ")}</ListRowTrailing> : null;
+  return lesson.minutes > 0 ? (
+    <ListRowTrailing>{formatDuration(lesson.minutes)}</ListRowTrailing>
+  ) : null;
 }
 
 function LessonRow({

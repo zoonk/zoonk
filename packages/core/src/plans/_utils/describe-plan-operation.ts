@@ -1,14 +1,4 @@
-import { type PlanOperation } from "../plan-contract";
-
-export const WEEKDAYS = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-] as const;
+import { type PathOperation } from "../path/path-operations";
 
 const CADENCES = {
   biweekly: "every other week",
@@ -25,23 +15,23 @@ function namePart({
   operation,
 }: {
   area: string;
-  operation: Extract<PlanOperation, { kind: "focusAreas" }>;
+  operation: Extract<PathOperation, { kind: "focusAreas" }>;
 }): string {
   return operation.parts?.find((part) => part.area === area)?.name ?? area;
 }
 
-type AreaOperation = Extract<PlanOperation, { areas: string[] }>;
+type AreaOperation = Extract<PathOperation, { areas: string[] }>;
 
-function hasAreas(operation: PlanOperation): operation is AreaOperation {
+function hasAreas(operation: PathOperation): operation is AreaOperation {
   return "areas" in operation;
 }
 
 function describeAreaOperation(operation: AreaOperation): string {
   switch (operation.kind) {
     case "focusAreas":
-      return `more time and depth for ${list(operation.areas.map((area) => namePart({ area, operation })))}`;
+      return `more depth for ${list(operation.areas.map((area) => namePart({ area, operation })))}`;
     case "reduceAreas":
-      return `less time for ${list(operation.areas)}`;
+      return `less depth for ${list(operation.areas)}`;
     case "skipAreas":
       return `${list(operation.areas)} left out of the plan`;
     case "restoreAreas":
@@ -55,20 +45,12 @@ function describeAreaOperation(operation: AreaOperation): string {
   }
 }
 
-function describeWeekdays(operation: Extract<PlanOperation, { kind: "setWeekdayMinutes" }>) {
-  const days = list(operation.weekdays.map((weekday) => WEEKDAYS[weekday] ?? String(weekday)));
-
-  return operation.minutes === 0
-    ? `${days}: rest day, nothing planned`
-    : `${days}: ${operation.minutes} minutes`;
-}
-
 type ChoiceOperation = Extract<
-  PlanOperation,
+  PathOperation,
   { kind: "setAim" | "setAudience" | "setBaseChoices" | "setFullCourse" | "setLanguageFocus" }
 >;
 
-function isChoiceOperation(operation: PlanOperation): operation is ChoiceOperation {
+function isChoiceOperation(operation: PathOperation): operation is ChoiceOperation {
   return (
     operation.kind === "setAim" ||
     operation.kind === "setAudience" ||
@@ -97,20 +79,17 @@ function describeChoice(operation: ChoiceOperation): string {
     return "some prerequisites are studied another way";
   }
 
-  return operation.fullCourse
-    ? "everything is studied, what doesn't fit going on after the exam"
-    : "the plan ends at the exam";
+  return operation.fullCourse ? "keep studying after the exam" : "finish with the exam";
 }
 
 type NoticeOperation = Extract<
-  PlanOperation,
-  { kind: "deepenTopic" | "fitPhaseDates" | "followNotice" | "setExtras" | "setNoticeDate" }
+  PathOperation,
+  { kind: "deepenTopic" | "followNotice" | "setExtras" | "setNoticeDate" }
 >;
 
-function isNoticeOperation(operation: PlanOperation): operation is NoticeOperation {
+function isNoticeOperation(operation: PathOperation): operation is NoticeOperation {
   return (
     operation.kind === "deepenTopic" ||
-    operation.kind === "fitPhaseDates" ||
     operation.kind === "setExtras" ||
     operation.kind === "followNotice" ||
     operation.kind === "setNoticeDate"
@@ -129,14 +108,12 @@ function describeNoticeOperation(operation: NoticeOperation): string {
       return operation.skillIds.length > 0
         ? "adds the optional exam strategy lessons"
         : "leaves the optional exam strategy lessons out";
-    case "fitPhaseDates":
-      return "the phase dates move so more lessons fit before the goal's date";
     default:
       return operation satisfies never;
   }
 }
 
-export function describePlanOperation(operation: PlanOperation): string {
+export function describePlanOperation(operation: PathOperation): string {
   if (hasAreas(operation)) {
     return describeAreaOperation(operation);
   }
@@ -150,18 +127,8 @@ export function describePlanOperation(operation: PlanOperation): string {
   }
 
   switch (operation.kind) {
-    case "setDailyMinutes":
-      return `${operation.minutes} minutes a day`;
-    case "setWeekdayMinutes":
-      return describeWeekdays(operation);
-    case "addLightWeek":
-      return `a light week from ${operation.startDate}, at half the time`;
-    case "moveWeeklyEvent":
-      return `the weekly activity moves from ${operation.from} to ${operation.to}`;
     case "setTargetDate":
-      return operation.targetDate
-        ? `the date moves to ${operation.targetDate}`
-        : "the date is removed";
+      return `the exam date moves to ${operation.targetDate}`;
     case "skipActivities":
       return `${list(operation.activities)} left out of lessons`;
     case "restoreActivities":
@@ -178,8 +145,6 @@ export function describePlanOperation(operation: PlanOperation): string {
       return "the tools the lessons use change";
     case "setExamChoice":
       return `${list(operation.subjects)} studied for ${operation.group}`;
-    case "fitLessons":
-      return "the lessons the learner's time fits by the date come in";
     default:
       return operation satisfies never;
   }

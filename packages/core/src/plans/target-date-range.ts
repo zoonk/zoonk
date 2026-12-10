@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { type GoalDraft } from "../goals/goal-contract";
 
-export const MAX_PLAN_DAYS = 3650;
+const MAX_PLAN_DAYS = 3650;
 
 /** Moves a "YYYY-MM-DD" label by whole days at UTC, so the browser and the server agree. */
 function addDays(isoDate: string, days: number): string {

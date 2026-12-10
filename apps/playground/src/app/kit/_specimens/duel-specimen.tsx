@@ -18,7 +18,7 @@ import {
 } from "./duel-fixtures";
 
 const GRADING_MS = 200;
-const HREFS = { continue: "", exit: "/kit" };
+const HREFS = { challenge: () => "/kit", continue: "", exit: "/kit" };
 
 const HIT = true;
 const MISS = false;

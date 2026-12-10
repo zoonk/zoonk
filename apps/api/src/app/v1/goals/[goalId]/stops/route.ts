@@ -1,0 +1,44 @@
+import { withApiErrorBoundary } from "@/lib/api-handler";
+import { examError } from "@/lib/exam-errors";
+import { signUpRequiredError } from "@/lib/lesson-player-errors";
+import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
+import { readBody, readPathParams } from "@/lib/request-input";
+import { respondWithStopWriting } from "@/lib/stop-writing";
+import { studySessionError } from "@/lib/study-session-errors";
+import { startStop } from "@zoonk/core/sets/start-stop";
+import { startStopBodySchema } from "@zoonk/core/sets/stop-action-contract";
+import { type NextRequest, NextResponse } from "next/server";
+
+async function startGoalStop(
+  request: NextRequest,
+  context: RouteContext<"/v1/goals/[goalId]/stops">,
+) {
+  const [body, { goalId }] = await Promise.all([
+    readBody(request, startStopBodySchema),
+    readPathParams(context, goalPathParamsSchema),
+  ]);
+
+  const result = await startStop({ ...body, goalId });
+
+  switch (result.status) {
+    case "started":
+    case "changed":
+      return NextResponse.json(result);
+    case "writingNeeded":
+      return respondWithStopWriting(result.writing);
+    case "needsChoice":
+      return examError(result);
+    case "signUpRequired":
+      return signUpRequiredError();
+    case "goalNotActive":
+    case "lessonRefused":
+    case "notFound":
+    case "plusRequired":
+    case "unauthorized":
+      return studySessionError(result);
+    default:
+      return result satisfies never;
+  }
+}
+
+export const POST = withApiErrorBoundary(startGoalStop);

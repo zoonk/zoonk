@@ -21,7 +21,7 @@ describe("checkpoint stored correction evidence", () => {
     const item = await itemFixture({ content, skillId: skill.id });
 
     const [session, mistake] = await Promise.all([
-      studySessionFixture({ startedAt: new Date(), status: "active", userId: user.id }),
+      studySessionFixture({ startedAt: new Date(), userId: user.id }),
       mistakeFixture({
         createdAt: new Date(Date.now() - 86_400_000),
         itemId: item.id,
@@ -69,7 +69,11 @@ describe("checkpoint stored correction evidence", () => {
       where: { itemId: item.id, studySessionId: session.id, userId: user.id },
     });
 
-    expect(attempt.answer).toStrictEqual({ fixedMistakeIds: [mistake.id], ...right });
+    expect(attempt.answer).toStrictEqual({
+      earnedGlasses: "flipUp",
+      fixedMistakeIds: [mistake.id],
+      ...right,
+    });
 
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),

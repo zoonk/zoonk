@@ -51,14 +51,10 @@
   "account_username_required": "c467b3bdc2ebc311a0435b97458b6fcc22d8e97dfe2277fbfb475f35627a2e00",
   "account_username_rules": "ac20034fdf3c0ee63800c1a46e737f829eec67adc6509310e254d157f30d06c6",
   "account_username_taken": "9f6364387f52f361dc8ea70286611ec00425b2d19eb5a039025da05d3f9895b4",
-  "account_welcome_description": "313d5f83ce56ea798caa3a756f3ca9160f3f1b2a704eded5d121cdff9862d374",
-  "account_welcome_note": "3c841f12937fd075a1fa99c59a10b2fc48d580e4430362a7857ba7617d80245a",
-  "account_welcome_title": "6278d555305e942521c70bdc14410b8fba17260f4c5f2d6fe2b66032926dbf6c"
+  "account_welcome_note": "3c841f12937fd075a1fa99c59a10b2fc48d580e4430362a7857ba7617d80245a"
 }
 -->
 <resources>
-    <string name="account_welcome_title">Büyük güne kadar her gün ne çalışacağın belli olsun.</string>
-    <string name="account_welcome_description">Zoonk’a hedefini ve tarihini söyle. Planın programına uyar ve bir gün çalışamazsan yeniden düzenlenir.</string>
     <string name="account_welcome_note">Ücretsiz başla, hesap gerekmez.</string>
     <string name="account_terms">Hizmet Koşulları</string>
     <string name="account_privacy">Gizlilik Politikası</string>

@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { getGoalPreparation } from "@zoonk/core/preparation/get-goal-preparation";
+import { getPathGoalPreparation } from "@zoonk/core/preparation/get-goal-preparation";
 import { NextResponse } from "next/server";
 
 async function getPreparation(
@@ -11,13 +11,11 @@ async function getPreparation(
 ) {
   const path = await readPathParams(context, goalPathParamsSchema);
 
-  const result = await getGoalPreparation(path.goalId);
+  const result = await getPathGoalPreparation(path.goalId);
 
-  if (result.status !== "ready") {
-    return learnerAccessError(result.status);
-  }
-
-  return NextResponse.json(result.preparation);
+  return result.status === "ready"
+    ? NextResponse.json(result.preparation)
+    : learnerAccessError(result.status);
 }
 
 export const GET = withApiErrorBoundary(getPreparation);

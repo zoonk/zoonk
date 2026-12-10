@@ -283,6 +283,7 @@ export function readRecordedAnswer(answer: unknown): QuestionAnswer | null {
     ? Object.fromEntries(
         Object.entries(answer).filter(
           ([key]) =>
+            key !== "earnedGlasses" &&
             key !== "fixedMistakeIds" &&
             key !== "practiceMistakeId" &&
             key !== "mockMistakeId" &&

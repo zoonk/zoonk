@@ -1,75 +1,53 @@
-import { type LibraryLessonStartInput } from "@zoonk/core/lesson-player/contract";
-import { type DayWork, toDayBlockRef } from "@zoonk/core/sessions/day-block";
-import { type DayView } from "@zoonk/core/sessions/day-view";
-import { openStudyBlockInputSchema } from "@zoonk/core/sessions/open-block-contract";
-import { openStudyDayInputSchema } from "@zoonk/core/sessions/open-day-contract";
+import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { SESSION_GOAL_PARAM } from "./session-goal-param";
+import { SESSION_STOP_PARAM } from "./session-stop-param";
 
-type Block = DayWork & { id?: string; opensInPlayer: boolean };
-export type LessonOpening = LibraryLessonStartInput["opening"] | "invalid" | null;
+const SET_PARAM = "set";
 
-export function getStudyLessonHref({
-  block,
+/** A lesson opened as a stop of a goal's set: its page starts the stop as it loads. */
+export const stopLessonOpeningSchema = z.object({
+  goalId: uuidSchema(),
+  setId: uuidSchema(),
+  stopKey: z.string().min(1),
+});
+
+export type LessonOpening = z.infer<typeof stopLessonOpeningSchema> | "invalid" | null;
+
+type ShownStop = Pick<GoalStop, "key" | "lessonId">;
+
+/** A written lesson's own page, so a tap shows it at once. */
+export function getStopLessonHref({
   goalId,
-  session,
+  setId,
+  stop,
 }: {
-  block: Block;
   goalId: string;
-  session: Pick<DayView, "status" | "localDate"> & { id?: string };
-}): string | null {
-  if (!block.opensInPlayer || !block.lessonId) {
-    return null;
-  }
-
-  if (session.status !== "unstarted" && session.id && "id" in block) {
-    return `/learn/${block.lessonId}?session=${session.id}&block=${block.id}`;
-  }
-
+  setId: string;
+  stop: ShownStop & { lessonId: string };
+}) {
   const query = new URLSearchParams({
-    day: session.localDate.toISOString().slice(0, 10),
-    goal: goalId,
-    ref: JSON.stringify(toDayBlockRef(block)),
+    [SESSION_GOAL_PARAM]: goalId,
+    [SESSION_STOP_PARAM]: stop.key,
+    [SET_PARAM]: setId,
   });
 
-  return `/learn/${block.lessonId}?${query}`;
+  return `/learn/${stop.lessonId}?${query}` as const;
 }
 
 export function readLessonOpening(
   query: Record<string, string | string[] | undefined>,
 ): LessonOpening {
-  if (query.block !== undefined) {
-    const parsed = openStudyBlockInputSchema.safeParse({
-      target: { blockId: query.block, kind: "block" },
-    });
-
-    return parsed.success ? parsed.data : "invalid";
+  if (query[SESSION_STOP_PARAM] === undefined) {
+    return null;
   }
 
-  if (query.ref !== undefined || query.goal !== undefined || query.day !== undefined) {
-    try {
-      const ref: unknown = typeof query.ref === "string" ? JSON.parse(query.ref) : null;
+  const parsed = stopLessonOpeningSchema.safeParse({
+    goalId: query[SESSION_GOAL_PARAM],
+    setId: query[SET_PARAM],
+    stopKey: query[SESSION_STOP_PARAM],
+  });
 
-      const parsed = openStudyDayInputSchema.safeParse({
-        goalId: query.goal,
-        shownDate: query.day,
-        target: { kind: "ref", ref },
-      });
-
-      return parsed.success ? parsed.data : "invalid";
-    } catch {
-      return "invalid";
-    }
-  }
-
-  return null;
-}
-
-export function getCompletionLessonHref(moment: {
-  next: { block: { id: string; lessonId: string | null }; opensInPlayer: boolean } | null;
-  sessionId: string;
-}): string | null {
-  const next = moment.next;
-
-  return next?.opensInPlayer && next.block.lessonId
-    ? `/learn/${next.block.lessonId}?session=${moment.sessionId}&block=${next.block.id}`
-    : null;
+  return parsed.success ? parsed.data : "invalid";
 }

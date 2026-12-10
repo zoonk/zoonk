@@ -9,8 +9,8 @@ import {
 import { getPaperKind, isWrittenSubject } from "../../exams/mocks/written-subject";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { isQualifyingSubject, listPlanShares } from "../../library/exams/subject-shares";
-import { getSkillArea, getWrittenTestAreas } from "../../plans/planner/graph-areas";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { getSkillArea, getWrittenTestAreas } from "../../plans/path/graph-areas";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { type UncheckedPart } from "./focus-test-contract";
 
 /** A subject of the exam's notice with the plan areas that study it; a plan without one lists its own areas. */

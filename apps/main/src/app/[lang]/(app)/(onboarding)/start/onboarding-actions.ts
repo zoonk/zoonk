@@ -4,8 +4,8 @@ import { postAsLearner } from "@/lib/api/learner-api";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { logRefusedInput } from "@/lib/refused-input";
-import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
-import { updateGoal } from "@zoonk/core/goals/update-goal";
+import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { updatePathGoal } from "@zoonk/core/goals/update-goal";
 import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
 import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join-instrument-waitlist";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
@@ -41,7 +41,7 @@ const createdGoalsSchema = z.object({
 const generationSchema = z.object({ generationId: z.string() });
 
 export async function createOnboardingGoalsAction(input: unknown): Promise<CreateGoalsOutcome> {
-  const parsed = goalCreateInputSchema.safeParse(input);
+  const parsed = pathGoalCreateInputSchema.safeParse(input);
 
   if (!parsed.success) {
     logRefusedInput("createOnboardingGoalsAction", parsed.error);
@@ -68,16 +68,14 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
 
 export async function getPlacementAction({
   goalId,
-  timeZone,
 }: {
   goalId: string;
-  timeZone: string;
 }): Promise<PlacementOutcome> {
   if (!isUuid(goalId)) {
     return { status: "failed" };
   }
 
-  const result = await getGoalPlacement({ goalId, timeZone });
+  const result = await getGoalPlacement({ goalId });
 
   return result.status === "ready" ? toPlacementOutcome(result.placement) : { status: "failed" };
 }
@@ -217,7 +215,7 @@ export async function startOverAction(goalIds: unknown): Promise<void> {
     ? goalIds.filter((id): id is string => typeof id === "string" && isUuid(id))
     : [];
 
-  await Promise.all(ids.map((goalId) => updateGoal({ goalId, input: { status: "archived" } })));
+  await Promise.all(ids.map((goalId) => updatePathGoal({ goalId, input: { status: "archived" } })));
 }
 
 export async function retryGenerationAction(goalId: string): Promise<string | null> {

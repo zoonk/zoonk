@@ -1,23 +1,24 @@
-import { type PlanChapterView, type PlanPhaseView } from "@zoonk/core/plans/plan-view-contract";
+import { type PlanPathFields } from "@zoonk/core/plans/plan-path-view-contract";
 import { normalizeString } from "@zoonk/utils/string";
 
-type PathChapter = Pick<PlanChapterView, "chapterId" | "far" | "state" | "title" | "writing">;
+export type PathPhaseView = PlanPathFields["phases"][number];
+export type PathChapterView = PathPhaseView["chapters"][number];
 
 function isSameName(first: string, second: string): boolean {
   return normalizeString(first) === normalizeString(second);
 }
 
-export function findOwnChapter<Chapter extends PathChapter>({
+/** A phase that is one chapter under the same name reads as that chapter's row. */
+export function findOwnChapter<Chapter extends Pick<PathChapterView, "chapterId" | "title">>({
   name,
   phase,
 }: {
   name: string;
   phase: { chapters: readonly Chapter[] };
 }): (Chapter & { chapterId: string }) | null {
-  const rows = phase.chapters.filter((chapter) => !chapter.writing || chapter.far);
-  const [only] = rows;
+  const [only] = phase.chapters;
 
-  if (rows.length !== 1 || !only?.chapterId || !isSameName(only.title, name)) {
+  if (phase.chapters.length !== 1 || !only?.chapterId || !isSameName(only.title, name)) {
     return null;
   }
 
@@ -33,19 +34,28 @@ export function isNamedLikeAChapter({
   phase,
 }: {
   name: string;
-  phase: { chapters: readonly Pick<PlanChapterView, "title">[] };
+  phase: { chapters: readonly Pick<PathChapterView, "title">[] };
 }): boolean {
   return phase.chapters.some((chapter) => isSameName(chapter.title, name));
 }
 
-export function findOpenPhase(
-  phases: readonly (Pick<PlanPhaseView, "index" | "state"> & {
-    chapters: readonly Pick<PlanChapterView, "state">[];
-  })[],
-): number | null {
-  const withNext = phases.find((phase) =>
-    phase.chapters.some((chapter) => chapter.state === "current"),
-  );
+/** A phase whose every subject the learner took out has nothing to walk through. */
+export function listWalkedPhases<Phase extends Pick<PathPhaseView, "checkpoint" | "lessonsTotal">>(
+  phases: readonly Phase[],
+): Phase[] {
+  return phases.filter((phase) => phase.lessonsTotal > 0 || phase.checkpoint !== null);
+}
 
-  return (withNext ?? phases.find((phase) => phase.state === "current"))?.index ?? null;
+export type PhaseMark = "finished" | "started" | "untouched";
+
+/**
+ * A phase's mark says its own progress, so one the learner started stays marked after the plan's
+ * place moves on, and the learner's place is marked before they've done a lesson there.
+ */
+export function getPhaseMark(phase: Pick<PathPhaseView, "lessonsDone" | "state">): PhaseMark {
+  if (phase.state === "done") {
+    return "finished";
+  }
+
+  return phase.state === "current" || phase.lessonsDone > 0 ? "started" : "untouched";
 }

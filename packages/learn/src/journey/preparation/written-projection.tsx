@@ -7,7 +7,7 @@ import { useState } from "react";
 import { EnterButton } from "../../_components/enter-button";
 import { useFormatScore } from "../../essay/essay-labels";
 import { useWriteNow } from "../../learn-context";
-import { getMinimumPoints, getMinimumShare } from "../../writing/minimum-points";
+import { getMinimumShare } from "../../writing/minimum-points";
 import { PointsMeter, PointsReadout } from "../../writing/points-readout";
 import { useWritingTaskName } from "../../writing/writing-header";
 import { useFormatPointsRange } from "../../writing/writing-labels";
@@ -18,7 +18,6 @@ type Range = { high: number; low: number };
 
 type Part = WrittenProjection["parts"][number];
 
-const PERCENT = 100;
 const HALF = 0.5;
 
 /** A server from before `scale` says a part is in points by having measured it in points. */
@@ -117,47 +116,14 @@ function TaskRows({ part }: { part: Part }) {
   );
 }
 
-function useHeadline(projection: WrittenProjection) {
+function useUnmeasuredLine(projection: WrittenProjection): string | null {
   const t = useExtracted();
   const format = useFormatter();
-  const formatScore = useFormatScore();
 
-  const minimumDetail = ({
-    max,
-    minimum,
-    name,
-  }: Pick<Part, "max" | "name"> & { minimum: NonNullable<Part["minimum"]> }) => {
-    const points = getMinimumPoints({ max, minimum });
-
-    return points === null
-      ? t("{part} needs {share} of its points, whatever your other scores.", {
-          part: name,
-          share: format.number(minimum.value / PERCENT, {
-            maximumFractionDigits: 0,
-            style: "percent",
-          }),
-        })
-      : t("{part} needs {minimum} points, whatever your other scores.", {
-          minimum: formatScore(points),
-          part: name,
-        });
-  };
-
-  const below = projection.parts.find(({ standing }) => standing === "below");
-
-  // A part graded by level has no points to wait for, and one with an estimate says on its own row
-  // whether it reaches its minimum, so the headline names only a part with no estimate yet.
+  // A part graded by level has no points to wait for.
   const unmeasured = projection.parts.find(
     (part) => getPartScale(part) === "points" && !part.range,
   );
-
-  // A part's name comes from the notice, so it opens a sentence rather than sitting inside one.
-  if (below) {
-    return {
-      detail: below.minimum && minimumDetail({ ...below, minimum: below.minimum }),
-      title: t("Likely below the minimum to pass"),
-    };
-  }
 
   if (!unmeasured) {
     return null;
@@ -166,21 +132,15 @@ function useHeadline(projection: WrittenProjection) {
   const share = unmeasured.max && projection.max ? unmeasured.max / projection.max : null;
 
   if (share === HALF) {
-    return {
-      detail: t("{part}, half your final score, isn't measured yet.", { part: unmeasured.name }),
-      title: null,
-    };
+    return t("{part}, half your final score, isn't measured yet.", { part: unmeasured.name });
   }
 
-  return {
-    detail: share
-      ? t("{part}, {share} of your final score, isn't measured yet.", {
-          part: unmeasured.name,
-          share: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
-        })
-      : t("{part} isn't measured yet.", { part: unmeasured.name }),
-    title: null,
-  };
+  return share
+    ? t("{part}, {share} of your final score, isn't measured yet.", {
+        part: unmeasured.name,
+        share: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
+      })
+    : t("{part} isn't measured yet.", { part: unmeasured.name });
 }
 
 function WriteAction({ goalId, taskKey }: { goalId: string; taskKey?: string }) {
@@ -213,7 +173,7 @@ function WriteAction({ goalId, taskKey }: { goalId: string; taskKey?: string }) 
 
 /**
  * The exam's projected score with its written part: a total once every part is measured, the part
- * still missing or below its own minimum otherwise. Never 0, never the objective's percent copied.
+ * still missing otherwise. Never 0, never the objective's percent copied.
  */
 export function WrittenProjectionScore({
   goalId,
@@ -225,22 +185,17 @@ export function WrittenProjectionScore({
   source: string | null;
 }) {
   const t = useExtracted();
-  const headline = useHeadline(projection);
+  const unmeasured = useUnmeasuredLine(projection);
   const write = getProjectionWriteTask(projection);
-  // The headline already says this part is likely below its minimum.
-  const below = projection.parts.find(({ standing }) => standing === "below");
 
   return (
     <section className="flex flex-col gap-3" data-slot="written-projection">
       <div className="flex flex-col gap-1">
         <span className="text-label">{t("Estimated score")}</span>
-        {projection.combined && projection.max !== null && !headline?.title && (
+        {projection.combined && projection.max !== null && (
           <PointsReadout decimals={0} max={projection.max} range={projection.combined} />
         )}
-        {headline?.title && <p className="text-lg font-semibold text-balance">{headline.title}</p>}
-        {headline?.detail && (
-          <p className="text-muted-foreground text-sm text-pretty">{headline.detail}</p>
-        )}
+        {unmeasured && <p className="text-muted-foreground text-sm text-pretty">{unmeasured}</p>}
       </div>
 
       <div className="flex flex-col [&>div+div]:border-t">
@@ -265,7 +220,7 @@ export function WrittenProjectionScore({
             written
           >
             {getPartScale(part) === "points" && <TaskRows part={part} />}
-            {part !== below && <WrittenStandingLine part={part} />}
+            <WrittenStandingLine part={part} />
           </ScoreRow>
         ))}
       </div>

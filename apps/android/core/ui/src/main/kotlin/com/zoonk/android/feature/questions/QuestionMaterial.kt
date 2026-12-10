@@ -179,42 +179,10 @@ fun SetPlace(
     Text(text = text, modifier = modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
 }
 
-/** "Not today" on a session's Focus test question: today's test questions go, and another day asks them. */
-class NotToday(
-    val failed: Boolean,
-    val onSkip: () -> Unit,
-)
-
-/** Over a placement question, so a miss feels safe; a session's test question can be put off with [notToday], which ends the note's sentence. */
+/** Over a placement question, so a miss feels safe. */
 @Composable
-fun PlacementNote(
-    modifier: Modifier = Modifier,
-    notToday: NotToday? = null,
-) {
-    val note = stringResource(R.string.questions_placement_note)
-    if (notToday == null) {
-        IconNote(R.drawable.ic_explore, note, modifier)
-        return
-    }
-
-    val skip = statusLink(stringResource(R.string.focustest_not_today), notToday.onSkip)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        IconNote(
-            R.drawable.ic_explore,
-            buildAnnotatedString {
-                append(note + spaceAfterSentence(note))
-                append(skip)
-            },
-        )
-        if (notToday.failed) {
-            Text(
-                stringResource(R.string.focustest_not_today_failed),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.labelMedium,
-            )
-        }
-    }
+fun PlacementNote(modifier: Modifier = Modifier) {
+    IconNote(R.drawable.ic_explore, stringResource(R.string.questions_placement_note), modifier)
 }
 
 /** Past exam questions are only copied where their organizer allows it with the source cited. */

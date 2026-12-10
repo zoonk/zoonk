@@ -3,22 +3,26 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockScoreNotes } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
+import { TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { StepDetail, StepHeader, StepTitle, StepTitleNumber } from "../_components/step-card";
+import { FactSegments } from "../_components/task-meta";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";
-import { useMissedMinimum } from "./mock-result-points";
+import { useMinimumLine } from "./mock-result-points";
 
 type Counts = MockScoreNotes["counts"];
 
+/** `minimum` only beside a score in the points it's set in. */
 function useScore({ counts, result }: { counts: Counts; result: MockResult }): {
   caption: string;
+  minimum?: string | null;
   value: string;
 } {
   const t = useExtracted();
   const number = useMockNumber();
+  const minimumLine = useMinimumLine();
 
   if (result.points && counts !== "rightAnswers") {
     return {
@@ -30,6 +34,7 @@ function useScore({ counts, result }: { counts: Counts; result: MockResult }): {
               message: "Raw points",
             })
           : t("Points"),
+      minimum: result.points.minimum && minimumLine(result.points.minimum),
       value: t("{correct} of {total}", {
         correct: number(result.points.earned),
         total: number(result.points.asked),
@@ -57,6 +62,7 @@ function useScore({ counts, result }: { counts: Counts; result: MockResult }): {
   };
 }
 
+/** What the learner gained since their last mock exam; a lower score says nothing. */
 function DeltaLine({ result }: { result: MockResult }) {
   const t = useExtracted();
   const number = useMockNumber();
@@ -69,16 +75,14 @@ function DeltaLine({ result }: { result: MockResult }) {
 
   const change = Math.round(current - result.previous);
 
-  if (change === 0) {
+  if (change <= 0) {
     return null;
   }
 
   return (
     <p className="text-muted-foreground flex items-center gap-1.5 font-mono text-xs tabular-nums [&>svg]:size-3.5 [&>svg]:shrink-0">
-      {change > 0 ? <TrendingUpIcon aria-hidden="true" /> : <TrendingDownIcon aria-hidden="true" />}
-      {change > 0
-        ? t("+{change} since the last one", { change: number(change) })
-        : t("{change} since the last one", { change: number(change) })}
+      <TrendingUpIcon aria-hidden="true" />
+      {t("+{change} since the last one", { change: number(change) })}
     </p>
   );
 }
@@ -139,18 +143,6 @@ export function ScoreHeading({
   title: string;
 }) {
   const score = useScore({ counts, result });
-  const missed = useMissedMinimum(result.points);
-
-  if (missed) {
-    return (
-      <StepHeader>
-        <ScoreTitle title={title}>
-          <span className="text-destructive-text text-balance">{missed.title}</span>
-        </ScoreTitle>
-        <StepDetail className="text-sm">{missed.line}</StepDetail>
-      </StepHeader>
-    );
-  }
 
   if (result.irt) {
     return <RangeHeading irt={result.irt} result={result} title={title} />;
@@ -161,7 +153,9 @@ export function ScoreHeading({
       <ScoreTitle title={title}>
         <StepTitleNumber>{score.value}</StepTitleNumber>
       </ScoreTitle>
-      <StepDetail className="text-sm">{score.caption}</StepDetail>
+      <StepDetail className="text-sm">
+        <FactSegments facts={[score.caption, score.minimum]} />
+      </StepDetail>
       <DeltaLine result={result} />
     </StepHeader>
   );

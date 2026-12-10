@@ -24,9 +24,6 @@
   "citation_slide": "a2d9f4e8ef522e86e6f083c576c23d4794f04363c34ff37ebb1907bd9036d491",
   "citation_sources_chip": "2eff12ee2c243b641434e70d97be74c79cd10bb47f8fb51f6007e63541294712",
   "close_sheet": "464acccebb7cee39bf4ef3dc02111c058a607e9f9260abd16b605207f2df5d35",
-  "daily_time_less": "4d7c0c2c8500275cd3cc7806359d4128e22188c96ab98087f19c8fd44be618a3",
-  "daily_time_more": "5a2ebe23bfff424df467c647187ce1aa68d652c94d69b0aad34cd4b7668851f0",
-  "daily_time_suggested": "afe5e37719776c9a48caa574375dfd4e6cccab3b373503784207540b5ee1feeb",
   "diff_line_spoken": "579a15cfdda7ec86ca37638e30e84df1b3f8f926c3bdcf934c099d1c486d6d25",
   "disclosure_collapsed": "6f9dca9787c560ef2907407e1cd5a0b0a9e3c21ad7925d5ff08322f0ceed91f3",
   "disclosure_expanded": "64f71b708f9418463055126f7acda187b619635e3ee7b19c49bad0430679a196",
@@ -41,11 +38,10 @@
   "gate_session_ended_title": "f6f6057e62d78a7dbc8c617b15139267b3c1012497fba5c46c520468137b76a4",
   "gate_sign_in_title": "7c683ad5e2f602a68fe51d6dc2be9a35543f63d6e5ab5d265b42d8024278c4fd",
   "gate_start_goal": "aba33f7fd85e3004b309b3a55ee1daf55c0e830e785eea8de3852c490cf98924",
-  "gate_start_goal_description": "28f6e5898bc1e5ff285d0136add93d92605d7bd0335e7a387be8139602850bb6",
+  "gate_start_goal_description": "a5232938be08475f9b5b409bb5375cad39a8b515aa3a564940057f8bd34b8ac3",
   "gate_start_goal_title": "b2bf60c7d698ff9c259faf93c1beb09c982439ac586b8fd82eb9cbad3df0b0ca",
   "goal_with_variety": "40dd6ea2b5db135de7c07d015533af2452210a866c5c2baf0875384ac65e7fbf",
   "lesson_summaries_title": "b5240cc2ba409b5352441a2107d143a60d5a0d78e558dddf2b6ae4fb4acbfb3f",
-  "lessons_anytime": "1b4aa0eae3e6a80f3b5e0a8862c8631f5ed283c6ac6f468b09ec460dd82cb382",
   "lessons_coming_up": "1dc393297fe6fb4563a0b20b901d843a8de2e72eaf025ac8b74b623a857d3768",
   "lessons_done": "8a2eef6e03a54b754f5c9e21850582e45882eddf8951598aeb68c438a5ff7fe9",
   "lessons_in_your_plan": "0e6884e82544c756cb73ab7b6df4a32d95034852760e920333e00c07ff273ae5",
@@ -89,9 +85,7 @@
   "verdict_saved": "fcaa1247d3840c562003a03153ced63e244dba85c3fab0306f7be7e3161b064c",
   "verdict_saved_said": "2eb38ba1b55aeb68cf4a91b4b8f42804f6340eb6464c4d3f1d77fbf1fe8e7eaf",
   "verdict_streak": "6e2b35d11be342f659642e36cbfd431b910b1faed2c663b548bf38a1bf277768",
-  "web_page_unavailable": "bc5aec9f00829f3232d9ced3e688494e832c12f45ede614008713b3d2d87f264",
-  "weekend_time_differs": "ed2b89643a41ad71e419a62df1f0f499b7e4d3cea2d55d7cf815a6402c2a460c",
-  "weekend_time_label": "9b5453e831b0eff34108a91b1022f8860e7aeda2b3be4f2e6c21063aebc9b15f"
+  "web_page_unavailable": "bc5aec9f00829f3232d9ced3e688494e832c12f45ede614008713b3d2d87f264"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -119,7 +113,7 @@
     <string name="gate_log_in">Iniciar sesión</string>
     <string name="gate_build_plan">Crear mi plan</string>
     <string name="gate_start_goal_title">Empieza con un objetivo</string>
-    <string name="gate_start_goal_description">Cuéntanos qué quieres aprender y organizaremos tu estudio día a día hasta que lo logres.</string>
+    <string name="gate_start_goal_description">Cuéntanos qué quieres aprender y planearemos tus lecciones hasta que lo consigas.</string>
     <string name="gate_start_goal">Nuevo objetivo</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
@@ -150,9 +144,6 @@
     <string name="suggestion_other_options">Otras opciones</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">Elige hasta %1$d.</string>
-    <!-- A switch to study a different amount of time a day on weekends. -->
-    <string name="weekend_time_differs">Tiempo de estudio diferente los fines de semana</string>
-    <string name="weekend_time_label">Tiempo de estudio los fines de semana</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
     <string name="exam_choice_left_out">Elige una opción para incluirla en tu plan.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
@@ -162,8 +153,6 @@
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_in_your_plan">En tu plan</string>
-    <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
-    <string name="lessons_anytime">Cuando quieras</string>
     <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -182,9 +171,6 @@
     <string name="web_page_unavailable">Ninguna aplicación puede abrir esta página.</string>
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Cerrar panel</string>
-    <string name="daily_time_suggested">%1$s (sugerido)</string>
-    <string name="daily_time_less">Menos tiempo</string>
-    <string name="daily_time_more">Más tiempo</string>
     <!-- {date} is a month and year, like "May 2026". -->
     <string name="citation_sources_chip">Fuentes · Verificadas en %1$s</string>
     <!-- {date} is a full date, like "May 5, 2026". -->

@@ -22,7 +22,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateTag } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../../cache/tags";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import {
   getCandidateIds,
   mockDecision,
@@ -807,7 +807,7 @@ describe(replanGoalsWaitingOnSkills, () => {
       data: { goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } },
     });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Phase" }],
@@ -901,7 +901,7 @@ describe(replanGoalsWaitingOnSkills, () => {
       data: { goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } },
     });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Phase" }],
@@ -960,7 +960,7 @@ describe(replanGoalsWaitingOnSkills, () => {
       data: { goalId: goal.id, settings: { startDate: today.toISOString().slice(0, 10) } },
     });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Phase" }],

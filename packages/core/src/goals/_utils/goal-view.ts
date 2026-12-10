@@ -1,6 +1,5 @@
 import { type Goal, type TransactionClient, type UserLearningProfile, prisma } from "@zoonk/db";
 import "server-only";
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { type findActiveSubscription } from "../../auth/subscription";
@@ -11,8 +10,8 @@ import {
   loadReadingScripts,
 } from "../../language/reading-script/_utils/reader-script";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
-import { getWeekdayMinutes, toIsoDate } from "../../plans/planner/plan-calendar";
-import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
+import { toIsoDate } from "../../plans/path/plan-date";
+import { parsePlanPhases } from "../../plans/path/plan-state";
 import { type GoalCountryFields } from "../country-contract";
 import { type GoalView } from "../goal-contract";
 import { type loadRecentCountries } from "./country-suggestions";
@@ -26,14 +25,6 @@ import {
 } from "./plan-phase-facts";
 
 type PlanRow = { goalId: string; id: string; phases: unknown; settings: unknown };
-
-function getStudyDays({ dailyMinutes, settings }: { dailyMinutes: number; settings: unknown }) {
-  const { weekdayMinutes } = parsePlanSettings(settings);
-
-  return Array.from({ length: DAYS_PER_WEEK }, (_, weekday) => weekday).filter(
-    (weekday) => getWeekdayMinutes({ calendar: { dailyMinutes, weekdayMinutes }, weekday }) > 0,
-  );
-}
 
 async function loadChallengeRequirements(
   facts: readonly PlanPhaseFacts[],
@@ -86,17 +77,12 @@ async function loadPlanProgress(
 ) {
   const planIds = plans.map((plan) => plan.id);
 
-  const [lessons, ends, currentPhases] = await Promise.all([
+  const [lessons, currentPhases] = await Promise.all([
     prisma.planItem.findMany({ where: { kind: "lesson", planId: { in: planIds } } }),
-    prisma.planItem.groupBy({
-      _max: { scheduledFor: true },
-      by: ["planId"],
-      where: { planId: { in: planIds } },
-    }),
     loadCurrentPhases(plans, readSubscription),
   ]);
 
-  return { currentPhases, ends, lessons };
+  return { currentPhases, lessons };
 }
 
 function toPlanSummary({
@@ -106,12 +92,10 @@ function toPlanSummary({
   plan: PlanRow;
   progress: Awaited<ReturnType<typeof loadPlanProgress>>;
 }): GoalView["plan"] {
-  const end = progress.ends.find((row) => row.planId === plan.id)?._max.scheduledFor ?? null;
   const phases = parsePlanPhases(plan.phases);
 
   return {
     currentPhase: progress.currentPhases.get(plan.id) ?? null,
-    endDate: end ? toIsoDate(end) : null,
     ...countLessonProgress(progress.lessons.filter((item) => item.planId === plan.id)),
     phaseCount: phases.length,
     ready: phases.length > 0,
@@ -147,10 +131,10 @@ function toGoalView({
     ...countries,
     audience,
     createdAt: goal.createdAt.toISOString(),
-    dailyMinutes: goal.dailyMinutes,
     details: isJsonObject(goal.details) ? goal.details : {},
     displayName: goal.displayName,
     examBlueprintId: goal.examBlueprintId,
+    examDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
     id: goal.id,
     isActive: goal.id === activeGoalId,
     kind: goal.kind,
@@ -161,9 +145,6 @@ function toGoalView({
     prompt: goal.prompt,
     regionChoices: getGoalRegionChoices(goal),
     status: goal.status,
-    studyDays: getStudyDays({ dailyMinutes: goal.dailyMinutes, settings: plan?.settings }),
-    studyTime: goal.studyTime,
-    targetDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
     targetLanguage: goal.targetLanguage,
     targetRegion: goal.targetRegion,
     timezone: goal.timezone,

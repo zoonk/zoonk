@@ -10,8 +10,6 @@ function getFollowUpKey(followUp: FollowUp): string {
   switch (followUp.kind) {
     case "placeExamSkills":
       return followUp.input.id;
-    case "refreshStudyDay":
-    case "prepareSession":
     case "settleSessionPlan":
       return followUp.input.sessionId;
     case "settleSessionDay":
@@ -26,6 +24,7 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "prepareMockSupply":
     case "catchUpMockReplan":
     case "rebuildGoalCurriculum":
+    case "refreshPath":
     case "rememberOnboarding":
     case "researchGoal":
       return followUp.input.goalId;
@@ -66,7 +65,7 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "findMistakePattern":
       return followUp.input.language;
     case "checkDailyInsight":
-      return followUp.input.date;
+      return followUp.input.setId ?? followUp.input.date;
     case "checkFactSensitivity": {
       const wording = createHash("sha1").update(followUp.input.statement).digest("hex");
       return `${followUp.input.factId}:${wording}`;
@@ -158,6 +157,8 @@ export async function recordFollowUps({
 
   await Promise.all(followUps.map((followUp) => askFor({ db, followUp, requestedAt, userId })));
 }
+
+export type OweFollowUps = (request: FollowUpRequest) => Promise<void>;
 
 export async function oweFollowUps(request: FollowUpRequest): Promise<void> {
   await recordFollowUps(request);

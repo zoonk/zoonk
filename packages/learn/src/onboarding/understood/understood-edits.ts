@@ -15,7 +15,7 @@ export function readEditLimit(field: EditableField): number {
 export function readEditValue({ draft, row }: { draft: GoalDraft; row: UnderstoodRow }): string {
   const field = row.editable;
 
-  if (!field || field.key === "studyTime") {
+  if (!field) {
     return row.editDefault ?? row.value;
   }
 
@@ -56,10 +56,6 @@ export function toDraftEdit({
   goal: number;
   value: string;
 }): OnboardingDraftEdit {
-  if (field.key === "studyTime") {
-    return { field: "studyTime", value };
-  }
-
   if (field.key === "targetRegion") {
     return { field: "targetRegion", goal, value: value || null };
   }

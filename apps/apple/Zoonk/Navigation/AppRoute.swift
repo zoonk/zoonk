@@ -6,7 +6,8 @@ enum AppRoute: Hashable, Identifiable {
   case languageUnit(chapterId: String)
   /// `subjectKey` opens it at that subject's maps.
   case mindMaps(subjectKey: String? = nil)
-  case exam
+  /// `speaking` opens it at its Speaking section.
+  case exam(speaking: Bool = false)
   case mockChooser
   case mistakes
   case completedLessons
@@ -20,18 +21,18 @@ enum AppRoute: Hashable, Identifiable {
   case course(courseId: String, title: String)
 
   case session
-  case sessionSummary(sessionId: String)
   case logbook
+  /// The buddy's glasses and Challenge wins, pushed over the buddy.
+  case collection
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
-  /// course or chapter), where main asks its first question.
+  /// course or chapter), where main asks its first question. `stop`: a set's stop the lesson opens,
+  /// started with its run, so the lesson opens before its block exists.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
-    opening: LessonOpening? = nil, activated: Bool = false, blockId: String? = nil)
+    activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
-  /// `inDay`: opened from its row on Today, so it ends by going on into the day.
-  case pattern(
-    patternId: String, inDay: Bool = false, sessionId: String? = nil, blockId: String? = nil)
+  case pattern(patternId: String)
   /// `resultId` opens a test-out already sent, as it was recorded.
   case testOut(chapterId: String, resultId: String? = nil)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
@@ -54,7 +55,6 @@ enum AppRoute: Hashable, Identifiable {
   /// The Mind maps page's reader: a goal's tab of maps one per screen, from `start` or this device's
   /// place.
   case mindMapStudy(goalId: String, tab: GoalMindMaps.Tab, start: MindMapPosition? = nil)
-  case mindMapReview(MindMapReview)
   case pronunciation(goalId: String? = nil)
   case conversation(conversationId: String)
   /// `goal` only fills the box: reading the words waits for the learner's tap. `draftId` opens a
@@ -82,7 +82,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .completedLessons, .savedLessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course:
+      .catalog, .course, .collection:
       .push
     default:
       .task
@@ -96,7 +96,7 @@ enum AppRoute: Hashable, Identifiable {
     case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .completedLessons, .savedLessons,
       .speaking:
       .goal
-    case .chapter, .languageUnit, .statistics, .certificates, .certificate:
+    case .chapter, .languageUnit, .statistics, .certificates, .certificate, .collection:
       .account
     default:
       .none

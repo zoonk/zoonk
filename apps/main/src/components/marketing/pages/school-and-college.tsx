@@ -3,8 +3,8 @@ import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MistakeNotebook } from "../scenes/exam-scenes";
+import { SchoolPlan } from "../scenes/material-scenes";
 import { MatrixMindMap } from "../scenes/mind-map-scenes";
-import { SchoolPlan } from "../scenes/plan-scenes";
 import { LinearAlgebraChat } from "../scenes/tutor-chat-scenes";
 import { getAiLessonsQuestion } from "./shared-questions";
 
@@ -52,11 +52,11 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Upload your class slides, notes or syllabus and tell Zoonk your exam date. It builds a study plan from your own material, sized to the days you have left. Start free.",
+      "Upload your class slides, notes or syllabus, and Zoonk builds a study plan from them: short lessons on what your exam covers, a few at a time. Start free.",
     ),
     example: goals["school-and-college"],
     lead: t(
-      "Upload your slides, notes or syllabus and tell us the exam date. We build a plan from them, sized to the days you have left.",
+      "Upload your slides, notes or syllabus. We build a plan from them and teach what your exam covers, a few short lessons at a time.",
     ),
     questions: [
       {

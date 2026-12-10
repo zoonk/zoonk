@@ -9,9 +9,16 @@ enum BuddyGlasses {
   round
   star
   aviator
-  catEye  @map("cat_eye")
+  catEye   @map("cat_eye")
   retro
   monocle
+  diamond
+  heart
+  shutter
+  halfMoon @map("half_moon")
+  goggles
+  hexagon
+  flipUp   @map("flip_up")
 }
 
 /// The buddy stores only its kind, name and chosen glasses: stage and glow come from the belt and

@@ -1,5 +1,5 @@
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { colorExamAreas, getExamAreaColor } from "../../exam-area-colors";
 import { type ExamMap } from "../../map/exam-map";
 import { type ExamMockProgress, type ExamView } from "../exam-view-contract";

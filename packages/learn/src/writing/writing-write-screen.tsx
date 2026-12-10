@@ -8,11 +8,7 @@ import { DetailsDrawer } from "../_components/details-drawer";
 import { TaskHeaderMenu, TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions, TaskAsideContent, TaskBody } from "../_components/task-layout";
 import { type EssayStatus, GRADING_BOUNDS, StatusLine } from "../essay/essay-status-line";
-import {
-  StopForTodayItem,
-  StudyBlockSkipItem,
-  useStudyBlockSkip,
-} from "../session/study-block-skip-menu";
+import { StudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
 import { TaskExitDialog } from "../shell/task-exit-dialog";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { type WritingDraftState } from "./use-writing-draft";
@@ -45,8 +41,6 @@ export function WriteScreen({
   const label = useHeaderLabel(essay.writing);
   const fits = draft.text.length <= MAX_ESSAY_CHARACTERS;
   const canSend = draft.text.trim().length > 0 && fits && status !== "pending" && !skipping;
-
-  const stop = skip?.stop;
 
   // The draft is saved and held still while the day changes under it.
   const leaveWith = async (leave: (before: () => Promise<boolean>) => Promise<void>) => {
@@ -159,7 +153,6 @@ export function WriteScreen({
           {skip && status !== "pending" && (
             <TaskHeaderMenu>
               <StudyBlockSkipItem noun={skip.noun} onSelect={() => leaveWith(skip.skip)} />
-              {stop && <StopForTodayItem onSelect={() => leaveWith(stop)} />}
             </TaskHeaderMenu>
           )}
         </>

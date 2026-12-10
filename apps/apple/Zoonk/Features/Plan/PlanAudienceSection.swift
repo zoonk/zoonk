@@ -183,12 +183,13 @@ private struct AudiencePickWords: View {
 }
 
 /// Lessons written for professionals, as a row on the Plan that opens the choice: a wrong call
-/// costs the whole plan, so it's in sight where the plan is. Lessons for everyone say nothing.
+/// costs the whole plan, so it's in sight where the plan is. Lessons for everyone say nothing, and
+/// a finished plan has nothing left to adjust.
 struct PlanAudienceRow: View {
   let context: PlanContext
 
   var body: some View {
-    if context.goal.audience?.built == .practitioner {
+    if context.goal.audience?.built == .practitioner, context.plan.state != .finished {
       Button {
         context.adjust(.audience)
       } label: {

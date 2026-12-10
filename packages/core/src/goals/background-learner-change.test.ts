@@ -1,17 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import {
-  goalFixture,
-  layOutPlanFixture,
-  planChangeFixture,
-  planFixture,
-} from "@zoonk/testing/fixtures/goals";
+import { goalFixture, layOutPlanFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import {
-  studySessionFixture,
-  studySessionPlanFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
+import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { safeAsync } from "@zoonk/utils/error";
 import { describe, expect, it, vi } from "vitest";
@@ -19,8 +11,6 @@ import { setGoalPrimaryCourse } from "../library/curriculum/goal-primary-course"
 import { linkGoalToExamBlueprint, unlinkGoalFromSharedExam } from "../library/exams/exam-learners";
 import { recordGoalNoticeFormats } from "../library/exams/notice-formats";
 import { noticeWaitFixture } from "../plans/_test-utils/notice-landing";
-import { followPlanToday } from "../plans/_utils/follow-plan-today";
-import { loadPlanContext } from "../plans/_utils/plan-context";
 import { claimNoticeLanding, endNoticeWait } from "../plans/notice-wait";
 import { recordGoalBuildFailure, recordGoalGeneration } from "./record-goal-generation";
 
@@ -240,64 +230,6 @@ describe("background goal plan marks", () => {
     await Promise.all([endNoticeWait(goal.id), endNoticeWait(goal.id)]);
 
     await expect(stamp(user.id, plan.id)).resolves.toStrictEqual({ ...before });
-  });
-
-  it("marks today's kept-session stamp once while queue attempts mark freshness", async () => {
-    const { goal, plan, user } = await setup();
-
-    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
-    const context = await loadPlanContext({ goal, timeZone: "UTC" });
-
-    if (!context) {
-      throw new Error("The goal has a plan context");
-    }
-
-    const session = await studySessionFixture({
-      endedAt: new Date(),
-      goalId: goal.id,
-      localDate: context.today,
-      plannedMinutes: 0,
-      status: "completed",
-      userId: user.id,
-    });
-
-    const queue = await prisma.studySession.findUniqueOrThrow({
-      include: { blocks: true },
-      where: { id: session.id },
-    });
-
-    const change = await planChangeFixture({
-      payload: { operations: [], source: "learner" },
-      planId: plan.id,
-      status: "applied",
-    });
-
-    const before = await stamp(user.id, plan.id);
-    await followPlanToday({ changeId: change.id, context });
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({
-        include: { blocks: true },
-        where: { id: session.id },
-      }),
-    ).resolves.toStrictEqual(queue);
-
-    await expect(stamp(user.id, plan.id)).resolves.toStrictEqual({ ...before });
-
-    await followPlanToday({ changeId: change.id, context });
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({
-        include: { blocks: true },
-        where: { id: session.id },
-      }),
-    ).resolves.toStrictEqual(queue);
-
-    await expect(stamp(user.id, plan.id)).resolves.toStrictEqual({ ...before });
-
-    await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: change.id } }),
-    ).resolves.toMatchObject({ payload: { source: "learner", todaySession: "unchanged" } });
   });
 
   it("locks plans before the learner when clearing a run failure, without invalidating plan inputs", async () => {

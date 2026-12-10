@@ -78,7 +78,6 @@ private struct BuddyContent: View {
 
   @State private var isListShown = false
   @State private var isEditing = false
-  @State private var isWearing = false
   @State private var goalDraft = ""
   @State private var faceCue: ActCue<BuddyAct>?
   @ScaledMetric(relativeTo: .caption) private var batteryWidth = 28.0
@@ -160,18 +159,12 @@ private struct BuddyContent: View {
       }
     }
     .sheet(isPresented: $isEditing) {
+      // The collection is where its glasses go on, as main's.
       BuddyEditor(
-        choice: status.choice,
-        availableGlasses: status.glasses.filter(\.earned).compactMap {
-          BuddyGlasses(rawValue: $0.glasses.rawValue)
-        },
+        choice: status.choice, availableGlasses: [],
         save: { choice in saving.run { [store] in await store.save(choice) } }
       )
       .zoonkSheet()
-    }
-    .sheet(isPresented: $isWearing) {
-      BuddyGlassesPicker(status: status)
-        .zoonkSheet()
     }
     .onChange(of: conversation?.isAsking ?? false) { _, isAsking in
       if isAsking {
@@ -304,10 +297,7 @@ private struct BuddyContent: View {
             face
             nameMenu(listsBeside: listsBeside)
             Spacer(minLength: 12)
-
-            if goalId != nil {
-              energyButton
-            }
+            readouts
           }
           .listRowEdges()
           .padding(.top, 12)
@@ -366,7 +356,7 @@ private struct BuddyContent: View {
         StandingBuddy(look: look, cue: faceCue) {
           nameMenu(listsBeside: listsBeside)
         } energy: {
-          energyButton
+          readouts
         }
       }
 
@@ -424,20 +414,19 @@ private struct BuddyContent: View {
         ? TutorSuggestion(
           id: "today",
           label: String(
-            localized: "Why am I studying this today?", table: "Buddy",
+            localized: "Why am I studying this?", table: "Buddy",
             comment: "A question to the buddy, sent with one tap"))
         : TutorSuggestion(
           id: "today",
           label: String(
-            localized: "What's in my plan for today?", table: "Buddy",
+            localized: "What should I study next?", table: "Buddy",
             comment: "A question to the buddy, sent with one tap")
         ),
       TutorSuggestion(
-        id: "lighter",
+        id: "known",
         label: String(
-          localized: "I want to study less this week", table: "Buddy",
-          comment: "A question to the buddy, sent with one tap")
-      ),
+          localized: "Can I skip what I already know?", table: "Buddy",
+          comment: "A question to the buddy, sent with one tap")),
       hasMistake
         ? TutorSuggestion(
           id: "mistake",
@@ -455,6 +444,19 @@ private struct BuddyContent: View {
   private var face: some View {
     BuddyCharacter(look: look, crop: .face, cue: faceCue)
       .frame(width: 32, height: 32)
+  }
+
+  /// The collection's door beside the Energy, which stays off before the learner has a goal.
+  private var readouts: some View {
+    HStack(spacing: 20) {
+      CollectionDoor(collection: status.collection) {
+        router.open(.collection)
+      }
+
+      if goalId != nil {
+        energyButton
+      }
+    }
   }
 
   /// Its Energy as a battery, opening the Energy page; a dash before the first lesson.
@@ -499,7 +501,7 @@ private struct BuddyContent: View {
     .accessibilityAddTraits(.isLink)
   }
 
-  /// The name, opening what's the buddy's own: who it is, its glasses, what it remembers, its
+  /// The name, opening what's the buddy's own: who it is, its collection, what it remembers, its
   /// weekly summary, and where the list isn't beside the page, the past conversations.
   private func nameMenu(listsBeside: Bool) -> some View {
     Menu {
@@ -557,20 +559,13 @@ private struct BuddyContent: View {
     }
 
     Button {
-      isWearing = true
+      router.open(.collection)
     } label: {
       Label {
-        Text(
-          "\(name)'s glasses", tableName: "Buddy",
-          comment:
-            "Names the glasses the learner has collected for their study buddy, as a row and a menu item that opens them; %@ is the buddy's name. A name, not an action."
-        )
+        Text(CollectionCopy.title)
       } icon: {
         Image(systemName: "eyeglasses")
       }
-      Text(
-        "\(status.earnedGlasses) of \(status.glasses.count)", tableName: "Buddy",
-        comment: "Glasses earned of all of them")
     }
 
     Button {
@@ -636,5 +631,57 @@ private struct StandingBuddy<Name: View, Energy: View>: View {
       energy
     }
     .frame(maxWidth: .infinity)
+  }
+}
+
+/// The pairs the learner owns and, once there's one, the challenges won, opening the collection.
+private struct CollectionDoor: View {
+  let collection: BuddyStatus.CollectionPayload
+  let open: () -> Void
+
+  /// What the door shows, read out after its name.
+  private var said: Text {
+    let pairs = String(
+      localized: "\(collection.pairs) pairs of glasses", table: "Buddy",
+      comment: "How many pairs of glasses the buddy owns, read out on the collection's button.")
+    let wins =
+      MedalTier(wins: collection.wins) == nil
+      ? nil
+      : String(
+        localized: "\(collection.wins) challenge wins", table: "Buddy",
+        comment: "How many challenges the learner has won, read out on the collection's button.")
+
+    return Text(verbatim: [pairs, wins].compactMap(\.self).joined(separator: ", "))
+  }
+
+  @ScaledMetric(relativeTo: .caption) private var medal = 16.0
+
+  var body: some View {
+    Button(action: open) {
+      HStack(spacing: 16) {
+        HStack(spacing: 6) {
+          Image(systemName: "eyeglasses")
+          Text(collection.pairs, format: .number.locale(.appLanguage))
+        }
+
+        if let tier = MedalTier(wins: collection.wins) {
+          HStack(spacing: 6) {
+            ChallengeMedal(tier: tier)
+              .frame(width: medal, height: medal)
+            Text(collection.wins, format: .number.locale(.appLanguage))
+          }
+        }
+      }
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
+      .fixedSize()
+      .frame(minHeight: 44)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(CollectionCopy.title))
+    .accessibilityValue(said)
+    .accessibilityAddTraits(.isLink)
   }
 }

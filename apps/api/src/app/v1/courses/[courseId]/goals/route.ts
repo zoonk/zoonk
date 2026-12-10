@@ -4,17 +4,17 @@ import { startGoalGeneration, startGoalWork } from "@/lib/goal-content";
 import { coursePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { courseGoalStartInputSchema } from "@zoonk/core/goals/course-start-contract";
-import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
+import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { isResearchedCourseStart } from "@zoonk/core/goals/goal-research";
-import { startCourseGoal } from "@zoonk/core/goals/start-course-goal";
+import { startCoursePath } from "@zoonk/core/goals/start-course-goal";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
 
-async function startCourseGoalGeneration(goal: GoalView) {
+async function startCourseGoalGeneration(goal: GoalPathView) {
   const { error } = await safeAsync(async () => {
     await (isResearchedCourseStart(goal) ? startGoalWork([goal]) : startGoalGeneration({ goal }));
   });
@@ -29,11 +29,11 @@ async function startFromCourse(
   context: RouteContext<"/v1/courses/[courseId]/goals">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, courseGoalStartInputSchema),
+    readBody(request, coursePathStartInputSchema),
     readPathParams(context, coursePathParamsSchema),
   ]);
 
-  const result = await startCourseGoal({ courseId: path.courseId, input: body });
+  const result = await startCoursePath({ courseId: path.courseId, input: body });
 
   switch (result.status) {
     case "created":
@@ -43,6 +43,8 @@ async function startFromCourse(
       return NextResponse.json(result.goal);
     case "refused":
       return result.refusals[0] ? goalRefusedError(result.refusals[0].decision) : errors.internal();
+    case "notExam":
+      return errors.unprocessableEntity("Only exam goals have an exam date");
     case "unauthorized":
       return errors.unauthorized();
     case "notFound":

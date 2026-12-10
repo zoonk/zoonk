@@ -20,7 +20,7 @@ import {
 } from "../exams/choices/_test-utils/choice-blueprint";
 import { loadExamPicks } from "../exams/choices/load-exam-choices";
 import { unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { parsePlanSettings } from "../plans/planner/plan-state";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { saveAnswerInputs } from "../view-models/onboarding/_utils/save-onboarding-answer";
 import { repairExamGoal } from "./repair-exam-goal";
 

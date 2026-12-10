@@ -5,11 +5,9 @@ import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
-import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
-import { analytics } from "../../_test-utils/test-boundaries";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../../plans/create-goal-plan";
+import { createGoalPath } from "../../plans/create-goal-plan";
 import { runSessionFollowUps, writeSessionInsight } from "../_test-utils/session-follow-ups";
 import { saveDailyInsight } from "./daily-insight";
 import { respondToMemoryInsight } from "./respond-to-memory-insight";
@@ -36,11 +34,11 @@ async function setup() {
   const weak = library.skills[1];
 
   const [{ goal, plan }] = await Promise.all([
-    unplannedGoalFixture({ dailyMinutes: 20, language: "en", userId: user.id }),
+    unplannedGoalFixture({ language: "en", userId: user.id }),
     skillPrerequisiteFixture({ prerequisiteId: prerequisite.id, skillId: weak?.id ?? "" }),
   ]);
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   // Noon UTC keeps every answer of a day on that day, whenever the test runs.
   const todayNoon = new Date().setUTCHours(12, 0, 0, 0);
@@ -80,7 +78,7 @@ function endSession({ goalId, userId }: { goalId: string; userId: string }) {
 }
 
 describe("plan-change insights", () => {
-  it("adds a missing prerequisite through the planner, and dismissing undoes it", async () => {
+  it("proposes a missing prerequisite, and dismissing declines it", async () => {
     const { goal, plan, prerequisite, user, weak } = await setup();
 
     await endSession({ goalId: goal.id, userId: user.id });
@@ -105,21 +103,19 @@ describe("plan-change insights", () => {
     expect(insight).toMatchObject({ kind: "planChange", message: MESSAGE });
 
     expect(insight.payload).toMatchObject({
-      planChangeStatus: "applied",
+      planChangeStatus: "proposed",
       skillId: prerequisite.id,
     });
 
-    await expect(planSkillIds(plan.id)).resolves.toContain(prerequisite.id);
+    await expect(planSkillIds(plan.id)).resolves.not.toContain(prerequisite.id);
 
     const change = await prisma.planChange.findFirstOrThrow({
       where: { planId: plan.id, reason: MESSAGE },
     });
 
-    expect(change.status).toBe("applied");
+    expect(change.status).toBe("proposed");
 
     mockSession(user.id);
-
-    const flush = runDeferredWork();
 
     const answer = await respondToMemoryInsight({
       input: { quote: null, status: "dismissed" },
@@ -131,11 +127,9 @@ describe("plan-change insights", () => {
       status: "updated",
     });
 
-    await flush();
-
-    expect(analytics.trackServerEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Insight Undone", properties: { insight: "plan_change" } }),
-    );
+    await expect(
+      prisma.planChange.findUniqueOrThrow({ where: { id: change.id } }),
+    ).resolves.toMatchObject({ status: "declined" });
 
     await expect(planSkillIds(plan.id)).resolves.not.toContain(prerequisite.id);
   });

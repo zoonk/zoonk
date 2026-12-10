@@ -102,13 +102,18 @@ struct SubjectScreen: View {
 private struct SubjectContent: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
   // Above the panes, so a fold or a resize that rebuilds them keeps what the learner opened.
   @State private var showsAllChapters = false
   @State private var showsDoneChapters = false
-  @State private var showsLeftOut = false
   @State private var openTopics: Set<SyllabusSubject.Topic.ID> = []
   @State private var showsTopics = false
+  @State private var showsAllMatrix = false
+  @State private var openMatrix: Set<String> = []
+  @State private var farTopic: FarTopic?
   @State private var restoring = VisitRequest<Bool>()
+  @State private var cadenceChange = VisitRequest<Bool>()
+  @State private var askedCadence: String?
   @State private var writeFailed = false
 
   let goal: LearnerGoal
@@ -122,6 +127,8 @@ private struct SubjectContent: View {
         coversSection
         chaptersSection
         moreSection
+        cadenceSection
+        matrixSection
       }
     } secondary: {
       // As on the web, only the side pane names the questions and the next date.
@@ -136,8 +143,11 @@ private struct SubjectContent: View {
         coversSection
         chaptersSection
         moreSection
+        cadenceSection
+        matrixSection
       }
     }
+    .farTopicSheet($farTopic, goal: goal) { router.open($0) }
     .sheet(isPresented: $showsTopics) {
       SubjectTopicsSheet(goal: goal, syllabus: syllabus, subject: subject, open: $openTopics)
     }
@@ -190,6 +200,7 @@ private struct SubjectContent: View {
     }
     .onDisappear {
       restoring.leave()
+      cadenceChange.leave()
     }
   }
 
@@ -416,7 +427,7 @@ private struct SubjectContent: View {
         }
 
         ForEach(shown) { chapter in
-          SubjectChapterRow(goal: goal, chapter: chapter)
+          SubjectChapterRow(goal: goal, chapter: chapter) { farTopic = $0 }
         }
 
         if hidden > 0 {
@@ -430,18 +441,53 @@ private struct SubjectContent: View {
         SectionTitle(
           Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"))
       }
-      .sectionSpacing(subject.leftOutTopics.isEmpty ? listSectionGap : 0)
+      .sectionSpacing(listSectionGap)
+    }
+  }
 
-      // Main's fold sits flush under the chapter list, divided like its rows though outside it:
-      // it isn't a chapter.
-      if !subject.leftOutTopics.isEmpty {
-        Section {
-          LeftOutTopicsRows(names: subject.leftOutTopics, isUnfolded: $showsLeftOut)
-        } footer: {
-          LeftOutWhy()
+  /// Main's `SubjectWrittenPractice`: when the exam's written parts are practiced, on a subject the
+  /// plan teaches in one.
+  @ViewBuilder
+  private var cadenceSection: some View {
+    if let practice = syllabus.writtenPractice, !subject.isExtra, subject.notPlannedReason == nil,
+      subject.areas.contains(where: practice.parts.contains)
+    {
+      Section {
+        WrittenCadenceChoice(
+          practice: practice, asked: cadenceChange.isRunning ? askedCadence : nil
+        ) { cadence in
+          changeCadence(cadence)
         }
-        .sectionSeparator(.visible, edges: .top)
+
+        if cadenceChange.outcome == false {
+          FailureLine(
+            message: LocalizedStringResource(
+              "That didn't save. Try again.", table: "Plan",
+              comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
+          )
+          .listRowSeparator(.hidden)
+        }
       }
+    }
+  }
+
+  private func changeCadence(_ cadence: String) {
+    askedCadence = cadence
+    cadenceChange.run { [plans, goal] in
+      switch await plans.change(goalId: goal.id, edits: [.writtenCadence(cadence)]) {
+      case .done(.invalid), .failed: return false
+      case .done: return true
+      case .obsolete: return nil
+      }
+    }
+  }
+
+  /// Main's `SubjectMatrix`: the notice's skills matrix the subject's topics are paired with, its
+  /// first items, then all of them.
+  @ViewBuilder
+  private var matrixSection: some View {
+    if !subject.matrix.isEmpty {
+      SubjectMatrix(matrix: subject.matrix, showsAll: $showsAllMatrix, open: $openMatrix)
     }
   }
 
@@ -450,9 +496,15 @@ private struct SubjectContent: View {
   }
 }
 
+/// Main's `SyllabusChapterRow`: one line, its state drawn by the mark, and when the plan studies it
+/// next. A topic the plan writes later opens its far-topic sheet.
 private struct SubjectChapterRow: View {
   let goal: LearnerGoal
   let chapter: SyllabusSubject.Chapter
+  /// Opens a far topic's sheet; nil where a row opens none, as in the chapters done.
+  var showFar: ((FarTopic) -> Void)?
+
+  @ScaledMetric(relativeTo: .body) private var ring = 14.0
 
   var body: some View {
     Group {
@@ -465,6 +517,15 @@ private struct SubjectChapterRow: View {
             .disclosureChevron()
         }
         .navigationLinkIndicatorVisibility(.hidden)
+      } else if let showFar, let far = FarTopic(chapter) {
+        Button {
+          showFar(far)
+        } label: {
+          content
+            .disclosureChevron()
+            .paddedAsDividedRow()
+        }
+        .padsItselfAsDividedRow()
       } else {
         content
       }
@@ -472,33 +533,158 @@ private struct SubjectChapterRow: View {
     .currentRow(chapter.state == .current)
   }
 
-  /// Main's `SyllabusChapterRow`: one line, its state drawn by the mark, and when the plan studies
-  /// it next.
+  private var isQuiet: Bool {
+    chapter.state == .done || chapter.writing
+      || (chapter.chapterId == nil && chapter.skillId == nil)
+  }
+
   private var content: some View {
     ListRow(
       Text(chapter.title)
-        .foregroundStyle(
-          chapter.state == .done || chapter.chapterId == nil
-            ? .mutedForeground : Color(.foreground))
+        .foregroundStyle(isQuiet ? .mutedForeground : Color(.foreground))
     ) {
-      StatusMark(status: status)
-    } trailing: {
-      if chapter.state != .done, let nextDate = chapter.nextDate {
-        Text(PlanDate.text(nextDate, today: PlanDate.today()))
+      mark
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel { label in
+      if let markWords {
+        markWords
       }
+
+      label
     }
   }
 
-  private var status: StatusMark.Status {
-    if chapter.known {
-      return .skipped
+  /// Main's `ChapterRowMark`: being written (a spinner), next, how far into it (a ring), done or
+  /// skipped.
+  @ViewBuilder private var mark: some View {
+    if chapter.state == .current {
+      StatusMark(status: .next)
+    } else if chapter.writing {
+      ProgressView()
+        .controlSize(.mini)
+        .markColumn()
+        .accessibilityHidden(true)
+    } else if isStarted {
+      GoalRing(share: Double(chapter.lessonsDone) / Double(chapter.lessonsTotal), size: ring) {}
+        .markColumn()
+        .accessibilityHidden(true)
+    } else if chapter.state == .done {
+      StatusMark(status: chapter.known ? .skipped : .done)
+    } else {
+      StatusMark(status: .todo)
+    }
+  }
+
+  private var isStarted: Bool {
+    chapter.state != .done && chapter.lessonsDone > 0 && chapter.lessonsTotal > 0
+  }
+
+  /// What the mark says, read before the title.
+  private var markWords: Text? {
+    if chapter.state == .current {
+      return Text(
+        LocalizedStringResource(
+          "chapterMarkNext", defaultValue: "Up next", table: "Plan",
+          comment: "Spoken on the path's next chapter, before its title"))
     }
 
-    switch chapter.state {
-    case .done: return .done
-    case .current: return .next
-    case .upcoming: return .todo
+    if chapter.writing {
+      return writingLine(far: chapter.far, lessons: chapter.plannedLessons)
     }
+
+    if isStarted {
+      return Text(
+        "\(chapter.lessonsDone) of \(chapter.lessonsTotal) lessons done", tableName: "Plan",
+        comment: "Spoken on a started chapter, before its title")
+    }
+
+    guard chapter.state == .done else {
+      return nil
+    }
+
+    return chapter.known
+      ? Text(
+        LocalizedStringResource(
+          "chapterMarkSkipped", defaultValue: "Skipped", table: "Plan",
+          comment: "[item-status] Spoken on a chapter the learner already knew, before its title"))
+      : Text(
+        LocalizedStringResource(
+          "chapterMarkDone", defaultValue: "Done", table: "Plan",
+          comment: "[completion-status] Spoken on a done chapter, before its title"))
+  }
+}
+
+/// A topic the plan writes later, whose lessons are the learner's to ask for now.
+struct FarTopic: Identifiable, Hashable {
+  let skillId: String
+  let title: String
+  let lessons: Int?
+
+  var id: String { skillId }
+
+  init?(_ chapter: SyllabusSubject.Chapter) {
+    guard chapter.chapterId == nil, chapter.writing, let skillId = chapter.skillId else {
+      return nil
+    }
+
+    self.skillId = skillId
+    title = chapter.title
+    lessons = chapter.plannedLessons
+  }
+}
+
+extension View {
+  /// Main's `FarTopicSheet` from a subject's rows. A chapter it lists opens once it's closed.
+  fileprivate func farTopicSheet(
+    _ topic: Binding<FarTopic?>, goal: LearnerGoal, open: @escaping (AppRoute) -> Void
+  ) -> some View {
+    modifier(FarTopicSheets(topic: topic, goal: goal, open: open))
+  }
+}
+
+private struct FarTopicSheets: ViewModifier {
+  @Environment(AppRouter.self) private var router
+  @State private var then: Then?
+
+  @Binding var topic: FarTopic?
+  let goal: LearnerGoal
+  let open: (AppRoute) -> Void
+
+  private enum Then {
+    case open(AppRoute)
+    case subscribe
+  }
+
+  func body(content: Content) -> some View {
+    content
+      .sheet(item: $topic, onDismiss: doThen) { topic in
+        FarTopicSheet(
+          goal: goal, skillId: topic.skillId, title: topic.title,
+          line: farTopicLine(lessons: topic.lessons)
+        )
+        .environment(
+          \.planSheetOpen,
+          PlanSheetOpen { route in
+            then = .open(route)
+            self.topic = nil
+          } subscribe: {
+            then = .subscribe
+            self.topic = nil
+          }
+        )
+        .zoonkSheet()
+      }
+  }
+
+  private func doThen() {
+    switch then {
+    case .open(let route): open(route)
+    case .subscribe: router.present(.subscription)
+    case nil: break
+    }
+
+    then = nil
   }
 }
 
@@ -574,20 +760,12 @@ private struct SubjectDetails: View {
 
   var body: some View {
     let questions = subject.questions ?? 0
-    let nextDate = subject.nextDate
 
-    if questions > 0 || nextDate != nil || subject.lessonsKnown > 0 {
+    if questions > 0 || subject.lessonsKnown > 0 {
       Section {
         if questions > 0 {
           row(questionsLabel) {
             Text(questions, format: .number)
-              .typeStyle(.data)
-          }
-        }
-
-        if let nextDate {
-          row(Text("Next date", tableName: "Plan")) {
-            Text(PlanDate.text(nextDate, today: PlanDate.today()))
               .typeStyle(.data)
           }
         }
@@ -664,23 +842,25 @@ private struct SubjectDoneChapters: View {
     }
 
     if done == 0 {
-      return Text(
-        "\(known) chapters skipped because you already know them", tableName: "Plan",
-        comment: "A subject's chapters the learner tested out of, on the line they fold under")
+      return Text("\(known) chapters you already know", tableName: "Plan")
     }
 
-    let skipped = Text(
-      "\(known) skipped because you already know them", tableName: "Plan",
-      comment: "After the chapters done: how many the learner tested out of")
+    let knownText = Text(
+      "\(known) you already know", tableName: "Plan",
+      comment:
+        "After a subject's chapters done, on the line they fold under: how many more the learner skipped because they already knew them"
+    )
 
     return Text(
-      "\(doneText), \(skipped)", tableName: "Plan",
-      comment: "The chapters done, then the ones skipped, on the line they fold under")
+      "\(doneText), \(knownText)", tableName: "Plan",
+      comment:
+        "The chapters done, then the ones the learner already knew, on the line they fold under")
   }
 }
 
-/// Main's topics sheet behind "What the exam asks": the subject's topics, grouped under the
-/// exam's headings, each folding open its chapters.
+/// Main's topics sheet behind "What the exam asks": the subject's topics under the notice's
+/// headings, each item with the sub-items the notice numbers under it ("1", "1.1"), folding open
+/// those and its chapters.
 private struct SubjectTopicsSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
@@ -690,33 +870,38 @@ private struct SubjectTopicsSheet: View {
   let subject: SyllabusSubject
   @Binding var open: Set<SyllabusSubject.Topic.ID>
 
+  @State private var farTopic: FarTopic?
+
   var body: some View {
-    let headings = subject.topics.reduce(into: [String?]()) { headings, topic in
-      if headings.last != .some(topic.heading) {
-        headings.append(topic.heading)
-      }
-    }
+    let runs = headingRuns
+    let showFrequency = setsApart(subject.topics.map { $0.frequency == "high" })
 
     NavigationStack {
       ZoonkList {
-        ForEach(Array(headings.enumerated()), id: \.offset) { _, heading in
+        ForEach(Array(runs.enumerated()), id: \.offset) { index, run in
           Section {
-            ForEach(subject.topics.filter { $0.heading == heading }) { topic in
-              SubjectTopicRow(
-                goal: goal, topic: topic,
+            ForEach(groupTopics(run.topics, name: \.name), id: \.topic.id) { group in
+              TopicGroupRow(
+                goal: goal, group: group, showFrequency: showFrequency,
                 isExpanded: Binding {
-                  open.contains(topic.id)
+                  open.contains(group.topic.id)
                 } set: { isOpen in
-                  if isOpen { open.insert(topic.id) } else { open.remove(topic.id) }
-                }
+                  if isOpen { open.insert(group.topic.id) } else { open.remove(group.topic.id) }
+                },
+                showFar: { farTopic = $0 }
               ) { route in
-                dismiss()
-                router.open(route)
+                openChapter(route)
               }
             }
           } header: {
-            if let heading {
+            if let heading = run.heading {
               SectionLabel(Text(heading))
+            }
+          } footer: {
+            if index == runs.count - 1, let source = subject.topicFrequencySource {
+              SectionFooter {
+                TopicFrequencySource(source: source)
+              }
             }
           }
         }
@@ -725,8 +910,26 @@ private struct SubjectTopicsSheet: View {
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
     }
+    .farTopicSheet($farTopic, goal: goal) { openChapter($0) }
     .presentationDetents([.medium, .large])
     .zoonkSheet()
+  }
+
+  /// Main's `splitByHeading`: each run of topics under one of the notice's headings, in its order.
+  private var headingRuns: [(heading: String?, topics: [SyllabusSubject.Topic])] {
+    subject.topics.reduce(into: []) { runs, topic in
+      if let last = runs.indices.last, runs[last].heading == topic.heading {
+        runs[last].topics.append(topic)
+      } else {
+        runs.append((topic.heading, [topic]))
+      }
+    }
+  }
+
+  /// A chapter opens on the page, so the sheet closes on the way.
+  private func openChapter(_ route: AppRoute) {
+    dismiss()
+    router.open(route)
   }
 
   static func title(fromMaterial: Bool) -> Text {
@@ -740,114 +943,281 @@ private struct SubjectTopicsSheet: View {
   }
 }
 
-struct SubjectTopicRow: View {
-  let goal: LearnerGoal
-  let topic: SyllabusSubject.Topic
-  @Binding var isExpanded: Bool
-  /// A new plan's subjects only say what's there: none of a topic's chapters opens.
-  var opens = true
-  /// Opens a chapter from a sheet, which closes on the way; on a page, a chapter is pushed.
-  var onOpen: ((AppRoute) -> Void)?
-
-  var body: some View {
-    if topic.chapters.isEmpty {
-      label
-    } else {
-      DisclosureGroup(isExpanded: $isExpanded) {
-        ForEach(topic.chapters) { chapter in
-          if opens, let chapterId = chapter.chapterId {
-            let route =
-              goal.kind == .language
-              ? AppRoute.languageUnit(chapterId: chapterId)
-              : AppRoute.chapter(chapterId: chapterId)
-
-            if let onOpen {
-              Button {
-                onOpen(route)
-              } label: {
-                Text(chapter.title)
-                  .foregroundStyle(Color(.foreground))
-                  .disclosureChevron()
-              }
-            } else {
-              NavigationLink(value: route) {
-                Text(chapter.title)
-              }
-            }
-          } else {
-            Text(chapter.title)
-              .foregroundStyle(.mutedForeground)
-          }
-        }
-      } label: {
-        label
-      }
+extension TopicGroup where Topic == SyllabusSubject.Topic {
+  /// Its topics studied (or known) of all of them; nil for a lone topic or one without a status.
+  fileprivate var studiedCount: (studied: Int, total: Int)? {
+    guard !children.isEmpty, items.allSatisfy({ $0.status != nil }) else {
+      return nil
     }
+
+    return (items.count { $0.status == "studied" || $0.status == "known" }, items.count)
   }
 
-  private var label: some View {
-    Label {
-      VStack(alignment: .leading, spacing: 2) {
-        HStack {
-          Text(topic.name)
-            .foregroundStyle(topic.notPlannedReason == nil ? Color(.foreground) : .mutedForeground)
-
-          if topic.frequency == "high" {
-            Text("Asked a lot", tableName: "Plan", comment: "A topic past exams asked often")
-              .chip()
-          }
-        }
-
-        if let note {
-          note
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-    } icon: {
-      StatusMark(status: status)
-    }
+  /// "Asked a lot" when any of its topics is.
+  fileprivate var isFrequent: Bool {
+    items.contains { $0.frequency == "high" }
   }
 
-  private var note: Text? {
-    let reason = topic.status == "known" ? "known" : topic.notPlannedReason
-    return reason.map { planOutsideReason($0, module: goal.kind != .exam) }
-  }
-
-  private var status: StatusMark.Status {
-    switch topic.status {
-    case "studied": .done
-    case "known": .skipped
-    case "inProgress": .next
-    default: .todo
-    }
+  /// Its topics' chapters, each once.
+  fileprivate var chapters: [SyllabusSubject.Chapter] {
+    var seen = Set<String>()
+    return items.flatMap(\.chapters).filter { seen.insert($0.chapterId ?? $0.title).inserted }
   }
 }
 
-/// Main's `LeftOutWhy`: why the fold above leaves topics out, and the way to fit them in.
-private struct LeftOutWhy: View {
-  @Environment(AppRouter.self) private var router
+/// Main's `TopicMarkState`: how far a topic, or an item with its sub-items, is studied.
+private enum TopicMarkState: Equatable {
+  case studied
+  case known
+  case toStudy
+  case notPlanned
+  case inProgress(share: Double)
+
+  init?(_ topic: SyllabusSubject.Topic) {
+    switch topic.status {
+    case "studied": self = .studied
+    case "known": self = .known
+    case "toStudy": self = .toStudy
+    case "notPlanned": self = .notPlanned
+    case "inProgress":
+      let total = topic.chapters.reduce(0) { $0 + $1.lessonsTotal }
+      let done = topic.chapters.reduce(0) { $0 + $1.lessonsDone }
+      self = .inProgress(share: total > 0 ? Double(done) / Double(total) : 0)
+    default: return nil
+    }
+  }
+
+  /// An item's mark from its own topic and its sub-items', leaving out those outside the plan.
+  init?(group topics: [SyllabusSubject.Topic]) {
+    guard topics.allSatisfy({ $0.status != nil }) else {
+      return nil
+    }
+
+    let planned = topics.filter { $0.status != "notPlanned" }
+    let known = planned.count { $0.status == "known" }
+    let studied = planned.count { $0.status == "studied" || $0.status == "known" }
+    let begun = planned.count { $0.status == "inProgress" }
+
+    if planned.isEmpty {
+      self = .notPlanned
+    } else if known == planned.count {
+      self = .known
+    } else if studied == planned.count {
+      self = .studied
+    } else if studied + begun == 0 {
+      self = .toStudy
+    } else {
+      self = .inProgress(share: (Double(studied) + Double(begun) / 2) / Double(planned.count))
+    }
+  }
+
+  /// What VoiceOver says of it after the topic's words.
+  var words: Text {
+    switch self {
+    case .studied:
+      Text("Studied", tableName: "Plan")
+    case .known:
+      Text("You know this", tableName: "Plan", comment: "A topic the learner already knows")
+    case .inProgress:
+      Text("In progress", tableName: "Plan", comment: "A topic the learner has started")
+    case .notPlanned:
+      Text("Not in your plan", tableName: "Plan")
+    case .toStudy:
+      Text("To study", tableName: "Plan", comment: "A topic the learner hasn't started")
+    }
+  }
+
+  var isMuted: Bool { self == .notPlanned }
+}
+
+/// Main's `TopicMark`: a check once studied or known, a ring filling while in progress, a quiet
+/// dot to study, and a minus outside the plan.
+private struct TopicMark: View {
+  let mark: TopicMarkState?
+
+  @ScaledMetric(relativeTo: .body) private var ring = 14.0
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text(
-        "They don't fit before your date.", tableName: "Plan",
-        comment:
-          "Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan."
-      )
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-
-      Button {
-        router.showRoot(of: .plan)
-      } label: {
-        Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
+    Group {
+      switch mark {
+      case .studied, .known:
+        StatusMark(status: .done)
+      case .toStudy:
+        StatusMark(status: .todo)
+      case .inProgress(let share):
+        GoalRing(share: max(0.15, share), size: ring) {}
+          .markColumn()
+      case .notPlanned:
+        Image(systemName: "minus.circle")
+          .foregroundStyle(Color.mutedForeground.opacity(0.7))
+          .markColumn()
+      case nil:
+        Color.clear
+          .frame(width: 0, height: 0)
+          .markColumn()
       }
-      .buttonStyle(.outline)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .listRowSeparator(.hidden)
-    .layoutSectionText()
+    .accessibilityHidden(true)
+  }
+}
+
+/// Main's `TopicNumber`: the notice's item number, quiet and mono, before the topic's words.
+private func numberedTopic(_ number: String?, _ text: String, legibility: LegibilityWeight?)
+  -> Text
+{
+  guard let number else {
+    return Text(verbatim: text)
+  }
+
+  var label = AttributedString(number)
+  label.font = TypeStyle.note.monospaced().runFont(legibility: legibility)
+  label.foregroundColor = .mutedForeground
+
+  return Text(label + AttributedString(" " + text))
+}
+
+/// Main's `TopicNote`: why a topic is skipped or outside the plan.
+private func topicNote(_ topic: SyllabusSubject.Topic) -> Text? {
+  let reason = topic.status == "known" ? "known" : topic.notPlannedReason
+  // Only an exam's subjects list topics.
+  return reason.map { planOutsideReason($0, module: false) }
+}
+
+/// Main's `TopicGroupRow`: an item with its mark, its studied count and "Asked a lot" when it sets
+/// some apart, folding open its sub-items, then its chapters.
+private struct TopicGroupRow: View {
+  @Environment(\.legibilityWeight) private var legibility
+
+  let goal: LearnerGoal
+  let group: TopicGroup<SyllabusSubject.Topic>
+  /// Whether "Asked a lot" sets any of the subject's topics apart (`setsApart`).
+  let showFrequency: Bool
+  @Binding var isExpanded: Bool
+  let showFar: (FarTopic) -> Void
+  /// Opens a chapter from the sheet, which closes on the way.
+  let onOpen: (AppRoute) -> Void
+
+  var body: some View {
+    let chapters = group.chapters
+
+    if group.children.isEmpty && chapters.isEmpty {
+      line
+    } else {
+      DisclosureGroup(isExpanded: $isExpanded) {
+        ForEach(group.children, id: \.topic.id) { child in
+          ChildTopicRow(child: child)
+        }
+
+        ForEach(chapters) { chapter in
+          chapterRow(chapter)
+        }
+      } label: {
+        line
+      }
+      .disclosureGroupStyle(.foldUnderLabel)
+    }
+  }
+
+  private var line: some View {
+    let mark = TopicMarkState(group: group.items)
+
+    return ListRow(
+      numberedTopic(group.number, group.text, legibility: legibility)
+        .foregroundStyle(mark?.isMuted == true ? .mutedForeground : Color(.foreground)),
+      description: group.children.isEmpty ? topicNote(group.topic) : nil
+    ) {
+      TopicMark(mark: mark)
+    } trailing: {
+      HStack(spacing: 8) {
+        if showFrequency, group.isFrequent {
+          FrequencyChip()
+        }
+
+        if let count = group.studiedCount {
+          Text(verbatim: "\(count.studied)/\(count.total)")
+            .monospacedDigit()
+            .accessibilityLabel(
+              Text(
+                "\(count.studied) of \(count.total) topics studied", tableName: "Plan",
+                comment: "Read aloud for a topic's count of its sub-items studied, shown as \"3/5\""
+              ))
+        }
+      }
+    }
+    .accessibilityValue(mark?.words ?? Text(verbatim: ""))
+  }
+
+  /// Main's `TopicChapters`: a chapter under its topic, its book before its words; one not
+  /// written yet says when it comes, and a far one opens its sheet.
+  @ViewBuilder
+  private func chapterRow(_ chapter: SyllabusSubject.Chapter) -> some View {
+    if let chapterId = chapter.chapterId {
+      Button {
+        onOpen(
+          goal.kind == .language
+            ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId))
+      } label: {
+        chapterLine(chapter)
+          .disclosureChevron()
+          .paddedAsDividedRow()
+      }
+      .padsItselfAsDividedRow()
+    } else if let far = FarTopic(chapter) {
+      Button {
+        showFar(far)
+      } label: {
+        chapterLine(chapter)
+          .disclosureChevron()
+          .paddedAsDividedRow()
+      }
+      .padsItselfAsDividedRow()
+    } else {
+      chapterLine(chapter)
+    }
+  }
+
+  private func chapterLine(_ chapter: SyllabusSubject.Chapter) -> some View {
+    ListRow(
+      Text(chapter.title)
+        .typeWeight(.regular, legibility: legibility)
+        .foregroundStyle(.mutedForeground)
+    ) {
+      Image(systemName: "book")
+        .accessibilityHidden(true)
+    } trailing: {
+      if chapter.chapterId == nil,
+        let line = writingLine(far: chapter.far, lessons: chapter.plannedLessons)
+      {
+        line
+          .typeStyle(.meta)
+      }
+    }
+    .lineLimit(2)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// Main's `ChildTopic`: a sub-item under its item's words, deeper ones further in.
+private struct ChildTopicRow: View {
+  @Environment(\.legibilityWeight) private var legibility
+  @ScaledMetric(relativeTo: .body) private var indent = 20.0
+
+  let child: TopicGroup<SyllabusSubject.Topic>.Child
+
+  var body: some View {
+    let mark = TopicMarkState(child.topic)
+
+    ListRow(
+      numberedTopic(child.number, child.text, legibility: legibility)
+        .typeWeight(.regular, legibility: legibility)
+        .foregroundStyle(mark?.isMuted == true ? .mutedForeground : Color(.foreground)),
+      description: topicNote(child.topic)
+    ) {
+      TopicMark(mark: mark)
+    }
+    .padding(.leading, indent * Double(min(max(child.depth - 1, 0), 2)))
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(mark?.words ?? Text(verbatim: ""))
   }
 }
 
@@ -964,6 +1334,148 @@ private struct SubjectNotPlannedNotice: View {
       case .done: return true
       case .obsolete: return nil
       }
+    }
+  }
+}
+
+/// Main's `TopicFrequencySource`: where the "Asked a lot" marks come from, behind a quiet
+/// "Sources" for the learner who wants to check.
+private struct TopicFrequencySource: View {
+  let source: SyllabusSubject.TopicFrequencySource
+
+  var body: some View {
+    if let url = URL(string: source.url) {
+      let publisher = sourceHost(url)
+
+      QuietDisclosure(label: Text("Sources", tableName: "Plan")) {
+        Text(
+          linkingSource(
+            String(
+              localized:
+                "How often past exams asked each topic: \(source.basis), according to \(publisher).",
+              table: "Plan",
+              comment:
+                "Under a subject's topics: where how often past exams asked each one comes from. The first argument says what the source counted; the second is the source's site"
+            ), publisher: publisher, url: url)
+        )
+        .tint(.mutedForeground)
+      }
+    }
+  }
+}
+
+/// Main's `SubjectMatrix`: what the exam's questions ask, as the notice's skills matrix words it,
+/// each item folding open its skills.
+private struct SubjectMatrix: View {
+  @Environment(\.legibilityWeight) private var legibility
+  @ScaledMetric(relativeTo: .body) private var indent = 20.0
+
+  let matrix: [String]
+  @Binding var showsAll: Bool
+  @Binding var open: Set<String>
+
+  private static let shownGroups = 2
+
+  var body: some View {
+    let groups = groupTopics(matrix, name: \.self)
+    let skills = groups.reduce(0) { $0 + max(1, $1.children.count) }
+    let shown = showsAll ? groups : Array(groups.prefix(Self.shownGroups))
+
+    Section {
+      ForEach(shown, id: \.topic) { group in
+        row(group)
+      }
+
+      if shown.count < groups.count {
+        Button {
+          showsAll = true
+        } label: {
+          ListRow(
+            Text(
+              "See all \(groups.count)", tableName: "Plan",
+              comment: "Shows every item of a list that shows its first few")
+          )
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(.rect)
+          .paddedAsDividedRow()
+        }
+        .padsItselfAsDividedRow()
+        .tint(.primary)
+      }
+    } header: {
+      SectionTitle(
+        Text(
+          "What the questions ask", tableName: "Plan",
+          comment:
+            "Section of a subject's page: the exam's skills matrix, what its questions ask the learner to do with the subject's topics"
+        )
+      ) {
+        Text("\(skills) topics", tableName: "Plan", comment: "How many topics a subject has")
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func row(_ group: TopicGroup<String>) -> some View {
+    let named = NamedItem(group.text)
+    let line = ListRow(
+      numberedTopic(group.number, named.text, legibility: legibility),
+      descriptionFacts: [named.label, skillsCount(group)].compactMap(\.self)
+    )
+    .lineLimit(3)
+
+    if group.children.isEmpty {
+      line
+    } else {
+      DisclosureGroup(
+        isExpanded: Binding {
+          open.contains(group.topic)
+        } set: { isOpen in
+          if isOpen { open.insert(group.topic) } else { open.remove(group.topic) }
+        }
+      ) {
+        VStack(alignment: .leading, spacing: 8) {
+          ForEach(group.children, id: \.topic) { child in
+            numberedTopic(child.number, child.text, legibility: legibility)
+              .padding(.leading, child.depth > 1 ? indent : 0)
+          }
+        }
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 6)
+        .listRowSeparator(.hidden)
+      } label: {
+        line
+      }
+    }
+  }
+
+  private func skillsCount(_ group: TopicGroup<String>) -> String? {
+    group.children.isEmpty
+      ? nil
+      : String(
+        localized: "\(group.children.count) topics", table: "Plan",
+        comment: "How many topics a subject has")
+  }
+}
+
+/// Main's `splitNamedItem`: "Area competency 1 – Understand the sciences…" as its label, then its
+/// words.
+private struct NamedItem {
+  let label: String?
+  let text: String
+
+  init(_ text: String) {
+    let named = /^(?<label>[^–—:\-]{2,40}?\s\d{1,3})\s*[\-–—:]\s+(?<text>\S.*)$/
+      .asciiOnlyDigits().dotMatchesNewlines()
+
+    if let match = text.wholeMatch(of: named) {
+      label = String(match.label)
+      self.text = String(match.text)
+    } else {
+      label = nil
+      self.text = text
     }
   }
 }

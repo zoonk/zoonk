@@ -1,9 +1,5 @@
 "use client";
 
-import {
-  type SyllabusSubject,
-  type SyllabusView,
-} from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { PageSectionFooter } from "../_components/page";
 import { QuestionsSourceText } from "../_components/questions-source-text";
@@ -11,6 +7,7 @@ import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { getSourceHost } from "../_utils/source-host";
 import { type SubjectGroup } from "./group-subjects";
 import { type SyllabusSectionSubject, type SyllabusSectionView } from "./syllabus-section-view";
+import { type SyllabusSubject, type SyllabusView } from "./syllabus-types";
 import { useExtraLabel } from "./use-extra-label";
 
 /** Over a list's group of subjects: the notice's own grouping, or what the exam doesn't test. */

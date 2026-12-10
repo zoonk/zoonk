@@ -28,9 +28,9 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.api.models.PathPlanOperationOutput.PathPlanOperationOutputDeepenTopicValue
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeOperationsInner.PlanChangeOperationsItemDeepenTopicValue
-import com.zoonk.api.models.PlanChangeDecisionInput.Status as Decision
+import com.zoonk.api.models.PathPlanChangeDecisionInput.Status as Decision
 
 /** A change to the plan the buddy offers: the learner applies or declines it here, and may undo it once applied. */
 @Composable
@@ -69,7 +69,7 @@ internal fun TutorPlanChange(
                     Column {
                         val anchor =
                             change.operations
-                                .filterIsInstance<PlanChangeOperationsItemDeepenTopicValue>()
+                                .filterIsInstance<PathPlanOperationOutputDeepenTopicValue>()
                                 .firstOrNull()
                                 ?.value
                                 ?.anchorLessonId
@@ -119,7 +119,7 @@ private fun statusLine(
             if (change.effect?.audience != null) {
                 stringResource(R.string.country_rebuild_title)
             } else {
-                planChangeAppliedLine(change.todaySession, change.effect)
+                planChangeAppliedLine(change.effect)
             }
         }
 

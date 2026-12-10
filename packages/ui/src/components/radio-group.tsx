@@ -5,7 +5,6 @@ import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { BusySpinner } from "@zoonk/ui/components/button";
 import { Label } from "@zoonk/ui/components/label";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CircleIcon } from "lucide-react";
 import { type ComponentProps, createContext, useContext, useId } from "react";
 
 const OptionLabelContext = createContext<string | undefined>(undefined);
@@ -54,7 +53,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
         data-slot="radio-group-indicator"
         keepMounted
       >
-        <CircleIcon className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 fill-current" />
+        <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" />
       </RadioPrimitive.Indicator>
       <BusySpinner iconClassName="text-selected-foreground size-3" />
     </RadioPrimitive.Root>

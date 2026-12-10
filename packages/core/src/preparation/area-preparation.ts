@@ -30,7 +30,7 @@ function measureArea({
   area: { areaId: string; title: string };
   now: Date;
   skills: readonly PreparationSkill[];
-  weekAgo: Date;
+  weekAgo?: Date;
 }): AreaMeasure {
   const areaSkills = skills.filter((skill) => skill.areaId === area.areaId);
   const skillIds = new Set(areaSkills.map((skill) => skill.skillId));
@@ -52,7 +52,9 @@ function measureArea({
     preparation,
     quality,
     skills: counts,
-    weekGain: preparation - getPreparationValue(measure(weekAgo), { needsTest: false }),
+    weekGain: weekAgo
+      ? preparation - getPreparationValue(measure(weekAgo), { needsTest: false })
+      : 0,
   };
 }
 
@@ -68,7 +70,7 @@ export function getAreaPreparations({
   areas: readonly { areaId: string; title: string }[];
   now: Date;
   skills: readonly PreparationSkill[];
-  weekAgo: Date;
+  weekAgo?: Date;
 }): { areas: AreaPreparation[]; weakestAreaId: string | null } {
   const measured = areas.map((area) => measureArea({ answers, area, now, skills, weekAgo }));
 

@@ -1,4 +1,3 @@
-import { getOwnBrainPower } from "../session/block-brain-power";
 import { type StoryBeat, getBlockStoryBeats } from "../session/story/story-beats";
 import { type DuelShowdownFacts } from "./duel-showdown";
 
@@ -19,6 +18,7 @@ function toDuelBeat({
     outcome: facts.outcome,
     passMark: facts.passMark,
     seconds: null,
+    ...(facts.wins !== undefined && { wins: facts.wins }),
   };
 }
 
@@ -61,12 +61,12 @@ export function getEarnedBrainPower({
   savedBrainPower,
   won,
 }: {
-  completion: Parameters<typeof getOwnBrainPower>[0] | null;
+  completion: { brainPower: number } | null;
   savedBrainPower: number;
   won: boolean;
 }): number {
   if (completion) {
-    return getOwnBrainPower(completion);
+    return completion.brainPower;
   }
 
   return won ? savedBrainPower : 0;

@@ -2,7 +2,6 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,8 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -24,10 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,7 +43,6 @@ import com.zoonk.android.feature.goalcontent.hasSubjectPages
 import com.zoonk.android.feature.goalcontent.rememberWriteNow
 import com.zoonk.android.feature.language.AlphabetRow
 import com.zoonk.android.feature.language.alphabetSkip
-import com.zoonk.android.feature.mock.MockScheduleSheet
 import com.zoonk.android.feature.speaking.speakingMockStart
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -57,12 +50,9 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteRoom
@@ -76,10 +66,11 @@ import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LanguageProgress
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.Syllabus
-import java.util.UUID
+import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
 
 class PlanLinks(
     private val navigator: AppNavigator,
@@ -87,7 +78,6 @@ class PlanLinks(
     private val openFarTopic: ((FarTopic) -> Unit)? = null,
     /** "Write" where the estimate waits on the written part. */
     val writeNow: WriteNow? = null,
-    val scheduleMock: ((String) -> Unit)? = null,
     private val leaving: () -> Unit = {},
 ) {
     val hasExam: Boolean get() = page.isExam
@@ -116,7 +106,7 @@ class PlanLinks(
 
     fun subscribe() = open(AppRoute.Subscription)
 
-    fun exam() = open(AppRoute.Exam)
+    fun exam() = open(AppRoute.Exam())
 
     fun mocks() = open(AppRoute.MockChooser)
 
@@ -159,12 +149,6 @@ class PlanLinks(
             page,
             openFarTopic,
             writeNow,
-            scheduleMock?.let { show ->
-                { id ->
-                    close()
-                    show(id)
-                }
-            },
         ) { close() }
 
     fun open(route: AppRoute) {
@@ -196,7 +180,6 @@ internal fun PlanPage(
                 app.plans.progress[page.goal.id]
                     .collectShown()
                     .value.value,
-                syllabus.value,
             )
         }
     val alphabet =
@@ -210,10 +193,9 @@ internal fun PlanPage(
         }
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     val renameDialog by viewModel.rename.collectAsStateWithLifecycle()
-    val slotPreview by viewModel.slotPreview.collectAsStateWithLifecycle()
     val nextLevel = viewModel.nextLevel
     val end =
-        if (page.plan.end != null || page.isExam) {
+        if (page.plan.state == Plan.State.FINISHED || page.isExam) {
             app.plans.end[page.goal.id]
                 .collectShown()
                 .value.value
@@ -234,13 +216,15 @@ internal fun PlanPage(
     }
     ActOn(claim.opened, navigator::open)
     val focusTest = page.plan.focusTest
+    val editorPage = remember(page.goal, page.plan) { page.editorState() }
     var editing by rememberSaveable {
-        mutableStateOf(focus == ADJUST || focus == ADJUST_TIME || focus == ADJUST_CHOICES || focus == ADJUST_AUDIENCE)
+        mutableStateOf(
+            hasPlanChoices(editorPage) && (focus == ADJUST || focus == ADJUST_CHOICES || focus == ADJUST_AUDIENCE),
+        )
     }
     var editingAt by rememberSaveable {
         mutableStateOf(
             when (focus) {
-                ADJUST_TIME -> PlanSection.Time
                 ADJUST_CHOICES -> PlanSection.Choices
                 ADJUST_AUDIENCE -> PlanSection.Audience
                 else -> null
@@ -248,14 +232,10 @@ internal fun PlanPage(
         )
     }
     var choosingFocus by rememberSaveable { mutableStateOf(focus == CHOOSE_FOCUS) }
-    var studyingEverything by rememberSaveable { mutableStateOf(focus == STUDY_EVERYTHING && fullCourse(page) != null) }
-    var scheduleId by rememberSaveable(page.goal.id) { mutableStateOf<String?>(null) }
-    scheduleId?.let { id ->
-        MockScheduleSheet(app.mockSchedule, UUID.fromString(id), navigator) { scheduleId = null }
-    }
-    val links = PlanLinks(navigator, page, farTopics::open, rememberWriteNow(app, page.goal.id, navigator), { scheduleId = it })
-    val edits = planEdits(viewModel, { choosingFocus = true }, { studyingEverything = true })
-    val editorPage = remember(page.goal, page.plan) { page.editorState() }
+    // Kept above the page's frames, so the sheet stays on top when turning the phone swaps them.
+    var pickingExamDate by rememberSaveable(page.goal.id) { mutableStateOf(false) }
+    val links = PlanLinks(navigator, page, farTopics::open, rememberWriteNow(app, page.goal.id, navigator))
+    val edits = planEdits(viewModel) { choosingFocus = true }
     val report =
         rememberReportProblem(
             app,
@@ -275,38 +255,29 @@ internal fun PlanPage(
                     { PlanPlacementTestRow(test) { links.placementTest(test.opensLevelTest) } }
                 },
         structure = syllabus.value?.takeIf { it.hasSubjectPages },
+        resume = Resume.Plain,
         links = links,
-        resume =
-            if (page.isPaused) {
-                resumeOf(
-                    app.plans.resumeChangesPlan[page.goal.id]
-                        .collectShown()
-                        .value,
-                )
-            } else {
-                Resume.Plain
-            },
         isSaving = isSaving,
         onSetStatus = viewModel::setStatus,
         resumeFailure = viewModel.resumeFailure,
         rename = GoalRename(renameDialog, viewModel::openRename, viewModel::closeRename, viewModel::rename),
         report = report,
-        onAdjust = { section ->
-            viewModel.forgetLatest()
-            editingAt = section
-            editing = true
-        },
+        onAdjust =
+            if (hasPlanChoices(editorPage)) {
+                { section ->
+                    viewModel.forgetLatest()
+                    editingAt = section
+                    editing = true
+                }
+            } else {
+                null
+            },
+        onExamDate = { pickingExamDate = true },
         edits = edits,
         slot =
             SlotHost(
-                preview = slotPreview,
-                requestPreview = { viewModel.requestSlotPreview(page.plan, it) },
-                clearPreview = viewModel::clearSlotPreview,
-                addFitOffer = { viewModel.addFitOffer(page.plan, it) },
-                addExtraOffer = { viewModel.addExtraOffer(page.plan, it) },
-                next = end?.next,
                 nextLevel = nextLevel,
-                onContinue = viewModel::continueAtNextLevel,
+                onKeepGoing = viewModel::keepGoing,
                 certificates = end?.certificates,
                 claimingCertificate = claim.claiming,
                 claimFailed = claim.failed,
@@ -337,14 +308,22 @@ internal fun PlanPage(
         )
     }
 
+    page.plan.examDate?.takeIf { pickingExamDate }?.let { examDate ->
+        ExamDateSheet(
+            examDate,
+            onPick = { date ->
+                pickingExamDate = false
+                edits.change(PlanPart.Date, listOf(PlanOp.TargetDate(date)), PlanAsker.SaysFailure)
+            },
+            onDismiss = { pickingExamDate = false },
+        )
+    }
+
     PlanEditSheets(
         editorPage,
         edits,
-        viewModel,
         choosingFocus = choosingFocus,
-        studyingEverything = studyingEverything,
         closeFocus = { choosingFocus = false },
-        closeEverything = { studyingEverything = false },
         onFocusTest = {
             editing = false
             links.focusTest()
@@ -357,28 +336,18 @@ internal fun PlanPage(
 /** Main's `?focus=` arrivals, as Today's and the tutor's links open the Plan. */
 private const val ADJUST = "adjust"
 
-private const val ADJUST_TIME = "time"
 private const val ADJUST_CHOICES = "choices"
 private const val ADJUST_AUDIENCE = "audience"
 private const val CHOOSE_FOCUS = "choose"
-private const val STUDY_EVERYTHING = "everything"
 
 /** Whether resuming asks first, which waits for the preview of what resuming changes; a failed preview asks. */
 internal enum class Resume { Plain, Confirm, Pending }
-
-private fun resumeOf(state: LoadState<Boolean>): Resume =
-    when (state) {
-        is LoadState.Loaded -> if (state.value) Resume.Confirm else Resume.Plain
-        is LoadState.Failed -> Resume.Confirm
-        LoadState.Empty -> Resume.Plain
-        LoadState.Idle, LoadState.Loading -> Resume.Pending
-    }
 
 @Composable
 internal fun PlanContent(
     page: PlanPageState,
     standing: Standing?,
-    structure: Syllabus?,
+    structure: PathSyllabus?,
     links: PlanLinks,
     resume: Resume,
     isSaving: Boolean,
@@ -387,6 +356,7 @@ internal fun PlanContent(
     rename: GoalRename? = null,
     report: FeedbackSheet? = null,
     onAdjust: ((PlanSection?) -> Unit)? = null,
+    onExamDate: (() -> Unit)? = null,
     edits: PlanEdits = PlanEdits(),
     slot: SlotHost = SlotHost(),
     slotState: SlotState = remember { SlotState() },
@@ -394,8 +364,10 @@ internal fun PlanContent(
     focusTest: (@Composable () -> Unit)? = null,
     countryRebuild: CountryRebuild? = null,
 ) {
-    val adjust = onAdjust?.let { { it(null) } }
-    val adjustAudience = onAdjust?.let { { it(PlanSection.Audience) } }
+    // A finished plan has nothing left to adjust: its offer is what comes next.
+    val adjusts = onAdjust?.takeIf { page.plan.state != Plan.State.FINISHED }
+    val adjust = adjusts?.let { { it(null) } }
+    val adjustAudience = adjusts?.let { { it(PlanSection.Audience) } }
     // The app's page margin, which its bottom bar keeps too, so the bar's buttons line up with the page.
     val margin = pageMargin()
     val suggestion =
@@ -404,7 +376,6 @@ internal fun PlanContent(
                 page = page,
                 edits = edits,
                 links = links,
-                onAdjust = { onAdjust?.invoke(it) },
                 layout = layout,
                 host = slot,
                 state = slotState,
@@ -412,14 +383,12 @@ internal fun PlanContent(
         }
 
     val hasSuggestion = hasSlotItem(page, edits, slot, slotState)
-    val examOver = page.isExam && page.plan.status?.pace is Pace.PastDate
+    val examOver = isExamOver(page, LocalDate.now(LocalClock.current))
     // The drawer lists them where there's one, as main's sidebar does from `lg`.
     val withoutDrawer = LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer
     val completedLessonsRow = links.hasCompletedLessons && withoutDrawer
     val savedLessonsRow = links.hasSavedLessons && withoutDrawer
     val mindMapsRow = links.hasMindMaps && withoutDrawer
-    var pathOpen by rememberSaveable { mutableStateOf(false) }
-    val openPath = if (structure != null) ({ pathOpen = true }) else null
     val list = rememberLazyListState()
     val main =
         @Composable { asideBeside: Boolean ->
@@ -450,16 +419,19 @@ internal fun PlanContent(
                                 CountryRebuildNotice(rebuild, edits.isPending(PlanPart.CountryRebuild), edits.retryCountryRebuild)
                             }
                         }
-                        val testedOut = page.plan.changes.firstOrNull { it.kind == "testedOut" }
+                        val testedOut =
+                            page.plan.changes
+                                .firstOrNull { it.kind == "testedOut" }
+                                ?.asPlanChange()
                         if (testedOut != null && (testedOut.canUndo || testedOut.status == PlanChange.Status.UNDONE)) {
                             item(key = testedOut.id, contentType = "tested-out-change") {
                                 val state = edits.changes[testedOut.id]
                                 TestedOutChangeCard(
                                     change = testedOut,
-                                    dateKind = page.dateKind,
                                     undone = state?.undone == true,
                                     saving = state?.undoing == true,
                                     failed = state?.undoFailed == true,
+                                    refused = state?.undoRefused == true,
                                     onUndo = { edits.undo(testedOut) },
                                 )
                             }
@@ -474,9 +446,8 @@ internal fun PlanContent(
                                     page,
                                     standing,
                                     links,
-                                    onAdjust = adjust,
                                     onAudience = adjustAudience,
-                                    onOpenPath = openPath,
+                                    onExamDate = onExamDate,
                                     suggestion = if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null,
                                 )
                             }
@@ -493,7 +464,7 @@ internal fun PlanContent(
                                 item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
                             }
                             item(key = "path", contentType = "path") {
-                                PathSection(page, links, alphabet = alphabet, course = page.libraryCourse, test = focusTest)
+                                PathSection(page, links, alphabet = alphabet, course = page.libraryCourse)
                             }
                         }
                         item(key = "more", contentType = "more") {
@@ -503,7 +474,7 @@ internal fun PlanContent(
                                 completedLessons = completedLessonsRow,
                                 mindMaps = mindMapsRow,
                                 exam = !asideBeside,
-                                tests = focusTest.takeIf { structure != null },
+                                tests = focusTest,
                             )
                         }
                         barNoteInPage(noteRoom)
@@ -532,9 +503,8 @@ internal fun PlanContent(
                         page,
                         standing,
                         links,
-                        onAdjust = adjust,
                         onAudience = adjustAudience,
-                        onOpenPath = openPath,
+                        onExamDate = onExamDate,
                         suggestion = if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null,
                     )
                 }
@@ -542,18 +512,18 @@ internal fun PlanContent(
         },
         mainPane = main,
     )
-
-    if (pathOpen) PathSheet(page, links.closing { pathOpen = false }, onDismiss = { pathOpen = false })
 }
 
-/** Main's `PhasesSheet`: with subjects on the page, the phases meter opens the whole path here. */
-@Composable
-private fun PathSheet(
+/** Main's `useExamOver`: the exam's day passed and the learner hasn't said whether the plan goes on. */
+internal fun isExamOver(
     page: PlanPageState,
-    links: PlanLinks,
-    onDismiss: () -> Unit,
-) {
-    TitledSheet(stringResource(R.string.plan_your_path), onDismiss = onDismiss) { ExamPath(page, links) }
+    today: LocalDate,
+): Boolean {
+    val date =
+        page.plan.examDate
+            ?.date
+            ?.toJavaLocalDate() ?: return false
+    return page.isExam && page.plan.state == null && page.plan.keepsStudying != true && date.isBefore(today)
 }
 
 @Composable
@@ -585,13 +555,12 @@ internal sealed interface Standing {
 internal fun standingOf(
     page: PlanPageState,
     progress: GoalProgress?,
-    syllabus: Syllabus?,
 ): Standing? {
     val preparation = progress?.preparation ?: return null
     if (preparation.goalId != page.goal.id) return null
     if (page.isExam) return Standing.Preparation(progress)
-    val lessons = syllabus?.lessons
-    return Standing.Progress(progress, lessons?.done ?: 0, lessons?.known ?: 0, lessons?.total ?: 0)
+    val lessons = page.plan.numbers
+    return Standing.Progress(progress, lessons.studied, lessons.known, lessons.total)
 }
 
 /** Main's `PlanExamOverBar`: Today's answers after the exam's date, and a failed save in the shared toast. */
@@ -608,12 +577,10 @@ private fun ExamOverBar(
             keeping = edits.isPending(PlanPart.FullCourse),
             archiving = archiving,
             onArchive = onArchive,
-            onKeepStudying = { edits.change(PlanPart.FullCourse, STUDY_AFTER_EXAM, PlanAsker.SaysFailure) },
+            onKeepStudying = { edits.change(PlanPart.FullCourse, keepStudying(true), PlanAsker.SaysFailure) },
         )
     }
 }
-
-private val STUDY_AFTER_EXAM = listOf(PlanOp.FullCourse(true))
 
 /** Main's `ResumeGoalBar`: a paused goal's Resume as the page's main action, and why it didn't save over it. */
 @Composable

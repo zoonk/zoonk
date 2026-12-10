@@ -1,5 +1,5 @@
 import { type PlanItem } from "@zoonk/db";
-import { isStandIn } from "../planner/plan-item-rules";
+import { isStandIn } from "../path/plan-item-rules";
 import { countLessons } from "./stand-in-lessons";
 
 /** A written lesson the plan counts, the chapter it's placed in, and the plan's graph skills it teaches. */

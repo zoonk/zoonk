@@ -53,7 +53,7 @@ struct WritingStartView: View {
         failed
       }
     }
-    .studySkipOptions(asking.isRunning ? nil : .task(.block(blockId)))
+    .studySkipOptions(asking.isRunning ? nil : .task(blockID: blockId))
     .navigationTitle(WritingLabels.header(shownUnit))
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {

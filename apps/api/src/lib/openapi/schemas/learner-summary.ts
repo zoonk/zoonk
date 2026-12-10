@@ -1,12 +1,13 @@
 import { goalAudienceSchema } from "@zoonk/core/goals/audience-contract";
 import { countryCodeSchema, goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
-import { goalCreateInputSchema, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
-import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { stopSchema } from "@zoonk/core/sets/set-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { goalCreateRequestSchema } from "./goals";
 
 const beltColorSchema = z.enum(BELT_COLORS_ORDER);
 const millisecondsSchema = z.int().meta({ description: "Milliseconds since the epoch" });
@@ -40,16 +41,8 @@ const learnerSummaryGoalSchema = z
         description:
           "The level of the goal's next lesson in `courseId`'s course, so that course's page opens its outline there instead of at its first level; null when `courseId` is null or the goal has no lesson left",
       }),
-    dailyMinutes: z.int(),
-    daysLeft: z
-      .int()
-      .nonnegative()
-      .nullable()
-      .meta({
-        description:
-          "Calendar days until the target date in the goal's time zone. Zero on the date, null once past or without a date.",
-      }),
     displayName: z.string(),
+    examDate: z.iso.date().nullable(),
     id: uuidSchema(),
     isActive: z.boolean().meta({ description: "The goal the tabs show" }),
     isSettingUp: z
@@ -86,8 +79,6 @@ const learnerSummaryGoalSchema = z
           "Courses whose start opens this goal, including its source and their editions.",
       }),
     status: z.enum(GoalStatus),
-    targetDate: z.iso.date().nullable(),
-    targetDateEstimated: z.boolean(),
     targetLanguage: z.string().nullable(),
     targetRegion: z
       .string()
@@ -142,13 +133,6 @@ const learnerSummarySchema = z
         studiedToday: z.boolean(),
       })
       .meta({ description: "The buddy as the tabs draw it" }),
-    day: z
-      .object({ goalId: uuidSchema(), localDate: z.iso.date() })
-      .nullable()
-      .meta({
-        description:
-          "The active goal's learner-local study day that `today` and `missions` describe (the night before's while a day carries over midnight); null without an active goal",
-      }),
     goals: z
       .array(learnerSummaryGoalSchema)
       .meta({ description: "Goals not archived, the active one first, then oldest first" }),
@@ -167,6 +151,20 @@ const learnerSummarySchema = z
       .object({ done: z.int(), total: z.int() })
       .nullable()
       .meta({ description: "Today's missions, or null on a day without any" }),
+    next: stopSchema
+      .pick({ key: true, kind: true, minutes: true, number: true, title: true })
+      .extend({
+        setId: uuidSchema().meta({
+          description:
+            "The set holding it, for `POST /goals/{goalId}/stops`, the same before and after the set opens",
+        }),
+      })
+      .nullable()
+      .meta({
+        description:
+          "The active goal's next stop, as `GET /goals/{goalId}/next` names it; null without an active goal or while it has no stop to start",
+        id: "LearnerSummaryNext",
+      }),
     nextChangeAt: millisecondsSchema.meta({
       description:
         "When the summary changes without a write: the active goal's next local midnight, a midnight that changes a goal's days left, the UTC allowance reset, the end of a day carried over from the night before, the subscription's next change or the session's end",
@@ -210,22 +208,13 @@ const learnerSummarySchema = z
     readAt: millisecondsSchema,
     tier: z.enum(["free", "guest", "plus"]),
     timeZone: z.string().nullable().meta({ description: "The active goal's saved time zone" }),
-    today: z
-      .object({
-        blocksLeft: z.int(),
-        next: z
-          .object({ minutes: z.number(), sessionId: uuidSchema(), title: z.string().nullable() })
-          .nullable(),
-      })
-      .nullable()
-      .meta({ description: "Today's saved session, or null before it's saved" }),
     waitingGoals: z
       .array(
         z
           .object({
             displayName: z.string(),
             id: z.string(),
-            input: goalCreateInputSchema.meta({
+            input: goalCreateRequestSchema.meta({
               description:
                 "POST /goals as it is to start it. It shares the day with the goals typed with it, and its setup asks the day's time again",
             }),
@@ -250,7 +239,7 @@ const learnerSummarySchema = z
           "Goals typed together with the learner's goals that their plan didn't start, kept so they start without typing them again. Listed under the learner's goals until started, or until every goal started with them is archived",
       }),
   })
-  .meta({ id: "LearnerSummary" }) satisfies z.ZodType<LearnerSummary>;
+  .meta({ id: "LearnerSummary" });
 
 export const learnerSummaryResponseSchema = z
   .object({ summary: learnerSummarySchema })

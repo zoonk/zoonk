@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { findCurrentPhase } from "../../plans/_utils/phase-states";
 import { type TodayLearnBlock } from "../../plans/_utils/up-next-item";
 import { type MapItem, type MapNode, buildGoalMapAreas } from "./goal-map-areas";
 
@@ -40,7 +39,6 @@ function lesson({
     kind: "lesson",
     lessonId: written ? randomUUID() : null,
     phase,
-    scheduledFor: null,
     skillIds: [],
     status,
   };
@@ -51,23 +49,13 @@ const PHASES = [
   { kind: "learn" as const, name: "Practice" },
 ];
 
-function build(
-  items: MapItem[],
-  {
-    targetDate = null,
-    todayBlocks = [],
-  }: { targetDate?: Date | null; todayBlocks?: TodayLearnBlock[] } = {},
-) {
+function build(items: MapItem[], { todayBlocks = [] }: { todayBlocks?: TodayLearnBlock[] } = {}) {
   return buildGoalMapAreas({
     areaDetails: new Map(),
     items,
     nodes: [node({ areaId: "phase:0", phase: 0 }), node({ areaId: "phase:1", phase: 1 })],
+    phaseChallengesRequired: true,
     phases: PHASES,
-    progress: {
-      currentPhase: findCurrentPhase({ items, phaseCount: PHASES.length }),
-      goalKind: "learn",
-      targetDate,
-    },
     todayBlocks,
   });
 }
@@ -77,7 +65,6 @@ describe(buildGoalMapAreas, () => {
     const items = [lesson({ phase: 0, written: false }), lesson({ phase: 1 })];
     const map = build(items);
 
-    expect(findCurrentPhase({ items, phaseCount: 2 })).toBe(0);
     expect(map.phases.map((phase) => phase.state)).toStrictEqual(["current", "upcoming"]);
     expect(map.areas.filter((area) => area.current).map((area) => area.phase)).toStrictEqual([1]);
   });
@@ -92,18 +79,15 @@ describe(buildGoalMapAreas, () => {
     expect(map.areas.filter((area) => area.current).map((area) => area.phase)).toStrictEqual([1]);
   });
 
-  it("never reads a phase or chapter whose lessons were set aside as done", () => {
-    const map = build(
-      [
-        lesson({ phase: 0, status: "done" }),
-        lesson({ phase: 0, status: "skipped" }),
-        lesson({ phase: 1 }),
-      ],
-      { targetDate: new Date("2030-01-01T00:00:00Z") },
-    );
+  it("counts a phase when its remaining path lessons are done", () => {
+    const map = build([
+      lesson({ phase: 0, status: "done" }),
+      lesson({ phase: 0, status: "skipped" }),
+      lesson({ phase: 1 }),
+    ]);
 
-    expect(map.phases.map((phase) => phase.state)).toStrictEqual(["unfinished", "current"]);
-    expect(map.areas.find((area) => area.phase === 0)?.state).toBe("upcoming");
+    expect(map.phases.map((phase) => phase.state)).toStrictEqual(["done", "current"]);
+    expect(map.areas.find((area) => area.phase === 0)?.state).toBe("done");
   });
 
   it("reads every phase done once everything is done, as Plan does", () => {
@@ -113,9 +97,9 @@ describe(buildGoalMapAreas, () => {
     expect(map.areas.some((area) => area.current)).toBe(false);
   });
 
-  it("says a phase the plan holds nothing of is left out", () => {
+  it("shows a phase with no items as upcoming", () => {
     const map = build([lesson({ phase: 0 })]);
 
-    expect(map.phases.map((phase) => phase.state)).toStrictEqual(["current", "leftOut"]);
+    expect(map.phases.map((phase) => phase.state)).toStrictEqual(["current", "upcoming"]);
   });
 });

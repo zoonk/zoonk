@@ -114,7 +114,7 @@ export const courseResourceSchema = z
       .nullable()
       .meta({
         description:
-          "The course page's example plan, Monday to Friday from scratch: a quarter hour a day to the course's end, or half an hour a day to an exam course's next sitting; null for a learner's private course",
+          "What the course page shows of an exam course: each chapter's exam subject and the exam's upcoming days; null for a learner's private course",
       }),
     format: z.enum(CourseFormat),
     generationId: z

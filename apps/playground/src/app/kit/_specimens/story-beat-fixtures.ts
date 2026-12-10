@@ -1,4 +1,5 @@
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
+import { readBeat, readGoalNext } from "./next-fixtures";
 
 export const DONE: StoryBeat = {
   brainPower: 12,
@@ -22,8 +23,7 @@ const LEVEL: StoryBeat = {
 
 const ENERGY: StoryBeat = { id: "energy", kind: "energy", reached: 80 };
 
-export const MISSION: StoryBeat = {
-  bonus: { amount: 20, paid: false },
+const MISSION: StoryBeat = {
   completed: ["somethingNew"],
   id: "missions",
   kind: "missions",
@@ -31,18 +31,6 @@ export const MISSION: StoryBeat = {
     { done: 1, kind: "review", status: "done", total: 1 },
     { done: 1, kind: "somethingNew", status: "done", total: 1 },
     { done: 0, kind: "practice", minutes: 6, status: "todo", total: 1 },
-  ],
-};
-
-const MISSIONS_ALL: StoryBeat = {
-  bonus: { amount: 20, paid: true },
-  completed: ["practice"],
-  id: "missions-all",
-  kind: "missions",
-  offered: [
-    { done: 1, kind: "review", status: "done", total: 1 },
-    { done: 1, kind: "somethingNew", status: "done", total: 1 },
-    { done: 1, kind: "practice", status: "done", total: 1 },
   ],
 };
 
@@ -73,7 +61,7 @@ const BUDDY_STAGE: StoryBeat = {
   shownAt: null,
 };
 
-export const CERTIFICATE: Extract<StoryBeat, { kind: "certificate" }>["certificate"] = {
+const CERTIFICATE: Extract<StoryBeat, { kind: "certificate" }>["certificate"] = {
   canDo: [],
   category: "science",
   code: "ZK7Q2M9X4T",
@@ -110,6 +98,28 @@ const CHAPTER: StoryBeat = {
   title: "Atoms and what they're made of",
 };
 
+const WEEK_ASK = readBeat("reminder-ask", "week");
+
+const WEEK_ASK_SUNDAY: StoryBeat = {
+  ...WEEK_ASK,
+  days: WEEK_ASK.days.map((day, index) => ({
+    ...day,
+    studied: index === WEEK_ASK.days.length - 1,
+  })),
+  id: "week:sunday",
+  today: WEEK_ASK.days.at(-1)?.date ?? WEEK_ASK.today,
+};
+
+function nextLevel(name: string): StoryBeat {
+  const next = readGoalNext(name);
+
+  if (next?.status !== "finished" || !next.offer) {
+    throw new Error(`The ${name} goal offers nothing`);
+  }
+
+  return { id: name, kind: "nextLevel", offer: next.offer };
+}
+
 export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
   belt: [BELT],
   certificate: [CERTIFICATE_BEAT],
@@ -137,20 +147,45 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
       seconds: 240,
     },
   ],
+  "duel-wins": [
+    {
+      answered: 8,
+      badgeId: "9d3e0b2a-8e3f-4c73-9b90-3f4b5c6d7e8f",
+      brainPower: 200,
+      correct: 7,
+      id: "duel-wins",
+      kind: "duelOutcome",
+      outcome: "won",
+      passMark: 5,
+      seconds: 240,
+      wins: 5,
+    },
+  ],
   energy: [ENERGY],
   glasses: [GLASSES],
   level: [LEVEL],
   mission: [MISSION],
-  "missions-all": [MISSIONS_ALL],
+  "next-aim": [nextLevel("finished-aim")],
+  "next-level": [nextLevel("finished-level")],
+  "next-related": [nextLevel("finished-related")],
+  "set-done": [readBeat("set-done", "setDone")],
+  "set-done-one": [readBeat("next-level", "setDone")],
+  "set-done-skipped": [readBeat("set-done-skipped-and-known", "setDone")],
   stage: [BUDDY_STAGE],
+  week: [readBeat("first-lesson-of-the-day", "week")],
+  "week-ask": [WEEK_ASK],
+  "week-ask-sunday": [WEEK_ASK_SUNDAY],
 };
 
-export const LONG: readonly StoryBeat[] = [
+/** Every screen a story can have, in the order core sends them. */
+export const EVERY: readonly StoryBeat[] = [
   DONE,
+  readBeat("reminder-ask", "week"),
   LEVEL,
   ENERGY,
-  MISSIONS_ALL,
+  MISSION,
   BELT,
   CERTIFICATE_BEAT,
   CHAPTER,
+  readBeat("set-done", "setDone"),
 ];

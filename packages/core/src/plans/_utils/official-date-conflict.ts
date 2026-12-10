@@ -4,8 +4,8 @@ import {
   findOfficialDateConflict,
   loadExamNoticeFacts,
 } from "../../exams/_utils/exam-notice-facts";
+import { toIsoDate } from "../path/plan-date";
 import { type PlanOperation } from "../plan-contract";
-import { toIsoDate } from "../planner/plan-calendar";
 import { type PlanContext } from "./plan-context";
 
 export async function findOfficialDate({

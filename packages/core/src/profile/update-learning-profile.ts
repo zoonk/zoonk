@@ -4,8 +4,9 @@ import { isCountryCode } from "@zoonk/utils/countries";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { getSession } from "../users/get-session";
-import { findLearningProfileView, listAvailableGlasses } from "./_utils/learning-profile-view";
+import { findLearningProfileView } from "./_utils/learning-profile-view";
 import { DEFAULT_BUDDY } from "./default-buddy";
 import {
   type LearningProfileUpdateInput,

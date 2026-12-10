@@ -74,22 +74,20 @@ struct PlanPathSection: View {
             comment: "Opens the Library course the plan is built from")
         }
       }
+      .layoutNest()
     }
   }
 }
 
-/// Main's `PendingRedoSection`: the lessons the learner asked to redo, each on the day it comes.
+/// Main's `PendingRedoSection`: the lessons the learner asked to redo.
 struct PlanPendingRedoSection: View {
   let plan: GoalPlan
 
   var body: some View {
-    if let redos = plan.pendingRedos, !redos.isEmpty {
+    if !plan.pendingRedos.isEmpty {
       PageSection {
-        ForEach(redos) { redo in
-          PlanMarkedRow(
-            title: Text(verbatim: redo.lessonTitle),
-            when: redo.date.map { PlanWhen.near($0, today: plan.today) }
-          ) {
+        ForEach(plan.pendingRedos) { redo in
+          PlanMarkedRow(title: Text(verbatim: redo.lessonTitle)) {
             Image(systemName: "arrow.counterclockwise")
               .foregroundStyle(Color(.foreground))
               .accessibilityLabel(Text("Redo", tableName: "Tutor"))
@@ -113,49 +111,39 @@ struct PlanPathRows: View {
     let open =
       (phases.first { phase in phase.chapters.contains { $0.state == .current } }
       ?? phases.first { $0.state == .current })?.index
-    let beforeFinish = phases.filter { $0.kind != .afterExam }
-    let afterFinish = phases.filter { $0.kind == .afterExam }
     let rail = PathRail(phases: phases)
     let separatorStart = isStacked ? 0 : markWidth + MarkColumnMetrics.gap
 
     Group {
-      rows(beforeFinish: beforeFinish, afterFinish: afterFinish, open: open, rail: rail)
+      rows(phases: phases, open: open, rail: rail)
     }
     .alignmentGuide(.rowSeparatorStart) {
       $0[explicit: .rowSeparatorStart] ?? separatorStart
     }
     .railPath()
-    .modifier(ListRowTrailingScope())
+    // As main's path: once a phase opens, every row keeps the chevron's column.
+    .keepsChevronColumn(phases.contains(where: \.opens))
   }
 
   @ViewBuilder
-  private func rows(
-    beforeFinish: [PlanPhase], afterFinish: [PlanPhase], open: Int?, rail: PathRail
-  ) -> some View {
-    ForEach(Array(beforeFinish.enumerated()), id: \.element.id) { position, phase in
+  private func rows(phases: [PlanPhase], open: Int?, rail: PathRail) -> some View {
+    ForEach(Array(phases.enumerated()), id: \.element.id) { position, phase in
       PlanPhaseRow(
         context: context, phase: phase, isOpen: phase.index == open, rail: rail.state(phase),
         edge: position == 0 ? .start : nil)
     }
 
-    // The goal's flag ends the line, unless what comes after the exam goes on from it.
+    // The goal's flag ends the line.
     finishRow.railNode(
-      context.plan.status?.kind == .finished ? .walked : .ahead,
-      edge: beforeFinish.isEmpty ? .start : afterFinish.isEmpty ? .end : nil)
-
-    ForEach(Array(afterFinish.enumerated()), id: \.element.id) { position, phase in
-      PlanPhaseRow(
-        context: context, phase: phase, isOpen: phase.index == open, rail: rail.state(phase),
-        edge: position == afterFinish.count - 1 ? .end : nil)
-    }
+      context.plan.state == .finished ? .walked : .ahead, edge: phases.isEmpty ? .start : .end)
   }
 
   @ViewBuilder private var finishRow: some View {
-    let row = PlanMarkedRow(title: Text(context.goal.displayName), when: planFinish(context)) {
+    let row = PlanMarkedRow(title: Text(context.goal.displayName), titleStyle: .sectionTitle) {
       Image(systemName: "flag")
     }
     if context.goal.kind == .exam {
-      PlanRouteLink(route: .exam) { row }
+      PlanRouteLink(route: .exam()) { row }
     } else {
       row
     }
@@ -164,14 +152,19 @@ struct PlanPathRows: View {
 
 extension PlanPhase {
   var hasPhaseTopics: Bool {
-    chapters.contains { !$0.isWritingAhead } || !leftOutTopics.isEmpty
+    chapters.contains { !$0.isWritingAhead }
+  }
+
+  /// Whether its row opens what's in it, rather than only naming the phase.
+  var opens: Bool {
+    hasPhaseTopics || checkpoint != nil
   }
 
   var mark: StatusMark.Status {
-    switch state {
-    case .done: .done
-    case .current: .currentPhase
-    case .leftOut, .unfinished, .upcoming: .todo
+    switch progress {
+    case .finished: .done
+    case .started: .currentPhase
+    case .notStarted: .todo
     }
   }
 }
@@ -207,23 +200,17 @@ private struct PlanPhaseRow: View {
         route: context.goal.kind == .language
           ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
       ) {
-        // The left-out row under it says what this phase's line would.
-        header(next: own.state == .current, foldsLeftOut: true)
+        header(next: own.state == .current)
       }
       .currentRow(own.state == .current, keepsSeparators: true)
 
       // What follows the phase's own row sits on the rail, as its row does.
       let eventRail = edge == .end ? nil : rail == .walked ? RailState.walked : .ahead
 
-      leftOutRows
-        .railNode(eventRail)
-
       if isOpen {
-        events(rail: eventRail)
+        checkpointRow(rail: eventRail)
       }
-    } else if !phase.hasPhaseTopics && phase.checkpoint == nil
-      && phase.mocks.nextDate == nil
-    {
+    } else if !phase.opens {
       header(next: false)
     } else {
       // Its chapters sit on the rail through its node, the line walked down to the next one.
@@ -231,9 +218,7 @@ private struct PlanPhaseRow: View {
 
       DisclosureGroup(isExpanded: expansion) {
         chapterRows(rail: inner)
-        leftOutRows
-          .railNode(inner?.under)
-        events(rail: inner?.under)
+        checkpointRow(rail: inner?.under)
       } label: {
         // Open, a phase named like one of its chapters goes by its place, so the two rows don't read
         // the same; the current phase keeps its name, as main's does.
@@ -279,18 +264,6 @@ private struct PlanPhaseRow: View {
     }
   }
 
-  private var leftOutRows: some View {
-    LeftOutTopicsRows(
-      names: phase.leftOutTopics,
-      isUnfolded: Binding {
-        disclosure.showsLeftOut
-      } set: { shows in
-        store.setPhaseDisclosure(goalId: context.goal.id, phase: phase.index) {
-          $0.showsLeftOut = shows
-        }
-      })
-  }
-
   private func foldLabel(hidden: Int, showsAll: Bool) -> Text {
     switch (context.goal.kind == .language, showsAll) {
     case (true, true):
@@ -308,61 +281,14 @@ private struct PlanPhaseRow: View {
     }
   }
 
-  /// `rail`: the line through these rows where they sit on the path's own rail. The next mock and
-  /// the Trickster come in the order the learner meets them.
-  @ViewBuilder
-  private func events(rail: RailState?) -> some View {
-    if phase.tricksterBeforeMock {
-      checkpointRow(rail: rail)
-      mockRows(rail: rail)
-    } else {
-      mockRows(rail: rail)
-      checkpointRow(rail: rail)
-    }
-  }
-
-  @ViewBuilder
-  private func mockRows(rail: RailState?) -> some View {
-    if let date = phase.mocks.nextDate {
-      let funded = context.plan.fundedMocks?.first { $0.scheduledFor == date }
-      let itemId = phase.mocks.nextPlanItemId ?? funded?.id
-      let row = ListRow(
-        Text("Mock exam", tableName: "Today"),
-        description: funded?.minutes.flatMap {
-          $0 > 0 ? Text(verbatim: studyDuration(minutes: Int($0.rounded()))) : nil
-        }
-      ) {
-        KindMark(kind: .mock)
-      } trailing: {
-        Text(verbatim: PlanDate.text(date, today: context.plan.today))
-      }
-      if let itemId {
-        PlanRouteLink(route: .challenge(planItemId: itemId)) { row }
-          .railNode(rail)
-        if funded == nil || funded?.status == "todo" {
-          MockScheduleLink(planItemId: itemId, today: context.plan.today, isRow: true) {
-            context.show(.mockSchedule(itemId))
-          }
-          .railNode(rail, hasNode: false)
-        }
-      } else if context.goal.kind == .exam {
-        PlanRouteLink(route: .exam) { row }
-          .railNode(rail)
-      } else {
-        row
-          .railNode(rail)
-      }
-    }
-  }
-
   @ViewBuilder
   private func checkpointRow(rail: RailState?) -> some View {
     if let checkpoint = phase.checkpoint {
       PlanCheckpointRow(
-        checkpoint: checkpoint, phase: phase, isLanguage: context.goal.kind == .language,
-        isPaused: context.isPaused, plan: context.plan
+        checkpoint: checkpoint, isLanguage: context.goal.kind == .language,
+        isPlace: rail == .place && checkpoint.startable
       )
-      .railNode(rail)
+      .railNode(rail == .place && !checkpoint.startable ? .ahead : rail)
     }
   }
 
@@ -385,64 +311,13 @@ private struct PlanPhaseRow: View {
       == .orderedSame
   }
 
-  private func header(
-    next: Bool, byPlace: Bool = false, foldsLeftOut: Bool = false, rail: RailState? = nil
-  ) -> some View {
+  private func header(next: Bool, byPlace: Bool = false, rail: RailState? = nil) -> some View {
     PlanPhaseLabel(
-      context: context, phase: phase,
-      description: foldsLeftOut && phase.outOfPlan == .topics(phase.leftOutTopics.count)
-        ? nil : meta,
-      next: next, byPlace: byPlace, rail: (rail ?? self.rail, edge))
-  }
-
-  private var meta: Text? {
-    switch phase.outOfPlan {
-    case .notInPlan:
-      return nil
-    case .lessons(let count):
-      return Text(
-        "\(count) lessons not studied", tableName: "Plan",
-        comment: "A phase the date passed with lessons not studied")
-    case .topics(let count):
-      // Open, the fold among its rows says it.
-      return isExpanded ? nil : leftOutTopicsLine(count)
-    case .challenge, .noTimeForChallenge:
-      return context.goal.kind == .language
-        ? Text(
-          "The call isn't in your plan", tableName: "Plan",
-          comment: "A language phase whose closing call has no day in the plan")
-        : Text(
-          "The Trickster isn't in your plan", tableName: "Plan",
-          comment:
-            "A phase whose closing challenge has no day in the plan. The Trickster is the name of the challenge's character"
-        )
-    case nil:
-      return phase.state == .current && !isOpen ? resumes : nil
-    }
-  }
-
-  /// When its lessons continue; nothing while they're being written, which the learner can't act on.
-  private var resumes: Text? {
-    guard !context.isPaused, phase.lessonsDone < phase.lessonsTotal,
-      let next = phase.chapters.filter({ $0.state != .done }).compactMap(\.nextDate).min()
-    else {
-      return nil
-    }
-
-    return next == context.plan.today
-      ? Text(
-        "Continues today", tableName: "Plan", comment: "When the current phase's lessons continue")
-      : Text(
-        "Continues \(PlanDate.text(next, today: context.plan.today))", tableName: "Plan",
-        comment: "When the current phase's lessons continue; the argument is a date like 'May 5'")
+      context: context, phase: phase, next: next, byPlace: byPlace, rail: (rail ?? self.rail, edge))
   }
 }
-
-/// A phase's row on the path: its mark, what the learner can do once it's done (else its name)
-/// over a line, and when it ends.
+/// A phase's row on the path: its mark, and what the learner can do once it's done (else its name).
 struct PlanPhaseLabel: View {
-  @Environment(\.legibilityWeight) private var legibilityWeight
-
   let context: PlanContext
   let phase: PlanPhase
   var description: Text?
@@ -451,57 +326,43 @@ struct PlanPhaseLabel: View {
   var byPlace = false
   /// Its node on the path's rail, else its status mark.
   var rail: (state: RailState, edge: RailEdge?)?
-  /// A new plan's reveal names its phases without their dates.
-  var showsEnd = true
 
   var body: some View {
-    let reason =
-      phase.outOfPlan == .notInPlan
-      ? planOutsideReason(phase.notPlannedReason, module: context.goal.kind != .exam) : nil
-    // Main's `PhaseLeftOut`: the skipped mark says a phase the learner knows or took out; only time
-    // is said in words.
-    let shownReason = phase.notPlannedReason == "time" ? reason : nil
     let title = Text(byPlace ? phase.placeName : phase.label)
-      .typeWeight(.medium, legibility: legibilityWeight)
-      .foregroundStyle(
-        phase.state == .done || phase.state == .leftOut ? Color.mutedForeground : Color(.foreground)
-      )
+      .foregroundStyle(phase.state == .done ? Color.mutedForeground : Color(.foreground))
 
-    ListRow(title, description: shownReason ?? description, stackedLeadingSpacing: 4) {
+    ListRow(
+      title, titleStyle: .sectionTitle, description: description, stackedLeadingSpacing: 4
+    ) {
       if rail != nil {
-        PhaseNode(state: phase.state)
+        PhaseNode(progress: phase.progress)
       } else {
         StatusMark(status: next ? .next : phase.mark)
       }
-    } trailing: {
-      end?.when
-        .accessibilityHidden(true)
     }
     .railNode(rail?.state, edge: rail?.edge)
     .accessibilityElement(children: .combine)
-    .accessibilityLabel { label in
-      label
-
-      if shownReason == nil, let reason {
-        reason
-      }
-    }
     .accessibilityValue(Text(verbatim: spokenState))
   }
 
-  private var end: PhaseEnd? {
-    context.isPaused || !showsEnd ? nil : context.plan.phaseEnd(phase)
-  }
-
-  /// "You are here" on the current phase, then its end.
+  /// "You are here" on the current phase, "Done" on one behind the learner, "In progress" on
+  /// another the learner started.
   private var spokenState: String {
-    let here =
-      phase.state == .current
-      ? String(
+    switch (phase.state, phase.progress) {
+    case (.current, _):
+      String(
         localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
-      : nil
-
-    return [here, end?.spoken].compactMap(\.self).joined(separator: ", ")
+    case (.done, _):
+      String(
+        localized: "phaseDone", defaultValue: "Done", table: "Plan",
+        comment: "[completion-status] Spoken on a phase the learner finished")
+    case (.upcoming, .started):
+      String(
+        localized: "In progress", table: "Plan",
+        comment: "Spoken on a phase the learner started that isn't where they are on the path")
+    case (.upcoming, _):
+      ""
+    }
   }
 }
 
@@ -535,9 +396,7 @@ struct PlanChapterRow: View {
       // Past the weeks the plan writes ahead: its outline is the learner's to ask for.
       Button {
         context.show(
-          .farTopic(
-            skillId: skillId, title: chapter.title, lessons: chapter.lessonsTotal,
-            start: chapter.nextDate))
+          .farTopic(skillId: skillId, title: chapter.title, lessons: chapter.lessonsTotal))
       } label: {
         content
           .disclosureChevron()
@@ -549,14 +408,13 @@ struct PlanChapterRow: View {
     }
   }
 
-  var titleColor: Color {
-    chapter.writing ? .mutedForeground : Color(.foreground)
-  }
-
   private var content: some View {
-    ListRow(title.foregroundStyle(titleColor)) {
+    ListRow(title, valuePart: chapter.cells?.isEmpty == false ? .glyphs : .inferred) {
       PlanChapterMark(chapter: chapter, status: mark, isNode: isNode)
     } trailing: {
+      if let cells = chapter.cells, !cells.isEmpty {
+        ChapterCells(cells: cells)
+      }
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel { label in
@@ -609,8 +467,7 @@ struct PlanChapterRow: View {
     }
 
     if chapter.chapterId == nil, chapter.far || chapter.writing {
-      return planNotReadyLine(
-        lessons: chapter.lessonsTotal, start: chapter.nextDate, today: context.plan.today)
+      return planNotReadyLine(lessons: chapter.far ? chapter.lessonsTotal : 0)
     }
 
     return nil
@@ -635,8 +492,8 @@ struct PlanChapterRow: View {
 }
 
 /// Main's `ChapterRowMark`: what a chapter's row says by its mark, where it once said it in a line:
-/// being written (a spinner), more on an earlier topic (the review mark), part done (a ring).
-private struct PlanChapterMark: View {
+/// more on an earlier topic (the review mark), part done (a ring).
+struct PlanChapterMark: View {
   let chapter: PlanChapter
   let status: StatusMark.Status
   var isNode = false
@@ -644,21 +501,18 @@ private struct PlanChapterMark: View {
   @ScaledMetric(relativeTo: .body) private var ring = 14.0
 
   static func isPlain(_ chapter: PlanChapter, status: StatusMark.Status) -> Bool {
-    status == .todo && !chapter.writing && !chapter.deeper && chapter.lessonsDone == 0
+    status == .todo && !chapter.deeper && chapter.lessonsDone == 0
   }
 
   var body: some View {
     if isNode {
       ChapterNode()
-    } else if chapter.writing && chapter.state != .current {
-      ProgressView()
-        .controlSize(.mini)
-        .markColumn()
-        .accessibilityHidden(true)
     } else if chapter.deeper && chapter.state == .upcoming {
       KindMark(kind: .review)
         .accessibilityHidden(true)
-    } else if status == .todo && chapter.lessonsDone > 0 && chapter.lessonsTotal > 0 {
+    } else if status == .todo && !chapter.writing && chapter.lessonsDone > 0
+      && chapter.lessonsTotal > 0
+    {
       GoalRing(share: Double(chapter.lessonsDone) / Double(chapter.lessonsTotal), size: ring) {}
         .markColumn()
         .accessibilityHidden(true)
@@ -668,138 +522,24 @@ private struct PlanChapterMark: View {
   }
 }
 
+/// Main's `CheckpointRow`: the challenge that ends a phase, the learner's place once the phase's
+/// lessons are done.
 private struct PlanCheckpointRow: View {
   let checkpoint: PlanPhase.Checkpoint
-  let phase: PlanPhase
   let isLanguage: Bool
-  let isPaused: Bool
-  let plan: GoalPlan
+  let isPlace: Bool
 
   var body: some View {
-    let label = PlanChallengeLabel(when: when, isLanguage: isLanguage)
+    let label = PlanChallengeLabel(isDone: checkpoint.state == .done, isLanguage: isLanguage)
 
     if let planItemId = checkpoint.planItemId {
       PlanRouteLink(route: .challenge(planItemId: planItemId)) {
         label
       }
+      .currentRow(isPlace, keepsSeparators: true)
     } else {
       label
     }
-  }
-
-  private var when: PlanWhen? {
-    if checkpoint.state == .done {
-      return .words(Text("Won", tableName: "Plan", comment: "A phase challenge the learner won"))
-    }
-
-    // A paused plan has nothing planned until the learner resumes, as its phases' ends.
-    return isPaused ? nil : checkpoint.when(in: plan, phase: phase)
-  }
-}
-
-extension PlanPhase.Checkpoint {
-  /// When it comes. Dated today, the next session is today's, which may already be under way. One
-  /// whose phase's work has no day yet comes later, and its day is said as its phase's end is, by
-  /// its month or year once that's all the plan knows.
-  func when(in plan: GoalPlan, phase: PlanPhase) -> PlanWhen? {
-    if later == true {
-      return .words(Text(verbatim: PhaseEnd.later.shown))
-    }
-
-    switch when {
-    case .nextSession where date == plan.today:
-      return .words(Text("Today", tableName: "Plan", comment: "When the phase's challenge comes"))
-    case .nextSession:
-      return .words(
-        Text(
-          "Next time", tableName: "Plan",
-          comment: "When the phase's challenge comes: the next time the learner studies")
-      )
-    case .date, .queued:
-      return date.map { date in
-        .date(
-          PlanDate.estimateText(
-            date, today: plan.today, grain: plan.phaseGrain(date, phase: phase)))
-      }
-    }
-  }
-}
-
-/// When something on the path comes: a date in the data face, like the phases' ends beside it, and
-/// words in the text face at the date's size.
-enum PlanWhen: View {
-  case date(Text)
-  case words(Text)
-
-  var body: some View {
-    switch self {
-    case .date(let text): text.typeStyle(.data).layoutRole(.date)
-    case .words(let text): text.typeStyle(.meta).layoutRole(.words)
-    }
-  }
-
-  var text: Text {
-    switch self {
-    case .date(let text), .words(let text): text
-    }
-  }
-}
-
-extension PlanWhen {
-  /// A day the plan holds soon: "Today" and "Tomorrow" in words, its date after that.
-  static func near(_ day: String, today: String) -> PlanWhen {
-    switch PlanDate.days(from: today, to: day) {
-    case ...0: .words(Text("Today", tableName: "Tutor"))
-    case 1: .words(Text("Tomorrow", tableName: "Tutor"))
-    default: .date(Text(verbatim: PlanDate.text(day, today: today)))
-    }
-  }
-}
-
-extension PlanDate {
-  static func estimate(_ isoDate: String, today: String, month: Bool = false) -> (
-    text: String, spoken: String
-  ) {
-    estimate(isoDate, today: today, grain: month ? .month : .day)
-  }
-
-  static func estimate(_ isoDate: String, today: String, grain: DateGrain) -> (
-    text: String, spoken: String
-  ) {
-    let date = text(isoDate, today: today, grain: grain)
-
-    let spoken =
-      switch grain {
-      case .day:
-        String(
-          localized: "About \(date)", table: "Plan",
-          comment:
-            "[date-estimate] An estimated day, read aloud; the argument is a day like 'Nov 20'")
-      case .month:
-        String(
-          localized: LocalizedStringResource(
-            "aboutMonth", defaultValue: "About \(date)", table: "Plan",
-            comment:
-              "[month-estimate] An estimated month, read aloud; the argument is a month like 'May 2027'"
-          ))
-      case .year:
-        String(
-          localized: LocalizedStringResource(
-            "aboutYear", defaultValue: "About \(date)", table: "Plan",
-            comment:
-              "[year-estimate] An estimated year, read aloud; the argument is a year like '2031'"))
-      }
-
-    return (date, spoken)
-  }
-
-  static func estimateText(_ isoDate: String, today: String, month: Bool = false) -> Text {
-    estimateText(isoDate, today: today, grain: month ? .month : .day)
-  }
-
-  static func estimateText(_ isoDate: String, today: String, grain: DateGrain) -> Text {
-    let date = estimate(isoDate, today: today, grain: grain)
-    return Text(verbatim: date.text).accessibilityLabel(Text(verbatim: date.spoken))
   }
 }
 
@@ -914,14 +654,8 @@ private struct CourseWeightsText: View {
         comment:
           "How the learner's course weighs an exam's parts: the ones counted more; the last argument is the source's site"
       )
-    var text = AttributedString(sentence)
 
-    if let range = text.range(of: publisher, options: .backwards) {
-      text[range].link = url
-      text[range].underlineStyle = .single
-    }
-
-    return text
+    return linkingSource(sentence, publisher: publisher, url: url)
   }
 }
 
@@ -1122,19 +856,6 @@ struct SyllabusSubjectRow: View {
         .layoutPart(.label, text: Text(subject.shortName))
 
       AlsoInExams(exams: sharedExams)
-
-      if !subject.leftOutTopics.isEmpty {
-        // The mark beside the words, not inside them, so the line measures as text.
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-          Image(systemName: "minus.circle")
-            .foregroundStyle(.mutedForeground.opacity(0.7))
-            .accessibilityHidden(true)
-          leftOutTopicsText(subject.leftOutTopics.count)
-            .foregroundStyle(.mutedForeground)
-            .layoutPart(.note)
-        }
-        .typeStyle(.meta)
-      }
     }
   }
 
@@ -1151,25 +872,27 @@ struct SyllabusSubjectRow: View {
   }
 }
 
-/// Main's `useFarTopicLine`: a topic whose lessons aren't ready, how many it has and when it starts
-/// (its day this month, else its month), else "Not ready yet".
-func planNotReadyLine(lessons: Int, start: String?, today: String) -> Text {
-  guard lessons > 0, let start else {
+/// Main's `useWritingLine`: a topic not outlined yet says about how many lessons it has, else
+/// "Not ready yet".
+func planNotReadyLine(lessons: Int) -> Text {
+  guard lessons > 0 else {
     return Text(
       "Not ready yet", tableName: "Plan",
       comment: "[topic-status] A topic whose lessons aren't ready")
   }
 
-  if start.prefix(7) != today.prefix(7) {
-    return Text(
-      "\(lessons) lessons\u{00A0}· starts in \(PlanDate.monthText(start, today: today))",
-      tableName: "Plan",
-      comment: "A topic not ready yet: its lessons and the month they start, like 'January'")
-  }
+  return Text(verbatim: planLessonCount(lessons))
+}
 
-  return Text(
-    "\(lessons) lessons\u{00A0}· starts \(PlanDate.text(start, today: today))", tableName: "Plan",
-    comment: "A topic not ready yet: its lessons and the day they start, like 'May 5'")
+/// Main's `useWritingLine`: a topic not written yet, a far one by about how many lessons it has,
+/// any other "Not ready yet".
+func writingLine(far: Bool, lessons: Int?) -> Text? {
+  far ? farTopicLine(lessons: lessons) : planNotReadyLine(lessons: 0)
+}
+
+/// Main's `useFarTopicLine`: how many lessons a topic will have, before they're outlined.
+func farTopicLine(lessons: Int?) -> Text? {
+  lessons.map { Text(verbatim: planLessonCount($0)) }
 }
 
 /// Mirrors main's `getChapterWindow`: four chapters from the one before the next.
@@ -1181,17 +904,15 @@ func planChapterWindow(states: [PlanChapter.State]) -> Range<Int> {
   return start..<min(states.count, start + shown)
 }
 
-/// A path row with a mark and its date: the goal's finish, a mock exam, a review.
+/// A path row with a mark: the goal's finish, a lesson to redo.
 struct PlanMarkedRow<Mark: View>: View {
   let title: Text
-  let when: PlanWhen?
+  var titleStyle = TypeStyle.rowTitle
   @ViewBuilder let mark: Mark
 
   var body: some View {
-    ListRow(title) {
+    ListRow(title, titleStyle: titleStyle) {
       mark
-    } trailing: {
-      when
     }
     .accessibilityElement(children: .combine)
   }
@@ -1218,14 +939,18 @@ struct PhaseCheckpointMark: View {
 }
 
 struct PlanChallengeLabel: View {
-  let when: PlanWhen?
+  let isDone: Bool
   let isLanguage: Bool
 
   var body: some View {
-    ListRow(name) {
+    ListRow(name.foregroundStyle(isDone ? Color.mutedForeground : Color(.foreground))) {
       PhaseCheckpointMark(isLanguage: isLanguage)
     } trailing: {
-      when
+      if isDone {
+        Text("Won", tableName: "Plan", comment: "A phase challenge the learner won")
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
     }
   }
 
@@ -1264,12 +989,6 @@ func planOutsideReason(_ reason: String?, module: Bool) -> Text {
     Text(
       "Not ready yet", tableName: "Plan",
       comment: "[topic-status] A topic whose lessons aren't ready")
-  case "time":
-    Text(
-      "Not in your plan\u{00A0}· other topics come first", tableName: "Plan",
-      comment:
-        "Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as \"Not in your plan · you took this subject out\"."
-    )
   default:
     Text("Not in your plan", tableName: "Plan", comment: "A phase the plan holds nothing of")
   }
@@ -1300,49 +1019,6 @@ func examExtraLabel(hasNotice: Bool, document: ExamDocument) -> String {
       comment:
         "[official-guide] Labels a language certificate's optional study, such as its strategy, which its official guide doesn't list"
     )
-  }
-}
-
-/// How many topics of a module or a phase the plan's date leaves out, wherever the plan says it.
-func leftOutTopicsText(_ count: Int) -> Text {
-  Text(verbatim: leftOutTopicsWords(count))
-}
-
-/// Main's `LeftOutTopicsLine`: the fold's mark, then the count, under a row's name.
-func leftOutTopicsLine(_ count: Int) -> Text {
-  let mark = Text(Image(systemName: "minus.circle")).foregroundStyle(.mutedForeground.opacity(0.7))
-
-  return Text("\(mark)\(Text(verbatim: " " + leftOutTopicsWords(count)))")
-    .accessibilityLabel(leftOutTopicsWords(count))
-}
-
-func leftOutTopicsWords(_ count: Int) -> String {
-  String(
-    localized: "\(count) topics not in your plan", table: "Plan", locale: .appLanguage,
-    comment:
-      "Under a module or a phase of the learner's plan, and on the row that lists them: how many of its topics the plan leaves out because they don't fit before the plan's date."
-  )
-}
-
-/// Main's `LeftOutTopicsRow`: the topics the plan's date leaves out of a phase or a module, folded
-/// under one row that names them.
-struct LeftOutTopicsRows: View {
-  let names: [String]
-  @Binding var isUnfolded: Bool
-
-  var body: some View {
-    if !names.isEmpty {
-      FoldRow(isUnfolded: $isUnfolded) {
-        ListRow(leftOutTopicsText(names.count).foregroundStyle(.mutedForeground)) {
-          Image(systemName: "minus.circle")
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-
-      if isUnfolded {
-        FoldedNames(names: names)
-      }
-    }
   }
 }
 

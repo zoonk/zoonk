@@ -6,7 +6,7 @@ import { seedId } from "../_utils/seed-id";
 import { SEED_TRANSACTION } from "../_utils/seed-transaction";
 import { seededRandom } from "../progress";
 import { itemLessonKeys } from "./plan-graph";
-import { type SeedLearner } from "./types";
+import { type SeedCheckpoint, type SeedLearner } from "./types";
 import { type LearnerScope, planItemId } from "./write-goal";
 import { studyMoment } from "./write-learning";
 import { type FinishedBlock } from "./write-session";
@@ -32,13 +32,14 @@ export function getBrainPower(kind: LearningEventKind): number {
 }
 
 /** As the live flows label ledger rows (`lessonKind`), so seeded history counts the same way. */
-const LEDGER_KINDS = {
+export const LEDGER_KINDS = {
   boss: "boss",
   capsule: "capsule",
   lesson: "library",
   placement: "placement",
   practice: "practice",
   weekly: "weeklyChallenge",
+  weeklyTrickster: "weeklyTrickster",
 } as const;
 
 export type HistoryEvent = {
@@ -51,6 +52,7 @@ export type HistoryEvent = {
   title: string;
   contentIds: Record<string, string>;
   endedAt?: Date;
+  won?: true;
 };
 
 type SeedHistoryEvent = NonNullable<SeedLearner["history"]["checkpoints"]>[number];
@@ -69,15 +71,11 @@ function lessonContentIds(lesson: {
   return { lessonId: lesson.id, ...(lesson.chapterId ? { chapterId: lesson.chapterId } : {}) };
 }
 
-function planItemIds(
-  scope: LearnerScope,
-  kinds: readonly string[],
-  day: number,
-): Record<string, string> {
+function planItemIds(scope: LearnerScope, day: number): Record<string, string> {
   const { goal } = scope.learner;
 
   const position = goal.plan.items.findIndex(
-    (item) => kinds.includes(item.kind) && item.day === day,
+    (item) => (item.kind === "boss" || item.kind === "checkpoint") && item.day === day,
   );
 
   return position === -1 ? {} : { planItemId: planItemId(scope.learner, goal, position) };
@@ -126,7 +124,7 @@ function lastLessonBy(scope: LearnerScope, day: number) {
 
 function mockEvent(scope: LearnerScope, mock: SeedHistoryEvent): HistoryEvent {
   return {
-    contentIds: planItemIds(scope, ["mock"], mock.day),
+    contentIds: {},
     correct: mock.correct,
     day: mock.day,
     incorrect: mock.total - mock.correct,
@@ -137,16 +135,28 @@ function mockEvent(scope: LearnerScope, mock: SeedHistoryEvent): HistoryEvent {
   };
 }
 
-function checkpointEvent(scope: LearnerScope, checkpoint: SeedHistoryEvent): HistoryEvent {
+function checkpointEvent(scope: LearnerScope, checkpoint: SeedCheckpoint): HistoryEvent {
+  const { win } = checkpoint;
+  const weekly = typeof win === "object";
+
+  const contentIds = weekly
+    ? { planItemId: win.weeklyPlanItemId }
+    : planItemIds(scope, checkpoint.day);
+
+  if (win && !contentIds.planItemId) {
+    throw new Error(`A seeded challenge win on day ${checkpoint.day} needs a plan item ID`);
+  }
+
   return {
-    contentIds: planItemIds(scope, ["boss", "checkpoint"], checkpoint.day),
+    contentIds,
     correct: checkpoint.correct,
     day: checkpoint.day,
     incorrect: checkpoint.total - checkpoint.correct,
     kind: "checkpoint",
-    lessonKind: LEDGER_KINDS.boss,
+    lessonKind: weekly ? LEDGER_KINDS.weeklyTrickster : LEDGER_KINDS.boss,
     seconds: checkpoint.total * SECONDS_PER_QUESTION,
     title: localizeText(checkpoint.title, scope.learner.language),
+    ...(win && { won: true }),
   };
 }
 
@@ -406,9 +416,27 @@ function blockEvents(scope: LearnerScope, block: FinishedBlock): HistoryEvent[] 
 export async function writeHistory(scope: LearnerScope, goalId: string): Promise<void> {
   const { learner, now, prisma, userId } = scope;
 
-  const rows = listEvents(scope).map((event, order) =>
-    toLedgerRow(scope, goalId, event, order % 3),
-  );
+  const events = listEvents(scope);
+  const rows = events.map((event, order) => toLedgerRow(scope, goalId, event, order % 3));
+
+  const wins = events.flatMap(({ contentIds, endedAt, won }) => {
+    if (!won || !contentIds.planItemId || !endedAt) {
+      return [];
+    }
+
+    const earnedAt = endedAt;
+    const data = { earnedAt, shownAt: earnedAt };
+    const key = `trapHunter:${contentIds.planItemId}`;
+    const kind = "badge";
+
+    return [
+      prisma.milestone.upsert({
+        create: { ...data, key, kind, userId },
+        update: data,
+        where: { userMilestone: { key, kind, userId } },
+      }),
+    ];
+  });
 
   await prisma.$transaction(
     [
@@ -416,6 +444,7 @@ export async function writeHistory(scope: LearnerScope, goalId: string): Promise
       prisma.dailyProgress.deleteMany({ where: { userId } }),
       prisma.learningEvent.createMany({ data: rows }),
       prisma.dailyProgress.createMany({ data: toDailyTotals(scope, rows) }),
+      ...wins,
     ],
     SEED_TRANSACTION,
   );

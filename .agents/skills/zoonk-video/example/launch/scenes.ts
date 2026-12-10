@@ -5,7 +5,6 @@ import {
   arrive,
   blink,
   camera,
-  digits,
   field,
   leave,
   mover,
@@ -20,10 +19,7 @@ import { type Format, type Scene, type Stage } from "../../realui/stage/stage";
 import { type Lang } from "../../realui/story";
 
 /** Who each moment shows, per language: the goals the app itself suggests there. */
-const CAST: Record<"goal" | "time", Record<Lang, LearnerId>> = {
-  goal: { en: "madrid", pt: "ana" },
-  time: { en: "sat", pt: "ana" },
-};
+const CAST: Record<"goal", Record<Lang, LearnerId>> = { goal: { en: "madrid", pt: "ana" } };
 
 /** The sentence just typed, the caret still in it, and the plan it becomes forming underneath. */
 async function placeGoal(stage: Stage): Promise<Piece> {
@@ -57,49 +53,30 @@ async function placeGoal(stage: Stage): Promise<Piece> {
 
 const goal: Scene = async (stage) => void (await placeGoal(stage));
 
-/** What the learner's time covers, a finger on what covers everything, and behind it what that gives. */
-const time: Scene = async (stage) => {
-  const who = CAST.time[stage.lang];
+/** "Your plan is ready" over the first set, a finger on its first lesson, and the rest of the plan behind it. */
+const reveal: Scene = async (stage) => {
+  const who = CAST.goal[stage.lang];
   const { wide } = stage;
-  const [heading, answer, after] = await Promise.all([
-    wide ? null : stage.piece(pieces.time.heading(who, { wide })),
-    stage.piece(pieces.time.answer(who, { wide })),
-    stage.piece(
-      pieces.time.answer(who, { query: `minutes=${LEARNERS[who].everythingMinutes}`, wide }),
-    ),
+  const [heading, set, structure] = await Promise.all([
+    stage.piece(pieces.reveal.heading(who, { wide })),
+    stage.piece(pieces.reveal.set(who, { wide })),
+    stage.piece(pieces.reveal.structure(who, { wide })),
   ]);
-  const x = wide ? 190 : 60;
-  const headingS = 2.62;
-  const headingH = heading ? (heading.h + 22) * headingS : 0;
-  const offer = answer.rect('button[data-slot="button"]');
-  const said = after.rect('[data-slot="schedule-time"] p');
-  // The time behind starts a step under the button and ends with the sentence under it.
-  const gap = wide ? 46 : 60;
-  const tall = offer.y + offer.h + gap + said.y + said.h;
-  // As large as the frame allows with every word inside it, and the group centered on the frame.
-  const room = stage.size.w - x - 80;
-  const s = Math.min(
-    wide ? 4.1 : 2.62,
-    room / answer.inkWidth(),
-    (stage.size.h - 2 * 90 - headingH) / tall,
-  );
-  const headingY = (stage.size.h - headingH - tall * s) / 2;
-  const top = headingY + headingH;
-  const behind = wide ? Math.max(0, Math.min(190, room - after.inkWidth() * s)) : 0;
-  heading?.place({ x: x + 10 * headingS, y: headingY, s: headingS });
-  answer.place({ x, y: top, s });
-  stage.touch(
-    x + (offer.x + offer.w * 0.8) * s,
-    top + (offer.y + offer.h * 0.66) * s,
-    wide ? 96 : 80,
-  );
-  const afterTop = top + (offer.y + offer.h + gap) * s;
-  after.place({ x: x + behind, y: afterTop, s, o: 0.55 });
-  stage.fade(after, "bottom", afterTop / stage.size.h);
-  stage.light(44, wide ? 40 : 36);
+  const first = set.rect('[data-slot="stop-row"]');
+  const s = wide ? 2.6 : 2.3;
+  const x = (stage.size.w - set.w * s) / 2;
+  const top = wide ? 90 : 130;
+  const setTop = top + (heading.h + 22) * s;
+  heading.place({ x, y: top, s });
+  set.place({ x, y: setTop, s });
+  stage.touch(x + (first.x + first.w * 0.84) * s, setTop + (first.y + first.h * 0.56) * s, 80);
+  const structureTop = setTop + set.h * s + (wide ? 56 : 70);
+  structure.place({ x, y: structureTop, s, o: 0.55 });
+  stage.fade(structure, "bottom", structureTop / stage.size.h);
+  stage.light(46, wide ? 38 : 34);
 };
 
-/** The day the plan made, a finger on the first lesson, and the week beside it. */
+/** Today's open set, a finger on its first lesson, and the missions and week beside it. */
 const today: Scene = async (stage) => {
   const who = CAST.goal[stage.lang];
   const [day, week] = await Promise.all([
@@ -107,8 +84,7 @@ const today: Scene = async (stage) => {
     // A small phone's week in the wide frame, so its seven days sit closer and read larger beside the day.
     stage.piece(pieces.today.week(who, { w: stage.wide ? 340 : undefined, wide: false })),
   ]);
-  const first = day.rect('[data-slot="today-next"]');
-  const title = day.rect('h1[data-slot="page-title"]');
+  const first = day.rect('[data-slot="stop-row"]');
   if (stage.wide) {
     // The week beside the day, as the app's wide layout has it, at the height of the day's middle so
     // the two columns balance; all seven days.
@@ -189,7 +165,7 @@ const clip: Scene = async (stage) => {
     stage.piece(pieces.goal.box(who, { wide })),
     stage.piece(pieces.goal.button(who, { query: "typed=0", wide })),
     stage.piece(pieces.reveal.heading(who, { wide })),
-    stage.piece(pieces.reveal.plan(who, { wide })),
+    stage.piece(pieces.reveal.set(who, { wide })),
     stage.piece(pieces.reveal.structure(who, { w: wide ? 660 : undefined, wide })),
     stage.piece(pieces.today.day(who, { w: wide ? 540 : undefined, wide })),
     stage.piece(pieces.today.week(who, { w: wide ? 540 : undefined, wide })),
@@ -205,14 +181,14 @@ const clip: Scene = async (stage) => {
   const boxTop1 = top1 + (heading.h + 22) * S1;
   const S2 = wide ? 2.4 : S1;
   const x2 = (size.w - box.w * S2) / 2;
-  // The title sits far enough above the readouts to be out of frame once the camera rests on the path.
+  // The title sits far enough above the set to be out of frame once the camera rests on the path.
   const boxY2 = wide ? 96 : safe.top - 40;
   const titleY = boxY2 + box.h * S2 + (wide ? 54 : 70);
   const planY = { box: boxY2, plan: titleY + planTitle.h * S2 + (wide ? 96 : 60), title: titleY };
   const pathY = planY.plan + plan.h * S2 + (wide ? 76 : 60);
   /** The camera's y for a world point to land on the middle of the words' band, at zoom z. */
   const aim = (y: number, z = 1) => y + (size.h / 2 - middle) / z;
-  // The camera rests on the readouts and the path; a long path leaves at the bottom, never the readouts at the top.
+  // The camera rests on the set and the path; a long path leaves at the bottom, never the set at the top.
   const planRest = Math.min(
     aim((planY.plan + pathY + path.h * S2) / 2),
     planY.plan + size.h / 2 - (safe.top + 15),
@@ -231,14 +207,12 @@ const clip: Scene = async (stage) => {
   const planAt = mover(tl, plan, { x: x2, y: planY.plan, s: S2, o: 0 });
   const pathAt = mover(tl, path, { x: x2, y: pathY, s: S2, o: 0 });
 
-  // Today is placed so its minutes land exactly on the plan's: the number carries the change of screen.
-  const planMinutes = plan.q('[data-slot="big-quantity"]');
-  const dayMinutes = day.q('[data-slot="page-header"] [data-slot="big-quantity"]');
-  const from = digits(plan, planMinutes);
-  const to = digits(day, dayMinutes);
+  // Today is placed so its lessons land exactly on the plan's: the set's rows carry the change of screen.
+  const from = plan.rect('[data-slot="stop-rows"]');
+  const to = day.rect('[data-slot="stop-rows"]');
   const S3 = (S2 * from.w) / to.w;
-  const anchor = { x: x2 + from.x * S2, y: planY.plan + (from.y + from.h / 2) * S2 };
-  const dayAt0 = { x: anchor.x - to.x * S3, y: anchor.y - (to.y + to.h / 2) * S3 };
+  const anchor = { x: x2 + from.x * S2, y: planY.plan + from.y * S2 };
+  const dayAt0 = { x: anchor.x - to.x * S3, y: anchor.y - to.y * S3 };
   const dayAt = mover(tl, day, { ...dayAt0, s: S3, o: 0 });
   const weekGap = wide ? 64 : 48;
   const weekAt = mover(tl, week, {
@@ -255,7 +229,7 @@ const clip: Scene = async (stage) => {
   const allCenterY = aim(dayAt0.y + allHeight / 2, zAll);
 
   // The camera never stops: it leans in while the sentence is written, follows the box up, travels down
-  // the plan as it forms, slides to today keeping the minutes in place, and opens out for the week.
+  // the plan as it forms, slides to today keeping the lessons in place, and opens out for the week.
   const cam = camera(tl, world, size, { cx: size.w / 2, cy: size.h / 2, z: 1 });
   cam.zoomTo(opening, B.press - opening, 1.055, EASE.swing);
   cam.cy.to(opening, B.press - opening, aim(middle + 20, 1.055), EASE.swing);
@@ -306,52 +280,36 @@ const clip: Scene = async (stage) => {
   boxAt.s.to(B.toPlan, 0.85, S2, EASE.inOut);
   for (const at of [titleAt, planAt, pathAt]) at.o.set(B.toPlan, 1);
   arrive(tl, [planTitle.q("h1"), planTitle.q("p")], B.toPlan + 0.32, { stagger: 0.08, rise: 14 });
-  const readoutRow = plan.q('[data-slot="reveal-plan"] > div:first-child');
-  const readouts = plan.all<HTMLElement>('[data-slot="reveal-plan"] > div:first-child > div');
-  const rest = [...plan.q('[data-slot="reveal-plan"]').children].slice(1) as HTMLElement[];
-  arrive(tl, [readoutRow], B.toPlan + 0.5, { rise: 0, dur: 0.5 });
-  arrive(tl, readouts, B.toPlan + 0.54, { stagger: 0.12, rise: 14 });
-  arrive(tl, rest, B.toPlan + 0.84, { stagger: 0.1, rise: 12 });
+  const line = plan.q('[data-slot="stops-line"]');
+  const setHeader = plan.q('[data-slot="first-set"] [data-slot="page-section-header"]');
+  const rows = plan.all<HTMLElement>('[data-slot="first-set"] [data-slot="stop-row"]');
+  arrive(tl, [line], B.toPlan + 0.5, { rise: 0, dur: 0.5 });
+  arrive(tl, [setHeader], B.toPlan + 0.7, { rise: 12 });
+  arrive(tl, rows, B.toPlan + 0.84, { stagger: 0.12, rise: 14 });
   arrive(tl, [path.q('[data-slot="page-section-header"]')], B.path - 0.2, { rise: 12 });
   arrive(tl, path.all("ol > li, ul > li"), B.path, { stagger: 0.24, rise: 16, dur: 0.7 });
 
-  // 3. The plan becomes today. Everything but the minutes goes first, so nothing sits under the rows arriving.
+  // 3. The plan becomes today. Everything but the lessons goes first, so nothing sits under the rows arriving.
   // What leaves is the children of what arrived, so the two fades don't fight over one opacity.
   for (const at of [boxAt, titleAt]) at.o.set(B.toToday, 0);
   pathAt.o.to(B.swap - 0.3, 0.3, 0, EASE.linear);
-  const firstReadout = readouts[0];
-  leave(
-    tl,
-    [
-      ...(firstReadout ? ([...firstReadout.children].slice(1) as HTMLElement[]) : []),
-      ...readouts.slice(1).flatMap((readout) => [...readout.children] as HTMLElement[]),
-      ...rest.flatMap((line) => [...line.children] as HTMLElement[]),
-    ],
-    B.swap - 0.2,
-    0.25,
-  );
+  leave(tl, [...line.children, ...setHeader.children] as HTMLElement[], B.swap - 0.2, 0.25);
   planAt.o.to(B.swap, 0.35, 0, EASE.linear);
   dayAt.o.set(B.swap - 0.02, 1);
-  arrive(tl, [...dayMinutes.querySelectorAll<HTMLElement>(":scope > span")], B.swap, {
-    rise: 0,
-    dur: 0.45,
-  });
   arrive(tl, [day.q('h1[data-slot="page-title"]')], B.swap + 0.45, { rise: 14 });
-  arrive(tl, day.all('[data-slot="today-day-segment"]').reverse(), B.swap + 0.02, {
-    stagger: 0.06,
+  arrive(tl, [day.q('[data-slot="today-set"] > :first-child')], B.swap + 0.1, {
     rise: 0,
     dur: 0.5,
   });
-  arrive(tl, day.all('[data-slot="today-session-list"] ol > li'), B.swap + 0.1, {
-    stagger: 0.085,
-    rise: 16,
-    dur: 0.7,
-  });
+  arrive(tl, day.all('[data-slot="following-set"]'), B.swap + 0.3, { rise: 16, dur: 0.7 });
 
-  // 4. The week, day by day.
+  // 4. The missions and the week.
   weekAt.o.set(B.week - 0.1, 1);
-  arrive(tl, [week.q('[data-slot="page-section-header"]')], B.week, { rise: 12 });
-  arrive(tl, week.all("ol > li"), B.week + 0.12, { stagger: 0.055, rise: 12, dur: 0.6 });
+  arrive(tl, week.all('[data-slot="today-status"] > *'), B.week, {
+    stagger: 0.12,
+    rise: 12,
+    dur: 0.6,
+  });
 
   // 5. Where to go. Whatever the camera carries past an edge dissolves on the way; a portrait cut
   // opens on the mark it ends on, so the brand shows from the first frame and the clip loops.
@@ -360,4 +318,4 @@ const clip: Scene = async (stage) => {
   stage.end(B.toEnd, B.end);
 };
 
-export const scenes: Record<string, Scene> = { clip, goal, "goal-angle": goalAngle, time, today };
+export const scenes: Record<string, Scene> = { clip, goal, "goal-angle": goalAngle, reveal, today };

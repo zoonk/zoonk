@@ -1,23 +1,26 @@
 "use client";
 
-import { getLessonShare as getLessonsShare } from "@zoonk/core/view-models/syllabus/lesson-share";
+import { getLessonShare } from "@zoonk/core/view-models/syllabus/lesson-share";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
-import { isoDateToUtc } from "@zoonk/utils/date-format";
+import { PauseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { ListGroup, ListRowButton } from "../_components/list-group";
-import { type Standing, StandingRowContent } from "../_components/standing-row";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+} from "../_components/list-group";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
 import { LevelValue } from "../language/progress/level-value";
 import { PlanAudienceRow } from "../plan/plan-audience";
 import { usePlanScreen } from "../plan/plan-context";
 import { type PlanEditorSection } from "../plan/plan-editor-sections";
-import { type PlanStatus, usePlanStatusText } from "../plan/plan-status-label";
-import { PlanEndReadout, PlanMeter, READOUT_CLASS } from "./plan-top";
-import { ScheduleDetails } from "./schedule-details";
-import { showsPausedSchedule } from "./schedule-state";
+import { PlanMeter, PlanTopEnd, READOUT_BUTTON_CLASS, READOUT_CLASS } from "./plan-top";
 import {
   type JourneyStanding,
   NumberSheet,
@@ -47,16 +50,26 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
     }
 
     if (standing.kind === "preparation") {
-      const share = getLessonsShare(standing.lessons ?? { done: 0, known: 0, total: 0 });
+      const lessons = standing.lessons ?? { done: 0, known: 0, total: 0 };
 
       return (
-        <BigQuantity>
-          {t({
-            description: 'How much of the plan is done. {percent} is like "3%".',
-            message: "{percent} done",
-            values: { percent: formatProgressShare(share) },
-          })}
-        </BigQuantity>
+        <>
+          <BigQuantity>
+            {t({
+              description: 'How much of the plan is done. {percent} is like "3%".',
+              message: "{percent} done",
+              values: { percent: formatProgressShare(getLessonShare(lessons)) },
+            })}
+          </BigQuantity>
+          {lessons.done > 0 && (
+            <span className="sr-only">
+              {t(
+                "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}",
+                { done: lessons.done, total: lessons.total },
+              )}
+            </span>
+          )}
+        </>
       );
     }
 
@@ -76,7 +89,7 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
   return (
     <button
       aria-haspopup="dialog"
-      className="hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -m-2 min-w-0 rounded-lg p-2 text-left transition-colors outline-none focus-visible:ring-[3px]"
+      className={READOUT_BUTTON_CLASS}
       data-slot="plan-standing-readout"
       onClick={onOpen}
       type="button"
@@ -86,75 +99,47 @@ function StandingReadout({ onOpen, standing }: { onOpen: () => void; standing: J
   );
 }
 
-function getStanding(status: PlanStatus): Standing {
-  if (status.kind === "ahead") {
-    return "ahead";
-  }
-
-  return status.kind === "behind" || status.kind === "needsAdjusting" || status.kind === "pastDate"
-    ? "behind"
-    : "onTrack";
-}
-
-/** Where the learner stands against the plan's dates, over this week's rings; it opens the week. */
-function PlanStanding({ onOpen, status }: { onOpen: () => void; status: PlanStatus }) {
+function PausedRow() {
   const t = useExtracted();
-  const statusText = usePlanStatusText();
-  const { paused = false, plan } = usePlanScreen();
-  const days = plan.week.days.map((day) => ({ ...day.study, date: isoDateToUtc(day.study.date) }));
-  const localDate = days.find((day) => day.isToday)?.date ?? isoDateToUtc(plan.week.startDate);
-  const showsPaused = showsPausedSchedule({ paused, status });
 
   return (
-    <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
-      <StandingRowContent
-        days={days}
-        localDate={localDate}
-        standing={showsPaused ? "onTrack" : getStanding(status)}
-      >
-        {showsPaused
-          ? t({
-              description: "[status] The plan's schedule while the learner has paused the goal.",
-              message: "Paused",
-            })
-          : statusText(status)}
-      </StandingRowContent>
-    </ListRowButton>
+    <ListRow>
+      <ListRowLeading>
+        <ListRowIcon>
+          <PauseIcon />
+        </ListRowIcon>
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle>
+          {t({
+            description: "[status] Under the plan's top while the learner's goal is paused.",
+            message: "Paused",
+          })}
+        </ListRowTitle>
+      </ListRowContent>
+    </ListRow>
   );
 }
 
-/**
- * The Plan's top: how far and until when as two readouts over the phases meter, and where the
- * learner stands as one row. Each opens what it sums up.
- */
+/** The Plan's top: the goal's measure as its readout over the plan's meter, with the exam's day beside it. */
 export function PlanSummary({
   className,
   examHref,
-  logbookHref,
   onAdjust,
-  onOpenPath,
   standing,
   suggestion,
 }: {
   className?: string;
   examHref: string | null;
-  logbookHref: string | null;
-  onAdjust: (section?: PlanEditorSection) => void;
-  onOpenPath: (() => void) | null;
+  onAdjust: (section: PlanEditorSection) => void;
   standing: JourneyStanding | null;
-  /** What the plan suggests now, above where the learner stands, as the first thing to answer. */
+  /** What the plan suggests now, as the first thing to answer. */
   suggestion?: React.ReactNode;
 }) {
   const t = useExtracted();
-  const { paused = false, plan } = usePlanScreen();
-  const [open, setOpen] = useState<"schedule" | "standing" | null>(null);
+  const { paused = false } = usePlanScreen();
+  const [open, setOpen] = useState(false);
   const title = useStandingTitle(standing);
-
-  // A paused goal says so even before its plan has anything to pace.
-  const status = plan.status ?? (paused ? { kind: "onTrack" as const } : null);
-
-  const sheetChange = (sheet: "schedule" | "standing") => (next: boolean) =>
-    setOpen(next ? sheet : null);
 
   return (
     <section
@@ -162,45 +147,23 @@ export function PlanSummary({
       className={cn("flex flex-col", className)}
       data-slot="plan-summary"
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        {standing && <StandingReadout onOpen={() => setOpen("standing")} standing={standing} />}
-        <PlanEndReadout />
+      <div className="flex flex-wrap items-stretch justify-between gap-x-3 gap-y-2">
+        {standing && <StandingReadout onOpen={() => setOpen(true)} standing={standing} />}
+        <PlanTopEnd />
       </div>
 
-      {!paused && <PlanMeter onOpen={onOpenPath} />}
+      <PlanMeter standing={standing} />
 
       {suggestion && <div className="mt-4 empty:hidden">{suggestion}</div>}
 
       <ListGroup className="mt-4 empty:hidden">
-        {status && <PlanStanding onOpen={() => setOpen("schedule")} status={status} />}
+        {paused && <PausedRow />}
         <PlanAudienceRow onOpen={() => onAdjust("audience")} />
       </ListGroup>
 
       {standing && title && (
-        <NumberSheet
-          onOpenChange={sheetChange("standing")}
-          open={open === "standing"}
-          title={title}
-        >
+        <NumberSheet onOpenChange={setOpen} open={open} title={title}>
           <StandingBody examHref={examHref} standing={standing} />
-        </NumberSheet>
-      )}
-
-      {status && (
-        <NumberSheet
-          onOpenChange={sheetChange("schedule")}
-          open={open === "schedule"}
-          title={t("Your schedule")}
-        >
-          <ScheduleDetails
-            logbookHref={logbookHref}
-            onAdjust={() => {
-              setOpen(null);
-              onAdjust();
-            }}
-            paused={paused}
-            status={status}
-          />
         </NumberSheet>
       )}
     </section>

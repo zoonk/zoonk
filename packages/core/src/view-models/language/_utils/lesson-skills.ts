@@ -7,7 +7,7 @@ import {
   toIdKey,
 } from "../../../library/_utils/shared-rows";
 import { type CountedLesson } from "../../../plans/_utils/half-studied";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { getSkippedSkillIds } from "../../../sessions/_utils/review-skills";
 
 /**

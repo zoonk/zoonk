@@ -1,6 +1,5 @@
 "use client";
 
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { ListChecksIcon, NetworkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -19,6 +18,7 @@ import {
 import { SheetHeader } from "../_components/sheet-header";
 import { SubjectTopics } from "./subject-topics";
 import { TopicFrequencySource } from "./syllabus-notes";
+import { type SyllabusSubject } from "./syllabus-types";
 
 function TopicsRow({
   chapterHref,

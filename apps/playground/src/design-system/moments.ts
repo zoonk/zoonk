@@ -4,10 +4,10 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "story",
     summary:
-      'A lesson, a session\'s block and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first ("Lesson complete" over Brain Power in violet, the score as marks and the time it took), then a level, Energy, a mission, a new belt, stage or glasses, a certificate and a finished chapter, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the day as a line of stops, the next one large, its bar holding Back and Start. "Stop for today" is in the header menu once the day has begun. A wait, a write that failed and the free limit are that same screen, shown before any tap.',
+      "A lesson, a set's stop and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first (\"Lesson complete\" over Brain Power in violet, the score as marks and the time it took, the buddy cheering whatever the score), then the week's rings once a day (with the one ask about a daily reminder), a level, Energy, a mission, a new belt, stage or glasses, a certificate, a finished chapter, a finished set and the next level, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the set as a line of stops, the next one large, its bar holding Back and Start and its skip in the header menu. A wait, a write that failed and the free limit are that same screen, shown before any tap.",
     title: "A task's story",
     where:
-      "`Story` (`BeatScreen`, `StoryFrame`, the kit's `Stage`), then `NextStop`; `PracticeDone` and the lesson's `LessonCompletionMoment` tell it too, and `ResultStory` tells it after a result's own page. Every screen and state: `/kit/show?piece=story`.",
+      "`Story` (`BeatScreen`, `StoryFrame`, the kit's `Stage`), then `UpNext`; `PracticeDone` and the lesson's `LessonCompletionMoment` tell it too, and `ResultStory` tells it after a result's own page. Every screen and state: `/kit/show?piece=story`.",
   },
   {
     id: "task-end",
@@ -20,7 +20,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "mission",
     summary:
-      "A question to the tutor that completed a mission, said in the chat where it happened: \"Mission done!\", what's left for the day's bonus and the violet track filling. A task's end tells its missions as a screen of its story instead.",
+      'A question to the tutor that completed a mission, said in the chat where it happened: "Mission done!" and the violet track filling. A task\'s end tells its missions as a screen of its story instead.',
     title: "A mission done",
     where:
       "`MissionMoment` on its violet-tinted panel (the tutor's chat), `MissionTrack`, `MissionsRing`'s moment; the story's `MissionsBeat`.",
@@ -28,15 +28,14 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "missions",
     summary:
-      "The day's last mission: \"Today's missions done!\" and the bonus as Brain Power's violet readout. On Today the reward lights up as a solid violet chip and the buddy's ring closes in violet.",
-    title: "Today's missions done",
-    where:
-      "`MissionMoment` with the bonus paid, `BrainPowerReward` earned, `MissionsRing` complete.",
+      "On Today, the buddy wears the day's missions as a ring, one arc each. The last one closes the ring in violet, with no screen of its own.",
+    title: "The missions' ring",
+    where: "`MissionsRing`, in `MissionsRow` beside how many are done.",
   },
   {
     id: "challenge",
     summary:
-      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, the shield's plates are all blue and the badge sits beside them. A loss: his laugh, what the learner still earned, how close they came (\"5 of 7 to win\") and when the rematch is. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the day earned (missions, a level, a belt) comes on the screens after it.",
+      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, with a mark for each answer and the badge beside it. A loss: his laugh, what the learner got right as the title, how many it takes to win as one quiet line, and the rematch. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the fight earned (missions, a level, a belt) comes on the screens after it.",
     title: "A duel's showdown",
     where:
       "`DuelShowdown` as the story's `duelOutcome` screen (`BeatScreen`), from `CheckpointResultView`.",
@@ -49,21 +48,14 @@ export const MOMENTS: readonly Moment[] = [
     where:
       "`MockResultView`'s score step (`ScoreHeading`, `BandScale`, `MockResultAnswers`) as `ResultStory`'s page.",
   },
-  {
-    id: "summary",
-    summary:
-      "The day's end, after the last task's story: Done for today, with the week's rings closing over how long the learner studied and the day's Brain Power; the goal's number when today raised it; then Tomorrow, its first stop and the reminder as one row with a time and a switch. The last screen there is holds Finish. A day stopped early is one screen, Done for now: the day's line with what's left, and Continue beside a quiet Finish.",
-    title: "The day's end",
-    where: "`SessionSummary` (`DayEnd`: `DoneForToday`, `GoalNumber`, `Tomorrow`; `DayStopped`).",
-  },
 ];
 
 export const MOMENT_RULES: readonly string[] = [
   "One layout, the stage: one object in the middle of the room, a title, then at most one label or one row of up to three readouts, and one action in the bar, which Enter presses. A result with a page of its own (a mock's score, a call's stars) comes first, and what the work earned (a level, Energy, missions, a milestone) follows, one screen each, in the order core sends. No screen stacks two things that were earned, and none is a dialog over the page.",
   "Warmer than everyday screens, never busy: the object is the thing earned, drawn from the learner's real state (the buddy in the belt just earned, the certificate with its title), and a picture never contradicts its title.",
-  "Color only by meaning: violet for Brain Power and missions, a belt in its own colors, Energy amber, done blue. Louder means a solid fill or a tint whose color is the reward (the lit chip, the missions panel) and a short motion, never a new color.",
+  "Color only by meaning: violet for Brain Power and missions, a belt in its own colors, Energy amber, done blue. Louder means a solid fill or a tint whose color is the reward (the missions panel) and a short motion, never a new color.",
   "Each plays once, with its sound and haptic, when Continue first opens it: Back, a reload and another device show it still and silent, and it's never in the way of the next step.",
-  "Every motion has a calm reduced-motion version. Each part that may move is its own element with a `data-slot`: `readout-number`, `missions-bonus`, `mission-stamp`, `mission-track`, `level-badge`, `level-belt-newest` and `energy-mark`. The buddy and the Trickster react with their parts, once (`reaction`), never as one block: `/design/characters` maps each moment to its act.",
+  "Every motion has a calm reduced-motion version. Each part that may move is its own element with a `data-slot`: `readout-number`, `mission-stamp`, `mission-track`, `level-badge`, `level-belt-newest` and `energy-mark`. The buddy and the Trickster react with their parts, once (`reaction`), never as one block: `/design/characters` maps each moment to its act.",
 ];
 
 export const PRINCIPLES: readonly string[] = [

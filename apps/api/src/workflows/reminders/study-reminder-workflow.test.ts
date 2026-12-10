@@ -1,8 +1,10 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { claimStudyReminder } from "@zoonk/core/reminders/send-study-reminders";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { RetryableError } from "workflow";
@@ -42,14 +44,14 @@ async function dueLearner() {
 
   const goal = await goalFixture({
     createdAt: new Date("2026-10-01T12:00:00Z"),
-    dailyMinutes: 25,
     timezone: "UTC",
     title: "Italian",
     userId: user.id,
   });
 
-  await Promise.all([
-    planFixture({ goalId: goal.id }),
+  const [plan, lesson] = await Promise.all([
+    planFixture({ goalId: goal.id, inputsKey: "path:test" }),
+    libraryLessonFixture({ contentStatus: "completed", title: "Ordering coffee" }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     prisma.studyReminder.create({
       data: {
@@ -67,6 +69,7 @@ async function dueLearner() {
     }),
   ]);
 
+  await planItemFixture({ lessonId: lesson.id, planId: plan.id, titleSnapshot: lesson.title });
   return { fid, goal, pushSession, user };
 }
 
@@ -144,8 +147,8 @@ describe(studyReminderWorkflow, () => {
         data: { goalId: goal.id, type: "study_reminder" },
         fid,
         notification: {
-          body: expect.stringContaining("25 minutes"),
-          title: expect.stringContaining("Italian"),
+          body: expect.stringContaining("Italian"),
+          title: expect.stringContaining("Ordering coffee"),
         },
       },
     });
@@ -168,6 +171,33 @@ describe(studyReminderWorkflow, () => {
     await expect(studyReminderWorkflow({ userId: user.id })).resolves.toStrictEqual({
       claim: "notDue",
     });
+  });
+
+  it("reminds a learner on Saturday when they have yet to study", async () => {
+    const { user } = await dueLearner();
+
+    vi.setSystemTime(new Date("2026-10-10T19:10:00Z"));
+    fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
+
+    await expect(studyReminderWorkflow({ userId: user.id })).resolves.toMatchObject({
+      claim: "claimed",
+      push: "sent",
+    });
+  });
+
+  it("suppresses a reminder when the learner already studied that local day", async () => {
+    const { user } = await dueLearner();
+    const fetch = fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
+
+    await dailyProgressFixtureMany([
+      { date: new Date("2026-10-07T00:00:00Z"), lessonsCompleted: 1, userId: user.id },
+    ]);
+
+    await expect(studyReminderWorkflow({ userId: user.id })).resolves.toStrictEqual({
+      claim: "skipped",
+    });
+
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("drops a phone FCM no longer knows, keeping email on", async () => {

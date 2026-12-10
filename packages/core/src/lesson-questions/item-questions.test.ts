@@ -341,7 +341,7 @@ describe("asking the buddy about a session's or practice's question", () => {
     });
 
     await prisma.studySessionBlock.update({
-      data: { completedAt: new Date(), status: "completed" },
+      data: { completedAt: new Date(), finishedOn: session.localDate, status: "completed" },
       where: { id: boss.id },
     });
 

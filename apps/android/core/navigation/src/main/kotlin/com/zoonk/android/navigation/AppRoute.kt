@@ -33,6 +33,10 @@ sealed interface AppRoute : NavKey {
         val startsNew: Boolean = false,
     ) : AppRoute
 
+    /** The buddy's glasses and the Challenge wins trophy, pushed from the buddy. */
+    @Serializable
+    data object Collection : AppRoute
+
     @Serializable
     data class Subject(
         val subjectKey: String,
@@ -48,8 +52,11 @@ sealed interface AppRoute : NavKey {
         val chapterId: String,
     ) : AppRoute
 
+    /** [speaking] opens it at its Speaking section, as main's `?section=speaking` does. */
     @Serializable
-    data object Exam : AppRoute
+    data class Exam(
+        val speaking: Boolean = false,
+    ) : AppRoute
 
     @Serializable
     data object MockChooser : AppRoute
@@ -190,26 +197,26 @@ sealed interface AppRoute : NavKey {
         val goalId: String,
     ) : AppRoute
 
-    /** `dailyMinutes` is the time a day the course's example plan showed. */
     @Serializable
     data class CourseStart(
         val courseId: String,
         val chapterId: String? = null,
-        val dailyMinutes: Int? = null,
     ) : AppRoute
 
     /**
-     * `blockId` opens one of today's blocks; `goalId` shows that goal's day before it has a saved
-     * block; `sessionId` shows that session's day. `stopped` follows Stop for today, whose summary
-     * offers to keep going.
+     * What's next in a goal: the active one without [goalId], and its next stop without [stopKey]. [writing] is what that
+     * stop waits for, written by the run [generationId]. [storyId] plays a story a tap handed over first, and [blockId] with
+     * [sessionId] reads back a finished block's.
      */
     @Serializable
     data class Session(
-        val blockId: String? = null,
         val goalId: String? = null,
+        val stopKey: String? = null,
+        val writing: String? = null,
+        val generationId: String? = null,
+        val storyId: String? = null,
+        val blockId: String? = null,
         val sessionId: String? = null,
-        val stopped: Boolean = false,
-        val summaryRequested: Boolean = false,
     ) : AppRoute
 
     /** A practice or review block of a session, which main plays inside its session screen. */
@@ -233,9 +240,7 @@ sealed interface AppRoute : NavKey {
         val sessionId: String? = null,
         val firstAnswer: String? = null,
         val fromCatalog: Boolean = false,
-        val opening: String? = null,
         val blockId: String? = null,
-        val shownDate: String? = null,
     ) : AppRoute
 
     /**
@@ -442,9 +447,9 @@ val AppRoute.presentation: Presentation
 
             is AppRoute.Buddy -> Presentation.Tab(AppTab.Buddy)
 
-            is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, AppRoute.Exam,
+            is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, is AppRoute.Exam,
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons,
-            is AppRoute.Speaking, AppRoute.EarlierQuestions,
+            is AppRoute.Speaking, AppRoute.EarlierQuestions, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
@@ -479,14 +484,15 @@ val AppRoute.requirement: Requirement
     get() =
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
-            AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.MindMap, is AppRoute.MindMapStudy,
+            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.MindMap, is AppRoute.MindMapStudy,
             AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons, is AppRoute.Speaking, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.Goal
 
             // Main's Plan without a goal offers its own goal box.
             is AppRoute.Plan,
-            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Memory, AppRoute.PrivacySettings, AppRoute.Reminders, AppRoute.Profile,
+            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
+            AppRoute.Reminders, AppRoute.Profile,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
@@ -510,10 +516,10 @@ val AppRoute.homeTab: AppTab
     get() =
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
-            AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps,
+            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps,
             -> AppTab.Plan
 
-            is AppRoute.Buddy, AppRoute.EarlierQuestions -> AppTab.Buddy
+            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection -> AppTab.Buddy
 
             else -> AppTab.Today
         }

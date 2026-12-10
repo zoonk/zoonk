@@ -426,7 +426,7 @@ describe("exact-question practice", () => {
   it("completes a day's block whose over-cap typed answer couldn't be checked, without fixing or counting it", async () => {
     const { input, mistake, step, user } = await typedSetup();
     const userId = user.id;
-    const session = await studySessionFixture({ startedAt: new Date(), status: "active", userId });
+    const session = await studySessionFixture({ startedAt: new Date(), userId });
 
     const block = await studySessionBlockFixture({
       kind: "review",

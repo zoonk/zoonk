@@ -116,12 +116,12 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
 
   expect(continued.focusTest?.sitting).toMatchObject({ answered: 0 });
 
-  const paused = await readBody({
-    response: await api.patch(path, { data: { sessionQuestions: "paused" } }),
+  const dismissed = await readBody({
+    response: await api.patch(path, { data: { suggestion: "dismissed" } }),
     schema: focusTestSummarySchema,
   });
 
-  expect(paused.sessionQuestions).toBe("paused");
+  expect(dismissed.sitting).toMatchObject({ answered: 0 });
 
   const [empty, basics] = await Promise.all([
     api.patch(path, { data: {} }),
