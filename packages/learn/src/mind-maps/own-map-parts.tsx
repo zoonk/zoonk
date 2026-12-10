@@ -72,6 +72,12 @@ export function MapProgress({ map }: { map: OwnMindMapView }) {
   );
 }
 
+/**
+ * On a wide screen the map grows with the page, but never so tall that what to do with it leaves
+ * the window.
+ */
+const PICTURE_SIZE_CLASS = "w-full lg:max-w-[min(100%,calc(100dvh-14rem))]";
+
 /** The picture's square, held from the first frame so nothing under it moves when it arrives. */
 export function PictureSlot({
   map,
@@ -85,14 +91,23 @@ export function PictureSlot({
   const { image } = map;
 
   if (image) {
-    return <MindMapPictureButton image={image} onOpen={onOpen} title={title} />;
+    return (
+      <div className={PICTURE_SIZE_CLASS}>
+        <MindMapPictureButton image={image} onOpen={onOpen} title={title} />
+      </div>
+    );
   }
 
   if (map.status === "ready") {
     return null;
   }
 
-  return <Skeleton className="aspect-square w-full rounded-xl" data-slot="mind-map-picture-slot" />;
+  return (
+    <Skeleton
+      className={cn(PICTURE_SIZE_CLASS, "aspect-square rounded-xl")}
+      data-slot="mind-map-picture-slot"
+    />
+  );
 }
 
 export function GuestKeep({ signUp }: { signUp: string }) {

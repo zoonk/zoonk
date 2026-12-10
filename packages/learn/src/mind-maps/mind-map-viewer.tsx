@@ -61,7 +61,7 @@ export function MindMapPictureButton({
       />
       <span
         aria-hidden="true"
-        className="bg-background/90 text-foreground ring-border group-hover/picture:bg-background absolute inset-e-3 bottom-3 flex size-8 items-center justify-center rounded-md ring-1 [&_svg]:size-4"
+        className="bg-background/90 text-foreground ring-border group-hover/picture:bg-background absolute inset-e-2 bottom-2 flex size-7 items-center justify-center rounded-md ring-1 [&_svg]:size-4"
       >
         <Maximize2Icon />
       </span>
