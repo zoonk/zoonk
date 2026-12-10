@@ -18,7 +18,7 @@ import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { toBlockPayload } from "../sessions/block-payload";
 import { type StudyAnswerResult } from "../sessions/contract";
 import { finishStudyBlock } from "../sessions/finish-study-block";
-import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
+import { SHORT_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
 
 async function setup({ legacy = false }: { legacy?: boolean } = {}) {
   const user = await userFixture();
@@ -38,7 +38,7 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
     }),
     planItemFixture({ kind: "checkpoint", planId: plan.id }),
     Promise.all(
-      Array.from({ length: WEEKLY_TRICKSTER_QUESTIONS }, () =>
+      Array.from({ length: SHORT_TRICKSTER_QUESTIONS }, () =>
         itemFixture({ content: choiceItemContent(), skillId: skill.id }),
       ),
     ),
@@ -99,7 +99,7 @@ async function setup({ legacy = false }: { legacy?: boolean } = {}) {
   return { answer, block, finish, item, questions, session, user };
 }
 
-describe("the weekly Trickster", () => {
+describe("the Trickster's short fight", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);

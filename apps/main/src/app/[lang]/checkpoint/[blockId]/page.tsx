@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Challenge") };
 }
 
-/** Kept for the learner's browser, so a link's prefetch draws a duel or the week's challenge; progress and plan writes expire it. */
+/** Kept for the learner's browser, so a link's prefetch draws a duel or another challenge; progress and plan writes expire it. */
 async function loadCheckpoint(blockId: string) {
   "use cache: private";
 

@@ -192,7 +192,7 @@ function describeOwner({
   };
 }
 
-/** Accepts a scheduled mock's block id or an anytime mock's own id; running questions contain no answers. */
+/** Accepts a plan's mock's block id or an anytime mock's own id; running questions contain no answers. */
 export async function getMock(blockId: string): Promise<MockViewResult> {
   const found = await findOwnedMock(blockId);
 

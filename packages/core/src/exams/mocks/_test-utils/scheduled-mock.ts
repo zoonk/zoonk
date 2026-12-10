@@ -63,7 +63,7 @@ export async function scheduledMockSetup(
     data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
   });
 
-  // The dated plan's mock row this block named is gone, so the id names nothing.
+  // An older plan's mock block names a plan item that no longer exists.
   const planItemId = randomUUID();
 
   mockSession(user.id);

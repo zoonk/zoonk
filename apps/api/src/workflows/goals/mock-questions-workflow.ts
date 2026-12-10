@@ -158,8 +158,9 @@ async function writePaper({
   const asked = countQuestions(supply);
 
   // Writing that doesn't shorten a paper would be paid for again on every later pass. A paper a
-  // learner waits on is written before the scheduled papers the planner reserves first, which can
-  // take what was just written for it, so only papers written ahead are measured this way.
+  // learner waits on is written before the papers written ahead, which the planner reserves first
+  // and which can take what was just written for it, so only papers written ahead are measured
+  // this way.
   if (
     supply.later &&
     questions.data?.written &&

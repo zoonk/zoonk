@@ -28,7 +28,7 @@ import {
   withWrittenParts,
 } from "./written-parts";
 
-const WEEKLY_MOCK_SHARE = 0.5;
+const SHORT_MOCK_SHARE = 0.5;
 
 const DEFAULT_MINUTES_PER_QUESTION = 3;
 
@@ -121,7 +121,7 @@ export function planMock({
   });
 
   const pace = getPace(structure);
-  const share = fullLength ? 1 : WEEKLY_MOCK_SHARE;
+  const share = fullLength ? 1 : SHORT_MOCK_SHARE;
   const objective = getObjectiveSections(structure);
   const allSections = objective.length > 0 ? objective : sections;
   const shares = splitPartShares({ candidates, shares: subjectShares });
@@ -234,7 +234,7 @@ export function outlineMock({
 }): MockPlan {
   const day = requestedDay === undefined ? (getMockDays(structure)[0] ?? null) : requestedDay;
   const pace = getPace(structure);
-  const share = fullLength ? 1 : WEEKLY_MOCK_SHARE;
+  const share = fullLength ? 1 : SHORT_MOCK_SHARE;
 
   const daySections = getDaySections({
     day,

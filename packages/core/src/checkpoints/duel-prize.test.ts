@@ -18,13 +18,13 @@ import {
 import { toBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS, type CheckpointKind } from "../sessions/brain-power";
 import { finishStudyBlock } from "../sessions/finish-study-block";
-import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
+import { SHORT_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
 import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
 
 const TOMORROW = new Date(SESSION_TODAY.getTime() + MS_PER_DAY);
 const TOMORROW_NOW = new Date(SESSION_NOW.getTime() + MS_PER_DAY);
-const PASS_MARK = getPassMark(WEEKLY_TRICKSTER_QUESTIONS);
+const PASS_MARK = getPassMark(SHORT_TRICKSTER_QUESTIONS);
 
 async function openedDuels(kind: CheckpointKind) {
   const user = await userFixture();
@@ -56,7 +56,7 @@ async function openedDuels(kind: CheckpointKind) {
       planId: plan.id,
     }),
     Promise.all(
-      Array.from({ length: WEEKLY_TRICKSTER_QUESTIONS }, () =>
+      Array.from({ length: SHORT_TRICKSTER_QUESTIONS }, () =>
         itemFixture({ content: choiceItemContent(), skillId }),
       ),
     ),

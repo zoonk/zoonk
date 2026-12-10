@@ -27,7 +27,7 @@ import { type ChallengeBlock, type OwnedChallenge, findChallengeBlock } from "./
 type ReadyPlan = Extract<StopBlockPlan, { status: "ready" }>;
 type Started = { blockId: string; sessionId: string };
 
-/** Only a phase's challenge and a language unit's call are on a path: mocks and weekly fights are stops with no plan item. */
+/** Only a phase's challenge and a language unit's call are on a path: mocks and the Trickster's short fights are stops with no plan item. */
 export function isPathChallenge({ item }: Pick<OwnedChallenge, "item">): boolean {
   return (
     item.kind === "boss" || (item.kind === "checkpoint" && Boolean(readUnitCallFact(item.facts)))

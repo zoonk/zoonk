@@ -9,7 +9,7 @@ import { readActiveLearnBlocks } from "../../learner/facts/active-learn-blocks";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { readActiveSubscription } from "../../learner/facts/subscription";
-import { type TodayLearnBlock } from "../../plans/_utils/up-next-item";
+import { type ActiveLearnBlock } from "../../plans/_utils/up-next-item";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathFinished } from "../../plans/path/path-progress";
 import { parsePlanPhases } from "../../plans/path/plan-state";
@@ -25,8 +25,8 @@ export type GoalMap = {
   items: MapItem[];
   savedPlan: SavedPlan | null;
   phases: MapPhase[];
-  /** Today's lessons not done yet, as Today opens them (`readActiveLearnBlocks`). */
-  todayBlocks: TodayLearnBlock[];
+  /** Lessons the learner started and hasn't finished, latest first. */
+  activeBlocks: ActiveLearnBlock[];
   /** Shared next-item identity across screens. */
   upNextItemId: string | null;
 };
@@ -71,7 +71,7 @@ async function loadAreaDetails({
   );
 }
 
-/** Caller supplies an owned goal; shares mastery, grouping, and Today's next lesson across map and chapter views. */
+/** Caller supplies an owned goal; shares mastery, grouping, and the next lesson across map and chapter views. */
 export async function loadGoalMap({
   goal,
 }: {
@@ -79,7 +79,7 @@ export async function loadGoalMap({
 }): Promise<GoalMap> {
   const now = await getRequestInstant();
 
-  const [graph, saved, path, todayBlocks] = await Promise.all([
+  const [graph, saved, path, activeBlocks] = await Promise.all([
     readGoalPlan(goal.id),
     readSavedPlan(goal.userId, goal.id),
     readPathItems(goal.userId, goal.id),
@@ -148,12 +148,12 @@ export async function loadGoalMap({
   });
 
   const built = buildGoalMapAreas({
+    activeBlocks,
     areaDetails,
     items,
     nodes,
     phaseChallengesRequired,
     phases: parsePlanPhases(saved?.phases),
-    todayBlocks,
   });
 
   const courseIds = built.areas.flatMap((area) => {
@@ -163,11 +163,11 @@ export async function loadGoalMap({
 
   return {
     ...built,
+    activeBlocks,
     courseIds: [...new Set(courseIds)],
     finished: isPathFinished({ items, phaseChallengesRequired }),
     items,
     plan: graph,
     savedPlan: saved,
-    todayBlocks,
   };
 }

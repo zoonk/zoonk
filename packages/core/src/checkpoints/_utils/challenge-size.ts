@@ -6,7 +6,7 @@ import { type ChallengeSection, type ChallengeView } from "../challenge-contract
 import { getCheckpointMinutes } from "../checkpoint-minutes";
 import {
   CHECKPOINT_QUESTIONS,
-  WEEKLY_TRICKSTER_QUESTIONS,
+  SHORT_TRICKSTER_QUESTIONS,
   getPlannedQuestions,
 } from "../checkpoint-rules";
 import { getOfferQuestions, readBossOffer } from "./challenge-offer";
@@ -41,7 +41,7 @@ async function loadCheckpointSize(block: ChallengeBlock): Promise<ChallengeSize>
   return getCheckpointSize(
     getPlannedQuestions(
       itemIds.length,
-      payload.checkpoint?.weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : undefined,
+      payload.checkpoint?.weeklyActivity === "trickster" ? SHORT_TRICKSTER_QUESTIONS : undefined,
     ),
   );
 }

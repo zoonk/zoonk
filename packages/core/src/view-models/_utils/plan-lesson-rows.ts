@@ -26,7 +26,7 @@ export function buildPlanLessonRows({
   finishedLessonIds,
   items,
   lessons,
-  sessionLessonIds,
+  activeLessonIds,
   studiedSkillIds = new Set(),
 }: {
   chapterId: string;
@@ -36,7 +36,7 @@ export function buildPlanLessonRows({
   /** The page's lessons, in its order. */
   lessons: readonly RowLesson[];
   /** The active set's lessons, in the order they open. */
-  sessionLessonIds: readonly string[];
+  activeLessonIds: readonly string[];
   /** Skills the learner studied, which finish a whole-chapter item's lessons while it's ahead. */
   studiedSkillIds?: ReadonlySet<string>;
 }): PlanLessonRow[] {
@@ -66,11 +66,11 @@ export function buildPlanLessonRows({
   });
 
   const nextId = findUpNextLessonId({
+    activeLessonIds,
     lessons: rows.filter((row) => row.plan === "planned"),
     planLessonIds: items.flatMap((item) =>
       item.lessonId && !isWorkFinished(item.status) ? [item.lessonId] : [],
     ),
-    sessionLessonIds,
   });
 
   return rows.map((row) => ({

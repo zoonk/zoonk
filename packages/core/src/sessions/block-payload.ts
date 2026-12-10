@@ -47,19 +47,18 @@ export const unitCallBlockSchema = z.object({
 });
 
 const checkpointSchema = z.object({
-  /** A weekly challenge built as a live call, decided when its day was built. */
+  /** A `weekly` challenge played as a live call: a language unit's call, or an older plan's weekly call. */
   call: z.literal(true).optional(),
   callLevel: z.enum(CEFR_LEVELS).optional(),
   callRegion: z.string().optional(),
   chapterId: uuidSchema().optional(),
   kind: z.enum(["boss", "finalBoss", "weekly"]),
-  /** Weekly Big Challenges of exam goals are mock exams: they feed the estimated score. */
+  /** A mock of the exam, which feeds the estimated score. */
   mock: z.boolean(),
   mockIdentity: mockIdentitySchema.optional(),
   mockQuestions: z.number().int().nonnegative().optional(),
   passMark: z.number().int(),
   phase: z.number().int().nullable(),
-  /** A boss lost on an earlier day, back after reinforcement lessons. */
   rematch: z.boolean().default(false),
   timeLimitMinutes: z.number().int().nullable(),
   unitCall: unitCallBlockSchema.optional(),
