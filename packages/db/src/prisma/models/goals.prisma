@@ -205,9 +205,8 @@ model Plan {
   promptVersion        String?         @map("prompt_version")
   runId                String?         @map("run_id")
   generatedAt          DateTime?       @map("generated_at")
-  /// When the check for members of a complete list the goal names finished on this graph, or the
-  /// build found none owed. Null while the daily sweep still owes the check.
-  membersCheckedAt     DateTime?       @map("members_checked_at")
+  /// Unused.
+  membersCheckedAt     DateTime?       @map("members_checked_at") @ignore
   /// When a run claimed writing why a narrow goal needs each skill on this graph (an all-empty
   /// result included). Null while the daily sweep still owes it; a build saving a new graph clears it.
   connectionsCheckedAt DateTime?       @map("connections_checked_at")
