@@ -66,13 +66,13 @@ function SaveMap({ slug }: { slug: string }) {
   );
 }
 
-function ShareButton() {
+function ShareButton({ className }: { className?: string }) {
   const t = useExtracted("mindMapMaker");
   const { copy } = useClipboard();
 
   return (
     <Button
-      className="min-w-0"
+      className={cn("min-w-0", className)}
       icon={<Share2Icon aria-hidden="true" />}
       onClick={() =>
         void copy(globalThis.location.href).then(
@@ -151,7 +151,7 @@ export function PublicMapView({
               title={title}
             />
           )}
-          <ShareButton />
+          <ShareButton className={slug ? undefined : "col-span-2 sm:col-auto"} />
           {slug && <SaveMap slug={slug} />}
         </div>
 
