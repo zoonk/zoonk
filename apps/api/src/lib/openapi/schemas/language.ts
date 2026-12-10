@@ -1,6 +1,5 @@
 import { completedLanguageConversationSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import {
-  languageLevelTestViewSchema,
   levelTestOutLevelSchema,
   levelTestResultSchema,
 } from "@zoonk/core/language/level-test/level-test-contract";
@@ -67,37 +66,9 @@ export const languageUnitQuerySchema = z
   })
   .meta({ id: "LanguageUnitQuery" });
 
-export const levelTestSpokenAnswerRequestSchema = z
-  .object({
-    audio: z
-      .file()
-      .meta({
-        description:
-          "The recording: WebM (Opus) or MP4 and M4A (AAC), up to 2 MB and a minute. Never kept.",
-      }),
-  })
-  .meta({ id: "LanguageLevelTestSpokenAnswerRequest" });
-
 export const languageConversationCreatedSchema = z
   .object({ conversationId: uuidSchema() })
   .meta({ id: "LanguageConversationCreated" });
-
-export const languageLevelTestSpokenResultSchema = z
-  .object({
-    heard: z.object({
-      score: z.number().min(0).max(1),
-      transcript: z.string(),
-      words: z.array(
-        z.object({
-          heard: z.string().nullable(),
-          status: z.enum(["correct", "different", "missed"]),
-          text: z.string(),
-        }),
-      ),
-    }),
-    test: languageLevelTestViewSchema,
-  })
-  .meta({ id: "LanguageLevelTestSpokenResult" });
 
 export const languageLevelTestResultSchema = z
   .object({

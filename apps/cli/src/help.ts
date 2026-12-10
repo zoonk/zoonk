@@ -25,14 +25,6 @@ Staff (production data)
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
       --sum <field>                        Also add up a number field, in all or per group: "sum"
 
-Exam wording
-  staff word-exams                         Start wording existing learners’ exams and updating their plans.
-
-Written exam preparation repair
-  staff repair-writing <blueprints|learners> [--after <cursor>] [--apply]
-                                           Preview one page. --apply starts notice rereads
-                                           or reopens unsupported writing claims.
-
 Exam goal repair
   staff repair-exam-goal <goalId> (--country <code> | --choice "<group>=<option>" | --paper "<exam name>") [--apply]
                                            Preview filling the exam country or option a goal is
@@ -68,19 +60,6 @@ Language start repair
                                            what it aims for under today's rules, from a level test
                                            cut short too. --apply saves that start and lays the
                                            plan out again; finished lessons stay.
-
-Warm-up deck repair
-  staff repair-warm-up <goalId> [--apply]
-                                           Preview whether an active goal with a built plan lacks
-                                           the warm-up deck its first lesson's wait shows. --apply
-                                           prepares the deck for its current exam or subject; a
-                                           shared one is reused.
-
-Shared clip audit
-  staff audit-clips <words|sentences> --voiced-before <ISO date> --out <dir>
-                                           Start or rejoin an audit of shared recordings voiced before the cutoff:
-                                           another word, another language's sounds, or speech around the text.
-                                           Write revoice proposals and an audit report to <dir>.
 
 Disputed recordings
   staff disputed-takes                     Every labeled disputed recording still kept, its audio as

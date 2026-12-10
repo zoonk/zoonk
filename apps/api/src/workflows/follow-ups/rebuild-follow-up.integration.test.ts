@@ -2,7 +2,7 @@ import { waitForSleep } from "@workflow/vitest";
 import { generateWholeSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
-import { getPathGoal } from "@zoonk/core/goals/get-goal";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { updatePathGoal } from "@zoonk/core/goals/update-goal";
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
@@ -334,8 +334,8 @@ describe("a learner's owed rebuild", () => {
       await expect(failed.returnValue).rejects.toThrow();
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
-      await expect(getPathGoal(goal.id)).resolves.toMatchObject({
-        goal: { contentCountry: { rebuild: "failed" } },
+      await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+        goals: [{ contentCountry: { rebuild: "failed" } }],
       });
 
       await expect(

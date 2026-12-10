@@ -56,7 +56,6 @@ openApiGenerate {
             "ExamTopicFrequency",
             // Its `targetRegion: null` clears a language goal's country, which the model can't tell from absent.
             "GoalUpdateInput",
-            "LanguageLevelTestSpokenAnswerRequest",
             // Its explicit nulls mean "clear it" (no active goal), which the model can't tell from absent.
             "LearningProfileUpdate",
             "MeDeletion",

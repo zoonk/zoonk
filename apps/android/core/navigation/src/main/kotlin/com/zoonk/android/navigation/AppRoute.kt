@@ -96,10 +96,6 @@ sealed interface AppRoute : NavKey {
         val task: String? = null,
     ) : AppRoute
 
-    // A Buddy stack saved by an older app can still contain this key.
-    @Serializable
-    data object EarlierQuestions : AppRoute
-
     @Serializable
     data object Settings : AppRoute
 
@@ -449,7 +445,7 @@ val AppRoute.presentation: Presentation
 
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, is AppRoute.Exam,
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, AppRoute.SavedLessons, AppRoute.CompletedLessons,
-            is AppRoute.Speaking, AppRoute.EarlierQuestions, AppRoute.Collection,
+            is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             -> Presentation.Push
 
@@ -491,7 +487,7 @@ val AppRoute.requirement: Requirement
 
             // Main's Plan without a goal offers its own goal box.
             is AppRoute.Plan,
-            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
+            is AppRoute.Buddy, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
             AppRoute.Reminders, AppRoute.Profile,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
@@ -519,7 +515,7 @@ val AppRoute.homeTab: AppTab
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps,
             -> AppTab.Plan
 
-            is AppRoute.Buddy, AppRoute.EarlierQuestions, AppRoute.Collection -> AppTab.Buddy
+            is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy
 
             else -> AppTab.Today
         }

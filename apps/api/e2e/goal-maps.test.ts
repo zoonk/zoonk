@@ -7,7 +7,6 @@ import { type PlanItemStatus, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -21,7 +20,6 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { areaPracticeResponseSchema } from "../src/lib/openapi/schemas/learn-views";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
@@ -99,11 +97,10 @@ test.describe("Goal maps API", () => {
     const unauthorized = await Promise.all([
       anonymous.get(`/v1/goals/${goalId}/map`),
       anonymous.get(`/v1/goals/${goalId}/chapters/${randomUUID()}`),
-      anonymous.post(`/v1/goals/${goalId}/refresh-practice`, { data: {} }),
       anonymous.post(`/v1/goals/${goalId}/next-level`),
     ]);
 
-    expect(unauthorized.map((response) => response.status())).toStrictEqual([401, 401, 401, 401]);
+    expect(unauthorized.map((response) => response.status())).toStrictEqual([401, 401, 401]);
 
     await anonymous.dispose();
 
@@ -126,13 +123,13 @@ test.describe("Goal maps API", () => {
     await apiContext.dispose();
   });
 
-  test("starts a practice block on fading skills", async () => {
+  test("returns the current chapter and its planned lessons", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
-      prefix: "maps-refresh",
+      prefix: "maps-chapter",
     });
 
-    const { chapter, goal, skills } = await createCourseGoal({
+    const { chapter, goal } = await createCourseGoal({
       createdAt: new Date(Date.now() - 30 * MS_PER_DAY),
       userId: user.id,
     });
@@ -146,34 +143,6 @@ test.describe("Goal maps API", () => {
 
     expect(detail.chapter).toMatchObject({ chapterId: chapter.id, state: "current" });
     expect(detail.lessons.map(({ plan }) => plan)).toStrictEqual(["planned", "planned"]);
-
-    const path = `/v1/goals/${goal.id}/refresh-practice`;
-
-    const nothing = await apiContext.post(path, { data: { timeZone: "UTC" } });
-
-    expect(nothing.status()).toBe(422);
-
-    await learnerSkillFixture({
-      difficulty: 5,
-      lastReviewedAt: new Date(Date.now() - 20 * MS_PER_DAY),
-      reps: 2,
-      skillId: skills[0]?.id ?? "",
-      stability: 2,
-      state: "learning",
-      userId: user.id,
-    });
-
-    const first = await apiContext.post(path, { data: { timeZone: "UTC" } });
-
-    expect(first.status()).toBe(201);
-
-    const created = areaPracticeResponseSchema.parse(await first.json());
-
-    expect(created.block.status).toBe("active");
-
-    const again = await apiContext.post(path, { data: { timeZone: "UTC" } });
-
-    expect(areaPracticeResponseSchema.parse(await again.json()).block.id).toBe(created.block.id);
 
     await apiContext.dispose();
   });

@@ -4,7 +4,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { session } from "../_test-utils/test-boundaries";
 import { createPathGoals } from "./create-goals";
-import { getPathGoal } from "./get-goal";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
 import { updatePathGoal } from "./update-goal";
 
@@ -37,10 +36,8 @@ describe("goal entry points for a path", () => {
 
     await prisma.goal.update({ data: { targetDate: new Date("2030-11-10") }, where: { id } });
 
-    const read = await getPathGoal(id);
     const list = await listCurrentUserGoalPaths();
 
-    expect(read).toMatchObject({ goal: { examDate: null, id }, status: "ready" });
     expect(list).not.toHaveProperty("dailyMinutes");
     expect(list?.goals).toContainEqual(expect.objectContaining({ examDate: null, id }));
   });

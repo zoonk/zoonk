@@ -1,5 +1,4 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { generationWaitInputSchema } from "@zoonk/core/lookahead/generation-wait-contract";
 import { z } from "zod";
 import {
   goalGenerationQuerySchema,
@@ -122,25 +121,6 @@ export const contentGenerationPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get whether a lesson is ready",
-      tags: [TAG],
-    },
-  },
-  "/me/generation-waits": {
-    post: {
-      description:
-        "Records how long the learner waited for content to be written (the Generation Waited event), measured from the first waiting screen until the content was ready. Send it only after an actual wait.",
-      operationId: "createGenerationWait",
-      requestBody: {
-        content: { "application/json": { schema: generationWaitInputSchema } },
-        required: true,
-      },
-      responses: {
-        "204": { description: "Recorded" },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Record a wait for content",
       tags: [TAG],
     },
   },

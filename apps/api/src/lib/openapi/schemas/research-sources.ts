@@ -4,11 +4,10 @@ import {
   sourceReadStatusSchema,
 } from "@zoonk/core/library/sources/source-contract";
 import { MAX_LINK_LENGTH, MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
-import { LearnerSourceOrigin, LibraryVisibility, SourceKind } from "@zoonk/db";
+import { LibraryVisibility, SourceKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { staffApprovalField } from "./staff-approval";
-import { uploadRequestSchema } from "./upload-request";
 import { generationResourceSchema } from "./workflows";
 
 const MAX_TITLE_LENGTH = 200;
@@ -152,53 +151,6 @@ export const uploadResourceSchema = z
   })
   .meta({ id: "Upload" });
 
-export const learnerSourcesQuerySchema = z
-  .object({
-    goalId: uuidSchema()
-      .optional()
-      .meta({ description: "Only the material this goal of the learner's reads" }),
-  })
-  .meta({ id: "LearnerSourcesQuery" });
-
-export const learnerSourcesResponseSchema = z
-  .object({
-    sources: z.array(
-      z.object({
-        addedAt: z.iso.datetime(),
-        goalIds: z
-          .array(uuidSchema())
-          .meta({
-            description:
-              "The learner's goals that read it, oldest link first; one source can serve several goals",
-          }),
-        origin: z.enum(LearnerSourceOrigin),
-        source: sourceResourceSchema,
-      }),
-    ),
-  })
-  .meta({ id: "LearnerSources" });
-
-export const changeNoticesQuerySchema = z
-  .object({ goalId: uuidSchema() })
-  .meta({ id: "SourceChangeNoticesQuery" });
-
-export const changeNoticesResponseSchema = z
-  .object({
-    notices: z.array(
-      z.object({
-        createdAt: z.iso.datetime(),
-        examBlueprintId: uuidSchema().nullable(),
-        fields: z.array(z.string()),
-        id: uuidSchema(),
-        message: z
-          .string()
-          .meta({ description: "One line for Today, in the learner's language for exam notices" }),
-        sourceId: uuidSchema(),
-      }),
-    ),
-  })
-  .meta({ id: "SourceChangeNotices" });
-
 export const createResearchRequestSchema = z
   .object({
     goalId: uuidSchema(),
@@ -225,14 +177,6 @@ export const researchResourceSchema = z
     status: generationResourceSchema.shape.status,
   })
   .meta({ id: "Research" });
-
-export const goalUploadRequestResponseSchema = z
-  .object({
-    request: uploadRequestSchema
-      .nullable()
-      .meta({ description: "Null when research needs nothing from the learner" }),
-  })
-  .meta({ id: "GoalUploadRequest" });
 
 export const freshnessCommandRequestSchema = z
   .object({

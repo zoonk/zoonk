@@ -1,7 +1,6 @@
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { loginCommand, resolveApiOrigin } from "./api-origin.ts";
 import { type ApiRequest, WHOAMI_REQUEST, parseInvocation } from "./args.ts";
-import { runClipAudit } from "./audit-clips.ts";
 import { credentialsPath } from "./credentials.ts";
 import { runDisputedTakes } from "./disputed-takes.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
@@ -149,14 +148,6 @@ async function run(argv: string[]) {
   if (command.name === "login") {
     await logIn({ file, origin });
     await runRequest({ file, origin, request: WHOAMI_REQUEST });
-    return;
-  }
-
-  if (command.name === "auditClips") {
-    printJson(
-      await runClipAudit({ command, send: (request) => sendJson({ file, origin, request }) }),
-    );
-
     return;
   }
 

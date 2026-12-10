@@ -7,7 +7,6 @@ import { type ExamDocument, getExamDocument } from "../../exams/exam-document";
 import { recordFollowUps } from "../../follow-ups/owe-follow-ups";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { getSession } from "../../users/get-session";
 import { type ResearchAccess, getResearchAccess } from "../exams/research-access";
 import { linkGoalSources } from "./link-goal-sources";
@@ -21,10 +20,6 @@ export type GoalUploadRequest = {
   reason: ResearchUploadReason;
   unreadableUpload: { title: string } | null;
 };
-
-export type GoalUploadRequestResult =
-  | { status: "notFound" | "unauthorized" }
-  | { request: GoalUploadRequest | null; status: "ready" };
 
 async function findLatestUnreadableUpload(goalId: string) {
   const latest = await prisma.goalSource.findFirst({
@@ -61,22 +56,6 @@ type ResearchUploadRefusal =
   | { status: "alreadyAnswered" }
   | { status: "noUploadRequest" }
   | { status: "unreadable" };
-
-export async function getGoalUploadRequest({
-  goalId,
-}: {
-  goalId: string;
-}): Promise<GoalUploadRequestResult> {
-  "use cache: private";
-
-  const owned = await getOwnedGoal(goalId);
-
-  if (owned.status !== "ready") {
-    return owned;
-  }
-
-  return { request: await toGoalUploadRequest(owned.goal), status: "ready" };
-}
 
 export async function dismissGoalUploadRequest({
   goalId,

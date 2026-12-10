@@ -19,14 +19,6 @@ function sentRequest(argv: string[]) {
 }
 
 describe(parseInvocation, () => {
-  it("starts the release exam wording sweep as a staff job", () => {
-    expect(sentRequest(["staff", "word-exams"])).toStrictEqual({
-      body: {},
-      method: "POST",
-      path: "/staff/exam-wording-jobs",
-    });
-  });
-
   it("previews an exam goal repair by default and sends one answer", () => {
     expect(sentRequest(["staff", "repair-exam-goal", "goal-1", "--country", "ca"])).toStrictEqual({
       body: { apply: false, country: "CA", goalId: "goal-1" },
@@ -92,7 +84,6 @@ describe(parseInvocation, () => {
     ["repair-goal-opening", "/staff/goal-opening-repair"],
     ["repair-language-bands", "/staff/language-bands-repair"],
     ["repair-language-start", "/staff/language-start-repair"],
-    ["repair-warm-up", "/staff/warm-up-repair"],
   ])("previews %s by default and applies it with --apply", (command, path) => {
     expect(sentRequest(["staff", command, "goal-1"])).toStrictEqual({
       body: { apply: false, goalId: "goal-1" },
@@ -131,22 +122,6 @@ describe(parseInvocation, () => {
     expect(() =>
       parseInvocation(["staff", "repair-exam-goal", "goal-1", "--choice", "Mechanical"]),
     ).toThrow("<group>=<option>");
-  });
-
-  it("previews writing repair by default and sends the cursor when explicitly applying", () => {
-    expect(sentRequest(["staff", "repair-writing", "blueprints"])).toStrictEqual({
-      body: { apply: false, phase: "blueprints" },
-      method: "POST",
-      path: "/staff/writing-repair",
-    });
-
-    expect(
-      sentRequest(["staff", "repair-writing", "learners", "--apply", "--after", "cursor"]),
-    ).toStrictEqual({
-      body: { after: "cursor", apply: true, phase: "learners" },
-      method: "POST",
-      path: "/staff/writing-repair",
-    });
   });
 
   it("sends a fix file's proposal, a revert's reason and a withdrawal to their staff routes", () => {

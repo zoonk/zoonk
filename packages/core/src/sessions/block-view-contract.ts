@@ -155,7 +155,7 @@ export const studyBlockSchema = z
       .boolean()
       .meta({
         description:
-          "Content's \"Review\" (`POST /v1/goals/{goalId}/refresh-practice`): bonus practice on the goal's skills that are fading or due today",
+          "A saved bonus practice block on skills that were fading or due when it was created",
       }),
     reinforcement: z.boolean().meta({ description: "A short lesson before a boss rematch" }),
     returning: returningLessonSchema.nullable(),

@@ -53,7 +53,7 @@ export const answerTimeZoneSchema = z
       "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
   });
 
-export const skillListInputSchema = z
+const skillListInputSchema = z
   .object({
     filter: z
       .enum(["all", "new", "learning", "solid", "mastered", "fading"])
@@ -67,17 +67,6 @@ export const skillListInputSchema = z
   .meta({ id: "SkillListQuery" });
 
 export type SkillListInput = z.infer<typeof skillListInputSchema>;
-
-export const reviewScheduleInputSchema = z
-  .object({
-    goalId: uuidSchema()
-      .optional()
-      .meta({ description: "Only this goal's skills, capped by its daily time" }),
-    timeZone: answerTimeZoneSchema,
-  })
-  .strict();
-
-export type ReviewScheduleInput = z.infer<typeof reviewScheduleInputSchema>;
 
 const skillCountSchema = z.int().min(0);
 

@@ -2,7 +2,7 @@ import { passkeyAssertionSchema } from "@zoonk/auth/passkeys/passkey-approval-co
 import { z } from "zod";
 import { errorSchema } from "./common";
 
-export const passkeyApprovalOptionsSchema = z
+const passkeyApprovalOptionsSchema = z
   .object({
     allowCredentials: z.array(
       z.object({

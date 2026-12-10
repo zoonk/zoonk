@@ -237,12 +237,6 @@ const attemptViewFields = {
   total: z.int().positive(),
 };
 
-const speakingViewSchema = z.object({
-  level: z.enum(CEFR_LEVELS),
-  sentence: z.string(),
-  translation: z.string(),
-});
-
 const levelResultSchema = z.object({
   label: z.string(),
   score: z.number().min(0).max(MAX_CEFR_SCORE),
@@ -306,7 +300,6 @@ export const languageLevelTestViewSchema = z
       next: z.discriminatedUnion("kind", [
         z.object({ kind: z.literal("question"), question: questionViewSchema }),
         z.object({ kind: z.literal("confirmation"), question: confirmationViewSchema }),
-        z.object({ kind: z.literal("speaking"), speaking: speakingViewSchema }),
         z.object({ kind: z.literal("done") }),
       ]),
       showAlphabetNote: z.boolean(),

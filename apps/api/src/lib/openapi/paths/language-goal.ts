@@ -20,10 +20,8 @@ import {
   goalMistakePatternSchema,
   languageLevelTestGenerationSchema,
   languageLevelTestResultSchema,
-  languageLevelTestSpokenResultSchema,
   languageUnitPathParamsSchema,
   languageUnitQuerySchema,
-  levelTestSpokenAnswerRequestSchema,
   mistakePatternPathParamsSchema,
 } from "../schemas/language";
 import { goalPathParamsSchema } from "../schemas/paths";
@@ -31,7 +29,6 @@ import {
   conflictResponse,
   jsonResponse,
   notFoundResponse,
-  smallAiHelpRefusalResponses,
   unauthorizedResponse,
   unprocessableEntityResponse,
   validationErrorResponse,
@@ -133,29 +130,6 @@ const levelTestPaths = {
         ...readErrors,
       },
       summary: "Finish the language level test",
-    },
-  },
-  [`${levelTestPath}/spoken-answers`]: {
-    post: {
-      ...common,
-      deprecated: true,
-      description: "Retired operation for recordings from older versions of the level test.",
-      operationId: "answerLanguageLevelTestOutLoud",
-      requestBody: {
-        content: { "multipart/form-data": { schema: levelTestSpokenAnswerRequestSchema } },
-        required: true,
-      },
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "200": jsonResponse(
-          languageLevelTestSpokenResultSchema,
-          "What we heard and what comes next",
-        ),
-        "409": conflictResponse,
-        ...smallAiHelpRefusalResponses,
-        ...readErrors,
-      },
-      summary: "Say the level test's sentence",
     },
   },
 };

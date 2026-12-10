@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalRebuild } from "../goals/_utils/goal-country-views";
-import { getPathGoal } from "../goals/get-goal";
+import { listCurrentUserGoalPaths } from "../goals/list-current-user-goals";
 import { updatePathGoal } from "../goals/update-goal";
 import { offerAudienceFromWindow } from "../sessions/_utils/audience-window-offer";
 import { type ClosedLivingPlanWindow } from "../sessions/_utils/living-plan-window";
@@ -308,7 +308,9 @@ describe("audience changes", () => {
     const { goal, user } = await setup();
     await prisma.goal.update({ data, where: { id: goal.id } });
 
-    await expect(getPathGoal(goal.id)).resolves.toMatchObject({ goal: { audience: null } });
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+      goals: [{ audience: null }],
+    });
 
     await expect(
       changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: TIME_ZONE } }),
@@ -329,8 +331,8 @@ describe("audience changes", () => {
       const { goal, user } = await setup();
       const input = { timeZone: TIME_ZONE };
 
-      await expect(getPathGoal(goal.id)).resolves.toMatchObject({
-        goal: { audience: { built: "general", choice: null } },
+      await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+        goals: [{ audience: { built: "general", choice: null } }],
       });
 
       await changeOwnLevel({ goalId: goal.id, input: { ...input, audience: "practitioner" } });
@@ -452,7 +454,9 @@ describe("audience changes", () => {
   it("hides the audience choice and makes no offer on a non-discipline subject", async () => {
     const { goal, plan, user } = await setup({ subjectIsDiscipline: false });
 
-    await expect(getPathGoal(goal.id)).resolves.toMatchObject({ goal: { audience: null } });
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+      goals: [{ audience: null }],
+    });
 
     await expect(
       changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: TIME_ZONE } }),

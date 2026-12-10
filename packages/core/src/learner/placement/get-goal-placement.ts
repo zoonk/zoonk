@@ -2,7 +2,6 @@ import "server-only";
 import { getOwnedGoal } from "../get-owned-goal";
 import { type PlacementState, loadPlacementState } from "./_utils/load-placement-state";
 import { getOwnLevel } from "./placement-contract";
-import { type OwnLevel } from "./placement-steps";
 
 export type GoalPlacementResult =
   | { placement: PlacementState; status: "ready" }
@@ -12,10 +11,8 @@ export type GoalPlacementResult =
 /** Uncached flow read. */
 export async function getGoalPlacement({
   goalId,
-  level,
 }: {
   goalId: string;
-  level?: OwnLevel | null;
 }): Promise<GoalPlacementResult> {
   const owned = await getOwnedGoal(goalId);
 
@@ -25,7 +22,7 @@ export async function getGoalPlacement({
 
   const placement = await loadPlacementState({
     goalId,
-    ownLevel: getOwnLevel({ goal: owned.goal, level }),
+    ownLevel: getOwnLevel({ goal: owned.goal }),
     userId: owned.userId,
   });
 

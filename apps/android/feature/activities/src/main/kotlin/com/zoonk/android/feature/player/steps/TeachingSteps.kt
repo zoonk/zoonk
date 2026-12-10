@@ -645,7 +645,7 @@ internal fun TypedAnswerView(
 /**
  * Main's spoken screen: said into L8's recorder, or built from the heard sentence when the learner can't talk today and the step
  * has its listening exercise; both are graded by the server. One that can be neither has no answer here: the lesson leaves it out,
- * and practice keeps only "I can talk now". An answered screen shows its answer the way it was given, typed by an older app too.
+ * and practice keeps only "I can talk now". An answered screen shows its saved answer as given.
  */
 @Composable
 internal fun SpokenAnswerView(

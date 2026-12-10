@@ -107,8 +107,6 @@ const attemptFields = {
     .meta({ description: "The part number in the saved attempt" }),
 };
 
-export const placementQuerySchema = z.object({ level: ownLevelSchema.optional() }).strict();
-
 export const placementStatusSchema = z
   .enum(["preparing", "asking", "waitingForQuestions", "done", "unavailable", "failed"])
   .meta({

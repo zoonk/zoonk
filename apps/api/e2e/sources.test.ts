@@ -6,23 +6,15 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
   learnerSourceFixture,
-  sourceChangeNoticeFixture,
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
-import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import {
-  changeNoticesResponseSchema,
-  learnerSourcesResponseSchema,
   sourceResourceSchema,
   uploadResourceSchema,
 } from "../src/lib/openapi/schemas/research-sources";
 import { createBearerLearner, createGuest } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 import { privateUploadFixture } from "./helpers/sources";
-
-function hoursAgo(hours: number) {
-  return new Date(Date.now() - hours * MS_PER_HOUR);
-}
 
 function uploadedFile(pathname: string) {
   return { kind: "file", language: "en", pathname };
@@ -77,7 +69,6 @@ test.describe("Sources API", () => {
     const anonymous = await request.newContext({ baseURL });
 
     const responses = await Promise.all([
-      anonymous.get("/v1/sources"),
       anonymous.post("/v1/uploads", { data: pastedText(null) }),
       anonymous.post("/v1/uploads/tokens", { data: uploadTokenRequest("sources/x/notice.pdf") }),
       anonymous.post("/v1/material-questions", {
@@ -85,91 +76,9 @@ test.describe("Sources API", () => {
       }),
     ]);
 
-    expect(responses.map((response) => response.status())).toStrictEqual([401, 401, 401, 401]);
+    expect(responses.map((response) => response.status())).toStrictEqual([401, 401, 401]);
 
     await anonymous.dispose();
-  });
-
-  test("lists only the learner's own links to their material, filtered by goal", async () => {
-    const [learner, other] = await Promise.all([
-      createBearerLearner({ baseURL, prefix: "sources-list" }),
-      createBearerLearner({ baseURL, prefix: "sources-list-other" }),
-    ]);
-
-    const [goal, otherGoal, shared, upload] = await Promise.all([
-      goalFixture({ userId: learner.userId }),
-      goalFixture({ userId: other.userId }),
-      sourceFixture({ title: "Civil Code" }),
-      privateUploadFixture({ ownerId: learner.userId }),
-    ]);
-
-    await Promise.all([
-      learnerSourceFixture({
-        createdAt: hoursAgo(2),
-        goalId: goal.id,
-        origin: "research",
-        sourceId: shared.id,
-        userId: learner.userId,
-      }),
-      learnerSourceFixture({ createdAt: hoursAgo(1), sourceId: upload.id, userId: learner.userId }),
-      learnerSourceFixture({
-        goalId: otherGoal.id,
-        origin: "research",
-        sourceId: shared.id,
-        userId: other.userId,
-      }),
-    ]);
-
-    const [all, forGoal, forOthersGoal, othersList, invalid] = await Promise.all([
-      learner.api.get("/v1/sources"),
-      learner.api.get(`/v1/sources?goalId=${goal.id}`),
-      learner.api.get(`/v1/sources?goalId=${otherGoal.id}`),
-      other.api.get("/v1/sources"),
-      learner.api.get("/v1/sources?goalId=not-a-goal"),
-    ]);
-
-    const allBody = await readBody({ response: all, schema: learnerSourcesResponseSchema });
-
-    expect(
-      allBody.sources.map((link) => [link.source.id, link.goalIds, link.origin]),
-    ).toStrictEqual([
-      [upload.id, [], "upload"],
-      [shared.id, [goal.id], "research"],
-    ]);
-
-    expect(allBody.sources[0]?.source).toMatchObject({
-      kind: "upload",
-      title: "My notes",
-      url: null,
-      visibility: "private",
-    });
-
-    const raw = await all.json();
-
-    expect(Object.keys(raw.sources[0].source).toSorted()).toStrictEqual(
-      Object.keys(sourceResourceSchema.shape).toSorted(),
-    );
-
-    await expect(
-      readBody({ response: forGoal, schema: learnerSourcesResponseSchema }),
-    ).resolves.toMatchObject({ sources: [{ goalIds: [goal.id], source: { id: shared.id } }] });
-
-    await expect(
-      readBody({ response: forOthersGoal, schema: learnerSourcesResponseSchema }),
-    ).resolves.toStrictEqual({ sources: [] });
-
-    const othersBody = await readBody({
-      response: othersList,
-      schema: learnerSourcesResponseSchema,
-    });
-
-    expect(othersBody.sources.map((link) => [link.source.id, link.goalIds])).toStrictEqual([
-      [shared.id, [otherGoal.id]],
-    ]);
-
-    expect(invalid.status()).toBe(400);
-
-    await Promise.all([learner.api.dispose(), other.api.dispose()]);
   });
 
   test("reads a public source for anyone and a private upload for its owner only", async () => {
@@ -247,10 +156,7 @@ test.describe("Sources API", () => {
       createBearerLearner({ baseURL, prefix: "upload-text-other" }),
     ]);
 
-    const [goal, otherGoal] = await Promise.all([
-      goalFixture({ userId: learner.userId }),
-      goalFixture({ userId: other.userId }),
-    ]);
+    const goal = await goalFixture({ userId: learner.userId });
 
     const pasted = pastedText(goal.id);
     const response = await learner.api.post("/v1/uploads", { data: pasted });
@@ -278,23 +184,9 @@ test.describe("Sources API", () => {
 
     expect(again).toMatchObject({ checkingVisibility: false, source: { id: created.source.id } });
 
-    const unlinked = await readBody({
-      response: await learner.api.post("/v1/uploads", { data: pastedText(otherGoal.id) }),
-      schema: uploadResourceSchema,
-      status: 201,
-    });
-
-    const [links, stored, hidden] = await Promise.all([
-      learner.api.get("/v1/sources"),
+    const [stored, hidden] = await Promise.all([
       prisma.source.findUniqueOrThrow({ where: { id: created.source.id } }),
       other.api.get(`/v1/sources/${created.source.id}`),
-    ]);
-
-    const { sources } = await readBody({ response: links, schema: learnerSourcesResponseSchema });
-
-    expect(sources.map((link) => [link.source.id, link.goalIds])).toStrictEqual([
-      [unlinked.source.id, []],
-      [created.source.id, [goal.id]],
     ]);
 
     expect(stored).toMatchObject({ extractedText: pasted.text, ownerId: learner.userId });
@@ -404,80 +296,5 @@ test.describe("Sources API", () => {
     });
 
     await Promise.all([learner.api.dispose(), other.api.dispose(), guest.guestApi.dispose()]);
-  });
-
-  test("lists a goal's recent change notices for its learner only", async () => {
-    const [learner, other] = await Promise.all([
-      createBearerLearner({ baseURL, prefix: "change-notices" }),
-      createBearerLearner({ baseURL, prefix: "change-notices-other" }),
-    ]);
-
-    const [blueprint, notice, law, unrelated] = await Promise.all([
-      examBlueprintFixture(),
-      sourceFixture({ title: "Exam notice" }),
-      sourceFixture({ title: "Civil Code" }),
-      sourceFixture({ title: "Someone else's law" }),
-    ]);
-
-    const goal = await goalFixture({
-      createdAt: new Date(Date.now() - MS_PER_DAY),
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      userId: learner.userId,
-    });
-
-    await learnerSourceFixture({ goalId: goal.id, sourceId: law.id, userId: learner.userId });
-
-    const [examNotice, lawNotice] = await Promise.all([
-      sourceChangeNoticeFixture({
-        createdAt: hoursAgo(2),
-        examBlueprintId: blueprint.id,
-        sourceId: notice.id,
-      }),
-      sourceChangeNoticeFixture({
-        createdAt: hoursAgo(1),
-        fields: ["text"],
-        message: "The Civil Code changed article 5.",
-        sourceId: law.id,
-      }),
-      sourceChangeNoticeFixture({
-        createdAt: new Date(Date.now() - 2 * MS_PER_DAY),
-        sourceId: law.id,
-      }),
-      sourceChangeNoticeFixture({ createdAt: hoursAgo(1), sourceId: unrelated.id }),
-    ]);
-
-    const { notices } = await readBody({
-      response: await learner.api.get(`/v1/source-change-notices?goalId=${goal.id}`),
-      schema: changeNoticesResponseSchema,
-    });
-
-    expect(notices).toStrictEqual([
-      {
-        createdAt: lawNotice.createdAt.toISOString(),
-        examBlueprintId: null,
-        fields: ["text"],
-        id: lawNotice.id,
-        message: "The Civil Code changed article 5.",
-        sourceId: law.id,
-      },
-      expect.objectContaining({ examBlueprintId: blueprint.id, id: examNotice.id }),
-    ]);
-
-    const anonymous = await request.newContext({ baseURL });
-
-    const [signedOut, hidden, unknown, missing, invalid] = await Promise.all([
-      anonymous.get(`/v1/source-change-notices?goalId=${goal.id}`),
-      other.api.get(`/v1/source-change-notices?goalId=${goal.id}`),
-      learner.api.get(`/v1/source-change-notices?goalId=${randomUUID()}`),
-      learner.api.get("/v1/source-change-notices"),
-      learner.api.get("/v1/source-change-notices?goalId=not-a-goal"),
-    ]);
-
-    expect([signedOut, hidden, unknown, missing, invalid].map((res) => res.status())).toStrictEqual(
-      [401, 404, 404, 400, 400],
-    );
-
-    await Promise.all([learner.api.dispose(), other.api.dispose(), anonymous.dispose()]);
   });
 });

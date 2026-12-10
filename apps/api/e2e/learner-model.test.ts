@@ -104,8 +104,6 @@ test.describe("Learner model API", () => {
     const goalId = randomUUID();
 
     const responses = await Promise.all([
-      apiContext.get("/v1/me/skills"),
-      apiContext.get("/v1/me/reviews"),
       apiContext.get("/v1/me/mistakes"),
       apiContext.post(`/v1/me/mistakes/${randomUUID()}/lesson`),
       apiContext.get(`/v1/me/completed-lessons?goalId=${goalId}`),
@@ -118,7 +116,6 @@ test.describe("Learner model API", () => {
           showing: "mistake:unknown:0",
         },
       }),
-      apiContext.get(`/v1/goals/${goalId}/preparation`),
       apiContext.get(`/v1/goals/${goalId}/placement`),
       apiContext.post(`/v1/goals/${goalId}/placement/sittings`, { data: {} }),
       apiContext.patch(`/v1/goals/${goalId}/placement`, { data: { suggestion: "dismissed" } }),
@@ -141,7 +138,7 @@ test.describe("Learner model API", () => {
     const { goal } = await createGoal(owner.id);
 
     const [hidden, invalid] = await Promise.all([
-      apiContext.get(`/v1/goals/${goal.id}/preparation`),
+      apiContext.get(`/v1/goals/${goal.id}/placement`),
       apiContext.get("/v1/goals/not-a-uuid/placement"),
     ]);
 
@@ -151,14 +148,14 @@ test.describe("Learner model API", () => {
     await apiContext.dispose();
   });
 
-  test("lets released clients continue onboarding when they read course placement without a sitting", async () => {
+  test("reads course placement before onboarding starts a sitting", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "learner-placement",
     });
 
     const { goal } = await createGoal(user.id);
-    const response = await apiContext.get(`/v1/goals/${goal.id}/placement?level=none`);
+    const response = await apiContext.get(`/v1/goals/${goal.id}/placement`);
 
     await expect(readBody({ response, schema: placementResponseSchema })).resolves.toMatchObject({
       answered: 0,

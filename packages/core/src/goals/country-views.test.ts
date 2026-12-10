@@ -3,7 +3,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getPathGoal } from "./get-goal";
+import { listCurrentUserGoalPaths } from "./list-current-user-goals";
 import { updatePathGoal } from "./update-goal";
 
 describe("country views", () => {
@@ -19,19 +19,21 @@ describe("country views", () => {
     mockSession(user.id);
     await updatePathGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
 
-    await expect(getPathGoal(goal.id)).resolves.toMatchObject({
-      goal: {
-        contentCountry: {
-          code: "PT",
-          editable: true,
-          kind: "content",
-          name: "Portugal",
-          rebuild: "preparing",
-          source: "picked",
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+      goals: [
+        {
+          contentCountry: {
+            code: "PT",
+            editable: true,
+            kind: "content",
+            name: "Portugal",
+            rebuild: "preparing",
+            source: "picked",
+          },
+          countryDependent: true,
+          languageCountry: { code: "BR", name: "Brasil" },
         },
-        countryDependent: true,
-        languageCountry: { code: "BR", name: "Brasil" },
-      },
+      ],
     });
 
     await prisma.followUp.updateMany({
@@ -39,8 +41,8 @@ describe("country views", () => {
       where: { key: goal.id, userId: user.id },
     });
 
-    await expect(getPathGoal(goal.id)).resolves.toMatchObject({
-      goal: { contentCountry: { rebuild: "failed" } },
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+      goals: [{ contentCountry: { rebuild: "failed" } }],
     });
   });
 });
