@@ -276,7 +276,7 @@ fun GoalBox(
                     ControlsAtEndWhenWide(
                         words = wordsLine,
                         buttonUnder = pinSubmit == null,
-                        attachments = attachments?.let { { Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) { it() } } },
+                        attachments = attachments,
                         controls = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { leading?.invoke() }
@@ -499,8 +499,11 @@ private fun ControlsAtEndWhenWide(
     // The same composition either way, so crossing the width only moves the controls.
     val wide = words != null && maxWidth >= WIDE_BOX
     val lift = if (buttonUnder && !wide) WORDS_PADDING else 0.dp
+    // The gap under the material is for the controls' row under it; beside the words, the panel's own room ends it.
+    val spaced: (@Composable () -> Unit)? =
+        attachments?.let { { Box(Modifier.padding(top = 4.dp, bottom = if (wide) 0.dp else 8.dp)) { it() } } }
     CompositionLocalProvider(LocalControlsBesideWords provides wide) {
-        ControlsLayout(wide, lift, words, attachments, controls)
+        ControlsLayout(wide, lift, words, spaced, controls)
     }
 }
 
