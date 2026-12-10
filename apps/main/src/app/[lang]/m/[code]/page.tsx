@@ -55,7 +55,7 @@ async function SharedMapBody({ params }: Props) {
     <PublicMapView
       image={image && { ...image, thumbnailUrl: `${url}?size=thumbnail`, url }}
       outline={outline}
-      slug={null}
+      save={null}
       title={title}
     />
   );

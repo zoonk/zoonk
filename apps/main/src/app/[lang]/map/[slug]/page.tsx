@@ -4,6 +4,7 @@ import { PublicPage } from "@/components/public/public-page";
 import { PublicMapView } from "@/components/tools/public-map-view";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
+import { findSavedMapId } from "@/lib/mind-maps/saved-map-id";
 import { getPublicMindMap } from "@zoonk/core/mind-maps/public-mind-maps";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -65,7 +66,12 @@ async function PublicMapBody({ params }: Props) {
   }
 
   return (
-    <PublicMapView image={map.image} outline={map.outline} slug={map.slug} title={map.title} />
+    <PublicMapView
+      image={map.image}
+      outline={map.outline}
+      save={{ savedId: findSavedMapId(map.slug), slug: map.slug }}
+      title={map.title}
+    />
   );
 }
 
