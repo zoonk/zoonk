@@ -8,7 +8,6 @@ import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MistakeListAvailability
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
@@ -92,13 +91,4 @@ class FakeTodayApi(
         return insightAnswer
             ?: decodeFixture("memory-insight", "id" to insightId.toString(), "status" to if (accepted) "accepted" else "dismissed")
     }
-
-    /** The answer a suggested goal's Start or Not now saves; held as long as it suspends. */
-    var suggestedGoalAnswer: suspend (UUID, Boolean) -> SuggestedGoal = { _, _ -> error("Not used") }
-
-    override suspend fun answerSuggestedGoal(
-        session: AuthenticatedSession,
-        suggestionId: UUID,
-        accepted: Boolean,
-    ): SuggestedGoal = suggestedGoalAnswer(suggestionId, accepted)
 }

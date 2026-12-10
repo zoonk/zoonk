@@ -103,9 +103,8 @@ const OWNERS: Record<string, string> = {
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
-  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, suggestedGoalAnswer, tapTask, uploadComposer, uploadDismissal":
+  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, tapTask, uploadComposer, uploadDismissal":
     "An active goal's Today, which holds its PaneBeside: the notices and their requests sit in its panes.",
-  "Features/Today/TodayScreen.swift: answer": "Today with no goal has no split.",
   "Features/Today/TodayScreen.swift: composer":
     "Today with no goal, which holds its PaneBeside, above the goal box's pane and rows.",
   "Features/Today/TodayScreen.swift: resuming": "A paused goal's Today has no split.",

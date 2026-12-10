@@ -1,54 +1,8 @@
 import { conversationRefusalError } from "@/lib/language-errors";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
-import { allowanceResponseSchema } from "@/lib/openapi/schemas/allowance";
-import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { mockAccountSession } from "../../../../../../../packages/core/src/_test-utils/mock-session";
-import { GET as getAllowanceResponse } from "./route";
-
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+import { describe, expect, it } from "vitest";
 
 describe("rolling allowances", () => {
-  afterEach(() => vi.useRealTimers());
-
-  it("serializes a shared rolling allowance without calendar reset fields", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
-    const user = await userFixture();
-    mockAccountSession({ user });
-
-    await usageRecordsFixture({
-      count: 10,
-      createdAt: new Date("2026-11-29T12:00:00Z"),
-      kind: "mindMap",
-      userId: user.id,
-    });
-
-    const response = await getAllowanceResponse();
-
-    expect(response.status).toBe(200);
-
-    const json = await response.json();
-    const body = allowanceResponseSchema.parse(json);
-
-    expect(body.items.find((item) => item.kind === "mindMap")).toMatchObject({
-      availableAt: "2026-12-29T12:00:00.000Z",
-      remaining: 0,
-      rollingLimit: 10,
-      usedLast30Days: 10,
-    });
-
-    expect(json).not.toHaveProperty("callTime");
-    expect(json).not.toHaveProperty("resets.month");
-
-    expect(
-      body.items.every(
-        (item) => "rollingLimit" in item && "usedLast30Days" in item && "availableAt" in item,
-      ),
-    ).toBe(true);
-  });
-
   it.each(["callSeconds", "aiSpend"] as const)(
     "preserves the call refusal shape for rolling %s",
     async (resource) => {

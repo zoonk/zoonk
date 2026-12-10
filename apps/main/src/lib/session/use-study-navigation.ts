@@ -168,7 +168,6 @@ export function useGoToStudyDestination() {
 
           return true;
         case "changed":
-        case "preparingLesson":
         case "today":
           router.push("/today");
           return true;

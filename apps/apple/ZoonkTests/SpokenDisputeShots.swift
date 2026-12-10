@@ -12,7 +12,7 @@ import XCTest
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/SpokenDisputeShots`
 /// on an iPhone, or `test-mac` for renders at a phone's width. With
 /// `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the iPhone's pictures are also measured into the folder's
-/// `measured/`, as `pr:media adopt` takes a render.
+/// `measured/`, as `pnpm verify:alignment` reads a render.
 @MainActor
 final class SpokenDisputeShots: XCTestCase {
   func testWritesPictures() async throws {

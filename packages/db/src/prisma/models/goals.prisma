@@ -369,7 +369,7 @@ model PlanChangeSnapshot {
   @@map("plan_change_snapshots")
 }
 
-/// `courseId` has no foreign key, because a learner's own course is deleted once it's converted.
+/// Unused.
 model SuggestedGoal {
   id           String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId       String              @map("user_id") @db.Uuid
@@ -384,4 +384,5 @@ model SuggestedGoal {
   @@unique([userId, courseId], name: "userCourse")
   @@index([userId, status])
   @@map("suggested_goals")
+  @@ignore
 }

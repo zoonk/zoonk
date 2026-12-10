@@ -9,7 +9,7 @@ import XCTest
 /// in a lesson and in mistake practice, written only on
 /// demand: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/ChartSourceShots`.
 /// With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, the light phone pictures are also measured into the
-/// folder's `measured/`, as `pr:media adopt` takes a render.
+/// folder's `measured/`, as `pnpm verify:alignment` reads a render.
 @MainActor
 final class ChartSourceShots: XCTestCase {
   func testWritesPictures() async throws {

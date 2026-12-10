@@ -164,7 +164,6 @@
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
     "rebuild": null,
     "sourceChange": null,
-    "suggestedGoal": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
@@ -278,7 +277,6 @@
     "progress": { "lessons": { "done": 0, "total": 48 }, "measure": "lessons", "value": 0.0 },
     "rebuild": null,
     "sourceChange": null,
-    "suggestedGoal": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
@@ -361,7 +359,6 @@
     "progress": { "measure": "preparation", "value": 0.18, "weekGain": 0.02 },
     "rebuild": null,
     "sourceChange": null,
-    "suggestedGoal": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
@@ -398,7 +395,6 @@
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
     "rebuild": null,
     "sourceChange": null,
-    "suggestedGoal": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
@@ -444,7 +440,6 @@
     "progress": { "lessons": { "done": 48, "total": 48 }, "measure": "lessons", "value": 1.0 },
     "rebuild": null,
     "sourceChange": null,
-    "suggestedGoal": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {

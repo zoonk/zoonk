@@ -2,24 +2,24 @@ import { describe, expect, it } from "vitest";
 import {
   type CourseContinueProgressChapter,
   calculateCourseContinueProgressPercent,
-  calculateProgressPercent,
 } from "./calculate-continue-progress";
 
-describe(calculateProgressPercent, () => {
-  it("keeps partial progress below 100 until every item is complete", () => {
-    expect(calculateProgressPercent({ completedItems: 199, totalItems: 200 })).toBe(99);
-  });
-
-  it("keeps tiny non-zero progress visible", () => {
-    expect(calculateProgressPercent({ completedItems: 1, totalItems: 300 })).toBe(1);
-  });
-
-  it("returns null when there is no total to measure", () => {
-    expect(calculateProgressPercent({ completedItems: 0, totalItems: 0 })).toBeNull();
-  });
-});
-
 describe(calculateCourseContinueProgressPercent, () => {
+  it.each([
+    [199, 200, 99],
+    [1, 300, 1],
+    [0, 0, null],
+  ] as const)(
+    "reports %s of %s lessons as %s percent",
+    (completedLessons, totalLessons, percent) => {
+      expect(
+        calculateCourseContinueProgressPercent({
+          chapters: [{ completedLessons, outlineStatus: "completed", totalLessons }],
+        }),
+      ).toBe(percent);
+    },
+  );
+
   it("estimates missing chapters from generated chapter lesson counts", () => {
     expect(
       calculateCourseContinueProgressPercent({

@@ -571,13 +571,4 @@ describe("a reading whose subjects sit in two parts that count", () => {
       null,
     ]);
   });
-
-  it("doesn't read them when no subject sits in two parts", async () => {
-    const { blueprint } = await storedExam();
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: reading("Discipline") });
-
-    await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
-
-    expect(findPartNumbers).not.toHaveBeenCalled();
-  });
 });

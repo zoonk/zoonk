@@ -44,7 +44,7 @@ model User {
   attempts              Attempt[]
   mistakes              Mistake[]
   studySessions         StudySession[]
-  studySummaryVisits    StudySummaryVisit[]
+  studySummaryVisits    StudySummaryVisit[]       @ignore
   profileAnswers        ProfileAnswer[]
   learnerConditions     LearnerCondition[]
   memoryFacts           MemoryFact[]
@@ -72,7 +72,7 @@ model User {
   learnerWords          LearnerWord[]
   languageConversations LanguageConversation[]
   mistakePatterns       MistakePattern[]
-  suggestedGoals        SuggestedGoal[]
+  suggestedGoals        SuggestedGoal[]           @ignore
   onboardingDrafts      OnboardingDraft[]
   goalUnderstandings    GoalUnderstanding[]
   followUps             FollowUp[]

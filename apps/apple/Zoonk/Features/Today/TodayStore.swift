@@ -278,15 +278,4 @@ final class TodayStore {
       cache.invalidate([.goals])
     }
   }
-
-  /// Saved even when Today goes away first; then it opens nothing (`LearnerSaves`).
-  func answer(_ suggestion: SuggestedGoal, accepted: Bool) async -> MutationResult<Void> {
-    let api = api
-    return await saves.save {
-      await self.cache.mutate(invalidating: [.goals]) { identity in
-        try await api.answerSuggestedGoal(
-          token: identity.bearerToken, suggestionID: suggestion.id, accepted: accepted)
-      }
-    }
-  }
 }

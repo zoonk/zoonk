@@ -283,7 +283,6 @@ export function todayView(learner: SampleLearner): GoalTodayView {
         : { lessons: { done: 0, total: lessonTotal(learner) }, measure: "lessons", value: 0 },
     rebuild: null,
     sourceChange: null,
-    suggestedGoal: null,
     uploadRequest: null,
     userId: uuid(`learner-${learner.goalId}`),
     week: {

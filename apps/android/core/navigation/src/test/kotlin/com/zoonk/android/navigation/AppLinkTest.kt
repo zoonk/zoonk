@@ -109,7 +109,6 @@ class AppLinkTest {
     private val routesWithoutMainPages =
         setOf(
             // An old Buddy stack can restore this key, but links open Buddy directly.
-            AppRoute.EarlierQuestions::class.java,
             AppRoute.QuestionBlock::class.java,
             AppRoute.MindMap::class.java,
             // The study reader opens from the Mind maps page; no link leads to it.

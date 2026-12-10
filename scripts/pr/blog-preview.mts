@@ -43,7 +43,7 @@ const HTML_ANCHOR_HREF =
 
 const PREVIEW_LOG_MAX_BUFFER = 10 * 1024 * 1024;
 
-export function blogPostRoutesOf(files: PrFile[]): string[] {
+function blogPostRoutesOf(files: PrFile[]): string[] {
   const routes = files.flatMap((file) => {
     if (file.status === "removed") {
       return [];
@@ -67,7 +67,7 @@ export function blogPostRoutesOf(files: PrFile[]): string[] {
 }
 
 // Closing a PR also runs PR Preview on `pull_request` for cleanup, so only `workflow_dispatch` runs deploy a preview.
-export function previewRunOf(runs: WorkflowRun[]): PreviewRun {
+function previewRunOf(runs: WorkflowRun[]): PreviewRun {
   const previews = runs.filter(
     (run) => run.name === PREVIEW_WORKFLOW && run.event === "workflow_dispatch",
   );
@@ -92,7 +92,7 @@ export function previewRunOf(runs: WorkflowRun[]): PreviewRun {
   return { id: latest.databaseId, status: latest.conclusion === "success" ? "passed" : "failed" };
 }
 
-export function blogPreviewUrlOf(log: string): string | null {
+function blogPreviewUrlOf(log: string): string | null {
   const url = [...log.matchAll(BLOG_PREVIEW_LOG_URL)].at(-1)?.groups?.url;
   return url ? new URL(url).origin : null;
 }
@@ -184,7 +184,7 @@ function normalizeRoute(pathname: string): string {
   return trimmed === "" ? "/" : trimmed;
 }
 
-export function blogPreviewLinks(body: string): URL[] {
+function blogPreviewLinks(body: string): URL[] {
   const tree = fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
   const definitions = new Map(collectDefinitions(tree));
 

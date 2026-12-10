@@ -101,13 +101,6 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     sizes: PHONE_AND_LAPTOP,
   },
   seeded({
-    fixture: "suggested",
-    id: "today.no-goal.suggested",
-    proof: "Build a plan in 1 minute.",
-    proofWithin: '[aria-label="Suggested goal"]',
-    screen: "/today",
-  }),
-  seeded({
     evidence: ['h1:text-is("Beat the Trickster")'],
     fixture: "lost",
     id: "challenge.lost",

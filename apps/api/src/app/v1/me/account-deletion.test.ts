@@ -25,7 +25,6 @@ import {
   learnerSkillFixture,
   mistakeFixture,
 } from "@zoonk/testing/fixtures/learner";
-import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { chapterSkillFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   catalogCourseFixture,
@@ -78,7 +77,6 @@ const SHARED: CurriculumScope = {
 const provenance = { generatedAt: new Date(), model: "test/model", promptVersion: "v1" };
 
 const MOCK_FINISHED_AT = new Date("2026-09-20T15:42:17.123Z");
-const LESSON_ENDED_AT = new Date("2026-09-21T09:13:51.456Z");
 const RESULT_REPORTED_AT = new Date("2026-11-10T21:07:33.789Z");
 const FEEDBACK = "The timer froze on question 12";
 
@@ -439,15 +437,6 @@ async function learnerWithSharedContent() {
       itemId: item.id,
       userId,
     }),
-    learningEventFixture({
-      contentIds: { lessonId: lesson.id },
-      endedAt: LESSON_ENDED_AT,
-      goalId: exam.goal.id,
-      seconds: 200,
-      titleSnapshot: lesson.title,
-      userId,
-    }),
-    learningEventFixture({ endedAt: LESSON_ENDED_AT, goalId: exam.goal.id, kind: "mock", userId }),
     planItemFixture({
       chapterId: chapter.id,
       lessonId: lesson.id,
@@ -586,11 +575,10 @@ async function learnerWithSharedContent() {
 type Built = Awaited<ReturnType<typeof learnerWithSharedContent>>;
 
 async function learnerWithKeptRecords() {
-  const [learner, blueprint, skill, lesson] = await Promise.all([
+  const [learner, blueprint, skill] = await Promise.all([
     userFixture(),
     examBlueprintFixture(),
     skillFixture(),
-    libraryLessonFixture({ contentStatus: "completed" }),
   ]);
 
   const userId = learner.id;
@@ -615,14 +603,6 @@ async function learnerWithKeptRecords() {
   const [feedback] = await Promise.all([
     feedbackFixture({ email: learner.email, message: FEEDBACK, userId }),
     attemptFixture({ answeredAt: MOCK_FINISHED_AT, itemId: item.id, mockExamId: mock.id, userId }),
-    learningEventFixture({
-      contentIds: { lessonId: lesson.id },
-      endedAt: LESSON_ENDED_AT,
-      goalId: goal.id,
-      seconds: 200,
-      titleSnapshot: lesson.title,
-      userId,
-    }),
     prisma.examResult.create({
       data: {
         estimateHigh: 700,
@@ -638,13 +618,7 @@ async function learnerWithKeptRecords() {
     }),
   ]);
 
-  return {
-    blueprintId: blueprint.id,
-    feedbackId: feedback.id,
-    itemId: item.id,
-    learner,
-    lessonId: lesson.id,
-  };
+  return { blueprintId: blueprint.id, feedbackId: feedback.id, itemId: item.id, learner };
 }
 
 function storeFolders(built: Built) {
@@ -808,13 +782,12 @@ async function expectAnonymousRecordsKept({ feedbackIds, learner, personal, shar
   const { blueprint, goal, pastQuestion } = shared.exam;
   const omit = { id: true } as const;
 
-  const [firstAnswers, mockAnswers, paces, results] = await Promise.all([
+  const [firstAnswers, mockAnswers, results] = await Promise.all([
     prisma.anonymousFirstAnswer.findMany({
       omit,
       where: { itemId: { in: [shared.item.id, pastQuestion.id] } },
     }),
     prisma.anonymousMockAnswer.findMany({ where: { examBlueprintId: blueprint.id } }),
-    prisma.anonymousLessonPace.findMany({ omit, where: { lessonId: shared.lesson.id } }),
     prisma.anonymousExamResult.findMany({ omit, where: { examBlueprintId: blueprint.id } }),
   ]);
 
@@ -838,10 +811,6 @@ async function expectAnonymousRecordsKept({ feedbackIds, learner, personal, shar
     },
   ]);
 
-  expect(paces).toStrictEqual([
-    { lessonId: shared.lesson.id, localDate: new Date("2026-09-21T00:00:00Z"), seconds: 200 },
-  ]);
-
   expect(results).toStrictEqual([
     {
       estimateHigh: 700,
@@ -854,7 +823,7 @@ async function expectAnonymousRecordsKept({ feedbackIds, learner, personal, shar
     },
   ]);
 
-  const kept = JSON.stringify([firstAnswers, mockAnswers, paces, results]);
+  const kept = JSON.stringify([firstAnswers, mockAnswers, results]);
 
   for (const id of [
     learner.id,
@@ -915,7 +884,7 @@ describe("deleting a learner", () => {
   });
 
   it("counts the learner once in what everyone keeps when their deletion is retried", async () => {
-    const { blueprintId, feedbackId, itemId, learner, lessonId } = await learnerWithKeptRecords();
+    const { blueprintId, feedbackId, itemId, learner } = await learnerWithKeptRecords();
     vi.mocked(list).mockResolvedValue({ blobs: [], hasMore: false } as never);
 
     await deleteUserDependenciesBeforeAuthDelete(learner);
@@ -926,10 +895,9 @@ describe("deleting a learner", () => {
         prisma.user.count({ where: { id: learner.id } }),
         prisma.anonymousFirstAnswer.count({ where: { itemId } }),
         prisma.anonymousMockAnswer.count({ where: { examBlueprintId: blueprintId } }),
-        prisma.anonymousLessonPace.count({ where: { lessonId } }),
         prisma.anonymousExamResult.count({ where: { examBlueprintId: blueprintId } }),
         prisma.feedback.count({ where: { email: null, id: feedbackId, userId: null } }),
       ]),
-    ).resolves.toStrictEqual([0, 1, 1, 1, 1, 1]);
+    ).resolves.toStrictEqual([0, 1, 1, 1, 1]);
   });
 });

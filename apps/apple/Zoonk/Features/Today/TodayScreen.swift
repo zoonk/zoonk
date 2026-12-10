@@ -45,13 +45,8 @@ struct TodayScreen: View {
       TodayGoalView(view: view)
         // Another goal draws fresh: open sheets and busy taps were the last one's.
         .id(view.goal.id)
-    case .loaded(.noGoal(let suggestion)):
-      if let suggestion {
-        TodaySuggestedGoal(suggestion: suggestion)
-          .lonePage()
-      } else {
-        TodayStartGoal()
-      }
+    case .loaded(.noGoal):
+      TodayStartGoal()
     case .loaded(.preparing(let goalID, let displayName)):
       TodayPreparing(goalID: goalID, displayName: displayName)
         .lonePage()
@@ -210,21 +205,6 @@ private struct UnfinishedGoalCard: View {
       .buttonStyle(.outline)
       .controlSize(.small)
     }
-  }
-}
-
-private struct TodaySuggestedGoal: View {
-  let suggestion: SuggestedGoal
-  @State private var answer = SuggestedGoalAnswer()
-
-  var body: some View {
-    ZoonkList {
-      SuggestedGoalSection(suggestion: suggestion, answer: answer, buttonsInBar: true)
-    }
-    .bottomBar(note: answer.failed ? BarNote(SuggestedGoalAnswer.failure) : nil) {
-      SuggestedGoalButtons(suggestion: suggestion, answer: answer)
-    }
-    .onDisappear { answer.leave() }
   }
 }
 

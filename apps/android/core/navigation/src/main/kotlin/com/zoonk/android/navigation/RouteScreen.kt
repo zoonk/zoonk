@@ -8,7 +8,7 @@ val AppRoute.screen: String
 
             is AppRoute.Plan, is AppRoute.Subject -> "plan"
 
-            is AppRoute.Buddy, AppRoute.EarlierQuestions -> "buddy"
+            is AppRoute.Buddy -> "buddy"
 
             AppRoute.Collection -> "collection"
 

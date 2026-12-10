@@ -9,7 +9,6 @@ const empty = {
   practice: false,
   rebuild: null,
   sourceChange: null,
-  suggestedGoal: null,
   uploadRequest: null,
 };
 

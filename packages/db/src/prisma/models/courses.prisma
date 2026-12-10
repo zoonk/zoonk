@@ -37,7 +37,8 @@ model Course {
   landingPage           Json?                @map("landing_page")
   targetLanguage        String?              @map("target_language") @db.VarChar(10)
   imageUrl              String?              @map("image_url")
-  userCount             Int                  @default(0) @map("user_count")
+  /// Unused.
+  userCount             Int                  @default(0) @map("user_count") @ignore
   visibility            LibraryVisibility    @default(public)
   outlineStatus         GenerationStatus?    @map("outline_status")
   outlineRunId          String?              @map("outline_run_id")
@@ -72,7 +73,7 @@ model Course {
   @@index([organizationId, normalizedTitle])
   @@index([organizationId, isPublished, createdAt])
   @@index([isPublished, normalizedTitle])
-  @@index([isPublished, language, userCount, id])
+  @@index([isPublished, language, createdAt, id])
   @@index([userId, format])
   @@index([familyId, language])
   @@index([productId, language])

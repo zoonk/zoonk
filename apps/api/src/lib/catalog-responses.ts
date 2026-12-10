@@ -34,7 +34,7 @@ function toCourseOrganization(organization: CourseSummary["organization"] | null
   };
 }
 
-export function toCourseSummary(
+function toCourseSummary(
   course: Pick<CourseSummary, "description" | "id" | "imageUrl" | "language" | "slug" | "title"> & {
     organization: CourseSummary["organization"] | null;
   },

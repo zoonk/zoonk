@@ -6,7 +6,7 @@ import XCTest
 /// Review pictures of the catalog's course, chapter and lesson pages, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/CatalogPageShots`.
 /// With `TEST_RUNNER_ZOONK_LAYOUT_CAPTURE=1`, each light picture is measured too, for
-/// `pr:media adopt`.
+/// `pnpm verify:alignment`.
 @MainActor
 final class CatalogPageShots: XCTestCase {
   func testWritesPictures() async throws {

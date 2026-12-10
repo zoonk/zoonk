@@ -65,12 +65,6 @@ actor StudyAPIStub: StudyAPIClient {
   private var failsTodayReads = false
   private var heldTodayRead: TestContinuation<Void>?
   private var todayReadWaiter: TestContinuation<Void>?
-  private var holdsSuggestedAnswer = false
-  private var failsSuggestedAnswer = false
-  private var heldSuggestedAnswer: TestContinuation<Void>?
-  private var suggestedAnswerWaiter: TestContinuation<Void>?
-  private var completedSuggestedAnswers = 0
-  private(set) var acceptedSuggestions: [String] = []
 
   init(
     today: TodayContent = .goalNotActive, starts: [Result<StopStart, APIError>] = [],
@@ -205,51 +199,6 @@ actor StudyAPIStub: StudyAPIClient {
   { .answered }
   func dismissUploadRequest(token: String, goalID: String) async throws {}
 
-  func answerSuggestedGoal(token: String, suggestionID: String, accepted: Bool) async throws {
-    defer { completedSuggestedAnswers += 1 }
-    let fails = failsSuggestedAnswer
-    if holdsSuggestedAnswer {
-      holdsSuggestedAnswer = false
-      await withTestVoidContinuation { continuation in
-        heldSuggestedAnswer = continuation
-        suggestedAnswerWaiter?.resume()
-        suggestedAnswerWaiter = nil
-      }
-    }
-
-    if fails {
-      throw APIError.network
-    }
-
-    if accepted {
-      acceptedSuggestions.append(suggestionID)
-    }
-  }
-
-  func failSuggestedAnswers(_ fails: Bool = true) {
-    failsSuggestedAnswer = fails
-  }
-
-  func holdNextSuggestedAnswer() {
-    holdsSuggestedAnswer = true
-  }
-
-  func waitForHeldSuggestedAnswer(file: StaticString = #filePath, line: UInt = #line) async {
-    if heldSuggestedAnswer == nil {
-      await withTestVoidContinuation(file: file, line: line) { suggestedAnswerWaiter = $0 }
-    }
-  }
-
-  func releaseHeldSuggestedAnswer(file: StaticString = #filePath, line: UInt = #line) async {
-    let before = completedSuggestedAnswers
-    heldSuggestedAnswer?.resume()
-    heldSuggestedAnswer = nil
-    _ = try? await waitForTestCondition(
-      "The released suggestion answer did not finish", file: file, line: line
-    ) {
-      await self.completedSuggestedAnswers > before
-    }
-  }
   func markMilestoneShown(token: String, milestoneID: String) async throws {}
 
   func getWeeklyRecap(token: String, goalID: String?) async throws -> WeeklyRecap {

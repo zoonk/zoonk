@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { worktreeDatabaseName } from "../../packages/db/src/local-database-names.ts";
 import { localSource } from "../worktree/environment.mts";
 import { query } from "../worktree/postgres.mts";
-import { git } from "./provenance.mts";
+import { commitIncludes, git } from "./prove-shell.mts";
 
 const ROOT = join(homedir(), ".cache", "zoonk", "prove-base");
 
@@ -103,21 +103,6 @@ async function readStamp(base: BaseCheckout): Promise<Stamp | undefined> {
   }
 }
 
-async function isAncestor({
-  ancestor,
-  commit,
-  repository,
-}: {
-  ancestor: string;
-  commit: string;
-  repository: string;
-}): Promise<boolean> {
-  return git(repository, ["merge-base", "--is-ancestor", ancestor, commit]).then(
-    () => true,
-    () => false,
-  );
-}
-
 /**
  * A base older than the one its databases were migrated for can't use them, since they hold
  * migrations its tree lacks. Nothing but this tool uses them, so they go and setup makes them again.
@@ -177,7 +162,7 @@ export async function prepareBase({
 
   if (
     stamp?.lockfile === lockfile &&
-    (await isAncestor({ ancestor: stamp.commit, commit, repository: owner }))
+    (await commitIncludes({ ancestor: stamp.commit, commit, repository: owner }))
   ) {
     await writeStamp(base, { commit, lockfile });
     return { setUp: false };

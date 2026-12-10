@@ -96,8 +96,7 @@ extension StudyDestination {
     case .StudyBlockOpeningMistakesPractice(let practice):
       self = .mistakesPractice(blockID: practice.blockId)
     case .StudyBlockOpeningChallenge, .StudyBlockOpeningChanged, .StudyBlockOpeningPattern,
-      .StudyBlockOpeningPreparingLesson, .StudyBlockOpeningToday, .StudyBlockOpeningUnknown,
-      .StudyBlockOpeningUnwrittenLesson:
+      .StudyBlockOpeningToday, .StudyBlockOpeningUnknown, .StudyBlockOpeningUnwrittenLesson:
       self = .today
     }
   }

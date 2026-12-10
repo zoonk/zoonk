@@ -305,9 +305,6 @@ fun listeningQuestion(
         """.trimIndent()
 }
 
-const val SPEAKING_NEXT =
-    """{"kind":"speaking","speaking":{"level":"A2","sentence":"Vorrei un caffè, per favore.","translation":"I'd like a coffee, please."}}"""
-
 const val DONE_NEXT = """{"kind":"done"}"""
 
 fun skillLevelOf(

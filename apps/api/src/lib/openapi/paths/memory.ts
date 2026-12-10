@@ -9,7 +9,6 @@ import { memoryErrorCodes } from "../../memory-error-codes";
 import {
   currentMemoryInsightResponseSchema,
   memoryChangeReversalSchema,
-  memoryExportSchema,
   memoryFactDeletionSchema,
   memoryFactResponseSchema,
   memoryInsightResultSchema,
@@ -86,23 +85,6 @@ export const memoryPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Undo memory changes",
-      tags: ["Memory"],
-    },
-  },
-  "/me/memory/export": {
-    get: {
-      description:
-        "Everything in the learner's memory for an export with their account data: every fact with its status and history, including deleted facts not yet purged (after 30 days), and every insight shown.",
-      operationId: "exportCurrentUserMemory",
-      responses: {
-        "200": {
-          content: { "application/json": { schema: memoryExportSchema } },
-          description: "The learner's memory export",
-        },
-        "401": unauthorizedResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Export the current learner's memory",
       tags: ["Memory"],
     },
   },

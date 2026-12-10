@@ -35,18 +35,6 @@ export const studyBlockOpeningSchema = z
     z
       .object({
         blockId: uuidSchema(),
-        kind: z.literal("preparingLesson"),
-        sessionId: sessionIdSchema,
-      })
-      .strict()
-      .meta({
-        description:
-          "Legacy opening for a study block without a lesson; current responses use `today`.",
-        id: "StudyBlockOpeningPreparingLesson",
-      }),
-    z
-      .object({
-        blockId: uuidSchema(),
         kind: z.literal("mistakesPractice"),
         sessionId: sessionIdSchema,
       })

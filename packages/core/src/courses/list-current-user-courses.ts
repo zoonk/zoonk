@@ -1,6 +1,5 @@
 import "server-only";
 import { getPublishedCourseWhere, prisma } from "@zoonk/db";
-import { clampQueryItems } from "@zoonk/db/utils";
 import { isUuid } from "@zoonk/utils/uuid";
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
 import { getReaderScript } from "../language/reading-script/_utils/reader-script";
@@ -72,24 +71,7 @@ async function listRecentCourseIds(userId: string): Promise<string[]> {
   return [...new Set(activities.map((activity) => activity.courseId))];
 }
 
-function getQueryWhere(query?: string) {
-  if (!query) {
-    return {};
-  }
-
-  return {
-    AND: [
-      {
-        OR: [
-          { title: { contains: query, mode: "insensitive" as const } },
-          { description: { contains: query, mode: "insensitive" as const } },
-        ],
-      },
-    ],
-  };
-}
-
-async function findCurrentUserCourses({ query, userId }: { query?: string; userId: string }) {
+async function findCurrentUserCourses(userId: string) {
   const courseIds = await listRecentCourseIds(userId);
 
   if (courseIds.length === 0) {
@@ -104,7 +86,6 @@ async function findCurrentUserCourses({ query, userId }: { query?: string; userI
         getOwnPrivateCourseWhere(userId),
       ],
       id: { in: courseIds },
-      ...getQueryWhere(query),
     },
   });
 
@@ -113,7 +94,7 @@ async function findCurrentUserCourses({ query, userId }: { query?: string; userI
 }
 
 /** Returns null without a session; courses are ordered by most recent activity. */
-export async function listCurrentUserCourses({ query }: { query?: string } = {}) {
+export async function listCurrentUserCourses() {
   const session = await getSession();
 
   if (!session) {
@@ -121,7 +102,7 @@ export async function listCurrentUserCourses({ query }: { query?: string } = {})
   }
 
   const [courses, scripts] = await Promise.all([
-    findCurrentUserCourses({ query: query?.trim(), userId: session.user.id }),
+    findCurrentUserCourses(session.user.id),
     readReadingScripts(session.user.id),
   ]);
 
@@ -129,27 +110,4 @@ export async function listCurrentUserCourses({ query }: { query?: string } = {})
     const language = course.targetLanguage;
     return inReaderScript(course, { language, script: getReaderScript({ language, scripts }) });
   });
-}
-
-/** Returns null for unauthenticated callers. */
-export async function listCurrentUserCoursesPage({
-  limit,
-  offset = 0,
-  query,
-}: {
-  limit: number;
-  offset?: number;
-  query?: string;
-}) {
-  const courses = await listCurrentUserCourses({ query });
-
-  if (!courses) {
-    return null;
-  }
-
-  const pageSize = clampQueryItems(limit);
-  const start = Math.max(Math.trunc(offset), 0);
-  const page = courses.slice(start, start + pageSize + 1);
-
-  return { courses: page.slice(0, pageSize), hasMore: page.length > pageSize };
 }

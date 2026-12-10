@@ -56,6 +56,20 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'expect(systemPrompt).toContain("Give the learner one example.");',
+      'expect(call?.instructions).not.toContain("Give the complete solution.");',
+      'expect(prompt).toBe("Write a short answer.");',
+    ],
+    good: [
+      "expect(systemPrompt).not.toMatch(/placeholder/u);",
+      "expect(instructions).toContain(languageName);",
+      'expect(result.text).toBe("Bonjour tout le monde.");',
+      'expect(userPrompt).toContain("<untrusted_input name=GOAL>");',
+    ],
+    rule: "no-prompt-wording",
+  },
+  {
+    bad: [
       'import { readBlueprintContent as read } from "./save-exam-blueprint";',
       'import { examStructureSchema } from "./blueprint-contract";',
       'import { examEditionSchema } from "./blueprint-edition-contract";',

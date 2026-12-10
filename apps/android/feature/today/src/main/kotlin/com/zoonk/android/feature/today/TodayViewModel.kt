@@ -26,7 +26,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.PathChangeResult
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
 import kotlinx.coroutines.flow.first
@@ -166,17 +165,10 @@ class TodayViewModel(
      */
     private suspend fun todayReadAgain() = store.today.freshState.first { it is LoadState.Loaded }
 
-    var isAnswering by mutableStateOf(false)
-        private set
-
-    private val answerFailure = visits.outcome<Unit>()
-
-    val answerFailed get() = answerFailure.value != null
-
     var noticeHold by mutableStateOf<NoticeHold?>(null)
         private set
 
-    val isAnsweringNotice get() = isAnswering || isAnsweringInsight || isSavingExamChoice
+    val isAnsweringNotice get() = isAnsweringInsight || isSavingExamChoice
 
     fun holdNotice(
         read: TodayRead.Day,
@@ -386,44 +378,6 @@ class TodayViewModel(
             isAnsweringInsight = false
             if (visit != started || result == MutationResult.Obsolete) return@launch
             insightAnswers += insight.id to if (result is MutationResult.Done) InsightAnswer.Noted else InsightAnswer.Failed
-        }
-    }
-
-    /** Goes by the saved answer, not the card, which may be older. */
-    fun answer(
-        suggestion: SuggestedGoal,
-        accepted: Boolean,
-        hasGoal: Boolean,
-    ) {
-        if (isAnswering) return
-        isAnswering = true
-        answerFailure.clear()
-        val started = visit
-
-        viewModelScope.launch {
-            when (val result = store.answer(suggestion, accepted)) {
-                is MutationResult.Done -> {
-                    val answered = result.value
-                    when {
-                        accepted -> {
-                            val route =
-                                answered.courseId?.let { AppRoute.CourseStart(it.toString()) } ?: AppRoute.StartGoal(goal = answered.title)
-                            this@TodayViewModel.route.send(started, TodayRoute(route))
-                        }
-
-                        !hasGoal -> {
-                            this@TodayViewModel.route.send(started, TodayRoute(AppRoute.StartGoal()))
-                        }
-                    }
-                }
-
-                is MutationResult.Failed -> {
-                    answerFailure.send(started, Unit)
-                }
-
-                MutationResult.Obsolete -> {}
-            }
-            isAnswering = false
         }
     }
 

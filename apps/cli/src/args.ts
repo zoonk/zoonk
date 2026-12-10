@@ -1,5 +1,4 @@
 import { parseArgs } from "node:util";
-import { type AuditClipsCommand, auditClipsCommand } from "./audit-clips.ts";
 import { describeParseError, usageError } from "./errors.ts";
 import { EXAM_GOAL_ANSWERS, examGoalRepairCommand } from "./exam-goal-repair.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
@@ -15,7 +14,6 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
-import { writingRepairCommand } from "./writing-repair.ts";
 
 export type ApiRequest =
   | { method: "GET"; path: string }
@@ -25,7 +23,6 @@ export type Command =
   | { name: "help" }
   | { name: "login" }
   | { name: "logout" }
-  | AuditClipsCommand
   | { name: "disputedTakes" }
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
@@ -68,10 +65,6 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: 0, build: () => ({ name: "request", request: WHOAMI_REQUEST }), options: [] },
   ],
   [
-    "staff repair-writing",
-    { arguments: 1, build: writingRepairCommand, options: ["after", "apply"] },
-  ],
-  [
     "staff repair-exam-goal",
     { arguments: 1, build: examGoalRepairCommand, options: ["apply", ...EXAM_GOAL_ANSWERS] },
   ],
@@ -80,17 +73,8 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
   ],
   ["staff repair-goal-opening", goalRepair("/staff/goal-opening-repair")],
-  [
-    "staff word-exams",
-    { arguments: 0, build: () => post("/staff/exam-wording-jobs", {}), options: [] },
-  ],
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
   ["staff repair-language-start", goalRepair("/staff/language-start-repair")],
-  ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],
-  [
-    "staff audit-clips",
-    { arguments: 1, build: auditClipsCommand, options: ["out", "voiced-before"] },
-  ],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   [
     "staff lesson-activities",
@@ -258,7 +242,6 @@ function parseCommandLine(argv: string[]) {
       allowPositionals: true,
       args: argv,
       options: {
-        after: { type: "string" },
         api: { type: "string" },
         apply: { type: "boolean" },
         batch: { type: "string" },
@@ -278,7 +261,6 @@ function parseCommandLine(argv: string[]) {
         reason: { type: "string" },
         resume: { type: "string" },
         sum: { type: "string" },
-        "voiced-before": { type: "string" },
         where: { multiple: true, type: "string" },
       },
     });

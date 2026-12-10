@@ -34,8 +34,6 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
-import com.zoonk.android.feature.session.decodeFixture
-import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
@@ -47,7 +45,6 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.SuggestedGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -155,26 +152,6 @@ class TodayRestScreenshots {
                 TodayPlanWait(GOAL)
             }
         }
-
-    @Test
-    fun suggestedGoal() {
-        val cache =
-            AppCache(
-                FakeSession(AuthenticatedSession("ana", "token-a", "local-a")),
-                CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-            )
-        val store =
-            TodayStore(
-                FakeTodayApi(listOf(todayResponse("mid-set"))),
-                cache,
-                CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-                timeZone = { "UTC" },
-            )
-        val viewModel =
-            todayViewModel(cache, store)
-        val suggestion = decodeFixture<SuggestedGoal>("suggested-goal", "title" to "Spanish for travel")
-        render("today-suggested-goal-phone") { SuggestedGoalToday(suggestion, viewModel, PaddingValues()) }
-    }
 
     @Test
     fun practiceAnytime() =
