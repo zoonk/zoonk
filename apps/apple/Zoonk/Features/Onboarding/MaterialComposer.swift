@@ -468,14 +468,6 @@ extension MaterialComposer {
     for error: Error, adding kind: BoxMaterial.Kind? = nil
   ) -> LocalizedStringResource {
     switch error as? OnboardingError {
-    case .limit(let limit) where limit.tier == "plus":
-      LocalizedStringResource(
-        "No more material today. More tomorrow.",
-        table: "Onboarding", comment: "A subscriber added as much material as allowed today")
-    case .limit:
-      LocalizedStringResource(
-        "No more material today. More tomorrow, or subscribe to keep going.",
-        table: "Onboarding", comment: "A free learner added as much material as allowed today")
     case .slowDown:
       LocalizedStringResource(
         "You're adding material quickly. Try again in a few minutes.", table: "Onboarding",

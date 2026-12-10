@@ -383,9 +383,9 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(sent.ids, [])
   }
 
-  /// A guest at their uploads limit is shown the shared notice, whose way on is an account; an
-  /// account's daily limit stays one line.
-  func testAGuestsUploadsLimitIsTheNoticeWithTheWayToAnAccount() {
+  /// The uploads limit is the shared notice, as on main: a guest's, whose way on is an account, and
+  /// an account's daily one alike.
+  func testTheUploadsLimitIsTheSharedNotice() {
     func failure(tier: String) -> MaterialFailure {
       MaterialFailure(
         OnboardingError.limit(OnboardingLimit(period: "day", resource: "upload", tier: tier))
@@ -396,8 +396,8 @@ final class MaterialComposerTests: XCTestCase {
       return XCTFail("A guest's limit isn't the notice")
     }
 
-    guard case .line = failure(tier: "free") else {
-      return XCTFail("An account's daily limit isn't one line")
+    guard case .notice = failure(tier: "free") else {
+      return XCTFail("An account's daily limit isn't the notice")
     }
   }
 

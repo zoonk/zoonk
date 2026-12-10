@@ -244,15 +244,6 @@ struct MaterialQuestionsView: View {
 
   private static func message(for error: Error) -> LocalizedStringResource {
     switch error as? OnboardingError {
-    case .limit(let limit) where limit.tier == "plus":
-      LocalizedStringResource(
-        "No more questions today. More tomorrow.", table: "Onboarding",
-        comment: "A subscriber asked as many material questions as allowed today")
-    case .limit:
-      LocalizedStringResource(
-        "No more questions today. More tomorrow, or subscribe to keep going.",
-        table: "Onboarding",
-        comment: "A free learner asked as many material questions as allowed today")
     case .slowDown:
       LocalizedStringResource(
         "You're asking quickly. Try again in a few minutes.", table: "Onboarding",

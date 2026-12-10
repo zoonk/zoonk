@@ -1208,18 +1208,16 @@ extension [BoxMaterial] {
   }
 }
 
-/// Why material couldn't be added or asked about. A monthly cap, and any of a guest's, is the shared
-/// notice, which follows its day while the screen is open and shows a guest the way to an account;
-/// anything else is one line.
+/// Why material couldn't be added or asked about. A cap is the shared notice, as on main: it says
+/// when more comes back, follows its day while the screen is open and shows a guest the way to an
+/// account; anything else is one line.
 enum MaterialFailure: Equatable {
   case notice(HelpLimit)
   /// `isFailure`: failed on our side, rather than a limit or the material the line explains.
   case line(LocalizedStringResource, isFailure: Bool)
 
   init(_ error: Error, line: (Error) -> LocalizedStringResource) {
-    if case .limit(let limit) = error as? OnboardingError,
-      limit.help.isMonthly || limit.tier == LearnerTier.guest.rawValue
-    {
+    if case .limit(let limit) = error as? OnboardingError {
       self = .notice(limit.help)
     } else {
       self = .line(line(error), isFailure: (error as? OnboardingError)?.isAnswer != true)
