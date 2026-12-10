@@ -375,6 +375,31 @@ class StartGoalFlowTest {
         assertEquals(listOf(UUID.fromString(UPLOAD_ID)), sent.sourceIds)
     }
 
+    @Test
+    fun aFileTakenOutWhileTheGoalWaitsForItDoesNotGoWithTheGoalWhenItLands() = sendThenTakeOutTheFile(landsWith = null)
+
+    @Test
+    fun aFileTakenOutWhileTheGoalWaitsForItDoesNotBlockTheGoalWhenItFails() =
+        sendThenTakeOutTheFile(landsWith = ApiException(ApiError.Unavailable))
+
+    private fun sendThenTakeOutTheFile(landsWith: ApiException?) {
+        val upload = CompletableDeferred<ApiException?>()
+        api.attachTurns += upload
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        addFile()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.runOnUiThread { vm().run { removeAttached(composer.chips.single().key) } }
+        rule.runOnUiThread { upload.complete(landsWith) }
+        rule.waitForIdle()
+
+        val sent = api.understandCalls.single()
+        assertEquals("test on Friday", sent.goal)
+        assertTrue(sent.sourceIds.isNullOrEmpty())
+        rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertDoesNotExist()
+    }
+
     private fun vm() = ViewModelProvider(requireNotNull(owner))[StartGoalViewModel::class.java]
 
     /** A file picked from the paperclip's menu, which is registered as it's added. */
