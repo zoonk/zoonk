@@ -13,7 +13,7 @@ A large task is split among subagents (lanes) whose edits don't overlap. Every s
 
 Two lanes' copies of one piece, and two lanes' screens that draw one role two ways, show only once the slices are combined, and each lane's readers see only its own.
 
-- The lead only orchestrates: it writes briefs, lands slices, relays decisions and reports. A leftover, however small, goes into a lane's brief instead of being done by the lead.
+- The lead only orchestrates: it writes briefs, lands slices, relays decisions and reports. A leftover, however small, goes to a lane ([which one](orchestration.md#when-to-delegate)) instead of being done by the lead.
 - After starting or messaging a lane, check within minutes that it picked the work up (its thread or its files moving): "sent" or "queued" isn't proof. Replace one that hasn't started. Ask the user in your reply, never with a question that blocks you while lanes run.
 - Each time a slice lands, run `pnpm verify:diff --base "$(git merge-base origin/main HEAD)"` and settle every duplication lead before the next one.
 - Once slices that draw screens are combined, have zoonk-design's [role read](../skills/zoonk-design/references/craft.md#the-role-read) run across every area, and again after a shared piece changes: every screen that draws it is looked at, a lane's "unchanged" ones included.
