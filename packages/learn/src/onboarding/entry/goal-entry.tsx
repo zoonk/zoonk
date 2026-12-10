@@ -83,6 +83,7 @@ export function GoalEntry({
           onDropFiles={material?.onDropFiles}
           onPaste={material?.onPaste}
           onUndo={material?.onUndo}
+          readOnly={sending}
         >
           {material?.paperclip}
           {section && <GoalEntrySubmit busy={sending} disabled={goal.disabled} />}

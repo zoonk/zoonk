@@ -84,6 +84,7 @@ export function GoalBox({
   onDropFiles,
   onPaste,
   onUndo,
+  readOnly = false,
 }: {
   children?: React.ReactNode;
   defaultValue?: string;
@@ -95,6 +96,8 @@ export function GoalBox({
   onPaste?: GoalPasteHandler;
   /** Undo right after a paste became material; true when it took the undo. */
   onUndo?: () => boolean;
+  /** While a goal waits on its material: the words it went with can't change under it. */
+  readOnly?: boolean;
 }) {
   const t = useExtracted();
   const example = useLocalGoalExample();
@@ -162,11 +165,12 @@ export function GoalBox({
               }
             }}
             onPaste={(event) => {
-              if (onPaste?.(toPaste(event.currentTarget, event.clipboardData))) {
+              if (!readOnly && onPaste?.(toPaste(event.currentTarget, event.clipboardData))) {
                 event.preventDefault();
               }
             }}
             placeholder=" "
+            readOnly={readOnly}
             {...goal.field}
           />
         </div>
