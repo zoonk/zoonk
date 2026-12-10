@@ -52,7 +52,7 @@ export async function loadSittingAnswers({
       answer: true,
       durationMs: true,
       isCorrect: true,
-      item: { select: { content: true, format: true } },
+      item: { select: { content: true, format: true, set: { select: { kind: true } } } },
       itemId: true,
       localDate: true,
       skillId: true,

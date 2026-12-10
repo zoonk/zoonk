@@ -23,7 +23,7 @@ import { loadTestOutPlan } from "./_utils/test-out-plan";
 import { findTestOutEvent, readTestOutReceipt } from "./_utils/test-out-receipt";
 import { loadSittingAnswers, readQuestionRefs } from "./_utils/test-out-view";
 import { type TestOutResult, findOwnSitting, readOwnTestOut } from "./get-test-out";
-import { scoreTestOut, testOutEventName } from "./test-out-rules";
+import { scoreLevelTestOut, scoreTestOut, testOutEventName } from "./test-out-rules";
 
 type Answers = Awaited<ReturnType<typeof loadSittingAnswers>>;
 
@@ -99,12 +99,18 @@ async function recordFinish({
     };
   }
 
-  const score = scoreTestOut({
-    results: answers.flatMap(({ isCorrect, item, itemId, skillId }) =>
-      item && itemId && skillId ? [{ ...item, isCorrect, itemId, localDate, skillId }] : [],
-    ),
-    skillIds: [...new Set(readQuestionRefs(sitting).map(({ skillId }) => skillId))],
-  });
+  const results = answers.flatMap(({ isCorrect, item, itemId, skillId }) =>
+    item && itemId && skillId
+      ? [{ ...item, isCorrect, itemId, listening: item.set?.kind === "audio", localDate, skillId }]
+      : [],
+  );
+
+  const score = sitting.level
+    ? scoreLevelTestOut(results)
+    : scoreTestOut({
+        results,
+        skillIds: [...new Set(readQuestionRefs(sitting).map(({ skillId }) => skillId))],
+      });
 
   const { confirmed: knownSkillIds } = await loadSkillConfirmations({
     goalId,

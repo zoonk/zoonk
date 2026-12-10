@@ -305,6 +305,14 @@ async function levelGoal() {
   return { ...fixture, listening, reading };
 }
 
+const levelAnswer: NonNullable<Parameters<typeof takeTestOut>[0]["answer"]> = (question) => {
+  const at = (text: string) => question.options?.indexOf(text) ?? -1;
+
+  return "select" in question && question.select === "all"
+    ? { selectedIndexes: ["Option 1", "Option 2"].map((text) => at(text)) }
+    : { selectedIndex: at("Right answer") };
+};
+
 describe("a language level's test-out", () => {
   it("asks one reading and one listening topic, plays the recording, and skips only lessons teaching them", async () => {
     const { goal, items, listening, reading } = await levelGoal();
@@ -319,13 +327,7 @@ describe("a language level's test-out", () => {
     const flush = runDeferredWork();
 
     const { finished, testOut } = await takeTestOut({
-      answer: (question) => {
-        const at = (text: string) => question.options?.indexOf(text) ?? -1;
-
-        return "select" in question && question.select === "all"
-          ? { selectedIndexes: ["Option 1", "Option 2"].map((text) => at(text)) }
-          : { selectedIndex: at("Right answer") };
-      },
+      answer: levelAnswer,
       goalId: goal.id,
       scope: { level: "C2" },
     });
@@ -356,6 +358,28 @@ describe("a language level's test-out", () => {
     ]);
 
     expect(events.filter((event) => event.name === "Test Answered")).toHaveLength(8);
+  });
+
+  it("requires reading and listening evidence even when both ask about the same topic", async () => {
+    const { goal, reading } = await levelGoal();
+    const media = await mediaAssetFixture({ durationMs: 30_000, kind: "audio" });
+    const set = await listeningSetFixture({ mediaAssetId: media.id });
+
+    await Promise.all([
+      writeTapQuestions({ skillId: reading.id }),
+      writeTapQuestions({ setId: set.id, skillId: reading.id }),
+    ]);
+
+    const { finished } = await takeTestOut({
+      answer: levelAnswer,
+      answered: 4,
+      goalId: goal.id,
+      scope: { level: "C2" },
+    });
+
+    expect(finished).toMatchObject({
+      testOut: { result: { correct: 4, lessonsSkipped: 0, passed: false, total: 4 } },
+    });
   });
 
   it("writes a level's missing questions and recording without counting AI help", async () => {
