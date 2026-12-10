@@ -117,10 +117,13 @@ function getReviewEvents(context: BlockEventContext): [BlockEvent, ...BlockEvent
 
   const capsuleIds = new Set(payload.capsules.flatMap(({ itemIds }) => itemIds));
   const drillIds = new Set(payload.drills.flatMap(({ itemIds }) => itemIds));
+
   const drills = answers.filter(
     ({ itemId }) => itemId && drillIds.has(itemId) && !capsuleIds.has(itemId),
   );
+
   const drillRow = { ...whole, ...getReviewRow(context, drills) };
+
   const rest = (field: "brainPower" | "correctAnswers" | "incorrectAnswers" | "seconds") =>
     whole[field] - drillRow[field] - capsules.reduce((sum, event) => sum + event[field], 0);
 

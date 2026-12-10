@@ -346,6 +346,7 @@ describe("writing receipts and drafts", () => {
 
   it("keeps a replacement grading claim when the expired worker releases", async () => {
     const { item, user } = await setup();
+
     const { id: admissionId } = await prisma.writingAdmission.create({
       data: {
         extra: false,
@@ -355,6 +356,7 @@ describe("writing receipts and drafts", () => {
         userId: user.id,
       },
     });
+
     const attemptId = getWritingAttemptId({ admissionId, itemId: item.id });
     const key = `essay-grade:${attemptId}`;
     const input = { admissionId, attemptIds: [attemptId], userId: user.id };
