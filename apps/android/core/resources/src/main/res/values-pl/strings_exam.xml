@@ -45,7 +45,6 @@
   "exam_mocks_score": "893a16cb60f81fed0045402e364c2c6ecb7d90ada5f71a01fe6c241b60701ae4",
   "exam_mocks_taken": "66ccd83381bfd0731f3f99edd52e0241a1e538282194109321148ec910a78511",
   "exam_mocks_title": "9c581237456f919c0be643184454962b8bc6107cc04021c19d0cdaf5fa766b2d",
-  "exam_next_mock": "2a2b8bdb565aad9b5c5548cfd51d5ea31c8c8c3aa2eeed1af6d7df0f189ef878",
   "exam_no_sitting_detail_one": "00bd6ed13f104c2e41f91988ba1d715862b7d4caa5167a8607ef2bc81d0dfaec",
   "exam_no_sitting_detail_several": "95e51d800b83f012dd029cecb470bd5f7b0bc60cc5adfa5e52a8b6a90c9d918e",
   "exam_no_sitting_title": "749c14e5bbf1e29e14fd9ef01674a56f763b8777e1d5158ac5ea9d3d947e10fc",
@@ -175,7 +174,6 @@
     <string name="exam_passed_unknown">Jeszcze nie</string>
     <string name="exam_save_result">Zapisz wynik</string>
     <string name="exam_mocks_title">Egzaminy próbne</string>
-    <string name="exam_next_mock">Następny egzamin próbny</string>
     <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d pytanie</item>

@@ -31,9 +31,7 @@ import { type PathOnboardingAnswerInput } from "./path-onboarding-contract";
 /**
  * A saved answer says which goal onboarding goes on with: `movedTo` is the exam goal a language
  * goal moved to ("Pass a certificate" naming one it knows), null when the goal stays. `created` is true
- * only for the request that created it, whose caller starts its research and curriculum. A schedule
- * whose day or weekend is shorter than `minutes`, the least the `goals` typed together need, isn't
- * saved.
+ * only for the request that created it, whose caller starts its research and curriculum.
  */
 export type OnboardingAnswerResult =
   | { movedTo: { created: boolean; goal: GoalView } | null; status: "saved" }
@@ -139,11 +137,11 @@ export async function settleGoalAnswer({
   });
 }
 
-/** Requires an owned goal; remembers skipped answers too, and schedule answers settle its plan and shared time. A language goal whose reason is a certificate it knows moves to an exam goal for it. */
 function isPathAnswer({ goal, input }: { goal: Goal; input: OnboardingAnswerInput }) {
   return input.question !== "targetDate" || goal.kind === "exam";
 }
 
+/** Requires an owned goal; remembers skipped answers too. A language goal whose reason is a certificate it knows moves to an exam goal for it. */
 async function saveOnboardingQuestion({
   goalId,
   input,

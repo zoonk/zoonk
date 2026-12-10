@@ -227,12 +227,12 @@ export async function getPathChapterView({
   ]);
 
   const lessonStates = buildChapterLessons({
+    activeLessonIds: [],
     chapterId,
     connections: goal.kind === "learn" ? readGoalConnections(saved?.graph) : NO_CONNECTIONS,
     finishedLessonIds,
     items,
     lessons,
-    sessionLessonIds: [],
     studied,
   }).map((lesson) => ({
     ...lesson,

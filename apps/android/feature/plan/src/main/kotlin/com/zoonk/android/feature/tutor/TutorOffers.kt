@@ -375,24 +375,22 @@ private fun EssayOffer(
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
-    val locked = offer.access == TutorToolOfferEssay.Access.PLUS_REQUIRED
-    val cadence =
-        when (offer.cadence) {
-            TutorToolOfferEssay.Cadence.UNKNOWN_DEFAULT_OPEN_API -> return
-            TutorToolOfferEssay.Cadence.WEEKLY -> R.string.tutor_offer_essay_weekly
-            TutorToolOfferEssay.Cadence.BIWEEKLY -> R.string.tutor_offer_essay_biweekly
-            TutorToolOfferEssay.Cadence.FINAL_WEEKS -> R.string.tutor_offer_essay_final_weeks
-        }
+    val lessons = offer.lessonsBetween?.toInt()
 
     OfferCard(
         title = offer.subject,
-        description = stringResource(cadence),
+        description =
+            if (lessons == null) {
+                stringResource(R.string.tutor_offer_essay_final_weeks)
+            } else {
+                pluralStringResource(R.plurals.tutor_offer_essay_lessons, lessons, lessons)
+            },
         tile = { KindDot(LearnKind.Essay) },
         modifier = modifier,
     ) {
         OfferAction(
             stringResource(R.string.tutor_offer_open),
-            gate = if (locked) stringResource(R.string.tutor_offer_essay_gate) else null,
+            gate = null,
             routes,
         ) {
             routes.open(AppRoute.Subject(offer.subjectKey))

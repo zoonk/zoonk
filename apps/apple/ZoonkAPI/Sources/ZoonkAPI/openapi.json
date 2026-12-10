@@ -1772,28 +1772,6 @@
               }
             }
           },
-          "202": {
-            "description": "The mock needs questions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "preparing",
-                        "__unknown_api_value__"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "status"
-                  ]
-                }
-              }
-            }
-          },
           "400": {
             "description": "Validation error",
             "content": {
@@ -1815,7 +1793,7 @@
             }
           },
           "402": {
-            "description": "The learner's plan leaves it to Plus (`status` `plusRequired` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses, a mock without mocks in the plan. Error code: PLUS_REQUIRED.",
+            "description": "The learner's plan leaves it to Plus (`status` `plusRequired` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses. Error code: PLUS_REQUIRED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1845,7 +1823,7 @@
             }
           },
           "409": {
-            "description": "The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code QUESTIONS_NEEDED). A written test can require an exam choice (EXAM_CHOICE_REQUIRED with details.choiceGroups).",
+            "description": "The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code QUESTIONS_NEEDED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7651,7 +7629,7 @@
             }
           },
           "409": {
-            "description": "A checkpoint block is finished (BLOCK_FINISHED), or it waits for earlier work in the same session (EARLIER_FIRST, with details.reason `lessons` or `challenge`; finish or skip that work, then start again).",
+            "description": "A checkpoint block is finished (BLOCK_FINISHED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8013,7 +7991,7 @@
             }
           },
           "409": {
-            "description": "The call ended, its checkpoint block is finished (BLOCK_FINISHED), or the checkpoint waits for earlier work (EARLIER_FIRST, with details.reason `lessons` or `challenge`). No usage is claimed while waiting. CALL_IN_PROGRESS returns the existing call IDs; PREVIOUS_CONNECTION_CLOSING asks for a retry once the previous connection ended.",
+            "description": "The call ended or its checkpoint block is finished (BLOCK_FINISHED). CALL_IN_PROGRESS returns the existing call IDs; PREVIOUS_CONNECTION_CLOSING asks for a retry once the previous connection ended.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12644,10 +12622,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           },
           {
             "in": "query",
@@ -12782,10 +12760,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "requestBody": {
@@ -15285,7 +15263,7 @@
     },
     "/goals/{goalId}/preparation": {
       "get": {
-        "description": "Coverage, mastery on unseen questions, retention and recent tests (an exam's mock exams, or another goal's weekly challenges) with their evidence, the plan status, each area, and, for an exam, an estimated score range only after a mock exam. A quick explanation has no preparation (404).",
+        "description": "Coverage, mastery on unseen questions, retention and recent tests (an exam's mock exams, or another goal's Trickster fights) with their evidence, the plan status, each area, and, for an exam, an estimated score range only after a mock exam. A quick explanation has no preparation (404).",
         "operationId": "getGoalPreparation",
         "security": [
           {
@@ -16621,7 +16599,7 @@
     },
     "/goals/{goalId}/placement/completion": {
       "post": {
-        "description": "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every phase and area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"): sessions ask no test questions until it starts; on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the first session reaches it; for a learner with an account, Day 1's next lessons and the next study day's first ones are written too (see createGoalLessonPreparation).",
+        "description": "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every phase and area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"): sessions ask no test questions until it starts; on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the open set's lessons and the first lesson of each of the two sets after it are written too.",
         "operationId": "completeGoalPlacement",
         "security": [
           {
@@ -16829,7 +16807,7 @@
     },
     "/goals": {
       "get": {
-        "description": "The learner's goals that aren't archived: the main goal first (the one the tabs show, whose session comes first), with the day's total minutes across active goals.",
+        "description": "The learner's goals that aren't archived: the main goal first (the one the tabs show), then the rest oldest first.",
         "operationId": "listGoals",
         "security": [
           {
@@ -16877,7 +16855,7 @@
         }
       },
       "post": {
-        "description": "Creates one goal, or several that share the day's minutes (the first is the main goal and gets twice each other's share), each with an empty plan the planner fills. Each goal counts against the learner's plan (free accounts follow up to 3 active goals at once; guests start one); goals the plan allows are created even when a later one isn't, and 429 means none was (403 `SIGN_UP_REQUIRED` for a guest once the day's AI budget all guests share is spent). `pauseGoalId` makes room by pausing one of the learner's active goals in the same write, so a refused start pauses nothing. The first new goal becomes the one the tabs show. Research starts for exam and learn goals. A goal from the learner's onboarding card (`details.onboardingId`) holds its place on that card (its index among the goals sent, or `details.onboardingPlace` for one started later from the card): sending the same card again, after a lost response or from another window, returns the goal already started there with its run, charges nothing and creates nothing, until the learner archives that goal.",
+        "description": "Creates one goal, or several at once (the first is the main goal), each with an empty plan the planner fills. Each goal counts against the learner's plan (free accounts follow up to 3 active goals at once; guests start one); goals the plan allows are created even when a later one isn't, and 429 means none was (403 `SIGN_UP_REQUIRED` for a guest once the day's AI budget all guests share is spent). `pauseGoalId` makes room by pausing one of the learner's active goals in the same write, so a refused start pauses nothing. The first new goal becomes the one the tabs show. Research starts for exam and learn goals. A goal from the learner's onboarding card (`details.onboardingId`) holds its place on that card (its index among the goals sent, or `details.onboardingPlace` for one started later from the card): sending the same card again, after a lost response or from another window, returns the goal already started there with its run, charges nothing and creates nothing, until the learner archives that goal.",
         "operationId": "createGoals",
         "security": [
           {
@@ -21240,7 +21218,7 @@
     },
     "/goals/{goalId}/skills/{skillId}/outline": {
       "get": {
-        "description": "A topic of the goal's plan as its lesson plan stands. The plan writes each topic's lessons ahead for the next two weeks; a topic further away shows what the plan knows (its lesson count and first day on the Journey and the syllabus) until its course is outlined. `ready` lists the chapters that teach it; `writing` means the learner asked for it and it's being written; `available` means nothing is written yet, and POST `/goals/{goalId}/skills/{skillId}/outline/generations` writes it now. A skill outside the goal's plan isn't found.",
+        "description": "A topic of the goal's plan as its lesson plan stands. The plan outlines a topic's lessons as the learner gets close (the open set of lessons and the two after it); a topic further away shows what the plan knows (its lesson count on the syllabus) until its course is outlined. `ready` lists the chapters that teach it; `writing` means the learner asked for it and it's being written; `available` means nothing is written yet, and POST `/goals/{goalId}/skills/{skillId}/outline/generations` writes it now. A skill outside the goal's plan isn't found.",
         "operationId": "getSkillOutline",
         "security": [
           {
@@ -22441,7 +22419,7 @@
     },
     "/mocks/{blockId}": {
       "get": {
-        "description": "A mock exam in real conditions, by the id it opens by: the study session block that scheduled it (an exam goal's weekly Big Challenge), or its own id for one taken any time. Before it starts, its sections in the exam's order with questions, minutes, scoring and when the real exam starts; while it runs, the current section's questions (never the answers), its deadline and the saved drafts; once finished, what it showed (the exam's own score, estimated where it's an estimate, time per question against the pace, IRT coherence or Cebraspe calibration), mistakes by cause and the questions to review.",
+        "description": "A mock exam in real conditions, by the id it opens by: the study block of the goal's plan that holds it (an exam goal's mock between lesson sets), or its own id for one taken any time. Before it starts, its sections in the exam's order with questions, minutes, scoring and when the real exam starts; while it runs, the current section's questions (never the answers), its deadline and the saved drafts; once finished, what it showed (the exam's own score, estimated where it's an estimate, time per question against the pace, IRT coherence or Cebraspe calibration), mistakes by cause and the questions to review.",
         "operationId": "getMock",
         "security": [
           {
@@ -22463,10 +22441,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "responses": {
@@ -22547,10 +22525,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "requestBody": {
@@ -22629,7 +22607,7 @@
     },
     "/mocks/{blockId}/finishes": {
       "post": {
-        "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out), and it's graded, recorded in the learner model and settled (in its session, for a scheduled one).",
+        "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out), and it's graded, recorded in the learner model and settled (in its session, for the plan's).",
         "operationId": "finishMock",
         "security": [
           {
@@ -22651,10 +22629,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "requestBody": {
@@ -22755,10 +22733,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "requestBody": {
@@ -22859,10 +22837,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "requestBody": {
@@ -22966,10 +22944,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "responses": {
@@ -23053,10 +23031,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "requestBody": {
@@ -23167,10 +23145,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           },
           {
             "in": "path",
@@ -23283,10 +23261,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
             },
             "required": true,
-            "description": "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time"
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
           }
         ],
         "responses": {
@@ -33761,21 +33739,19 @@
             "enum": [
               "open",
               "plusRequired",
-              "preparing",
               "__unknown_api_value__"
-            ],
-            "description": "A scheduled mock is preparing until every question is available."
+            ]
           },
           "blockId": {
             "nullable": true,
-            "description": "Today's block for it, or the last one it was played in; null before its day",
+            "description": "The block it's under way in, or the last one it was finished in; null before it starts",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "call": {
             "nullable": true,
-            "description": "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. A language goal's weekly challenge is a live call on the learner's current unit too, when its day was built for a Plus learner who speaks at A2 or above; it has no pass mark (`passMark` is null) and finishing it completes it. Null for every other challenge",
+            "description": "A language goal's live call, a unit's or a phase's, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. Null for every other challenge",
             "type": "object",
             "properties": {
               "characterName": {
@@ -33840,17 +33816,6 @@
               "title"
             ]
           },
-          "estimatedMinutes": {
-            "nullable": true,
-            "description": "Estimated completion time from the learner's pace, capped at the mock's clock; minutes otherwise, null while its size is unknown. A mock's real time limit, as the plan funds it, is `minutes`.",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "fullLength": {
-            "type": "boolean",
-            "description": "A mock the length of the real exam; a short one is half of it. False outside mocks"
-          },
           "goalId": {
             "type": "string",
             "format": "uuid",
@@ -33864,14 +33829,7 @@
               "weekly",
               "__unknown_api_value__"
             ],
-            "description": "The legacy checkpoint kind. See weeklyActivity for scheduled weekly activities."
-          },
-          "leftOut": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MockLeftOut"
-            },
-            "description": "What it leaves out of the real exam, each with why"
+            "description": "`boss`: a phase's challenge, the Trickster's big fight or a language goal's phase call. `finalBoss`: the last phase's. `weekly`: any other challenge (the Trickster's short fight, a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
           },
           "locked": {
             "type": "boolean",
@@ -33879,24 +33837,9 @@
           },
           "minutes": {
             "nullable": true,
-            "description": "A mock's clock; otherwise about how long a checkpoint takes; null while its size is unknown",
+            "description": "About how long it takes; null while its size is unknown",
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "mock": {
-            "type": "boolean",
-            "description": "An exam's weekly mock, in the exam's conditions"
-          },
-          "netScored": {
-            "type": "boolean",
-            "description": "Wrong answers cost points (see `wrongPenalty`)"
-          },
-          "number": {
-            "nullable": true,
-            "description": "\"Mock exam 3\"",
-            "type": "integer",
-            "minimum": 1,
             "maximum": 9007199254740991
           },
           "passMark": {
@@ -33941,11 +33884,11 @@
           },
           "rematch": {
             "type": "boolean",
-            "description": "A boss lost on an earlier day, back again"
+            "description": "A boss lost before, back again"
           },
           "result": {
             "nullable": true,
-            "description": "How a boss's last finished try went, so a won one shows its result instead of a new duel; null before its first try and for the weekly challenge",
+            "description": "How a boss's last finished try went, so a won one shows its result instead of a new duel; null before its first try",
             "type": "object",
             "properties": {
               "correct": {
@@ -33971,68 +33914,17 @@
           "reward": {
             "$ref": "#/components/schemas/CheckpointReward"
           },
-          "sections": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "colorKey": {
-                  "nullable": true,
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ExamAreaColorKey"
-                    }
-                  ]
-                },
-                "index": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "minutes": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "name": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "questions": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "tools": {
-                  "nullable": true,
-                  "description": "What may be used or is given in it, in the learner's language",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "colorKey",
-                "index",
-                "minutes",
-                "name",
-                "questions",
-                "tools"
-              ]
-            }
-          },
           "status": {
             "type": "string",
             "enum": [
               "done",
               "plusRequired",
-              "queued",
               "ready",
               "started",
-              "tried",
               "upcoming",
-              "waiting",
               "__unknown_api_value__"
             ],
-            "description": "upcoming before its preceding lessons finish, while a reached phase challenge with an established offer waits for a day with room, or before a weekly challenge or mock's calendar date; ready or started when offered; tried after a loss today; done once won; plusRequired while locked; waiting when reached but its offer is not yet established, or while its goal is paused. queued is retained for older clients and is never returned"
+            "description": "upcoming until it's reached: a phase's challenge once the phase has no lesson left to study, a unit's call once the unit has none, or sooner while an open set holds it; ready once reached, and again after a fight that wasn't won; started while its block is under way; done once its plan item is done; plusRequired while locked"
           },
           "title": {
             "type": "string"
@@ -34056,7 +33948,7 @@
                 "subject"
               ]
             },
-            "description": "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics, for a mock, which lists its sections, and a language goal's call"
+            "description": "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics and for a language goal's call"
           },
           "weeklyActivity": {
             "type": "string",
@@ -34066,36 +33958,17 @@
               "mockExam",
               "__unknown_api_value__"
             ],
-            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
-          },
-          "written": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MockWrittenPart"
-            },
-            "description": "A full-length mock's parts answered in writing (a discursive test, a legal brief), as the notice states them; never objective questions, and never in `sections`"
-          },
-          "wrongPenalty": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1,
-            "description": "The share of a right answer each wrong one takes away (1: a wrong answer cancels a right one); 0 when wrong answers cost nothing"
+            "description": "Which `weekly` challenge it is: `trickster` for the Trickster's short fight that ends every third set, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a phase's challenge, a language unit's call and older blocks"
           }
         },
         "required": [
           "access",
           "blockId",
           "call",
-          "estimatedMinutes",
-          "fullLength",
           "goalId",
           "kind",
-          "leftOut",
           "locked",
           "minutes",
-          "mock",
-          "netScored",
-          "number",
           "passMark",
           "phase",
           "planItemId",
@@ -34105,41 +33978,9 @@
           "rematch",
           "result",
           "reward",
-          "sections",
           "status",
           "title",
-          "topics",
-          "written",
-          "wrongPenalty"
-        ]
-      },
-      "MockLeftOut": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "nullable": true,
-            "description": "The notice's name for the part; null for the whole exam's formats",
-            "type": "string"
-          },
-          "part": {
-            "type": "string",
-            "enum": [
-              "choice",
-              "listening",
-              "numeric",
-              "practical",
-              "shortAnswer",
-              "speaking",
-              "written",
-              "writtenInFull",
-              "__unknown_api_value__"
-            ],
-            "description": "`choice`: a test the learner hasn't picked an option for yet, so mocks leave it out until they pick. `listening`, `speaking`, `practical`: a section a mock can't run yet. `written`: a written part with no essay in the bank yet, practiced in essay sessions. `writtenInFull`: a written part only full mocks ask (half of a day leaves it out). `numeric`, `shortAnswer`: questions answered with a number or a few words, which mocks ask as multiple choice"
-          }
-        },
-        "required": [
-          "name",
-          "part"
+          "topics"
         ]
       },
       "CheckpointPhase": {
@@ -34203,68 +34044,7 @@
           "glasses",
           "phaseComplete"
         ],
-        "description": "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. Legacy weekly quizzes and mocks award Brain Power on completion"
-      },
-      "ExamAreaColorKey": {
-        "type": "string",
-        "enum": [
-          "languages",
-          "general",
-          "geography",
-          "health",
-          "business",
-          "math",
-          "history",
-          "tech",
-          "__unknown_api_value__"
-        ],
-        "description": "The goal's shared exam-area color key. Use the matching client design token."
-      },
-      "MockWrittenPart": {
-        "type": "object",
-        "properties": {
-          "asked": {
-            "type": "boolean",
-            "description": "The mock asks it with the exam's own essay, written on the mock's clock and graded after hand-in; false: practiced in essay sessions, since the bank has no essay for it yet"
-          },
-          "minutes": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "name": {
-            "type": "string"
-          },
-          "tasks": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "count": {
-                  "nullable": true,
-                  "description": "Null when the description says how many",
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "description": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "count",
-                "description"
-              ]
-            }
-          }
-        },
-        "required": [
-          "asked",
-          "minutes",
-          "name",
-          "tasks"
-        ]
+        "description": "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. A mock, a language unit's call and an older plan's weekly quiz award Brain Power on completion"
       },
       "ChallengeGeneration": {
         "type": "object",
@@ -34295,16 +34075,8 @@
           "blockId": {
             "type": "string",
             "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "checkpoint",
-              "mock",
-              "__unknown_api_value__"
-            ],
-            "description": "Played as a checkpoint (see /checkpoints) or a mock (see /mocks)"
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The checkpoint it's played in (see /checkpoints)"
           },
           "sessionId": {
             "type": "string",
@@ -34314,7 +34086,6 @@
         },
         "required": [
           "blockId",
-          "kind",
           "sessionId"
         ]
       },
@@ -34373,11 +34144,11 @@
               "weekly",
               "__unknown_api_value__"
             ],
-            "description": "The legacy checkpoint kind. See weeklyActivity for scheduled weekly activities."
+            "description": "`boss`: a phase's challenge, the Trickster's big fight or a language goal's phase call. `finalBoss`: the last phase's. `weekly`: any other challenge (the Trickster's short fight, a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
           },
           "mock": {
             "type": "boolean",
-            "description": "An exam's weekly mock, in the exam's conditions"
+            "description": "A mock of the exam, in the exam's conditions"
           },
           "nextPhase": {
             "nullable": true,
@@ -34404,7 +34175,7 @@
           },
           "planItemId": {
             "nullable": true,
-            "description": "The plan item it plays: its challenge, before and on its day",
+            "description": "The plan item it plays: a phase's challenge or a language unit's call. Null for a mock, the Trickster's short fight and an older plan's weekly challenge",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -34662,7 +34433,7 @@
           },
           "rematch": {
             "type": "boolean",
-            "description": "A boss lost on an earlier day, back again"
+            "description": "A boss lost before, back again"
           },
           "result": {
             "nullable": true,
@@ -34698,12 +34469,11 @@
           },
           "retry": {
             "nullable": true,
-            "description": "A boss that wasn't won, as things stand now: a new try tomorrow (it finished today), open (back in the plan) or passed (a later try won)",
+            "description": "A boss that wasn't won, as things stand now: open (back in the plan, to try again now) or passed (a later try won)",
             "type": "string",
             "enum": [
               "open",
               "passed",
-              "tomorrow",
               "__unknown_api_value__"
             ]
           },
@@ -34746,7 +34516,7 @@
               "mockExam",
               "__unknown_api_value__"
             ],
-            "description": "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges."
+            "description": "Which `weekly` challenge it is: `trickster` for the Trickster's short fight that ends every third set, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a phase's challenge, a language unit's call and older blocks"
           }
         },
         "required": [
@@ -35097,9 +34867,6 @@
           },
           {
             "$ref": "#/components/schemas/LanguageCheckpointCallPreparing"
-          },
-          {
-            "$ref": "#/components/schemas/LanguageCheckpointCallEarlierFirst"
           },
           {
             "$ref": "#/components/schemas/LanguageCheckpointCallPlusRequired"
@@ -35692,7 +35459,7 @@
               "weekly",
               "__unknown_api_value__"
             ],
-            "description": "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`)"
+            "description": "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or a language unit's call (`weekly`, a name kept from an older plan's weekly call)"
           },
           "status": {
             "type": "string",
@@ -35717,30 +35484,6 @@
           "unitTitle"
         ],
         "description": "The unit's call isn't written yet: Start writes and makes it (`POST /v1/language-conversations`)"
-      },
-      "LanguageCheckpointCallEarlierFirst": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "enum": [
-              "challenge",
-              "lessons",
-              "__unknown_api_value__"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "earlierFirst"
-            ]
-          }
-        },
-        "required": [
-          "reason",
-          "status"
-        ],
-        "description": "Earlier lessons of the session come first (`lessons`), so the call can't start yet. `challenge` is retained for older clients and is never returned"
       },
       "LanguageCheckpointCallPlusRequired": {
         "type": "object",
@@ -35770,7 +35513,7 @@
         "required": [
           "status"
         ],
-        "description": "Not a language goal's call (another goal's checkpoint, or a weekly challenge): the block plays as a checkpoint (`GET /v1/checkpoints/{blockId}`)"
+        "description": "Not a language goal's call (another goal's checkpoint, or the Trickster's short fight): the block plays as a checkpoint (`GET /v1/checkpoints/{blockId}`)"
       },
       "BaseMapGeometry": {
         "type": "object",
@@ -37165,7 +36908,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Extra writing starts left today. A scheduled or already admitted answer can still be submitted."
+            "description": "Extra writing starts left today. An essay the goal's plan holds, or an answer already admitted, can still be submitted."
           },
           "pacing": {
             "$ref": "#/components/schemas/WritingPacing"
@@ -37361,33 +37104,6 @@
             "type": "boolean",
             "description": "The one day is the start of the month the learner named, standing for that month, not that day"
           },
-          "nextMock": {
-            "nullable": true,
-            "description": "The plan's next mock exam, also when the learner's plan doesn't include mocks (`mocksRequirePlus`); null when the next checkpoint isn't one, or when it's a mock running (its `runningMocks` row stands for it)",
-            "type": "object",
-            "properties": {
-              "fullLength": {
-                "type": "boolean",
-                "description": "The whole exam day; otherwise a short mock, half of it"
-              },
-              "planItemId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "description": "Its plan item, whose challenge introduces it before its day"
-              },
-              "questions": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": [
-              "fullLength",
-              "planItemId",
-              "questions"
-            ]
-          },
           "noSitting": {
             "nullable": true,
             "description": "An exam held several times a year with no sitting in the month of the learner's date; their date stays until they pick one. Null otherwise",
@@ -37484,7 +37200,7 @@
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "description": "The id it opens by (GET /v1/mocks/{blockId}): its session block's for the plan's weekly mock, its own for one taken any time"
+                  "description": "The id it opens by (GET /v1/mocks/{blockId}): its study block's for the plan's mock, its own for one taken any time"
                 },
                 "number": {
                   "type": "integer",
@@ -37500,7 +37216,7 @@
                     "placement",
                     "__unknown_api_value__"
                   ],
-                  "description": "The plan's weekly mock, one taken any time, or placement"
+                  "description": "The plan's mock, one taken any time, or placement"
                 },
                 "questions": {
                   "type": "integer",
@@ -37528,7 +37244,7 @@
                 "shape"
               ]
             },
-            "description": "The mocks the learner started and hasn't finished: the one taken any time first (GET /v1/goals/{goalId}/mocks `running` continues it), then the plan's weekly one, which can run beside it, each with what's answered, the time left and its own sitting. Empty when none is running; one whose time ran out while the learner was away isn't"
+            "description": "The mocks the learner started and hasn't finished: the one taken any time first (GET /v1/goals/{goalId}/mocks `running` continues it), then the plan's, which can run beside it, each with what's answered, the time left and its own sitting. Empty when none is running; one whose time ran out while the learner was away isn't"
           },
           "scoring": {
             "type": "object",
@@ -37696,7 +37412,6 @@
           "mocks",
           "mocksRequirePlus",
           "namedMonth",
-          "nextMock",
           "noSitting",
           "noticeDay",
           "passMarks",
@@ -38130,12 +37845,27 @@
           "topicCount"
         ]
       },
+      "ExamAreaColorKey": {
+        "type": "string",
+        "enum": [
+          "languages",
+          "general",
+          "geography",
+          "health",
+          "business",
+          "math",
+          "history",
+          "tech",
+          "__unknown_api_value__"
+        ],
+        "description": "The goal's shared exam-area color key. Use the matching client design token."
+      },
       "ExamMockSummary": {
         "type": "object",
         "properties": {
           "blockId": {
             "nullable": true,
-            "description": "The id its result opens by (GET /v1/mocks/{blockId}): its session block's for a mock the plan scheduled, its own for one taken any time",
+            "description": "The id its result opens by (GET /v1/mocks/{blockId}): its study block's for a mock in the goal's plan, its own for one taken any time",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -38174,7 +37904,7 @@
               "placement",
               "__unknown_api_value__"
             ],
-            "description": "The plan's weekly mock, one taken any time, or placement"
+            "description": "The plan's mock, one taken any time, or placement"
           },
           "scoring": {
             "type": "string",
@@ -41915,11 +41645,6 @@
               "__unknown_api_value__"
             ]
           },
-          "minutes": {
-            "description": "About how many minutes a mission still to do asks: the planned minutes of its unfinished blocks (a waiting challenge's included), or an estimate for work outside the day's blocks. Absent once done.",
-            "type": "number",
-            "minimum": 0
-          },
           "opens": {
             "allOf": [
               {
@@ -41939,15 +41664,6 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
-          },
-          "waitReason": {
-            "type": "string",
-            "enum": [
-              "challenge",
-              "lessons",
-              "__unknown_api_value__"
-            ],
-            "description": "Why the block this mission or first step opens can't start yet: a phase challenge waits for the day's lessons before it, or for the challenge before it. Absent once it can start."
           }
         },
         "required": [
@@ -41972,16 +41688,8 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
-          "minutes": {
-            "type": "number",
-            "minimum": 0
-          },
           "rematch": {
             "type": "boolean"
-          },
-          "title": {
-            "description": "For a mission done in the day's blocks: the queue title of its next block still to do, read with the mission, so a chapter's mission names the lesson it still asks.",
-            "type": "string"
           }
         }
       },
@@ -42137,7 +41845,7 @@
           },
           "locked": {
             "type": "boolean",
-            "description": "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. Weekly Conversation lessons and certificate exam speaking calls require Plus until completed"
+            "description": "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. A language unit's call, an older plan's weekly call, a practice call longer than the free plan allows and certificate exam speaking calls require Plus until completed"
           },
           "minutes": {
             "type": "integer",
@@ -42222,7 +41930,7 @@
           },
           "runningMockId": {
             "nullable": true,
-            "description": "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a scheduled mock's block id, an anytime mock's own id); null once it ends, and for any other call",
+            "description": "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a plan's mock's block id, an anytime mock's own id); null once it ends, and for any other call",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -42878,7 +42586,7 @@
           },
           "locked": {
             "type": "boolean",
-            "description": "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. Weekly Conversation lessons and certificate exam speaking calls require Plus until completed"
+            "description": "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. A language unit's call, an older plan's weekly call, a practice call longer than the free plan allows and certificate exam speaking calls require Plus until completed"
           },
           "minutes": {
             "type": "integer",
@@ -42963,7 +42671,7 @@
           },
           "runningMockId": {
             "nullable": true,
-            "description": "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a scheduled mock's block id, an anytime mock's own id); null once it ends, and for any other call",
+            "description": "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a plan's mock's block id, an anytime mock's own id); null once it ends, and for any other call",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -44842,7 +44550,7 @@
             "type": "string"
           },
           "input": {
-            "description": "POST /goals as it is to start it. It shares the day with the goals typed with it, and its setup asks the day's time again",
+            "description": "POST /goals as it is to start it",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PathGoalCreateInputOutput"
@@ -49258,7 +48966,7 @@
                   "weeklyChallenges",
                   "__unknown_api_value__"
                 ],
-                "description": "fullReviews: an exam goal whose plan has no mock exams (free) counts its full reviews in the exam's format (study blocks with `fullReview`), which its plan gives it on the mock's day"
+                "description": "fullReviews: an exam goal whose plan has no mock exams (free) counts its all-topic tests in the exam's format (study blocks with `fullReview`), which its plan gives it where a mock would come. weeklyChallenges: another goal counts the Trickster's fights (the name is kept from an older plan)"
               },
               "taken": {
                 "type": "integer",
@@ -49470,7 +49178,7 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "Today's session the block was added to"
+            "description": "The goal's record of the learner's day, which the block was added to"
           }
         },
         "required": [
@@ -53116,7 +52824,7 @@
               "finalWeeks",
               "__unknown_api_value__"
             ],
-            "description": "How often the written tests come up: weekly (the default: spaced practice), biweekly (half as often) or finalWeeks (only the final weeks before the exam). Change it with a setWrittenCadence plan operation"
+            "description": "How often the written tests come up between lesson sets: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation"
           },
           "finalWeeksFrom": {
             "nullable": true,
@@ -53124,6 +52832,28 @@
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "lessonsBetween": {
+            "type": "object",
+            "properties": {
+              "biweekly": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "weekly": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "biweekly",
+              "weekly"
+            ],
+            "description": "About how many lessons apart the written tests come up with each spaced cadence, as a learner counts lessons"
           },
           "parts": {
             "type": "array",
@@ -53381,6 +53111,7 @@
         "required": [
           "cadence",
           "finalWeeksFrom",
+          "lessonsBetween",
           "parts"
         ]
       },
@@ -55811,7 +55542,7 @@
                 "type": "boolean"
               },
               "title": {
-                "description": "For a mission done in the day's blocks: the queue title of its next block still to do, read with the mission, so a chapter's mission names the lesson it still asks.",
+                "description": "The title of its stop",
                 "type": "string"
               }
             }
@@ -58105,7 +57836,7 @@
                   "placement",
                   "__unknown_api_value__"
                 ],
-                "description": "`planned`: the plan's weekly mock. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement"
+                "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement"
               },
               "shape": {
                 "nullable": true,
@@ -58332,6 +58063,35 @@
           "objectiveOnly",
           "questions",
           "written"
+        ]
+      },
+      "MockLeftOut": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "nullable": true,
+            "description": "The notice's name for the part; null for the whole exam's formats",
+            "type": "string"
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "choice",
+              "listening",
+              "numeric",
+              "practical",
+              "shortAnswer",
+              "speaking",
+              "written",
+              "writtenInFull",
+              "__unknown_api_value__"
+            ],
+            "description": "`choice`: a test the learner hasn't picked an option for yet, so mocks leave it out until they pick. `listening`, `speaking`, `practical`: a section a mock can't run yet. `written`: a written part with no essay in the bank yet, practiced in essay sessions. `writtenInFull`: a written part only full mocks ask (half of a day leaves it out). `numeric`, `shortAnswer`: questions answered with a number or a few words, which mocks ask as multiple choice"
+          }
+        },
+        "required": [
+          "name",
+          "part"
         ]
       },
       "MockSizeSource": {
@@ -58918,7 +58678,7 @@
           },
           "planItemId": {
             "nullable": true,
-            "description": "The plan item it plays: its challenge, before and on its day",
+            "description": "The plan item an older plan's mock played; null otherwise",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -58935,7 +58695,7 @@
               "placement",
               "__unknown_api_value__"
             ],
-            "description": "`planned`: the plan's weekly mock. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement"
+            "description": "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement"
           },
           "questions": {
             "type": "integer",
@@ -59316,7 +59076,7 @@
               "expired",
               "__unknown_api_value__"
             ],
-            "description": "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its challenge for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires"
+            "description": "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires"
           },
           "timeZone": {
             "nullable": true,
@@ -61156,7 +60916,7 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Goals created in the same onboarding, which share the day's time"
+            "description": "Goals created in the same onboarding"
           },
           "languageAim": {
             "nullable": true,
@@ -65556,7 +65316,7 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "When an exam's written tests (an essay, a discursive test) are practiced: weekly (the default, spaced practice), biweekly (every other week and the final stretch) or finalWeeks (only the final weeks before the exam, which needs a date). The total practice stays the same"
+            "description": "When an exam's written tests (an essay, a discursive test) come up between lesson sets: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
           },
           "kind": {
             "type": "string",
@@ -68613,7 +68373,6 @@
               "ready",
               "notStarted",
               "preparing",
-              "earlierFirst",
               "plusRequired",
               "notLanguage",
               "__unknown_api_union_tag__"
@@ -69062,7 +68821,7 @@
               "finalWeeks",
               "__unknown_api_value__"
             ],
-            "description": "When an exam's written tests (an essay, a discursive test) are practiced: weekly (the default, spaced practice), biweekly (every other week and the final stretch) or finalWeeks (only the final weeks before the exam, which needs a date). The total practice stays the same"
+            "description": "When an exam's written tests (an essay, a discursive test) come up between lesson sets: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
           },
           "kind": {
             "type": "string",
@@ -90230,15 +89989,6 @@
       "TutorToolOfferEssay": {
         "type": "object",
         "properties": {
-          "access": {
-            "type": "string",
-            "enum": [
-              "open",
-              "plusRequired",
-              "__unknown_api_value__"
-            ],
-            "description": "plusRequired: the learner's plan doesn't include it and Plus does, so it can't start"
-          },
           "cadence": {
             "type": "string",
             "enum": [
@@ -90261,6 +90011,14 @@
             ],
             "description": "The exam's written test, as its subject's page in the plan"
           },
+          "lessonsBetween": {
+            "nullable": true,
+            "description": "About how many lessons apart the plan practices it; null for `finalWeeks`, which follows the exam's date",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "subject": {
             "type": "string",
             "description": "The written test's subject, as the syllabus names it"
@@ -90271,10 +90029,10 @@
           }
         },
         "required": [
-          "access",
           "cadence",
           "goalId",
           "kind",
+          "lessonsBetween",
           "subject",
           "subjectKey"
         ]

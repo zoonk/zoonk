@@ -14,6 +14,7 @@ import { MAX_GOAL_PROMPT_LENGTH } from "../../goals/goal-input-limits";
 import { loadDuePronunciation } from "../../language/pronunciation/load-due-pronunciation";
 import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
+import { getLessonsBetweenEssays } from "../../sets/_utils/due-long-task";
 import { buildSyllabus } from "../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../view-models/syllabus/_utils/load-syllabus";
 import { type TutorToolOffer } from "../tutor-tool-offer-contract";
@@ -108,10 +109,10 @@ export async function offerEssay(goal: Goal): Promise<TutorToolResult> {
 
   return {
     offer: {
-      access: "open",
       cadence: practice.cadence,
       goalId: goal.id,
       kind: "essay",
+      lessonsBetween: getLessonsBetweenEssays(practice.cadence),
       subject: subject.name,
       subjectKey: subject.key,
     },

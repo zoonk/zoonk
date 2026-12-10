@@ -51,6 +51,8 @@ export type GoalTutorAppToolResult =
         /** For a variety, a content country or a home country: the country, a two-letter code. */
         country?: string;
         course?: string;
+        /** For an essay: about how many lessons apart the plan practices it; null for `finalWeeks`. */
+        lessonsBetween?: number | null;
         lessonsLeft?: number;
         minutes?: number[];
         mistakes?: number;

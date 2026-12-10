@@ -411,7 +411,7 @@ struct PlusBenefits: View {
     VStack(alignment: .leading, spacing: 12) {
       benefit(
         Text(
-          "Your whole exam plan, every day to the exam", tableName: "Subscriptions"))
+          "Your whole study plan, with no monthly limit on lessons", tableName: "Subscriptions"))
       benefit(
         Text(
           "Mock exams, timed like the real one", tableName: "Subscriptions"))
@@ -992,7 +992,7 @@ private struct FreePlanCard: View {
 
         item(
           Text(
-            "A plan for your goal and your date", tableName: "Subscriptions"))
+            "A study plan for your goal", tableName: "Subscriptions"))
 
         if let buddy = limits.buddyLine {
           item(Text(buddy))

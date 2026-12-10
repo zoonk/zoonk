@@ -795,7 +795,7 @@ class PlanScreenshots {
                 """
                 "examDate":$DATED,"keepsStudying":false,
                 "steering":{"difficultyBias":"harder","lessonsStudied":12,"practiceBias":"balanced","skippedActivities":[]},
-                "writtenPractice":{"cadence":"weekly","finalWeeksFrom":"2027-09-01","parts":["the essay"]},
+                "writtenPractice":{"cadence":"weekly","finalWeeksFrom":"2027-09-01","lessonsBetween":{"biweekly":30,"weekly":15},"parts":["the essay"]},
                 $EDITOR_CHOICES
                 """.trimIndent(),
             )

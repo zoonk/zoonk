@@ -23,7 +23,6 @@ import kotlin.time.Clock
 
 val GOAL: UUID = UUID.fromString("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a01")
 const val BLOCK = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a03"
-const val PLAN_ITEM = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a04"
 
 /** An exam a few weeks away with nothing taken yet; [extra]'s top-level fields replace or add to it. */
 fun exam(extra: String): ExamView {
@@ -34,7 +33,7 @@ fun exam(extra: String): ExamView {
                 {"calibration":null,"checklist":[],"cutoff":null,"dayBefore":"learn",
                  "days":[{"date":"2026-11-08","label":null,"startTime":"13:30"}],"daysEstimated":false,"daysLeft":10,
                  "estimate":null,"examDocument":"notice","examName":"ENEM","format":[],"goalId":"$GOAL","map":null,
-                 "mocks":[],"mocksRequirePlus":false,"namedMonth":false,"nextMock":null,"noSitting":null,"noticeDay":null,
+                 "mocks":[],"mocksRequirePlus":false,"namedMonth":false,"noSitting":null,"noticeDay":null,
                  "passMarks":null,"prepared":false,"progress":null,"result":null,"runningMocks":[],
                  "scoring":{"method":"irt","note":null,"noticeScale":null,"rule":"irt","scale":null,"stated":true,"wrongPenalty":0},
                  "sessionsDone":12,"speaking":null,"speakingMock":null,"speakingMockPaused":false,"stage":"preparing",

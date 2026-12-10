@@ -114,6 +114,8 @@ export const goalContentResponseSchema = z
 export const areaPracticeResponseSchema = z
   .object({
     block: studyBlockSchema,
-    sessionId: uuidSchema().meta({ description: "Today's session the block was added to" }),
+    sessionId: uuidSchema().meta({
+      description: "The goal's record of the learner's day, which the block was added to",
+    }),
   })
   .meta({ id: "AreaPractice" });

@@ -72,7 +72,7 @@ export const languageConversationPaths = {
         },
         "409": {
           ...conflictResponse,
-          description: `A checkpoint block is finished (${studySessionErrorCodes.blockFinished}), or it waits for earlier work in the same session (${studySessionErrorCodes.earlierFirst}, with details.reason \`lessons\` or \`challenge\`; finish or skip that work, then start again).`,
+          description: `A checkpoint block is finished (${studySessionErrorCodes.blockFinished}).`,
         },
         "429": tooManyRequestsResponse,
         "503": {
@@ -139,7 +139,7 @@ export const languageConversationPaths = {
         },
         "409": {
           ...conflictResponse,
-          description: `The call ended, its checkpoint block is finished (${studySessionErrorCodes.blockFinished}), or the checkpoint waits for earlier work (${studySessionErrorCodes.earlierFirst}, with details.reason \`lessons\` or \`challenge\`). No usage is claimed while waiting. CALL_IN_PROGRESS returns the existing call IDs; PREVIOUS_CONNECTION_CLOSING asks for a retry once the previous connection ended.`,
+          description: `The call ended or its checkpoint block is finished (${studySessionErrorCodes.blockFinished}). CALL_IN_PROGRESS returns the existing call IDs; PREVIOUS_CONNECTION_CLOSING asks for a retry once the previous connection ended.`,
         },
         "429": {
           ...tooManyRequestsResponse,

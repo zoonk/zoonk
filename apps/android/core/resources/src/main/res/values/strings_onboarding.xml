@@ -196,7 +196,7 @@
     <string name="onboarding_intent_title">What do you want to do?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">Prepare for an exam</string>
-    <string name="onboarding_intent_exam_description">Give a date and we\'ll plan up to it</string>
+    <string name="onboarding_intent_exam_description">Lessons and practice until exam day</string>
     <string name="onboarding_intent_understand">Understand this material</string>
     <string name="onboarding_intent_understand_description">Short lessons, in the right order</string>
     <string name="onboarding_intent_questions">Ask questions</string>

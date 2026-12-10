@@ -59,10 +59,9 @@
   "plan_bases_skip": "b5d659e2be9678c47a08bac4c50a95af6459fdfd0688a5471ae823b066bf86bb",
   "plan_building_description": "269fab99e20257f1339ed2a53744e9ea5322aa09cb7b2c8bf5a80029b092b6d3",
   "plan_building_eyebrow": "7c7c93b8fbcaa8ae1d6a99dd2c2f8b3bf4108250cf69432da85f478001018c1f",
-  "plan_cadence_biweekly": "b4952cadce3c1d15cb1d066dc0406c690506b5dd64629e312b256294c711c263",
   "plan_cadence_final_weeks": "9631865afe2b6636de0f45d2e6c07523849a75b91e1fea8947a72484bd1584ae",
-  "plan_cadence_weekly": "6ee6c385ae9b545e24becdcd2131a9985cab0679829b4220aa863d48b48d18a4",
-  "plan_cadence_weekly_recommended": "fce6e5e76a3a5d1425de4fbb0481300e618c5ef0966b3895bf34bd2eee2c1301",
+  "plan_cadence_lessons": "0b26786619b102bf48abc92a010277930195b2ac6cd33b70ba6bd08e53aa0c76",
+  "plan_cadence_lessons_recommended": "f168939e76d21c63fb01183410b5e6396c71e18e1ddc08027d3f410864834ab9",
   "plan_cancel": "824454a3774b06d69b4fe4d10b0dec13e6588bbfef88fb57ff02164d4bcba937",
   "plan_challenge_won": "bb37edba31a08ae97e260409dc3bdadba2af929245f84e6164cac8f0f9a62a4e",
   "plan_change_activities_back": "0751a21ced69158bd9ce3f8b3d9c714e85b8decf932a57beced3efda8f7a06a4",
@@ -117,9 +116,9 @@
   "plan_change_topics_added": "2f180654a94f7421efaab11651a5bc94c79210f1ff3ca975fd7a3a2232368db9",
   "plan_change_undone": "e11ac053327f278a7cb4fa7903c772e9be7dc9d9ede37db2e8165cbaf54daece",
   "plan_change_usual_difficulty": "3558fc796b90f7b805aeefc359d33050c0965ff8e7628a80efad8d0303e3ceb7",
-  "plan_change_writing_biweekly": "341cb6e4fd0ec425ac4ec39cc06e5555dc004bdae162c03cf3f221ca2a0d9063",
+  "plan_change_writing_biweekly": "dc79cff924d6f2e1aec06b1c4b35ac2e679c4d39ae3463ba991eb6a2143996ed",
   "plan_change_writing_final_weeks": "135c3c8f751cc28cfe01b3f42d7f25e36fa143f8c3c8316488a5ace7867b293b",
-  "plan_change_writing_weekly": "abad8622708c1cf3b85eb2605bdf5c45e32a86100253678c8e00327f1157ce55",
+  "plan_change_writing_weekly": "7b024243bfb7791bd561f7df60f06765c166638077673cbe49c1ed78727f57f8",
   "plan_check_failed": "6887bd97151682cea6e353e39af5a0dbbff4636040339d400e386ce8a9dc9ca7",
   "plan_checking_changes": "921586e6316add192f0bd30b8d9b562399db50678aab8f805bb98a74d3ce497b",
   "plan_choice_change": "2082955ad0d63b38e8fcd3a5e4b1dd88e6c8eef2afa737e9c2cd03aaa585211e",
@@ -221,7 +220,6 @@
   "plan_nothing_planned_until_resume": "bacb95752bb9f0edd29215f8c1cca716d72f90ad13601641d4b3128ec8766f1e",
   "plan_options": "adb6f1c7e8160b647a1c0163c2b3d05224011ee6fbb752eab272eff5ee2c8e36",
   "plan_outside_not_ready": "ce8b8b4c83b2c1f48429ee0887dd893bca32cfd633f07563fb3172522edeaad9",
-  "plan_outside_others_first": "551194eadb97b4c3db455235e0d8d0c86e34bad8540f4c926fe6efd12ee7b736",
   "plan_outside_past_basics": "479850f16f5ee50f2b0a87e8ba0e30a023ebcb030f5db397d337962068fd8765",
   "plan_outside_skipped": "d9078f7e7831244ed866f4f28c80e1db40a7004fbc244e2f9ef9d6f2abe45594",
   "plan_outside_skipped_base": "ba5abb8d4c20210e780d247dd914e08421574ae9fffe00d19032fc1b4384a0d1",
@@ -539,8 +537,8 @@
     <string name="plan_change_harder">これからは、より難しいレッスンになります。</string>
     <string name="plan_change_easier">これからは、よりやさしいレッスンになります。</string>
     <string name="plan_change_usual_difficulty">これからは通常の難易度のレッスンに戻ります。</string>
-    <string name="plan_change_writing_weekly">今後は毎週ライティングの練習をします。</string>
-    <string name="plan_change_writing_biweekly">今後は2週間に1回、ライティングの練習をします。</string>
+    <string name="plan_change_writing_weekly">これからは、推奨される頻度で小論文を練習します。</string>
+    <string name="plan_change_writing_biweekly">これからは、推奨される頻度の半分で小論文を練習します。</string>
     <string name="plan_change_writing_final_weeks">今後は最後の数週間だけライティングの練習をします。</string>
     <string name="plan_change_extras_added">試験対策を学習計画に追加しました。</string>
     <string name="plan_change_extras_removed">試験対策は学習計画に含まれていません。</string>
@@ -670,10 +668,13 @@
     <string name="plan_tool_device">使う端末</string>
     <string name="plan_what_you_practice">練習内容</string>
     <string name="plan_when_to_practice_writing">ライティングを練習するタイミング</string>
-    <string name="plan_cadence_weekly">毎週</string>
-    <string name="plan_cadence_biweekly">隔週</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="other">%dレッスンごと</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">最後の数週間だけ</string>
-    <string name="plan_cadence_weekly_recommended">毎週（おすすめ）</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="other">%dレッスンごと（おすすめ）</item>
+    </plurals>
     <string name="plan_try_again">もう一度試す</string>
     <string name="plan_full_course_switch">試験後も学習を続ける</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -772,9 +773,6 @@
     <string name="plan_ask_remove_extras">学習計画から試験対策を外しますか？</string>
     <string name="plan_ask_change">学習計画を変更しますか？</string>
     <string name="plan_change_official_date">正式な試験日は%1$sです。</string>
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time doesn't reach it. -->
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as "Not in your plan · you took this subject out". -->
-    <string name="plan_outside_others_first">学習計画に含まれていません・ほかのトピックが優先されます</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">学習計画に含まれていません・この科目を外しました</string>
     <!-- Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules". -->

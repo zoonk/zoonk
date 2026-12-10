@@ -64,7 +64,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   courses:
     "the app's catalog of ready courses, by category. For browsing courses or finding one to start.",
   energy: "their Energy now and over the past 12 months. For questions about their Energy.",
-  exam: "about their exam, for an exam goal: its days, the next mock exam, what's on it, how it's scored, their mocks so far and their results. For what their exam is like.",
+  exam: "about their exam, for an exam goal: its days, what's on it, how it's scored, their mocks so far and their results. For what their exam is like.",
   level: "their belt, level and Brain Power. For questions about their level, belt or Brain Power.",
   logbook:
     "their week in review: what they did this week next to the last, their biggest step forward and what comes next. For what they did this week.",
@@ -77,10 +77,10 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   mistakesPractice:
     "practice that brings back the questions they got wrong, to fix them. For practising their mistakes now.",
   mockChooser:
-    "choosing a mock exam of their exam to take now: the full exam, half of it or one subject. For a mock outside the plan's days.",
+    "choosing a mock exam of their exam to take now: the full exam or one subject. For a mock before the plan brings one.",
   patterns:
     "when they perform best over the past 90 days. For their study habits and the best time to study.",
-  plan: "their plan for the goal: its phases, this week's days, the challenges and mocks ahead, what's left, their status, and every setting they can change (daily time, days, date, focus). For anything about their plan.",
+  plan: "their plan for the goal: its path of phases and how far they are, the challenges ahead, what's left, and every setting they can change (focus, an exam's date and writing practice, how lessons feel). For anything about their plan.",
   profile: "their profile: their name, username and account.",
   pronunciation:
     "the words they mispronounced in the language they're learning, to say again with a native recording. For their pronunciation.",
@@ -98,7 +98,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   support:
     "help: ask a question, report a problem or share an idea; the team answers by email. For a problem with the app.",
   today:
-    "today's session in order, their missions, and catching up on lessons earlier days left when that's offered. For what to do today.",
+    "what's next: the set of lessons they're on in order, the day's review and their missions. For what to do now.",
 };
 
 /** Each host turns it into its own link; core never knows the routes. */

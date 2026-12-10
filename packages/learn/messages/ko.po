@@ -2436,32 +2436,6 @@ msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "재대결"
 
-#: src/challenge/challenge-footer.tsx
-#: src/mock/mock-chooser-page.tsx
-#: src/plan/exam-over-actions.tsx
-msgctxt "t9hafN"
-msgid "Keep studying"
-msgstr "계속 공부하기"
-
-#: src/challenge/challenge-footer.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/mock/mock-chooser-page.tsx
-msgctxt "JUvBan"
-msgid "Mock exams need a subscription"
-msgstr "모의고사를 보려면 구독이 필요해요"
-
-#: src/challenge/challenge-footer.tsx
-#: src/writing/writing-choice.tsx
-msgctxt "C3wT9_"
-msgid "Choose on Today"
-msgstr "오늘에서 선택하기"
-
-#: src/challenge/challenge-footer.tsx
-#: src/generation/use-generation-copy.ts
-msgctxt "k2oGSw"
-msgid "Getting your mock exam ready"
-msgstr "모의고사를 준비하고 있어요"
-
 #: src/challenge/challenge-intro.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
@@ -2482,11 +2456,6 @@ msgstr "준비되면 여기서 시작돼요."
 msgctxt "rnxGr1"
 msgid "Opens when you finish the lessons before it"
 msgstr "앞에 있는 레슨을 마치면 열려요"
-
-#: src/challenge/challenge-status-line.tsx
-msgctxt "aAHI1T"
-msgid "This challenge isn't ready yet."
-msgstr "이 챌린지는 아직 준비되지 않았어요."
 
 #: src/challenge/challenge-topics.tsx
 #: src/chapter/chapter-screen.tsx
@@ -3116,13 +3085,7 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "다른 목표를 시작하려면 구독이 필요해요"
 
-#. Describes how often essay practice comes in the learner's plan.
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "t3Qrnl"
-msgid "Practiced every other week in your plan, each draft graded."
-msgstr "계획에 따라 2주에 한 번 연습하고, 쓴 글은 매번 채점받아요."
-
-#. Describes how often essay practice comes in the learner's plan.
+#. Describes when essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "zVDbmM"
 msgid "Practiced in the final weeks before the exam, each draft graded."
@@ -3130,14 +3093,9 @@ msgstr "시험 전 마지막 몇 주 동안 연습하고, 쓴 글은 매번 채�
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "akAdXf"
-msgid "Practiced every week in your plan, each draft graded."
-msgstr "계획에 따라 매주 연습하고, 쓴 글은 매번 채점받아요."
-
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "FP60i-"
-msgid "Essay practice needs a subscription"
-msgstr "에세이 연습에는 구독이 필요해요"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, =1 {계획에 따라 레슨마다 에세이를 연습하고, 초안은 매번 채점해요.} other {계획에 따라 레슨 #회마다 에세이를 연습하고, 초안은 매번 채점해요.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -3333,6 +3291,12 @@ msgstr "{name}({role})와(과) 소리 내어 짧게 대화해요."
 msgctxt "xb1ONa"
 msgid "A short call out loud, at your level."
 msgstr "수준에 맞춰 짧게 소리 내어 대화해요."
+
+#: src/conversation/tutor-tool-offer.tsx
+#: src/mock/mock-chooser-page.tsx
+msgctxt "JUvBan"
+msgid "Mock exams need a subscription"
+msgstr "모의고사를 보려면 구독이 필요해요"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/plan/plan-exam-choices.tsx
@@ -3844,7 +3808,6 @@ msgid "By subject"
 msgstr "과목별"
 
 #: src/exam/mock-columns.tsx
-#: src/mock/mock-intro.tsx
 #: src/mock/mock-labels.tsx
 #: src/mock/mock-summary-row.tsx
 msgctxt "y7pLO8"
@@ -3855,11 +3818,6 @@ msgstr "{number}회 모의고사"
 msgctxt "FY0BTG"
 msgid "Continue {mock}: {answered, number} of {questions, number} answered"
 msgstr "{mock} 계속하기: {questions, number}개 중 {answered, number}개 답변함"
-
-#: src/exam/mock-columns.tsx
-msgctxt "GlxDiY"
-msgid "Next mock exam, {count, plural, one {# question} other {# questions}}"
-msgstr "다음 모의고사 · 문제 {count, plural, other {#개}}"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -4683,14 +4641,14 @@ msgid "Picking the skills to ask about…"
 msgstr "문제로 확인할 스킬을 고르고 있어요…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "zKi0x9"
-msgid "Getting your first day ready"
-msgstr "첫날 학습을 준비하고 있어요"
+msgctxt "7YvJiU"
+msgid "Getting your first lessons ready"
+msgstr "초반 레슨을 준비하고 있어요"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "Glm9gv"
-msgid "Planning your first day"
-msgstr "첫날 학습을 계획하고 있어요"
+msgctxt "aGmMob"
+msgid "Planning your first lessons"
+msgstr "초반 레슨을 계획하고 있어요"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "z9QxYJ"
@@ -4812,6 +4770,11 @@ msgstr "이 챕터의 문제를 만들고 있어요"
 msgctxt "ACtRRt"
 msgid "Writing questions on what you studied"
 msgstr "공부한 내용으로 문제를 만들고 있어요"
+
+#: src/generation/use-generation-copy.ts
+msgctxt "k2oGSw"
+msgid "Getting your mock exam ready"
+msgstr "모의고사를 준비하고 있어요"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "UEvuXg"
@@ -7869,7 +7832,6 @@ msgstr "{unsure, plural, other {헷갈린 답 #개}}"
 
 #. [question-label] Label for the questions in a section or answer sheet.
 #: src/mock/mock-answer-sheet.tsx
-#: src/mock/mock-intro.tsx
 msgctxt "KV_9Hv"
 msgid "Questions"
 msgstr "문제"
@@ -7945,6 +7907,12 @@ msgstr "선택한 모의고사를 준비하고 있어요"
 msgctxt "njHHu_"
 msgid "We couldn't start the mock exam. Try again."
 msgstr "모의고사를 시작하지 못했어요. 다시 시도해 보세요."
+
+#: src/mock/mock-chooser-page.tsx
+#: src/plan/exam-over-actions.tsx
+msgctxt "t9hafN"
+msgid "Keep studying"
+msgstr "계속 공부하기"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "aDMxKM"
@@ -8089,37 +8057,6 @@ msgstr "제출한 뒤에는 답을 바꿀 수 없어요."
 msgctxt "p7qnGJ"
 msgid "Keep answering"
 msgstr "계속 풀기"
-
-#: src/mock/mock-intro.tsx
-msgctxt "lOV4AS"
-msgid "{count, plural, one {# question} other {# questions}} · {time}"
-msgstr "{count, plural, other {#문제 · {time}}}"
-
-#: src/mock/mock-intro.tsx
-msgctxt "onvyDn"
-msgid "Full length"
-msgstr "전체 분량"
-
-#: src/mock/mock-intro.tsx
-msgctxt "4ddDqC"
-msgid "Half length"
-msgstr "절반 분량"
-
-#: src/mock/mock-intro.tsx
-msgctxt "6T3tHN"
-msgid "A wrong answer cancels a right one, so leave a statement blank when you're not sure."
-msgstr "오답 하나마다 정답 하나의 점수가 깎이니, 확실하지 않은 문제는 답을 비워 두세요."
-
-#. {share} and {breakEven} are percentages, like "25%".
-#: src/mock/mock-intro.tsx
-msgctxt "mUS0LF"
-msgid "A wrong answer costs {share} of a right one, so leave a question blank when you're less than {breakEven} sure."
-msgstr "오답 하나당 정답 하나로 얻는 점수의 {share}가 깎이니, 정답일 확률이 {breakEven}보다 낮은 문제는 비워 두세요."
-
-#: src/mock/mock-intro.tsx
-msgctxt "JbcAGc"
-msgid "You see your result at the end."
-msgstr "마지막에 결과를 볼 수 있어요."
 
 #. A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed.
 #: src/mock/mock-labels.tsx
@@ -9135,9 +9072,9 @@ msgid "Understand my material: {titles}"
 msgstr "내 자료 이해하기: {titles}"
 
 #: src/onboarding/entry/material-intent.tsx
-msgctxt "2CSyac"
-msgid "Give a date and we'll plan up to it"
-msgstr "날짜를 알려 주시면 그날까지의 계획을 세워요"
+msgctxt "Qs5Pvm"
+msgid "Lessons and practice until exam day"
+msgstr "시험일까지 이어지는 레슨과 연습"
 
 #. The learner preparing themselves for an exam.
 #: src/onboarding/entry/material-intent.tsx
@@ -11066,24 +11003,9 @@ msgid "You won't use {tools}: you'll learn with examples."
 msgstr "{tools} 없이 예시로 배울 거예요."
 
 #: src/plan/written-cadence.tsx
-msgctxt "8T3kjt"
-msgid "Every other week"
-msgstr "2주마다"
-
-#: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "마지막 몇 주만"
-
-#: src/plan/written-cadence.tsx
-msgctxt "g7bjQR"
-msgid "Every week"
-msgstr "매주"
-
-#: src/plan/written-cadence.tsx
-msgctxt "XN8aC-"
-msgid "Writing practice every other week from now on."
-msgstr "앞으로는 2주마다 쓰기 연습을 해요."
+msgctxt "fa16Cj"
+msgid "Writing practice half as often as recommended from now on."
+msgstr "앞으로 권장 빈도의 절반만큼 에세이 연습을 해요."
 
 #: src/plan/written-cadence.tsx
 msgctxt "NCZM_0"
@@ -11091,9 +11013,19 @@ msgid "Writing practice only in the final weeks from now on."
 msgstr "앞으로는 마지막 몇 주에만 쓰기 연습을 해요."
 
 #: src/plan/written-cadence.tsx
-msgctxt "nik_-i"
-msgid "Writing practice every week from now on."
-msgstr "앞으로는 매주 쓰기 연습을 해요."
+msgctxt "xdpnTA"
+msgid "Writing practice as often as recommended from now on."
+msgstr "앞으로 권장 빈도만큼 에세이 연습을 해요."
+
+#: src/plan/written-cadence.tsx
+msgctxt "txpgZ5"
+msgid "Only the final weeks"
+msgstr "마지막 몇 주만"
+
+#: src/plan/written-cadence.tsx
+msgctxt "wheoaZ"
+msgid "{count, plural, one {Every # lesson} other {Every # lessons}}"
+msgstr "{count, plural, other {매 #개 레슨}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11101,9 +11033,9 @@ msgid "When to practice writing"
 msgstr "쓰기 연습 시기"
 
 #: src/plan/written-cadence.tsx
-msgctxt "1Jh2wI"
-msgid "Every week (recommended)"
-msgstr "매주 (추천)"
+msgctxt "MFdiEM"
+msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, other {매 #개 레슨 (추천)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"
@@ -13221,6 +13153,11 @@ msgstr "선택한 {groups}에 따라 달라져요"
 msgctxt "dwIEAG"
 msgid "{task} depends on your choice of {groups}"
 msgstr "{task}은(는) 선택한 {groups}에 따라 달라져요"
+
+#: src/writing/writing-choice.tsx
+msgctxt "C3wT9_"
+msgid "Choose on Today"
+msgstr "오늘에서 선택하기"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"

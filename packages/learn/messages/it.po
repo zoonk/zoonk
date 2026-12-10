@@ -2436,32 +2436,6 @@ msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "Rivincita"
 
-#: src/challenge/challenge-footer.tsx
-#: src/mock/mock-chooser-page.tsx
-#: src/plan/exam-over-actions.tsx
-msgctxt "t9hafN"
-msgid "Keep studying"
-msgstr "Continua a studiare"
-
-#: src/challenge/challenge-footer.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/mock/mock-chooser-page.tsx
-msgctxt "JUvBan"
-msgid "Mock exams need a subscription"
-msgstr "Per le simulazioni serve un abbonamento"
-
-#: src/challenge/challenge-footer.tsx
-#: src/writing/writing-choice.tsx
-msgctxt "C3wT9_"
-msgid "Choose on Today"
-msgstr "Scegli in Oggi"
-
-#: src/challenge/challenge-footer.tsx
-#: src/generation/use-generation-copy.ts
-msgctxt "k2oGSw"
-msgid "Getting your mock exam ready"
-msgstr "Stiamo preparando la simulazione d’esame"
-
 #: src/challenge/challenge-intro.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
@@ -2482,11 +2456,6 @@ msgstr "La sfida inizia qui appena è pronta."
 msgctxt "rnxGr1"
 msgid "Opens when you finish the lessons before it"
 msgstr "Si sblocca quando completi le lezioni precedenti"
-
-#: src/challenge/challenge-status-line.tsx
-msgctxt "aAHI1T"
-msgid "This challenge isn't ready yet."
-msgstr "Questa sfida non è ancora pronta."
 
 #: src/challenge/challenge-topics.tsx
 #: src/chapter/chapter-screen.tsx
@@ -3116,13 +3085,7 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "Per iniziare un altro obiettivo serve un abbonamento"
 
-#. Describes how often essay practice comes in the learner's plan.
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "t3Qrnl"
-msgid "Practiced every other week in your plan, each draft graded."
-msgstr "Esercitazioni a settimane alterne nel tuo piano, con un voto per ogni bozza."
-
-#. Describes how often essay practice comes in the learner's plan.
+#. Describes when essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "zVDbmM"
 msgid "Practiced in the final weeks before the exam, each draft graded."
@@ -3130,14 +3093,9 @@ msgstr "Esercitazioni nelle ultime settimane prima dell’esame, con un voto per
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "akAdXf"
-msgid "Practiced every week in your plan, each draft graded."
-msgstr "Esercitazioni ogni settimana nel tuo piano, con un voto per ogni bozza."
-
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "FP60i-"
-msgid "Essay practice needs a subscription"
-msgstr "Per esercitarti a scrivere temi serve un abbonamento"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, one {Esercitazione prevista ogni # lezione del tuo piano, con valutazione di ogni tema.} other {Esercitazione prevista ogni # lezioni del tuo piano, con valutazione di ogni tema.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -3333,6 +3291,12 @@ msgstr "Una breve conversazione a voce con {name}, {role}."
 msgctxt "xb1ONa"
 msgid "A short call out loud, at your level."
 msgstr "Una breve conversazione a voce, al tuo livello."
+
+#: src/conversation/tutor-tool-offer.tsx
+#: src/mock/mock-chooser-page.tsx
+msgctxt "JUvBan"
+msgid "Mock exams need a subscription"
+msgstr "Per le simulazioni serve un abbonamento"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/plan/plan-exam-choices.tsx
@@ -3844,7 +3808,6 @@ msgid "By subject"
 msgstr "Per materia"
 
 #: src/exam/mock-columns.tsx
-#: src/mock/mock-intro.tsx
 #: src/mock/mock-labels.tsx
 #: src/mock/mock-summary-row.tsx
 msgctxt "y7pLO8"
@@ -3855,11 +3818,6 @@ msgstr "Simulazione {number}"
 msgctxt "FY0BTG"
 msgid "Continue {mock}: {answered, number} of {questions, number} answered"
 msgstr "Continua {mock}: {answered, number} risposte date su {questions, number}"
-
-#: src/exam/mock-columns.tsx
-msgctxt "GlxDiY"
-msgid "Next mock exam, {count, plural, one {# question} other {# questions}}"
-msgstr "Prossima simulazione d’esame, {count, plural, one {# domanda} other {# domande}}"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -4683,14 +4641,14 @@ msgid "Picking the skills to ask about…"
 msgstr "Stiamo scegliendo le abilità su cui farti domande…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "zKi0x9"
-msgid "Getting your first day ready"
-msgstr "Stiamo preparando il tuo primo giorno"
+msgctxt "7YvJiU"
+msgid "Getting your first lessons ready"
+msgstr "Stiamo preparando le tue prime lezioni"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "Glm9gv"
-msgid "Planning your first day"
-msgstr "Stiamo organizzando il tuo primo giorno"
+msgctxt "aGmMob"
+msgid "Planning your first lessons"
+msgstr "Stiamo pianificando le tue prime lezioni"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "z9QxYJ"
@@ -4812,6 +4770,11 @@ msgstr "Stiamo preparando le domande su questo capitolo"
 msgctxt "ACtRRt"
 msgid "Writing questions on what you studied"
 msgstr "Stiamo preparando le domande su ciò che hai studiato"
+
+#: src/generation/use-generation-copy.ts
+msgctxt "k2oGSw"
+msgid "Getting your mock exam ready"
+msgstr "Stiamo preparando la simulazione d’esame"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "UEvuXg"
@@ -7869,7 +7832,6 @@ msgstr "{unsure, plural, other {# in dubbio}}"
 
 #. [question-label] Label for the questions in a section or answer sheet.
 #: src/mock/mock-answer-sheet.tsx
-#: src/mock/mock-intro.tsx
 msgctxt "KV_9Hv"
 msgid "Questions"
 msgstr "Domande"
@@ -7945,6 +7907,12 @@ msgstr "Stiamo preparando questa simulazione d’esame"
 msgctxt "njHHu_"
 msgid "We couldn't start the mock exam. Try again."
 msgstr "Non siamo riusciti ad avviare la simulazione. Riprova."
+
+#: src/mock/mock-chooser-page.tsx
+#: src/plan/exam-over-actions.tsx
+msgctxt "t9hafN"
+msgid "Keep studying"
+msgstr "Continua a studiare"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "aDMxKM"
@@ -8089,37 +8057,6 @@ msgstr "Dopo la consegna non potrai più modificare le risposte."
 msgctxt "p7qnGJ"
 msgid "Keep answering"
 msgstr "Continua a rispondere"
-
-#: src/mock/mock-intro.tsx
-msgctxt "lOV4AS"
-msgid "{count, plural, one {# question} other {# questions}} · {time}"
-msgstr "{count, plural, one {# domanda} other {# domande}} · {time}"
-
-#: src/mock/mock-intro.tsx
-msgctxt "onvyDn"
-msgid "Full length"
-msgstr "Durata completa"
-
-#: src/mock/mock-intro.tsx
-msgctxt "4ddDqC"
-msgid "Half length"
-msgstr "Mezza durata"
-
-#: src/mock/mock-intro.tsx
-msgctxt "6T3tHN"
-msgid "A wrong answer cancels a right one, so leave a statement blank when you're not sure."
-msgstr "Una risposta sbagliata annulla una giusta, quindi lascia senza risposta le affermazioni su cui hai dubbi."
-
-#. {share} and {breakEven} are percentages, like "25%".
-#: src/mock/mock-intro.tsx
-msgctxt "mUS0LF"
-msgid "A wrong answer costs {share} of a right one, so leave a question blank when you're less than {breakEven} sure."
-msgstr "Una risposta sbagliata costa il {share} del punteggio di una giusta, quindi lascia la domanda in bianco se pensi di avere meno del {breakEven} di probabilità di rispondere bene."
-
-#: src/mock/mock-intro.tsx
-msgctxt "JbcAGc"
-msgid "You see your result at the end."
-msgstr "Vedrai il risultato alla fine."
 
 #. A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed.
 #: src/mock/mock-labels.tsx
@@ -9135,9 +9072,9 @@ msgid "Understand my material: {titles}"
 msgstr "Capire il mio materiale: {titles}"
 
 #: src/onboarding/entry/material-intent.tsx
-msgctxt "2CSyac"
-msgid "Give a date and we'll plan up to it"
-msgstr "Indica una data e pianificheremo lo studio fino ad allora"
+msgctxt "Qs5Pvm"
+msgid "Lessons and practice until exam day"
+msgstr "Lezioni ed esercitazioni fino al giorno dell’esame"
 
 #. The learner preparing themselves for an exam.
 #: src/onboarding/entry/material-intent.tsx
@@ -11066,24 +11003,9 @@ msgid "You won't use {tools}: you'll learn with examples."
 msgstr "Non userai {tools}: imparerai con degli esempi."
 
 #: src/plan/written-cadence.tsx
-msgctxt "8T3kjt"
-msgid "Every other week"
-msgstr "Ogni due settimane"
-
-#: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "Solo nelle ultime settimane"
-
-#: src/plan/written-cadence.tsx
-msgctxt "g7bjQR"
-msgid "Every week"
-msgstr "Ogni settimana"
-
-#: src/plan/written-cadence.tsx
-msgctxt "XN8aC-"
-msgid "Writing practice every other week from now on."
-msgstr "Da ora in poi, esercizi di scrittura a settimane alterne."
+msgctxt "fa16Cj"
+msgid "Writing practice half as often as recommended from now on."
+msgstr "Da ora, esercitazioni scritte con metà della frequenza consigliata."
 
 #: src/plan/written-cadence.tsx
 msgctxt "NCZM_0"
@@ -11091,9 +11013,19 @@ msgid "Writing practice only in the final weeks from now on."
 msgstr "Da ora in poi, esercizi di scrittura solo nelle ultime settimane."
 
 #: src/plan/written-cadence.tsx
-msgctxt "nik_-i"
-msgid "Writing practice every week from now on."
-msgstr "Da ora in poi, esercizi di scrittura ogni settimana."
+msgctxt "xdpnTA"
+msgid "Writing practice as often as recommended from now on."
+msgstr "Da ora, esercitazioni scritte con la frequenza consigliata."
+
+#: src/plan/written-cadence.tsx
+msgctxt "txpgZ5"
+msgid "Only the final weeks"
+msgstr "Solo nelle ultime settimane"
+
+#: src/plan/written-cadence.tsx
+msgctxt "wheoaZ"
+msgid "{count, plural, one {Every # lesson} other {Every # lessons}}"
+msgstr "{count, plural, one {Ogni # lezione} other {Ogni # lezioni}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11101,9 +11033,9 @@ msgid "When to practice writing"
 msgstr "Quando esercitarsi nella scrittura"
 
 #: src/plan/written-cadence.tsx
-msgctxt "1Jh2wI"
-msgid "Every week (recommended)"
-msgstr "Ogni settimana (consigliato)"
+msgctxt "MFdiEM"
+msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, one {Ogni # lezione (consigliata)} other {Ogni # lezioni (consigliata)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"
@@ -13221,6 +13153,11 @@ msgstr "Dipende dalla scelta di {groups}"
 msgctxt "dwIEAG"
 msgid "{task} depends on your choice of {groups}"
 msgstr "{task} dipende dalla scelta di {groups}"
+
+#: src/writing/writing-choice.tsx
+msgctxt "C3wT9_"
+msgid "Choose on Today"
+msgstr "Scegli in Oggi"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"

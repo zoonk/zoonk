@@ -6,7 +6,7 @@ import { getCheckpointMinutes } from "../checkpoint-minutes";
 import {
   CHECKPOINT_QUESTIONS,
   MIN_CHECKPOINT_QUESTIONS,
-  WEEKLY_TRICKSTER_QUESTIONS,
+  SHORT_TRICKSTER_QUESTIONS,
   getPassMark,
 } from "../checkpoint-rules";
 import { loadBossQuestions } from "./load-boss";
@@ -55,7 +55,7 @@ export async function fillCheckpointQuestions({
   }
 
   const target =
-    checkpoint.weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS;
+    checkpoint.weeklyActivity === "trickster" ? SHORT_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS;
 
   const selection = await loadBossQuestions({
     examBlueprintId,

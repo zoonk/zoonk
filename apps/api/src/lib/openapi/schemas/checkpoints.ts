@@ -1,5 +1,4 @@
 import { CHALLENGE_STATUSES, type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
-import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { MOCK_CHECKLIST } from "@zoonk/core/exams/mocks/mock-checklist";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
@@ -14,38 +13,7 @@ import {
   checkpointPhaseSchema,
   weeklyActivitySchema,
 } from "./checkpoint-evidence";
-import { mockLeftOutSchema } from "./mock-left-out";
 import { studyBlockDetailResponseSchema } from "./study-sessions";
-
-const mockWrittenTaskSchema = z.object({
-  count: z
-    .number()
-    .int()
-    .nullable()
-    .meta({ description: "Null when the description says how many" }),
-  description: z.string(),
-});
-
-const mockWrittenPartSchema = z
-  .object({
-    asked: z
-      .boolean()
-      .meta({
-        description:
-          "The mock asks it with the exam's own essay, written on the mock's clock and graded after hand-in; false: practiced in essay sessions, since the bank has no essay for it yet",
-      }),
-    minutes: z.number().int().nullable(),
-    name: z.string(),
-    tasks: z.array(mockWrittenTaskSchema),
-  })
-  .meta({ id: "MockWrittenPart" });
-
-const mockWrittenPartsSchema = z
-  .array(mockWrittenPartSchema)
-  .meta({
-    description:
-      "A full-length mock's parts answered in writing (a discursive test, a legal brief), as the notice states them; never objective questions, and never in `sections`",
-  });
 
 const unknownSizeSchema = z.int().min(0).nullable();
 
@@ -82,7 +50,7 @@ const rewardSchema = z
   })
   .meta({
     description:
-      "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. Legacy weekly quizzes and mocks award Brain Power on completion",
+      "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. A mock, a language unit's call and an older plan's weekly quiz award Brain Power on completion",
     id: "CheckpointReward",
   });
 
@@ -101,7 +69,7 @@ export const checkpointResponseSchema = z
       .meta({ description: "Before a mock: keys to rehearse exam day, ticked off on the device" }),
     endedWithoutQuestions: checkpointEndedWithoutQuestionsSchema,
     kind: checkpointKindSchema,
-    mock: z.boolean().meta({ description: "An exam's weekly mock, in the exam's conditions" }),
+    mock: z.boolean().meta({ description: "A mock of the exam, in the exam's conditions" }),
     nextPhase: checkpointPhaseSchema
       .nullable()
       .meta({ description: "The phase after this one, which a lost boss never locks" }),
@@ -116,7 +84,10 @@ export const checkpointResponseSchema = z
     phase: checkpointPhaseSchema.nullable(),
     planItemId: uuidSchema()
       .nullable()
-      .meta({ description: "The plan item it plays: its challenge, before and on its day" }),
+      .meta({
+        description:
+          "The plan item it plays: a phase's challenge or a language unit's call. Null for a mock, the Trickster's short fight and an older plan's weekly challenge",
+      }),
     questions: studyBlockDetailResponseSchema.shape.questions,
     reinforcementLessons: z
       .number()
@@ -126,7 +97,7 @@ export const checkpointResponseSchema = z
         description:
           "Actual available lessons for this duel's misses, selected by the rematch scheduler; 0 before any misses or when none are available",
       }),
-    rematch: z.boolean().meta({ description: "A boss lost on an earlier day, back again" }),
+    rematch: z.boolean().meta({ description: "A boss lost before, back again" }),
     result: checkpointResultSchema
       .extend({
         wins: z
@@ -141,11 +112,11 @@ export const checkpointResponseSchema = z
       .nullable()
       .meta({ description: "How it went, once every question was answered and it finished" }),
     retry: z
-      .enum(["open", "passed", "tomorrow"])
+      .enum(["open", "passed"])
       .nullable()
       .meta({
         description:
-          "A boss that wasn't won, as things stand now: a new try tomorrow (it finished today), open (back in the plan) or passed (a later try won)",
+          "A boss that wasn't won, as things stand now: open (back in the plan, to try again now) or passed (a later try won)",
       }),
     reward: rewardSchema,
     sessionId: uuidSchema(),
@@ -159,13 +130,12 @@ export const checkpointResponseSchema = z
 
 export const challengeResponseSchema = z
   .object({
-    access: z
-      .enum(["open", "plusRequired", "preparing"])
-      .describe("A scheduled mock is preparing until every question is available."),
+    access: z.enum(["open", "plusRequired"]),
     blockId: uuidSchema()
       .nullable()
       .meta({
-        description: "Today's block for it, or the last one it was played in; null before its day",
+        description:
+          "The block it's under way in, or the last one it was finished in; null before it starts",
       }),
     call: z
       .object({
@@ -192,21 +162,10 @@ export const challengeResponseSchema = z
       .nullable()
       .meta({
         description:
-          "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. A language goal's weekly challenge is a live call on the learner's current unit too, when its day was built for a Plus learner who speaks at A2 or above; it has no pass mark (`passMark` is null) and finishing it completes it. Null for every other challenge",
-      }),
-    estimatedMinutes: unknownSizeSchema.meta({
-      description:
-        "Estimated completion time from the learner's pace, capped at the mock's clock; minutes otherwise, null while its size is unknown. A mock's real time limit, as the plan funds it, is `minutes`.",
-    }),
-    fullLength: z
-      .boolean()
-      .meta({
-        description:
-          "A mock the length of the real exam; a short one is half of it. False outside mocks",
+          "A language goal's live call, a unit's or a phase's, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. Null for every other challenge",
       }),
     goalId: uuidSchema(),
     kind: checkpointKindSchema,
-    leftOut: mockLeftOutSchema,
     locked: z
       .boolean()
       .meta({
@@ -214,12 +173,8 @@ export const challengeResponseSchema = z
           "The learner needs Plus to start this challenge. Its content and completed feedback remain visible; an unfinished challenge has `status` `plusRequired`. After Plus lapses, a language call the learner opened today keeps `locked` false and its own `status`, while later calls lock. Starting rechecks the subscription",
       }),
     minutes: unknownSizeSchema.meta({
-      description:
-        "A mock's clock; otherwise about how long a checkpoint takes; null while its size is unknown",
+      description: "About how long it takes; null while its size is unknown",
     }),
-    mock: z.boolean().meta({ description: "An exam's weekly mock, in the exam's conditions" }),
-    netScored: z.boolean().meta({ description: "Wrong answers cost points (see `wrongPenalty`)" }),
-    number: z.number().int().min(1).nullable().meta({ description: '"Mock exam 3"' }),
     passMark: unknownSizeSchema.meta({
       description:
         "Right answers needed to win a duel, or goals needed to pass a phase call. Null while unknown or inapplicable.",
@@ -241,32 +196,19 @@ export const challengeResponseSchema = z
         description:
           "Actual available lessons for the last lost duel's misses, selected by the rematch scheduler; 0 before a loss or when none are available",
       }),
-    rematch: z.boolean().meta({ description: "A boss lost on an earlier day, back again" }),
+    rematch: z.boolean().meta({ description: "A boss lost before, back again" }),
     result: checkpointResultSchema
       .nullable()
       .meta({
         description:
-          "How a boss's last finished try went, so a won one shows its result instead of a new duel; null before its first try and for the weekly challenge",
+          "How a boss's last finished try went, so a won one shows its result instead of a new duel; null before its first try",
       }),
     reward: rewardSchema,
-    sections: z.array(
-      z.object({
-        colorKey: examAreaColorKeySchema.nullable(),
-        index: z.number().int().min(0),
-        minutes: z.number().int().min(0),
-        name: z.string().nullable(),
-        questions: z.number().int().min(0),
-        tools: z
-          .string()
-          .nullable()
-          .meta({ description: "What may be used or is given in it, in the learner's language" }),
-      }),
-    ),
     status: z
       .enum(CHALLENGE_STATUSES)
       .meta({
         description:
-          "upcoming before its preceding lessons finish, while a reached phase challenge with an established offer waits for a day with room, or before a weekly challenge or mock's calendar date; ready or started when offered; tried after a loss today; done once won; plusRequired while locked; waiting when reached but its offer is not yet established, or while its goal is paused. queued is retained for older clients and is never returned",
+          "upcoming until it's reached: a phase's challenge once the phase has no lesson left to study, a unit's call once the unit has none, or sooner while an open set holds it; ready once reached, and again after a fight that wasn't won; started while its block is under way; done once its plan item is done; plusRequired while locked",
       }),
     title: z.string(),
     topics: z
@@ -281,17 +223,8 @@ export const challengeResponseSchema = z
       )
       .meta({
         description:
-          "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics, for a mock, which lists its sections, and a language goal's call",
+          "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics and for a language goal's call",
       }),
     weeklyActivity: weeklyActivitySchema.optional(),
-    written: mockWrittenPartsSchema,
-    wrongPenalty: z
-      .number()
-      .min(0)
-      .max(1)
-      .meta({
-        description:
-          "The share of a right answer each wrong one takes away (1: a wrong answer cancels a right one); 0 when wrong answers cost nothing",
-      }),
   })
   .meta({ id: "Challenge" }) satisfies z.ZodType<ChallengeView>;

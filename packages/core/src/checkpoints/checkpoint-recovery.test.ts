@@ -116,7 +116,7 @@ describe("challenge recovery after question removal", () => {
     );
 
     await expect(startChallenge({ input: {}, planItemId: boss.id })).resolves.toMatchObject({
-      destination: { kind: "checkpoint" },
+      destination: { blockId: expect.any(String) },
       status: "ready",
     });
   });

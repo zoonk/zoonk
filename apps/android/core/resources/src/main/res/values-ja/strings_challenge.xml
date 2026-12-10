@@ -14,16 +14,9 @@
   "challenge_call_to_win": "2a416cd6e57ee21734a512983479ec57052f06fe5d81244c9007c0a1a512b4c4",
   "challenge_continue": "50e93dbda420ed72d3d5d7f130c81764fe2f1d983bfc224f11abdbbe029dc66f",
   "challenge_mock_gate": "172c3f4df70146a82262e9ca464f0fcb4433edec5e353d58980171956ae8939f",
-  "challenge_mock_start": "103cc61f4dbc1ff8c58711426f05c6bb209058218f2d4d60443c0d0b2ab692fe",
-  "challenge_not_ready": "c422c1a981c75ea1ae5c4d2909a936941e2c516216ac40d0c5a7609102f1d1fe",
   "challenge_opens_after_lessons": "2562f4e266becf99471fb01920e8b7a98b07ac5fac2dcd3421bde8c56d573b19",
-  "challenge_penalty_cancels": "1d26866ae960dc62cbdfdbc23f9f5ed7e24d6a64a23482cfb4271685ac755510",
-  "challenge_penalty_costs": "b36f2b82700e2a61ddff20617bb82e3cccaaca5cbb4a62e3fc9bf1afd4557841",
   "challenge_prize": "ed077f5a1d467b38ba7ce0711b13df9ca0068bf265d8aac91e4d283167087934",
   "challenge_questions": "8f361047b124a51f32f18f4989ebaf00e81deb08718d8da9286f2e0fcab3ef17",
-  "challenge_result_at_end": "4f6f671a169488845d3439bb0f6e4d2d66904fb50d95a84d52737603ff4acb47",
-  "challenge_section_questions": "e608345d5747ee582e2f20639f4d9392a5c5e5e3daa5bfde75f2f9a3d0bc25ad",
-  "challenge_section_size": "66f4181345c24e16aa58feddd1e6c6ecfc1082f97f7e6f6106394ede91c0ade1",
   "challenge_see_result": "b3b3ea627d3c184e86baea215e2280b86ce2368d3ec4ed7d6242e6cce75efef2",
   "challenge_start": "bdceea01fb6456455c41b71f3d72bfa359ec560a8fd5cefef0c3530a46df351c",
   "challenge_start_failed": "3064475a10a7dfabf1b51863183b26311dfbbec7d49e059187d1c997d4d23d7b",
@@ -75,17 +68,6 @@
     <string name="challenge_topics_asked">出題されたトピック</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">出題されるトピック</string>
-    <string name="challenge_mock_start">模試を始める</string>
-    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
-    <string name="challenge_section_questions">問題</string>
-    <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
-    <plurals name="challenge_section_size">
-        <item quantity="other">%1$d問・%2$s</item>
-    </plurals>
-    <string name="challenge_penalty_cancels">誤答1問で正解1問分の得点が差し引かれるので、自信がない問題は空欄にしてください。</string>
-    <!-- %1$s is the share of a right answer a wrong one costs, like 25%; %2$s is the confidence below which leaving it blank pays off, like 20%. -->
-    <string name="challenge_penalty_costs">間違えると、正解1問分の得点の%1$sが引かれるので、正解する自信が%2$s未満なら空欄にしておきましょう。</string>
-    <string name="challenge_result_at_end">結果は最後に表示されます。</string>
     <string name="challenge_call_title">ユニットの会話</string>
     <string name="challenge_call_detail">言いたいことを伝えるリアルタイムの会話です。音声でも文字でもやり取りできます。</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
@@ -111,5 +93,4 @@
     <string name="challenge_continue">続ける</string>
     <string name="challenge_see_result">結果を見る</string>
     <string name="challenge_opens_after_lessons">ここまでのレッスンをすべて終えると挑戦できます</string>
-    <string name="challenge_not_ready">このチャレンジはまだ準備ができていません。</string>
 </resources>

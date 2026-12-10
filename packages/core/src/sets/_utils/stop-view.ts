@@ -2,7 +2,7 @@ import { type GoalKind, type GoalSetStop, type StudySessionBlock } from "@zoonk/
 import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
 import {
   CHECKPOINT_QUESTIONS,
-  WEEKLY_TRICKSTER_QUESTIONS,
+  SHORT_TRICKSTER_QUESTIONS,
 } from "../../checkpoints/checkpoint-rules";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
@@ -109,7 +109,7 @@ function getStopSize({ context, stop }: { context: StopContext; stop: StopSource
       return { ...PLAIN, kind: "practice", minutes, questions };
     }
     case "trickster":
-      return sizeQuestions("trickster", started ?? WEEKLY_TRICKSTER_QUESTIONS);
+      return sizeQuestions("trickster", started ?? SHORT_TRICKSTER_QUESTIONS);
     case "phaseEvent":
       return sizePhaseEvent(context);
     case "mock":

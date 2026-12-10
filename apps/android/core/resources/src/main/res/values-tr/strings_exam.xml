@@ -45,7 +45,6 @@
   "exam_mocks_score": "442033572d9c3292912cd2dbcb92cb23f0d7179c698a3c194e577cb9bbe99b17",
   "exam_mocks_taken": "c80788738efd55d2be983d8931a74e251fdbf7f64edeed93efebf5dbd7bd41b2",
   "exam_mocks_title": "bd1cdb5ac5368cd2ff9854bbf5a2f5654410358ab9f2656416191d3b579181f8",
-  "exam_next_mock": "827c0e226f0804231b47bfc57ce22c49c93e5f27b6be0bd131ad8ecbed58753e",
   "exam_no_sitting_detail_one": "2777786d1bc29eeab1a7f7904fc9c6b04d47fd0f5a58e3f9313840e2814ba1f7",
   "exam_no_sitting_detail_several": "0befa6783108c698acc17a11abcd5887fda78a34b32ff9d6fc4cb7e6f3c4f09d",
   "exam_no_sitting_title": "8cae48517e522d7664f39c8df8efe8e8d233c447a57667fb2ca8feed67b8f909",
@@ -167,7 +166,6 @@
     <string name="exam_passed_unknown">Henüz bilmiyorum</string>
     <string name="exam_save_result">Sonucumu kaydet</string>
     <string name="exam_mocks_title">Deneme sınavları</string>
-    <string name="exam_next_mock">Sıradaki deneme sınavı</string>
     <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d soru</item>

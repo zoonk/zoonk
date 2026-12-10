@@ -117,12 +117,12 @@ export async function getChapterView({
   ]);
 
   const lessonStates = buildChapterLessons({
+    activeLessonIds: map.activeBlocks.flatMap((block) => block.lessonId ?? []),
     chapterId,
     connections: goal.kind === "learn" ? readGoalConnections(map.savedPlan?.graph) : NO_CONNECTIONS,
     finishedLessonIds,
     items: map.items,
     lessons,
-    sessionLessonIds: map.todayBlocks.flatMap((block) => block.lessonId ?? []),
     studied,
   });
 

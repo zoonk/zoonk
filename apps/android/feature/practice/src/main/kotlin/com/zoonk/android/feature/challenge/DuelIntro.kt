@@ -33,7 +33,6 @@ import com.zoonk.android.feature.story.ShieldPlates
 import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterArt
-import com.zoonk.android.ui.characters.shieldCracks
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.isShortForText
 import com.zoonk.android.ui.format.currentLocale
@@ -41,9 +40,9 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Challenge
 
-/** Main's `isTricksterDuel` for an intro: a phase's fight or the week's, never a mock exam or a call. */
+/** Main's `isTricksterDuel` for an intro: a phase's fight or the week's, never a call. */
 internal val Challenge.isDuel: Boolean
-    get() = !mock && call == null && (kind != Challenge.Kind.WEEKLY || weeklyActivity == Challenge.WeeklyActivity.TRICKSTER)
+    get() = call == null && (kind != Challenge.Kind.WEEKLY || weeklyActivity == Challenge.WeeklyActivity.TRICKSTER)
 
 /**
  * Main's `DuelIntro`: a weekly bout and a phase's fight are one screen, told apart by the plates and the prize. He stands as
@@ -91,20 +90,10 @@ internal fun DuelIntro(
 @Composable
 private fun Him(challenge: Challenge) {
     val size = Modifier.size(if (isShortForText()) 104.dp else 160.dp).clearAndSetSemantics {}
-    val passMark = challenge.passMark?.toInt()
-    val result = challenge.result
-    when {
-        challenge.status == Challenge.Status.DONE -> {
-            TricksterArt(size, beaten = true, cracks = 2)
-        }
-
-        challenge.status == Challenge.Status.TRIED && result != null && passMark != null -> {
-            TricksterArt(size, won = true, cracks = shieldCracks(result.correct.toInt(), passMark))
-        }
-
-        else -> {
-            TricksterArt(size, reacts = true, act = TricksterAct.Sly)
-        }
+    if (challenge.status == Challenge.Status.DONE) {
+        TricksterArt(size, beaten = true, cracks = 2)
+    } else {
+        TricksterArt(size, reacts = true, act = TricksterAct.Sly)
     }
 }
 
@@ -121,12 +110,7 @@ private fun Shield(
     val passMark = challenge.passMark?.toInt()?.takeIf { it > 0 } ?: return
     val questions = challenge.questions?.toInt()?.takeIf { it > 0 } ?: return
     val result = challenge.result
-    val landed =
-        when {
-            won -> passMark
-            challenge.status == Challenge.Status.TRIED -> result?.correct?.toInt() ?: 0
-            else -> 0
-        }
+    val landed = if (won) passMark else 0
     val chances = questions - passMark + 1
     val missed = result?.let { minOf((it.total - it.correct).toInt(), chances) } ?: 0
 

@@ -81,10 +81,8 @@
   "tutor_offer_country_applied": "5a2238c84faeb91d924ba76c2b688e20bb1940d4ac97455ad81d3440dfe50bcf",
   "tutor_offer_country_new_plan": "8c2bcfee352428709a94d7a20e16ae72f015d50c978191638ae252fe6e046611",
   "tutor_offer_country_title": "74e3eed7aca787735b05a613cf94e4346e32adf286c39a89de1b99f76630919a",
-  "tutor_offer_essay_biweekly": "fe6451741876b12a0d92fbe72398181e00a217665080546614e684dea9b51338",
   "tutor_offer_essay_final_weeks": "da1c2614b5145634ac7ee814aba2c7dd41a056ca662ccc91a739ee6e247476d8",
-  "tutor_offer_essay_gate": "55c872202469f53b3de57d7e46962dd9ce1ef1d75cb326e9182b80000b6f4320",
-  "tutor_offer_essay_weekly": "3625b21fa56061e99466097ee3ea610a26cabb4742ca1599e8c1da2a03d1034c",
+  "tutor_offer_essay_lessons": "a711004fad741d1c4ab80315939cb4a2ca7b5a248cba4c34462f1c2df4c06e4b",
   "tutor_offer_goal": "bc4682eac036a3c3b1b71a87eb6e153023aba0210004251061bfaa4a9751e89d",
   "tutor_offer_goal_gate": "afe477e8ee08887af61f05e22ad9460d6beb3e2feb6310580aaea1e57d07ad29",
   "tutor_offer_home_country_description": "bb8a7870d8976d4eb57efd1c10d3e2a54523922b56d4eac4bc2d46e09a8e13df",
@@ -98,8 +96,8 @@
   "tutor_offer_mistakes": "7ffcc5cd9fbbd0a6977486869aa724fb3279882d27021b941bc381c19abb4da5",
   "tutor_offer_mistakes_open": "a1ba5fda9709bea91149d0aee6bceea3c9f60f2ad6279c161a2ad651d6578f8c",
   "tutor_offer_mock": "49b2bd83e29b7ca07e95b5c0387e51e5ceba374ca8831548b3d4e9b488c4221a",
-  "tutor_offer_mock_by_subject": "abe2f180d8560a3eaa09b7d22c964b72b64938f2abd75514fcbab6c466909be2",
-  "tutor_offer_mock_description": "3b2e986f648dec4f18ea870113e12d68bd8a73badaceac73a5b713a075014fbe",
+  "tutor_offer_mock_by_subject": "47434cb8046602f6189f7370e4811ed3d32cd691f265872644dbd169da67e8a4",
+  "tutor_offer_mock_description": "2b5a8917d2c1de412880aeb2eacd002a2cb25da88f3312274e70084d5dc9b21a",
   "tutor_offer_mock_gate": "ccfe8bf8040a257187458ec73bab58e93cb7bdc1ef068bbfc79840ec2344fce2",
   "tutor_offer_open": "33009d04ef63a1c594ef87c2554a4f9b09d806197d4791e52f85b9cbb237afbc",
   "tutor_offer_plus": "7bb59383e4e14e004662f1c656fb3ff87c4bbd1b2a312095e1207ff80db406fc",
@@ -268,17 +266,15 @@
     <string name="tutor_offer_call_with">%1$s(%2$s)와(과) 소리 내어 짧게 대화해요.</string>
     <string name="tutor_offer_call">수준에 맞춰 짧게 소리 내어 대화해요.</string>
     <string name="tutor_offer_mock">모의고사 보기</string>
-    <string name="tutor_offer_mock_description">언제든 하루치 시험 전체나 절반을 풀 수 있어요</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
-    <string name="tutor_offer_mock_by_subject">원할 때 언제든: 하루치 시험 전체, 반나절 분량 또는 한 과목</string>
+    <string name="tutor_offer_mock_description">시험 전체</string>
+    <string name="tutor_offer_mock_by_subject">모의고사 전체 또는 과목 하나</string>
     <string name="tutor_offer_mock_gate">모의고사를 보려면 구독이 필요해요</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">계획에 따라 매주 연습하고, 쓴 글은 매번 채점받아요.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">계획에 따라 2주에 한 번 연습하고, 쓴 글은 매번 채점받아요.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="other">계획에 따라 레슨 %d회마다 에세이를 연습하고, 초안은 매번 채점해요.</item>
+    </plurals>
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">시험 전 마지막 몇 주 동안 연습하고, 쓴 글은 매번 채점받아요.</string>
-    <string name="tutor_offer_essay_gate">에세이 연습에는 구독이 필요해요</string>
     <string name="tutor_offer_mistakes">오답 노트</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="other">고칠 문제가 %d개 있어요. 하나씩 다시 연습할 수 있어요.</item>

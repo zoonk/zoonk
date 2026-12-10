@@ -274,7 +274,6 @@ export const KIT_PIECES = [
       { id: "weekly-rematch", label: "Short, a rematch" },
       { id: "listening", label: "On recordings" },
       { id: "upcoming", label: "Not open yet" },
-      { id: "tried", label: "Lost, rematch tomorrow" },
       { id: "won", label: "Won" },
     ],
     summary:

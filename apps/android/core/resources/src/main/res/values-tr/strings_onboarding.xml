@@ -81,7 +81,7 @@
   "onboarding_instrument_description": "a8ffb3f4ec532c900544186b45b37f80cf84a78c383a08717ebb7dadb872604a",
   "onboarding_instrument_title": "41adb7682f04dc878752d43d785f6fcc7de9b95f7eaa03a72a168e44e2fa5777",
   "onboarding_intent_exam": "d0c783d63b58b0b3de2257f0a9c586ebc44b24ab7578f61bb66613921cb9fd39",
-  "onboarding_intent_exam_description": "e4b8c7effab869e1cfc8e58e2e24022d53797eff3cd5360e6703f53c1c2dd8d7",
+  "onboarding_intent_exam_description": "9319b05556d13092cdbe463c02c48048aad55983912531a39f5e4b0f5f1b264c",
   "onboarding_intent_label": "e798c7c19e425add4041413dad9691952c25a2e2fa3f28557d77fcde8365b9a8",
   "onboarding_intent_questions": "baf0d95f5d1086c960c71ab218f9d741ee1e3e193570cb7d25bdf88b7f5b54b8",
   "onboarding_intent_questions_description": "92cbfb552109c04dca821d6b549d95cdf36590e4adda58fd3556403971e5ce4f",
@@ -503,7 +503,7 @@
     <string name="onboarding_intent_title">Ne yapmak istiyorsun?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">Sınava hazırlanmak</string>
-    <string name="onboarding_intent_exam_description">Bir tarih belirt, o güne kadarki çalışmanı planlayalım</string>
+    <string name="onboarding_intent_exam_description">Sınav gününe kadar dersler ve alıştırmalar</string>
     <string name="onboarding_intent_understand">Bu materyali anlamak</string>
     <string name="onboarding_intent_understand_description">Doğru sırayla kısa dersler</string>
     <string name="onboarding_intent_questions">Soru sor</string>

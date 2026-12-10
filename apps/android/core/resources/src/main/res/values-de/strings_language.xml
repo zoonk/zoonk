@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "082f58734130631b412053dcdf2f576cfe0c405e6551144a2dd57268f87dc939",
-  "language_alphabet_first_next_session": "65a54a498ae45dc987cfba1aa2cfe42d615eefafa96042f4ae5e6eb2ac014cc1",
+  "language_alphabet_first_lesson": "775e3745420d5fc6f92ea15d78f7b176bd777faf48b928707493776834c34939",
   "language_alphabet_skip": "24c929d940b9746258715ce027de885115f02b73599606efdd826328137025a4",
   "language_alphabet_skip_failed": "479b49a890ea9a15e946b6907ecb64522e71ca7300b279245e568fb51564a511",
   "language_can_already": "639d161e6ab0910dc590a5ea22647fa09c4d7b71f77a04474b4387a9b159e7c5",
@@ -118,7 +118,7 @@
         <item quantity="other">Sag %d Wörter noch einmal</item>
     </plurals>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_next_session">Als Erstes in deiner nächsten Lerneinheit · %1$s</string>
+    <string name="language_alphabet_first_lesson">Deine erste Lektion · %1$s</string>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_anytime">Jederzeit üben · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->

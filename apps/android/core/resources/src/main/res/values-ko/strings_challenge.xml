@@ -14,16 +14,9 @@
   "challenge_call_to_win": "745f9bc31c9ab6143d84e3673fb356e551bd5922d42ec09d76a10915635eb6ea",
   "challenge_continue": "04c8ecb517b8af4543060ede133a168dbb0e38a17e1151392f93ec26749eb2bb",
   "challenge_mock_gate": "2eff569650928353cf683c5c154d05c59515250afade6d9f886a61d2fdc8ef45",
-  "challenge_mock_start": "77301a7dfb6f73ddeb6da3be97e659ba26e837fc02f60f5497887bca79731f94",
-  "challenge_not_ready": "571939d0a0021e01f45e3b294089d0f6b6ef40636c153dab4b7de9d48004c301",
   "challenge_opens_after_lessons": "691ef1647e1c5e91b5571a95483e18c57d3b2c66e97114c3ac6f901e21944c2d",
-  "challenge_penalty_cancels": "4f2a927a5b6e5edd1ed12160f55b76ae3d66d286c7aeb6a16e8c7cc670d88aef",
-  "challenge_penalty_costs": "d7dc6d43793e7c1fcd251461e1d89f8f466366394634635f9fce341ed45ffd42",
   "challenge_prize": "ac56a9f65c1ada5cd0ce55feed897ed5d1f1ea2c6176c18930f4b165675944d6",
   "challenge_questions": "7b02144f59588febc3ff5dd3993030c8eaa954a35d5412cefd09b231ba376469",
-  "challenge_result_at_end": "befdefa80293dc0657cd56aa32f8e8cf7c7b627637dc3ccfd2edec32f4f862e7",
-  "challenge_section_questions": "cd65c66ce28f8735ce5337d5ec6f689ad27552df62219801d223052396622db5",
-  "challenge_section_size": "8a1d52be25d5fe894635552a1fda6cdbd6f6288645bbcae6b63ecb1e5a55e529",
   "challenge_see_result": "2bbc8b02ff733fc35f1267a0ae3048eceb83d0df15ed7b908a734ffe8f0bcce1",
   "challenge_start": "ce14ec73fa20c26a1350ca33ab56ec8cdb554900d6207f51827a0d6a2fbcbfe4",
   "challenge_start_failed": "2bdf6a415bfb9631af8d973525aa9ad3d0bba27e3faad9faa64a8d3ba2c2058a",
@@ -75,17 +68,6 @@
     <string name="challenge_topics_asked">나왔던 주제</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">나올 주제</string>
-    <string name="challenge_mock_start">모의고사 시작하기</string>
-    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
-    <string name="challenge_section_questions">문제</string>
-    <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
-    <plurals name="challenge_section_size">
-        <item quantity="other">%1$d문제 · %2$s</item>
-    </plurals>
-    <string name="challenge_penalty_cancels">오답 하나마다 정답 하나의 점수가 깎이니, 확실하지 않은 문제는 답을 비워 두세요.</string>
-    <!-- %1$s is the share of a right answer a wrong one costs, like 25%; %2$s is the confidence below which leaving it blank pays off, like 20%. -->
-    <string name="challenge_penalty_costs">오답 하나당 정답 하나로 얻는 점수의 %1$s가 깎이니, 정답일 확률이 %2$s보다 낮은 문제는 비워 두세요.</string>
-    <string name="challenge_result_at_end">마지막에 결과를 볼 수 있어요.</string>
     <string name="challenge_call_title">단원 대화</string>
     <string name="challenge_call_detail">실시간 대화에서 하고 싶은 말을 전해 보세요. 말하거나 글로 입력하세요.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
@@ -111,5 +93,4 @@
     <string name="challenge_continue">계속하기</string>
     <string name="challenge_see_result">결과 보기</string>
     <string name="challenge_opens_after_lessons">앞에 있는 레슨을 마치면 열려요</string>
-    <string name="challenge_not_ready">이 챌린지는 아직 준비되지 않았어요.</string>
 </resources>

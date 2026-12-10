@@ -15,7 +15,7 @@ import { loadResultReinforcement } from "./_utils/checkpoint-reinforcement";
 import { isFinalBoss } from "./_utils/load-boss";
 import { type OwnedChallenge, findOwnedChallenge, isChallengeCall } from "./_utils/owned-challenge";
 import { isPathChallenge, loadPathChallenge } from "./_utils/path-challenge";
-import { type ChallengeCall, type ChallengeView, getChallengeAccess } from "./challenge-contract";
+import { type ChallengeCall, type ChallengeView } from "./challenge-contract";
 import { getCheckpointReward } from "./checkpoint-reward";
 import { getPassMark } from "./checkpoint-rules";
 
@@ -142,19 +142,13 @@ export async function getChallenge({
 
   return {
     challenge: {
-      access: getChallengeAccess({ plusRequired, preparing: size.preparing }),
+      access: plusRequired ? "plusRequired" : "open",
       blockId,
       call,
-      estimatedMinutes: size.estimatedMinutes,
-      fullLength: size.fullLength,
       goalId: goal.id,
       kind,
-      leftOut: size.leftOut,
       locked: plusRequired,
       minutes: size.minutes,
-      mock: false,
-      netScored: size.netScored,
-      number: size.number,
       passMark: getChallengePassMark({ block: questionBlock, call, kind, size, weeklyActivity }),
       phase: findPhase(challenge, weeklyActivity),
       planItemId: item.id,
@@ -165,14 +159,11 @@ export async function getChallenge({
       result: lastResult
         ? { correct: lastResult.correct, passed: lastResult.passed, total: lastResult.total }
         : null,
-      reward: getCheckpointReward({ kind, mock: false, owned: glasses, weeklyActivity }),
-      sections: size.sections,
+      reward: getCheckpointReward({ kind, owned: glasses, weeklyActivity }),
       status,
       title: item.titleSnapshot,
       topics,
       ...(weeklyActivity && { weeklyActivity }),
-      written: size.written,
-      wrongPenalty: 0,
     },
     status: "ready",
   };

@@ -81,10 +81,8 @@
   "tutor_offer_country_applied": "aefa4e356e05594de76382def9f3db6bf56e631e91557af250f0784936e988bc",
   "tutor_offer_country_new_plan": "6180c7ec13cc55f44fbc821bd38b15f553080334e3b27ed366930e8e797c84ea",
   "tutor_offer_country_title": "cdf84a7866408d050d92d2871ec0b9e56e65b399b290d8f32df1591b8c43bda6",
-  "tutor_offer_essay_biweekly": "cf439a3417fc9def702112013f7a7ea66f5494320e37c7c892298e53b0451664",
   "tutor_offer_essay_final_weeks": "a2f1124362d96d9bb0887e4dab9a2d4cdc01dd0739aff2591060a3984ca43be6",
-  "tutor_offer_essay_gate": "34fe8d5ad30da65b553bbe7a59933a5de5bf3892e7aa0e8359a6cc6e3e193fd8",
-  "tutor_offer_essay_weekly": "777cb7de47a03d4010adba0fcba38ea1254306e80ac2001b8835679cbfbdbcc2",
+  "tutor_offer_essay_lessons": "c1083c6dd1e9906147c544d99f99af9e5c8e6c2a5f161baf55074c7211b01820",
   "tutor_offer_goal": "938d1a5d3a4b7f96d9b94fdcd91fd5c61a76207cd615e52d46b2688ecedbdbf1",
   "tutor_offer_goal_gate": "4c699edbdc03b9a1de88e7b470c1e2e2b2548cbd4cb725599866e97cf17085f5",
   "tutor_offer_home_country_description": "373d006e34c7dc3fee4048e0db167ccdaa444dd5b8a41ad29a1efa2b48a99ba6",
@@ -98,8 +96,8 @@
   "tutor_offer_mistakes": "84aaa07838fd7a8afd90cc0f7948159d73ccbd6e01ceb15ea3c97ba9f1f43b7c",
   "tutor_offer_mistakes_open": "dd6a7ac8d4afca8200e2f802e00a9361b76ff4e9edcb22e3750dfb6f321afabe",
   "tutor_offer_mock": "4a927c580b1b2bc19da0e0f37ccd73f06e1e4626035288b09d6e92753e097707",
-  "tutor_offer_mock_by_subject": "62d417d51cb9ab6bd4a8c17bfaa63efee7ffcb40e35401d0f3da982cea07dfe6",
-  "tutor_offer_mock_description": "51ec361a9e9a5b0338d5aba8a6f1dbf239a4bf1b9b63d94bb9fc8afd635ba1fe",
+  "tutor_offer_mock_by_subject": "be09d8bd53f4d79705822440a7d1577e14048dbbbf77747ce186e51788f96e3b",
+  "tutor_offer_mock_description": "b95d7cf5736b061a4fe738e35cbe72bb5a4e4529d0cdfd99551ce59901b1659b",
   "tutor_offer_mock_gate": "2c4b2e38491bab60f7c814361ceeb2c183f891847f2bffeec63bf5044ba5900f",
   "tutor_offer_open": "317835413b4fe905136253e8886415d67c278aa153076d5359b6db1aa5beae25",
   "tutor_offer_plus": "9bd9d00733413fe93dd360408ae12759d9f39450c54cd4a9df5407a2dac66660",
@@ -269,17 +267,16 @@
     <string name="tutor_offer_call_with">Ein kurzes Gespräch mit %1$s, %2$s, bei dem du laut sprichst.</string>
     <string name="tutor_offer_call">Ein kurzes Gespräch auf deinem Level, bei dem du laut sprichst.</string>
     <string name="tutor_offer_mock">Probeprüfung machen</string>
-    <string name="tutor_offer_mock_description">Wann immer du möchtest: ein ganzer oder ein halber Prüfungstag</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
-    <string name="tutor_offer_mock_by_subject">Wann du möchtest: ein ganzer Prüfungstag, ein halber Tag oder ein Fach</string>
+    <string name="tutor_offer_mock_description">Die ganze Prüfung</string>
+    <string name="tutor_offer_mock_by_subject">Die ganze Prüfung oder ein Fach</string>
     <string name="tutor_offer_mock_gate">Für Probeprüfungen brauchst du ein Abo</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">Dein Plan enthält jede Woche Aufsatzübungen. Jeder Entwurf wird bewertet.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">Dein Plan enthält alle zwei Wochen Aufsatzübungen. Jeder Entwurf wird bewertet.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Aufsatztraining gibt es in deinem Plan nach jeweils %d Lektion, jeder Entwurf wird bewertet.</item>
+        <item quantity="other">Aufsatztraining gibt es in deinem Plan nach jeweils %d Lektionen, jeder Entwurf wird bewertet.</item>
+    </plurals>
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Aufsatzübungen in den letzten Wochen vor der Prüfung. Jeder Entwurf wird bewertet.</string>
-    <string name="tutor_offer_essay_gate">Für Aufsatzübungen brauchst du ein Abo</string>
     <string name="tutor_offer_mistakes">Fehlerheft</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="one">%d Fehler zum Korrigieren, mit Übungen, die ihn noch einmal aufgreifen.</item>

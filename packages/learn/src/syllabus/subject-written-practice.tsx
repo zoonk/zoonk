@@ -30,7 +30,7 @@ export function SubjectWrittenPractice({
   }
 
   return (
-    <div className="lg:max-w-xl">
+    <div>
       <WrittenCadenceChoice
         onChange={(cadence, answered) => {
           startTransition(async () => {

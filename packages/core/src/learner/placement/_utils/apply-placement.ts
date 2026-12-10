@@ -82,7 +82,6 @@ export async function applyPlacement({
 
   await markSkillsKnown({ knownAt: now, skillIds: state.knownSkillIds, timeZone, userId });
 
-  // A question inside today's session keeps the rest of the day as the learner was shown it.
   const {
     changeId,
     lessonsSkipped,

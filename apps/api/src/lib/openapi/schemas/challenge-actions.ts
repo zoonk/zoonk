@@ -3,10 +3,7 @@ import { z } from "zod";
 
 export const challengeStartResponseSchema = z
   .object({
-    blockId: uuidSchema(),
-    kind: z
-      .enum(["checkpoint", "mock"])
-      .meta({ description: "Played as a checkpoint (see /checkpoints) or a mock (see /mocks)" }),
+    blockId: uuidSchema().meta({ description: "The checkpoint it's played in (see /checkpoints)" }),
     sessionId: uuidSchema(),
   })
   .meta({ id: "ChallengeStart" });

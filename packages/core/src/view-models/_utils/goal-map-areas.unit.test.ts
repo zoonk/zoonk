@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { type TodayLearnBlock } from "../../plans/_utils/up-next-item";
+import { type ActiveLearnBlock } from "../../plans/_utils/up-next-item";
 import { type MapItem, type MapNode, buildGoalMapAreas } from "./goal-map-areas";
 
 const CHAPTERS = [randomUUID(), randomUUID()];
@@ -49,14 +49,17 @@ const PHASES = [
   { kind: "learn" as const, name: "Practice" },
 ];
 
-function build(items: MapItem[], { todayBlocks = [] }: { todayBlocks?: TodayLearnBlock[] } = {}) {
+function build(
+  items: MapItem[],
+  { activeBlocks = [] }: { activeBlocks?: ActiveLearnBlock[] } = {},
+) {
   return buildGoalMapAreas({
+    activeBlocks,
     areaDetails: new Map(),
     items,
     nodes: [node({ areaId: "phase:0", phase: 0 }), node({ areaId: "phase:1", phase: 1 })],
     phaseChallengesRequired: true,
     phases: PHASES,
-    todayBlocks,
   });
 }
 
@@ -69,10 +72,13 @@ describe(buildGoalMapAreas, () => {
     expect(map.areas.filter((area) => area.current).map((area) => area.phase)).toStrictEqual([1]);
   });
 
-  it("puts the learner where the lesson Today opens next is, even in the next phase", () => {
+  it("puts the learner where the lesson they started is, even in the next phase", () => {
     const ahead = lesson({ phase: 1 });
     const items = [lesson({ phase: 0 }), ahead];
-    const map = build(items, { todayBlocks: [{ lessonId: ahead.lessonId, planItemId: ahead.id }] });
+
+    const map = build(items, {
+      activeBlocks: [{ lessonId: ahead.lessonId, planItemId: ahead.id }],
+    });
 
     expect(map.upNextItemId).toBe(ahead.id);
     expect(map.phases.map((phase) => phase.state)).toStrictEqual(["current", "upcoming"]);

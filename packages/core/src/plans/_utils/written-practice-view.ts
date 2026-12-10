@@ -16,6 +16,7 @@ import { type WrittenSample, readWrittenSamples } from "../../learner/facts/writ
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { LESSONS_BETWEEN_ESSAYS } from "../../sets/_utils/due-long-task";
 import { getWrittenTestAreas } from "../path/graph-areas";
 import { addDays, toIsoDate } from "../path/plan-date";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
@@ -48,6 +49,7 @@ export function getWrittenPracticeView({
     finalWeeksFrom: goal.targetDate
       ? toIsoDate(addDays(goal.targetDate, -FINAL_STRETCH_DAYS))
       : null,
+    lessonsBetween: LESSONS_BETWEEN_ESSAYS,
     parts,
   };
 }
