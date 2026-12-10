@@ -2,14 +2,7 @@
 
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  BookmarkIcon,
-  GraduationCapIcon,
-  HistoryIcon,
-  LibraryIcon,
-  NetworkIcon,
-  TimerIcon,
-} from "lucide-react";
+import { GraduationCapIcon, HistoryIcon, LibraryIcon, NetworkIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   ListGroup,
@@ -27,10 +20,9 @@ import { JourneyPathList } from "./journey-path-list";
 import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS } from "./journey-phase-events";
 
 type MoreLinks = Pick<JourneyPathLinks, "exam"> & {
-  completedLessons: string | null;
+  lessons: string | null;
   mindMaps: string | null;
   mocks: string | null;
-  savedLessons: string | null;
 };
 
 function PathLinkRow({
@@ -139,9 +131,7 @@ export function MoreSection({
 }) {
   const t = useExtracted();
 
-  const hasLinks = Boolean(
-    links.exam || links.mocks || links.savedLessons || links.completedLessons || links.mindMaps,
-  );
+  const hasLinks = Boolean(links.exam || links.mocks || links.lessons || links.mindMaps);
 
   if (!hasLinks && !hasChildren) {
     return null;
@@ -166,14 +156,9 @@ export function MoreSection({
             {t("Mock exams")}
           </MoreRow>
         )}
-        {links.savedLessons && (
-          <MoreRow href={links.savedLessons} icon={<BookmarkIcon />}>
-            {t("Saved lessons")}
-          </MoreRow>
-        )}
-        {links.completedLessons && (
-          <MoreRow href={links.completedLessons} icon={<HistoryIcon />}>
-            {t("Completed lessons")}
+        {links.lessons && (
+          <MoreRow href={links.lessons} icon={<HistoryIcon />}>
+            {t("Your lessons")}
           </MoreRow>
         )}
         {links.mindMaps && (

@@ -62,17 +62,16 @@ export function LearnSidebarFeedback() {
 type SidebarMenu =
   | "activity"
   | "collection"
-  | "completedLessons"
   | "courses"
   | "energy"
   | "exam"
+  | "lessons"
   | "level"
   | "mindMaps"
   | "mistakes"
   | "mock"
   | "patterns"
   | "pricing"
-  | "savedLessons"
   | "score"
   | "speaking";
 

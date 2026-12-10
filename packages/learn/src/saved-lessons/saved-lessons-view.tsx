@@ -2,47 +2,23 @@
 
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
 import { Button } from "@zoonk/ui/components/button";
-import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { cn } from "@zoonk/ui/lib/utils";
-import { EllipsisIcon, HistoryIcon, XIcon } from "lucide-react";
+import { EllipsisIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { DetailContent, DetailLayout } from "../_components/detail-page";
 import {
   LIST_ROW_CLASS,
   ListGroup,
-  ListRowBody,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
   ListRowLinkWithAction,
   ListRowTitle,
-  ListRowTrailing,
 } from "../_components/list-group";
-import {
-  PageSection,
-  PageSectionHeader,
-  PageSectionTitle,
-  PageSubtitle,
-} from "../_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { SavedBookmarkIcon } from "../saves/save-button";
 import { useKeptRows } from "../saves/use-kept-rows";
-import { LearnPageBar } from "../shell/learn-bar";
 import { LessonSaveButton } from "./lesson-save-button";
-import { type LessonSaves, type SaveLesson, useLessonSaves } from "./use-lesson-saves";
-
-export type { SaveLesson } from "./use-lesson-saves";
-
-export type SavedLessonsHrefs = {
-  back: string;
-  completed: string;
-  lesson: (lessonId: string) => string;
-};
-
-/** The learner's finished lessons, where there's something to save: how many, and the latest's title. */
-export type SavedLessonsCompleted = { count: number; latestTitle: string | null };
+import { type LessonSaves } from "./use-lesson-saves";
 
 const SHOWN_AT_ONCE = 50;
 
@@ -159,56 +135,38 @@ function BookmarkHint({ title }: { title: string | null }) {
   );
 }
 
-function NothingSaved({
-  completed,
-  completedHref,
-}: {
-  completed: SavedLessonsCompleted;
-  completedHref: string;
-}) {
+/** Where saving happens, drawn, over the one thing to do. */
+function NothingSaved({ hintTitle }: { hintTitle: string | null }) {
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-8">
-      <BookmarkHint title={completed.latestTitle} />
-
-      {completed.count > 0 && (
-        <ListGroup>
-          <ListRowLink href={completedHref}>
-            <ListRowLeading>
-              <ListRowIcon>
-                <HistoryIcon />
-              </ListRowIcon>
-            </ListRowLeading>
-            <ListRowBody>
-              <ListRowContent>
-                <ListRowTitle>{t("Completed lessons")}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing>
-                <span className="tabular-nums">{completed.count}</span>
-              </ListRowTrailing>
-            </ListRowBody>
-          </ListRowLink>
-        </ListGroup>
-      )}
+    <div className="flex flex-col gap-4">
+      <BookmarkHint title={hintTitle} />
+      <p className="text-muted-foreground text-sm">
+        {t({
+          description:
+            "On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed.",
+          message: "Tap the bookmark in any lesson.",
+        })}
+      </p>
     </div>
   );
 }
 
-export function SavedLessonsScreen({
-  completed,
-  hrefs,
+/** Newest save first, the lessons that open, then those that can't anymore. */
+export function SavedLessonsView({
+  hintTitle,
+  href,
   lessons,
-  save,
+  saves,
 }: {
-  completed: SavedLessonsCompleted;
-  hrefs: SavedLessonsHrefs;
-  /** Newest save first. */
+  /** The lesson the drawing of a lesson's top bar names while nothing is saved. */
+  hintTitle: string | null;
+  href: (lessonId: string) => string;
   lessons: readonly SavedLesson[];
-  save: SaveLesson;
+  saves: LessonSaves;
 }) {
   const t = useExtracted();
-  const saves = useLessonSaves(save);
   const [shown, setShown] = useState(SHOWN_AT_ONCE);
 
   // A save that can no longer open has no bookmark to tap again, so its Remove takes it away.
@@ -221,65 +179,34 @@ export function SavedLessonsScreen({
 
   const open = rows.filter((lesson) => lesson.available);
   const gone = rows.filter((lesson) => !lesson.available);
-  const empty = open.length === 0 && gone.length === 0;
+
+  if (open.length === 0 && gone.length === 0) {
+    return <NothingSaved hintTitle={hintTitle} />;
+  }
 
   return (
-    <DetailLayout
-      bar={
-        <LearnPageBar
-          back={{ href: hrefs.back }}
-          listed="learner"
-          root
-          title={t("Saved lessons")}
-        />
-      }
-      data-slot="saved-lessons"
-      measure="list"
-    >
-      <DetailHero>
-        <DetailHeroText>
-          <DetailTitle>{t("Saved lessons")}</DetailTitle>
-          {empty && (
-            <PageSubtitle>
-              {t({
-                description:
-                  "Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.",
-                message: "Tap the bookmark in any lesson.",
-              })}
-            </PageSubtitle>
-          )}
-        </DetailHeroText>
-      </DetailHero>
+    <>
+      {open.length > 0 && (
+        <ListGroup aria-label={t("Saved lessons")} as="ul">
+          {open.slice(0, shown).map((lesson) => (
+            <li key={lesson.lessonId}>
+              <SavedLessonRow href={href(lesson.lessonId)} lesson={lesson} saves={saves} />
+            </li>
+          ))}
+        </ListGroup>
+      )}
 
-      <DetailContent>
-        {empty && <NothingSaved completed={completed} completedHref={hrefs.completed} />}
+      {open.length > shown && (
+        <Button
+          className="self-start"
+          onClick={() => setShown(shown + SHOWN_AT_ONCE)}
+          variant="outline"
+        >
+          {t("Show more")}
+        </Button>
+      )}
 
-        {open.length > 0 && (
-          <ListGroup aria-label={t("Saved lessons")} as="ul">
-            {open.slice(0, shown).map((lesson) => (
-              <li key={lesson.lessonId}>
-                <SavedLessonRow
-                  href={hrefs.lesson(lesson.lessonId)}
-                  lesson={lesson}
-                  saves={saves}
-                />
-              </li>
-            ))}
-          </ListGroup>
-        )}
-
-        {open.length > shown && (
-          <Button
-            className="self-start"
-            onClick={() => setShown(shown + SHOWN_AT_ONCE)}
-            variant="outline"
-          >
-            {t("Show more")}
-          </Button>
-        )}
-
-        {gone.length > 0 && <Unavailable lessons={gone} saves={saves} />}
-      </DetailContent>
-    </DetailLayout>
+      {gone.length > 0 && <Unavailable lessons={gone} saves={saves} />}
+    </>
   );
 }

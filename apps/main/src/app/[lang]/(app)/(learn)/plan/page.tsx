@@ -1,8 +1,7 @@
 import { getPathname } from "@/i18n/navigation";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { skipAlphabetAction } from "@/lib/language/skip-alphabet-action";
-import { hasCompletedLessons } from "@/lib/learn/has-completed-lessons";
-import { hasSavedLessons } from "@/lib/learn/has-saved-lessons";
+import { hasLessons } from "@/lib/learn/has-lessons";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
@@ -257,10 +256,9 @@ async function JourneyContent() {
     phase.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
   );
 
-  const [certificates, completedLessons, savedLessons] = await Promise.all([
+  const [certificates, lessons] = await Promise.all([
     loadCertificates({ finished: plan.state === "finished", goal }),
-    hasCompletedLessons(goal.id),
-    hasSavedLessons(goal.id),
+    hasLessons(goal.id),
   ]);
 
   return (
@@ -284,12 +282,12 @@ async function JourneyContent() {
       }
       buddy={buddy}
       certificates={certificates}
-      completedLessons={completedLessons}
       goal={getPlanGoal({ activeGoal, goal })}
       goalId={goal.id}
       goalStatus={goalStatus}
       hasMindMaps={hasMindMapsPage(goal.kind)}
       language={language}
+      lessons={lessons}
       outliningNext={outliningNext}
       plan={
         subjects
@@ -297,7 +295,6 @@ async function JourneyContent() {
           : plan
       }
       readAt={readAt}
-      savedLessons={savedLessons}
       preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
       shareHref={getPathname({
         href: `/plan-link/${plan.planId}`,

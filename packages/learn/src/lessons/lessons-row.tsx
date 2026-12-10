@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkIcon } from "lucide-react";
+import { HistoryIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   ListRowContent,
@@ -10,18 +10,18 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 
-export function SavedLessonsRow({ href }: { href: string }) {
+export function LessonsRow({ href }: { href: string }) {
   const t = useExtracted();
 
   return (
     <ListRowLink href={href}>
       <ListRowLeading>
         <ListRowIcon>
-          <BookmarkIcon />
+          <HistoryIcon />
         </ListRowIcon>
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle>{t("Saved lessons")}</ListRowTitle>
+        <ListRowTitle>{t("Your lessons")}</ListRowTitle>
       </ListRowContent>
     </ListRowLink>
   );

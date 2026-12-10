@@ -23,8 +23,9 @@ describe(readLessonOrigin, () => {
       "/today/",
       "/today?next=//evil.com",
       "/today#x",
-      "/completed-lessons?shown=100",
-      "/completed-lessons/x",
+      "/lessons?shown=100",
+      "/lessons?tab=completed",
+      "/lessons/x",
       "/pt/today",
       "//today",
       "https://zoonk.com/today",
@@ -33,6 +34,6 @@ describe(readLessonOrigin, () => {
       expect(readLessonOrigin(value)).toBeNull();
     }
 
-    expect(readLessonOrigin(["/today", "/completed-lessons"])).toBeNull();
+    expect(readLessonOrigin(["/today", "/lessons"])).toBeNull();
   });
 });
