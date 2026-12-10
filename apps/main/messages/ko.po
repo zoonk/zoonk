@@ -6625,13 +6625,13 @@ msgid "Make my map"
 msgstr "마인드맵 만들기"
 
 #: src/components/tools/public-map-view.tsx
-msgctxt "mindMapMaker.KfxIA7"
-msgid "We couldn't remove this map. Try again."
-msgstr "마인드맵을 삭제하지 못했어요. 다시 시도해 보세요."
+msgctxt "mindMapMaker.w16BF2"
+msgid "Couldn't remove this map. Try again."
+msgstr "이 마인드맵을 저장 목록에서 삭제하지 못했어요. 다시 시도해 보세요."
 
 #: src/components/tools/public-map-view.tsx
-msgctxt "mindMapMaker.Tmh7Dm"
-msgid "We couldn't save this map. Try again."
+msgctxt "mindMapMaker.U0yWHz"
+msgid "Couldn't save this map. Try again."
 msgstr "이 마인드맵을 저장하지 못했어요. 다시 시도해 보세요."
 
 #: src/components/tools/public-map-view.tsx

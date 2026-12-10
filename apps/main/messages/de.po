@@ -6625,14 +6625,14 @@ msgid "Make my map"
 msgstr "Meine Mindmap erstellen"
 
 #: src/components/tools/public-map-view.tsx
-msgctxt "mindMapMaker.KfxIA7"
-msgid "We couldn't remove this map. Try again."
-msgstr "Wir konnten diese Mindmap nicht entfernen. Versuch es noch einmal."
+msgctxt "mindMapMaker.w16BF2"
+msgid "Couldn't remove this map. Try again."
+msgstr "Diese Mindmap konnte nicht entfernt werden. Versuch es noch einmal."
 
 #: src/components/tools/public-map-view.tsx
-msgctxt "mindMapMaker.Tmh7Dm"
-msgid "We couldn't save this map. Try again."
-msgstr "Diese Mindmap konnte nicht gespeichert werden. Versuch es noch einmal."
+msgctxt "mindMapMaker.U0yWHz"
+msgid "Couldn't save this map. Try again."
+msgstr "Wir konnten diese Mindmap nicht speichern. Versuch es noch einmal."
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.CGP3p6"

@@ -6625,13 +6625,13 @@ msgid "Make my map"
 msgstr "Créer ma carte mentale"
 
 #: src/components/tools/public-map-view.tsx
-msgctxt "mindMapMaker.KfxIA7"
-msgid "We couldn't remove this map. Try again."
-msgstr "Impossible de supprimer cette carte mentale. Réessaie."
+msgctxt "mindMapMaker.w16BF2"
+msgid "Couldn't remove this map. Try again."
+msgstr "Impossible de retirer cette carte mentale. Réessaie."
 
 #: src/components/tools/public-map-view.tsx
-msgctxt "mindMapMaker.Tmh7Dm"
-msgid "We couldn't save this map. Try again."
+msgctxt "mindMapMaker.U0yWHz"
+msgid "Couldn't save this map. Try again."
 msgstr "Impossible d’enregistrer cette carte mentale. Réessaie."
 
 #: src/components/tools/public-map-view.tsx
