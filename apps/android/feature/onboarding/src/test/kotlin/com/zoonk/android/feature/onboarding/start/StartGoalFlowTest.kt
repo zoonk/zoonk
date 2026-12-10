@@ -315,6 +315,31 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun nothingTappedWhileTheGoalWaitsForItsMaterialChangesWhatItGoesWith() {
+        api.attachGate = CompletableDeferred()
+        api.uploadIds += listOf(FILE_ID, UPLOAD_ID)
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+        addFile()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithText(appString(R.string.goal_box_example_topic)).assertIsNotEnabled()
+        rule.onNodeWithText("BIO 110 — Introductory Biology").performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_remove_text)).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_put_back_text)).assertDoesNotExist()
+
+        api.attachGate?.complete(Unit)
+        rule.waitForIdle()
+
+        val sent = api.understandCalls.single()
+        assertEquals("test on Friday", sent.goal)
+        assertEquals(setOf(FILE_ID, UPLOAD_ID).map(UUID::fromString).toSet(), sent.sourceIds?.toSet())
+    }
+
+    @Test
     fun aGoalSentWhileMaterialIsBeingAddedIsNotSentWhenTheLearnerComesBackAfterLeaving() {
         api.attachGate = CompletableDeferred()
         show()
