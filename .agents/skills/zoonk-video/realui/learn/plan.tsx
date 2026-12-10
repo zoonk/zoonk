@@ -457,6 +457,7 @@ function CareerPlan({
         goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
         links={LINKS}
         openAdjust={openAdjust}
+        outliningNext={false}
         plan={careerPlan(lang, tools)}
         refresh={() => {}}
         shareHref="/plan-link/plan"
@@ -495,6 +496,7 @@ function PlanLearnView({ lang, q, state }: ViewProps) {
         goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
         links={LINKS}
         openAdjust={state === "adjust"}
+        outliningNext={false}
         plan={learnPlan(lang)}
         refresh={() => {}}
         shareHref="/plan-link/plan"

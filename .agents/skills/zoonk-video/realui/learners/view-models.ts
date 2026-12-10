@@ -88,7 +88,7 @@ export function firstSet(learner: SampleLearner): GoalNextSet {
     following: learner.following,
     nextKey: stops[0]?.key ?? null,
     review: null,
-    set: { id: null, kind: "lessons", stops, title: learner.set },
+    set: { id: uuid(`${learner.goalId}-set-1`), kind: "lessons", stops, title: learner.set },
     status: "set",
   };
 }
@@ -205,7 +205,7 @@ export function todayView(learner: SampleLearner): GoalTodayView {
       detail: { title: first.title ?? "" },
       done: 0,
       kind: "somethingNew",
-      opens: { goalId: learner.goalId, kind: "stop", setId: null, stopKey: first.key },
+      opens: { goalId: learner.goalId, kind: "stop", setId: next.set.id, stopKey: first.key },
       status: "todo",
       total: 1,
     },
