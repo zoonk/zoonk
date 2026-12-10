@@ -47,6 +47,7 @@ function useAttachError() {
       case "unsupported":
         return t("We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.");
       case "signInRequired":
+      case "overBound":
         return t("Create an account to add your own material.");
       case "failed":
         return t("We couldn't add that. Try again in a moment.");
@@ -136,11 +137,15 @@ function UploadsLeft({ allowance }: { allowance: Allowance }) {
   );
 }
 
+type OverBound = Extract<AttachOutcome, { status: "overBound" }>;
+
 type AttachControlsProps = {
   attach: GoalAttachActions;
   autoFocus?: boolean;
   language: string;
   onAttached: (source: AttachedSource) => void;
+  /** A guest's file past their bounds, which a host that takes guests' files shows as its chip. */
+  onOverBound?: (refused: OverBound) => void;
 };
 
 /** A free learner's uploads, once three or fewer are left, and the limit once none are. */
@@ -149,7 +154,13 @@ export function useShownUploads() {
 }
 
 /** From three uploads left the controls draw them, and at none the limit takes their place. */
-export function AttachControls({ attach, autoFocus, language, onAttached }: AttachControlsProps) {
+export function AttachControls({
+  attach,
+  autoFocus,
+  language,
+  onAttached,
+  onOverBound,
+}: AttachControlsProps) {
   const t = useExtracted();
   const errorFor = useAttachError();
   const routes = useLearnRoutes();
@@ -171,6 +182,12 @@ export function AttachControls({ attach, autoFocus, language, onAttached }: Atta
       if (outcome.status === "attached") {
         setPasting(null);
         onAttached(outcome.source);
+        return;
+      }
+
+      if (outcome.status === "overBound" && onOverBound) {
+        setPasting(null);
+        onOverBound(outcome);
         return;
       }
 

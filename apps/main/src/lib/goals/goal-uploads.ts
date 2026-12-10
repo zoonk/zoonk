@@ -2,6 +2,10 @@
 
 import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import {
+  GUEST_MAX_UPLOAD_BYTES,
+  type GuestMaterialBound,
+} from "@zoonk/core/library/sources/guest-material-bounds";
+import {
   type SourceReadStatus,
   sourceReadStatusSchema,
 } from "@zoonk/core/library/sources/source-contract";
@@ -25,7 +29,28 @@ function toReadStatus(source: unknown): SourceReadStatus | null {
   );
 }
 
-async function toOutcome(response: Response): Promise<AttachOutcome> {
+const GUEST_BOUNDS = new Set<unknown>(["characters", "pages"] satisfies GuestMaterialBound[]);
+
+function isGuestBound(value: unknown): value is GuestMaterialBound {
+  return GUEST_BOUNDS.has(value);
+}
+
+/** A guest's file past their bounds is refused whole, with the bound it's past. */
+function readGuestBound(body: unknown): GuestMaterialBound | null {
+  const error = isJsonObject(body) ? body.error : null;
+  const details = isJsonObject(error) ? error.details : null;
+  const bound = isJsonObject(details) ? details.bound : null;
+  return isGuestBound(bound) ? bound : null;
+}
+
+/** `title` names what was sent, so a refusal can say it on the item's chip. */
+async function toOutcome({
+  response,
+  title,
+}: {
+  response: Response;
+  title: string;
+}): Promise<AttachOutcome> {
   const body: unknown = await response.json().catch(() => null);
   const source = isJsonObject(body) ? body.source : null;
   const id = getString(source, "id");
@@ -36,6 +61,12 @@ async function toOutcome(response: Response): Promise<AttachOutcome> {
       source: { id, readStatus, title: getString(source, "title") ?? "" },
       status: "attached",
     };
+  }
+
+  const bound = readGuestBound(body);
+
+  if (bound) {
+    return { bound, status: "overBound", title };
   }
 
   const refusal = getUsageRefusal(body);
@@ -65,9 +96,15 @@ async function toOutcome(response: Response): Promise<AttachOutcome> {
  */
 type AttachGoal = { goalId?: string; guest?: boolean };
 
-async function registerUpload(body: Record<string, string | undefined>): Promise<AttachOutcome> {
+async function registerUpload({
+  body,
+  title,
+}: {
+  body: Record<string, string | undefined>;
+  title: string;
+}): Promise<AttachOutcome> {
   const response = await postFromBrowser({ body, path: "/v1/uploads" });
-  return response ? toOutcome(response) : { status: "failed" };
+  return response ? toOutcome({ response, title }) : { status: "failed" };
 }
 
 export function attachGoalText({
@@ -75,7 +112,7 @@ export function attachGoalText({
   language,
   text,
 }: AttachGoal & { language: string; text: string }): Promise<AttachOutcome> {
-  return registerUpload({ goalId, kind: "text", language, text });
+  return registerUpload({ body: { goalId, kind: "text", language, text }, title: "" });
 }
 
 export function attachGoalLink({
@@ -83,7 +120,7 @@ export function attachGoalLink({
   language,
   url,
 }: AttachGoal & { language: string; url: string }): Promise<AttachOutcome> {
-  return registerUpload({ goalId, kind: "link", language, url });
+  return registerUpload({ body: { goalId, kind: "link", language, url }, title: url });
 }
 
 export async function attachGoalFile({
@@ -108,6 +145,11 @@ export async function attachGoalFile({
     return { status: "signInRequired" };
   }
 
+  // Blob refuses a guest's bigger file anyway; saying so first spares the upload and its count.
+  if (session.user.isAnonymous && file.size > GUEST_MAX_UPLOAD_BYTES) {
+    return { bound: "size", status: "overBound", title: file.name };
+  }
+
   const headers = await getWorkflowAuthHeaders();
   const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
 
@@ -124,11 +166,8 @@ export async function attachGoalFile({
   }
 
   return registerUpload({
-    fileName: file.name,
-    goalId,
-    kind: "file",
-    language,
-    pathname: blob.pathname,
+    body: { fileName: file.name, goalId, kind: "file", language, pathname: blob.pathname },
+    title: file.name,
   });
 }
 

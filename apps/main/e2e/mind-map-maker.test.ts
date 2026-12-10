@@ -95,4 +95,35 @@ test.describe("Mind map maker", () => {
     await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Reading" })).toHaveCount(0);
   });
+
+  test("a visitor's text past a guest's bounds stays as a chip that says so, and the map goes from their words", async ({
+    page,
+  }) => {
+    const words = `Coral reefs ${uniqueTag()}`;
+    const box = page.getByRole("textbox", { name: "A mind map of" });
+
+    await page.goto("/features/mind-maps");
+    await box.fill(words);
+    await page.getByRole("button", { name: "Add a file or a photo" }).click();
+    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("textbox", { name: "Your text" }).fill("Reefs grow slowly. ".repeat(700));
+    await page.getByRole("button", { name: "Add text" }).click();
+
+    await expect(page.getByRole("list", { name: "Your material" })).toContainText("Too much text");
+    await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
+    await expect(box).toHaveValue(words);
+
+    await page.getByRole("button", { name: "Make my map" }).click();
+
+    await expect(page).toHaveURL(MAP_PAGE);
+
+    const id = new URL(page.url()).pathname.split("/").at(-1) ?? "";
+
+    await expect(
+      prisma.learnerMindMap.findUniqueOrThrow({
+        select: { sourceIds: true, words: true },
+        where: { id },
+      }),
+    ).resolves.toEqual({ sourceIds: [], words });
+  });
 });

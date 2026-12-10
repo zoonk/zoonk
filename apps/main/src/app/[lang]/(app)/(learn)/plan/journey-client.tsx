@@ -101,12 +101,15 @@ export function JourneyBuildingClient({ goalId, goalStatus, goalTitle }: Planles
 
 type JourneyScreenProps = React.ComponentProps<typeof JourneyScreen>;
 
-/** The learner's places the Plan lists under "More" once each has something to show. */
-type JourneyPlaces = { completedLessons: boolean; hasMindMaps: boolean; savedLessons: boolean };
+/**
+ * The learner's places the Plan lists under "More" once each has something to show. Mind maps is
+ * always listed: every learner can make maps of their own, whatever the goal.
+ */
+type JourneyPlaces = { completedLessons: boolean; savedLessons: boolean };
 
 function getJourneyLinks(
   goalKind: JourneyScreenProps["goal"]["kind"],
-  { completedLessons, hasMindMaps, savedLessons }: JourneyPlaces,
+  { completedLessons, savedLessons }: JourneyPlaces,
 ): JourneyLinks {
   return {
     call: ({ blockId, sessionId }) => `/checkpoint/${blockId}?session=${sessionId}`,
@@ -118,7 +121,7 @@ function getJourneyLinks(
     exam: goalKind === "exam" ? "/exam" : null,
     focusTest: "/focus-test",
     levelTest: "/level-test",
-    mindMaps: hasMindMaps ? "/mind-maps" : null,
+    mindMaps: "/mind-maps",
     mocks: goalKind === "exam" ? "/mock/new" : null,
     placementTest: "/placement-test",
     savedLessons: savedLessons ? "/saved-lessons" : null,
@@ -190,7 +193,6 @@ export function JourneyClient({
   completedLessons,
   goalId,
   goalStatus,
-  hasMindMaps,
   language,
   preparation,
   readAt,
@@ -296,7 +298,7 @@ export function JourneyClient({
           },
         }}
         goalStatus={status}
-        links={getJourneyLinks(props.goal.kind, { completedLessons, hasMindMaps, savedLessons })}
+        links={getJourneyLinks(props.goal.kind, { completedLessons, savedLessons })}
         openAdjust={arrival === ADJUST_PLAN}
         openFocus={arrival === CHOOSE_FOCUS}
         refresh={refreshOnPlanChange}

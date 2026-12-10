@@ -2,7 +2,7 @@
 
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { GoalForm } from "@/components/public/goal-form";
-import { MapMaker } from "@/components/tools/map-maker";
+import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { getPathname, useRouter } from "@/i18n/navigation";
 import { OWN_MIND_MAP_ACTIONS } from "@/lib/mind-maps/own-mind-map-actions";
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";

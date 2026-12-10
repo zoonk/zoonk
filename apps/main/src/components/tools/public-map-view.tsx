@@ -1,6 +1,6 @@
 "use client";
 
-import { MapMaker } from "@/components/tools/map-maker";
+import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { postFromBrowser } from "@/lib/api/browser-api";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import {
