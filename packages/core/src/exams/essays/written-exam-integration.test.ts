@@ -142,7 +142,6 @@ function useModelFixtures(skillId: string) {
       onTopicQuote: null,
       zeroKind: null,
       zeroQuote: null,
-      zeroRuleIndex: null,
     },
   });
 }

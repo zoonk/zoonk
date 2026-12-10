@@ -66,7 +66,6 @@ const EVIDENCE = {
   onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
-  zeroRuleIndex: null,
 };
 
 const PART_MINIMUM = { max: 100, minimum: { unit: "points", value: 50 } } as const;
