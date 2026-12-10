@@ -17,16 +17,18 @@ export function daysLeft(date: string | null): number | null {
 export const story = {
   en: {
     career: {
-      goalText: "become a data analyst in 6 months. I work in sales today",
+      goalText: "become a data analyst. I work in sales today",
       title: "Become a data analyst",
       badge: "B",
+      // The plan's first lessons with their module: the first module's three are the first set,
+      // the next three the second.
       lessons: [
         ["What a data analyst does", "Thinking like an analyst"],
+        ["Turning a question into data", "Thinking like an analyst"],
+        ["From numbers to a decision", "Thinking like an analyst"],
         ["Reading a spreadsheet", "Spreadsheets"],
         ["Sorting and filtering data", "Spreadsheets"],
-        ["Your first SQL query", "SQL basics"],
-        ["Averages that lie", "Statistics for analysts"],
-        ["Charts that answer one question", "Data visualization with Tableau"],
+        ["Totals with SUM and COUNT", "Spreadsheets"],
       ],
       modules: [
         { name: "Thinking like an analyst" },
@@ -55,7 +57,7 @@ export const story = {
       title: "SAT in March",
       name: "SAT",
       badge: "S",
-      date: "2027-03-13",
+      date: "2027-03-06",
       preparation: 0.13,
       // Copied from core's getExamAreaColor on these areas; recompute when they change.
       areaColors: { "Reading and Writing": "general", Math: "languages" },
@@ -144,16 +146,16 @@ export const story = {
   },
   pt: {
     career: {
-      goalText: "virar analista de dados em 6 meses. Hoje eu trabalho com vendas",
+      goalText: "virar analista de dados. Hoje eu trabalho com vendas",
       title: "Virar analista de dados",
       badge: "V",
       lessons: [
         ["O que faz um analista de dados", "Pensar como analista"],
+        ["Transformar uma pergunta em dados", "Pensar como analista"],
+        ["Dos números a uma decisão", "Pensar como analista"],
         ["Lendo uma planilha", "Planilhas"],
         ["Ordenar e filtrar dados", "Planilhas"],
-        ["Sua primeira consulta SQL", "SQL básico"],
-        ["Médias que enganam", "Estatística para analistas"],
-        ["Gráficos que respondem uma pergunta", "Visualização de dados com Power BI"],
+        ["Somar e contar dados", "Planilhas"],
       ],
       modules: [
         { name: "Pensar como analista" },
