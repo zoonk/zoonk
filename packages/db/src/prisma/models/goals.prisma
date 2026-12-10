@@ -175,6 +175,7 @@ model Goal {
   tutorQuestions             LessonQuestion[]       @relation("TutorQuestionGoal")
   certificates               Certificate[]
   skillOutlineAsks           SkillOutlineAsk[]
+  testOuts                   TestOut[]
 
   @@index([userId, status])
   @@index([examBlueprintId])

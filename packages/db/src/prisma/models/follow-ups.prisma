@@ -7,6 +7,7 @@ enum FollowUpKind {
   prepareMockSupply          @map("prepare_mock_supply")
   preparePlacementItems      @map("prepare_placement_items")
   prepareLevelTestBank       @map("prepare_level_test_bank")
+  /// Unused: a test-out writes its questions in the run its start begins.
   prepareLevelTestOut        @map("prepare_level_test_out")
   replenishLevelTestChecks   @map("replenish_level_test_checks")
   rebuildGoalCurriculum      @map("rebuild_goal_curriculum")
