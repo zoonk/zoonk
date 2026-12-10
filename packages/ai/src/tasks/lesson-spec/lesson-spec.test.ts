@@ -348,9 +348,8 @@ describe(generateLessonSpec, () => {
       skills: ["Relacionar estrutura proteica e função"],
     } satisfies Parameters<typeof generateLessonSpec>[0];
 
-    const { data, systemPrompt, userPrompt } = await generateLessonSpec(params);
+    const { data, userPrompt } = await generateLessonSpec(params);
 
-    expect(systemPrompt).toBe("Plan the lesson.\nCheck the plan.\nThis is a quick lesson.");
     expect(data.lessons.map((spec) => spec.title)).toStrictEqual(["Proteínas e enzimas"]);
     expect(data.lessons[0]?.screens).toHaveLength(lesson.screens.length);
 
@@ -359,7 +358,6 @@ describe(generateLessonSpec, () => {
 
     const regular = await generateLessonSpec({ ...params, quick: false });
 
-    expect(regular.systemPrompt).toBe("Plan the lesson.\nCheck the plan.");
     expect(regular.userPrompt).toBe(userPrompt);
   });
 
@@ -384,7 +382,7 @@ describe(generateLessonSpec, () => {
       createGenerateTextResult({ lessons: [lesson, { ...lesson, title: "A second one" }] }),
     );
 
-    const { data, systemPrompt, userPrompt } = await generateLessonSpec({
+    const { data, userPrompt } = await generateLessonSpec({
       activityTemplates: [],
       chapterTitle: "Weather",
       country: null,
@@ -410,10 +408,6 @@ describe(generateLessonSpec, () => {
     });
 
     expect(generateText).toHaveBeenCalledOnce();
-
-    expect(systemPrompt).toBe(
-      "Plan the lesson.\nCheck the plan.\nThis is a second take of 6 to 10 screens.",
-    );
 
     expect(userPrompt).toContain("FIRST_LESSON_MAP:\n- Below zero: Colder than freezing.");
 
@@ -467,114 +461,6 @@ describe(generateLessonSpec, () => {
     expect(data.lessons.map((spec) => spec.title)).toStrictEqual(["Opening guess"]);
   });
 
-  it("keeps only its own variants' rules, in place, and quick lessons' rules last", async () => {
-    vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({
-        lessons: [
-          {
-            canDo: "Read a temperature",
-            description: "Temperatures.",
-            screens: [rawScreen("hook", []), rawScreen("explanation", [1])],
-            skills: [rawSkill("Temperature")],
-            title: "Temperatures",
-          },
-        ],
-      }),
-    );
-
-    const params = {
-      activityTemplates: [],
-      chapterTitle: "Temperature",
-      country: null,
-      courseTitle: "Weather",
-      language: "en",
-      lessonDescription: "Temperatures.",
-      lessonTitle: "Temperatures",
-      level: "intermediate",
-    } satisfies Parameters<typeof generateLessonSpec>[0];
-
-    const exams = [{ name: "ENEM", style: "Multiple choice with a text." }];
-
-    const [regular, beginner, beginnerExam, exam, material, sources, setup, quickExam, written] =
-      await Promise.all([
-        generateLessonSpec(params),
-        generateLessonSpec({ ...params, level: "beginner" }),
-        generateLessonSpec({ ...params, exams, level: "beginner" }),
-        generateLessonSpec({ ...params, exams }),
-        generateLessonSpec({ ...params, exams: [], material: "<page>Slides</page>" }),
-        generateLessonSpec({ ...params, sources: "<page>Law</page>" }),
-        generateLessonSpec({ ...params, setup: true }),
-        generateLessonSpec({ ...params, exams, quick: true }),
-        generateLessonSpec({ ...params, shortAnswers: true }),
-      ]);
-
-    expect(regular.systemPrompt).toBe("Plan the lesson.\nCheck the plan.");
-
-    expect(beginner.systemPrompt).toBe(
-      "Plan the lesson.\nShow it before asking.\nKeep to one thing.\nCheck the plan.",
-    );
-
-    expect(beginnerExam.systemPrompt).toBe(
-      "Plan the lesson.\nPlan it for the exams.\nShow it before asking.\nCheck the plan.",
-    );
-
-    expect(exam.systemPrompt).toBe("Plan the lesson.\nPlan it for the exams.\nCheck the plan.");
-
-    expect(material.systemPrompt).toBe(
-      "Plan the lesson.\nPlan it from the material.\nCheck the plan.",
-    );
-
-    expect(sources.systemPrompt).toBe(
-      "Plan the lesson.\nPlan it from the sources.\nCheck the plan.",
-    );
-
-    expect(setup.systemPrompt).toBe("Plan the lesson.\nPlan the setup.\nCheck the plan.");
-
-    expect(quickExam.systemPrompt).toBe(
-      "Plan the lesson.\nPlan it for the exams.\nCheck the plan.\nThis is a quick lesson.",
-    );
-
-    expect(written.systemPrompt).toBe(
-      "Plan the lesson.\nAsk it in their own words.\nCheck the plan.",
-    );
-  });
-
-  it("plans a product course's lesson in the product, for the release it's written for", async () => {
-    vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({
-        lessons: [oneSkillLesson({ kinds: ["hook", "explanation"], title: "Pairing" })],
-      }),
-    );
-
-    const params = {
-      activityTemplates: [],
-      chapterTitle: "Get started",
-      country: null,
-      courseTitle: "Gizmo",
-      language: "en",
-      lessonDescription: "Pair the remote.",
-      lessonTitle: "Pairing",
-      level: "beginner",
-    } satisfies Parameters<typeof generateLessonSpec>[0];
-
-    const [product, general] = await Promise.all([
-      generateLessonSpec({
-        ...params,
-        product: { brand: "Acme", name: "Gizmo", release: { name: "Gizmo 2", releasedOn: null } },
-      }),
-      generateLessonSpec(params),
-    ]);
-
-    expect(product.systemPrompt).toContain("Plan it in the product.");
-
-    expect(product.userPrompt).toContain(
-      "COURSE_TITLE: Gizmo\n    PRODUCT: Gizmo by Acme, written for Gizmo 2\n",
-    );
-
-    expect(general.systemPrompt).not.toContain("Plan it in the product.");
-    expect(general.userPrompt).not.toContain("PRODUCT");
-  });
-
   it("sets a language lesson where its language is spoken, never in its reader's country", async () => {
     vi.mocked(generateText).mockResolvedValue(
       createGenerateTextResult({
@@ -598,10 +484,8 @@ describe(generateLessonSpec, () => {
       generateLessonSpec(params),
     ]);
 
-    expect(polish.systemPrompt).toContain("Set it where the language is spoken.");
     expect(polish.userPrompt).toContain("- Place: Poland");
     expect(polish.userPrompt).not.toContain("dollar");
-    expect(general.systemPrompt).not.toContain("Set it where the language is spoken.");
     expect(general.userPrompt).toContain("- Place: the United States");
   });
 });

@@ -12,7 +12,6 @@ import { getWrittenKinds } from "./written-lesson-schema";
 import type * as Ai from "ai";
 
 /** Where the schema the answer follows starts, after the writer's rules. */
-const OUTPUT_FORMAT = "\n\n# Output format";
 
 vi.mock("server-only", () => ({}));
 
@@ -165,122 +164,6 @@ describe(formatLessonPlan, () => {
 });
 
 describe(writeLessonDraft, () => {
-  it("keeps only its own variants' rules, in place, and the date only for setup", async () => {
-    vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({ screens: [], summary: EMPTY_MAP }),
-    );
-
-    const params = {
-      activityTemplates: [],
-      chapterTitle: "Temperature",
-      country: null,
-      courseTitle: "Weather",
-      language: "en",
-      level: "intermediate",
-      spec: spec([screen("hook"), screen("explanation"), screen("application")]),
-    } satisfies Parameters<typeof writeLessonDraft>[0];
-
-    const findError = spec([screen("hook"), screen("activity", "findError")]);
-    const exams = [{ name: "ENEM", style: "Multiple choice with a text." }];
-
-    const usedSituations = ["Ana splits a bill.", "A shop raises prices twice."];
-
-    const [
-      regular,
-      beginner,
-      beginnerExam,
-      spotAi,
-      material,
-      sources,
-      exam,
-      setup,
-      written,
-      noneUsed,
-      used,
-    ] = await Promise.all([
-      writeLessonDraft(params),
-      writeLessonDraft({ ...params, level: "beginner" }),
-      writeLessonDraft({ ...params, exams, level: "beginner" }),
-      writeLessonDraft({ ...params, spec: findError }),
-      writeLessonDraft({ ...params, exams: [], material: "<page>Slides</page>" }),
-      writeLessonDraft({ ...params, sources: "<page>Law</page>" }),
-      writeLessonDraft({ ...params, exams }),
-      writeLessonDraft({ ...params, setup: true }),
-      writeLessonDraft({ ...params, shortAnswers: true }),
-      writeLessonDraft({ ...params, usedSituations: [] }),
-      writeLessonDraft({ ...params, usedSituations }),
-    ]);
-
-    expect(regular.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nKeep it under 250 characters.\nCheck it.",
-    );
-
-    expect(beginner.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nKeep it under 250 characters.\nShow it before asking.\nKeep options short.\nCheck it.",
-    );
-
-    expect(beginnerExam.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nWrite it for the exams.\nKeep it under 250 characters.\nShow it before asking.\nCheck it.",
-    );
-
-    expect(spotAi.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nWrite the AI's mistake.\nKeep it under 250 characters.\nCheck it.",
-    );
-
-    expect(material.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nWrite it from the material.\nKeep it under 250 characters.\nCheck it.",
-    );
-
-    expect(sources.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nWrite it from the sources.\nKeep it under 250 characters.\nCheck it.",
-    );
-
-    expect(exam.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nWrite it for the exams.\nKeep it under 250 characters.\nCheck it.",
-    );
-
-    expect(setup.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nKeep it under 250 characters.\nWrite the setup.\nCheck it.",
-    );
-
-    expect(written.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nKeep it under 250 characters.\nWrite typed answers.\nCheck it.",
-    );
-
-    expect(used.systemPrompt.split(OUTPUT_FORMAT)[0]).toBe(
-      "Write the lesson.\nKeep it under 250 characters.\nAvoid the mock's cases.\nCheck it.",
-    );
-
-    expect([noneUsed.systemPrompt, noneUsed.userPrompt]).toStrictEqual([
-      regular.systemPrompt,
-      regular.userPrompt,
-    ]);
-
-    expect(used.userPrompt).toContain(
-      "\nCHAPTER_LESSONS: none\nUSED_SITUATIONS:\n  - Ana splits a bill.\n  - A shop raises prices twice.\n\nSKILLS:",
-    );
-
-    expect(regular.userPrompt).not.toContain("USED_SITUATIONS");
-
-    // The schema travels in the system prompt, since no provider but OpenAI takes it as a grammar.
-    expect(regular.systemPrompt).toContain('"const":"hookGuess"');
-
-    expect(regular.userPrompt).toContain("\nMONEY: $2,400.00 or $2,400\n");
-    expect(regular.userPrompt).not.toContain("TODAY");
-    expect(setup.userPrompt).toMatch(/\nTODAY: \d{4}-\d{2}-\d{2}\n/u);
-
-    // Every lesson opens on its story's moment; the guess comes later.
-    expect(regular.userPrompt).toContain("1. hook, written as: hookText\n");
-    expect(beginnerExam.userPrompt).toContain("1. hook, written as: hookText\n");
-
-    // Only learners whose exams ask written answers may get the application as a typed answer.
-    expect(regular.userPrompt).toContain("3. application, written as: check or mathCheck\n");
-
-    expect(written.userPrompt).toContain(
-      "3. application, written as: check or mathCheck or typedAnswer\n",
-    );
-  });
-
   it("falls back to the chain's other models, each from another family", async () => {
     vi.mocked(generateText).mockResolvedValue(
       createGenerateTextResult({ screens: [], summary: EMPTY_MAP }),

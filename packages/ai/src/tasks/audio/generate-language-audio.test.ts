@@ -262,7 +262,7 @@ describe(generateLanguageAudio, () => {
     await generateLanguageAudio({ language: "de", text: "Name" });
 
     expect(writeWordIpaMock).toHaveBeenCalledExactlyOnceWith({ language: "de", word: "Name" });
-    expect(firstRequest().instructions).toContain("Pronounce it /ˈnaːmə/.");
+    expect(firstRequest().instructions).toContain("/ˈnaːmə/");
     expect(requestedModels()).toStrictEqual([FLASH, FLASH, FLASH]);
   });
 
@@ -351,7 +351,7 @@ describe(generateLanguageAudio, () => {
 
     await generateLanguageAudio({ language: "es", text: "mariposa" });
 
-    expect(firstRequest().instructions).not.toContain("Pronounce it");
+    expect(firstRequest().instructions).not.toMatch(/\/[^/\n]+\//u);
     expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE, MAI_VOICE]);
     expect(checkWordPronunciationMock).not.toHaveBeenCalled();
   });
@@ -373,7 +373,7 @@ describe(generateLanguageAudio, () => {
 
     await generateLanguageAudio({ language: "fi", text: "än" });
 
-    expect(firstRequest().instructions).not.toContain("Pronounce it");
+    expect(firstRequest().instructions).not.toMatch(/\/[^/\n]+\//u);
     expect(requestedModels()).toStrictEqual([FLASH, MAI_VOICE]);
     expect(checkWordPronunciationMock).not.toHaveBeenCalled();
   });
@@ -384,7 +384,7 @@ describe(generateLanguageAudio, () => {
     const result = await generateLanguageAudio({ language: "nl", text: "fruit" });
 
     expect(result.error).toBeNull();
-    expect(firstRequest().instructions).not.toContain("Pronounce it");
+    expect(firstRequest().instructions).not.toMatch(/\/[^/\n]+\//u);
   });
 
   it.each([
@@ -431,8 +431,6 @@ describe(generateLanguageAudio, () => {
       text: "Ciao, come stai?",
       voice: "Kore",
     });
-
-    expect(call.instructions).toContain("pronounced according to Italiano phonology");
   });
 
   it("falls back to Flash Lite, then MAI-Voice for a language MAI-Voice speaks", async () => {

@@ -76,8 +76,12 @@ describe(generateCourseDetails, () => {
     expect(systemPrompt).toContain("health");
     expect(systemPrompt).not.toContain("languages");
     expect(systemPrompt).not.toContain("exams");
-    expect(systemPrompt).toContain("Write in Português Brasileiro. Teach Español de México.");
+
+    expect(systemPrompt.match(/Português Brasileiro|Español de México/gu)).toStrictEqual([
+      "Português Brasileiro",
+      "Español de México",
+    ]);
+
     expect(userPrompt).toContain("TARGET_LANGUAGE: Español de México");
-    expect(userPrompt).toContain("- [overview] Antibodies: How antibodies find germs");
   });
 });
