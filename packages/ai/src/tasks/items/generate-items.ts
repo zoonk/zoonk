@@ -48,11 +48,12 @@ const defaultModel = "openai/gpt-6.1-terra";
 const mockModel = "openai/gpt-6.2-sol";
 
 /**
- * Opus 5.5, the old fallback, can't take today's item schemas: Anthropic refused 5 of 8 cases as
- * too large to compile (9 Dec 2026). Typed, numeric, essay and spoken items skip the key solve, so
- * their keys reach learners as written: Gemini 3.8 Flash wrote valid items but 24 of its 58 such
- * keys were flagged, against 6 of 29 for Gemini 4 Hydrogen (8.81 to Terra's 9.01, $86 against $11
- * per 1k). Hydrogen is the route off OpenAI.
+ * Typed, numeric, essay and spoken items skip the key solve, so their keys reach learners as
+ * written: Gemini 3.8 Flash wrote valid items but 24 of its 58 such keys were flagged, against 6 of
+ * 29 for Gemini 4 Hydrogen (8.81 to Terra's 9.01, $86 against $11 per 1k). Once each call held one
+ * kind of drawing, Anthropic compiled every schema: on 35 cases × 2 runs (10 Dec 2026) Hydrogen
+ * scored 8.51 with 30 of 175 items' keys flagged at $107/1k, Sonnet 5.5 8.31 with 40 of 175 at
+ * $52/1k and Haiku 5.5 8.02 with 48 of 179 at $3/1k. Hydrogen is the route off OpenAI.
  */
 const fallbackModels = ["google/gemini-4-hydrogen"] as const;
 
