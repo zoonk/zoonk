@@ -17,7 +17,7 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "../_components/page";
-import { PageTab, PageTabsColumn, PageTabsGroup, PageTabsScroll } from "../_components/page-tabs";
+import { PageTab, PageTabs, PageTabsColumn, PageTabsGroup } from "../_components/page-tabs";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import {
   type LessonSaves,
@@ -256,9 +256,9 @@ export function CompletedLessonsScreen({
 
       {filter ? (
         <PageTabsGroup className="min-[72rem]:mt-0">
-          <PageTabsScroll className="min-[72rem]:hidden" label={groupsTitle}>
+          <PageTabs className="min-[72rem]:hidden" label={groupsTitle}>
             <GroupTabs current={current} filter={filter} hrefs={hrefs} tones={tones} />
-          </PageTabsScroll>
+          </PageTabs>
           {list}
         </PageTabsGroup>
       ) : (
