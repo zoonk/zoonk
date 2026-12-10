@@ -50,7 +50,7 @@ export const NO_PICTURE: Picture = {
  * A new outline replaces the picture too. `after` is null when the outline owes a redraw, and a
  * revert puts the replaced picture back instead of drawing the old outline again.
  */
-export const pictureChangeSchema = z.object({
+const pictureChangeSchema = z.object({
   after: pictureSchema.nullable(),
   before: pictureSchema,
 });
