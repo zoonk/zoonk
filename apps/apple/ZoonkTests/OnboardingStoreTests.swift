@@ -234,6 +234,24 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertNil(start.materialIntent)
   }
 
+  /// A question sent with material, from the box or as new words on a draft ("Read it again"), is
+  /// asked about that material in its words; without material it opens its explanation.
+  func testAQuestionWithMaterialIsAskedAboutItWhateverSentIt() {
+    var draft = Self.draft(prompt: "Why does mitosis need checkpoints?", goalsLeft: 2)
+    draft.status = .understood
+    draft.understanding = .init(
+      value1: .PathGoalUnderstandingExplain(
+        .init(question: "Mitosis checkpoints", status: .explain)))
+    XCTAssertNil(draft.materialQuestion, "with no material, it opens an explanation")
+
+    draft.sources = [.init(id: Self.sourceID, readStatus: .readable, title: "Cell cycle notes")]
+    XCTAssertEqual(draft.materialQuestion, "Why does mitosis need checkpoints?")
+
+    draft.understanding = .init(
+      value1: .PathGoalUnderstandingStatus(.init(status: .unclear)))
+    XCTAssertNil(draft.materialQuestion, "only a question is asked about the material")
+  }
+
   /// A start refused for material that's gone names it by id, so the box marks just that.
   func testAStartRefusedForGoneMaterialNamesTheGoneSources() async throws {
     let server = DraftServer(Self.draft(prompt: "test on Friday", goalsLeft: 2))
