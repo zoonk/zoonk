@@ -8,7 +8,8 @@ import { finishStalledGoalRebuild } from "../goals/cancel-stalled-rebuild";
 /**
  * Every step attempt records its start and end, and none outlasts a function's longest run (under
  * 15 minutes), so a run quiet for twice that stopped without ending, as a crash or restart leaves it.
- * A run that waits records until when: a sleep, or a sleep beside a hook (`waitForAnswer`).
+ * A run that waits records until when: a sleep, a sleep beside a hook (`waitForAnswer`) or a step's
+ * scheduled retry.
  */
 const STALLED_AFTER_MS = 30 * 60 * 1000;
 
@@ -27,6 +28,9 @@ function getDevServerStart(): number | null {
 }
 
 type LastSign = { recordedAt: number; resumeAt: number };
+
+type World = Awaited<ReturnType<typeof getWorld>>;
+type RunEvent = Awaited<ReturnType<World["events"]["list"]>>["data"][number];
 
 type RunActivity = "alive" | "ended" | "unknown";
 
@@ -60,6 +64,19 @@ export function hasRunEnded(status: string): boolean {
   return !ACTIVE_STATUSES.has(status);
 }
 
+/** A sleep, or a step retry the step scheduled for later, says when the run moves next. */
+function readResumeAt(event: RunEvent): number {
+  if (event.eventType === "wait_created") {
+    return event.eventData.resumeAt.getTime();
+  }
+
+  if (event.eventType === "step_retrying") {
+    return event.eventData.retryAfter?.getTime() ?? 0;
+  }
+
+  return 0;
+}
+
 async function readLastSign(runId: string): Promise<LastSign | null> {
   const world = await getWorld();
 
@@ -75,8 +92,7 @@ async function readLastSign(runId: string): Promise<LastSign | null> {
     return null;
   }
 
-  const resumeAt = event.eventType === "wait_created" ? event.eventData.resumeAt.getTime() : 0;
-  return { recordedAt: event.createdAt.getTime(), resumeAt };
+  return { recordedAt: event.createdAt.getTime(), resumeAt: readResumeAt(event) };
 }
 
 async function isStalled(runId: string): Promise<boolean> {
