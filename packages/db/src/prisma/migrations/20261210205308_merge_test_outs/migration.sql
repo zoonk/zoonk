@@ -25,9 +25,8 @@ ALTER TABLE "test_outs" ADD CONSTRAINT "test_outs_user_id_fkey" FOREIGN KEY ("us
 ALTER TABLE "test_outs" ADD CONSTRAINT "test_outs_goal_id_fkey" FOREIGN KEY ("goal_id") REFERENCES "goals"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- A language level's test-out kept its sitting in the goal's details. An open one with questions
--- moves to its own row under the same id, so its saved answers (attempts whose focus_test_id is
--- that id) still count when the learner goes on; one still waiting for its questions or already
--- finished has nothing left to read and is dropped.
+-- is copied to its own row under the same id so its saved answers still count. The running release
+-- continues to read the original details and preparation follow-ups during deploy.
 INSERT INTO "test_outs" ("id", "user_id", "goal_id", "level", "questions")
 SELECT
   ("goal"."details"->'levelTest'->'testOut'->>'id')::uuid,
@@ -42,10 +41,3 @@ FROM "goals" AS "goal"
 WHERE jsonb_typeof("goal"."details"->'levelTest'->'testOut') = 'object'
   AND NOT ("goal"."details"->'levelTest'->'testOut' ? 'result')
   AND jsonb_array_length(COALESCE("goal"."details"->'levelTest'->'testOut'->'questions', '[]')) > 0;
-
-UPDATE "goals"
-SET "details" = "details" #- '{levelTest,testOut}'
-WHERE jsonb_typeof("details"->'levelTest'->'testOut') = 'object';
-
--- Writing a level's test-out questions is no longer owed work: the test's start runs it.
-DELETE FROM "follow_ups" WHERE "kind" = 'prepare_level_test_out';
