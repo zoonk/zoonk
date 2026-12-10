@@ -129,6 +129,27 @@ describe("a chapter's test-out", () => {
     await expect(send(second)).resolves.toStrictEqual({ status: "notFound" });
   });
 
+  it("returns the result when a learner reopens after saving the last answer", async () => {
+    const { answer, chapterId, goal } = await chapterGoal();
+    const { id, questions } = await openTestOut({ goalId: goal.id, scope: { chapterId } });
+
+    for (const question of questions) {
+      // oxlint-disable-next-line no-await-in-loop -- A sitting saves answers in order.
+      const given = await answer(question);
+
+      // oxlint-disable-next-line no-await-in-loop -- A sitting saves answers in order.
+      await answerTestOut({
+        goalId: goal.id,
+        input: { answer: given, durationMs: 4000, itemId: question.itemId },
+        testOutId: id,
+      });
+    }
+
+    await expect(getTestOut({ goalId: goal.id, testOutId: id })).resolves.toMatchObject({
+      testOut: { result: { correct: 16, passed: true, total: 16 } },
+    });
+  });
+
   it("skips each topic its answers confirm even when the test isn't passed, and counts the sitting once", async () => {
     const { answer, chapterId, goal, planItems, skills, user } = await chapterGoal();
     const [confirmed] = skills;
