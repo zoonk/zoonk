@@ -97,7 +97,7 @@
   "onboarding_language_test_skip_question": "caf9a3854a40eda2bb243df73064a4f7cb4fc9c883ded8bc22135ffecee19ee2",
   "onboarding_language_test_speaking": "92c8e90a4f78908d32c23dd286292b2f0269ba18df3d250d9cc413ec80366a1f",
   "onboarding_language_test_use_app_in": "4a015a54446312a995b62445b7ac4d001e2d9845036cdcd8a8b32da748118885",
-  "onboarding_language_test_writing": "f185ba432a9f6408a54d323650f82fd4d639295900b20b4ee94d0b7a513a72ab",
+  "onboarding_language_test_writing": "8353db3270d7bc333b163692705f7b9177c5ca2a28d00904a74fbfbac8c60096",
   "onboarding_level_advanced": "e4d3da25d0b790a34cac5f36f26b06ba81171cf2e3ce942b6cb0fe7fda9b3322",
   "onboarding_level_advanced_description": "d930d3f19ca567a6c9b385721c827bdd07c19ba3d21ec0a4ee773a522d19ec2c",
   "onboarding_level_basic": "a02d1533ae48c02d6eb1f0ff8c718191fe3c33d91206c7e65fa773c4001d7650",
@@ -282,6 +282,7 @@
   "onboarding_subjects_description": "4d7dee7ebe9da7dfc71b5c2c9556378e4a38fb778f4830fe459d2af8c7b61464",
   "onboarding_subjects_label": "648c31ee2e6e42f77a38d949ba7555bdd8ef40bf275d296cdded0b2fbaf79f98",
   "onboarding_subjects_title": "aa87d7116ac91ad8fe4be8afcdf13d1c55426653118bb54242aca8cebb9f39a6",
+  "onboarding_take_photo": "03b93fb0427f34762cc9117c6415de9d8163bbb0020ad9283c35baf549115edf",
   "onboarding_target_label": "a315606475a97e740383a983027a9a1c109e3ed9d733f20cd6f849be46638e96",
   "onboarding_test_question_progress": "801208243115122eccf483a6e82984afedfe6e18a05e5715e57e991a685c008b",
   "onboarding_try_another_goal": "ea602afd566b2d4091ab17524a56dd21374576fe24c3fe9a972ebf85a8d2b077",
@@ -458,6 +459,7 @@
     <string name="onboarding_material_description">계획과 레슨에 이 자료를 반영해요.</string>
     <string name="onboarding_material_sign_up">PDF나 필기 사진, 텍스트를 목표에 추가하려면 무료 계정을 만드세요.</string>
     <string name="onboarding_upload_file">파일 올리기</string>
+    <string name="onboarding_take_photo">사진 찍기</string>
     <string name="onboarding_paste_text">텍스트 붙여 넣기</string>
     <string name="onboarding_paste_link">링크 붙여 넣기</string>
     <string name="onboarding_paste_text_placeholder">강의 계획서, 필기한 내용이나 챕터 내용을 붙여 넣으세요</string>
@@ -528,7 +530,7 @@
     <string name="onboarding_language_test_reading">읽기</string>
     <string name="onboarding_language_test_listening">듣기</string>
     <string name="onboarding_language_test_speaking">말하기</string>
-    <string name="onboarding_language_test_writing">쓰기</string>
+    <string name="onboarding_language_test_writing">쓰고 있어요</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">계획을 만들고 있어요</string>
     <string name="onboarding_reveal_building_description">처음 배울 내용을 고르고 있어요. 새 과목을 고르는 데 1~2분 걸릴 수 있어요.</string>

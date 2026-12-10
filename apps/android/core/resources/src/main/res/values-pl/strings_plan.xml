@@ -5,7 +5,7 @@
   "plan_activity_listening": "2e6be01a342fc2f8ca3f4c9919cb057b8ef277335c9f82e6f4bdc00868938c77",
   "plan_activity_speaking": "7bac96be8431bec034708f4130abb1f02479029c238fb1dfdbef5f63544a078d",
   "plan_activity_vocabulary": "3b15b2afd1a8e58bcbcdfb1e37acb9203e1d4cd009712cfb5ca02f92b8381090",
-  "plan_activity_writing": "ad267f41c3c25035c393f2dcb6afe6a45fe9d48f972cff081f2ac38bb8d2b463",
+  "plan_activity_writing": "fdc901ca6ce27b97a71c2636e7bb6097212123912ba80f64341315fa90cd40b0",
   "plan_add_exam_date": "8c61c5422ab217e2ff14b11e8858b5cc1bdd60e31689b119cb5b773f3226aaf9",
   "plan_adjust_plan": "b6cf99ff76df4cecaf9a373aff50b9897dde8ba52a09bdd890be559cab1afe5e",
   "plan_all_prerequisites": "200b4477db502611c6cbf31b86a3be7b24daa84bdd1426cd471ee8bc654b8043",
@@ -480,7 +480,7 @@
     <string name="plan_choice_change">Zmień</string>
     <string name="plan_activity_vocabulary">Nowe słowa</string>
     <string name="plan_activity_listening">Słuchanie</string>
-    <string name="plan_activity_writing">Pisanie</string>
+    <string name="plan_activity_writing">Przygotowujemy</string>
     <string name="plan_activity_speaking">Mówienie</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">Ten cel jest wstrzymany</string>

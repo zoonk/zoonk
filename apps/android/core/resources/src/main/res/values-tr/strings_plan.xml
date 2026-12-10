@@ -5,7 +5,7 @@
   "plan_activity_listening": "93da09f4ea308fbba52862e99aa4dce70d12a5330e957b761636f7d1a59cb65d",
   "plan_activity_speaking": "11ccbb778fa7105f07efabb6d6c72ed3d32ecd65d8aff0838cef85a5ee2893d2",
   "plan_activity_vocabulary": "31069148c8534feea4f8a3e6da109acb421179700fdaa307287336b94852be52",
-  "plan_activity_writing": "14cae7246b859018f6e57509385a3de522ff86f017c193e5ed7bb8459fc4af80",
+  "plan_activity_writing": "bf37fd7d26f88dfff4eebb95f939bafc81530854ad9b67463e1b94212576f971",
   "plan_add_exam_date": "d30ffc42cfc47564ed93ce5e58558f9d6a170ae3d8b0c8bc388cef9b2db6c6b6",
   "plan_adjust_plan": "37e45f3801da5b22600d90d5aa1d907a2a54f9c4632eff05f8f8da4be71037a9",
   "plan_all_prerequisites": "d37d3f688238fbd949dc4aa764d978ca7ee7dca159cb568ed9e55ff8c280258f",
@@ -462,7 +462,7 @@
     <string name="plan_choice_change">Değiştir</string>
     <string name="plan_activity_vocabulary">Yeni kelimeler</string>
     <string name="plan_activity_listening">Dinleme</string>
-    <string name="plan_activity_writing">Yazma</string>
+    <string name="plan_activity_writing">Yazıyoruz</string>
     <string name="plan_activity_speaking">Konuşma</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">Bu hedef duraklatıldı</string>

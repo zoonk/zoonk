@@ -1,20 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "mindmaps_account_more": "402cddeba4abd22cb4342d677b93855f3489d0300848140d8b00afb6cbe580e5",
   "mindmaps_alt": "ba093c0d4df9b10160aafabdf63dcd0ee8b85a9c725c4b6833ae9b3134105d22",
   "mindmaps_alt_chapter": "8ca4bf16608552c6187d201f2b8b12caca8ac3c9289d8e3c47da81b73de2ad45",
   "mindmaps_alt_sentence": "355b46110ea7869c4740a78aeed8bfff37618b727c902d8bc2d117ad260c774e",
   "mindmaps_as_text": "8e03e2b9a4842b313266c1d5e9bbd048ce96fed0ceb07606ff21b8eb6af5dab3",
   "mindmaps_as_text_note": "14645a25c2f4545f2d7bd026513b9de16f5687ff3b2121e36f2f7e022dbad49e",
+  "mindmaps_being_drawn": "98ef8989b3c5f2112663e2d2335428c079328455e5fcd9fc6219f50382e551b5",
   "mindmaps_being_made": "7b14eb9b34f6678beef01e95226f851ce525f75c3d170d0b606222d715b1a8d2",
+  "mindmaps_cancel": "e9de556cc09f18b04ebcaf6aebfc7a9d279d4551da51bc06ef65686bc9ddf2bd",
   "mindmaps_chapter_count": "b7e5c090f0daf77e73238c8e613586ddb8c116dec996e1597a01fb10b4f1ecc4",
   "mindmaps_chapter_finished": "ff2aaace930121d28a3058616cc6a3375e74d73800641e21fcf60e651f8a0d9a",
   "mindmaps_chapter_map": "fc20e9996bd4cbbe83d7fa853965e421a9187aa83684507cce6e9ad35593a6a7",
   "mindmaps_chapter_number": "b30a89682edb2724b90cafe25bae92743cfce652762def7623bcd4c16e0a5fae",
   "mindmaps_chapters_with_no_map": "b0bdf3d4a90ad34db9f20c9ee37b9aa4932d24d89201e8fa8ed5203f3cc672d7",
+  "mindmaps_copy_link": "117c1784772f8221f49be10033149e473f34b1e8c6400ff02aec08a53aa71ba0",
   "mindmaps_create": "20ba98b33ef74264933bded81d27dec5d06ef8baff7ac018f3357ec1bc3df028",
+  "mindmaps_create_account": "718f731de2d6ef9d4cfee0c370604c5a99593407003c2a36710a57eb4bf27039",
   "mindmaps_create_all": "6a2288b11992c4b7960f7f9a07efc7344f5a9712a9a80f35e01db0015024ea78",
   "mindmaps_create_spoken": "985c93abb4f59c854375f603719967489fc5157a08a2f0c3731b3472591eb6c5",
+  "mindmaps_delete": "078117b369a95518068142f0e81431276b3410eb608f43a07e5b24901f856fd2",
+  "mindmaps_delete_body": "48158dd61f0e0fa367bf664719b049157c2d9458e17adc136e88a5065eba916f",
+  "mindmaps_delete_title": "36e3a904c68a16e8f9481b2bee6548ba27cc501a843fcfaa54d7f520b45bf9ee",
   "mindmaps_done": "a892df6008fabcb9e520b0202ee1a25c6f15513f51c8bb3ad13310a530e97da9",
   "mindmaps_download": "2defac6dc3fa752150a32d5dc750c0e270468a20edf0c6b1e61793b1655c14fc",
   "mindmaps_drawing": "7486db409106687e3545435502533f5cd45311fb38d488a0f895b203ad120e7f",
@@ -24,6 +32,8 @@
   "mindmaps_failed": "74b61dabb8809bb6e6a8b09c56f1a75d1e446de626c0b89e83d6910c4ae7598d",
   "mindmaps_finish_review": "619772c6f89b1991c66d9fcbf4ab1c02020e07bae47879c0e1a713852bd186cd",
   "mindmaps_fit": "a154a9336b9fa7471c48139003252174e0e541239f9188717dc06e73d5b78140",
+  "mindmaps_guest_bound": "f455c5098da6b7f0e118f2e8acd25d5c5cda75d080d344fd24252af475927d0a",
+  "mindmaps_guest_keep": "487c322ac4da38ba078a570d064b49a9814c7acd676e64146ffbe79abc963a13",
   "mindmaps_in_short": "2c343c5e18f455bb99374e5b181ed87930b26d8a57ba22c5b8dec3fcdfde06e6",
   "mindmaps_left_today": "373e7da920a4abebe7eeee2e1598ffb5fc4c32fde52fa6cb6df1dbaac9101080",
   "mindmaps_lesson_map": "908d48916c2c2ecd2d624df5afee7bc17f84dd063e1bc979aa0e6b75761581ac",
@@ -33,17 +43,30 @@
   "mindmaps_lessons_first_free": "54d17ed360aa0382a730e8d530ecb781aff29f86f99a0c6299162b5c8fa9aede",
   "mindmaps_lessons_first_plus": "546dff81f00881267eddf54e3d194274037f58ff002a0e30f5f4d86b69ebf290",
   "mindmaps_lessons_to_write": "0b6535a43662c8ac0b434b30c4aaa984e0273e24cbf93f32dcdd2ef88a09b8c3",
+  "mindmaps_link_copied": "516d1557c1e49099b483f8fa801c4013913f60580ae11c298961244a428beb5e",
+  "mindmaps_make": "3d7188b27cf703f60eef0c79948566f2a57b8ae90a0aa83312ce900bde242aad",
+  "mindmaps_maker_label": "b54c2a0394d50c8354f759b55b9ac6810b48a3e569cbf3cbde1f7c365858cc6e",
+  "mindmaps_maker_placeholder": "dcb31a29abae3de90347120c6cd410ee5481f1878d2edc2a4ab4e38f42a2a40a",
   "mindmaps_map_gone": "4576dd9bc815d44283e6fdac96fd2ee127180a3aadf390f8033fdd78734c860e",
+  "mindmaps_more": "f191905c53b031d7724300cfd88c008fadf7e066ce7730ff678c7c76fa81cb3f",
+  "mindmaps_near_matches": "6d1deed2e6fbb765d641679f35150a2e91e4e9d78f49206cf2a7d2f387d8666d",
+  "mindmaps_new_map": "12da159e27a97cfd98c174466254ad336db06a3839f038bbf887917e38dcd9fe",
   "mindmaps_next": "bb680caa046a120b834625e0775e96dc4afa88390a56b9ee36cbcab28e5133e9",
   "mindmaps_no_longer_available": "6faed4349021f89e642620bd4e6c4a40bc32bb4d9eb2ec9d261dcb18e1c76376",
+  "mindmaps_not_drawn": "68012b7e09981555431b84f0b088f2524f115b6f80edd5546b649e1add04d3dc",
   "mindmaps_open": "995197e0ec3eb3e73d4931368c617075b8671a20521d8ee33e513a89335badc5",
   "mindmaps_open_chapter": "dc0a4a94134918439c91e2290f8c63d66513576e90cd6df48ecb448304f41ce6",
   "mindmaps_open_lesson": "bf5e6ac8cd47436dbe82c6e132997380a37e73ab08d07ed9330e0e5e689a7de3",
+  "mindmaps_open_picture": "96b6c51c8f26b26d0ea14f0b10b378e78359812957dfae13e7a845b59834de73",
   "mindmaps_open_spoken": "c46bc03405a2e6e86e79adf01232a5fe3d73b14c99c1179b18634ae4eb96607d",
   "mindmaps_options": "59f0b683281313b72508d63f5a1971235a45cea80236e25f67502c5802d39a1a",
   "mindmaps_other_chapters": "cc31973c2b9e98a5d282a554a53ff9d186199e0a910d763a173c848c94861e27",
+  "mindmaps_own_failed": "bab527b3b90ad8f1fa6fd69d8ecb99932748b20d10429ff6662cd10b92178dbc",
+  "mindmaps_own_failed_short": "dbe278624ca4b388955c8ee417e414ebb464e01fa1caf0ba634e437bba2e6aee",
   "mindmaps_previous": "6979306a6b17f2a1cfb97bdbef7aafbfd66350937ac9dee6f07dc2df8072133e",
+  "mindmaps_private": "3fc08a1cb581b2daa2d5960e81554290fbaa1d812c5af3fabe1492d75f5879b1",
   "mindmaps_ready": "3d49143d16faf148a026720d9cf965dd89f87c8d65c4e6a90baad261de8ae016",
+  "mindmaps_refused": "53e8a35726b74ab777c7f5465068d03b8deefba8cde0e441d87895d5e0876401",
   "mindmaps_remove": "45bca246921307f897508d08a05dcbec95c6b6f0a5122c8660391202d36b79ce",
   "mindmaps_remove_map_failed": "424ba4ed55fdde03ae08311b2437b6423d79dc9fbbda7b88c24172a6e556aa39",
   "mindmaps_remove_spoken": "6b446f62e1fa343270979d28d299b1c98baf769192aa72a5d175a2acf456e4bf",
@@ -59,24 +82,34 @@
   "mindmaps_saved_empty": "64e2339dafe0d6f73def50df8ec725e968f03af683cb1681fa736cb3b48f14be",
   "mindmaps_saved_named": "f612f6cc563e571298591c36a5e33fe49154545ef02878944e7f28c1913409bd",
   "mindmaps_saved_state": "7e4fd5363d978db650673fbd6e960f239c403177539cfe6d9501d7a1d2e70e98",
+  "mindmaps_share": "3dd628b0b5e4090c3a1f6c89a84e14abea895cfe3e36efca6fe886b0e5d35d8a",
+  "mindmaps_share_private": "745cf868155455a51cb0005c9a1a4539925874f274e7c3ce97befafce7fc285a",
+  "mindmaps_share_title": "cf63633695dd97df69da42fd6f3877917b4d1cd340627bfa8ae15a1b3bfdbe0d",
   "mindmaps_show_all": "8a6d82e2ee217a7e15c87df6adabeb7a32a7906236be1d64489586cf1c0cda8a",
   "mindmaps_shown_as": "f0a6bd2dfb7ac7c9eee1afc3fdac74ca54455e7d914fa3f43ae914890b24dd52",
   "mindmaps_shown_as_text": "8aea33a94b4a075b7f15a31408dc8ad6a2a81739789db6d33a74fc9a29bc34d3",
   "mindmaps_shown_map": "2bbe1b015d0143f30b567351bdbd4109d7e605f6863aacbd2ac307bf79b0df20",
   "mindmaps_shown_text": "7ecdd6a7f98d407ca2a021db806c55988c21811ed2516684a415dbdc4f633c0c",
+  "mindmaps_stage_drawing": "45059d68fc0849479989780d82be1fc53987561f8eaa41c12bdb0cf675704d77",
+  "mindmaps_stage_reading": "e92ebb228ba56bc899e0f2a37cbea15cbbc81587b981fb2cc04bf049eff26a30",
+  "mindmaps_stage_writing": "dfbc9019570b21f7a832682b3d5f102382a02ee8edb9d04a2fdb401c4c744d0e",
   "mindmaps_start_from_first": "5cc3fc937702b0f0c815b9dd3bd6cfb98004fb700be99d8047d1003454104f58",
+  "mindmaps_stop_sharing": "6f9e03b3244554ad9bf048668568d923658076648b9d3ea052e9c406aaaecf0f",
   "mindmaps_study": "25d746fb84bf527bf8ee23e54b759a9a701f4dff18e6bf3a82b20b1cb9423859",
   "mindmaps_tab_chapters": "0e531a5ff652d8f7688b865465ac6b3adbd4a2ffa966389548415b21cbccea81",
   "mindmaps_tab_lessons": "c3943e59796bc257c14be8f36e91e5e99751bc1cff262de3338e7cf11f00695f",
   "mindmaps_tab_saved": "64a8980a774c685b0809f8d382fecd6fb2b273153cb9b86bb58812dbda3149cc",
   "mindmaps_tab_spoken": "ba57885d1e0ab689325c567a29e4942d8b896a40353f9680ee0395f28aedec1e",
+  "mindmaps_tab_yours": "1569f665aed47401f9c8bd67c1b024e1d001191a15d32da5b73c2ad44751eee3",
   "mindmaps_try_again": "c9860b46aa6bad96663112e3d126fe466d87ed20fa4bd29c02f9f0c3a1925225",
   "mindmaps_try_again_spoken": "4479e4d331cd1ecfb6ae06606b26a956cc0159be2bfd129d699e78d728d63b5d",
   "mindmaps_unreachable": "3675399d2fc64118c1ba06170133a0eb1cf653d277c34379b6d113eb36f0355f",
   "mindmaps_unsave": "9e5a42114b0aa9f1ad0b0e84f7c1d892949c5bf8c324bb756f59af892da052a0",
   "mindmaps_viewer_hint": "0ae110878ad27657f0e698c4e32d471c334cad4feda6c9fdac2b7f6b70b192da",
+  "mindmaps_write_failed": "6b2c5678b57819268f03081eacb6f467adf0030d7f3da4c3a99356017b076a9d",
   "mindmaps_writing_lessons": "cef298137ad6f46eca2044448dd0cd8a953cb1abd637cbc4761388667cc77dbb",
   "mindmaps_writing_lessons_wait": "a088a36f37ca76144bb8cf30005b0c01e19ff1f98f6b387fdb419210414eba0a",
+  "mindmaps_your_map": "4e90ee8f875742e017447d617d3b5320508319093220c7ff4a27f1d53f3accda",
   "mindmaps_zoom": "febe410bec51b7dcc50dac595232baa37e41fa494e583aab7c3aa88e684915aa",
   "mindmaps_zoom_hint": "be47394dfb6fb29ac1dce2a169c311259311d6cd67653d7f675f92ef7f79f881",
   "mindmaps_zoom_in": "eba8254a3614a6b8abb3d378eefe00e42e3fd1090d0be8cd85385526e5e0e21f",
@@ -233,4 +266,41 @@
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Texto</string>
     <string name="mindmaps_zoom_hint">Toca el mapa para ampliarlo</string>
+    <!-- A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
+    <string name="mindmaps_tab_yours">Tuyos</string>
+    <string name="mindmaps_new_map">Nuevo mapa</string>
+    <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
+    <string name="mindmaps_maker_label">Un mapa mental de</string>
+    <string name="mindmaps_maker_placeholder">fotosíntesis</string>
+    <string name="mindmaps_make">Crear mi mapa</string>
+    <string name="mindmaps_your_map">Tu mapa</string>
+    <string name="mindmaps_being_drawn">Dibujándose</string>
+    <string name="mindmaps_own_failed_short">No se completó</string>
+    <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
+    <string name="mindmaps_private">Privado</string>
+    <string name="mindmaps_guest_bound">Sin una cuenta, puedes crear un mapa a partir de una foto o una página.</string>
+    <string name="mindmaps_write_failed">No se pudo completar. Inténtalo de nuevo.</string>
+    <string name="mindmaps_link_copied">Enlace copiado</string>
+    <string name="mindmaps_share">Compartir</string>
+    <string name="mindmaps_share_title">Compartir este mapa</string>
+    <string name="mindmaps_share_private">Cualquiera que tenga el enlace puede ver este mapa. Tu archivo sigue siendo privado.</string>
+    <string name="mindmaps_copy_link">Copiar enlace</string>
+    <string name="mindmaps_stop_sharing">Dejar de compartir</string>
+    <string name="mindmaps_delete">Eliminar</string>
+    <string name="mindmaps_delete_title">¿Eliminar este mapa?</string>
+    <string name="mindmaps_delete_body">Desaparecerá de tus mapas para siempre. Los archivos que adjuntaste seguirán siendo tuyos.</string>
+    <string name="mindmaps_cancel">Cancelar</string>
+    <string name="mindmaps_more">Más opciones</string>
+    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
+    <string name="mindmaps_stage_reading">Leyendo</string>
+    <string name="mindmaps_stage_writing">Preparando</string>
+    <string name="mindmaps_stage_drawing">Dibujando</string>
+    <string name="mindmaps_open_picture">Abrir la imagen</string>
+    <string name="mindmaps_guest_keep">Crea una cuenta gratis para conservar este mapa.</string>
+    <string name="mindmaps_create_account">Crear una cuenta gratis</string>
+    <string name="mindmaps_not_drawn">Aún no creamos este mapa</string>
+    <string name="mindmaps_near_matches">Mapas similares</string>
+    <string name="mindmaps_account_more">Con una cuenta puedes crear más mapas.</string>
+    <string name="mindmaps_refused">No podemos crear un mapa sobre ese tema. Prueba con otro.</string>
+    <string name="mindmaps_own_failed">No se completó este mapa. Inténtalo de nuevo.</string>
 </resources>

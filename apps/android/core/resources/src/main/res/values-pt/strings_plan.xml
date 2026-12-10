@@ -5,7 +5,7 @@
   "plan_activity_listening": "c01891d70759e7708469cd24cff38eca747237f1312efde1972f30415c9ff732",
   "plan_activity_speaking": "eb37c324f3f479d98dae60655f965699c0ff90cbd897f1371b2b1e7f3aac346a",
   "plan_activity_vocabulary": "0a011e817bce86287f52100fd05285391980aa9db5c2a5836db69d383e90f442",
-  "plan_activity_writing": "36532204a4676e38399c62503f0142c028948eeb99af1eaef5b1aadffff1be4d",
+  "plan_activity_writing": "5e086fa3de748c50c6ddd6d1118bccafc6bac254f1b1323310b3b9b998ee5d12",
   "plan_add_exam_date": "beea4e9df1ba1e39b7505770956638dd829d92a88ea521815e36985dc7dad2c4",
   "plan_adjust_plan": "dac44c472fb5b88c940b8a8d6840e7b2b71b21e6224b503e4d36923f5b5fdf9f",
   "plan_all_prerequisites": "e3738486ed14517424a0ca846b808f10ea44c514c9d37ebe550b3df521484560",
@@ -471,7 +471,7 @@
     <string name="plan_choice_change">Alterar</string>
     <string name="plan_activity_vocabulary">Palavras novas</string>
     <string name="plan_activity_listening">Escuta</string>
-    <string name="plan_activity_writing">Escrita</string>
+    <string name="plan_activity_writing">Escrevendo</string>
     <string name="plan_activity_speaking">Conversação</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">Este objetivo está pausado</string>

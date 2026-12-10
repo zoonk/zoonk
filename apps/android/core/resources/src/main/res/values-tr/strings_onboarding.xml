@@ -97,7 +97,7 @@
   "onboarding_language_test_skip_question": "e850fb148f77a4e2918467e143797953267b2564bd6bb90f4a22dde72e213cbe",
   "onboarding_language_test_speaking": "891642754b1866e66b4a231a52ef35ed6edb69212699138ef7ede761f31230b9",
   "onboarding_language_test_use_app_in": "e70978b73eb87322bf876e7a8745c97944bd5e42df2d4e1011170a67fbea2857",
-  "onboarding_language_test_writing": "7e6b19e3a6f87d8486b6027e88ad23662e72e186d7ee98c91a9229b04e3e2619",
+  "onboarding_language_test_writing": "687a2e965a18d996ecc0b0a2b08bf5aa2aad559419e601a17e367ce96d8020e6",
   "onboarding_level_advanced": "bb1d27bb26897ac52cca079eabb635ee181b6c62abc1986ba812e845ea7e6f0f",
   "onboarding_level_advanced_description": "9681bdabc2bc67c2395fcb62407c4eccc8997348c99c58fd5e3115a72085a182",
   "onboarding_level_basic": "c7bd14c408278debc93ad832bc07c046139f12985a318da6be7e46fa6aefa036",
@@ -282,6 +282,7 @@
   "onboarding_subjects_description": "ecad18a628e205f6d443856191fee37b093d74f14ebe95e17b202d8eba0655a4",
   "onboarding_subjects_label": "6ff3c49a7bdeeb52938e6ef38fe36e154e43cc276a402726e22c58008fa94dce",
   "onboarding_subjects_title": "13a50317aaea844be3d58ce1cf4025b07632f1f662774189218ac14cee62727e",
+  "onboarding_take_photo": "ca2e9b173b94e16e438469b6b35c4466a85a3b14940aa796308400395ff8b68e",
   "onboarding_target_label": "af6eee1ad4d31df0dde87601bd20bdf084bcff1453b4197950941f8a0fe38364",
   "onboarding_test_question_progress": "998615036612e27be138670e7500f1911e16125b6c29fb6f37a35e5a2825d1ac",
   "onboarding_try_another_goal": "dd62984eb51eba5953599d3b473d10dfdddbe982719ec376db0ceabfdff1cb06",
@@ -459,6 +460,7 @@
     <string name="onboarding_material_description">Bu materyali planında ve derslerinde kullanacağız.</string>
     <string name="onboarding_material_sign_up">Hedefine bir PDF, notlarının fotoğrafını veya istediğin bir metni eklemek için ücretsiz hesap oluştur.</string>
     <string name="onboarding_upload_file">Dosya yükle</string>
+    <string name="onboarding_take_photo">Fotoğraf çek</string>
     <string name="onboarding_paste_text">Metin yapıştır</string>
     <string name="onboarding_paste_link">Bağlantı yapıştır</string>
     <string name="onboarding_paste_text_placeholder">Müfredatı, notlarını veya bir üniteyi yapıştır</string>
@@ -529,7 +531,7 @@
     <string name="onboarding_language_test_reading">Okuma</string>
     <string name="onboarding_language_test_listening">Dinleme</string>
     <string name="onboarding_language_test_speaking">Konuşma</string>
-    <string name="onboarding_language_test_writing">Yazma</string>
+    <string name="onboarding_language_test_writing">Yazıyoruz</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Planını hazırlıyoruz</string>
     <string name="onboarding_reveal_building_description">Önce ne öğreneceğini seçiyoruz. Yeni bir konu seçmek bir iki dakika sürebilir.</string>

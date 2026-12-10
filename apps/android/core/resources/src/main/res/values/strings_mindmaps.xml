@@ -140,7 +140,7 @@
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Text</string>
     <string name="mindmaps_zoom_hint">Tap the map to zoom in</string>
-    <!-- The tab of the maps the learner made from their own words or files, beside the chapters' maps. -->
+    <!-- A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
     <string name="mindmaps_tab_yours">Yours</string>
     <string name="mindmaps_new_map">New map</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
@@ -165,7 +165,7 @@
     <string name="mindmaps_delete_body">It leaves your maps for good. Files you attached stay yours.</string>
     <string name="mindmaps_cancel">Cancel</string>
     <string name="mindmaps_more">More options</string>
-    <!-- The three parts of the wait for a new map: reading what was asked, writing the map's words, drawing its picture. -->
+    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
     <string name="mindmaps_stage_reading">Reading</string>
     <string name="mindmaps_stage_writing">Writing</string>
     <string name="mindmaps_stage_drawing">Drawing</string>

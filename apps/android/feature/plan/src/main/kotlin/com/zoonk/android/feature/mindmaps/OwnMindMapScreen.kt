@@ -256,7 +256,8 @@ internal fun OwnMindMapPage(
     val made = map.status == OwnMindMap.Status.READY || map.onItsWay
     TaskScaffold(
         onClose = actions.close,
-        title = { LessonTitle(title) },
+        // A request that made no map shows the learner's words in the page, not over it.
+        title = { if (made) LessonTitle(title) },
         actions = { if (made && !map.onItsWay) MapMenu(map, actions, onDelete = { deleting = true }) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
@@ -324,7 +325,7 @@ private fun MapAndWords(
         if (state.isGuest) GuestKeep(actions.navigate)
     }
     if (ready && map.image == null) MindMapLine(stringResource(R.string.mindmaps_as_text_note))
-    outline?.let { MindMapOutlineText(it, titled = true) }
+    outline?.let { MindMapOutlineText(it) }
 }
 
 /** Where the map stands: reading the request, writing its words, drawing its picture. */
@@ -420,9 +421,9 @@ private fun PictureSlot(
 /** A guest's map lives only in this app until they make an account, which keeps it. */
 @Composable
 private fun GuestKeep(navigate: (AppRoute) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         MindMapLine(stringResource(R.string.mindmaps_guest_keep))
-        TextButton(onClick = { navigate(AppRoute.Login) }) { Text(stringResource(R.string.mindmaps_create_account)) }
+        OutlinedButton(onClick = { navigate(AppRoute.Login) }) { Text(stringResource(R.string.mindmaps_create_account)) }
     }
 }
 
@@ -474,6 +475,7 @@ private fun YourWords(words: String) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(ZoonkRadius.lg))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(ZoonkRadius.lg))
             .padding(16.dp),
         style = MaterialTheme.typography.bodyLarge,
     )

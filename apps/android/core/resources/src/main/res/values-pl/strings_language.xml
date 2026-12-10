@@ -34,7 +34,7 @@
   "language_skill_reading": "41a1d5b295edd476481183c4f868c99cf070bedaa5964861c7c9b259956fc2de",
   "language_skill_speaking": "eaa67ab659ed7f2d709259d7b5e2909b1aaaedfb24361ff7e7b147925c076ab4",
   "language_skill_words": "f7dac8c5154cbede4e173999e36c330eb0d4321b9d6fc5f0e5cc60708a6c3c63",
-  "language_skill_writing": "182e0a4560943bcf30eafc87d3fc6a47ddcb2b16c8f00a2a040f4614a04bc4a2",
+  "language_skill_writing": "bfc01a20af3cbda5c4f70d451e1fba5f96d800ce59624d135cf06bed22442949",
   "language_unit_about": "7bde4aa967be8efcd76a08eacb60b516a97cd38d5e618f6c81c7d1329f03f73e",
   "language_unit_continue": "7f0a72f448f1b19419fef4a3e61f5113dc3ed621d9b196d86853069eb1ad21f9",
   "language_unit_grammar_tips": "2d5024849c578b5ccd25ee9f80d8d6bcd06ab46f6eff3614526832db1f65f67d",
@@ -74,7 +74,7 @@
     <string name="language_skill_listening">Słuchanie</string>
     <string name="language_skill_speaking">Mówienie</string>
     <string name="language_skill_words">Słownictwo</string>
-    <string name="language_skill_writing">Pisanie</string>
+    <string name="language_skill_writing">Przygotowujemy</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Szacowane poziomy</string>
     <!-- The level the learner aims for: "Goal B2". -->

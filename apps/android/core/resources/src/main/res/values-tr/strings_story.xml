@@ -12,7 +12,7 @@
   "story_kind_mock": "ae8df6ce0f370f66caaa81d937581a01c6df929c03ba0affe3f885dbec2f881c",
   "story_kind_practice": "5758aaf962849c9de079c1b9671c2df370d595315c58d3ea4c28b81e27793e64",
   "story_kind_review": "b02eff51395bf347bd6dc8f65551472f2a6207d1a80e652c2be7f952954f65d7",
-  "story_kind_writing": "aa76c8e60669534c4f4f8a4f051a4ed2fb06f0578217b0b17120ca2fb591b54c",
+  "story_kind_writing": "b187636a48dacbba68369129870a5294fbbad4c7c32793d0cc2cd0cc3f374bfa",
   "story_lessons_done": "80310057953b6a09977d31b8f031f694645e4205b3d908998aa2aa91236b6047",
   "story_level_brain_power": "9d784329be56c846e47dc1126a2b75d52243cdb2c25fb2a477317648d18f9527",
   "story_mission_done": "4081759079d380e2310ec55426da7b70c897be911df7765e4af219b51fcc7628",
@@ -74,7 +74,7 @@
     <string name="story_kind_mistakes">Yanlışlar</string>
     <string name="story_kind_mock">Deneme sınavı</string>
     <string name="story_kind_challenge">Meydan okuma</string>
-    <string name="story_kind_writing">Yazma</string>
+    <string name="story_kind_writing">Yazıyoruz</string>
     <string name="story_kind_call">Sohbet</string>
     <string name="story_kind_mind_maps">Zihin haritaları</string>
     <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->

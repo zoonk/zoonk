@@ -34,7 +34,7 @@
   "language_skill_reading": "a33aa6e35b9aeeb88117a791765812a5c300d26231d4c883420b59a7e22a1391",
   "language_skill_speaking": "770568b99410c9e09a684f7abd4f71b6c37f5590c94f8e3934fc7789ba04356b",
   "language_skill_words": "eb6bcdfaa2557c6fbc402de70d78195acc7927261721911641f8e266017d4f32",
-  "language_skill_writing": "5314473fa0ee39209b326d00d3a2e48d829c95c7318fa34c837c1a6ff779dda3",
+  "language_skill_writing": "406dfc680ebf0a281533d5652e311abab9d5507d495b95b3c5bb55d578793584",
   "language_unit_about": "d3aa12703c5899b06fd4cb3769529b9f1ea4d6092a2a47193ca808284129fd10",
   "language_unit_continue": "d3b022ecf730f9414eb1cba0a14bb6ebf3693d25a227524d182690e21d5fa367",
   "language_unit_grammar_tips": "9a6d80f19eaef534116f07de565a390590f7f41b83877f5214e87188f84cda27",
@@ -74,7 +74,7 @@
     <string name="language_skill_listening">リスニング</string>
     <string name="language_skill_speaking">スピーキング</string>
     <string name="language_skill_words">語彙</string>
-    <string name="language_skill_writing">ライティング</string>
+    <string name="language_skill_writing">作成しています</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">練習用の推定レベル</string>
     <!-- The level the learner aims for: "Goal B2". -->

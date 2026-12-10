@@ -34,7 +34,7 @@
   "language_skill_reading": "b85e8644ab1a01340c077877ff60b08f3cebca5eabe5eddcf7e3a93aa3bac99e",
   "language_skill_speaking": "3d315cc6ec094c42000a0613911e7144f04c2866dacdd46e20233adda0192d65",
   "language_skill_words": "76846f221f535afd03a31674a13f9a6f10a4be28adbe05c39a7157cd15e3024c",
-  "language_skill_writing": "361f95af933795021be5826548fcc023ece8495c818d766a973d0270119af14c",
+  "language_skill_writing": "52c1fe6ac6c4b5c33dd565bba98be4a7bf8ff78e1dc85d2cec029a73aa21bef6",
   "language_unit_about": "3e925ccc1a4be8c42352272b42d4f5e1a810f29b68f81164ec4d3aba4d17bb33",
   "language_unit_continue": "74bde2162165d2a04bf413521d16c1221e5842388313f8e0900df657386f2fc3",
   "language_unit_grammar_tips": "c3477d28abaf235c8e2e58e76f084a470db995d28f9dffe8f4a8a3c4255d3456",
@@ -74,7 +74,7 @@
     <string name="language_skill_listening">Écoute</string>
     <string name="language_skill_speaking">Expression orale</string>
     <string name="language_skill_words">Vocabulaire</string>
-    <string name="language_skill_writing">Expression écrite</string>
+    <string name="language_skill_writing">Prépare</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Niveaux estimés pour l’entraînement</string>
     <!-- The level the learner aims for: "Goal B2". -->

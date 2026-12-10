@@ -97,7 +97,7 @@
   "onboarding_language_test_skip_question": "09f3cd807662109852f53d31b7b354e3cb68a57b055e35e03d262c2c0c85b923",
   "onboarding_language_test_speaking": "00907f2b68c5fa08834f29dd191f65a64144ef228b20924683b88c46c747789f",
   "onboarding_language_test_use_app_in": "bb0ea541a5d8fe4c5b0f44e866f43a169417bbe30b47f61f1be9dbc20c1f1379",
-  "onboarding_language_test_writing": "d68212f3a4f4a4c2e2650f728b6a44d6db6e17ac5fe39d355205f733f8bba002",
+  "onboarding_language_test_writing": "2ca8d65430675177131d8ea320fc0f626ede8bcc9ab01a2765af079483a24cdf",
   "onboarding_level_advanced": "19d1f86d8f3b7adb70c1bd712227cb8ff78938fb0f1c6cafefa0ae499efd46a1",
   "onboarding_level_advanced_description": "1d670a0437b696ae5b06c753a0d955caafc5d1653869a5f229b098423c60bfba",
   "onboarding_level_basic": "67a64cf349d8e2337c48e9ff4bdc4857be16be67a1f6a9ee7a21195cb5600fc8",
@@ -282,6 +282,7 @@
   "onboarding_subjects_description": "9c24a0b25175b64154469c7707c2f44e7600f1dcc6ce880e5c373f774380690b",
   "onboarding_subjects_label": "53d6b52bec3c2a9b15ccc8df9c57fa02a998bb647bcecf40dc19e3ec6e4793f4",
   "onboarding_subjects_title": "386c8efad9d330e2124d3117beebde4ed01f8d9d76eaa740dadc7631bb577a5c",
+  "onboarding_take_photo": "ab9cc9f6f7794b9054d4f6943f3eb993eb0901a96988b5e118145db3a8a681cd",
   "onboarding_target_label": "48ca6936ffac4ad3042e9cb3806b34dba8b050f9e0020dfd052947ebcd1ccba5",
   "onboarding_test_question_progress": "8c5838e09a8cd4e21c111ca0027b4e8df999725762f856b87cefb7f103e031ea",
   "onboarding_try_another_goal": "1bf7b402477dc78ad993ecfb843724139e2f471568c595ea66b5344d52c610ec",
@@ -460,6 +461,7 @@
     <string name="onboarding_material_description">Lo useremo per il tuo piano e le tue lezioni.</string>
     <string name="onboarding_material_sign_up">Crea un account gratuito per aggiungere al tuo obiettivo un PDF, una foto dei tuoi appunti o qualsiasi testo.</string>
     <string name="onboarding_upload_file">Carica un file</string>
+    <string name="onboarding_take_photo">Scatta una foto</string>
     <string name="onboarding_paste_text">Incolla testo</string>
     <string name="onboarding_paste_link">Incolla un link</string>
     <string name="onboarding_paste_text_placeholder">Incolla il programma, i tuoi appunti o un capitolo</string>
@@ -530,7 +532,7 @@
     <string name="onboarding_language_test_reading">Lettura</string>
     <string name="onboarding_language_test_listening">Ascolto</string>
     <string name="onboarding_language_test_speaking">Parlato</string>
-    <string name="onboarding_language_test_writing">Scrittura</string>
+    <string name="onboarding_language_test_writing">Stiamo preparando</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Stiamo creando il tuo piano</string>
     <string name="onboarding_reveal_building_description">Stiamo scegliendo cosa imparerai per prima cosa. Una nuova materia può richiedere uno o due minuti.</string>

@@ -12,7 +12,7 @@
   "story_kind_mock": "73fc7f76c80fdd6a3e270a0f2633dd97451a9da416e08ec5568cc757fb2b691b",
   "story_kind_practice": "e498e049f19dcc23958c515feaf1f211cbae2bfffb2a4f575a572528ce46773f",
   "story_kind_review": "95b8d84be722d4b43c33af811078a169ecd6d2155590ff84d234c63f99598b37",
-  "story_kind_writing": "2fcf6492d11f6c111b88f32438499809a314ade66893e18c28f5aded3e63b693",
+  "story_kind_writing": "3c1f1123ec9baa5f270f0cbec2c3c9e11da2f7de18a5c092de85836aa6fa58b5",
   "story_lessons_done": "6466911f8d8317d61d1b9c9ee94a70e9372b89051a5f0e0efbf706970762a522",
   "story_level_brain_power": "74227146f07f07411ffebfed4252aac69de2d4322ab2add3bbdf0e79fabdff56",
   "story_mission_done": "4d1a8916c2019b12fb79cafb6c0888a8c8875738e53622d2d062683d44df41b7",
@@ -77,7 +77,7 @@
     <string name="story_kind_mistakes">Errores</string>
     <string name="story_kind_mock">Simulacro de examen</string>
     <string name="story_kind_challenge">Desafío</string>
-    <string name="story_kind_writing">Expresión escrita</string>
+    <string name="story_kind_writing">Preparando</string>
     <string name="story_kind_call">Llamada</string>
     <string name="story_kind_mind_maps">Mapas mentales</string>
     <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
