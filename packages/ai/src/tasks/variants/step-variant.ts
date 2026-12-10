@@ -25,12 +25,16 @@ import basePrompt from "./step-variant.prompt.md";
  * On the same cases run twice (9 Dec 2026), the judge scored Terra 8.54, Gemini 3.8 Flash 8.39 and
  * Luna 8.00 at low, every output valid, and Muse Ember 1.1 8.63 at its own default reasoning;
  * Haiku 5.5 at low scored 6.71.
+ * Muse Ember 1.1 at low replaced Luna on 10 Dec 2026: read blind on the same 8 cases, the owner
+ * picked Ember in 6 and called 2 even, finding Luna's shorter steps harder to follow; readers from
+ * both families also leaned Ember (31 to 18), with 8 weighted major problems against Luna's 19,
+ * at 3.3 s against 2.8 s p50 for $0.48 against $0.30/1k.
  */
-const defaultModel = "openai/gpt-6-luna";
+const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "low";
 
 const fallbackModels = [
-  "meta/muse-ember-1.1",
+  "openai/gpt-6-luna",
   "google/gemini-3.8-flash",
   "openai/gpt-6.1-terra",
 ] as const;

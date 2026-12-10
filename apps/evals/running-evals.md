@@ -61,7 +61,7 @@ A task with subjective quality also sets:
 
 Judged tasks still declare a weighted rubric with `defineScoreCategories` as their `scoreCategories`, as `skill-graph` does. Weights must total 100; the judge scores each category on its own. Readers get `criteria`, never the weights.
 
-When learners wait on the task, set a `latencyBudget` (`{ p50, p95 }` in seconds), as `step-variant` does. A model counts as a fit only when both its p50 and p95 are within the budget. See [Latency Budgets](#latency-budgets).
+When learners wait on the task, set a `latencyBudget` (`{ p50, p95 }` in seconds), as `background-placement` does. A model counts as a fit only when both its p50 and p95 are within the budget. See [Latency Budgets](#latency-budgets).
 
 To compare evaluation models on a classifier, add an `evaluate` route next to `generate`. `createChoiceEvaluation` and `createBooleanEvaluation` (in `src/lib/evaluation-routes.ts`) run the classifier the task exports next to its generation function (such as `courseIntentClassifier`) and map the answer back to the task's output, so the same scorer grades both kinds of model.
 
