@@ -90,6 +90,24 @@ describe(getLearnerSummary, () => {
     expect(counts.writes).toBe(0);
   });
 
+  it("lists Mind maps for every learner, with no goal, only explanations or only a language", async () => {
+    const withoutGoal = await userFixture();
+    signIn(withoutGoal);
+    const nothing = await getLearnerSummary();
+
+    const explaining = await userFixture();
+    await goalFixture({ kind: "explain", userId: explaining.id });
+    signIn(explaining);
+    const explanations = await getLearnerSummary();
+
+    await learnerWithGoal({ kind: "language", targetLanguage: "es" });
+    const language = await getLearnerSummary();
+
+    expect([nothing, explanations, language].map((summary) => summary?.places.mindMaps)).toStrictEqual(
+      [true, true, true],
+    );
+  });
+
   it("gives the level of the next lesson in the course a goal follows, which a course's page opens", async () => {
     const [course, beginner, intermediate, advanced] = await Promise.all([
       courseFixture({ isPublished: true }),
