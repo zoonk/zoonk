@@ -1,9 +1,9 @@
 import { type Item } from "@zoonk/db";
-import { reportFailure } from "@zoonk/utils/logger";
 import { formatMathAnswer, getUnitPosition } from "@zoonk/utils/math-answer";
 import { hashSeed, seededRandom } from "@zoonk/utils/seeded-random";
 import { z } from "zod";
-import { type ParsedItemContent, parseItemContent } from "../../library/items/item-content";
+import { readStoredItem } from "../../library/items/_utils/read-stored-item";
+import { type ParsedItemContent } from "../../library/items/item-content";
 import { type MathVersion, checkMathAnswer, withNewNumbers } from "../../library/items/item-math";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../../mistakes/mistake-snapshot";
 
@@ -16,27 +16,17 @@ export type MathItem = Pick<Item, "id" | "language" | "skillId"> & {
 
 type BankItem = Pick<Item, "content" | "format" | "id" | "language" | "skillId">;
 
-/** Returns null for nonnumeric or invalid content; parse failures are logged. */
+/** Returns null for nonnumeric or invalid content. */
 export function parseMathItem(item: BankItem): MathItem | null {
   if (item.format !== "numeric") {
     return null;
   }
 
-  try {
-    const parsed = parseItemContent({ content: item.content, format: item.format });
+  const parsed = readStoredItem({ format: item.format, item });
 
-    return parsed.format === "numeric"
-      ? { ...parsed, id: item.id, language: item.language, skillId: item.skillId }
-      : null;
-  } catch (error) {
-    reportFailure("Item content doesn't match its format", {
-      error,
-      key: item.format,
-      tags: { "item.id": item.id },
-    });
-
-    return null;
-  }
+  return parsed?.format === "numeric"
+    ? { ...parsed, id: item.id, language: item.language, skillId: item.skillId }
+    : null;
 }
 
 /** Reuse the same seed when showing and grading a serving. */

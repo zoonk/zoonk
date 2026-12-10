@@ -1,8 +1,8 @@
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type Item } from "@zoonk/db";
-import { reportFailure } from "@zoonk/utils/logger";
-import { type ParsedItemContent, parseItemContent } from "../../library/items/item-content";
+import { readStoredItem } from "../../library/items/_utils/read-stored-item";
+import { type ParsedItemContent } from "../../library/items/item-content";
 import { type ItemImage, toItemImage } from "../../library/items/item-image";
 import { toLearnerVisual } from "../../library/quality/learner-visual";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../../mistakes/mistake-snapshot";
@@ -25,33 +25,23 @@ export type TypedQuestionView = {
   visual: LessonVisual | null;
 };
 
-/** Returns null for unsupported or invalid content; parse failures are logged. */
+/** Returns null for unsupported or invalid content. */
 export function parseTypedItem(item: BankItem): TypedItem | null {
   if (item.format !== "typed") {
     return null;
   }
 
-  try {
-    const parsed = parseItemContent({ content: item.content, format: item.format });
+  const parsed = readStoredItem({ format: item.format, item });
 
-    return parsed.format === "typed"
-      ? {
-          ...parsed,
-          id: item.id,
-          image: toItemImage({ content: parsed.content, mediaAsset: item.mediaAsset }),
-          language: item.language,
-          skillId: item.skillId,
-        }
-      : null;
-  } catch (error) {
-    reportFailure("Item content doesn't match its format", {
-      error,
-      key: item.format,
-      tags: { "item.id": item.id },
-    });
-
-    return null;
-  }
+  return parsed?.format === "typed"
+    ? {
+        ...parsed,
+        id: item.id,
+        image: toItemImage({ content: parsed.content, mediaAsset: item.mediaAsset }),
+        language: item.language,
+        skillId: item.skillId,
+      }
+    : null;
 }
 
 export function toTypedQuestionView(item: TypedItem): TypedQuestionView {

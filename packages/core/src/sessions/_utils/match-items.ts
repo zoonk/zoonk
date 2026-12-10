@@ -1,6 +1,6 @@
 import { type Item } from "@zoonk/db";
-import { reportFailure } from "@zoonk/utils/logger";
-import { parseItemContent } from "../../library/items/item-content";
+import { readStoredItem } from "../../library/items/_utils/read-stored-item";
+import { type parseItemContent } from "../../library/items/item-content";
 import { type MatchAnswer, type QuestionAnswer } from "../contract";
 import { getShownOrder } from "./shown-order";
 
@@ -17,21 +17,11 @@ export type MatchItem = Pick<Item, "id" | "language" | "skillId"> & {
 type BankItem = Pick<Item, "content" | "format" | "id" | "language" | "skillId">;
 
 export function parseMatchItem(item: BankItem): MatchItem | null {
-  try {
-    const parsed = parseItemContent({ content: item.content, format: "matchPairs" });
+  const parsed = readStoredItem({ format: "matchPairs", item });
 
-    return parsed.format === "matchPairs"
-      ? { ...parsed, id: item.id, language: item.language, skillId: item.skillId }
-      : null;
-  } catch (error) {
-    reportFailure("Item content doesn't match its format", {
-      error,
-      key: item.format,
-      tags: { "item.id": item.id },
-    });
-
-    return null;
-  }
+  return parsed?.format === "matchPairs"
+    ? { ...parsed, id: item.id, language: item.language, skillId: item.skillId }
+    : null;
 }
 
 type ShownMatch = { blockId: string; item: MatchItem };
