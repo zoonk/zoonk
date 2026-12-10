@@ -60,8 +60,7 @@ struct PlanMoreSection: View {
   var body: some View {
     let places = learner.summary.value?.places
     let hasPlaces =
-      places?.savedLessons == true || places?.completedLessons == true || places?.mindMaps == true
-      || goal.kind == .exam
+      places?.lessons == true || places?.mindMaps == true || goal.kind == .exam
     // A sidebar that lists the study places leaves only the test here.
     let listsPlaces = tabBarPlacement?.listsStudyPlaces != true && hasPlaces
 

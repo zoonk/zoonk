@@ -60,67 +60,8 @@
         }
       }
     },
-    "Completed lessons" : {
-      "comment" : "Title of the page listing the lessons the learner finished",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abgeschlossene Lektionen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecciones completadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leçons terminées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lezioni completate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了したレッスン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "완료한 레슨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończone lekcje"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aulas concluídas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamamlanan dersler"
-          }
-        }
-      }
-    },
     "Lessons you finish show up here, so you can do them again anytime." : {
-      "comment" : "Explains what the completed lessons page lists, before there's any",
+      "comment" : "Explains what the Completed tab lists, before there's any",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -174,65 +115,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamladığın dersler burada görünür, böylece istediğin zaman tekrar yapabilirsin."
-          }
-        }
-      }
-    },
-    "No completed lessons yet" : {
-      "comment" : "Title when the learner hasn't finished a lesson for this goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine abgeschlossenen Lektionen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay lecciones completadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de leçons terminées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ancora nessuna lezione completata"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了したレッスンはまだありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 완료한 레슨이 없어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie masz jeszcze ukończonych lekcji"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhuma aula concluída ainda"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz tamamladığın ders yok"
           }
         }
       }
@@ -295,6 +177,15 @@
           }
         }
       }
+    },
+    "Completed" : {
+      "comment" : "[lessons-tab] A tab's name on Your lessons: the lessons the learner finished."
+    },
+    "Saved" : {
+      "comment" : "[lessons-tab] A tab's name on Your lessons: the lessons the learner saved."
+    },
+    "Your lessons" : {
+      "comment" : "Title of the page listing the lessons the learner finished or saved"
     }
   },
   "version" : "1.0"

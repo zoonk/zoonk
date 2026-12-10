@@ -128,11 +128,11 @@ struct LearnerLevel: Equatable, Sendable {
 
 struct LearnerPlaces: Equatable, Sendable {
   let certificates: Bool
-  let completedLessons: Bool
   let exam: Bool
+  /// The goal has a lesson completed or saved, for Your lessons.
+  let lessons: Bool
   let mindMaps: Bool
   let readyMistakes: Int
-  let savedLessons: Bool
   let speaking: Bool
 }
 
@@ -337,11 +337,10 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     nextChangeAt: dateFromEpochMilliseconds(summary.nextChangeAt),
     places: LearnerPlaces(
       certificates: summary.places.certificates,
-      completedLessons: summary.places.completedLessons,
       exam: summary.places.exam,
+      lessons: summary.places.lessons,
       mindMaps: summary.places.mindMaps,
       readyMistakes: summary.places.readyMistakes,
-      savedLessons: summary.places.savedLessons,
       speaking: summary.places.speaking),
     readAt: dateFromEpochMilliseconds(summary.readAt),
     tier: LearnerTier(rawValue: summary.tier.rawValue) ?? .free,

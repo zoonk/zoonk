@@ -1,34 +1,16 @@
 import SwiftUI
 
-struct SavedLessonsScreen: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-
-  var body: some View {
-    Group {
-      if let goal = learner.summary.value?.shownGoal {
-        SavedLessonsList(goalId: goal.id)
-          .lessonSaveVisit()
-          .id(goal.id)
-      } else {
-        ProgressView()
-          .lonePage()
-      }
-    }
-    .barTitleAfterHero(
-      String(
-        localized: "Saved lessons", table: "SavedLessons"))
-  }
-}
-
 /// Newest save first, the lessons that open, then those that can't anymore. A row whose bookmark
 /// the learner tapped keeps its place until they leave the page.
-private struct SavedLessonsList: View {
+struct SavedLessonsList: View {
   @Environment(SavedLessonsStore.self) private var store
   @Environment(SaveVisit<LessonSaveTarget>.self) private var visit
-  @State private var kept = KeptRows<SavedLesson>()
   @State private var shownCount = Self.pageSize
 
   let goalId: String
+  let header: LessonsHeader
+  /// The page's, so a row removed here stays put when the learner looks at the other tab and back.
+  @Binding var kept: KeptRows<SavedLesson>
 
   private static let pageSize = 50
 
@@ -37,7 +19,6 @@ private struct SavedLessonsList: View {
 
     content(lessons)
       .loads(lessons)
-      .forgetsKeptRows($kept)
   }
 
   @ViewBuilder
@@ -49,13 +30,11 @@ private struct SavedLessonsList: View {
       }
 
       if open.isEmpty, gone.isEmpty {
-        NothingSaved(goalId: goalId)
+        NothingSaved(goalId: goalId, header: header)
       } else {
         ZoonkList {
           Section {
-            PageHeader(
-              LocalizedStringResource(
-                "Saved lessons", table: "SavedLessons"))
+            header
           }
 
           Section {
@@ -122,49 +101,34 @@ private struct SavedLessonsList: View {
   }
 }
 
-/// Main's `NothingSaved`: where saving happens, drawn, and the lessons already finished, where
-/// there's something to save.
+/// Main's `NothingSaved`: where saving happens, drawn, over the one thing to do.
 private struct NothingSaved: View {
-  @Environment(AppRouter.self) private var router
   @Environment(CompletedLessonsStore.self) private var completed
 
   let goalId: String
+  let header: LessonsHeader
 
   var body: some View {
     let finished = completed.lessons(CompletedLessonsQuery(goalId: goalId))
-    let page = finished.value
-    let count = page.map { $0.filter?.total ?? $0.lessons.count } ?? 0
 
     ZoonkList {
       Section {
-        PageHeader(
-          LocalizedStringResource("Saved lessons", table: "SavedLessons"),
-          supporting: Text(
-            "Tap the bookmark in any lesson.", tableName: "SavedLessons",
-            comment:
-              "Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed."
-          ))
+        header
       }
 
       Section {
-        BookmarkHint(title: page?.lessons.first?.title)
+        BookmarkHint(title: finished.value?.lessons.first?.title)
           .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
-      }
 
-      if count > 0 {
-        Section {
-          Button {
-            router.open(.completedLessons)
-          } label: {
-            ListRow(Text("Completed lessons", tableName: "SavedLessons")) {
-              RowSymbol("clock.arrow.circlepath")
-            } trailing: {
-              Text(count, format: .number)
-            }
-            .disclosureChevron()
-          }
-        }
+        Text(
+          "Tap the bookmark in any lesson.", tableName: "SavedLessons",
+          comment:
+            "On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed."
+        )
+        .foregroundStyle(.mutedForeground)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
       }
     }
     .loads(finished, refreshable: false)
