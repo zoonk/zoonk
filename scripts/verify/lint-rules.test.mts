@@ -27,14 +27,32 @@ const FIXTURES: Fixture[] = [
       "// oxlint-disable-next-line no-console",
       "/* eslint-disable no-await-in-loop */",
       "console.log(1); // oxlint-disable-line no-console --",
+      "/* oxlint-disable-next-line no-console --\n * */",
     ],
     good: [
       "// oxlint-disable-next-line no-console -- This script prints.",
       "/* eslint-disable no-await-in-loop -- Each answer decides the next question. */",
       "/* eslint-enable no-await-in-loop */",
       "// A comment that only mentions oxlint-disable.",
+      "/* oxlint-disable-next-line no-console --\n * The script prints. */",
     ],
     rule: "disable-reason",
+  },
+  {
+    bad: [
+      'import { prisma } from "@zoonk/db";',
+      'import * as db from "@zoonk/db";',
+      'export { prisma } from "@zoonk/db";',
+      'export * from "@zoonk/db";',
+      'const { sql } = await import("@zoonk/db");',
+    ],
+    good: [
+      'import { type Prisma } from "@zoonk/db";',
+      'import { GoalKind } from "@zoonk/db";',
+      'export { GoalKind } from "@zoonk/db";',
+      'import { getCourse } from "@zoonk/core/courses/get-course-by-slug";',
+    ],
+    rule: "no-app-database",
   },
   {
     bad: [

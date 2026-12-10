@@ -2,13 +2,17 @@ import { defineRule } from "@oxlint/plugins";
 
 const DISABLE = /^\s*(?:eslint|oxlint)-disable(?:-next-line|-line)?\s/u;
 const REASON = /\s--\s*\S/u;
+const LINE_PREFIX = /^\s*\*/gmu;
 
 export default defineRule({
   createOnce(context) {
     return {
       Program() {
         for (const comment of context.sourceCode.getAllComments()) {
-          if (DISABLE.test(comment.value) && !REASON.test(comment.value)) {
+          if (
+            DISABLE.test(comment.value) &&
+            !REASON.test(comment.value.replaceAll(LINE_PREFIX, ""))
+          ) {
             context.report({ loc: comment.loc, messageId: "reason" });
           }
         }

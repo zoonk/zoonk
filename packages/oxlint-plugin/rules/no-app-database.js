@@ -1,31 +1,58 @@
 import { defineRule } from "@oxlint/plugins";
 
+const DATABASE = "@zoonk/db";
 const CLIENT_EXPORTS = new Set(["prisma", "sql"]);
 
-function importedName(specifier) {
-  return specifier.imported.type === "Identifier"
-    ? specifier.imported.name
-    : specifier.imported.value;
+function moduleName(node) {
+  return node.type === "Identifier" ? node.name : node.value;
+}
+
+function isClientSpecifier(specifier, nameNode) {
+  return specifier.importKind !== "type" && specifier.exportKind !== "type"
+    ? CLIENT_EXPORTS.has(moduleName(nameNode))
+    : false;
 }
 
 export default defineRule({
   createOnce(context) {
     return {
-      ImportDeclaration(node) {
-        if (node.source.value !== "@zoonk/db" || node.importKind === "type") {
+      ExportAllDeclaration(node) {
+        if (node.source.value === DATABASE && node.exportKind !== "type") {
+          context.report({ messageId: "database", node });
+        }
+      },
+
+      ExportNamedDeclaration(node) {
+        if (node.source?.value !== DATABASE || node.exportKind === "type") {
           return;
         }
 
         for (const specifier of node.specifiers) {
-          if (specifier.type === "ImportNamespaceSpecifier") {
+          if (isClientSpecifier(specifier, specifier.local)) {
             context.report({ messageId: "database", node: specifier });
-          } else if (
-            specifier.type === "ImportSpecifier" &&
-            specifier.importKind !== "type" &&
-            CLIENT_EXPORTS.has(importedName(specifier))
+          }
+        }
+      },
+
+      ImportDeclaration(node) {
+        if (node.source.value !== DATABASE || node.importKind === "type") {
+          return;
+        }
+
+        for (const specifier of node.specifiers) {
+          if (
+            specifier.type === "ImportNamespaceSpecifier" ||
+            (specifier.type === "ImportSpecifier" &&
+              isClientSpecifier(specifier, specifier.imported))
           ) {
             context.report({ messageId: "database", node: specifier });
           }
+        }
+      },
+
+      ImportExpression(node) {
+        if (node.source.type === "Literal" && node.source.value === DATABASE) {
+          context.report({ messageId: "database", node });
         }
       },
     };
