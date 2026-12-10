@@ -1,11 +1,6 @@
 import SwiftUI
 
-/// Main's `getChangedWords`: where two sentences differ, word by word. The words both keep in order
-/// (their longest common subsequence) stay plain and every other word is changed, so a word moved
-/// to the end of "Ich rufe dich morgen an" marks "anrufe" against "rufe" and "an", not the whole
-/// sentence. Each side comes back as its sentence in segments; spaces between a changed word and a
-/// plain one stay plain, so a mark hugs its words. Sentences written without spaces, such as Chinese
-/// or Japanese, compare by character.
+/// Main's `getChangedWords`.
 struct ChangedWords: Equatable {
   struct Segment: Equatable {
     let text: String
@@ -41,7 +36,6 @@ struct ChangedWords: Equatable {
     let isSpace: Bool
   }
 
-  /// Words and the spaces between them, or each character.
   private static func units(_ text: String, byCharacter: Bool) -> [Unit] {
     var units: [Unit] = []
 
@@ -58,8 +52,8 @@ struct ChangedWords: Equatable {
     return units
   }
 
-  /// Which words of each side belong to their longest common subsequence. Of two equally long ones,
-  /// it keeps the one that changes the earlier words of `correct`.
+  /// Of two equally long common runs, it keeps the one that changes the earlier words of `correct`,
+  /// so a word that moved is marked on both lines.
   private static func common(_ one: [String], _ other: [String]) -> ([Bool], [Bool]) {
     var lengths = Array(
       repeating: Array(repeating: 0, count: other.count + 1), count: one.count + 1)
@@ -116,10 +110,6 @@ struct ChangedWords: Equatable {
   }
 }
 
-/// Main's `ChangedLine`: a sentence behind a ✕ or a ✓, its changed words on a chip, struck and
-/// tinted where it's wrong and tinted where it's right, in medium weight at `style`'s size; `row`
-/// draws it in a page list. `label` is what VoiceOver says before the sentence, and `language` the
-/// one it's written in.
 struct CorrectionLine: View {
   let parts: ChangedWords
   let isRight: Bool
@@ -146,7 +136,6 @@ struct CorrectionLine: View {
         .padding(markSize * 0.2)
         .frame(width: markSize, height: markSize)
         .foregroundStyle(isRight ? Color.success : .destructive)
-        // Level with the middle of the first line's capitals (craft E6).
         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
         .accessibilityHidden(true)
 
@@ -164,7 +153,6 @@ struct CorrectionLine: View {
     .accessibilityValue(Text(sentence))
   }
 
-  /// The sentence, with each changed run's words for its chip.
   private var drawn: (AttributedString, [[Range<Int>]]) {
     var sentence = AttributedString()
 
@@ -195,9 +183,7 @@ struct CorrectionLine: View {
   }
 }
 
-/// Main's chip behind a changed run: rounded, as tall as its words' glyphs and 2 points wider on
-/// each side, one chip per line where a run wraps, never under the space at a line's end. `changed`
-/// holds each run's words.
+/// One chip per line where a run wraps, never under the space at a line's end.
 private struct ChangedChipsRenderer: TextRenderer {
   let changed: [[Range<Int>]]
   let tint: Color

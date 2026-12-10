@@ -301,7 +301,6 @@ struct WorkedExampleStepView: View {
       Text("Worked example", tableName: "Player"),
       systemImage: "list.number")
 
-    // Main's title heads the problem as an explanation's heads its text, at the lesson's size.
     LessonScreenText(title: content.title, text: content.problem, marks: step.marks)
       .typeStyle(.lessonText)
     StepMedia(step: step, visual: content.visual)
@@ -318,7 +317,6 @@ struct WorkedExampleStepView: View {
     .announcesStatus(newestStep)
 
     if shown >= content.steps.count {
-      // Main's result: its own panel under the steps.
       VStack(alignment: .leading, spacing: 4) {
         Text("Result", tableName: "Player")
           .typeStyle(.body.weight(.medium))

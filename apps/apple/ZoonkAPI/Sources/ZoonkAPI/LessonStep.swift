@@ -564,8 +564,7 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   public let visual: LessonVisual?
   public internal(set) var explore: ActivityExploreContent?
   public let exampleLineSlot: ExampleLineSlot?
-  /// A language lesson's grammar tip as numbered steps, drawn in place of `text`; tips written
-  /// before it have none.
+  /// Drawn in place of `text` when present.
   public let tip: GrammarTip?
 }
 
@@ -578,12 +577,11 @@ public struct GrammarTip: Codable, Hashable, Sendable {
 
   public struct Step: Codable, Hashable, Sendable {
     public let text: String
-    /// The sentence cut at its marks; joined, they give it back.
     public let parts: [Part]
     /// None when the learner reads the app in the language the tip teaches.
     public let translation: String?
     public let romanization: String?
-    /// The wrong sentence learners say instead; at most one step has it.
+    /// At most one step has a mistake.
     public let mistake: String?
 
     public var sentence: String {

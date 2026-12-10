@@ -10,8 +10,8 @@ struct RichTextMarks: Equatable {
 /// In UTF-16 offsets of the text as drawn, which is how `Text.Layout` numbers the characters its
 /// glyphs come from.
 struct InlineMarks: Equatable {
-  /// Each underlined phrase's words, so a line that breaks after one ends the line's stroke at the
-  /// word, not at the space after it. Each phrase gets a stroke of its own.
+  /// Each phrase's words, so a line that breaks after one ends its stroke at the word, not at the
+  /// space after it.
   var underlines: [[Range<Int>]] = []
   var terms: [Range<Int>] = []
   var code: [Range<Int>] = []
@@ -55,7 +55,6 @@ struct InlineMarks: Equatable {
     return start..<(start + String(text.characters[range]).utf16.count)
   }
 
-  /// A sentence written in pieces, each marked piece underlined as its own phrase.
   init(underlining parts: [(text: String, isMarked: Bool)], hooks: Bool = true) {
     self.hooks = hooks
     let sentence = parts.map(\.text).joined()
@@ -236,11 +235,9 @@ struct HandMarksRenderer: TextRenderer {
   }
 }
 
-/// Main's `hand-underline`: one thin pen stroke along the whole phrase, a small hook rising over its
-/// last character. Its wave keeps one length for the text's size, so a phrase that wraps gives each
-/// line its slice of the same stroke instead of the whole wave squeezed into each, and only the
-/// phrase's real end gets the hook, never a line break. Stroke and hook stay inside the phrase's
-/// width, so the hook never runs under the next character.
+/// Main's `hand-underline`: one stroke along the whole phrase, so a phrase that wraps gives each
+/// line its slice of it and only the phrase's real end gets the hook. Stroke and hook stay inside
+/// the phrase's width, so the hook never runs under the next character.
 struct HandUnderline: Equatable {
   /// In points: across from where the phrase starts on its line, down from the line's baseline.
   struct Slice: Equatable {
@@ -257,10 +254,8 @@ struct HandUnderline: Equatable {
     (CGPoint(x: 1.4, y: 7.3), CGPoint(x: 2.8, y: 7.1), CGPoint(x: 4, y: 6.1)),
     (CGPoint(x: 5.2, y: 5.1), CGPoint(x: 5.9, y: 3.9), CGPoint(x: 5.3, y: 3.4)),
   ]
-  /// The hook's box, which ends where the phrase does.
   private static let hookBox: CGFloat = 7.2
 
-  /// `widths` are the phrase's widths on its lines, in order; `em` is the text's size.
   init(widths: [CGFloat], em: CGFloat, hooks: Bool = true) {
     let unit = em / Self.unitsPerEm
     let length = widths.reduce(0, +)
@@ -308,8 +303,6 @@ struct HandUnderline: Equatable {
     weight = 2.8 * unit
   }
 
-  /// How far below the baseline the pen is, `distance` along the phrase: main's gentle wave, 4.5 em
-  /// long, along the bottom of the text's descent.
   static func depth(at distance: CGFloat, em: CGFloat) -> CGFloat {
     em * (0.287 - 0.044 * sin(2 * .pi * distance / (em * 4.5)))
   }

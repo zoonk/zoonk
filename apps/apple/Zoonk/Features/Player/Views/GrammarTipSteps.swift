@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Main's `GrammarTipSteps`: a grammar tip as numbered steps, each its point over a sentence that
-/// shows it, the pattern underlined, and that sentence's meaning. A step about a mistake shows the
-/// wrong sentence struck over its fix. `row` draws the same steps at a page list's size.
 struct GrammarTipSteps: View {
   let tip: GrammarTip
   var size = NumberedRowSize.lesson

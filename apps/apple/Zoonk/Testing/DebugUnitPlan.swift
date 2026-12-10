@@ -5,7 +5,6 @@
   /// list without an account in that state.
   struct DebugUnitPlan: View {
     let doneLeftOut: Bool
-    /// Each a grammar tip's JSON.
     var grammarTips: [String] = []
 
     var body: some View {

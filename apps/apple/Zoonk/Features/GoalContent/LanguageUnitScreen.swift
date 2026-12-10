@@ -56,7 +56,6 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
 
   struct Tip: Decodable, Equatable, Hashable, Sendable {
     let text: String
-    /// Its numbered steps, drawn in place of `text`.
     let tip: GrammarTip?
     let title: String
   }
@@ -481,8 +480,6 @@ struct LanguageUnitContent: View {
     }
   }
 
-  /// Main's "For reference": the unit's grammar tips, its words and its lessons' summaries, folded
-  /// open on the edge where their rows' words start.
   @ViewBuilder
   private var reference: some View {
     let words = unit.words.flatMap { $0.count > 0 ? $0 : nil }
@@ -491,7 +488,6 @@ struct LanguageUnitContent: View {
       Section {
         if !unit.grammarTips.isEmpty {
           DisclosureGroup {
-            // Main's tips: one block on the row's words' edge, set apart by space, not hairlines.
             VStack(alignment: .leading, spacing: 16) {
               ForEach(unit.grammarTips, id: \.self) { tip in
                 VStack(alignment: .leading, spacing: 4) {

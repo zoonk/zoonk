@@ -1,12 +1,8 @@
 #if DEBUG
   import SwiftUI
 
-  /// `ZOONK_DEBUG_GALLERY=tip:pt` opens a language lesson's grammar tip as the player draws it: `pt`
-  /// English for a Portuguese reader with a mistake, `es`, `zh` with pinyin, `he`, `de` with two
-  /// marks, `same` with no translation (sameLanguage) and `old`, a tip written before steps.
-  /// `=summary` opens a lesson's summary, `=worked` a worked example with every step shown, `=pattern`
-  /// a mistake pattern's intro with a German word-order slip, and `=unitTips` a unit with some of
-  /// the tips as its grammar tips.
+  /// `ZOONK_DEBUG_GALLERY=tip:<pt|es|zh|he|de|same|old>`, `summary`, `worked`, `pattern` or
+  /// `unitTips`.
   struct DebugGrammarTip: View {
     let key: String
 

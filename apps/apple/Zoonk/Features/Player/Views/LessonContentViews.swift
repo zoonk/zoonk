@@ -61,9 +61,6 @@ enum NumberedRowSize {
   case lesson, row
 }
 
-/// Main's `NumberedLine`: a lesson's summary and a grammar tip's steps in `divided-rows`, a worked
-/// example's steps set apart by space alone (`divided: false`). `lesson` is a lesson screen's body;
-/// `row` is the same line inside a page's list.
 struct NumberedRows<Item, Row: View>: View {
   let items: [Item]
   var size = NumberedRowSize.lesson

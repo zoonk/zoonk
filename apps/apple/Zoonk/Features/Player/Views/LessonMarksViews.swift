@@ -3,7 +3,6 @@ import SwiftUI
 /// Without an example frame to sit on, the screen's icon sits on the corner of its title and text
 /// together, so this draws both.
 struct LessonScreenText: View {
-  /// Main's heading over the text, as an explanation's and a worked example's title are.
   let title: String?
   let text: String
   let marks: StepMarks?
@@ -36,7 +35,6 @@ struct LessonScreenText: View {
   }
 }
 
-/// Main's `LessonStepHeading`: an explanation's title over its text or its steps.
 struct LessonStepHeading: View {
   let title: String
 
