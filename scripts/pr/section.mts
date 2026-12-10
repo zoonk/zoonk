@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { chunk } from "../../packages/utils/src/chunk.ts";
 import { shellQuote } from "../verify/plan-check.mts";
@@ -29,6 +29,43 @@ function attachmentSteps(files: string[]): string[] {
   ];
 }
 
+/** What `pnpm pr:prove` proved with a test, kept in `<out>/proof/summary.json` for every later write. */
+export type ProofSummary = {
+  base: string;
+  baseLabel: string;
+  error: string;
+  file: string;
+  head: string;
+  line: number;
+  source: string;
+  title: string;
+};
+
+export const PROOF_SUMMARY = "proof/summary.json";
+
+async function readProof(out: string): Promise<ProofSummary | undefined> {
+  try {
+    return JSON.parse(await readFile(join(out, PROOF_SUMMARY), "utf8")) as ProofSummary;
+  } catch {
+    return undefined;
+  }
+}
+
+const shortSha = (sha: string) => `\`${sha.slice(0, 10)}\``;
+
+/** The test's verdict as the Proof section opens it: where it failed on the base, and that it passes here. */
+export function proofMarkdown(proof: ProofSummary): string {
+  return [
+    `<!-- pr:prove base=${proof.base} head=${proof.head} -->`,
+    `**Fails on ${proof.baseLabel} ${shortSha(proof.base)}, passes here ${shortSha(proof.head)}:** \`${proof.file}\` › ${proof.title}`,
+    "",
+    "```text",
+    `${proof.file}:${proof.line}  ${proof.source}`,
+    proof.error,
+    "```",
+  ].join("\n");
+}
+
 /**
  * Writes `media.md` only when every file it links passes the check, and removes an older one
  * otherwise, so the section on disk is always attachable.
@@ -43,7 +80,15 @@ export async function writeSection({ out, repository }: { out: string; repositor
   const unchanged = new Set(changes.filter(({ change }) => !change.box).map(({ row }) => row));
   const root = relative(repository, out);
   const media = renderMedia({ root, sides, unchanged });
+  const proof = await readProof(out);
   const path = join(out, "media.md");
+
+  const markdown = [
+    proof && proofMarkdown(proof),
+    media.attachments.length > 0 && media.markdown,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
   const check: CheckResult = await checkPictures({
     manifests: [...SIDES, SKETCHES]
@@ -53,9 +98,9 @@ export async function writeSection({ out, repository }: { out: string; repositor
     repository,
   });
 
-  const written = check.problems.length === 0;
+  const written = check.problems.length === 0 && markdown.length > 0;
 
-  await (written ? writeFile(path, `${media.markdown}\n`) : rm(path, { force: true }));
+  await (written ? writeFile(path, `${markdown}\n`) : rm(path, { force: true }));
 
   const lines = [
     ...(changes.length > 0
@@ -64,10 +109,15 @@ export async function writeSection({ out, repository }: { out: string; repositor
     formatCheck(check, out),
     written
       ? [
-          `Before-and-after section: ${relative(repository, path)}${before && after ? "" : " (one side so far)"}`,
-          "Rewrite each panel's summary to say what changed there.",
-          ...attachmentSteps(media.attachments),
-        ].join("\n")
+          `Proof section: ${relative(repository, path)}${media.attachments.length === 0 || (before && after) ? "" : " (one side so far)"}`,
+          proof
+            ? "Write the line that shows the difference above it, in the learner's words, and paste it under ## Proof."
+            : "",
+          media.attachments.length > 0 ? "Rewrite each panel's summary to say what changed there." : "",
+          ...(media.attachments.length > 0 ? attachmentSteps(media.attachments) : []),
+        ]
+          .filter(Boolean)
+          .join("\n")
       : "No media.md until the check passes.",
   ];
 
