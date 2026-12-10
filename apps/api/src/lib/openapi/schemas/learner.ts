@@ -11,9 +11,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { questionImageSchema, questionSelectSchema, questionVisualSchema } from "./common";
 
-export const skillIdSchema = uuidSchema().meta({ description: "Skill ID" });
-
-export const probabilitySchema = z.number().min(0).max(1);
+const skillIdSchema = uuidSchema().meta({ description: "Skill ID" });
 
 const questionBaseShape = {
   context: z.string().nullable().meta({ description: "A situation shown before the question" }),

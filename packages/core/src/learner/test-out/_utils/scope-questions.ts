@@ -8,7 +8,7 @@ import { listLevelTopicIds, pickLevelQuestions } from "./level-topics";
 import { loadTestOutPlan } from "./test-out-plan";
 import { pickTopicQuestions } from "./topic-questions";
 
-export type TestOutQuestionRef = { id: string; skillId: string };
+type TestOutQuestionRef = { id: string; skillId: string };
 
 export type ScopeQuestions =
   | { status: "notFound" | "nothingToSkip" }

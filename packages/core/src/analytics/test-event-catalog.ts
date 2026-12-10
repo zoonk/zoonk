@@ -18,7 +18,7 @@ type TestRow =
   | "quick"
   | "test_out"
   | "whole_course";
-export type TestEnd =
+type TestEnd =
   | "audio_deferred"
   | "check_missed"
   | "check_passed"

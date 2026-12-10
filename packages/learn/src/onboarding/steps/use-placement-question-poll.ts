@@ -11,7 +11,7 @@ type QuestionWait<Arrived> = { arrived?: Arrived };
  * Checks on a wait for a test's questions. A reply lands only on the wait it was asked for, so one
  * that comes back after the learner left, or for an earlier test, never opens on another screen.
  */
-export function useQuestionPoll<Phase, Wait extends QuestionWait<unknown>, Reply>({
+function useQuestionPoll<Phase, Wait extends QuestionWait<unknown>, Reply>({
   onReply,
   paused = false,
   read,
