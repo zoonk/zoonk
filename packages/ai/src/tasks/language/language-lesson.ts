@@ -1,4 +1,5 @@
 import "server-only";
+import { aimForCharacters } from "@zoonk/utils/character-target";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { getReadingScripts } from "@zoonk/utils/reading-script";
 import { Output, generateText } from "ai";
@@ -38,7 +39,7 @@ const fallbackModels = ["google/gemini-3.8-flash"] as const;
  * translations, and nothing compared with another language. A fix, or adding activities to a
  * published lesson, appends its rules to the writer's.
  */
-function getSystemPrompt({
+export function getSystemPrompt({
   addendum,
   learnerLanguage,
   targetLanguage,
@@ -62,6 +63,20 @@ function getSystemPrompt({
     template: addendum ? `${writerPrompt}\n${addendum}` : writerPrompt,
   });
 }
+
+/** A tip step is one line on a phone, over the sentence that shows it. */
+const TIP_STEP_TARGET = 40;
+
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: a step's line, then its sentence and what goes with it. */
+const tipStepSchema = z.object({
+  text: aimForCharacters(z.string(), TIP_STEP_TARGET),
+  sentence: z.string(),
+  translation: z.string(),
+  romanization: z.string().nullable(),
+  marks: z.array(z.string()),
+  mistake: z.string().nullable(),
+});
+/* oxlint-enable eslint/sort-keys */
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: words come before the sentences that use them, and the tip before its practice and pattern. */
 const schema = z.object({
@@ -91,11 +106,7 @@ const schema = z.object({
       }),
     )
     .min(1),
-  tip: z.object({
-    title: z.string(),
-    text: z.string(),
-    examples: z.array(z.object({ sentence: z.string(), translation: z.string() })),
-  }),
+  tip: z.object({ title: z.string(), steps: z.array(tipStepSchema).min(2) }),
   practice: z
     .array(
       z.object({
@@ -161,9 +172,11 @@ const schema = z.object({
 /* oxlint-enable eslint/sort-keys */
 
 const activitiesSchema = schema.pick({ dialogue: true, patternTable: true });
+export const tipSchema = schema.pick({ tip: true });
 
 export type LanguageLessonContent = z.infer<typeof schema>;
 export type LanguageLessonActivities = z.infer<typeof activitiesSchema>;
+export type LanguageLessonTip = z.infer<typeof tipSchema>;
 
 export type LanguageLessonInputs = {
   learnerLanguage: string;
@@ -214,7 +227,7 @@ ${formatList(params.knownWords)}
   `;
 }
 
-async function runLanguageLessonTask<TOutput>({
+export async function runLanguageLessonTask<TOutput>({
   instructions,
   output,
   params,
@@ -315,7 +328,7 @@ ${formatLessonProblems(params.problems)}
   });
 }
 
-type PublishedLanguageLesson = {
+export type PublishedLanguageLesson = {
   words: { word: string; translation: string }[];
   sentences: { sentence: string; translation: string }[];
   tip: { title: string; text: string };

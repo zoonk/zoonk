@@ -139,6 +139,7 @@ import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.UpdateAppButton
 import com.zoonk.android.feature.player.steps.count
+import com.zoonk.android.feature.player.steps.drawsTurn
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.offersDontKnow
@@ -464,9 +465,11 @@ fun LessonPlayer(
         return
     }
 
+    // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
+    val turnShows = screen?.step?.let { it.drawsTurn || (help != null && it.teachesInText) } != false
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
-        spreads = state?.run !is LessonRun.Refused,
+        spreads = state?.run !is LessonRun.Refused && turnShows,
     ) {
         TaskScaffold(
             onClose = exits::close,

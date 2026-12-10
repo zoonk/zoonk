@@ -10,7 +10,7 @@ const PROPOSAL_FILE = /^proposal-\d+\.json$/u;
 const PATH = "/staff/lesson-activity-jobs";
 
 export type LessonActivitiesCommand = { name: "lessonActivities"; out: string } & (
-  | { lessonIds: string[] }
+  | { lessonIds: string[]; kind?: "tip" }
   | { jobId: string }
 );
 
@@ -25,13 +25,13 @@ function readIdsFile(path: string): string[] {
 export function lessonActivitiesCommand(
   args: string[],
   { "ids-file": idsFile, out, resume }: { "ids-file"?: string; out?: string; resume?: string },
+  kind?: "tip",
 ): LessonActivitiesCommand {
-  const usage = commandUsage("staff lesson-activities");
+  const command = kind === "tip" ? "staff lesson-tips" : "staff lesson-activities";
+  const usage = commandUsage(command);
 
   if (!out) {
-    throw usageError(
-      `"staff lesson-activities" needs --out <dir> for its proposal files: ${usage}`,
-    );
+    throw usageError(`"${command}" needs --out <dir> for its proposal files: ${usage}`);
   }
 
   if (resume !== undefined) {
@@ -48,7 +48,7 @@ export function lessonActivitiesCommand(
     throw usageError(`Name the lessons, or --resume a job: ${usage}`);
   }
 
-  return { lessonIds, name: "lessonActivities", out };
+  return { ...(kind && { kind }), lessonIds, name: "lessonActivities", out };
 }
 
 function describe(job: StaffJobProgress): string {
@@ -85,7 +85,11 @@ export async function runLessonActivities({
           method: "POST",
           path: `${PATH}/${encodeURIComponent(command.jobId)}`,
         })
-      : await send({ body: { lessonIds: command.lessonIds }, method: "POST", path: PATH });
+      : await send({
+          body: { ...(command.kind && { kind: command.kind }), lessonIds: command.lessonIds },
+          method: "POST",
+          path: PATH,
+        });
 
   const { job, jobPath, status } = await followStaffJob({
     body: started,

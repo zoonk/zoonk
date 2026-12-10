@@ -50,11 +50,24 @@ const italianGreetings: LanguageLessonCheckInput = {
       "“Buonasera, come sta?” cumprimenta à noite e pergunta, com educação, como a pessoa está.",
     ],
     tip: {
-      examples: [
-        { sentence: "Buongiorno, signore", translation: "Bom dia, senhor" },
-        { sentence: "Buonasera, signora", translation: "Boa noite, senhora" },
+      steps: [
+        {
+          marks: ["Buongiorno"],
+          mistake: null,
+          romanization: null,
+          sentence: "Buongiorno, signore",
+          text: "Até o meio da tarde, “buongiorno”.",
+          translation: "Bom dia, senhor",
+        },
+        {
+          marks: ["Buonasera"],
+          mistake: null,
+          romanization: null,
+          sentence: "Buonasera, signora",
+          text: "Depois, ao chegar ou sair, “buonasera”.",
+          translation: "Boa noite, senhora",
+        },
       ],
-      text: "Em italiano, “buongiorno” serve até o meio da tarde. Depois, use “buonasera”, ao chegar ou ao sair.",
       title: "“Buongiorno” e “buonasera”",
     },
     words: [
@@ -152,11 +165,24 @@ const spanishSlowly: LanguageLessonCheckInput = {
       "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again.",
     ],
     tip: {
-      examples: [
-        { sentence: "¿Puede repetir, por favor?", translation: "Can you repeat that, please?" },
-        { sentence: "¿Puede hablar más despacio?", translation: "Can you speak more slowly?" },
+      steps: [
+        {
+          marks: ["Puede"],
+          mistake: null,
+          romanization: null,
+          sentence: "¿Puede repetir, por favor?",
+          text: "With a clerk or a doctor, start with “¿Puede…?”",
+          translation: "Can you repeat that, please?",
+        },
+        {
+          marks: ["hablar"],
+          mistake: null,
+          romanization: null,
+          sentence: "¿Puede hablar más despacio?",
+          text: "Then the verb in its basic form.",
+          translation: "Can you speak more slowly?",
+        },
       ],
-      text: "With someone you don't know, like a clerk or a doctor, ask with “¿Puede…?” and a verb in its basic form.",
       title: "Polite requests with “puede”",
     },
     words: [
@@ -257,11 +283,24 @@ const englishIntroductions: LanguageLessonCheckInput = {
       "“Nice to meet you” responde quando alguém se apresenta.",
     ],
     tip: {
-      examples: [
-        { sentence: "I'm from Brazil", translation: "Eu sou do Brasil" },
-        { sentence: "I'm from São Paulo", translation: "Eu sou de São Paulo" },
+      steps: [
+        {
+          marks: ["I'm from"],
+          mistake: null,
+          romanization: null,
+          sentence: "I'm from Brazil",
+          text: "Para dizer o país, use “I'm from”.",
+          translation: "Eu sou do Brasil",
+        },
+        {
+          marks: ["I'm from"],
+          mistake: null,
+          romanization: null,
+          sentence: "I'm from São Paulo",
+          text: "Para a cidade, a mesma forma.",
+          translation: "Eu sou de São Paulo",
+        },
       ],
-      text: "Para dizer de onde você é, use “I'm from” e o nome do país ou da cidade.",
       title: "Dizer de onde você é",
     },
     words: [
@@ -364,11 +403,24 @@ const italianPastWeather: LanguageLessonCheckInput = {
       "“C'era il sole” diz que fazia sol.",
     ],
     tip: {
-      examples: [
-        { sentence: "Ieri faceva caldo", translation: "Ontem fazia calor" },
-        { sentence: "Lunedì pioveva", translation: "Na segunda chovia" },
+      steps: [
+        {
+          marks: ["faceva"],
+          mistake: null,
+          romanization: null,
+          sentence: "Ieri faceva caldo",
+          text: "Tempo de um dia que passou: imperfeito.",
+          translation: "Ontem fazia calor",
+        },
+        {
+          marks: ["pioveva"],
+          mistake: null,
+          romanization: null,
+          sentence: "Lunedì pioveva",
+          text: "Como em português: “chovia”, “pioveva”.",
+          translation: "Na segunda chovia",
+        },
       ],
-      text: "Para descrever como estava o tempo num dia que passou, o italiano usa o imperfeito, como o português: “pioveva”, “faceva freddo”, “c'era il sole”.",
       title: "O imperfeito para o tempo",
     },
     words: [
@@ -466,14 +518,24 @@ const italianFurniture: LanguageLessonCheckInput = {
       "“Il gatto è sotto il letto” diz que o gato está embaixo da cama.",
     ],
     tip: {
-      examples: [
+      steps: [
         {
+          marks: ["è sopra"],
+          mistake: null,
+          romanization: null,
           sentence: "La lampada è sopra il tavolo",
+          text: "Em cima de: “è sopra” e o objeto.",
           translation: "A luminária está em cima da mesa",
         },
-        { sentence: "Il gatto è sotto il tavolo", translation: "O gato está embaixo da mesa" },
+        {
+          marks: ["è sotto"],
+          mistake: null,
+          romanization: null,
+          sentence: "Il gatto è sotto il tavolo",
+          text: "Embaixo de: “è sotto” e o objeto.",
+          translation: "O gato está embaixo da mesa",
+        },
       ],
-      text: "Para dizer onde uma coisa está, use “è”, depois “sopra” (em cima de) ou “sotto” (embaixo de) e o objeto com o artigo.",
       title: "“Sopra” e “sotto”",
     },
     words: [
@@ -570,11 +632,24 @@ const swedishNames: LanguageLessonCheckInput = {
       "“Vad heter du?” asks someone their name.",
     ],
     tip: {
-      examples: [
-        { sentence: "Jag heter Anna", translation: "My name is Anna" },
-        { sentence: "Han heter Erik", translation: "His name is Erik" },
+      steps: [
+        {
+          marks: ["heter"],
+          mistake: null,
+          romanization: null,
+          sentence: "Jag heter Anna",
+          text: "Give your name with “heter”.",
+          translation: "My name is Anna",
+        },
+        {
+          marks: ["heter"],
+          mistake: null,
+          romanization: null,
+          sentence: "Han heter Erik",
+          text: "It's the same word for everyone.",
+          translation: "His name is Erik",
+        },
       ],
-      text: "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.",
       title: "Names with “heter”",
     },
     words: [

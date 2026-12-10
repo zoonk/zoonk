@@ -1,5 +1,6 @@
 "use client";
 
+import { GrammarTipSteps } from "@zoonk/learn/language/grammar-tip/grammar-tip-steps";
 import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
@@ -36,11 +37,15 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
           </div>
         )}
         {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
-        <MarkedText
-          className={cn(LESSON_BODY_CLASS, highlighter)}
-          marks={marks}
-          text={content.text}
-        />
+        {content.tip ? (
+          <GrammarTipSteps tip={content.tip} />
+        ) : (
+          <MarkedText
+            className={cn(LESSON_BODY_CLASS, highlighter)}
+            marks={marks}
+            text={content.text}
+          />
+        )}
       </div>
 
       <LessonStepPicture
