@@ -52,11 +52,8 @@ describe(generateLanguageLesson, () => {
     const serbian = await generateLanguageLesson({ ...LESSON, targetLanguage: "sr" });
     const english = await generateLanguageLesson(LESSON);
 
-    expect(serbian.systemPrompt).toContain("Write all Sérvio in Cyrillic");
-    expect(serbian.systemPrompt).toContain("The app romanizes.");
-    expect(serbian.systemPrompt).not.toContain("Romanize.");
+    expect(serbian.systemPrompt).toContain("Cyrillic");
     expect(english.systemPrompt).not.toContain("Cyrillic");
-    expect(english.systemPrompt).toContain("Romanize.");
   });
 
   it("sends fast speed to the gateway on the same writer model", async () => {
@@ -72,11 +69,11 @@ describe(generateLanguageLesson, () => {
     const brazilian = await generateLanguageLesson(LESSON);
     const polish = await generateLanguageLesson({ ...LESSON, learnerLanguage: "pl" });
 
-    expect(brazilian.systemPrompt).toContain(
-      "- Pick what a Português Brasileiro reader says closest.\n- Portuguese readers.\nReply in",
-    );
+    expect(brazilian.systemPrompt).toMatch(/Português Brasileiro/u);
+    expect(brazilian.systemPrompt).toMatch(/^- Portuguese readers\.$/mu);
 
-    expect(polish.systemPrompt).toContain("- Pick what a Polski reader says closest.\nReply in");
+    expect(polish.systemPrompt).toContain("Polski");
+    expect(polish.systemPrompt).not.toMatch(/^- Portuguese readers\.$/mu);
   });
 });
 
@@ -87,7 +84,7 @@ describe(generateLanguageLessonActivities, () => {
   });
 
   it("writes a published lesson's activities by the writer's own rules, from its words", async () => {
-    const { systemPrompt, userPrompt } = await generateLanguageLessonActivities({
+    const { systemPrompt } = await generateLanguageLessonActivities({
       ...LESSON,
       lesson: {
         sentences: [{ sentence: "How much is the rent?", translation: "Quanto é o aluguel?" }],
@@ -96,9 +93,7 @@ describe(generateLanguageLessonActivities, () => {
       },
     });
 
-    expect(systemPrompt).toContain("Reply in US English, explain in Português Brasileiro.");
-    expect(systemPrompt).toMatch(/Write only the table and the dialogue\.$/u);
-    expect(userPrompt).toContain('"sentence": "How much is the rent?"');
+    expect(systemPrompt).toMatch(/US English.*Português Brasileiro/u);
 
     expect(vi.mocked(generateText).mock.calls[0]?.[0]).toMatchObject({
       model: "openai/gpt-6.1-terra",

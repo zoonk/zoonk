@@ -205,6 +205,7 @@
     "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [
+    { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
     {
       "files": [
         "apps/*/sentry.*.config.ts",

@@ -126,7 +126,7 @@ describe(planLessonActivities, () => {
       createGenerateTextResult({ screens: [change(4)] }),
     );
 
-    const { data, systemPrompt, userPrompt } = await planLessonActivities({
+    const { data } = await planLessonActivities({
       activityTemplates: [
         { description: "Run and fix real code.", explore: false, id: "codeRunner" },
         { description: "Sort into groups.", explore: false, id: "categorize" },
@@ -139,10 +139,6 @@ describe(planLessonActivities, () => {
       spec: spec(),
     });
 
-    expect(systemPrompt).not.toContain("{{ACTIVITIES}}");
-    expect(userPrompt).toContain("4. check\n   Skills: Print statements\n   Brief: A check.");
-    expect(userPrompt).toContain('"question": "What prints?"');
-    expect(userPrompt).toContain("- codeRunner: Run and fix real code.");
     expect(data.changes).toStrictEqual([{ activityTemplate: "codeRunner", index: 3 }]);
   });
 });

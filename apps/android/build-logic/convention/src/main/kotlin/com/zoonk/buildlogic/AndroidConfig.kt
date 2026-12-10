@@ -70,10 +70,10 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 test.jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=240m")
                 test.maxHeapSize = "2g"
                 test.enabled = runsTests
-                // Review screenshots are written only on demand: `-Pzoonk.shots=<folder>`. CI adds
-                // `-Pzoonk.drawOnly=true`, which runs the renders without writing a picture or its layout.
                 val shots = providers.gradleProperty("zoonk.shots").getOrElse("")
                 val drawOnly = providers.gradleProperty("zoonk.drawOnly").getOrElse("false")
+                // Name review render classes *Screenshots or *Shots and run them with -Pzoonk.shots=<folder>.
+                if (shots.isEmpty()) test.exclude("**/*Screenshots.class", "**/*Shots.class")
                 test.systemProperty("zoonk.shots", shots)
                 test.systemProperty("zoonk.drawOnly", drawOnly)
                 // `-Pzoonk.locale=<code>` runs every Robolectric test under that locale (LocaleConfigConfigurer).

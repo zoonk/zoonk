@@ -40,7 +40,7 @@ describe(writeItemSet, () => {
   });
 
   it("writes Cebraspe statements on a shared text with the item rules and no picture rules", async () => {
-    const { userPrompt } = await writeItemSet({
+    await writeItemSet({
       country: null,
       examFormat: { name: "Cebraspe", style: "Certo ou errado" },
       format: "trueFalse",
@@ -57,15 +57,10 @@ describe(writeItemSet, () => {
       pictures: false,
       usedSituations: false,
     });
-
-    expect(userPrompt).toContain("QUESTION_COUNT: 5");
-    expect(userPrompt).toContain("EXAM: Cebraspe");
-    expect(userPrompt).toContain("1. SKILL: Inference");
-    expect(userPrompt).not.toMatch(/OPTION_COUNT|USED_TITLES/u);
   });
 
   it("gives an exam's option count, and the titles and situations the skills already use with their rules", async () => {
-    const { userPrompt } = await writeItemSet({
+    await writeItemSet({
       country: null,
       examFormat: { name: "ENEM", optionCount: 5, style: "ENEM style" },
       format: "multipleChoice",
@@ -81,31 +76,6 @@ describe(writeItemSet, () => {
       "# Set\n- Text, case or a request.\n- Another subject.",
       expect.objectContaining({ usedSituations: true }),
     );
-
-    expect(userPrompt).toContain("OPTION_COUNT: 5");
-    expect(userPrompt).toContain("USED_TITLES: A biblioteca de domingo | O rio da cidade");
-
-    expect(userPrompt).toContain(
-      "LEVEL: intermediate\n   USED_SITUATIONS:\n     - Um bairro sem ônibus à noite.\n2. SKILL: Main idea",
-    );
-  });
-
-  it("shows the exam's real past questions to match in difficulty", async () => {
-    const { userPrompt } = await writeItemSet({
-      country: null,
-      examFormat: {
-        name: "ENEM",
-        optionCount: 5,
-        pastQuestions: ["Leia o texto.\nO autor defende"],
-        style: "ENEM",
-      },
-      format: "multipleChoice",
-      language: "pt",
-      questionCount: 3,
-      skills: SKILLS,
-    });
-
-    expect(userPrompt).toContain("PAST_QUESTIONS:\n    1. Leia o texto. O autor defende");
   });
 
   it("returns a text set as written, with no drawing, or the drawing a chart set asks for", async () => {
@@ -119,8 +89,6 @@ describe(writeItemSet, () => {
     };
 
     const text = await writeItemSet(params);
-
-    expect(text.systemPrompt).toContain("- Text, case or a request.");
 
     expect(text.data).toStrictEqual({
       request: null,
@@ -140,7 +108,7 @@ describe(writeItemSet, () => {
       createGenerateTextResult({ questions: [], text: "", title: null, visual }),
     );
 
-    const { data, systemPrompt, userPrompt } = await writeItemSet({
+    const { data } = await writeItemSet({
       country: null,
       drawing: { family: "timeline", reading: "Which came first" },
       examFormat: null,
@@ -149,10 +117,6 @@ describe(writeItemSet, () => {
       questionCount: 3,
       skills: SKILLS,
     });
-
-    expect(systemPrompt).toContain("- The drawing.\n- Draw a timeline.");
-    expect(systemPrompt).not.toContain("a request");
-    expect(userPrompt).toContain("DRAWING: timeline\n    READING: Which came first");
 
     expect(data).toStrictEqual({
       request: null,

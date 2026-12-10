@@ -40,7 +40,7 @@ export function countFlashes(frames: MainFrame[], from: number): number {
   return flashes;
 }
 
-export function shellWords(frames: MainFrame[], fcp: number | null): number | null {
+function shellWords(frames: MainFrame[], fcp: number | null): number | null {
   if (fcp === null) {
     return null;
   }

@@ -106,8 +106,7 @@ describe(createSearchWebTool, () => {
 
     const options = vi.mocked(generateText).mock.lastCall?.[0];
 
-    expect(options?.prompt).toBe("ADI 1194 STF cláusula");
-    expect(options?.instructions).toBe("Search these queries.");
+    expect(options?.prompt).toBe(SEARCHED.search_queries[0]);
     expect(options?.toolChoice).toStrictEqual({ toolName: "searchWeb", type: "tool" });
   });
 

@@ -1,14 +1,31 @@
 package com.zoonk.android.feature.activities
 
+import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.api.encodeWithKnownEnums
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ActivityFixturesTest {
     @Test
-    fun everyFixtureMainPlaysDecodesWithItsExpectedEndState() {
-        val decoded = ActivityFixtures.names.filter { ActivityFixtures.step(it).id == it && ActivityFixtures.expected(it) != null }
+    fun everyBundledActivityAndAnswerCanBePlayed() {
+        for (name in ActivityFixtures.names) {
+            val step = ActivityFixtures.step(name)
+            assertEquals(name, step.id)
+            assertTrue(name, step.content is StepContent.Activity)
+            val right = requireNotNull(ActivityFixtures.rightAnswer(name)) { "$name: missing correct answer" }
+            val missed = requireNotNull(ActivityFixtures.missed(name)) { "$name: missing incorrect answer" }
+            assertNotNull("$name: correct answer", encodeWithKnownEnums(ActivityAnswer.serializer(), right))
+            assertNotNull("$name: incorrect answer", encodeWithKnownEnums(ActivityAnswer.serializer(), missed))
+        }
+        val activityKinds = ActivityFixtures.names.mapTo(mutableSetOf()) { it.substringBefore('.') }
+        assertEquals(34, activityKinds.size)
 
-        assertEquals(ActivityFixtures.names, decoded.toSet())
-        assertEquals(34, decoded.map { it.substringBefore('.') }.toSet().size)
+        for (name in ActivityFixtures.exploreNames) {
+            val explanation = ActivityFixtures.exploreStep(name).content as? StepContent.Explanation
+            assertNotNull("$name: explored activity", explanation?.explore)
+        }
     }
 }

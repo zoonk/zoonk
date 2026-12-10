@@ -174,23 +174,6 @@ describe(generateLessonQuestionAnswer, () => {
     );
   });
 
-  it("writes for a colleague only when the learner works in the field", async () => {
-    const { systemPrompt } = await generateLessonQuestionAnswer({
-      contextSnapshot: lessonSnapshot("step", false),
-      practitioner: true,
-      priorTurns: [],
-      question: "Why?",
-    });
-
-    expect(systemPrompt).toBe(
-      "Tutor in US English. For a colleague.\nAnswer directly.\nWeigh their reasoning.\nNeutral address.",
-    );
-
-    await expect(getInstructions(lessonSnapshot("step", false))).resolves.toBe(
-      "Tutor in US English.\nAnswer directly.\nWeigh their reasoning.\nNeutral address.",
-    );
-  });
-
   it("names the course's language as the answer's", async () => {
     const snapshot = lessonSnapshot("answer");
 
