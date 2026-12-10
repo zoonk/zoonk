@@ -54,7 +54,11 @@ struct OwnMindMapScreen: View {
             value?.image.flatMap { URL(string: $0.url) }, with: images,
             token: session.authenticatedSession?.bearerToken)
         }
-        .taskTitle(value?.lockedTitle ?? Text(verbatim: ""), name: Text(value?.shownTitle ?? ""))
+        // A request that made no map says why in the page, under a bar that names nothing, as main's.
+        .taskTitle(
+          value.flatMap { $0.makesMap ? $0.lockedTitle : nil } ?? Text(verbatim: ""),
+          name: Text(value?.shownTitle ?? "")
+        )
         .taskClose {
           Button(role: .close) {
             dismiss()
@@ -111,7 +115,6 @@ struct OwnMindMapScreen: View {
       MindMapShareSheet(shown: shown, stopping: stopping) {
         stopSharing()
       }
-      .zoonkSheet()
     }
     .onDisappear {
       sharing.leave()
@@ -531,6 +534,11 @@ extension OwnMindMap {
   }
 
   /// Its title once read; until then the learner's own words.
+  /// On its way or ready: a map the page shows, rather than why there's none.
+  var makesMap: Bool {
+    status == .ready || status.isOnItsWay
+  }
+
   var shownTitle: String {
     title ?? outline?.title ?? words
       ?? String(
@@ -685,27 +693,12 @@ private struct MindMapNotDrawn: View {
 
       if !map.nearMatches.isEmpty {
         Section {
-          ForEach(map.nearMatches, id: \.slug) { near in
-            Button {
-              router.open(.publicMindMap(slug: near.slug))
-            } label: {
-              ListRow(Text(near.title)) {
-                if let thumbnail = near.thumbnailUrl.flatMap(URL.init(string:)) {
-                  MindMapSlot(picture: thumbnail)
-                } else {
-                  MindMapSlot(.filled) { EmptyView() }
-                }
-              } trailing: {
-                EmptyView()
-              }
-              .disclosureChevron()
-            }
+          NearMindMaps(maps: map.nearMatches) { slug in
+            router.open(.publicMindMap(slug: slug))
           }
+          .listRowBackground(Color.clear)
+          .listRowSeparator(.hidden)
         }
-        .accessibilityLabel(
-          Text(
-            "Maps close to it", tableName: "MindMaps",
-            comment: "Public maps close to one not drawn, free to open"))
       }
 
       Section {
@@ -749,6 +742,62 @@ private struct MindMapNotDrawn: View {
         EmptyView()
       }
     }
+  }
+}
+
+/// Main's closest public maps, two to a row and three with room, each its picture over its title.
+private struct NearMindMaps: View {
+  @Environment(\.horizontalSizeClass) private var sizeClass
+
+  let maps: [OwnMindMap.NearMatch]
+  let open: (String) -> Void
+
+  var body: some View {
+    let columns = Array(
+      repeating: GridItem(.flexible(), spacing: 12, alignment: .top),
+      count: sizeClass == .regular ? 3 : 2)
+
+    LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+      ForEach(maps, id: \.slug) { near in
+        Button {
+          open(near.slug)
+        } label: {
+          VStack(alignment: .leading, spacing: 8) {
+            tile(near.thumbnailUrl.flatMap(URL.init(string:)))
+            Text(near.title)
+              .typeStyle(.body.weight(.medium))
+              .foregroundStyle(.foreground)
+              .multilineTextAlignment(.leading)
+          }
+          .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text(
+        "Maps close to it", tableName: "MindMaps",
+        comment: "Public maps close to one not drawn, free to open"))
+  }
+
+  private func tile(_ picture: URL?) -> some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+
+    return Color.muted
+      .aspectRatio(1, contentMode: .fit)
+      .overlay {
+        if let picture {
+          MindMapPicture(url: picture, maxPixelSize: 512)
+        }
+      }
+      .clipShape(shape)
+      .overlay {
+        if picture != nil {
+          shape.strokeBorder(.border)
+        }
+      }
+      .accessibilityHidden(true)
   }
 }
 

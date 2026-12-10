@@ -432,14 +432,14 @@ private fun overBoundReason(bound: String): String =
         },
     )
 
-/** A paste is a notepad with lines: main's `NotepadText`, Apple's `note.text`. */
+/** A paste is a note with lines (`sticky_note_2`): main's `NotepadText`, Apple's `text.pad.header`. */
 private val MaterialKind.mark
     get() =
         when (this) {
             MaterialKind.File -> R.drawable.ic_description
             MaterialKind.Photo -> R.drawable.ic_image
             MaterialKind.Link -> R.drawable.ic_link
-            MaterialKind.Text -> R.drawable.ic_event_note
+            MaterialKind.Text -> R.drawable.ic_sticky_note_2
         }
 
 /** A chip's name: a file's, a link's title (its host until the page is read), a paste's first line, or "Your text". */

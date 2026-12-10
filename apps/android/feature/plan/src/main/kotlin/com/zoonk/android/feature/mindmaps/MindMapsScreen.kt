@@ -188,13 +188,30 @@ internal fun OwnMindMapsPage(
         onBack = back,
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         columnWidth = DETAIL_PAGE_WIDTH,
-        bottomBar = yours.newMapBar(),
     ) { padding ->
-        BeforeFold(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { beforeFold ->
-            LazyColumn(beforeFold.centeredColumn(DETAIL_PAGE_WIDTH), contentPadding = pagePadding()) {
+        MapsColumn(yours.newMapBar(), Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { column ->
+            LazyColumn(column, contentPadding = pagePadding()) {
                 item(key = "hero", contentType = "hero") { PageTitleRow(title) }
                 yoursTab(yours)
             }
+        }
+    }
+}
+
+/**
+ * The maps' column with its main action under it: across a book's fold both keep to the page before it, so the action
+ * stays with the maps it acts on.
+ */
+@Composable
+private fun MapsColumn(
+    bar: (@Composable ColumnScope.() -> Unit)?,
+    modifier: Modifier,
+    list: @Composable (Modifier) -> Unit,
+) {
+    BeforeFold(modifier) { beforeFold ->
+        Column(beforeFold.fillMaxSize()) {
+            list(Modifier.weight(1f).centeredColumn(DETAIL_PAGE_WIDTH))
+            bar?.let { BottomBar(columnWidth = DETAIL_PAGE_WIDTH, content = it) }
         }
     }
 }
@@ -413,7 +430,6 @@ internal fun MindMapsPage(
         onBack = actions.back,
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         columnWidth = if (notMadeBeside) Dp.Unspecified else DETAIL_PAGE_WIDTH,
-        bottomBar = studyBar.takeUnless { notMadeBeside },
     ) { padding ->
         val shown = IndexState(opened.toSet(), tab.key in showAll)
 
@@ -435,25 +451,22 @@ internal fun MindMapsPage(
                 },
         ) { beside ->
             SideEffect { notMadeBeside = beside }
-            Column(Modifier.fillMaxSize()) {
-                BeforeFold(Modifier.weight(1f)) { beforeFold ->
-                    LazyColumn(beforeFold.centeredColumn(DETAIL_PAGE_WIDTH), listState, pagePadding()) {
-                        item(key = "hero", contentType = "hero") {
-                            PageTitleRow(title, Modifier.padding(bottom = 16.dp))
-                        }
-                        stickyHeader(key = "tabs", contentType = "tabs") {
-                            MindMapsTabs(tab.takeUnless { showsYours }, mindMaps.tabCounts(state.saves), yours?.maps?.size) { picked = it }
-                        }
+            MapsColumn(studyBar, Modifier.fillMaxSize()) { column ->
+                LazyColumn(column, listState, pagePadding()) {
+                    item(key = "hero", contentType = "hero") {
+                        PageTitleRow(title, Modifier.padding(bottom = 16.dp))
+                    }
+                    stickyHeader(key = "tabs", contentType = "tabs") {
+                        MindMapsTabs(tab.takeUnless { showsYours }, mindMaps.tabCounts(state.saves), yours?.maps?.size) { picked = it }
+                    }
 
-                        when {
-                            showsYours -> yoursTab(yours)
-                            tab == StudyTab.Chapters -> chaptersTab(mindMaps, shown, notMadeOpen, tabActions, listsNotMade = !beside)
-                            tab == StudyTab.Lessons -> lessonsTab(mindMaps, shown, tabActions)
-                            else -> savedTab(mindMaps, shown, tabActions)
-                        }
+                    when {
+                        showsYours -> yoursTab(yours)
+                        tab == StudyTab.Chapters -> chaptersTab(mindMaps, shown, notMadeOpen, tabActions, listsNotMade = !beside)
+                        tab == StudyTab.Lessons -> lessonsTab(mindMaps, shown, tabActions)
+                        else -> savedTab(mindMaps, shown, tabActions)
                     }
                 }
-                if (beside) studyBar?.let { BottomBar(columnWidth = DETAIL_PAGE_WIDTH, content = it) }
             }
         }
     }

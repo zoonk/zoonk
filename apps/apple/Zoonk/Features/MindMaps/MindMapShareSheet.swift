@@ -13,7 +13,6 @@ struct MindMapShareSheet: View {
     var id: String { code }
   }
 
-  @Environment(\.dismiss) private var dismiss
   @State private var copied = false
 
   let shown: Shown
@@ -23,8 +22,12 @@ struct MindMapShareSheet: View {
   var body: some View {
     let url = MindMapLinks.sharedMap(code: shown.code)
 
-    NavigationStack {
-      ScrollView {
+    // As tall as what it holds: the map, who can see it and the link, over its two actions.
+    DetailsSheet(
+      title: Text(
+        "Share this map", tableName: "MindMaps", comment: "Title of a private map's share sheet")
+    ) {
+      Section {
         VStack(alignment: .leading, spacing: 16) {
           HStack(spacing: 12) {
             thumbnail
@@ -53,37 +56,31 @@ struct MindMapShareSheet: View {
             FailureLine(message: Self.stopFailed)
           }
         }
-        .scenePadding()
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
       }
-      .bottomBar {
-        BusyButton(isBusy: stopping.isRunning, role: .destructive, action: onStop) {
-          Text(
-            "Stop sharing", tableName: "MindMaps",
-            comment: "Stops a private map's link from opening")
-        }
-        .buttonStyle(.outline)
-
-        Button {
-          UIPasteboard.general.string = url.absoluteString
-          copied = true
-          announcePolitely(String(localized: Self.copiedLine))
-        } label: {
-          Label {
-            copied
-              ? Text(Self.copiedLine)
-              : Text("Copy link", tableName: "MindMaps", comment: "Copies a shared map's link")
-          } icon: {
-            Image(systemName: copied ? "checkmark" : "doc.on.doc")
-          }
-        }
-        .buttonStyle(.mainAction)
-      }
-      .navigationTitle(
+    } footer: {
+      BusyButton(isBusy: stopping.isRunning, role: .destructive, action: onStop) {
         Text(
-          "Share this map", tableName: "MindMaps", comment: "Title of a private map's share sheet")
-      )
-      .toolbarTitleDisplayMode(.inline)
-      .sheetClose { dismiss() }
+          "Stop sharing", tableName: "MindMaps",
+          comment: "Stops a private map's link from opening")
+      }
+      .buttonStyle(.outline)
+
+      Button {
+        UIPasteboard.general.string = url.absoluteString
+        copied = true
+        announcePolitely(String(localized: Self.copiedLine))
+      } label: {
+        Label {
+          copied
+            ? Text(Self.copiedLine)
+            : Text("Copy link", tableName: "MindMaps", comment: "Copies a shared map's link")
+        } icon: {
+          Image(systemName: copied ? "checkmark" : "doc.on.doc")
+        }
+      }
+      .buttonStyle(.mainAction)
     }
   }
 

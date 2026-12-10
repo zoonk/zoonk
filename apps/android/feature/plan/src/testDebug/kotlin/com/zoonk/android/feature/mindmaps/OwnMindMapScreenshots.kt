@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -15,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
@@ -25,6 +27,7 @@ import coil3.asImage
 import coil3.decode.DataSource
 import coil3.intercept.Interceptor
 import coil3.request.SuccessResult
+import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -37,8 +40,10 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PickedFile
+import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
@@ -137,10 +142,13 @@ class OwnMindMapScreenshots {
         }
     }
 
-    private val maker by lazy {
+    private val maker by lazy { newMaker() }
+
+    /** An account's empty box; each map page gets its own, as each screen has its own in the app. */
+    private fun newMaker(): MindMapMakerViewModel {
         val session = FakeSession(SESSION)
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
-        MindMapMakerViewModel(
+        return MindMapMakerViewModel(
             OwnMindMapStore(NoOwnMindMapApi, cache),
             OnboardingStore(FakeOnboardingApi(), cache, session) { SignInResult.SignedIn },
             SavedStateHandle(),
@@ -215,6 +223,9 @@ class OwnMindMapScreenshots {
             "own-not-drawn-free" to { Own(NOT_DRAWN) },
             "own-refused" to { Own(own(OwnMindMap.Status.REFUSED, title = null, words = "my neighbor's address")) },
             "own-failed" to { Own(own(OwnMindMap.Status.FAILED, title = null)) },
+            "public-map" to { Linked(MapKeep(kept = false) {}) },
+            "public-map-saved" to { Linked(MapKeep(kept = true) {}) },
+            "shared-map" to { Linked(null) },
         )
     }
 
@@ -223,7 +234,35 @@ class OwnMindMapScreenshots {
         map: OwnMindMap,
         state: OwnMapState = OwnMapState(),
     ) {
-        OwnMindMapPage(map, state, OwnMapActions(close = {}, navigate = {}), maker = { MindMapMaker(maker, NoSources.sources, {}, it) })
+        val box = remember(map.id, map.status) { newMaker() }
+        OwnMindMapPage(
+            map,
+            state,
+            OwnMapActions(close = {}, navigate = {}),
+            maker = { MindMapMaker(box, NoSources.sources, {}, it) },
+            prefill = box::prefill,
+            understand = { title ->
+                val words = stringResource(R.string.mindmaps_understand_title, inSentence(title, currentLocale()))
+                GoalBox(state = rememberTextFieldState(words), onSubmit = {}, isSubmitting = false, placeholder = title)
+            },
+        )
+    }
+
+    /** A map from a link: a public one the reader can keep ([bookmark]), or a private one shared by its link. */
+    @Composable
+    private fun Linked(bookmark: MapKeep?) {
+        val box = remember { newMaker() }
+        ReaderMap(
+            title = "Waves and sound",
+            image = IMAGE,
+            outline = chapterMindMap("ready").outline,
+            close = {},
+            save = {},
+            drawing = false,
+            link = "/map/waves-and-sound",
+            maker = { MindMapMaker(box, NoSources.sources, {}, it) },
+            bookmark = bookmark,
+        )
     }
 
     private fun pictures(): PrivatePictures {
@@ -262,10 +301,10 @@ class OwnMindMapScreenshots {
 
         fun own(
             status: OwnMindMap.Status,
-            title: String? = "Photosynthesis",
+            title: String? = "Waves and sound",
             outline: Boolean = false,
             image: Boolean = false,
-            words: String? = "photosynthesis",
+            words: String? = "waves and sound",
             visibility: OwnMindMap.Visibility? = OwnMindMap.Visibility.PUBLIC,
             near: List<NearMindMap> = emptyList(),
             id: Int = 1,

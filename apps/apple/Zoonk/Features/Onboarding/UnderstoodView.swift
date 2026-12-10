@@ -894,8 +894,9 @@ private struct OutcomeHeader: View {
           .typeStyle(.section.weight(.regular))
           .foregroundStyle(.mutedForeground)
           .accessibilityHidden(true)
+        // Main's `OnboardingTitle`: the page's title.
         title
-          .typeStyle(.section)
+          .typeStyle(.pageTitle)
           .accessibilityAddTraits(.isHeader)
         description
           .foregroundStyle(.mutedForeground)

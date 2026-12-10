@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A map opened from a link, without a goal: a public map's page or a private map someone shared,
-/// in the reader's page, picture or text. Anyone keeps a public one in their maps.
+/// as main's `PublicMapView`. Anyone keeps a public one in their maps.
 struct LinkedMindMapScreen: View {
   enum Link: Hashable {
     case page(slug: String)
@@ -13,7 +13,6 @@ struct LinkedMindMapScreen: View {
 
   let link: Link
 
-  @State private var shown = MindMapPage.Shown.map
   @State private var zoomed: ZoomedPicture?
 
   var body: some View {
@@ -24,31 +23,19 @@ struct LinkedMindMapScreen: View {
           let map = store.publicMap(slug: slug)
 
           page(
-            map.state.map { MindMapContent(title: $0.title, outline: $0.outline, image: $0.image) }
+            map.state.map { MindMapContent(title: $0.title, outline: $0.outline, image: $0.image) },
+            link: MindMapLinks.publicMap(slug: slug), saves: slug
           )
           // The learner's maps say whether they keep this one.
           .loads(map, store.list, refreshable: false)
-          .taskAction(isShown: map.value != nil) {
-            PublicMapSaveButton(slug: slug)
-          }
-          .taskOptions(
-            isShown: map.value != nil,
-            label: Text("Map options", tableName: "MindMaps", comment: "The learner's map's menu")
-          ) {
-            ShareLink(item: MindMapLinks.publicMap(slug: slug)) {
-              shareLabel
-            }
-          }
         case .shared(let code):
           let map = store.sharedMap(code: code)
 
-          page(map.state.map { shared(code: code, map: $0) })
-            .loads(map, refreshable: false)
-            .taskAction(isShown: map.value != nil) {
-              ShareLink(item: MindMapLinks.sharedMap(code: code)) {
-                shareLabel
-              }
-            }
+          page(
+            map.state.map { shared(code: code, map: $0) }, link: MindMapLinks.sharedMap(code: code),
+            saves: nil
+          )
+          .loads(map, refreshable: false)
         }
       }
       .taskClose {
@@ -86,10 +73,12 @@ struct LinkedMindMapScreen: View {
   }
 
   @ViewBuilder
-  private func page(_ state: LoadState<MindMapContent>) -> some View {
+  private func page(_ state: LoadState<MindMapContent>, link: URL, saves slug: String?)
+    -> some View
+  {
     switch state {
     case .loaded(let content):
-      MindMapPage(content: content, shown: $shown) { url in
+      LinkedMapPage(content: content, link: link, slug: slug) { url in
         zoomed = ZoomedPicture(url: url, title: content.title)
       }
       .taskTitle(Text(content.title))
@@ -130,12 +119,164 @@ struct LinkedMindMapScreen: View {
     case .shared(let code): await store.sharedMap(code: code).refresh()
     }
   }
+}
 
-  private var shareLabel: some View {
-    Label {
-      Text("Share", tableName: "MindMaps", comment: "Shares the learner's map")
+/// Main's `PublicMapView`: the map's picture (once it passed its check), which opens to zoom, what to
+/// do with it, the map as text, and the box to make one of the reader's own. A public map still
+/// being drawn reads as its words until its picture is there.
+private struct LinkedMapPage: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.imageLoader) private var images
+  @Environment(AppRouter.self) private var router
+  @Environment(SessionStore.self) private var session
+  @State private var picture = MindMapPictureLoad()
+  @State private var maker = MindMapMaker()
+
+  let content: MindMapContent
+  let link: URL
+  /// A public map's slug, which the reader can keep; nil for a private map shared by its link.
+  let slug: String?
+  let zoom: (URL) -> Void
+
+  var body: some View {
+    ZoonkList {
+      Section {
+        if let url = content.picture?.url {
+          pictureButton(url)
+            .listRowSeparator(.hidden)
+        }
+
+        actions
+          .listRowSeparator(.hidden)
+      }
+
+      if let outline = content.outline {
+        Section {
+          MindMapOutlineView(outline: outline)
+            .listRowSeparator(.hidden)
+        }
+      }
+
+      Section {
+        MindMapMakerBox(maker: maker) { id in
+          router.dismissTask()
+          router.open(.ownMindMap(id: id))
+        }
+      } header: {
+        SectionTitle(
+          Text(
+            "Make your own", tableName: "MindMaps",
+            comment:
+              "A section under a mind map anyone can open: the box to make a map of one's own."
+          ), role: .section)
+      }
+    }
+    .task(id: content.picture?.url) {
+      await picture.load(
+        content.picture?.url, with: images, token: session.authenticatedSession?.bearerToken)
+    }
+  }
+
+  private func pictureButton(_ url: URL) -> some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+
+    return Button {
+      zoom(url)
+    } label: {
+      MindMapPicture(url: url)
+        .aspectRatio(1, contentMode: .fit)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(.border))
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Text("Open \(content.title)", tableName: "MindMaps"))
+    .accessibilityHint(
+      Text(
+        "Opens the picture to zoom in.", tableName: "MindMaps",
+        comment: "What tapping a map's picture in the reader does"))
+  }
+
+  /// Main's actions under the map: on a phone Download takes the first row and the other two share
+  /// the second; where there's room, one row; at the largest text sizes, a row each.
+  private var actions: some View {
+    Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(spacing: 8) {
+          download
+          share
+          save
+        }
+      } else {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 8) {
+            download
+            share
+            save
+          }
+          .fixedSize()
+          .frame(maxWidth: .infinity, alignment: .leading)
+
+          VStack(spacing: 8) {
+            download
+              .frame(maxWidth: .infinity)
+            HStack(spacing: 8) {
+              share
+                .frame(maxWidth: .infinity)
+              save
+                .frame(maxWidth: .infinity)
+            }
+          }
+        }
+      }
+    }
+    .buttonStyle(.outline)
+    .controlSize(.large)
+  }
+
+  @ViewBuilder
+  private var download: some View {
+    let label = Label {
+      Text(
+        "Download as PNG", tableName: "MindMaps",
+        comment: "A button that downloads a mind map's picture as a PNG file.")
     } icon: {
-      Image(systemName: "square.and.arrow.up")
+      Image(systemName: "arrow.down.to.line")
+    }
+
+    if let image = picture.image {
+      ShareLink(
+        item: MindMapPNG(image: image, title: content.title),
+        preview: SharePreview(content.title, image: Image(uiImage: image))
+      ) {
+        label.frame(maxWidth: .infinity)
+      }
+    } else if content.picture != nil {
+      // Held while the picture loads, so the row doesn't move when it's there.
+      Button {
+      } label: {
+        label.frame(maxWidth: .infinity)
+      }
+      .disabled(true)
+    }
+  }
+
+  private var share: some View {
+    ShareLink(item: link) {
+      Label {
+        Text("Share", tableName: "MindMaps", comment: "Shares the learner's map")
+      } icon: {
+        Image(systemName: "square.and.arrow.up")
+      }
+      .frame(maxWidth: .infinity)
+    }
+  }
+
+  @ViewBuilder
+  private var save: some View {
+    if let slug {
+      PublicMapSaveButton(slug: slug)
     }
   }
 }
@@ -168,6 +309,7 @@ private struct PublicMapSaveButton: View {
       } icon: {
         Image(systemName: own == nil ? "bookmark" : "bookmark.fill")
       }
+      .frame(maxWidth: .infinity)
     }
     .accessibilityAddTraits(own == nil ? [] : .isSelected)
     .alert(

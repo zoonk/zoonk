@@ -1,16 +1,31 @@
 package com.zoonk.android.feature.mindmaps
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,16 +39,23 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.player.LessonTitle
+import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PrivatePictures
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.api.models.MindMapImage
 import com.zoonk.api.models.MindMapOutline
 import com.zoonk.api.models.PublicMindMap
@@ -146,8 +168,10 @@ fun PublicMindMapScreen(
                 image = map.image,
                 outline = outline,
                 drawing = map.status == PublicMindMap.Status.DRAWING,
-                navigator = navigator,
+                close = { navigator.closeTask() },
                 save = map.image?.let { rememberSavePicture(reader::savePicture, it, map.title) },
+                link = "/map/${route.slug}",
+                maker = makerFor(app, navigator),
                 bookmark = MapKeep(kept != null) { reader.keep(route.slug, kept) },
             )
         }
@@ -189,8 +213,10 @@ fun SharedMindMapScreen(
                 image = image,
                 outline = map.outline,
                 drawing = map.status == SharedMindMap.Status.DRAWING,
-                navigator = navigator,
+                close = { navigator.closeTask() },
                 save = image?.let { rememberSavePicture(reader::savePicture, it, map.title) },
+                link = "/m/${route.code}",
+                maker = makerFor(app, navigator),
             )
         }
     }
@@ -255,26 +281,80 @@ internal class MapKeep(
     val toggle: () -> Unit,
 )
 
-/** The map full screen, as a chapter's opens; a public map still being drawn reads as its words until its picture passed. */
+/** The maker's box under a map from a link, for a reader with a session to make it with. */
 @Composable
-private fun ReaderMap(
+private fun makerFor(
+    app: AppContainer,
+    navigator: AppNavigator,
+): (@Composable (Modifier) -> Unit)? {
+    val host = mindMapsHost(app) ?: return null
+    val maker = rememberMindMapMaker(app)
+    val allowance by app.subscriptions.allowance.collectShown()
+    val guest = host.tier() == LimitTier.Guest
+    return { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) }
+}
+
+/**
+ * Main's `PublicMapView`: a map from a link as a page, its picture (once it passed its check) opening full screen, what
+ * to do with it, the map as text, and the box to make one of the reader's own. A public map still being drawn reads
+ * as its words until its picture passed.
+ */
+@Composable
+internal fun ReaderMap(
     title: String,
     image: MindMapImage?,
     outline: MindMapOutline?,
-    navigator: AppNavigator,
+    close: () -> Unit,
     save: (() -> Unit)?,
     drawing: Boolean,
+    link: String,
+    maker: (@Composable (Modifier) -> Unit)?,
     bookmark: MapKeep? = null,
 ) {
-    val close: () -> Unit = { navigator.closeTask() }
+    var zoomed by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val language = currentLocale().language
+    val picture = image.takeUnless { drawing }
     if (outline == null) {
         TaskScaffold(onClose = close) { PageLoading(Modifier.padding(it), MaterialTheme.colorScheme.tertiary) }
         return
     }
-    MindMapViewer(
-        ViewedMap(title, image, outline, saved = bookmark?.kept == true, drawing = drawing),
-        onClose = close,
-        onSave = save,
-        onBookmark = bookmark?.toggle,
-    )
+    if (zoomed && picture != null) {
+        BackHandler { zoomed = false }
+        MindMapViewer(
+            ViewedMap(title, picture, outline, saved = bookmark?.kept == true),
+            onClose = { zoomed = false },
+            onSave = save,
+            onBookmark = bookmark?.toggle,
+        )
+        return
+    }
+    TaskScaffold(onClose = close, title = { LessonTitle(title) }) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            BeforeFold { beforeFold ->
+                Column(
+                    beforeFold.widthIn(max = DETAIL_PAGE_WIDTH).padding(pagePadding()),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                    if (picture != null) PictureSlot(picture, mindMapAlt(outline, title), title, onZoom = { zoomed = true })
+                    MapActions(
+                        save = save.takeIf { picture != null },
+                        share = { context.shareLink(AppLink.webUrl(link, language)) },
+                        sharing = false,
+                        third = bookmark?.let { keep -> { modifier -> MapSaveButton(keep.kept, keep.toggle, modifier) } },
+                    )
+                    MindMapOutlineText(outline)
+                    maker?.let { box ->
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Text(
+                            stringResource(R.string.mindmaps_make_your_own),
+                            Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        box(Modifier)
+                    }
+                }
+            }
+        }
+    }
 }

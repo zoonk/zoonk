@@ -151,21 +151,16 @@ private struct MindMapsPage: View {
             Section {
               PageHeader(title)
 
-              Picker(selection: $tab) {
-                Text(
-                  "Yours \(ownMaps.count)", tableName: "MindMaps",
-                  comment: "Tab of the mind maps the learner made or saved, with how many"
-                )
-                .tag(Optional(MindMapsTab.yours))
-
-                ForEach(GoalMindMaps.Tab.allCases, id: \.self) { tab in
-                  tabTitle(tab, maps: maps)
-                    .tag(Optional(MindMapsTab.goal(tab)))
+              // Every label whole: where the tabs don't fit the width, they scroll, as main's do.
+              ViewThatFits(in: .horizontal) {
+                tabPicker(ownMaps: ownMaps, maps: maps)
+                ScrollView(.horizontal) {
+                  tabPicker(ownMaps: ownMaps, maps: maps)
+                    .fixedSize()
                 }
-              } label: {
-                Text("Maps", tableName: "MindMaps", comment: "Picks which maps the page lists")
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
               }
-              .pickerStyle(.segmented)
               .layoutCellControl("segmented")
               .listRowSeparator(.hidden)
             }
@@ -233,11 +228,33 @@ private struct MindMapsPage: View {
     }
   }
 
+  private func tabPicker(ownMaps: [OwnMindMap], maps: GoalMindMaps) -> some View {
+    Picker(selection: $tab) {
+      Text(
+        "Yours \(ownMaps.count)", tableName: "MindMaps",
+        comment: "Tab of the mind maps the learner made or saved, with how many"
+      )
+      .tag(Optional(MindMapsTab.yours))
+
+      ForEach(GoalMindMaps.Tab.allCases, id: \.self) { tab in
+        tabTitle(tab, maps: maps)
+          .tag(Optional(MindMapsTab.goal(tab)))
+      }
+    } label: {
+      Text("Maps", tableName: "MindMaps", comment: "Picks which maps the page lists")
+    }
+    .pickerStyle(.segmented)
+  }
+
   private var newMapButton: some View {
     Button {
       router.present(.mindMapMaker)
     } label: {
-      Text("New map", tableName: "MindMaps", comment: "Opens the box that makes a mind map")
+      Label {
+        Text("New map", tableName: "MindMaps", comment: "Opens the box that makes a mind map")
+      } icon: {
+        Image(systemName: "plus")
+      }
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut("n", modifiers: .command)

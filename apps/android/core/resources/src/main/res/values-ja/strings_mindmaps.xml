@@ -45,6 +45,7 @@
   "mindmaps_link_copied": "15afec95dc3855c8c9766e322658f5fb3dd8c2c5d59504281e6c8b7a9a3faa46",
   "mindmaps_link_stopped": "50d09e32da6148d89194edeb1fd4503b9fbdde0a54bcf654875a7528732aa963",
   "mindmaps_make": "48446dd442bb2602d261fb193990b36cd794acd4820b4f859d959d347f51e0b2",
+  "mindmaps_make_your_own": "31c8c1762cafbd8e5070fa61ee725e992231b294d462f72f177544a763c2e1d3",
   "mindmaps_maker_label": "cf6e94afa4a8fb226dfacfba4ffe3de5adba6eeeef39a76c3134932a2189d19e",
   "mindmaps_maker_placeholder": "5fb3c17d4883581484d3ffce24dafa8416cd8ce47269c8fa4add002f8be8650c",
   "mindmaps_map_gone": "86b144ed9652373a854d3c16cf19bcd1f23c49a3f0c381ed54ae7855d653c49a",
@@ -313,4 +314,6 @@
     <string name="mindmaps_link_stopped">このリンクからマインドマップを開けなくなりました。</string>
     <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
     <string name="mindmaps_understand_title">%1$sを理解する</string>
+    <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
+    <string name="mindmaps_make_your_own">自分のマインドマップを作る</string>
 </resources>

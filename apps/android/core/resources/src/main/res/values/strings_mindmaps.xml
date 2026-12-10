@@ -196,4 +196,6 @@
     <string name="mindmaps_link_stopped">The link no longer opens this map.</string>
     <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
     <string name="mindmaps_understand_title">understand %1$s</string>
+    <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
+    <string name="mindmaps_make_your_own">Make your own</string>
 </resources>
