@@ -390,6 +390,59 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertTrue(composer.items.isEmpty)
   }
 
+  /// A file attached while the send waits on another goes with the goal too.
+  func testAFileAddedWhileTheSendWaitsGoesWithIt() async throws {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer()
+    let first = UploadGate()
+    let second = UploadGate()
+    let sent = SentSources()
+
+    composer.add(BoxMaterial(kind: .file, value: "syllabus.pdf", isAdding: true)) {
+      try await first.wait()
+    }
+    composer.send(onboarding: onboarding) { sent.ids = $0.map(\.id) }
+    try await waitForTestCondition { first.isWaiting }
+
+    composer.add(BoxMaterial(kind: .file, value: "notes.pdf", isAdding: true)) {
+      try await second.wait()
+    }
+    try await waitForTestCondition { second.isWaiting }
+    first.open(
+      .success(AttachedSource(id: "syllabus", title: "syllabus.pdf", readStatus: .readable)))
+    try await waitForTestCondition { !composer.items[0].isAdding }
+    XCTAssertTrue(composer.isSending, "still waits for the file added meanwhile")
+
+    second.open(.success(AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)))
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertNil(composer.failure)
+    XCTAssertEqual(sent.ids, ["syllabus", "notes"])
+  }
+
+  /// Text pasted while the send adds the text held before it goes with the goal too.
+  func testTextPastedWhileTheSendAddsHeldTextGoesWithIt() async throws {
+    let server = UploadServer(holdsReply: true)
+    let onboarding = makeStore(server)
+    let composer = MaterialComposer()
+    let sent = SentSources()
+
+    XCTAssertTrue(
+      paste(String(repeating: "Notes. ", count: 200), into: composer, onboarding: onboarding))
+    composer.send(onboarding: onboarding) { sent.ids = $0.map(\.id) }
+    try await waitForTestCondition { await !server.uploads.isEmpty }
+
+    XCTAssertTrue(
+      paste(String(repeating: "Syllabus. ", count: 200), into: composer, onboarding: onboarding))
+    await server.reply()
+    try await waitForTestCondition { !composer.isSending }
+
+    let uploads = await server.uploads
+    XCTAssertNil(composer.failure)
+    XCTAssertEqual(uploads.count, 2)
+    XCTAssertEqual(sent.ids?.count, 2)
+  }
+
   /// Two files uploading, the goal sent, then the first taken out before its upload answers.
   private func sendThenRemoveTheFirstFile() async throws -> (
     MaterialComposer, SentSources, UploadGate, UploadGate
