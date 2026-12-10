@@ -110,8 +110,14 @@ async function SolutionCard({
   return (
     <li className="relative flex min-w-0 flex-col gap-3">
       <HueScope slug={slug}>
-        <span className="bg-stage contrast-more:ring-border relative flex aspect-4/3 items-start justify-center overflow-hidden rounded-2xl px-6 pt-6 contrast-more:ring-1 contrast-more:ring-inset">
-          <span className="bg-background w-full max-w-80 overflow-hidden rounded-t-lg shadow-lg dark:ring-1 dark:ring-white/10">
+        <span
+          className="bg-stage contrast-more:ring-border relative flex aspect-4/3 items-start justify-center overflow-hidden rounded-2xl px-6 pt-6 contrast-more:ring-1 contrast-more:ring-inset"
+          data-slot="marketing-stage"
+        >
+          <span
+            className="bg-background w-full max-w-80 overflow-hidden rounded-t-lg shadow-lg dark:ring-1 dark:ring-white/10"
+            data-slot="product-frame"
+          >
             <MarketingStill
               alt={line}
               screen={SOLUTION_PLAN_SCREENS[slug]}
