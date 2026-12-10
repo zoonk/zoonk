@@ -115,6 +115,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
       usedSituations: Boolean(params.usedSituations?.length),
+      writesTemplate: true,
     },
   });
 
