@@ -2938,9 +2938,9 @@ msgid "Features"
 msgstr "Funciones"
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.Ne2jph"
-msgid "It's all built in. You say your goal, and these show up when you need them. A few come with a subscription."
-msgstr "Todo está integrado. Nos dices tu objetivo y estas funciones aparecen cuando las necesitas. Algunas están incluidas con una suscripción."
+msgctxt "marketing.FqwEsS"
+msgid "It's all built in. You say your goal, and these show up when you need them. Some, like mock exams and certificates, come with a subscription."
+msgstr "Todo viene integrado. Tú nos dices tu objetivo y estas funciones aparecen cuando las necesitas. Algunas, como los simulacros y los certificados, están disponibles con una suscripción."
 
 #: src/components/marketing/marketing-menus.tsx
 msgctxt "marketing.rbrahO"
@@ -3527,9 +3527,9 @@ msgid "Which careers can I plan for?"
 msgstr "¿Para qué carreras puedo crear un plan?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.aJ42tI"
-msgid "We can't promise a job. Zoonk teaches what the job asks for and shows how far you've come. The applications and interviews are yours."
-msgstr "No podemos prometerte un trabajo. Zoonk te enseña lo que requiere y te muestra cuánto has avanzado. Las solicitudes y las entrevistas dependen de ti."
+msgctxt "marketing.LUFhcZ"
+msgid "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours."
+msgstr "No podemos prometerte un empleo. Te enseñamos lo que pide el puesto y te mostramos cuánto has avanzado. Las solicitudes de empleo y las entrevistas dependen de ti."
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "marketing.f_byvp"
@@ -3634,9 +3634,9 @@ msgid "Finish a course or a language level and earn a certificate with its own l
 msgstr "Termina un curso o un nivel de idioma y obtén un certificado con su propio enlace para compartirlo o agregarlo a LinkedIn. No es un resultado oficial de un examen."
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ftCHLv"
-msgid "You earn them on every plan. Opening them to share comes with a subscription."
-msgstr "Los obtienes con cualquier plan. Para abrirlos y compartirlos necesitas una suscripción."
+msgctxt "marketing.-ujKy7"
+msgid "You earn them for free. Seeing and sharing them comes with a subscription."
+msgstr "Puedes obtenerlos gratis. Para verlos y compartirlos necesitas una suscripción."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.TjL9EE"
@@ -4154,9 +4154,9 @@ msgid "Tell us your next step: your first customers, an audience, more sales. Yo
 msgstr "Cuéntanos cuál es tu siguiente paso: conseguir tus primeros clientes, llegar a más personas o vender más. Recibirás un plan de lecciones cortas sobre lo que necesitas para lograrlo."
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "marketing.dokj4j"
-msgid "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
-msgstr "Nadie puede prometer eso, y nosotros tampoco. Zoonk te enseña lo que hay detrás, como encontrar clientes, hacer una oferta y vender. Lo que hagas con eso depende de ti."
+msgctxt "marketing.KGSbIo"
+msgid "No one can promise that, and we don't. We teach what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
+msgstr "Nadie puede prometerlo, y nosotros tampoco. Te enseñamos lo que hay detrás, como encontrar clientes, hacer una oferta y vender. Lo que hagas con eso depende de ti."
 
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.ibqGzZ"
@@ -4667,9 +4667,9 @@ msgid "A full practice exam with the real exam's sections and clock. Hand it in 
 msgstr "Un simulacro completo con las mismas secciones y el mismo tiempo que el examen real. Entrégalo para recibir un rango de puntaje estimado por sección y saber qué estudiar después."
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.CQpMfh"
-msgid "Mock exams come with a subscription. Without one, your plan gives you a test on every topic at the same points."
-msgstr "Los simulacros de examen están incluidos con una suscripción. Sin ella, tu plan te da una prueba de cada tema en los mismos momentos."
+msgctxt "marketing.8jU5_d"
+msgid "Mock exams come with a subscription. Without one, you still get a test on everything you've studied, now and then as you go."
+msgstr "Los simulacros están disponibles con una suscripción. Sin ella, de vez en cuando puedes hacer una prueba de todo lo que has estudiado hasta ese momento."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.nP0J7g"

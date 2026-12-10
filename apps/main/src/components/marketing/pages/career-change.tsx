@@ -38,7 +38,7 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
         pain: t("I have a job. I can't study for hours."),
       },
       {
-        art: <CertificateScene />,
+        art: <CertificateScene of="career" />,
         body: t(
           "Finish a course and you earn a certificate to share with a link or add to LinkedIn. It shows what you studied, and it isn't a degree or an official exam result.",
         ),
@@ -64,7 +64,7 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "We can't promise a job. Zoonk teaches what the job asks for and shows how far you've come. The applications and interviews are yours.",
+          "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours.",
         ),
         id: "job",
         question: t("Will this get me a job?"),

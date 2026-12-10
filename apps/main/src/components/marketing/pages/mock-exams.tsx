@@ -45,7 +45,7 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
     questions: [
       {
         answer: t(
-          "Mock exams come with a subscription. Without one, your plan gives you a test on every topic at the same points.",
+          "Mock exams come with a subscription. Without one, you still get a test on everything you've studied, now and then as you go.",
         ),
         id: "free",
         pricing: true,

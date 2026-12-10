@@ -42,7 +42,7 @@ export async function getCertificatesPage(): Promise<MarketingPageContent> {
     ),
     questions: [
       {
-        answer: t("You earn them on every plan. Opening them to share comes with a subscription."),
+        answer: t("You earn them for free. Seeing and sharing them comes with a subscription."),
         id: "free",
         pricing: true,
         question: t("Are certificates free?"),

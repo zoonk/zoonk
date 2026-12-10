@@ -1,4 +1,5 @@
 import { ProductWindow } from "@/components/public/product-window";
+import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
 import { AwardIcon, LockIcon, ShareIcon } from "lucide-react";
@@ -146,8 +147,9 @@ export async function VersionChange() {
   );
 }
 
-export async function CertificateScene() {
-  const t = await getExtracted("marketing");
+/** A language level by default; `career` names the example career course instead. */
+export async function CertificateScene({ of = "language" }: { of?: "career" | "language" }) {
+  const [t, { career }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   return (
     <ProductWindow>
@@ -157,7 +159,9 @@ export async function CertificateScene() {
           <p className="text-muted-foreground mt-3 text-xs font-medium tracking-wider uppercase">
             {t("Certificate")}
           </p>
-          <p className="mt-2 text-2xl font-semibold tracking-[-0.03em]">{t("Spanish, level B1")}</p>
+          <p className="mt-2 text-2xl font-semibold tracking-[-0.03em]">
+            {of === "career" ? career.name : t("Spanish, level B1")}
+          </p>
           <p className="text-muted-foreground mt-1 text-sm text-balance">
             <SceneFacts text={t("Your name · 96 lessons")} />
           </p>

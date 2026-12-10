@@ -2938,9 +2938,9 @@ msgid "Features"
 msgstr "기능"
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.Ne2jph"
-msgid "It's all built in. You say your goal, and these show up when you need them. A few come with a subscription."
-msgstr "필요할 때 바로 쓸 수 있게 모든 기능이 마련되어 있어요. 목표를 말하면 필요한 기능이 나타나요. 일부 기능은 구독해야 이용할 수 있어요."
+msgctxt "marketing.FqwEsS"
+msgid "It's all built in. You say your goal, and these show up when you need them. Some, like mock exams and certificates, come with a subscription."
+msgstr "필요한 기능이 모두 갖춰져 있어요. 목표를 말하면 필요한 순간에 기능이 나타나요. 모의고사나 인증서처럼 일부 기능은 구독해야 이용할 수 있어요."
 
 #: src/components/marketing/marketing-menus.tsx
 msgctxt "marketing.rbrahO"
@@ -3527,9 +3527,9 @@ msgid "Which careers can I plan for?"
 msgstr "어떤 진로를 준비할 수 있나요?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.aJ42tI"
-msgid "We can't promise a job. Zoonk teaches what the job asks for and shows how far you've come. The applications and interviews are yours."
-msgstr "취업을 약속할 수는 없어요. Zoonk는 직무에 필요한 내용을 가르치고 얼마나 성장했는지 보여 줘요. 지원하고 면접 보는 건 직접 해야 해요."
+msgctxt "marketing.LUFhcZ"
+msgid "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours."
+msgstr "취업을 약속할 수는 없어요. 직무에 필요한 내용을 가르치고 얼마나 해 왔는지 보여 드려요. 지원과 면접은 직접 하셔야 해요."
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "marketing.f_byvp"
@@ -3634,9 +3634,9 @@ msgid "Finish a course or a language level and earn a certificate with its own l
 msgstr "코스나 어학 레벨을 마치면 고유 링크가 있는 인증서를 받을 수 있어요. 링크를 공유하거나 LinkedIn에 추가할 수 있어요. 공식 시험 결과는 아니에요."
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ftCHLv"
-msgid "You earn them on every plan. Opening them to share comes with a subscription."
-msgstr "모든 요금제에서 인증서를 받을 수 있어요. 인증서를 공개해 공유하려면 구독해야 해요."
+msgctxt "marketing.-ujKy7"
+msgid "You earn them for free. Seeing and sharing them comes with a subscription."
+msgstr "인증서는 무료로 받을 수 있어요. 인증서를 확인하고 공유하려면 구독해야 해요."
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.TjL9EE"
@@ -4154,9 +4154,9 @@ msgid "Tell us your next step: your first customers, an audience, more sales. Yo
 msgstr "다음 단계를 알려 주세요. 첫 고객을 찾거나, 더 많은 사람에게 알리거나, 매출을 늘리는 일처럼요. 필요한 내용을 배우는 짧은 레슨 계획을 받을 수 있어요."
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "marketing.dokj4j"
-msgid "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
-msgstr "아무도 장담할 수 없고, 저희도 마찬가지예요. Zoonk는 고객 찾기, 제안 만들기, 판매처럼 그 뒤에 필요한 것을 알려 줘요. 배운 내용을 어떻게 활용할지는 직접 정할 수 있어요."
+msgctxt "marketing.KGSbIo"
+msgid "No one can promise that, and we don't. We teach what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
+msgstr "그런 성과를 약속할 수 있는 사람은 없고, 저희도 약속하지 않아요. 고객 찾기, 제안 만들기, 판매처럼 사업에 필요한 내용을 가르쳐요. 배운 내용을 어떻게 활용할지는 직접 결정하시면 돼요."
 
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.ibqGzZ"
@@ -4667,9 +4667,9 @@ msgid "A full practice exam with the real exam's sections and clock. Hand it in 
 msgstr "실제 시험과 같은 파트와 시간으로 전체 모의고사를 볼 수 있어요. 제출하면 파트별 예상 점수 범위와 다음에 공부할 내용을 확인할 수 있어요."
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.CQpMfh"
-msgid "Mock exams come with a subscription. Without one, your plan gives you a test on every topic at the same points."
-msgstr "모의고사는 구독해야 이용할 수 있어요. 구독하지 않아도 계획에서 같은 시점마다 각 주제의 테스트를 볼 수 있어요."
+msgctxt "marketing.8jU5_d"
+msgid "Mock exams come with a subscription. Without one, you still get a test on everything you've studied, now and then as you go."
+msgstr "모의고사는 구독해야 이용할 수 있어요. 구독하지 않아도 학습 중간중간 지금까지 배운 내용을 모두 확인하는 테스트를 볼 수 있어요."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.nP0J7g"

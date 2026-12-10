@@ -2938,9 +2938,9 @@ msgid "Features"
 msgstr "機能"
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.Ne2jph"
-msgid "It's all built in. You say your goal, and these show up when you need them. A few come with a subscription."
-msgstr "必要な機能はすべてそろっています。目標を伝えると、必要なときに使える機能が表示されます。一部の機能はサブスクリプションで利用できます。"
+msgctxt "marketing.FqwEsS"
+msgid "It's all built in. You say your goal, and these show up when you need them. Some, like mock exams and certificates, come with a subscription."
+msgstr "必要な機能はすべてそろっています。目標を伝えると、必要なときに使えるようになります。模試や証明書など、一部の機能はサブスクリプションに登録すると利用できます。"
 
 #: src/components/marketing/marketing-menus.tsx
 msgctxt "marketing.rbrahO"
@@ -3527,9 +3527,9 @@ msgid "Which careers can I plan for?"
 msgstr "どんな仕事の学習計画を立てられますか？"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.aJ42tI"
-msgid "We can't promise a job. Zoonk teaches what the job asks for and shows how far you've come. The applications and interviews are yours."
-msgstr "仕事に就けるとは約束できません。Zoonkでは、その仕事に必要なことを学び、どこまで進んだかを確認できます。応募や面接はご自身で行います。"
+msgctxt "marketing.LUFhcZ"
+msgid "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours."
+msgstr "就職を約束することはできません。仕事で求められることを学び、どこまで身についたかを確認できます。応募や面接はご自身で行っていただきます。"
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "marketing.f_byvp"
@@ -3634,9 +3634,9 @@ msgid "Finish a course or a language level and earn a certificate with its own l
 msgstr "コースや語学レベルを修了すると、専用リンク付きの証明書を取得できます。共有したり、LinkedInに追加したりできます。公式の試験結果ではありません。"
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.ftCHLv"
-msgid "You earn them on every plan. Opening them to share comes with a subscription."
-msgstr "どのプランでも証明書を取得できます。共有するにはサブスクリプションへの登録が必要です。"
+msgctxt "marketing.-ujKy7"
+msgid "You earn them for free. Seeing and sharing them comes with a subscription."
+msgstr "証明書は無料で取得できます。閲覧や共有にはサブスクリプションへの登録が必要です。"
 
 #: src/components/marketing/pages/certificates.tsx
 msgctxt "marketing.TjL9EE"
@@ -4154,9 +4154,9 @@ msgid "Tell us your next step: your first customers, an audience, more sales. Yo
 msgstr "次の一歩を教えてください。最初のお客さんを見つけること、知ってもらうこと、売上を伸ばすことなどです。必要なことを学べる短いレッスンの学習計画を作成します。"
 
 #: src/components/marketing/pages/grow-your-business.tsx
-msgctxt "marketing.dokj4j"
-msgid "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
-msgstr "それは誰にも約束できませんし、わたしたちもしません。Zoonkでは、お客さんの見つけ方、商品やサービスの提案、販売など、そのために必要なことを学べます。学んだことをどう生かすかはあなた次第です。"
+msgctxt "marketing.KGSbIo"
+msgid "No one can promise that, and we don't. We teach what's behind it, like finding customers, making an offer and selling. What you do with them is yours."
+msgstr "成功を約束することはできませんし、約束もしません。顧客の見つけ方や商品・サービスの提案、販売など、事業を支える知識を学べます。学んだことをどう活かすかはご自身次第です。"
 
 #: src/components/marketing/pages/grow-your-business.tsx
 msgctxt "marketing.ibqGzZ"
@@ -4667,9 +4667,9 @@ msgid "A full practice exam with the real exam's sections and clock. Hand it in 
 msgstr "本番と同じ科目・時間設定で模試を受けられます。提出すると、科目ごとの推定スコアと次に学ぶことがわかります。"
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.CQpMfh"
-msgid "Mock exams come with a subscription. Without one, your plan gives you a test on every topic at the same points."
-msgstr "模試はサブスクリプションで利用できます。登録していない場合も、学習計画の同じタイミングで各トピックのテストを受けられます。"
+msgctxt "marketing.8jU5_d"
+msgid "Mock exams come with a subscription. Without one, you still get a test on everything you've studied, now and then as you go."
+msgstr "模試はサブスクリプションに登録すると利用できます。登録していなくても、学習を進める中で、ときどき学んだ内容全体を確認するテストを受けられます。"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.nP0J7g"

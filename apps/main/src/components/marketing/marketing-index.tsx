@@ -241,7 +241,7 @@ export async function FeaturesIndexPage() {
         <h1 className={INDEX_TITLE_CLASS}>{titles.features}</h1>
         <p className="text-lead mt-5 max-w-[30em]">
           {t(
-            "It's all built in. You say your goal, and these show up when you need them. A few come with a subscription.",
+            "It's all built in. You say your goal, and these show up when you need them. Some, like mock exams and certificates, come with a subscription.",
           )}
         </p>
 

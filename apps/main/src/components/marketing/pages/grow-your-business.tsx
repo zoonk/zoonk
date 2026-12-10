@@ -70,7 +70,7 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
     questions: [
       {
         answer: t(
-          "No one can promise that, and we don't. Zoonk teaches what's behind it, like finding customers, making an offer and selling. What you do with them is yours.",
+          "No one can promise that, and we don't. We teach what's behind it, like finding customers, making an offer and selling. What you do with them is yours.",
         ),
         id: "promise",
         question: t("Will this get me customers?"),
