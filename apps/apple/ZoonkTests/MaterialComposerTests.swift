@@ -441,6 +441,51 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(state.words, "Pass biology")
   }
 
+  /// Today's ask takes the material itself in its words, so typing goes on past the goal's limit
+  /// and the send adds all of it as text.
+  func testTodaysAskTakesTypedNotesPastTheGoalsLimit() async throws {
+    let server = UploadServer()
+    let dependencies = AppDependencies.hosted(transport: server)
+    let composer = MaterialComposer(capacity: 1)
+    composer.words = String(repeating: "Cell cycle. ", count: 200)
+    let request = TodayView.UploadRequest(
+      examDocument: .guide, goalId: "goal", goalKind: .learn, language: "en",
+      reason: .classMaterial, unreadableUpload: nil)
+    let window = try show(
+      TodayUploadRequestSection(
+        request: request, answer: nil, composer: composer, besideMainAction: false,
+        dismissal: VisitRequest<Bool>(), onAnswered: { _ in }, onRead: { _ in }
+      )
+      .environment(
+        TodayStore(
+          api: StudyAPIStub(), cache: AppCache(session: dependencies.sessionStore))
+      )
+      .appDependencies(dependencies)
+      .environment(AppRouter())
+      .zoonkStyles())
+    try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: window).isEmpty }
+    let field = try XCTUnwrap(requestViews(PastingTextView.self, in: window).first)
+    field.becomeFirstResponder()
+    field.selectedRange = NSRange(location: (field.text as NSString).length, length: 0)
+
+    for character in " Mitosis" {
+      field.insertText(String(character))
+      try await waitForTestCondition { field.text == composer.words }
+    }
+
+    let notes = String(repeating: "Cell cycle. ", count: 200) + " Mitosis"
+    XCTAssertEqual(composer.words, notes)
+
+    // Return, as the keyboard's send key asks the field.
+    _ = field.delegate?.textView?(
+      field, shouldChangeTextIn: field.selectedRange, replacementText: "\n")
+    try await waitForTestCondition { await !server.uploads.isEmpty }
+
+    let uploads = await server.uploads
+    XCTAssertEqual(uploads.map(\.kind), ["text"])
+    XCTAssertEqual(uploads.map(\.text), [notes.trimmingCharacters(in: .whitespaces)])
+  }
+
   /// Two files uploading, the goal sent, then the first taken out before its upload answers.
   private func sendThenRemoveTheFirstFile() async throws -> (
     MaterialComposer, SentSources, UploadGate, UploadGate

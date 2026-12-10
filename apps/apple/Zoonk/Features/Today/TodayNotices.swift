@@ -345,7 +345,9 @@ struct TodayUploadRequestSection: View {
         comment:
           "Placeholder of the box that answers an ask for a goal's material: an exam notice, a study guide or class material"
       ),
-      label: Text(action), style: .body, returnKey: .send, onSubmit: send
+      // Its words are the material itself, so they take as much as a pasted text does.
+      label: Text(action), limit: PastedMaterial.maxTextLength, style: .body, returnKey: .send,
+      onSubmit: send
     ) {
       BusyButton(isBusy: composer.isSending, action: send) {
         Text(action)
