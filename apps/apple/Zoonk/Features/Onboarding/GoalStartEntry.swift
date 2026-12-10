@@ -194,6 +194,18 @@ extension SentGoal {
   }
 }
 
+extension OnboardingDraft {
+  /// Main's: words sent with material that turn out to be a question are asked about that
+  /// material, answered from its pages, instead of opening an explanation by themselves.
+  var materialQuestion: String? {
+    guard case .PathGoalUnderstandingExplain? = understanding?.value1, !sources.isEmpty else {
+      return nil
+    }
+
+    return prompt
+  }
+}
+
 /// What a goal is sent with; the draft keeps it, and gives it to the goal "Looks right" makes.
 struct SentMaterial: Equatable, Sendable {
   typealias Intent = Components.Schemas.GoalUnderstandingInput.MaterialIntentPayload

@@ -123,9 +123,6 @@ private struct GoalStartFlow: View {
   @State private var composer: MaterialComposer
   /// Picked on "What do you want to do?" for the send it starts, and only that one.
   @State private var intent: MaterialIntent?
-  /// The words sent with material, asked about it if they turn out to be a question; only a send
-  /// from here sets them, never a draft opened again.
-  @State private var liveAsk: String?
 
   init(
     sentGoal: SentGoal?, prefill: String?, draftID: String?, needsAccount: Bool?,
@@ -141,7 +138,6 @@ private struct GoalStartFlow: View {
     case .goal(let goal):
       _draft = State(initialValue: .sending(goal))
       _path = State(initialValue: [.draft])
-      _liveAsk = State(initialValue: Self.ask(sentGoal))
     case .choose:
       _path = State(initialValue: [.intent])
     case .questions:
@@ -255,17 +251,16 @@ private struct GoalStartFlow: View {
           }
 
           draft = nil
-          liveAsk = nil
         }
       }
       // Words sent with material that turn out to be a question are asked about the material,
-      // once, from this send.
-      .onChange(of: offersExplanation) { _, offers in
-        guard offers, case .draft(_, sentHere: true) = draft, let ask = liveAsk else {
+      // once, from this send: a rewrite's words too.
+      .onChange(of: shownDraft?.materialQuestion) { _, ask in
+        guard let ask, case .draft(let id, sentHere: true) = draft else {
           return
         }
 
-        liveAsk = nil
+        draft = .draft(id: id, sentHere: false)
         path = [.questions(ask: ask)]
       }
       .onDisappear {
@@ -338,21 +333,13 @@ private struct GoalStartFlow: View {
         card: onboarding.draft(id: id),
         // A question sent with material is asked about the material instead of opening an
         // explanation by itself.
-        sentHere: sentHere && liveAsk == nil,
+        sentHere: sentHere && onboarding.draft(id: id).value?.materialQuestion == nil,
         onRewrite: rewrite,
         onBack: { path = [] },
         onGoal: { goalID = $0 })
     case nil:
       EmptyView()
     }
-  }
-
-  private static func ask(_ goal: SentGoal?) -> String? {
-    guard let goal, !goal.words.isEmpty, !goal.material.isEmpty else {
-      return nil
-    }
-
-    return goal.words
   }
 
   private func submit(_ typed: String) {
@@ -365,14 +352,12 @@ private struct GoalStartFlow: View {
       path = [.questions(ask: nil)]
     case .goal(let words):
       send(words)
-      liveAsk = Self.ask(goal)
     }
   }
 
   /// One tap on "What do you want to do?" goes on with the material.
   private func pick(_ picked: MaterialIntent) {
     intent = picked
-    liveAsk = nil
 
     switch SentGoal(words: "", material: composer.items, intent: picked).start {
     case .questions:
@@ -398,7 +383,6 @@ private struct GoalStartFlow: View {
     }
 
     self.words = words
-    liveAsk = nil
     send(words)
   }
 

@@ -247,34 +247,55 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.spentUploads, 0)
   }
 
-  /// A file removed while it uploads says nothing when it fails: the send waiting on the file
-  /// that replaced it still goes, and its upload is given back.
-  func testARemovedFileThatFailsNeitherBlocksTheSendNorSaysWhy() async throws {
-    let onboarding = makeStore(UploadServer())
-    let composer = MaterialComposer()
-    let removed = UploadGate()
-    let replacement = UploadGate()
-    let first = BoxMaterial(kind: .file, value: "old.pdf", isAdding: true)
-
-    composer.add(first) { try await removed.wait() }
-    composer.remove(first.id)
-    composer.add(BoxMaterial(kind: .file, value: "notes.pdf", isAdding: true)) {
-      try await replacement.wait()
-    }
-
-    var sent: [AttachedSource]?
-    composer.send(onboarding: onboarding) { sent = $0 }
-    try await waitForTestCondition { removed.isWaiting && replacement.isWaiting }
+  /// A file removed while the send waits on it says nothing when it fails: the send goes with
+  /// the file that replaced it, and the failed upload is given back.
+  func testAFileRemovedMidSendThatFailsNeitherBlocksTheSendNorSaysWhy() async throws {
+    let (composer, sent, removed, notes) = try await sendThenRemoveTheFirstFile()
 
     removed.open(.failure(OnboardingError.unsupported))
     try await waitForTestCondition { composer.spentUploads == 1 }
-    let notes = AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)
-    replacement.open(.success(notes))
+    notes.open(.success(AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)))
     try await waitForTestCondition { !composer.isSending }
 
     XCTAssertNil(composer.failure)
-    XCTAssertEqual(sent?.map(\.id), ["notes"])
+    XCTAssertEqual(sent.ids, ["notes"])
     XCTAssertEqual(composer.items.map(\.value), ["notes.pdf"])
+  }
+
+  /// A file removed while the send waits on it doesn't go with the goal when it lands.
+  func testAFileRemovedMidSendThatLandsStaysOut() async throws {
+    let (composer, sent, removed, notes) = try await sendThenRemoveTheFirstFile()
+
+    removed.open(.success(AttachedSource(id: "old", title: "old.pdf", readStatus: .readable)))
+    notes.open(.success(AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)))
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertNil(composer.failure)
+    XCTAssertEqual(sent.ids, ["notes"])
+    XCTAssertEqual(composer.items.map(\.value), ["notes.pdf"])
+  }
+
+  /// Two files uploading, the goal sent, then the first taken out before its upload answers.
+  private func sendThenRemoveTheFirstFile() async throws -> (
+    MaterialComposer, SentSources, UploadGate, UploadGate
+  ) {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer()
+    let removed = UploadGate()
+    let notes = UploadGate()
+    let first = BoxMaterial(kind: .file, value: "old.pdf", isAdding: true)
+    let sent = SentSources()
+
+    composer.add(first) { try await removed.wait() }
+    composer.add(BoxMaterial(kind: .file, value: "notes.pdf", isAdding: true)) {
+      try await notes.wait()
+    }
+    composer.send(onboarding: onboarding) { sent.ids = $0.map(\.id) }
+    try await waitForTestCondition { removed.isWaiting && notes.isWaiting }
+    XCTAssertTrue(composer.isSending)
+
+    composer.remove(first.id)
+    return (composer, sent, removed, notes)
   }
 
   /// Uploads started since the read show as used: from three left the count shows, and at none
@@ -313,6 +334,12 @@ final class MaterialComposerTests: XCTestCase {
       clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
       cache: AppCache(session: session), session: session)
   }
+}
+
+/// What a send went with.
+@MainActor
+private final class SentSources {
+  var ids: [String]?
 }
 
 /// One upload that answers only when the test opens it.
