@@ -8,7 +8,8 @@ import manifest from "./stills.json";
  */
 export type StillFile = { height: number; src: string; width: number };
 export type StillCrop = "detail" | "hero";
-type StillTheme = Record<StillCrop, StillFile>;
+/** Only a screen a feature's card shows has its card's crop. */
+type StillTheme = { detail?: StillFile; hero: StillFile };
 type StillShots = { dark: StillTheme; light: StillTheme };
 
 const STILLS: Readonly<Record<string, Partial<Record<string, StillShots>>>> = manifest;
@@ -23,5 +24,8 @@ export function getStill({
   screen: string;
 }): { dark: StillFile; light: StillFile } | null {
   const shots = STILLS[screen]?.[locale] ?? STILLS[screen]?.en;
-  return shots ? { dark: shots.dark[crop], light: shots.light[crop] } : null;
+  const dark = shots?.dark[crop];
+  const light = shots?.light[crop];
+
+  return dark && light ? { dark, light } : null;
 }

@@ -54,7 +54,7 @@ export function DemoUnderstood({ understood }: { understood: DemoUnderstoodStory
 /** The mistakes notebook on what the learner fixed. */
 export function DemoNotebook({ notebook }: { notebook: DemoNotebookStory }) {
   return (
-    <div data-still-detail="[data-slot=mistakes-tally]">
+    <div className="px-4" data-still-detail="[data-slot=mistakes-tally]">
       <MistakesNotebook
         filters={{ nextOffset: null, status: "fixed" }}
         hrefs={{ lesson: "#", notebook: "#", pattern: "#", practice: "#" }}

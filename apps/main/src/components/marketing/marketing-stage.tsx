@@ -1,3 +1,5 @@
+import { getAppLocale } from "@/i18n/locale";
+import { getStill } from "@/lib/public/examples/stills";
 import { getHueAttributes } from "@/lib/public/marketing-hues";
 import { type MarketingSlug } from "@/lib/public/marketing-pages";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -143,18 +145,28 @@ const PHONE_SIZES = {
   several: "(min-width: 64rem) 22rem, (min-width: 40rem) 24rem, 90vw",
 } as const;
 
+/** A screen shorter than this, against its width, sits on the stage as a whole card. */
+const SHORT_SCREEN = 1.5;
+
 /**
  * Phone screens on a stage, anchored to its top. A phone shows the first; a laptop shows them side
- * by side, or one larger, so the stage is filled with the product rather than its color.
+ * by side, or one larger, so the stage is filled with the product rather than its color. A tall
+ * screen runs off the stage's bottom edge; a short one shows whole, as a card.
  */
-export function PhoneScreens({
+export async function PhoneScreens({
   priority = false,
   screens,
 }: {
   priority?: boolean;
   screens: readonly StageScreen[];
 }) {
+  const locale = await getAppLocale();
   const several = screens.length > 1;
+
+  const isShort = (screen: string) => {
+    const still = getStill({ crop: "hero", locale, screen })?.light;
+    return still ? still.height / still.width < SHORT_SCREEN : false;
+  };
 
   return (
     <div className="flex w-full min-w-0 items-start justify-center gap-5 lg:gap-6">
@@ -162,6 +174,7 @@ export function PhoneScreens({
         <ProductFrame
           className={cn(
             several ? "max-w-[24rem] lg:max-w-88 lg:flex-1" : "max-w-[24rem] lg:max-w-md",
+            isShort(item.screen) && "rounded-b-xl",
             index > 0 && "max-lg:hidden",
           )}
           key={item.screen}

@@ -127,6 +127,7 @@ export default async function Demo({ params }: Props) {
         "The title of a page showing what the study buddy remembers about an example learner, read by screen readers.",
       message: "What your buddy remembers",
     }),
+    mockReview: page.name,
     reminders: page.name,
     tutor: t({
       description:

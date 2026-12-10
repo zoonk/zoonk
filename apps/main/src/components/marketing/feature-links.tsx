@@ -1,7 +1,7 @@
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
-import { FEATURE_CARD_SCREENS } from "@/lib/public/demo-screens";
 import { getStill } from "@/lib/public/examples/stills";
+import { FEATURE_CARD_SCREENS } from "@/lib/public/feature-card-screens";
 import { getHueAttributes } from "@/lib/public/marketing-hues";
 import {
   type FeatureSlug,
@@ -102,6 +102,9 @@ async function CardPicture({
   );
 }
 
+/** Every feature has a card's screen. */
+const CARD_SCREENS: Readonly<Record<FeatureSlug, string>> = FEATURE_CARD_SCREENS;
+
 /**
  * A feature as a picture card: its screen on its stage, its name and its line. The whole card is
  * the link, and the line keeps two lines' room, so names in a row share one height.
@@ -130,7 +133,7 @@ export async function FeatureCard({
         <HueScope slug={slug}>
           <CardPicture
             alt={page.line}
-            screen={FEATURE_CARD_SCREENS[slug]}
+            screen={CARD_SCREENS[slug]}
             size={size}
             slug={slug}
             wideOnPhone={wideOnPhone}

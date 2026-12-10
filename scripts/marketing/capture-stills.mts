@@ -5,7 +5,7 @@
  * draws the frame and the stage). Run it against a production server started with
  * `ZOONK_NO_AI_SPEND=1 pnpm start main`; the demo routes call no model.
  *
- * pnpm --filter main marketing:stills -- --base <Main's URL> [--screen <id>] [--locale <code>]
+ * pnpm --filter main marketing:stills --base <Main's URL> [--screen <id>] [--locale <code>]
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
@@ -14,6 +14,7 @@ import { parseArgs } from "node:util";
 import { type Browser, type Page, chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
+import { FEATURE_CARD_SCREENS } from "../../apps/main/src/lib/public/feature-card-screens.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 
 const MAIN = resolve(import.meta.dirname, "../../apps/main");
@@ -21,10 +22,13 @@ const STILLS = join(MAIN, "public/marketing/stills");
 const MANIFEST = join(MAIN, "src/lib/public/examples/stills.json");
 const MIND_MAPS = join(MAIN, "src/lib/public/examples/mind-maps/pictures.json");
 
-/** A phone's width, at three device pixels each: the most a still is ever shown at. */
+/** A phone's width, at two device pixels each: sharp on a laptop's and most phones' screens, at a size a page can carry. */
 const WIDTH = 390;
-const SCALE = 3;
+const SCALE = 2;
 const MAX_HEIGHT = 844;
+
+/** No stage shows more of a screen than its top this tall, so a still stops there. */
+const STILL_MAX_HEIGHT = 640;
 const QUALITY = 75;
 const THEMES = ["light", "dark"] as const;
 const AT_ONCE = 6;
@@ -49,7 +53,10 @@ const WHITE = 255;
 type Theme = (typeof THEMES)[number];
 
 const stillFileSchema = z.object({ height: z.number(), src: z.string(), width: z.number() });
-const cropsSchema = z.object({ detail: stillFileSchema, hero: stillFileSchema });
+const cropsSchema = z.object({ detail: stillFileSchema.optional(), hero: stillFileSchema });
+
+/** Only a screen a feature's card shows gets the card's square. */
+const CARD_SCREENS: ReadonlySet<string> = new Set(Object.values(FEATURE_CARD_SCREENS));
 const shotsSchema = z.object({ dark: cropsSchema, light: cropsSchema });
 const manifestSchema = z.record(z.string(), z.record(z.string(), shotsSchema));
 const routesSchema = z.object({ routes: z.record(z.string(), z.unknown()) });
@@ -226,7 +233,8 @@ async function captureOne({
     const left = root?.left ?? 0;
 
     return {
-      contentHeight: screenBox ? screenBox.bottom - top : null,
+      // A wrapper drawn as `contents` has no box of its own, so the whole content area counts.
+      contentHeight: screenBox && screenBox.height > 0 ? screenBox.bottom - top : null,
       detail: detail
         ? {
             height: detail.height,
@@ -240,7 +248,12 @@ async function captureOne({
 
   const image = await page.screenshot({
     clip: {
-      height: Math.min(measured.contentHeight ?? box.height, box.height, MAX_HEIGHT - box.y),
+      height: Math.min(
+        measured.contentHeight ?? box.height,
+        box.height,
+        MAX_HEIGHT - box.y,
+        STILL_MAX_HEIGHT,
+      ),
       width: box.width,
       x: box.x,
       y: box.y,
@@ -251,13 +264,18 @@ async function captureOne({
 
   const name = `${screen}/${locale}-${theme}`;
 
-  return {
-    detail: await save({
-      image: await cropDetail({ detail: measured.detail, image }),
-      name: `${name}-detail.webp`,
-    }),
-    hero: await save({ image, name: `${name}-hero.webp` }),
-  };
+  const hero = await save({ image, name: `${name}-hero.webp` });
+
+  if (!CARD_SCREENS.has(screen)) {
+    return { hero };
+  }
+
+  const detail = await save({
+    image: await cropDetail({ detail: measured.detail, image }),
+    name: `${name}-detail.webp`,
+  });
+
+  return { detail, hero };
 }
 
 /** A mind map's card shows the middle of its sheet, which is white in both themes. */

@@ -1,4 +1,4 @@
-import { type FeatureSlug, type MarketingSlug, type SolutionSlug } from "./marketing-pages";
+import { type MarketingSlug, type SolutionSlug } from "./marketing-pages";
 
 /**
  * Every real product screen the public pages show, each served at `/[lang]/demo/[screen]` with
@@ -86,22 +86,4 @@ export const SOLUTION_PLAN_SCREENS: Readonly<Record<SolutionSlug, DemoScreen>> =
   "language-learning": "plan-language-learning",
   "learn-anything": "plan-learn-anything",
   "school-and-college": "plan-school-and-college",
-};
-
-/** The screen each feature's card shows, as a near-square crop of the part that matters. */
-export const FEATURE_CARD_SCREENS: Readonly<Record<FeatureSlug, string>> = {
-  certificates: "certificate-course",
-  challenges: "duel-won",
-  "conversation-practice": "call",
-  "mind-maps": "mind-map",
-  "mistake-review": "notebook",
-  "mock-exams": "mock-result",
-  "personal-tutor": "tutor-why",
-  "short-lessons": "exam-question",
-  "skip-what-you-know": "level-result",
-  "spaced-review": "review-question",
-  "study-plan": "plan-exam-0",
-  "study-reminders": "reminders",
-  "writing-feedback": "writing-result",
-  "your-own-material": "understood-biology",
 };
