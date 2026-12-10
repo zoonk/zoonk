@@ -10,8 +10,7 @@ import { toSlug } from "@zoonk/utils/string";
 import { NetworkIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import Image from "next/image";
-import { AskBox } from "./ask-box";
-import { MapMaker } from "./map-maker";
+import { AskBox, MapMaker } from "./lazy-tool-boxes";
 
 const EXAMPLE_MAPS: readonly ExampleMindMapId[] = ["atom", "percent"];
 

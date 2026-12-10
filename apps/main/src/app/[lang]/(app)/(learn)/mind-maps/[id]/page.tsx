@@ -1,4 +1,4 @@
-import { MapMaker } from "@/components/tools/map-maker";
+import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { getOwnMindMap } from "@zoonk/core/mind-maps/own-mind-maps";
 import { getSession } from "@zoonk/core/users/get-session";
 import { PAGE_COLUMN_CLASS, PageTitle } from "@zoonk/learn/_components/page";
