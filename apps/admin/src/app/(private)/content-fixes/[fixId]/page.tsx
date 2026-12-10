@@ -94,15 +94,18 @@ function ContentPlace({ href, place }: { href: string | null; place: string }) {
 function Where({ fix }: { fix: ContentFixDetail }) {
   const { adminHref, language, mainUrl, trail } = fix.location;
   // The title names the changed row, so its place is the trail above it.
-  const place = (trail.length > 1 ? trail.slice(0, -1) : trail).join(" › ");
+  const place = trail.slice(0, -1).join(" › ");
+  const content = trail.length === 0 ? "" : place || (adminHref ? "Its page" : null);
 
   return (
     <>
       <AdminSection title="Where">
         <DetailFields>
-          <DetailField label="Content">
-            <ContentPlace href={adminHref} place={place} />
-          </DetailField>
+          {content === null ? null : (
+            <DetailField label="Content">
+              <ContentPlace href={adminHref} place={content} />
+            </DetailField>
+          )}
           <DetailField label="Language">
             {language ? languagePairName(fix.location) : null}
           </DetailField>

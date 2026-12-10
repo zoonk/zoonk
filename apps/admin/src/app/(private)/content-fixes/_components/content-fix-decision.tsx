@@ -209,7 +209,7 @@ function phoneLines({
  * shows in the bar's note.
  */
 /** The bar's one line: a failure first, then why approving waits, then what approving does. */
-function BarNote({
+function barNote({
   hint,
   notice,
   waiting,
@@ -217,7 +217,7 @@ function BarNote({
   hint?: string;
   notice: keyof typeof NOTICES | null;
   waiting?: React.ReactNode;
-}) {
+}): React.ReactNode {
   if (notice) {
     return (
       <p className="text-destructive-text" role="alert">
@@ -271,7 +271,7 @@ export function ReviewBar({
   const { approveClass, sharedLine } = phoneLines({ finishing, fixIds, reject });
 
   return (
-    <BottomBar note={<BarNote hint={hint} notice={notice} waiting={waiting} />}>
+    <BottomBar note={barNote({ hint, notice, waiting })}>
       <BottomBarActions>
         {reject && "fixId" in reject && <RejectForm className={sharedLine} fixId={reject.fixId} />}
         {reject && "label" in reject && (

@@ -46,7 +46,7 @@ function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
   if (next.status === "waiting") {
     return (
       <StateMark className="whitespace-normal" state="waiting" tone="waiting">
-        {`Skips it until ${formatDateTime(next.at)}: they were looked up less than a day before`}
+        {`Skips it until ${formatDateTime(next.at)}, a day after the last lookup`}
       </StateMark>
     );
   }
