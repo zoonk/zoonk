@@ -2,6 +2,7 @@ import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { scoreImageEdges } from "@/lib/image-edges";
 import { readEvalImage, saveEvalImage } from "@/lib/image-files";
 import { judgeImage } from "@/lib/image-judge";
+import { assertJudging } from "@/lib/judge";
 import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
 import { type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
@@ -81,6 +82,8 @@ async function scoreText({
 }
 
 const scoreMindMapImage: TaskScorer = async ({ output, testCase }) => {
+  assertJudging();
+
   const parsed = JSON.parse(output) as MindMapImageOutput;
   const image = await readEvalImage(parsed.imagePath);
 

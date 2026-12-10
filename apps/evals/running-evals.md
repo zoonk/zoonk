@@ -2,7 +2,7 @@
 
 The commands and options for evals. What decides a model is in [AGENTS.md](AGENTS.md#choosing-a-model).
 
-Costs use the AI Gateway's price list, including cached input and reasoning tokens, plus what the gateway charges on top, such as its search fees. Judge and reader calls are priced too.
+Costs use the AI Gateway's price list, including cached input and reasoning tokens, plus what the gateway charges on top, such as its search fees. Judge and reader calls are priced too; a judgment sent through OpenAI's Batch API costs half its standard price.
 
 ## The commands
 
@@ -94,16 +94,23 @@ Eval runs use the apps' default provider too, so Anthropic and OpenAI models rea
 
 ## Running Evals From the Command Line
 
-`eval:run` runs tasks for several models one after another and prints a table per task with accuracy per label, the English and Portuguese results apart (accuracy for classifiers, the average score otherwise, with the case count), p50 and p95 latency, whether each model meets the task's latency budget, and cost. Outputs and scores are saved in `eval-results`.
+`eval:run` runs tasks for several models one after another and prints a table per task with accuracy per label, the English and Portuguese results apart (accuracy for classifiers, the average score otherwise, with the case count), p50 and p95 latency, whether each model meets the task's latency budget, and cost. Outputs and scores are saved in `eval-results`, each as soon as it's written, so a run that's stopped keeps what it paid for and the same command picks up where it left off. Drop `--fresh` when you restart: it clears every model's sampled runs before generating any, so a restart without it regenerates what's left and keeps what was paid for.
 
 ```bash
 pnpm --filter evals eval:run --task course-intent --model typesafe-ai/jev --model openai/gpt-6-luna --limit 40 --fresh
 ```
 
+Before calling any model, it prints a forecast: the runs it will generate, priced at the model's measured cost per run on the task (or at its rates on the tokens other models spent, when it has none), and the judgments it will ask for, priced at the task's past paid scores. It counts the work with the same checks the run uses, so images to redo and scores a changed case no longer matches are in it. A price it can't measure (a task with no paid score yet, a model new to a task that isn't text, a model billed in units its outputs don't record) is unknown. It stops when the forecast passes `--limit-usd` (default $1) or has an unknown price; add `--confirm` to go past it. The forecast is an estimate: what the run spent is in the table afterwards.
+
+The scoring judge (GPT-6.2 Astra) is the costliest part of most runs and decides nothing ([what scores are still for](#what-scores-are-still-for)), so `eval:run` calls it only when asked, and the same goes for every other paid scoring call (the image judge, the audio checks, a task's own judge). Without a flag, a run generates outputs, applies the task's code scorer when it has one, and reports cost and latency; outputs that need a paid score are left unscored. Free code scorers, such as classifiers', always run.
+
+- `--score` sends every judgment the run needs to OpenAI's Batch API at half the price, waits for it (usually minutes, at most 24 hours) and then scores. Only the GPT-6.2 Astra judge goes through the batch; other paid scoring runs live. Stopping while it waits is safe: the batch keeps running, and the same command collects it instead of paying again. It needs `OPENAI_API_KEY` in `.env`.
+- `--score-now` calls the judge live at the full price, for when the answer can't wait for a batch.
+
 - `--limit` samples that many cases spread across expected labels and languages.
 - `--language` keeps only cases in those languages, such as `--language en --language pt`.
 - `--case` keeps only cases whose id contains one of the given texts, such as `--case :parallel` for the production search tool in `find-official-sources`.
-- `--fresh` regenerates the sampled cases even if saved outputs exist, so every model's latency is measured the same way. Without it, only cases with no saved output are generated.
+- `--fresh` regenerates the sampled cases even if saved outputs exist, so every model's latency is measured the same way, or so the outputs follow a changed prompt. Without it, only cases with no saved output are generated. Leave it off for a side whose prompt didn't change: its saved outputs stand, and regenerating them pays for them again.
 - `--saved` prints the same table from saved results without calling any model. Without `--model` it reports every model with saved outputs for the task, without `--task` it lists every task with how many models have scores, and with `--case` it adds each sampled case's score and the judge's notes. The last column names the results file that holds every case's details.
 - `--runs <n>` runs each sampled case `n` times and counts every run in the table, so a failure that only happens sometimes shows up. Model comparisons use it: a miss in 1 call out of 5 often passes a single run.
 - `live-conversation` runs on the GPT-Live models (`openai/gpt-live-1.1` in production). It plays each case's practice call over GPT-Live's server WebSocket with the production instructions and cues: a text model plays the learner from the case's plan and sends each line as the app's typed reply, and the production objective check runs after each answer. When a check finds a new goal met, its note for the character goes out with the learner's next line, as the app sends it, and anything the character says while the learner is still writing fails a code check. `google/gemini-4-live` plays the same call over Gemini Live's server WebSocket, with each GPT-Live cue mapped to its closest Gemini message (`gemini-live-call.ts` lists the mapping). Each output records the milliseconds from every cue to the character's first transcript. GPT-Live bills per second of session and Gemini Live per token, with the whole context billed again on every turn, so "Cost / 1k runs" is the voice alone, and "Spent" adds the learner's model, the objective checks and the judge. Cases with a `learnerNote` (`--case=-memory-`) also score how the character used the learner's note.
@@ -231,7 +238,7 @@ It writes a page of clips to show the same way: each text read by every saved `l
 
 ## What scores are still for
 
-The judge model (GPT-6.2 Astra for text, Claude Opus 5.5 for images) still scores judged tasks out of 10, and the leaderboard still shows those scores. Each saved result records its judge; results saved before 18 Nov 2026 come from GPT-6 Astra, which scores about 0.19 higher, so compare scores from the same judge only.
+The judge model (GPT-6.2 Astra for text, Claude Opus 5.5 for images) still scores judged tasks out of 10 when `eval:run` is asked to (`--score`), and the leaderboard still shows those scores. Each saved result records its judge; results saved before 18 Nov 2026 come from GPT-6 Astra, which scores about 0.19 higher, so compare scores from the same judge only.
 
 - A score doesn't decide a model. On the 18 Nov sweep it picked the opposite winner from blind readers as often as the same one.
 - Use a score to spot a case worth reading, a regression in a task's own runs, or a model clearly worse than the rest.
