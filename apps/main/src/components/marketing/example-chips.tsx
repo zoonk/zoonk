@@ -81,7 +81,10 @@ export function ExampleSwitchRow({
             {examples.map((example, index) => (
               <button
                 aria-pressed={index === shown}
-                className={cn(CHIP_CLASS, "max-w-60 shrink-0 sm:max-w-full sm:shrink")}
+                className={cn(
+                  CHIP_CLASS,
+                  "shrink-0 whitespace-nowrap sm:shrink sm:whitespace-normal",
+                )}
                 key={example.id}
                 onClick={() => {
                   setShown(index);
