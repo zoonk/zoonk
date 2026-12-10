@@ -1,7 +1,6 @@
 import { parseArgs } from "node:util";
 import { describeParseError, usageError } from "./errors.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
-import { goalBreadthRepairCommand } from "./goal-breadth-repair.ts";
 import { commandUsage } from "./help.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
@@ -62,10 +61,6 @@ const COMMANDS = new Map<string, CommandSpec>([
   [
     "whoami",
     { arguments: 0, build: () => ({ name: "request", request: WHOAMI_REQUEST }), options: [] },
-  ],
-  [
-    "staff repair-goal-breadth",
-    { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
   ],
   ["staff repair-goal-opening", goalRepair("/staff/goal-opening-repair")],
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
@@ -240,7 +235,6 @@ function parseCommandLine(argv: string[]) {
         api: { type: "string" },
         apply: { type: "boolean" },
         batch: { type: "string" },
-        breadth: { type: "string" },
         by: { type: "string" },
         check: { type: "boolean" },
         fields: { type: "string" },
