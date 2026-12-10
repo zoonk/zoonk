@@ -271,6 +271,8 @@ struct TodayUploadRequestSection: View {
   let answer: AnsweredUpload?
   /// Today's, with room for one piece: typed words, or one file, photo, link or long paste.
   let composer: MaterialComposer
+  /// Beside Today's own filled action in its bar, the card's send gives way to it.
+  let besideMainAction: Bool
   /// Today's, ended as its visit ends; true once Not now saved.
   let dismissal: VisitRequest<Bool>
   let onAnswered: (AttachedSource) -> Void
@@ -339,14 +341,16 @@ struct TodayUploadRequestSection: View {
     MaterialBox(
       words: words, composer: composer, language: request.language,
       prompt: Text(
-        "Type or paste the topics, or attach a file", tableName: "Today",
-        comment: "Placeholder of the box that answers an ask for a goal's material"),
+        "Paste the text, or attach a file", tableName: "Today",
+        comment:
+          "Placeholder of the box that answers an ask for a goal's material: an exam notice, a study guide or class material"
+      ),
       label: Text(action), style: .body, returnKey: .send, onSubmit: send
     ) {
       BusyButton(isBusy: composer.isSending, action: send) {
         Text(action)
       }
-      .buttonStyle(.mainAction)
+      .buttonStyle(besideMainAction ? .outline : .mainAction)
       .controlSize(.small)
       .disabled(!canSend)
     }

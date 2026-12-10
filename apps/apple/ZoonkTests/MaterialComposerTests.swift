@@ -193,6 +193,57 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(uploads.map(\.goalId), [nil])
   }
 
+  /// Main's spend: a link counts as it starts, so what's left moves once, and a new read of the
+  /// allowance takes over from there. Pasted text takes none.
+  func testALinkCountsAnUploadAsItStartsUntilTheAllowanceIsReadAgain() async throws {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer()
+
+    XCTAssertTrue(
+      paste(String(repeating: "Notes. ", count: 200), into: composer, onboarding: onboarding))
+    XCTAssertEqual(composer.spentUploads, 0)
+
+    XCTAssertTrue(paste("https://example.com/syllabus", into: composer, onboarding: onboarding))
+    XCTAssertEqual(composer.spentUploads, 1, "counted as it starts")
+
+    try await waitForTestCondition { !composer.isAdding }
+    XCTAssertEqual(composer.spentUploads, 1, "still counted until the allowance is read again")
+
+    composer.allowanceRead()
+    XCTAssertEqual(composer.spentUploads, 0)
+  }
+
+  func testALinkThatFailsGivesItsUploadBack() async throws {
+    let onboarding = makeStore(UploadServer(fails: true))
+    let composer = MaterialComposer()
+
+    XCTAssertTrue(paste("https://example.com/syllabus", into: composer, onboarding: onboarding))
+    XCTAssertEqual(composer.spentUploads, 1)
+
+    try await waitForTestCondition { !composer.isAdding }
+    XCTAssertEqual(composer.spentUploads, 0)
+  }
+
+  /// Uploads started since the read show as used: from three left the count shows, and at none
+  /// the limit takes its place.
+  func testUploadsStartedSinceTheReadShowAsUsed() {
+    let allowance = PlanAllowance(
+      tier: .free, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
+      items: LearnerAllowance(
+        tier: "free",
+        items: [
+          .init(
+            kind: "upload", remaining: 4, dailyLimit: nil, rollingLimit: nil, totalLimit: 10,
+            usedToday: 6, usedLast30Days: 6, usedTotal: 6, availableAt: nil)
+        ]))
+
+    XCTAssertNil(allowance.shownUploads(), "four left doesn't show yet")
+    XCTAssertEqual(allowance.shownUploads(spent: 1)?.allowance, Allowance(left: 3, total: 10))
+    XCTAssertNil(allowance.shownUploads(spent: 1)?.limit)
+    XCTAssertEqual(allowance.shownUploads(spent: 4)?.allowance, Allowance(left: 0, total: 10))
+    XCTAssertNotNil(allowance.shownUploads(spent: 4)?.limit)
+  }
+
   private func paste(
     _ pasted: String, into composer: MaterialComposer, words: String = "",
     atUploadsLimit: Bool = false, onboarding: OnboardingStore

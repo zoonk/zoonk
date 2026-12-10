@@ -53,6 +53,9 @@ struct MaterialBox<Send: View>: View {
 
           wordsField
         }
+        // Main's goal box gives its words a control's room above them, so they sit as far under
+        // the top edge as the paperclip sits over the bottom one.
+        .padding(.top, lead == nil ? 0 : 10)
       }
 
       if let composer, !composer.items.isEmpty {
@@ -72,6 +75,14 @@ struct MaterialBox<Send: View>: View {
     }
     .padding(12)
     .inputPanel(isFocused: isFocused)
+    // What's left of the uploads shows under the box and takes the paperclip away at none, on
+    // every screen the box is on.
+    .loads(
+      composer != nil && learner.canAttachMaterial ? [settings.allowance] : [], refreshable: false
+    )
+    .onChange(of: settings.allowance.value) {
+      composer?.allowanceRead()
+    }
     .onDrop(of: MaterialDrop.types, isTargeted: nil) { providers in
       guard let composer else {
         return false
@@ -136,7 +147,7 @@ struct MaterialBox<Send: View>: View {
   }
 
   private var atUploadsLimit: Bool {
-    settings.allowance.value?.shownUploads?.limit != nil
+    settings.allowance.value?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
   }
 
   private func takes(_ edit: TextEdit) -> Bool {
@@ -881,11 +892,13 @@ struct MaterialBoxNotes: View {
 
   /// From three left once a file or a link is in the box, and their limit at none.
   private var shownUploads: (allowance: Allowance, limit: HelpLimit?)? {
-    guard learner.canAttachMaterial, let uploads = settings.allowance.value?.shownUploads else {
+    guard learner.canAttachMaterial,
+      let uploads = settings.allowance.value?.shownUploads(spent: composer.spentUploads)
+    else {
       return nil
     }
 
-    let usesUploads = composer.items.contains { $0.kind != .text && $0.kind != .sent }
+    let usesUploads = composer.items.contains(where: \.takesUpload)
     return uploads.limit != nil || usesUploads ? uploads : nil
   }
 
@@ -902,22 +915,34 @@ struct MaterialBoxNotes: View {
     Button {
       router.present(.signIn)
     } label: {
-      Text(Self.signUpLine, strong: .medium, legibility: legibility)
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.leading)
+      Text(
+        Self.signUpLine(holding: !composer.items.isEmpty), strong: .medium,
+        legibility: legibility
+      )
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+      .multilineTextAlignment(.leading)
     }
     .buttonStyle(.plain)
   }
 
-  private static var signUpLine: AttributedString {
-    var line = AttributedString(
-      localized:
-        "**Create a free account** to add a PDF, a photo of your notes or any text to your goal.",
-      table: "Onboarding",
-      comment:
-        "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
-    )
+  /// Holding material, an account sends it with their goal; reaching for the paperclip, it adds it.
+  private static func signUpLine(holding: Bool) -> AttributedString {
+    var line =
+      holding
+      ? AttributedString(
+        localized: "**Create a free account** to send your material with your goal.",
+        table: "Onboarding",
+        comment:
+          "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it."
+      )
+      : AttributedString(
+        localized:
+          "**Create a free account** to add a PDF, a photo of your notes or any text to your goal.",
+        table: "Onboarding",
+        comment:
+          "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
+      )
 
     for run in line.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
       line[run.range].foregroundColor = Color(.foreground)

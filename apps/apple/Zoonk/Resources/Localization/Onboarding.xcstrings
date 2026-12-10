@@ -24327,6 +24327,9 @@
           }
         }
       }
+    },
+    "**Create a free account** to send your material with your goal." : {
+      "comment" : "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it."
     }
   },
   "version" : "1.0"

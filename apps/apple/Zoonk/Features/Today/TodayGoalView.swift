@@ -297,6 +297,8 @@ struct TodayGoalView: View {
       if let request = answeredUpload?.request ?? view.uploadRequest {
         TodayUploadRequestSection(
           request: request, answer: answeredUpload, composer: uploadComposer,
+          besideMainAction: asksAfterExam
+            || TodayActions.hasMainAction(next: view.next, isWriting: isPreparing),
           dismissal: uploadDismissal
         ) { source in
           holdShownNotice()

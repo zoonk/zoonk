@@ -42,6 +42,9 @@ struct BoxMaterial: Identifiable, Equatable {
   /// Held on the device until the learner sends.
   var isHeld: Bool { source == nil && !isAdding }
 
+  /// A file, a photo or a link takes one of the learner's uploads; pasted text takes none.
+  var takesUpload: Bool { kind == .file || kind == .photo || kind == .link }
+
   /// What the chip names it by.
   var title: String {
     switch kind {
@@ -89,6 +92,9 @@ final class MaterialComposer {
   private(set) var failure: MaterialFailure?
   var showsSignUp = false
   private(set) var isSending = false
+  /// Uploads this box started since the allowance was last read, as main's `useSpendAllowance`: a
+  /// file or a link counts as it starts, so what's left moves once, and is given back if it fails.
+  private(set) var spentUploads = 0
   /// The pasted text whose sheet is open.
   var openedID: String?
   /// Where focus goes next, once the view takes it.
@@ -184,6 +190,10 @@ final class MaterialComposer {
     failure = nil
     items.append(item)
     let visit = self.visit
+
+    if item.takesUpload {
+      spentUploads += 1
+    }
 
     adding[item.id] = Task { [weak self] in
       do {
@@ -286,6 +296,11 @@ final class MaterialComposer {
     showsSignUp = false
   }
 
+  /// A new read of the allowance counts what landed, so what this box started counts from there.
+  func allowanceRead() {
+    spentUploads = 0
+  }
+
   func clear() {
     items = []
     words = ""
@@ -325,6 +340,11 @@ final class MaterialComposer {
   private func failed(_ item: BoxMaterial, _ error: Error, visit: Int) {
     adding[item.id] = nil
     items.removeAll { $0.id == item.id }
+
+    // Counted when it started; it didn't happen, so it's given back.
+    if item.takesUpload {
+      spentUploads = max(0, spentUploads - 1)
+    }
 
     if visit == self.visit {
       failure = MaterialFailure(error) { MaterialComposer.message(for: $0, adding: item.kind) }

@@ -174,9 +174,10 @@ struct PlanAllowance: Equatable, Sendable {
   /// Each kind's caps, as Today reads them.
   var items: LearnerAllowance?
 
-  /// A free learner's uploads from three left, with the limit once none are.
-  var shownUploads: (allowance: Allowance, limit: HelpLimit?)? {
-    items?.shown("upload")
+  /// A free learner's uploads from three left, with the limit once none are; `spent` counts the
+  /// uploads a page started since this read.
+  func shownUploads(spent: Int = 0) -> (allowance: Allowance, limit: HelpLimit?)? {
+    items?.spending(spent, of: "upload").shown("upload")
   }
 }
 
