@@ -6,6 +6,7 @@ import {
   type GeneratedItem,
   groupDrawingRequests,
 } from "@zoonk/ai/tasks/items/item-schemas";
+import { settle } from "../_shared/workflow-report";
 
 type ItemWrite = { items: GeneratedItem[]; provenance: TaskProvenance };
 
@@ -18,8 +19,12 @@ function settledWrites(results: readonly PromiseSettledResult<ItemWrite>[]): Ite
   return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
 }
 
+/** A drawing that fails is reported, and the rest go on without it. */
 function settleDrawings({ requests, writeDrawing }: DrawingWrites) {
-  return Promise.allSettled(groupDrawingRequests(requests).map((drawing) => writeDrawing(drawing)));
+  return settle(
+    "itemDrawings",
+    groupDrawingRequests(requests).map((drawing) => writeDrawing(drawing)),
+  );
 }
 
 /**
