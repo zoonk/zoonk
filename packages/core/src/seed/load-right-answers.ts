@@ -7,15 +7,7 @@ import { getBlockItemIds, type readBlockPayload } from "../sessions/block-payloa
 
 type BankItem = Parameters<typeof parseSessionItem>[0];
 
-function toRightAnswer({
-  blockId,
-  item,
-  placement,
-}: {
-  blockId: string;
-  item: BankItem;
-  placement: boolean;
-}) {
+function toRightAnswer({ blockId, item }: { blockId: string; item: BankItem }) {
   const question = parseSessionItem(item);
 
   if (!question) {
@@ -31,7 +23,7 @@ function toRightAnswer({
   return [
     {
       answer: correctAnswer,
-      evidence: getStudyAnswerEvidence({ blank: false, placement }),
+      evidence: getStudyAnswerEvidence({ blank: false }),
       itemId: item.id,
       skillId: item.skillId,
     },
@@ -54,8 +46,7 @@ export async function loadRightAnswers({
       position,
       getBlockItemIds(block.payload).flatMap((itemId) => {
         const item = byId.get(itemId);
-        const placement = block.payload.placementItemIds.includes(itemId);
-        return item ? toRightAnswer({ blockId: today.blockId(position), item, placement }) : [];
+        return item ? toRightAnswer({ blockId: today.blockId(position), item }) : [];
       }),
     ]),
   );

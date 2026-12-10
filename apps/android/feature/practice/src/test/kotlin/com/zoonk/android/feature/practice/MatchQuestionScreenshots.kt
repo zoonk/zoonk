@@ -92,7 +92,6 @@ class MatchQuestionScreenshots {
             "left" to strings(*exchanges.toTypedArray()),
             "right" to strings(*replies.toTypedArray()),
             "key" to if (learning) JsonArray(key.map(::JsonPrimitive)) else JsonNull,
-            "placement" to !learning,
         )
 
     private val next =

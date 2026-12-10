@@ -28,7 +28,6 @@ import {
   type StudyQuestion,
   type StudyQuestionAnswer,
 } from "../session-types";
-import { PlacementNote } from "./placement-note";
 import { type QuestionBlockPhase } from "./question-block-state";
 import { QuestionView, drawsOwnTitle } from "./question-view";
 import { QuotedSource } from "./quoted-source";
@@ -174,7 +173,6 @@ function QuestionText({
 }) {
   return (
     <>
-      <PlacementNote question={question} />
       <QuotedSource question={question} />
       <QuestionMaterial continued={continued} question={question} />
       {!drawsOwnTitle(question.format) && <QuestionTitle muted={graded} text={question.question} />}
@@ -304,10 +302,7 @@ export function BlockQuestionActions({
   const noGuessing = drill?.kind === "noGuessing";
 
   const notSureFits =
-    noGuessing ||
-    props.question.placement ||
-    props.question.format === "typed" ||
-    Boolean(props.question.key);
+    noGuessing || props.question.format === "typed" || Boolean(props.question.key);
 
   return (
     <QuestionActions

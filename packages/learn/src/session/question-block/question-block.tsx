@@ -54,7 +54,7 @@ function getQuestionSegments({
       return index === state.index ? "current" : "ahead";
     }
 
-    if (question?.placement || (answer && "blank" in answer && answer.blank)) {
+    if ("blank" in answer && answer.blank) {
       return "read";
     }
 
@@ -90,13 +90,13 @@ function FinishedBlock({
   );
 }
 
-/** A placement question and a blank answer give no verdict, so their check is quiet. */
-function useBlockFeel({ phase, placement }: { phase: QuestionBlockPhase; placement: boolean }) {
+/** A blank answer gives no verdict, so its check is quiet. */
+function useBlockFeel({ phase }: { phase: QuestionBlockPhase }) {
   const check = phase.kind === "feedback" ? phase : null;
 
   return useQuestionRunFeel({
     check,
-    isCorrect: !check || check.feedback.blank || placement ? null : check.feedback.isCorrect,
+    isCorrect: !check || check.feedback.blank ? null : check.feedback.isCorrect,
   });
 }
 
@@ -157,7 +157,7 @@ export function QuestionBlock({
   usePreloadMath(detail);
   const { phase } = run.state;
   const { question } = run;
-  const feel = useBlockFeel({ phase, placement: Boolean(question?.placement) });
+  const feel = useBlockFeel({ phase });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
   const draft = useDraftAnswer(run.state.index, question);
   const aside = useBlockAside({ question, tutor });
@@ -194,14 +194,7 @@ export function QuestionBlock({
             />
           }
           segments={getQuestionSegments({ detail, sayIt, state: run.state })}
-          title={
-            title ??
-            blockTitle(detail.block, {
-              placementOnly:
-                detail.questions.length > 0 &&
-                detail.questions.every((blockQuestion) => blockQuestion.placement),
-            })
-          }
+          title={title ?? blockTitle(detail.block)}
           total={run.total}
         />
 

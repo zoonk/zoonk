@@ -28,6 +28,7 @@ enum FollowUpKind {
   endWebPlusBesideStore      @map("end_web_plus_beside_store")
   askToCancelSecondStorePlus @map("ask_to_cancel_second_store_plus")
   settleSessionDay           @map("settle_session_day")
+  /// Unused: study sessions no longer ask placement questions.
   settleSessionPlan          @map("settle_session_plan")
   makeChapterMindMap         @map("make_chapter_mind_map")
   prepareContentFixMedia     @map("prepare_content_fix_media")

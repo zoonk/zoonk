@@ -216,7 +216,7 @@ async function fillBoss({
           answeredAt,
           cause: causes[index] ?? null,
           durationMs,
-          evidence: getStudyAnswerEvidence({ blank: false, placement: false }),
+          evidence: getStudyAnswerEvidence({ blank: false }),
           fromLesson: false,
           isCorrect: answer.isCorrect,
           itemId: row.id,

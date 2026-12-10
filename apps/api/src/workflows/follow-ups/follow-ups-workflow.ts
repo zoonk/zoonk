@@ -43,7 +43,6 @@ import {
 } from "./steps/follow-up-steps";
 import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { refreshPathStep } from "./steps/refresh-path-step";
-import { settleSessionPlanStep } from "./steps/settle-session-plan-step";
 
 const MAX_PASSES = 20;
 
@@ -104,8 +103,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":
       return retryPlanConflicts(catchUpMockReplanStep, { ...followUp.input, userId });
-    case "settleSessionPlan":
-      return settleSessionPlanStep({ ...followUp.input, userId });
     case "prepareMockSupply":
       return startMockSupply(followUp.input, { id: followUp.id, revision: followUp.revision });
     case "prepareGoalLessons":

@@ -53,7 +53,6 @@ function getIds({ block, payload }: Pick<BlockEventContext, "block" | "payload">
   };
 }
 
-const PLACEMENT_LEDGER_KIND = "placement";
 const MISTAKE_DRILLS_LEDGER_KIND = "mistakeDrills";
 
 function getReviewRow(context: BlockEventContext, own: readonly SessionAnswer[]) {
@@ -71,7 +70,7 @@ function getReviewRow(context: BlockEventContext, own: readonly SessionAnswer[])
 }
 
 /**
- * One row per opened capsule and one for placement questions, splitting points and seconds without
+ * One row per opened capsule, splitting points and seconds without
  * rounding each share upward. The last row takes every remainder, mistake drills included, so the
  * rows add up to the whole block; a Review of only drills is one row.
  */
@@ -103,22 +102,7 @@ function getReviewEvents(context: BlockEventContext): [BlockEvent, ...BlockEvent
     ];
   });
 
-  const placement = answers.filter(
-    (answer) => answer.itemId && payload.placementItemIds.includes(answer.itemId),
-  );
-
-  const opened =
-    placement.length === 0
-      ? capsules
-      : [
-          ...capsules,
-          {
-            ...getReviewRow(context, placement),
-            contentIds: getIds({ block, payload }),
-            lessonKind: PLACEMENT_LEDGER_KIND,
-            titleSnapshot: payload.title,
-          },
-        ];
+  const opened = capsules;
 
   const whole = {
     brainPower: context.brainPower,

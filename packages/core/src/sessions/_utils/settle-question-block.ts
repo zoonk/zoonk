@@ -9,10 +9,10 @@ import { type ProgressChange } from "../../stats/credit-activity";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type BlockOutcome, getOutcomeBonus, isTricksterDuel } from "../brain-power";
 import { type MissionCompletionSource } from "../missions/settle-missions";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { getBlockElapsedMs, getCreditedBlockMinutes, pausedBlockTiming } from "./block-timing";
 import { creditQuestionBlock } from "./credit-question-block";
 import { getNetScore, getNetScoredItemIds } from "./net-score";
-import { oweBlockSettlements } from "./owe-focus-test";
 import { completePlanItem } from "./plan-items";
 import {
   type PreparedBlock,
@@ -128,7 +128,7 @@ async function settleLockedQuestionBlock(
     userId,
   });
 
-  await oweBlockSettlements(tx, { block, payload, session, source, timeZone, userId });
+  await oweBlockCompletion(tx, { block, source, timeZone, userId });
 
   const won = checkpoint !== null && isTricksterDuel(checkpoint) && checkpoint.passed;
   const unrewardedWin = won && payload.planItemId !== null && !planItem?.completed;
