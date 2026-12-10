@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/library/sources/read-upload-pages";
 import { FatalError } from "workflow";
 import { startOnce } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 
 const CONCURRENT_PAGES = 4;
 
@@ -31,10 +32,12 @@ async function readUploadPageStep(input: {
   return { index: input.index, text };
 }
 
-async function saveUploadReadingStep(input: Parameters<typeof saveUploadReading>[0]) {
+async function saveUploadReadingStep(
+  input: Parameters<typeof saveUploadReading>[0],
+): Promise<boolean> {
   "use step";
 
-  await saveUploadReading(input);
+  return saveUploadReading(input);
 }
 
 async function readPages(upload: UploadReading) {
@@ -46,6 +49,7 @@ async function readPages(upload: UploadReading) {
   return waves.reduce<Promise<PromiseSettledResult<UploadPage>[]>>(async (pending, wave) => {
     const completed = await pending;
 
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A page that can't be read marks the upload failed, which the workflow reports once it saves.
     const next = await Promise.allSettled(
       wave.map((index) => readUploadPageStep({ index, upload })),
     );
@@ -57,16 +61,33 @@ async function readPages(upload: UploadReading) {
 async function readUploadWorkflow(sourceId: string): Promise<void> {
   "use workflow";
 
-  const upload = await findOwedUploadStep(sourceId).catch(() => null);
+  const upload = await findOwedUploadStep(sourceId).catch(async (error: unknown) => {
+    await saveUploadReadingStep({ failed: true, pages: [], sourceId });
+    throw error;
+  });
 
-  const results = upload ? await readPages(upload) : [];
+  if (!upload) {
+    return;
+  }
 
-  await saveUploadReadingStep({
-    failed: results.length === 0 || results.some((result) => result.status === "rejected"),
+  const results = await readPages(upload);
+  const rejected = results.filter((result) => result.status === "rejected");
+  const failed = results.length === 0 || rejected.length > 0;
+
+  const saved = await saveUploadReadingStep({
+    failed,
     pages: results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : [])),
     sourceId,
-    updatedAt: upload?.updatedAt,
+    updatedAt: upload.updatedAt,
   });
+
+  // A save that lost to a newer upload, or to the learner removing it, failed nobody.
+  if (failed && saved) {
+    await reportFromWorkflow("Reading an upload failed", {
+      details: { failedPages: rejected.length, pages: results.length },
+      error: rejected[0]?.reason,
+    });
+  }
 }
 
 export function startUploadReading(sourceId: string) {

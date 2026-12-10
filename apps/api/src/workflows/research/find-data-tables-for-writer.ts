@@ -6,6 +6,7 @@ import {
   withPublisherDomains,
 } from "@zoonk/core/library/data-tables/data-table-request";
 import { startOnce, waitForRun } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { type DataTableRequestInput, dataTableWorkflow } from "./data-table-workflow";
 import { readDataTableLookupStep } from "./steps/data-table-steps";
 
@@ -44,7 +45,8 @@ export async function findDataTablesForWriter({
   const trusted = requests.map((request) => withPublisherDomains(request));
   const unique = new Map(trusted.map((request) => [getDataTableLookupToken(request), request]));
 
-  const results = await Promise.allSettled(
+  const results = await settle(
+    "dataTablesForWriter",
     [...unique.values()].map((request) => findDataTableForWriter({ ...input, request })),
   );
 

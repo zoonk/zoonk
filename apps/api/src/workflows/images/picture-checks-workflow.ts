@@ -13,6 +13,7 @@ export async function pictureChecksWorkflow({
 }: PictureChecksInput): Promise<PictureChecksResult> {
   "use workflow";
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- checkPicture reports the try that gives up; the daily sweep retries the others.
   const checks = await Promise.allSettled(
     assetIds.map((assetId) => checkPicture({ analytics, assetId })),
   );

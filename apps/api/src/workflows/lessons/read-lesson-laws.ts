@@ -64,6 +64,7 @@ export async function readLessonLaws(input: {
   lessonId: string;
   workflowRunId: string;
 }): Promise<void> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The lesson is planned again without official text, as one with no law found is.
   const [named] = await Promise.allSettled([nameLessonLawsStep(input)]);
 
   if (named.status === "rejected") {
@@ -76,6 +77,7 @@ export async function readLessonLaws(input: {
   }
 
   const { laws, prompt } = named.value;
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A law whose text can't be found or read leaves the lesson to go on without it.
   const lookups = await Promise.allSettled(laws.map((law) => lookUpLaw(law)));
   const found = toFound({ laws, lookups });
 

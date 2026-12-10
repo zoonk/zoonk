@@ -85,6 +85,7 @@ async function buildScopedPlan({
     scope,
   }).catch(async (error: unknown) => {
     // The first lesson's run outlives this one once it has started.
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Only waits for those starts to end: each reports its own failure, and the build's error is rethrown.
     await Promise.allSettled([opening?.started, replacement?.playable]);
     throw error;
   });
@@ -165,6 +166,7 @@ export function buildPlan({
               scope: keepMaterialPrivate({ inputs: initial, scope }),
             }),
           )
+          // oxlint-disable-next-line zoonk/no-silent-catch -- prepareWarmUp reports a deck it couldn't prepare; a scope that can't be decided fails the plan build, which reports it.
           .catch(() => null);
 
   const plan = buildScopedPlan({ context, decided, initial, input });

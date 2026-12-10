@@ -12,6 +12,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
@@ -572,7 +573,7 @@ describe(explainQuestionWorkflow, () => {
   it("fails a question whose goal no longer exists", async () => {
     const goalId = crypto.randomUUID();
 
-    await expect(explainQuestionWorkflow({ goalId })).rejects.toThrow(StreamedRunFailureError);
+    await expect(explainQuestionWorkflow({ goalId })).rejects.toThrow(ExpectedRunFailureError);
 
     expect(getStreamedEvents()).toStrictEqual([
       {

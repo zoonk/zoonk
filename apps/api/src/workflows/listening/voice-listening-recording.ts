@@ -8,6 +8,7 @@ import {
 import { getStepMetadata } from "workflow";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
 import { acquireRunToken } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 
 type RecordingInput = {
   analytics?: ContentAnalytics;
@@ -76,7 +77,8 @@ export async function voiceListeningRecording({
 
   const { language, parts, reuseKey } = recording;
 
-  const voiced = await Promise.allSettled(
+  const voiced = await settle(
+    "listeningSegments",
     parts.map((part, index) => voiceSegmentStep({ index, language, part, reuseKey }, context)),
   );
 

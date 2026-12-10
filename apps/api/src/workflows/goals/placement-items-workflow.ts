@@ -59,7 +59,7 @@ export async function placementItemsWorkflow(
   });
 
   await Promise.all([
-    recordPlacementPreparedStep({ failed, goalId, planRunId, written }),
+    recordPlacementPreparedStep({ goalId, planRunId }),
     failed > 0
       ? trackGenerationFailedStep({
           analytics,

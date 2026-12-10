@@ -1,6 +1,6 @@
-import { captureException } from "@sentry/nextjs";
 import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-questions";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook, getWritable } from "workflow";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
@@ -14,7 +14,7 @@ import {
   listMockPrepWritesStep,
 } from "./steps/mock-question-steps";
 
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), flush: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({ flush: vi.fn() }));
 
 vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
 
@@ -96,9 +96,19 @@ function streamedSteps(key: string) {
     .map((event) => `${String(event.step)}:${String(event.status)}`);
 }
 
+const sent: FailureReport[] = [];
+
 describe(mockSupplyWorkflow, () => {
   beforeEach(() => {
     vi.mocked(pickMockSetTargetsStep).mockReset().mockResolvedValue([]);
+    sent.length = 0;
+    vi.stubEnv("NODE_ENV", "production");
+    registerFailureReporter((report) => sent.push(report));
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    globalThis.zoonkFailureReporter = undefined;
   });
 
   it.each([true, false])("prioritizes the waiting paper when waiting is %s", async (waiting) => {
@@ -170,9 +180,14 @@ describe(mockSupplyWorkflow, () => {
     expect(written).toStrictEqual([DAY_1, DAY_2]);
     expect(checkMockSupplyStep).toHaveBeenCalledWith(GOAL_ID, { priority: DAY_1 });
 
-    expect(captureException).toHaveBeenCalledExactlyOnceWith(error, {
-      tags: { "workflow.name": "mockSupplyWorkflow", "workflow.run_id": "test-run-id" },
-    });
+    expect(sent).toStrictEqual([
+      {
+        error,
+        key: "mockItemSets",
+        operation: "Workflow branch failed",
+        tags: { "workflow.name": undefined, "workflow.run_id": "test-run-id" },
+      },
+    ]);
 
     expect(streamedSteps(DAY_1).at(-1)).toBe("mockPaperReady:completed");
     expect(streamedSteps(DAY_2).at(-1)).toBe("mockPaperReady:completed");
@@ -263,9 +278,7 @@ describe(mockSupplyWorkflow, () => {
 
         expect(streamedSteps(DAY_1)).toStrictEqual(["writeMockQuestions:started", ...outcome]);
 
-        expect(vi.mocked(captureException).mock.calls.map(([error]) => error)).toStrictEqual(
-          failure ? [failure] : [],
-        );
+        expect(sent.map(({ error }) => error)).toStrictEqual(failure ? [failure] : []);
       },
     );
 
@@ -325,7 +338,7 @@ describe(mockSupplyWorkflow, () => {
 
       await mockSupplyWorkflow(waitedRequest());
 
-      expect(captureException).toHaveBeenCalledExactlyOnceWith(error, expect.any(Object));
+      expect(sent).toMatchObject([{ error, operation: "Preparing a mock paper failed" }]);
 
       expect(streamedSteps(DAY_1)).toStrictEqual([
         "writeMockQuestions:started",
@@ -394,8 +407,8 @@ describe(mockSupplyWorkflow, () => {
         waited ? waitedRequest() : { examBlueprintId: null, goalId: GOAL_ID, later: true },
       );
 
-      expect(vi.mocked(captureException).mock.calls.map(([error]) => String(error))).toStrictEqual(
-        reported ? [`Error: Mock paper ${key} is as short after its questions were written`] : [],
+      expect(sent.map(({ operation }) => operation)).toStrictEqual(
+        reported ? ["A mock paper is as short after its questions were written"] : [],
       );
     },
   );

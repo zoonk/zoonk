@@ -1,8 +1,8 @@
-import { captureException, flush } from "@sentry/nextjs";
-import { logError } from "@zoonk/utils/logger";
+import { flush } from "@sentry/nextjs";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type RunFailedHookParams, registerLifecycleHooks } from "workflow/api";
 import { parseWorkflowName } from "workflow/observability";
-import { isStreamedRunFailureError } from "./streamed-run-failure";
+import { isExpectedRunFailure } from "./expected-run-failure";
 
 const SENTRY_FLUSH_TIMEOUT_MS = 2000;
 
@@ -11,47 +11,47 @@ declare global {
   var zoonkFailedRunReports: (() => void) | undefined;
 }
 
+/** A run's invocation can end before Sentry sends what it queued. */
+export async function flushReports(): Promise<void> {
+  await flush(SENTRY_FLUSH_TIMEOUT_MS);
+}
+
+export function getWorkflowShortName(workflowName: string): string {
+  return parseWorkflowName(workflowName)?.shortName ?? workflowName;
+}
+
 export async function reportWorkflowFailure({
   error,
   errorCode,
-  message,
   runId,
   workflowName,
 }: {
   error: unknown;
   errorCode?: string;
-  message: string;
   runId: string;
   workflowName: string;
 }): Promise<void> {
-  captureException(error, {
-    tags: {
-      ...(errorCode && { "workflow.error_code": errorCode }),
-      "workflow.name": workflowName,
-      "workflow.run_id": runId,
-    },
+  reportFailure("Workflow run failed", {
+    details: { errorCode, runId },
+    error,
+    key: workflowName,
+    tags: { ...(errorCode && { "workflow.error_code": errorCode }), "workflow.run_id": runId },
   });
 
-  // After the tagged report: Sentry drops the console's copy of the same error as a duplicate.
-  logError(message, error);
-
-  await flush(SENTRY_FLUSH_TIMEOUT_MS);
+  await flushReports();
 }
 
 /** Next's `onRequestError` never sees a failed run: runs fail in the runtime's own invocations. */
 async function reportFailedRun({ error, run, workflowName }: RunFailedHookParams): Promise<void> {
-  if (isStreamedRunFailureError(error.cause)) {
+  if (isExpectedRunFailure(error.cause)) {
     return;
   }
-
-  const name = parseWorkflowName(workflowName)?.shortName ?? workflowName;
 
   await reportWorkflowFailure({
     error: error.cause ?? error,
     errorCode: error.errorCode,
-    message: `[Workflow Run Failed] ${name} (${run.runId}): ${error.errorCode ?? "unknown"}`,
     runId: run.runId,
-    workflowName: name,
+    workflowName: getWorkflowShortName(workflowName),
   });
 }
 

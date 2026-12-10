@@ -1,11 +1,14 @@
-import { captureException, flush } from "@sentry/nextjs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { flush } from "@sentry/nextjs";
+import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type RunFailedHookParams, registerLifecycleHooks } from "workflow/api";
 import { registerFailedRunReports } from "./report-failed-runs";
 
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), flush: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({ flush: vi.fn() }));
 
 const WORKFLOW_NAME = "workflow//./src/workflows/research/research-workflow//researchWorkflow";
+
+const sent: FailureReport[] = [];
 
 function failedRun(cause: unknown): RunFailedHookParams {
   const error = Object.assign(new Error("Workflow run failed"), { cause, errorCode: "USER_ERROR" });
@@ -15,6 +18,10 @@ function failedRun(cause: unknown): RunFailedHookParams {
     run: { runId: "wrun_failed" } as RunFailedHookParams["run"],
     workflowName: WORKFLOW_NAME,
   };
+}
+
+function revived(name: string, message: string): Error {
+  return Object.assign(new Error(message), { name });
 }
 
 function registerReports() {
@@ -31,21 +38,31 @@ function registerReports() {
 
 describe(registerFailedRunReports, () => {
   beforeEach(() => {
+    sent.length = 0;
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    registerFailureReporter((report) => sent.push(report));
     vi.mocked(flush).mockResolvedValue(true);
   });
 
-  it("sends the error that ended a run to Sentry, with the workflow and run, before the handler returns", async () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    globalThis.zoonkFailureReporter = undefined;
+  });
+
+  it("reports the error that ended a run under its workflow, with the run to search by, before the handler returns", async () => {
     const cause = new Error('Step "extractBlueprintStep" failed after 3 retries: Gateway timeout');
 
     await registerReports()(failedRun(cause));
 
-    expect(captureException).toHaveBeenCalledExactlyOnceWith(cause, {
-      tags: {
-        "workflow.error_code": "USER_ERROR",
-        "workflow.name": "researchWorkflow",
-        "workflow.run_id": "wrun_failed",
+    expect(sent).toStrictEqual([
+      {
+        error: cause,
+        key: "researchWorkflow",
+        operation: "Workflow run failed",
+        tags: { "workflow.error_code": "USER_ERROR", "workflow.run_id": "wrun_failed" },
       },
-    });
+    ]);
 
     expect(flush).toHaveBeenCalledOnce();
   });
@@ -55,17 +72,23 @@ describe(registerFailedRunReports, () => {
 
     await registerReports()(params);
 
-    expect(captureException).toHaveBeenCalledExactlyOnceWith(params.error, expect.any(Object));
+    expect(sent).toMatchObject([{ error: params.error }]);
   });
 
-  it("doesn't report a run that failed on purpose after telling its readers so", async () => {
-    const revived = Object.assign(new Error("No question could be written"), {
-      name: "StreamedRunFailureError",
-    });
+  it("reports a run that failed after telling its readers so: the learner got nothing", async () => {
+    const cause = revived("StreamedRunFailureError", "Another writer never finished the questions");
 
-    await registerReports()(failedRun(revived));
+    await registerReports()(failedRun(cause));
 
-    expect(captureException).not.toHaveBeenCalled();
+    expect(sent).toMatchObject([{ error: cause, key: "researchWorkflow" }]);
+  });
+
+  it("doesn't report a run that ended as failed for an expected reason", async () => {
+    await registerReports()(
+      failedRun(revived("ExpectedRunFailureError", "The question's goal no longer exists")),
+    );
+
+    expect(sent).toStrictEqual([]);
   });
 
   it("reports each failed run once, however many times the app registers the reports", () => {

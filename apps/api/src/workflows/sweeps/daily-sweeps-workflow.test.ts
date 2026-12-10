@@ -36,7 +36,8 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { assert, describe, expect, it } from "vitest";
+import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
+import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { start } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -58,6 +59,7 @@ import { courseReleaseWorkflow } from "../products/course-release-workflow";
 import { examNoticePlansWorkflow } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { dailySweepsWorkflow } from "./daily-sweeps-workflow";
+import * as sweepSteps from "./steps/sweep-steps";
 
 const LEARNERS_TO_RECALIBRATE = 20;
 
@@ -111,6 +113,34 @@ function bankRow(checkedAt: Date | null, model = "test") {
 }
 
 describe(dailySweepsWorkflow, () => {
+  it("reports a sweep that failed under its name, once the others are done, and counts it as nothing done", async () => {
+    const error = new Error("Database unavailable");
+    const sent: FailureReport[] = [];
+
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(sweepSteps, "purgeMemoryFactsStep").mockRejectedValueOnce(error);
+    registerFailureReporter((report) => sent.push(report));
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+      globalThis.zoonkFailureReporter = undefined;
+    });
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+
+    expect(result).toMatchObject({ memoryFactsPurged: 0, status: "swept" });
+
+    expect(sent).toStrictEqual([
+      {
+        error,
+        key: "facts",
+        operation: "Workflow branch failed",
+        tags: { "workflow.name": undefined, "workflow.run_id": "test-run-id" },
+      },
+    ]);
+  });
+
   it("starts independent wording runs for each language still owed to existing goals", async () => {
     const [first, second, user] = await Promise.all([
       examBlueprintFixture({ language: "ru" }),

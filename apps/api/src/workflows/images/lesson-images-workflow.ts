@@ -1,5 +1,6 @@
 import { getWorkflowMetadata } from "workflow";
 import { waitForRunToken } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { checkPicture } from "./check-picture";
 import {
   type ImageAnalytics,
@@ -48,6 +49,7 @@ async function drawStepPicture({
   }
 
   const { mediaAssetId } = outcome;
+  // oxlint-disable-next-line zoonk/no-silent-catch -- checkPicture reports the try that gives up; the daily sweep retries the others.
   await checkPicture({ analytics, assetId: mediaAssetId }).catch(() => null);
   await showCheckedStepImageStep({ mediaAssetId, stepId });
 
@@ -69,7 +71,7 @@ export async function lessonImagesWorkflow({
     listLessonOptionPicturesStep(lessonId),
   ]);
 
-  const outcomes = await Promise.allSettled([
+  const outcomes = await settle("lessonPictures", [
     ...stepIds.map((stepId) => drawStepPicture({ analytics: context, stepId })),
     ...options.map(async (option) => ({
       checked: false,
@@ -77,6 +79,7 @@ export async function lessonImagesWorkflow({
     })),
   ]);
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- checkPicture reports the try that gives up; the daily sweep retries the others.
   await Promise.allSettled(
     outcomes.flatMap((settled) =>
       settled.status === "fulfilled" &&

@@ -11,6 +11,7 @@ export async function speechClipChecksWorkflow({
 }: SpeechClipChecksInput): Promise<SpeechClipChecksResult> {
   "use workflow";
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- checkSpeechClip reports the try that gives up; the daily sweep retries the others.
   const checks = await Promise.allSettled(
     assetIds.map((assetId) => checkSpeechClip({ analytics, assetId })),
   );

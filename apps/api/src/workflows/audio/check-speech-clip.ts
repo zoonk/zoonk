@@ -3,6 +3,7 @@ import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { findOwedMediaCheckStep, recordFailedMediaCheckStep } from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   checkSpeechClipEndingStep,
   keepSpeechClipStep,
@@ -99,7 +100,10 @@ export async function checkSpeechClip(input: {
   try {
     return await checkOwedClip(input);
   } catch (error) {
-    await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId });
+    if (await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId })) {
+      await reportFromWorkflow("Checking a speech clip ran out of tries", { error });
+    }
+
     throw error;
   }
 }

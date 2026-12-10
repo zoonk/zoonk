@@ -3,6 +3,7 @@ import { EXPLANATION_READY_STEP } from "@zoonk/core/library/generation/generatio
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";
+import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { getImageScope } from "../_shared/image-scope";
 import { repeatUntil } from "../_shared/repeat-until";
@@ -115,6 +116,7 @@ async function completeGoFurther({
   lessonId: string;
   writing: ReturnType<typeof writeChecked>;
 }): Promise<void> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- This draft only finds a course to go further: the reused explanation already answered the learner.
   const written = await writing.catch(() => null);
 
   if (!written || written.problems.length > 0) {
@@ -180,6 +182,7 @@ async function answer({
   // explanation is reused costs less than the wait.
   const writing = writeChecked({ ...context, goal, ownerId });
   // A write that fails before it's awaited would otherwise crash the run as an unhandled rejection.
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Its failure is handled where the write is awaited.
   void writing.catch(() => null);
 
   const skill = await resolveQuestionSkillStep({ ...context, goal, ownerId });
@@ -264,6 +267,10 @@ export async function explainQuestionWorkflow({
   await finish(result);
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
   await goFurther?.();
+
+  if (result.status === "missing") {
+    throw new ExpectedRunFailureError("The question's goal no longer exists");
+  }
 
   if (!hasSucceeded(result)) {
     throw new StreamedRunFailureError(`No explanation: ${result.status}`);
