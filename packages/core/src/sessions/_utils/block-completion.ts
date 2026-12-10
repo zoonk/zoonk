@@ -66,7 +66,6 @@ export async function completeBlockMoment({
   energy,
   payload,
   result,
-  seconds = null,
   sessionId,
   source,
   timeZone,
@@ -78,7 +77,6 @@ export async function completeBlockMoment({
   energy: ProgressChange | null;
   payload: BlockPayload;
   result: BlockResult;
-  seconds?: number | null;
   sessionId: string;
   source?: MissionCompletionSource;
   timeZone: string;
@@ -121,7 +119,7 @@ export async function completeBlockMoment({
     basicStory({
       chapter: result.finishedChapter,
       completionId: blockId,
-      opening: doneBeat({ ...result, completionId: blockId, seconds, taskKind: block.kind }),
+      opening: doneBeat({ ...result, completionId: blockId, taskKind: block.kind }),
     });
 
   const story = facts ? await withLiveAwards({ completedAt, story: facts, userId }) : undefined;

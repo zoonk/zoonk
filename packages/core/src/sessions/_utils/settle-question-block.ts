@@ -208,7 +208,6 @@ async function settleLockedQuestionBlock(
     completedAt: lock.completedAt,
     correct,
     netScore,
-    seconds,
     total: own.length,
     userId,
   });

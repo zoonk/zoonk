@@ -44,7 +44,6 @@ fun playable(
     id = LESSON_ID,
     title = "Why clouds float",
     description = "What keeps a cloud up.",
-    estimatedMinutes = 5,
     language = "en",
     targetLanguage = null,
     chapterId = CHAPTER_ID,

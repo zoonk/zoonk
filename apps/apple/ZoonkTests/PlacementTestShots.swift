@@ -56,7 +56,7 @@ final class PlacementTestShots: XCTestCase {
           .init(lessons: 3, done: 0, skipped: 0, start: false),
         ]),
       nextLesson: .init(
-        id: id, title: "Why companies sell shares", estimatedMinutes: 5,
+        id: id, title: "Why companies sell shares",
         chapter: "What a stock is"))
     var languageResult = PlacementTestResult(finishedAt: .now, lessonsSkipped: 12)
     languageResult.nextLesson = .init(id: id, title: "There is, there are")
@@ -174,7 +174,7 @@ final class PlacementTestShots: XCTestCase {
                   .init(lessons: 4, done: 0, skipped: 0, start: false),
                 ]),
               nextLesson: .init(
-                id: id, title: "Assets and liabilities", estimatedMinutes: 6,
+                id: id, title: "Assets and liabilities",
                 chapter: "Reading a balance sheet")),
             onboarding: false, pressed: nil, failed: false, onDone: {}))
       ),
@@ -194,7 +194,7 @@ final class PlacementTestShots: XCTestCase {
                   .init(lessons: 3, done: 0, skipped: 0, start: false),
                 ]),
               nextLesson: .init(
-                id: id, title: "News, results and expectations", estimatedMinutes: 5,
+                id: id, title: "News, results and expectations",
                 chapter: "Why prices move")),
             onboarding: false, pressed: nil, failed: false, onDone: {}))
       ),
@@ -214,7 +214,7 @@ final class PlacementTestShots: XCTestCase {
                   .init(lessons: 3, done: 0, skipped: 0, start: false),
                 ]),
               nextLesson: .init(
-                id: id, title: "What earnings mean", estimatedMinutes: 6,
+                id: id, title: "What earnings mean",
                 chapter: "Reading the news"),
               revisited: true),
             onboarding: false, pressed: nil, failed: false, onDone: {}))

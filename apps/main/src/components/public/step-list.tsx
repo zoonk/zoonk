@@ -18,7 +18,7 @@ export type StepListItem = {
   detail?: string;
   id: string;
   kind: LearnKind;
-  minutes: number;
+  minutes?: number;
   state: "ahead" | "current" | "done";
   title: string;
 };
@@ -29,7 +29,7 @@ const SEGMENT_STATE: Record<StepListItem["state"], DaySegmentState> = {
   done: "done",
 };
 
-function StepRow({ minutesText, step }: { minutesText: string; step: StepListItem }) {
+function StepRow({ minutesText, step }: { minutesText: string | null; step: StepListItem }) {
   const done = step.state === "done";
 
   return (
@@ -44,7 +44,7 @@ function StepRow({ minutesText, step }: { minutesText: string; step: StepListIte
           {!done && step.detail && <ListRowDescription>{step.detail}</ListRowDescription>}
         </ListRowContent>
 
-        {!done && <ListRowTrailing>{minutesText}</ListRowTrailing>}
+        {!done && minutesText && <ListRowTrailing>{minutesText}</ListRowTrailing>}
       </ListRowBody>
     </ListRow>
   );
@@ -56,13 +56,17 @@ export function StepList({
   steps,
 }: {
   className?: string;
-  minutesText: (minutes: number) => string;
+  minutesText?: (minutes: number) => string;
   steps: readonly StepListItem[];
 }) {
   return (
     <ListGroup className={cn("isolate", className)} role="list">
       {steps.map((step) => (
-        <StepRow key={step.id} minutesText={minutesText(step.minutes)} step={step} />
+        <StepRow
+          key={step.id}
+          minutesText={minutesText && step.minutes ? minutesText(step.minutes) : null}
+          step={step}
+        />
       ))}
     </ListGroup>
   );

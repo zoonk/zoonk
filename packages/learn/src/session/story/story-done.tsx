@@ -1,8 +1,6 @@
 "use client";
 
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
-import { formatDuration } from "@zoonk/utils/duration";
 import { useExtracted, useFormatter } from "next-intl";
 import { Readout } from "../../_components/finish-readout";
 import { StageObject, StageReadouts, StageTitle } from "../../_components/stage";
@@ -12,7 +10,6 @@ import {
   FixedMarks,
   StageBrainPower,
 } from "../../_components/stage-readouts";
-import { useAppLocale } from "../../_utils/locale";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type StoryBeat } from "./story-beats";
@@ -22,15 +19,12 @@ type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
 export const STORY_BUDDY_CLASS =
   "[--buddy-height:--spacing(60)] lg:[--buddy-height:--spacing(72)] [@media(height<36em)]:[--buddy-height:--spacing(28)]";
 
-const SECONDS_PER_MINUTE = 60;
-
 type DoneFacts = {
   brainPower: number;
   correct: number;
   marks?: readonly ("partial" | "right" | "wrong")[];
   mistakesFixed?: number;
   netScore: number | null;
-  seconds: number | null;
   taskKind: Beat<"done">["taskKind"];
   total: number;
 };
@@ -118,26 +112,6 @@ function AnswersReadout({ arrives, facts }: { arrives: boolean; facts: DoneFacts
   );
 }
 
-function TimeReadout({ seconds }: { seconds: number }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const minutes = Math.max(1, Math.round(seconds / SECONDS_PER_MINUTE));
-
-  return (
-    <Readout
-      label={t({
-        description: 'Under a duration such as "6 min": how long the task just finished took.',
-        message: "time",
-      })}
-      size="stage"
-    >
-      <BigQuantity>
-        {formatDuration({ locale, totalSeconds: minutes * SECONDS_PER_MINUTE })}
-      </BigQuantity>
-    </Readout>
-  );
-}
-
 export function DoneScreen({
   arrives,
   buddy,
@@ -166,7 +140,6 @@ export function DoneScreen({
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
         <AnswersReadout arrives={arrives} facts={facts} />
-        {facts.seconds !== null && facts.seconds > 0 && <TimeReadout seconds={facts.seconds} />}
       </StageReadouts>
     </>
   );

@@ -9,7 +9,7 @@ import { type FinishStudyBlockResult } from "../finish-study-block";
 import { getDayMissions } from "../missions/get-day-missions";
 import { oweBlockCompletion } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
-import { pausedBlockTiming, readFocusedBlockSeconds } from "./block-timing";
+import { pausedBlockTiming } from "./block-timing";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
 import { type StudySessionRow } from "./study-session-access";
 
@@ -50,7 +50,6 @@ export async function finishEmptyBlock({
                     brainPower: 0,
                     completionId: block.id,
                     correct: 0,
-                    seconds: readFocusedBlockSeconds(block, now),
                     taskKind: block.kind,
                     total: 0,
                   }),
@@ -112,7 +111,6 @@ export async function finishNeutralMoment({
           brainPower: 0,
           completionId: block.id,
           correct: 0,
-          seconds: readFocusedBlockSeconds(block, stored.completedAt),
           taskKind: block.kind,
           total: 0,
         }),

@@ -74,7 +74,6 @@ const DONE: StoryBeat = {
   id: "done",
   kind: "done",
   netScore: null,
-  seconds: 360,
   taskKind: "learn",
   total: 10,
 };
@@ -204,7 +203,6 @@ describe(getLessonStoryBeats, () => {
     certificates: [],
     finishedChapter: { chapterId: CHAPTER_ID, title: "Atoms" },
     reached: NOTHING_REACHED,
-    seconds: 300,
     studyBlock: null,
   };
 
@@ -216,10 +214,10 @@ describe(getLessonStoryBeats, () => {
     });
 
     expect(kinds(beats)).toStrictEqual(["done", "chapter"]);
-    expect(beats[0]).toMatchObject({ correct: 4, seconds: 300, taskKind: "learn", total: 5 });
+    expect(beats[0]).toMatchObject({ correct: 4, taskKind: "learn", total: 5 });
   });
 
-  it("tells its session block's story in the day's session, keeping the lesson's chapter and time", () => {
+  it("tells its session block's story in the day's session, keeping the lesson's chapter", () => {
     const beats = getLessonStoryBeats({
       answers: { correct: 4, total: 5 },
       lessonId: "lesson",
@@ -242,6 +240,6 @@ describe(getLessonStoryBeats, () => {
     });
 
     expect(kinds(beats)).toStrictEqual(["done", "missions", "chapter"]);
-    expect(beats[0]).toMatchObject({ correct: 4, seconds: 300, total: 5 });
+    expect(beats[0]).toMatchObject({ correct: 4, total: 5 });
   });
 });

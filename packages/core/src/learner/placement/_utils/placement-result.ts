@@ -41,14 +41,7 @@ async function readCourseLesson(
     orderBy: [...phaseOrder],
     select: {
       chapter: { select: { title: true } },
-      lesson: {
-        select: {
-          estimatedMinutes: true,
-          homeChapter: { select: { title: true } },
-          id: true,
-          title: true,
-        },
-      },
+      lesson: { select: { homeChapter: { select: { title: true } }, id: true, title: true } },
     },
     where,
   });
@@ -149,10 +142,9 @@ export async function readPlacementResult({
 
   const saved = result.nextLesson;
 
-  const nextLesson =
-    saved && saved.estimatedMinutes !== undefined
-      ? { ...saved, chapter: saved.chapter ?? null, estimatedMinutes: saved.estimatedMinutes }
-      : await readPlacementNextLesson(goalId, tx ?? prisma);
+  const nextLesson = saved
+    ? { ...saved, chapter: saved.chapter ?? null }
+    : await readPlacementNextLesson(goalId, tx ?? prisma);
 
   const view = {
     attemptId: result.attemptId,

@@ -37,7 +37,6 @@ struct LessonOutline: Hashable, Sendable {
   let id: String
   let title: String
   let description: String
-  let estimatedMinutes: Int
 }
 
 enum LessonLoad: Hashable, Sendable {
@@ -145,15 +144,11 @@ struct LessonPlayerAPI: Sendable {
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(
-          LessonOutline(
-            id: lesson.id, title: lesson.title, description: lesson.description,
-            estimatedMinutes: lesson.estimatedMinutes))
+          LessonOutline(id: lesson.id, title: lesson.title, description: lesson.description))
       case .PlayableLibraryLessonResponseSessionRequired(let outline):
         let lesson = outline.lesson
         return .sessionRequired(
-          LessonOutline(
-            id: lesson.id, title: lesson.title, description: lesson.description,
-            estimatedMinutes: lesson.estimatedMinutes))
+          LessonOutline(id: lesson.id, title: lesson.title, description: lesson.description))
       }
     case .notFound, .badRequest:
       throw APIError.notFound
@@ -286,7 +281,7 @@ struct LessonPlayerAPI: Sendable {
           brainPower: block?.brainPower ?? completion.brainPower,
           totalBrainPower: completion.totalBrainPower,
           correctCount: completion.correctCount, incorrectCount: completion.incorrectCount,
-          energyDelta: completion.energyDelta, seconds: completion.seconds,
+          energyDelta: completion.energyDelta,
           isFirstCompletion: completion.isFirstCompletion,
           day: block?.day ?? DayResult(completion), block: block,
           finishedChapter: completion.finishedChapter?.value1,

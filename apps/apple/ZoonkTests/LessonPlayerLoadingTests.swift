@@ -891,7 +891,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0
     let outline = LessonOutline(
-      id: "lesson", title: "A lesson", description: "", estimatedMinutes: 5)
+      id: "lesson", title: "A lesson", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       reads += 1
       return .sessionRequired(outline)
@@ -910,7 +910,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testGenerationCompletionRefreshesTheCachedOutline() async {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0
-    let outline = LessonOutline(id: "lesson", title: "Before", description: "", estimatedMinutes: 5)
+    let outline = LessonOutline(id: "lesson", title: "Before", description: "")
     let ready = PlayableLesson(
       id: "lesson", title: "Ready", language: "en", targetLanguage: nil, chapterTitle: nil,
       steps: [], summary: nil, tutorSuggestions: [])
@@ -927,13 +927,13 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(reads, 2)
     XCTAssertEqual(
       store.screen,
-      .sessionRequired(.init(id: "lesson", title: "Ready", description: "", estimatedMinutes: 0)))
+      .sessionRequired(.init(id: "lesson", title: "Ready", description: "")))
   }
 
   func testFailedGenerationRefreshDoesNotReuseTheUnwrittenOutline() async {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0
-    let outline = LessonOutline(id: "lesson", title: "Before", description: "", estimatedMinutes: 5)
+    let outline = LessonOutline(id: "lesson", title: "Before", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       reads += 1
       if reads > 1 { throw APIError.network }
@@ -1117,7 +1117,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   func testAFirstLessonWrittenDuringItsWarmUpWaitsForTheWaitBeforeItStarts() async {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "", estimatedMinutes: 5)
+    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       .notGenerated(outline)
     }
@@ -1133,7 +1133,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   func testOpeningALessonItsChecksSetAsideSaysWhyInsteadOfOfferingToTryAgain() async {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "", estimatedMinutes: 5)
+    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       .notGenerated(outline)
     }

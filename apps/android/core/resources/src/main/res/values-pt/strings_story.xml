@@ -29,7 +29,6 @@
   "story_reminder_title": "f9e54b34577b97c1152721df0795d87809720b731e02e4e10fb4e0d8edba27bd",
   "story_review_complete": "d6b78b1d8aa3be099f4668a9266c2c523b7f495a64b2b7281ee8621f4c1993cd",
   "story_score": "c6f8eabbe504d427d97b48398cb89638381aac378cca3b4406641a2dd43d53f2",
-  "story_time": "c6804e76619e0f49a0e8d6bb6a4bcbce2229345804201bb966543b03c12bfb7b",
   "story_view": "7d421c3b7dbe74b4c572e240713ca03aeac816ed80627c4d40cc4806df7d5d8b",
   "story_writing_complete": "c4f7098ef89be6905b279880818459d147e8647a681ad9d8851df3050e59c498"
 }
@@ -46,8 +45,6 @@
     </plurals>
     <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
     <string name="story_score">pontuação</string>
-    <!-- Under a duration such as "6 min": how long the task just finished took. -->
-    <string name="story_time">tempo</string>
     <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s de Poder Mental</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->

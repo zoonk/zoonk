@@ -9,11 +9,7 @@ import { readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { oweBlockCompletion } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
-import {
-  getCreditedBlockMinutes,
-  pausedBlockTiming,
-  readFocusedBlockSeconds,
-} from "./block-timing";
+import { getCreditedBlockMinutes, pausedBlockTiming } from "./block-timing";
 import { finishEmptyBlock, finishNeutralMoment } from "./finish-empty-block";
 import { completePlanItem } from "./plan-items";
 import { type ProgressLock, applySessionProgress } from "./session-progress";
@@ -79,7 +75,6 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
       brainPower: 0,
       completionId: block.id,
       correct: 0,
-      seconds: readFocusedBlockSeconds(block, lock.completedAt) === null ? null : seconds,
       taskKind: block.kind,
       total: 0,
     }),

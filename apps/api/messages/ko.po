@@ -299,33 +299,6 @@ msgctxt "TMLja4"
 msgid "You get this because you turned on study reminders in Zoonk."
 msgstr "Zoonk에서 학습 알림을 켜 두셔서 이 이메일을 보내드려요."
 
-#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "wCiR23"
-msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {{goal} is in # days.}} This step takes about {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "{days, plural, =0 {{goal} 시험은 오늘이에요.} =1 {{goal} 시험은 내일이에요.} other {{goal} 시험까지 #일 남았어요.}} 이 단계는 약 {minutes, plural, other {#분}} 걸려요."
-
-#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "9Le-rb"
-msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {# days to {goal}.}} About {minutes, plural, one {# minute} other {# minutes}} of prep, ready when you are."
-msgstr "{days, plural, =0 {{goal} 시험은 오늘이에요.} =1 {{goal} 시험은 내일이에요.} other {{goal} 시험까지 #일 남았어요.}} 준비할 내용이 약 {minutes, plural, other {#분}} 분량이에요. 원할 때 시작하면 돼요."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "Wr-bsI"
-msgid "About {minutes, plural, one {# minute} other {# minutes}} in your {goal} plan."
-msgstr "{goal} 계획에서 약 {minutes, plural, other {#분}} 정도예요."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "zPRNPD"
-msgid "{minutes, plural, one {# minute} other {# minutes}} is all it takes to move your {goal} plan forward."
-msgstr "{minutes, plural, other {#분}}이면 {goal} 계획을 진행하기에 충분해요."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "OQoIlG"
-msgid "The next step in your {goal} plan, about {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "{goal} 계획의 다음 단계예요. 약 {minutes, plural, other {#분}} 걸려요."
-
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "jAIq7s"
 msgid "The next step in your {goal} plan."

@@ -1130,8 +1130,8 @@
     private let outline = LessonOutline(
       id: "debug", title: "Porcentagem e descontos",
       description:
-        "Quanto você paga de verdade numa promoção, e o desconto real por trás do “leve 3, pague 2”.",
-      estimatedMinutes: 5)
+        "Quanto você paga de verdade numa promoção, e o desconto real por trás do “leve 3, pague 2”."
+    )
 
     var body: some View {
       LessonWaitingView(

@@ -21,7 +21,6 @@ type LessonMomentCompletion = {
     | (ProgressCelebration & {
         brainPower: number;
         finishedChapter: FinishedChapter | null;
-        seconds: number;
         story?: CompletionStory;
         studyBlock: StudyMomentView | null;
       })

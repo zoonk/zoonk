@@ -57,7 +57,7 @@ describe(getGoalNext, () => {
           key: `lesson:${lesson.id}`,
           kind: "lesson",
           lessonId: lesson.id,
-          minutes: 4,
+          minutes: null,
           status: "todo",
           summary: lesson.description,
           title: lesson.title,
@@ -130,7 +130,7 @@ describe(getGoalNext, () => {
       "practice",
     ]);
 
-    expect(first.set.stops.at(-1)).toMatchObject({ key: "practice", minutes: 9, questions: 6 });
+    expect(first.set.stops.at(-1)).toMatchObject({ key: "practice", minutes: null, questions: 6 });
     expect(first.following).toStrictEqual({ lessons: 3, title: "Picking dividend payers" });
 
     await prisma.planItem.updateMany({

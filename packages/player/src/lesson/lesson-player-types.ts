@@ -225,5 +225,5 @@ export type LessonPlayerCompletionState = {
 
 export type LessonPlayerLesson = Pick<
   PlayableLibraryLesson,
-  "estimatedMinutes" | "id" | "language" | "steps" | "summary" | "title"
+  "id" | "language" | "steps" | "summary" | "title"
 >;

@@ -28,7 +28,6 @@ type LegacyResult = EarnedResult & {
   brainPower: number;
   correct: number;
   netScore: number | null;
-  seconds: number | null;
   taskKind: DoneBeat["taskKind"];
   total: number;
 };
@@ -113,7 +112,6 @@ function getLegacyBeats(result: LegacyResult): StoryBeat[] {
       id: `done:${result.id}`,
       kind: "done",
       netScore: result.netScore,
-      seconds: result.seconds,
       taskKind: result.taskKind,
       total: result.total,
     },
@@ -198,14 +196,12 @@ type BlockResult = {
   total: number;
 };
 
-/** A session block's story; `seconds` is a lesson's own time, which an older block result lacks. */
+/** A session block's story. */
 export function getBlockStoryBeats({
   result,
-  seconds = null,
   taskKind,
 }: {
   result: BlockResult;
-  seconds?: number | null;
   taskKind: DoneBeat["taskKind"];
 }): StoryBeat[] {
   return getStoryBeats({
@@ -213,7 +209,6 @@ export function getBlockStoryBeats({
       ...result,
       id: result.blockId,
       missions: { completed: result.completedMissions, missions: result.missions },
-      seconds,
       taskKind,
     },
     story: result.story,
@@ -226,7 +221,6 @@ type LessonResult = {
   certificates: readonly OwnedCertificateFacts[];
   finishedChapter: LegacyResult["finishedChapter"];
   reached: Reached;
-  seconds: number;
   story?: CompletionStory;
   studyBlock: BlockResult | null;
 };
@@ -252,7 +246,6 @@ export function getLessonStoryBeats({
         story: block.story ?? result.story,
         total: answers.total,
       },
-      seconds: result.seconds,
       taskKind: "learn",
     });
   }
@@ -268,7 +261,6 @@ export function getLessonStoryBeats({
       missions: null,
       netScore: null,
       reached: result.reached,
-      seconds: result.seconds,
       taskKind: "learn",
       total: answers.total,
     },

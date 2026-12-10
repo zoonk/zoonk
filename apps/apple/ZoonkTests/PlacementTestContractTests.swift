@@ -29,7 +29,6 @@ final class PlacementTestContractTests: XCTestCase {
     XCTAssertEqual(result.chapter, "Why prices move")
     XCTAssertEqual(result.course?.chapters.map(\.start), [false, true])
     XCTAssertEqual(result.course?.chapters.map(\.done), [0, 1])
-    XCTAssertEqual(result.nextLesson?.estimatedMinutes, 5)
     XCTAssertEqual(
       PlacementTestCopy.rowEnd(test), "Result", "The plan's row opens what the last test found")
   }

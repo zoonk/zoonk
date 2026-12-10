@@ -32,7 +32,7 @@ struct BlockMoment: Decodable, Hashable, Sendable {
 
     let done = StoryBeat.Done(
       id: "done:\(blockId)", brainPower: brainPower, correct: correct ?? 0, total: total ?? 0,
-      netScore: netScore, seconds: nil, taskKind: taskKind)
+      netScore: netScore, taskKind: taskKind)
 
     return [.done(done)]
       + StoryBeat.earned(

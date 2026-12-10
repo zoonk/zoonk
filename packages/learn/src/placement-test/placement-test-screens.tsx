@@ -11,11 +11,9 @@ import {
   ListRowDescription,
   ListRowLeading,
   ListRowTitle,
-  ListRowTrailing,
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { TaskMeta } from "../_components/task-meta";
-import { useFormatDuration } from "../_utils/time-format";
 import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { TestOutcome } from "../onboarding/test-outcome";
 import { usePhaseName } from "../plan/use-phase-name";
@@ -62,15 +60,8 @@ export function SkippedCaption({
   );
 }
 
-export function UpNextLesson({
-  estimatedMinutes,
-  title,
-}: {
-  estimatedMinutes?: number;
-  title: string;
-}) {
+export function UpNextLesson({ title }: { title: string }) {
   const t = useExtracted();
-  const formatDuration = useFormatDuration();
 
   return (
     <ListGroup>
@@ -82,9 +73,6 @@ export function UpNextLesson({
           <ListRowTitle>{title}</ListRowTitle>
           <ListRowDescription>{t("Up next")}</ListRowDescription>
         </ListRowContent>
-        {estimatedMinutes !== undefined && (
-          <ListRowTrailing>{formatDuration(estimatedMinutes)}</ListRowTrailing>
-        )}
       </ListRow>
     </ListGroup>
   );
@@ -219,9 +207,7 @@ export function PlacementResult({
         </SkippedCaption>
       )}
 
-      {course && nextLesson && (
-        <UpNextLesson estimatedMinutes={nextLesson.estimatedMinutes} title={nextLesson.title} />
-      )}
+      {course && nextLesson && <UpNextLesson title={nextLesson.title} />}
 
       {onRetake && (
         <Button

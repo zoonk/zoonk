@@ -1,18 +1,12 @@
 import { ProductWindow } from "@/components/public/product-window";
-import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
 import { FileTextIcon, ImageIcon, LinkIcon, ListChecksIcon, PresentationIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { EXAMPLE_LESSON_MINUTES, EXAMPLE_PRACTICE_MINUTES } from "../example-lessons";
 import { Kind, Mono, SceneBody, SceneHead, SceneRow, SceneRows, TodoMark } from "./scene-kit";
 import { getUploadNames } from "./upload-names";
 
 export async function SchoolPlan() {
-  const [t, files, minutes] = await Promise.all([
-    getExtracted("marketing"),
-    getUploadNames(),
-    getMinutesFormatter(),
-  ]);
+  const [t, files] = await Promise.all([getExtracted("marketing"), getUploadNames()]);
 
   return (
     <ProductWindow>
@@ -38,24 +32,12 @@ export async function SchoolPlan() {
           })}
         </div>
         <SceneRows className="mt-3">
-          <SceneRow
-            lead={<StatusMark status="next" />}
-            trail={<Mono>{minutes(EXAMPLE_LESSON_MINUTES)}</Mono>}
-          >
+          <SceneRow lead={<StatusMark status="next" />}>
             {t("Vectors and linear combinations")}
           </SceneRow>
-          <SceneRow lead={<TodoMark />} trail={<Mono>{minutes(EXAMPLE_LESSON_MINUTES)}</Mono>}>
-            {t("Matrix multiplication")}
-          </SceneRow>
-          <SceneRow lead={<TodoMark />} trail={<Mono>{minutes(EXAMPLE_LESSON_MINUTES)}</Mono>}>
-            {t("Determinants")}
-          </SceneRow>
-          <SceneRow
-            lead={<Kind kind="practice" />}
-            trail={<Mono>{minutes(EXAMPLE_PRACTICE_MINUTES)}</Mono>}
-          >
-            {t("Practice")}
-          </SceneRow>
+          <SceneRow lead={<TodoMark />}>{t("Matrix multiplication")}</SceneRow>
+          <SceneRow lead={<TodoMark />}>{t("Determinants")}</SceneRow>
+          <SceneRow lead={<Kind kind="practice" />}>{t("Practice")}</SceneRow>
         </SceneRows>
       </SceneBody>
     </ProductWindow>

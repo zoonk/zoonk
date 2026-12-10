@@ -34,7 +34,7 @@ import { type ReadyAlternative, ReadyLesson } from "./lesson-ready-alternative";
 import { LessonRouteFrame } from "./lesson-route-frame";
 import { StartLessonBar, WaitNote, type WaitState, useWaitWords } from "./lesson-wait-note";
 
-type LessonOutline = { description: string; estimatedMinutes: number; id: string; title: string };
+type LessonOutline = { description: string; id: string; title: string };
 
 type SavedLesson = Extract<LessonWaitingResult, { status: "ready" }>["state"]["status"] | null;
 

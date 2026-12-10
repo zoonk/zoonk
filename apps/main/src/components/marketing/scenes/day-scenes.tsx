@@ -2,7 +2,6 @@ import { ProductWindow } from "@/components/public/product-window";
 import { getAppLocale } from "@/i18n/locale";
 import { BRAND_NAME } from "@/lib/brand";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
-import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { type LineStop, StopsLine } from "@zoonk/learn/_components/stops-line";
 import { WeekDayRing } from "@zoonk/learn/_components/week-row";
@@ -11,7 +10,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { BellIcon, MailIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { EXAMPLE_LESSON_MINUTES, EXAMPLE_PRACTICE_MINUTES } from "../example-lessons";
 import { getLanguageWords } from "./language-scenes";
 import {
   Kind,
@@ -23,8 +21,6 @@ import {
   WrongMark,
   getSceneCalendar,
 } from "./scene-kit";
-
-const REVIEW_MINUTES = 6;
 
 /** Monday first: an example week studied on three days, today a Friday. */
 const WEEK = [
@@ -49,10 +45,9 @@ async function getNextLesson(plan: "career" | "exam") {
 
 /** A week studied on some of its days, and the next lesson where the learner left it. */
 export async function WeekScene({ plan }: { plan: "career" | "exam" }) {
-  const [t, locale, minutes, next] = await Promise.all([
+  const [t, locale, next] = await Promise.all([
     getExtracted("marketing"),
     getAppLocale(),
-    getMinutesFormatter(),
     getNextLesson(plan),
   ]);
 
@@ -78,12 +73,7 @@ export async function WeekScene({ plan }: { plan: "career" | "exam" }) {
           ))}
         </div>
         <SceneRows className="mt-5 border-t pt-1">
-          <SceneRow
-            lead={<Kind kind="lesson" />}
-            trail={<Mono>{minutes(EXAMPLE_LESSON_MINUTES)}</Mono>}
-          >
-            {next.title}
-          </SceneRow>
+          <SceneRow lead={<Kind kind="lesson" />}>{next.title}</SceneRow>
         </SceneRows>
       </SceneBody>
     </ProductWindow>
@@ -99,11 +89,7 @@ const LESSONS_DONE: readonly LineStop[] = [
 
 /** The few lessons a plan gives at once, done, and the short practice that ends them. */
 export async function LessonsDoneScene() {
-  const [t, minutes, { exam }] = await Promise.all([
-    getExtracted("marketing"),
-    getMinutesFormatter(),
-    getExampleSet(),
-  ]);
+  const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
 
   const { title, titles } = exam.lessons;
 
@@ -120,12 +106,7 @@ export async function LessonsDoneScene() {
               {lesson}
             </SceneRow>
           ))}
-          <SceneRow
-            lead={<Kind kind="practice" />}
-            trail={<Mono>{minutes(EXAMPLE_PRACTICE_MINUTES)}</Mono>}
-          >
-            {t("Practice")}
-          </SceneRow>
+          <SceneRow lead={<Kind kind="practice" />}>{t("Practice")}</SceneRow>
         </SceneRows>
       </SceneBody>
     </ProductWindow>
@@ -186,7 +167,7 @@ export async function ReminderScene() {
 }
 
 export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
-  const [t, minutes] = await Promise.all([getExtracted("marketing"), getMinutesFormatter()]);
+  const t = await getExtracted("marketing");
 
   const titles = rows ?? [
     t("Changes in a row multiply"),
@@ -207,7 +188,6 @@ export async function ReviewToday({ rows }: { rows?: readonly string[] }) {
           description: "[noun] Title or type label for a review activity.",
           message: "Review",
         })}
-        trail={<Mono>{minutes(REVIEW_MINUTES)}</Mono>}
       />
       <SceneBody className="py-2">
         <SceneRows>

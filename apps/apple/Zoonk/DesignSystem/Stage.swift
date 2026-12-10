@@ -180,33 +180,6 @@ struct StageBrainPower: View {
   }
 }
 
-/// A time as a stage readout, "6 min", never under a minute, its number as large as the Brain
-/// Power beside it.
-struct StageTimeReadout: View {
-  let minutes: Int
-  let label: Text
-
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
-  @Environment(\.horizontalSizeClass) private var width
-  @Environment(\.verticalSizeClass) private var height
-
-  var body: some View {
-    StageReadout(label: label) {
-      BigQuantity.text(studyDuration(minutes: max(1, minutes)), unitFont: unitFont)
-        .stageReadoutStyle()
-        .foregroundStyle(Color(.foreground))
-    }
-  }
-
-  /// Main's `max(0.45em, 0.8125rem)` beside the readout.
-  private var unitFont: Font {
-    BigQuantity.unitFont(
-      dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight,
-      beside: width == .regular && height == .regular ? .wideStageReadout : .momentReadout)
-  }
-}
-
 /// Main's `start` stage (Up next, the next level): its line of stops stands a set distance under the
 /// header, in a room of its own, so the title under it holds its place; a short window keeps only a
 /// little of it.

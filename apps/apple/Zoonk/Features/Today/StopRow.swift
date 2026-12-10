@@ -194,7 +194,7 @@ extension GoalStop {
   }
 }
 
-/// Main's `StopRow`: one line per stop, its kind's mark, its title and its minutes. A stop gone by
+/// Main's `StopRow`: one line per stop, its kind's mark, its title and a long task's minutes. A stop gone by
 /// keeps its place with its mark and a quiet title. A row's content: whoever lists it puts it in a
 /// button where it opens something.
 struct StopRow: View {

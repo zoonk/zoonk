@@ -31,9 +31,7 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
       },
       {
         art: <ExamLessons />,
-        body: t(
-          "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start.",
-        ),
+        body: t("Your plan gives you about three lessons at a time."),
         fix: t("Do one, or a few."),
         link: { label: t("How the study plan works"), slug: "study-plan" },
         pain: t("I can't fit a course into my day."),
@@ -54,11 +52,7 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
       "Each lesson takes a few minutes and gives you something to do on every screen, with each answer checked as you go.",
     ),
     questions: [
-      {
-        answer: t("A few minutes. Your plan shows the minutes for each one."),
-        id: "length",
-        question: t("How long is a lesson?"),
-      },
+      { answer: t("A few minutes."), id: "length", question: t("How long is a lesson?") },
       {
         answer: t(
           "Yes. Zoonk works in your phone's browser. The iPhone and Android apps are coming soon.",

@@ -10,7 +10,6 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useFormatDuration } from "../_utils/time-format";
 import {
   CURRENT_ROW_CLASS,
   LIST_ROW_INTERACTIVE_CLASS,
@@ -28,10 +27,7 @@ import {
 import { PageSection, PageSectionHeader, PageSectionTitle } from "./page";
 import { StatusMark } from "./status-mark";
 
-type ListedLesson = Pick<
-  ChapterLessonView,
-  "lessonId" | "minutes" | "plan" | "state" | "title" | "written"
-> &
+type ListedLesson = Pick<ChapterLessonView, "lessonId" | "plan" | "state" | "title" | "written"> &
   Partial<Pick<ChapterLessonView, "goalConnection">>;
 
 const LESSONS_TITLE_ID = "lesson-list-title";
@@ -68,14 +64,6 @@ function LessonMark({ isNext, lesson }: { isNext: boolean; lesson: ListedLesson 
   return <StatusMark label={t("Coming up")} status="todo" />;
 }
 
-function LessonTrailing({ lesson }: { lesson: ListedLesson }) {
-  const formatDuration = useFormatDuration();
-
-  return lesson.minutes > 0 ? (
-    <ListRowTrailing>{formatDuration(lesson.minutes)}</ListRowTrailing>
-  ) : null;
-}
-
 function LessonRow({
   href,
   isNext,
@@ -104,7 +92,6 @@ function LessonRow({
             <ListRowDescription className="text-pretty">{lesson.goalConnection}</ListRowDescription>
           )}
         </ListRowContent>
-        <LessonTrailing lesson={lesson} />
       </ListRowBody>
     </ListRowLink>
   );

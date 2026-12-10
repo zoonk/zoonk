@@ -92,7 +92,6 @@ describe("a mistakes practice block's story", () => {
       correct: 1,
       kind: "done",
       mistakesFixed: 1,
-      seconds: 2,
       total: 1,
     });
 

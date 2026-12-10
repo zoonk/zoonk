@@ -117,8 +117,7 @@ struct LessonListSection: View {
   }
 }
 
-/// Main's lesson list row: what it settles in a narrow goal's question under its title, and its
-/// minutes at the trailing edge.
+/// Main's lesson list row: what it settles in a narrow goal's question under its title.
 struct LessonRow: View {
   let lesson: GoalChapter.Lesson
   let isNext: Bool
@@ -130,10 +129,6 @@ struct LessonRow: View {
       description: lesson.goalConnection.map { Text($0) }
     ) {
       StatusMark(status: status)
-    } trailing: {
-      if lesson.minutes > 0 {
-        Text(verbatim: planDurationText(minutes: Double(lesson.minutes)))
-      }
     }
     .accessibilityElement(children: .combine)
     .accessibilityValue(state)

@@ -299,33 +299,6 @@ msgctxt "TMLja4"
 msgid "You get this because you turned on study reminders in Zoonk."
 msgstr "Zoonk’ta çalışma hatırlatmalarını açtığın için bu e-postayı alıyorsun."
 
-#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "wCiR23"
-msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {{goal} is in # days.}} This step takes about {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "{days, plural, =0 {{goal} bugün.} one {{goal} yarın.} other {{goal} için # gün kaldı.}} Bu adım yaklaşık {minutes, plural, other {# dakika}} sürer."
-
-#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "9Le-rb"
-msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {# days to {goal}.}} About {minutes, plural, one {# minute} other {# minutes}} of prep, ready when you are."
-msgstr "{days, plural, =0 {{goal} bugün.} one {{goal} yarın.} other {{goal} için # gün kaldı.}} Hazırlık için yaklaşık {minutes, plural, other {# dakika}} ayırman yeterli. Hazır olduğunda başlayabilirsin."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "Wr-bsI"
-msgid "About {minutes, plural, one {# minute} other {# minutes}} in your {goal} plan."
-msgstr "{goal} planında yaklaşık {minutes, plural, other {# dakika}}."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "zPRNPD"
-msgid "{minutes, plural, one {# minute} other {# minutes}} is all it takes to move your {goal} plan forward."
-msgstr "{goal} planını ilerletmek için {minutes, plural, other {# dakika}} yeterli."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "OQoIlG"
-msgid "The next step in your {goal} plan, about {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "{goal} planındaki sıradaki adım, yaklaşık {minutes, plural, other {# dakika}}."
-
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "jAIq7s"
 msgid "The next step in your {goal} plan."

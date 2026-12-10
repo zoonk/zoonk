@@ -357,7 +357,7 @@ final class LessonPlayerStore {
       case .ready(let lesson):
         guard identity != nil else {
           screen = .sessionRequired(
-            LessonOutline(id: lesson.id, title: lesson.title, description: "", estimatedMinutes: 0))
+            LessonOutline(id: lesson.id, title: lesson.title, description: ""))
           return
         }
         if screen != .playing || (!activated && self.lesson != lesson) {
@@ -551,7 +551,7 @@ final class LessonPlayerStore {
   private func start(_ lesson: PlayableLesson, identity: AuthenticatedSession?) async {
     guard let token = identity?.bearerToken else {
       screen = .sessionRequired(
-        LessonOutline(id: lesson.id, title: lesson.title, description: "", estimatedMinutes: 0))
+        LessonOutline(id: lesson.id, title: lesson.title, description: ""))
       return
     }
 

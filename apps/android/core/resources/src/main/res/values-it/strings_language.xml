@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "language_alphabet_anytime": "d8ff16d4d27e179916fa8861f56d44cdf5a5665dbe4617fdf892943244e1f5b7",
-  "language_alphabet_first_lesson": "ff6e4535a2e012f60fed909b85689c890b154a5dea15f7e50a3753f039d4f693",
   "language_alphabet_skip": "b2a511e93977d0b12d41443087b66f1efd8c85c6f724f53711488c0ad66de393",
   "language_alphabet_skip_failed": "1f30623541475bdfd3afca1f22241a252a9777569cada2692cec1f4546b8747a",
   "language_can_already": "ac4e5353ddd1636eedbe062f640050ca96a226609128c49fa0307748cc07f493",
@@ -119,10 +117,6 @@
         <item quantity="many">Di’ di nuovo %d parole</item>
         <item quantity="other">Di’ di nuovo %d parole</item>
     </plurals>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_lesson">La tua prima lezione · %1$s</string>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_anytime">Esercitati quando vuoi · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">So già leggerlo</string>
     <string name="language_alphabet_skip_failed">Il salvataggio non è riuscito. Riprova.</string>

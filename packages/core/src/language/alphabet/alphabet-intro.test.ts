@@ -96,7 +96,6 @@ describe("alphabet intro", () => {
     await expect(unitsAlphabet(goal.id)).resolves.toStrictEqual({
       canDo: "Ler e dizer as cinco vogais do hiragana",
       lessonId: alphabet.id,
-      minutes: 5,
       pending: true,
       title: "Seu primeiro hiragana",
     });

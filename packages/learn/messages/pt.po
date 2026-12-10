@@ -6969,14 +6969,16 @@ msgid "and {count, number} more"
 msgstr "e mais {count, number}"
 
 #: src/language/units/alphabet-row.tsx
-msgctxt "1Y0zuD"
-msgid "Your first lesson · {time}"
-msgstr "Sua primeira aula · {time}"
+#: src/wait/first-lesson-row.tsx
+msgctxt "22HeK6"
+msgid "Your first lesson"
+msgstr "Sua primeira aula"
 
 #: src/language/units/alphabet-row.tsx
-msgctxt "p3fcZv"
-msgid "Practice anytime · {time}"
-msgstr "Pratique quando quiser · {time}"
+#: src/today/today-practice.tsx
+msgctxt "8Ax9BM"
+msgid "Practice anytime"
+msgstr "Pratique quando quiser"
 
 #: src/language/units/alphabet-row.tsx
 msgctxt "PvuXWm"
@@ -12022,12 +12024,6 @@ msgctxt "62a7NR"
 msgid "{correct} of {total} right"
 msgstr "Acertou {correct} de {total}"
 
-#. Under a duration such as "6 min": how long the task just finished took.
-#: src/session/story/story-done.tsx
-msgctxt "nTBG1b"
-msgid "time"
-msgstr "tempo"
-
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
 msgid "{count, plural, one {Mission done} other {# missions done}}"
@@ -12897,11 +12893,6 @@ msgctxt "FAEHQ7"
 msgid "Your next lessons"
 msgstr "Suas próximas aulas"
 
-#: src/today/today-practice.tsx
-msgctxt "8Ax9BM"
-msgid "Practice anytime"
-msgstr "Pratique quando quiser"
-
 #: src/today/today-preparing.tsx
 msgctxt "xE9m04"
 msgid "Building your {goal} plan"
@@ -12999,11 +12990,6 @@ msgstr "Linhas de referência"
 msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
-
-#: src/wait/first-lesson-row.tsx
-msgctxt "22HeK6"
-msgid "Your first lesson"
-msgstr "Sua primeira aula"
 
 #: src/wait/first-lesson-row.tsx
 msgctxt "zbkRbA"

@@ -4,7 +4,6 @@ import { getExtracted } from "next-intl/server";
 export type ReminderText = { body: string; title: string };
 
 type NextStop = ReminderMessage["next"];
-type ExamFacts = { days: number; goal: string };
 
 /** The variant the message's rotation picks, so the wording changes from day to day. */
 function pick<Variant>(variants: readonly [Variant, ...Variant[]], index: number): Variant {
@@ -43,7 +42,7 @@ export async function loadReminderWords(locale: string) {
     }),
   };
 
-  const examReady = ({ days, goal }: ExamFacts) =>
+  const examReady = ({ days, goal }: { days: number; goal: string }) =>
     t({
       description:
         "A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.",
@@ -72,47 +71,9 @@ export async function loadReminderWords(locale: string) {
       unsubscribe: t("Turn off email reminders"),
       why: t("You get this because you turned on study reminders in Zoonk."),
     },
-    exam: {
-      bodies: [
-        ({ days, goal, minutes }: ExamFacts & { minutes: number }) =>
-          t({
-            description:
-              "A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.",
-            message:
-              "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {{goal} is in # days.}} This step takes about {minutes, plural, one {# minute} other {# minutes}}.",
-            values: { days, goal, minutes },
-          }),
-        ({ days, goal, minutes }: ExamFacts & { minutes: number }) =>
-          t({
-            description:
-              "A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.",
-            message:
-              "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {# days to {goal}.}} About {minutes, plural, one {# minute} other {# minutes}} of prep, ready when you are.",
-            values: { days, goal, minutes },
-          }),
-        examReady,
-      ],
-      ready: examReady,
-    },
+    exam: { ready: examReady },
     kindNames,
     next: {
-      bodies: [
-        ({ goal, minutes }: { goal: string; minutes: number }) =>
-          t("About {minutes, plural, one {# minute} other {# minutes}} in your {goal} plan.", {
-            goal,
-            minutes,
-          }),
-        ({ goal, minutes }: { goal: string; minutes: number }) =>
-          t(
-            "{minutes, plural, one {# minute} other {# minutes}} is all it takes to move your {goal} plan forward.",
-            { goal, minutes },
-          ),
-        ({ goal, minutes }: { goal: string; minutes: number }) =>
-          t(
-            "The next step in your {goal} plan, about {minutes, plural, one {# minute} other {# minutes}}.",
-            { goal, minutes },
-          ),
-      ],
       ready: (goal: string) => t("The next step in your {goal} plan.", { goal }),
       titles: [
         (next: string) => t("Next up: {next}", { next }),
@@ -131,22 +92,15 @@ function nameNext({ next, words }: { next: NextStop; words: ReminderWords }): st
 }
 
 function writeBody({ message, words }: { message: ReminderMessage; words: ReminderWords }) {
-  const { bodyVariant, daysToExam, goalTitle: goal, next, situation } = message;
-  const { minutes } = next;
+  const { bodyVariant, daysToExam, goalTitle: goal, situation } = message;
 
   if (situation === "continue") {
     return pick(words.continued.bodies, bodyVariant)(goal);
   }
 
-  if (situation === "exam" && daysToExam !== null) {
-    const exam = { days: daysToExam, goal };
-
-    return minutes
-      ? pick(words.exam.bodies, bodyVariant)({ ...exam, minutes })
-      : words.exam.ready(exam);
-  }
-
-  return minutes ? pick(words.next.bodies, bodyVariant)({ goal, minutes }) : words.next.ready(goal);
+  return situation === "exam" && daysToExam !== null
+    ? words.exam.ready({ days: daysToExam, goal })
+    : words.next.ready(goal);
 }
 
 /**

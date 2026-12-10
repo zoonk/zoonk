@@ -350,7 +350,6 @@ const SUMMARY = {
         kind: "done" as const,
         mistakesFixed: 1,
         netScore: null,
-        seconds: 30,
         taskKind: "practice" as const,
         total: 1,
       },
