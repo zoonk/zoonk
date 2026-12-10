@@ -34,6 +34,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   LessonSource: "Lesson citations",
   LessonWord: "Lesson word",
   MediaAsset: "Media asset",
+  MindMap: "Topic mind map",
   Organization: "Brand",
   Product: "Product",
   ProductRelease: "Product release",

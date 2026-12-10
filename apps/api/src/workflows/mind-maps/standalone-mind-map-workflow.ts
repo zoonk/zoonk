@@ -2,6 +2,7 @@ import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import {
   checkStandaloneMindMapStep,
+  claimStandaloneMindMapRedrawStep,
   drawStandaloneMindMapStep,
   failStandaloneMindMapStep,
   finishStandaloneMindMapStep,
@@ -9,7 +10,12 @@ import {
   writeStandaloneMindMapStructureStep,
 } from "./steps/standalone-mind-map-steps";
 
-export type StandaloneMindMapInput = { analytics?: ContentAnalytics; mindMapId: string };
+export type StandaloneMindMapInput = {
+  analytics?: ContentAnalytics;
+  mindMapId: string;
+  /** Draws a staff-fixed outline's picture again instead of writing the map. */
+  redraw?: boolean;
+};
 
 /** Every request for one map joins this run, so a map is drawn once however many ask at once. */
 export function getStandaloneMindMapToken(mindMapId: string): string {
@@ -41,6 +47,7 @@ async function checkDrawnMap(run: DrawRun): Promise<void> {
 export async function standaloneMindMapWorkflow({
   analytics,
   mindMapId,
+  redraw,
 }: StandaloneMindMapInput): Promise<void> {
   "use workflow";
 
@@ -49,7 +56,11 @@ export async function standaloneMindMapWorkflow({
   const run = { analytics: { distinctId: analytics?.distinctId, runId: workflowRunId }, mindMapId };
 
   try {
-    if (!(await writeStandaloneMindMapStructureStep(run))) {
+    const claimed = redraw
+      ? await claimStandaloneMindMapRedrawStep({ mindMapId, runId: workflowRunId })
+      : await writeStandaloneMindMapStructureStep(run);
+
+    if (!claimed) {
       return;
     }
 

@@ -28,7 +28,10 @@ type DrawingRow = {
   keepRunning: boolean;
   /** The picture shows only once it passed its check, so whoever asked waits on the check. */
   shownAfterCheck: boolean;
+  /** Set when a staff fix changed the outline and its picture must be drawn again. */
+  redrawOwedAt: Date | null;
   runId: string | null;
+  status: GenerationStatus;
   structure: unknown;
 };
 
@@ -39,17 +42,26 @@ type DrawingData = {
   imageModel?: string | null;
   imageUrl?: string | null;
   imageWidth?: number | null;
+  redrawAttempts?: { increment: number };
+  redrawOwedAt?: null;
+  runId?: string;
   status?: GenerationStatus;
   thumbnailUrl?: string | null;
 };
 
-type DrawingWhere = { imageUrl?: string; runId: string };
+type DrawingWhere = {
+  imageUrl?: string;
+  redrawAttempts?: { gte: number } | { lt: number };
+  redrawOwedAt?: { not: null };
+  runId: string | null;
+  status?: GenerationStatus;
+};
 
 /** One map's row: the chapter's map or a standalone map, so both draw through the same steps. */
 export type DrawingRows = {
   find: () => Promise<DrawingRow | null>;
   /** Updates the map only where the filter still holds, so a run that lost the map writes nothing. */
-  update: (args: { data: DrawingData; where: DrawingWhere }) => Promise<unknown>;
+  update: (args: { data: DrawingData; where: DrawingWhere }) => Promise<{ count: number }>;
   /** Names the map in errors and logs. */
   label: string;
 };
@@ -79,6 +91,58 @@ const NO_IMAGE = {
 } as const;
 
 export type DrawnMindMap = { image: Uint8Array; model: string };
+
+/** A run that fails gives its redraw up itself; this ends the redraws whose runs keep dying before they can. */
+const MAX_REDRAW_ATTEMPTS = 3;
+
+/** Claims an owed redraw for runId unless another live run owns the map, and gives it up after its last attempt. */
+export async function claimRedraw({
+  isRunActive,
+  rows,
+  runId,
+}: {
+  isRunActive: (runId: string) => Promise<boolean>;
+  rows: DrawingRows;
+  runId: string;
+}): Promise<boolean> {
+  const map = await rows.find();
+
+  if (!map?.redrawOwedAt) {
+    return false;
+  }
+
+  const running = map.status === "running";
+
+  if (running && map.runId === runId) {
+    return true;
+  }
+
+  if (running && map.runId && (await isRunActive(map.runId))) {
+    return false;
+  }
+
+  const unowned = {
+    redrawOwedAt: { not: null },
+    runId: map.runId,
+    status: running ? ("running" as const) : ("completed" as const),
+  };
+
+  const claimed = await rows.update({
+    data: { redrawAttempts: { increment: 1 }, runId, status: "running" },
+    where: { ...unowned, redrawAttempts: { lt: MAX_REDRAW_ATTEMPTS } },
+  });
+
+  if (claimed.count > 0) {
+    return true;
+  }
+
+  await rows.update({
+    data: { redrawOwedAt: null, status: "completed" },
+    where: { ...unowned, redrawAttempts: { gte: MAX_REDRAW_ATTEMPTS } },
+  });
+
+  return false;
+}
 
 /** Without corrections returns null for an already-stored picture. Store in a separate durable step to avoid paying twice. */
 export async function drawMap({
