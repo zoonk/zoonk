@@ -12,6 +12,7 @@ import { challengeChartCaseFixture } from "@zoonk/testing/fixtures/challenge-cha
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { chartEntries } from "./preview-charts";
 import { type PreviewEntry, type PreviewState, entry } from "./preview-entry";
+import { grammarTipEntries } from "./preview-grammar-tips";
 import { heardListeningStep, heardSpokenSentenceStep } from "./preview-heard";
 import { buildLesson } from "./preview-lesson";
 import { mapEntries } from "./preview-maps";
@@ -274,6 +275,7 @@ export const previewEntries: readonly PreviewEntry[] = [
   ...screenEntries,
   ...pictureEntries,
   ...languageEntries,
+  ...grammarTipEntries,
   listeningByEar,
 ];
 

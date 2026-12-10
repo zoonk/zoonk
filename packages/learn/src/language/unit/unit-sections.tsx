@@ -12,6 +12,7 @@ import {
   ListRowTitle,
 } from "../../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
+import { GrammarTipSteps } from "../grammar-tip/grammar-tip-steps";
 import { CanDoMark } from "../progress/can-do-list";
 
 const SHOWN_OBJECTIVES = 3;
@@ -62,7 +63,11 @@ export function UnitGrammarTips({
       {tips.map((tip) => (
         <li className="flex flex-col gap-1" key={tip.title}>
           <h3 className="text-sm font-semibold">{tip.title}</h3>
-          <div className="text-muted-foreground text-sm">{renderText(tip.text)}</div>
+          {tip.tip ? (
+            <GrammarTipSteps size="row" tip={tip.tip} />
+          ) : (
+            <div className="text-muted-foreground text-sm">{renderText(tip.text)}</div>
+          )}
         </li>
       ))}
     </ul>

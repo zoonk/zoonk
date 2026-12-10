@@ -1,12 +1,11 @@
 "use client";
 
 import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-contract";
-import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ListGroup } from "../../_components/list-group";
 import { PageTitle } from "../../_components/page";
 import { type ChangedWords, getChangedWords } from "../../_utils/changed-words";
+import { ChangedLine } from "../changed-line";
 
 type PatternExample = MistakePatternView["examples"][number];
 
@@ -21,61 +20,20 @@ function ContrastLabel({ label }: { label: string }) {
   );
 }
 
-/** A changed run of words keeps its spacing outside the mark, so the mark hugs the words. */
-function ChangedRun({ changed, result }: { changed: string; result: "right" | "wrong" }) {
-  const words = changed.trimEnd();
-
-  if (!words) {
-    return changed;
-  }
-
-  return (
-    <>
-      <span
-        className={cn(
-          "rounded-sm px-0.5",
-          result === "wrong"
-            ? "bg-destructive/12 text-destructive-text decoration-destructive/70 line-through"
-            : "bg-success/12 text-success-text",
-        )}
-      >
-        {words}
-      </span>
-      {changed.slice(words.length)}
-    </>
-  );
-}
-
 function CaseLine({ parts, result }: { parts: ChangedWords; result: "right" | "wrong" }) {
   const t = useExtracted();
-  const Mark = result === "wrong" ? XIcon : CheckIcon;
 
-  return (
-    <li className="flex items-baseline gap-3">
-      <Mark
-        aria-hidden="true"
-        className={cn(
-          "size-4 shrink-0 translate-y-0.5",
-          result === "wrong" ? "text-destructive" : "text-success",
-        )}
-      />
-      <span className="sr-only">
-        {result === "wrong"
-          ? t({
-              description:
-                "[spoken-lead-in] A screen reader introduction to the learner’s original sentence.",
-              id: "patternYouSaid",
-              message: "You said",
-            })
-          : t("Correct version")}
-      </span>
-      <span>
-        {parts.before}
-        <ChangedRun changed={parts.changed} result={result} />
-        {parts.after}
-      </span>
-    </li>
-  );
+  const lead =
+    result === "wrong"
+      ? t({
+          description:
+            "[spoken-lead-in] A screen reader introduction to the learner’s original sentence.",
+          id: "patternYouSaid",
+          message: "You said",
+        })
+      : t("Correct version");
+
+  return <ChangedLine lead={lead} parts={parts} result={result} />;
 }
 
 /** Where the learner slipped, with the changed words marked: the first case with its fix, the others as said. */

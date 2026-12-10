@@ -1,7 +1,12 @@
 export type ChangedWords = { after: string; changed: string; before: string };
 
-function splitWords(text: string): string[] {
-  return text.split(/(?<=\s)/u);
+const characters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** Words keep their trailing space; a script written without spaces (Chinese, Japanese) splits by character. */
+function splitUnits({ text, byCharacter }: { byCharacter: boolean; text: string }): string[] {
+  return byCharacter
+    ? Array.from(characters.segment(text), ({ segment }) => segment)
+    : text.split(/(?<=\s)/u);
 }
 
 function countShared(one: readonly string[], other: readonly string[]): number {
@@ -17,14 +22,16 @@ function countShared(one: readonly string[], other: readonly string[]): number {
 /**
  * Where two sentences differ, by whole words: the words they share at the start and at the end
  * stay plain, and what's between is the change, as "live" in "I live here" against "I've lived
- * here". Each side comes back with its own changed words.
+ * here". Sentences without a space between words compare by character instead. Each side comes
+ * back with its own changed words.
  */
 export function getChangedWords({ answer, correct }: { answer: string; correct: string }): {
   answer: ChangedWords;
   correct: ChangedWords;
 } {
-  const answerWords = splitWords(answer);
-  const correctWords = splitWords(correct);
+  const byCharacter = !/\s/u.test(answer) && !/\s/u.test(correct);
+  const answerWords = splitUnits({ byCharacter, text: answer });
+  const correctWords = splitUnits({ byCharacter, text: correct });
   const head = countShared(answerWords, correctWords);
 
   const tail = countShared(

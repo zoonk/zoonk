@@ -22,4 +22,11 @@ describe(getChangedWords, () => {
       correct: { after: "", before: "Eu comi dois ", changed: "pães" },
     });
   });
+
+  it("compares by character when neither sentence has a space", () => {
+    expect(getChangedWords({ answer: "我吃饭了", correct: "我吃了饭" })).toStrictEqual({
+      answer: { after: "", before: "我吃", changed: "饭了" },
+      correct: { after: "", before: "我吃", changed: "了饭" },
+    });
+  });
 });
