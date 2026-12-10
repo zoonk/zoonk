@@ -6,10 +6,15 @@ import { isRunActive } from "@/workflows/_shared/run-activity";
 import { getMockPaperToken } from "@/workflows/goals/mock-paper-progress";
 import { getMockPaperWriting } from "@zoonk/core/exams/mocks/mock-paper-writing";
 import { safeAsync } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
 import { getHookByToken } from "workflow/api";
 import { HookNotFoundError } from "workflow/errors";
 
+/**
+ * A lookup that failed answers as if no run were writing, so the screen keeps polling instead of
+ * showing a failure; the next poll looks again.
+ */
 async function findPaperWriter(token: string): Promise<string | null> {
   const { data: hook, error } = await safeAsync(() => getHookByToken(token));
 
@@ -18,7 +23,8 @@ async function findPaperWriter(token: string): Promise<string | null> {
   }
 
   if (error) {
-    throw error;
+    reportFailure("Looking up a mock paper's writer failed", { error });
+    return null;
   }
 
   return (await isRunActive(hook.runId)) ? hook.runId : null;
