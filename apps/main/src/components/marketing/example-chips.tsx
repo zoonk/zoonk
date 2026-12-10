@@ -1,7 +1,9 @@
 "use client";
 
 import { fillGoalForm } from "@/components/public/goal-form";
+import { HorizontalScroll, HorizontalScrollContent } from "@zoonk/ui/components/horizontal-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { CHIP_CLASS } from "./chip-class";
 
@@ -47,6 +49,7 @@ export function ExampleSwitch({
   label: string;
   slides: readonly ReactNode[];
 }) {
+  const t = useExtracted();
   const [shown, setShown] = useState(0);
 
   return (
@@ -57,32 +60,40 @@ export function ExampleSwitch({
         </div>
       ))}
 
-      <div
-        aria-label={label}
-        className="-mx-4 mt-1 flex scrollbar-none items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-        role="group"
+      <HorizontalScroll
+        className="-mx-4 mt-1 -mb-2 [--scroll-inset:--spacing(4)] sm:mx-0 sm:[--scroll-inset:0px]"
+        labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
-        <span aria-hidden="true" className="text-muted-foreground text-reading me-1 shrink-0">
-          {label}
-        </span>
-        {examples.map((example, index) => (
-          <button
-            aria-pressed={index === shown}
-            className={cn(CHIP_CLASS, "shrink-0 whitespace-nowrap sm:shrink sm:whitespace-normal")}
-            key={example.id}
-            onClick={() => {
-              setShown(index);
+        <HorizontalScrollContent
+          aria-label={label}
+          className="items-center sm:w-auto sm:flex-wrap"
+          role="group"
+        >
+          <span aria-hidden="true" className="text-muted-foreground text-reading me-1 shrink-0">
+            {label}
+          </span>
+          {examples.map((example, index) => (
+            <button
+              aria-pressed={index === shown}
+              className={cn(
+                CHIP_CLASS,
+                "shrink-0 whitespace-nowrap sm:shrink sm:whitespace-normal",
+              )}
+              key={example.id}
+              onClick={() => {
+                setShown(index);
 
-              if (example.words) {
-                fillGoalForm({ formId, words: example.words });
-              }
-            }}
-            type="button"
-          >
-            {example.label}
-          </button>
-        ))}
-      </div>
+                if (example.words) {
+                  fillGoalForm({ formId, words: example.words });
+                }
+              }}
+              type="button"
+            >
+              {example.label}
+            </button>
+          ))}
+        </HorizontalScrollContent>
+      </HorizontalScroll>
     </div>
   );
 }
