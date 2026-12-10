@@ -17,4 +17,11 @@ final class ChangedWordsTests: XCTestCase {
 
     XCTAssertEqual(answer, ChangedWords(before: "Hello there", changed: "", after: ""))
   }
+
+  func testSentencesWithoutSpacesCompareByCharacter() {
+    let (answer, correct) = ChangedWords.of(answer: "我昨天吃饭", correct: "我昨天吃了饭")
+
+    XCTAssertEqual(answer, ChangedWords(before: "我昨天吃", changed: "", after: "饭"))
+    XCTAssertEqual(correct, ChangedWords(before: "我昨天吃", changed: "了", after: "饭"))
+  }
 }

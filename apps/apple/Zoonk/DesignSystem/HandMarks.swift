@@ -10,24 +10,29 @@ struct RichTextMarks: Equatable {
 /// In UTF-16 offsets of the text as drawn, which is how `Text.Layout` numbers the characters its
 /// glyphs come from.
 struct InlineMarks: Equatable {
-  /// The underlined phrase's words, so a line that breaks after one ends the line's stroke at the
-  /// word, not at the space after it.
-  var underline: [Range<Int>] = []
+  /// Each underlined phrase's words, so a line that breaks after one ends the line's stroke at the
+  /// word, not at the space after it. Each phrase gets a stroke of its own.
+  var underlines: [[Range<Int>]] = []
   var terms: [Range<Int>] = []
   var code: [Range<Int>] = []
+  /// Right-to-left text ends its phrases where the stroke starts, so its strokes leave out the
+  /// closing flick.
+  var flicks = true
 
-  var isEmpty: Bool { underline.isEmpty && terms.isEmpty && code.isEmpty }
+  var isEmpty: Bool { underlines.isEmpty && terms.isEmpty && code.isEmpty }
 
-  init(underline: [Range<Int>] = [], terms: [Range<Int>] = []) {
-    self.underline = underline
+  init(underlines: [[Range<Int>]] = [], terms: [Range<Int>] = []) {
+    self.underlines = underlines
     self.terms = terms
   }
 
   /// `underline` is the phrase as drawn, without its markup.
   init(_ text: AttributedString, underline: String?, highlightsTerms: Bool) {
-    self.underline =
+    underlines =
       underline.flatMap { phrase in
-        text.range(of: phrase).map { Self.words(in: Self.offsets(of: $0, in: text), of: text) }
+        text.range(of: phrase).map {
+          [Self.words(in: Self.offsets(of: $0, in: text), of: String(text.characters))]
+        }
       } ?? []
     code = text.runs.compactMap { run in
       InlineCode.isCode(run.inlinePresentationIntent) ? Self.offsets(of: run.range, in: text) : nil
@@ -50,8 +55,21 @@ struct InlineMarks: Equatable {
     return start..<(start + String(text.characters[range]).utf16.count)
   }
 
-  private static func words(in range: Range<Int>, of text: AttributedString) -> [Range<Int>] {
-    let units = Array(String(text.characters).utf16)
+  /// A sentence written in pieces, each marked piece underlined as its own phrase.
+  init(underlining parts: [(text: String, isMarked: Bool)], flicks: Bool = true) {
+    self.flicks = flicks
+    let sentence = parts.map(\.text).joined()
+    var start = 0
+
+    underlines = parts.compactMap { part in
+      let range = start..<(start + part.text.utf16.count)
+      start = range.upperBound
+      return part.isMarked ? Self.words(in: range, of: sentence) : nil
+    }
+  }
+
+  private static func words(in range: Range<Int>, of text: String) -> [Range<Int>] {
+    let units = Array(text.utf16)
     var words: [Range<Int>] = []
     var start: Int?
 
@@ -104,17 +122,18 @@ struct HandMarksRenderer: TextRenderer {
       return
     }
 
-    let underlined = lines.map { glyphs in
-      Self.span(of: marks.underline, in: glyphs, from: start)
+    let phrases = marks.underlines.map { words in
+      let spans = lines.map { glyphs in Self.span(of: words, in: glyphs, from: start) }
+      let underline = zip(layout, spans).first { $0.1 != nil }.map { line, _ in
+        HandUnderline(
+          widths: spans.compactMap { $0.map { $0.upperBound - $0.lowerBound } },
+          unit: line.typographicBounds.descent / 9, flicks: marks.flicks)
+      }
+      return (spans: spans, underline: underline)
     }
-    let underline = zip(layout, underlined).first { $0.1 != nil }.map { line, _ in
-      HandUnderline(
-        widths: underlined.compactMap { $0.map { $0.upperBound - $0.lowerBound } },
-        unit: line.typographicBounds.descent / 9)
-    }
-    var slices = underline?.slices.makeIterator()
+    var slices = phrases.map { $0.underline?.slices.makeIterator() }
 
-    for ((line, glyphs), span) in zip(zip(layout, lines), underlined) {
+    for (index, (line, glyphs)) in zip(layout, lines).enumerated() {
       let bounds = line.typographicBounds
 
       for code in marks.code {
@@ -137,10 +156,12 @@ struct HandMarksRenderer: TextRenderer {
         }
       }
 
-      if let span, let slice = slices?.next(), let underline {
-        Self.stroke(
-          slice, of: underline,
-          at: CGPoint(x: span.lowerBound, y: bounds.origin.y), isStrong: isStrong, in: &context)
+      for (phrase, (spans, underline)) in phrases.enumerated() {
+        if let span = spans[index], let slice = slices[phrase]?.next(), let underline {
+          Self.stroke(
+            slice, of: underline,
+            at: CGPoint(x: span.lowerBound, y: bounds.origin.y), isStrong: isStrong, in: &context)
+        }
       }
 
       context.draw(line)
@@ -225,7 +246,7 @@ struct HandUnderline: Equatable {
   let weight: CGFloat
 
   /// `widths` are the phrase's widths on its lines, in order; `unit` is a ninth of the text's descent.
-  init(widths: [CGFloat], unit: CGFloat) {
+  init(widths: [CGFloat], unit: CGFloat, flicks: Bool = true) {
     let length = widths.reduce(0, +) / unit
     let inset = min(8, length * 0.06)
     let starts = widths.indices.map { widths[..<$0].reduce(0, +) / unit }
@@ -246,7 +267,7 @@ struct HandUnderline: Equatable {
       }
 
       return Slice(
-        pen: trace(start, end) { Self.pen(at: $0, along: length) },
+        pen: trace(start, end) { Self.pen(at: $0, along: length, flicks: flicks) },
         pass: trace(max(start, inset), min(end, length - inset), Self.pass(at:)))
     }
     weight = max(1.5, unit * 4.5)
@@ -254,9 +275,9 @@ struct HandUnderline: Equatable {
 
   /// How far below the baseline the pen is, in units, `distance` units along a phrase `length` long.
   /// Its wave depends only on the distance; the phrase's length only places the closing flick.
-  static func pen(at distance: CGFloat, along length: CGFloat) -> CGFloat {
+  static func pen(at distance: CGFloat, along length: CGFloat, flicks: Bool = true) -> CGFloat {
     let flick = min(28, length * 0.35)
-    let lift = max(0, distance - (length - flick)) / max(flick, 1)
+    let lift = flicks ? max(0, distance - (length - flick)) / max(flick, 1) : 0
 
     return 8.8 + 1.4 * sin(2 * .pi * distance / 160 + 0.6)
       + 0.6 * sin(2 * .pi * distance / 91 + 2.1) - 3.5 * lift * lift

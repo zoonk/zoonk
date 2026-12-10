@@ -31,11 +31,7 @@ struct LessonScreenText: View {
   @ViewBuilder
   private func titleText(_ title: String) -> some View {
     if titleIsHeading {
-      LessonRichText(title)
-        .typeStyle(.stepHeading)
-        .foregroundStyle(Color(.foreground))
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
+      LessonStepHeading(title: title)
     } else {
       LessonQuestionText(text: title)
     }
@@ -48,6 +44,19 @@ struct LessonScreenText: View {
     } else {
       LessonTextBlocks(text)
     }
+  }
+}
+
+/// Main's `LessonStepHeading`: an explanation's title over its text or its steps.
+struct LessonStepHeading: View {
+  let title: String
+
+  var body: some View {
+    LessonRichText(title)
+      .typeStyle(.stepHeading)
+      .foregroundStyle(Color(.foreground))
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityAddTraits(.isHeader)
   }
 }
 

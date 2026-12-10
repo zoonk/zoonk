@@ -56,6 +56,8 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
 
   struct Tip: Decodable, Equatable, Hashable, Sendable {
     let text: String
+    /// Its numbered steps, drawn in place of `text`.
+    let tip: GrammarTip?
     let title: String
   }
 
@@ -493,11 +495,15 @@ struct LanguageUnitContent: View {
                 Text(tip.title)
                   .typeStyle(.body.weight(.semibold))
                   .accessibilityAddTraits(.isHeader)
-                Text(
-                  (try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text),
-                  legibility: legibilityWeight
-                )
-                .foregroundStyle(.mutedForeground)
+                if let steps = tip.tip {
+                  GrammarTipSteps(tip: steps, size: .row)
+                } else {
+                  Text(
+                    (try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text),
+                    legibility: legibilityWeight
+                  )
+                  .foregroundStyle(.mutedForeground)
+                }
               }
             }
           } label: {

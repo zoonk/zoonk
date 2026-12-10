@@ -15028,6 +15028,35 @@
           }
         }
       }
+    },
+    "%lld ideas to take from this lesson" : {
+      "comment" : "Under a lesson summary's title: how many ideas it lists",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld idea to take from this lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld ideas to take from this lesson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Correct version" : {
+      "comment" : "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one."
+    },
+    "Wrong" : {
+      "comment" : "[spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix."
     }
   },
   "version" : "1.0"

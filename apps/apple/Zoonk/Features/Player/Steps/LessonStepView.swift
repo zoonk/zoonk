@@ -213,7 +213,7 @@ private struct HookStepView: View {
 
 /// It leads with its picture and follows its text with its chart or map, as main's read screens do;
 /// a spread has both on the facing page.
-private struct ExplanationStepView: View {
+struct ExplanationStepView: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
 
@@ -233,10 +233,20 @@ private struct ExplanationStepView: View {
         StepMedia(step: step, visual: nil, hero: true)
       }
 
-      LessonScreenText(
-        title: content.title, titleIsHeading: true, text: content.text, marks: step.marks
-      )
-      .typeStyle(.lessonText)
+      if let tip = content.tip {
+        VStack(alignment: .leading, spacing: 8) {
+          if let title = content.title {
+            LessonStepHeading(title: title)
+          }
+
+          GrammarTipSteps(tip: tip)
+        }
+      } else {
+        LessonScreenText(
+          title: content.title, titleIsHeading: true, text: content.text, marks: step.marks
+        )
+        .typeStyle(.lessonText)
+      }
 
       if !isPaneSplit, let visual = content.visual {
         LessonVisualView(visual: visual)
@@ -703,13 +713,21 @@ struct ClosingColumn: Layout {
   }
 }
 
-private struct SummaryStepView: View {
+struct SummaryStepView: View {
   let content: SummaryContent
 
   var body: some View {
-    Text("Summary", tableName: "Player")
-      .typeStyle(.pageTitle)
-      .accessibilityAddTraits(.isHeader)
+    VStack(alignment: .leading, spacing: 4) {
+      Text("Summary", tableName: "Player")
+        .typeStyle(.pageTitle)
+        .accessibilityAddTraits(.isHeader)
+      Text(
+        "\(content.ideas.count) ideas to take from this lesson", tableName: "Player",
+        comment: "Under a lesson summary's title: how many ideas it lists"
+      )
+      .typeStyle(.reading)
+      .foregroundStyle(.mutedForeground)
+    }
 
     LessonSummaryIdeas(ideas: content.ideas.map(\.text))
   }

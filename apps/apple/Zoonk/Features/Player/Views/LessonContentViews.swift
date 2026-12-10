@@ -51,17 +51,46 @@ struct LessonSummaryIdeas: View {
   let ideas: [String]
 
   var body: some View {
+    NumberedRows(ideas) { idea in
+      LessonRichText(idea)
+    }
+  }
+}
+
+enum NumberedRowSize {
+  case lesson, row
+}
+
+/// Main's `NumberedLine` in `divided-rows`: a lesson's summary, a grammar tip's steps. `lesson` is a
+/// lesson screen's body; `row` is the same line inside a page's list.
+struct NumberedRows<Item, Row: View>: View {
+  let items: [Item]
+  var size = NumberedRowSize.lesson
+  @ViewBuilder let row: (Item) -> Row
+
+  init(_ items: [Item], size: NumberedRowSize = .lesson, @ViewBuilder row: @escaping (Item) -> Row)
+  {
+    self.items = items
+    self.size = size
+    self.row = row
+  }
+
+  var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      ForEach(Array(ideas.enumerated()), id: \.offset) { index, idea in
+      ForEach(Array(items.enumerated()), id: \.offset) { index, item in
         if index > 0 { Divider() }
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: size == .row ? 8 : 12) {
           Text(index + 1, format: .number)
-            .typeStyle(.data)
+            .typeStyle(size == .row ? .data : .body.monospaced())
             .foregroundStyle(.mutedForeground)
-          LessonRichText(idea)
-            .frame(maxWidth: .infinity, alignment: .leading)
+          VStack(alignment: .leading, spacing: 4) {
+            row(item)
+          }
+          .typeStyle(size == .row ? .body : .lessonText)
+          .foregroundStyle(Color(.foreground))
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, size == .row ? 8 : 12)
         .accessibilityElement(children: .combine)
       }
     }
