@@ -80,6 +80,15 @@ export const COMPOUND_INTEREST_CHAPTER = {
   version: 1,
 } satisfies ChapterScopeContext;
 
+/** A ready plan whose areas the learner never set, such as one built from a course. */
+export const PLAIN_SETUP = {
+  areas: [],
+  difficultyBias: "standard",
+  ownLevel: null,
+  practiceBias: "balanced",
+  writtenCadence: null,
+} satisfies PlanScopeContext["setup"];
+
 export const QUANTUM_PLAN = {
   challenges: [],
   course: {
@@ -137,25 +146,15 @@ export const QUANTUM_PLAN = {
     name: "Math you'll need",
   },
   scope: { kind: "plan" },
-  setup: null,
+  setup: PLAIN_SETUP,
   today: {
     date: "2026-09-27",
     items: [
-      { canDo: null, kind: "review", minutes: 3, status: "completed", title: "Powers of ten" },
-      {
-        canDo: "Write the size of an atom in scientific notation",
-        kind: "learn",
-        minutes: 8,
-        status: "pending",
-        title: "Scientific notation",
-      },
-      {
-        canDo: null,
-        kind: "practice",
-        minutes: 6,
-        status: "pending",
-        title: "Fractions and ratios",
-      },
+      { canDo: null, kind: "lesson", minutes: 8, status: "completed", title: "Powers of ten" },
+      { canDo: null, kind: "lesson", minutes: 8, status: "pending", title: "Scientific notation" },
+      { canDo: null, kind: "lesson", minutes: 8, status: "pending", title: "Orders of magnitude" },
+      { canDo: null, kind: "practice", minutes: 6, status: "pending", title: null },
+      { canDo: null, kind: "review", minutes: 3, status: "pending", title: null },
     ],
   },
   version: 1,
@@ -180,18 +179,43 @@ export const ENEM_PLAN = {
     name: "Matemática que mais cai",
   },
   scope: { kind: "plan" },
-  setup: null,
+  setup: {
+    areas: ["Matemática", "Linguagens", "Ciências da Natureza", "Ciências Humanas", "Redação"].map(
+      (name) => ({
+        focusPart: null,
+        focused: false,
+        name,
+        pastBasics: false,
+        reduced: false,
+        skipped: false,
+      }),
+    ),
+    difficultyBias: "standard",
+    ownLevel: "basic",
+    practiceBias: "balanced",
+    writtenCadence: "weekly",
+    writtenLessonsBetween: { biweekly: 30, weekly: 15 },
+  },
   today: {
     date: "2026-09-27",
     items: [
-      { canDo: null, kind: "review", minutes: 5, status: "pending", title: "Porcentagem" },
       {
         canDo: null,
-        kind: "checkpoint",
-        minutes: 45,
-        status: "pending",
-        title: "Simulado da semana",
+        kind: "lesson",
+        minutes: 12,
+        status: "completed",
+        title: "O que é uma função",
       },
+      {
+        canDo: null,
+        kind: "lesson",
+        minutes: 12,
+        status: "pending",
+        title: "Função afim e seu gráfico",
+      },
+      { canDo: null, kind: "lesson", minutes: 12, status: "pending", title: "Taxa de variação" },
+      { canDo: null, kind: "practice", minutes: 10, status: "pending", title: null },
+      { canDo: null, kind: "review", minutes: 5, status: "pending", title: null },
     ],
   },
   version: 1,
@@ -243,17 +267,14 @@ export const ACCOUNTING_PLAN = {
     name: "O básico",
   },
   scope: { kind: "plan" },
-  setup: null,
+  setup: PLAIN_SETUP,
   today: {
     date: "2026-09-27",
     items: [
-      {
-        canDo: "Dizer quando uma venda entra no caixa e quando entra no resultado",
-        kind: "learn",
-        minutes: 8,
-        status: "pending",
-        title: "Caixa ou competência?",
-      },
+      { canDo: null, kind: "lesson", minutes: 8, status: "completed", title: "Regime de caixa" },
+      { canDo: null, kind: "lesson", minutes: 8, status: "active", title: "Caixa ou competência?" },
+      { canDo: null, kind: "lesson", minutes: 8, status: "pending", title: "Receitas antecipadas" },
+      { canDo: null, kind: "practice", minutes: 6, status: "pending", title: null },
     ],
   },
   version: 1,
