@@ -108,9 +108,9 @@ function listRunningProcesses(): RunningProcess[] {
 }
 
 /**
- * How long ago the simulator booted or last launched an app, or nothing when its processes aren't
- * in the list. A walk holds a lease or an agent-device claim, so a simulator nobody holds that
- * launched nothing for hours belongs to a task that ended.
+ * How long ago the simulator booted or last launched an app (none while it's on screen), or nothing
+ * when its processes aren't in the list. A walk holds a lease or an agent-device claim, so a
+ * simulator nobody holds that launched nothing for hours belongs to a task that ended.
  */
 export function getSimulatorIdleMs({
   processes,
@@ -133,7 +133,19 @@ export function getSimulatorIdleMs({
     .filter(({ command }) => command.includes(`${data}Containers/Bundle/Application/`))
     .map(({ elapsedMs }) => elapsedMs);
 
-  return Math.min(boot.elapsedMs, ...apps);
+  return isOnScreen({ processes, udid }) ? 0 : Math.min(boot.elapsedMs, ...apps);
+}
+
+/**
+ * A person may be tapping the simulator DeviceHub shows, or any the older Simulator app shows,
+ * without launching an app, so those count as in use.
+ */
+function isOnScreen({ processes, udid }: { processes: RunningProcess[]; udid: string }): boolean {
+  return processes.some(
+    ({ command }) =>
+      command.includes("/Simulator.app/Contents/MacOS/Simulator") ||
+      (command.includes("/DeviceHub.app/") && command.includes(`-CurrentDeviceUDID ${udid}`)),
+  );
 }
 
 function deleteExcessTestDevice({

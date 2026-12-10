@@ -46,6 +46,19 @@ describe(getSimulatorIdleMs, () => {
     expect(getSimulatorIdleMs({ processes, udid })).toBe(3 * HOUR_MS);
   });
 
+  it("counts the simulator DeviceHub shows as in use", () => {
+    const deviceHub = {
+      command: `/Applications/Xcode.app/Contents/Applications/DeviceHub.app/Contents/MacOS/DeviceHub -CurrentDeviceUDID ${udid}`,
+      elapsedMs: 12 * 24 * HOUR_MS,
+    };
+
+    expect(getSimulatorIdleMs({ processes: [boot(udid, 5 * HOUR_MS), deviceHub], udid })).toBe(0);
+
+    expect(
+      getSimulatorIdleMs({ processes: [boot(other, 5 * HOUR_MS), deviceHub], udid: other }),
+    ).toBe(5 * HOUR_MS);
+  });
+
   it("knows nothing about a simulator whose system isn't running", () => {
     expect(getSimulatorIdleMs({ processes: [boot(other, HOUR_MS)], udid })).toBeUndefined();
   });
