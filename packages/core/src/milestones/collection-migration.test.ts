@@ -17,8 +17,8 @@ const backfill = migration.slice(
 
 const START = Date.UTC(2026, 0, 1);
 
-function day(n: number): Date {
-  return new Date(START + n * 86_400_000);
+function day(offset: number): Date {
+  return new Date(START + offset * 86_400_000);
 }
 
 describe("Collection glasses migration", () => {
