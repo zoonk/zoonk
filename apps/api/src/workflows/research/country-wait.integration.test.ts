@@ -4,6 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
+import { getWorld } from "workflow/runtime";
 import { readClientRunStatus, stopStalledRun } from "../_shared/run-activity";
 import { researchWorkflow } from "./research-workflow";
 
@@ -16,6 +17,18 @@ async function goalAwaitingCountry() {
     planRevealedAt: null,
     userId: user.id,
   });
+}
+
+async function listEventTypes(runId: string): Promise<string[]> {
+  const world = await getWorld();
+
+  const { data } = await world.events.list({
+    pagination: { limit: 100, sortOrder: "asc" },
+    resolveData: "none",
+    runId,
+  });
+
+  return data.map((event) => event.eventType);
 }
 
 async function readAfter<T>(minutes: number, read: () => Promise<T>): Promise<T> {
@@ -57,5 +70,10 @@ describe("research waiting for the exam's country", () => {
     await getRun(run.runId).wakeUp({ correlationIds: [sleepId] });
 
     await expect(run.returnValue).resolves.toStrictEqual({ status: "missing" });
+
+    // An answer that still woke the wait lands before the last read of the goal, so it is never lost.
+    const events = await listEventTypes(run.runId);
+
+    expect(events.indexOf("hook_disposed")).toBeLessThan(events.lastIndexOf("step_started"));
   });
 });

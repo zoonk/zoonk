@@ -49,27 +49,30 @@ export function getExamCountryToken(goalId: string): string {
 /**
  * Another country's exam by the same name is another exam, so none is read before the learner says
  * whose. Their answer owes this research (`researchGoal`), which wakes this wait, or starts a new run
- * once the wait has ended; the goal is read again once the wait exists, so an answer saved just
- * before it is never missed.
+ * once the wait has ended. The goal is read again once the wait exists, and again only after the
+ * wait is closed, so an answer that woke it is always read and one saved too late starts a new run.
  */
 async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | null> {
   if (!goal.awaitingCountry) {
     return goal;
   }
 
-  using answered = createHook({ token: getExamCountryToken(goal.id) });
+  {
+    using answered = createHook({ token: getExamCountryToken(goal.id) });
 
-  if (await answered.getConflict()) {
-    return null;
+    if (await answered.getConflict()) {
+      return null;
+    }
+
+    const current = await loadResearchGoalStep(goal.id);
+
+    if (current && !current.awaitingCountry) {
+      return current;
+    }
+
+    await waitForAnswer(answered);
   }
 
-  const current = await loadResearchGoalStep(goal.id);
-
-  if (current && !current.awaitingCountry) {
-    return current;
-  }
-
-  await waitForAnswer(answered);
   const latest = await loadResearchGoalStep(goal.id);
 
   return latest?.awaitingCountry ? null : latest;
