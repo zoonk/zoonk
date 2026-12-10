@@ -461,7 +461,7 @@ struct CheckpointResultView: View {
         PracticeResultNumbers(
           correct: result?.correct ?? checkpoint.result?.correct ?? state.correct,
           total: result?.total ?? checkpoint.result?.total ?? state.questionCount,
-          brainPower: moment?.ownBrainPower ?? state.completion?.brainPower
+          brainPower: moment?.brainPower ?? state.completion?.brainPower
             ?? checkpoint.reward.brainPower)
       } response: {
         DockedCheckpointReview(load: load, answers: answers, given: state.given)

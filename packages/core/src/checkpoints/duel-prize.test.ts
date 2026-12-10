@@ -174,7 +174,9 @@ describe("a Trickster prize with open fights on two days", () => {
       await expect(getStudyBlockStory(newer)).resolves.toMatchObject({
         status: "ready",
         story: {
-          beats: expect.arrayContaining([expect.objectContaining({ kind: "duelOutcome", wins: 1 })]),
+          beats: expect.arrayContaining([
+            expect.objectContaining({ kind: "duelOutcome", wins: 1 }),
+          ]),
         },
       });
 

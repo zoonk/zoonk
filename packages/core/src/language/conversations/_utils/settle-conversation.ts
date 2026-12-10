@@ -137,18 +137,22 @@ function readPlanItemId(payload: unknown): string | null {
   return typeof planItemId === "string" ? planItemId : null;
 }
 
+/** `glasses` is the pair this call granted, which its story celebrates. */
 function getLedgerContentIds({
   block,
+  glasses,
   planItemId,
   row,
 }: {
   block: StudySessionBlock | null;
+  glasses: string | null;
   planItemId: string | null;
   row: ConversationRow;
 }): Record<string, string> {
   return {
     conversationId: row.id,
     ...(row.chapterId ? { chapterId: row.chapterId } : {}),
+    ...(glasses ? { glasses } : {}),
     ...(planItemId ? { planItemId } : {}),
     ...(block ? { studySessionBlockId: block.id, studySessionId: block.sessionId } : {}),
   };
@@ -217,10 +221,7 @@ export async function settleConversation(
 
     await recordLearningEvent(tx, {
       brainPower,
-      contentIds: {
-        ...getLedgerContentIds({ block, planItemId, row }),
-        ...(glasses && { glasses }),
-      },
+      contentIds: getLedgerContentIds({ block, glasses, planItemId, row }),
       correctAnswers: objectivesMet.length,
       endedAt: lock.completedAt,
       energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),

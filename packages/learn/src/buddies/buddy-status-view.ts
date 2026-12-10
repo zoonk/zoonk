@@ -3,7 +3,6 @@ import { type LearnBuddy } from "./use-buddy-name";
 
 export type BuddyStatusView = Extract<BuddyStatusResult, { status: "ready" }>["buddy"];
 
-
 export function toLearnBuddy({
   buddy,
   status,

@@ -244,8 +244,8 @@ export async function settleMistakePracticeBlock(
     storyFacts: {
       brainPower: { after: 0, before: 0 },
       energy: { after: 0, before: 0 },
-      glasses: getPracticeGlasses(answers),
       eventId: settled.runId ?? undefined,
+      glasses: getPracticeGlasses(answers),
       opening: getPracticeStoryOpening({ answers, completionId: block.id, settled }),
       progress: settled.storyProgress,
     },

@@ -106,12 +106,14 @@ export async function assembleStory(
   const opening = await resolveStoryOpening(tx, { opening: facts.opening, receipt, userId });
 
   const earned = milestones.filter(({ kind }) => kind !== "badge");
+
   const collectionGlasses = earned.find(
     ({ key, kind }) => kind === "glasses" && ["halfMoon", "flipUp"].includes(key),
   );
 
   const milestone =
     collectionGlasses ?? pickCeremony(earned.map((row) => ({ ...row, shownAt: null })));
+
   const certificate = certificates[0];
 
   const beats = inStoryOrder([

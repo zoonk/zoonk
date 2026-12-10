@@ -106,7 +106,9 @@ fun CollectionScreen(
                 when (val started = app.goalStops.start(stop)) {
                     // A stop that changed meanwhile leads to Today, which draws what's next.
                     is MutationResult.Done -> MutationResult.Done((started.value as? StopStart.Open)?.route ?: AppRoute.Today)
+
                     is MutationResult.Failed -> started
+
                     MutationResult.Obsolete -> MutationResult.Obsolete
                 }
             }
