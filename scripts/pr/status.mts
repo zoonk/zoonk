@@ -159,27 +159,29 @@ export function summarize(names: string[]): string {
   return names.length > SHOWN_NAMES ? `${shown} and ${names.length - SHOWN_NAMES} more` : shown;
 }
 
-function report(facts: PrFacts, growth: ReviewGrowth | null): { done: boolean; lines: string[] } {
+function report(
+  facts: PrFacts,
+  growth: ReviewGrowth | null,
+): { lines: string[]; settled: boolean } {
   const { failed, problems, running } = prProgress(facts);
   const head = facts.headSha.slice(0, 10);
-  const done = failed.length === 0 && problems.length === 0 && running.length === 0;
+  const settled = failed.length === 0 && problems.length === 0 && running.length === 0;
   const note = reviewGrowthNote(growth);
   const notes = note === null ? [] : [note];
 
-  if (done) {
+  if (settled) {
     return {
-      done,
       lines: [
-        `PR #${facts.number} is done on ${head}: every check finished without a failure, no AI reviewer is still working and every review thread is resolved. Answer any review left as a plain PR comment, then unwatch it and hand it back.`,
+        `PR #${facts.number} is settled on ${head}: every check finished without a failure, no AI reviewer is still working and every review thread is resolved. Answer any review left as a plain PR comment and unwatch it. Settled says nothing about whether the change is the right one, and merging is the user's call.`,
         ...notes,
       ],
+      settled,
     };
   }
 
   return {
-    done,
     lines: [
-      `PR #${facts.number} isn't done on ${head}.`,
+      `PR #${facts.number} isn't settled on ${head}.`,
       ...(running.length > 0 ? [`Still running: ${summarize(running)}.`] : []),
       ...(failed.length > 0 ? [`Failed: ${failed.join(", ")}.`] : []),
       ...problems.map((problem) => `Also, ${problem}.`),
@@ -190,6 +192,7 @@ function report(facts: PrFacts, growth: ReviewGrowth | null): { done: boolean; l
           ]
         : []),
     ],
+    settled,
   };
 }
 
@@ -209,7 +212,7 @@ if (import.meta.main) {
         repository: repositoryOf(facts.url),
       }).catch(() => null);
 
-  const { done, lines } = report(facts, growth);
+  const { lines, settled } = report(facts, growth);
   process.stdout.write(`${lines.join("\n")}\n`);
-  process.exitCode = done ? 0 : 1;
+  process.exitCode = settled ? 0 : 1;
 }
