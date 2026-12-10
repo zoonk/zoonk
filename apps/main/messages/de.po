@@ -687,13 +687,13 @@ msgid "All"
 msgstr "Alle"
 
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
-#: src/components/marketing/example-chips.tsx
+#: src/components/marketing/example-switch.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "Nach links scrollen"
 
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
-#: src/components/marketing/example-chips.tsx
+#: src/components/marketing/example-switch.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Nach rechts scrollen"

@@ -2,7 +2,7 @@ import { type MorePlansSolution, getMorePlans } from "@/components/demo/demo-pla
 import { type DemoScreen } from "@/lib/public/demo-screens";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { ExampleSwitch } from "../example-chips";
+import { ExampleSwitch } from "../example-switch";
 import { getFeatureNames } from "../marketing-names";
 import { GOAL_FORM_ID } from "../marketing-page";
 import { HERO_SWITCH_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";

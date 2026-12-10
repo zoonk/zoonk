@@ -4,7 +4,7 @@ import { getExampleExams } from "@/lib/public/examples/exams";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { TryDemo } from "../demo-action";
-import { ExampleSwitch } from "../example-chips";
+import { ExampleSwitch } from "../example-switch";
 import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
 import { HERO_SWITCH_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
 import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";

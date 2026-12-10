@@ -3,7 +3,7 @@ import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExampleExam } from "@/lib/public/examples/exams";
 import { getExtracted } from "next-intl/server";
-import { ExampleSwitch } from "../example-chips";
+import { ExampleSwitch } from "../example-switch";
 import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
 import { PhoneScreens, SceneBlock } from "../marketing-stage";
 import { getFreeQuestion } from "./shared-questions";

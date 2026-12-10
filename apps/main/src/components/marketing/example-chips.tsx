@@ -3,7 +3,6 @@
 import { fillGoalForm } from "@/components/public/goal-form";
 import { HorizontalScroll, HorizontalScrollContent } from "@zoonk/ui/components/horizontal-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { CHIP_CLASS } from "./chip-class";
 
@@ -36,20 +35,22 @@ export type SwitchExample = { id: string; label: string; words?: string };
 
 /**
  * A solution's hero: one example goal's screen at a time, and chips that show another one's and
- * write its goal into the goal box. Every screen is in the HTML; the others wait hidden.
+ * write its goal into the goal box. Every screen is in the HTML; the others wait hidden. `scroll`
+ * names the row's buttons, read on the server, since a public page's client messages lack them.
  */
-export function ExampleSwitch({
+export function ExampleSwitchRow({
   examples,
   formId,
   label,
+  scroll,
   slides,
 }: {
   examples: readonly SwitchExample[];
   formId: string;
   label: string;
+  scroll: { left: string; right: string };
   slides: readonly ReactNode[];
 }) {
-  const t = useExtracted();
   const [shown, setShown] = useState(0);
 
   return (
@@ -62,7 +63,7 @@ export function ExampleSwitch({
 
       <HorizontalScroll
         className="-mx-4 mt-1 -mb-2 [--scroll-inset:--spacing(4)] sm:mx-0 sm:[--scroll-inset:0px]"
-        labels={{ left: t("Scroll left"), right: t("Scroll right") }}
+        labels={scroll}
       >
         <HorizontalScrollContent
           aria-label={label}

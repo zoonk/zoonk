@@ -687,13 +687,13 @@ msgid "All"
 msgstr "전체"
 
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
-#: src/components/marketing/example-chips.tsx
+#: src/components/marketing/example-switch.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "왼쪽으로 스크롤하기"
 
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
-#: src/components/marketing/example-chips.tsx
+#: src/components/marketing/example-switch.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "오른쪽으로 스크롤하기"
