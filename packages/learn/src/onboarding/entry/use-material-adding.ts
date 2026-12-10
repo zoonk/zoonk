@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useSpendAllowance } from "../../_components/allowance-context";
 import {
   type AttachOutcome,
@@ -78,15 +78,7 @@ export function useMaterialAdding({
   const pending = useRef(new Map<string, Promise<StartAttachment | null>>());
   // Taken out of the box, a chip's own id or the source it became, until that source lands again.
   const removed = useRef(new Set<string>());
-  const gone = useRef(false);
   const spend = useSpendAllowance();
-
-  useEffect(
-    () => () => {
-      gone.current = true;
-    },
-    [],
-  );
 
   const settle = async ({
     item,
@@ -143,7 +135,7 @@ export function useMaterialAdding({
     spend("upload");
 
     const added = settle({ item, run }).then((result) => {
-      if (!result && !gone.current) {
+      if (!result) {
         setItems((current) => withoutItem({ id: item.id, items: current }));
       }
 

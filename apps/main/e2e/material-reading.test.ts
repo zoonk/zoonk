@@ -213,6 +213,25 @@ test.describe("Material that's read after it's added", () => {
     await expect(page).toHaveURL(/\/start$/u);
   });
 
+  test("a link that can't be added after the learner left Start and came back leaves the box", async ({
+    userWithoutProgress: page,
+  }) => {
+    await page.goto("/start");
+    await page.getByRole("link", { exact: true, name: "Level" }).click();
+
+    await expect(page).toHaveURL(/\/level$/u);
+
+    await page.goBack();
+    await page.route("**/v1/uploads", (route) => route.fulfill({ json: {}, status: 503 }));
+    await pasteInto(
+      page.getByRole("textbox", { name: "I want to" }),
+      "https://example.com/syllabus",
+    );
+
+    await expect(page.getByText("We couldn't add that. Try again in a moment.")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Your material" })).toBeHidden();
+  });
+
   test("a goal sent while its material is being added isn't sent once the learner leaves and comes back", async ({
     userWithoutProgress: page,
   }) => {
