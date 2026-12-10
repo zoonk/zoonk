@@ -8,9 +8,11 @@ import {
 import {
   type MindMapAnalytics,
   checkStandaloneMindMapImage,
+  claimStandaloneMindMapRedraw,
   drawStandaloneMindMap,
   failStandaloneMindMap,
   finishStandaloneMindMap,
+  listOwedStandaloneMindMapRedraws,
   removeStandaloneMindMapImage,
   showStandaloneMindMap,
   writeStandaloneMindMapStructure,
@@ -26,6 +28,7 @@ import {
 } from "@zoonk/core/mind-maps/standalone-map-requests";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
+import { isRunActive } from "../../_shared/run-activity";
 
 export async function loadMindMapRequestStep(input: {
   learnerMapId: string;
@@ -88,6 +91,21 @@ export async function writeStandaloneMindMapStructureStep(input: {
   "use step";
 
   return writeStandaloneMindMapStructure(input);
+}
+
+export async function claimStandaloneMindMapRedrawStep(input: {
+  mindMapId: string;
+  runId: string;
+}): Promise<boolean> {
+  "use step";
+
+  return claimStandaloneMindMapRedraw({ ...input, isRunActive });
+}
+
+export async function listOwedStandaloneMindMapRedrawsStep(): Promise<string[]> {
+  "use step";
+
+  return listOwedStandaloneMindMapRedraws();
 }
 
 /** A drawn picture is paid for, so a failed store fails the run instead of retrying to draw another. */

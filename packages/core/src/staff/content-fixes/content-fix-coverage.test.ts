@@ -83,6 +83,7 @@ const NOT_FIXED: Record<string, string> = {
   LessonQuestionThread: ONE_LEARNERS,
   LiveCallConnection: BOOKKEEPING,
   "MediaAsset: pixels": "A fix stores no image; a wrong screen picture is detached.",
+  "MindMap: a private map": "Private content is one learner's.",
   Member: SIGN_IN,
   MemoryFact: ONE_LEARNERS,
   MemoryInsight: ONE_LEARNERS,
@@ -145,12 +146,6 @@ const NOT_FIXED: Record<string, string> = {
   WritingPromptSpend: BOOKKEEPING,
 };
 
-/** Shared rows learners see that no fix reaches yet. */
-const NO_FIX_PATH_YET: Record<string, string> = {
-  MindMap:
-    "A public topic map's outline is shared content, but a new outline needs a redraw that standalone maps don't owe yet; a private map is one learner's.",
-};
-
 const ITEM_SET = "ItemSet replace";
 const STEP_SET = "Step set";
 const WORD_PATHS = ["Word set", "LessonWord set", "Word revoice"];
@@ -191,12 +186,11 @@ describe("content fix coverage", () => {
   const fixable = [...FIXABLE_MODELS.keys()];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
-  it("gives every Prisma model one fix path, written exclusion or known gap", () => {
+  it("gives every Prisma model one fix path or written exclusion", () => {
     const declared = [
       ...fixable,
       ...Object.keys(FIXED_THROUGH),
       ...Object.keys(NOT_FIXED).filter((key) => !key.includes(":")),
-      ...Object.keys(NO_FIX_PATH_YET),
     ];
 
     const models = databaseSchema.models.map((model) => model.name);

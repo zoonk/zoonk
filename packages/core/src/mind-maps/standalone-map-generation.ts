@@ -10,6 +10,7 @@ import {
   type MindMapAnalytics,
   type MindMapImageCheck,
   checkMapImage,
+  claimRedraw,
   drawMap,
   removeMapImage,
   showMap,
@@ -120,6 +121,19 @@ export async function writeStandaloneMindMapStructure({
   return true;
 }
 
+/** Workflow bridge: claims a fixed outline's owed redraw for runId unless another live run owns the map. */
+export function claimStandaloneMindMapRedraw({
+  isRunActive,
+  mindMapId,
+  runId,
+}: {
+  isRunActive: (runId: string) => Promise<boolean>;
+  mindMapId: string;
+  runId: string;
+}): Promise<boolean> {
+  return claimRedraw({ isRunActive, rows: mapRows(mindMapId), runId });
+}
+
 /** Workflow bridge; one model call. Store in a separate durable step to avoid paying twice. */
 export function drawStandaloneMindMap({
   analytics,
@@ -179,14 +193,14 @@ export async function finishStandaloneMindMap({
   const parsed = mindMapStructureSchema.safeParse(map?.structure);
 
   await prisma.mindMap.updateMany({
-    data: { status: parsed.success ? "completed" : "failed" },
+    data: { redrawOwedAt: null, status: parsed.success ? "completed" : "failed" },
     where: { id: mindMapId, runId, status: "running" },
   });
 
   await updateMindMapListing(mindMapId);
 }
 
-/** Workflow bridge: runId must still own the map. */
+/** Workflow bridge: runId must still own the map. A failed redraw keeps the fixed outline. */
 export async function failStandaloneMindMap({
   mindMapId,
   runId,
@@ -195,7 +209,24 @@ export async function failStandaloneMindMap({
   runId: string;
 }): Promise<void> {
   await prisma.mindMap.updateMany({
+    data: { redrawOwedAt: null, status: "completed" },
+    where: { id: mindMapId, redrawOwedAt: { not: null }, runId },
+  });
+
+  await prisma.mindMap.updateMany({
     data: { status: "failed" },
     where: { OR: [{ runId }, { runId: null }], id: mindMapId, status: "running" },
   });
+}
+
+/** Includes maps a live run still redraws, which a start under the map's run token joins. */
+export async function listOwedStandaloneMindMapRedraws(): Promise<string[]> {
+  const rows = await prisma.mindMap.findMany({
+    orderBy: { redrawOwedAt: "asc" },
+    select: { id: true },
+    take: 100,
+    where: { redrawOwedAt: { not: null } },
+  });
+
+  return rows.map((row) => row.id);
 }

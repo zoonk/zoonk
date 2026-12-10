@@ -8,6 +8,7 @@ import {
   type MindMapAnalytics,
   type MindMapImageCheck,
   checkMapImage,
+  claimRedraw,
   drawMap,
   removeMapImage,
   showMap,
@@ -37,11 +38,8 @@ export async function holdChapterMindMap({
   });
 }
 
-/** A run that fails gives its redraw up itself; this ends the redraws whose runs keep dying before they can. */
-const MAX_REDRAW_ATTEMPTS = 3;
-
 /** Workflow bridge, not authorization: claims an owed redraw for runId unless another live run owns the map, and gives it up after its last attempt. */
-export async function claimChapterMindMapRedraw({
+export function claimChapterMindMapRedraw({
   chapterId,
   isRunActive,
   runId,
@@ -50,48 +48,7 @@ export async function claimChapterMindMapRedraw({
   isRunActive: (runId: string) => Promise<boolean>;
   runId: string;
 }): Promise<boolean> {
-  const map = await prisma.chapterMindMap.findUnique({
-    select: { redrawOwedAt: true, runId: true, status: true },
-    where: { chapterId },
-  });
-
-  if (!map?.redrawOwedAt) {
-    return false;
-  }
-
-  const running = map.status === "running";
-
-  if (running && map.runId === runId) {
-    return true;
-  }
-
-  if (running && map.runId && (await isRunActive(map.runId))) {
-    return false;
-  }
-
-  const unowned = {
-    chapterId,
-    redrawOwedAt: { not: null },
-    ...(running
-      ? { runId: map.runId, status: "running" as const }
-      : { status: "completed" as const }),
-  };
-
-  const claimed = await prisma.chapterMindMap.updateMany({
-    data: { redrawAttempts: { increment: 1 }, runId, status: "running" },
-    where: { ...unowned, redrawAttempts: { lt: MAX_REDRAW_ATTEMPTS } },
-  });
-
-  if (claimed.count > 0) {
-    return true;
-  }
-
-  await prisma.chapterMindMap.updateMany({
-    data: { redrawOwedAt: null, status: "completed" },
-    where: { ...unowned, redrawAttempts: { gte: MAX_REDRAW_ATTEMPTS } },
-  });
-
-  return false;
+  return claimRedraw({ isRunActive, rows: chapterRows(chapterId), runId });
 }
 
 /** Workflow bridge, not authorization; requires a learner-claimed run and preserves existing text on retries. */

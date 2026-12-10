@@ -37,6 +37,9 @@ model MindMap {
   imageModel      String?           @map("image_model")
   promptVersion   String?           @map("prompt_version")
   generatedAt     DateTime?         @map("generated_at")
+  /// A staff fix changed a public map's outline, so its picture is drawn again; cleared when that run ends.
+  redrawOwedAt    DateTime?         @map("redraw_owed_at")
+  redrawAttempts  Int               @default(0) @map("redraw_attempts") @db.SmallInt
   createdAt       DateTime          @default(now()) @map("created_at")
   updatedAt       DateTime          @default(now()) @updatedAt @map("updated_at")
   learnerMaps     LearnerMindMap[]
