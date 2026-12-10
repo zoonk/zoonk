@@ -1,18 +1,15 @@
 "use client";
 
-import { CalendarClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { HelpLimitWords, LimitMainAction, useLiveLimit } from "../_components/help-limit-notice";
 import { ChangeSaveError } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
-import { GateWords, SubscribeMainAction } from "../_components/subscribe-gate";
+import { SubscribeMainAction } from "../_components/subscribe-gate";
 import { TaskActions } from "../_components/task-layout";
 import { ChallengeCallGate } from "../language/conversation/challenge-call-gate";
-import { MockPreparingNote } from "../mock/mock-preparing";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
-import { useChoiceLine } from "../writing/writing-choice";
 import { useChallengeScreen } from "./challenge-context";
-import { OpensLine, StatusLine, WaitingLine } from "./challenge-status-line";
+import { OpensLine } from "./challenge-status-line";
 
 function useStartProblem(): React.ReactNode {
   const t = useExtracted();
@@ -64,17 +61,6 @@ function ResumeButton() {
   );
 }
 
-function KeepStudyingLink() {
-  const t = useExtracted();
-  const { hrefs } = useChallengeScreen();
-
-  return (
-    <TaskActions>
-      <TaskMainLink href={hrefs.exit}>{t("Keep studying")}</TaskMainLink>
-    </TaskActions>
-  );
-}
-
 function OpenLink({ children }: { children: React.ReactNode }) {
   const { hrefs } = useChallengeScreen();
 
@@ -86,53 +72,22 @@ function OpenLink({ children }: { children: React.ReactNode }) {
 }
 
 function PlusRequiredNotice() {
-  const t = useExtracted();
   const { challenge } = useChallengeScreen();
-
-  if (challenge.mock) {
-    return <GateWords title={t("Mock exams need a subscription")} />;
-  }
-
-  if (challenge.call) {
-    return <ChallengeCallGate form="words" />;
-  }
-
-  return null;
+  return challenge.call ? <ChallengeCallGate form="words" /> : null;
 }
 
 function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } {
   const t = useExtracted();
-  const { challenge, hrefs, start, writing } = useChallengeScreen();
+  const { challenge, start, writing } = useChallengeScreen();
   const writingLimit = useLiveLimit(writing?.kind === "refused" ? writing.limit : null);
-  const choiceLine = useChoiceLine();
 
   if (start.problem === "plusRequired") {
     return { actions: <SubscribeMainAction />, line: <PlusRequiredNotice /> };
   }
 
-  // The mock's written test waits for an exam choice, which Today asks.
-  if (typeof start.problem === "object" && start.problem !== null) {
-    return {
-      actions: (
-        <TaskActions>
-          <TaskMainLink href={hrefs.exit}>{t("Choose on Today")}</TaskMainLink>
-        </TaskActions>
-      ),
-      line: (
-        <StatusLine icon={<CalendarClockIcon className="size-4" />}>
-          {choiceLine(start.problem.choiceGroups)}
-        </StatusLine>
-      ),
-    };
-  }
-
   switch (challenge.status) {
     case "ready":
     case "started":
-      if (isPreparing({ challenge, start })) {
-        return { actions: <KeepStudyingLink />, line: null };
-      }
-
       if (challenge.status === "ready" && writingLimit) {
         return {
           actions: <LimitMainAction limit={writingLimit} />,
@@ -144,71 +99,24 @@ function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } 
         actions: challenge.status === "ready" ? <StartButton /> : <ResumeButton />,
         line: null,
       };
-    case "tried":
-      return { actions: <StartButton />, line: null };
     case "done":
       return { actions: <OpenLink>{t("See result")}</OpenLink>, line: null };
     case "plusRequired":
       return { actions: <SubscribeMainAction />, line: <PlusRequiredNotice /> };
-    case "waiting":
-      return { actions: null, line: <WaitingLine /> };
-    case "queued":
     case "upcoming":
-      return { actions: null, line: challenge.mock ? null : <OpensLine /> };
+      return { actions: null, line: <OpensLine /> };
     default:
       return challenge.status satisfies never;
   }
 }
 
-type ScreenState = Pick<ReturnType<typeof useChallengeScreen>, "challenge" | "start">;
-
-function isPreparing({ challenge, start }: ScreenState) {
-  return (
-    start.problem !== "plusRequired" &&
-    (challenge.status === "ready" || challenge.status === "started") &&
-    (challenge.access === "preparing" || start.problem === "preparing")
-  );
-}
-
-function usePreparingNote(): React.ReactNode {
-  const t = useExtracted();
-  const screen = useChallengeScreen();
-  const { mockWriting, start } = screen;
-
-  return isPreparing(screen) ? (
-    <MockPreparingNote
-      goalId={screen.challenge.goalId}
-      surface="scheduledMock"
-      title={t("Getting your mock exam ready")}
-      wait={{
-        read: mockWriting.read,
-        written: () => {
-          start.clearProblem();
-          mockWriting.written();
-        },
-      }}
-    />
-  ) : null;
-}
-
 export function useChallengeFooterNote(): React.ReactNode {
   const { challenge } = useChallengeScreen();
-  const preparing = usePreparingNote();
   const startProblem = useStartProblem();
-  const startShows = challenge.status === "ready";
-  const start = startShows && !preparing ? startProblem : null;
-
-  return (
-    (preparing || start) && (
-      <>
-        {preparing}
-        {start}
-      </>
-    )
-  );
+  return challenge.status === "ready" ? startProblem : null;
 }
 
-/** A mock that can't start yet has nothing to press or say: its page draws the day. */
+/** A finished challenge with no block to open has nothing to press or say. */
 export function useChallengeFooterEmpty(): boolean {
   const { actions, line } = useStatusFooter();
   return !actions && !line;

@@ -26,24 +26,9 @@ const missionDetailSchema = z
     areaTitle: z.string().optional(),
     chapterTitle: z.string().optional(),
     count: countSchema.optional(),
-    minutes: z.number().min(0).optional(),
     rematch: z.boolean().optional(),
-    title: z
-      .string()
-      .optional()
-      .meta({
-        description:
-          "Only on a mission an older plan saved: the title of its next block still to do, so a chapter's mission named the lesson it still asked.",
-      }),
   })
   .meta({ id: "StudyMissionDetail" });
-
-const missionWaitReasonSchema = z
-  .enum(["challenge", "lessons"])
-  .meta({
-    description:
-      "Only on a mission an older plan saved: why the block it opened couldn't start yet. Absent once it can start.",
-  });
 
 export const missionSchema = z
   .object({
@@ -51,18 +36,9 @@ export const missionSchema = z
     done: countSchema,
     firstStep: z.boolean().optional(),
     kind: z.enum(MISSION_KINDS),
-    minutes: z
-      .number()
-      .min(0)
-      .optional()
-      .meta({
-        description:
-          "Only on a mission an older plan saved: about how many minutes it still asked. Absent once done.",
-      }),
     opens: missionOpensSchema.optional(),
     status: z.enum(["todo", "done"]),
     total: countSchema,
-    waitReason: missionWaitReasonSchema.optional(),
   })
   .meta({
     description:
@@ -74,9 +50,10 @@ const [, ...opensOutsideBlocks] = missionOpensSchema.options;
 
 /** A mission done in a goal's path names its stop, which has no block until it starts. */
 export const goalMissionSchema = missionSchema
-  .omit({ minutes: true, waitReason: true })
   .extend({
-    detail: missionDetailSchema.omit({ minutes: true }).optional(),
+    detail: missionDetailSchema
+      .extend({ title: z.string().optional().meta({ description: "The title of its stop" }) })
+      .optional(),
     opens: z
       .discriminatedUnion("kind", [
         z.object({

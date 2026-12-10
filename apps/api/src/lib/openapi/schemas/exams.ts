@@ -141,19 +141,6 @@ export const examViewResponseSchema = z
         description:
           "The one day is the start of the month the learner named, standing for that month, not that day",
       }),
-    nextMock: z
-      .object({
-        fullLength: z
-          .boolean()
-          .meta({ description: "The whole exam day; otherwise a short mock, half of it" }),
-        planItemId: uuidSchema().meta({ description: "Its plan item" }),
-        questions: z.number().int().min(0),
-      })
-      .nullable()
-      .meta({
-        description:
-          "Always null and kept for older clients: the plan's next mock is a stop of its set (`GET /goals/{goalId}/next`), and a running one is a `runningMocks` row",
-      }),
     noSitting: noSittingSchema,
     noticeDay: noticeDaySchema,
     passMarks: passMarksSchema

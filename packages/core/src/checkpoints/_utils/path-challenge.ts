@@ -92,12 +92,25 @@ export async function loadPathChallenge(challenge: OwnedChallenge) {
   };
 }
 
-function toRefusal(result: StartStudyBlockResult): StartChallengeResult {
-  if (result.status === "ready" || result.status === "lessonRefused") {
-    return { status: "notFound" };
+/** A path's challenge is never a lesson or a mock, so their refusals can't reach it. */
+function toRefusal({ status }: StartStudyBlockResult): StartChallengeResult {
+  switch (status) {
+    case "signUpRequired":
+      return { status };
+    case "blockFinished":
+    case "plusRequired":
+    case "questionsNeeded":
+    case "unauthorized":
+      return { status };
+    case "lessonRefused":
+    case "needsChoice":
+    case "notFound":
+    case "preparing":
+    case "ready":
+      return { status: "notFound" };
+    default:
+      return status satisfies never;
   }
-
-  return result;
 }
 
 /** Starts a reached challenge that no open stop holds, in the goal's record of today. */
@@ -252,7 +265,7 @@ export async function startPathChallenge({
   revalidateCacheTags([getGoalsCacheTag(userId), getAllowanceCacheTag(userId)]);
 
   return {
-    destination: { blockId: started.blockId, kind: "checkpoint", sessionId: started.sessionId },
+    destination: { blockId: started.blockId, sessionId: started.sessionId },
     status: "ready",
   };
 }

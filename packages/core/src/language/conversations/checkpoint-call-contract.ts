@@ -61,13 +61,6 @@ export const languageCheckpointCallSchema = z
         id: "LanguageCheckpointCallPreparing",
       }),
     z
-      .object({ reason: z.enum(["challenge", "lessons"]), status: z.literal("earlierFirst") })
-      .meta({
-        description:
-          "Earlier lessons of the session come first (`lessons`), so the call can't start yet. `challenge` is retained for older clients and is never returned",
-        id: "LanguageCheckpointCallEarlierFirst",
-      }),
-    z
       .object({ status: z.literal("plusRequired") })
       .meta({
         description:

@@ -2,7 +2,6 @@ import "server-only";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { countAskableQuestions } from "../../sessions/_utils/askable-questions";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { type ChallengeSection, type ChallengeView } from "../challenge-contract";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
 import {
   CHECKPOINT_QUESTIONS,
@@ -12,18 +11,7 @@ import {
 import { getOfferQuestions, readBossOffer } from "./challenge-offer";
 import { type ChallengeBlock, type OwnedChallenge } from "./owned-challenge";
 
-type ChallengeSize = {
-  preparing: boolean;
-  estimatedMinutes: number | null;
-  fullLength: boolean;
-  minutes: number | null;
-  written: ChallengeView["written"];
-  leftOut: ChallengeView["leftOut"];
-  netScored: boolean;
-  number: number | null;
-  questions: number | null;
-  sections: ChallengeSection[];
-};
+type ChallengeSize = { minutes: number | null; questions: number | null };
 
 async function loadCheckpointSize(block: ChallengeBlock): Promise<ChallengeSize> {
   const payload = readBlockPayload(block);
@@ -47,28 +35,10 @@ async function loadCheckpointSize(block: ChallengeBlock): Promise<ChallengeSize>
 }
 
 function getCheckpointSize(questions: number | null): ChallengeSize {
-  const minutes = questions === null ? null : getCheckpointMinutes(questions);
-
-  return {
-    estimatedMinutes: minutes,
-    fullLength: false,
-    leftOut: [],
-    minutes,
-    netScored: false,
-    number: null,
-    preparing: false,
-    questions,
-    sections: [],
-    written: [],
-  };
+  return { minutes: questions === null ? null : getCheckpointMinutes(questions), questions };
 }
 
-const CALL_SIZE: ChallengeSize = {
-  ...getCheckpointSize(CHECKPOINT_QUESTIONS),
-  estimatedMinutes: CHECKPOINT_CALL_BLOCK_MINUTES,
-  minutes: CHECKPOINT_CALL_BLOCK_MINUTES,
-  questions: 0,
-};
+const CALL_SIZE: ChallengeSize = { minutes: CHECKPOINT_CALL_BLOCK_MINUTES, questions: 0 };
 
 export function loadChallengeSize({
   block,
@@ -100,6 +70,5 @@ function getOfferSize(challenge: OwnedChallenge): ChallengeSize {
     return getCheckpointSize(null);
   }
 
-  const minutes = offer.waiting ? 0 : offer.minutes;
-  return { ...getCheckpointSize(questions), estimatedMinutes: minutes, minutes };
+  return { minutes: offer.waiting ? 0 : offer.minutes, questions };
 }

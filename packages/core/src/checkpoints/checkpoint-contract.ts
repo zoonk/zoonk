@@ -55,8 +55,8 @@ export type CheckpointView = Pick<
   questions: CheckpointQuestion[];
   reinforcementLessons: number;
   result: { correct: number; passed: boolean; total: number } | null;
-  /** Failed phase retries: tomorrow if finished today, open when back in plan, passed after a later win; null otherwise. */
-  retry: "open" | "passed" | "tomorrow" | null;
+  /** A lost fight: open to try again now, passed after a later win; null otherwise. */
+  retry: "open" | "passed" | null;
   reward: CheckpointReward;
   sessionId: string;
   status: StudySessionBlock["status"];

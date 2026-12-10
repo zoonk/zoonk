@@ -53,10 +53,6 @@ async function CheckpointContent({ params, searchParams }: Props) {
     readBlockSkip(blockId),
   ]);
 
-  if (call.status === "earlierFirst") {
-    redirect({ href: "/today", locale: lang });
-  }
-
   if (call.status === "ready") {
     redirect({ href: `/conversation/${call.conversationId}`, locale: lang });
   }

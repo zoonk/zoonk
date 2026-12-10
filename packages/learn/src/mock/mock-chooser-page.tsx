@@ -78,7 +78,6 @@ function useChooserNote({
       <MockPreparingNote
         key={preparing}
         goalId={goalId}
-        surface="mockChooser"
         title={t({
           description:
             "Over the mock exam chooser's main button, after the learner picked a mock exam that isn't ready to start yet: we're writing its questions now. Other picks may start right away.",

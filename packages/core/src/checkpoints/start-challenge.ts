@@ -1,6 +1,5 @@
 import "server-only";
 import { type StudyBlockStartInput } from "../sessions/contract";
-import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { needsPlus } from "./_utils/challenge-plus";
 import { findOwnedChallenge } from "./_utils/owned-challenge";
 import { isPathChallenge, startPathChallenge } from "./_utils/path-challenge";
@@ -9,7 +8,8 @@ import { type ChallengeDestination } from "./challenge-contract";
 export type StartChallengeResult =
   | { destination: ChallengeDestination; status: "ready" }
   | { status: "notToday" }
-  | Exclude<StartStudyBlockResult, { status: "ready" | "lessonRefused" }>;
+  | { status: "signUpRequired" }
+  | { status: "blockFinished" | "notFound" | "plusRequired" | "questionsNeeded" | "unauthorized" };
 
 export async function startChallenge({
   input,

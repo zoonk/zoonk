@@ -47,9 +47,7 @@ const missionDetailSchema = z.object({
   areaTitle: z.string().optional(),
   chapterTitle: z.string().optional(),
   count: z.int().nonnegative().optional(),
-  minutes: z.number().nonnegative().optional(),
   rematch: z.boolean().optional(),
-  title: z.string().optional(),
 });
 
 const missionOpensSchema = z.discriminatedUnion("kind", [

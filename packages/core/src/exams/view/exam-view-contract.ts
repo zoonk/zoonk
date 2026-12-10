@@ -20,8 +20,6 @@ import { type WrittenProjection } from "../scoring/written-points-contract";
 
 export type ExamDay = { date: string; label: string | null; startTime: string | null };
 
-export type ExamNextMock = { fullLength: boolean; planItemId: string; questions: number };
-
 export type ExamRunningMock = {
   answered: number;
   deadline: string | null;
@@ -90,7 +88,6 @@ export type ExamView = {
   noticeDay: NoticeDay | null;
   noSitting: NoSitting | null;
   mocksRequirePlus: boolean;
-  nextMock: ExamNextMock | null;
   progress:
     | (Omit<ExamMockProgress, "subjects"> & { subjects: ColoredExamArea<ExamSubjectTrend>[] })
     | null;

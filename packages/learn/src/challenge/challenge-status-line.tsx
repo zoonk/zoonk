@@ -1,11 +1,10 @@
 "use client";
 
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { CalendarClockIcon, LockIcon } from "lucide-react";
+import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useChallengeScreen } from "./challenge-context";
 
-export function StatusLine({
+function StatusLine({
   children,
   icon,
 }: {
@@ -27,19 +26,5 @@ export function OpensLine() {
     <StatusLine icon={<LockIcon className="size-4" />}>
       {t("Opens when you finish the lessons before it")}
     </StatusLine>
-  );
-}
-
-export function WaitingLine() {
-  const t = useExtracted();
-  const { challenge } = useChallengeScreen();
-  const empty = challenge.questions === 0 && !challenge.call && !challenge.mock;
-
-  return empty ? (
-    <StatusLine icon={<CalendarClockIcon className="size-4" />}>
-      {t("This challenge isn't ready yet.")}
-    </StatusLine>
-  ) : (
-    <OpensLine />
   );
 }

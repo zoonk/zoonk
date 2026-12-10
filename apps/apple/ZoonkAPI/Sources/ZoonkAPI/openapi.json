@@ -1772,28 +1772,6 @@
               }
             }
           },
-          "202": {
-            "description": "The mock needs questions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "preparing",
-                        "__unknown_api_value__"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "status"
-                  ]
-                }
-              }
-            }
-          },
           "400": {
             "description": "Validation error",
             "content": {
@@ -1815,7 +1793,7 @@
             }
           },
           "402": {
-            "description": "The learner's plan leaves it to Plus (`status` `plusRequired` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses, a mock without mocks in the plan. Error code: PLUS_REQUIRED.",
+            "description": "The learner's plan leaves it to Plus (`status` `plusRequired` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses. Error code: PLUS_REQUIRED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1845,7 +1823,7 @@
             }
           },
           "409": {
-            "description": "The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code QUESTIONS_NEEDED). A written test can require an exam choice (EXAM_CHOICE_REQUIRED with details.choiceGroups).",
+            "description": "The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code QUESTIONS_NEEDED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7651,7 +7629,7 @@
             }
           },
           "409": {
-            "description": "A checkpoint block is finished (BLOCK_FINISHED), or it waits for earlier work in the same session (EARLIER_FIRST, with details.reason `lessons` or `challenge`; finish or skip that work, then start again).",
+            "description": "A checkpoint block is finished (BLOCK_FINISHED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8013,7 +7991,7 @@
             }
           },
           "409": {
-            "description": "The call ended, its checkpoint block is finished (BLOCK_FINISHED), or the checkpoint waits for earlier work (EARLIER_FIRST, with details.reason `lessons` or `challenge`). No usage is claimed while waiting. CALL_IN_PROGRESS returns the existing call IDs; PREVIOUS_CONNECTION_CLOSING asks for a retry once the previous connection ended.",
+            "description": "The call ended or its checkpoint block is finished (BLOCK_FINISHED). CALL_IN_PROGRESS returns the existing call IDs; PREVIOUS_CONNECTION_CLOSING asks for a retry once the previous connection ended.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33660,10 +33638,8 @@
             "enum": [
               "open",
               "plusRequired",
-              "preparing",
               "__unknown_api_value__"
-            ],
-            "description": "`preparing` is kept for older clients and never returned"
+            ]
           },
           "blockId": {
             "nullable": true,
@@ -33739,17 +33715,6 @@
               "title"
             ]
           },
-          "estimatedMinutes": {
-            "nullable": true,
-            "description": "About how long it takes; null while its size is unknown",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "fullLength": {
-            "type": "boolean",
-            "description": "A mock the length of the real exam; a short one is half of it. False outside mocks"
-          },
           "goalId": {
             "type": "string",
             "format": "uuid",
@@ -33765,37 +33730,15 @@
             ],
             "description": "`boss`: a phase's challenge, the Trickster's big fight or a language goal's phase call. `finalBoss`: the last phase's. `weekly`: any other challenge (the Trickster's short fight, a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan"
           },
-          "leftOut": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MockLeftOut"
-            },
-            "description": "What it leaves out of the real exam, each with why"
-          },
           "locked": {
             "type": "boolean",
             "description": "The learner needs Plus to start this challenge. Its content and completed feedback remain visible; an unfinished challenge has `status` `plusRequired`. After Plus lapses, a language call the learner opened today keeps `locked` false and its own `status`, while later calls lock. Starting rechecks the subscription"
           },
           "minutes": {
             "nullable": true,
-            "description": "A mock's clock; otherwise about how long a checkpoint takes; null while its size is unknown",
+            "description": "About how long it takes; null while its size is unknown",
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "mock": {
-            "type": "boolean",
-            "description": "Always false: a mock is a stop of its own, played at `GET /v1/mocks/{blockId}`"
-          },
-          "netScored": {
-            "type": "boolean",
-            "description": "Wrong answers cost points (see `wrongPenalty`)"
-          },
-          "number": {
-            "nullable": true,
-            "description": "\"Mock exam 3\"",
-            "type": "integer",
-            "minimum": 1,
             "maximum": 9007199254740991
           },
           "passMark": {
@@ -33870,68 +33813,17 @@
           "reward": {
             "$ref": "#/components/schemas/CheckpointReward"
           },
-          "sections": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "colorKey": {
-                  "nullable": true,
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ExamAreaColorKey"
-                    }
-                  ]
-                },
-                "index": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "minutes": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "name": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "questions": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "tools": {
-                  "nullable": true,
-                  "description": "What may be used or is given in it, in the learner's language",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "colorKey",
-                "index",
-                "minutes",
-                "name",
-                "questions",
-                "tools"
-              ]
-            }
-          },
           "status": {
             "type": "string",
             "enum": [
               "done",
               "plusRequired",
-              "queued",
               "ready",
               "started",
-              "tried",
               "upcoming",
-              "waiting",
               "__unknown_api_value__"
             ],
-            "description": "upcoming until it's reached: a phase's challenge once the phase has no lesson left to study, a unit's call once the unit has none, or sooner while an open set holds it; ready once reached, and again after a fight that wasn't won; started while its block is under way; done once its plan item is done; plusRequired while locked. tried, waiting and queued are kept for older clients and never returned"
+            "description": "upcoming until it's reached: a phase's challenge once the phase has no lesson left to study, a unit's call once the unit has none, or sooner while an open set holds it; ready once reached, and again after a fight that wasn't won; started while its block is under way; done once its plan item is done; plusRequired while locked"
           },
           "title": {
             "type": "string"
@@ -33955,7 +33847,7 @@
                 "subject"
               ]
             },
-            "description": "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics, for a mock, which lists its sections, and a language goal's call"
+            "description": "What its questions ask about, in plan order: once its block is built, the topics of the questions it asks; before that, the topics its saved offer keeps. Empty without saved topics and for a language goal's call"
           },
           "weeklyActivity": {
             "type": "string",
@@ -33966,35 +33858,16 @@
               "__unknown_api_value__"
             ],
             "description": "Which `weekly` challenge it is: `trickster` for the Trickster's short fight that ends every third set, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a phase's challenge, a language unit's call and older blocks"
-          },
-          "written": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MockWrittenPart"
-            },
-            "description": "A full-length mock's parts answered in writing (a discursive test, a legal brief), as the notice states them; never objective questions, and never in `sections`"
-          },
-          "wrongPenalty": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1,
-            "description": "The share of a right answer each wrong one takes away (1: a wrong answer cancels a right one); 0 when wrong answers cost nothing"
           }
         },
         "required": [
           "access",
           "blockId",
           "call",
-          "estimatedMinutes",
-          "fullLength",
           "goalId",
           "kind",
-          "leftOut",
           "locked",
           "minutes",
-          "mock",
-          "netScored",
-          "number",
           "passMark",
           "phase",
           "planItemId",
@@ -34004,41 +33877,9 @@
           "rematch",
           "result",
           "reward",
-          "sections",
           "status",
           "title",
-          "topics",
-          "written",
-          "wrongPenalty"
-        ]
-      },
-      "MockLeftOut": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "nullable": true,
-            "description": "The notice's name for the part; null for the whole exam's formats",
-            "type": "string"
-          },
-          "part": {
-            "type": "string",
-            "enum": [
-              "choice",
-              "listening",
-              "numeric",
-              "practical",
-              "shortAnswer",
-              "speaking",
-              "written",
-              "writtenInFull",
-              "__unknown_api_value__"
-            ],
-            "description": "`choice`: a test the learner hasn't picked an option for yet, so mocks leave it out until they pick. `listening`, `speaking`, `practical`: a section a mock can't run yet. `written`: a written part with no essay in the bank yet, practiced in essay sessions. `writtenInFull`: a written part only full mocks ask (half of a day leaves it out). `numeric`, `shortAnswer`: questions answered with a number or a few words, which mocks ask as multiple choice"
-          }
-        },
-        "required": [
-          "name",
-          "part"
+          "topics"
         ]
       },
       "CheckpointPhase": {
@@ -34097,67 +33938,6 @@
         ],
         "description": "Checkpoint rewards. A duel's Brain Power bonus and badge are awarded on the first win. A mock, a language unit's call and an older plan's weekly quiz award Brain Power on completion"
       },
-      "ExamAreaColorKey": {
-        "type": "string",
-        "enum": [
-          "languages",
-          "general",
-          "geography",
-          "health",
-          "business",
-          "math",
-          "history",
-          "tech",
-          "__unknown_api_value__"
-        ],
-        "description": "The goal's shared exam-area color key. Use the matching client design token."
-      },
-      "MockWrittenPart": {
-        "type": "object",
-        "properties": {
-          "asked": {
-            "type": "boolean",
-            "description": "The mock asks it with the exam's own essay, written on the mock's clock and graded after hand-in; false: practiced in essay sessions, since the bank has no essay for it yet"
-          },
-          "minutes": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "name": {
-            "type": "string"
-          },
-          "tasks": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "count": {
-                  "nullable": true,
-                  "description": "Null when the description says how many",
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "description": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "count",
-                "description"
-              ]
-            }
-          }
-        },
-        "required": [
-          "asked",
-          "minutes",
-          "name",
-          "tasks"
-        ]
-      },
       "ChallengeGeneration": {
         "type": "object",
         "properties": {
@@ -34187,16 +33967,8 @@
           "blockId": {
             "type": "string",
             "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "checkpoint",
-              "mock",
-              "__unknown_api_value__"
-            ],
-            "description": "Played as a checkpoint (see /checkpoints) or a mock (see /mocks)"
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The checkpoint it's played in (see /checkpoints)"
           },
           "sessionId": {
             "type": "string",
@@ -34206,7 +33978,6 @@
         },
         "required": [
           "blockId",
-          "kind",
           "sessionId"
         ]
       },
@@ -34583,12 +34354,11 @@
           },
           "retry": {
             "nullable": true,
-            "description": "A boss that wasn't won, as things stand now: open (back in the plan, to try again now) or passed (a later try won). `tomorrow` is kept for older clients and never returned",
+            "description": "A boss that wasn't won, as things stand now: open (back in the plan, to try again now) or passed (a later try won)",
             "type": "string",
             "enum": [
               "open",
               "passed",
-              "tomorrow",
               "__unknown_api_value__"
             ]
           },
@@ -34982,9 +34752,6 @@
           },
           {
             "$ref": "#/components/schemas/LanguageCheckpointCallPreparing"
-          },
-          {
-            "$ref": "#/components/schemas/LanguageCheckpointCallEarlierFirst"
           },
           {
             "$ref": "#/components/schemas/LanguageCheckpointCallPlusRequired"
@@ -35602,30 +35369,6 @@
           "unitTitle"
         ],
         "description": "The unit's call isn't written yet: Start writes and makes it (`POST /v1/language-conversations`)"
-      },
-      "LanguageCheckpointCallEarlierFirst": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "enum": [
-              "challenge",
-              "lessons",
-              "__unknown_api_value__"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "earlierFirst"
-            ]
-          }
-        },
-        "required": [
-          "reason",
-          "status"
-        ],
-        "description": "Earlier lessons of the session come first (`lessons`), so the call can't start yet. `challenge` is retained for older clients and is never returned"
       },
       "LanguageCheckpointCallPlusRequired": {
         "type": "object",
@@ -37246,33 +36989,6 @@
             "type": "boolean",
             "description": "The one day is the start of the month the learner named, standing for that month, not that day"
           },
-          "nextMock": {
-            "nullable": true,
-            "description": "Always null and kept for older clients: the plan's next mock is a stop of its set (`GET /goals/{goalId}/next`), and a running one is a `runningMocks` row",
-            "type": "object",
-            "properties": {
-              "fullLength": {
-                "type": "boolean",
-                "description": "The whole exam day; otherwise a short mock, half of it"
-              },
-              "planItemId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "description": "Its plan item"
-              },
-              "questions": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": [
-              "fullLength",
-              "planItemId",
-              "questions"
-            ]
-          },
           "noSitting": {
             "nullable": true,
             "description": "An exam held several times a year with no sitting in the month of the learner's date; their date stays until they pick one. Null otherwise",
@@ -37581,7 +37297,6 @@
           "mocks",
           "mocksRequirePlus",
           "namedMonth",
-          "nextMock",
           "noSitting",
           "noticeDay",
           "passMarks",
@@ -38014,6 +37729,21 @@
           "subjects",
           "topicCount"
         ]
+      },
+      "ExamAreaColorKey": {
+        "type": "string",
+        "enum": [
+          "languages",
+          "general",
+          "geography",
+          "health",
+          "business",
+          "math",
+          "history",
+          "tech",
+          "__unknown_api_value__"
+        ],
+        "description": "The goal's shared exam-area color key. Use the matching client design token."
       },
       "ExamMockSummary": {
         "type": "object",
@@ -41800,11 +41530,6 @@
               "__unknown_api_value__"
             ]
           },
-          "minutes": {
-            "description": "Only on a mission an older plan saved: about how many minutes it still asked. Absent once done.",
-            "type": "number",
-            "minimum": 0
-          },
           "opens": {
             "allOf": [
               {
@@ -41824,15 +41549,6 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
-          },
-          "waitReason": {
-            "type": "string",
-            "enum": [
-              "challenge",
-              "lessons",
-              "__unknown_api_value__"
-            ],
-            "description": "Only on a mission an older plan saved: why the block it opened couldn't start yet. Absent once it can start."
           }
         },
         "required": [
@@ -41857,16 +41573,8 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
-          "minutes": {
-            "type": "number",
-            "minimum": 0
-          },
           "rematch": {
             "type": "boolean"
-          },
-          "title": {
-            "description": "Only on a mission an older plan saved: the title of its next block still to do, so a chapter's mission named the lesson it still asked.",
-            "type": "string"
           }
         }
       },
@@ -55735,7 +55443,7 @@
                 "type": "boolean"
               },
               "title": {
-                "description": "Only on a mission an older plan saved: the title of its next block still to do, so a chapter's mission named the lesson it still asked.",
+                "description": "The title of its stop",
                 "type": "string"
               }
             }
@@ -58038,6 +57746,35 @@
           "objectiveOnly",
           "questions",
           "written"
+        ]
+      },
+      "MockLeftOut": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "nullable": true,
+            "description": "The notice's name for the part; null for the whole exam's formats",
+            "type": "string"
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "choice",
+              "listening",
+              "numeric",
+              "practical",
+              "shortAnswer",
+              "speaking",
+              "written",
+              "writtenInFull",
+              "__unknown_api_value__"
+            ],
+            "description": "`choice`: a test the learner hasn't picked an option for yet, so mocks leave it out until they pick. `listening`, `speaking`, `practical`: a section a mock can't run yet. `written`: a written part with no essay in the bank yet, practiced in essay sessions. `writtenInFull`: a written part only full mocks ask (half of a day leaves it out). `numeric`, `shortAnswer`: questions answered with a number or a few words, which mocks ask as multiple choice"
+          }
+        },
+        "required": [
+          "name",
+          "part"
         ]
       },
       "MockSizeSource": {
@@ -68318,7 +68055,6 @@
               "ready",
               "notStarted",
               "preparing",
-              "earlierFirst",
               "plusRequired",
               "notLanguage",
               "__unknown_api_union_tag__"
