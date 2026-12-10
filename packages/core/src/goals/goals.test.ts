@@ -6,7 +6,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createPathGoals } from "./create-goals";
-import { getPathGoal } from "./get-goal";
 import { type GoalDraft, goalCreateInputSchema } from "./goal-contract";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
 
@@ -297,7 +296,7 @@ describe(createPathGoals, () => {
 
 describe(listCurrentUserGoalPaths, () => {
   it("lists the learner's goals and hides archived ones", async () => {
-    const user = await useLearner({ plus: true });
+    await useLearner({ plus: true });
 
     const created = await createPathGoals({
       goals: [draft({ title: "ENEM" }), draft({}), draft({ title: "Old" })],
@@ -315,18 +314,6 @@ describe(listCurrentUserGoalPaths, () => {
     mockSession(null);
 
     await expect(listCurrentUserGoalPaths()).resolves.toBeNull();
-
-    const stranger = await userFixture();
-    mockSession(stranger.id);
-
-    await expect(getPathGoal(old?.id ?? "")).resolves.toStrictEqual({ status: "notFound" });
-
-    mockSession(user.id);
-
-    await expect(getPathGoal(old?.id ?? "")).resolves.toMatchObject({
-      goal: { status: "archived" },
-      status: "ready",
-    });
   });
 
   it("reads the current phase from the first unfinished lesson in path order", async () => {
@@ -351,8 +338,8 @@ describe(listCurrentUserGoalPaths, () => {
       ),
     );
 
-    await expect(getPathGoal(goal.id)).resolves.toMatchObject({
-      goal: { plan: { currentPhase: 1 } },
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+      goals: [{ plan: { currentPhase: 1 } }],
     });
   });
 
@@ -378,8 +365,8 @@ describe(listCurrentUserGoalPaths, () => {
       ),
     );
 
-    await expect(getPathGoal(goal.id)).resolves.toMatchObject({
-      goal: { plan: { lessonsDone: 2, lessonsTotal: 7 } },
+    await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
+      goals: [{ plan: { lessonsDone: 2, lessonsTotal: 7 } }],
     });
   });
 

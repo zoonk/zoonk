@@ -5,7 +5,6 @@ import {
   goalCreateRequestSchema,
   goalCreateResponseSchema,
   goalListResponseSchema,
-  goalResponseSchema,
   goalUpdateResponseSchema,
 } from "../schemas/goals";
 import { goalPathParamsSchema } from "../schemas/paths";
@@ -75,21 +74,6 @@ export const goalPaths = {
     },
   },
   "/goals/{goalId}": {
-    get: {
-      description: "One of the learner's goals with a short summary of its plan.",
-      operationId: "getGoal",
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: goalResponseSchema } },
-          description: "The goal",
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get a goal",
-      tags: ["Goals"],
-    },
     patch: {
       description:
         "Updates a goal’s name, status or settings. TargetDate applies to exam goals. Resuming counts against the account’s active-goal limit. Archiving the current goal switches to another active goal when available.",

@@ -16,7 +16,6 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { coursePathEstimateResponseSchema } from "../src/lib/openapi/schemas/course-estimates";
 import { goalResponseSchema } from "../src/lib/openapi/schemas/goals";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
@@ -71,50 +70,6 @@ test.describe("Course goals API", () => {
 
   test.afterAll(async () => {
     await prisma.$disconnect();
-  });
-
-  test("counts a public course's lessons for a signed-out visitor without creating a goal", async () => {
-    const [anonymous, { chapters, course }] = await Promise.all([
-      request.newContext({ baseURL }),
-      createOutlinedCourse({ lessonsPerChapter: 12 }),
-    ]);
-
-    const estimate = await readBody({
-      response: await anonymous.get(`/v1/courses/${course.id}/estimate`),
-      schema: coursePathEstimateResponseSchema,
-    });
-
-    expect(estimate).toStrictEqual({
-      chapters: chapters.map((chapter) => ({ chapterId: chapter.id, lessons: 12 })),
-      lessons: 24,
-    });
-
-    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
-
-    await anonymous.dispose();
-  });
-
-  test("returns null for private, unpublished and outline-free courses", async () => {
-    const [anonymous, owner] = await Promise.all([request.newContext({ baseURL }), userFixture()]);
-
-    const courses = await Promise.all([
-      courseFixture({ isPublished: true }),
-      courseFixture({ isPublished: false }),
-      courseFixture({ isPublished: true, userId: owner.id, visibility: "private" }),
-    ]);
-
-    await Promise.all(
-      courses.map(async (course) => {
-        await expect(
-          readBody({
-            response: await anonymous.get(`/v1/courses/${course.id}/estimate`),
-            schema: coursePathEstimateResponseSchema,
-          }),
-        ).resolves.toBeNull();
-      }),
-    );
-
-    await anonymous.dispose();
   });
 
   test("needs a session", async () => {

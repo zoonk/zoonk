@@ -469,8 +469,7 @@ struct LessonAnswerField: View {
 }
 
 /// Mirrors main's `getGivenMode` and `getAnswerMode`: a spoken screen is said or listened to, never
-/// typed. One that can be neither now (`cantAnswer`) is left out of a lesson. An answer an older app
-/// typed (`typed`) still shows the way it was given.
+/// typed. A screen the learner can neither say nor hear is left out. A saved text answer shows as typed.
 enum SpokenAnswerMode: Equatable {
   case speak
   case listen

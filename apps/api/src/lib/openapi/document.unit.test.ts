@@ -11,11 +11,6 @@ import { createOpenAPIDocument } from "./create-document";
 import { openAPIDocument } from "./document";
 import { serializedStepSchema } from "./schemas/language-exercise";
 import { buddyStatusResponseSchema } from "./schemas/milestones";
-import {
-  chapterCompletionResponseSchema,
-  courseCompletionResponseSchema,
-  nextLessonResponseSchema,
-} from "./schemas/progress";
 
 const UUID = "00000000-0000-4000-8000-000000000001";
 const DOCUMENTED_METHODS = ["delete", "get", "patch", "post", "put"] as const;
@@ -54,7 +49,6 @@ const CANONICAL_OPERATIONS = [
   { method: "get", operationId: "listCourseChapters", path: "/courses/{courseId}/chapters" },
   { method: "get", operationId: "getChapter", path: "/chapters/{chapterId}" },
   { method: "get", operationId: "listChapterLessons", path: "/chapters/{chapterId}/lessons" },
-  { method: "get", operationId: "listCurrentUserCourses", path: "/me/courses" },
   { method: "get", operationId: "getCurrentUserProgress", path: "/me/progress" },
   { method: "get", operationId: "getCurrentUserActivity", path: "/me/progress/activity" },
   { method: "get", operationId: "getCurrentUserEnergy", path: "/me/progress/energy" },
@@ -116,10 +110,6 @@ const CANONICAL_OPERATIONS = [
     operationId: "createLessonQuestionAnswer",
     path: "/questions/{questionId}/answers",
   },
-  { method: "get", operationId: "getCourseProgress", path: "/courses/{courseId}/progress" },
-  { method: "get", operationId: "getChapterProgress", path: "/chapters/{chapterId}/progress" },
-  { method: "get", operationId: "getCourseNextLesson", path: "/courses/{courseId}/next-lesson" },
-  { method: "get", operationId: "getChapterNextLesson", path: "/chapters/{chapterId}/next-lesson" },
   { method: "post", operationId: "createGuestSession", path: "/guests" },
   { method: "get", operationId: "getLibraryLesson", path: "/library/lessons/{lessonId}" },
   {
@@ -588,18 +578,6 @@ describe("OpenAPI document", () => {
     expect(components.schemas.BuddyStatus).toHaveProperty("properties.goalMissions");
   });
 
-  it("documents optional reads and public generation status", () => {
-    const document = documentContractSchema.parse(openAPIDocument);
-    const optionalAuthentication = [{}, { bearerAuth: [] }, { cookieAuth: [] }];
-
-    expect(document.paths["/courses/{courseId}/next-lesson"]?.get?.security).toStrictEqual(
-      optionalAuthentication,
-    );
-
-    expect(document.paths["/generations/{generationId}"]?.get?.security).toStrictEqual([]);
-    expect(document.paths["/generations/{generationId}/events"]?.get?.security).toStrictEqual([]);
-  });
-
   it("documents every response status returned by account and feedback routes", () => {
     const document = documentContractSchema.parse(openAPIDocument);
 
@@ -618,18 +596,6 @@ describe("OpenAPI document", () => {
     );
 
     expect(document.paths["/generations/{generationId}/events"]?.get?.responses).toHaveProperty(
-      "404",
-    );
-  });
-
-  it("documents every response status returned by progress routes", () => {
-    const document = documentContractSchema.parse(openAPIDocument);
-
-    expect(document.paths["/courses/{courseId}/progress"]?.get?.responses).toHaveProperty("404");
-    expect(document.paths["/chapters/{chapterId}/progress"]?.get?.responses).toHaveProperty("404");
-    expect(document.paths["/courses/{courseId}/next-lesson"]?.get?.responses).toHaveProperty("404");
-
-    expect(document.paths["/chapters/{chapterId}/next-lesson"]?.get?.responses).toHaveProperty(
       "404",
     );
   });
@@ -755,7 +721,7 @@ describe("OpenAPI document", () => {
     expect(document.paths).not.toHaveProperty("/courses/{courseId}/questions");
   });
 
-  it("emits client-visible formats and next-lesson variants", () => {
+  it("emits client-visible formats", () => {
     const document = documentContractSchema.parse(openAPIDocument);
 
     expect(document.components.schemas.CourseResult).toMatchObject({
@@ -780,32 +746,6 @@ describe("OpenAPI document", () => {
         periodEnd: { anyOf: [{ format: "date-time" }, { type: "null" }] },
         periodStart: { anyOf: [{ format: "date-time" }, { type: "null" }] },
       },
-    });
-
-    const nextLessonSchema = z
-      .object({
-        discriminator: z.object({
-          mapping: z.record(z.string(), z.string()),
-          propertyName: z.literal("type"),
-        }),
-        oneOf: z.array(z.object({ $ref: z.string() })),
-      })
-      .parse(document.components.schemas.NextLessonResponse);
-
-    expect(nextLessonSchema.discriminator.mapping).toStrictEqual({
-      chapter: "#/components/schemas/NextLessonChapterResponse",
-      empty: "#/components/schemas/NextLessonEmptyResponse",
-      lesson: "#/components/schemas/NextLessonLessonResponse",
-    });
-
-    expect(nextLessonSchema.oneOf.map((variant) => variant.$ref)).toStrictEqual([
-      "#/components/schemas/NextLessonEmptyResponse",
-      "#/components/schemas/NextLessonChapterResponse",
-      "#/components/schemas/NextLessonLessonResponse",
-    ]);
-
-    expect(document.paths["/courses/{courseId}/next-lesson"]?.get).toMatchObject({
-      parameters: [{ in: "path", name: "courseId", required: true, schema: { format: "uuid" } }],
     });
 
     expect(document.paths["/me"]?.delete).toMatchObject({
@@ -868,89 +808,6 @@ describe("OpenAPI response schemas", () => {
     };
 
     expect(buddyStatusResponseSchema.parse(withGoal)).toStrictEqual(withGoal);
-  });
-
-  it.each([
-    { completed: false, hasStarted: false, type: "empty" },
-    {
-      canPrefetch: false,
-      chapterId: UUID,
-      chapterSlug: "chapter",
-      completed: false,
-      courseId: UUID,
-      courseSlug: "course",
-      hasStarted: true,
-      organizationSlug: "zoonk",
-      type: "chapter",
-    },
-    {
-      canPrefetch: true,
-      chapterId: UUID,
-      chapterSlug: "chapter",
-      completed: false,
-      courseId: UUID,
-      courseSlug: "course",
-      hasStarted: true,
-      lessonId: UUID,
-      lessonPosition: 0,
-      lessonSlug: "lesson",
-      organizationSlug: "zoonk",
-      type: "lesson",
-    },
-  ])("accepts the next-lesson response variant %#", (response) => {
-    expect(nextLessonResponseSchema.safeParse(response).success).toBe(true);
-  });
-
-  it("rejects a next-lesson target without its prefetch decision", () => {
-    expect(
-      nextLessonResponseSchema.safeParse({
-        chapterId: UUID,
-        chapterSlug: "chapter",
-        completed: false,
-        courseId: UUID,
-        courseSlug: "course",
-        hasStarted: true,
-        lessonId: UUID,
-        lessonPosition: 0,
-        lessonSlug: "lesson",
-        organizationSlug: "zoonk",
-        type: "lesson",
-      }).success,
-    ).toBe(false);
-  });
-
-  it("requires an explicit next-learning target discriminator", () => {
-    expect(
-      nextLessonResponseSchema.safeParse({
-        canPrefetch: true,
-        chapterId: UUID,
-        chapterSlug: "chapter",
-        completed: false,
-        courseId: UUID,
-        courseSlug: "course",
-        hasStarted: true,
-        lessonId: UUID,
-        lessonPosition: 0,
-        lessonSlug: "lesson",
-        organizationSlug: "zoonk",
-      }).success,
-    ).toBe(false);
-  });
-
-  it("uses UUIDs for completion response identifiers", () => {
-    expect(
-      chapterCompletionResponseSchema.safeParse({
-        lessons: [{ isCompleted: false, lessonId: "1" }],
-        percentComplete: 0,
-      }).success,
-    ).toBe(false);
-
-    expect(
-      courseCompletionResponseSchema.safeParse({
-        chapters: [{ chapterId: "1", completedLessons: 0, totalLessons: 1 }],
-        percentComplete: 0,
-      }).success,
-    ).toBe(false);
   });
 
   it("types the content of each serialized language exercise", () => {

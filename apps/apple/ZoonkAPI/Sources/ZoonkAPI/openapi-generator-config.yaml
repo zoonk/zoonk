@@ -26,7 +26,6 @@ filter:
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
     - answerLanguageLevelTestOut
-    - answerLanguageLevelTestOutLoud
     - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
@@ -52,7 +51,6 @@ filter:
     - createEmailCodeSession
     - createEmailSignInCode
     - createFeedback
-    - createGenerationWait
     - createGoalFromPlanLink
     - createGoalGeneration
     - createGoalMindMapGenerations
@@ -101,9 +99,7 @@ filter:
     - disputeSpokenTake
     - endLanguageConversationConnection
     - endMockBreak
-    - estimateCoursePlan
     - exportCurrentUserData
-    - exportCurrentUserMemory
     - finishLanguageLevelTest
     - finishLanguageLevelTestOut
     - finishMock
@@ -150,11 +146,9 @@ filter:
     - getGoalNext
     - getGoalPlacement
     - getGoalPlan
-    - getGoalPreparation
     - getGoalProgress
     - getGoalSyllabus
     - getGoalUnderstanding
-    - getGoalUploadRequest
     - getItemQuestionThread
     - getLanguageCheckpointCall
     - getLanguageConversation
@@ -211,7 +205,6 @@ filter:
     - listMocks
     - listPronunciationReviews
     - listSavedLessons
-    - listSourceChangeNotices
     - markCertificateShown
     - markPlanRevealed
     - openMistakeLesson

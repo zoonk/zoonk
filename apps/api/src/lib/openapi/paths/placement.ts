@@ -6,7 +6,6 @@ import {
 import {
   placementAnswerInputSchema,
   placementCompletionInputSchema,
-  placementQuerySchema,
 } from "@zoonk/core/learner/placement/placement-contract";
 import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/test-out-contract";
 import { z } from "zod";
@@ -154,7 +153,7 @@ export const placementPaths = {
       description:
         "Each phase's and each area's starting point, and what to do next (`status`). A course attempt follows fixed parts in plan order, with up to twelve questions in each part. An exam's Focus test asks questions in a separate sitting. Before the goal's skill map exists, `status` is `preparing` and `complete` is false.",
       operationId: "getGoalPlacement",
-      requestParams: { path: goalPathParamsSchema, query: placementQuerySchema },
+      requestParams: { path: goalPathParamsSchema },
       responses: {
         ...learnerErrors,
         "200": {

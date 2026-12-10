@@ -1,5 +1,4 @@
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
-import { skillStateCountsSchema } from "@zoonk/core/learner/contract";
 import { focusTestViewSchema } from "@zoonk/core/learner/placement/focus-test-contract";
 import {
   placementAttemptViewSchema,
@@ -8,7 +7,6 @@ import {
   placementStatusSchema,
 } from "@zoonk/core/learner/placement/placement-contract";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
-import { MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { questionImageSchema, questionSelectSchema, questionVisualSchema } from "./common";
@@ -16,64 +14,6 @@ import { questionImageSchema, questionSelectSchema, questionVisualSchema } from 
 export const skillIdSchema = uuidSchema().meta({ description: "Skill ID" });
 
 export const probabilitySchema = z.number().min(0).max(1);
-
-const masteryStateSchema = z
-  .enum(MasteryState)
-  .meta({
-    description:
-      "New, Learning, Solid (stable for about a week) or Mastered (remembered on three different days)",
-    id: "MasteryState",
-  });
-
-const skillCardSchema = z
-  .object({
-    areaId: z
-      .string()
-      .nullable()
-      .meta({ description: "The goal area (chapter or phase) the skill belongs to" }),
-    areaTitle: z.string().nullable(),
-    description: z
-      .string()
-      .meta({ description: "The idea in one sentence: the front of the study card" }),
-    due: z.iso.datetime().nullable().meta({ description: "When the next review is due" }),
-    example: z
-      .string()
-      .nullable()
-      .meta({ description: "A worked example: the back of the study card" }),
-    fading: z
-      .boolean()
-      .meta({ description: "Memory has dropped below the retention reviews aim for" }),
-    name: z.string(),
-    recallDays: z
-      .number()
-      .int()
-      .min(0)
-      .meta({ description: "Different days the skill was remembered" }),
-    retrievability: probabilitySchema
-      .nullable()
-      .meta({ description: "Chance of recalling it now" }),
-    skillId: skillIdSchema,
-    state: masteryStateSchema,
-    studiedAt: z.iso.datetime().nullable(),
-  })
-  .meta({ id: "SkillCard" });
-
-export const skillListResponseSchema = z
-  .object({ counts: skillStateCountsSchema, skills: z.array(skillCardSchema) })
-  .meta({ id: "SkillList" });
-
-export const reviewScheduleResponseSchema = z
-  .object({
-    dueToday: z.array(
-      z.object({
-        due: z.iso.datetime().nullable(),
-        name: z.string(),
-        retrievability: probabilitySchema.nullable(),
-        skillId: skillIdSchema,
-      }),
-    ),
-  })
-  .meta({ id: "ReviewSchedule" });
 
 const questionBaseShape = {
   context: z.string().nullable().meta({ description: "A situation shown before the question" }),

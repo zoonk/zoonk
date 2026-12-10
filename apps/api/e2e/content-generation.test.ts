@@ -29,9 +29,6 @@ test.describe("Content generation API", () => {
     const responses = await Promise.all([
       anonymous.post(`/v1/library/lessons/${lessonId}/generations`),
       anonymous.get(`/v1/library/lessons/${lessonId}/readiness`),
-      anonymous.post("/v1/me/generation-waits", {
-        data: { contentKind: "lesson", milliseconds: 1200 },
-      }),
       anonymous.post(`/v1/goals/${randomUUID()}/generations`),
       anonymous.get(`/v1/goals/${randomUUID()}/generations`),
     ]);

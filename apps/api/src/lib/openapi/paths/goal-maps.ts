@@ -1,10 +1,7 @@
-import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
 import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
 import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
-import { studySessionErrorCodes } from "../../study-session-errors";
 import { replacementGoalResponseSchema } from "../schemas/goals";
-import { areaPracticeResponseSchema } from "../schemas/learn-views";
 import { goalChapterPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -80,33 +77,6 @@ export const goalMapPaths = {
       security: AUTHENTICATED_SECURITY,
       summary: "Continue a goal at the next level",
       tags: ["Goals"],
-    },
-  },
-  "/goals/{goalId}/refresh-practice": {
-    post: {
-      description:
-        "Starts a practice block on the goal’s skills due for review, with up to ten questions. A repeated request returns the unfinished block.",
-      operationId: "createRefreshPractice",
-      requestBody: { content: { "application/json": { schema: studySessionTimeZoneInputSchema } } },
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        "201": {
-          content: { "application/json": { schema: areaPracticeResponseSchema } },
-          description: "The practice block and its session",
-        },
-        ...readErrors,
-        "409": {
-          ...conflictResponse,
-          description: `The goal is paused or finished (${studySessionErrorCodes.goalNotActive}).`,
-        },
-        "422": {
-          ...unprocessableEntityResponse,
-          description: `Nothing is fading or due today. Error code: ${studySessionErrorCodes.nothingToPractice}.`,
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Review fading and due skills",
-      tags: ["Study sessions"],
     },
   },
   "/goals/{goalId}/syllabus": {

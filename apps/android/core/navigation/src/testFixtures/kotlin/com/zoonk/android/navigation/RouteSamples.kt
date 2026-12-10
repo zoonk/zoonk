@@ -20,7 +20,6 @@ val routeSamples: List<AppRoute> =
         AppRoute.Certificate("K7QF2M9XHD4P"),
         AppRoute.Speaking(),
         AppRoute.Speaking(task = "1"),
-        AppRoute.EarlierQuestions,
         AppRoute.Collection,
         AppRoute.Settings,
         AppRoute.Preferences,
