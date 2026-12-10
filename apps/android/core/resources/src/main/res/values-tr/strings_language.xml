@@ -34,7 +34,7 @@
   "language_skill_reading": "a59cb5601200cd629015615e6c3a9687695eda2d49b1e2e83abf8ae5c6d5fac6",
   "language_skill_speaking": "e978bf2b2c1a514f7eff2666d7203eff94334bffad012da2a7fd52eddb8bcc1a",
   "language_skill_words": "a47233431d3922e85c2cb447f6de1b44092bb67daa1a16b711b9b1a67f1178b4",
-  "language_skill_writing": "8ca4335d59595ca976520178f75c25538e21a2532f63a69225ac07bea881ce46",
+  "language_skill_writing": "ac50c7a5aedcdc1decb4cdc0a23db7794acb524bbe63ccbce109433af3ec6da8",
   "language_unit_about": "ca463739ab1a1ab8e3f967ecc30e279517df7c7d8cb4e5e310524ee1b2bdcce3",
   "language_unit_continue": "7b38f0f909ee0aacdc5a3efaf7361544014bf8bd92b88cb075b65823449cf799",
   "language_unit_grammar_tips": "0e0b3388a8a1bc5ae998514c4414e324ec0e228cc4f8626094f9d63d178dcb83",
@@ -74,7 +74,7 @@
     <string name="language_skill_listening">Dinleme</string>
     <string name="language_skill_speaking">Konuşma</string>
     <string name="language_skill_words">Kelime bilgisi</string>
-    <string name="language_skill_writing">Yazıyoruz</string>
+    <string name="language_skill_writing">Yazma</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Tahmini beceri seviyeleri</string>
     <!-- The level the learner aims for: "Goal B2". -->

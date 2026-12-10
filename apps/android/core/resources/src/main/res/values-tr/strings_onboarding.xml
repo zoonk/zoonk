@@ -97,7 +97,7 @@
   "onboarding_language_test_skip_question": "e850fb148f77a4e2918467e143797953267b2564bd6bb90f4a22dde72e213cbe",
   "onboarding_language_test_speaking": "891642754b1866e66b4a231a52ef35ed6edb69212699138ef7ede761f31230b9",
   "onboarding_language_test_use_app_in": "e70978b73eb87322bf876e7a8745c97944bd5e42df2d4e1011170a67fbea2857",
-  "onboarding_language_test_writing": "687a2e965a18d996ecc0b0a2b08bf5aa2aad559419e601a17e367ce96d8020e6",
+  "onboarding_language_test_writing": "7e6b19e3a6f87d8486b6027e88ad23662e72e186d7ee98c91a9229b04e3e2619",
   "onboarding_level_advanced": "bb1d27bb26897ac52cca079eabb635ee181b6c62abc1986ba812e845ea7e6f0f",
   "onboarding_level_advanced_description": "9681bdabc2bc67c2395fcb62407c4eccc8997348c99c58fd5e3115a72085a182",
   "onboarding_level_basic": "c7bd14c408278debc93ad832bc07c046139f12985a318da6be7e46fa6aefa036",
@@ -531,7 +531,7 @@
     <string name="onboarding_language_test_reading">Okuma</string>
     <string name="onboarding_language_test_listening">Dinleme</string>
     <string name="onboarding_language_test_speaking">Konuşma</string>
-    <string name="onboarding_language_test_writing">Yazıyoruz</string>
+    <string name="onboarding_language_test_writing">Yazma</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Planını hazırlıyoruz</string>
     <string name="onboarding_reveal_building_description">Önce ne öğreneceğini seçiyoruz. Yeni bir konu seçmek bir iki dakika sürebilir.</string>

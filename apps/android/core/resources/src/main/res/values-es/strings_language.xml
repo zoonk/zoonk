@@ -34,7 +34,7 @@
   "language_skill_reading": "6c0354ead390143a578f4a9d1198639ebc07598256ae7eadc2604fa9193eb860",
   "language_skill_speaking": "8feb6688cc9c94ceef0092a7135b5ed067d6929b33133ca894114e61b6fded02",
   "language_skill_words": "6d4640e0eec75a23082e9914ed59a05517103a1c67819bfd5966b72ea3891f66",
-  "language_skill_writing": "729889382affbc0706deef96f458a13df75f02e0d19934213990484333b099ff",
+  "language_skill_writing": "7c1f95f710f6d518090c7fafcecd9853af7f0e4cd12d1e53192565990f5930bf",
   "language_unit_about": "5926b7c928531d98b554d848eb0d61808590700b03c45bee11914a24b119d8c2",
   "language_unit_continue": "33b414d25098a64e666c0dece8d74819e557b8b1a0678b3f6e46f5ac7220ccfb",
   "language_unit_grammar_tips": "3dc1cc6b52ee8475b3028281d67556267c9e80052918607bf7c68428ab591b0c",
@@ -74,7 +74,7 @@
     <string name="language_skill_listening">Escucha</string>
     <string name="language_skill_speaking">Expresión oral</string>
     <string name="language_skill_words">Vocabulario</string>
-    <string name="language_skill_writing">Preparando</string>
+    <string name="language_skill_writing">Expresión escrita</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Niveles estimados para la práctica</string>
     <!-- The level the learner aims for: "Goal B2". -->

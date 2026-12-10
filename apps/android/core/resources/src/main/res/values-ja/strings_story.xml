@@ -12,7 +12,7 @@
   "story_kind_mock": "8909fe976eb9521df1973aa5ca8fbe2cf4b9a3d9979e7eaf05774dbf78e43147",
   "story_kind_practice": "ec6adebdc299646620ae6cb854ad0223b06a5af67e788c932ea85f973aa42895",
   "story_kind_review": "915e5a22a08582f87288e3bd4a65d492cffb8c161f6d53c46e3b87890a9945c6",
-  "story_kind_writing": "d11b5f0e4e6182d9457fc9caf10ed7272073e68880f6f3f6c34b694614cda451",
+  "story_kind_writing": "ec15451f6b1e692d3d9c6a38d7610c032e8ecb2ea5c90fee8506fac6ac83a2bc",
   "story_lessons_done": "5126d7bbab3afb2de6e55b8dc9cf5b6464f1790975ab36cb38e489a3aed27b7b",
   "story_level_brain_power": "46f25c5ab991fd1e41954bbe18bdbfece6eb1cf07997b2a557ea281b517e24ee",
   "story_mission_done": "597feb773a3d03546cd82e7f7defce4a24efcf1422f1ce507a21e6cdb1126322",
@@ -71,7 +71,7 @@
     <string name="story_kind_mistakes">間違い</string>
     <string name="story_kind_mock">模試</string>
     <string name="story_kind_challenge">チャレンジ</string>
-    <string name="story_kind_writing">作成しています</string>
+    <string name="story_kind_writing">ライティング</string>
     <string name="story_kind_call">会話</string>
     <string name="story_kind_mind_maps">マインドマップ</string>
     <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->

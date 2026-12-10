@@ -97,7 +97,7 @@
   "onboarding_language_test_skip_question": "bedc6eaa6d0ab7fc89b69bdeffe3873c3d1b99e9c2985bd49ba806b84b2dc6da",
   "onboarding_language_test_speaking": "980e97a0070948f80cbdaa97fab027ac1aaac4861e08960a14063b029ea38e0a",
   "onboarding_language_test_use_app_in": "7814c2246b30f2ba01b657dc684eea74e6eb6d1ea8cdaacfece234422d6e0b42",
-  "onboarding_language_test_writing": "deb7f6cbb7d22b2c0a8a40d8b580456f93e6f5797e2f2849b74125e5e57297bc",
+  "onboarding_language_test_writing": "b5b7fc3cadd42a8311179314092f1e591c9afa99e7fcedd56e4f1d48d29fc32f",
   "onboarding_level_advanced": "1e23f7e58505c4c398f66248f99e01e8ab4f12bb26bf2a1011628a4b6633c0de",
   "onboarding_level_advanced_description": "9114e56e0d5c9d69f491c0a0c3650a525bbdac984b5d726f8b9ef2968fb239db",
   "onboarding_level_basic": "38a31c3c6aff183258c640072fad352a5964a4b825e4eef770866c07130d2762",
@@ -530,7 +530,7 @@
     <string name="onboarding_language_test_reading">リーディング</string>
     <string name="onboarding_language_test_listening">リスニング</string>
     <string name="onboarding_language_test_speaking">スピーキング</string>
-    <string name="onboarding_language_test_writing">作成しています</string>
+    <string name="onboarding_language_test_writing">ライティング</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">学習計画を作成しています</string>
     <string name="onboarding_reveal_building_description">最初に学ぶ内容を選んでいます。新しい科目の場合、1〜2分かかることがあります。</string>

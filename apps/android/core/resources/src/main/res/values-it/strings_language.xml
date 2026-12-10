@@ -34,7 +34,7 @@
   "language_skill_reading": "472f7e6263001ce0e4f806df3d91cc9a4943ae003cf9af91c4b9cf61205dc327",
   "language_skill_speaking": "0a80dc06b77a9be854e7bce0e1f3d13ae692e54c7b4fcf446153c433d462c2db",
   "language_skill_words": "a9382f8f172672ea08f4f69970c7d5ed2b7de928dbcb8ab9e213367ddae1bef9",
-  "language_skill_writing": "498d759928ce7f60ed1932fe1b08b68d65e3c9d715d40e9d2ff678c622eacef1",
+  "language_skill_writing": "24e9096a44e57bb07166d4be69ae50c99628c985d964d8875af55520aca30319",
   "language_unit_about": "6d26f5301ce2c86ffb86820315fae713a29c084110b66ab7d9ed95265ac997e2",
   "language_unit_continue": "3eb55a530d73733bf7eba1a36e36490dc1fedb6d32254553f5f30de4166046b8",
   "language_unit_grammar_tips": "717a1af8ba1961a01eb098d46adc2483dbaec62b64a342731c29928a532ea8b6",
@@ -74,7 +74,7 @@
     <string name="language_skill_listening">Ascolto</string>
     <string name="language_skill_speaking">Parlato</string>
     <string name="language_skill_words">Lessico</string>
-    <string name="language_skill_writing">Stiamo preparando</string>
+    <string name="language_skill_writing">Scrittura</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Livelli stimati per le esercitazioni</string>
     <!-- The level the learner aims for: "Goal B2". -->

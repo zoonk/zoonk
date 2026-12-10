@@ -12,7 +12,7 @@
   "story_kind_mock": "359d9ffc766117c0e58e3dc52e18e3ecd1c908242261cc82421cffc92c6ad224",
   "story_kind_practice": "efe8c49a157f58a67453cdd614ce594f647e582d03b9f17ee105dc2e2b82eb7e",
   "story_kind_review": "0210e9658b8b858812793ecaaa1efa99be2b7cf10c76994cfe64d770a56ee661",
-  "story_kind_writing": "4636e7f34beb025c19d204a8383dadf6972655c8ec742625b41232b1e6447838",
+  "story_kind_writing": "0fb7309e1ec949622a55dcc0dceaeae00ad86e41673c93ed785b9fbc998c34b0",
   "story_lessons_done": "b4e19a5f0d67c252235ba7db082e4dd674e7f20e855333b83bf8bbade9422ac8",
   "story_level_brain_power": "1e9f23b2a3fe7b37d77e5f37f46de33921dd9100e9c7c6c97ee17ec353c73836",
   "story_mission_done": "9d228d7cfe56ba825e3d8b500ebbe1c5f271c09ad88954dc6286099ff230e35d",
@@ -77,7 +77,7 @@
     <string name="story_kind_mistakes">Erros</string>
     <string name="story_kind_mock">Simulado</string>
     <string name="story_kind_challenge">Desafio</string>
-    <string name="story_kind_writing">Escrevendo</string>
+    <string name="story_kind_writing">Escrita</string>
     <string name="story_kind_call">Conversa</string>
     <string name="story_kind_mind_maps">Mapas mentais</string>
     <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->

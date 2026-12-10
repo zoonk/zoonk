@@ -97,7 +97,7 @@
   "onboarding_language_test_skip_question": "fea3eeba110bb347eb9fea75a313ab085af1c1d6ccf088dfb0615fceff451083",
   "onboarding_language_test_speaking": "5bea8f9773d471b13425e1e5a950cfb0842f7cbc92ad0a640eee2b26ce692948",
   "onboarding_language_test_use_app_in": "abb80ce31fbf34eff1af4378de9c5a4685f6e4e4ad75b79aae8046e200ced797",
-  "onboarding_language_test_writing": "4e3165b6b1161809484aa387237a0ef96f239825deb23158af7d38ea7d560db2",
+  "onboarding_language_test_writing": "e74362bf304c8b5d26befcc1dfad6092c1c68323011d8df17f7e089269b2caf9",
   "onboarding_level_advanced": "2799bed281f73dc62d47a7a77134b621e092008afb0b0b9ffb1a2620722366dd",
   "onboarding_level_advanced_description": "728230b5c0c27fefb735d36c76f2fe24ccdab49382d24c7e5b86c95f5553ffb4",
   "onboarding_level_basic": "9bed99de4abd13503275511f2dd1123e95744b49784013372dc5792a2300d210",
@@ -531,7 +531,7 @@
     <string name="onboarding_language_test_reading">Lesen</string>
     <string name="onboarding_language_test_listening">Hören</string>
     <string name="onboarding_language_test_speaking">Sprechen</string>
-    <string name="onboarding_language_test_writing">Wir schreiben</string>
+    <string name="onboarding_language_test_writing">Schreiben</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Wir erstellen deinen Plan</string>
     <string name="onboarding_reveal_building_description">Wir wählen aus, was du zuerst lernst. Ein neues Fach kann ein bis zwei Minuten dauern.</string>

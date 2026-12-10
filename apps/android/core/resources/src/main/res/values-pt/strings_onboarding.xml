@@ -97,7 +97,7 @@
   "onboarding_language_test_skip_question": "87cd88044879a5a85621e5d0a3c3921209009cb049d274d1823a6b54797f8555",
   "onboarding_language_test_speaking": "b8829fc734762b643b874c78c1cb0d40077fa949e6cbc1fc09c7554328900df4",
   "onboarding_language_test_use_app_in": "4c78e48f9b8419298b26207e6a9680b16cbbfb5077e28e66e569826f3dfa9514",
-  "onboarding_language_test_writing": "3c8f20445304a4910fa5ce8c59406132a43893c3f4e72b48e9cdbd2781c443c2",
+  "onboarding_language_test_writing": "3fdc0c89b84e32189b94de1a239eada37c5d9fd36d6c33d3e896c4a45b5434eb",
   "onboarding_level_advanced": "1229413e6e4992064fe21876e30bbe7a17308e16ba92a1130cc95ec92be2d3dd",
   "onboarding_level_advanced_description": "e200c3686ccc6853d2b268885c7fa80a07f0e65278e2dc7c7deba2118783b9aa",
   "onboarding_level_basic": "93d456e6f17549a37663b6c3c9f914698cb0f9f003ac0451b354fca1bfbae454",
@@ -532,7 +532,7 @@
     <string name="onboarding_language_test_reading">Leitura</string>
     <string name="onboarding_language_test_listening">Escuta</string>
     <string name="onboarding_language_test_speaking">Conversação</string>
-    <string name="onboarding_language_test_writing">Escrevendo</string>
+    <string name="onboarding_language_test_writing">Escrita</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Montando seu plano</string>
     <string name="onboarding_reveal_building_description">Estamos escolhendo o que você vai aprender primeiro. Uma matéria nova pode levar um ou dois minutos.</string>

@@ -12,7 +12,7 @@
   "story_kind_mock": "f141e21b4273c4e3635482f4651ff80875caeaa21169407c8d7ff66783777945",
   "story_kind_practice": "21240ca2c204cb51d9e15fc3ec2e77343de06bd48e929cc74686d127a01c1d46",
   "story_kind_review": "96df1d4f8b1e62bbbd56010d88cca613f46dbc236d54fd8d78fbc3bad120358e",
-  "story_kind_writing": "105048e18cbe06cbc98eeb6b6aa27a626dec0d5fd1dcb889764b80458953366f",
+  "story_kind_writing": "97b823ebcd1e1fb74aff593b3e1fb17170bb40baee7f819282f910c1c0da5c47",
   "story_lessons_done": "6a6ef5474089b790d6a5e5b1384ea97f18ac7ff260fc7cee315fb9bd830ce5b4",
   "story_level_brain_power": "b37b920475088150632513bf825fa2defa41a752f8494d1b25c36707aa848e42",
   "story_mission_done": "176d1d30491ef048fd2e3c7fe36f7dfe2def6546b3b28210c4e48f158817dceb",
@@ -71,7 +71,7 @@
     <string name="story_kind_mistakes">오답</string>
     <string name="story_kind_mock">모의고사</string>
     <string name="story_kind_challenge">챌린지</string>
-    <string name="story_kind_writing">쓰고 있어요</string>
+    <string name="story_kind_writing">쓰기</string>
     <string name="story_kind_call">대화</string>
     <string name="story_kind_mind_maps">마인드맵</string>
     <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->

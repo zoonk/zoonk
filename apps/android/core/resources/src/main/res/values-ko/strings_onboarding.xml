@@ -97,7 +97,7 @@
   "onboarding_language_test_skip_question": "caf9a3854a40eda2bb243df73064a4f7cb4fc9c883ded8bc22135ffecee19ee2",
   "onboarding_language_test_speaking": "92c8e90a4f78908d32c23dd286292b2f0269ba18df3d250d9cc413ec80366a1f",
   "onboarding_language_test_use_app_in": "4a015a54446312a995b62445b7ac4d001e2d9845036cdcd8a8b32da748118885",
-  "onboarding_language_test_writing": "8353db3270d7bc333b163692705f7b9177c5ca2a28d00904a74fbfbac8c60096",
+  "onboarding_language_test_writing": "f185ba432a9f6408a54d323650f82fd4d639295900b20b4ee94d0b7a513a72ab",
   "onboarding_level_advanced": "e4d3da25d0b790a34cac5f36f26b06ba81171cf2e3ce942b6cb0fe7fda9b3322",
   "onboarding_level_advanced_description": "d930d3f19ca567a6c9b385721c827bdd07c19ba3d21ec0a4ee773a522d19ec2c",
   "onboarding_level_basic": "a02d1533ae48c02d6eb1f0ff8c718191fe3c33d91206c7e65fa773c4001d7650",
@@ -530,7 +530,7 @@
     <string name="onboarding_language_test_reading">읽기</string>
     <string name="onboarding_language_test_listening">듣기</string>
     <string name="onboarding_language_test_speaking">말하기</string>
-    <string name="onboarding_language_test_writing">쓰고 있어요</string>
+    <string name="onboarding_language_test_writing">쓰기</string>
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">계획을 만들고 있어요</string>
     <string name="onboarding_reveal_building_description">처음 배울 내용을 고르고 있어요. 새 과목을 고르는 데 1~2분 걸릴 수 있어요.</string>

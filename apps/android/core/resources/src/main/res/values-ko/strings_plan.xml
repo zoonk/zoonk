@@ -5,7 +5,7 @@
   "plan_activity_listening": "d1da16cb1b3d9d61327170c7feec644cdf408b681dea965082506c4f68e881d3",
   "plan_activity_speaking": "1ca02409e9369dee0df72d084655023888791eec469b40f97b1db4c100ce5d09",
   "plan_activity_vocabulary": "0f38df13d340245d91076818644fcb88a9bd855db016acf91cebdf09a0c21423",
-  "plan_activity_writing": "5b30d44517070f0e8c145aaae88a8a225c7c50f30f8ef0a70f3999470ba8dce1",
+  "plan_activity_writing": "f8880c48c8fd7d82e0d1e798904f738ff43e39e9338e55e1a297dc920c231572",
   "plan_add_exam_date": "0dbc2877b7b149c13d0dc6b2f9441d46455413d6eecf7270199e318c00dcce36",
   "plan_adjust_plan": "b345524c6fca7ee6a9858cd201d8c8aeefaa8e82756fd7262b7c3e0b60c60207",
   "plan_all_prerequisites": "0afefd6c297f9a1ef12c5bfcff06e023f12e89dd8de656d43eeae09eb590da77",
@@ -453,7 +453,7 @@
     <string name="plan_choice_change">바꾸기</string>
     <string name="plan_activity_vocabulary">새 어휘</string>
     <string name="plan_activity_listening">듣기</string>
-    <string name="plan_activity_writing">쓰고 있어요</string>
+    <string name="plan_activity_writing">쓰기</string>
     <string name="plan_activity_speaking">말하기</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">이 목표는 일시 중지됐어요</string>

@@ -34,7 +34,7 @@
   "language_skill_reading": "f2c31f000909f7b9e7af0b9c698cc3321dab5c067e99dc52e683901b8ddbc8d0",
   "language_skill_speaking": "a94d8d2d399f7eafef3247e0d78407bfa8e2daf3866b12c94555b5d8217aead9",
   "language_skill_words": "3c255aff7a74c973e9b6f31dd47ed99836656531dc1ef99091375361b83463e7",
-  "language_skill_writing": "ca8850111f3291fbf18af225f46bd5f8d2b49ea49afcb746f111890b966b4fa5",
+  "language_skill_writing": "0c211ff3a1c65eaef79721fbc548294edca918698c607c0df36a5e5f3936a04a",
   "language_unit_about": "17e20e9672ddb81670fa8928a32341702b3f16fb7639bcae45441b7cbd4ac816",
   "language_unit_continue": "bcb5d8e1fab57510bef013b78c766dc70a6ad5d864fce9d09525e3dff37575b8",
   "language_unit_grammar_tips": "6d7be2db23e0dba54c01be83a2a7d224b9950555a3ee7374ca96f53815aa99ee",
@@ -74,7 +74,7 @@
     <string name="language_skill_listening">Escuta</string>
     <string name="language_skill_speaking">Conversação</string>
     <string name="language_skill_words">Palavras</string>
-    <string name="language_skill_writing">Escrevendo</string>
+    <string name="language_skill_writing">Escrita</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Níveis estimados para a prática</string>
     <!-- The level the learner aims for: "Goal B2". -->

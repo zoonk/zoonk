@@ -5,7 +5,7 @@
   "plan_activity_listening": "11368d1a4dc8dcf2507852d03765336e77907ee50f7d0520ce2afe3d99b7ad07",
   "plan_activity_speaking": "70af57ea3e121154422ef5a9ee9bce6f1b0a56e25fc5704f56565a2b77d051fc",
   "plan_activity_vocabulary": "06f711697158cddcda0b456afafd290582d2c74f4f25746383c5d274f5d31192",
-  "plan_activity_writing": "42eaf5f34076775e4cc3f5d06e273ce1a76f8199045dd79e0d2a1d549e887325",
+  "plan_activity_writing": "0361eefa20406ac22643f25a207df23edc654a9280d229d3b3b16ea7224cb33e",
   "plan_add_exam_date": "fdea69b730f33bcc7c3bc5c89a9537e20e03d1b778d955b9a5a85cb5c1cf418c",
   "plan_adjust_plan": "86903511fc35d26436c2d9bdc85569bb36200f0c108c671aad95990d9464150f",
   "plan_all_prerequisites": "3a2244e01acecefd5317173f550461963e8b810f2c67ca4241b390e5376a5918",
@@ -453,7 +453,7 @@
     <string name="plan_choice_change">変更</string>
     <string name="plan_activity_vocabulary">新しい単語</string>
     <string name="plan_activity_listening">リスニング</string>
-    <string name="plan_activity_writing">作成しています</string>
+    <string name="plan_activity_writing">ライティング</string>
     <string name="plan_activity_speaking">スピーキング</string>
     <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
     <string name="plan_this_goal_paused">この目標は一時停止中です</string>

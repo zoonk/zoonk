@@ -34,7 +34,7 @@
   "language_skill_reading": "cf9e79cca950b6730ca2e116aef255e5975795743fc1478ee6a0456db044a148",
   "language_skill_speaking": "3b64736f06c3e565e85097a2662fd6d916208c810326532a97415d42b35eef8e",
   "language_skill_words": "67c828a6169e53ca5aefc45bab8640784f3c16dae9bbcb1b12daead7d9ed9e5d",
-  "language_skill_writing": "696a772e63b7efe55634a747e7637a34848110c38b20324849372a612d87bcec",
+  "language_skill_writing": "a69ec6108866703316e7eb2b197a5a1b0da25ee1dee7c47fb382ef4bd67a7a21",
   "language_unit_about": "206d860f7266ac8b89527bea711f2f9a972072f4f8b7c9e27c6ca830f6e418bd",
   "language_unit_continue": "52e48c19941addb535cb06c888d4069e41fa2cedb1c795eb98c39d8ff8344496",
   "language_unit_grammar_tips": "9a3999302c86b05ebe5017195d2b00eb593c9a07c391281d5ae993e4514a8009",
@@ -74,7 +74,7 @@
     <string name="language_skill_listening">듣기</string>
     <string name="language_skill_speaking">말하기</string>
     <string name="language_skill_words">어휘</string>
-    <string name="language_skill_writing">쓰고 있어요</string>
+    <string name="language_skill_writing">쓰기</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">연습 수준 추정치</string>
     <!-- The level the learner aims for: "Goal B2". -->
