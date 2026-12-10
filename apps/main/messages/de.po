@@ -289,6 +289,7 @@ msgstr "Sprechen"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 #: src/app/[lang]/mind-maps/study/page.tsx
 msgctxt "Z9Sg5E"
@@ -863,6 +864,22 @@ msgstr "Eine Einheit deines Sprachplans mit ihren Lektionen und deinem Fortschri
 msgctxt "KixPd0"
 msgid "Your exam's areas, how ready you are for each, and its mock exams."
 msgstr "Hier siehst du die Bereiche deiner Prüfung, wie gut du auf jeden Bereich vorbereitet bist und welche Probeprüfungen es gibt."
+
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+msgctxt "mindMapMaker.k6e1HA"
+msgid "understand {title}"
+msgstr "{title} verstehen"
+
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "Mindmap"
+
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
+msgctxt "kyte9_"
+msgid "We couldn't find this map"
+msgstr "Wir konnten diese Mindmap nicht finden"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 msgctxt "JKdNG-"
@@ -2391,6 +2408,22 @@ msgctxt "SSl2nr"
 msgid "Prepare"
 msgstr "Vorbereiten"
 
+#: src/app/[lang]/m/[code]/page.tsx
+msgctxt "mindMapMaker.XZfQsi"
+msgid "A mind map shared with you"
+msgstr "Eine Mindmap, die mit dir geteilt wurde"
+
+#: src/app/[lang]/m/[code]/page.tsx
+msgctxt "mindMapMaker.CO3D3S"
+msgid "This map isn't shared anymore"
+msgstr "Diese Mindmap wird nicht mehr geteilt"
+
+#. A public mind map page's title in search results and the browser tab. {title} is the map's title.
+#: src/app/[lang]/map/[slug]/page.tsx
+msgctxt "mindMapMaker.ZNXpkZ"
+msgid "{title}: a mind map"
+msgstr "{title}: eine Mindmap"
+
 #: src/app/[lang]/mistakes/practice/page.tsx
 msgctxt "HGnX5e"
 msgid "Practice mistakes"
@@ -3293,11 +3326,11 @@ msgctxt "marketing.ivFExN"
 msgid "Learn any subject, a few minutes at a time."
 msgstr "Jedes Fach lernen, ein paar Minuten auf einmal."
 
-#. The Mind maps page's headline: a mind map shows a chapter of a course on one page.
+#. The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.4u0S93"
-msgid "See a whole chapter on one page."
-msgstr "Ein ganzes Kapitel auf einer Seite."
+msgctxt "marketing.BAI84G"
+msgid "Make a mind map of any topic."
+msgstr "Erstelle eine Mindmap zu jedem Thema."
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.KkekIS"
@@ -3320,10 +3353,11 @@ msgctxt "marketing.L9spXo"
 msgid "School and college, with a plan from your own class material."
 msgstr "Schule und Studium mit einem Plan aus deinen eigenen Unterrichtsmaterialien."
 
+#. The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.HWJ2lL"
-msgid "Short lessons, a few minutes each."
-msgstr "Kurze Lektionen, jeweils nur ein paar Minuten."
+msgctxt "marketing.eUgAT9"
+msgid "Any question, explained in a short lesson."
+msgstr "Jede Frage, in einer kurzen Lektion erklärt."
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.NXoix6"
@@ -3528,6 +3562,30 @@ msgstr "Plan"
 msgctxt "marketing.featureGroupPractice"
 msgid "Practice"
 msgstr "Übung"
+
+#. A free tool's name in the menu: it makes a mind map from a topic or the visitor's notes.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.UI6Meu"
+msgid "Mind map maker"
+msgstr "Mindmap erstellen"
+
+#. A free tool's name in the menu: the visitor asks a question or sends a photo of a page and gets it explained.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.iPfRms"
+msgid "Ask a question"
+msgstr "Stell eine Frage"
+
+#. A free tool's name in the menu: it makes a study plan from the visitor's goal.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.G92IyR"
+msgid "Study plan maker"
+msgstr "Lernplan erstellen"
+
+#. A group in the Features menu and the footer: tools a visitor can use right away, free, without an account.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.-FjR0V"
+msgid "Free tools"
+msgstr "Kostenlose Tools"
 
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.npIkqE"
@@ -4107,24 +4165,34 @@ msgid "Physics"
 msgstr "Physik"
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.rI89oF"
-msgid "Each Zoonk lesson and chapter on a subject comes with a mind map: the big idea in the middle and its parts around it, on one page. Start free."
-msgstr "Zu jeder Zoonk-Lektion und jedem Kapitel in einem Fach gehört eine Mindmap: Die Grundidee steht in der Mitte, die einzelnen Teile darum herum, alles auf einer Seite. Kostenlos starten."
+msgctxt "marketing.CoAiCR"
+msgid "A free mind map maker: type a topic or add your notes, a PDF or a photo of a page, and get a drawn mind map to download or share. No account needed."
+msgstr "Kostenlos Mindmaps erstellen: Gib ein Thema ein oder füge deine Notizen, ein PDF oder ein Foto einer Seite hinzu. Du erhältst eine gezeichnete Mindmap zum Herunterladen oder Teilen. Kein Konto nötig."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.NtjwV-"
-msgid "Each lesson ends with its map. Chapter maps are on your Mind maps page: open one you have, or ask for one, even before you finish the chapter."
-msgstr "Jede Lektion endet mit ihrer Mindmap. Kapitel-Mindmaps findest du auf deiner Mindmaps-Seite: Öffne eine, die du schon hast, oder bitte um eine, auch bevor du das Kapitel abgeschlossen hast."
+msgctxt "marketing.fbyjXy"
+msgid "Yes. Add a PDF, a photo of a page or your own text, and the map is made from what it says."
+msgstr "Ja. Füge ein PDF, ein Foto einer Seite oder deinen eigenen Text hinzu. Die Mindmap wird anhand des Inhalts erstellt."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.C0Fat3"
-msgid "Where do I find a mind map?"
-msgstr "Wo finde ich eine Mindmap?"
+msgctxt "marketing.fY55mN"
+msgid "Can I make a map from my notes?"
+msgstr "Kann ich aus meinen Notizen eine Mindmap erstellen?"
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.kKvvZv"
-msgid "Mind maps of your lessons and chapters | Zoonk"
-msgstr "Mindmaps zu deinen Lektionen und Kapiteln | Zoonk"
+msgctxt "marketing.9-YfWX"
+msgid "Yes. A map made from your file is yours alone, and no one else sees it unless you share its link. You can stop sharing at any time."
+msgstr "Ja. Eine Mindmap aus deiner Datei gehört nur dir. Niemand sonst kann sie sehen, außer du teilst den Link. Du kannst das Teilen jederzeit beenden."
+
+#: src/components/marketing/pages/mind-maps.tsx
+msgctxt "marketing.zsamwg"
+msgid "Are my files private?"
+msgstr "Sind meine Dateien privat?"
+
+#: src/components/marketing/pages/mind-maps.tsx
+msgctxt "marketing.QINHnR"
+msgid "Free mind map maker, from any topic or your notes | Zoonk"
+msgstr "Kostenlose Mindmaps zu jedem Thema oder aus deinen Notizen | Zoonk"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.3x1gDp"
@@ -4398,19 +4466,19 @@ msgid "Do one, or a few."
 msgstr "Eine oder gleich ein paar."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.5el8iw"
-msgid "Zoonk lessons take a few minutes and give you something to do on every screen, with each answer checked as you go. Do one, or keep going. Start free."
-msgstr "Zoonk-Lektionen dauern nur ein paar Minuten. Auf jeder Seite gibt es etwas zu tun, und deine Antworten werden direkt geprüft. Mach eine Lektion oder gleich mehrere. Kostenlos starten."
+msgctxt "marketing.8RO9g_"
+msgid "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. Free, no account needed."
+msgstr "Stell eine beliebige Frage oder schick ein Foto einer Seite. Du erhältst eine kurze Lektion mit einer Aufgabe auf jeder Seite. Kostenlos und ohne Konto."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.Er-57s"
-msgid "A few minutes. Your plan shows the minutes for each one."
-msgstr "Ein paar Minuten. In deinem Plan siehst du, wie viele Minuten jede Lektion dauert."
+msgctxt "marketing.wJbacb"
+msgid "Yes. Take a photo of the page and ask about it, or just send it, and the lesson explains what's on it. It's yours alone."
+msgstr "Ja. Fotografiere die Seite und frag danach oder schick einfach nur das Foto. Die Lektion erklärt den Inhalt. Sie gehört nur dir."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.ONIzu8"
-msgid "How long is a lesson?"
-msgstr "Wie lange dauert meine Lektion?"
+msgctxt "marketing.O2LJCc"
+msgid "Can I ask about a page from my book?"
+msgstr "Kann ich zu einer Seite aus meinem Buch Fragen stellen?"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.60TgU1"
@@ -4423,9 +4491,9 @@ msgid "What do I do in a lesson?"
 msgstr "Was mache ich in einer Lektion?"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.v4e0Vs"
-msgid "Short lessons: learn a few minutes at a time | Zoonk"
-msgstr "Kurze Lektionen: Lernen in wenigen Minuten | Zoonk"
+msgctxt "marketing.if7YYG"
+msgid "Ask a question, get a short lesson that explains it | Zoonk"
+msgstr "Stell eine Frage und erhalte eine kurze Lektion, die sie erklärt | Zoonk"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.6DiRp_"
@@ -6007,6 +6075,152 @@ msgstr "Preise ansehen"
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
 msgstr "{done, plural, =0 {# von {total, number} erledigt} other {# von {total, number} erledigt}}"
+
+#. The Ask a question box's button when the learner attached a photo of a page and typed nothing: explain what's on it.
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.2hwv92"
+msgid "Explain this page"
+msgstr "Diese Seite erklären"
+
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.YZKCit"
+msgid "Add a photo or a file"
+msgstr "Foto oder Datei hinzufügen"
+
+#. The example in the Ask a question box, after “Explain”: something a student asks.
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.1kjTdL"
+msgid "how inflation works"
+msgstr "wie Inflation funktioniert"
+
+#. The Ask a question box starts with this word; the visitor types what to explain after it, as in “Explain how inflation works”.
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.HGdgPP"
+msgid "Explain"
+msgstr "Erklärung"
+
+#. The Ask a question box's button.
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.n-6wcY"
+msgid "Explain it"
+msgstr "Erklären"
+
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.d82w2J"
+msgid "Create a free account"
+msgstr "Kostenloses Konto erstellen"
+
+#. After the link “Create a free account”, when a visitor without one asks for more explanations.
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.z5xyH-"
+msgid "to ask more."
+msgstr "um weitere Erklärungen zu erhalten."
+
+#: src/components/tools/ask-box.tsx
+msgctxt "askBox.FSdXLW"
+msgid "We couldn't send your question. Try again."
+msgstr "Wir konnten deine Frage nicht senden. Versuch es noch einmal."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.d82w2J"
+msgid "Create a free account"
+msgstr "Kostenloses Konto erstellen"
+
+#. After the link “Create a free account”, when a visitor without one asks for another new mind map.
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.rbxCHs"
+msgid "to make more maps."
+msgstr "um weitere Mindmaps zu erstellen."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.98RBKn"
+msgid "No more new mind maps for now."
+msgstr "Im Moment können keine weiteren Mindmaps erstellt werden."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.gczcC5"
+msgid "Subscribe"
+msgstr "Abonnieren"
+
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.XfWOBj"
+msgid "We couldn't start your map. Try again."
+msgstr "Wir konnten deine Mindmap nicht erstellen. Versuch es noch einmal."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.OV01iJ"
+msgid "Add a file or a photo"
+msgstr "Datei oder Foto hinzufügen"
+
+#. The example in the mind map maker's box, after “A mind map of”: a school topic.
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.6CRz45"
+msgid "photosynthesis"
+msgstr "Photosynthese"
+
+#. The mind map maker's box starts with these words; the visitor types a topic after them, as in “A mind map of photosynthesis”.
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.wCRb2p"
+msgid "A mind map of"
+msgstr "Eine Mindmap zu"
+
+#. The mind map maker's button, which makes the map from the box.
+#: src/components/tools/map-maker.tsx
+msgctxt "mindMapMaker.tUT7pH"
+msgid "Make my map"
+msgstr "Meine Mindmap erstellen"
+
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.Tmh7Dm"
+msgid "We couldn't save this map. Try again."
+msgstr "Diese Mindmap konnte nicht gespeichert werden. Versuch es noch einmal."
+
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.CGP3p6"
+msgid "Saved to your mind maps."
+msgstr "In deinen Mindmaps gespeichert."
+
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.zU_q1N"
+msgid "Link copied"
+msgstr "Link kopiert"
+
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.oRw_v7"
+msgid "We couldn't copy the link."
+msgstr "Der Link konnte nicht kopiert werden."
+
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.OKhRC6"
+msgid "Share"
+msgstr "Teilen"
+
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.1KxA3D"
+msgid "Open {title}"
+msgstr "{title} öffnen"
+
+#. A button that downloads a mind map's picture as a PNG file.
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.3HzddH"
+msgid "Download as PNG"
+msgstr "Als PNG herunterladen"
+
+#. A section under a mind map anyone can open: the box to make a map of one's own.
+#: src/components/tools/public-map-view.tsx
+msgctxt "mindMapMaker.Sfbwgj"
+msgid "Make your own"
+msgstr "Eigene Mindmap erstellen"
+
+#: src/components/tools/tool-heroes.tsx
+msgctxt "marketing.X1wOZD"
+msgid "Free, no account needed."
+msgstr "Kostenlos, kein Konto nötig."
+
+#: src/components/tools/tool-heroes.tsx
+msgctxt "marketing.kVtucC"
+msgid "Example maps"
+msgstr "Beispiel-Mindmaps"
 
 #: src/i18n/characters-left-text.tsx
 msgctxt "shell.GgsIdU"

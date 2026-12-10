@@ -89,6 +89,7 @@ function GoalExampleRow({
  */
 export function GoalForm({
   action,
+  defaultValue,
   example,
   examples,
   id,
@@ -96,6 +97,8 @@ export function GoalForm({
   noteClassName,
 }: {
   action: string;
+  /** Words already in the box after "I want to", for the visitor to send or change. */
+  defaultValue?: string;
   example: ReactNode;
   examples?: GoalFormExample[];
   id: string;
@@ -108,7 +111,7 @@ export function GoalForm({
   const exampleId = useId();
   const lineId = useId();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
-  const [hasGoal, setHasGoal] = useState(false);
+  const [hasGoal, setHasGoal] = useState(Boolean(defaultValue?.trim()));
   const mounted = useIsMounted();
   const send = useSendGoal();
   const [sending, startSending] = useTransition();
@@ -159,6 +162,7 @@ export function GoalForm({
             <GoalFieldText
               aria-describedby={note ? `${exampleId} ${lineId}` : exampleId}
               className="col-start-1 row-start-1 contain-inline-size"
+              defaultValue={defaultValue}
               id={fieldId}
               maxLength={MAX_GOAL_PROMPT_LENGTH}
               name={GOAL_PARAM}

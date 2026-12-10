@@ -2,12 +2,15 @@ import {
   getFeatureGroupNames,
   getFeatureNames,
   getSolutionNames,
+  getToolGroupName,
+  getToolNames,
 } from "@/components/marketing/marketing-names";
 import { Link } from "@/i18n/navigation";
 import {
   FEATURE_GROUPS,
   type FeatureSlug,
   SOLUTION_SLUGS,
+  TOOL_SLUGS,
   getFeatureHref,
   getSolutionHref,
 } from "@/lib/public/marketing-pages";
@@ -71,19 +74,19 @@ export async function FooterLine({
   );
 }
 
-function FeatureLinks({
+function FeatureLinks<Slug extends FeatureSlug>({
   names,
   slugs,
 }: {
-  names: Record<FeatureSlug, { name: string }>;
-  slugs: readonly FeatureSlug[];
+  names: Record<Slug, string | { name: string }>;
+  slugs: readonly Slug[];
 }) {
   return (
     <ul>
       {slugs.map((slug) => (
         <li key={slug}>
           <Link className={LIST_LINK_CLASS} href={getFeatureHref(slug)}>
-            {names[slug].name}
+            {typeof names[slug] === "string" ? names[slug] : names[slug].name}
           </Link>
         </li>
       ))}
@@ -92,11 +95,13 @@ function FeatureLinks({
 }
 
 async function FooterLists() {
-  const [t, solutions, features, groups] = await Promise.all([
+  const [t, solutions, features, groups, toolGroup, tools] = await Promise.all([
     getExtracted(),
     getSolutionNames(),
     getFeatureNames(),
     getFeatureGroupNames(),
+    getToolGroupName(),
+    getToolNames(),
   ]);
 
   return (
@@ -117,7 +122,11 @@ async function FooterLists() {
       </nav>
 
       <nav aria-label={t("Features")}>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
+          <div>
+            <p className={GROUP_TITLE_CLASS}>{toolGroup}</p>
+            <FeatureLinks names={tools} slugs={TOOL_SLUGS} />
+          </div>
           {FEATURE_GROUPS.map((group) => (
             <div key={group.id}>
               <p className={GROUP_TITLE_CLASS}>{groups[group.id]}</p>

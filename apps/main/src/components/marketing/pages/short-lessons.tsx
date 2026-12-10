@@ -1,3 +1,4 @@
+import { AskHero } from "@/components/tools/tool-heroes";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
@@ -30,14 +31,16 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Zoonk lessons take a few minutes and give you something to do on every screen, with each answer checked as you go. Do one, or keep going. Start free.",
+      "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. Free, no account needed.",
     ),
     example: goals["exam-prep"],
     questions: [
       {
-        answer: t("A few minutes. Your plan shows the minutes for each one."),
-        id: "length",
-        question: t("How long is a lesson?"),
+        answer: t(
+          "Yes. Take a photo of the page and ask about it, or just send it, and the lesson explains what's on it. It's yours alone.",
+        ),
+        id: "photo",
+        question: t("Can I ask about a page from my book?"),
       },
       {
         answer: t(
@@ -49,6 +52,7 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
       freeQuestion,
     ],
     related: ["study-plan", "mind-maps", "mistake-review"],
-    title: t("Short lessons: learn a few minutes at a time | Zoonk"),
+    title: t("Ask a question, get a short lesson that explains it | Zoonk"),
+    tool: <AskHero />,
   };
 }

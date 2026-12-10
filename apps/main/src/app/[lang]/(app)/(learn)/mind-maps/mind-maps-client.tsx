@@ -1,21 +1,42 @@
 "use client";
 
+import { MapMaker } from "@/components/tools/map-maker";
 import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
-import { readMindMapTab } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
+import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
 import { type MindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
-import { MindMapsScreen } from "@zoonk/learn/mind-maps/mind-maps-screen";
+import { MindMapsScreen, readMindMapsPageTab } from "@zoonk/learn/mind-maps/mind-maps-screen";
+import { OwnMindMapsScreen } from "@zoonk/learn/mind-maps/own-mind-maps-list";
 import { useSearchParams } from "next/navigation";
 
 const HREFS = { back: "/plan", page: "/mind-maps", study: "/mind-maps/study" };
 
+function ownMapHref(id: string) {
+  return `/mind-maps/${id}`;
+}
+
+/** The page of a learner with no goal of chapters: the maps they made, or the maker for a first. */
+export function OwnMindMapsClient({ listed, maps }: { listed: boolean; maps: OwnMindMapView[] }) {
+  return (
+    <OwnMindMapsScreen
+      back={HREFS.back}
+      href={ownMapHref}
+      listed={listed}
+      maker={<MapMaker />}
+      maps={maps}
+    />
+  );
+}
+
 export function MindMapsClient({
   listed,
   mindMaps,
+  own,
   tier,
 }: {
   listed: boolean;
   mindMaps: MindMapsPage;
+  own: OwnMindMapView[];
   tier: EntitlementTier;
 }) {
   const actions = useMindMapActions(mindMaps.goal.id);
@@ -28,8 +49,9 @@ export function MindMapsClient({
       listed={listed}
       mindMaps={mindMaps}
       subject={query.get("subject")}
-      tab={readMindMapTab(query.get("tab"))}
+      tab={readMindMapsPageTab(query.get("tab"))}
       tier={tier}
+      yours={{ href: ownMapHref, maker: <MapMaker />, maps: own }}
     />
   );
 }

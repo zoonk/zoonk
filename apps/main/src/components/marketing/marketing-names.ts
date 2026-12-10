@@ -4,6 +4,7 @@ import {
   type FeatureSlug,
   type MarketingSlug,
   type SolutionSlug,
+  type ToolSlug,
   isSolutionSlug,
 } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
@@ -85,8 +86,8 @@ export async function getMarketingHeroes(
     "mind-maps": {
       promise: t({
         description:
-          "The Mind maps page's headline: a mind map shows a chapter of a course on one page.",
-        message: "See a whole chapter on one page.",
+          "The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.",
+        message: "Make a mind map of any topic.",
       }),
     },
     "mistake-review": { promise: t("Review each mistake until it's fixed.") },
@@ -101,7 +102,13 @@ export async function getMarketingHeroes(
     "school-and-college": {
       promise: t("School and college, with a plan from your own class material."),
     },
-    "short-lessons": { promise: t("Short lessons, a few minutes each.") },
+    "short-lessons": {
+      promise: t({
+        description:
+          "The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.",
+        message: "Any question, explained in a short lesson.",
+      }),
+    },
     "skip-what-you-know": { promise: t("Skip what you know with a short test.") },
     "spaced-review": { promise: t("Spaced review, right before you'd forget.") },
     "study-plan": { promise: t("A study plan, a few lessons at a time.") },
@@ -219,6 +226,41 @@ export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, str
       message: "Practice",
     }),
   };
+}
+
+/** The free tools' names, as people search for them; their pages keep the feature's place too. */
+export async function getToolNames(locale?: string): Promise<Record<ToolSlug, string>> {
+  const t = await getExtracted({
+    locale: locale ?? (await getAppLocale()),
+    namespace: "marketing",
+  });
+
+  return {
+    "mind-maps": t({
+      description:
+        "A free tool's name in the menu: it makes a mind map from a topic or the visitor's notes.",
+      message: "Mind map maker",
+    }),
+    "short-lessons": t({
+      description:
+        "A free tool's name in the menu: the visitor asks a question or sends a photo of a page and gets it explained.",
+      message: "Ask a question",
+    }),
+    "study-plan": t({
+      description: "A free tool's name in the menu: it makes a study plan from the visitor's goal.",
+      message: "Study plan maker",
+    }),
+  };
+}
+
+export async function getToolGroupName(): Promise<string> {
+  const t = await getExtracted("marketing");
+
+  return t({
+    description:
+      "A group in the Features menu and the footer: tools a visitor can use right away, free, without an account.",
+    message: "Free tools",
+  });
 }
 
 export async function getMarketingName(slug: MarketingSlug): Promise<PageName> {
