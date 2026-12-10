@@ -199,7 +199,7 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     courseTitle: "Probability",
     expectations: `
       - MUST be in US English
-      - Listing every outcome of two dice is a grid where each cell combines a row and a column: the learner explores or fills a combinationGrid (rule "sum") rather than only reading a table of the 36 outcomes
+      - Listing every outcome of two dice is a grid where each cell combines a row and a column: the learner reads a combinationGrid (rule "sum") of the 36 outcomes and counts the cells that give a sum, rather than only reading a table of them
       - Checks keep the classic trap: counting 11 sums (2 to 12) as 11 equally likely outcomes instead of 36
     `,
     expected: {},
