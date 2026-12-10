@@ -19,7 +19,8 @@ import {
 } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
 import { useFormatMomentDate } from "../_utils/iso-date";
-import { useChallengeWinKindName, useChallengeWinsLabel } from "./collection-labels";
+import { useChallengeWinKindName } from "./collection-labels";
+import { useChallengeWinsLabel } from "./use-challenge-wins-label";
 
 /** The wins read so far, newest first, and the way to read earlier ones while there are more. */
 export type ChallengeWinList = {

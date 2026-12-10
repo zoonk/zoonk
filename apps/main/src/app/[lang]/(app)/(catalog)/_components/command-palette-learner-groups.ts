@@ -7,7 +7,7 @@ import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { type LearnBuddy, useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
-import { useChallengeWinsLabel } from "@zoonk/learn/collection/collection-labels";
+import { useChallengeWinsLabel } from "@zoonk/learn/collection/use-challenge-wins-label";
 import { useExtracted } from "next-intl";
 import {
   type PaletteGroup,

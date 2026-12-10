@@ -13,7 +13,7 @@ import { StageObject, StageReadouts, StageTitle } from "../_components/stage";
 import { type AnswerMark, AnswerMarks, StageBrainPower } from "../_components/stage-readouts";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { useChallengeWinsLabel } from "../collection/collection-labels";
+import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
 import { LearnLink } from "../learn-link";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";

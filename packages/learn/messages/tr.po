@@ -2892,12 +2892,6 @@ msgctxt "d3ByTU"
 msgid "Last challenge"
 msgstr "Son meydan okuma"
 
-#. The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count.
-#: src/collection/collection-labels.tsx
-msgctxt "IYHV78"
-msgid "Challenge wins"
-msgstr "Kazanılan meydan okumalar"
-
 #. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
 #: src/collection/collection-screen.tsx
 msgctxt "auxq83"
@@ -2920,6 +2914,12 @@ msgstr "Daha fazla galibiyet yüklenemedi. Yeniden dene."
 msgctxt "Gazg_1"
 msgid "Show earlier wins"
 msgstr "Önceki galibiyetleri göster"
+
+#. The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count.
+#: src/collection/use-challenge-wins-label.ts
+msgctxt "IYHV78"
+msgid "Challenge wins"
+msgstr "Kazanılan meydan okumalar"
 
 #: src/completed-lessons/completed-lessons-row.tsx
 #: src/completed-lessons/completed-lessons-screen.tsx

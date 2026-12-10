@@ -5,13 +5,15 @@ import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BrainIcon, CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
+import { lazy } from "react";
 import { StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { StageEnergy, StageLevel } from "../../_components/stage-objects";
 import { toBeltColor } from "../../_utils/use-belt-name";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy, resolveLearnBuddy } from "../../buddies/use-buddy-name";
 import { toBuddyGlasses, useCeremonyCopy } from "../../ceremonies/use-ceremony-copy";
-import { type DuelRematch, DuelShowdown } from "../../checkpoints/duel-showdown";
+import { type DuelRematch } from "../../checkpoints/duel-showdown";
+import { loadDuelShowdown } from "../../checkpoints/load-duel-showdown";
 import { useLearnRoutes } from "../../learn-context";
 import { FinishedChapterMoment } from "../../mind-maps/finished-chapter-map";
 import { type ShownReminderAsk } from "../../reminders/reminder-offer";
@@ -27,6 +29,8 @@ import { SetDoneScreen } from "./story-set-done";
 import { WeekScreen } from "./story-week";
 
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
+
+const DuelShowdown = lazy(loadDuelShowdown);
 
 function LevelScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"level"> }) {
   const t = useExtracted();

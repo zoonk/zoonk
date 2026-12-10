@@ -28,7 +28,7 @@ import {
 } from "../_components/week-row";
 import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
-import { useChallengeWinsLabel } from "../collection/collection-labels";
+import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
 import { LearnLink } from "../learn-link";
 import { useLogbook } from "./logbook-context";
 

@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/milestones/collection-contract";
 import { type Trophy } from "@zoonk/core/milestones/milestone-rules";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { BuddyGlassesArt } from "@zoonk/ui/components/buddy";
+import { BuddyGlassesArt } from "@zoonk/ui/components/buddy-glasses-art";
 import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -32,10 +32,11 @@ import { useBuddyGlassesName } from "../buddies/buddy-labels";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnRoutes } from "../learn-context";
 import { LearnPageBar } from "../shell/learn-bar";
-import { useChallengeWinsLabel, useGlassesActionLabel } from "./collection-labels";
+import { useGlassesActionLabel } from "./collection-labels";
 import { type CollectionLinks, useCollectionOpen } from "./collection-open";
 import { GlassesPreviewSheet } from "./glasses-preview-sheet";
 import { TrophySheet } from "./trophy-sheet";
+import { useChallengeWinsLabel } from "./use-challenge-wins-label";
 import { useWinList } from "./use-win-list";
 
 export type { CollectionLinks } from "./collection-open";
