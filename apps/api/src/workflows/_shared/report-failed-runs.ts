@@ -20,7 +20,7 @@ export function getWorkflowShortName(workflowName: string): string {
   return parseWorkflowName(workflowName)?.shortName ?? workflowName;
 }
 
-export async function reportWorkflowFailure({
+async function reportWorkflowFailure({
   error,
   errorCode,
   runId,

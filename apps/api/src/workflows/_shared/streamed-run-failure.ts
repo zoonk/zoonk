@@ -7,8 +7,3 @@
 export class StreamedRunFailureError extends Error {
   override name = "StreamedRunFailureError";
 }
-
-/** By name: a failed run's error is revived from storage without its class. */
-export function isStreamedRunFailureError(error: unknown): boolean {
-  return error instanceof Error && error.name === "StreamedRunFailureError";
-}

@@ -2,6 +2,7 @@ import { onTestFinished, vi } from "vitest";
 import { type FailureReport, registerFailureReporter } from "../logger";
 
 /**
+ * @internal Shared by every workspace's tests.
  * Records what `reportFailure` sends to Sentry for the rest of the test, as it would in production,
  * where Vitest's own runs stay silent. The console lines it writes on the way are muted.
  */
