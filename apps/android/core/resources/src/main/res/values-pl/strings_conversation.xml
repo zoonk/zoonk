@@ -129,7 +129,7 @@
   "conversation_paused": "853e430b8d80d49f0d70bffad2e5e10c5cbfb38c440dd4392f4f55b66c43f2df",
   "conversation_paused_title": "a8b6d0c7b6c3619a1e9327e1571aeafda946c624170cf36c3ab85d10a5eaf486",
   "conversation_phrase": "095438311880f1b9c51139cbc99bbf29acbbf91a03384049b6e8b4f1ee5650c8",
-  "conversation_phrases": "06ece88c5ccc923134804a29075bf975f78d217da8dc577f5e370b442606ce49",
+  "conversation_phrases": "ae16236bb223158c22b28674ddb638043153b8fb4be395aef51fd11820e9e904",
   "conversation_practice": "d41f56eab53205868b084ad6fd7b8ec7d5026c01b4ad7ece6d98a29921435575",
   "conversation_practice_call": "b57e3a2a5ced8a5404b8ec77ce8846a4aa583206a68b9c87817f46d62af8188e",
   "conversation_practice_with": "d7f89bffb6f908d831df78c99086edef32bb29e123eaa0611a3ccdf75067bf41",
@@ -232,7 +232,7 @@
     <string name="conversation_send">Wyślij</string>
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">Zwrot, którego możesz użyć</string>
-    <string name="conversation_phrases">Zwroty, których możesz użyć</string>
+    <string name="conversation_phrases">2 zwroty do wykorzystania</string>
     <string name="conversation_tip">Wskazówka: %1$s</string>
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Czas rozmowy</string>

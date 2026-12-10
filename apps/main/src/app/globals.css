@@ -17,3 +17,64 @@
 #recharts_measurement_span {
   @apply font-mono;
 }
+
+/*
+ * A marketing page's hue, from the app's own roles (`lib/public/marketing-hues.ts`). Its stage is
+ * that hue at about 30% over the page, so the real product on it reads alive: the one place a
+ * section takes a tint (zoonk-design's color.md). The mind map's sheet is the color, so its stage
+ * stays faint. With more contrast asked for, the stage is the page's own color inside a ring.
+ */
+@theme inline {
+  --color-hue: var(--stage-hue);
+  --color-stage: var(--stage);
+}
+
+[data-stage-hue] {
+  --stage-mix: 30%;
+  --stage: color-mix(in oklab, var(--stage-hue) var(--stage-mix), var(--background));
+
+  @media (prefers-color-scheme: dark) {
+    --stage-mix: 22%;
+  }
+
+  @media (prefers-contrast: more) {
+    --stage: var(--background);
+  }
+}
+
+[data-stage-hue="brain"] {
+  --stage-hue: var(--brain);
+}
+
+[data-stage-hue="conversation"] {
+  --stage-hue: var(--kind-conversation);
+}
+
+[data-stage-hue="mindMap"] {
+  --stage-hue: var(--kind-mind-map);
+  --stage-mix: 9%;
+
+  @media (prefers-color-scheme: dark) {
+    --stage-mix: 14%;
+  }
+}
+
+[data-stage-hue="mock"] {
+  --stage-hue: var(--kind-mock);
+}
+
+[data-stage-hue="review"] {
+  --stage-hue: var(--kind-review);
+}
+
+[data-stage-hue="subject"] {
+  --stage-hue: var(--subject);
+}
+
+[data-stage-hue="success"] {
+  --stage-hue: var(--success);
+}
+
+[data-stage-hue="warning"] {
+  --stage-hue: var(--warning);
+}

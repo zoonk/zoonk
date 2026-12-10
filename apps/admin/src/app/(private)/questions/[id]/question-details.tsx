@@ -11,9 +11,8 @@ import Link from "next/link";
 
 type LessonQuestionDetail = NonNullable<Awaited<ReturnType<typeof getLessonQuestion>>>;
 
-/** Where the learner was when they asked, and who they are. */
+/** Where the learner was when they asked. */
 export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }) {
-  const { user } = question.thread;
   const place = getAdminQuestionPlace(question);
 
   return (
@@ -50,12 +49,6 @@ export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }
             </Link>
           </DetailField>
         ) : null}
-        <DetailField label="Asked by">
-          <Link className={LINK_CLASS} href={`/users/${user.id}`} prefetch>
-            {user.name || user.username || "No name"}
-          </Link>
-          <span className="text-muted-foreground block text-xs">{user.email}</span>
-        </DetailField>
       </DetailFields>
     </AdminSection>
   );

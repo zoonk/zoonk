@@ -28,8 +28,9 @@ export type { ConversationTurn } from "./_utils/conversation-transcript";
 const basePrompt = `${taskPrompt}\n${regionalFormsPrompt}`;
 
 /**
- * Flash Lite over Luna, which costs less: the learner waits on this after a call, and Flash Lite
- * answers in about 1.5 s instead of 5 s with the same eval score.
+ * Flash Lite over Luna, which costs less: the learner waits on this after a call. On 10 cases × 2
+ * runs (9 Dec 2026), Flash Lite answered in 1.4 s p50 against Luna's 5.0 s, with judge scores of
+ * 8.96 and 9.13, at $1.58 and $0.61 per 1k. Haiku 5.5 scored 8.74 but took 9.6 s p50.
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

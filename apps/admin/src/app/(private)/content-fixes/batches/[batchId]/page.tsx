@@ -15,7 +15,7 @@ import { getMainPageUrl } from "@zoonk/utils/url";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ContentFixChanges } from "../../_components/content-fix-changes";
 import { RejectForm, ReviewBar, ReviewBarSkeleton } from "../../_components/content-fix-decision";
@@ -44,7 +44,7 @@ async function readBatch(params: Props["params"]) {
 }
 
 function getTitle(fixes: readonly BatchFix[]): string {
-  return fixes.length === 1 ? "A content fix" : `${String(fixes.length)} content fixes`;
+  return `${String(fixes.length)} content fixes`;
 }
 
 export const metadata: Metadata = { title: "Content fixes" };
@@ -67,20 +67,10 @@ function waitingFixes(fixes: readonly BatchFix[]) {
   return { approvable, waiting };
 }
 
+/** Each row shows its own state, so the header says only who proposed them and when. */
 function batchFacts(fixes: readonly BatchFix[]) {
   const [first] = fixes;
-  const { waiting } = waitingFixes(fixes);
-
-  return [
-    waiting.length > 0 ? `${String(waiting.length)} waiting for review` : "All decided",
-    ...(first ? proposalFacts(first) : []),
-  ];
-}
-
-/** Fixes in different places are each named under Fixes, so this only counts them. */
-function placesInWords(fixes: readonly BatchFix[]): string {
-  const places = new Set(fixes.map((fix) => fix.location.trail.join(" › ")));
-  return `${String(places.size)} places, each named under Fixes`;
+  return first ? proposalFacts(first) : [];
 }
 
 function Where({ batchId, fixes }: { batchId: string; fixes: readonly BatchFix[] }) {
@@ -91,7 +81,8 @@ function Where({ batchId, fixes }: { batchId: string; fixes: readonly BatchFix[]
     <>
       <AdminSection title="Where">
         <DetailFields>
-          <DetailField label="Content">{place || placesInWords(fixes)}</DetailField>
+          {/* Fixes in different places name theirs on their own rows. */}
+          {place ? <DetailField label="Content">{place}</DetailField> : null}
           <DetailField label="Language">
             {first?.location.language ? languagePairName(first.location) : null}
           </DetailField>
@@ -114,9 +105,8 @@ function fixesDescription({
 }): string | undefined {
   const { approvable, waiting } = waitingFixes(fixes);
 
-  const failed = waiting.filter((fix) => canRetryMedia(fix.media)).length;
-  const failedToFind = fixes.length > 1 ? failed : 0;
-  const preparing = waiting.length - approvable.length - failed;
+  const failedToFind = waiting.filter((fix) => canRetryMedia(fix.media)).length;
+  const preparing = waiting.length - approvable.length - failedToFind;
 
   return (
     [
@@ -203,7 +193,7 @@ function FixRow({
           <ContentFixChanges compact fix={fix} />
           <ContentFixMedia fix={fix} />
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs">What else approving does</span>
+            <h3 className="text-sm font-semibold">What else approving does</h3>
             <ContentFixEffects fix={fix} />
           </div>
         </>
@@ -268,10 +258,6 @@ function approveLabel({
   approvable: readonly string[];
   fixes: readonly BatchFix[];
 }): string {
-  if (fixes.length === 1) {
-    return "Approve with passkey";
-  }
-
   return approvable.length === fixes.length
     ? `Approve all ${String(approvable.length)} with passkey`
     : `${waitingLabel("Approve", approvable.length)} with passkey`;
@@ -282,6 +268,11 @@ async function BatchContent({ params }: Pick<Props, "params">) {
     readBatch(params),
     readContentFixViewer(),
   ]);
+
+  // A batch of one is its fix: the CLI's review link opens the fix's own page.
+  if (fixes.length === 1 && fixes[0]) {
+    redirect(`/content-fixes/${fixes[0].id}`);
+  }
 
   const reason = sharedReason(fixes);
   const { approvable, waiting } = waitingFixes(fixes);

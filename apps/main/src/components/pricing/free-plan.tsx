@@ -1,4 +1,5 @@
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
+import { getFeatureNames } from "@/components/marketing/marketing-names";
 import { PageStartMark } from "@/components/public/page-start";
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
@@ -72,10 +73,11 @@ export async function FreePlan({
   currency: string | null;
   viewerState?: PlusViewerState;
 }) {
-  const [t, locale, summaries] = await Promise.all([
+  const [t, locale, summaries, features] = await Promise.all([
     getExtracted(),
     getAppLocale(),
     getPlanSummaries(),
+    getFeatureNames(),
   ]);
 
   const limits = getFreePlanLimits();
@@ -119,7 +121,7 @@ export async function FreePlan({
           items={[
             { id: "plan", text: t("A study plan for your goal") },
             { id: "buddy", text: studyBuddy },
-            { id: "calls", text: t("Speaking practice calls") },
+            { id: "calls", text: features["conversation-practice"].name },
           ]}
           summary={summaries.free.summary}
         />

@@ -12,6 +12,7 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { TEST_IMAGE, imageProvenance } from "../images/_test-utils/image-results";
 import { mindMapRequestWorkflow } from "./mind-map-request-workflow";
 import { standaloneMindMapWorkflow } from "./standalone-mind-map-workflow";
+import { startOwedMindMapRedraws } from "./start-owed-mind-map-redraws";
 
 const structure = {
   branches: ["Magma", "Eruption", "Lava"].map((title) => ({
@@ -176,4 +177,59 @@ describe(mindMapRequestWorkflow, () => {
       prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
     ).resolves.toMatchObject({ status: "failed" });
   });
+
+  it("sweeps a fixed outline's owed redraw through the map's own run token", async () => {
+    const title = `Rivers ${randomUUID().slice(0, 8)}`;
+    await mindMapRequestWorkflow({ learnerMapId: (await topicRequest(title)).id });
+    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+
+    await prisma.mindMap.update({
+      data: { redrawOwedAt: new Date(), status: "completed", structure },
+      where: { id: map.id },
+    });
+
+    await startOwedMindMapRedraws();
+
+    expect(getStartMock()).toHaveBeenCalledWith(
+      standaloneMindMapWorkflow,
+      [{ mindMapId: map.id, redraw: true }],
+      { hook: { token: `standalone-mind-map:${map.id}` } },
+    );
+  });
+
+  it.each([false, true])(
+    "settles a fixed outline's redraw with the outline ready (failure: %s)",
+    async (fails) => {
+      const title = `Oceans ${randomUUID().slice(0, 8)}`;
+      await mindMapRequestWorkflow({ learnerMapId: (await topicRequest(title)).id });
+      const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+
+      await prisma.mindMap.update({
+        data: { redrawOwedAt: new Date(), runId: null, status: "completed", structure },
+        where: { id: map.id },
+      });
+
+      if (fails) {
+        vi.mocked(generateMindMapImage).mockRejectedValueOnce(new Error("draw failed"));
+      }
+
+      const outcome = await standaloneMindMapWorkflow({ mindMapId: map.id, redraw: true }).then(
+        () => "drawn",
+        (error: unknown) => (error instanceof Error ? error.message : String(error)),
+      );
+
+      expect(outcome).toBe(fails ? "draw failed" : "drawn");
+      expect(generateMindMapStructure).not.toHaveBeenCalled();
+
+      await expect(
+        prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      ).resolves.toMatchObject({
+        imageCheckedAt: fails ? null : expect.any(Date),
+        redrawAttempts: 1,
+        redrawOwedAt: null,
+        status: "completed",
+        structure,
+      });
+    },
+  );
 });

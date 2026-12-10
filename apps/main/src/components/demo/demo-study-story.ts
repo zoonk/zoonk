@@ -1,0 +1,163 @@
+import "server-only";
+import { getAppLocale } from "@/i18n/locale";
+import { type CurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
+import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
+import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { getExtracted } from "next-intl/server";
+import { getExampleLearnerName } from "./demo-certificate-story";
+
+export type DemoNotebookStory = Extract<CurrentUserMistakes, { status: "ready" }>;
+
+/** A file someone attaches, and the goal Zoonk read from it with it. */
+export type DemoUnderstoodStory = { file: string; goal: string; understood: UnderstoodGoalView };
+
+/** Reminders by email at seven in the evening, the time a learner sets on this screen. */
+export async function getReminderStory(): Promise<StudyReminderView> {
+  const name = await getExampleLearnerName();
+
+  const user = name
+    .toLowerCase()
+    .normalize("NFD")
+    .replaceAll(/[^a-z]+/gu, ".");
+
+  return {
+    email: { address: `${user.replaceAll(/^\.|\.$/gu, "")}@example.com`, on: true },
+    push: { on: false, phone: null },
+    quiet: false,
+    time: "19:00",
+    timeZone: "UTC",
+  };
+}
+
+type SampleFile = "biology" | "marketing" | "notes";
+
+/** Three files a visitor could attach, each read into the plan it starts. */
+export async function getUnderstoodStory(sample: SampleFile): Promise<DemoUnderstoodStory> {
+  const [t, language] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+
+  const samples: Record<SampleFile, { file: string; goal: string; title: string }> = {
+    biology: {
+      file: t({
+        description:
+          "The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.",
+        message: "Cell biology - chapter 4.pdf",
+      }),
+      goal: t({
+        description: "What an example learner wants, written after “I want to”, on a public page.",
+        message: "pass my biology test on cells",
+      }),
+      title: t({
+        description: "The title of an example study plan built from a document, on a public page.",
+        message: "Cell biology: chapter 4",
+      }),
+    },
+    marketing: {
+      file: t({
+        description:
+          "The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.",
+        message: "Marketing 101 syllabus.pdf",
+      }),
+      goal: t({
+        description: "What an example learner wants, written after “I want to”, on a public page.",
+        message: "keep up with my marketing course",
+      }),
+      title: t({
+        description: "The title of an example study plan built from a document, on a public page.",
+        message: "Marketing 101",
+      }),
+    },
+    notes: {
+      file: t({
+        description:
+          "The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.",
+        message: "Math class notes - percentages.pdf",
+      }),
+      goal: t({
+        description: "What an example learner wants, written after “I want to”, on a public page.",
+        message: "keep up with percentages in my math class",
+      }),
+      title: t({
+        description: "The title of an example study plan built from a document, on a public page.",
+        message: "Percentages",
+      }),
+    },
+  };
+
+  const { file, goal, title } = samples[sample];
+
+  return {
+    file,
+    goal,
+    understood: {
+      cutoff: null,
+      draft: { displayName: title, kind: "learn", language, prompt: goal, title },
+      examDates: [],
+      languageAim: null,
+      regionChoices: [],
+      scriptChoices: [],
+      subjectIsDiscipline: false,
+    },
+  };
+}
+
+/** The same learner's notebook, on what they fixed: the questions they got right on a later try. */
+export async function getNotebookStory(): Promise<DemoNotebookStory> {
+  const t = await getExtracted("marketing");
+  const at = new Date("2026-11-18T18:30:00.000Z");
+
+  const skill = {
+    id: "00000000-0000-4000-8000-0000000002a1",
+    name: t({
+      description: "A topic of an example exam's study plan, on a public page.",
+      message: "Percent change",
+    }),
+  };
+
+  const fixed = (id: number, question: string) => ({
+    cause: null,
+    createdAt: at,
+    fixedAt: at,
+    id: `00000000-0000-4000-8000-0000000002b${id}`,
+    itemId: `00000000-0000-4000-8000-0000000002c${id}`,
+    lesson: null,
+    practiceAvailable: false,
+    skill,
+    snapshot: { answer: null, question },
+    status: "fixed" as const,
+  });
+
+  return {
+    availability: { ready: 0 },
+    counts: {
+      byCause: { gap: 0, guess: 0, misread: 0, time: 0, trap: 0, unsorted: 0 },
+      fixed: 3,
+      open: 0,
+    },
+    hasMore: false,
+    mistakes: [
+      fixed(
+        1,
+        t({
+          description: "An example exam question that a learner later got right, on a public page.",
+          message: "A town grows from 40,000 to 50,000 people. By what percent did it grow?",
+        }),
+      ),
+      fixed(
+        2,
+        t({
+          description: "An example exam question that a learner later got right, on a public page.",
+          message: "A price goes up 10%, then down 10%. Where does it end?",
+        }),
+      ),
+      fixed(
+        3,
+        t({
+          description: "An example exam question that a learner later got right, on a public page.",
+          message: "A jacket costs 80 after a 20% discount. What did it cost before?",
+        }),
+      ),
+    ],
+    status: "ready",
+    trueFalseLabels: "trueFalse",
+  };
+}

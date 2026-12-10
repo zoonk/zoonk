@@ -1,0 +1,170 @@
+"use client";
+
+import { Link } from "@/i18n/navigation";
+import {
+  type PlayableLibraryLesson,
+  type PlayableLibraryStep,
+  type PlayableTeachingStepOf,
+} from "@zoonk/core/lesson-player/playable-lesson";
+import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
+import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
+import { useLessonPlayer } from "@zoonk/player/lesson/lesson-player-context";
+import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
+import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
+import { rightAnswer } from "@zoonk/player/preview/preview-answers";
+import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
+import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { type DemoLessonStory, type DemoQuestion, type DemoStep } from "./demo-exam-lesson";
+
+const noVoice: VoiceText = () => Promise.resolve({ limit: null, status: "failed" });
+
+function toCheck(question: DemoQuestion, position: number): PlayableTeachingStepOf<"check"> {
+  const content = parseStepContent("check", {
+    basis: null,
+    options: question.options.map((text, index) => ({
+      id: `option-${index}`,
+      isCorrect: index === 0,
+      reason: question.feedback[index],
+      text,
+    })),
+    question: question.question,
+  });
+
+  return {
+    citation: null,
+    content,
+    id: `demo-step-${position}`,
+    image: null,
+    imagePending: false,
+    kind: "check",
+    marks: null,
+    position,
+    skillId: null,
+  };
+}
+
+function buildStep(step: DemoStep, id: string, position: number): PlayableLibraryStep {
+  switch (step.kind) {
+    case "activity":
+      return activityStep({ content: step.content, id });
+    case "check":
+      return toCheck(step.question, position);
+    case "explanation":
+      return contentStep("explanation", { content: step.content, id });
+    case "workedExample":
+      return contentStep("workedExample", { content: step.content, id });
+    default:
+      throw new Error("Unknown demo step");
+  }
+}
+
+function toStep(step: DemoStep, position: number): PlayableLibraryStep {
+  return { ...buildStep(step, `demo-step-${position}`, position), position };
+}
+
+type DemoLessonProps = {
+  answered: boolean;
+  /** Opens on the lesson's end: its one screen is read, so the lesson finishes. */
+  finished: boolean;
+  back: string;
+  language: string;
+  lesson: DemoLessonStory;
+};
+
+/** With `answered`, the first question shows as just answered right: a missed one, back again. */
+function CheckFirstAnswer({ enabled }: { enabled: boolean }) {
+  const { actions } = useLessonPlayer();
+  const checked = useRef(false);
+  const check = useEffectEvent(actions.check);
+
+  useEffect(() => {
+    if (enabled && !checked.current) {
+      checked.current = true;
+      check();
+    }
+  }, [enabled]);
+
+  return null;
+}
+
+/** With `finished`, the lesson moves past its one screen as it opens, so it shows its end. */
+function FinishLesson({ enabled }: { enabled: boolean }) {
+  const { actions } = useLessonPlayer();
+  const finished = useRef(false);
+  const finish = useEffectEvent(actions.continue);
+
+  useEffect(() => {
+    if (enabled && !finished.current) {
+      finished.current = true;
+      finish();
+    }
+  }, [enabled]);
+
+  return null;
+}
+
+function DemoLessonPlayer({ answered, back, finished, language, lesson }: DemoLessonProps) {
+  const playable = useMemo(
+    (): PlayableLibraryLesson => ({
+      canDo: null,
+      chapter: null,
+      description: lesson.title,
+      estimatedMinutes: 3,
+      id: "demo-lesson",
+      language,
+      level: "beginner",
+      skills: [],
+      steps: lesson.steps.map((step, index) => toStep(step, index)),
+      summary: null,
+      targetLanguage: null,
+      title: lesson.title,
+    }),
+    [language, lesson],
+  );
+
+  const adapters = useMemo(() => localAdapters(playable), [playable]);
+  const [first] = playable.steps;
+  const firstAnswer = answered && first ? rightAnswer(first) : null;
+
+  return (
+    <SpeechPlayerProvider voice={noVoice}>
+      <LessonPlayerProvider
+        adapters={adapters}
+        firstAnswer={firstAnswer}
+        lesson={playable}
+        linkComponent={Link}
+        routes={{
+          exit: back,
+          exitTo: null,
+          mistakes: back,
+          nextLesson: null,
+          seePlan: () => `${back}#goal`,
+          signUp: "/start",
+          upgrade: "/pricing",
+        }}
+        viewer={{ learnerId: PREVIEW_LEARNER_ID }}
+      >
+        <CheckFirstAnswer enabled={firstAnswer !== null} />
+        <FinishLesson enabled={finished} />
+        <LessonPlayerShell />
+      </LessonPlayerProvider>
+    </SpeechPlayerProvider>
+  );
+}
+
+/**
+ * A short lesson in the real player, graded on the device with nothing saved. Its ✕ and its end
+ * return to the page the visitor came from, at its goal box. A run draws fresh ids as it starts,
+ * which a prerender can't, so it starts on the device.
+ */
+export function DemoLesson(props: DemoLessonProps) {
+  const mounted = useIsMounted();
+
+  return (
+    <div className="contents" data-still-enter={props.lesson.presses}>
+      {mounted && <DemoLessonPlayer {...props} />}
+    </div>
+  );
+}

@@ -210,6 +210,20 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      "export async function A() { using answered = createHook({ token }); await answered; }",
+      "export async function B() { const hook = createHook(); for await (const event of hook) { use(event); } }",
+      "export async function C() { await createHook({ token }); }",
+    ],
+    good: [
+      "export async function A() { using answered = createHook({ token }); await waitForAnswer(answered); }",
+      "export async function B() { using claim = createHook({ token }); return await claim.getConflict(); }",
+      "export async function C(hook) { await hook; }",
+      "export async function D() { using answer = createHook(); return answer.getConflict(); } export async function E(answer) { await answer; }",
+    ],
+    rule: "no-bare-hook-wait",
+  },
+  {
+    bad: [
       'import { getPromptVersion } from "@zoonk/utils/prompt-version";',
       'import { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
       'import { LIVE_CONVERSATION_PROMPT_VERSION as V } from "@zoonk/ai/tasks/language/live-conversation-instructions";',

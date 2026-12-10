@@ -82,16 +82,20 @@ class LayoutCaptureTest {
     val folder = TemporaryFolder()
 
     private var shots: String? = null
+    private var drawOnly: String? = null
 
     @Before
     fun writeLayouts() {
         shots = System.getProperty("zoonk.shots")
+        drawOnly = System.getProperty("zoonk.drawOnly")
         System.setProperty("zoonk.shots", folder.root.path)
+        System.clearProperty("zoonk.drawOnly")
     }
 
     @After
     fun restore() {
         shots?.let { System.setProperty("zoonk.shots", it) } ?: System.clearProperty("zoonk.shots")
+        drawOnly?.let { System.setProperty("zoonk.drawOnly", it) }
     }
 
     @Test

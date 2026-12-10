@@ -1,68 +1,134 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { ExamSubjects } from "../scenes/exam-scenes";
-import { SavedMiss, TutorMemory } from "../scenes/practice-scenes";
-import { TutorChat } from "../scenes/tutor-chat-scenes";
+import { ExampleSwitch } from "../example-chips";
+import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
+import { HERO_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
+import { getFreeQuestion } from "./shared-questions";
 
 export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
-  const limits = getFreePlanLimits();
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
+
+  const caption = t({
+    description: "What an example shows: a question to the study buddy about a lesson on percents.",
+    message: "A question about percent change",
+  });
+
+  const examples = [
+    {
+      alt: t({
+        description:
+          "Describes a picture of the app for screen readers: a conversation with the study buddy.",
+        message:
+          "A learner asks why a percent change divides by where it started, and the buddy explains.",
+      }),
+      id: "why",
+      label: t({
+        description: "A chip that shows an example question to the study buddy.",
+        message: "Why does it work?",
+      }),
+      screen: "tutor-why",
+    },
+    {
+      alt: t({
+        description:
+          "Describes a picture of the app for screen readers: a conversation with the study buddy.",
+        message:
+          "A learner asks for another example, and the buddy gives one with a class of students.",
+      }),
+      id: "another",
+      label: t({
+        description: "A chip that shows an example question to the study buddy.",
+        message: "Another example",
+      }),
+      screen: "tutor-another",
+    },
+  ] as const;
 
   return {
-    art: <TutorChat />,
+    art: null,
     beats: [
       {
-        art: <SavedMiss />,
-        body: t(
-          "After you check an answer, ask why yours was wrong, or for another way to see it.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: the buddy suggests a plan change.",
+                  message:
+                    "The buddy offers to give percentages more room in the plan, with buttons to accept or not.",
+                }),
+                screen: "tutor-practice",
+              },
+            ]}
+          />
         ),
-        fix: t("Ask why, in your own words."),
-        pain: t("I read the explanation and still don't get it."),
+        body: t("Ask for more practice on something, and it offers the change for you to accept."),
+        caption: t({
+          description: "What an example shows: the buddy offering to change a study plan.",
+          message: "A plan change, offered",
+        }),
+        headline: t("It can change your plan, when you ask."),
       },
       {
-        art: <ExamSubjects />,
-        body: t("Ask what comes next, why a topic is in your plan or how two ideas connect."),
-        fix: t("Ask about the chapter, or your whole plan."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("I don't know how this fits with the rest."),
-      },
-      {
-        art: <TutorMemory />,
-        body: t(
-          "Tell it about your job, your week or how you learn best, and your lessons, plan and answers fit it. You can see what it remembers, undo any of it or turn it off.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: what the buddy remembers.",
+                  message:
+                    "What the buddy remembers about a learner, by topic, each with a menu to change it.",
+                }),
+                screen: "tutor-memory",
+              },
+            ]}
+          />
         ),
-        fix: t("It remembers what you tell it."),
-        pain: t("I have to explain myself every time."),
+        body: t("See what it remembers about you, change any of it, or turn memory off."),
+        caption: t({
+          description: "What an example shows: what the study buddy remembers about a learner.",
+          message: "What it remembers",
+        }),
+        headline: t("It remembers what helps you."),
       },
     ],
-    description: t({
-      description:
-        "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-      message:
-        "Ask about the question you're on, your answer, the lesson or your plan. Zoonk's personal tutor answers from where you are and remembers what you tell it. Start free.",
-    }),
+    description: t(
+      "Ask Zoonk's personal tutor about the exercise you're on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free.",
+    ),
     example: goals["exam-prep"],
-    lead: t({
-      description:
-        "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-      message:
-        "Ask about the question you're on, your answer, the lesson or your plan. The answer starts from where you are, and it remembers what you tell it.",
-    }),
+    hero: (
+      <ExampleSwitch
+        examples={examples.map(({ id, label }) => ({ id, label }))}
+        formId={GOAL_FORM_ID}
+        label={t({
+          description: "Before chips that each show an example question to the study buddy.",
+          message: "Ask:",
+        })}
+        slides={examples.map((example, index) => (
+          <SceneBlock
+            key={example.id}
+            scene={{
+              art: (
+                <PhoneScreens
+                  priority={index === 0}
+                  screens={[{ alt: example.alt, screen: example.screen }]}
+                />
+              ),
+              caption,
+            }}
+            slug="personal-tutor"
+            stageClassName={HERO_STAGE_CLASS}
+          />
+        ))}
+      />
+    ),
     questions: [
-      {
-        answer: t(
-          "A free account can ask {day} questions a day, up to {month} a month. More come with a subscription.",
-          {
-            day: String(limits.tutorMessagesPerDay ?? 0),
-            month: String(limits.tutorMessagesPer30Days ?? 0),
-          },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is asking free?"),
-      },
       {
         answer: t(
           "No. It's AI, answering from your lesson, your answer and your plan. AI can make mistakes. See one? Tell us and we'll look into it.",
@@ -75,33 +141,9 @@ export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
         id: "memory",
         question: t("Can I take back what it remembers?"),
       },
-      {
-        answer: t(
-          "Yes. After a speaking call, ask about it from the call's result. You can also ask outside any lesson, and if you say you want to learn something new, it can start that plan for you.",
-        ),
-        id: "beyond-lessons",
-        question: t("Can I ask about more than lessons?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "mistake-review",
-        "short-lessons",
-        "exam-prep",
-        "school-and-college",
-        "mind-maps",
-        "study-plan",
-      ],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What asking works with",
-      }),
-    },
-    title: t({
-      description:
-        "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-      message: "Personal tutor: ask about the question you're on | Zoonk",
-    }),
+    related: ["mistake-review", "short-lessons", "mind-maps"],
+    title: t("Personal tutor: ask about the exercise you're on | Zoonk"),
   };
 }

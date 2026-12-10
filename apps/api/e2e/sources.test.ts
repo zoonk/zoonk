@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import { GUEST_MAX_CHARACTERS } from "@zoonk/core/library/sources/guest-material-bounds";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -302,7 +303,7 @@ test.describe("Sources API", () => {
     await Promise.all([learner.api.dispose(), other.api.dispose()]);
   });
 
-  test("refuses uploads and upload tokens outside the learner's folder, invalid ones and a guest's", async () => {
+  test("refuses uploads and upload tokens outside the learner's folder, invalid ones and a guest's past their bounds", async () => {
     const [learner, other, guest] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "upload-refused" }),
       createBearerLearner({ baseURL, prefix: "upload-refused-other" }),
@@ -336,24 +337,36 @@ test.describe("Sources API", () => {
       400, 400, 400, 400, 400, 400, 400, 400,
     ]);
 
-    const [guestToken, guestUpload, stored] = await Promise.all([
-      guestApi.post("/v1/uploads/tokens", {
-        data: uploadTokenRequest(`sources/${guest.userId}/notice.pdf`),
-      }),
-      guestApi.post("/v1/uploads", { data: pastedText(null) }),
-      prisma.learnerSource.count({ where: { userId: learner.userId } }),
-    ]);
+    const pastBounds = { ...pastedText(null), text: "a".repeat(GUEST_MAX_CHARACTERS + 1) };
+    const tooLong = await guestApi.post("/v1/uploads", { data: pastBounds });
 
-    expect([guestToken.status(), guestUpload.status()]).toStrictEqual([403, 403]);
+    expect(tooLong.status()).toBe(403);
 
-    await expect(guestUpload.json()).resolves.toMatchObject({
+    await expect(tooLong.json()).resolves.toMatchObject({
+      error: { code: "SIGN_UP_REQUIRED", details: { bound: "characters" } },
+    });
+
+    const fitting = [
+      await guestApi.post("/v1/uploads", { data: pastedText(null) }),
+      await guestApi.post("/v1/uploads", { data: pastedText(null) }),
+      await guestApi.post("/v1/uploads", { data: pastedText(null) }),
+    ];
+
+    expect(fitting.map((response) => response.status())).toStrictEqual([201, 201, 403]);
+
+    await expect(fitting[2]?.json()).resolves.toMatchObject({
       error: {
         code: "USAGE_LIMIT_REACHED",
         details: { limit: { period: "total", resource: "upload", tier: "guest" } },
       },
     });
 
-    expect(stored).toBe(0);
+    const [learnerStored, guestStored] = await Promise.all([
+      prisma.learnerSource.count({ where: { userId: learner.userId } }),
+      prisma.learnerSource.count({ where: { userId: guest.userId } }),
+    ]);
+
+    expect([learnerStored, guestStored]).toStrictEqual([0, 2]);
 
     await Promise.all([learner.api.dispose(), other.api.dispose(), guestApi.dispose()]);
   });

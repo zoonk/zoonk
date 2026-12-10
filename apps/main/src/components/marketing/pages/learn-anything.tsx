@@ -1,58 +1,86 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
+import { ExampleMindMap } from "../example-mind-map";
 import { type MarketingPageContent } from "../marketing-page";
-import { ChallengeScene } from "../scenes/challenge-scenes";
-import { QuantumLessonStep } from "../scenes/lesson-step-scenes";
-import { ShortAnswer, TopicCourse } from "../scenes/plan-scenes";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { PhoneScreens } from "../marketing-stage";
+import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
+import { SolutionHero } from "./solution-hero";
 
 export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
-  const [t, goals, aiQuestion] = await Promise.all([
+  const [t, goals, aiQuestion, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
+    getFreeQuestion(),
   ]);
 
-  const limits = getFreePlanLimits();
-
   return {
-    art: <TopicCourse />,
+    art: null,
     beats: [
       {
-        art: <QuantumLessonStep />,
-        body: t(
-          "Each lesson takes a few minutes and asks something of you on every screen, so you're doing, not watching.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a question in a short lesson.",
+                  message: "A short lesson's question: is light a wave or a particle?",
+                }),
+                screen: "lesson-light",
+              },
+            ]}
+          />
         ),
-        fix: t("Lessons of a few minutes, with something to do."),
-        link: { label: t("How short lessons work"), slug: "short-lessons" },
-        pain: t("Long videos put me to sleep."),
+        body: t("Each lesson takes a few minutes and starts from what you'd wonder."),
+        caption: t({
+          description: "What an example shows: a question in a short lesson about light.",
+          message: "A lesson on light",
+        }),
+        feature: "short-lessons",
+        headline: t("Will I get lost in the details?"),
       },
       {
-        art: <ShortAnswer />,
-        body: t(
-          "Not every question needs a course. Ask one and get a short explanation you can read in about five minutes.",
-        ),
-        fix: t("Or ask one question, and read the answer in five."),
-        pain: t("Sometimes I only want to understand one thing."),
+        art: <ExampleMindMap id="atom" />,
+        body: t("Each lesson and chapter comes with a map of how its ideas connect."),
+        caption: t({
+          description: "What an example mind map is about: a science topic.",
+          message: "Physics",
+        }),
+        feature: "mind-maps",
+        headline: t("How does it all fit together?"),
+        inset: "thin",
       },
       {
-        art: <ChallengeScene fight="short" />,
-        body: t(
-          "Every few topics, you face a rival in a short challenge on what you studied, and each part of your plan ends with a bigger one. Lose, and you can try again.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a challenge against the Trickster.",
+                  message:
+                    "A challenge against the Trickster: a question about light, with three answers.",
+                }),
+                screen: "duel",
+              },
+            ]}
+          />
         ),
-        fix: t("A rival to beat along the way."),
-        link: { label: t("How challenges work"), slug: "challenges" },
-        pain: t("I finish a chapter and can't tell if I learned it."),
+        body: t("Challenges along the way check what you learned, against a rival."),
+        caption: t({
+          description: "What an example shows: a challenge against a rival called the Trickster.",
+          message: "A challenge",
+        }),
+        feature: "challenges",
+        headline: t("How do I know it stuck?"),
       },
     ],
     description: t(
-      "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes, or a short answer you can read in five. Start free.",
+      "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free.",
     ),
     example: goals["learn-anything"],
-    lead: t(
-      "Tell us what you're curious about. You get a course from scratch in lessons of a few minutes, or a short answer you can read in five.",
-    ),
+    hero: <SolutionHero slug="learn-anything" />,
     questions: [
       {
         answer: t(
@@ -68,30 +96,20 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
         id: "time",
         question: t("How much time does it take?"),
       },
-      {
-        answer: t(
-          "Yes. A free account can have {goals} goals at once and {lessons} lessons a month.",
-          { goals: String(limits.activeGoals), lessons: String(limits.lessonsPer30Days ?? 0) },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Can I learn more than one thing for free?"),
-      },
       aiQuestion,
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "short-lessons",
-        "study-plan",
-        "spaced-review",
-        "mind-maps",
-        "challenges",
-        "personal-tutor",
-        "study-reminders",
-        "certificates",
-      ],
-      title: t("Everything your plan comes with"),
-    },
+    related: [
+      "short-lessons",
+      "mind-maps",
+      "challenges",
+      "personal-tutor",
+      "study-plan",
+      "spaced-review",
+      "mistake-review",
+      "certificates",
+      "study-reminders",
+    ],
     title: t("Learn anything: a course from scratch, a few minutes at a time | Zoonk"),
   };
 }

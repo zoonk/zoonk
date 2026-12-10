@@ -53,7 +53,12 @@ import kotlin.math.roundToInt
 internal object LayoutCapture {
     private val captures = Collections.synchronizedMap(WeakHashMap<Bitmap, String>())
 
-    val enabled: Boolean get() = System.getProperty("zoonk.shots").orEmpty().isNotEmpty()
+    val enabled: Boolean get() = rendering && !drawOnly
+
+    /** The renders run with `-Pzoonk.shots`, even when `-Pzoonk.drawOnly` keeps them from writing anything. */
+    val rendering: Boolean get() = System.getProperty("zoonk.shots").orEmpty().isNotEmpty()
+
+    val drawOnly: Boolean get() = System.getProperty("zoonk.drawOnly") == "true"
 
     fun remember(
         bitmap: Bitmap,
@@ -1100,6 +1105,7 @@ fun writeRender(
     file: File,
     bitmap: Bitmap,
 ) {
+    if (LayoutCapture.drawOnly) return
     file.parentFile?.mkdirs()
     if (LayoutCapture.enabled) {
         val written = "zoonk.render.written.${file.canonicalPath}"

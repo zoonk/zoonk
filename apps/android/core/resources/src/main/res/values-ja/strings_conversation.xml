@@ -129,7 +129,7 @@
   "conversation_paused": "c4f7725ed70ded922fa0937ec2c0c17f28587cc2173b284bbd6bc2e677db3dd7",
   "conversation_paused_title": "7d47f6dec00ca1bf7d62519e3e16ac2bef9c65a119b26b8070205b5733b3731c",
   "conversation_phrase": "363df71de9768bec6941456bf0b05762cc159df5059bcc578554a42f1d9bf3e5",
-  "conversation_phrases": "26d9b276a709f5fdfbbdf3afb86c20fffec299eaa44d3c0ef493336821b30faf",
+  "conversation_phrases": "82cf1e21e4fe8c63c37d6b3a1533fc630663f2b3e462d84d99d395c8e686d077",
   "conversation_practice": "cf3311265248df55f379f9bac740ed3880ffb38d10218f805a735bac63ecc8ad",
   "conversation_practice_call": "01b76bb31777a8448306b962c2d77c248aae7b031346b7b900bf9b2315b5385e",
   "conversation_practice_with": "f9e943187d7bf090f2f0b52a141f0832a53f4ae36e5381d4f262c5712b864e1c",
@@ -232,7 +232,7 @@
     <string name="conversation_send">送信</string>
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">使えるフレーズ</string>
-    <string name="conversation_phrases">使えるフレーズ</string>
+    <string name="conversation_phrases">使えるフレーズ集</string>
     <string name="conversation_tip">ヒント：%1$s</string>
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">会話の経過時間</string>

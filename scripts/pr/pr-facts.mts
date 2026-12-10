@@ -21,7 +21,6 @@ type RollupCheck = z.infer<typeof checkSchema>;
 const prSchema = z.object({
   baseRefName: z.string(),
   body: z.string(),
-  closingIssuesReferences: z.array(z.object({ number: z.number() })),
   createdAt: z.string(),
   headRefName: z.string(),
   headRefOid: z.string(),
@@ -43,7 +42,6 @@ export type PrFacts = {
   body: string;
   changedPaths: string[];
   checks: Check[];
-  closesIssues: boolean;
   conflicts: boolean;
   headRef: string;
   headSha: string;
@@ -228,7 +226,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         "view",
         ...(pr ? [pr] : []),
         "--json",
-        "baseRefName,body,closingIssuesReferences,createdAt,headRefName,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
+        "baseRefName,body,createdAt,headRefName,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
       ]),
     ),
   );
@@ -337,7 +335,6 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     body: view.body,
     changedPaths: fileFacts.changedPaths,
     checks,
-    closesIssues: view.closingIssuesReferences.length > 0,
     conflicts: view.mergeable === "CONFLICTING",
     headRef: view.headRefName,
     headSha: view.headRefOid,

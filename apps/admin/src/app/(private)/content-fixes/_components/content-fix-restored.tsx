@@ -3,7 +3,7 @@ import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
 import { RestoredClip } from "./content-fix-media";
 
 function RestoredPicture({ change }: { change: StoredChange }) {
-  const restored = "picture" in change ? change.picture.after : null;
+  const restored = "picture" in change ? change.picture?.after : null;
 
   if (!restored) {
     return null;

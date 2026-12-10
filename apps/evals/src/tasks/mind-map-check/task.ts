@@ -1,0 +1,196 @@
+import { readDatasetImage } from "@/lib/image-files";
+import { createFixedScore } from "@/lib/score";
+import { type Task, type TaskScorer } from "@/lib/types";
+import { type Reasoning } from "@zoonk/ai/provider-options";
+import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
+import { listMindMapTexts } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
+import { compareMindMapText } from "@zoonk/ai/tasks/mind-maps/mind-map-text";
+import {
+  type MindMapCheckExpected,
+  type MindMapCheckInput,
+  type PictureError,
+  TEST_CASES,
+} from "./test-cases";
+
+const TASK_ID = "mind-map-check";
+
+type MindMapCheckOutput = Awaited<ReturnType<typeof checkMindMapImage>>["data"];
+
+const MAX_SCORE = 10;
+const MIN_SCORE = 1;
+const POINTS_PER_MISSED_ERROR = 2;
+const POINTS_PER_FALSE_ALARM = 1;
+
+function normalize(word: string): string {
+  return word.normalize("NFC").toLocaleLowerCase();
+}
+
+function editDistance(a: string, b: string): number {
+  const previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+
+  for (let i = 0; i < a.length; i += 1) {
+    let diagonal = previous[0] ?? 0;
+    previous[0] = i + 1;
+
+    for (let j = 0; j < b.length; j += 1) {
+      const above = previous[j + 1] ?? 0;
+      const left = previous[j] ?? 0;
+      previous[j + 1] = Math.min(above + 1, left + 1, diagonal + (a[i] === b[j] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+
+  return previous[b.length] ?? 0;
+}
+
+/** A reader may letter a garbled word a little differently than we did; it still caught it. */
+function isSameMisspelling({ read, shown }: { read: string; shown: string }): boolean {
+  return (
+    editDistance(normalize(read), normalize(shown)) <= Math.max(1, Math.floor(shown.length / 4))
+  );
+}
+
+function escapeRegExp(text: string): string {
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
+}
+
+function applyError(line: string, error: PictureError): string {
+  if (!error.right || (error.within && !line.includes(error.within))) {
+    return line;
+  }
+
+  const word = new RegExp(
+    `(?<![\\p{L}\\p{M}])${escapeRegExp(error.right)}(?![\\p{L}\\p{M}])`,
+    "giu",
+  );
+
+  return line.replaceAll(word, error.shown);
+}
+
+/** What production's own comparison finds when the picture is read perfectly. */
+function readPerfectly({
+  errors,
+  input,
+}: {
+  errors: readonly PictureError[];
+  input: MindMapCheckInput;
+}) {
+  const expected = listMindMapTexts(input);
+
+  const lines = expected.map((line) =>
+    errors.reduce((text, error) => applyError(text, error), line),
+  );
+
+  const extras = errors.filter((error) => !error.right).map((error) => error.shown);
+  return compareMindMapText({ expected, transcript: [...lines, ...extras] });
+}
+
+function toLabel(passed: boolean): string {
+  return passed ? "pass" : "fail";
+}
+
+const scoreMindMapCheck: TaskScorer<MindMapCheckExpected> = ({ output, testCase }) => {
+  if (!testCase.expected) {
+    throw new Error(`Test case ${testCase.id} has no expected picture errors.`);
+  }
+
+  const input = testCase.userInput as MindMapCheckInput;
+  const { errors, unsure = [] } = testCase.expected;
+  const verdict = JSON.parse(output) as MindMapCheckOutput;
+  const perfect = readPerfectly({ errors, input });
+
+  const misspelled = errors.filter((error) => error.shown);
+  const leftOut = errors.filter((error) => !error.shown);
+
+  const caught = misspelled.filter((error) =>
+    verdict.unknown.some((read) => isSameMisspelling({ read, shown: error.shown })),
+  );
+
+  const caughtLeftOut = leftOut.filter((error) => verdict.missing.includes(normalize(error.right)));
+
+  const falseUnknown = verdict.unknown.filter(
+    (read) =>
+      ![...misspelled.map((error) => error.shown), ...unsure].some((shown) =>
+        isSameMisspelling({ read, shown }),
+      ),
+  );
+
+  const falseMissing = verdict.missing.filter((word) => !perfect.missing.includes(word));
+  const missed = misspelled.length + leftOut.length - caught.length - caughtLeftOut.length;
+  const falseAlarms = falseUnknown.length + falseMissing.length;
+
+  const conclusion = [
+    `Caught ${caught.length + caughtLeftOut.length} of ${errors.length} picture errors.`,
+    missed > 0 &&
+      `Missed: ${errors
+        .filter((error) => !caught.includes(error) && !caughtLeftOut.includes(error))
+        .map((error) => `'${error.shown || error.right}'`)
+        .join(", ")}.`,
+    falseUnknown.length > 0 &&
+      `Flagged right words: ${falseUnknown.map((word) => `'${word}'`).join(", ")}.`,
+    falseMissing.length > 0 &&
+      `Called present words missing: ${falseMissing.map((word) => `'${word}'`).join(", ")}.`,
+    `Expected ${toLabel(perfect.passed)}; got ${toLabel(verdict.passed)}.`,
+  ]
+    .filter((line) => typeof line === "string")
+    .join(" ");
+
+  return {
+    ...createFixedScore({
+      conclusion,
+      score: Math.max(
+        MIN_SCORE,
+        MAX_SCORE - POINTS_PER_MISSED_ERROR * missed - POINTS_PER_FALSE_ALARM * falseAlarms,
+      ),
+    }),
+    classification: { expected: toLabel(perfect.passed), predicted: toLabel(verdict.passed) },
+  };
+};
+
+async function generate({
+  imageFile,
+  language,
+  model,
+  reasoning,
+  structure,
+  useFallback,
+}: MindMapCheckInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) {
+  const data = await readDatasetImage({ fileName: imageFile, taskId: TASK_ID });
+
+  const result = await checkMindMapImage({
+    image: { data, mediaType: "image/webp" },
+    language,
+    model,
+    reasoning,
+    structure,
+    useFallback,
+  });
+
+  return {
+    data: result.data,
+    systemPrompt: "",
+    usage: {
+      inputTokens: result.provenance.usage.inputTokens,
+      outputTokens: result.provenance.usage.outputTokens,
+    },
+    userPrompt: imageFile,
+  };
+}
+
+export const mindMapCheckTask: Task<MindMapCheckInput, MindMapCheckOutput, MindMapCheckExpected> = {
+  description:
+    "Read a drawn mind map back word for word so code can find misspelled, extra and missing words: code-scored against what each picture really letters",
+  generate,
+  id: TASK_ID,
+  name: "Mind map check",
+  priorities: {
+    distribution: "shared",
+    first: "quality",
+    reads: "Code decides whether a drawn map is redrawn, and the next drawing gets its corrections",
+    reason:
+      "A missed misspelling is learned as written; a false alarm pays for a redraw and can take the picture down",
+    waits: "Nobody: it reads a map already shown",
+  },
+  score: scoreMindMapCheck,
+  testCases: TEST_CASES,
+};

@@ -19,10 +19,10 @@ const MARKS = Array.from({ length: MARKS_IN_GROUP }, (_, mark) => mark);
 
 const MARKS_TOTAL = GROUPS.length * MARKS.length;
 
-/** Each row spans the month's grid, so every label shares the widest one's column. */
-const MONTH_ROW_CLASS = "col-span-2 grid grid-cols-subgrid items-center";
+/** Each row spans the month's grid, so every name and every count shares the widest one's column. */
+const MONTH_ROW_CLASS = "col-span-3 grid grid-cols-subgrid items-center";
 
-function MonthRow({ marks, name }: { marks: number; name: string }) {
+function MonthRow({ amount, marks, name }: { amount: string; marks: number; name: string }) {
   return (
     <div className={MONTH_ROW_CLASS}>
       <p className="text-sm font-semibold">{name}</p>
@@ -39,6 +39,8 @@ function MonthRow({ marks, name }: { marks: number; name: string }) {
           </MeterParts>
         ))}
       </div>
+
+      <p className="text-muted-foreground text-sm whitespace-nowrap tabular-nums">{amount}</p>
     </div>
   );
 }
@@ -71,16 +73,34 @@ export async function PlusAdds() {
             <p className="text-sm font-semibold">{t("A month of study")}</p>
             <p className="text-muted-foreground text-compact">
               {t({
-                description: "Under a picture of a month of study: the example it draws.",
-                message: "Example · {count, plural, one {# short lesson} other {# short lessons}}",
-                values: { count: MARKS_TOTAL * LESSONS_A_MARK },
+                description:
+                  "Under a picture of a month of study, where each small bar stands for a few lessons: how many.",
+                message: "Each mark is {count, plural, one {# lesson} other {# lessons}}",
+                values: { count: LESSONS_A_MARK },
               })}
             </p>
           </div>
 
-          <div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-5">
-            <MonthRow marks={Math.ceil(lessons / LESSONS_A_MARK)} name={t("Free")} />
-            <MonthRow marks={MARKS_TOTAL} name={t("Plus")} />
+          <div className="grid grid-cols-[max-content_minmax(0,1fr)_max-content] gap-x-4 gap-y-5">
+            <MonthRow
+              amount={t({
+                description:
+                  "At the end of the free plan's row in a picture of a month of study: its lessons.",
+                message: "{count, plural, one {# lesson} other {# lessons}}",
+                values: { count: lessons },
+              })}
+              marks={Math.ceil(lessons / LESSONS_A_MARK)}
+              name={t("Free")}
+            />
+            <MonthRow
+              amount={t({
+                description:
+                  "At the end of Plus's row in a picture of a month of study: lessons have no monthly limit.",
+                message: "No limit",
+              })}
+              marks={MARKS_TOTAL}
+              name={t("Plus")}
+            />
           </div>
         </ProductWindow>
       </StopBody>

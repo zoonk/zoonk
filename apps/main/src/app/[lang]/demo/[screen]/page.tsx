@@ -1,0 +1,165 @@
+import { DemoCall } from "@/components/demo/demo-call";
+import { DemoCertificatePage } from "@/components/demo/demo-certificate";
+import { DemoDuel } from "@/components/demo/demo-duel";
+import { DemoHost, OnDevice } from "@/components/demo/demo-host";
+import { DemoLesson } from "@/components/demo/demo-lesson";
+import { DemoLevel, DemoMockReview, DemoTestOut } from "@/components/demo/demo-practice";
+import { DemoMockResult, DemoPlan } from "@/components/demo/demo-screens";
+import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
+import { DemoNotebook, DemoReminders, DemoUnderstood } from "@/components/demo/demo-study";
+import { DemoMemory, DemoTutor } from "@/components/demo/demo-tutor";
+import { DemoCriterion, DemoWritingResult } from "@/components/demo/demo-writing";
+import { getMarketingName } from "@/components/marketing/marketing-names";
+import { getAppLocale } from "@/i18n/locale";
+import { DEMO_SCREENS, DEMO_SCREEN_IDS, isDemoScreen } from "@/lib/public/demo-screens";
+import { getMarketingHref } from "@/lib/public/marketing-pages";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
+
+type Props = PageProps<"/[lang]/demo/[screen]">;
+
+/** One static page per screen, so an unknown one is a real 404 and nothing here runs per visit. */
+export const ensureStatic = "navigation";
+
+export const instant = { unstable_disableValidation: true };
+
+export function generateStaticParams() {
+  return DEMO_SCREEN_IDS.map((screen) => ({ screen }));
+}
+
+/** An example of the product, not a page to find: kept out of search and the sitemap. */
+export const metadata: Metadata = { robots: { follow: false, index: false } };
+
+function DemoContent({
+  back,
+  language,
+  story,
+}: {
+  back: string;
+  language: string;
+  story: DemoStory;
+}) {
+  switch (story.kind) {
+    case "call":
+      return <DemoCall back={back} call={story.call} />;
+    case "certificate":
+      return <DemoCertificatePage facts={story.facts} />;
+    case "criterion":
+      return <DemoCriterion card={story.card} />;
+    case "duel":
+      return <DemoDuel back={back} duel={story.duel} />;
+    case "lesson":
+      return (
+        <DemoLesson
+          answered={story.answered}
+          finished={story.finished ?? false}
+          back={back}
+          language={language}
+          lesson={story.lesson}
+        />
+      );
+    case "level":
+      return <DemoLevel level={story.level} />;
+    case "memory":
+      return <DemoMemory memory={story.memory} />;
+    case "mock":
+      return <DemoMockResult mock={story.mock} />;
+    case "mockReview":
+      return <DemoMockReview review={story.review} />;
+    case "notebook":
+      return <DemoNotebook notebook={story.notebook} />;
+    case "plan":
+      return <DemoPlan today={story.today} />;
+    case "reminders":
+      return <DemoReminders reminder={story.reminder} />;
+    case "testOut":
+      return <DemoTestOut testOut={story.testOut} />;
+    case "tutor":
+      return <DemoTutor tutor={story.tutor} />;
+    case "understood":
+      return <DemoUnderstood understood={story.understood} />;
+    case "writing":
+      return <DemoWritingResult writing={story.writing} />;
+    default:
+      return null;
+  }
+}
+
+/** Screens that write dates relative to today, which a prerender can't know, draw on the device. */
+const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
+  "certificate",
+  "memory",
+  "tutor",
+  "understood",
+]);
+
+/** Screens that bring their own bar and ✕, as the product draws them. */
+const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set(["call", "duel", "lesson", "notebook"]);
+
+export default async function Demo({ params }: Props) {
+  const { screen } = await params;
+
+  if (!isDemoScreen(screen)) {
+    notFound();
+  }
+
+  const { origin } = DEMO_SCREENS[screen];
+
+  const [t, locale, story, page] = await Promise.all([
+    getExtracted("marketing"),
+    getAppLocale(),
+    getDemoStory(screen),
+    getMarketingName(origin),
+  ]);
+
+  const back = getMarketingHref(origin);
+
+  // A screen with no title in the prerender, drawn on the device or untitled, gets one out of sight.
+  const headings: Partial<Record<DemoStory["kind"], string>> = {
+    certificate: t({
+      description: "The title of a page showing an example certificate, read by screen readers.",
+      message: "An example certificate",
+    }),
+    lesson: story.kind === "lesson" ? story.lesson.title : undefined,
+    memory: t({
+      description:
+        "The title of a page showing what the study buddy remembers about an example learner, read by screen readers.",
+      message: "What your buddy remembers",
+    }),
+    mockReview: page.name,
+    reminders: page.name,
+    tutor: t({
+      description:
+        "The title of a page showing an example conversation with the study buddy, read by screen readers.",
+      message: "A conversation with your buddy",
+    }),
+    understood: t({
+      description:
+        "The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.",
+      message: "What we understood from your file",
+    }),
+  };
+
+  return (
+    <DemoHost
+      back={back}
+      backLabel={t({
+        description:
+          "Read aloud for the ✕ that leaves an example of the app and goes back to the page {page}.",
+        message: "Back to {page}",
+        values: { page: page.name },
+      })}
+      fullScreen={FULL_SCREEN.has(story.kind)}
+      heading={headings[story.kind]}
+    >
+      {ON_DEVICE.has(story.kind) ? (
+        <OnDevice>
+          <DemoContent back={back} language={locale} story={story} />
+        </OnDevice>
+      ) : (
+        <DemoContent back={back} language={locale} story={story} />
+      )}
+    </DemoHost>
+  );
+}

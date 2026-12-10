@@ -14,18 +14,18 @@ export const SOLUTION_SLUGS = [
 
 export type SolutionSlug = (typeof SOLUTION_SLUGS)[number];
 
-/** Grouped by when a learner meets them, as the menu, the index and the footer show them. */
+/** Grouped by what they do for a learner, as the menu, the index and the footer show them. */
 export const FEATURE_GROUPS = [
   {
-    id: "everyDay",
-    slugs: ["study-plan", "short-lessons", "skip-what-you-know", "study-reminders"],
+    id: "plan",
+    slugs: ["study-plan", "skip-what-you-know", "your-own-material", "study-reminders"],
   },
   {
-    id: "soItSticks",
-    slugs: ["mistake-review", "spaced-review", "personal-tutor", "mind-maps", "your-own-material"],
+    id: "learn",
+    slugs: ["short-lessons", "personal-tutor", "mind-maps", "mistake-review", "spaced-review"],
   },
   {
-    id: "beforeTheRealThing",
+    id: "practice",
     slugs: [
       "mock-exams",
       "conversation-practice",
@@ -36,6 +36,16 @@ export const FEATURE_GROUPS = [
   },
 ] as const;
 
+/** Each group's two large cards on the index; the rest are compact. */
+export const LARGE_FEATURES: ReadonlySet<FeatureSlug> = new Set<FeatureSlug>([
+  "study-plan",
+  "your-own-material",
+  "short-lessons",
+  "mind-maps",
+  "mock-exams",
+  "challenges",
+]);
+
 export type FeatureGroupId = (typeof FEATURE_GROUPS)[number]["id"];
 
 export type FeatureSlug = (typeof FEATURE_GROUPS)[number]["slugs"][number];
@@ -43,6 +53,22 @@ export type FeatureSlug = (typeof FEATURE_GROUPS)[number]["slugs"][number];
 export const FEATURE_SLUGS: readonly FeatureSlug[] = FEATURE_GROUPS.flatMap((group) => group.slugs);
 
 export type MarketingSlug = FeatureSlug | SolutionSlug;
+
+/**
+ * Features a visitor can use on their page right away, without an account: the menus, the phone
+ * sheet and the footer list them first, as "Free tools", by their tool names.
+ */
+export const TOOL_SLUGS = [
+  "study-plan",
+  "mind-maps",
+  "short-lessons",
+] as const satisfies readonly FeatureSlug[];
+
+export type ToolSlug = (typeof TOOL_SLUGS)[number];
+
+export function isToolSlug(value: string): value is ToolSlug {
+  return TOOL_SLUGS.some((slug) => slug === value);
+}
 
 export function isSolutionSlug(value: string): value is SolutionSlug {
   return SOLUTION_SLUGS.some((slug) => slug === value);

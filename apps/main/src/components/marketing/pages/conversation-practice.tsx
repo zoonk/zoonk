@@ -1,83 +1,104 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { CallScene, LanguageDayScene, SlipAndRule } from "../scenes/language-scenes";
-import { LevelResult } from "../scenes/plan-scenes";
+import { PhoneScreens } from "../marketing-stage";
+import { getFreeQuestion } from "./shared-questions";
 
 export async function getConversationPracticePage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
-  const limits = getFreePlanLimits();
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <CallScene />,
+    art: (
+      <PhoneScreens
+        priority
+        screens={[
+          {
+            alt: t({
+              description:
+                "Describes a picture of the app for screen readers: a practice call before it starts.",
+              message:
+                "A practice call with a landlord: the situation and three things to get across.",
+            }),
+            screen: "call",
+          },
+        ]}
+      />
+    ),
     beats: [
       {
-        art: <SlipAndRule />,
-        body: t(
-          "After the call you see what you said well and the words to practice saying, with your slips marked.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a practice call's feedback.",
+                  message: "After the call: the goals reached and the phrases said well.",
+                }),
+                screen: "call-feedback",
+              },
+            ]}
+          />
         ),
-        fix: t("Hear what to work on."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I don't know how I sound."),
+        body: t("After each call, see what went well and what to say next time."),
+        caption: t({
+          description: "What an example shows: feedback after a practice call.",
+          message: "After the call",
+        }),
+        headline: t("Feedback on what you said."),
       },
       {
-        art: <LanguageDayScene />,
-        body: t(
-          "The situations come from why you're learning, so you practice the conversations you'll have.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: an IELTS speaking practice's result.",
+                  message:
+                    "An IELTS speaking practice's result: an estimated band for each criterion.",
+                }),
+                screen: "call-speaking-task",
+              },
+            ]}
+          />
         ),
-        fix: t("Calls that follow your plan."),
-        link: { label: t("How language learning works"), slug: "language-learning" },
-        pain: t("I practice phrases I'll never need."),
-      },
-      {
-        art: <LevelResult />,
-        body: t(
-          "Speaking tasks follow the Cambridge, DELE, DELF and Goethe formats, and IELTS and TOEFL practice gives you an estimated band. Speaking practice for exams comes with a subscription.",
-        ),
-        fix: t("Practice your exam's speaking tasks."),
-        pain: t("I have a speaking exam coming up."),
+        body: t("Practice an exam's speaking test and get an estimated band for each criterion."),
+        caption: t({
+          description: "What an example shows: an exam's speaking test practice.",
+          message: "IELTS speaking",
+        }),
+        headline: t("Your exam's speaking test, too."),
       },
     ],
+    caption: t({
+      description: "What an example shows: a practice call before it starts.",
+      message: "A practice call",
+    }),
     description: t(
-      "Talk out loud with a character in the situation you'll face, with goals for the call, phrases to use and help mid-sentence. Part of every Zoonk language plan. Start free.",
+      "Talk out loud with a character in the situations you'll be in, and get feedback on what you said. Start free.",
     ),
     example: goals["language-learning"],
-    lead: t(
-      "Talk out loud with a character in the situation you'll face. You see what the call is for and phrases to use, and you can ask for help mid-sentence.",
-    ),
     questions: [
       {
-        answer: t("Any language your plan teaches."),
+        answer: t(
+          "The language you're learning, in the situations your plan covers. Tell us the country, and calls follow how people speak there.",
+        ),
         id: "languages",
         question: t("Which languages can I practice?"),
-      },
-      {
-        answer: t(
-          "A free account includes {month} minutes of calls a month, up to {day} a day. More and longer calls come with a subscription.",
-          {
-            day: String(limits.callMinutesPerDay ?? 0),
-            month: String(limits.callMinutesPer30Days ?? 0),
-          },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is conversation practice free?"),
       },
       {
         answer: t("Yes. You can type in any conversation."),
         id: "type",
         question: t("Can I type instead of speaking?"),
       },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["language-learning", "mistake-review", "spaced-review", "certificates", "study-plan"],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What conversation practice works with",
-      }),
-    },
+    related: ["mistake-review", "spaced-review", "certificates"],
     title: t("Conversation practice out loud, before the real one | Zoonk"),
   };
 }

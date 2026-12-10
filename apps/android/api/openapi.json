@@ -49797,34 +49797,6 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "callMinutesPer30Days": {
-            "nullable": true,
-            "description": "Minutes of speaking calls a free account has in the preceding 30 times 24 hours, beside its daily limit",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "callMinutesPerDay": {
-            "nullable": true,
-            "description": "Minutes of speaking calls a free account has each day",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "chapterMindMapsPer30Days": {
-            "nullable": true,
-            "description": "Chapter mind maps a free account can get in the preceding 30 times 24 hours, beside its daily limit. A lesson's own map doesn't count",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "chapterMindMapsPerDay": {
-            "nullable": true,
-            "description": "Chapter mind maps a free account can get each day",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
           "guestLessons": {
             "nullable": true,
             "description": "Lessons a guest can start before creating an account",
@@ -49853,13 +49825,6 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "uploadsPer30Days": {
-            "nullable": true,
-            "description": "Files a free account can upload in the preceding 30 times 24 hours, beside its daily limit",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
           "uploadsPerDay": {
             "nullable": true,
             "description": "Files a free account can upload each day",
@@ -49870,15 +49835,10 @@
         },
         "required": [
           "activeGoals",
-          "callMinutesPer30Days",
-          "callMinutesPerDay",
-          "chapterMindMapsPer30Days",
-          "chapterMindMapsPerDay",
           "guestLessons",
           "lessonsPer30Days",
           "tutorMessagesPer30Days",
           "tutorMessagesPerDay",
-          "uploadsPer30Days",
           "uploadsPerDay"
         ],
         "additionalProperties": false,

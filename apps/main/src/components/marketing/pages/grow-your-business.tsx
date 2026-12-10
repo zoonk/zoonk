@@ -1,80 +1,98 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { ReviewToday } from "../scenes/day-scenes";
-import { BusinessLessonStep } from "../scenes/lesson-step-scenes";
-import { BusinessPlan } from "../scenes/plan-scenes";
-import { BusinessChat } from "../scenes/tutor-chat-scenes";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { PhoneScreens } from "../marketing-stage";
+import { getFreeQuestion } from "./shared-questions";
+import { SolutionHero } from "./solution-hero";
 
 export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
-  const [t, goals, aiQuestion] = await Promise.all([
+  const [t, goals, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
-    getAiLessonsQuestion(),
+    getFreeQuestion(),
   ]);
 
-  const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
-
   return {
-    art: <BusinessPlan />,
+    art: null,
     beats: [
       {
-        art: <BusinessLessonStep />,
-        body: t(
-          "Each lesson takes a few minutes and has something to do on every screen, so you can study between customers.",
-        ),
-        fix: t("Lessons that fit between everything else."),
-        link: { label: t("How short lessons work"), slug: "short-lessons" },
-        pain: t("Running the business takes my whole day."),
-      },
-      {
-        art: <BusinessChat />,
-        body: t(
-          "Stuck on a lesson? Ask about it in your own words. The answer starts from the question you're on, the lesson and your plan.",
-        ),
-        fix: t({
-          description:
-            "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-          message: "Ask about the question you're on.",
-        }),
-        link: { label: t("How asking works"), slug: "personal-tutor" },
-        pain: t("Courses never talk about a business like mine."),
-      },
-      {
         art: (
-          <ReviewToday
-            rows={[
-              t("Who your first customers are"),
-              t("Where they already look"),
-              t("Your first offer"),
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a lesson screen with a chart.",
+                  message:
+                    "A lesson screen with a bar chart of where a business's first customers came from.",
+                }),
+                screen: "lesson-customers",
+              },
             ]}
           />
         ),
-        body: t(
-          "What you learned comes back a little before you'd forget it, so it's there when you need it.",
+        body: t("Each lesson is one step, with examples from businesses like yours."),
+        caption: t({
+          description: "What an example shows: a lesson about a business's first customers.",
+          message: "A lesson on first customers",
+        }),
+        feature: "short-lessons",
+        headline: t("Where do my first customers come from?"),
+      },
+      {
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a conversation with the study buddy.",
+                  message:
+                    "A learner asks how to find their first customers for a home bakery, and the buddy answers.",
+                }),
+                screen: "tutor-customers",
+              },
+            ]}
+          />
         ),
-        fix: t("It comes back before you forget it."),
-        link: { label: t("How spaced review works"), slug: "spaced-review" },
-        pain: t("I read a book about sales and forgot it in a week."),
+        body: t("Ask about your own business, and get an answer that fits it."),
+        caption: t({
+          description: "What an example shows: a question to the study buddy about a business.",
+          message: "A question about your business",
+        }),
+        feature: "personal-tutor",
+        headline: t("What if my business is different?"),
+      },
+      {
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: the study reminders screen.",
+                  message: "The reminders screen: email reminders on, at 7:00 in the evening.",
+                }),
+                screen: "reminders",
+              },
+            ]}
+          />
+        ),
+        body: t("Pick a time, and a reminder brings you back to the lesson you're on."),
+        caption: t({
+          description: "What an example shows: the screen where a learner sets their reminders.",
+          message: "Reminder settings",
+        }),
+        feature: "study-reminders",
+        headline: t("When will I find the time?"),
       },
     ],
     description: t(
       "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes. Start free.",
     ),
     example: goals["grow-your-business"],
-    lead: t(
-      "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on what it takes.",
-    ),
+    hero: <SolutionHero slug="grow-your-business" />,
     questions: [
-      {
-        answer: t(
-          "No one can promise that, and we don't. We teach what's behind it, like finding customers, making an offer and selling. What you do with them is yours.",
-        ),
-        id: "promise",
-        question: t("Will this get me customers?"),
-      },
       {
         answer: t(
           "Finding customers, building an audience, selling, pricing, writing for your website, running the numbers. Tell us your next step and the plan follows it.",
@@ -84,28 +102,24 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "You start free, no account needed, and a free account gives you {count} lessons a month.",
-          { count: String(lessons) },
+          "No one can promise that, and we don't. We teach what's behind it, like finding customers, making an offer and selling. What you do with them is yours.",
         ),
-        id: "free",
-        pricing: true,
-        question: t("Is it free?"),
+        id: "customers",
+        question: t("Will this get me customers?"),
       },
-      aiQuestion,
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "study-plan",
-        "short-lessons",
-        "personal-tutor",
-        "spaced-review",
-        "your-own-material",
-        "mind-maps",
-        "study-reminders",
-        "certificates",
-      ],
-      title: t("Everything your business plan comes with"),
-    },
+    related: [
+      "study-plan",
+      "short-lessons",
+      "personal-tutor",
+      "your-own-material",
+      "study-reminders",
+      "spaced-review",
+      "mind-maps",
+      "mistake-review",
+      "challenges",
+    ],
     title: t("Grow your business: learn what your next step takes | Zoonk"),
   };
 }

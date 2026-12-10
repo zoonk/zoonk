@@ -11,7 +11,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { MinusIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { type Route } from "next";
 import Link from "next/link";
-import { Sparkline } from "./sparkline";
+import { Sparkline, type SparklinePeriods } from "./sparkline";
 import { StatsTitle } from "./stats-title";
 
 /** A row of numbers: two across on a phone, four across from a laptop, 8 px apart. */
@@ -131,6 +131,7 @@ export type StatTrend = {
   /** How many leading values belong to the period before the one the number counts. */
   before?: number;
   label: string;
+  periods?: SparklinePeriods;
   values: readonly number[];
 };
 
@@ -183,6 +184,7 @@ export function StatTile({
             before={trend.before}
             className="me-0.75 mt-auto"
             label={trend.label}
+            periods={trend.periods}
             values={trend.values}
           />
         ) : null}
@@ -204,8 +206,11 @@ export function StatTile({
   return <Stat className={STAT_TILE_ROWS_CLASS}>{content}</Stat>;
 }
 
-export function StatTileSkeleton({ trend = false }: { trend?: boolean }) {
+/** `periods` keeps room for the names under a trend split in two. */
+export function StatTileSkeleton({ trend = false }: { trend?: boolean | "periods" }) {
   return (
-    <StatSkeleton detailLines={1}>{trend ? <span className="block h-9" /> : null}</StatSkeleton>
+    <StatSkeleton detailLines={1}>
+      {trend ? <span className={cn("block", trend === "periods" ? "h-13" : "h-9")} /> : null}
+    </StatSkeleton>
   );
 }

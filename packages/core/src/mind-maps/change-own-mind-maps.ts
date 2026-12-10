@@ -145,8 +145,9 @@ export async function savePublicMindMap(slug: string): Promise<SavedPublicMindMa
   const userId = session.user.id;
   const clientKey = `saved:${map.id}`;
 
-  const row = await prisma.learnerMindMap.upsert({
-    create: {
+  // Skips the row a save sent at the same moment already wrote, so both answer with one map.
+  await prisma.learnerMindMap.createMany({
+    data: {
       clientKey,
       inputHash: clientKey,
       language: map.language,
@@ -156,8 +157,11 @@ export async function savePublicMindMap(slug: string): Promise<SavedPublicMindMa
       title: map.title,
       userId,
     },
+    skipDuplicates: true,
+  });
+
+  const row = await prisma.learnerMindMap.findUniqueOrThrow({
     include: ownMapInclude,
-    update: {},
     where: { userClientKey: { clientKey, userId } },
   });
 

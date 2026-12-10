@@ -29,6 +29,45 @@ describe(parseRichInline, () => {
     ]);
   });
 
+  it("keeps a price as text when a formula opens right after a bracket, quote or dash", () => {
+    expect(parseRichInline("A balance of -$200 ($B < 0$).")).toStrictEqual([
+      { kind: "text", text: "A balance of -$200 (" },
+      { kind: "math", text: "B < 0" },
+      { kind: "text", text: ")." },
+    ]);
+
+    expect(parseRichInline('A loss of $-40 means profit "$P$" drops.')).toStrictEqual([
+      { kind: "text", text: 'A loss of $-40 means profit "' },
+      { kind: "math", text: "P" },
+      { kind: "text", text: '" drops.' },
+    ]);
+
+    expect(parseRichInline("A balance of $200—$B > 0$—is left.")).toStrictEqual([
+      { kind: "text", text: "A balance of $200—" },
+      { kind: "math", text: "B > 0" },
+      { kind: "text", text: "—is left." },
+    ]);
+
+    expect(parseRichInline("the $x$-$y$ plane and $f'$-$g'$")).toStrictEqual([
+      { kind: "text", text: "the " },
+      { kind: "math", text: "x" },
+      { kind: "text", text: "-" },
+      { kind: "math", text: "y" },
+      { kind: "text", text: " plane and " },
+      { kind: "math", text: "f'" },
+      { kind: "text", text: "-" },
+      { kind: "math", text: "g'" },
+    ]);
+
+    expect(parseRichInline("On $]0, 1[$, then $]2, 3[$.")).toStrictEqual([
+      { kind: "text", text: "On " },
+      { kind: "math", text: "]0, 1[" },
+      { kind: "text", text: ", then " },
+      { kind: "math", text: "]2, 3[" },
+      { kind: "text", text: "." },
+    ]);
+  });
+
   it("reads bold, italics with stars or underscores and inline code", () => {
     expect(parseRichInline("A **cloud** of _chances_, not *paths*: `orbit()`")).toStrictEqual([
       { kind: "text", text: "A " },
