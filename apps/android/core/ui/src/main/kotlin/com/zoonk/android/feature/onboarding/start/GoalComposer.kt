@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -55,6 +56,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -284,61 +286,103 @@ private fun MaterialChipView(
             ChipStatus.Unreadable -> stringResource(R.string.onboarding_material_unreadable_state)
             ChipStatus.Gone -> stringResource(R.string.onboarding_material_gone_state)
         }
-    val colors = MaterialTheme.colorScheme
     // Main's icons are sized in rem, so they grow with the text; sp converts as the text does, nonlinear scaling included.
     val icon = with(LocalDensity.current) { 16.sp.toDp() }
     val opens = onOpen.takeIf { chip.text != null }
     val openLabel = stringResource(R.string.onboarding_open_text)
-    Surface(
-        shape = RoundedCornerShape(ZoonkRadius.md),
-        color = if (unreadable) colors.errorContainer else colors.surfaceContainerHigh,
-        contentColor = if (unreadable) colors.onErrorContainer else colors.onSurface,
-    ) {
-        Row(
+    val reason = chip.overBound?.let { overBoundReason(it) }
+    val reasonStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    val measurer = rememberTextMeasurer()
+    val name: @Composable (Modifier) -> Unit = { modifier ->
+        Text(
+            title,
             modifier =
-                Modifier
-                    .then(
-                        if (opens != null) {
-                            Modifier
-                                .clickable { opens(chip.key) }
-                                .semantics { onClick(label = openLabel, action = null) }
-                        } else {
-                            Modifier
-                        },
-                    ).padding(start = 12.dp, end = if (onRemove == null) 12.dp else 4.dp, top = 4.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ChipMark(chip, shown.status, unreadable, icon)
-            Text(
-                title,
+                modifier
+                    .padding(vertical = if (onRemove == null) 4.dp else 0.dp)
+                    .semantics { state?.let { stateDescription = it } },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+    BoxWithConstraints {
+        // What a guest's material is past goes beside its name while a few letters of the name still fit, and under it
+        // once it doesn't, as at large text sizes: the chip never shows the reason without the name.
+        val reasonWidth =
+            reason?.let {
+                with(LocalDensity.current) {
+                    measurer
+                        .measure(reason, reasonStyle)
+                        .size.width
+                        .toDp()
+                }
+            }
+        val stacked = reasonWidth != null && maxWidth - (icon * 2 + 12.dp * 3 + 4.dp + 6.dp * 3) - reasonWidth < icon * 4
+        MaterialChipSurface(unreadable) {
+            Row(
                 modifier =
                     Modifier
-                        .weight(1f, fill = false)
-                        .padding(vertical = if (onRemove == null) 4.dp else 0.dp)
-                        .semantics { state?.let { stateDescription = it } },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            chip.overBound?.let { bound ->
-                Text(FACT_SEPARATOR.trim(), Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium)
-                Text(overBoundReason(bound), maxLines = 1, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
-            }
-            onRemove?.let { remove ->
-                // Main's 28dp ✕ keeps the chip at main's height; a tap anywhere in the 48dp target around it still removes.
-                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                    IconButton(onClick = { remove(chip.key) }, modifier = Modifier.size(icon + 12.dp)) {
-                        Icon(
-                            painterResource(R.drawable.ic_close),
-                            contentDescription = stringResource(R.string.onboarding_remove_material, title),
-                            modifier = Modifier.size(icon),
-                        )
+                        .then(
+                            if (opens != null) {
+                                Modifier
+                                    .clickable { opens(chip.key) }
+                                    .semantics { onClick(label = openLabel, action = null) }
+                            } else {
+                                Modifier
+                            },
+                        ).padding(start = 12.dp, end = if (onRemove == null) 12.dp else 4.dp, top = 4.dp, bottom = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ChipMark(chip, shown.status, unreadable, icon)
+                when {
+                    reason == null -> {
+                        name(Modifier.weight(1f, fill = false))
+                    }
+
+                    stacked -> {
+                        Column(Modifier.weight(1f, fill = false)) {
+                            name(Modifier)
+                            Text(reason, style = reasonStyle)
+                        }
+                    }
+
+                    else -> {
+                        name(Modifier.weight(1f, fill = false))
+                        Text(FACT_SEPARATOR.trim(), Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium)
+                        Text(reason, maxLines = 1, style = reasonStyle)
+                    }
+                }
+                onRemove?.let { remove ->
+                    // Main's 28dp ✕ keeps the chip at main's height; a tap anywhere in the 48dp target around it still removes.
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                        IconButton(onClick = { remove(chip.key) }, modifier = Modifier.size(icon + 12.dp)) {
+                            Icon(
+                                painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.onboarding_remove_material, title),
+                                modifier = Modifier.size(icon),
+                            )
+                        }
                     }
                 }
             }
         }
     }
+}
+
+/** The chip's ground: red for material that can't go, as it is, quiet otherwise. */
+@Composable
+private fun MaterialChipSurface(
+    unreadable: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(ZoonkRadius.md),
+        color = if (unreadable) colors.errorContainer else colors.surfaceContainerHigh,
+        contentColor = if (unreadable) colors.onErrorContainer else colors.onSurface,
+        content = content,
+    )
 }
 
 /** The kind's mark, a photo's own picture once it loads, a spinner while it's added or read, or the error mark. */

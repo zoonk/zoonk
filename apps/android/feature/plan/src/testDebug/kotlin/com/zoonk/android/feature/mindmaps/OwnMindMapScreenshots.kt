@@ -32,7 +32,9 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.onboarding.AttachedSource
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
+import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.ui.components.LocalPrivatePictures
@@ -145,6 +147,25 @@ class OwnMindMapScreenshots {
         )
     }
 
+    /** An account's box holding a photo and a pasted text, as they show once they're added. */
+    private val holdingMaker by lazy {
+        val session = FakeSession(SESSION)
+        val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+        MindMapMakerViewModel(
+            OwnMindMapStore(NoOwnMindMapApi, cache),
+            OnboardingStore(FakeOnboardingApi(), cache, session) { SignInResult.SignedIn },
+            SavedStateHandle(),
+        ).apply {
+            words.edit { replace(0, length, "the water cycle") }
+            composer.show(
+                listOf(
+                    AttachedSource("photo", "IMG_20261210_154200.jpg", kind = MaterialKind.Photo),
+                    AttachedSource("text", "Evaporation, condensation and…", kind = MaterialKind.Text),
+                ),
+            )
+        }
+    }
+
     /** A guest's box holding their words and a file past what a guest can add, refused whole by the API. */
     private val guestMaker by lazy {
         val session = FakeSession(SESSION)
@@ -171,6 +192,12 @@ class OwnMindMapScreenshots {
             "yours-empty-guest-over-bound" to {
                 OwnMindMapsPage(
                     YoursTab(emptyList(), open = {}, maker = { MindMapMaker(guestMaker, NoSources.sources, {}, it, guest = true) }),
+                    back = {},
+                )
+            },
+            "yours-empty-holding" to {
+                OwnMindMapsPage(
+                    YoursTab(emptyList(), open = {}, maker = { MindMapMaker(holdingMaker, NoSources.sources, {}, it) }),
                     back = {},
                 )
             },
