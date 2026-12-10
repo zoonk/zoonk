@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { GUEST_MAX_CHARACTERS } from "@zoonk/core/library/sources/guest-material-bounds";
+import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -337,7 +337,7 @@ test.describe("Sources API", () => {
       400, 400, 400, 400, 400, 400, 400, 400,
     ]);
 
-    const pastBounds = { ...pastedText(null), text: "a".repeat(GUEST_MAX_CHARACTERS + 1) };
+    const pastBounds = { ...pastedText(null), text: "a".repeat(MAX_PASTED_TEXT_LENGTH) };
     const tooLong = await guestApi.post("/v1/uploads", { data: pastBounds });
 
     expect(tooLong.status()).toBe(403);
