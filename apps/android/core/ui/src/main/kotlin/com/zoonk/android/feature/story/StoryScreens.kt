@@ -62,7 +62,6 @@ import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.components.stageSize
 import com.zoonk.android.ui.components.startBrainPower
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
@@ -70,7 +69,6 @@ import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.StudyMission
-import kotlin.math.roundToLong
 
 @Composable
 internal fun storyBuddySize(): Dp = if (stageIsShort()) 112.dp else 224.dp
@@ -91,12 +89,10 @@ internal fun ColumnScope.DoneScreen(
         )
     }
     StageTitle(doneTitle(beat.task, testedOut))
-    val seconds = beat.seconds?.takeIf { it > 0 }
     val answers = beat.mistakesFixed > 0 || beat.netScore != null || beat.total > 0
-    StageReadouts(listOf(beat.brainPower > 0, answers, seconds != null).count { it }) {
+    StageReadouts(listOf(beat.brainPower > 0, answers).count { it }) {
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
         AnswersReadout(beat)
-        seconds?.let { TimeReadout(it) }
     }
 }
 
@@ -149,14 +145,6 @@ private fun AnswersReadout(beat: StoryBeat.Done) {
                 ),
             ) { AnswerMarks(marks, delayMillis = ZoonkMotion.BEAT_MILLIS) }
         }
-    }
-}
-
-@Composable
-private fun TimeReadout(seconds: Long) {
-    val minutes = (seconds / SECONDS_PER_MINUTE.toDouble()).roundToLong().coerceAtLeast(1)
-    StageReadout(stringResource(R.string.story_time)) {
-        Readout(formatDuration(minutes * SECONDS_PER_MINUTE, currentLocale()), style = stageFigure())
     }
 }
 
@@ -474,7 +462,6 @@ private fun ChapterLine(
     }
 }
 
-private const val SECONDS_PER_MINUTE = 60L
 private const val PERCENT = 100f
 private const val ENERGY_STEP = 10L
 private const val ROOMY_MISSIONS = 3

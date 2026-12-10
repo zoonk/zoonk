@@ -152,14 +152,12 @@ final class PlacementTestPhaseTests: XCTestCase {
     result.chapter = "Why prices move"
     result.course = course
     result.nextLesson = .init(
-      id: "l1", title: "News, results and expectations", estimatedMinutes: 5,
-      chapter: "Why prices move")
+      id: "l1", title: "News, results and expectations", chapter: "Why prices move")
 
     let end = PlacementTestEnd(
       finished: PlacementFinish(lessonsSkipped: 4, changeId: "c", result: result), attemptId: "a1")
     XCTAssertEqual(end.chapter, "Why prices move")
     XCTAssertEqual(end.course, course)
-    XCTAssertEqual(end.nextLesson?.estimatedMinutes, 5)
     XCTAssertEqual(end.changeId, "c")
     XCTAssertEqual(end.undoLessons, 4)
 

@@ -122,7 +122,6 @@ private fun LessonRow(
     indent: Dp,
     onOpen: () -> Unit,
 ) {
-    val locale = currentLocale()
     val (status, label) =
         when {
             lesson.done -> MarkStatus.Done to stringResource(R.string.lessons_done)
@@ -130,7 +129,6 @@ private fun LessonRow(
             else -> MarkStatus.Todo to stringResource(R.string.lessons_coming_up)
         }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val minutes = if (lesson.minutes > 0) formatMinutes(lesson.minutes, locale) else null
 
     ListRow(
         headline = { Text(lesson.title, color = if (lesson.done) muted else Color.Unspecified) },
@@ -139,7 +137,6 @@ private fun LessonRow(
         indent = indent,
         leading = { StatusMark(status, contentDescription = label) },
         supporting = lesson.goalConnection?.takeUnless(::isBlankWords)?.let { { ListRowSentence(it) } },
-        meta = minutes?.let { { Text(it) } },
     )
 }
 

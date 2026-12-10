@@ -21914,65 +21914,6 @@
         }
       }
     },
-    "Practice anytime · %@" : {
-      "comment" : "The alphabet lesson can be practiced anytime",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jederzeit üben · %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Practicar cuando quieras · %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entraîne-toi quand tu veux · %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esercitati quando vuoi · %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いつでも練習できます・%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "언제든 연습 가능 · %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwicz, kiedy chcesz · %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pratique quando quiser · %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstediğin zaman pratik yap · %@"
-          }
-        }
-      }
-    },
     "Practice conversation most?" : {
       "comment" : "Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.",
       "localizations" : {
@@ -30912,65 +30853,6 @@
         }
       }
     },
-    "Your first lesson · %@" : {
-      "comment" : "The alphabet lesson comes first in the plan",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine erste Lektion · %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu primera lección · %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta première leçon · %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua prima lezione · %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初のレッスン・%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 레슨 · %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoja pierwsza lekcja · %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua primeira aula · %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk dersin · %@"
-          }
-        }
-      }
-    },
     "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done." : {
       "comment" : "Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does",
       "localizations" : {
@@ -32852,6 +32734,12 @@
           }
         }
       }
+    },
+    "Practice anytime" : {
+      "comment" : "The alphabet lesson can be practiced anytime"
+    },
+    "Your first lesson" : {
+      "comment" : "The alphabet lesson comes first in the plan"
     }
   },
   "version" : "1.0"

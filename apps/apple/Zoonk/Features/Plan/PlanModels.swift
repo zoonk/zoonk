@@ -549,7 +549,6 @@ struct LanguageUnitsOverview: Decodable, Equatable, Sendable {
   /// First in the sessions while `pending`.
   struct Alphabet: Decodable, Equatable, Sendable {
     let lessonId: String
-    let minutes: Int
     let pending: Bool
     let title: String
   }

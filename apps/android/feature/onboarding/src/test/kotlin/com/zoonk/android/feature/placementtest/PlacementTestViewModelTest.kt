@@ -241,7 +241,6 @@ class PlacementTestViewModelTest {
             val result = vm.phase(store.placements[GOAL_ID].state.value) as PlacementTestPhase.Result
             assertEquals("Why prices move", result.chapter)
             assertEquals("News, results and expectations", result.nextLesson)
-            assertEquals(5, result.nextMinutes)
             assertEquals(CHANGE, result.changeId)
             assertEquals(
                 PlacementTestPhase.Course(

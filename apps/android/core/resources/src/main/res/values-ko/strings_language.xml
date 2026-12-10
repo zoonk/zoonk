@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "language_alphabet_anytime": "6684dc5f98831fd2cbd61915628a4d2e36e385cfd2aaaec8a08994dba9ab2ebb",
-  "language_alphabet_first_lesson": "fc330602a9bbd69f5040d0abadd3adb585bab138c65b27cb437c01191a716789",
   "language_alphabet_skip": "703a90b50d231a4100648e4d1c535bf86a55bb0460e6cdc27cb81d9212cd2401",
   "language_alphabet_skip_failed": "55c593315b4e9f7d6d8be682530fd439e27bbdffd2fd4992ca21ad98080c5e95",
   "language_can_already": "b2031a458c18ce6691f0e3ef73c196bc838f2444fb907a1b1716ff1656b3628f",
@@ -115,10 +113,6 @@
     <plurals name="language_say_again">
         <item quantity="other">단어 %d개 다시 소리 내어 말하기</item>
     </plurals>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_lesson">첫 레슨 · %1$s</string>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_anytime">언제든 연습 가능 · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">이미 읽을 수 있어요</string>
     <string name="language_alphabet_skip_failed">저장되지 않았어요. 다시 시도해 보세요.</string>

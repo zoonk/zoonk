@@ -133,7 +133,7 @@ struct LessonCompletionView: View {
     let id = summary.block?.blockId ?? lesson?.id ?? "lesson"
     let done = StoryBeat.Done(
       id: "done:\(id)", brainPower: summary.brainPower, correct: correct, total: answered,
-      netScore: nil, seconds: summary.seconds, taskKind: .learn)
+      netScore: nil, taskKind: .learn)
 
     return [.done(done)]
       + StoryBeat.earned(

@@ -152,7 +152,6 @@
   "player_stated": "5672857dab93f418990df0ea15aaae5531268c63e0ccc18c4b0f7378fd0de329",
   "player_summary": "76a023fcd9a571d3cc608a04bbd9aa6f9dd224f566fd949dfc65770d3da51b42",
   "player_summary_ideas": "700167b879504ae64f8a16e5bf850e683e52569debcc1788134b30b29f4afa5b",
-  "player_time_studied": "4d571ba2220429c1d0df3f856481726e0a01b0208f8046f7c14d644b3588c135",
   "player_try_again": "0bd2ae7a08f67176343ff4e2853fe6a81616d3f4229b321f43771a7023092587",
   "player_turn_back_on": "bee1439f7155b036a5d33645db2f840ef3146d042065a7685b33c1bc7417b45d",
   "player_unchecked_already_checked": "87e072d6f5eb8e20a9572c51ccec5a4536ec6f2ab03dafed0eb970743e26a3f8",
@@ -403,8 +402,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_saving_progress">İlerlemeni kaydediyoruz…</string>
     <string name="player_save_failed">Gönderilemedi. Cevapların saklanıyor.</string>
     <string name="player_lesson_not_saved">Dersin henüz kaydedilmedi</string>
-    <!-- At a finished lesson's end: the study time it counted. %1$s is a duration, such as "4 min". -->
-    <string name="player_time_studied">%1$s çalıştın</string>
     <string name="player_next_lesson">Sonraki derse geç</string>
     <string name="player_back_to_chapter">Üniteye dön</string>
     <string name="player_back_to_unit">Üniteye dön</string>
