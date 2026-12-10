@@ -233,27 +233,33 @@ class MaterialComposer(
 
     /**
      * Registers what's held on the device, in order, so the goal can go with every piece; false when one couldn't be,
-     * which stays held and says why. What was registered before it stays registered.
+     * which stays held and says why. What was registered before it stays registered. A piece taken out of the box while
+     * it's registered neither goes with the goal nor stops it.
      */
     suspend fun registerHeld(language: String): Boolean {
         val started = visit.number
         failed.clear()
         for (chip in chips.filter { it.held }) {
+            if (chips.none { it.key == chip.key }) continue
             val outcome =
                 when {
                     chip.text != null -> store.attachText(chip.text, language, title = chip.title.ifBlank { null })
                     chip.url != null -> store.attachLink(chip.url, language)
                     else -> continue
                 }
-            when (outcome) {
-                is WriteOutcome.Done -> {
-                    val source = outcome.value.copy(kind = chip.kind, title = outcome.value.title.ifBlank { chip.title })
-                    if (chip.counts) landedUploads++
-                    set(chips.map { if (it.key == chip.key) chip.copy(key = source.id, source = source) else it })
+            if (outcome is WriteOutcome.Done && chip.counts) landedUploads++
+            when {
+                outcome == WriteOutcome.Obsolete -> {
+                    return false
                 }
 
-                WriteOutcome.Obsolete -> {
-                    return false
+                chips.none { it.key == chip.key } -> {
+                    continue
+                }
+
+                outcome is WriteOutcome.Done -> {
+                    val source = outcome.value.copy(kind = chip.kind, title = outcome.value.title.ifBlank { chip.title })
+                    set(chips.map { if (it.key == chip.key) chip.copy(key = source.id, source = source) else it })
                 }
 
                 else -> {

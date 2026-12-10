@@ -451,6 +451,33 @@ class StartGoalFlowTest {
     }
 
     @Test
+    fun aPasteTakenOutWhileTheGoalWaitsForItDoesNotGoWithTheGoalWhenItLands() = sendThenTakeOutThePaste(landsWith = null)
+
+    @Test
+    fun aPasteTakenOutWhileTheGoalWaitsForItDoesNotBlockTheGoalWhenItFails() =
+        sendThenTakeOutThePaste(landsWith = ApiException(ApiError.Unavailable))
+
+    private fun sendThenTakeOutThePaste(landsWith: ApiException?) {
+        val registration = CompletableDeferred<ApiException?>()
+        api.attachTurns += registration
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+        assertEquals(1, api.attachRequests.size)
+        rule.runOnUiThread { vm().run { removeAttached(composer.chips.single().key) } }
+        rule.runOnUiThread { registration.complete(landsWith) }
+        rule.waitForIdle()
+
+        val sent = api.understandCalls.single()
+        assertEquals("test on Friday", sent.goal)
+        assertTrue(sent.sourceIds.isNullOrEmpty())
+        rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertDoesNotExist()
+    }
+
+    @Test
     fun aWordPastedPastTheLimitIsHeldWholeNotCut() {
         show()
         val typed = "a".repeat(MAX_GOAL_LENGTH - 2)
