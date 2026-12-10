@@ -606,27 +606,6 @@ describe(claimCourseCertificate, () => {
     });
   });
 
-  it("dates an exam's course by its course work, not a mock done after it", async () => {
-    const fixture = await courseGoal({
-      items: [
-        { status: "done" },
-        { status: "done" },
-        { kind: "mock", status: "done" },
-        WON_CHALLENGE,
-      ],
-      kind: "exam",
-    });
-
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date("2026-10-01T12:00:00Z") },
-      where: { kind: { not: "mock" }, planId: fixture.plan.id },
-    });
-
-    await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
-      certificates: [{ completedOn: "2026-10-01" }],
-    });
-  });
-
   it("offers a plan without a primary course only once a chapter's home course can name it", async () => {
     const fixture = await courseGoal({
       items: [{ status: "done" }, { status: "done" }, WON_CHALLENGE],

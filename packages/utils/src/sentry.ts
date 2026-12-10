@@ -22,13 +22,23 @@ export function getSentryDataCollection() {
   };
 }
 
+/**
+ * Node prints its own process warnings (deprecations, experimental flags) through `console.error`,
+ * so the console capture would report every cold start's warning as an error. They aren't
+ * failures, and the platform's runtime, not our code, raises most of them.
+ */
+export const IGNORED_SERVER_ERRORS = [/^\(node:\d+\) (?:\[\w+\] )?\w*Warning: /u];
+
+/** A log without an Error has no type, and Sentry would title it by its top frame instead. */
+const LOGGED_ERROR_TYPE = "console.error";
+
 const ID_PATTERN = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
 
 type Breadcrumb = { category?: string; data?: Record<string, unknown>; message?: string };
 
 type ConsoleEvent = {
   breadcrumbs?: Breadcrumb[];
-  exception?: { values?: { value?: string }[] };
+  exception?: { values?: { type?: string | null; value?: string }[] };
   extra?: Record<string, unknown>;
   logger?: string;
   message?: string;
@@ -77,6 +87,7 @@ export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Eve
       ...event.exception,
       values: event.exception.values?.map((value) => ({
         ...value,
+        type: value.type ?? LOGGED_ERROR_TYPE,
         value: value.value === joined ? line : value.value && withoutIds(value.value),
       })),
     },

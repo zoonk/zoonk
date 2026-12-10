@@ -1,5 +1,4 @@
 import "server-only";
-import { getBlockFinishDay } from "../../learner/_utils/activity-day";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalNext, type GoalStop, getReviewKey } from "../set-contract";
@@ -22,15 +21,13 @@ async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) 
     }),
     client.studySessionBlock.findMany({
       orderBy: { completedAt: "desc" },
-      select: { completedAt: true, finishedOn: true, status: true },
+      select: { finishedOn: true },
       take: RECENT_LESSONS,
       where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
     }),
   ]);
 
-  const lessonDone = lessons.some(
-    (block) => getBlockFinishDay({ block, goal })?.getTime() === facts.today.getTime(),
-  );
+  const lessonDone = lessons.some((block) => block.finishedOn?.getTime() === facts.today.getTime());
 
   return { lessonDone, record, studied: lessons.length > 0 };
 }

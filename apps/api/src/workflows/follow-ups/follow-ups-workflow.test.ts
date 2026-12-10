@@ -16,7 +16,6 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { sleep } from "workflow";
 import { HookConflictError } from "workflow/errors";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -468,35 +467,6 @@ describe(followUpsWorkflow, () => {
 
     expect(catchUpMockReplan).toHaveBeenCalledTimes(2);
     expect(catchUpMockReplan).toHaveBeenLastCalledWith({ ...input, userId: user.id });
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
-
-  it("ends calendar-only asks and dispatches other owed work", async () => {
-    const user = await userFixture();
-    const mistake = await mistakeFixture({ cause: null, userId: user.id });
-    const sessionId = crypto.randomUUID();
-
-    await prisma.followUp.createMany({
-      data: [
-        {
-          input: { sessionId, timeZone: "UTC" },
-          key: sessionId,
-          kind: "refreshStudyDay",
-          userId: user.id,
-        },
-        { input: { sessionId }, key: sessionId, kind: "prepareSession", userId: user.id },
-        {
-          input: { cause: CAUSE, mistakeId: mistake.id },
-          key: mistake.id,
-          kind: "classifyMistakeCause",
-          userId: user.id,
-        },
-      ],
-    });
-
-    await expect(followUpsWorkflow({ userId: user.id })).resolves.toBeUndefined();
-    expect(sleep).not.toHaveBeenCalled();
-    expect(getStartMock()).toHaveBeenCalledOnce();
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 

@@ -9,11 +9,9 @@ export function setUpPlan({
   goalId: string;
   tasks: readonly PlanSetupTask[];
 }): Promise<unknown> {
-  return tasks
-    .filter((task) => task !== "routine")
-    .reduce<Promise<unknown>>(
-      (previous, task) =>
-        previous.then(() => runPlanSetupTaskStep({ goalId, task }).catch(() => null)),
-      Promise.resolve(),
-    );
+  return tasks.reduce<Promise<unknown>>(
+    (previous, task) =>
+      previous.then(() => runPlanSetupTaskStep({ goalId, task }).catch(() => null)),
+    Promise.resolve(),
+  );
 }

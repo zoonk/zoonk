@@ -47,7 +47,7 @@ export type SeedGraphSkill = {
 
 /** Items after this week have no day: the planner lays them out, and they set the skills' order. */
 export type SeedPlanItem = {
-  kind: Exclude<PlanItemKind, "mock" | "review">;
+  kind: PlanItemKind;
   phase: number;
   status: PlanItemStatus;
   lesson?: string;

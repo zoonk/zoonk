@@ -1,7 +1,6 @@
 import "server-only";
 import { type Goal, type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
-import { getBlockFinishDay } from "../../learner/_utils/activity-day";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
@@ -42,36 +41,23 @@ const OUTSIDE_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
 
 async function loadFinishedBlocks({
   client,
-  from,
   goal,
   localDate,
-  to,
 }: {
   client: TransactionClient;
-  from: Date;
   goal: ActivityGoal;
   localDate: Date;
-  to: Date;
 }): Promise<FinishedBlock[]> {
   const rows = await client.studySessionBlock.findMany({
-    select: {
-      completedAt: true,
-      finishedOn: true,
-      id: true,
-      kind: true,
-      payload: true,
-      status: true,
-    },
+    select: { id: true, kind: true, payload: true },
     where: {
-      OR: [{ finishedOn: localDate }, { completedAt: { gte: from, lt: to }, finishedOn: null }],
+      finishedOn: localDate,
       session: { goalId: goal.id, userId: goal.userId },
       status: "completed",
     },
   });
 
-  return rows
-    .filter((block) => getBlockFinishDay({ block, goal })?.getTime() === localDate.getTime())
-    .map((block) => ({ kind: block.kind, payload: readBlockPayload(block) }));
+  return rows.map((block) => ({ kind: block.kind, payload: readBlockPayload(block) }));
 }
 
 export async function loadDayActivity({
@@ -98,7 +84,7 @@ export async function loadDayActivity({
     client,
     () =>
       kinds.some((kind) => BLOCK_MISSIONS.has(kind))
-        ? loadFinishedBlocks({ client, from, goal, localDate, to })
+        ? loadFinishedBlocks({ client, goal, localDate })
         : [],
     () =>
       countsLessons

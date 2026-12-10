@@ -184,10 +184,6 @@ test.describe("Today", () => {
       ]),
     });
 
-    await expect(
-      prisma.$queryRaw`SELECT 1 FROM plan_items WHERE plan_id = ${plan.id}::uuid AND scheduled_for IS NULL`,
-    ).resolves.toHaveLength(0);
-
     await page.goto("/plan");
 
     const path = main.getByRole("region", { name: "Your path" });
@@ -224,7 +220,6 @@ test.describe("Today", () => {
     const saved = await readPlan();
 
     expect(saved.items.map((item) => item.titleSnapshot)).not.toContain(withdrawn);
-    expect(saved.items.map((item) => item.kind)).not.toContain("review");
 
     await playStudyLesson(page);
 

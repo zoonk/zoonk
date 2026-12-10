@@ -302,11 +302,4 @@ export async function buildSeededSets({
   if (today && !mockNext) {
     await writeToday({ goal, today });
   }
-
-  await prisma.$executeRaw`
-    UPDATE study_session_blocks block SET finished_on = session.local_date
-    FROM study_sessions session
-    WHERE block.session_id = session.id AND session.goal_id = ${goalId}::uuid
-      AND block.status = 'completed' AND block.finished_on IS NULL
-  `;
 }

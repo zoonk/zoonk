@@ -16,10 +16,6 @@ enum PlanItemKind {
   lesson
   chapter
   checkpoint
-  /// Unused: mocks are stored as MockExam rows and offered as set stops.
-  mock
-  /// Unused: Review is offered from the goal's activity, separately from the path.
-  review
   boss
 }
 
@@ -32,8 +28,6 @@ enum PlanItemStatus {
 
 enum PlanSetupTask {
   placement
-  /// Unused: setting a study routine is no longer part of setup.
-  routine
   notice
 }
 
@@ -120,10 +114,6 @@ model Goal {
   targetRegion               String?                @map("target_region") @db.VarChar(2)
   /// The exam date. A date on another goal kind is ignored.
   targetDate                 DateTime?              @map("target_date") @db.Date
-  /// Unused.
-  dailyMinutes               Int?                   @default(15) @map("daily_minutes") @ignore @db.SmallInt
-  /// Unused.
-  studyTime                  String?                @map("study_time") @ignore @db.VarChar(5)
   timezone                   String?
   examBlueprintId            String?                @map("exam_blueprint_id") @db.Uuid
   examBlueprint              ExamBlueprint?         @relation(fields: [examBlueprintId], references: [id], onDelete: SetNull)
@@ -205,14 +195,10 @@ model Plan {
   phases               Json            @default("[]")
   graph                Json            @default("{}")
   settings             Json            @default("{}")
-  /// Unused.
-  estimateHours        Float?          @map("estimate_hours") @ignore
   version              Int             @default(1)
   inputVersion         Int             @default(0) @map("input_version")
   /// Marks a layout stale; never rejects plan writes.
   sourceVersion        Int             @default(0) @map("source_version")
-  /// Unused.
-  summary              Json?           @ignore
   /// Full pre-cut skill dependencies, including aliases, for content-writer invalidation.
   sourceSkillIds       String[]        @default([]) @map("source_skill_ids") @db.Uuid
   model                String?
@@ -238,8 +224,6 @@ model Plan {
   noticeWaitUntil      DateTime?       @map("notice_wait_until")
   /// A notice recorded before then is the plan's own, so Today never shows it as news.
   noticeWaitEndedAt    DateTime?       @map("notice_wait_ended_at")
-  /// Unused.
-  coveredShare         Float?          @map("covered_share") @ignore
   /// A system refresh that would plan from the same inputs writes nothing, so opening the app with
   /// nothing new never moves the plan.
   inputsKey            String?         @map("inputs_key")
@@ -341,8 +325,6 @@ model PlanItem {
   /// Facts for a language unit call or phase challenge.
   facts         Json?
   titleSnapshot String         @map("title_snapshot")
-  /// Unused.
-  scheduledFor  DateTime?      @map("scheduled_for") @ignore @db.Date
   completedAt   DateTime?      @map("completed_at")
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at")

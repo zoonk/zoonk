@@ -313,19 +313,6 @@ describe(listCertificateUnits, () => {
     ]);
   });
 
-  it("leaves an exam's mocks and reviews out", () => {
-    const items = [
-      ...TWO_LEVELS.items,
-      item("mock", { status: "todo" }),
-      item("review", { status: "todo" }),
-    ];
-
-    expect(finished(units({ goal: { ...GOAL, kind: "exam" }, items }))).toStrictEqual([
-      "course:overview",
-      "course:beginner",
-    ]);
-  });
-
   it("has no units for language and explain goals", () => {
     expect(units({ goal: { ...GOAL, kind: "language" } })).toStrictEqual([]);
     expect(units({ goal: { ...GOAL, kind: "explain" } })).toStrictEqual([]);

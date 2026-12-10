@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getActivityDay, getBlockFinishDay } from "./activity-day";
+import { getActivityDay } from "./activity-day";
 
 const goal = { timezone: "America/Sao_Paulo" };
 const beforeMidnight = new Date("2026-12-10T02:59:59Z");
@@ -19,34 +19,5 @@ describe(getActivityDay, () => {
     expect(
       getActivityDay({ finishedAt: beforeMidnight, goal: null, timeZone: "Asia/Tokyo" }),
     ).toStrictEqual(tenth);
-  });
-});
-
-describe(getBlockFinishDay, () => {
-  it("keeps the saved day after the goal moves to another zone", () => {
-    expect(
-      getBlockFinishDay({
-        block: { completedAt: beforeMidnight, finishedOn: ninth, status: "completed" },
-        goal: { timezone: "Asia/Tokyo" },
-      }),
-    ).toStrictEqual(ninth);
-  });
-
-  it("works the day out for a block finished before it was saved", () => {
-    expect(
-      getBlockFinishDay({
-        block: { completedAt: afterMidnight, finishedOn: null, status: "completed" },
-        goal,
-      }),
-    ).toStrictEqual(tenth);
-  });
-
-  it("has no day for a block that was skipped", () => {
-    expect(
-      getBlockFinishDay({
-        block: { completedAt: afterMidnight, finishedOn: null, status: "skipped" },
-        goal,
-      }),
-    ).toBeNull();
   });
 });

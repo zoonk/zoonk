@@ -15,7 +15,7 @@ async function placeNewPlan(goalId: string): Promise<void> {
   await applyPlacementToNewPlan(goalId);
 }
 
-const SETUP_TASKS: Record<Exclude<PlanSetupTask, "routine">, (goalId: string) => Promise<void>> = {
+const SETUP_TASKS: Record<PlanSetupTask, (goalId: string) => Promise<void>> = {
   notice: askAboutNoticeDay,
   placement: placeNewPlan,
 };
@@ -49,7 +49,7 @@ export function runPlanSetupTask({
   task,
 }: {
   goalId: string;
-  task: Exclude<PlanSetupTask, "routine">;
+  task: PlanSetupTask;
 }): Promise<void> {
   return runOwedTask({ goalId, run: () => SETUP_TASKS[task](goalId), task });
 }

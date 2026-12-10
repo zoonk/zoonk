@@ -47,7 +47,7 @@ describe("staff registry", () => {
     expect(session?.relations).toStrictEqual(["user", "studyReminders"]);
 
     expect(models.find((model) => model.name === "FollowUp")?.fields).toContainEqual(
-      expect.objectContaining({ name: "kind", values: expect.arrayContaining(["prepareSession"]) }),
+      expect.objectContaining({ name: "kind", values: expect.arrayContaining(["refreshPath"]) }),
     );
 
     for (const model of databaseSchema.models) {

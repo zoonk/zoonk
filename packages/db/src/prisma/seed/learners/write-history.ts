@@ -71,15 +71,11 @@ function lessonContentIds(lesson: {
   return { lessonId: lesson.id, ...(lesson.chapterId ? { chapterId: lesson.chapterId } : {}) };
 }
 
-function planItemIds(
-  scope: LearnerScope,
-  kinds: readonly string[],
-  day: number,
-): Record<string, string> {
+function planItemIds(scope: LearnerScope, day: number): Record<string, string> {
   const { goal } = scope.learner;
 
   const position = goal.plan.items.findIndex(
-    (item) => kinds.includes(item.kind) && item.day === day,
+    (item) => (item.kind === "boss" || item.kind === "checkpoint") && item.day === day,
   );
 
   return position === -1 ? {} : { planItemId: planItemId(scope.learner, goal, position) };
@@ -128,7 +124,7 @@ function lastLessonBy(scope: LearnerScope, day: number) {
 
 function mockEvent(scope: LearnerScope, mock: SeedHistoryEvent): HistoryEvent {
   return {
-    contentIds: planItemIds(scope, ["mock"], mock.day),
+    contentIds: {},
     correct: mock.correct,
     day: mock.day,
     incorrect: mock.total - mock.correct,
@@ -145,7 +141,7 @@ function checkpointEvent(scope: LearnerScope, checkpoint: SeedCheckpoint): Histo
 
   const contentIds = weekly
     ? { planItemId: win.weeklyPlanItemId }
-    : planItemIds(scope, ["boss", "checkpoint"], checkpoint.day);
+    : planItemIds(scope, checkpoint.day);
 
   if (win && !contentIds.planItemId) {
     throw new Error(`A seeded challenge win on day ${checkpoint.day} needs a plan item ID`);

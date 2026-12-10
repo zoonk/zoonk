@@ -164,7 +164,7 @@ export async function claimWriting({
 }
 
 function needsNoWriting({ goal, item }: { goal: Goal; item: PlanItem }): boolean {
-  return goal.kind === "language" || item.kind === "mock" || item.status !== "todo";
+  return goal.kind === "language" || item.status !== "todo";
 }
 
 /** Learner POSTs only; claims AI help once per challenge and refuses challenges gated by Plus. */
