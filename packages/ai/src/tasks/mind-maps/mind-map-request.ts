@@ -61,5 +61,11 @@ export async function readMindMapRequest({
     task: "mind-map-request",
   });
 
-  return { data: normalizeMindMapRequest(result.output), provenance, systemPrompt, userPrompt };
+  return {
+    data: normalizeMindMapRequest(result.output),
+    provenance,
+    systemPrompt,
+    usage: result.usage,
+    userPrompt,
+  };
 }
