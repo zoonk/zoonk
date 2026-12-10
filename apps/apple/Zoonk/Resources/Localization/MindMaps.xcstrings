@@ -5006,65 +5006,6 @@
         }
       }
     },
-    "Remove from my maps" : {
-      "comment" : "Takes a saved public map out of the learner's maps",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus meinen Mindmaps entfernen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitar de mis mapas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer de mes cartes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rimuovi dalle mie mappe"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マップ一覧から削除"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 마인드맵에서 빼기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usuń z moich map"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remover dos meus mapas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haritalarımdan kaldır"
-          }
-        }
-      }
-    },
     "Remove from saved" : {
       "comment" : "Takes a map out of the learner's saved maps",
       "localizations" : {
@@ -5125,7 +5066,6 @@
       }
     },
     "Save" : {
-      "comment" : "Keeps a public map in the learner's maps",
       "localizations" : {
         "de" : {
           "stringUnit" : {
