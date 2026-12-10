@@ -22,8 +22,15 @@ import { TestOutClient, TestOutPreparingClient } from "./test-out-client";
 type Props = PageProps<"/[lang]/test-out/[testOutId]">;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Test") };
+  const t = await getExtracted("stepKinds");
+
+  return {
+    robots: { follow: false, index: false },
+    title: t({
+      description: "[step-kind] A test-out page's title in the browser.",
+      message: "Test",
+    }),
+  };
 }
 
 type TestOutView = Extract<Awaited<ReturnType<typeof getTestOut>>, { status: "ready" }>["testOut"];
@@ -43,12 +50,17 @@ async function readTitle(testOut: TestOutView) {
     return testOut.chapterTitle ?? t("This chapter");
   }
 
-  return t("{language} {level}", {
-    language: getLanguageNameInSentence({
-      targetLanguage: testOut.targetLanguage,
-      userLanguage: locale,
-    }),
-    level: testOut.level,
+  return t({
+    description:
+      '[joined-parts] A language and a CEFR level, such as "Spanish B2": what a level\'s test covers.',
+    message: "{language} {level}",
+    values: {
+      language: getLanguageNameInSentence({
+        targetLanguage: testOut.targetLanguage,
+        userLanguage: locale,
+      }),
+      level: testOut.level,
+    },
   });
 }
 

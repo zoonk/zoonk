@@ -21,7 +21,8 @@ export async function getStudyFacts({ facts, locale }: KindInput): Promise<Reado
 
   const completed = {
     label: t({
-      description: "A certificate's fact: the day the learner finished the course or level.",
+      description:
+        "[certificate-fact] A certificate's fact: the day the learner finished the course or level.",
       message: "Completed",
     }),
     value: formatCertificateDate({ isoDate: facts.completedOn, locale }),

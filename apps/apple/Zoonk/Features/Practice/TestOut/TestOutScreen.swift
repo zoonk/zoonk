@@ -35,7 +35,10 @@ struct TestOutScreen: View {
   var body: some View {
     NavigationStack {
       content
-        .testTask(name: Text("Test", tableName: "Practice", comment: "Names a test-out's screen")) {
+        .testTask(
+          name: Text(
+            "Test", tableName: "Practice", comment: "[step-kind] Names a test-out's screen")
+        ) {
           dismiss()
         }
     }
