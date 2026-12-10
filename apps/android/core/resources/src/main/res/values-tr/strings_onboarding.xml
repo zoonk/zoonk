@@ -288,7 +288,7 @@
   "onboarding_subjects_title": "13a50317aaea844be3d58ce1cf4025b07632f1f662774189218ac14cee62727e",
   "onboarding_target_label": "af6eee1ad4d31df0dde87601bd20bdf084bcff1453b4197950941f8a0fe38364",
   "onboarding_test_question_progress": "998615036612e27be138670e7500f1911e16125b6c29fb6f37a35e5a2825d1ac",
-  "onboarding_to_add_material": "3be98a9f7adf331a35976381f68725ca97220e54e19d1f59a22096814d8d5a54",
+  "onboarding_to_add_material": "f718c98e736571c3db21a990dca33e3e9d46dccc3fbb097666bfc4f92ab6cd9d",
   "onboarding_try_another_goal": "dd62984eb51eba5953599d3b473d10dfdddbe982719ec376db0ceabfdff1cb06",
   "onboarding_unclear_description": "adba79e14f9d39e59ea943311f7e0be7b303c0836c947b80ff62acb4f4740182",
   "onboarding_unclear_title": "daf42c49f137592985b2d1fba17804633df5d9938996a9eff6827ae98b4fd51c",
@@ -493,8 +493,8 @@
     <string name="onboarding_over_bound_size">5 MB’tan büyük</string>
     <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
     <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="one">dosyayı eklemek için.</item>
-        <item quantity="other">dosyaları eklemek için.</item>
+        <item quantity="one">eklemek için.</item>
+        <item quantity="other">eklemek için.</item>
     </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">Bu belgeyi daha önce okuduk. Başka bir belge yükle.</string>

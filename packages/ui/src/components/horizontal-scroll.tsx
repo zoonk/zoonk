@@ -119,15 +119,21 @@ function HorizontalScroll({
   );
 }
 
-function HorizontalScrollContent({ className, children, ...props }: React.ComponentProps<"div">) {
+/** `as="ul"` when the row is a list, so its items are the list's own. */
+function HorizontalScrollContent({
+  as: Element = "div",
+  className,
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLElement> & { as?: "div" | "ul" }) {
   return (
-    <div
+    <Element
       className={cn("flex w-max min-w-full gap-2 px-(--scroll-inset,0px) pb-2", className)}
       data-slot="horizontal-scroll-content"
       {...props}
     >
       {children}
-    </div>
+    </Element>
   );
 }
 

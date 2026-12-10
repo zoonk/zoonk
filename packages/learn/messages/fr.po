@@ -226,7 +226,6 @@ msgstr "Étudié"
 #: src/_components/subscribe-gate.tsx
 #: src/language/unit/practice-conversation.tsx
 #: src/mind-maps/own-map-parts.tsx
-#: src/mind-maps/own-map-stops.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
@@ -1099,7 +1098,6 @@ msgstr "{count, plural, one {# leçon} other {# leçons}}"
 #: src/_components/subscribe-gate.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/language/unit/practice-conversation.tsx
-#: src/mind-maps/own-map-stops.tsx
 #: src/today/today-status-rows.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -7316,7 +7314,6 @@ msgstr "Carte mentale : {title}. {idea}"
 
 #: src/mind-maps/mind-map-index-rows.tsx
 #: src/mind-maps/mind-map-viewer.tsx
-#: src/mind-maps/own-map-controls.tsx
 msgctxt "1Ed5Dt"
 msgid "As text"
 msgstr "En texte"
@@ -7394,6 +7391,11 @@ msgstr "Toute personne ayant le lien peut voir cette carte mentale. Ton fichier 
 msgctxt "WhiGBX"
 msgid "Stop sharing"
 msgstr "Arrêter le partage"
+
+#: src/mind-maps/mind-map-viewer.tsx
+msgctxt "1KxA3D"
+msgid "Open {title}"
+msgstr "Ouvrir {title}"
 
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
@@ -7476,11 +7478,11 @@ msgctxt "hWANIG"
 msgid "{count, plural, one {# chapter with no map} other {# chapters with no map}}"
 msgstr "{count, plural, one {# chapitre sans carte mentale} other {# chapitres sans carte mentale}}"
 
-#. Heading over the chapters whose mind map hasn't been made yet.
+#. Heading over the chapters whose mind map hasn't been made yet, each with a button that makes it.
 #: src/mind-maps/not-made-yet.tsx
-msgctxt "TeRns5"
-msgid "No map yet"
-msgstr "Pas encore de carte mentale"
+msgctxt "JVa84V"
+msgid "Chapters without a map"
+msgstr "Chapitres sans carte mentale"
 
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "_Dbnvs"
@@ -7536,6 +7538,12 @@ msgctxt "3HzddH"
 msgid "Download as PNG"
 msgstr "Télécharger en PNG"
 
+#. A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them.
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "DTevKm"
+msgid "Read as text"
+msgstr "Lire en texte"
+
 #. A step under a progress bar while a mind map is made: its picture is being drawn. Not a school subject or a language skill.
 #: src/mind-maps/own-map-parts.tsx
 msgctxt "jPQp7Q"
@@ -7554,44 +7562,34 @@ msgctxt "eZN5Fj"
 msgid "Outlining"
 msgstr "Structuration"
 
-#: src/mind-maps/own-map-parts.tsx
-msgctxt "1KxA3D"
-msgid "Open {title}"
-msgstr "Ouvrir {title}"
-
-#: src/mind-maps/own-map-parts.tsx
-#: src/mind-maps/own-mind-maps-list.tsx
-msgctxt "viXE32"
-msgid "Private"
-msgstr "Privée"
-
 #. After the link “Create a free account”, under a mind map a visitor made without one.
 #: src/mind-maps/own-map-parts.tsx
 msgctxt "Js08Sy"
 msgid "to keep it."
 msgstr "pour la garder."
 
+#. Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made.
 #: src/mind-maps/own-map-stops.tsx
-msgctxt "f85YGP"
-msgid "Maps close to it"
-msgstr "Cartes similaires"
+msgctxt "T3wDHn"
+msgid "Maps you can open now"
+msgstr "Cartes mentales disponibles"
 
 #: src/mind-maps/own-map-stops.tsx
 msgctxt "f5D4Lt"
 msgid "We haven't drawn this one yet"
 msgstr "Cette carte mentale n’a pas encore été dessinée"
 
-#. After the link “Create a free account”, when a visitor's map isn't drawn yet and they have no account.
+#. Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can.
 #: src/mind-maps/own-map-stops.tsx
-msgctxt "rbxCHs"
-msgid "to make more maps."
-msgstr "pour créer d’autres cartes mentales."
+msgctxt "A0cWed"
+msgid "You've made all the maps you can without an account."
+msgstr "Tu as créé toutes les cartes mentales possibles sans compte."
 
-#. After the link “Subscribe”, when a learner's map isn't drawn yet.
+#. Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows.
 #: src/mind-maps/own-map-stops.tsx
-msgctxt "QWBWfT"
-msgid "to make more maps now."
-msgstr "pour créer d’autres cartes mentales dès maintenant."
+msgctxt "4Cvkf_"
+msgid "You've used your mind maps. Subscribe to make this one now."
+msgstr "Tu as utilisé tes cartes mentales. Abonne-toi pour créer celle-ci maintenant."
 
 #: src/mind-maps/own-mind-map-screen.tsx
 #: src/mind-maps/own-mind-maps-list.tsx
@@ -7629,6 +7627,18 @@ msgstr "Un problème est survenu de notre côté. Réessaie."
 msgctxt "20CmSl"
 msgid "Being made"
 msgstr "En cours de création"
+
+#. Under a mind map in the learner's list that only they can open, made from their own material, whose link they shared: anyone with the link can see it.
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "7Zl_xm"
+msgid "Shared by link"
+msgstr "Partagée par lien"
+
+#. Under a mind map in the learner's list made from their own material: only they can open it.
+#: src/mind-maps/own-mind-maps-list.tsx
+msgctxt "9EOeQM"
+msgid "Only you can see it"
+msgstr "Toi seul peux la voir"
 
 #. A button and a sheet's title: make a new mind map.
 #: src/mind-maps/own-mind-maps-list.tsx
@@ -13142,7 +13152,7 @@ msgctxt "Ie2Ije"
 msgid "Build a plan in 1 minute."
 msgstr "Crée un plan en 1 minute."
 
-#. After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). {count} is how many such files.
+#. After the link “Create a free account”, under material a visitor without one added to a free tool's box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. {count} is how many such pieces.
 #: src/tools/tool-attachments.tsx
 msgctxt "eqqhzy"
 msgid "{count, plural, one {to add it.} other {to add them.}}"

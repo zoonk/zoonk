@@ -288,7 +288,7 @@
   "onboarding_subjects_title": "2f94e6baf6d8627a9b4a0846d388e91396a8aef928c7e591f393ba10c56f8c64",
   "onboarding_target_label": "b4719d97b03a91c89709308054dcf1b8a6a9d57a681dd8b3fbf8d7792f0bbc4b",
   "onboarding_test_question_progress": "e11ed6b9b48f496df130221898847e2204bf3dc2a02d009539dabfb2f9456380",
-  "onboarding_to_add_material": "6174c9d56de48726c4dfdfc17cad8726fed900ca2ed159fa29f8f476e6c2064f",
+  "onboarding_to_add_material": "05320e3ad0d76535b0f0b64f7efcaba46802075fea2952efa87e1075b0977a1a",
   "onboarding_try_another_goal": "adc552f1643df0f432ab82d3a296d7c8d4abe25bac89e08b222e02d1ef6c116b",
   "onboarding_unclear_description": "daa9e76b1266bdb2d66e03a6d69178107a6ac219944b0e0c536e2aa6b1f3db64",
   "onboarding_unclear_title": "d47bdc737497d5ee22e5743b336cc9d2ef7294d3c93cc61aa1cb644095cff4b2",
@@ -494,9 +494,9 @@
     <string name="onboarding_over_bound_size">Mais de 5 MB</string>
     <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
     <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="one">para adicionar o arquivo.</item>
-        <item quantity="many">para adicionar os arquivos.</item>
-        <item quantity="other">para adicionar os arquivos.</item>
+        <item quantity="one">para adicionar esse item.</item>
+        <item quantity="many">para adicionar esses itens.</item>
+        <item quantity="other">para adicionar esses itens.</item>
     </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">A gente já leu esse documento. Envie outro.</string>

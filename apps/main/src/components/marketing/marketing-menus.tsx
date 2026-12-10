@@ -6,6 +6,7 @@ import {
   SOLUTION_SLUGS,
   type SolutionSlug,
   TOOL_SLUGS,
+  isToolPage,
 } from "@/lib/public/marketing-pages";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -160,7 +161,11 @@ async function FeatureColumns({ current }: { current?: MarketingSlug }) {
         <ul>
           {TOOL_SLUGS.map((slug) => (
             <li key={slug}>
-              <FeatureLink name={tools[slug]} slug={slug} />
+              <FeatureLink
+                current={current === slug && isToolPage(slug)}
+                name={tools[slug]}
+                slug={slug}
+              />
             </li>
           ))}
         </ul>
@@ -173,7 +178,7 @@ async function FeatureColumns({ current }: { current?: MarketingSlug }) {
           <ul>
             {group.slugs.map((slug: FeatureSlug) => (
               <li key={slug}>
-                <FeatureLink current={current === slug} slug={slug} />
+                <FeatureLink current={current === slug && !isToolPage(slug)} slug={slug} />
               </li>
             ))}
           </ul>

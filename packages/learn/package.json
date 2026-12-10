@@ -325,6 +325,7 @@
     "./today/today-suggested-goal": "./src/today/today-suggested-goal.tsx",
     "./tools/tool-attachments": "./src/tools/tool-attachments.tsx",
     "./tools/tool-box": "./src/tools/tool-box.tsx",
+    "./tools/tool-limit": "./src/tools/tool-limit.tsx",
     "./tools/use-tool-box": "./src/tools/use-tool-box.ts",
     "./topic-outline/topic-outline-actions": "./src/topic-outline/topic-outline-actions.ts",
     "./visuals/lesson-visual": "./src/visuals/lesson-visual.tsx",

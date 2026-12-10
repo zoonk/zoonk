@@ -40,19 +40,33 @@ function inSentence({ locale, title }: { locale: string; title: string }) {
   return lower ? words.charAt(0).toLocaleLowerCase(locale) + words.slice(1) : words;
 }
 
+/** A title asked as a question can't follow a verb in a sentence, so the goal quotes it whole. */
+function isQuestion(title: string) {
+  return /[?？¿]/u.test(title);
+}
+
 function UnderstandBox({ title }: { title: string }) {
   const t = useExtracted("mindMapMaker");
   const locale = useAppLocale();
 
-  return (
-    <GoalForm
-      action={getPathname({ href: "/start", locale })}
-      defaultValue={t({
+  const goal = isQuestion(title)
+    ? t({
+        description:
+          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.",
+        message: "learn about “{title}”",
+        values: { title },
+      })
+    : t({
         description:
           "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.",
         message: "understand {title}",
         values: { title: inSentence({ locale, title }) },
-      })}
+      });
+
+  return (
+    <GoalForm
+      action={getPathname({ href: "/start", locale })}
+      defaultValue={goal}
       example={title}
       id="understand-map"
     />

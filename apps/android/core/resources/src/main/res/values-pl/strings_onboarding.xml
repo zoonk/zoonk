@@ -288,7 +288,7 @@
   "onboarding_subjects_title": "86047de2813437df70984e9a8f4818af73eebf0f5e9f7635f5da014585377fba",
   "onboarding_target_label": "57d6472247724c7a657dcbdfecd6c3245162c82b17110ad858e43dcdb574b58f",
   "onboarding_test_question_progress": "1f38e58ff15b5b82fbda9acb42acaf03e8307b685c07bfb886f7241eb3feac55",
-  "onboarding_to_add_material": "54ca0f061b27226526c70f79713cc37dfb71eaf63aa02e7829819710789a9de2",
+  "onboarding_to_add_material": "17c03e4509ead9204895ccdb8849dab9d569d2362d1395beca20721322512bfd",
   "onboarding_try_another_goal": "4e598011ea570ecd9adeed130c55236a48fc08b0f5e525e750eb780b719761bf",
   "onboarding_unclear_description": "4165dd37ffbf16ad0b053b6655d60d623999d81c13e239f4fd2d279bb8af7b27",
   "onboarding_unclear_title": "67c37cf98e9f8c20240abcc2d2c8957894e62ec2c0569b9d3a60f3d4e550b796",
@@ -495,10 +495,10 @@
     <string name="onboarding_over_bound_size">Ponad 5 MB</string>
     <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
     <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="one">aby go dodać.</item>
-        <item quantity="few">aby je dodać.</item>
-        <item quantity="many">aby je dodać.</item>
-        <item quantity="other">aby je dodać.</item>
+        <item quantity="one">żeby go dodać.</item>
+        <item quantity="few">żeby je dodać.</item>
+        <item quantity="many">żeby je dodać.</item>
+        <item quantity="other">żeby je dodać.</item>
     </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">Ten dokument już przeczytaliśmy. Prześlij inny.</string>

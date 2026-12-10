@@ -75,6 +75,9 @@ export function MindMapShareSheet({
         </DrawerContent>
 
         <DrawerFooter>
+          <Button busy={stopping} onClick={onStop} size="lg" variant="outline">
+            {t("Stop sharing")}
+          </Button>
           <Button
             disabled={!url}
             icon={isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
@@ -82,9 +85,6 @@ export function MindMapShareSheet({
             size="lg"
           >
             <span aria-live="polite">{isCopied ? t("Copied") : t("Copy link")}</span>
-          </Button>
-          <Button busy={stopping} onClick={onStop} size="lg" variant="outline">
-            {t("Stop sharing")}
           </Button>
         </DrawerFooter>
       </DrawerPopup>

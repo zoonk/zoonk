@@ -288,7 +288,7 @@
   "onboarding_subjects_title": "386c8efad9d330e2124d3117beebde4ed01f8d9d76eaa740dadc7631bb577a5c",
   "onboarding_target_label": "48ca6936ffac4ad3042e9cb3806b34dba8b050f9e0020dfd052947ebcd1ccba5",
   "onboarding_test_question_progress": "8c5838e09a8cd4e21c111ca0027b4e8df999725762f856b87cefb7f103e031ea",
-  "onboarding_to_add_material": "a4529b3d5e4b7f3ea250227721f8e4fe01b80e63a9cc66eac153b4fd6d90f346",
+  "onboarding_to_add_material": "2badf0d9aa4030051be3f6d8489783af5db6631a7dd45ee52b5ec0b8baecb180",
   "onboarding_try_another_goal": "1bf7b402477dc78ad993ecfb843724139e2f471568c595ea66b5344d52c610ec",
   "onboarding_unclear_description": "e8ab1c009cfbba4bbf186fea980acf25686b00b8307536db1af2068e83b0eaee",
   "onboarding_unclear_title": "5d826d5a7ce6c7d481c698858ca2448e6d2d9439a8c1c3a604ca36c85123af2a",
@@ -494,9 +494,9 @@
     <string name="onboarding_over_bound_size">Più di 5 MB</string>
     <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
     <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="one">per aggiungerlo.</item>
-        <item quantity="many">per aggiungerli.</item>
-        <item quantity="other">per aggiungerli.</item>
+        <item quantity="one">per aggiungere questo elemento.</item>
+        <item quantity="many">per aggiungere questi elementi.</item>
+        <item quantity="other">per aggiungere questi elementi.</item>
     </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">Abbiamo già letto questo documento. Caricane un altro.</string>

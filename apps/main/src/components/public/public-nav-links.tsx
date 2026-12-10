@@ -72,8 +72,8 @@ async function MarketingWordLinks() {
 }
 
 /**
- * So visitors and crawlers reach every Solutions and Features page from every public page. On a
- * phone a learner's goal takes the logo's place, so the words go in the account menu. The 404 has
+ * So visitors, learners and crawlers reach every Solutions and Features page from every public
+ * page; on a phone one "Menu" opens both, beside a learner's goal. The 404 has
  * `menus={false}`: the root layout sends it with every page for client navigations, so its menu
  * rows would ride on every page a learner opens.
  */

@@ -43,7 +43,6 @@ export function useToolBox({
   const [added, setAdded] = useState<AttachedSource | null>(null);
   // The form resets to these as it sends, so words that don't go stay in the box.
   const [heldWords, setHeldWords] = useState<string | null>(null);
-  const [hasWords, setHasWords] = useState(Boolean(defaultValue?.trim()));
   const [sending, startSending] = useTransition();
   const capped = Boolean(useShownUploads()?.limit);
   const hasMaterial = attached.some((item) => isSendable(item));
@@ -86,22 +85,11 @@ export function useToolBox({
 
   const shownWords = heldWords ?? defaultValue;
 
-  const goal = useGoalFieldAction({
+  const field = useGoalFieldAction({
     canSendEmpty: hasMaterial,
     defaultValue: shownWords,
     onSend: send,
   });
-
-  const field = {
-    ...goal,
-    field: {
-      ...goal.field,
-      onInput: (event: React.InputEvent<HTMLTextAreaElement>) => {
-        goal.field.onInput(event);
-        setHasWords(Boolean(event.currentTarget.value.trim()));
-      },
-    },
-  };
 
   const pasted = usePastedText({ attached, goal: field, material });
 
@@ -112,8 +100,6 @@ export function useToolBox({
     /** What the box holds after a send that didn't leave the page. */
     defaultValue: shownWords,
     field,
-    hasMaterial,
-    hasWords,
     /** Sent ids the server can't read anymore stay as chips that say so, to remove and add again. */
     markMissing: (sourceIds: readonly string[]) =>
       setAttached((current) =>

@@ -17,6 +17,7 @@ export function PublicPage({
   menus,
   ownStart,
   pathname,
+  phoneStart,
   rootClassName,
 }: {
   children: ReactNode;
@@ -25,6 +26,11 @@ export function PublicPage({
   menus?: boolean;
   ownStart?: boolean;
   pathname?: string;
+  /**
+   * A page with no start of its own still pins one at a visitor's phone's foot, from the moment
+   * what it marks (`PageStartMark`) has scrolled away; the bar holds it from `sm`.
+   */
+  phoneStart?: boolean;
   rootClassName?: string;
 }) {
   // The bar's last button reaches into the gutter so its words end on the column's edge; clipping
@@ -39,7 +45,7 @@ export function PublicPage({
       <main className={cn("flex-1", className)}>{children}</main>
       <PublicFooter pathname={pathname} />
 
-      {ownStart && !hideStart && (
+      {(ownStart || phoneStart) && !hideStart && (
         <VisitorOnly>
           <PublicStartBar />
         </VisitorOnly>

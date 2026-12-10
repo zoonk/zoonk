@@ -66,8 +66,17 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number];
 
-export function isToolSlug(value: string): value is ToolSlug {
-  return TOOL_SLUGS.some((slug) => slug === value);
+/**
+ * Free tools whose page is the tool itself: its box takes the hero and the page goes by the tool's
+ * name, so the menus mark the tool's row there and not the feature's.
+ */
+const TOOL_PAGE_SLUGS: ReadonlySet<MarketingSlug> = new Set<ToolSlug>([
+  "mind-maps",
+  "short-lessons",
+]);
+
+export function isToolPage(slug: MarketingSlug): slug is ToolSlug {
+  return TOOL_PAGE_SLUGS.has(slug);
 }
 
 export function isSolutionSlug(value: string): value is SolutionSlug {
