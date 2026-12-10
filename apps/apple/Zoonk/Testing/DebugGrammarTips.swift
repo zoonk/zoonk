@@ -1,7 +1,7 @@
 #if DEBUG
   import SwiftUI
 
-  /// `ZOONK_DEBUG_GALLERY=tip:<pt|es|zh|he|de|same|old>`, `summary`, `worked`, `pattern` or
+  /// `ZOONK_DEBUG_GALLERY=tip:<pt|es|zh|he|de|one|short|same|old>`, `summary`, `worked`, `pattern` or
   /// `unitTips`.
   struct DebugGrammarTip: View {
     let key: String
@@ -71,13 +71,22 @@
       """,
       "he": """
       {"title":"Saying where you live","text":"","tip":{"language":"he","steps":[
-        {"text":"Use “גר” for a man","parts":[{"text":"אני "},{"text":"גר","mark":true},{"text":" בתל אביב"}],"translation":"I live in Tel Aviv"},
-        {"text":"Use “גרה” for a woman","parts":[{"text":"אני "},{"text":"גרה","mark":true},{"text":" בחיפה"}],"translation":"I live in Haifa"}]}}
+        {"text":"Use “גר” for a man","parts":[{"text":"אני "},{"text":"גר","mark":true},{"text":" בתל אביב"}],"romanization":"Ani gar be-Tel Aviv","translation":"I live in Tel Aviv"},
+        {"text":"Use “גרה” for a woman","parts":[{"text":"אני "},{"text":"גרה","mark":true},{"text":" בחיפה"}],"romanization":"Ani gara be-Haifa","translation":"I live in Haifa"}]}}
       """,
       "de": """
       {"title":"Verbos com partícula","text":"","tip":{"language":"de","steps":[
         {"text":"Não esqueça a partícula no fim","parts":[{"text":"Ich "},{"text":"rufe","mark":true},{"text":" dich morgen "},{"text":"an","mark":true}],"translation":"Eu te ligo amanhã"},
         {"text":"A partícula vai para o fim da frase","parts":[{"text":"Ich rufe dich morgen an"}],"translation":"Eu te ligo amanhã","mistake":"Ich anrufe dich morgen"}]}}
+      """,
+      "one": """
+      {"title":"Asking what someone's name is","text":"","tip":{"language":"en","steps":[
+        {"text":"Ask with “What's your name?”","parts":[{"text":"What's","mark":true},{"text":" your name?"}],"translation":"Qual é o seu nome?"}]}}
+      """,
+      "short": """
+      {"title":"Asking with “Is”","text":"","tip":{"language":"en","steps":[
+        {"text":"Start the question with “Is”","parts":[{"text":"Is","mark":true},{"text":" it far?"}],"translation":"É longe?"},
+        {"text":"The verb goes first","parts":[{"text":"Is","mark":true},{"text":" she at home?"}],"translation":"Ela está em casa?"}]}}
       """,
       "same": """
       {"title":"Pedir algo com educação","text":"","tip":{"language":"pt","steps":[

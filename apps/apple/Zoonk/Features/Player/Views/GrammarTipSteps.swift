@@ -5,7 +5,8 @@ struct GrammarTipSteps: View {
   var size = NumberedRowSize.lesson
 
   var body: some View {
-    NumberedRows(tip.steps, size: size) { step in
+    NumberedRows(tip.steps, size: size, divided: size == .lesson, numbered: tip.steps.count > 1) {
+      step in
       GrammarTipStepLines(step: step, language: tip.language, size: size)
     }
   }
@@ -19,8 +20,8 @@ private struct GrammarTipStepLines: View {
   var body: some View {
     LessonRichText(step.text)
 
-    // Romanization reads the sentence, so it sits right under it, a size under the translation.
-    VStack(alignment: .leading, spacing: 0) {
+    // Romanization reads the sentence, so it sits right under it, clear of the underline's ink.
+    VStack(alignment: .leading, spacing: 4) {
       if let mistake = step.mistake {
         let changed = ChangedWords.of(answer: mistake, correct: step.sentence)
 

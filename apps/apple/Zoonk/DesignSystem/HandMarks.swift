@@ -231,7 +231,7 @@ struct HandMarksRenderer: TextRenderer {
       style: StrokeStyle(lineWidth: underline.weight, lineCap: .butt, lineJoin: .round))
     context.stroke(
       place(slice.hook), with: .color(.warning),
-      style: StrokeStyle(lineWidth: underline.weight, lineCap: .round, lineJoin: .round))
+      style: StrokeStyle(lineWidth: underline.hookWeight, lineCap: .round, lineJoin: .round))
   }
 }
 
@@ -247,6 +247,7 @@ struct HandUnderline: Equatable {
 
   let slices: [Slice]
   let weight: CGFloat
+  let hookWeight: CGFloat
 
   /// Main's drawing, in its units: 24 to the em, the stroke 7 units under the box's top.
   private static let unitsPerEm: CGFloat = 24
@@ -259,7 +260,10 @@ struct HandUnderline: Equatable {
   init(widths: [CGFloat], em: CGFloat, hooks: Bool = true) {
     let unit = em / Self.unitsPerEm
     let length = widths.reduce(0, +)
-    let scale = hooks ? min(1, (widths.last ?? 0) * 0.5 / (Self.hookBox * unit)) : 0
+    // Main's hook is at most a fifth of the phrase and never wider than its full size, so "Is"
+    // gets a nearly straight stroke.
+    let hookWidth = min(length * 0.2, widths.last ?? 0, Self.hookBox * unit)
+    let scale = hooks ? hookWidth / (Self.hookBox * unit) : 0
     let hookStart = length - Self.hookBox * unit * scale
     let starts = widths.indices.map { widths[..<$0].reduce(0, +) }
     let isLast = { (index: Int) in index == widths.count - 1 }
@@ -276,7 +280,10 @@ struct HandUnderline: Equatable {
         return Slice(wave: wave, hook: [])
       }
 
-      let origin = CGPoint(x: hookStart - start, y: Self.depth(at: hookStart, em: em))
+      // A smaller hook keeps its bottom on the stroke's lower edge, as main's does.
+      let origin = CGPoint(
+        x: hookStart - start,
+        y: Self.depth(at: hookStart, em: em) + 1.4 * unit * (1 - scale))
       let place = { (point: CGPoint) in
         CGPoint(
           x: origin.x + point.x * unit * scale, y: origin.y + (point.y - 7) * unit * scale)
@@ -301,6 +308,7 @@ struct HandUnderline: Equatable {
       return Slice(wave: wave, hook: hook)
     }
     weight = 2.8 * unit
+    hookWeight = weight * scale
   }
 
   static func depth(at distance: CGFloat, em: CGFloat) -> CGFloat {

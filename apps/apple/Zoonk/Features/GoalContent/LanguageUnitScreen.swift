@@ -488,9 +488,9 @@ struct LanguageUnitContent: View {
       Section {
         if !unit.grammarTips.isEmpty {
           DisclosureGroup {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 24) {
               ForEach(unit.grammarTips, id: \.self) { tip in
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 8) {
                   Text(tip.title)
                     .typeStyle(.body.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
