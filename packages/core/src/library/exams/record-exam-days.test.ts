@@ -4,8 +4,9 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { examEditionSchema } from "./blueprint-contract";
-import { findExamDaysLookup, recordExamDays } from "./record-exam-days";
+import { findExamDaysLookup, getExamDaysLookupForAdmin, recordExamDays } from "./record-exam-days";
 
 const ORDER_2026 = [
   "Единое расписание проведения ЕГЭ в 2026 году",
@@ -250,5 +251,89 @@ describe(recordExamDays, () => {
     ).resolves.toBeNull();
 
     await expect(readEdition(blueprint.id)).resolves.toMatchObject({ examDate: null });
+  });
+});
+
+describe(getExamDaysLookupForAdmin, () => {
+  it("says when Check now can look the days up again, then what the lookup found", async () => {
+    const [admin, blueprint, order] = await Promise.all([
+      userFixture({ role: "admin" }),
+      undatedExam(),
+      officialOrder(ORDER_2027),
+    ]);
+
+    mockAdminSession(admin.id);
+
+    await expect(getExamDaysLookupForAdmin(blueprint.id)).resolves.toStrictEqual({
+      checkedAt: null,
+      days: [],
+      found: null,
+      next: { status: "ready" },
+      startedAt: null,
+    });
+
+    await findExamDaysLookup({ examBlueprintId: blueprint.id, weekly: true });
+
+    const running = await getExamDaysLookupForAdmin(blueprint.id);
+
+    expect(running?.next).toStrictEqual({ at: expect.any(Date), status: "waiting" });
+    expect(running?.startedAt).toBeInstanceOf(Date);
+
+    await recordExamDays({
+      examBlueprintId: blueprint.id,
+      finding: {
+        dates: [
+          {
+            date: "2027-06-03",
+            label: "Физика",
+            passage: "3 июня 2027 года (четверг) – физика, литература",
+          },
+        ],
+        source: SOURCE,
+        status: "official",
+      },
+      sourceId: order.id,
+    });
+
+    await expect(getExamDaysLookupForAdmin(blueprint.id)).resolves.toMatchObject({
+      checkedAt: expect.any(Date),
+      days: ["2027-06-03"],
+      found: "official",
+      next: { reason: "dayAhead", status: "skipped" },
+      startedAt: null,
+    });
+  });
+
+  it("names the reason a lookup won't run, and records a lookup that found nothing", async () => {
+    const [admin, booked, undated] = await Promise.all([
+      userFixture({ role: "admin" }),
+      undatedExam({ examDay: "booked" }),
+      undatedExam(),
+    ]);
+
+    mockAdminSession(admin.id);
+
+    await expect(getExamDaysLookupForAdmin(booked.id)).resolves.toMatchObject({
+      next: { reason: "noOrganizerDays", status: "skipped" },
+    });
+
+    await recordExamDays({
+      examBlueprintId: undated.id,
+      finding: { dates: [], source: null, status: "unknown" },
+      sourceId: null,
+    });
+
+    await expect(getExamDaysLookupForAdmin(undated.id)).resolves.toMatchObject({
+      found: "nothing",
+      next: { status: "ready" },
+    });
+  });
+
+  it("shows nothing to a learner", async () => {
+    const [user, blueprint] = await Promise.all([userFixture(), undatedExam()]);
+
+    mockSession(user.id);
+
+    await expect(getExamDaysLookupForAdmin(blueprint.id)).resolves.toBeNull();
   });
 });

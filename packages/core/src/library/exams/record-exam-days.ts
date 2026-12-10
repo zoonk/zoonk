@@ -6,6 +6,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
+import { getAdminAccess } from "../../users/get-admin-access";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ExamDate, type ExamEdition, examEditionSchema } from "./blueprint-contract";
@@ -79,6 +80,29 @@ async function claimExamDaysLookup({
   return claimed === 1;
 }
 
+/** Why a lookup wouldn't run whatever the claim says, read the same way by the workflow and staff. */
+type ExamDaysSkip = "dayAhead" | "noOrganizerDays" | "ownExam";
+
+async function findLookupSkip({
+  blueprint,
+  edition,
+  now,
+}: {
+  blueprint: { id: string; ownerId: string | null };
+  edition: ExamEdition;
+  now: Date;
+}): Promise<ExamDaysSkip | null> {
+  if (blueprint.ownerId) {
+    return "ownExam";
+  }
+
+  if (!hasNoExamDayAhead({ edition, now })) {
+    return "dayAhead";
+  }
+
+  return (await hasOrganizerDayGoals(blueprint.id)) ? null : "noOrganizerDays";
+}
+
 /**
  * Internal workflow bridge. Null when the shared exam's notice already has a day ahead, no learner
  * waits on the organizer's days, or another run looked the days up lately.
@@ -92,15 +116,14 @@ export async function findExamDaysLookup({
 }): Promise<ExamDaysLookup | null> {
   const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
 
-  if (!blueprint || blueprint.ownerId) {
+  if (!blueprint) {
     return null;
   }
 
   const { edition } = readBlueprintContent(blueprint);
 
   if (
-    !hasNoExamDayAhead({ edition, now: new Date() }) ||
-    !(await hasOrganizerDayGoals(examBlueprintId)) ||
+    (await findLookupSkip({ blueprint, edition, now: new Date() })) ||
     !(await claimExamDaysLookup({ examBlueprintId, weekly }))
   ) {
     return null;
@@ -112,6 +135,79 @@ export async function findExamDaysLookup({
     exam: formatExamName(blueprint),
     language: blueprint.language,
     year: edition.year,
+  };
+}
+
+type ExamDaysFound = NonNullable<NonNullable<ExamEdition["expectedFrom"]>["found"]>;
+
+/** What staff see of an exam's days lookup: the last one, and whether Check now runs the next. */
+export type ExamDaysLookupView = {
+  checkedAt: Date | null;
+  /** The days the last lookup found: the edition's own, or the basis of an estimate. */
+  days: string[];
+  found: ExamDaysFound | null;
+  next:
+    | { status: "ready" }
+    | { at: Date; status: "waiting" }
+    | { reason: ExamDaysSkip | "examPassed"; status: "skipped" };
+  /** A lookup claimed after the last finished one: running now, or stopped before it recorded. */
+  startedAt: Date | null;
+};
+
+function toFoundDays({ edition, found }: { edition: ExamEdition; found: ExamDaysFound | null }) {
+  if (found === "official") {
+    return edition.dates.filter((date) => date.kind === "exam").map((date) => date.date);
+  }
+
+  if (found === "estimate") {
+    return (edition.expectedFrom?.dates ?? [])
+      .filter((date) => date.kind === "exam")
+      .map((date) => date.date);
+  }
+
+  return [];
+}
+
+/** For the admin exam page: the same conditions `findExamDaysLookup` claims under for Check now. */
+export async function getExamDaysLookupForAdmin(
+  examBlueprintId: string,
+): Promise<ExamDaysLookupView | null> {
+  if ((await getAdminAccess()) !== "ready") {
+    return null;
+  }
+
+  const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+
+  if (!blueprint) {
+    return null;
+  }
+
+  const now = new Date();
+  const { edition } = readBlueprintContent(blueprint);
+  const lookup = edition.expectedFrom;
+  const checkedAt = lookup?.checkedAt ? new Date(lookup.checkedAt) : null;
+  const claimedAt = lookup?.claimedAt ? new Date(lookup.claimedAt) : null;
+  const found = checkedAt ? (lookup?.found ?? null) : null;
+  // Check now looks for the next notice once the exam's day has passed, never for this one's days.
+  const skip =
+    (await findLookupSkip({ blueprint, edition, now })) ??
+    (blueprint.examDate ? "examPassed" : null);
+  const claimEnds = claimedAt
+    ? new Date(claimedAt.getTime() + WEEKLY_INTERVAL_DAYS * MS_PER_DAY)
+    : null;
+
+  const next: ExamDaysLookupView["next"] = skip
+    ? { reason: skip, status: "skipped" }
+    : claimEnds && claimEnds > now
+      ? { at: claimEnds, status: "waiting" }
+      : { status: "ready" };
+
+  return {
+    checkedAt,
+    days: toFoundDays({ edition, found }),
+    found,
+    next,
+    startedAt: claimedAt && (!checkedAt || claimedAt > checkedAt) ? claimedAt : null,
   };
 }
 
@@ -146,9 +242,12 @@ function applyFinding({
 }): { change: ExamDaysChange; edition: ExamEdition } {
   const basis = edition.expectedFrom?.dates ?? [];
 
+  const found: ExamDaysFound =
+    stated && sourceId ? (stated.status === "official" ? "official" : "estimate") : "nothing";
+
   const checked = {
     ...edition,
-    expectedFrom: { ...edition.expectedFrom, checkedAt, dates: basis },
+    expectedFrom: { ...edition.expectedFrom, checkedAt, dates: basis, found },
   };
 
   const examDays = edition.dates.filter((date) => date.kind === "exam");
