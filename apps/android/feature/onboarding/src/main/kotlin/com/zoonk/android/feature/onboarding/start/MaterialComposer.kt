@@ -307,14 +307,17 @@ class MaterialComposer(
         set(chips + chip)
         val started = visit.number
         scope.launch {
-            when (val outcome = register()) {
+            val outcome = register()
+            if (outcome is WriteOutcome.Done) landedUploads++
+            // Taken out while it was added: its answer, or its failure, belongs to nothing in the box now.
+            if (chips.none { it.key == chip.key }) return@launch
+            when (outcome) {
                 is WriteOutcome.Done -> {
                     val source = outcome.value.copy(kind = chip.kind)
                     // Adding what's already there again reads it again: one chip stays, with the new answer. A file keeps
                     // the name the learner picked, so its chip doesn't change width; a link takes its page's title.
                     val title = if (chip.kind == MaterialKind.Link) source.title.ifBlank { chip.title } else chip.title
                     val placed = chip.copy(key = source.id, title = title, source = source, adding = false)
-                    landedUploads++
                     set(chips.filterNot { it.key == source.id }.map { if (it.key == chip.key) placed else it })
                     added = placed
                 }
