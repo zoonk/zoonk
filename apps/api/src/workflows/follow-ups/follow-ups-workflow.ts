@@ -22,6 +22,10 @@ import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { getChapterMindMapToken, toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
+import {
+  getMindMapRequestToken,
+  mindMapRequestWorkflow,
+} from "../mind-maps/mind-map-request-workflow";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import {
@@ -178,6 +182,17 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
             getChapterMindMapToken(chapterId),
           )
         : requestOwedMindMapStep({ chapterId, goalId, userId }));
+
+      return;
+    }
+    case "makeMindMap": {
+      const { learnerMapId } = followUp.input;
+
+      await startOnce(
+        mindMapRequestWorkflow,
+        [{ learnerMapId }],
+        getMindMapRequestToken(learnerMapId),
+      );
 
       return;
     }
