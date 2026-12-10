@@ -8654,6 +8654,12 @@ msgctxt "42DiXs"
 msgid "We couldn't add that. Try again in a moment."
 msgstr "Nous n’avons pas pu l’ajouter. Réessaie dans un instant."
 
+#. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "oXWlEB"
+msgid "<link>Create a free account</link> to send your material with your goal."
+msgstr "<link>Crée un compte gratuit</link> pour conserver tes documents avec ton objectif."
+
 #. Under the goal box when a visitor without an account adds material. The link opens sign-up.
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "sZeMHW"
@@ -11416,9 +11422,9 @@ msgid "Paused while you're away. Studying turns them back on."
 msgstr "Les rappels sont en pause pendant ton absence. Ils reprennent quand tu te remets à étudier."
 
 #: src/research/request-material-box.tsx
-msgctxt "GLexpO"
-msgid "Type or paste the topics, or attach a file"
-msgstr "Saisis ou colle les sujets, ou joins un fichier"
+msgctxt "k7Cv7S"
+msgid "Paste the text, or attach a file"
+msgstr "Colle le texte ou joins un fichier"
 
 #: src/research/upload-request-card.tsx
 msgctxt "hKrdzi"

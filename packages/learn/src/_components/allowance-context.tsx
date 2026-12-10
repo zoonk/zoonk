@@ -5,7 +5,9 @@ import { createContext, use, useState } from "react";
 
 type Spent = Partial<Record<AllowanceItem["kind"], number>>;
 
-type AllowanceState = { allowance: Allowance | null; spend: (kind: AllowanceItem["kind"]) => void };
+type Spend = (kind: AllowanceItem["kind"], count?: number) => void;
+
+type AllowanceState = { allowance: Allowance | null; spend: Spend };
 
 const AllowanceContext = createContext<AllowanceState | null>(null);
 
@@ -43,8 +45,8 @@ export function AllowanceProvider({
     items: allowance.items.map((item) => withSpent(item, spent[item.kind] ?? 0)),
   };
 
-  const spend = (kind: AllowanceItem["kind"]) =>
-    setSpent((current) => ({ ...current, [kind]: (current[kind] ?? 0) + 1 }));
+  const spend: Spend = (kind, count = 1) =>
+    setSpent((current) => ({ ...current, [kind]: Math.max(0, (current[kind] ?? 0) + count) }));
 
   return <AllowanceContext value={{ allowance: shown, spend }}>{children}</AllowanceContext>;
 }
@@ -53,8 +55,11 @@ export function useLearnerAllowance(): Allowance | null {
   return use(AllowanceContext)?.allowance ?? null;
 }
 
-/** Counts one use the page just made, so what's left shows it before the next read. */
-export function useSpendAllowance(): (kind: AllowanceItem["kind"]) => void {
+/**
+ * Counts a use the page just made, so what's left shows it before the next read; a negative count
+ * gives back one that didn't happen.
+ */
+export function useSpendAllowance(): Spend {
   return use(AllowanceContext)?.spend ?? noSpend;
 }
 

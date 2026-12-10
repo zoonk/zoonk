@@ -84,11 +84,14 @@ const CHIP_FOCUS_CLASS =
   "focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]";
 
 /** A pasted text opens to be read or put back; the other kinds only show what they are. */
+/** In the box a name is capped so chips share a row; shown alone it takes the room it has. */
 function ChipName({
+  capped,
   item,
   onOpen,
   title,
 }: {
+  capped: boolean;
   item: StartAttachment;
   onOpen?: (id: string) => void;
   title: string;
@@ -96,7 +99,7 @@ function ChipName({
   const body = (
     <>
       <ChipMark item={item} />
-      <span className="max-w-56 truncate">{title}</span>
+      <span className={cn("truncate", capped && "max-w-56")}>{title}</span>
     </>
   );
 
@@ -137,7 +140,7 @@ function AttachedChip({
         unreadable ? "bg-destructive/10 text-destructive-text dark:bg-destructive/20" : "bg-muted",
       )}
     >
-      <ChipName item={item} onOpen={onOpen} title={title} />
+      <ChipName capped={Boolean(onRemove)} item={item} onOpen={onOpen} title={title} />
       {state && <span className="sr-only">{`, ${state}`}</span>}
 
       {onRemove && (

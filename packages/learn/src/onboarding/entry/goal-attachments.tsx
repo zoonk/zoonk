@@ -204,6 +204,7 @@ function AttachableGoalEntry({
 
       {material.asksAccount && (
         <SignUpPrompt
+          holding={attached.length > 0}
           onLeave={() => carryMaterial({ items: attached, words: pasted.readWords() })}
           signUpHref={routes.signUp}
         />

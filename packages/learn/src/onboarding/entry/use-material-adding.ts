@@ -10,6 +10,30 @@ import {
 import { type StartAttachment } from "./material-goal";
 import { type AttachFailure, toHeldText, withoutItem } from "./material-items";
 
+/** Pasted text takes none of the learner's uploads; a file or a link takes one. */
+function takesUpload(item: StartAttachment): boolean {
+  return item.kind !== "text";
+}
+
+/** An address read as a title: what a page with no title of its own is named by. */
+function isAddress(title: string): boolean {
+  return !/\s/u.test(title) && /^[\w-]+(?:\.[\w-]+)+(?:\/|$)/u.test(title);
+}
+
+/**
+ * A file keeps the name the learner picked it by, and a link its site until its page gives a real
+ * title, so a chip doesn't change as it lands.
+ */
+function getAddedTitle({ item, source }: { item: StartAttachment; source: AttachedSource }) {
+  if (item.kind === "file" || item.kind === "image") {
+    return item.title;
+  }
+
+  return item.kind === "link" && (!source.title || isAddress(source.title))
+    ? item.title
+    : source.title;
+}
+
 function replaceItem({
   id,
   item,
@@ -65,13 +89,17 @@ export function useMaterialAdding({
     pending.current.delete(item.id);
 
     if (outcome.status !== "attached") {
+      // Counted when it started; it didn't happen, so it's given back.
+      if (takesUpload(item)) {
+        spend("upload", -1);
+      }
+
       const page = item.kind === "link" && outcome.status === "unsupported";
       setFailure(page ? { status: "unreadableLink" } : outcome);
       return null;
     }
 
-    // A file keeps the name the learner picked it by, so its chip doesn't change as it lands.
-    const title = item.kind === "file" || item.kind === "image" ? item.title : outcome.source.title;
+    const title = getAddedTitle({ item, source: outcome.source });
 
     const added = {
       ...outcome.source,
@@ -80,11 +108,6 @@ export function useMaterialAdding({
       text: item.text,
       title,
     };
-
-    // A file or a link takes one of the learner's uploads; pasted text takes none.
-    if (item.kind !== "text") {
-      spend("upload");
-    }
 
     setItems((current) => replaceItem({ id: item.id, item: added, items: current }));
 
@@ -98,6 +121,9 @@ export function useMaterialAdding({
 
   /** A file or a link that couldn't be added leaves the box; the line under it says why. */
   const start = ({ item, run }: { item: StartAttachment; run: () => Promise<AttachOutcome> }) => {
+    // A file or a link takes one of the learner's uploads as it starts, so the count moves once.
+    spend("upload");
+
     const added = settle({ item, run }).then((result) => {
       if (!result && !gone.current) {
         setItems((current) => withoutItem({ id: item.id, items: current }));
@@ -109,14 +135,19 @@ export function useMaterialAdding({
     pending.current.set(item.id, added);
   };
 
-  const registerHeld = (item: StartAttachment) =>
-    settle({
+  const registerHeld = (item: StartAttachment) => {
+    if (takesUpload(item)) {
+      spend("upload");
+    }
+
+    return settle({
       item,
       run: () =>
         item.url
           ? attach.link({ language, url: item.url })
           : attach.text({ language, text: item.text ?? "", title: item.title }),
     });
+  };
 
   const ready = (item: StartAttachment): Promise<StartAttachment | null> => {
     if (item.adding) {

@@ -6,6 +6,7 @@ import { FileButton } from "@zoonk/ui/components/file-button";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { useMainActionVariant } from "../_components/suggestion";
 import {
   AttachFailureNotice,
   UploadsLeft,
@@ -43,6 +44,8 @@ export function RequestMaterialBox({
   const [words, setWords] = useState("");
   const [sending, setSending] = useState(false);
   const typed = words.trim();
+  // Beside a page's own main action, as on Today, the card's answer gives way to it.
+  const variant = useMainActionVariant();
 
   const material = useAttachMaterial({
     attach,
@@ -113,7 +116,7 @@ export function RequestMaterialBox({
                   event.preventDefault();
                 }
               }}
-              placeholder={t("Type or paste the topics, or attach a file")}
+              placeholder={t("Paste the text, or attach a file")}
               value={words}
             />
           </>
@@ -140,6 +143,7 @@ export function RequestMaterialBox({
           )}
 
           <Button
+            variant={variant}
             busy={busy || sending}
             disabled={items.length === 0 && !typed}
             focusableWhenDisabled

@@ -96,25 +96,38 @@ function toSignUpLink({ href, onLeave }: { href: string; onLeave?: () => void })
   };
 }
 
-/** For a guest holding material: an account keeps it, and `onLeave` saves it for their return. */
+/**
+ * For a guest: an account adds material, and keeps what they're holding, which `onLeave` saves for
+ * their return.
+ */
 export function SignUpPrompt({
+  holding,
   onLeave,
   signUpHref,
 }: {
+  holding: boolean;
   onLeave?: () => void;
   signUpHref: string;
 }) {
   const t = useExtracted();
+  const link = toSignUpLink({ href: signUpHref, onLeave });
 
   return (
     <p className="text-muted-foreground text-sm" role="status">
-      {t.rich({
-        description:
-          "Under the goal box when a visitor without an account adds material. The link opens sign-up.",
-        message:
-          "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal.",
-        values: { link: toSignUpLink({ href: signUpHref, onLeave }) },
-      })}
+      {holding
+        ? t.rich({
+            description:
+              "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return.",
+            message: "<link>Create a free account</link> to send your material with your goal.",
+            values: { link },
+          })
+        : t.rich({
+            description:
+              "Under the goal box when a visitor without an account adds material. The link opens sign-up.",
+            message:
+              "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal.",
+            values: { link },
+          })}
     </p>
   );
 }

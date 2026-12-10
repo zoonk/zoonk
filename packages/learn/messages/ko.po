@@ -8654,6 +8654,12 @@ msgctxt "42DiXs"
 msgid "We couldn't add that. Try again in a moment."
 msgstr "자료를 추가하지 못했어요. 잠시 후에 다시 시도해 보세요."
 
+#. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "oXWlEB"
+msgid "<link>Create a free account</link> to send your material with your goal."
+msgstr "목표와 함께 자료를 보내려면 <link>무료 계정 만들기</link>"
+
 #. Under the goal box when a visitor without an account adds material. The link opens sign-up.
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "sZeMHW"
@@ -11416,9 +11422,9 @@ msgid "Paused while you're away. Studying turns them back on."
 msgstr "쉬는 동안 알림을 일시 중지했어요. 다시 공부하면 켜져요."
 
 #: src/research/request-material-box.tsx
-msgctxt "GLexpO"
-msgid "Type or paste the topics, or attach a file"
-msgstr "주제를 입력하거나 붙여넣고 파일을 첨부하세요"
+msgctxt "k7Cv7S"
+msgid "Paste the text, or attach a file"
+msgstr "텍스트를 붙여넣거나 파일을 첨부하세요"
 
 #: src/research/upload-request-card.tsx
 msgctxt "hKrdzi"
