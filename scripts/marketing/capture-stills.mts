@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { type Browser, chromium } from "@playwright/test";
+import { type Browser, type Page, chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
@@ -32,8 +32,14 @@ const AT_ONCE = 6;
 /** Time for a late font or picture after the network goes quiet. */
 const SETTLE_MS = 300;
 
-/** Where a card's square starts on a screen that marks no detail: under a bar's height. */
-const DEFAULT_DETAIL_TOP = 56;
+/** Room around a screen's marked detail in its card's square, in CSS pixels. */
+const DETAIL_PADDING = 16;
+
+/** The smallest square a card shows, so a small detail isn't blown up past the screen's own type. */
+const DETAIL_MIN_SIDE = 220;
+
+/** A card is at most this wide on a 2x screen, so its square is saved at that size. */
+const DETAIL_PIXELS = 720;
 
 /** How much of a mind map's side its card shows, from the middle. */
 const MIND_MAP_DETAIL_SHARE = 0.6;
@@ -93,14 +99,46 @@ async function save({ image, name }: { image: Buffer; name: string }): Promise<S
   return { height, src: `/marketing/stills/${name}`, width };
 }
 
+type Box = { height: number; left: number; top: number; width: number };
+
+/** Where `size` starts so it covers `start` to `start + length` centered, inside `0` to `limit`. */
+function centered({
+  length,
+  limit,
+  size,
+  start,
+}: Record<"length" | "limit" | "size" | "start", number>) {
+  return Math.min(
+    Math.max(0, Math.round(start + length / 2 - size / 2)),
+    Math.max(0, limit - size),
+  );
+}
+
 /**
- * The square a card shows: from the screen's marked detail, or a little under its top. A screen
- * shorter than that square goes on in its own background, so a card never stretches it.
+ * The square a card shows: the screen's marked detail (the score band, the two fighters) with a
+ * little room around it, or the screen's top when it marks none. A square taller than the screen
+ * goes on in the screen's own background, so a card never stretches it.
  */
-async function cropDetail({ detailTop, image }: { detailTop: number; image: Buffer }) {
+async function cropDetail({ detail, image }: { detail: Box | null; image: Buffer }) {
   const { height, width } = await sharp(image).metadata();
-  const top = Math.min(Math.round(detailTop * SCALE), Math.max(0, height - width));
-  const kept = Math.min(width, height - top);
+  const box = detail ?? { height: width / SCALE, left: 0, top: 0, width: width / SCALE };
+  const wanted = Math.max(box.width, box.height) + DETAIL_PADDING * 2;
+  const side = Math.min(width, Math.round(Math.max(wanted, DETAIL_MIN_SIDE) * SCALE));
+  const kept = Math.min(side, height);
+
+  const left = centered({
+    length: box.width * SCALE,
+    limit: width,
+    size: side,
+    start: box.left * SCALE,
+  });
+
+  const top = centered({
+    length: box.height * SCALE,
+    limit: height,
+    size: kept,
+    start: box.top * SCALE,
+  });
 
   const { data } = await sharp(image)
     .extract({ height: 1, left: 0, top: height - 1, width: 1 })
@@ -111,9 +149,27 @@ async function cropDetail({ detailTop, image }: { detailTop: number; image: Buff
   const [red = WHITE, green = WHITE, blue = WHITE] = data;
 
   return sharp(image)
-    .extract({ height: kept, left: 0, top, width })
-    .extend({ background: `rgb(${red}, ${green}, ${blue})`, bottom: width - kept })
+    .extract({ height: kept, left, top, width: side })
+    .extend({ background: `rgb(${red}, ${green}, ${blue})`, bottom: side - kept })
+    .resize(DETAIL_PIXELS, DETAIL_PIXELS)
     .toBuffer();
+}
+
+/**
+ * A screen that opens on a step before the one it shows, such as a result's stars before its
+ * feedback, says how many times to press Enter, the product's own way to the next step.
+ */
+async function pressThrough(page: Page) {
+  const marker = page.locator("[data-still-enter]").first();
+  const marked = (await marker.count()) > 0;
+  const presses = marked ? Number(await marker.evaluate((node) => node.dataset.stillEnter)) : 0;
+
+  for (let press = 0; press < presses; press += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- Each press waits for the step it opens.
+    await page.keyboard.press("Enter");
+    // oxlint-disable-next-line no-await-in-loop -- As above.
+    await page.waitForTimeout(SETTLE_MS);
+  }
 }
 
 async function captureOne({
@@ -140,6 +196,7 @@ async function captureOne({
   await page.goto(`${base}/${locale}/demo/${screen}`, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(SETTLE_MS);
+  await pressThrough(page);
 
   const content = page.locator("[data-slot=demo-content]");
   const box = await content.boundingBox();
@@ -148,20 +205,32 @@ async function captureOne({
     throw new Error(`${locale}/${screen} has no demo content`);
   }
 
-  /** Where the card's square starts, and where the screen's own content ends. */
+  /** The card's detail, and where the screen's own content ends, from the content's top left. */
   const measured = await page.evaluate(() => {
-    const root = document.querySelector("[data-slot=demo-content]");
-    const top = root?.getBoundingClientRect().top ?? 0;
-    const detail = document.querySelector("[data-still-detail]")?.getBoundingClientRect();
-    const screenBox = root?.firstElementChild?.getBoundingClientRect();
+    const root = document.querySelector("[data-slot=demo-content]")?.getBoundingClientRect();
+    const marker = document.querySelector("[data-still-detail]");
+    const inner = marker instanceof HTMLElement ? marker.dataset.stillDetail : null;
+    const detail = (inner ? marker?.querySelector(inner) : marker)?.getBoundingClientRect();
+
+    const screenBox = document
+      .querySelector("[data-slot=demo-content]")
+      ?.firstElementChild?.getBoundingClientRect();
+
+    const top = root?.top ?? 0;
+    const left = root?.left ?? 0;
 
     return {
       contentHeight: screenBox ? screenBox.bottom - top : null,
-      detailTop: detail ? detail.top - top : null,
+      detail: detail
+        ? {
+            height: detail.height,
+            left: detail.left - left,
+            top: detail.top - top,
+            width: detail.width,
+          }
+        : null,
     };
   });
-
-  const detailTop = measured.detailTop ?? DEFAULT_DETAIL_TOP;
 
   const image = await page.screenshot({
     clip: {
@@ -178,7 +247,7 @@ async function captureOne({
 
   return {
     detail: await save({
-      image: await cropDetail({ detailTop, image }),
+      image: await cropDetail({ detail: measured.detail, image }),
       name: `${name}-detail.webp`,
     }),
     hero: await save({ image, name: `${name}-hero.webp` }),
@@ -200,6 +269,7 @@ async function mindMapDetails(manifest: Manifest) {
       // oxlint-disable-next-line no-await-in-loop -- As above.
       const crop = await sharp(source)
         .extract({ height: side, left: offset, top: offset, width: side })
+        .resize(DETAIL_PIXELS, DETAIL_PIXELS)
         .toBuffer();
 
       // oxlint-disable-next-line no-await-in-loop -- As above.

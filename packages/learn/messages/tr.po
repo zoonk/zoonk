@@ -2049,7 +2049,7 @@ msgstr "Bağlantıya sahip herkes bu sertifikayı görebilir."
 
 #. The kind of document, above the learner's name on a certificate.
 #: src/certificates/certificate-drawing.tsx
-msgctxt "zaINXN"
+msgctxt "certificateDrawing.zaINXN"
 msgid "Certificate of completion"
 msgstr "Tamamlama sertifikası"
 

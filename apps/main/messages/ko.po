@@ -2118,6 +2118,30 @@ msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "대화"
 
+#. The title of a page showing an example certificate, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.SKaj3y"
+msgid "An example certificate"
+msgstr "인증서 예시"
+
+#. The title of a page showing what the study buddy remembers about an example learner, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.Phqiqy"
+msgid "What your buddy remembers"
+msgstr "짝꿍이 기억하는 내용"
+
+#. The title of a page showing an example conversation with the study buddy, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.DyqSch"
+msgid "A conversation with your buddy"
+msgstr "짝꿍과의 채팅"
+
+#. The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.RDdQQf"
+msgid "What we understood from your file"
+msgstr "파일에서 파악한 내용"
+
 #. Read aloud for the ✕ that leaves an example of the app and goes back to the page {page}.
 #: src/app/[lang]/demo/[screen]/page.tsx
 msgctxt "marketing.KeiV4d"
@@ -2771,6 +2795,215 @@ msgctxt "iHnKCj"
 msgid "Try a lesson · free · {time}"
 msgstr "레슨 체험하기 · 무료 · {time}"
 
+#. The role of a character in an example practice call on a public page.
+#. A character's role in a practice call.
+#: src/components/demo/demo-call-story.ts
+#: src/components/marketing/scenes/language-scenes.tsx
+msgctxt "marketing.B3hjRR"
+msgid "Landlord"
+msgstr "집주인"
+
+#. A goal of an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.7h9deJ"
+msgid "Ask how much the rent is"
+msgstr "월세가 얼마인지 묻기"
+
+#. A goal of an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+#: src/components/marketing/scenes/language-scenes.tsx
+msgctxt "marketing.BvqpxD"
+msgid "Ask what the rent includes"
+msgstr "월세에 포함된 항목 묻기"
+
+#. A goal of an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.uoPfwm"
+msgid "Agree on a day to move in"
+msgstr "입주 날짜 정하기"
+
+#. Encouragement after an example practice call on a public page, from the app to the learner.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.ndMiKz"
+msgid "You kept the conversation going and asked clear questions."
+msgstr "대화를 이어 가고 질문도 명확하게 잘했어요."
+
+#. Why a phrasing is better, after an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.Q_KuRT"
+msgid "A full question sounds more natural, and “please” is polite with a stranger."
+msgstr "완전한 문장이 더 자연스럽고, 모르는 사람에게는 “please”를 붙이면 더 공손해요."
+
+#. The situation of an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.JB8eUX"
+msgid "You're visiting a flat to rent. Ask about it and agree on a day to move in."
+msgstr "세 들어 살 집을 보러 왔어요. 집에 대해 물어보고 입주 날짜를 정해 보세요."
+
+#. The title of an example practice call on a public page.
+#. A topic for learning English before moving to London.
+#: src/components/demo/demo-call-story.ts
+#: src/components/marketing/language-lessons.ts
+msgctxt "marketing.NMkS59"
+msgid "Renting a flat"
+msgstr "런던에서 집 구하기"
+
+#. A tip after an example IELTS speaking practice on a public page, about the learner's spoken English.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.BITH2L"
+msgid "Link your ideas with “because” and “so” to give longer answers."
+msgstr "더 길게 답하려면 “because”와 “so”로 생각을 연결해 보세요."
+
+#. The role of a character in an example speaking exam practice on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.PDE8eO"
+msgid "Examiner"
+msgstr "면접관"
+
+#. The situation of an example speaking exam practice on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.6QBlKe"
+msgid "Part 1 of the IELTS speaking test: short questions about you and your daily life."
+msgstr "IELTS 말하기 시험 1부: 응시자와 일상생활에 관한 짧은 질문이에요."
+
+#. The title of an example speaking exam practice on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.psNjPC"
+msgid "IELTS speaking, part 1"
+msgstr "IELTS 말하기 시험 1부"
+
+#. An example learner's full name on a certificate on a public page: a common first and last name in your country, not a famous person.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.mrbQP1"
+msgid "Sam Rivera"
+msgstr "김민준"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.rppMQ6"
+msgid "Order food and ask about the menu"
+msgstr "음식을 주문하고 메뉴에 대해 묻기"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.P7JrT6"
+msgid "Talk about your plans for the weekend"
+msgstr "주말 계획에 관해 이야기하기"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.L0r-T1"
+msgid "Follow a conversation about everyday topics"
+msgstr "일상적인 주제의 대화를 이해하기"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.7RHa5R"
+msgid "Write a short message to a friend"
+msgstr "친구에게 짧은 메시지 쓰기"
+
+#. The title of an example course on a certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.kmg9j5"
+msgid "Data analysis with SQL"
+msgstr "SQL을 활용한 데이터 분석"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.DXF23m"
+msgid "Filtering rows"
+msgstr "행 필터링"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.y33eHl"
+msgid "Joining tables"
+msgstr "테이블 조인"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.U4C774"
+msgid "Grouping and totals"
+msgstr "그룹화와 합계"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing._zpiLt"
+msgid "Cleaning messy data"
+msgstr "뒤죽박죽인 데이터 정리"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.b1Wxj3"
+msgid "It spreads out like a wave"
+msgstr "파동처럼 퍼져 나간다"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.JPOlXy"
+msgid "It always travels in a straight line"
+msgstr "항상 직선으로 이동한다"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.5lNW-o"
+msgid "It can't pass through two slits"
+msgstr "두 개의 슬릿을 통과하지 못한다"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.iQaAhz"
+msgid "What did the double-slit experiment show about light?"
+msgstr "이중 슬릿 실험은 빛에 대해 무엇을 보여 줬나요?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.0gOBUq"
+msgid "A kind of electron"
+msgstr "전자와 같은 종류의 입자"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.8ow5RI"
+msgid "A packet of light's energy"
+msgstr "빛 에너지의 한 덩어리"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.J8iOXR"
+msgid "A wave of sound"
+msgstr "소리의 파동"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.942R33"
+msgid "What is a photon?"
+msgstr "광자란 무엇인가요?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.6kPeIi"
+msgid "The electron splits in two"
+msgstr "전자가 둘로 나뉜다"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.lmWUNp"
+msgid "Nothing changes"
+msgstr "아무것도 바뀌지 않는다"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.Y7LiVs"
+msgid "The wave pattern disappears"
+msgstr "파동 무늬가 사라진다"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.qkrfJ4"
+msgid "What happens when you watch which slit each electron goes through?"
+msgstr "각 전자가 어느 슬릿을 통과하는지 관찰하면 어떻게 되나요?"
+
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.RTKcnT"
@@ -2862,10 +3095,32 @@ msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "가격이 {up} 오른 뒤 {down} 내렸어요. 얼마가 됐을까요?"
 
 #. An example lesson's title on a public page.
+#. A topic of an example exam's study plan, on a public page.
 #: src/components/demo/demo-exam-lesson.ts
+#: src/components/demo/demo-study-story.ts
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "퍼센트 변화"
+
+#. The title of an example practice exam's result.
+#: src/components/demo/demo-mock.ts
+msgctxt "marketing.33AQNC"
+msgid "Mock exam 2"
+msgstr "모의고사 2"
+
+#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language.
+#: src/components/demo/demo-mock.ts
+msgctxt "marketing.exampleMockPartLanguage"
+msgid "Language"
+msgstr "언어"
+
+#. A part of an example exam's practice result on a public page: math questions.
+#. What an example mind map is about: a math topic.
+#: src/components/demo/demo-mock.ts
+#: src/components/marketing/pages/mind-maps.tsx
+msgctxt "marketing.dPgwrL"
+msgid "Math"
+msgstr "수학"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-stories.ts
@@ -2999,11 +3254,252 @@ msgctxt "marketing.Q3GAeu"
 msgid "When there's no solution"
 msgstr "해가 없을 때"
 
-#. The title of an example practice exam's result.
-#: src/components/demo/demo-stories.ts
-msgctxt "marketing.33AQNC"
-msgid "Mock exam 2"
-msgstr "모의고사 2"
+#. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.Z5ayrt"
+msgid "Cell biology - chapter 4.pdf"
+msgstr "세포 생물학 - 4장.pdf"
+
+#. What an example learner wants, written after “I want to”, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.jkRYc-"
+msgid "pass my biology test on cells"
+msgstr "세포 생물학 시험에 합격하기"
+
+#. The title of an example study plan built from a document, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.WLHedw"
+msgid "Cell biology: chapter 4"
+msgstr "세포 생물학: 4장"
+
+#. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.6E832c"
+msgid "Marketing 101 syllabus.pdf"
+msgstr "마케팅 입문 강의계획서.pdf"
+
+#. What an example learner wants, written after “I want to”, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.qPdTkz"
+msgid "keep up with my marketing course"
+msgstr "마케팅 코스를 따라가기"
+
+#. The title of an example study plan built from a document, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.5ttSdw"
+msgid "Marketing 101"
+msgstr "마케팅 입문 101"
+
+#. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.QTK1ln"
+msgid "Linear algebra class notes.pdf"
+msgstr "선형대수학 수업 필기.pdf"
+
+#. What an example learner wants, written after “I want to”, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.1naJRR"
+msgid "understand my linear algebra class"
+msgstr "선형대수학 수업 내용 이해하기"
+
+#. The title of an example study plan built from a document, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.X5XXVF"
+msgid "Linear algebra"
+msgstr "선형대수학"
+
+#. An example exam question that a learner later got right, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.gq1i-Y"
+msgid "A town grows from 40,000 to 50,000 people. By what percent did it grow?"
+msgstr "한 도시의 인구가 4만 명에서 5만 명으로 늘었습니다. 몇 퍼센트 증가했을까요?"
+
+#. An example exam question that a learner later got right, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.B5IqsF"
+msgid "A price goes up 10%, then down 10%. Where does it end?"
+msgstr "가격이 10% 오른 다음 10% 내렸습니다. 최종 가격은 얼마일까요?"
+
+#. An example exam question that a learner later got right, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.K6MS1P"
+msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
+msgstr "재킷이 20% 할인된 뒤 80달러라면, 원래 가격은 얼마였을까요?"
+
+#. The study buddy's greeting at the top of an example conversation on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.ZqhqeV"
+msgid "Hi! Ask me anything about what you're studying."
+msgstr "안녕하세요! 공부하는 내용에 대해 뭐든 물어보세요."
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.3VfIJ7"
+msgid "Sure. A class has {start} students and {added} more join. The change is {added}, and it started at {start}: {added} ÷ {start} = {share}. The class grew **{percent}**."
+msgstr "좋아요. 학급에 학생이 {start}명 있었는데 {added}명이 더 들어왔어요. 늘어난 학생 수는 {added}명이고, 처음 학생 수는 {start}명이에요. 그래서 {added} ÷ {start} = {share}예요. 학급 인원이 **{percent}** 늘었어요."
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.BamHgK"
+msgid "Can you give me another example?"
+msgstr "예시를 하나 더 들어 주실 수 있나요?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.eLaeVx"
+msgid "Good idea. I can give percentages more room in your plan, with more practice on them. Tap Apply if you'd like that."
+msgstr "좋은 생각이에요. 계획에서 백분율을 더 많이 다루고 연습도 늘릴 수 있어요. 그렇게 하려면 적용을 누르세요."
+
+#. A subject of an example study plan that the study buddy offers to focus on, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.uWZ77n"
+msgid "Percentages"
+msgstr "백분율"
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.orkV56"
+msgid "I keep mixing up percentages. Can I practice them more?"
+msgstr "백분율이 자꾸 헷갈려요. 더 연습할 수 있을까요?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.XXaOgN"
+msgid "Because a percent change compares the change with **where it started**. The town grew by {grown} people from {start}, so {grown} ÷ {start} = {share}, which is {percent}."
+msgstr "백분율 변화는 변화량을 **처음 값**과 비교하기 때문이에요. 이 마을은 처음 인구가 {start}명이었고 {grown}명이 늘었어요. 그래서 {grown} ÷ {start} = {share}이고, 이는 {percent}예요."
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.9KzKm-"
+msgid "Why do we divide by where it started?"
+msgstr "왜 처음 값으로 나누나요?"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.gYOj5P"
+msgid "Wants to study a little every evening after work"
+msgstr "퇴근 후 저녁마다 조금씩 공부하고 싶어 해요"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.cuOrdG"
+msgid "Understands faster with a worked example first"
+msgstr "먼저 풀이 예시를 보면 더 빨리 이해해요"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.qFJHg4"
+msgid "Mixes up percent change and percentage points"
+msgstr "백분율 변화와 퍼센트포인트를 자주 헷갈려 해요"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.5Psvu-"
+msgid "Likes examples about money and shopping"
+msgstr "돈과 쇼핑에 관한 예시를 좋아해요"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.Gb0Yh-"
+msgid "Answers the question"
+msgstr "문제에 답하기"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.DyEiVO"
+msgid "Arguments and evidence"
+msgstr "주장과 근거"
+
+#. [writing-criterion] A criterion an example essay is graded on, on a public page: how well the language is used.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.exampleEssayCriterionLanguage"
+msgid "Language"
+msgstr "언어 사용"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/components/demo/demo-writing-story.ts
+#: src/components/marketing/scenes/proof-scenes.tsx
+msgctxt "marketing.rihWTl"
+msgid "Structure"
+msgstr "구성"
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.RZh9GW"
+msgid "Cities should close their centers to cars. Streets without traffic are safer and quieter, and people walk and stay longer."
+msgstr "도심에서 자동차 통행을 제한해야 합니다. 차가 다니지 않는 거리는 더 안전하고 조용하며, 사람들은 더 많이 걷고 오래 머뭅니다."
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.hNYA53"
+msgid "Some shop owners are afraid of losing customers, but this is not really a problem."
+msgstr "가게 주인 중에는 손님을 잃을까 봐 걱정하는 사람도 있지만, 사실 큰 문제는 아닙니다."
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.MRpHq8"
+msgid "To make the change fair, buses should run more often, and people who need a car to get around should still be able to drive in."
+msgstr "공정하게 바꾸려면 버스를 더 자주 운행하고, 이동할 때 차가 필요한 사람은 계속 차를 몰고 도심에 들어갈 수 있어야 합니다."
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.t3RFvZ"
+msgid "Name a city that closed its center to cars, and say what happened to its shops."
+msgstr "도심의 자동차 통행을 제한한 도시를 하나 들고, 상점에 어떤 변화가 있었는지 말해 보세요."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.vsQHV8"
+msgid "This answers the strongest objection with an opinion. Give a reason or a fact that shows it."
+msgstr "가장 강한 반론에 의견으로 답했습니다. 그 의견을 뒷받침하는 이유나 사실을 제시해 보세요."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.uJrxkQ"
+msgid "Back up your answer to the objection"
+msgstr "반론에 대한 답변 뒷받침하기"
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.fGmZcL"
+msgid "Start with “Closing the center brings three changes:” and name them."
+msgstr "“도심 통행 제한으로 세 가지 변화가 생깁니다:”로 시작하고, 그 세 가지를 써 보세요."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.KYpkXL"
+msgid "Your opening states the thesis. Say how the essay will argue it, too."
+msgstr "도입부에서 주장을 밝혔습니다. 에세이에서 그 주장을 어떻게 펼칠지도 말해 보세요."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.91mBl5"
+msgid "Say where the essay is going"
+msgstr "에세이의 전개 방향 제시하기"
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.BBWXiM"
+msgid "Swap “people who need a car to get around” for “residents with reduced mobility”."
+msgstr "“이동할 때 차가 필요한 사람들”을 “이동에 어려움이 있는 주민들”로 바꿔 보세요."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.PuDzk9"
+msgid "Clear and correct. A more precise word in places would read more formally."
+msgstr "명확하고 정확합니다. 일부 표현을 더 정확한 단어로 바꾸면 글이 더 격식 있어 보입니다."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.4Gjj29"
+msgid "Choose the precise word"
+msgstr "정확한 단어 고르기"
+
+#. The question of an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.Oi8piL"
+msgid "Should cities close their centers to cars?"
+msgstr "도심에서 자동차 통행을 제한해야 할까요?"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
@@ -3091,12 +3587,6 @@ msgstr "{title}의 손그림 마인드맵: {ideas}."
 msgctxt "marketing.FSpxya"
 msgid "Your first day at work"
 msgstr "첫 출근"
-
-#. A topic for learning English before moving to London.
-#: src/components/marketing/language-lessons.ts
-msgctxt "marketing.NMkS59"
-msgid "Renting a flat"
-msgstr "런던에서 집 구하기"
 
 #: src/components/marketing/language-lessons.ts
 msgctxt "marketing.dcFbHI"
@@ -4137,12 +4627,6 @@ msgctxt "marketing.JmlSKI"
 msgid "A chapter's mind map joins its lessons, so you see how they connect."
 msgstr "챕터의 마인드맵은 레슨을 하나로 연결해, 서로 어떻게 이어지는지 보여 줘요."
 
-#. What an example mind map is about: a math topic.
-#: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.dPgwrL"
-msgid "Math"
-msgstr "수학"
-
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.nuG70K"
 msgid "A map for each chapter too."
@@ -5006,21 +5490,10 @@ msgctxt "marketing.9mLaI9"
 msgid "deposit"
 msgstr "보증금"
 
-#. A character's role in a practice call.
-#: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "marketing.B3hjRR"
-msgid "Landlord"
-msgstr "집주인"
-
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.XjBB-G"
 msgid "Say when you can move in"
 msgstr "입주 가능한 날짜 말하기"
-
-#: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "월세에 포함된 항목 묻기"
 
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.2pGfyd"
@@ -5486,11 +5959,6 @@ msgstr "논제"
 msgctxt "marketing.nc7Brw"
 msgid "Arguments"
 msgstr "주장"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.rihWTl"
-msgid "Structure"
-msgstr "구성"
 
 #. [speaking-criterion] The use-of-language criterion for an essay, and the heading over its language corrections.
 #: src/components/marketing/scenes/proof-scenes.tsx

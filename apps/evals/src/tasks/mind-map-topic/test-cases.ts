@@ -4,12 +4,12 @@ import {
   type MindMapTopic,
 } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 
-export type MindMapTopicStructureInput = { material: MindMapMaterial } | { topic: MindMapTopic };
+export type MindMapTopicInput = { material: MindMapMaterial } | { topic: MindMapTopic };
 
 const FORMAT =
   "3 to 6 branches, each a different idea with a short explanation and 2 short points; a summary line; every word except the drawings in the map's language; short enough to letter on one picture.";
 
-export const TEST_CASES: TestCase<unknown, MindMapTopicStructureInput>[] = [
+export const TEST_CASES: TestCase<unknown, MindMapTopicInput>[] = [
   {
     expectations: `A map of photosynthesis for children: light, water, carbon dioxide, chlorophyll, sugar and oxygen in plain words a 10-year-old reads, with everyday examples (a houseplant near a window). Penalize jargon such as the Calvin cycle, ATP or stomata named without need. ${FORMAT}`,
     id: "en-topic-photosynthesis-kids",

@@ -2,7 +2,7 @@ import { defineScoreCategories } from "@/lib/score-categories";
 import { type Task } from "@/lib/types";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
-import { type MindMapTopicStructureInput, TEST_CASES } from "./test-cases";
+import { type MindMapTopicInput, TEST_CASES } from "./test-cases";
 
 const scoreCategories = defineScoreCategories([
   {
@@ -28,7 +28,7 @@ const scoreCategories = defineScoreCategories([
   },
 ]);
 
-export const mindMapTopicStructureTask: Task<MindMapTopicStructureInput, MindMapStructure> = {
+export const mindMapTopicTask: Task<MindMapTopicInput, MindMapStructure> = {
   description:
     "Write the outline of a standalone mind map from a topic's title and scope, or from a learner's own material",
   generate: async (input) => {
@@ -44,8 +44,8 @@ export const mindMapTopicStructureTask: Task<MindMapTopicStructureInput, MindMap
       userPrompt,
     };
   },
-  id: "mind-map-topic-structure",
-  name: "Mind map outline from a topic or material",
+  id: "mind-map-topic",
+  name: "Mind map outline of a topic or material",
   priorities: {
     distribution: "shared",
     first: "quality",

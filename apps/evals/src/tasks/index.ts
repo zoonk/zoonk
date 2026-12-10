@@ -91,7 +91,7 @@ import { mindMapCheckTask } from "./mind-map-check/task";
 import { mindMapImageTask } from "./mind-map-image/task";
 import { mindMapRequestTask } from "./mind-map-request/task";
 import { mindMapStructureTask } from "./mind-map-structure/task";
-import { mindMapTopicStructureTask } from "./mind-map-topic-structure/task";
+import { mindMapTopicTask } from "./mind-map-topic/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
@@ -226,7 +226,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       iconMatchTask,
       mindMapRequestTask,
       mindMapStructureTask,
-      mindMapTopicStructureTask,
+      mindMapTopicTask,
       mindMapImageTask,
       mindMapCheckTask,
       courseIconTask,

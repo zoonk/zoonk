@@ -3,6 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import {
   type PlayableLibraryLesson,
+  type PlayableLibraryStep,
   type PlayableTeachingStepOf,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
@@ -12,13 +13,14 @@ import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provide
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { rightAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
+import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
-import { type DemoLessonStory, type DemoQuestion } from "./demo-exam-lesson";
+import { type DemoLessonStory, type DemoQuestion, type DemoStep } from "./demo-exam-lesson";
 
 const noVoice: VoiceText = () => Promise.resolve({ limit: null, status: "failed" });
 
-function toStep(question: DemoQuestion, position: number): PlayableTeachingStepOf<"check"> {
+function toCheck(question: DemoQuestion, position: number): PlayableTeachingStepOf<"check"> {
   const content = parseStepContent("check", {
     basis: null,
     options: question.options.map((text, index) => ({
@@ -41,6 +43,25 @@ function toStep(question: DemoQuestion, position: number): PlayableTeachingStepO
     position,
     skillId: null,
   };
+}
+
+function buildStep(step: DemoStep, id: string, position: number): PlayableLibraryStep {
+  switch (step.kind) {
+    case "activity":
+      return activityStep({ content: step.content, id });
+    case "check":
+      return toCheck(step.question, position);
+    case "explanation":
+      return contentStep("explanation", { content: step.content, id });
+    case "workedExample":
+      return contentStep("workedExample", { content: step.content, id });
+    default:
+      throw new Error("Unknown demo step");
+  }
+}
+
+function toStep(step: DemoStep, position: number): PlayableLibraryStep {
+  return { ...buildStep(step, `demo-step-${position}`, position), position };
 }
 
 type DemoLessonProps = {
@@ -77,7 +98,7 @@ function DemoLessonPlayer({ answered, back, language, lesson }: DemoLessonProps)
       language,
       level: "beginner",
       skills: [],
-      steps: lesson.questions.map((question, index) => toStep(question, index)),
+      steps: lesson.steps.map((step, index) => toStep(step, index)),
       summary: null,
       targetLanguage: null,
       title: lesson.title,

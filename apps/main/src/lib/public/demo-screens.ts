@@ -6,9 +6,17 @@ import { type FeatureSlug, type MarketingSlug, type SolutionSlug } from "./marke
  * `origin` is the page its ✕ goes back to.
  */
 export const DEMO_SCREENS = {
+  call: { live: false, origin: "conversation-practice" },
+  "call-feedback": { live: false, origin: "conversation-practice" },
+  "call-speaking-task": { live: false, origin: "conversation-practice" },
+  "certificate-course": { live: false, origin: "certificates" },
+  "certificate-language": { live: false, origin: "certificates" },
+  duel: { live: true, origin: "challenges" },
+  "duel-won": { live: false, origin: "challenges" },
   "exam-question": { live: true, origin: "exam-prep" },
   mistake: { live: false, origin: "mistake-review" },
   "mock-result": { live: false, origin: "mock-exams" },
+  notebook: { live: false, origin: "mistake-review" },
   "plan-career-change": { live: false, origin: "career-change" },
   "plan-exam-0": { live: false, origin: "exam-prep" },
   "plan-exam-1": { live: false, origin: "exam-prep" },
@@ -17,6 +25,18 @@ export const DEMO_SCREENS = {
   "plan-language-learning": { live: false, origin: "language-learning" },
   "plan-learn-anything": { live: false, origin: "learn-anything" },
   "plan-school-and-college": { live: false, origin: "school-and-college" },
+  reminders: { live: false, origin: "study-reminders" },
+  "tutor-another": { live: false, origin: "personal-tutor" },
+  "tutor-memory": { live: false, origin: "personal-tutor" },
+  "tutor-practice": { live: false, origin: "personal-tutor" },
+  "tutor-why": { live: false, origin: "personal-tutor" },
+  "understood-biology": { live: false, origin: "your-own-material" },
+  "understood-marketing": { live: false, origin: "your-own-material" },
+  "understood-notes": { live: false, origin: "your-own-material" },
+  "writing-arguments": { live: false, origin: "writing-feedback" },
+  "writing-language": { live: false, origin: "writing-feedback" },
+  "writing-result": { live: false, origin: "writing-feedback" },
+  "writing-structure": { live: false, origin: "writing-feedback" },
 } as const satisfies Record<string, { live: boolean; origin: MarketingSlug }>;
 
 export type DemoScreen = keyof typeof DEMO_SCREENS;
