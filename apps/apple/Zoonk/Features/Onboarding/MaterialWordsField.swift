@@ -319,6 +319,25 @@ final class PastingTextView: UITextView {
     }
   }
 
+  override func setAttributedMarkedText(
+    _ markedText: NSAttributedString?, selectedRange: NSRange
+  ) {
+    if !isReadOnly {
+      super.setAttributedMarkedText(markedText, selectedRange: selectedRange)
+    }
+  }
+
+  override func replace(_ range: UITextRange, withAttributedText text: NSAttributedString) {
+    if !isReadOnly {
+      super.replace(range, withAttributedText: text)
+    }
+  }
+
+  /// Undo while read-only would change nothing yet spend the learner's history.
+  override var undoManager: UndoManager? {
+    isReadOnly ? nil : super.undoManager
+  }
+
   override func paste(_ sender: Any?) {
     guard isEditable, !isReadOnly else {
       return

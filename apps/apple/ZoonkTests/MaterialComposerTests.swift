@@ -450,13 +450,22 @@ final class MaterialComposerTests: XCTestCase {
 
     state.isReadOnly = true
     try await waitForTestCondition { field.isReadOnly }
+    let all = try XCTUnwrap(
+      field.textRange(from: field.beginningOfDocument, to: field.endOfDocument))
     field.insertText("!")
+    field.deleteBackward()
+    field.setMarkedText("abc", selectedRange: NSRange(location: 3, length: 0))
+    field.setAttributedMarkedText(
+      NSAttributedString(string: "abc"), selectedRange: NSRange(location: 3, length: 0))
+    field.replace(all, withText: "Draw")
+    field.replace(all, withAttributedText: NSAttributedString(string: "Draw"))
 
     XCTAssertTrue(field.isSelectable, "still read")
     XCTAssertTrue(field.isFirstResponder, "still focused")
     XCTAssertFalse(state.focusLost, "never lost its focus on the way")
     XCTAssertFalse(
       field.canPerformAction(#selector(UIResponderStandardEditActions.paste(_:)), withSender: nil))
+    XCTAssertNil(field.undoManager, "keeps the undo history for after the wait")
     XCTAssertEqual(state.words, "Pass biology")
     XCTAssertEqual(field.text, "Pass biology")
   }
