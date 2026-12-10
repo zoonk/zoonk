@@ -93,15 +93,19 @@ function ContentPlace({ href, place }: { href: string | null; place: string }) {
 
 function Where({ fix }: { fix: ContentFixDetail }) {
   const { adminHref, language, mainUrl, trail } = fix.location;
-  const place = trail.join(" › ");
+  // The title names the changed row, so its place is the trail above it.
+  const place = trail.slice(0, -1).join(" › ");
+  const content = trail.length === 0 ? "" : place || (adminHref ? "Its page" : null);
 
   return (
     <>
       <AdminSection title="Where">
         <DetailFields>
-          <DetailField label="Content">
-            <ContentPlace href={adminHref} place={place} />
-          </DetailField>
+          {content === null ? null : (
+            <DetailField label="Content">
+              <ContentPlace href={adminHref} place={content} />
+            </DetailField>
+          )}
           <DetailField label="Language">
             {language ? languagePairName(fix.location) : null}
           </DetailField>
@@ -296,7 +300,7 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
           <Outcome fix={fix} viewer={viewer} />
           <Why fix={fix} />
 
-          <AdminSection title="Changes" titleClassName="text-lg leading-6">
+          <AdminSection title="Changes">
             <ContentFixChanges fix={fix} />
             {fix.status === "proposed" && <ContentFixMedia fix={fix} retry={false} />}
           </AdminSection>
@@ -304,13 +308,6 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
           <AdminSection title={contentFixEffectsTitles[contentFixState(fix)]}>
             <ContentFixEffects fix={fix} />
           </AdminSection>
-
-          {isProposed ? (
-            <p className="text-muted-foreground text-compact max-w-2xl">
-              Approving applies exactly the changes above and takes a passkey, so only you can apply
-              a fix. Rejecting changes nothing.
-            </p>
-          ) : null}
         </AdminDetailColumns>
 
         {/* The bar's note is drawn over the page's end, so the end leaves it a line. */}
