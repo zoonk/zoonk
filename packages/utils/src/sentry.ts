@@ -1,5 +1,5 @@
 import { isProviderError, withoutPayload } from "./error";
-import { type FailureReport } from "./logger";
+import { type FailureReport, reportFailure } from "./logger";
 
 /**
  * Headers can carry credentials, such as a cache bypass secret, and a referring page's query. The
@@ -87,12 +87,16 @@ function withoutLearnerData<Event extends SentEvent>(
   };
 }
 
-/** Address attributes a span gets from a request; `http.route` names its route without values. */
-const SPAN_ADDRESS_ATTRIBUTES = new Set([
+/**
+ * Attributes that can hold a learner's value or a credential: a request's address (`http.route`
+ * names its route without values) and a failed span's thrown message.
+ */
+const SPAN_PRIVATE_ATTRIBUTES = new Set([
   "http.fragment",
   "http.query",
   "http.target",
   "http.url",
+  "sentry.status.message",
   "url.fragment",
   "url.full",
   "url.path",
@@ -105,12 +109,15 @@ function toOrigins(text: string): string {
   return text.replaceAll(URL_PATTERN, (url) => getRequestOrigin(url) ?? "");
 }
 
-/** A provider's path can carry a credential, such as a Google Play purchase token. */
-function withoutSpanAddress<Span extends { attributes: Record<string, unknown>; name: string }>(
+/**
+ * A provider's path can carry a credential, such as a Google Play purchase token, and a failed
+ * workflow step's status the text it failed on.
+ */
+function withoutPrivateSpanData<Span extends { attributes: Record<string, unknown>; name: string }>(
   span: Span,
 ): Span {
   const attributes = Object.entries(span.attributes)
-    .filter(([key]) => !SPAN_ADDRESS_ATTRIBUTES.has(key))
+    .filter(([key]) => !SPAN_PRIVATE_ATTRIBUTES.has(key))
     .map(([key, value]): [string, unknown] => [
       key,
       typeof value === "string" ? toOrigins(value) : value,
@@ -127,7 +134,7 @@ function withoutSpanAddress<Span extends { attributes: Record<string, unknown>; 
 export function getSentryPrivacyOptions() {
   return {
     beforeSend: withoutLearnerData,
-    beforeSendSpan: withoutSpanAddress,
+    beforeSendSpan: withoutPrivateSpanData,
     dataCollection: getSentryDataCollection(),
     maxBreadcrumbs: 0,
   };
@@ -162,4 +169,24 @@ export function sendFailureReport(sentry: FailureSender, report: FailureReport):
   }
 
   sentry.captureMessage(scope.join(": "), { fingerprint, level: "error", tags });
+}
+
+/** Next's route pattern, such as `/[lang]/c/[code]`: a file in the app, never a request's values. */
+function describeRequestRoute(method: string, routePath: string): string {
+  return `${method} ${routePath}`;
+}
+
+/**
+ * Next's `onRequestError`: one issue per method and route pattern, titled by them, so the request's
+ * own path and what was thrown stay out of the title.
+ */
+export function reportRequestError(
+  error: unknown,
+  request: { method: string },
+  context: { routePath: string },
+): void {
+  reportFailure("Request failed", {
+    error,
+    key: describeRequestRoute(request.method, context.routePath),
+  });
 }

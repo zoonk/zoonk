@@ -13,7 +13,8 @@ import {
 } from "@sentry/core";
 import { ServerRuntimeClient, nodeStackLineParser } from "@sentry/core/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { getSentryPrivacyOptions, sendFailureReport } from "./sentry";
+import { recordFailureReports } from "./_test-utils/failure-reports";
+import { getSentryPrivacyOptions, reportRequestError, sendFailureReport } from "./sentry";
 
 type Sent = { context: { fingerprint: string[] }; kind: string; title: string };
 
@@ -229,6 +230,12 @@ describe(getSentryPrivacyOptions, () => {
       ),
     );
 
+    startSpan({ name: "POST /.well-known/workflow/v1/step", op: "http.server" }, () =>
+      startSpan({ name: "step.execute", op: "function" }, (span) => {
+        span.setStatus({ code: 2, message: `Invalid output: ${PRIVATE}` });
+      }),
+    );
+
     await client.flush();
 
     const sent = envelopes.join("\n");
@@ -236,5 +243,18 @@ describe(getSentryPrivacyOptions, () => {
     expect(envelopes.length).toBeGreaterThan(0);
     expect(sent).not.toContain(PRIVATE);
     expect(sent).toContain("GET https://androidpublisher.googleapis.com");
+  });
+});
+
+describe(reportRequestError, () => {
+  it("reports a request's failure under its method and route pattern, never its path", () => {
+    const reports = recordFailureReports();
+    const error = new Error(`Invalid value: ${PRIVATE}`);
+
+    reportRequestError(error, { method: "GET" }, { routePath: "/[lang]/c/[code]" });
+
+    expect(reports).toStrictEqual([
+      expect.objectContaining({ error, key: "GET /[lang]/c/[code]", operation: "Request failed" }),
+    ]);
   });
 });
