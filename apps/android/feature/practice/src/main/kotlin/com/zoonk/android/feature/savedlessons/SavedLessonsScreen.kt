@@ -59,8 +59,8 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.SavedLesson
-import java.util.UUID
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /**
  * Main's Saved tab: one flat list, newest save first, each lesson's chapter under its title and its bookmark at
@@ -167,7 +167,12 @@ private fun NothingSaved(
     val completed by store.lessons[CompletedLessonsQuery(goalId)].collectShown()
 
     Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        BookmarkHint(completed.value?.`data`?.firstOrNull()?.title)
+        BookmarkHint(
+            completed.value
+                ?.`data`
+                ?.firstOrNull()
+                ?.title,
+        )
         Text(
             stringResource(R.string.savedlessons_empty),
             color = MaterialTheme.colorScheme.onSurfaceVariant,

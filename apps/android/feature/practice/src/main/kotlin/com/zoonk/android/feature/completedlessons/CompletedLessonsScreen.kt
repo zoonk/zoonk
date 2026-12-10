@@ -61,12 +61,12 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.CompletedLesson
 import com.zoonk.api.models.CompletedLessonFilter
-import java.time.LocalDate
-import java.util.UUID
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
+import java.util.UUID
 
 /**
  * Newest first, a section per month, each lesson's day at its row's end. A list long enough to narrow

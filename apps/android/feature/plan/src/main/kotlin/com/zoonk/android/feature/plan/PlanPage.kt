@@ -113,7 +113,6 @@ class PlanLinks(
 
     fun lessons() = open(AppRoute.Lessons())
 
-
     fun logbook() = open(AppRoute.Logbook)
 
     fun course(courseId: String) = open(AppRoute.CatalogCourse(courseId))

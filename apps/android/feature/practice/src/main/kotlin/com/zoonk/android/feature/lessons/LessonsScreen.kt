@@ -37,10 +37,10 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.scaffold.PageScaffold
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
-import kotlinx.coroutines.launch
 
 fun EntryProviderScope<NavKey>.lessonsEntries(
     app: AppContainer,
