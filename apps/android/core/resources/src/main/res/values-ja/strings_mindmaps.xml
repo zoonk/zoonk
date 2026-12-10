@@ -23,7 +23,7 @@
   "mindmaps_delete_failed": "9b6d6f7d3aec4fe7ae3854fd02fa58e7309ceb82e10ac753f98298f31976df10",
   "mindmaps_delete_private": "f5562b31cbf5620eeab4c3389da585750c741cf6395f22b5ffc7f14c31c05c88",
   "mindmaps_delete_public": "db22e0e27176918515831cd84b74ff255a82e87d298cdf43ff55ff940b74ada3",
-  "mindmaps_delete_title": "6bda50089e99d5117f7e2cac9764f79746861558606449d620103a1f82a1d647",
+  "mindmaps_delete_title": "4a580659e48a4640ea60db2517b62eda7d9db68aff96db7b07cbd973a49f4a55",
   "mindmaps_done": "4c081960a1fc331bbd99380d0d9cde6df4281470e0457435b4992906b2f2d038",
   "mindmaps_download": "e8e0d7f6649667b998778a6a9ac3710bcf1c26f5820c45fc69e2e2fbb960423c",
   "mindmaps_download_png": "4c8073edf76e69f05ecf7a944a9f02bfc3b29b0be759b913e776fcdb2256a0d4",
@@ -45,16 +45,16 @@
   "mindmaps_lessons_to_write": "682e30358c4485203498540dd49fc181d014db95e1f7a8fa2358185ac90e9ad6",
   "mindmaps_link_copied": "15afec95dc3855c8c9766e322658f5fb3dd8c2c5d59504281e6c8b7a9a3faa46",
   "mindmaps_link_stopped": "50d09e32da6148d89194edeb1fd4503b9fbdde0a54bcf654875a7528732aa963",
-  "mindmaps_make": "fffeebffdea5c6c10268a32403b4ed13481d0aa68ba1a1fa97c6db5ef6776137",
-  "mindmaps_maker_label": "6d1be686cbfbc0f3869188e17ee149bb8cbe86ec2fb9bb854ca7bdbe40460ac1",
+  "mindmaps_make": "48446dd442bb2602d261fb193990b36cd794acd4820b4f859d959d347f51e0b2",
+  "mindmaps_maker_label": "cf6e94afa4a8fb226dfacfba4ffe3de5adba6eeeef39a76c3134932a2189d19e",
   "mindmaps_maker_placeholder": "5fb3c17d4883581484d3ffce24dafa8416cd8ce47269c8fa4add002f8be8650c",
   "mindmaps_map_gone": "86b144ed9652373a854d3c16cf19bcd1f23c49a3f0c381ed54ae7855d653c49a",
   "mindmaps_more": "b02b5cf07c365731324eadb51397718ef960d454c6f0bab61c493ea6c81e9f23",
-  "mindmaps_new_map": "9b263c8b5b1edf22022866d068e35c1981efed50ae821c03a7d010c6e07cc6e3",
+  "mindmaps_new_map": "1cd0e54379ed637433b2c44072c1ab800d6058222f846fd7840b6bb06332bb41",
   "mindmaps_next": "ace667eec871f6a29376e55b539d5524b8ad1266dd7e2b7536e91545f0e65141",
   "mindmaps_no_longer_available": "ec5fd467fcecc8a54e73d7250d99883fc1ecf9be4d7cfd7adf1fb44e090ff147",
   "mindmaps_no_more_for_now": "1dd9d04b56b566a478c92fa0b2655132c495cd70b7842b5dca93ac61963fa233",
-  "mindmaps_not_drawn": "35340cae9c0fda182cbf20af939285877ff1bf6ad6f4eb5723cbe99886c31a08",
+  "mindmaps_not_drawn": "e5ac28a186ffba335a97351c15e1c527ab7b8eb1bc858d7e0111cd1344f14f04",
   "mindmaps_open": "555ced5cad1d11804e1e1467a060f26651ead5fe1373051926930a67147bce2e",
   "mindmaps_open_chapter": "8f6b053064a6cedb229e1c19440781123f3f802d31f534e1d87cde39b540b2f4",
   "mindmaps_open_lesson": "dbb9a10fca56dbf9a69e1d6fc310e3de4af2293ea0642a2ee875f18eda3100e9",
@@ -87,8 +87,8 @@
   "mindmaps_saved_state": "14114ba00a4ed1dd4df7b36bc471030e326a777a615e171ef6c7907c235e45c1",
   "mindmaps_share": "33175ef1daeda6981b7f6c2205954b432416784c90617687adf61dacb4d95ea2",
   "mindmaps_share_failed": "a8f3fad6d5712d66af68831c26068d37c07a09f28a0a2ecf6d5c9177db629ce6",
-  "mindmaps_share_private": "8fe449bac177ca3736efd63129a40109610bd50546adf0418de4d5df020a9851",
-  "mindmaps_share_title": "81ec4f5f42de6456cd1c92e38e7c7c44a682db4c2c8f6d0cee50bb570b953e81",
+  "mindmaps_share_private": "767a37a9263678a7260c3b57c15fc0dec3055ccf721bc4542deffc74a1b4eb74",
+  "mindmaps_share_title": "4f0711bc26720533f48f64810c16f9884e70763191f2aa1f30900cab4c08e8ab",
   "mindmaps_show_all": "e416d1939f873aae278a4c29cec042b3c7253429bca533b126069e0827cf2785",
   "mindmaps_shown_as": "663fa3e084b367115bc2838560cadf4a8da9e34df648660f35c09b10fef067bd",
   "mindmaps_shown_as_text": "edea9c39aba2bbfa8ef64c28f8289ee80fb020813b78181f0986c8cb1e327792",
@@ -261,26 +261,26 @@
     <string name="mindmaps_zoom_hint">マップをタップすると拡大できます</string>
     <!-- A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
     <string name="mindmaps_tab_yours">自分のマップ</string>
-    <string name="mindmaps_new_map">新しいマップ</string>
+    <string name="mindmaps_new_map">新しいマインドマップ</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
-    <string name="mindmaps_maker_label">マインドマップ：</string>
+    <string name="mindmaps_maker_label">次のトピックのマインドマップ：</string>
     <string name="mindmaps_maker_placeholder">光合成</string>
-    <string name="mindmaps_make">マップを作成</string>
+    <string name="mindmaps_make">マインドマップを作成</string>
     <string name="mindmaps_your_map">自分のマインドマップ</string>
     <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
     <string name="mindmaps_private">非公開</string>
     <string name="mindmaps_link_copied">リンクをコピーしました</string>
     <string name="mindmaps_share">共有する</string>
-    <string name="mindmaps_share_title">このマップを共有</string>
-    <string name="mindmaps_share_private">リンクを知っている人は誰でもこのマップを見られます。ファイルは非公開のままです。</string>
+    <string name="mindmaps_share_title">このマインドマップを共有</string>
+    <string name="mindmaps_share_private">リンクを知っている人は誰でもこのマインドマップを見られます。ファイルは非公開のままです。</string>
     <string name="mindmaps_copy_link">リンクをコピーする</string>
     <string name="mindmaps_stop_sharing">共有を停止</string>
     <string name="mindmaps_delete">削除</string>
-    <string name="mindmaps_delete_title">このマップを削除しますか？</string>
+    <string name="mindmaps_delete_title">このマインドマップを削除しますか？</string>
     <string name="mindmaps_cancel">キャンセル</string>
     <string name="mindmaps_more">その他のオプション</string>
     <string name="mindmaps_create_account">無料アカウントを作成する</string>
-    <string name="mindmaps_not_drawn">これはまだ作成されていません</string>
+    <string name="mindmaps_not_drawn">このマインドマップはまだ描画されていません</string>
     <!-- Under a mind map in the learner's list while it's still being made. -->
     <string name="mindmaps_own_being_made">作成中</string>
     <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->

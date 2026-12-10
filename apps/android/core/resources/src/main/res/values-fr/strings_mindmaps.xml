@@ -23,7 +23,7 @@
   "mindmaps_delete_failed": "c2a4d684d077bb626b5829b51dda81975c322390b80816a6b81cdb662b19b380",
   "mindmaps_delete_private": "528c363f9f02cd088a69176fdfb7e25f16397117224971a744582ce379da2308",
   "mindmaps_delete_public": "4248ee0784feb44a2e9057a947e05a1e1c5a9b3b921c272eea4359febabbfb51",
-  "mindmaps_delete_title": "8e91da12579c4d901bec6d8b6c7fd9b672b3feff0f74aa441155e8154d775078",
+  "mindmaps_delete_title": "f73eecd2483ef56eb3201220b000071e2dc2e9a3fdff4879b08abb2525706a7e",
   "mindmaps_done": "cae7ff65cbf7a10d8357fe404f699b9dfe5377205387969b1e69ac81423808fd",
   "mindmaps_download": "b5d542bc091862ff63e3550d54c70f5599e32d92b4707565ae0f5132317ef467",
   "mindmaps_download_png": "dfbfb1e691387fe5f77a4d536a83fa2bc9e0913cf1a5eaa0c7ed8aea6242d9e9",
@@ -46,15 +46,15 @@
   "mindmaps_link_copied": "59d0b3d898a6db5ce510d7f0caf4415293bc4240d9479711c4e4cb59e301a84a",
   "mindmaps_link_stopped": "4cc575876e1e5a10425ff35b09b9b7a13158a879058c758066d8a43e23580bb9",
   "mindmaps_make": "94815055a2203e26c5a8d53a0efa7c0679927e3526302fe3907f2e6532725fe3",
-  "mindmaps_maker_label": "0935a4200f665146426e965498ae6fd458d4729974eedf35295b9ac5460e17ed",
-  "mindmaps_maker_placeholder": "914b14abc8e640859d31684ce4985f1b6b703dc0bf54c95df7991527587111fe",
+  "mindmaps_maker_label": "8b07f91993a0f2fca71ddb31f2557f8252f34af7e8e477fc7de962c88edeaff3",
+  "mindmaps_maker_placeholder": "e9c35c000bec8776073574da8da53127454028effb3ee7235dc4cba016451cc7",
   "mindmaps_map_gone": "bde2c4165f25174db9a5c333c207a0f8a969b033458008ce788e9d42ace3d298",
   "mindmaps_more": "9322e807b218ed4e58eafdae1f4c75bbab0ae2892dca18e93fee3c5332cc7902",
   "mindmaps_new_map": "24ab86abc75a3a463b1b1c020a0ec85bb78be2dd0fb6109636c48556c9b2ec25",
   "mindmaps_next": "ed04ada3de3e40253b256eb6858e45f79cc83d90b352e064b9acfab713d1aa39",
   "mindmaps_no_longer_available": "bd5c9fe28069497771d91f85af01306b55df7e14583cdaaff23e7f994552c91e",
   "mindmaps_no_more_for_now": "322586a4fb6eedce0de0c576b6ebf592388b7710f68e5af81189ce83552d3585",
-  "mindmaps_not_drawn": "29a3827688c9b615ebd54539285388cd55b14bb4f371caf92f10ddf8f3ba8e76",
+  "mindmaps_not_drawn": "605d4e6f335933b859146cb12f1d9419e4b142639968a33bab0a6f4de5e31b69",
   "mindmaps_open": "78acb676fb8be25ace92286db2413560884d5623485b995197a482e67a4c79d4",
   "mindmaps_open_chapter": "6b67260c1f6e082b9c282814c0592ded1183f276b455e0856dc7ced42d2b4400",
   "mindmaps_open_lesson": "be36b13fea4f624589e86832c33f9e289385e7d1d2689d0eac6a256a9319b705",
@@ -87,8 +87,8 @@
   "mindmaps_saved_state": "09200c9c85102e569963a393e29c29a4981100752bd6955a89891d5ab2d9d76c",
   "mindmaps_share": "49921fb0f5e5adbb8fb65611fb58a15afc54befe9ff0ab198be136f70be8fdc1",
   "mindmaps_share_failed": "56b2c89933a8f5d76be8dda64dd0de32ced427d6d140811a75bab37eb452536e",
-  "mindmaps_share_private": "4aa6b496ab7711b2a127bf0df908e0d8d7c6b498dad481b10e7e02ed83a78163",
-  "mindmaps_share_title": "d74dfff6e939185988b3b382ac06704be1ebfbb2b74469d16d8092cdee78dc5a",
+  "mindmaps_share_private": "bf3daa771a95dd22a8e809ec870800ca632bd28892a9d4d4d2e6000bb676cbad",
+  "mindmaps_share_title": "5854b9c823bb036347a141647a619ea804502500889119fe3463011b5fba2118",
   "mindmaps_show_all": "a85512e49fe7f0a37e772fb2256801be4d6806ac9b272fbc4df38a93cae41947",
   "mindmaps_shown_as": "541a63961fc1332af5f2e302e29af7ded84157a3d3e6b793629800dd0bba88e8",
   "mindmaps_shown_as_text": "7a3c16c4fe0d0ac8b04fdf3090cf7e5e429a8e3700d0c82f00bbcf1699980317",
@@ -281,24 +281,24 @@
     <string name="mindmaps_tab_yours">Les tiennes</string>
     <string name="mindmaps_new_map">Nouvelle carte mentale</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
-    <string name="mindmaps_maker_label">Carte mentale de</string>
-    <string name="mindmaps_maker_placeholder">photosynthèse</string>
+    <string name="mindmaps_maker_label">Une carte mentale sur</string>
+    <string name="mindmaps_maker_placeholder">la photosynthèse</string>
     <string name="mindmaps_make">Créer ma carte mentale</string>
     <string name="mindmaps_your_map">Ta carte mentale</string>
     <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
     <string name="mindmaps_private">Privée</string>
     <string name="mindmaps_link_copied">Lien copié</string>
     <string name="mindmaps_share">Partager</string>
-    <string name="mindmaps_share_title">Partager cette carte</string>
-    <string name="mindmaps_share_private">Toute personne ayant le lien peut voir cette carte. Ton fichier reste privé.</string>
+    <string name="mindmaps_share_title">Partager cette carte mentale</string>
+    <string name="mindmaps_share_private">Toute personne ayant le lien peut voir cette carte mentale. Ton fichier reste privé.</string>
     <string name="mindmaps_copy_link">Copier le lien</string>
     <string name="mindmaps_stop_sharing">Arrêter le partage</string>
     <string name="mindmaps_delete">Supprimer</string>
-    <string name="mindmaps_delete_title">Supprimer cette carte ?</string>
+    <string name="mindmaps_delete_title">Supprimer cette carte mentale ?</string>
     <string name="mindmaps_cancel">Annuler</string>
     <string name="mindmaps_more">Plus d’options</string>
     <string name="mindmaps_create_account">Créer un compte gratuit</string>
-    <string name="mindmaps_not_drawn">On n’a pas encore créé cette carte</string>
+    <string name="mindmaps_not_drawn">Cette carte mentale n’a pas encore été dessinée</string>
     <!-- Under a mind map in the learner's list while it's still being made. -->
     <string name="mindmaps_own_being_made">En cours de création</string>
     <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->

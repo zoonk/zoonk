@@ -45,16 +45,16 @@
   "mindmaps_lessons_to_write": "cc12e5a12b9e595a75fb2cc237b30f9fe47ab4596f47db7563fb2e6c1538e1a6",
   "mindmaps_link_copied": "e3c27585ccc9b805e124b9ad8fa11e57495f46fc35084d4a721df8f94458524c",
   "mindmaps_link_stopped": "6b2e37032bceddf9e684f30afe91bcd619bb135d16b435abb732b455e7d2a865",
-  "mindmaps_make": "f95fb1689177d9e277dbd53c381d93e6e78697abddc06c1749d91edf99bdbe29",
-  "mindmaps_maker_label": "0c7814386dd41151110b1c9bdce07d52c862045366b7ea25a128423a2df1e618",
-  "mindmaps_maker_placeholder": "0fb6b57edd2f5204ea235a8592ae65dfc9ad9a0baf8ddf82826f6c5b98c5545b",
+  "mindmaps_make": "22e817ef28e9db0ec187279aaf1968ae2eb89b894fd737c359bf8adf06818755",
+  "mindmaps_maker_label": "d0e9ff0a50fec2867ad5f1277736efbac2dfc359474437a13e242a3455a13b79",
+  "mindmaps_maker_placeholder": "f2140a98719220bfa66a44e0c7d3975ec957716451539a6db9713bfbbccc117e",
   "mindmaps_map_gone": "e83fb77cb66aff2a4e0b5fc9ef4b190461aefef9f4114cadcca9f27e412c04d9",
   "mindmaps_more": "ce919a42a09fdd678f3b587edcfcca7ac22d385294416b27640ad4197801726c",
   "mindmaps_new_map": "8eb9a216fe431c1a78cb9052bdbaf030ec99b29edfed44d58fdf340721ed9f80",
   "mindmaps_next": "98cb67864942ed95fccd33662283c7ba2d30602c44dda53b18d1e6bc53173678",
   "mindmaps_no_longer_available": "4a1f8c476b44e5e2ae5d7837a90f32126328832f42fd63f11686c8af06a7d65a",
   "mindmaps_no_more_for_now": "2df54ec53f3d774d761f5e5cdb530d319958a7fc0ee24849a86baf02563ada87",
-  "mindmaps_not_drawn": "15f8c9b4deeea2c3174d692d4420c0941f9c697e1854b4f7aa3f2738e28e53c3",
+  "mindmaps_not_drawn": "da11f711982860ad368e3c09bc29a280f837fa97cfe90df25770cb60b9aba002",
   "mindmaps_open": "191b24b9df422c995784261eacffb115cb0a6941927f74ca22d492d2e371ade9",
   "mindmaps_open_chapter": "a4741e76a50b2c40241b07d49bf89fc65bfeeca0d29945b77c5eef2f33d62bee",
   "mindmaps_open_lesson": "06b059e83180525287bbcb60d41afbd1a3f669abe021b11a0288b869d5d427ba",
@@ -290,9 +290,9 @@
     <string name="mindmaps_tab_yours">Twoje</string>
     <string name="mindmaps_new_map">Nowa mapa</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
-    <string name="mindmaps_maker_label">Mapa myśli o</string>
-    <string name="mindmaps_maker_placeholder">fotosyntezie</string>
-    <string name="mindmaps_make">Utwórz mapę</string>
+    <string name="mindmaps_maker_label">Mapa myśli na temat</string>
+    <string name="mindmaps_maker_placeholder">fotosynteza</string>
+    <string name="mindmaps_make">Utwórz moją mapę</string>
     <string name="mindmaps_your_map">Twoja mapa myśli</string>
     <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
     <string name="mindmaps_private">Prywatna</string>
@@ -307,7 +307,7 @@
     <string name="mindmaps_cancel">Anuluj</string>
     <string name="mindmaps_more">Więcej opcji</string>
     <string name="mindmaps_create_account">Załóż bezpłatne konto</string>
-    <string name="mindmaps_not_drawn">Ta mapa nie została jeszcze narysowana</string>
+    <string name="mindmaps_not_drawn">Jeszcze nie narysowaliśmy tej mapy</string>
     <!-- Under a mind map in the learner's list while it's still being made. -->
     <string name="mindmaps_own_being_made">W trakcie tworzenia</string>
     <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->

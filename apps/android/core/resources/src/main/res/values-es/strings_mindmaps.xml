@@ -46,7 +46,7 @@
   "mindmaps_link_copied": "516d1557c1e49099b483f8fa801c4013913f60580ae11c298961244a428beb5e",
   "mindmaps_link_stopped": "f3e79619a42c60708eebdffdaaebd4375a243a1d5ed1326644da00530143fb8a",
   "mindmaps_make": "3d7188b27cf703f60eef0c79948566f2a57b8ae90a0aa83312ce900bde242aad",
-  "mindmaps_maker_label": "b54c2a0394d50c8354f759b55b9ac6810b48a3e569cbf3cbde1f7c365858cc6e",
+  "mindmaps_maker_label": "f70bddc51690878c96565ab90cb715c5537ba0902a50aa638afc1051ebae5aae",
   "mindmaps_maker_placeholder": "dcb31a29abae3de90347120c6cd410ee5481f1878d2edc2a4ab4e38f42a2a40a",
   "mindmaps_map_gone": "4576dd9bc815d44283e6fdac96fd2ee127180a3aadf390f8033fdd78734c860e",
   "mindmaps_more": "f191905c53b031d7724300cfd88c008fadf7e066ce7730ff678c7c76fa81cb3f",
@@ -54,7 +54,7 @@
   "mindmaps_next": "bb680caa046a120b834625e0775e96dc4afa88390a56b9ee36cbcab28e5133e9",
   "mindmaps_no_longer_available": "6faed4349021f89e642620bd4e6c4a40bc32bb4d9eb2ec9d261dcb18e1c76376",
   "mindmaps_no_more_for_now": "626b1929d9320ac5e3b5f6021ad78752f45feecc586e4b6b8abbbbca25b8a5b3",
-  "mindmaps_not_drawn": "68012b7e09981555431b84f0b088f2524f115b6f80edd5546b649e1add04d3dc",
+  "mindmaps_not_drawn": "436de62c6b8e63b6bf495cfc112c908a539c5f0c2a586475366998b4122e3825",
   "mindmaps_open": "995197e0ec3eb3e73d4931368c617075b8671a20521d8ee33e513a89335badc5",
   "mindmaps_open_chapter": "dc0a4a94134918439c91e2290f8c63d66513576e90cd6df48ecb448304f41ce6",
   "mindmaps_open_lesson": "bf5e6ac8cd47436dbe82c6e132997380a37e73ab08d07ed9330e0e5e689a7de3",
@@ -281,7 +281,7 @@
     <string name="mindmaps_tab_yours">Tuyos</string>
     <string name="mindmaps_new_map">Nuevo mapa</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
-    <string name="mindmaps_maker_label">Un mapa mental de</string>
+    <string name="mindmaps_maker_label">Un mapa mental sobre</string>
     <string name="mindmaps_maker_placeholder">fotosíntesis</string>
     <string name="mindmaps_make">Crear mi mapa</string>
     <string name="mindmaps_your_map">Tu mapa mental</string>
@@ -298,7 +298,7 @@
     <string name="mindmaps_cancel">Cancelar</string>
     <string name="mindmaps_more">Más opciones</string>
     <string name="mindmaps_create_account">Crear una cuenta gratis</string>
-    <string name="mindmaps_not_drawn">Aún no creamos este mapa</string>
+    <string name="mindmaps_not_drawn">Aún no dibujamos este mapa</string>
     <!-- Under a mind map in the learner's list while it's still being made. -->
     <string name="mindmaps_own_being_made">En preparación</string>
     <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->

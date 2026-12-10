@@ -54,7 +54,7 @@
   "mindmaps_next": "f54709fe6b8f8e6a351147d63d73299b7ba7c690e0117e53391a53404fc6c3e0",
   "mindmaps_no_longer_available": "62cfe62b5cb5f0ad2185a696d580c19941c072fd06e05cb252b591102853de3d",
   "mindmaps_no_more_for_now": "93b1aff69a1bd7fec1dec64b4cfda9ab2a2b2a27241a092503c8dbc12da76d27",
-  "mindmaps_not_drawn": "028031c6c227c7d2d1eb93cd4d907bf98acc8590e03e6038763a4ffcebc7bba3",
+  "mindmaps_not_drawn": "e3ac62151e32ff6f382868ad399467d1330e668013eeeb8f5c9d9c7a657f4298",
   "mindmaps_open": "cf5266b1c41d0923533810ebf78d8597f2edda572505a331c6cddbf48059a04d",
   "mindmaps_open_chapter": "5ea40fa2ba5f835f9a34b9c0073aad576423b940852b6293fe06f79c940598c7",
   "mindmaps_open_lesson": "827db19d2e2b115ec7a0ffdbe9f405aba2a00f44e3a116026e6f54fc4792590e",
@@ -107,7 +107,7 @@
   "mindmaps_tab_lessons": "c61f7891f664d64f6fc513cd5639ae4fad54a5cb5ebafe12f6ebe6f0f46d27d3",
   "mindmaps_tab_saved": "6d47c87a9bcb0bde560f6ed64005992336da6c65ddda51fb9299aa781b37b4c5",
   "mindmaps_tab_spoken": "20f42bbf78b605dc974226e8b3979307d75364c0ccda321ce4e61c28fe869a75",
-  "mindmaps_tab_yours": "1019318d80f17346e6ba2cf2fa7c76fd35295b876b80ee14511c3f0dc08242fe",
+  "mindmaps_tab_yours": "5f6cbbc2617cf29e5ded832097409a12950d9d7a9acbf5a7060a119a958d700f",
   "mindmaps_to_add_material": "e9287a823615e730f53fe2bb303fd5ef9676b542ff4ca3ace72d0ac70d0d654a",
   "mindmaps_to_keep_it": "222229a04037c2bd4e2d5d2aa1a4ce6c7e52279c52ab6bade61f2ae10b1ca91a",
   "mindmaps_to_make_more": "0cb6f256a223969e67d36f63c55fd35f04d6f6b552be368d3a4aab81133c4fe5",
@@ -269,7 +269,7 @@
     <string name="mindmaps_shown_text">Text</string>
     <string name="mindmaps_zoom_hint">Tippe auf die Mindmap, um sie zu vergrößern</string>
     <!-- A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
-    <string name="mindmaps_tab_yours">Eigene</string>
+    <string name="mindmaps_tab_yours">Deine</string>
     <string name="mindmaps_new_map">Neue Mindmap</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
     <string name="mindmaps_maker_label">Eine Mindmap zu</string>
@@ -289,7 +289,7 @@
     <string name="mindmaps_cancel">Abbrechen</string>
     <string name="mindmaps_more">Weitere Optionen</string>
     <string name="mindmaps_create_account">Kostenloses Konto erstellen</string>
-    <string name="mindmaps_not_drawn">Diese Mindmap wurde noch nicht gezeichnet</string>
+    <string name="mindmaps_not_drawn">Diese Mindmap haben wir noch nicht gezeichnet</string>
     <!-- Under a mind map in the learner's list while it's still being made. -->
     <string name="mindmaps_own_being_made">Wird erstellt</string>
     <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->
