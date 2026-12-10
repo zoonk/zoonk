@@ -6,7 +6,6 @@
   "checkpoint_beat": "5ac8cdd2ecf5067b293003899819d0accfee8f400ce67962d635de0c576ff64a",
   "checkpoint_blocked": "0562d80d1a38aa05e7db1c04225e664fb04cb6d7fd42e6a1643941e65100011d",
   "checkpoint_every_answered": "c75a37981232b81f05e62c3f1860abba7c4479b857b5839a965b545038241918",
-  "checkpoint_final": "f3f1047edae12b4b964acbf144d4c100218231e6ff94bf57edb9b10276fbed4b",
   "checkpoint_finishing": "2f0297e3cd88757eeb44a4171d93c8b3ae368dbac9aa1ce2a12fbf8a9e7078d1",
   "checkpoint_he_won": "fe805839719bc048075d22fe473867dcb589f2594597d6b892665c3f5fc12307",
   "checkpoint_hit": "0edd917eb44bd30a814c5bf66386c1629d698053644b69571626789ca16b612d",
@@ -17,8 +16,6 @@
   "checkpoint_more_to_win": "a58b01d5ea2ee8f4c7699e8d3dca73906ef409150b700377dd47faa534a7bab8",
   "checkpoint_no_questions_left": "115f2f6ff8edf27adcfdd1546aaf66cbad967755e570d000ea5bf5501f0f1b29",
   "checkpoint_not_this_time": "4ef9e674f483fb1228af837d2cdba40001f2bf282248c33b14bd11b73a10bece",
-  "checkpoint_phase": "b68e40f2d727a5a5a98af94d346796d7ce574ede8c7503f1233ab4867340daeb",
-  "checkpoint_phase_plain": "51b3da96c33f5c426735920a9e3ab69e6479562e7543a3a5b35ddafbe62cfcf7",
   "checkpoint_prize": "37ad2d89afcb8db332dbbd13e0428771378e3f4c9f8e6a96a9ffe35f95fd2bd2",
   "checkpoint_questions_left": "47487a0174bdfa1d75a7db0a1bc39714989115bac6a03507df8e7803ebc5b311",
   "checkpoint_rematch_won": "9bd7558526a57370a723b2dab4ebfa8037b5795ac51f397ead562c208a01f79d",
@@ -40,10 +37,6 @@
 <resources>
     <string name="checkpoint_trickster">Il Briccone</string>
     <string name="checkpoint_weekly">Sfida</string>
-    <string name="checkpoint_final">Sfida finale</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">Sfida della fase %1$s</string>
-    <string name="checkpoint_phase_plain">Sfida della fase</string>
     <string name="checkpoint_every_answered">Hai risposto a tutte le domande.</string>
     <string name="checkpoint_shield">Lo scudo del Briccone</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

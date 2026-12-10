@@ -35,7 +35,7 @@
     <string name="testout_writing_line">Wir wählen die Fähigkeiten aus, zu denen wir Fragen stellen…</string>
     <string name="testout_writing_title">Wir bereiten deinen Test vor</string>
     <string name="testout_writing_detail">Wir erstellen ein paar Fragen zu diesem Kapitel. Sobald sie fertig sind, öffnet sich der Test hier.</string>
-    <string name="testout_rule">Ab {arg1} %% richtigen Antworten wird das Kapitel übersprungen</string>
+    <string name="testout_rule">Ab \'{\'arg1\'}\' %% richtigen Antworten wird das Kapitel übersprungen</string>
     <string name="testout_aside_title">Was du beim Bestehen überspringst</string>
     <plurals name="testout_lessons_left">
         <item quantity="one">%d Lektion übrig</item>

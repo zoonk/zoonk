@@ -35,11 +35,10 @@ export function summaryOf(userId: string, activeGoalId: string | null = null): L
     nextChangeAt: now + MS_PER_DAY,
     places: {
       certificates: false,
-      completedLessons: false,
       exam: false,
+      lessons: false,
       mindMaps: false,
       readyMistakes: 0,
-      savedLessons: false,
       speaking: false,
     },
     readAt: now,

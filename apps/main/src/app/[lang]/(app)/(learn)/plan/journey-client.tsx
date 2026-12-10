@@ -102,26 +102,25 @@ export function JourneyBuildingClient({ goalId, goalStatus, goalTitle }: Planles
 type JourneyScreenProps = React.ComponentProps<typeof JourneyScreen>;
 
 /** The learner's places the Plan lists under "More" once each has something to show. */
-type JourneyPlaces = { completedLessons: boolean; hasMindMaps: boolean; savedLessons: boolean };
+type JourneyPlaces = { hasMindMaps: boolean; lessons: boolean };
 
 function getJourneyLinks(
   goalKind: JourneyScreenProps["goal"]["kind"],
-  { completedLessons, hasMindMaps, savedLessons }: JourneyPlaces,
+  { hasMindMaps, lessons }: JourneyPlaces,
 ): JourneyLinks {
   return {
     call: ({ blockId, sessionId }) => `/checkpoint/${blockId}?session=${sessionId}`,
     challenge: (planItemId) => `/challenge/${planItemId}`,
     chapter: (chapterId) =>
       goalKind === "language" ? `/content/units/${chapterId}` : `/content/chapters/${chapterId}`,
-    completedLessons: completedLessons ? "/completed-lessons" : null,
     course: getCourseHref,
     exam: goalKind === "exam" ? "/exam" : null,
     focusTest: "/focus-test",
+    lessons: lessons ? "/lessons" : null,
     levelTest: "/level-test",
     mindMaps: hasMindMaps ? "/mind-maps" : null,
     mocks: goalKind === "exam" ? "/mock/new" : null,
     placementTest: "/placement-test",
-    savedLessons: savedLessons ? "/saved-lessons" : null,
     subject: (key) => `/plan/${key}`,
   };
 }
@@ -187,14 +186,13 @@ export function JourneyClient({
   actions,
   buddy,
   certificates,
-  completedLessons,
   goalId,
   goalStatus,
   hasMindMaps,
   language,
+  lessons,
   preparation,
   readAt,
-  savedLessons,
   startNextLevel,
   ...props
 }: JourneyClientProps & { buddy: PlanTutor["buddy"] }) {
@@ -296,7 +294,7 @@ export function JourneyClient({
           },
         }}
         goalStatus={status}
-        links={getJourneyLinks(props.goal.kind, { completedLessons, hasMindMaps, savedLessons })}
+        links={getJourneyLinks(props.goal.kind, { hasMindMaps, lessons })}
         openAdjust={arrival === ADJUST_PLAN}
         openFocus={arrival === CHOOSE_FOCUS}
         refresh={refreshOnPlanChange}

@@ -5,7 +5,8 @@ import { z } from "zod";
 import { speechClipSchema } from "../../audio/speech-clip-contract";
 import { answerDurationSchema } from "../../learner/contract";
 import { COURSE_QUESTION_LIMIT } from "../../learner/placement/course-search";
-import { DAY_PLACEMENT_MINUTES, getCourseMinutes } from "../../learner/placement/placement-budget";
+import { FIRST_FOCUS_QUESTIONS } from "../../learner/placement/focus-test-rules";
+import { getTestMinutes } from "../../learner/placement/test-minutes";
 import { LANGUAGE_SKILLS } from "../levels/skill-level-rules";
 
 const OPTIONS = 4;
@@ -242,12 +243,8 @@ export const LEVEL_TEST_PREPARING_SECONDS = 120;
 
 export const LEVEL_TEST_BLOCK_SIZE = 4;
 export const LEVEL_TEST_CHECK_PER_SKILL = 2;
-const SECONDS_PER_QUESTION = 31;
 const total = 2 * (LEVEL_TEST_BLOCK_SIZE + LEVEL_TEST_CHECK_PER_SKILL);
-export const LANGUAGE_LEVEL_TEST_OFFER = {
-  estimatedMinutes: Math.round((total * SECONDS_PER_QUESTION) / 60),
-  total,
-};
+export const LANGUAGE_LEVEL_TEST_OFFER = { estimatedMinutes: getTestMinutes(total), total };
 
 /** How long the level question's quick test takes: a language goal's is its level test. */
 export function getQuickTestMinutes(kind: GoalKind): number {
@@ -255,7 +252,7 @@ export function getQuickTestMinutes(kind: GoalKind): number {
     return LANGUAGE_LEVEL_TEST_OFFER.estimatedMinutes;
   }
 
-  return kind === "learn" ? getCourseMinutes(COURSE_QUESTION_LIMIT) : DAY_PLACEMENT_MINUTES;
+  return getTestMinutes(kind === "learn" ? COURSE_QUESTION_LIMIT : FIRST_FOCUS_QUESTIONS);
 }
 
 export const languageLevelTestViewSchema = z

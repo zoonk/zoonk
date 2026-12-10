@@ -82,21 +82,21 @@
     <string name="language_estimate_listening">Tahmini dinleme seviyesi: %1$s</string>
     <string name="language_estimate_speaking">Tahmini konuşma seviyesi: %1$s</string>
     <string name="language_estimate_writing">Tahmini yazma seviyesi: %1$s</string>
-    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since the level test". -->
+    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started". -->
     <string name="language_estimate_trend">%1$s, %2$s</string>
-    <!-- Read by TalkBack after a skill's level that went up since the learner's first level test. -->
+    <!-- Read by TalkBack after a skill's level that went up since the learner started. -->
     <string name="language_level_up">seviye tespit testinden bu yana yükseldi</string>
-    <!-- Read by TalkBack after a skill's level that went down since the learner's first level test. -->
+    <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
     <string name="language_level_down">seviye tespit testinden bu yana geriledi</string>
     <string name="language_levels_move">Pratik yaptıkça seviyelerin değişir. Her hafta becerilerini daha doğru yansıtır.</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">Bu tahminler alıştırmaların zorluk düzeyini belirler. Sertifikalar planında tamamladığın derslere göre verilir.</string>
-    <!-- One skill's estimate rose since the level test. %1$s is a CEFR level, such as "B2". -->
+    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
     <string name="language_estimate_rose_reading">Tahmini okuma seviyen %1$s düzeyine yükseldi</string>
     <string name="language_estimate_rose_listening">Tahmini dinleme seviyen %1$s düzeyine yükseldi</string>
     <string name="language_estimate_rose_speaking">Tahmini konuşma seviyen %1$s düzeyine yükseldi</string>
     <string name="language_estimate_rose_writing">Tahmini yazma seviyen %1$s düzeyine yükseldi</string>
-    <!-- The count is how many skills' estimates rose since the level test, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
+    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
     <plurals name="language_estimates_rose">
         <item quantity="one">%1$s için tahmini seviyeler yükseldi</item>
         <item quantity="other">%1$s için tahmini seviyeler yükseldi</item>
@@ -115,11 +115,11 @@
         <item quantity="one">%d kelimeyi tekrar söyle</item>
         <item quantity="other">%d kelimeyi tekrar söyle</item>
     </plurals>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">Zaten okuyabiliyorum</string>
     <string name="language_alphabet_skip_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Sesli söyle</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alfabe</string>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
 </resources>

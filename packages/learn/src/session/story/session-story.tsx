@@ -1,7 +1,6 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { type TestOutStart, TestOutStartLink } from "../../_components/test-out-start-link";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { type StoryMoment } from "../session-types";
@@ -39,7 +38,6 @@ export function SessionStory({
   moment,
   offer,
   onContinue,
-  onStartTestOut,
   openingSound = true,
   rematch,
   renderOpening,
@@ -58,7 +56,6 @@ export function SessionStory({
   /** An offer to check the learner's level, after a run of easy lessons. */
   offer?: ReactNode;
   onContinue?: (moment: StoryMoment) => Promise<boolean>;
-  onStartTestOut?: (chapterId: string) => Promise<TestOutStart>;
   openingSound?: boolean;
   rematch?: StoryScreenFacts["rematch"];
   /** The task's own result page, before what it earned. */
@@ -71,22 +68,18 @@ export function SessionStory({
   const { goalId } = moment;
   const next = getReadyNext(moment);
   const renderUpNext = host?.renderUpNext;
-  // After a run of easy lessons core offers the chapter's test, as one row.
-  const testChapterId = onStartTestOut ? moment.testOutOffer?.chapterId : null;
-
-  const extra = (offer || testChapterId) && (
-    <>
-      {offer}
-      {testChapterId && onStartTestOut && (
-        <TestOutStartLink onStart={() => onStartTestOut(testChapterId)} />
-      )}
-    </>
-  );
 
   const renderEnd =
     renderUpNext && next && goalId
       ? (story: StoryEnd) =>
-          renderUpNext({ availability: moment.held ?? null, extra, goalId, hosted, next, story })
+          renderUpNext({
+            availability: moment.held ?? null,
+            extra: offer,
+            goalId,
+            hosted,
+            next,
+            story,
+          })
       : undefined;
 
   return (
@@ -103,7 +96,7 @@ export function SessionStory({
       hosted={hosted}
       lastActions={lastActions}
       lastSecondAction={lastSecondAction}
-      lastDetail={renderEnd ? null : extra}
+      lastDetail={renderEnd ? null : offer}
       live
       onDone={onContinue && (() => onContinue(moment))}
       openingSound={openingSound}

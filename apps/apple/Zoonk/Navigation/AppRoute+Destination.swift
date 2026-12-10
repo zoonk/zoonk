@@ -62,13 +62,10 @@ extension AppRoute {
         "The questions you got wrong, why, and practice until you get them right.",
         table: "Navigation",
         comment: "What the mistakes notebook shows, under its title until it can open")
-    case .completedLessons:
+    case .lessons:
       LocalizedStringResource(
-        "The lessons you've finished, ready to do again anytime.", table: "Navigation",
-        comment: "What the completed lessons page shows, under its title until it can open")
-    case .savedLessons:
-      LocalizedStringResource(
-        "The lessons you save, ready to do again anytime.", table: "Navigation")
+        "The lessons you finish and save, ready to do again anytime.", table: "Navigation",
+        comment: "What Your lessons shows, under its title until it can open")
     case .speaking:
       LocalizedStringResource(
         "Calls in the language you're learning, at your level.", table: "Voice",
@@ -104,10 +101,8 @@ extension AppRoute {
       MockChooserScreen()
     case .mistakes:
       MistakesScreen()
-    case .completedLessons:
-      CompletedLessonsScreen()
-    case .savedLessons:
-      SavedLessonsScreen()
+    case .lessons(let saved):
+      LessonsScreen(opensOnSaved: saved)
     case .speaking:
       SpeakingScreen()
     case .statistics(let section):
@@ -205,7 +200,7 @@ extension AppTab {
       }
     case .search:
       SearchScreen()
-    case .mistakes, .savedLessons, .completedLessons, .certificates, .exam, .mockExam, .speaking,
+    case .mistakes, .lessons, .certificates, .exam, .mockExam, .speaking,
       .mindMaps, .statistics, .stats, .collection:
       studyRoute?.destination
     }

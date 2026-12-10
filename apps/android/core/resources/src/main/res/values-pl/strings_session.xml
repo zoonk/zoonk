@@ -37,8 +37,7 @@
   "session_stop_real_paper": "1d2ac58750cd16952bac25abac57c577630c61dc56ddaf2f444e053d51409fbd",
   "session_stop_test": "9e265fca40f7a26911def9fc63639d05ea7c106b8725370a906a7f590abdd834",
   "session_stop_test_every_topic": "33b02ed411059f46a78612c9f627bacb24c18516c0ba19262b4a403fdb77faae",
-  "session_summary_tomorrow": "b752699625aa2c12b3eec620e42fe786e4661fdb21a6c96d4a29a1ca6aaa9111",
-  "session_test_out_this_chapter": "1620acf33aaef6e54cdd631000214db485244b565fa39137d5978cc11ceeb2d2"
+  "session_summary_tomorrow": "b752699625aa2c12b3eec620e42fe786e4661fdb21a6c96d4a29a1ca6aaa9111"
 }
 -->
 <resources>
@@ -90,8 +89,6 @@
     <string name="session_review_intro_early">Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać.</string>
     <string name="session_next_writing_note">Zwykle przygotowujemy lekcję w kilka minut.</string>
     <string name="session_next_lesson_ready">Twoja lekcja jest gotowa.</string>
-    <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
-    <string name="session_test_out_this_chapter">Znasz już ten rozdział?</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Powtórz teraz</string>
     <!-- [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done. -->

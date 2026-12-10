@@ -10,7 +10,6 @@
   "placementtest_known_one": "0c89af28ca5ab398382c8be8cf4d833fa1f68904d0ceb1b6227c65487c786ed1",
   "placementtest_known_other": "59ab3b474f38e6f0f9c30b403b3dadcd7948da8664c9d50bb74a59b741f5c073",
   "placementtest_lessons_skipped": "08c5ee7e856652695e34e8da537227a9e48ccf94917ca20cf83c359f8cd72494",
-  "placementtest_level_title": "7779b36e988024a3862ac8264dcff889e97e6018c67fb48aac694980a1abe23b",
   "placementtest_listening_range": "b3d49f32655878f9cadf0a0c912dcc9a80f868bc561df30b2781f6cb97770674",
   "placementtest_no_lessons_skipped": "d7a3ff8f972afd0923c9757763ebf15e70fce9aea8330a9443b04d2ba6c8e529",
   "placementtest_not_now": "7154f6e2bd51b2f70a9f2c6ddf9c15ee21a1320fb01c90b98b05dc66a20664ed",
@@ -38,7 +37,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">知っていることをテストする</string>
-    <string name="placementtest_level_title">レベル診断テスト</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">スキップしたレッスンはありません</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -89,4 +87,5 @@
     <string name="placementtest_you_start_here">ここからスタート</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">レベル診断テストを受け直す</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

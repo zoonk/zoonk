@@ -35,7 +35,7 @@
     <string name="testout_writing_line">문제로 확인할 스킬을 고르고 있어요…</string>
     <string name="testout_writing_title">테스트를 준비하고 있어요</string>
     <string name="testout_writing_detail">이 챕터에 관한 문제를 몇 개 만들고 있어요. 준비되면 여기서 테스트가 열려요.</string>
-    <string name="testout_rule">정답률 {arg1}%% 이상이면 챕터 건너뜀</string>
+    <string name="testout_rule">정답률 \'{\'arg1\'}\'%% 이상이면 챕터 건너뜀</string>
     <string name="testout_aside_title">통과하면 건너뛰는 내용</string>
     <plurals name="testout_lessons_left">
         <item quantity="other">레슨 %d개 남음</item>

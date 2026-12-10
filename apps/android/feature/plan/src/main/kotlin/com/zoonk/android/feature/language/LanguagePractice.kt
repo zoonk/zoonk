@@ -97,7 +97,7 @@ internal fun AlphabetRow(
             supporting = {
                 Text(
                     stringResource(
-                        if (alphabet.pending) R.string.warm_up_first_lesson else R.string.today_practice_anytime,
+                        if (alphabet.pending) R.string.language_alphabet_first_lesson else R.string.language_alphabet_anytime,
                     ),
                 )
             },

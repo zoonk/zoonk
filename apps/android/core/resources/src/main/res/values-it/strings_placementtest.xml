@@ -10,7 +10,6 @@
   "placementtest_known_one": "333d2c86a94573a90429cff617c1f52a2b938ef26ffa7860ce808b7cbc8722dd",
   "placementtest_known_other": "70a19f98e54c8adab632045c8e9ec73b0d46b097cea116c717fc0b8584fdeead",
   "placementtest_lessons_skipped": "0fdb3f632713fc215f20e21e7a59c50cab014163e0672e4284e797b2a9577868",
-  "placementtest_level_title": "ad6f95ce0a1bed977cc6bae4748c6dbda7690a22caf2d9598da37bf422d969cf",
   "placementtest_listening_range": "0a465c45e3a0ca92010668600b680d95f411b14b1418011ca6e301a8b866f816",
   "placementtest_no_lessons_skipped": "4e57535eb14147b3342deb2cd85904458f6b9406a418e2048ee9e9b6aca23c18",
   "placementtest_not_now": "8ab20cdcace010d072fd36acdc9cfdad014f485ee5d97e9edebef21b82cf9ef1",
@@ -38,7 +37,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Verifica ciò che sai</string>
-    <string name="placementtest_level_title">Test di livello</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">Nessuna lezione saltata</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -93,4 +91,5 @@
     <string name="placementtest_you_start_here">Inizi da qui</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Ripeti il test</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

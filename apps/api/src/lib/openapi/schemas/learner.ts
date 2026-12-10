@@ -115,17 +115,11 @@ export const placementResponseSchema = z
         description:
           "Every area of every phase has a confident starting point. False while the plan has no skills yet",
       }),
-    dayBudgetSpent: z
-      .number()
-      .min(0)
-      .max(1)
-      .meta({ description: "The fraction of the question allowance answered, from 0 to 1" }),
-    dayBudgetUsed: z.boolean().meta({ description: "The question allowance is used" }),
     focusTest: focusTestViewSchema
       .nullable()
       .meta({
         description:
-          "An exam goal's placement is its Focus test: sittings of a fixed number of questions. Then `next` is set only while a sitting is open with questions left, `dayBudgetSpent` is the sitting's share answered, `dayBudgetUsed` says it has none left, and `started` that it has answers. Null for other goals",
+          "An exam goal's placement is its Focus test: sittings of a fixed number of questions. Then `next` is set only while a sitting is open with questions left, and `started` says it has answers. Null for other goals",
       }),
     knownSkillIds: z.array(skillIdSchema),
     needsItems: z

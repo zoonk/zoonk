@@ -232,7 +232,6 @@ export function TodayClient({
             return outcome === "saved";
           },
           chooseExamOption: (input) => chooseExamOptionAction(goalId, input),
-          completedLessonsHref: "/completed-lessons",
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
@@ -246,6 +245,7 @@ export function TodayClient({
 
             return reply?.status === "applied";
           },
+          lessonsHref: "/lessons",
           missionLinks,
           mistakesHref: "/mistakes",
           open: ({ setId, stop }) => toStopOpen({ setId, start: taps.start, stop, today }),
@@ -254,7 +254,6 @@ export function TodayClient({
           refresh: refreshOnPlanChange,
           reread: refresh,
           retryRebuild: () => retryGoalRebuildAction(goalId),
-          savedLessonsHref: "/saved-lessons",
           skip: taps.skip,
           undoExamChoice: (changeId) =>
             decidePlanChangeAction(goalId, { changeId, status: "undone" }),
@@ -262,13 +261,12 @@ export function TodayClient({
         }}
         banner={banner}
         buddy={data.buddy}
-        completedLessons={data.completedLessons}
         examOver={data.examOver}
+        lessons={data.lessons}
         mistakes={data.mistakes}
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
         readAt={readAt}
-        savedLessons={data.savedLessons}
         speakingEntry={data.language?.speaking && <SpeakingPracticeRow href="/speaking" />}
         today={today}
         unfinishedGoal={unfinishedGoal}

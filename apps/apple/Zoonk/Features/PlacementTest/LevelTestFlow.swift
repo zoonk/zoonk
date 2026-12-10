@@ -189,7 +189,8 @@ struct LevelTestFlow: View {
   /// test-out beside it when there is one.
   private func offer(_ test: LevelTest) -> some View {
     let levelTest = TestCopy.testCard(
-      label: String(localized: PlacementTestCopy.languageName), questions: test.total,
+      label: String(localized: PlacementTestCopy.levelTestName(targetLanguage)),
+      questions: test.total,
       minutes: test.estimatedMinutes)
     let testOutCard = testOutLevel.map { level in
       TestOfferCard(
@@ -522,7 +523,9 @@ struct LevelTestScreen: View {
           StepLoading()
         }
       }
-      .testTask(name: Text(PlacementTestCopy.languageName)) { dismiss() }
+      .testTask(name: Text(PlacementTestCopy.levelTestName(standing.value?.goal.targetLanguage))) {
+        dismiss()
+      }
     }
     .loads(plan, standing, refreshable: false)
   }

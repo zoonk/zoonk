@@ -35,7 +35,7 @@
     <string name="testout_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
     <string name="testout_writing_title">Testini hazırlıyoruz</string>
     <string name="testout_writing_detail">Bu üniteyle ilgili birkaç soru hazırlıyoruz. Sorular hazır olduğunda test burada açılacak.</string>
-    <string name="testout_rule">%%{arg1} doğru cevapla ünite atlanır</string>
+    <string name="testout_rule">%%\'{\'arg1\'}\' doğru cevapla ünite atlanır</string>
     <string name="testout_aside_title">Testi geçince atlanacaklar</string>
     <plurals name="testout_lessons_left">
         <item quantity="one">%d ders kaldı</item>

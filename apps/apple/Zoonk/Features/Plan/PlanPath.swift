@@ -679,30 +679,22 @@ struct PlanChoiceLine: View {
   }
 }
 
-/// Phones list the study places nowhere else, so the Plan's "More" leads to the lessons saved and
-/// already done and to the chapters' mind maps, drawn as its other places are.
+/// Phones list the study places nowhere else, so the Plan's "More" leads to the lessons done and
+/// saved and to the chapters' mind maps, drawn as its other places are.
 struct PlanStudyPlaceRows: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.tabBarPlacement) private var tabBarPlacement
 
   var body: some View {
     if tabBarPlacement?.listsStudyPlaces != true, let places = learner.summary.value?.places {
-      if places.savedLessons {
-        PageLink(route: .savedLessons) {
-          ListRow(Text("Saved lessons", tableName: "Plan")) {
-            Image(systemName: AppTab.savedLessons.systemImage)
-          }
-        }
-      }
-
-      if places.completedLessons {
-        PageLink(route: .completedLessons) {
+      if places.lessons {
+        PageLink(route: .lessons()) {
           ListRow(
             Text(
-              "Completed lessons", tableName: "Plan",
-              comment: "Opens the page of the lessons the learner finished")
+              "Your lessons", tableName: "Plan",
+              comment: "Opens the page of the lessons the learner finished or saved")
           ) {
-            Image(systemName: AppTab.completedLessons.systemImage)
+            Image(systemName: AppTab.lessons.systemImage)
           }
         }
       }

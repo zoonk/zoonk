@@ -10,8 +10,8 @@ enum AppRoute: Hashable, Identifiable {
   case exam(speaking: Bool = false)
   case mockChooser
   case mistakes
-  case completedLessons
-  case savedLessons
+  /// `saved` opens it on its Saved tab.
+  case lessons(saved: Bool = false)
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
@@ -80,7 +80,7 @@ enum AppRoute: Hashable, Identifiable {
   var presentation: Presentation {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
-      .completedLessons, .savedLessons, .speaking, .statistics, .certificates, .certificate,
+      .lessons, .speaking, .statistics, .certificates, .certificate,
       .catalog, .course, .collection:
       .push
     default:
@@ -92,8 +92,7 @@ enum AppRoute: Hashable, Identifiable {
   /// `AuthGateScreen`).
   var requirement: Requirement {
     switch self {
-    case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .completedLessons, .savedLessons,
-      .speaking:
+    case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .lessons, .speaking:
       .goal
     case .chapter, .languageUnit, .statistics, .certificates, .certificate, .collection:
       .account

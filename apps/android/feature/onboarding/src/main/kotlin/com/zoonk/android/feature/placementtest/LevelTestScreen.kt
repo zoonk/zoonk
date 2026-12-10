@@ -30,6 +30,7 @@ import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
 import com.zoonk.android.feature.plan.levelRange
+import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
@@ -157,7 +158,7 @@ private fun ColumnScope.LevelTestPlanFlow(
                 listOfNotNull(
                     testCard(
                         TestRow.Quick,
-                        stringResource(R.string.placementtest_level_title),
+                        levelTestName(targetLanguage),
                         read?.total?.toInt(),
                         read?.estimatedMinutes?.toInt(),
                     ),

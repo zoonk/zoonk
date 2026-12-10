@@ -28,11 +28,9 @@
   "today_mistakes_ready": "4c0de7ee5f72a8d51f12e0f9d8ef952fbd5fc02c8ca78413f89ec2453e72f0d7",
   "today_next_lessons": "6b98cecef5454150239646c0a24587166816b7f548d6930aefee6205a37e8caf",
   "today_next_preparing": "fd588388d04b2f5ef036d931557ce87a84d4c85cfaf7586142a7c5d7c2ce5aca",
-  "today_not_now": "d988fc453280d81c098a31b0ae564462a68bd1b73fce205b8ab27efaba641d5c",
   "today_noted": "2b5ce92a8f019993a9d8e6c06c89145854356caeed0346c4ec6e14d76d642d0a",
   "today_notice_exam": "e8bdbd634e6c09a9c0b9a02aefd78ddf2e9d82213dca08e3aa9b4d1078816488",
   "today_notice_exam_choice": "1a6128a9e8f80daaa49bffb279506931c21ea783d612d2ef893db87a08684e53",
-  "today_notice_suggested_goal": "658949dcb87dc2875beb378f62f2ff35e51c6cdd34ac5ffa122757d0ef77bf56",
   "today_open_failed": "5b3ad7c8fe1382be26a1ffb3498acf31c8fe42469d0a7bf97d45a31424d6d9db",
   "today_paused_title": "38adb7363cc45f5149380afc81235cdaa0d4051702d28895176961b04b84fbe5",
   "today_plan_finished": "20d581b0042a3e6a4f87106175f68d61af65f62a71ba074cefaa470b664352fd",
@@ -53,9 +51,6 @@
   "today_step_next": "293b6ebe0430dfa0112febbdf447f92790ccf2b99009192ff93ee731618c7bb3",
   "today_step_open_failed": "9bf7d756c9f741a1508df9ee97d29c683affb5b3b32c110fe72bb29da58a510f",
   "today_step_skipped": "5cdfcb175ebebddc925c6ecdac781d505907d9250367dd17db19deb53b5f70ff",
-  "today_suggested_goal_accept": "2f4544f1657c73a96e07ef09cfd197e329e05757a666a3365b8c895e42fc1395",
-  "today_suggested_goal_detail": "f4d448282a9e690a322e6002dbc8646d2757fa1531270119218c55137fc76743",
-  "today_suggested_goal_question": "1f89bec72f964ca85d3da30a7ae9be3eea848293f16e8a1e541f082e8f65b1aa",
   "today_take_mock": "b4d335c18a3d1bd14fe82525b9f92e95ad8aae49f7f499b60ed0e65c23529d8c",
   "today_title": "0789fed4910908af75064915bf93007f774d68dc3bb16bf6b1dce0387c76df63",
   "today_undo": "5dfdd5c39e9150e6ac06386b72b92fb76d020d95b4b234f079c95ce2ac422bdf",
@@ -100,12 +95,6 @@
     <string name="today_get_lessons">Lektionen vorbereiten lassen</string>
     <string name="today_open_failed">Wir konnten den nächsten Schritt nicht öffnen. Versuch es noch einmal.</string>
     <string name="today_step_open_failed">Wir konnten diesen Schritt nicht öffnen. Versuch es noch einmal.</string>
-    <!-- %1$s is a course's title. -->
-    <string name="today_suggested_goal_question">Mit %1$s weitermachen?</string>
-    <string name="today_suggested_goal_detail">Erstell in 1 Minute einen Plan.</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="today_suggested_goal_accept">Starten</string>
-    <string name="today_not_now">Jetzt nicht</string>
     <string name="today_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">Du hast dein Ziel %1$s erreicht.</string>
@@ -129,7 +118,6 @@
     <string name="today_take_mock">Probeprüfung machen</string>
     <string name="today_continue_mock">Probeprüfung fortsetzen</string>
     <string name="today_notice_exam">Deine Prüfung</string>
-    <string name="today_notice_suggested_goal">Vorgeschlagenes Ziel</string>
     <string name="today_insight_label">Aus deinen letzten Antworten</string>
     <string name="today_insight_got_it">Verstanden</string>
     <string name="today_noted">Alles klar.</string>

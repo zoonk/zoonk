@@ -25,7 +25,6 @@ type BlockResult = Pick<
   | "correct"
   | "finishedChapter"
   | "netScore"
-  | "testOutOffer"
   | "topHyperdrive"
   | "total"
 >;

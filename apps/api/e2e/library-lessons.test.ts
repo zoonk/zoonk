@@ -294,9 +294,7 @@ test.describe("Library lessons API", () => {
 
       expect(completion).toMatchObject({ correctCount: 0, incorrectCount: 0 });
 
-      expect(completion.story?.beats).toContainEqual(
-        expect.objectContaining({ kind: "done", seconds: completion.seconds }),
-      );
+      expect(completion.story?.beats).toContainEqual(expect.objectContaining({ kind: "done" }));
 
       expect(await prisma.attempt.count({ where: { userId } })).toBe(0);
       expect(await prisma.mistake.count({ where: { userId } })).toBe(0);

@@ -50,7 +50,7 @@ let learnerSummaryUITestJSON = """
     "missions": null,
     "nextChangeAt": 4102444800000,
     "places": {
-      "certificates": false, "completedLessons": false, "exam": true, "mindMaps": true, "readyMistakes": 2, "savedLessons": false,
+      "certificates": false, "exam": true, "lessons": false, "mindMaps": true, "readyMistakes": 2,
       "speaking": true
     },
     "readAt": 1767225600000,

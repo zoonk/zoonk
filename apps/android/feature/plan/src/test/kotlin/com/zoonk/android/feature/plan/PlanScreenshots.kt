@@ -1059,7 +1059,10 @@ class PlanScreenshots {
                         resume = Resume.Plain,
                         isSaving = false,
                         onSetStatus = {},
-                        focusTest = page.plan.placementTest?.let { test -> { PlanPlacementTestRow(test, onOpen = {}) } },
+                        focusTest =
+                            page.plan.placementTest?.let { test ->
+                                { PlanPlacementTestRow(test, page.goal.targetLanguage, onOpen = {}) }
+                            },
                         resumeFailure = failure,
                         onAdjust = {},
                     )

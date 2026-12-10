@@ -35,7 +35,7 @@
     <string name="testout_writing_line">出題するスキルを選んでいます…</string>
     <string name="testout_writing_title">テストを準備しています</string>
     <string name="testout_writing_detail">この章の問題をいくつか作成しています。準備ができたら、ここでテストを受けられます。</string>
-    <string name="testout_rule">{arg1}%%正解でこの章をスキップ</string>
+    <string name="testout_rule">\'{\'arg1\'}\'%%正解でこの章をスキップ</string>
     <string name="testout_aside_title">合格するとスキップできる内容</string>
     <plurals name="testout_lessons_left">
         <item quantity="other">あと%dレッスン</item>

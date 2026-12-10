@@ -48,10 +48,7 @@ describe("Today card writes", () => {
     const pid = await holder.pid;
 
     const answer = () =>
-      respondToMemoryInsight({
-        input: { status: "dismissed" },
-        insightId: insight.id,
-      });
+      respondToMemoryInsight({ input: { status: "dismissed" }, insightId: insight.id });
 
     const writes = Promise.all([answer(), answer()]);
 

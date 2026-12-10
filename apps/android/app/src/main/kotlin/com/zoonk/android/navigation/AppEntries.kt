@@ -11,7 +11,6 @@ import com.zoonk.android.feature.certificates.certificatesEntries
 import com.zoonk.android.feature.challenge.challengeEntries
 import com.zoonk.android.feature.checkpoint.checkpointEntries
 import com.zoonk.android.feature.collection.collectionEntries
-import com.zoonk.android.feature.completedlessons.completedLessonsEntries
 import com.zoonk.android.feature.conversation.conversationEntries
 import com.zoonk.android.feature.essay.essayEntries
 import com.zoonk.android.feature.exam.examEntries
@@ -20,6 +19,7 @@ import com.zoonk.android.feature.feedback.feedbackEntries
 import com.zoonk.android.feature.focustest.focusTestEntries
 import com.zoonk.android.feature.goalcontent.goalContentEntries
 import com.zoonk.android.feature.language.languageEntries
+import com.zoonk.android.feature.lessons.lessonsEntries
 import com.zoonk.android.feature.memory.memoryEntries
 import com.zoonk.android.feature.mindmaps.mindMapsEntries
 import com.zoonk.android.feature.mistakes.mistakesEntries
@@ -36,7 +36,6 @@ import com.zoonk.android.feature.player.playerEntries
 import com.zoonk.android.feature.practice.block.practiceBlockEntries
 import com.zoonk.android.feature.pronunciation.pronunciationEntries
 import com.zoonk.android.feature.recap.recapEntries
-import com.zoonk.android.feature.savedlessons.savedLessonsEntries
 import com.zoonk.android.feature.session.sessionEntries
 import com.zoonk.android.feature.settings.licensesEntries
 import com.zoonk.android.feature.settings.settingsEntries
@@ -73,8 +72,7 @@ fun appEntries(
         explainEntries(app, navigator)
         practiceBlockEntries(app, navigator)
         mistakesEntries(app, navigator)
-        savedLessonsEntries(app, navigator)
-        completedLessonsEntries(app, navigator)
+        lessonsEntries(app, navigator)
         certificatesEntries(app, navigator)
         checkpointEntries(app, navigator)
         challengeEntries(app, navigator)

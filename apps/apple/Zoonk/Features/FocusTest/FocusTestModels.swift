@@ -108,7 +108,7 @@ struct FocusTest: Decodable, Equatable, Sendable {
   let sitting: Sitting?
   /// Every subject, in the notice's order.
   let subjects: [Subject]
-  /// The goal has a date and more than one subject, so the test can suggest where to focus.
+  /// The goal has more than one subject, so the test can suggest where to focus.
   let suggestsFocus: Bool
 
   /// Up to three subjects the plan should give more time, the most needed first.

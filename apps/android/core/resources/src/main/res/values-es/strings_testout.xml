@@ -35,7 +35,7 @@
     <string name="testout_writing_line">Eligiendo qué habilidades evaluar…</string>
     <string name="testout_writing_title">Preparando tu prueba</string>
     <string name="testout_writing_detail">Estamos preparando unas preguntas sobre este capítulo. La prueba se abrirá aquí cuando estén listas.</string>
-    <string name="testout_rule">Con {arg1}%% de aciertos, tu plan se salta el capítulo</string>
+    <string name="testout_rule">Con \'{\'arg1\'}\'%% de aciertos, tu plan se salta el capítulo</string>
     <string name="testout_aside_title">Lo que te saltas al aprobar</string>
     <plurals name="testout_lessons_left">
         <item quantity="one">%d lección pendiente</item>

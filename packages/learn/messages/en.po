@@ -1135,18 +1135,6 @@ msgid "The test didn't open. Try again."
 msgstr "The test didn't open. Try again."
 
 #: src/_components/test-out-start-link.tsx
-msgctxt "M-RtUs"
-msgid "Already know this chapter?"
-msgstr "Already know this chapter?"
-
-#: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "Take the test"
-
-#: src/_components/test-out-start-link.tsx
 #: src/questions/test-out-preparing.tsx
 msgctxt "27gMHa"
 msgid "Already know this?"
@@ -1156,6 +1144,13 @@ msgstr "Already know this?"
 msgctxt "osZ9ZA"
 msgid "Opening the test…"
 msgstr "Opening the test…"
+
+#: src/_components/test-out-start-link.tsx
+#: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "Take the test"
 
 #: src/_components/test-ways-out.tsx
 #: src/onboarding/start-over-menu.tsx
@@ -1540,9 +1535,9 @@ msgstr "Couldn't load more conversations. Try again."
 
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/mistakes/mistakes-notebook.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "aWpBzj"
 msgid "Show more"
 msgstr "Show more"
@@ -2899,40 +2894,32 @@ msgctxt "IYHV78"
 msgid "Challenge wins"
 msgstr "Challenge wins"
 
-#: src/completed-lessons/completed-lessons-row.tsx
-#: src/completed-lessons/completed-lessons-screen.tsx
-#: src/journey/plan-sections.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
-msgctxt "odE1Ih"
-msgid "Completed lessons"
-msgstr "Completed lessons"
-
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
 msgid "Subjects"
 msgstr "Subjects"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "TwcPrx"
 msgid "Modules"
 msgstr "Modules"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/plan/shared-plan-path.tsx
 msgctxt "P7djTu"
 msgid "Phases"
 msgstr "Phases"
 
-#. [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson.
-#: src/completed-lessons/completed-lessons-screen.tsx
+#. [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson.
+#: src/completed-lessons/completed-lessons-view.tsx
 msgctxt "completedLessonsAll"
 msgid "All"
 msgstr "All"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Lessons you finish show up here, so you can do them again anytime."
@@ -5030,11 +5017,11 @@ msgid "More"
 msgstr "More"
 
 #: src/journey/plan-sections.tsx
-#: src/saved-lessons/saved-lessons-row.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
-msgctxt "BwmLVN"
-msgid "Saved lessons"
-msgstr "Saved lessons"
+#: src/lessons/lessons-row.tsx
+#: src/lessons/lessons-screen.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Your lessons"
 
 #. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
@@ -6527,13 +6514,6 @@ msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "Correct version"
 
-#: src/language/level-test/level-test-offer.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/plan/plan-placement-test.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "Level test"
-
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-results.tsx
@@ -6613,6 +6593,17 @@ msgstr "You can take the test again later, from your plan."
 msgctxt "pdcoIY"
 msgid "Your lessons keep adjusting as you answer."
 msgstr "Your lessons keep adjusting as you answer."
+
+#. The test that finds a learner's level in a language, such as "English level test".
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "cOFsvz"
+msgid "{language} level test"
+msgstr "{language} level test"
+
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr "Language level test"
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -6743,16 +6734,16 @@ msgid "Writing went up to {level}"
 msgstr "Writing went up to {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "Dy0WBR"
-msgid "up since the level test"
-msgstr "up since the level test"
+msgctxt "p8_2vf"
+msgid "up since you started"
+msgstr "up since you started"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "LPKiOF"
-msgid "down since the level test"
-msgstr "down since the level test"
+msgctxt "-OMMIa"
+msgid "down since you started"
+msgstr "down since you started"
 
-#. Two or more skills' levels rose since the level test. {skills} lists them: "Speaking and Writing".
+#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "4DuYAS"
 msgid "{skills} went up"
@@ -6977,6 +6968,18 @@ msgstr "Practice anytime"
 msgctxt "PvuXWm"
 msgid "I can already read it"
 msgstr "I can already read it"
+
+#. [lessons-tab] A tab's name on Your lessons: the lessons the learner finished.
+#: src/lessons/lessons-screen.tsx
+msgctxt "lessonsCompletedTab"
+msgid "Completed"
+msgstr "Completed"
+
+#. [lessons-tab] A tab's name on Your lessons: the lessons the learner saved.
+#: src/lessons/lessons-screen.tsx
+msgctxt "lessonsSavedTab"
+msgid "Saved"
+msgstr "Saved"
 
 #: src/listening/listening-player.tsx
 msgctxt "jKT4no"
@@ -7327,7 +7330,7 @@ msgstr "Remove {title} from saved maps"
 
 #. [unsave] Remove a mind map or lesson from the learner’s saved items.
 #: src/mind-maps/mind-map-index-rows.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
 msgstr "Remove"
@@ -7403,7 +7406,7 @@ msgid "Saved maps"
 msgstr "Saved maps"
 
 #: src/mind-maps/mind-maps-screen.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "g41uEF"
 msgid "No longer available"
 msgstr "No longer available"
@@ -9571,9 +9574,9 @@ msgid "Reading the official documents"
 msgstr "Reading the official documents"
 
 #: src/onboarding/steps/placement-screens.tsx
-msgctxt "rxz4rg"
-msgid "We'll see what you know in your first few days"
-msgstr "We'll see what you know in your first few days"
+msgctxt "XoyADp"
+msgid "Let's start with your lessons"
+msgstr "Let's start with your lessons"
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -11694,16 +11697,21 @@ msgid "Saved"
 msgstr "Saved"
 
 #. What screen readers say for Remove, naming the lesson.
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "mezuKn"
 msgid "Remove {title} from saved lessons"
 msgstr "Remove {title} from saved lessons"
 
-#. Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
-#: src/saved-lessons/saved-lessons-screen.tsx
+#. On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed.
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "feDKq9"
 msgid "Tap the bookmark in any lesson."
 msgstr "Tap the bookmark in any lesson."
+
+#: src/saved-lessons/saved-lessons-view.tsx
+msgctxt "BwmLVN"
+msgid "Saved lessons"
+msgstr "Saved lessons"
 
 #. Taking the lesson out of the saved lessons didn't work, so it's still saved.
 #: src/saved-lessons/use-lesson-saves.ts
@@ -11738,9 +11746,9 @@ msgid "A short test can skip {level} if you already know it."
 msgstr "A short test can skip {level} if you already know it."
 
 #: src/session/level-check-offer.tsx
-msgctxt "gAcanw"
-msgid "A quick test can skip lessons you already know."
-msgstr "A quick test can skip lessons you already know."
+msgctxt "xnA9Dx"
+msgid "A quick test of the whole course can skip lessons you already know."
+msgstr "A quick test of the whole course can skip lessons you already know."
 
 #: src/session/moment-header.tsx
 msgctxt "uPG65F"

@@ -54,14 +54,13 @@ const OUTLINE_REFRESH_MS = 10_000;
 const IN_ASIDE_CLASS = "hidden min-[72rem]:flex";
 
 export type JourneyLinks = JourneyPathLinks & {
-  completedLessons: string | null;
   course: (course: { brandSlug: string; courseSlug: string }) => string;
   focusTest: string;
+  lessons: string | null;
   levelTest: string;
   placementTest: string;
   mindMaps: string | null;
   mocks: string | null;
-  savedLessons: string | null;
   subject: (key: string) => string;
 };
 

@@ -35,7 +35,7 @@
     <string name="testout_writing_line">Escolhendo as habilidades para as perguntas…</string>
     <string name="testout_writing_title">Preparando seu teste</string>
     <string name="testout_writing_detail">A gente está criando algumas perguntas sobre este capítulo. O teste vai abrir aqui quando elas estiverem prontas.</string>
-    <string name="testout_rule">{arg1}%% de acertos para pular o capítulo</string>
+    <string name="testout_rule">\'{\'arg1\'}\'%% de acertos para pular o capítulo</string>
     <string name="testout_aside_title">O que você pula ao passar</string>
     <plurals name="testout_lessons_left">
         <item quantity="one">%d aula restante</item>

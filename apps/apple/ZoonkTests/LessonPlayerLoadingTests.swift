@@ -1974,7 +1974,7 @@ private let sessionLessonCompletion = #"""
           {"date": "2026-09-30", "studied": true}, {"date": "2026-10-01", "studied": false},
           {"date": "2026-10-02", "studied": false}, {"date": "2026-10-03", "studied": false},
           {"date": "2026-10-04", "studied": false}]}]},
-     "testOutOffer": null, "topHyperdrive": 0, "total": 1}}
+     "topHyperdrive": 0, "total": 1}}
   """#
 
 private actor OpeningStartTransport: ClientTransport {

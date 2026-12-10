@@ -176,17 +176,10 @@ msgstr "Nowy cel"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/saved-lessons/page.tsx
-msgctxt "BwmLVN"
-msgid "Saved lessons"
-msgstr "Zapisane lekcje"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/app/[lang]/(app)/(learn)/completed-lessons/page.tsx
-msgctxt "odE1Ih"
-msgid "Completed lessons"
-msgstr "Ukończone lekcje"
+#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr ""
 
 #. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
@@ -834,11 +827,6 @@ msgctxt "7Cr6_0"
 msgid "Glasses for your buddy and a medal for every challenge you win."
 msgstr "Okulary dla twojego Kumpla i medal za każde wygrane wyzwanie."
 
-#: src/app/[lang]/(app)/(learn)/completed-lessons/page.tsx
-msgctxt "1ZQwwl"
-msgid "The lessons you've finished, ready to do again anytime."
-msgstr "Ukończone lekcje, które możesz powtórzyć w każdej chwili."
-
 #: src/app/[lang]/(app)/(learn)/content/chapters/[chapterId]/page.tsx
 msgctxt "dOgCSN"
 msgid "Chapter"
@@ -863,6 +851,11 @@ msgstr "Dział twojego planu nauki języka: lekcje i twoje postępy."
 msgctxt "KixPd0"
 msgid "Your exam's areas, how ready you are for each, and its mock exams."
 msgstr "Obszary twojego egzaminu, poziom przygotowania do każdego z nich i egzaminy próbne."
+
+#: src/app/[lang]/(app)/(learn)/lessons/page.tsx
+msgctxt "6i9xFK"
+msgid "The lessons you finish and save, ready to do again anytime."
+msgstr ""
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
 msgctxt "JKdNG-"
@@ -909,11 +902,6 @@ msgstr "Ułóż mi plan"
 msgctxt "wRaHK-"
 msgid "Your plan at a glance"
 msgstr "Twój plan w skrócie"
-
-#: src/app/[lang]/(app)/(learn)/saved-lessons/page.tsx
-msgctxt "FH8mtx"
-msgid "The lessons you save, ready to do again anytime."
-msgstr "Lekcje, które zapisujesz, możesz powtarzać w dowolnym momencie."
 
 #: src/app/[lang]/(app)/(learn)/speaking/page.tsx
 msgctxt "LdUCtG"
@@ -1006,9 +994,9 @@ msgid "Quick questions that find where your study time should go"
 msgstr "Krótkie pytania, które pomogą ustalić, na co poświęcić czas nauki"
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "Test poziomujący"
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
 msgctxt "Ye4GUJ"
@@ -6163,9 +6151,9 @@ msgid "Test out of a chapter"
 msgstr "Test z rozdziału"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "marketing.Z05RU-"
-msgid "Level test"
-msgstr "Test poziomujący"
+msgctxt "marketing.2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.p3xJ23"

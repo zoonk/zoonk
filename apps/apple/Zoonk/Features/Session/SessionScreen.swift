@@ -159,8 +159,8 @@ struct SessionStory: View {
         { end in
           AnyView(
             UpNextScreen(
-              goalID: goalID, read: next, story: end, held: story.held,
-              testOutChapterID: story.testOutChapterID, offer: offer, onLeave: onLeave))
+              goalID: goalID, read: next, story: end, held: story.held, offer: offer,
+              onLeave: onLeave))
         }
       },
       lastDetail: upNext == nil ? { AnyView(lastDetail) } : nil,
@@ -174,13 +174,6 @@ struct SessionStory: View {
   @ViewBuilder
   private var lastDetail: some View {
     offer?()
-
-    if let chapterID = story.testOutChapterID {
-      TestOutLine {
-        onLeave?()
-        router.open(.testOut(.start(.chapter(chapterID))))
-      }
-    }
   }
 }
 

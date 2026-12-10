@@ -45,13 +45,11 @@ fun placementOf(
     answered: Int = 0,
     started: Boolean = false,
     complete: Boolean = false,
-    spent: Double = 0.0,
-    dayBudgetUsed: Boolean = false,
     focusTest: String? = null,
 ): Placement =
     ApiJson.decodeFromString(
         """
-        {"answered":$answered,"areas":[],"complete":$complete,"dayBudgetSpent":$spent,"dayBudgetUsed":$dayBudgetUsed,
+        {"answered":$answered,"areas":[],"complete":$complete,
          "knownSkillIds":[],"needsItems":[],"next":${next ?: "null"},"phases":[],"started":$started,"status":"$status",
          "trueFalseLabels":"trueFalse","focusTest":${focusTest ?: "null"}}
         """.trimIndent(),

@@ -177,13 +177,13 @@ const learnerSummarySchema = z
             description:
               "The learner holds a certificate to list (`GET /me/certificates`), whatever the goal",
           }),
-        completedLessons: z
+        exam: z.boolean(),
+        lessons: z
           .boolean()
           .meta({
             description:
-              "The active goal has a completed lesson to list (`GET /me/completed-lessons`)",
+              "The active goal has a completed lesson (`GET /me/completed-lessons`) or a saved one (`GET /goals/{goalId}/saved-lessons`) to list",
           }),
-        exam: z.boolean(),
         mindMaps: z
           .boolean()
           .meta({
@@ -197,9 +197,6 @@ const learnerSummarySchema = z
             description:
               "How many of the active goal's open notebook mistakes have practice material",
           }),
-        savedLessons: z
-          .boolean()
-          .meta({ description: "The active goal has a saved lesson to list" }),
         speaking: z.boolean(),
       })
       .meta({

@@ -608,7 +608,7 @@
     "./lookahead/learner-lookahead": "./src/lookahead/learner-lookahead.ts",
     "./lookahead/lessons-ask": "./src/lookahead/lessons-ask.ts",
     "./lookahead/placement-item-skills": "./src/lookahead/placement-item-skills.ts",
-    "./lookahead/placement-week": "./src/lookahead/placement-week.ts",
+    "./lookahead/focus-test-asking": "./src/lookahead/focus-test-asking.ts",
     "./lookahead/plan-outline-needs": "./src/lookahead/plan-outline-needs.ts",
     "./lookahead/request-lesson-generation": "./src/lookahead/request-lesson-generation.ts",
     "./lookahead/session-preparation": "./src/lookahead/session-preparation.ts",

@@ -159,13 +159,12 @@ export function TodayScreen({
   actions,
   banner = null,
   buddy,
-  completedLessons = false,
   examOver = false,
+  lessons = false,
   mistakes = NO_MISTAKES,
   mockEntry = null,
   notices = NO_TODAY_HOST_NOTICES,
   readAt,
-  savedLessons = false,
   speakingEntry = null,
   today,
   unfinishedGoal = null,
@@ -174,14 +173,13 @@ export function TodayScreen({
   /** Above the set, for what the host needs to say first, such as a reminder's other goal. */
   banner?: React.ReactNode;
   buddy: LearnBuddy | null;
-  completedLessons?: boolean;
   examOver?: boolean;
+  lessons?: boolean;
   mistakes?: MistakeAvailability;
   mockEntry?: React.ReactNode;
   notices?: TodayHostNotices;
   /** Each new read waits a full window again, for whatever it shows waiting. */
   readAt: number;
-  savedLessons?: boolean;
   speakingEntry?: React.ReactNode;
   today: GoalTodayView;
   /** A goal the learner typed and hasn't confirmed, offered with the page's notice. */
@@ -213,13 +211,11 @@ export function TodayScreen({
               }
             />
             <TodayPractice
-              completedLessons={completedLessons}
-              completedLessonsHref={actions.completedLessonsHref}
+              lessons={lessons}
+              lessonsHref={actions.lessonsHref}
               mistakes={mistakes}
               mistakesHref={actions.mistakesHref}
               mockEntry={isMockNext(today.next) ? null : mockEntry}
-              savedLessons={savedLessons}
-              savedLessonsHref={actions.savedLessonsHref}
               speakingEntry={speakingEntry}
             />
           </>

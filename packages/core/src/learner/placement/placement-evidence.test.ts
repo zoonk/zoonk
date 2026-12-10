@@ -27,7 +27,6 @@ describe("diagnostic progress outside the recent model evidence window", () => {
         .map((item, index) =>
           attemptFixture({
             answeredAt: new Date(at.getTime() + index),
-            durationMs: index === 4 ? 900_000 : 120_000,
             isPlacement: true,
             itemId: item.id,
             skillId: item.skillId,
@@ -42,7 +41,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
       await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
     );
 
-    expect(saved?.summary).toMatchObject({ asked: 1, paceMs: 132_000 });
+    expect(saved?.summary).toMatchObject({ asked: 1 });
 
     await prisma.attempt.createMany({
       data: Array.from({ length: 1000 }, (_, index) => ({
@@ -65,9 +64,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
     expect(read.evidence).toHaveLength(1005);
     expect(read.placementAnswers).toHaveLength(5);
 
-    expect(read.testSkills).toMatchObject([
-      { answered: 5, paceAnswers: 5, paceDurationMs: 660_000 },
-    ]);
+    expect(read.testSkills).toMatchObject([{ answered: 5, dontKnow: 0 }]);
 
     const answered = await loadSeenPlacementItems({
       itemIds: items.map((item) => item.id),
@@ -88,7 +85,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
       await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
     );
 
-    expect(after?.summary).toMatchObject({ asked: 1, paceMs: 132_000, unasked: 0 });
+    expect(after?.summary).toMatchObject({ asked: 1, unasked: 0 });
   });
 });
 

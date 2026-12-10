@@ -22,9 +22,7 @@ val AppRoute.screen: String
 
             AppRoute.Mistakes, is AppRoute.MistakePractice -> "mistakes"
 
-            AppRoute.SavedLessons -> "saved-lessons"
-
-            AppRoute.CompletedLessons -> "completed-lessons"
+            is AppRoute.Lessons -> "lessons"
 
             AppRoute.Certificates, is AppRoute.ClaimedCertificates -> "certificates"
 

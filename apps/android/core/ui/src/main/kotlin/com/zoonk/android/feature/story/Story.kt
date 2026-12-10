@@ -2,12 +2,9 @@ package com.zoonk.android.feature.story
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,7 +21,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
@@ -37,7 +33,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
@@ -57,8 +52,6 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LocalTaskBarKeys
@@ -72,7 +65,6 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
 import kotlinx.coroutines.launch
@@ -111,30 +103,6 @@ class StoryEnd(
 @Composable
 fun StoryDots(end: StoryEnd) {
     StepDots(end.total, end.position)
-}
-
-@Composable
-fun StoryTestOut(
-    chapterId: UUID,
-    navigate: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FlowRow(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(R.string.session_test_out_this_chapter),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(
-            onClick = { navigate(AppRoute.TestOut(chapterId = chapterId.toString())) },
-            size = ButtonSize.Small,
-            edge = ButtonEdge.Start,
-        ) { Text(stringResource(R.string.test_out_take)) }
-    }
 }
 
 @Immutable
@@ -195,16 +163,7 @@ fun Story(
     val upNext =
         next?.ready?.let { shown ->
             val goal = next.goalId ?: return@let null
-            val offers =
-                if (extra == null && next.testOutChapterId == null) {
-                    null
-                } else {
-                    @Composable {
-                        extra?.invoke()
-                        if (next.testOutChapterId != null) StoryTestOut(next.testOutChapterId, navigate)
-                    }
-                }
-            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(goal, shown, story, offers, next.held)) } }
+            host.upNext?.let { draw -> @Composable { story: StoryEnd -> draw(UpNextStory(goal, shown, story, extra, next.held)) } }
         }
     val end = ending ?: upNext ?: fallbackEnding
     val hasEnd = end != null
@@ -399,11 +358,6 @@ fun Story(
 
                             is StoryBeat.NextLevel -> {
                                 NextLevelOffer(beat.offer) { navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
-                            }
-                        }
-                        if (isLast) {
-                            next?.testOutChapterId?.let { chapterId ->
-                                StoryTestOut(chapterId, navigate, modifier = Modifier.padding(top = 24.dp))
                             }
                         }
                     }

@@ -4873,7 +4873,7 @@
         "tags": [
           "Language"
         ],
-        "description": "A language goal's Progress: each skill's CEFR level with how it moved since the level test, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
+        "description": "A language goal's Progress: each skill's CEFR level with how it moved since the learner started, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
         "operationId": "getLanguageProgress",
         "summary": "Get a language goal's progress",
         "parameters": [
@@ -40648,12 +40648,12 @@
                 "type": "boolean",
                 "description": "The learner holds a certificate to list (`GET /me/certificates`), whatever the goal"
               },
-              "completedLessons": {
-                "type": "boolean",
-                "description": "The active goal has a completed lesson to list (`GET /me/completed-lessons`)"
-              },
               "exam": {
                 "type": "boolean"
+              },
+              "lessons": {
+                "type": "boolean",
+                "description": "The active goal has a completed lesson (`GET /me/completed-lessons`) or a saved one (`GET /goals/{goalId}/saved-lessons`) to list"
               },
               "mindMaps": {
                 "type": "boolean",
@@ -40665,21 +40665,16 @@
                 "maximum": 9007199254740991,
                 "description": "How many of the active goal's open notebook mistakes have practice material"
               },
-              "savedLessons": {
-                "type": "boolean",
-                "description": "The active goal has a saved lesson to list"
-              },
               "speaking": {
                 "type": "boolean"
               }
             },
             "required": [
               "certificates",
-              "completedLessons",
               "exam",
+              "lessons",
               "mindMaps",
               "readyMistakes",
-              "savedLessons",
               "speaking"
             ],
             "description": "The places beside the tabs: the active goal's own, and the certificates"
@@ -42369,38 +42364,6 @@
               }
             ]
           },
-          "testOutOffer": {
-            "nullable": true,
-            "description": "After a second lesson in a row of a chapter with every answer right: its test-out (GET /goals/{goalId}/chapters/{chapterId}/test-out), offered once. Null otherwise",
-            "type": "object",
-            "properties": {
-              "chapterId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "chapterTitle": {
-                "type": "string"
-              },
-              "goalId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "lessonsLeft": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Lessons of the chapter still to do: what passing its test skips"
-              }
-            },
-            "required": [
-              "chapterId",
-              "chapterTitle",
-              "goalId",
-              "lessonsLeft"
-            ]
-          },
           "topHyperdrive": {
             "type": "integer",
             "minimum": 0,
@@ -42429,7 +42392,6 @@
           "netScore",
           "reached",
           "sessionId",
-          "testOutOffer",
           "topHyperdrive",
           "total"
         ]
@@ -45968,19 +45930,9 @@
             "type": "boolean",
             "description": "Every area of every phase has a confident starting point. False while the plan has no skills yet"
           },
-          "dayBudgetSpent": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1,
-            "description": "The fraction of the question allowance answered, from 0 to 1"
-          },
-          "dayBudgetUsed": {
-            "type": "boolean",
-            "description": "The question allowance is used"
-          },
           "focusTest": {
             "nullable": true,
-            "description": "An exam goal's placement is its Focus test: sittings of a fixed number of questions. Then `next` is set only while a sitting is open with questions left, `dayBudgetSpent` is the sitting's share answered, `dayBudgetUsed` says it has none left, and `started` that it has answers. Null for other goals",
+            "description": "An exam goal's placement is its Focus test: sittings of a fixed number of questions. Then `next` is set only while a sitting is open with questions left, and `started` says it has answers. Null for other goals",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FocusTest"
@@ -46043,8 +45995,6 @@
           "answered",
           "areas",
           "complete",
-          "dayBudgetSpent",
-          "dayBudgetUsed",
           "focusTest",
           "knownSkillIds",
           "needsItems",
@@ -46190,7 +46140,7 @@
           },
           "suggestsFocus": {
             "type": "boolean",
-            "description": "The goal has a date and more than one subject, so the test's answers also say where to focus. Without it they only set where each subject starts"
+            "description": "The goal has more than one subject, so the test's answers also say where to focus. Without it they only set where each subject starts"
           }
         },
         "required": [
@@ -46206,7 +46156,7 @@
         "properties": {
           "focus": {
             "nullable": true,
-            "description": "Where the plan should give more time. Null without a date or with one subject",
+            "description": "Where the plan should give more time. Null with one subject",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FocusTestFocus"
@@ -46313,7 +46263,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "About how long its questions take at the learner's pace"
+            "description": "About how long its questions take"
           },
           "questions": {
             "type": "integer",
@@ -46352,7 +46302,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "About how long the questions it has left take at the learner's pace"
+            "description": "About how long the questions it has left take"
           },
           "questions": {
             "type": "integer",
@@ -46730,7 +46680,7 @@
           },
           "suggestsFocus": {
             "type": "boolean",
-            "description": "The goal has a date and more than one subject, so the test's answers also say where to focus. Without it they only set where each subject starts"
+            "description": "The goal has more than one subject, so the test's answers also say where to focus. Without it they only set where each subject starts"
           }
         },
         "required": [
@@ -58103,7 +58053,7 @@
           },
           "focusTest": {
             "nullable": true,
-            "description": "An exam goal's Focus test, in its first week while the test hasn't started. Null otherwise",
+            "description": "An exam goal's Focus test, until the goal's first set is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TodayFocusTest"
@@ -58332,7 +58282,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "About how long its questions take at the learner's pace"
+            "description": "About how long its questions take"
           }
         },
         "required": [

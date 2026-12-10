@@ -64,10 +64,9 @@ function RevealScreen({ q }: ViewProps) {
 }
 
 const TODAY_ACTIONS = actions<TodayActions>({
-  completedLessonsHref: "/completed-lessons",
   examHref: "/exam",
+  lessonsHref: "/lessons",
   mistakesHref: "/mistakes",
-  savedLessonsHref: "/saved-lessons",
   weekSummaryHref: "/logbook",
 });
 

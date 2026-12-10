@@ -1,50 +1,29 @@
 import { type Goal } from "@zoonk/db";
 import { type FocusTestSummary, type TodayFocusTest } from "./focus-test-contract";
-import {
-  FIRST_FOCUS_QUESTIONS,
-  START_PACE_MS,
-  getSittingMinutes,
-  isFocusTestAsking,
-} from "./focus-test-rules";
+import { FIRST_FOCUS_QUESTIONS } from "./focus-test-rules";
 import { isFocusTestStarted, readFocusTestRecord } from "./focus-test-state";
-import { PLACEMENT_WEEK_DAYS } from "./placement-budget";
-import { getGoalDay } from "./placement-day";
+import { getTestMinutes } from "./test-minutes";
 
-type TestGoal = Pick<Goal, "createdAt" | "details" | "kind">;
-
-type TestDay = { goal: TestGoal; localDate: Date; timeZone: string };
+type TestGoal = Pick<Goal, "details" | "kind">;
 
 /**
- * Whether an exam goal's Focus test still asks on a day, from what the goal row keeps. A goal
- * placed before the test kept a summary may still have a subject to ask about.
+ * Whether an exam goal's Focus test still asks, from what the goal row keeps: from its start until
+ * nothing useful is left to ask.
  */
-export function readFocusTestAsking({ goal, localDate, timeZone }: TestDay): boolean {
-  const summary = readFocusTestRecord(goal)?.summary;
-
-  return isFocusTestAsking({
-    complete: summary?.complete ?? false,
-    goalDay: getGoalDay({ createdAt: goal.createdAt, localDate, timeZone }),
-    started: isFocusTestStarted(goal),
-    unaskedSubjects: summary ? summary.unasked > 0 : true,
-  });
+export function readFocusTestAsking(goal: TestGoal): boolean {
+  return isFocusTestStarted(goal) && !readFocusTestRecord(goal)?.summary?.complete;
 }
 
-function toOffer({ paceMs, questions }: { paceMs: number; questions: number | null }) {
-  return questions ? { minutes: getSittingMinutes({ paceMs, questions }), questions } : null;
+function toOffer(questions: number | null) {
+  return questions ? { minutes: getTestMinutes(questions), questions } : null;
 }
 
 /**
- * A focus is a choice between subjects, and only a date makes the time too short for all of them.
- * `subjects` is null for a goal placed before the test kept a summary, which a dated exam passes.
+ * A focus is a choice between subjects. `subjects` is null for a goal placed before the test kept
+ * a summary.
  */
-export function suggestsFocus({
-  dated,
-  subjects,
-}: {
-  dated: boolean;
-  subjects: number | null;
-}): boolean {
-  return dated && (subjects === null || subjects > 1);
+export function suggestsFocus(subjects: number | null): boolean {
+  return subjects === null || subjects > 1;
 }
 
 export function isSameFocus(a: readonly string[], b: readonly string[]): boolean {
@@ -62,25 +41,11 @@ function getSavedOfferQuestions(record: ReturnType<typeof readFocusTestRecord>):
   return summary.asked > 0 ? questions : Math.min(questions, FIRST_FOCUS_QUESTIONS);
 }
 
-function getOfferPace(record: ReturnType<typeof readFocusTestRecord>): number {
-  const { sitting, summary } = record ?? {};
-
-  if (sitting?.kind === "first" || (!sitting && !summary?.asked)) {
-    return START_PACE_MS;
-  }
-
-  return summary?.paceMs ?? START_PACE_MS;
-}
-
 /**
  * The test as the plan's row shows it, read off the goal row. Null for a goal that isn't an exam.
  * A goal placed before the test kept a summary has no numbers until its next test answer.
  */
-export function readFocusTestSummary({
-  goal,
-}: {
-  goal: TestGoal & Pick<Goal, "targetDate">;
-}): FocusTestSummary | null {
+export function readFocusTestSummary({ goal }: { goal: TestGoal }): FocusTestSummary | null {
   if (goal.kind !== "exam") {
     return null;
   }
@@ -89,26 +54,28 @@ export function readFocusTestSummary({
   const summary = record?.summary ?? null;
   const sitting = record?.sitting ?? null;
   const left = sitting ? sitting.questions - sitting.answered : 0;
-  const paceMs = getOfferPace(record);
   const answered = summary ? summary.asked > 0 : isFocusTestStarted(goal);
   const rested = answered ? "checked" : "notStarted";
 
   return {
-    offer: toOffer({ paceMs, questions: left > 0 ? left : getSavedOfferQuestions(record) }),
+    offer: toOffer(left > 0 ? left : getSavedOfferQuestions(record)),
     sitting: sitting && { answered: sitting.answered, questions: sitting.questions },
     state: left > 0 ? "sitting" : rested,
-    suggestsFocus: suggestsFocus({
-      dated: goal.targetDate !== null,
-      subjects: summary?.total ?? null,
-    }),
+    suggestsFocus: suggestsFocus(summary?.total ?? null),
   };
 }
 
 /**
- * Today's one suggestion to take the test: in the goal's first week, while the test isn't started
- * and the learner hasn't dismissed it.
+ * Today's one suggestion to take the test: until the goal's first set of lessons is finished, the
+ * test is started or the learner dismisses it.
  */
-export function readTodayFocusTest({ goal, localDate, timeZone }: TestDay): TodayFocusTest | null {
+export function readTodayFocusTest({
+  firstSetFinished,
+  goal,
+}: {
+  firstSetFinished: boolean;
+  goal: TestGoal;
+}): TodayFocusTest | null {
   const record = readFocusTestRecord(goal);
   const summary = record?.summary;
 
@@ -117,12 +84,10 @@ export function readTodayFocusTest({ goal, localDate, timeZone }: TestDay): Toda
     summary &&
     summary.total > 1 &&
     !record.dismissedAt &&
-    !isFocusTestStarted(goal) &&
-    getGoalDay({ createdAt: goal.createdAt, localDate, timeZone }) < PLACEMENT_WEEK_DAYS;
+    !firstSetFinished &&
+    !isFocusTestStarted(goal);
 
-  const offer = suggests
-    ? toOffer({ paceMs: getOfferPace(record), questions: getSavedOfferQuestions(record) })
-    : null;
+  const offer = suggests ? toOffer(getSavedOfferQuestions(record)) : null;
 
   return offer && { minutes: offer.minutes };
 }

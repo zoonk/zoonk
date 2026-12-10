@@ -54,7 +54,7 @@ describe(getLearnerSummary, () => {
     vi.useRealTimers();
   });
 
-  it("names the active goal's next stop with what starting it takes", async () => {
+  it("names the active goal's next stop and the set that starting it opens", async () => {
     vi.setSystemTime(SET_NOW);
     const { goal, lessons, user } = await setGoalFixture();
     signIn(user);
@@ -65,7 +65,7 @@ describe(getLearnerSummary, () => {
     expect(before?.next).toStrictEqual({
       key: stopKey,
       kind: "lesson",
-      minutes: 4,
+      minutes: null,
       number: null,
       setId: expect.any(String),
       title: lessons[0]?.title,

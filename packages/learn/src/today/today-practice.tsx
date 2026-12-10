@@ -5,9 +5,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ListGroup } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
-import { CompletedLessonsRow } from "../completed-lessons/completed-lessons-row";
+import { LessonsRow } from "../lessons/lessons-row";
 import { MistakesRow } from "../mistakes/mistakes-row";
-import { SavedLessonsRow } from "../saved-lessons/saved-lessons-row";
 
 const PRACTICE_TITLE_ID = "today-practice-title";
 
@@ -17,23 +16,19 @@ const PRACTICE_TITLE_ID = "today-practice-title";
  */
 export function TodayPractice({
   className,
-  completedLessons,
-  completedLessonsHref,
+  lessons,
+  lessonsHref,
   mistakes,
   mistakesHref,
   mockEntry,
-  savedLessons,
-  savedLessonsHref,
   speakingEntry,
 }: {
   className?: string;
-  completedLessons: boolean;
-  completedLessonsHref: string;
+  lessons: boolean;
+  lessonsHref: string;
   mistakes: MistakeAvailability;
   mistakesHref: string;
   mockEntry?: React.ReactNode;
-  savedLessons: boolean;
-  savedLessonsHref: string;
   speakingEntry?: React.ReactNode;
 }) {
   const t = useExtracted();
@@ -52,8 +47,7 @@ export function TodayPractice({
         {mockEntry}
         {speakingEntry}
         <MistakesRow availability={mistakes} href={mistakesHref} />
-        {savedLessons && <SavedLessonsRow href={savedLessonsHref} />}
-        {completedLessons && <CompletedLessonsRow href={completedLessonsHref} />}
+        {lessons && <LessonsRow href={lessonsHref} />}
       </ListGroup>
     </PageSection>
   );

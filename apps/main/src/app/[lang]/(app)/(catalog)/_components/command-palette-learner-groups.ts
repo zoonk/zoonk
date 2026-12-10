@@ -45,11 +45,10 @@ export const UNREAD_LEARNER_PALETTE: LearnerPalette = {
   onSwitchGoal: switchGoal,
   places: {
     certificates: false,
-    completedLessons: false,
     exam: false,
+    lessons: false,
     mindMaps: false,
     readyMistakes: 0,
-    savedLessons: false,
     speaking: false,
   },
   userId: null,
@@ -98,17 +97,11 @@ function useLessonListItems(learner: LearnerPalette | undefined): PaletteItem[] 
   const { places } = learner ?? UNREAD_LEARNER_PALETTE;
 
   return [
-    places.savedLessons &&
+    places.lessons &&
       createNavigationPaletteItem({
-        id: "saved-lessons",
-        label: t("Saved lessons"),
-        menu: getMenu("savedLessons"),
-      }),
-    places.completedLessons &&
-      createNavigationPaletteItem({
-        id: "completed-lessons",
-        label: t("Completed lessons"),
-        menu: getMenu("completedLessons"),
+        id: "lessons",
+        label: t("Your lessons"),
+        menu: getMenu("lessons"),
       }),
   ].filter((item) => isPaletteItem(item));
 }
