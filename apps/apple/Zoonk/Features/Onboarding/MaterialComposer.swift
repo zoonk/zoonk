@@ -23,6 +23,8 @@ struct BoxMaterial: Identifiable, Equatable {
   /// Once added; nil while it's held on the device or still being added.
   var source: AttachedSource?
   var isAdding = false
+  /// A guest's material past their bounds, refused whole: its chip says why, and it's never sent.
+  var overBound: GuestMaterialBound?
 
   init(kind: Kind, value: String, thumbnail: Data? = nil, isAdding: Bool = false) {
     id = UUID().uuidString
@@ -40,7 +42,7 @@ struct BoxMaterial: Identifiable, Equatable {
   }
 
   /// Held on the device until the learner sends.
-  var isHeld: Bool { source == nil && !isAdding }
+  var isHeld: Bool { source == nil && !isAdding && overBound == nil }
 
   /// A file, a photo or a link takes one of the learner's uploads; pasted text takes none.
   var takesUpload: Bool { kind == .file || kind == .photo || kind == .link }
@@ -86,6 +88,9 @@ final class MaterialComposer {
 
   /// Core's `MAX_GOAL_SOURCES` for a goal; one for an answer to an ask.
   let capacity: Int
+  /// A free tool's box takes a guest's files and links as an account's, within a guest's bounds;
+  /// the goal box asks a guest for an account instead.
+  let guestsAttach: Bool
   var items: [BoxMaterial]
   /// Words typed where the words are the material, as an answer to an ask.
   var words = ""
@@ -105,9 +110,12 @@ final class MaterialComposer {
   /// Each visit's number: what a visit started says nothing once it's left.
   @ObservationIgnored private var visit = 0
 
-  init(capacity: Int = AttachedSource.maxPerGoal, items: [BoxMaterial] = []) {
+  init(
+    capacity: Int = AttachedSource.maxPerGoal, items: [BoxMaterial] = [], guestsAttach: Bool = false
+  ) {
     self.capacity = capacity
     self.items = items
+    self.guestsAttach = guestsAttach
   }
 
   var hasRoom: Bool { items.count < capacity }
@@ -272,6 +280,9 @@ final class MaterialComposer {
       }
 
       var attaching: BoxMaterial.Kind?
+      // A guest's held text past their bounds stays as its chip, which says why, and the box isn't
+      // sent: the next send goes without it.
+      var refused = false
 
       do {
         // Material added while the send waits goes with it too, so the wait goes round until
@@ -296,12 +307,20 @@ final class MaterialComposer {
           do {
             let source = try await onboarding.attach(item.input(language: language))
             items.update(item.id) { $0.source = source }
+          } catch OnboardingError.guestMaterialBound(let bound, _) {
+            items.update(item.id) { $0.overBound = bound }
+            refused = true
           } catch {
             // Removed while it was added: it neither goes with the goal nor holds it up.
             if holds(item.id) {
               throw error
             }
           }
+        }
+
+        guard !refused else {
+          isSending = false
+          return
         }
 
         attaching = .text
@@ -391,7 +410,8 @@ final class MaterialComposer {
     announce(items[index])
   }
 
-  /// Material the learner removed says nothing, so it can't hold up a send or show a line.
+  /// Material the learner removed says nothing, so it can't hold up a send or show a line. A
+  /// guest's past their bounds stays as its chip, which says why.
   private func failed(_ item: BoxMaterial, _ error: Error, visit: Int) {
     adding[item.id] = nil
 
@@ -400,6 +420,15 @@ final class MaterialComposer {
     }
 
     guard items.contains(where: { $0.id == item.id }) else {
+      return
+    }
+
+    if case .guestMaterialBound(let bound, let title) = error as? OnboardingError {
+      items.update(item.id) {
+        $0.isAdding = false
+        $0.overBound = bound
+        $0.value = $0.value.nonEmpty ?? title ?? ""
+      }
       return
     }
 
@@ -424,10 +453,12 @@ final class MaterialComposer {
 
 extension MaterialComposer {
   /// A refusal took none of the learner's uploads. A link is counted before it's read and a file
-  /// when its upload was signed, so any other failure stays counted, as the server counts it.
+  /// when its upload was signed, so any other failure stays counted, as the server counts it. A
+  /// guest's file too big to send was never signed.
   nonisolated static func isRefusal(_ error: Error) -> Bool {
     switch error as? OnboardingError {
-    case .limit, .signUpRequired, .slowDown, .failed(.unauthorized): true
+    case .limit, .signUpRequired, .slowDown, .failed(.unauthorized), .guestMaterialBound(.size, _):
+      true
     default: false
     }
   }

@@ -414,65 +414,6 @@
         }
       }
     },
-    "Each chapter's ideas on one map, to review how they connect." : {
-      "comment" : "What the mind maps page shows, under its title until it can open",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Ideen jedes Kapitels auf einer Mindmap, damit du ihre Zusammenhänge wiederholen kannst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las ideas de cada capítulo en un solo mapa, para repasar cómo se relacionan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les idées de chaque chapitre sur une carte pour revoir les liens entre elles."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I concetti di ogni capitolo in una mappa, per ripassare come si collegano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "章ごとにポイントを1枚のマップで見渡し、つながりを復習できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "각 챕터의 내용을 한 장의 마인드맵으로 보며 서로 어떻게 연결되는지 복습할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zagadnienia z każdego rozdziału na jednej mapie, by przypomnieć sobie, jak się łączą."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As ideias de cada capítulo em um mapa, para revisar como elas se conectam."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her ünitedeki kavramlar, aralarındaki ilişkileri gözden geçirmen için tek bir haritada."
-          }
-        }
-      }
-    },
     "Explore courses" : {
       "comment" : "Goal switcher option that opens the course catalog",
       "localizations" : {
@@ -1000,6 +941,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zihin haritaları"
+          }
+        }
+      }
+    },
+    "Mind maps of any topic or your own notes, and of each chapter you study." : {
+      "comment" : "What the mind maps page shows, under its title until it can open",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindmaps zu jedem Thema, aus deinen Notizen und zu jedem Kapitel, das du lernst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapas mentales de cualquier tema o de tus propios apuntes, y de cada capítulo que estudias."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des cartes mentales sur tous les sujets, à partir de tes notes ou de chaque chapitre que tu étudies."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappe mentali su qualsiasi argomento o sui tuoi appunti, e su ogni capitolo che studi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きなトピックや自分の資料、学習中の各章のマインドマップを作成できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 주제나 내 자료, 공부하는 각 챕터의 마인드맵을 만들 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapy myśli na dowolny temat, z własnych notatek oraz z każdego omawianego rozdziału."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapas mentais de qualquer tópico, das suas anotações e de cada capítulo que você estuda."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her konuda, kendi notlarında ve çalıştığın her ünitede zihin haritaları."
           }
         }
       }
