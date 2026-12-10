@@ -55,12 +55,11 @@ Only when there's an `EXAM_NOTICE`. The learner sees the plan as the notice's su
 {{#exam}}
 # Exam weights
 
-Only when `GOAL_KIND` is `exam`. An exam weight goes from 1 to 5 and says how much of the exam depends on a skill: its share of the points, from the weight of its area in the references and how often the exam asks its topic. 5 is a large share of the points; 1 is a prerequisite the exam doesn't test directly.
+An exam weight goes from 1 to 5 and says how much of the exam depends on a skill: its share of the points, from the weight of its area in the references and how often the exam asks its topic. 5 is a large share of the points; 1 is a prerequisite the exam doesn't test directly.
 
 - Give each missing skill its exam weight this way.
 - In `examWeights`, list the skills in `SKILLS` whose weight the references show is clearly wrong, with the weight they should have: a skill in a heavy area or a frequent topic weighted low, or one in a light area or a rare topic weighted high. A skill the references don't test at all, such as a prerequisite, should be 1.
 - Leave out every skill whose weight is right or close to right. Don't move a weight by one step on a hunch: only list a change the references clearly support.
-- For any other goal kind, set every `examWeight` to null and return an empty `examWeights` list.
 
 {{/exam}}
 # Output
@@ -74,7 +73,7 @@ For each missing skill:
 - `prerequisites`: keys from `SKILLS` that should come right before it. Use an empty list when none fits.
 - `estimatedLessons`: how many 3-minute lessons it takes to learn well at the depth the goal and the references ask, one lesson per distinct idea it teaches. Size it the way the graph sizes its own skills of a similar breadth: a topic that holds several ideas, such as a whole law or a branch of a subject, takes as many lessons as those ideas, and a single rule or definition takes one or two.{{#exam}} Its exam weight decides how much the learner practices it, not how much there is to teach: a topic worth many points with few ideas stays small, and a broad topic worth few points still gets a lesson per idea.{{/exam}}
 {{#exam}}
-- `examWeight`: for an exam, 1 to 5 as described in "Exam weights"; null otherwise.
+- `examWeight`: 1 to 5, as described in "Exam weights".
 {{/exam}}
 {{#notice}}
 - `area` and `topics`: with an `EXAM_NOTICE`, the subject or scored written part it belongs to and the ids of the topics it teaches; otherwise an empty `area` and no topics.
