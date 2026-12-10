@@ -164,14 +164,16 @@ export function useMaterialAdding({
 
   /**
    * The material as sent: what's still on its way is waited for and held material is added now,
-   * with `typed` words as text of their own where words are the material. Null when any of it
-   * couldn't be added, so nothing goes without it.
+   * with `typed` words as text of their own where words are the material. What the learner took out
+   * of the box while it waited goes neither way. Null when any of the rest couldn't be added, so
+   * nothing goes without it.
    */
   const prepare = async (typed?: string): Promise<StartAttachment[] | null> => {
     setFailure(null);
-    const words = typed ? [toHeldText(typed)] : [];
-    const added = await Promise.all([...items, ...words].map((item) => ready(item)));
-    return added.every((item) => item !== null) ? added : null;
+    const sent = [...items, ...(typed ? [toHeldText(typed)] : [])];
+    const added = await Promise.all(sent.map((item) => ready(item)));
+    const kept = added.filter((_, index) => !removed.current.has(sent[index]?.id ?? ""));
+    return kept.every((item) => item !== null) ? kept : null;
   };
 
   const forget = (id: string) => {

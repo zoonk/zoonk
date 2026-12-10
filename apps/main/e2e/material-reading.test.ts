@@ -183,6 +183,21 @@ test.describe("Material that's read after it's added", () => {
     expect(draft.sourceIds).toEqual([upload.sourceId]);
   });
 
+  test("material taken out of the box while the goal waits for it doesn't go with the goal", async ({
+    userWithoutProgress: page,
+  }) => {
+    const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
+
+    await page.getByRole("button", { name: /^Remove Interphase/u }).click();
+    finishAdding();
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const draft = await prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } });
+
+    expect(draft.sourceIds).toStrictEqual([]);
+  });
+
   test("a goal sent while its material fails to be added stays in the box to show why", async ({
     userWithoutProgress: page,
   }) => {
