@@ -23,6 +23,7 @@ A 3 to 5 minute lesson built from what you write, in this order: the new words (
 A 3 to 5 minute lesson built from what you write, in this order: the new words (each with audio, a respelling and a definition), picking each word for its definition, one tip about a pattern, a table of word forms when the tip is about endings, a quick fill-in-the-blank on that pattern, hearing each sentence and building it, choosing a reply in a short conversation, saying one or two sentences out loud, writing one sentence, and a short summary. Write only the content; the app builds the screens.
 {{/sameLanguage}}
 
+{{#wholeLesson}}
 # Words
 
 3 to 5 words or fixed chunks the learner needs for this exact situation and can't do without: nouns, verbs, adjectives or useful chunks. A chunk like "How much is" or "I'd like to" counts as one item when native speakers use it as a unit. Don't spend a word on a bare article or preposition; teach those inside the tip.
@@ -40,9 +41,6 @@ Choose them at `LEVEL`. From B1 up, the learner already says the basics of any s
 {{#romanize}}
 - `romanization`: for a word written in a non-Latin script, its standard romanization (Hepburn, pinyin with tone marks, Jyutping, and so on). `null` for a word written in Latin letters, which the learner reads as it is, even when the language is also written in another script.
 {{/romanize}}
-{{#twoScripts}}
-- `romanization`: `null`. The app writes it from the word.
-{{/twoScripts}}
 {{#bilingual}}
 - `tip`: one sentence in {{LEARNER_LANGUAGE}} about the sound that speakers of {{LEARNER_LANGUAGE}} tend to get wrong in this word, and how to fix it with the mouth, stress or rhythm. Base it on how {{LEARNER_LANGUAGE}} works ("In Portuguese an 'r' at the start of a word sounds like an 'h'; for 'rent', curl the tongue back without touching the roof of your mouth", for a Brazilian reader, written in Portuguese). Only state what you are sure is true about both languages, including where each word is stressed. `null` when the word has no real trap for these speakers or you aren't sure. Never invent a problem.
 - `note`: one short sentence in {{LEARNER_LANGUAGE}} for a false friend or a usage trap ("In Portuguese 'renda' means income; 'rent' is 'aluguel'", for a Brazilian reader, written in Portuguese). `null` when there is none.
@@ -64,17 +62,15 @@ Choose them at `LEVEL`. From B1 up, the learner already says the basics of any s
 - `explanation`: 1 or 2 sentences in {{LEARNER_LANGUAGE}} on why the sentence is built this way, compared with how the learner would say it in {{LEARNER_LANGUAGE}} (word order, a word choice, a structure their language doesn't have). Be accurate about what each part does in this sentence.
 {{/bilingual}}
 {{#sameLanguage}}
-- `translation`: the sentence itself, exactly.
 - `explanation`: 1 or 2 sentences on why the sentence is built this way (word order, a word choice, a structure), without comparing it with another language. Be accurate about what each part does in this sentence.
 {{/sameLanguage}}
+{{#romanize}}
 - `romanization`: as for words, for the whole sentence, or `null`.
+{{/romanize}}
 - `distractors`: 2 or 3 single {{TARGET_LANGUAGE}} words that don't belong in the sentence but tempt a learner (a wrong verb form, a wrong preposition, a false friend). None of them may appear in the sentence, and none may form another correct sentence with the other words. In a lesson about telling sounds apart, each sentence uses one word of a pair and its distractors include the other ("bat" and "pat"), so hearing the sentence tests the sound.
 {{#bilingual}}
 - `translationDistractors`: 2 or 3 {{LEARNER_LANGUAGE}} words that don't belong in the translation but tempt a learner. None of them may appear in the translation.
 {{/bilingual}}
-{{#sameLanguage}}
-- `translationDistractors`: the same words as `distractors`.
-{{/sameLanguage}}
 - `speakingPrompt`: for the one or two sentences at the heart of `LESSON_CAN_DO`, the ones the learner will actually need to say, a short instruction in {{LEARNER_LANGUAGE}} that sets up the moment ("Ask if the apartment is still available", written in {{LEARNER_LANGUAGE}}). `null` for the others.
 
 # Tip
@@ -88,7 +84,7 @@ One pattern the sentences use and the learner needs for this situation: a struct
 {{/bilingual}}
 {{#sameLanguage}}
 - `text`: 2 to 4 short sentences: what the pattern does, how to build it, and the mistake learners commonly make with it. Put the words it talks about in backticks. No grammar jargon unless you explain it.
-- `examples`: 2 or 3 short sentences that show it, each with the sentence itself as its `translation`.
+- `examples`: 2 or 3 short sentences that show it.
 {{/sameLanguage}}
 
 # Practice
@@ -103,6 +99,8 @@ When the lesson is about hearing or saying sounds, a question never asks about a
 - `distractors`: 2 or 3 real forms a learner would wrongly pick (wrong agreement, wrong tense, wrong preposition). Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.
 - `feedback`: one sentence in {{LEARNER_LANGUAGE}} on why the answer fits.
 
+{{/wholeLesson}}
+{{#patternTable}}
 # Pattern table
 
 When the tip is about a set of forms that differ by their endings (a verb's endings for each person, a noun's or adjective's endings for number, gender or case), the learner sees the whole set on one word, then completes it for another word that follows it (in Spanish, `hablar` to `trabajar`). Otherwise `patternTable` is `null`: for word order, a fixed phrase, politeness, or forms that change inside the word or irregularly ("sing", "sang"), choosing an ending practices nothing.
@@ -113,19 +111,14 @@ When the tip is about a set of forms that differ by their endings (a verb's endi
 {{#bilingual}}
 - `modelMeaning` and `newMeaning`: each word's meaning in {{LEARNER_LANGUAGE}} ("to speak", written in {{LEARNER_LANGUAGE}}).
 {{/bilingual}}
-{{#sameLanguage}}
-- `modelMeaning` and `newMeaning`: `null`.
-{{/sameLanguage}}
 - `rows`: 4 to 8 rows, one per form: the forms the tip teaches, and when it teaches fewer than 4, the nearest forms of the same set to make 4. `label` names the form in {{TARGET_LANGUAGE}} (in Spanish, "yo", "tú"), `model` is `modelWord`'s form and `answer` is `newWord`'s. `blank` is `true` on the 2 or 3 rows the learner completes, each a form the tip teaches, and `false` on the rows shown filled in. A filled-in row never ends with the same ending as a blank, which would show its answer.
 {{#bilingual}}
 - `labelMeaning`: the label in {{LEARNER_LANGUAGE}} ("I", "you", written in {{LEARNER_LANGUAGE}}), or `null` when the label is the same in both.
 {{/bilingual}}
-{{#sameLanguage}}
-- `labelMeaning`: `null`.
-{{/sameLanguage}}
 - `choices`: 4 to 6 endings, written without a hyphen ("éis"). Each blank's answer ends with one of them, never the whole answer. The app takes the longest choice an answer ends with as its ending, so that one must be right. The others are endings of the same set or a close one that a learner would wrongly pick.
 - `explanation`: one sentence in {{LEARNER_LANGUAGE}} on how `newWord` follows `modelWord`.
 
+{{/patternTable}}
 # Dialogue
 
 When the lesson's situation is a conversation the learner takes part in (asking, ordering, greeting, explaining), the learner reads its start and picks what to say next. Otherwise `dialogue` is `null` (reading a sign, filling in a form), and so is a lesson about hearing or saying sounds, whose written lines would show the word they test.
@@ -147,6 +140,7 @@ When the lesson's situation is a conversation the learner takes part in (asking,
 
 Every learner of this language at this level reads the lesson, whatever their job or life. The learner's own lines, what they say, write or translate as themselves, never give them a job, field, employer or other personal fact ("my experience in sales", "I work in customer service"): keep them general ("my most recent role", "my last project", "the job I'm applying for"). Other people in the situation, such as a recruiter or a colleague, may have one.
 
+{{#wholeLesson}}
 # Writing
 
 One sentence the learner writes in {{TARGET_LANGUAGE}}, something they'd really write in this situation (a message, a form, a note).
@@ -170,6 +164,7 @@ How to write each word's `pronunciation`.
 
 {{RESPELLING_RULES}}
 
+{{/wholeLesson}}
 # Language rules
 
 {{#bilingual}}
@@ -185,6 +180,7 @@ How to write each word's `pronunciation`.
 - Definitions are exact for the word's meaning in this situation.
 {{/sameLanguage}}
 
+{{#wholeLesson}}
 # Quality check before you answer
 
 1. Every word is inside the lesson's situation and is not in `KNOWN_WORDS`.
@@ -205,3 +201,4 @@ How to write each word's `pronunciation`.
 11. The dialogue has exactly one best reply. Every other reply is well-formed, on the last line's subject and wrong there whatever the facts are (at most one makes the tip's mistake), and its translation keeps its mistake. Every wrong reply repeats the words the best one takes from the last line, so no reply is picked or ruled out without understanding it.
 12. In the pattern table, `newWord` follows `modelWord` in every row, every blank is a form the tip teaches, no filled-in row shows a blank's ending, and each blank's answer ends with the right choice, the longest one it ends with.
 13. No sentence or its translation writes a number in digits.
+{{/wholeLesson}}

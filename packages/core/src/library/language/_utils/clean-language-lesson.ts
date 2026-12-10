@@ -116,33 +116,19 @@ function cleanWords({
   }));
 }
 
-function readAsItIs(
-  sentence: LanguageLessonContent["sentences"][number],
-): LanguageLessonContent["sentences"][number] {
-  return {
-    ...sentence,
-    translation: sentence.sentence,
-    translationDistractors: sentence.distractors,
-  };
-}
-
 function cleanSentences({
   content,
-  sameLanguage,
   targetLanguage,
 }: {
   content: LanguageLessonContent;
-  sameLanguage: boolean;
   targetLanguage: string;
 }): LanguageLessonContent["sentences"] {
-  const sentences = content.sentences
-    .map((sentence) => (sameLanguage ? readAsItIs(sentence) : sentence))
-    .map((sentence) => ({
-      ...sentence,
-      explanation: cleanText(sentence.explanation),
-      sentence: cleanText(sentence.sentence),
-      translation: cleanText(sentence.translation),
-    }));
+  const sentences = content.sentences.map((sentence) => ({
+    ...sentence,
+    explanation: cleanText(sentence.explanation),
+    sentence: cleanText(sentence.sentence),
+    translation: cleanText(sentence.translation),
+  }));
 
   return uniqueBy(sentences, (sentence) => normalizeDistractorKey(sentence.sentence))
     .filter((sentence) => sentence.translation && sentence.explanation)
@@ -266,12 +252,12 @@ export function cleanLanguageLesson({
   return {
     ...cleanLanguageActivities(content),
     practice: cleanPractice(content),
-    sentences: cleanSentences({ content, sameLanguage, targetLanguage }),
+    sentences: cleanSentences({ content, targetLanguage }),
     summary: content.summary.map(cleanText).filter(Boolean),
     tip: {
       examples: content.tip.examples.map((example) => ({
         sentence: cleanText(example.sentence),
-        translation: cleanText(sameLanguage ? example.sentence : example.translation),
+        translation: cleanText(example.translation),
       })),
       text: cleanText(content.tip.text),
       title: cleanText(content.tip.title),
