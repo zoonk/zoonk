@@ -21,8 +21,13 @@ const WHITE = 255;
 
 type Box = { height: number; left: number; top: number; width: number };
 
-/** A line of the screen's text, from the content's top. */
+/** A line of the screen's text, or a small piece drawn as a box (a key, a button, a chip), from the content's top. */
 type Line = { bottom: number; top: number };
+
+/** Pieces up to this tall count as a line; a taller picture may be cut, or an edge would skip most of a screen. */
+const LINE_MAX_HEIGHT = 48;
+
+const BOXED = "kbd, button, input, textarea, svg, img, [role=button], [data-slot=badge]";
 
 function cutBy({ edge, lines }: { edge: number; lines: readonly Line[] }) {
   return lines.filter((line) => line.top < edge && line.bottom > edge);
@@ -46,26 +51,37 @@ function clearAbove({ edge, lines }: { edge: number; lines: readonly Line[] }): 
     : edge;
 }
 
-/** Every line of the demo content's text, in CSS pixels from the content's top. */
+/** Every line of the demo content's text and its small boxed pieces, in CSS pixels from the content's top. */
 export function measureLines(page: Page): Promise<Line[]> {
-  return page.evaluate(() => {
-    const content = document.querySelector("[data-slot=demo-content]");
-    const top = content?.getBoundingClientRect().top ?? 0;
-    const walker = content ? document.createTreeWalker(content, NodeFilter.SHOW_TEXT) : null;
-    const range = document.createRange();
-    const lines: { bottom: number; top: number }[] = [];
+  return page.evaluate(
+    ({ boxed, maxHeight }) => {
+      const content = document.querySelector("[data-slot=demo-content]");
+      const top = content?.getBoundingClientRect().top ?? 0;
+      const walker = content ? document.createTreeWalker(content, NodeFilter.SHOW_TEXT) : null;
+      const range = document.createRange();
+      const lines: { bottom: number; top: number }[] = [];
 
-    for (let text = walker?.nextNode(); text; text = walker?.nextNode()) {
-      if (text.textContent?.trim()) {
-        range.selectNodeContents(text);
+      for (let text = walker?.nextNode(); text; text = walker?.nextNode()) {
+        if (text.textContent?.trim()) {
+          range.selectNodeContents(text);
 
-        const rects = [...range.getClientRects()].filter((rect) => rect.height > 0);
-        lines.push(...rects.map((rect) => ({ bottom: rect.bottom - top, top: rect.top - top })));
+          const rects = [...range.getClientRects()].filter((rect) => rect.height > 0);
+          lines.push(...rects.map((rect) => ({ bottom: rect.bottom - top, top: rect.top - top })));
+        }
       }
-    }
 
-    return lines;
-  });
+      for (const piece of content?.querySelectorAll(boxed) ?? []) {
+        const rect = piece.getBoundingClientRect();
+
+        if (rect.height > 0 && rect.height <= maxHeight) {
+          lines.push({ bottom: rect.bottom - top, top: rect.top - top });
+        }
+      }
+
+      return lines;
+    },
+    { boxed: BOXED, maxHeight: LINE_MAX_HEIGHT },
+  );
 }
 
 /** Where `size` starts so it covers `start` to `start + length` centered, inside `0` to `limit`. */
