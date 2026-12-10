@@ -56,6 +56,7 @@ describe("lesson grammar tip", () => {
     await expect.element(page.getByText(STEP_LINE)).toBeVisible();
 
     const sentence = document.querySelector('[data-slot="underline"]');
+
     expect(sentence?.textContent).toBe("Could you");
     expect(sentence?.closest("[lang]")?.getAttribute("lang")).toBe("en");
     expect(shownText()).toContain("WrongCould you to help me?");
