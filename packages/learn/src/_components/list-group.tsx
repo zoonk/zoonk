@@ -146,7 +146,8 @@ export function ListRowButton({
       aria-disabled={disabled || undefined}
       className={cn(
         LIST_ROW_INTERACTIVE_CLASS,
-        "group/busy aria-disabled:not-aria-busy:pointer-events-none",
+        // Held, not busy, a row dims as a button does, on every platform.
+        "group/busy aria-disabled:not-aria-busy:pointer-events-none aria-disabled:not-aria-busy:opacity-50",
         className,
       )}
       data-slot="list-row"
