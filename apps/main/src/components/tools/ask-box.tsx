@@ -6,14 +6,13 @@ import { useRouter } from "@/i18n/navigation";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
-import { MAX_GOAL_PROMPT_LENGTH, MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
-import { ToolBox, useToolBoxField } from "@zoonk/learn/tools/tool-box";
-import { useToolMaterial } from "@zoonk/learn/tools/use-tool-material";
+import { ToolBox } from "@zoonk/learn/tools/tool-box";
+import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
 
 type Refusal = "account" | "failed";
@@ -29,11 +28,7 @@ export function AskBox({ id }: { id?: string }) {
   const router = useRouter();
   const signUp = useSignUpHref();
   const sendGoal = useSendGoal();
-  const material = useToolMaterial(TOOL_ATTACH_ACTIONS.readStatus);
-  const [sending, startSending] = useTransition();
-  const [hasWords, setHasWords] = useState(false);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
-  const hasMaterial = material.sourceIds.length > 0;
 
   const thisPage = t({
     description:
@@ -41,87 +36,76 @@ export function AskBox({ id }: { id?: string }) {
     message: "Explain this page",
   });
 
-  const explainPage = (words: string) =>
-    startSending(async () => {
+  const explainPage = async ({ sourceIds, words }: { sourceIds: string[]; words: string }) => {
+    const question = words || thisPage;
+    const guest = await ensureGuestSession().catch(() => null);
+
+    const outcome: CreateGoalsOutcome =
+      guest?.status === "ready"
+        ? await createOnboardingGoalsAction({
+            goals: [
+              {
+                details: { question },
+                kind: "explain",
+                language: locale,
+                prompt: question,
+                title: question,
+              },
+            ],
+            sourceIds,
+            timeZone: getLocalTimeZone(),
+          }).catch((): CreateGoalsOutcome => ({ status: "failed" }))
+        : { status: "failed" };
+
+    if (outcome.status === "created") {
+      router.push(`/explain/${outcome.goalId}`);
+      return;
+    }
+
+    setRefusal(outcome.status === "limitReached" ? "account" : "failed");
+  };
+
+  const box = useToolBox({
+    attach: TOOL_ATTACH_ACTIONS,
+    language: locale,
+    onFailed: () => setRefusal("failed"),
+    onSend: async (sent) => {
       setRefusal(null);
-      const question = words || thisPage;
-      const guest = await ensureGuestSession().catch(() => null);
 
-      const outcome: CreateGoalsOutcome =
-        guest?.status === "ready"
-          ? await createOnboardingGoalsAction({
-              goals: [
-                {
-                  details: { question },
-                  kind: "explain",
-                  language: locale,
-                  prompt: question,
-                  title: question,
-                },
-              ],
-              sourceIds: material.sourceIds,
-              timeZone: getLocalTimeZone(),
-            }).catch((): CreateGoalsOutcome => ({ status: "failed" }))
-          : { status: "failed" };
-
-      if (outcome.status === "created") {
-        router.push(`/explain/${outcome.goalId}`);
+      if (sent.sourceIds.length > 0) {
+        await explainPage(sent);
         return;
       }
 
-      setRefusal(outcome.status === "limitReached" ? "account" : "failed");
-    });
-
-  const field = useToolBoxField({
-    canSendEmpty: hasMaterial,
-    onSend: (words) => (hasMaterial ? explainPage(words) : startSending(() => sendGoal(words))),
-  });
-
-  const box = {
-    ...field,
-    field: {
-      ...field.field,
-      onInput: (event: React.InputEvent<HTMLTextAreaElement>) => {
-        field.field.onInput(event);
-        setHasWords(Boolean(event.currentTarget.value.trim()));
-      },
+      sendGoal(sent.words);
     },
-  };
+  });
 
   return (
     <div className="flex w-full flex-col gap-3" data-slot="ask-box">
       <ToolBox
-        attach={
-          material.attached.length >= MAX_GOAL_SOURCES
-            ? undefined
-            : {
-                expanded: material.open,
-                label: t("Add a photo or a file"),
-                onPress: () => material.setOpen((open) => !open),
-              }
-        }
-        busy={sending}
+        attachLabel={t("Add a photo or a file")}
+        box={box}
+        chips={<ToolAttachmentsSlot box={box} part="chips" standalone />}
         example={t({
           description:
             "The example in the Ask a question box, after “Explain”: something a student asks.",
           message: "how inflation works",
         })}
-        field={box}
         id={id}
         label={t({
           description:
             "The Ask a question box starts with this word; the visitor types what to explain after it, as in “Explain how inflation works”.",
           message: "Explain",
         })}
-        maxLength={MAX_GOAL_PROMPT_LENGTH}
         submit={
-          hasMaterial && !hasWords
+          box.hasMaterial && !box.hasWords
             ? thisPage
             : t({ description: "The Ask a question box's button.", message: "Explain it" })
         }
       />
 
-      <ToolAttachmentsSlot language={locale} material={material} standalone />
+      <ToolAttachmentsSlot box={box} part="notices" standalone />
 
       {refusal === "account" && (
         <p className="text-muted-foreground text-sm" role="alert">

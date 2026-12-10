@@ -1,6 +1,7 @@
 // The exam goal's Plan tab, built from story.exam.
 import { JourneyScreen } from "@repo/packages/learn/src/journey/journey-screen.tsx";
 import { getPlanTopics } from "@repo/packages/learn/src/journey/preparation/study-counts.ts";
+import { toSyllabusSection } from "@repo/packages/learn/src/syllabus/syllabus-section-view.ts";
 import { type SyllabusView } from "@repo/packages/learn/src/syllabus/syllabus-types.ts";
 import { type ComponentProps, useEffect } from "react";
 import { actions } from "../learn/common";
@@ -146,6 +147,7 @@ export function ExamPlan({ lang }: { lang: Lang }) {
         end={{ certificates: null, startNextLevel: async () => true }}
         goal={{ displayName: exam.title, kind: "exam", timeZone: "America/Sao_Paulo" }}
         goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
+        outliningNext={false}
         links={{
           call: ({ blockId }) => `/call/${blockId}`,
           challenge: (id: string) => `/challenge/${id}`,
@@ -172,7 +174,7 @@ export function ExamPlan({ lang }: { lang: Lang }) {
           stillNeeded: { areas: [], left: 0, rule: "examWeighted" },
           topics: getPlanTopics(syllabus),
         }}
-        syllabus={syllabus}
+        syllabus={toSyllabusSection(syllabus)}
         tutor={{ buddy: { kind: "zu", name: null }, href: "/buddy" }}
       />
     </AppFrame>

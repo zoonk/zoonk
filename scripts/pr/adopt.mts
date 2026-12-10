@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { type Capture, UNDECLARED_SCENARIO } from "../verify/alignment-capture.mts";
 import { readCaptures } from "../verify/alignment-validate.mts";
+import { withVerdict } from "./alignment-report.mts";
 import { carryReads } from "./carry.mts";
 import {
   type CaptureItem,
@@ -168,7 +169,7 @@ export async function adoptRenders({
 
   await writeFile(
     join(to, "alignment.json"),
-    `${JSON.stringify({ captures: [...kept, ...added] }, null, 2)}\n`,
+    `${JSON.stringify(withVerdict({ captures: [...kept, ...added] }), null, 2)}\n`,
   );
 
   return { items, platform, to };

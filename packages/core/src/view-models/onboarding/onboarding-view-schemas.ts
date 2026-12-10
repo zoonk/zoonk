@@ -162,7 +162,7 @@ export const onboardingDraftViewSchema = z
       .nullable()
       .meta({
         description:
-          "What the learner wants from `sources`: `exam` to prepare for a test on it, `understand` to learn what it covers; null when they didn't choose or sent no material. The main goal created from the draft carries it in `details.materialIntent`",
+          "What the learner wants from `sources`: `exam` to prepare for a test on it, `understand` to learn what it covers. The learner's choice when they sent one; otherwise read from their words once the draft is understood (null while it's read, for a public exam the material only helps with, and without material). The main goal created from the draft carries it in `details.materialIntent`. Clients send it back only when the learner chooses again",
       }),
     materialMissing: z
       .boolean()

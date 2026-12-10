@@ -10,6 +10,13 @@ const HEADING = '[data-slot="onboarding-heading"]';
 const PHONE = 430;
 /** Room under a piece whose rows arrive with a short rise, so its crop never cuts the last one on the way. */
 const RISE: [number, number, number, number] = [0, 0, 18, 0];
+// ListGroup replaces the slot its callers give it (`today-status`, `reveal-path`) with its own, so
+// these lists are found by what they hold.
+/** Today's missions and week rows. */
+export const STATUS_ROWS = '[data-slot="list-group"]:has([data-slot="week-rings"])';
+/** The reveal's path beside the first set: a phase or subject per row. */
+const REVEAL_PATH =
+  '[data-slot="page-aside"] [data-slot="list-group"]:has([data-slot="collapsible"])';
 
 type Screen = "goal" | "reveal" | "today";
 
@@ -69,7 +76,7 @@ export const pieces = {
       hide: CHROME,
       radius: 0,
     }),
-    /** The first set: its line of stops and its lessons, the first one large. */
+    /** The plan's first screen: its line of stops, "Your plan is ready" and the set's lessons, the first one large. */
     set: (who, o) => ({
       ...base("reveal", who, o, 660),
       crop: ['[data-slot="stops-line"]', '[data-slot="first-set"]'],
@@ -77,10 +84,13 @@ export const pieces = {
       hide: CHROME,
       radius: 0,
     }),
-    /** The row to the rest of the plan: a language goal's phases, or an exam's subjects. */
+    /**
+     * The rest of the plan: a language goal's phases with their chapters, or an exam's subjects with
+     * their topics, as the wide layout lists them beside the first set (from 72rem, 1152 px).
+     */
     structure: (who, o) => ({
-      ...base("reveal", who, o, 700),
-      crop: ['[data-slot="reveal-path"]'],
+      ...base("reveal", who, { ...o, w: undefined, wide: true }, 1240),
+      crop: [REVEAL_PATH],
       pad: RISE,
       hide: CHROME,
       radius: 0,
@@ -98,7 +108,7 @@ export const pieces = {
     /** The missions and the week's rings. */
     week: (who, o) => ({
       ...base("today", who, o, PHONE),
-      crop: ['[data-slot="today-status"]'],
+      crop: [STATUS_ROWS],
       pad: RISE,
       hide: TAB_CHROME,
       radius: 0,

@@ -13,7 +13,7 @@ function params(view, lang) {
     lang,
     view,
     ...(view.startsWith("learner-")
-      ? { learner: lang === "pt" ? "ana" : "sat" }
+      ? { learner: lang === "pt" ? "ana" : "madrid" }
       : viewParams[view]),
   });
 }

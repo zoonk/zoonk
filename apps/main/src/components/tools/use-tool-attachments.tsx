@@ -1,23 +1,23 @@
 "use client";
 
-import { type ToolMaterial } from "@zoonk/learn/tools/use-tool-material";
+import { type ToolBoxState } from "@zoonk/learn/tools/use-tool-box";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 
 const attachments = createOnDemand(() => import("./tool-attachments-host"));
 
-/** The chips and the ways to add material, which a visitor who only types never loads. */
+/** The chips and what's said about them, which a visitor who only types never loads. */
 export function ToolAttachmentsSlot({
-  language,
-  material,
+  box,
+  part,
   standalone,
 }: {
-  language: string;
-  material: ToolMaterial;
+  box: ToolBoxState;
+  part: "chips" | "notices";
   standalone: boolean;
 }) {
   const Host = attachments.useModule({
-    enabled: material.open || material.attached.length > 0,
+    enabled: box.attached.length > 0 || box.material.failure !== null || box.capped,
   })?.ToolAttachmentsHost;
 
-  return Host ? <Host language={language} material={material} standalone={standalone} /> : null;
+  return Host ? <Host box={box} part={part} standalone={standalone} /> : null;
 }

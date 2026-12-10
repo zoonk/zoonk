@@ -1,0 +1,33 @@
+# Architecture map
+
+Where each part of Zoonk lives and which way imports flow. A workspace's own `AGENTS.md` or `README.md` holds its rules; this page only tells you where to start.
+
+## Packages
+
+Each package's code imports only the ones listed before it; the one exception is `db`'s seed, which builds warm-up cards with `ai`. So a package's callers sit after it: changing its contract reaches the packages below it and the apps. `import/no-cycle` fails a loop, and a package can import only what its `package.json` lists.
+
+- `utils`: small pure helpers shared by everything (locales, dates, JSON, logging). Imports no other workspace.
+- `db`: the Prisma schema, migrations, generated client and seed ([db](../../packages/db/AGENTS.md)). Its client belongs to `core`, `auth`, `admin`, `evals` and tests; other apps import only its types and enums.
+- `ai`: every model call: tasks, prompts, model choice, gateway and pricing ([ai](../../packages/ai/AGENTS.md)). It knows nothing about learners or the database.
+- `mailer`: sends email, and catches it in a local inbox in development.
+- `i18n`: the translation catalogs and the scripts that build them.
+- `testing` and `e2e`: test helpers (database fixtures, the test clock, statement counting) and Playwright's shared setup. Tests import them, and so do the player's previews, which reuse the fixtures.
+- `ui`: the design system's components, patterns, hooks and styles ([README](../../packages/ui/README.md)). Knows nothing about learning.
+- `auth`: Better Auth's setup, sessions, accounts and subscriptions.
+- `core`: every business rule, permission check, read, write, admission and follow-up ([core](../../packages/core/AGENTS.md)). Apps call it; it never imports an app.
+- `learn`: the learner's screens (Today, Plan, Progress, exams, onboarding and the rest) as components that render core's view models; an app injects routes, auth and data ([README](../../packages/learn/README.md)).
+- `player`: the lesson player that runs a lesson's screens ([README](../../packages/player/README.md)).
+- `oxlint-plugin` and `tsconfig`: our lint rules and shared TypeScript settings ([plugin](../../packages/oxlint-plugin/AGENTS.md)).
+
+## Apps
+
+Apps deliver: routes, HTTP, pages, translations and metadata. They never import each other. `main`, `api` and `playground` reach the database only through `core`, apart from Main's sitemaps (`zoonk/no-app-database`); `admin` and `evals` are internal tools that also query it directly.
+
+- `main`: the web app learners use ([main](../../apps/main/AGENTS.md)).
+- `api`: the public API the native apps call, plus every workflow that generates content ([api](../../apps/api/AGENTS.md)).
+- `apple` and `android`: the native apps, built on the API's contract ([Apple](../../apps/apple/AGENTS.md), [Android](../../apps/android/AGENTS.md)).
+- `admin`: the staff web app for production data ([admin](../../apps/admin/AGENTS.md)).
+- `cli`: `pnpm zoonk`, a client of the API with no dependencies, for staff and later for learners ([CLI](../../apps/cli/AGENTS.md)).
+- `evals`: command-line comparisons that pick each AI task's model and prompt ([evals](../../apps/evals/AGENTS.md)).
+- `playground`: the design system's gallery and screen previews ([playground](../../apps/playground/AGENTS.md)).
+- `blog` and `mailbox`: the public blog, and the local inbox that shows development email.

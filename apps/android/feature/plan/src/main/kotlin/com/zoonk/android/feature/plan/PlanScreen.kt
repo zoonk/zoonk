@@ -429,7 +429,13 @@ private fun PlanNoGoal(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            GoalBox(state = words, onSubmit = send, isSubmitting = sender.isSending, modifier = Modifier.padding(top = 16.dp))
+            GoalBox(
+                state = words,
+                onSubmit = send,
+                isSubmitting = sender.isSending,
+                modifier = Modifier.padding(top = 16.dp),
+                onPasteMaterial = { sender.pasteToStart(it, words.text.toString()) },
+            )
             GoalErrorAlert(
                 sender.error,
                 onCreateAccount = { navigator.open(AppRoute.Login) },

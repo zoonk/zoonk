@@ -1,15 +1,13 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { SURFACE_CLASS } from "../_components/surface";
 import { useLearnRoutes } from "../learn-context";
-import { AttachControls } from "../onboarding/entry/attach-panel";
-import { AttachedChips, UnreadableNote } from "../onboarding/entry/attached-chips";
-import { type GoalAttachActions } from "../onboarding/onboarding-actions";
-import { type ToolMaterial } from "./use-tool-material";
+import { MaterialNotices } from "../onboarding/entry/attach-notices";
+import { AttachedChips } from "../onboarding/entry/attached-chips";
+import { PastedTextSheet } from "../onboarding/entry/pasted-text-sheet";
+import { type ToolBoxState } from "./use-tool-box";
 
-/** Under a guest's file refused for its size: an account takes it, and the words they typed stay. */
+/** Under a guest's material refused whole: an account takes it, and the words they typed stay. */
 function OverBoundNote({ count }: { count: number }) {
   const t = useExtracted();
   const { signUp } = useLearnRoutes();
@@ -29,39 +27,35 @@ function OverBoundNote({ count }: { count: number }) {
   );
 }
 
-/** The attached material's chips under the box, and the ways to add more while the paperclip is open. */
-export function ToolAttachments({
-  attach,
-  language,
-  material,
-}: {
-  attach: GoalAttachActions;
-  language: string;
-  material: ToolMaterial;
-}) {
-  const overBound = material.attached.filter((item) => item.overBound).length;
+/** The material's chips in a tool's box. */
+export function ToolChips({ box }: { box: ToolBoxState }) {
+  return box.attached.length > 0 ? (
+    <AttachedChips items={box.attached} onOpen={box.pasted.open} onRemove={box.material.remove} />
+  ) : null;
+}
+
+/** What's said under a tool's box about its material, and a pasted text opened to be read. */
+export function ToolNotices({ box }: { box: ToolBoxState }) {
+  const overBound = box.attached.filter((item) => item.overBound).length;
 
   return (
-    <div className="flex flex-col gap-3 empty:hidden">
-      {material.attached.length > 0 && (
-        <AttachedChips items={material.attached} onRemove={material.remove} />
-      )}
+    <>
+      <MaterialNotices
+        added={box.added}
+        attached={box.attached}
+        capped={box.capped}
+        failure={box.material.failure}
+      >
+        {overBound > 0 && <OverBoundNote count={overBound} />}
+      </MaterialNotices>
 
-      <UnreadableNote items={material.attached} />
-
-      {overBound > 0 && <OverBoundNote count={overBound} />}
-
-      {material.open && (
-        <div className={cn(SURFACE_CLASS, "flex flex-col gap-3 p-4")} data-slot="tool-attach">
-          <AttachControls
-            attach={attach}
-            autoFocus
-            language={language}
-            onAttached={material.add}
-            onOverBound={material.refuse}
-          />
-        </div>
-      )}
-    </div>
+      <PastedTextSheet
+        fits={box.pasted.fits}
+        item={box.pasted.opened}
+        onClose={box.pasted.close}
+        onPutBack={box.pasted.putBack}
+        onRemove={box.pasted.remove}
+      />
+    </>
   );
 }

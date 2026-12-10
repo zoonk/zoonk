@@ -5,16 +5,12 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { type MakeMindMapOutcome, makeMindMapAction } from "@/lib/mind-maps/make-mind-map-action";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
-import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { ToolBox, useToolBoxField } from "@zoonk/learn/tools/tool-box";
-import { useToolMaterial } from "@zoonk/learn/tools/use-tool-material";
+import { ToolBox } from "@zoonk/learn/tools/tool-box";
+import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
-
-/** What the API takes in one request's words; longer notes go in as a file or pasted text. */
-const MAX_MAP_WORDS = 2000;
 
 type Refusal = Exclude<MakeMindMapOutcome, { status: "made" | "materialUnavailable" }>;
 
@@ -60,8 +56,8 @@ function RefusalLine({ refusal }: { refusal: Refusal }) {
 /**
  * The mind map maker: a topic, a question or notes typed after "A mind map of", or the learner's
  * own file or photo. Sending makes the visitor a guest, asks the API for the map and opens the
- * map's page, which shows the wait and then the map. `standalone` is a page outside the app, which
- * brings the attach panel's catalog with it.
+ * map's page, which shows the wait and then the map. `standalone` is a page outside the app, whose
+ * material brings the app's catalog with it.
  */
 export function MapMaker({
   defaultWords,
@@ -75,13 +71,14 @@ export function MapMaker({
   const t = useExtracted("mindMapMaker");
   const locale = useAppLocale();
   const router = useRouter();
-  const material = useToolMaterial(TOOL_ATTACH_ACTIONS.readStatus);
-  const [sending, startSending] = useTransition();
   const [refusal, setRefusal] = useState<Refusal | null>(null);
-  const hasMaterial = material.sourceIds.length > 0;
 
-  const make = (words: string) =>
-    startSending(async () => {
+  const box = useToolBox({
+    attach: TOOL_ATTACH_ACTIONS,
+    defaultValue: defaultWords ?? "",
+    language: locale,
+    onFailed: () => setRefusal({ status: "failed" }),
+    onSend: async ({ sourceIds, words }) => {
       setRefusal(null);
       const guest = await ensureGuestSession().catch(() => null);
 
@@ -90,7 +87,7 @@ export function MapMaker({
           ? await makeMindMapAction({
               clientKey: crypto.randomUUID(),
               language: locale,
-              sourceIds: hasMaterial ? material.sourceIds : undefined,
+              sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
               words: words || undefined,
             }).catch((): MakeMindMapOutcome => ({ status: "failed" }))
           : { status: "failed" };
@@ -101,53 +98,39 @@ export function MapMaker({
       }
 
       if (outcome.status === "materialUnavailable") {
-        material.markMissing(outcome.sourceIds);
+        box.markMissing(outcome.sourceIds);
         return;
       }
 
       setRefusal(outcome);
-    });
-
-  const field = useToolBoxField({
-    canSendEmpty: hasMaterial,
-    defaultValue: defaultWords ?? "",
-    onSend: make,
+    },
   });
 
   return (
     <div className="flex w-full flex-col gap-3" data-slot="map-maker">
       <ToolBox
-        attach={
-          material.attached.length >= MAX_GOAL_SOURCES
-            ? undefined
-            : {
-                expanded: material.open,
-                label: t("Add a file or a photo"),
-                onPress: () => material.setOpen((open) => !open),
-              }
-        }
-        busy={sending}
+        attachLabel={t("Add a file or a photo")}
+        box={box}
+        chips={<ToolAttachmentsSlot box={box} part="chips" standalone={standalone} />}
         defaultValue={defaultWords ?? undefined}
         example={t({
           description:
             "The example in the mind map maker's box, after “A mind map of”: a school topic.",
           message: "photosynthesis",
         })}
-        field={field}
         id={id}
         label={t({
           description:
             "The mind map maker's box starts with these words; the visitor types a topic after them, as in “A mind map of photosynthesis”.",
           message: "A mind map of",
         })}
-        maxLength={MAX_MAP_WORDS}
         submit={t({
           description: "The mind map maker's button, which makes the map from the box.",
           message: "Make my map",
         })}
       />
 
-      <ToolAttachmentsSlot language={locale} material={material} standalone={standalone} />
+      <ToolAttachmentsSlot box={box} part="notices" standalone={standalone} />
 
       {refusal && <RefusalLine refusal={refusal} />}
     </div>

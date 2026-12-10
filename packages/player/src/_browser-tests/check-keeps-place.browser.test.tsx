@@ -10,6 +10,15 @@ import { previewEntries, previewLesson } from "../preview/preview-catalog";
 import { type PreviewEntry } from "../preview/preview-entry";
 import { localAdapters } from "../preview/preview-lesson";
 
+/** A sound that can't load adds its note to the board whenever the load gives up, check or not. */
+const instrument = vi.hoisted(() => () => ({
+  ready: Promise.resolve(),
+  start: vi.fn(() => vi.fn()),
+  stop: vi.fn(),
+}));
+
+vi.mock("smplr", () => ({ Soundfont: instrument, SplendidGrandPiano: instrument }));
+
 const SIZES = [
   { fontSize: "100%", height: 844, name: "on a phone", width: 390 },
   { fontSize: "200%", height: 844, name: "on a phone at 200% text", width: 390 },

@@ -1,8 +1,7 @@
 "use client";
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
-import { useExtracted } from "next-intl";
-import { useRef, useState } from "react";
+import { startTransition, useEffect, useEffectEvent, useOptimistic, useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError, useGoalLimitWords } from "../goal-errors";
@@ -17,84 +16,83 @@ import {
   OnboardingHeading,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { AttachPanel, SignUpPrompt, useShownUploads } from "./attach-panel";
-import { AttachedChips, UnreadableNote } from "./attached-chips";
+import { MaterialNotices, SignUpPrompt, useShownUploads } from "./attach-notices";
+import { AttachedChips } from "./attached-chips";
+import { carryMaterial, takeCarriedMaterial } from "./carried-material";
 import { GoalEntry } from "./goal-entry";
+import { useGoalFieldAction } from "./goal-field";
 import { GoalLimitBar } from "./goal-limit-notice";
 import { type StartAttachment, type StartMaterial } from "./material-goal";
-import { type MaterialIntent, MaterialIntentChoice } from "./material-intent";
+import { Paperclip } from "./paperclip";
+import { PastedTextSheet } from "./pasted-text-sheet";
+import { useAttachMaterial } from "./use-attach-material";
 import { useFollowReading } from "./use-follow-reading";
-import { useSendAfterAdding } from "./use-send-after-adding";
+import { usePastedText } from "./use-pasted-text";
 
-function GoalAttachments({
-  attach,
-  canAttach,
-  intent,
-  items,
-  language,
-  onAdded,
-  onIntentChange,
-  onRemove,
-  open,
-  ref,
-  signUpHref,
+type HeldSend = { attached: StartAttachment[]; typed: string };
+
+/**
+ * A goal that waited for its material goes once React commits, never straight from the wait. Leaving
+ * Start waits for the material too, so both land in one commit: a hidden Start runs no effects, and
+ * Activity clears what it held as it hides, so a learner who left sends nothing, even once back.
+ */
+function useHeldSend(onSubmit: (sent: HeldSend) => void) {
+  const held = useRef<HeldSend | null>(null);
+  const shown = useRef(false);
+  const [ready, setReady] = useState(0);
+  const submit = useEffectEvent(onSubmit);
+
+  useEffect(() => {
+    shown.current = true;
+
+    return () => {
+      shown.current = false;
+      held.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const sent = held.current;
+    held.current = null;
+
+    if (sent && ready > 0) {
+      submit(sent);
+    }
+  }, [ready]);
+
+  return (sent: HeldSend) => {
+    if (shown.current) {
+      held.current = sent;
+      setReady((count) => count + 1);
+    }
+  };
+}
+
+/** Start opens with what a sign-up or another page's box carried here, once. */
+function useTakeCarried({
+  goal,
+  setItems,
 }: {
-  attach: GoalAttachActions;
-  canAttach: boolean;
-  intent: MaterialIntent | null;
-  items: StartAttachment[];
-  language: string;
-  onAdded: () => void;
-  onIntentChange: (intent: MaterialIntent) => void;
-  onRemove: (id: string) => void;
-  open: boolean;
-  ref: React.Ref<HTMLDivElement>;
-  signUpHref: string;
+  goal: Pick<ReturnType<typeof useGoalFieldAction>, "field" | "replace">;
+  setItems: React.Dispatch<React.SetStateAction<StartAttachment[]>>;
 }) {
-  const t = useExtracted();
-  const [added, setAdded] = useState<AttachedSource | null>(null);
-  const shownAdded = items.find((item) => item.id === added?.id);
-  const capped = Boolean(useShownUploads()?.limit) && canAttach;
+  const take = useEffectEvent(() => {
+    const carried = takeCarriedMaterial();
 
-  return (
-    <div className="flex flex-col gap-3" ref={ref}>
-      <p className="sr-only" role="status">
-        {/* Keyed, so a second "Your text" is announced too. */}
-        {shownAdded && (
-          <span key={shownAdded.id}>
-            {t({
-              description:
-                "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
-              message: "Added to your material: {title}",
-              values: { title: shownAdded.title || t("Your text") },
-            })}
-          </span>
-        )}
-      </p>
+    if (!carried) {
+      return;
+    }
 
-      {items.length > 0 && <AttachedChips items={items} onRemove={onRemove} />}
+    setItems((current) => [...current, ...carried.items].slice(0, MAX_GOAL_SOURCES));
 
-      {items.length > 0 && !open && (
-        <MaterialIntentChoice className="mt-3" onChange={onIntentChange} value={intent} />
-      )}
+    if (carried.words && !goal.field.ref.current?.value) {
+      goal.replace(carried.words);
+    }
+  });
 
-      {/* Under the choices: a read that settles while the learner picks one moves nothing above it. */}
-      <UnreadableNote items={items} />
-
-      {open && !canAttach && <SignUpPrompt signUpHref={signUpHref} />}
-
-      {(open || capped) && canAttach && (
-        <AttachPanel
-          attach={attach}
-          language={language}
-          onAttached={(source) => {
-            setAdded(source);
-            onAdded();
-          }}
-        />
-      )}
-    </div>
-  );
+  useEffect(() => {
+    take();
+  }, []);
 }
 
 function AttachableGoalEntry({
@@ -103,7 +101,8 @@ function AttachableGoalEntry({
   defaultGoal,
   error,
   fromSharedPlan,
-  material: { attached, intent, setAttached, setIntent, settle },
+  material: { attached, setAttached, settle },
+  onSendReady,
   onSubmit,
   routes,
 }: {
@@ -112,62 +111,132 @@ function AttachableGoalEntry({
   defaultGoal: string;
   error: GoalError | null;
   fromSharedPlan: boolean;
-  material: Pick<StartMaterial, "attached" | "intent" | "setAttached" | "setIntent" | "settle">;
-  onSubmit: (goal: string) => void;
+  material: Pick<StartMaterial, "attached" | "setAttached" | "settle">;
+  /** Hands its send to words picked outside the box, such as an example beside it. */
+  onSendReady?: (send: (words: string) => void) => void;
+  onSubmit: (sent: { attached: StartAttachment[]; typed: string }) => void;
   routes: OnboardingRoutes;
 }) {
   const locale = useAppLocale();
-  const [open, setOpen] = useState(false);
+  const uploads = useShownUploads();
   // At the upload limit the paperclip leaves the box: the limit shows under it untapped.
-  const capped = Boolean(useShownUploads()?.limit) && canAttach;
-  const material = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const capped = Boolean(uploads?.limit) && canAttach;
+  const [added, setAdded] = useState<AttachedSource | null>(null);
+  const [heldWords, setHeldWords] = useState<string | null>(null);
+  const [waiting, showWaiting] = useOptimistic(false);
+  // Always drawn, so it hears focus on the chips that come and go inside it.
+  const entry = useRef<HTMLDivElement>(null);
+  const paperclip = useRef<HTMLInputElement & HTMLButtonElement>(null);
+  const holdSend = useHeldSend(onSubmit);
 
   useFollowReading({ onSettled: settle, read: attach.readStatus, sources: attached });
 
-  const sending = useSendAfterAdding({
+  const material = useAttachMaterial({
     attach,
-    onAdded: (source) =>
-      setAttached((current) => [...current.filter((item) => item.id !== source.id), source]),
-    onSend: onSubmit,
+    canAttach,
+    items: attached,
+    language: locale,
+    linksCapped: capped,
+    maxSources: MAX_GOAL_SOURCES,
+    onAdded: setAdded,
+    setItems: setAttached,
   });
 
-  // Not the new material's Remove: a learner still pressing Enter would remove what they added.
-  useFocusOnRemovedControl(material, () => toggle.current);
+  /**
+   * Material still on its way, or held on this device, goes in first, so the goal goes with all of
+   * it; when any of it can't, nothing is sent. The form resets to `heldWords` as it sends, so words
+   * that don't go stay in the box. A guest's material needs an account, which keeps it for them.
+   */
+  const send = (words: string) => {
+    if (!canAttach && attached.length > 0) {
+      carryMaterial({ items: attached, words });
+      globalThis.location.assign(routes.signUp);
+      return;
+    }
 
-  return (
-    <GoalEntry
-      attachDisabled={attached.length >= MAX_GOAL_SOURCES}
-      attachOpen={open}
-      attachRef={toggle}
-      attachment={
-        <GoalAttachments
-          attach={sending.attach}
-          canAttach={canAttach}
-          intent={intent}
-          items={attached}
-          language={locale}
-          onAdded={() => setOpen(false)}
-          onIntentChange={setIntent}
-          onRemove={(id) => {
-            setAttached((current) => current.filter((item) => item.id !== id));
-            setOpen(false);
-          }}
-          open={open}
-          ref={material}
+    startTransition(() => setHeldWords(words));
+
+    startTransition(async () => {
+      showWaiting(true);
+      const ready = await material.prepare().catch(() => null);
+
+      // Everything sent was taken out while it waited, and no words went with it: nothing to send.
+      if (ready && (ready.length > 0 || words.trim())) {
+        startTransition(() => holdSend({ attached: ready, typed: words }));
+      }
+    });
+  };
+
+  const goal = useGoalFieldAction({
+    canSendEmpty: attached.length > 0,
+    defaultValue: heldWords ?? defaultGoal,
+    onSend: send,
+  });
+
+  useTakeCarried({ goal, setItems: setAttached });
+
+  useEffect(() => {
+    onSendReady?.(goal.send);
+  });
+
+  // Not the next chip's Remove: a learner still pressing Enter would remove what they added.
+  useFocusOnRemovedControl(entry, () =>
+    paperclip.current && !paperclip.current.disabled ? paperclip.current : goal.field.ref.current,
+  );
+
+  const pasted = usePastedText({ attached, goal, material });
+
+  const notices = (
+    <MaterialNotices added={added} attached={attached} capped={capped} failure={material.failure}>
+      {material.asksAccount && (
+        <SignUpPrompt
+          holding={attached.length > 0}
+          onLeave={() => carryMaterial({ items: attached, words: pasted.readWords() })}
           signUpHref={routes.signUp}
         />
-      }
-      canSubmitEmpty={attached.length > 0 && intent !== null}
-      defaultGoal={sending.heldWords ?? defaultGoal}
-      error={error}
-      fromSharedPlan={fromSharedPlan}
-      hasAccount={canAttach}
-      onAttach={capped ? undefined : () => setOpen((previous) => !previous)}
-      onSubmit={sending.send}
-      sending={sending.waiting}
-      signUpHref={routes.signUp}
-    />
+      )}
+    </MaterialNotices>
+  );
+
+  return (
+    <div className="contents" ref={entry}>
+      <GoalEntry
+        defaultGoal={heldWords ?? defaultGoal}
+        error={error}
+        fromSharedPlan={fromSharedPlan}
+        goal={goal}
+        hasAccount={canAttach}
+        material={{
+          asksAccount: material.asksAccount,
+          chips: attached.length > 0 && (
+            <AttachedChips items={attached} onOpen={pasted.open} onRemove={material.remove} />
+          ),
+          notices,
+          onDropFiles: material.addFiles,
+          onPaste: pasted.paste,
+          onUndo: pasted.undo,
+          paperclip: !capped && (
+            <Paperclip
+              canAttach={canAttach}
+              full={material.left <= 0}
+              onAsk={material.askAccount}
+              onFiles={material.addFiles}
+              ref={paperclip}
+            />
+          ),
+        }}
+        sending={waiting}
+        signUpHref={routes.signUp}
+      />
+
+      <PastedTextSheet
+        fits={pasted.fits}
+        item={pasted.opened}
+        onClose={pasted.close}
+        onPutBack={pasted.putBack}
+        onRemove={pasted.remove}
+      />
+    </div>
   );
 }
 

@@ -111,8 +111,12 @@ export function attachGoalText({
   goalId,
   language,
   text,
-}: AttachGoal & { language: string; text: string }): Promise<AttachOutcome> {
-  return registerUpload({ body: { goalId, kind: "text", language, text }, title: "" });
+  title,
+}: AttachGoal & { language: string; text: string; title?: string }): Promise<AttachOutcome> {
+  return registerUpload({
+    body: { goalId, kind: "text", language, text, title },
+    title: title ?? "",
+  });
 }
 
 export function attachGoalLink({

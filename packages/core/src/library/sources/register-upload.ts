@@ -142,17 +142,34 @@ async function createPrivateSource({
 
     await oweFollowUps({
       db: tx,
-      followUps: [
-        {
-          input: { sourceId: source.id },
-          kind: content.parsed.visualPages ? "readUpload" : "checkUploadVisibility",
-        },
-      ],
+      followUps: getUploadFollowUps({ content, input, source }),
       userId,
     });
 
     return { created: true, source };
   });
+}
+
+/**
+ * A scan is read; a file or a page is checked for a publisher's copy that reads the same. Pasted text
+ * almost never has one, so it stays private unchecked.
+ */
+function getUploadFollowUps({
+  content,
+  input,
+  source,
+}: {
+  content: UploadContent;
+  input: SourceUploadInput;
+  source: Pick<Source, "id">;
+}) {
+  if (content.parsed.visualPages) {
+    return [{ input: { sourceId: source.id }, kind: "readUpload" as const }];
+  }
+
+  return input.kind === "text"
+    ? []
+    : [{ input: { sourceId: source.id }, kind: "checkUploadVisibility" as const }];
 }
 
 type UsageRefusal = RefusedUsage | { status: "unauthorized" };
@@ -250,7 +267,7 @@ async function storeUpload({
     : removeUnusedBlob({ blobUrl: content.blobUrl, keptUrl: current.blobUrl }));
 
   return {
-    checkVisibility: created && source.readState === null,
+    checkVisibility: created && source.readState === null && input.kind !== "text",
     source: withSourceReadStatus(current),
     status: "ready",
   };
@@ -305,7 +322,7 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
   }
 
   // Each download of a link takes its own claim, so one claim never pays for two downloads. A file
-  // was claimed when its upload was signed, and pasted text costs nothing to read.
+  // was claimed when its upload was signed.
   const refusal = input.kind === "link" && sentId ? await claimUpload(randomUUID()) : null;
 
   if (refusal) {
@@ -328,7 +345,10 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
   const uploadId = sentId ?? getUploadClaimId(`${userId}:${read.content.hash}`);
   const sent = sentId ? null : await answerSentUpload({ input, uploadId, userId });
 
-  const claimId = input.kind === "link" ? null : uploadId;
+  // Pasted text costs nothing to read or keep, so only a guest's takes an upload: a guest has none,
+  // so it's refused as uploads are, asking for an account.
+  const claimsUpload = input.kind === "file" || (input.kind === "text" && session.user.isAnonymous);
+  const claimId = claimsUpload ? uploadId : null;
 
   return sent ?? storeUpload({ claimId, content: read.content, input, uploadId, userId });
 }

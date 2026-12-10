@@ -175,6 +175,7 @@
     "vitest/valid-title": "off",
 
     "zoonk/buddy-in-ask": "error",
+    "zoonk/disable-reason": "error",
     "zoonk/focus-visible-outline-style": "error",
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-get-extracted-in-promise": "error",
@@ -414,6 +415,14 @@
       "rules": { "zoonk/no-custom-retry": "error" }
     },
     { "files": ["apps/api/src/**"], "rules": { "zoonk/no-bare-hook-wait": "error" } },
+    {
+      "files": ["apps/api/src/**", "apps/main/src/**", "apps/playground/src/**"],
+      "rules": { "zoonk/no-app-database": "error" }
+    },
+    {
+      "files": ["*.test.ts", "*.test.tsx", "**/_test-utils/**", "apps/main/src/data/sitemaps/**"],
+      "rules": { "zoonk/no-app-database": "off" }
+    },
     { "files": ["packages/core/src/**"], "rules": { "zoonk/visible-mistakes": "error" } },
     {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],

@@ -59,9 +59,10 @@ export type ReadContent =
   | { status: "unsupported" };
 
 function readPastedText(text: string): ReadContent {
-  const trimmed = text.trim().slice(0, MAX_PASTED_TEXT_LENGTH);
+  const trimmed = text.trim();
 
-  if (!trimmed) {
+  // Refused whole: a cut text would read as the learner's whole material.
+  if (!trimmed || trimmed.length > MAX_PASTED_TEXT_LENGTH) {
     return { status: "unsupported" };
   }
 
