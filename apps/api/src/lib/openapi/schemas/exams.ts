@@ -146,15 +146,13 @@ export const examViewResponseSchema = z
         fullLength: z
           .boolean()
           .meta({ description: "The whole exam day; otherwise a short mock, half of it" }),
-        planItemId: uuidSchema().meta({
-          description: "Its plan item, whose challenge introduces it before its day",
-        }),
+        planItemId: uuidSchema().meta({ description: "Its plan item" }),
         questions: z.number().int().min(0),
       })
       .nullable()
       .meta({
         description:
-          "The plan's next mock exam, also when the learner's plan doesn't include mocks (`mocksRequirePlus`); null when the next checkpoint isn't one, or when it's a mock running (its `runningMocks` row stands for it)",
+          "Always null and kept for older clients: the plan's next mock is a stop of its set (`GET /goals/{goalId}/next`), and a running one is a `runningMocks` row",
       }),
     noSitting: noSittingSchema,
     noticeDay: noticeDaySchema,
@@ -188,7 +186,7 @@ export const examViewResponseSchema = z
             }),
           id: uuidSchema().meta({
             description:
-              "The id it opens by (GET /v1/mocks/{blockId}): its session block's for the plan's weekly mock, its own for one taken any time",
+              "The id it opens by (GET /v1/mocks/{blockId}): its study block's for the plan's mock, its own for one taken any time",
           }),
           number: z
             .number()
@@ -199,7 +197,7 @@ export const examViewResponseSchema = z
             }),
           purpose: z
             .enum(MOCK_PURPOSES)
-            .meta({ description: "The plan's weekly mock, one taken any time, or placement" }),
+            .meta({ description: "The plan's mock, one taken any time, or placement" }),
           questions: z
             .number()
             .int()
@@ -212,7 +210,7 @@ export const examViewResponseSchema = z
       )
       .meta({
         description:
-          "The mocks the learner started and hasn't finished: the one taken any time first (GET /v1/goals/{goalId}/mocks `running` continues it), then the plan's weekly one, which can run beside it, each with what's answered, the time left and its own sitting. Empty when none is running; one whose time ran out while the learner was away isn't",
+          "The mocks the learner started and hasn't finished: the one taken any time first (GET /v1/goals/{goalId}/mocks `running` continues it), then the plan's, which can run beside it, each with what's answered, the time left and its own sitting. Empty when none is running; one whose time ran out while the learner was away isn't",
       }),
     scoring: examScoringSchema,
     sessionsDone: z

@@ -215,8 +215,7 @@ const learnerSummarySchema = z
             displayName: z.string(),
             id: z.string(),
             input: goalCreateRequestSchema.meta({
-              description:
-                "POST /goals as it is to start it. It shares the day with the goals typed with it, and its setup asks the day's time again",
+              description: "POST /goals as it is to start it",
             }),
             languageFlag: z
               .string()

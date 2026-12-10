@@ -21,12 +21,13 @@ export const checkpointPhaseSchema = z
 export const checkpointKindSchema = z
   .enum(["boss", "finalBoss", "weekly"])
   .meta({
-    description: "The legacy checkpoint kind. See weeklyActivity for scheduled weekly activities.",
+    description:
+      "`boss`: a phase's challenge, the Trickster's big fight or a language goal's phase call. `finalBoss`: the last phase's. `weekly`: any other challenge (the Trickster's short fight, a mock or a language unit's call), with `weeklyActivity` saying which; the name is kept from an older plan",
   });
 
 export const weeklyActivitySchema = z
   .enum(WEEKLY_ACTIVITIES)
   .meta({
     description:
-      "The role of a weekly plan item or block. Absent on legacy blocks and phase challenges.",
+      "Which `weekly` challenge it is: `trickster` for the Trickster's short fight that ends every third set, `mockExam` for a mock, `conversation` for a language call an older plan scheduled. Absent on a phase's challenge, a language unit's call and older blocks",
   });

@@ -49,7 +49,7 @@ export const languageCheckpointCallSchema = z
       .object({
         challenge: checkpointChallengeSchema.meta({
           description:
-            "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or the week's (`weekly`)",
+            "The plan challenge the call is: a phase's (`boss`), the last phase's (`finalBoss`) or a language unit's call (`weekly`, a name kept from an older plan's weekly call)",
         }),
         status: z.literal("preparing"),
         unitTitle: z.string(),
@@ -78,7 +78,7 @@ export const languageCheckpointCallSchema = z
       .object({ status: z.literal("notLanguage") })
       .meta({
         description:
-          "Not a language goal's call (another goal's checkpoint, or a weekly challenge): the block plays as a checkpoint (`GET /v1/checkpoints/{blockId}`)",
+          "Not a language goal's call (another goal's checkpoint, or the Trickster's short fight): the block plays as a checkpoint (`GET /v1/checkpoints/{blockId}`)",
         id: "LanguageCheckpointCallNotLanguage",
       }),
   ])

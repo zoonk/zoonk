@@ -6,7 +6,7 @@ import { type CheckpointKind, type WeeklyActivity } from "../sessions/brain-powe
 import { type CheckpointPhase } from "./checkpoint-contract";
 import { type CheckpointReward } from "./checkpoint-reward";
 
-/** `tried` retries tomorrow; `queued` is retained for older clients and is never returned. `waiting` preserves its pending item and saved day. */
+/** `queued`, `tried` and `waiting` are kept for older clients and never returned. */
 export const CHALLENGE_STATUSES = [
   "done",
   "plusRequired",
@@ -58,7 +58,6 @@ export function getChallengeAccess({
 
 export type ChallengeView = {
   access: "open" | "preparing" | "plusRequired";
-  /** Today's block for it, or the last one it was played in; null before its day. */
   blockId: string | null;
   call: ChallengeCall | null;
   /** Real learner pace, capped at minutes; defaults to exam pace and is null when size is unknown. */

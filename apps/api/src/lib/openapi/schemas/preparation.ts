@@ -78,7 +78,7 @@ const componentsSchema = z
           .enum(["fullReviews", "mockExams", "weeklyChallenges"])
           .meta({
             description:
-              "fullReviews: an exam goal whose plan has no mock exams (free) counts its full reviews in the exam's format (study blocks with `fullReview`), which its plan gives it on the mock's day",
+              "fullReviews: an exam goal whose plan has no mock exams (free) counts its all-topic tests in the exam's format (study blocks with `fullReview`), which its plan gives it where a mock would come. weeklyChallenges: another goal counts the Trickster's fights (the name is kept from an older plan)",
           }),
         taken: z.number().int().min(0),
         value: shareSchema.nullable().meta({ description: "Recent results" }),
