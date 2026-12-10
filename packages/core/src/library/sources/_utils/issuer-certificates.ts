@@ -12,6 +12,8 @@ const HTTPS_PORT = 443;
 const WEB_URL_PATTERN = /^https?:/iu;
 const ISSUER_TIMEOUT_MS = 10_000;
 const MAX_ISSUER_BYTES = 32_768;
+/** Let's Encrypt's newer chains are missing two certificates when a server sends only its own. */
+const MAX_ISSUER_DOWNLOADS = 3;
 
 type ChainRequest = {
   headers: Record<string, string>;
@@ -107,26 +109,34 @@ async function downloadCertificate({
   return parseCertificate({ bytes, url });
 }
 
-function isIssuerOf({ issuer, leaf }: { issuer: X509Certificate; leaf: X509Certificate }): boolean {
-  return issuer.ca && leaf.checkIssued(issuer) && leaf.verify(issuer.publicKey);
+function isIssuerOf({
+  certificate,
+  issuer,
+}: {
+  certificate: X509Certificate;
+  issuer: X509Certificate;
+}): boolean {
+  return issuer.ca && certificate.checkIssued(issuer) && certificate.verify(issuer.publicKey);
 }
 
 /** The server controls the issuer URL, so downloads require public-address, redirect, size and time restrictions. */
-async function findIssuer({
+async function downloadIssuer({
+  certificate,
   headers,
   hostname,
-  leaf,
   lookup,
 }: {
+  certificate: X509Certificate;
   headers: Record<string, string>;
   hostname: string;
-  leaf: X509Certificate;
   lookup: LookupFunction;
 }): Promise<X509Certificate> {
-  const url = getIssuerUrl(leaf);
+  const url = getIssuerUrl(certificate);
 
   if (!url) {
-    throw new Error(`The certificate of ${hostname} doesn't say where its issuer is published.`);
+    throw new Error(
+      `A certificate in ${hostname}'s chain doesn't say where its issuer is published.`,
+    );
   }
 
   if (!URL.canParse(url) || !isPublicUrl(new URL(url))) {
@@ -135,14 +145,55 @@ async function findIssuer({
 
   const issuer = await downloadCertificate({ headers, lookup, url });
 
-  if (!isIssuerOf({ issuer, leaf })) {
-    throw new Error(`The certificate at ${url} isn't the authority that issued ${hostname}'s.`);
+  if (!isIssuerOf({ certificate, issuer })) {
+    throw new Error(`The certificate at ${url} isn't the authority that issued the one before it.`);
   }
 
   return issuer;
 }
 
-/** Adds only the missing intermediate; root trust and hostname verification remain required. */
+/**
+ * Anything in the `ca` option becomes a trust anchor, so the issuers a server names are used only once
+ * the last one is signed by a trusted root: then they add no trust that root doesn't already give.
+ */
+async function findIssuersUpToRoot({
+  certificate,
+  downloadsLeft = MAX_ISSUER_DOWNLOADS,
+  headers,
+  hostname,
+  lookup,
+  roots,
+}: {
+  certificate: X509Certificate;
+  downloadsLeft?: number;
+  headers: Record<string, string>;
+  hostname: string;
+  lookup: LookupFunction;
+  roots: X509Certificate[];
+}): Promise<X509Certificate[]> {
+  const issuer = await downloadIssuer({ certificate, headers, hostname, lookup });
+
+  if (roots.some((root) => isIssuerOf({ certificate: issuer, issuer: root }))) {
+    return [issuer];
+  }
+
+  if (downloadsLeft === 1 || issuer.checkIssued(issuer)) {
+    throw new Error(`The certificates ${hostname} names don't lead to a trusted root.`);
+  }
+
+  const above = await findIssuersUpToRoot({
+    certificate: issuer,
+    downloadsLeft: downloadsLeft - 1,
+    headers,
+    hostname,
+    lookup,
+    roots,
+  });
+
+  return [issuer, ...above];
+}
+
+/** Adds only missing intermediates that lead to a trusted root; hostname verification remains required. */
 export async function fetchCompletingChain({
   headers,
   lookup = publicLookup,
@@ -150,9 +201,18 @@ export async function fetchCompletingChain({
   url,
 }: ChainRequest): Promise<Response> {
   const target = new URL(url);
+  const trustedRoots = trustedRootsFor(target.hostname);
   const leaf = new X509Certificate(await readServerCertificate({ lookup, url: target }));
-  const issuer = await findIssuer({ headers, hostname: target.hostname, leaf, lookup });
-  const ca = [...trustedRootsFor(target.hostname), issuer.toString()];
+
+  const issuers = await findIssuersUpToRoot({
+    certificate: leaf,
+    headers,
+    hostname: target.hostname,
+    lookup,
+    roots: trustedRoots.map((pem) => new X509Certificate(pem)),
+  });
+
+  const ca = [...trustedRoots, ...issuers.map((issuer) => issuer.toString())];
 
   return fetch(url, {
     dispatcher: new Agent({ connect: { ca, lookup } }),
