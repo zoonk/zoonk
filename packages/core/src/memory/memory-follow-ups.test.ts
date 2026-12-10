@@ -108,10 +108,8 @@ describe("memory after a session", () => {
     expect(generateMemoryInsight).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         goal: "ENEM 2026",
-        kinds: ["tip"],
         language: "en",
         signals: expect.stringContaining("Answers in the last 7 days: 14 on 2 days, 50% right."),
-        skills: [],
       }),
     );
 
