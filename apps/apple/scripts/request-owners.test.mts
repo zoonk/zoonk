@@ -46,10 +46,9 @@ const OWNERS: Record<string, string> = {
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
     "GoalSteps owns the pending dismissal and restart above the step screens that can relayout.",
+  "Features/Onboarding/GoalStartScreen.swift: composer, sending": "The start flow has no split.",
   "Features/Onboarding/GoalStartScreen.swift: creation":
     "The draft's visit (DraftCreation): leaving it is the end its create waits for.",
-  "Features/Onboarding/GoalStartScreen.swift: materialDraft, sending":
-    "The start flow has no split.",
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanStep.swift: starting":
@@ -104,10 +103,10 @@ const OWNERS: Record<string, string> = {
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
-  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, suggestedGoalAnswer, tapTask, uploadDismissal, uploadDraft":
+  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, suggestedGoalAnswer, tapTask, uploadComposer, uploadDismissal":
     "An active goal's Today, which holds its PaneBeside: the notices and their requests sit in its panes.",
   "Features/Today/TodayScreen.swift: answer": "Today with no goal has no split.",
-  "Features/Today/TodayScreen.swift: materialDraft":
+  "Features/Today/TodayScreen.swift: composer":
     "Today with no goal, which holds its PaneBeside, above the goal box's pane and rows.",
   "Features/Today/TodayScreen.swift: resuming": "A paused goal's Today has no split.",
   "Features/Today/TodayScreen.swift: revealStart":

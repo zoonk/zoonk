@@ -5,6 +5,7 @@ import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
+import { carryPastedMaterial } from "@zoonk/learn/onboarding/entry/carried-material";
 import {
   GOAL_FIELD_STACKED_CLASS,
   GoalField,
@@ -16,7 +17,15 @@ import {
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useId, useRef, useState, useTransition } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { PageStartMark } from "./page-start";
 
 export type GoalFormExample = { id: string; mark: ReactNode; words: string };
@@ -96,6 +105,20 @@ export function GoalForm({
   const reset = useResetWhenDone();
   const [picked, setPicked] = useState<string | null>(null);
 
+  // A paste made before the page's code arrived landed in the box whole: it goes on as one would.
+  const takeEarlyPaste = useEffectEvent(() => {
+    const text = fieldRef.current?.value ?? "";
+    const paste = { files: [], selectionLength: 0, text, words: "" };
+
+    if (text.trim() && carryPastedMaterial(paste)) {
+      router.push("/start");
+    }
+  });
+
+  useEffect(() => {
+    takeEarlyPaste();
+  }, []);
+
   const pick = (choice: GoalFormExample) => {
     const field = fieldRef.current;
 
@@ -144,9 +167,25 @@ export function GoalForm({
               aria-describedby={note ? `${exampleId} ${lineId}` : exampleId}
               className="col-start-1 row-start-1 contain-inline-size"
               id={fieldId}
-              maxLength={MAX_GOAL_PROMPT_LENGTH}
+              // Out of the server's HTML, where a browser would cut a paste made before scripts load.
+              maxLength={mounted ? MAX_GOAL_PROMPT_LENGTH : undefined}
               name={GOAL_PARAM}
               onFocus={() => router.prefetch("/start")}
+              onPaste={(event) => {
+                const field = event.currentTarget;
+
+                const carried = carryPastedMaterial({
+                  files: [],
+                  selectionLength: field.selectionEnd - field.selectionStart,
+                  text: event.clipboardData.getData("text/plain"),
+                  words: field.value,
+                });
+
+                if (carried) {
+                  event.preventDefault();
+                  router.push("/start");
+                }
+              }}
               onInput={(event) => {
                 const words = event.currentTarget.value;
                 setHasGoal(Boolean(words.trim()));

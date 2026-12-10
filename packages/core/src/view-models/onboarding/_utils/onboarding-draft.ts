@@ -29,6 +29,7 @@ import { type GoalUnderstandingView, type OnboardingDraftView } from "../onboard
 import { goalUnderstandingViewSchema } from "../onboarding-view-schemas";
 import { readDraftSources } from "./draft-material";
 import { type FoundExam } from "./exam-facts";
+import { getMaterialIntent } from "./material-intent";
 import { getLearnerToday, getUnderstoodAim, toUnderstandingView } from "./understanding-view";
 
 /** The learner's own draft; another learner's reads as missing. */
@@ -242,7 +243,10 @@ export async function completeDraft({
   understanding,
   platform,
 }: {
-  draft: Pick<OnboardingDraft, "id" | "language" | "prompt" | "timeZone" | "userId">;
+  draft: Pick<
+    OnboardingDraft,
+    "id" | "language" | "materialIntent" | "prompt" | "sourceIds" | "timeZone" | "userId"
+  >;
   exams: readonly (FoundExam | null)[];
   understanding: GoalUnderstanding;
   platform?: AnalyticsPlatform | null;
@@ -261,11 +265,18 @@ export async function completeDraft({
     understanding,
   });
 
+  // Inferred with the reading it comes from, never before: until then the column is only a choice.
+  const materialIntent = getMaterialIntent({
+    chosen: draft.materialIntent,
+    sourceIds: draft.sourceIds,
+    understanding,
+  });
+
   const saved = await writeLearnerChange({ userId: draft.userId }, async (tx) => {
     const { count } = await tx.onboardingDraft.updateMany({
-      data: { status: "understood", understanding: view },
+      data: { materialIntent, status: "understood", understanding: view },
       where: {
-        NOT: { status: "understood", understanding: { equals: view } },
+        NOT: { materialIntent, status: "understood", understanding: { equals: view } },
         id: draft.id,
         userId: draft.userId,
       },

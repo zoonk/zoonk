@@ -101,24 +101,24 @@ private struct TodayStartGoal: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(SessionStore.self) private var session
   @State private var goal = SentGoal(words: "")
-  @State private var materialDraft = MaterialDraft()
+  @State private var composer = MaterialComposer()
 
   var body: some View {
     // The box keeps what's typed or pasted in it, and an open editor, as the examples come and go.
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
-        GoalStartEntry(part: .examples, goal: $goal)
+        GoalStartEntry(part: .examples, goal: $goal, composer: composer)
       }
     } content: { isBeside in
       ZoonkList {
         resume
         GoalStartEntry(
           part: isBeside ? .form : .whole, showsFreeNote: hasNoAccount, goal: $goal,
-          materialDraft: $materialDraft)
+          composer: composer)
       }
     }
     .loads(onboarding.resume, refreshable: false)
-    .onDisappear { materialDraft.leave() }
+    .onDisappear { composer.leave() }
   }
 
   private var hasNoAccount: Bool {

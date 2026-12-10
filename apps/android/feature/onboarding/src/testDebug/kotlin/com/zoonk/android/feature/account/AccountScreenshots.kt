@@ -15,9 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.BIA
 import com.zoonk.android.data.DraftStore
@@ -27,7 +29,9 @@ import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.account
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
@@ -76,6 +80,29 @@ class AccountScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tablet() = capture("tablet")
+
+    /** The visitor's paperclip says under the box that material needs an account. */
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun welcomePaperclipAsksForAnAccount() {
+        compose.setContent {
+            ZoonkTheme {
+                Surface {
+                    VisitorWelcome(
+                        rememberTextFieldState(),
+                        rememberAppNavigator(),
+                        PaddingValues(),
+                        isSending = false,
+                        error = null,
+                        onSend = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithContentDescription(appString(R.string.onboarding_attach_material)).tapForRender()
+        compose.waitForIdle()
+        write("welcome-sign-up-phone", compose.onRoot().captureRender().asAndroidBitmap())
+    }
 
     private fun capture(
         name: String,

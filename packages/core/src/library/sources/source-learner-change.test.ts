@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -27,6 +28,32 @@ vi.mock("../../entitlements/claim-usage", async (importOriginal) => {
   return { ...actual, claimUsage: vi.fn(actual.claimUsage) };
 });
 
+/** A file still takes an upload when it's registered; pasted text takes none. */
+function mockUploadedNotes({ text, userId }: { text: string; userId: string }) {
+  const pathname = `sources/${userId}/${randomUUID()}-notes.md`;
+  const url = `https://store.private.blob.vercel-storage.com/${pathname}`;
+  const bytes = new TextEncoder().encode(text);
+
+  vi.mocked(get).mockImplementation(async () => ({
+    blob: {
+      cacheControl: "",
+      contentDisposition: "",
+      contentType: "text/markdown",
+      downloadUrl: url,
+      etag: "etag",
+      pathname,
+      size: bytes.byteLength,
+      uploadedAt: new Date(),
+      url,
+    },
+    headers: new Headers(),
+    statusCode: 200,
+    stream: new Response(bytes).body!,
+  }));
+
+  return pathname;
+}
+
 async function setup() {
   const user = await userFixture();
   const goal = await goalFixture({ researchUploadReason: "noOfficialSource", userId: user.id });
@@ -36,6 +63,10 @@ async function setup() {
 }
 
 describe("source writes", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it.each([false, true])(
     "links material sent with a new goal in the goal's own write, even when another goal reads it (attached: %s)",
     async (attached) => {
@@ -136,7 +167,9 @@ describe("source writes", () => {
         return decision;
       });
 
-      const upload = registerSourceUpload({ kind: "text", language: "en", text });
+      vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+      const pathname = mockUploadedNotes({ text, userId: user.id });
+      const upload = registerSourceUpload({ kind: "file", language: "en", pathname });
       await claimed.promise;
 
       const holder = holdLearnerLock({ userId: user.id });
