@@ -2,6 +2,7 @@ import { httpStatus } from "@zoonk/utils/http-status";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type BetterAuthPlugin } from "better-auth";
 import { isAPIError } from "better-auth/api";
+import { BETTER_AUTH_BASE_PATH } from "../config";
 
 /**
  * Codes a social sign-in redirects with when our server or the provider failed, so the learner
@@ -24,10 +25,22 @@ const SERVER_REDIRECT_ERRORS = new Set([
   "unable_to_update_account",
 ]);
 
+const OWN_CALLBACK = new RegExp(`^${BETTER_AUTH_BASE_PATH}/callback/[^/]+$`, "u");
+
+/**
+ * A provider that posts its callback, such as Apple, is first sent on to Better Auth's own GET
+ * callback with the same `error`, before its state is checked. Only the redirect after that one
+ * ends the sign-in.
+ */
 function readRedirectError(response: Response): string | null {
   const location = response.headers.get("location");
 
-  return location ? new URL(location, "http://localhost").searchParams.get("error") : null;
+  if (!location) {
+    return null;
+  }
+
+  const url = new URL(location, "http://localhost");
+  return OWN_CALLBACK.test(url.pathname) ? null : url.searchParams.get("error");
 }
 
 /**

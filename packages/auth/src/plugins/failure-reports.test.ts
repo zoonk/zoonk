@@ -54,6 +54,46 @@ async function returnFromGoogle(query: Record<string, string>) {
   return auth.handler(new Request(callback, { headers: toCookieHeaders(headers) }));
 }
 
+/** Starts a browser's Google sign-in and returns its state and the cookies that keep it. */
+async function startGoogleSignIn() {
+  const { headers, response } = await auth.api.signInSocial({
+    body: { callbackURL: "/", provider: "google" },
+    returnHeaders: true,
+  });
+
+  return {
+    cookies: toCookieHeaders(headers),
+    state: new URL(response.url ?? "").searchParams.get("state") ?? "",
+  };
+}
+
+/** A provider that posts its callback; the browser then follows each redirect it's sent. */
+async function postToCallback({
+  cookies,
+  fields,
+}: {
+  cookies: Headers;
+  fields: Record<string, string>;
+}) {
+  const posted = await auth.handler(
+    new Request(authUrl("/callback/google"), {
+      body: new URLSearchParams(fields),
+      headers: {
+        ...Object.fromEntries(cookies),
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      method: "POST",
+    }),
+  );
+
+  const location = posted.headers.get("location") ?? "";
+  const followed = await auth.handler(
+    new Request(new URL(location, BASE_URL), { headers: cookies }),
+  );
+
+  return { followed, location };
+}
+
 describe("auth failure reports", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -70,6 +110,36 @@ describe("auth failure reports", () => {
     expect(reports).toStrictEqual([
       expect.objectContaining({ key: "invalid_code", operation: "Social sign-in failed" }),
     ]);
+  });
+
+  it("reports a provider's posted failure once, when the sign-in ends, not when it's passed on", async () => {
+    const { cookies, state } = await startGoogleSignIn();
+    const reports = recordFailureReports();
+
+    const { followed, location } = await postToCallback({
+      cookies,
+      fields: { error: "server_error", state },
+    });
+
+    expect(location).toContain(`${BETTER_AUTH_BASE_PATH}/callback/google?`);
+    expect(followed.headers.get("location")).toContain("error=server_error");
+
+    expect(reports).toStrictEqual([
+      expect.objectContaining({ key: "server_error", operation: "Social sign-in failed" }),
+    ]);
+  });
+
+  it("reports nothing for a posted failure whose state isn't ours", async () => {
+    const { cookies } = await startGoogleSignIn();
+    const reports = recordFailureReports();
+
+    const { followed } = await postToCallback({
+      cookies,
+      fields: { error: "server_error", state: "not-our-state" },
+    });
+
+    expect(followed.headers.get("location")).not.toContain("error=server_error");
+    expect(reports).toStrictEqual([]);
   });
 
   it("reports nothing when the learner denies Google's consent", async () => {
