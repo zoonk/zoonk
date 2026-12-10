@@ -215,7 +215,7 @@ export type ExtractExamBlueprintParams = {
 /**
  * Never fills a gap from the model's own knowledge. Each subject's topics are read on their own after
  * the reading, which lists the subjects. The question formats are too, tied to the parts it found;
- * so are the subjects each written task is on. A read failing leaves the reading as it is.
+ * so are the subjects each written task is on (`readFollowUps` says which failures fail it).
  */
 export async function extractExamBlueprint(
   params: ExtractExamBlueprintParams,

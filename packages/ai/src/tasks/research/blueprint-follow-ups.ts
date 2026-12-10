@@ -52,8 +52,8 @@ function readAllSubjectTopics({
 
 /**
  * The reads after the blueprint reading, tied to what it found: each subject's topics, the question
- * formats, then the subjects each written task is on and how its answers are marked. A topics read
- * failing fails the reading; any other leaves the reading as it is.
+ * formats, then the subjects each written task is on and how its answers are marked. A topics or
+ * formats read failing fails the reading, as the workflow's step does; any other leaves it as it is.
  */
 export async function readFollowUps({
   extraction,
@@ -66,22 +66,20 @@ export async function readFollowUps({
 
   const [topics, formats] = await Promise.all([
     readAllSubjectTopics({ extraction, params }),
-    safeAsync(() =>
-      extractQuestionFormats({
-        analytics,
-        documents,
-        exam,
-        model: params.model,
-        parts: listExamParts(extraction),
-        serviceTier,
-        useFallback,
-      }),
-    ),
+    extractQuestionFormats({
+      analytics,
+      documents,
+      exam,
+      model: params.model,
+      parts: listExamParts(extraction),
+      serviceTier,
+      useFallback,
+    }),
   ]);
 
   const withFormats = {
     ...applySubjectTopics({ extraction, found: topics }),
-    formats: formats.data?.data ?? [],
+    formats: formats.data,
   };
 
   const [subjects, grading] = await Promise.all([
