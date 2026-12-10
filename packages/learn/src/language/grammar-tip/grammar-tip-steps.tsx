@@ -1,12 +1,10 @@
 "use client";
 
-import { tipStepSentence } from "@zoonk/core/library/language/_utils/grammar-tip";
 import { type GrammarTip } from "@zoonk/core/library/steps/contract/step-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { NumberedLine, listNumber } from "../../_components/numbered-line";
 import { getChangedWords } from "../../_utils/changed-words";
-import { LessonRichText } from "../../rich-text/lesson-rich-text";
 import { ChangedLine } from "../changed-line";
 
 type TipStep = GrammarTip["steps"][number];
@@ -45,7 +43,8 @@ function TipMistake({
   step: TipStep;
 }) {
   const t = useExtracted();
-  const changed = getChangedWords({ answer: mistake, correct: tipStepSentence(step) });
+  const sentence = step.parts.map((part) => part.text).join("");
+  const changed = getChangedWords({ answer: mistake, correct: sentence });
 
   return (
     <ul className="flex flex-col gap-1">
@@ -88,9 +87,7 @@ function TipStepLines({
 
   return (
     <>
-      <span>
-        <LessonRichText text={step.text} />
-      </span>
+      <span>{step.text}</span>
       <div className="flex flex-col">
         <div className="font-medium">
           {step.mistake ? (
