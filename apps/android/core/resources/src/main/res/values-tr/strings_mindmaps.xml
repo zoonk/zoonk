@@ -90,9 +90,9 @@
   "mindmaps_shown_as_text": "c20e11075bcf89d5789416048f1f1c6ca2588b78c7dc151383081192a5486278",
   "mindmaps_shown_map": "deae401f8f0f94bfeb5ece6933a5c4adaf45f712e637a8e0e020b14fc4069a7b",
   "mindmaps_shown_text": "18f1aa677df73d90bf591bc1bf99036b7a6849a801309e9377bc39400257f0a9",
-  "mindmaps_stage_drawing": "a3ce75553506a50523485f88b4a66d212ef2df110da657275423c71c7b3ece7d",
-  "mindmaps_stage_reading": "85f3c8589d7d70b7fd08dcc6004120f6b2d6fc202d16d902abc664ff1f110c9f",
-  "mindmaps_stage_writing": "7882f7eab68c174ba080be0ca8a28fec1343558766ad149c606a3dc2284efe63",
+  "mindmaps_stage_drawing": "627a7d8ace7ec5109659bc7c6ee836c3772ff110665de26f57608bb34d203666",
+  "mindmaps_stage_reading": "ef7005f1cdfefe7581d8ee2ecb0aaac177c5f2766f9c816db4b72b56e2ce4d59",
+  "mindmaps_stage_writing": "e18463ed6e1fece23ee5ad6c2238575dbe9c814d8805eb647a925f90a52e366a",
   "mindmaps_start_from_first": "f5882c2245618314aa0275bdf9c1641d3554740debd6effc9aa105f344efc658",
   "mindmaps_stop_sharing": "2b427656f8b743ffdf37cfe964948522bf4f9e897077627e8841cd35e826b176",
   "mindmaps_study": "53f29eee54672680bbfb45bfcb74291124005d732d68f3b85bf9ca0ea4ef2194",
@@ -282,7 +282,7 @@
     <string name="mindmaps_delete_body">Haritalarından kalıcı olarak silinir. Eklediğin dosyalar sende kalır.</string>
     <string name="mindmaps_cancel">İptal et</string>
     <string name="mindmaps_more">Diğer seçenekler</string>
-    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
+    <!-- The three steps shown under a progress bar while a new mind map is made, each what the app is doing to the map now ("it" is the map): reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. Each sits under a third of a phone's width: one or two short words, as brief as the English. -->
     <string name="mindmaps_stage_reading">Okuyoruz</string>
     <string name="mindmaps_stage_writing">Yazıyoruz</string>
     <string name="mindmaps_stage_drawing">Çiziyoruz</string>

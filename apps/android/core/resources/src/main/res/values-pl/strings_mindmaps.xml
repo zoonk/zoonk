@@ -90,9 +90,9 @@
   "mindmaps_shown_as_text": "418b33048892d6a83d24bbff31a35ce58a86e3da2a01a987b6c9fc933b4abd6c",
   "mindmaps_shown_map": "55214491a86fc9788b2bade835dcf484d23ea2292f1c9e6f4d9bef05aa5e38d9",
   "mindmaps_shown_text": "3154593ba4a455be8c9408ba9e6b5758ec063b938aa5a7174ffb04186f639999",
-  "mindmaps_stage_drawing": "6d0d5ac71493a00aed82330c1f9b45fe113ac1aff8c88eb7846a79d56c0209f2",
-  "mindmaps_stage_reading": "4e7616f90ad5b15492790c6fb75d934c1c68eb16d6d1e46028727133bba5ab25",
-  "mindmaps_stage_writing": "2c4d41787c9f3f77052b4c9ee16d5ec1594849ae28785ef12d769e450fdd4f39",
+  "mindmaps_stage_drawing": "4500124f9dce05e1caeaef663f2b2f4d7170ed580dcac8ebcd3d5672dda8dd42",
+  "mindmaps_stage_reading": "22e4627bb2cd8c92b94b50efb9566031217d6fb546702d476cc61791df80e50f",
+  "mindmaps_stage_writing": "cab7177bae2f7cf3055bed1e2d16aac8377ff1fd8b035b3efd3bceb8c9265040",
   "mindmaps_start_from_first": "9bc966193746e03492c11376514b6381c7f3f9d24dcff154cea065efc9571042",
   "mindmaps_stop_sharing": "b995f333838dd208e8788e15155d21a788ffbf29380106679b93247e28532cb7",
   "mindmaps_study": "72eb3609a432da05962d690645a324c3bad1d0f968712f34eb187e38f9fbd232",
@@ -300,9 +300,9 @@
     <string name="mindmaps_delete_body">Mapa zostanie trwale usunięta z twoich map. Załączone pliki nadal będą twoje.</string>
     <string name="mindmaps_cancel">Anuluj</string>
     <string name="mindmaps_more">Więcej opcji</string>
-    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
+    <!-- The three steps shown under a progress bar while a new mind map is made, each what the app is doing to the map now ("it" is the map): reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. Each sits under a third of a phone's width: one or two short words, as brief as the English. -->
     <string name="mindmaps_stage_reading">Czytamy</string>
-    <string name="mindmaps_stage_writing">Przygotowujemy</string>
+    <string name="mindmaps_stage_writing">Piszemy</string>
     <string name="mindmaps_stage_drawing">Rysujemy</string>
     <string name="mindmaps_open_picture">Otwórz obraz</string>
     <string name="mindmaps_guest_keep">Utwórz bezpłatne konto, aby zachować tę mapę.</string>

@@ -90,9 +90,9 @@
   "mindmaps_shown_as_text": "943d780a5d4f23ca742bc022487dfa29f0f12af9736f2549efc8baf29f9cddba",
   "mindmaps_shown_map": "aa433ac31cb378f2dcdb7fc5dca2c0e1775f883c730eddc47fc0de343170dfc9",
   "mindmaps_shown_text": "30cfe1a3fa254f544119fad266daf93d50a097a9ba4b342006e59810d3cbac9c",
-  "mindmaps_stage_drawing": "e6df2fba71f63e83314c632f9bb21c228ae11119e615ecb2af25b96fb49c4464",
-  "mindmaps_stage_reading": "086f991431f94bdd913027a30f7729fee957a2baea52df7b4117ba293158f1a2",
-  "mindmaps_stage_writing": "4e85bcb98941a73b9f0fe22a12d577b4aeb92d6a5bccad8093c1d6193dd00178",
+  "mindmaps_stage_drawing": "f7b0955e2f09557f2f2a1c72ea29b04f06f9d3b382f0f16d16609c717da90a91",
+  "mindmaps_stage_reading": "5e06fa2a351f25e83cb2aa574fb037ca09cdce0b09b45fc7b3e8a6ff46bdc6f2",
+  "mindmaps_stage_writing": "eb3b15ae3782065ea20185170f39dfdbb58f6576404195e7d6a283c1ad6afcb8",
   "mindmaps_start_from_first": "5f8da31bdab99ba9fa5cada678c6c9dc0b8c09a4d2b3a33a5636d10c534939ba",
   "mindmaps_stop_sharing": "87cc30ee7eb836d7882347bd99abf9f8a58b2ec692176616aa339bb7f6d8934b",
   "mindmaps_study": "9306a8076d4b064cd9040644e80b05aae44875a70207393cb39ada2c1679e5de",
@@ -273,7 +273,7 @@
     <string name="mindmaps_delete_body">내 지도에서 영구적으로 삭제돼요. 첨부한 파일은 그대로 보관돼요.</string>
     <string name="mindmaps_cancel">취소</string>
     <string name="mindmaps_more">옵션 더 보기</string>
-    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
+    <!-- The three steps shown under a progress bar while a new mind map is made, each what the app is doing to the map now ("it" is the map): reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. Each sits under a third of a phone's width: one or two short words, as brief as the English. -->
     <string name="mindmaps_stage_reading">읽고 있어요</string>
     <string name="mindmaps_stage_writing">쓰고 있어요</string>
     <string name="mindmaps_stage_drawing">그리고 있어요</string>

@@ -165,10 +165,10 @@
     <string name="mindmaps_delete_body">It leaves your maps for good. Files you attached stay yours.</string>
     <string name="mindmaps_cancel">Cancel</string>
     <string name="mindmaps_more">More options</string>
-    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
-    <string name="mindmaps_stage_reading">Reading</string>
-    <string name="mindmaps_stage_writing">Writing</string>
-    <string name="mindmaps_stage_drawing">Drawing</string>
+    <!-- The three steps shown under a progress bar while a new mind map is made, each what the app is doing to the map now ("it" is the map): reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. Each sits under a third of a phone's width: one or two short words, as brief as the English. -->
+    <string name="mindmaps_stage_reading">Reading it</string>
+    <string name="mindmaps_stage_writing">Writing it</string>
+    <string name="mindmaps_stage_drawing">Drawing it</string>
     <string name="mindmaps_open_picture">Open the picture</string>
     <string name="mindmaps_guest_keep">Create a free account to keep this map.</string>
     <string name="mindmaps_create_account">Create a free account</string>

@@ -90,9 +90,9 @@
   "mindmaps_shown_as_text": "1081d6bdc78761e0d65f227dfc59c7e335719b0c60e5d3fddff4a9bfe339ce8f",
   "mindmaps_shown_map": "fc1db9320e56670eb8587c35d072c21fa67793fb14d9c67d5de7f1cf8d55d662",
   "mindmaps_shown_text": "01a9ddf06ed548e739df05ac55652e69d4c70f3846081152a80b33a42242764f",
-  "mindmaps_stage_drawing": "22d9a283f5e1fed0f89749ed235962e9237d48d1a3704dab6d54baae708829ba",
-  "mindmaps_stage_reading": "677a8703211ca8ae0896677a502d310e41545b834bce349f663d23afb3c4ede1",
-  "mindmaps_stage_writing": "ba1cd63cee32688b0c870073be4c0e9df81f541247f59c4dd7cf1502fc42fbf2",
+  "mindmaps_stage_drawing": "768359b9d06cdcd78592460594b9a3d007186a0cc976d6a49e2f185940fd70f2",
+  "mindmaps_stage_reading": "285d60a50b6f615211cdab1c12a6b7225ec3c39dffa394f169c0c45a7304b969",
+  "mindmaps_stage_writing": "ca00faf8e9aae8d24cdc0d07d052fc3bbec97ac5e6d8ab7d2179c9bfee00af04",
   "mindmaps_start_from_first": "48ef663e42ffe30474e65999e643acecd468fde58a7f5758e53360a1f5ae3864",
   "mindmaps_stop_sharing": "94576392feda1d159420a516a02f46b0b4991ad1284854f9d79f1f48aa308395",
   "mindmaps_study": "f3561f96bf89a177f45edc15fe3eef5e24e835d4ba32dea96052656bf31e6ea2",
@@ -291,7 +291,7 @@
     <string name="mindmaps_delete_body">Ele será removido dos seus mapas para sempre. Os arquivos anexados continuam sendo seus.</string>
     <string name="mindmaps_cancel">Cancelar</string>
     <string name="mindmaps_more">Mais opções</string>
-    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
+    <!-- The three steps shown under a progress bar while a new mind map is made, each what the app is doing to the map now ("it" is the map): reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. Each sits under a third of a phone's width: one or two short words, as brief as the English. -->
     <string name="mindmaps_stage_reading">Lendo</string>
     <string name="mindmaps_stage_writing">Escrevendo</string>
     <string name="mindmaps_stage_drawing">Desenhando</string>

@@ -90,9 +90,9 @@
   "mindmaps_shown_as_text": "2adcd11bdf82c83d1e20c4da3666df1cc3c253179f2cb9067b02daec9c5e4fee",
   "mindmaps_shown_map": "f2f87aa1a4b7fce33582c63b2943393ce893d03535a0af2f8d7d025b4aeff5f5",
   "mindmaps_shown_text": "91e53cd46dce0a71377aaf58ccb9ff1d65585e1463e5ad2564e9df64ff017408",
-  "mindmaps_stage_drawing": "b7ecde50a8ed9453490c0db5cad5cbf9e3f439592c481fbe66c9f02070c79e10",
-  "mindmaps_stage_reading": "ad5091dabb529d2d95236bfb30c99863007ca0f307a511cf6cdbfdc9362ceff0",
-  "mindmaps_stage_writing": "36fa4a09cea293f5c64fcc89046bd2e4eb2213ac3a10668321ea2e6e36a03f4d",
+  "mindmaps_stage_drawing": "2058b24d56b44ee9ee0c1311545f2bb78098c6d6087676f267233b94cc3ce6c4",
+  "mindmaps_stage_reading": "baa7990ab8c685ac8eb3d244dc17df2e968fc982795026411162d2d296f05447",
+  "mindmaps_stage_writing": "7fa15c39727077f645336cc6ddb6e49090ebd58c4d591373aff6e9d7317f2df8",
   "mindmaps_start_from_first": "40d635d9f39c202bbf6679bce58fed7ec8850cefcd1b4ed4b7634565fbedc2bf",
   "mindmaps_stop_sharing": "d3c87b3bbb0ccb15fbc07f23e70d38e6fd44ca540baee288e8aa8ad677dea282",
   "mindmaps_study": "ae69e5ee2fb0c48a44bd2dc0a1465af0dba448dabc9ae7e7154e3fd525246655",
@@ -291,10 +291,10 @@
     <string name="mindmaps_delete_body">Verrà rimossa per sempre dalle tue mappe. I file che hai allegato restano tuoi.</string>
     <string name="mindmaps_cancel">Annulla</string>
     <string name="mindmaps_more">Altre opzioni</string>
-    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
-    <string name="mindmaps_stage_reading">Stiamo leggendo</string>
-    <string name="mindmaps_stage_writing">Stiamo preparando</string>
-    <string name="mindmaps_stage_drawing">Stiamo disegnando</string>
+    <!-- The three steps shown under a progress bar while a new mind map is made, each what the app is doing to the map now ("it" is the map): reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. Each sits under a third of a phone's width: one or two short words, as brief as the English. -->
+    <string name="mindmaps_stage_reading">Leggiamo</string>
+    <string name="mindmaps_stage_writing">Scriviamo</string>
+    <string name="mindmaps_stage_drawing">Disegniamo</string>
     <string name="mindmaps_open_picture">Apri l’immagine</string>
     <string name="mindmaps_guest_keep">Crea un account gratuito per conservare questa mappa.</string>
     <string name="mindmaps_create_account">Crea un account gratuito</string>

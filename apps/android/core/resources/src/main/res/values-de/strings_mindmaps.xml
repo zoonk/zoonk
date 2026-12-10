@@ -90,9 +90,9 @@
   "mindmaps_shown_as_text": "f00a49b56cffc684be6a97e171eafd85ca69ceaf2420d075db928660334b5f60",
   "mindmaps_shown_map": "0381dfabbbd34b93502accd0ef422df90ece851f02a7be3fcb1775acdace7f9d",
   "mindmaps_shown_text": "3ee5bd5ffabb8b946407eeca5166d3cd33ae355ba35e3e6e7931a249fdcdd9f1",
-  "mindmaps_stage_drawing": "b2fba1ba3c6c401cbaba2ced1d6ee002fb177e535d1edb9f053a8f28aa7aa25d",
-  "mindmaps_stage_reading": "c2b64785ec312addfa3ad8bc52e2b74f516e651c0ca83fca28867bb02b78f297",
-  "mindmaps_stage_writing": "15435fda1048cf10bdd317533ed8945c399643f199c3074b8052e6f6022f65ad",
+  "mindmaps_stage_drawing": "6b68148c6a1cda9ab3bb602f5f1f6e989e2947eaceb49873c3829eb337dd0167",
+  "mindmaps_stage_reading": "ec0d9143f6ce6218d3a2ff7992bc248f36a6de47abda36740aabd57fea449b2e",
+  "mindmaps_stage_writing": "d5a68cb7697bb5dbca13762f0fcf82bc6482b41aef665da710ff5f100c20b41c",
   "mindmaps_start_from_first": "24dbf9a6205f26d9d8f14da576dab842792801123fc518796fa9d760a1a71697",
   "mindmaps_stop_sharing": "e1de88ca16647a51e298f3e5bb50ade4d5b2ec21f2da37bf54d969a3c2b92b2a",
   "mindmaps_study": "6983eaacb49ef2b05888e3547286e5c13f8eb1460fa9f594dc966b3dc5419f74",
@@ -282,7 +282,7 @@
     <string name="mindmaps_delete_body">Sie wird dauerhaft aus deinen Mindmaps entfernt. Dateien, die du angehängt hast, bleiben deine.</string>
     <string name="mindmaps_cancel">Abbrechen</string>
     <string name="mindmaps_more">Weitere Optionen</string>
-    <!-- [status] The three steps shown under a progress bar while a new mind map is made, each a short verb of what the app is doing now: reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. -->
+    <!-- The three steps shown under a progress bar while a new mind map is made, each what the app is doing to the map now ("it" is the map): reading what the learner asked, writing the map's words, drawing its picture. Not school subjects or language skills. Each sits under a third of a phone's width: one or two short words, as brief as the English. -->
     <string name="mindmaps_stage_reading">Wir lesen</string>
     <string name="mindmaps_stage_writing">Wir schreiben</string>
     <string name="mindmaps_stage_drawing">Wir zeichnen</string>
