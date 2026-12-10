@@ -7,7 +7,6 @@ import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
-import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
@@ -289,7 +288,6 @@ async function JourneyContent() {
       goal={getPlanGoal({ activeGoal, goal })}
       goalId={goal.id}
       goalStatus={goalStatus}
-      hasMindMaps={hasChapterMindMaps(goal.kind)}
       language={language}
       outliningNext={outliningNext}
       plan={

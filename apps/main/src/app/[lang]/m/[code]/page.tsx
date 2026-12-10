@@ -1,7 +1,7 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PublicPage } from "@/components/public/public-page";
-import { MapMaker } from "@/components/tools/map-maker";
+import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { PublicMapView } from "@/components/tools/public-map-view";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getPathname } from "@/i18n/navigation";

@@ -30,7 +30,7 @@ export function DemoDuel({ back, duel }: { back: string; duel: DemoDuelStory }) 
   );
 
   return (
-    <div data-still-detail="[data-slot=duel-band]">
+    <div data-still-detail="[data-slot=stage-object], [data-slot=duel-band]">
       <CheckpointScreen
         actions={actions}
         buddy={null}
