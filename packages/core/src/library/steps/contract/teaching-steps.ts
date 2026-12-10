@@ -55,12 +55,41 @@ const exampleLineSlotSchema = z
   .strict()
   .refine((slot) => Boolean(slot.idea ?? slot.line), { error: "Needs a line or an idea" });
 
+/**
+ * One step of a language lesson's grammar tip: its one point in the learner's language over a
+ * sentence in the tip's `language` that shows it. The sentence comes in `parts`, the pattern's
+ * marked, so every player draws the same underline without searching for it. On the step about a
+ * mistake, `mistake` is the wrong sentence learners say instead.
+ */
+const grammarTipStepSchema = z
+  .object({
+    mistake: z.string().min(1).optional(),
+    parts: z
+      .array(z.object({ mark: z.literal(true).optional(), text: z.string().min(1) }).strict())
+      .min(1),
+    romanization: z.string().min(1).optional(),
+    text: explanationSchema,
+    translation: z.string().min(1).optional(),
+  })
+  .strict();
+
+export const grammarTipSchema = z
+  .object({ language: languageCodeSchema, steps: z.array(grammarTipStepSchema).min(1) })
+  .strict();
+
+export type GrammarTip = z.infer<typeof grammarTipSchema>;
+
+/**
+ * A language lesson's tip carries its steps in `tip`, which the players draw; `text` then lists the
+ * same steps for readers that take text alone.
+ */
 export const explanationContentSchema = z
   .object({
     exampleLineSlot: exampleLineSlotSchema.optional(),
     explore: exploreActivitySchema.optional(),
     image: stepImageRequestSchema.optional(),
     text: richTextSchema,
+    tip: grammarTipSchema.optional(),
     title: promptSchema.optional(),
     visual: visualSchema,
   })

@@ -44,7 +44,7 @@ function listScriptGroups(content: LanguageLessonContent): ScriptGroup[] {
       const choices = [item.answer, ...item.distractors];
       return { texts: [item.template.replace("[BLANK]", " "), ...choices], tiles: choices };
     }),
-    { texts: content.tip.examples.map((example) => example.sentence) },
+    { texts: content.tip.steps.flatMap((step) => [step.sentence, step.mistake ?? []].flat()) },
     { texts: content.writing.answers },
     ...listPatternTableGroups(content.patternTable),
     ...listDialogueGroups(content.dialogue),

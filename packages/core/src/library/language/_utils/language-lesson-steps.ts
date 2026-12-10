@@ -4,6 +4,7 @@ import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { isSentenceToSay } from "../spoken-answer-match";
+import { grammarTipText, toStoredGrammarTip } from "./grammar-tip";
 import { buildLanguageActivities } from "./language-lesson-activities";
 
 export type LanguageStepToSave = {
@@ -51,14 +52,9 @@ export function copySpokenSentence(sentence: {
   };
 }
 
-function getTipText(tip: LanguageLessonContent["tip"]): string {
-  const examples = tip.examples.map((example) =>
-    isSameText(example.sentence, example.translation)
-      ? `- \`${example.sentence}\``
-      : `- \`${example.sentence}\`: ${example.translation}`,
-  );
-
-  return [tip.text, examples.join("\n")].filter(Boolean).join("\n\n");
+function getTipStep({ content, targetLanguage }: LanguageLessonStepsInput) {
+  const tip = toStoredGrammarTip({ language: targetLanguage, tip: content.tip });
+  return step("explanation", { text: grammarTipText(tip), tip, title: content.tip.title });
 }
 
 function getSentenceSteps({
@@ -149,7 +145,7 @@ export function buildLanguageLessonSteps(input: LanguageLessonStepsInput): Langu
   const steps = [
     ...wordStepIds.map((ids) => step("vocabulary", {}, ids)),
     ...rotate(wordStepIds).map((ids) => step("translation", {}, ids)),
-    step("explanation", { text: getTipText(content.tip), title: content.tip.title }),
+    getTipStep(input),
     ...activityStep(activities.patternTable.content),
     ...getPracticeSteps(content.practice),
     ...sentenceSteps.reading,

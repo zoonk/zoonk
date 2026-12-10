@@ -243,6 +243,72 @@ function cleanDialogue(
   );
 }
 
+type WrittenTipStep = LanguageLessonContent["tip"]["steps"][number];
+
+/**
+ * A mark is the part of its sentence the app underlines, so it's written as the sentence writes it.
+ * One that differs only in case takes the sentence's spelling; one that isn't in the sentence, or is
+ * the whole sentence, underlines nothing useful and goes.
+ */
+function cleanMarks({ marks, sentence }: { marks: readonly string[]; sentence: string }) {
+  const lower = sentence.toLocaleLowerCase();
+
+  const found = marks.flatMap((mark) => {
+    const cleaned = cleanText(mark);
+    const start = lower.indexOf(cleaned.toLocaleLowerCase());
+    const written = sentence.slice(start, start + cleaned.length);
+
+    return cleaned && start !== -1 && !isSameKey(written, sentence) ? [written] : [];
+  });
+
+  return [...new Set(found)];
+}
+
+function isSameKey(text: string, other: string): boolean {
+  return normalizeDistractorKey(text) === normalizeDistractorKey(other);
+}
+
+/** A tip is read on a phone in one glance: three steps at most, one crossed-out mistake. */
+const MAX_TIP_STEPS = 3;
+
+function cleanTip({
+  content,
+  sameLanguage,
+  targetLanguage,
+}: {
+  content: LanguageLessonContent;
+  sameLanguage: boolean;
+  targetLanguage: string;
+}): LanguageLessonContent["tip"] {
+  const steps = content.tip.steps.map((step): WrittenTipStep => {
+    const sentence = cleanText(step.sentence);
+    const mistake = cleanOptional(step.mistake);
+
+    return {
+      marks: cleanMarks({ marks: step.marks, sentence }),
+      mistake: mistake && !isSameKey(mistake, sentence) ? mistake : null,
+      romanization: cleanRomanization({
+        language: targetLanguage,
+        romanization: step.romanization,
+        text: sentence,
+      }),
+      sentence,
+      text: cleanText(step.text),
+      translation: sameLanguage ? sentence : cleanText(step.translation),
+    };
+  });
+
+  const firstMistake = steps.findIndex((step) => step.mistake);
+
+  return {
+    steps: steps
+      .map((step, index) => (index === firstMistake ? step : { ...step, mistake: null }))
+      .filter((step) => step.text && step.sentence && step.translation)
+      .slice(0, MAX_TIP_STEPS),
+    title: cleanText(content.tip.title),
+  };
+}
+
 export function cleanLanguageActivities(
   activities: LanguageLessonActivities,
 ): LanguageLessonActivities {
@@ -268,14 +334,7 @@ export function cleanLanguageLesson({
     practice: cleanPractice(content),
     sentences: cleanSentences({ content, sameLanguage, targetLanguage }),
     summary: content.summary.map(cleanText).filter(Boolean),
-    tip: {
-      examples: content.tip.examples.map((example) => ({
-        sentence: cleanText(example.sentence),
-        translation: cleanText(sameLanguage ? example.sentence : example.translation),
-      })),
-      text: cleanText(content.tip.text),
-      title: cleanText(content.tip.title),
-    },
+    tip: cleanTip({ content, sameLanguage, targetLanguage }),
     words: cleanWords({ content, knownWords, sameLanguage, targetLanguage }),
     writing: cleanWriting(content),
   };

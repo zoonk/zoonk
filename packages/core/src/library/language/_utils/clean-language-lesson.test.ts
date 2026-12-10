@@ -132,7 +132,7 @@ describe(cleanLanguageLesson, () => {
         ],
         tip: {
           ...draft.tip,
-          examples: [{ sentence: "Plants need water", translation: "Plants require water" }],
+          steps: draft.tip.steps.map((step) => ({ ...step, translation: "Plants require water" })),
         },
       },
       knownWords: [],
@@ -146,9 +146,9 @@ describe(cleanLanguageLesson, () => {
       cleaned.sentences.map((sentence) => [sentence.translation, sentence.translationDistractors]),
     ).toStrictEqual(draft.sentences.map((sentence) => [sentence.sentence, sentence.distractors]));
 
-    expect(cleaned.tip.examples).toStrictEqual([
-      { sentence: "Plants need water", translation: "Plants need water" },
-    ]);
+    expect(cleaned.tip.steps.map((step) => step.translation)).toStrictEqual(
+      draft.tip.steps.map((step) => step.sentence),
+    );
   });
 
   it("keeps a word whose translation looks like it in another language", () => {
@@ -186,5 +186,41 @@ describe(cleanLanguageLesson, () => {
 
     expect(cleaned.words[0]?.romanization).toBe("kirija");
     expect(cleaned.sentences[0]?.romanization).toBe("Koliko je kirija?");
+  });
+
+  it("keeps a tip's marks as its sentence writes them, one mistake and three steps at most", () => {
+    const draft = languageLessonDraft();
+    const [first, second] = draft.tip.steps;
+
+    const cleaned = cleanLanguageLesson({
+      content: {
+        ...draft,
+        tip: {
+          ...draft.tip,
+          steps: [
+            {
+              ...first!,
+              marks: ["how much is", "the rent?", "How much is the rent?", "price"],
+              mistake: "How much are the rent?",
+            },
+            second!,
+            { ...second!, mistake: "How much is the utilities?" },
+            second!,
+          ],
+        },
+      },
+      knownWords: [],
+      sameLanguage: false,
+      targetLanguage: "en",
+    });
+
+    expect(cleaned.tip.steps).toHaveLength(3);
+    expect(cleaned.tip.steps[0]?.marks).toStrictEqual(["How much is", "the rent?"]);
+
+    expect(cleaned.tip.steps.map((step) => step.mistake)).toStrictEqual([
+      "How much are the rent?",
+      null,
+      null,
+    ]);
   });
 });

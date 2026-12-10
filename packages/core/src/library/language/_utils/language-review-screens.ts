@@ -77,10 +77,20 @@ function toSentenceScreen({
   };
 }
 
+/** A tip with steps is read as its steps alone: its text repeats them for readers without them. */
+function readExplanation(content: unknown) {
+  const { text, tip, title } = parseStepContent("explanation", content);
+  return tip ? { steps: tip.steps, title } : { text, title };
+}
+
 function toContentScreen(step: {
   kind: LanguageStepToSave["kind"];
   content: unknown;
 }): LanguageReviewScreen {
+  if (step.kind === "explanation") {
+    return { content: readExplanation(step.content), kind: step.kind };
+  }
+
   if (step.kind !== "fillBlank") {
     return { content: step.content, kind: step.kind };
   }

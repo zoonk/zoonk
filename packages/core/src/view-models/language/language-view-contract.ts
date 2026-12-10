@@ -5,6 +5,7 @@ import { USAGE_PERIODS } from "../../entitlements/contract";
 import { speakingMockExamSchema } from "../../language/conversations/conversation-contract";
 import { speakingPaperViewSchema } from "../../language/exam-speaking/speaking-contract";
 import { LANGUAGE_SKILLS } from "../../language/levels/skill-level-rules";
+import { grammarTipSchema } from "../../library/steps/contract/teaching-steps";
 
 const logicalDateSchema = z.iso.date();
 
@@ -156,7 +157,17 @@ export const languageUnitViewSchema = z
       }),
     conversation: practiceCallSchema,
     goalId: uuidSchema().nullable(),
-    grammarTips: z.array(z.object({ text: z.string(), title: z.string() })),
+    grammarTips: z.array(
+      z.object({
+        text: z.string(),
+        tip: grammarTipSchema
+          .optional()
+          .meta({
+            description: "The tip's numbered steps, drawn in place of `text` when present.",
+          }),
+        title: z.string(),
+      }),
+    ),
     lessons: z
       .array(
         z.object({

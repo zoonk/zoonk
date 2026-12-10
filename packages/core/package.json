@@ -478,6 +478,7 @@
     "./library/items/recalibrate-item-difficulty": "./src/library/items/recalibrate-item-difficulty.ts",
     "./library/items/write-writing-item": "./src/library/items/write-writing-item.ts",
     "./library/items/writing-prompt-pool": "./src/library/items/writing-prompt-pool.ts",
+    "./library/language/_utils/grammar-tip": "./src/library/language/_utils/grammar-tip.ts",
     "./library/language/_utils/hear-spoken-sentence": "./src/library/language/_utils/hear-spoken-sentence.ts",
     "./library/language/_utils/language-lesson-activities": "./src/library/language/_utils/language-lesson-activities.ts",
     "./library/language/_utils/language-review-screens": "./src/library/language/_utils/language-review-screens.ts",

@@ -1,5 +1,9 @@
 import { type TestCase } from "@/lib/types";
 import { type LanguageLessonActivitiesParams } from "@zoonk/ai/tasks/language/language-lesson";
+import {
+  grammarTipText,
+  toStoredGrammarTip,
+} from "@zoonk/core/library/language/_utils/grammar-tip";
 import { LANGUAGE_LESSONS } from "../language-lesson-check/language-lessons";
 import { type LanguageLessonCheckInput } from "../language-lesson-check/test-cases";
 
@@ -12,15 +16,16 @@ export type LanguageLessonActivitiesInput = Omit<
 export type LanguageLessonActivitiesExpected = { dialogue?: boolean; patternTable?: boolean };
 
 function published({ lesson, writer }: LanguageLessonCheckInput): LanguageLessonActivitiesInput {
-  const examples = lesson.tip.examples.map(
-    ({ sentence, translation }) => `- \`${sentence}\`: ${translation}`,
-  );
-
   return {
     ...writer,
     lesson: {
       sentences: lesson.sentences.map(({ sentence, translation }) => ({ sentence, translation })),
-      tip: { text: [lesson.tip.text, ...examples].join("\n\n"), title: lesson.tip.title },
+      tip: {
+        text: grammarTipText(
+          toStoredGrammarTip({ language: writer.targetLanguage, tip: lesson.tip }),
+        ),
+        title: lesson.tip.title,
+      },
       words: lesson.words.map(({ translation, word }) => ({ translation, word })),
     },
   };

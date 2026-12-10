@@ -1,9 +1,10 @@
 import { languageName } from "@/lib/comparisons/labels";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
+import { toStoredGrammarTip } from "@zoonk/core/library/language/_utils/grammar-tip";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { type Html, html } from "./html";
 import { type CaseHeader, type OutputRenderer, type Section } from "./output-renderer";
-import { richLine, richText } from "./rich-text";
+import { richLine } from "./rich-text";
 
 type LanguageInput = {
   knownWords?: string[];
@@ -49,9 +50,27 @@ function sentences(lesson: Lesson): Html {
   )}`;
 }
 
+/** The tip as the phone draws it: numbered steps, the pattern underlined, the mistake crossed out. */
 function tip(lesson: Lesson): Html {
+  const { steps } = toStoredGrammarTip({ language: "und", tip: lesson.tip });
+
   return html`<h4>${lesson.tip.title}</h4>
-    ${richText(lesson.tip.text)}${lesson.tip.examples.map((example) => html`<p><b>${example.sentence}</b> · ${example.translation}</p>`)}`;
+    <ol>
+      ${steps.map(
+        (step) =>
+          html`<li>
+            <p>${step.text}</p>
+            ${step.mistake && html`<p>✗ <s>${step.mistake}</s></p>`}
+            <p>
+              <b
+                >${step.parts.map((part) => (part.mark ? html`<u>${part.text}</u>` : part.text))}</b
+              >
+            </p>
+            ${step.romanization && html`<p class="meta">${step.romanization}</p>`}
+            ${step.translation && html`<p class="meta">${step.translation}</p>`}
+          </li>`,
+      )}
+    </ol>`;
 }
 
 function practice(lesson: Lesson): Html {

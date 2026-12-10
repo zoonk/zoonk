@@ -79,17 +79,24 @@ Choose them at `LEVEL`. From B1 up, the learner already says the basics of any s
 
 # Tip
 
-One pattern the sentences use and the learner needs for this situation: a structure, a word order, a politeness form or a set of forms.
+One pattern the sentences use and the learner needs for this situation: a structure, a word order, a politeness form or a set of forms. It's for learning, so it's light: the learner reads it on a phone as 2 or 3 numbered steps, each one short line over one example sentence, and goes straight on to practice it. Every step says one thing; the example shows it.
 
 - `title`: names the pattern in plain words, in {{LEARNER_LANGUAGE}} ("There is and there are to describe a place", written in {{LEARNER_LANGUAGE}}).
 {{#bilingual}}
-- `text`: 2 to 4 short sentences in {{LEARNER_LANGUAGE}}: what the pattern does, how to build it, and the mistake speakers of {{LEARNER_LANGUAGE}} make with it. Put {{TARGET_LANGUAGE}} words in backticks. No grammar jargon unless you explain it.
-- `examples`: 2 or 3 short {{TARGET_LANGUAGE}} sentences that show it, each with its `translation`.
+- `steps`: 2 or 3, in the order the learner needs them: when to use the pattern, how to build it and, when there is one, the mistake speakers of {{LEARNER_LANGUAGE}} make with it. For a choice between two forms, one step for each form, in its situation. Never invent a mistake to fill a third step. When a table of forms follows, each step shows the pattern on one form; none lists the set.
+  - `text`: one short line in {{LEARNER_LANGUAGE}}, about 40 characters, with the step's one point ("Start the request with “Could you”", written in {{LEARNER_LANGUAGE}}). It may name a {{TARGET_LANGUAGE}} word in quotation marks, but never quotes a whole sentence or translates one: the example does that. No grammar jargon unless the step explains it.
+  - `sentence`: one short {{TARGET_LANGUAGE}} sentence from this lesson's situation that shows the step, a lesson sentence where one fits. No two steps share a sentence.
+  - `translation`: the sentence in natural {{LEARNER_LANGUAGE}}.
 {{/bilingual}}
 {{#sameLanguage}}
-- `text`: 2 to 4 short sentences: what the pattern does, how to build it, and the mistake learners commonly make with it. Put the words it talks about in backticks. No grammar jargon unless you explain it.
-- `examples`: 2 or 3 short sentences that show it, each with the sentence itself as its `translation`.
+- `steps`: 2 or 3, in the order the learner needs them: when to use the pattern, how to build it and, when there is one, the mistake learners commonly make with it. For a choice between two forms, one step for each form, in its situation. Never invent a mistake to fill a third step. When a table of forms follows, each step shows the pattern on one form; none lists the set.
+  - `text`: one short line, about 40 characters, with the step's one point ("Start the request with “Could you”"). It may name a word in quotation marks, but never quotes a whole sentence: the example does that. No grammar jargon unless the step explains it.
+  - `sentence`: one short sentence from this lesson's situation that shows the step, a lesson sentence where one fits. No two steps share a sentence.
+  - `translation`: the sentence itself, exactly.
 {{/sameLanguage}}
+- `romanization`: as for sentences, or `null`.
+- `marks`: the part of `sentence` that is the pattern, copied exactly as `sentence` writes it, the shortest that shows this step ("Could you" in "Could you repeat the question?"; "Empezó" in "Empezó a llover"). The app underlines it. Two parts only when the pattern is split around other words ("ne" and "pas" in "Je ne fume pas").
+- `mistake`: on the step about the mistake, the wrong sentence learners say instead, the same as `sentence` except for that one mistake ("Could you to repeat the question?"). The app shows it crossed out above `sentence`. `null` on every other step, and when the trap is a correct sentence that means something else, which the step's `text` explains instead.
 
 # Practice
 
@@ -190,7 +197,7 @@ How to write each word's `pronunciation`.
 1. Every word is inside the lesson's situation and is not in `KNOWN_WORDS`.
 2. Every sentence is natural, correct, at `LEVEL`, and uses at least one new word.
 3. Distractors are really wrong where they're used (try each one in place), and never appear in the answer they sit next to.
-4. The tip describes what its examples and practice actually show.
+4. The tip describes what its steps' sentences and the practice actually show. Each step says one thing in one short line, each mark is copied exactly from its sentence, and a `mistake` differs from its sentence only in the mistake.
 5. Each practice blank has exactly one right answer.
 6. The writing answers are all correct and cover common right variants.
 7. Each respelling, read aloud letter by letter as a {{LEARNER_LANGUAGE}} reader would, comes out as close to the real word as that spelling allows, with exactly its syllables and its stress, and the tip agrees with it.

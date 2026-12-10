@@ -40757,6 +40757,72 @@
                 "text": {
                   "type": "string"
                 },
+                "tip": {
+                  "description": "The tip's numbered steps, drawn in place of `text` when present.",
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
+                    },
+                    "steps": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "mistake": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "parts": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "mark": {
+                                  "type": "boolean",
+                                  "enum": [
+                                    true
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "text"
+                              ]
+                            }
+                          },
+                          "romanization": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 400 characters or fewer."
+                          },
+                          "translation": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "parts",
+                          "text"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "steps"
+                  ]
+                },
                 "title": {
                   "type": "string"
                 }
@@ -78451,6 +78517,71 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Aim for 1200 characters or fewer."
+              },
+              "tip": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "mistake": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "parts": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "mark": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "text"
+                            ]
+                          }
+                        },
+                        "romanization": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "translation": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "parts",
+                        "text"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "language",
+                  "steps"
+                ]
               },
               "title": {
                 "type": "string",
