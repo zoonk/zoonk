@@ -45,6 +45,7 @@
   "mindmaps_link_copied": "22d9a4c1e5f22c6623056cb7bc30bb00732ed3d166f8c20860c7da8b46d644fb",
   "mindmaps_link_stopped": "d058b026ac68ad967eae6fb73cc486b843ec6ee9684e04545ac2dbb3614e946a",
   "mindmaps_make": "7481eac9b9bb778c7d3019aa6e4ce6de21c64c7fad2a1fdbb3820bdb6464c473",
+  "mindmaps_make_your_own": "08a59fa6b988d60ade6bde514070c92106a4f553c3f3d2f93204a2da12f506e4",
   "mindmaps_maker_label": "fa6863c7741671613209787a7dbee8581d73dcaad22eef8eb539eee183a2e6ab",
   "mindmaps_maker_placeholder": "d3b12fd2b43fa199e377fbdb4d98cdb9a68de7c92cf657a730c9ec82d52b3221",
   "mindmaps_map_gone": "df3f61ef1d34ea410f369c8c856e816d16b51aed6468b6c1e9c2c89e245d1c35",
@@ -313,4 +314,6 @@
     <string name="mindmaps_link_stopped">이제 링크를 열어도 이 마인드맵이 표시되지 않아요.</string>
     <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
     <string name="mindmaps_understand_title">%1$s 이해하기</string>
+    <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
+    <string name="mindmaps_make_your_own">나만의 마인드맵 만들기</string>
 </resources>

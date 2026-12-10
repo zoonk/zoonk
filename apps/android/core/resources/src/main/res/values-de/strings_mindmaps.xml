@@ -45,6 +45,7 @@
   "mindmaps_link_copied": "0870150c591bea1ac16a57b4d40ed1e2f0817e599365c03574bcd96313c712f7",
   "mindmaps_link_stopped": "d6ffcf87baad53d4449409b0b72f46b1b11fd3088ae1cbedb89dc7f8f8c80718",
   "mindmaps_make": "2317e383e31908f6967c8605527c43af4c3a014f73883afb0cb363c2a52c5854",
+  "mindmaps_make_your_own": "656115460f6bbd2396021b4069a6611368bce21584d7d85ba6c506981daf86b0",
   "mindmaps_maker_label": "212f8ce5a4f3bd9e0dffdaa79bd6383e27cd1e0175c8a80acef32c8f4f00d69b",
   "mindmaps_maker_placeholder": "ad43acedca4a64855f42f54686f19e37961c156ff0c909264d83cf9cf03549a6",
   "mindmaps_map_gone": "1b56bc26c227a731e76e56df3633e310a5cc6ca312de82dcc054732aac299390",
@@ -322,4 +323,6 @@
     <string name="mindmaps_link_stopped">Der Link öffnet diese Mindmap nicht mehr.</string>
     <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
     <string name="mindmaps_understand_title">%1$s verstehen</string>
+    <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
+    <string name="mindmaps_make_your_own">Eigene Mindmap erstellen</string>
 </resources>

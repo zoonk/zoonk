@@ -27,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +46,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -91,8 +92,11 @@ import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LocalPrivatePictures
+import com.zoonk.android.ui.components.MeterPart
+import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
@@ -101,8 +105,8 @@ import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.api.models.MindMapImage
 import com.zoonk.api.models.NearMindMap
 import com.zoonk.api.models.OwnMindMap
 import kotlinx.coroutines.delay
@@ -403,14 +407,20 @@ private fun MapAndWords(
     val outline = map.outline
     val ready = map.status == OwnMindMap.Status.READY
     if (map.onItsWay) MapMeter(map.stage)
-    if (map.image != null || !ready) PictureSlot(map, title, onZoom = onZoom.takeIf { ready && outline != null })
+    if (map.image != null || !ready) {
+        PictureSlot(map.image, mindMapAlt(outline, title), title, onZoom = onZoom.takeIf { ready && outline != null })
+    }
     if (ready) {
         MapActions(
             save = save,
             share = actions.share,
             sharing = state.busy && !state.sharing,
-            asText = asText.takeIf { map.image != null && outline != null },
-            onAsText = { asText = !asText },
+            third =
+                if (map.image != null && outline != null) {
+                    { modifier -> AsTextButton(asText, onClick = { asText = !asText }, modifier) }
+                } else {
+                    null
+                },
         )
         if (state.isGuest) AccountLine(stringResource(R.string.mindmaps_to_keep_it), onCreateAccount = { actions.navigate(AppRoute.Login) })
     }
@@ -421,16 +431,15 @@ private fun MapAndWords(
 }
 
 /**
- * Download, Share and As text: on a phone Download takes the first row and the other two share the second, as web
- * lays them out; with room they sit in one row.
+ * Download, Share and a [third] (As text, or Save on a map from a link): on a phone Download takes the first row and
+ * the other two share the second, as web lays them out; with room they sit in one row.
  */
 @Composable
-private fun MapActions(
+internal fun MapActions(
     save: (() -> Unit)?,
     share: () -> Unit,
     sharing: Boolean,
-    asText: Boolean?,
-    onAsText: () -> Unit,
+    third: (@Composable (Modifier) -> Unit)?,
 ) {
     val download: @Composable (Modifier) -> Unit = { modifier ->
         save?.let {
@@ -443,18 +452,7 @@ private fun MapActions(
         OutlinedButton(onClick = share, modifier = modifier, busy = sharing, leadingIcon = { ButtonIcon(R.drawable.ic_share) }) {
             Text(stringResource(R.string.mindmaps_share), maxLines = 1)
         }
-        asText?.let { shown ->
-            OutlinedButton(
-                onClick = onAsText,
-                modifier = modifier.semantics { toggleableState = ToggleableState(shown) },
-                colors =
-                    ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (shown) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                        contentColor = if (shown) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-                    ),
-                leadingIcon = { ButtonIcon(R.drawable.ic_notes) },
-            ) { Text(stringResource(R.string.mindmaps_as_text), maxLines = 1) }
-        }
+        third?.invoke(modifier)
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (maxWidth >= ACTIONS_IN_A_ROW) {
@@ -471,6 +469,39 @@ private fun MapActions(
     }
 }
 
+/** The map as text in place of its picture, pressed while it shows. */
+@Composable
+private fun AsTextButton(
+    shown: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.semantics { toggleableState = ToggleableState(shown) },
+        colors =
+            ButtonDefaults.outlinedButtonColors(
+                containerColor = if (shown) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                contentColor = if (shown) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+            ),
+        leadingIcon = { ButtonIcon(R.drawable.ic_notes) },
+    ) { Text(stringResource(R.string.mindmaps_as_text), maxLines = 1) }
+}
+
+/** Main's `MindMapSaveButton`: Save keeps a map in the learner's list, the bookmark every saved map wears; Saved takes it off. */
+@Composable
+internal fun MapSaveButton(
+    saved: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.semantics { toggleableState = ToggleableState(saved) },
+        leadingIcon = { ButtonIcon(if (saved) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark) },
+    ) { Text(stringResource(if (saved) R.string.mindmaps_saved_state else R.string.mindmaps_save), maxLines = 1) }
+}
+
 /** Main's `sm`: from there web keeps the three actions in one row. */
 private val ACTIONS_IN_A_ROW = 480.dp
 
@@ -485,67 +516,96 @@ internal val OwnMindMap.stage: MapStage
             else -> MapStage.Drawing
         }
 
-/** Three parts, each named, the one under way moving: no time is promised, only where the map is. */
+/**
+ * Main's three-part wait: each part filled once it's done and the current one pale, each named, with no time said.
+ * Where a name can't fit its third (a large text size), only the current one shows, so no word breaks.
+ */
 @Composable
 private fun MapMeter(stage: MapStage) {
-    val labels = listOf(R.string.mindmaps_stage_understanding, R.string.mindmaps_stage_outlining, R.string.mindmaps_stage_drawing)
-    val spoken = stringResource(labels[stage.ordinal])
-    Row(
+    val labels = MapStage.entries.map { stringResource(STAGE_LABELS.getValue(it)) }
+    val done = MaterialTheme.colorScheme.tertiary
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    Column(
         Modifier.fillMaxWidth().clearAndSetSemantics {
-            contentDescription = spoken
+            contentDescription = labels[stage.ordinal]
             liveRegion = LiveRegionMode.Polite
         },
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        MapStage.entries.forEach { part ->
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val shape = RoundedCornerShape(2.dp)
-                val track = MaterialTheme.colorScheme.surfaceContainerHighest
-                when {
-                    part < stage -> {
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(4.dp)
-                                .clip(shape)
-                                .background(MaterialTheme.colorScheme.primary),
-                        )
-                    }
-
-                    part == stage -> {
-                        LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp).clip(shape), trackColor = track)
-                    }
-
-                    else -> {
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(4.dp)
-                                .clip(shape)
-                                .background(track),
-                        )
+        MeterParts(
+            MapStage.entries.map { part ->
+                MeterPart(
+                    when {
+                        part < stage -> MeterPart.Fill.Solid(done)
+                        part == stage -> MeterPart.Fill.Solid(done.copy(alpha = CURRENT_STAGE_ALPHA))
+                        else -> MeterPart.Fill.Track
+                    },
+                )
+            },
+            height = 4.dp,
+            gap = STAGE_GAP,
+        )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val third = (maxWidth - STAGE_GAP * 2) / 3
+            val fits =
+                labels.all {
+                    with(density) {
+                        measurer
+                            .measure(it, style, softWrap = false)
+                            .size.width
+                            .toDp()
+                    } <= third
+                }
+            if (fits) {
+                Row(horizontalArrangement = Arrangement.spacedBy(STAGE_GAP)) {
+                    MapStage.entries.forEach { part ->
+                        StageLabel(labels[part.ordinal], current = part == stage, Modifier.weight(1f))
                     }
                 }
-                Text(
-                    stringResource(labels[part.ordinal]),
-                    color = if (part == stage) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
+            } else {
+                StageLabel(labels[stage.ordinal], current = true)
             }
         }
     }
 }
 
+@Composable
+private fun StageLabel(
+    label: String,
+    current: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        label,
+        modifier,
+        color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+        softWrap = false,
+    )
+}
+
+private val STAGE_LABELS =
+    mapOf(
+        MapStage.Understanding to R.string.mindmaps_stage_understanding,
+        MapStage.Outlining to R.string.mindmaps_stage_outlining,
+        MapStage.Drawing to R.string.mindmaps_stage_drawing,
+    )
+
+/** Main's `bg-success/35` for the part under way. */
+private const val CURRENT_STAGE_ALPHA = 0.35f
+private val STAGE_GAP = 3.dp
+
 /** The picture's square, held from the first frame; filled and quiet until the picture passed its check. */
 @Composable
-private fun PictureSlot(
-    map: OwnMindMap,
+internal fun PictureSlot(
+    image: MindMapImage?,
+    alt: String,
     title: String,
     onZoom: (() -> Unit)?,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.lg)
-    val image = map.image
-    val alt = mindMapAlt(map.outline, title)
     val zoomLabel = stringResource(R.string.mindmaps_open_named, title)
     Box(
         Modifier
@@ -573,7 +633,7 @@ private fun NotDrawn(
     actions: OwnMapActions,
     maker: @Composable (Modifier) -> Unit,
 ) {
-    StopTitle(R.string.mindmaps_not_drawn)
+    StopHeader(R.string.mindmaps_not_drawn)
     if (map.nearMatches.isNotEmpty()) NearMatches(map.nearMatches) { actions.navigate(AppRoute.PublicMindMap(it)) }
     if (state.isGuest) {
         AccountLine(stringResource(R.string.mindmaps_to_make_more), onCreateAccount = { actions.navigate(AppRoute.Login) })
@@ -631,13 +691,19 @@ private fun NearMatch(
     }
 }
 
-/** The heading of a request that made no map, which the page starts at since its top bar names nothing. */
+/**
+ * Main's page header for a request that made no map: the heading the page starts at, since its top bar names nothing,
+ * and the line under it when there's one.
+ */
 @Composable
-private fun StopTitle(title: Int) {
-    Text(
+private fun StopHeader(
+    title: Int,
+    line: Int? = null,
+) {
+    PageHeader(
         stringResource(title),
-        Modifier.pageTitle().semantics { liveRegion = LiveRegionMode.Polite },
-        style = MaterialTheme.typography.titleLarge,
+        line?.let { stringResource(it) },
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 
@@ -648,10 +714,7 @@ private fun NoMap(
     line: Int,
     maker: @Composable (Modifier) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StopTitle(title)
-        Text(stringResource(line), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-    }
+    StopHeader(title, line)
     maker(Modifier)
 }
 

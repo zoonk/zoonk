@@ -54,6 +54,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OwnMindMap
 import com.zoonk.api.models.Source
@@ -289,7 +290,10 @@ internal fun AccountLine(
     LinkThenWords(stringResource(R.string.mindmaps_create_account), words, onCreateAccount)
 }
 
-/** A link, then the [words] that finish its sentence, as web writes "Create a free account to keep it.". */
+/**
+ * A link, then the [words] that finish its sentence, as web writes "Create a free account to keep it.": its lines
+ * balanced, so a wrapped one never leaves a word alone.
+ */
 @Composable
 internal fun LinkThenWords(
     link: String,
@@ -304,7 +308,7 @@ internal fun LinkThenWords(
         },
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyMedium.balanced(),
     )
 }
 
@@ -325,7 +329,7 @@ private fun WordsThenLink(
         },
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyMedium.balanced(),
     )
 }
 

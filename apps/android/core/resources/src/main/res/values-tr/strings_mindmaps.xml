@@ -45,6 +45,7 @@
   "mindmaps_link_copied": "e02e2e7893581dca64b335ccacc4f2cfc129cee6f3f21f4ec513fef3bd44d5a4",
   "mindmaps_link_stopped": "7a5e334fcb4cb92c02235f2f177e48fb7dbbba173c0dec7c64c75fbd49f04b9a",
   "mindmaps_make": "d54bcfac9996a3df32bc3f1a4189228a97cbb1a2c1a04a535387ceebd70bb86c",
+  "mindmaps_make_your_own": "7f68708a04c73a331e1e7e368931b53efa5bfd41fcd85d0ab3fba7f5c09ae142",
   "mindmaps_maker_label": "9577f80f0e3ad076fe0b69541f5580581fea1eff946850a8a275ebd85fc185f4",
   "mindmaps_maker_placeholder": "8ed17279e8fa216ccf3b99431be6477b9b60d1e63572fe2df4a5023d5ba38891",
   "mindmaps_map_gone": "c82ece4765be89a798eac8121630990a9c39669386139a510bdfb2e278279a9b",
@@ -322,4 +323,6 @@
     <string name="mindmaps_link_stopped">Bağlantı artık bu haritayı açmıyor.</string>
     <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
     <string name="mindmaps_understand_title">%1$s konusunu anlamak</string>
+    <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
+    <string name="mindmaps_make_your_own">Kendi zihin haritanı oluştur</string>
 </resources>
