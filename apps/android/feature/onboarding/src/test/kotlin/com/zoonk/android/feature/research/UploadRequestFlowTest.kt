@@ -3,13 +3,18 @@ package com.zoonk.android.feature.research
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
@@ -22,6 +27,7 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.UPLOAD_ID
+import com.zoonk.android.feature.onboarding.pastedTitle
 import com.zoonk.android.feature.onboarding.uploadAskOf
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.testing.appPlural
@@ -120,6 +126,12 @@ class UploadRequestFlowTest {
     fun aLongPasteAfterTypedNotesSendsTheNotesWithIt() {
         val pasted = "Edital 2027, conteúdo programático. ".repeat(30)
         show()
+        rule.onNode(hasSetTextAction()).performTextInput("Notes before the paste: ")
+        rule.onNode(hasSetTextAction()).performTextInput(pasted)
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+        val title = pastedTitle("Notes before the paste: $pasted".trim())
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_remove_material, title)).performClick()
+        rule.onNode(hasSetTextAction()).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
         rule.onNode(hasSetTextAction()).performTextInput("Notes before the paste: ")
         rule.onNode(hasSetTextAction()).performTextInput(pasted)
         rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()

@@ -24,6 +24,7 @@ import com.zoonk.android.feature.onboarding.start.KeptChip
 import com.zoonk.android.feature.onboarding.start.MaterialComposer
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -114,12 +115,18 @@ internal class UploadRequestViewModel(
         canUpload: Boolean,
     ): Boolean {
         addedOn = visit
-        return composer.paste(
-            withWords(material),
-            hasAccount = true,
-            canUpload = canUpload && composer.uploadsOpen,
-            language = request.language,
-        )
+        val before = composer.chips.size
+        val taken =
+            composer.paste(
+                withWords(material),
+                hasAccount = true,
+                canUpload = canUpload && composer.uploadsOpen,
+                language = request.language,
+            )
+        // The chip holds the words now; left in the box, they'd come back with it taken out and repeat. A keyboard's paste
+        // arrives inside the field's edit, which puts the words back as it ends, so they're cleared once it has.
+        if (composer.chips.size > before) viewModelScope.launch(Dispatchers.Main) { words.clearText() }
+        return taken
     }
 
     /**
