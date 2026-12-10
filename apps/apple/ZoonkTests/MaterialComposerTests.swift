@@ -146,6 +146,49 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertNil(composer.failure)
   }
 
+  /// Pasted text removed while the send adds it says nothing when adding it fails: the goal still
+  /// goes, without it.
+  func testTextRemovedMidSendThatFailsNeitherBlocksTheSendNorSaysWhy() async throws {
+    let (composer, sent, server) = try await sendThenRemoveThePastedText(fails: true)
+
+    await server.reply()
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertNil(composer.failure)
+    XCTAssertEqual(sent.ids, [])
+    XCTAssertTrue(composer.items.isEmpty)
+  }
+
+  /// Pasted text removed while the send adds it doesn't go with the goal once it's added.
+  func testTextRemovedMidSendThatLandsStaysOut() async throws {
+    let (composer, sent, server) = try await sendThenRemoveThePastedText(fails: false)
+
+    await server.reply()
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertNil(composer.failure)
+    XCTAssertEqual(sent.ids, [])
+    XCTAssertTrue(composer.items.isEmpty)
+  }
+
+  /// Notes pasted, the goal sent with its words, then the notes taken out while they're added.
+  private func sendThenRemoveThePastedText(fails: Bool) async throws -> (
+    MaterialComposer, SentSources, UploadServer
+  ) {
+    let server = UploadServer(fails: fails, holdsReply: true)
+    let onboarding = makeStore(server)
+    let composer = MaterialComposer()
+    let sent = SentSources()
+
+    XCTAssertTrue(
+      paste(String(repeating: "Notes. ", count: 200), into: composer, onboarding: onboarding))
+    composer.send(words: "Pass biology", onboarding: onboarding) { sent.ids = $0.map(\.id) }
+    try await waitForTestCondition { await !server.uploads.isEmpty }
+
+    composer.remove(try XCTUnwrap(composer.items.first).id)
+    return (composer, sent, server)
+  }
+
   /// At the most a goal holds, a long paste is refused whole: nothing goes into the words, and no
   /// sixth piece is held.
   func testALongPasteAtTheMostAGoalHoldsIsRefusedWhole() {

@@ -252,10 +252,18 @@ final class MaterialComposer {
       var attaching: BoxMaterial.Kind?
 
       do {
-        for item in items where item.isHeld {
+        for item in items where item.isHeld && holds(item.id) {
           attaching = item.kind
-          let source = try await onboarding.attach(item.input(language: language))
-          items.update(item.id) { $0.source = source }
+
+          do {
+            let source = try await onboarding.attach(item.input(language: language))
+            items.update(item.id) { $0.source = source }
+          } catch {
+            // Removed while it was added: it neither goes with the goal nor holds it up.
+            if holds(item.id) {
+              throw error
+            }
+          }
         }
 
         attaching = .text
@@ -317,6 +325,10 @@ final class MaterialComposer {
         comment:
           "Under the goal box when it holds as much material as a goal can use, so the paperclip is off. {count} is that limit, like 5; it counts files, photos, links and texts together."
       )
+  }
+
+  private func holds(_ id: String) -> Bool {
+    items.contains { $0.id == id }
   }
 
   private func hold(_ item: BoxMaterial) {
