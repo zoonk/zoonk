@@ -38,46 +38,20 @@ function androidExceptions(): AlignmentException[] {
 }
 
 export const EXCEPTIONS: AlignmentException[] = [
-  {
-    configuration: "laptop keys pt",
-    issue: 2896,
-    maxMeasured: 2,
-    piece: "action",
-    reason: 'Pricing fills both "Subscribe" and "Build my plan" on one page, on main too',
-    relation: "one-filled",
-    scenario: "/pt/pricing",
-    words: "Assinar",
-  },
-  {
-    configuration: "phone touch pt",
-    issue: 2896,
-    maxMeasured: 2,
-    piece: "action",
-    reason: 'Pricing fills both "Subscribe" and "Build my plan" on one page, on main too',
-    relation: "one-filled",
-    scenario: "/pt/pricing",
-    words: "Assinar",
-  },
-  {
-    configuration: "laptop keys",
-    issue: 2896,
-    maxMeasured: 2,
-    piece: "action",
-    reason: 'Pricing fills both "Subscribe" and "Build my plan" on one page, on main too',
-    relation: "one-filled",
-    scenario: "/pricing",
-    words: "Subscribe",
-  },
-  {
-    configuration: "phone touch",
-    issue: 2896,
-    maxMeasured: 2,
-    piece: "action",
-    reason: 'Pricing fills both "Subscribe" and "Build my plan" on one page, on main too',
-    relation: "one-filled",
-    scenario: "/pricing",
-    words: "Subscribe",
-  },
+  ...["laptop keys", "phone touch", "laptop keys pt", "phone touch pt"].map((configuration) => {
+    const pt = configuration.endsWith(" pt");
+
+    return {
+      configuration,
+      issue: 2896,
+      maxMeasured: 2,
+      piece: "action",
+      reason: 'Pricing fills both "Subscribe" and "Build my plan" on one page, on main too',
+      relation: "one-filled" as const,
+      scenario: pt ? "/pt/pricing" : "/pricing",
+      words: pt ? "Assinar" : "Subscribe",
+    };
+  }),
   {
     configuration: "phone touch en-US",
     issue: 3079,
