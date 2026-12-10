@@ -2,32 +2,74 @@
 
 import { createOnboardingGoalsAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { useRouter } from "@/i18n/navigation";
-import { useSendGoal } from "@/lib/goals/use-send-goal";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { getPastedTitle } from "@zoonk/learn/onboarding/entry/pasted-material";
+import { useGoalLimitText } from "@zoonk/learn/onboarding/goal-errors";
+import {
+  type CreateGoalsOutcome,
+  type GoalLimit,
+  needsAccountFor,
+} from "@zoonk/learn/onboarding/onboarding-actions";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
+import { cn } from "@zoonk/ui/lib/utils";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
 
-type Refusal = "account" | "failed";
+type Refusal = Exclude<CreateGoalsOutcome, { status: "created" }>;
+
+const LINK_CLASS = "text-foreground font-medium underline underline-offset-4";
+
+function LimitLine({ limit }: { limit: GoalLimit }) {
+  const t = useExtracted("askBox");
+  const signUp = useSignUpHref();
+  const said = useGoalLimitText(limit);
+
+  if (needsAccountFor(limit.reason)) {
+    return (
+      <p className="text-muted-foreground text-sm" role="alert">
+        <a className={LINK_CLASS} href={signUp}>
+          {t("Create a free account")}
+        </a>{" "}
+        {t({
+          description:
+            "After the link “Create a free account”, when a visitor without one asks for more explanations.",
+          message: "to ask more.",
+        })}
+      </p>
+    );
+  }
+
+  return (
+    <p className={cn("text-muted-foreground text-sm", said.hidden && "invisible")} role="alert">
+      {said.text}
+      {limit.reason === "monthlyExplanations" && (
+        <>
+          {" "}
+          <Link className={LINK_CLASS} href="/subscription">
+            {t("Subscribe")}
+          </Link>
+        </>
+      )}
+    </p>
+  );
+}
 
 /**
- * Ask a question: typed words take the goal box's way, where a question becomes a short lesson
- * that explains it. A photo of a page (with a question about it, or none) is explained from what
- * the page says, privately: the explanation is the learner's alone.
+ * Ask a question: typed words, a photo of a page or both become a short lesson that explains
+ * them. A page is explained from what it says, privately: the explanation is the learner's alone.
+ * The goal is named by the question's first line, cut to a title's length; the whole question is
+ * what gets explained.
  */
 export function AskBox({ id }: { id?: string }) {
   const t = useExtracted("askBox");
   const locale = useAppLocale();
   const router = useRouter();
-  const signUp = useSignUpHref();
-  const sendGoal = useSendGoal();
   const [refusal, setRefusal] = useState<Refusal | null>(null);
 
   const thisPage = t({
@@ -36,7 +78,7 @@ export function AskBox({ id }: { id?: string }) {
     message: "Explain this page",
   });
 
-  const explainPage = async ({ sourceIds, words }: { sourceIds: string[]; words: string }) => {
+  const explain = async ({ sourceIds, words }: { sourceIds: string[]; words: string }) => {
     const question = words || thisPage;
     const guest = await ensureGuestSession().catch(() => null);
 
@@ -49,7 +91,7 @@ export function AskBox({ id }: { id?: string }) {
                 kind: "explain",
                 language: locale,
                 prompt: question,
-                title: question,
+                title: getPastedTitle(question),
               },
             ],
             sourceIds,
@@ -62,22 +104,18 @@ export function AskBox({ id }: { id?: string }) {
       return;
     }
 
-    setRefusal(outcome.status === "limitReached" ? "account" : "failed");
+    setRefusal(
+      outcome.status === "limitReached" ? { ...outcome, receivedAt: Date.now() } : outcome,
+    );
   };
 
   const box = useToolBox({
     attach: TOOL_ATTACH_ACTIONS,
     language: locale,
-    onFailed: () => setRefusal("failed"),
+    onFailed: () => setRefusal({ status: "failed" }),
     onSend: async (sent) => {
       setRefusal(null);
-
-      if (sent.sourceIds.length > 0) {
-        await explainPage(sent);
-        return;
-      }
-
-      sendGoal(sent.words);
+      await explain(sent);
     },
   });
 
@@ -107,20 +145,9 @@ export function AskBox({ id }: { id?: string }) {
 
       <ToolAttachmentsSlot box={box} part="notices" standalone />
 
-      {refusal === "account" && (
-        <p className="text-muted-foreground text-sm" role="alert">
-          <a className="text-foreground font-medium underline underline-offset-4" href={signUp}>
-            {t("Create a free account")}
-          </a>{" "}
-          {t({
-            description:
-              "After the link “Create a free account”, when a visitor without one asks for more explanations.",
-            message: "to ask more.",
-          })}
-        </p>
-      )}
+      {refusal?.status === "limitReached" && <LimitLine limit={refusal} />}
 
-      {refusal === "failed" && (
+      {refusal?.status === "failed" && (
         <p className="text-destructive-text text-sm" role="alert">
           {t("We couldn't send your question. Try again.")}
         </p>

@@ -222,6 +222,7 @@
     "./onboarding/entry/carried-material": "./src/onboarding/entry/carried-material.ts",
     "./onboarding/entry/goal-box": "./src/onboarding/entry/goal-box.tsx",
     "./onboarding/entry/goal-field": "./src/onboarding/entry/goal-field.tsx",
+    "./onboarding/entry/pasted-material": "./src/onboarding/entry/pasted-material.ts",
     "./onboarding/entry/understanding-start": "./src/onboarding/entry/understanding-start.ts",
     "./onboarding/goal-errors": "./src/onboarding/goal-errors.ts",
     "./onboarding/goal-subject": "./src/onboarding/goal-subject.ts",
