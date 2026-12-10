@@ -76,9 +76,7 @@ describe(examNoticePlansWorkflow, () => {
 
       expect(reports).toHaveBeenCalledWith(
         "Repairing a goal's plan from its notice failed",
-        expect.objectContaining({
-          details: { examBlueprintId: blueprint.id, goalId: first!.id },
-        }),
+        expect.objectContaining({ details: { examBlueprintId: blueprint.id, goalId: first!.id } }),
       );
 
       const world = await getWorld();
