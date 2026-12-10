@@ -30,6 +30,7 @@
   "onboarding_attach_sign_in": "f5b4499c94d31c04e3d7d31fe1b9c161ef4aa6861d2d64f621d2e77c6ed49e63",
   "onboarding_attach_slow_down": "31e6ea78bc736b762a1b8c2f28c178b8fd000961221b49517f95f78b6d9c7a58",
   "onboarding_attach_take_photo": "4d07312266f4e1d42e0548215eaaf77533b61d70e9f96490c6adf6b0861a9832",
+  "onboarding_attach_unreadable_link": "fda35060cb91c5e7a6963b12663248740c023110e0d37292cce53f242ba7560e",
   "onboarding_attach_unsupported": "fb539648b1cd8951c59e06578c52db64056745aee2fd0066188f2e110fb3cc1e",
   "onboarding_back_to_today": "613333dfc0fbdd637b30a14cbb034793f9fbcd8ebcf6552f3dece7f44cf261c9",
   "onboarding_buddy_description": "5e279b1d9e23cf1a6965dc1015b7d33f161b4e50e94c5c182cc25eb79d1e6b6d",
@@ -512,6 +513,8 @@
     <string name="onboarding_remove_material">%1$s öğesini kaldır</string>
     <string name="onboarding_attach_slow_down">Kısa sürede çok materyal ekledin. Birkaç dakika sonra tekrar dene.</string>
     <string name="onboarding_attach_unsupported">Bu dosyayı okuyamıyoruz. PDF, fotoğraf, Word, PowerPoint veya metin dosyası dene.</string>
+    <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
+    <string name="onboarding_attach_unreadable_link">Bu sayfayı okuyamadık. Başka bir bağlantı dene ya da metnini yapıştır.</string>
     <string name="onboarding_attach_sign_in">Kendi materyalini eklemek için hesap oluştur.</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">Bu belgeyi daha önce okuduk. Başka bir belge yükle.</string>

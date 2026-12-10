@@ -30,6 +30,7 @@
   "onboarding_attach_sign_in": "4154f944ddee78b5b95203b2d56b66474ccd180b8da355fefbd69cc8406a810d",
   "onboarding_attach_slow_down": "563bcac23b0bbafce5f042580984571c9893aca873dd8ea19775140974e90ce1",
   "onboarding_attach_take_photo": "0802641d40b6c18ef403a55a1f990ce19e1b8eb09dd0549b2187373bfa22f807",
+  "onboarding_attach_unreadable_link": "1727714c1e04e5ea62ac099c3b330242e66a7933b91e4362bc95fa44b8444ca8",
   "onboarding_attach_unsupported": "5a7d4097128d137d67f41b25986d9849d6344871a7060f506bb912b6c056ffc3",
   "onboarding_back_to_today": "7398ad66ab73416f71f02c850add9948832444b4ca426e7062c58b33f799357f",
   "onboarding_buddy_description": "4deab14de496423fd347c846018a3cf518bd91e3285a397e5069800dd954c9b1",
@@ -510,6 +511,8 @@
     <string name="onboarding_remove_material">%1$sを取り除く</string>
     <string name="onboarding_attach_slow_down">短時間に資料が続けて追加されています。数分後にもう一度お試しください。</string>
     <string name="onboarding_attach_unsupported">このファイルは読み取れません。PDF、写真、Word、PowerPoint、テキストのいずれかをお試しください。</string>
+    <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
+    <string name="onboarding_attach_unreadable_link">そのページを読み取れませんでした。別のリンクを試すか、テキストを貼り付けてください。</string>
     <string name="onboarding_attach_sign_in">アカウントを作成すると、自分の資料を追加できます。</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">この資料はすでに読み込み済みです。別の資料をアップロードしてください。</string>

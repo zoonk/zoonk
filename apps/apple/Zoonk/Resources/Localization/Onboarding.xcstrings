@@ -21086,6 +21086,65 @@
         }
       }
     },
+    "We couldn't read that page. Try another link or paste its text." : {
+      "comment" : "When a link the learner added leads to a page with nothing we can read on it. Nothing was added.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten diese Seite nicht lesen. Versuch es mit einem anderen Link oder füge den Text ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos leer esa página. Prueba con otro enlace o pega el texto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On n’a pas réussi à lire cette page. Essaie avec un autre lien ou colle son texte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a leggere quella pagina. Prova con un altro link o incolla il testo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのページを読み取れませんでした。別のリンクを試すか、テキストを貼り付けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지를 읽을 수 없어요. 다른 링크를 사용하거나 페이지의 텍스트를 붙여넣어 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało nam się odczytać tej strony. Spróbuj innego linku albo wklej jej tekst."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos ler essa página. Tente outro link ou cole o texto dela."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sayfayı okuyamadık. Başka bir bağlantı dene ya da metnini yapıştır."
+          }
+        }
+      }
+    },
     "We couldn't read these files, so your plan won't follow them." : {
       "comment" : "Under the learner's files on the goal card, when none of them could be read: nothing on them could be read, or they're gone.",
       "localizations" : {
@@ -27295,9 +27354,6 @@
           }
         }
       }
-    },
-    "We couldn't read that page. Try another link or paste its text." : {
-      "comment" : "When a link the learner added leads to a page with nothing we can read on it. Nothing was added."
     }
   },
   "version" : "1.0"

@@ -30,6 +30,7 @@
   "onboarding_attach_sign_in": "115ed77db1b47d938fc949492f74e2d011852ec44b2872302f66d07b9bd3e002",
   "onboarding_attach_slow_down": "b53e9e78f73f1a77cf50580d21850067bfe62403480b8e0a7086a3d96a860fc8",
   "onboarding_attach_take_photo": "8fe1cd45f0b7ca338546b2f1e509812ea98dfa90ec948910946e7171199f6b6f",
+  "onboarding_attach_unreadable_link": "bd04e0e2dcb1b9f89db511a9499e0d9ac5f129222e3f349f4052ef8610760459",
   "onboarding_attach_unsupported": "5ff0f39e40c136f357eb29285c93b701f80b5893858f1785973542c1726722b7",
   "onboarding_back_to_today": "89b8592290f2571b6fb5a55a740d9f2e4e9c4b7404a62eea07b316f0fab78eca",
   "onboarding_buddy_description": "f9fb1507f8031b3222a2843c98b10ae2ab92d7aec0940e194ba89a664455d585",
@@ -514,6 +515,8 @@
     <string name="onboarding_remove_material">Remover %1$s</string>
     <string name="onboarding_attach_slow_down">Você está adicionando material muito rápido. Tente de novo em alguns minutos.</string>
     <string name="onboarding_attach_unsupported">A gente não consegue ler este arquivo. Tente um PDF, uma foto, um arquivo Word, PowerPoint ou de texto.</string>
+    <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
+    <string name="onboarding_attach_unreadable_link">Não conseguimos ler essa página. Tente outro link ou cole o texto dela.</string>
     <string name="onboarding_attach_sign_in">Crie uma conta para adicionar seu próprio material.</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">A gente já leu esse documento. Envie outro.</string>

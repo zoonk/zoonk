@@ -9196,6 +9196,12 @@ msgctxt "yeNv9c"
 msgid "You're adding material quickly. Try again in a few minutes."
 msgstr "You're adding material quickly. Try again in a few minutes."
 
+#. When a link the learner added leads to a page with nothing we can read on it. Nothing was added.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "h_nk8G"
+msgid "We couldn't read that page. Try another link or paste its text."
+msgstr "We couldn't read that page. Try another link or paste its text."
+
 #: src/onboarding/entry/attach-notices.tsx
 msgctxt "DQywGf"
 msgid "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text."

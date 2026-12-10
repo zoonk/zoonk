@@ -30,6 +30,7 @@
   "onboarding_attach_sign_in": "ec5b3fdd06059fa9ffe08e23fb67552ccc3f06ab84ca209c66bfa025a877ec2d",
   "onboarding_attach_slow_down": "710b0f42fdb240d3fcd9461f8ae156f7c855320bceb4d162ffae9264328041ac",
   "onboarding_attach_take_photo": "6c97379bfa31b2c8b3dac468a13d1068062f747ae31bdb55bba0575d6426cd3d",
+  "onboarding_attach_unreadable_link": "ef1d7d7a1758462dabc7e4eebc42ba52b257762bb42771f7ecdbea880f4502be",
   "onboarding_attach_unsupported": "8a721b91e42356710fa2d18c36b216ec81f1b83472bf80d366124f4485a7c347",
   "onboarding_back_to_today": "4fe5e14bfd1241c47f3a5384eaf4282daf906e185d8e51670a883b1043f77482",
   "onboarding_buddy_description": "3d462e210c95da8532598bf1f522f5142cf034177aa64972b75b090699eba9af",
@@ -510,6 +511,8 @@
     <string name="onboarding_remove_material">%1$s 제거</string>
     <string name="onboarding_attach_slow_down">짧은 시간에 자료를 여러 번 추가했어요. 몇 분 후에 다시 시도해 보세요.</string>
     <string name="onboarding_attach_unsupported">이 파일은 읽을 수 없어요. PDF, 사진, Word, PowerPoint 또는 텍스트 파일로 다시 시도해 보세요.</string>
+    <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
+    <string name="onboarding_attach_unreadable_link">페이지를 읽을 수 없어요. 다른 링크를 사용하거나 페이지의 텍스트를 붙여넣어 보세요.</string>
     <string name="onboarding_attach_sign_in">내 자료를 추가하려면 계정을 만드세요.</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">이 문서는 이미 읽었어요. 다른 문서를 올려 주세요.</string>
