@@ -76,6 +76,10 @@ export function failureReportsPlugin() {
       after: [
         {
           handler: createAuthMiddleware(async (context) => {
+            if (context.context.newSession) {
+              return;
+            }
+
             const code = readRedirectError(readLocation(context.context.returned));
 
             if (code && SERVER_REDIRECT_ERRORS.has(code)) {
