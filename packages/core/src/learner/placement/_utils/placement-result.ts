@@ -44,7 +44,7 @@ async function readCourseLesson(where: { id: string }, tx: TransactionClient) {
   return { ...lesson, chapter: item.chapter?.title ?? homeChapter?.title ?? null };
 }
 
-export async function readPlacementCourse(
+async function readPlacementCourse(
   goalId: string,
   startedPastItems: ReadonlySet<string>,
   tx: TransactionClient,
