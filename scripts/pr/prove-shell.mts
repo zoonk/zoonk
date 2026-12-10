@@ -18,7 +18,7 @@ export class ProveError extends Error {
   }
 }
 
-export const pnpm = getPnpmCommand(process.env);
+const pnpm = getPnpmCommand(process.env);
 
 export function shortSha(sha: string): string {
   return sha.slice(0, 10);

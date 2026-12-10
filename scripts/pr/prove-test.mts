@@ -219,7 +219,8 @@ export async function proveTest({
       .split("\n")
       .slice(verdict.base.line - 1, plan.case.expectEnds[verdict.base.line] ?? verdict.base.line)
       .map((line) => line.trim())
-      .join(" "),
+      .join(" ")
+      .replaceAll(" .", "."),
     title: titleText(plan.case.titlePath),
   };
 

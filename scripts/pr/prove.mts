@@ -41,7 +41,7 @@ that won't be kept proves a fix too.
                       as pnpm pr:capture
   --measure           measure the paths with pnpm verify:pages on each side instead of capturing
                       them; this branch's report compares itself with the base's
-  --pages <flags>     more verify:pages flags for both --measure runs, such as "--throttle --nav"
+  --pages=<flags>     more verify:pages flags for both --measure runs, such as --pages="--throttle"
   --base <ref>        compare with this commit instead of the merge base
 
 Exits 0 when the proof is ready, 1 when both sides ran and the difference isn't there, 2 when a side
@@ -249,7 +249,16 @@ async function runRequest({
 
     if (pictures || measure) {
       await prepare();
-      await captureEachSide({ base, baseCommit, environment, headCommit, measure, pictures });
+
+      await captureEachSide({
+        base,
+        baseCommit,
+        baseLabel,
+        environment,
+        headCommit,
+        measure,
+        pictures,
+      });
     }
 
     const { report, written } = await writeSection({ out: OUT, repository: REPOSITORY });
@@ -260,11 +269,8 @@ async function runRequest({
       return 1;
     }
 
-    if (written) {
-      return 0;
-    }
-
-    return pictures ? EXIT_NOT_READ : 2;
+    // The pictures in tmp/pr-media, from this run or an earlier one, still need the gate.
+    return written ? 0 : EXIT_NOT_READ;
   } finally {
     release();
     turn?.release();

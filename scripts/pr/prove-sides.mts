@@ -200,7 +200,7 @@ async function measureSide({
 }
 
 /** The head report's comparison with the base's run, for the Proof section. */
-async function saveComparison(head: string): Promise<void> {
+async function saveComparison({ baseLabel, head }: { baseLabel: string; head: string }) {
   const report = await readFile(join(OUT, "pages", "head", "report.md"), "utf8");
   const start = report.indexOf(COMPARED);
   const next = report.indexOf("\n## ", start + COMPARED.length);
@@ -213,7 +213,7 @@ async function saveComparison(head: string): Promise<void> {
     head,
     markdown: report
       .slice(start, next === -1 ? undefined : next)
-      .replace(COMPARED, "### Compared with `main`")
+      .replace(COMPARED, `### Compared with ${baseLabel}`)
       .trim(),
   };
 
@@ -228,6 +228,7 @@ async function noSetUp(): Promise<void> {
 export async function captureEachSide({
   base,
   baseCommit,
+  baseLabel,
   environment,
   headCommit,
   measure,
@@ -235,6 +236,7 @@ export async function captureEachSide({
 }: {
   base: BaseCheckout;
   baseCommit: string;
+  baseLabel: string;
   environment: NodeJS.ProcessEnv;
   headCommit: string;
   measure?: Measure;
@@ -290,7 +292,7 @@ export async function captureEachSide({
   }
 
   if (measure) {
-    await saveComparison(headCommit);
+    await saveComparison({ baseLabel, head: headCommit });
   }
 }
 
