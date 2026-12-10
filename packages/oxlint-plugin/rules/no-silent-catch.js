@@ -32,7 +32,7 @@ function decides(node) {
       return false;
     }
 
-    return Array.isArray(value) ? value.some(decides) : decides(value);
+    return Array.isArray(value) ? value.some((child) => decides(child)) : decides(value);
   });
 }
 
