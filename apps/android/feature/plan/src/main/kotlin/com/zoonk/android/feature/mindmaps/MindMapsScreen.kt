@@ -86,6 +86,7 @@ import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.GoalMindMaps
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MindMapAllowanceStop
+import com.zoonk.api.models.OwnMindMaps
 import com.zoonk.api.models.SavedMindMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -121,6 +122,13 @@ fun MindMapsScreen(
                     true
             })
         }
+    FollowOwnWhileOnItsWay(
+        app.ownMindMaps.list,
+        own.value
+            ?.mindMaps
+            .orEmpty()
+            .any { it.onItsWay },
+    )
     // A learn or exam goal also has its chapters' maps here; any other learner has their own.
     val goal = summary.value?.planGoal?.takeIf { it.kind == LearnerSummaryGoal.Kind.LEARN || it.kind == LearnerSummaryGoal.Kind.EXAM }
     val back: () -> Unit = { navigator.back() }
@@ -147,6 +155,24 @@ fun MindMapsScreen(
     }
 
     if (newMap) NewMapSheet(onDismiss = { newMap = false }, maker = makerBox)
+}
+
+/** The learner's list again every 5 seconds while one of their maps is read or drawn, only while the screen is started. */
+@Composable
+private fun FollowOwnWhileOnItsWay(
+    resource: Resource<OwnMindMaps>,
+    onItsWay: Boolean,
+) {
+    if (!onItsWay) return
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(resource, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(5.seconds)
+                resource.refresh()
+            }
+        }
+    }
 }
 
 /** The Mind maps place of a learner whose goal has no chapter maps: their own maps, or the box that makes the first. */
