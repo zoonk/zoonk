@@ -1,5 +1,6 @@
 import { FINAL_STRETCH_DAYS } from "../../exams/final-stretch/final-stretch-rules";
 import { type WrittenCadence } from "../../plans/path/plan-state";
+import { SET_LESSONS } from "./cut-set";
 
 /** So close to the exam, a full paper would take the place of rest. */
 const NO_MOCK_DAYS = 3;
@@ -7,10 +8,20 @@ const NO_MOCK_DAYS = 3;
 const FIRST_MOCK_AFTER_SETS = 5;
 const SETS_BETWEEN_MOCKS = 10;
 
-const SETS_BETWEEN_ESSAYS: Record<Exclude<WrittenCadence, "finalWeeks">, number> = {
-  biweekly: 10,
-  weekly: 5,
+type SpacedCadence = Exclude<WrittenCadence, "finalWeeks">;
+
+const SETS_BETWEEN_ESSAYS: Record<SpacedCadence, number> = { biweekly: 10, weekly: 5 };
+
+/** About how many lessons apart writing practice comes, as a learner counts them. */
+export const LESSONS_BETWEEN_ESSAYS: Record<SpacedCadence, number> = {
+  biweekly: SETS_BETWEEN_ESSAYS.biweekly * SET_LESSONS,
+  weekly: SETS_BETWEEN_ESSAYS.weekly * SET_LESSONS,
 };
+
+/** Null for `finalWeeks`, which comes by the exam's date instead. */
+export function getLessonsBetweenEssays(cadence: WrittenCadence): number | null {
+  return cadence === "finalWeeks" ? null : LESSONS_BETWEEN_ESSAYS[cadence];
+}
 
 export type LongTask = "essay" | "mock" | "test";
 

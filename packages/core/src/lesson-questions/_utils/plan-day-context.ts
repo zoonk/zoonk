@@ -1,8 +1,5 @@
 import "server-only";
-import {
-  type PlanItemReason,
-  type PlanScopeContext,
-} from "@zoonk/ai/tasks/lessons/lesson-question-context";
+import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { type Goal, type PlanItemKind } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
@@ -19,28 +16,6 @@ export function toChallengeLink(item: { id: string | null; kind: PlanItemKind })
     : null;
 }
 
-const STOP_KINDS = {
-  call: "checkpoint",
-  essay: "produce",
-  lesson: "learn",
-  mock: "checkpoint",
-  practice: "practice",
-  review: "review",
-  test: "practice",
-  trickster: "checkpoint",
-} as const;
-
-const STOP_REASONS: Record<GoalStop["kind"], PlanItemReason> = {
-  call: "checkpoint",
-  essay: "produce",
-  lesson: "newSkill",
-  mock: "checkpoint",
-  practice: "reviewDue",
-  review: "reviewDue",
-  test: "checkpoint",
-  trickster: "checkpoint",
-};
-
 const STOP_STATES = {
   active: "active",
   done: "completed",
@@ -53,13 +28,12 @@ const STOP_STATES = {
 function toPlanStop({ scope, stop }: { scope: LinkScope; stop: GoalStop }) {
   return {
     canDo: null,
-    kind: STOP_KINDS[stop.kind],
+    kind: stop.kind,
     link:
       scope.activeGoal && stop.status === "active" && stop.blockId
         ? { blockId: stop.blockId, kind: "block" as const }
         : null,
     minutes: stop.minutes,
-    reason: STOP_REASONS[stop.kind],
     status: STOP_STATES[stop.status],
     title: stop.title,
   };
@@ -83,7 +57,6 @@ export async function loadPlanDayContext({
       checkpoint?.state === "upcoming"
         ? [
             {
-              kind: "challenge",
               link: toChallengeLink({ id: checkpoint.planItemId, kind: "boss" }),
               locked: checkpoint.locked,
             },

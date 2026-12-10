@@ -53419,7 +53419,7 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "How often the written tests come up: weekly (the default: spaced practice), biweekly (half as often) or finalWeeks (only the final weeks before the exam). Change it with a setWrittenCadence plan operation"
+            "description": "How often the written tests come up between lesson sets: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation"
           },
           "finalWeeksFrom": {
             "nullable": true,
@@ -53427,6 +53427,29 @@
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "lessonsBetween": {
+            "type": "object",
+            "properties": {
+              "biweekly": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "weekly": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "biweekly",
+              "weekly"
+            ],
+            "additionalProperties": false,
+            "description": "About how many lessons apart the written tests come up with each spaced cadence, as a learner counts lessons"
           },
           "parts": {
             "type": "array",
@@ -53687,6 +53710,7 @@
         "required": [
           "cadence",
           "finalWeeksFrom",
+          "lessonsBetween",
           "parts"
         ],
         "additionalProperties": false
@@ -65892,7 +65916,7 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "When an exam's written tests (an essay, a discursive test) are practiced: weekly (the default, spaced practice), biweekly (every other week and the final stretch) or finalWeeks (only the final weeks before the exam, which needs a date). The total practice stays the same",
+            "description": "When an exam's written tests (an essay, a discursive test) come up between lesson sets: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts",
             "x-zoonk-closed-enum": true
           },
           "kind": {
@@ -69525,7 +69549,7 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "When an exam's written tests (an essay, a discursive test) are practiced: weekly (the default, spaced practice), biweekly (every other week and the final stretch) or finalWeeks (only the final weeks before the exam, which needs a date). The total practice stays the same"
+            "description": "When an exam's written tests (an essay, a discursive test) come up between lesson sets: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
           },
           "kind": {
             "type": "string",
@@ -91474,14 +91498,6 @@
       "TutorToolOfferEssay": {
         "type": "object",
         "properties": {
-          "access": {
-            "type": "string",
-            "enum": [
-              "open",
-              "plusRequired"
-            ],
-            "description": "plusRequired: the learner's plan doesn't include it and Plus does, so it can't start"
-          },
           "cadence": {
             "type": "string",
             "enum": [
@@ -91504,6 +91520,14 @@
             "description": "The exam's written test, as its subject's page in the plan",
             "x-zoonk-closed-enum": true
           },
+          "lessonsBetween": {
+            "nullable": true,
+            "description": "About how many lessons apart the plan practices it; null for `finalWeeks`, which follows the exam's date",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "subject": {
             "type": "string",
             "description": "The written test's subject, as the syllabus names it"
@@ -91514,10 +91538,10 @@
           }
         },
         "required": [
-          "access",
           "cadence",
           "goalId",
           "kind",
+          "lessonsBetween",
           "subject",
           "subjectKey"
         ],

@@ -141,19 +141,11 @@ export const QUANTUM_PLAN = {
   today: {
     date: "2026-09-27",
     items: [
-      {
-        canDo: null,
-        kind: "review",
-        minutes: 3,
-        reason: "reviewDue",
-        status: "completed",
-        title: "Powers of ten",
-      },
+      { canDo: null, kind: "review", minutes: 3, status: "completed", title: "Powers of ten" },
       {
         canDo: "Write the size of an atom in scientific notation",
         kind: "learn",
         minutes: 8,
-        reason: "newSkill",
         status: "pending",
         title: "Scientific notation",
       },
@@ -161,7 +153,6 @@ export const QUANTUM_PLAN = {
         canDo: null,
         kind: "practice",
         minutes: 6,
-        reason: "weakArea",
         status: "pending",
         title: "Fractions and ratios",
       },
@@ -193,19 +184,11 @@ export const ENEM_PLAN = {
   today: {
     date: "2026-09-27",
     items: [
-      {
-        canDo: null,
-        kind: "review",
-        minutes: 5,
-        reason: "reviewDue",
-        status: "pending",
-        title: "Porcentagem",
-      },
+      { canDo: null, kind: "review", minutes: 5, status: "pending", title: "Porcentagem" },
       {
         canDo: null,
         kind: "checkpoint",
         minutes: 45,
-        reason: "checkpoint",
         status: "pending",
         title: "Simulado da semana",
       },
@@ -268,7 +251,6 @@ export const ACCOUNTING_PLAN = {
         canDo: "Dizer quando uma venda entra no caixa e quando entra no resultado",
         kind: "learn",
         minutes: 8,
-        reason: "newSkill",
         status: "pending",
         title: "Caixa ou competência?",
       },

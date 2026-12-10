@@ -20,7 +20,7 @@ export function MaterialIntentChoice({
 
   const choices: Choice<MaterialIntent>[] = [
     {
-      description: t("Give a date and we'll plan up to it"),
+      description: t("Lessons and practice until exam day"),
       label: t({
         description: "The learner preparing themselves for an exam.",
         message: "Prepare for an exam",

@@ -93,26 +93,23 @@ export function StartGoalOffer({
 
 export function EssayOffer({ href, offer }: { href: string; offer: Offer<"essay"> }) {
   const t = useExtracted();
-  const locked = offer.access === "plusRequired";
 
-  const descriptions: Record<Offer<"essay">["cadence"], string> = {
-    biweekly: t({
-      description: "Describes how often essay practice comes in the learner's plan.",
-      message: "Practiced every other week in your plan, each draft graded.",
-    }),
-    finalWeeks: t({
-      description: "Describes how often essay practice comes in the learner's plan.",
-      message: "Practiced in the final weeks before the exam, each draft graded.",
-    }),
-    weekly: t({
-      description: "Describes how often essay practice comes in the learner's plan.",
-      message: "Practiced every week in your plan, each draft graded.",
-    }),
-  };
+  const description =
+    offer.lessonsBetween === null
+      ? t({
+          description: "Describes when essay practice comes in the learner's plan.",
+          message: "Practiced in the final weeks before the exam, each draft graded.",
+        })
+      : t({
+          description: "Describes how often essay practice comes in the learner's plan.",
+          message:
+            "{count, plural, one {Practiced about every # lesson in your plan, each draft graded.} other {Practiced about every # lessons in your plan, each draft graded.}}",
+          values: { count: offer.lessonsBetween },
+        });
 
   return (
     <OfferCard
-      description={descriptions[offer.cadence]}
+      description={description}
       tile={
         <OfferTile>
           <KindDot kind="essay" />
@@ -120,7 +117,7 @@ export function EssayOffer({ href, offer }: { href: string; offer: Offer<"essay"
       }
       title={offer.subject}
     >
-      <OfferAction gate={locked ? t("Essay practice needs a subscription") : null} href={href}>
+      <OfferAction gate={null} href={href}>
         {t("Open")}
       </OfferAction>
     </OfferCard>

@@ -108,12 +108,19 @@ export const tutorToolOfferSchema = z
       .strict(),
     z
       .object({
-        access: tutorOfferAccessSchema,
         cadence: z.enum(WRITTEN_CADENCES).meta({ description: "When the plan practices it" }),
         goalId: uuidSchema(),
         kind: z
           .literal("essay")
           .meta({ description: "The exam's written test, as its subject's page in the plan" }),
+        lessonsBetween: z
+          .int()
+          .positive()
+          .nullable()
+          .meta({
+            description:
+              "About how many lessons apart the plan practices it; null for `finalWeeks`, which follows the exam's date",
+          }),
         subject: z
           .string()
           .meta({ description: "The written test's subject, as the syllabus names it" }),

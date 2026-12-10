@@ -59,31 +59,19 @@ type CourseOutline = {
   title: string;
 };
 
-/**
- * `reinforcement`: a short lesson before a checkpoint rematch. `fullReview`: every topic, in place
- * of a mock the plan doesn't include.
- */
-export type PlanItemReason =
-  | "checkpoint"
-  | "extraPractice"
-  | "fullReview"
-  | "mistakes"
-  | "newSkill"
-  | "produce"
-  | "reinforcement"
-  | "askedRedo"
-  | "reviewDue"
-  | "weakArea";
-
 type PlanScopeItem = {
   canDo: string | null;
   /** On a goal that asks one narrow question: what the lesson settles in it. */
   goalConnection?: string;
+  /**
+   * `lesson`, `practice` (questions on what the set taught), `trickster` (the Trickster's fight),
+   * `call` (a language goal's phase call), `mock`, `essay`, `test` (every topic, where the plan has
+   * no mocks) or `review` (the day's review).
+   */
   kind: string;
   /** The stop's block while it's under way; null otherwise. */
   link?: TutorLink | null;
   minutes: number | null;
-  reason: PlanItemReason;
   status: string;
   title: string | null;
 };
@@ -118,7 +106,7 @@ export type ExamFactsContext = {
 
 export type PlanScopeContext = {
   /** The current phase's challenge while it's still ahead. `locked` when starting it needs Plus. */
-  challenges: { kind: "challenge" | "mock" | "weekly"; link: TutorLink | null; locked: boolean }[];
+  challenges: { link: TutorLink | null; locked: boolean }[];
   /** Null when the plan isn't built from a course. */
   course: CourseOutline | null;
   /** Null for other goals and exams without a stored notice. */
@@ -201,6 +189,8 @@ export type PlanScopeContext = {
     practiceBias: string;
     /** When the exam's written tests are practiced: weekly, biweekly or finalWeeks. */
     writtenCadence: string | null;
+    /** About how many lessons apart each spaced cadence practices them; absent with no written test. */
+    writtenLessonsBetween?: { biweekly: number; weekly: number };
   } | null;
   /** The open set's stops in order, then the day's review when there is one. Null without a set. */
   today: { date: string; items: PlanScopeItem[] } | null;
