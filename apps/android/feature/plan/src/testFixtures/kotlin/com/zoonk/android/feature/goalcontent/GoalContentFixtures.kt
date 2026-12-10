@@ -66,7 +66,7 @@ private val natureTopics =
     {"chapters":[${natureChapters[2]}],"frequency":"high","heading":"Physics","name":"2 Waves","nextDate":"2026-10-29","notPlannedReason":null,"status":"inProgress"},
     {"chapters":[${natureChapters[3]}],"frequency":null,"heading":"Physics","name":"3 Electricity","nextDate":"2026-11-03","notPlannedReason":null,"status":"toStudy"},
     {"chapters":[${natureChapters[4]}],"frequency":null,"heading":"Chemistry","name":"4 Atomic structure","nextDate":"2026-11-06","notPlannedReason":null,"status":"toStudy"},
-    {"chapters":[],"frequency":"low","heading":"Chemistry","name":"5 Radioactivity","nextDate":null,"notPlannedReason":"time","status":"notPlanned"},
+    {"chapters":[],"frequency":"low","heading":"Chemistry","name":"5 Radioactivity","nextDate":null,"notPlannedReason":"pastBasics","status":"notPlanned"},
     {"chapters":[${natureChapters[6]}],"frequency":null,"heading":"Biology","name":"6 Cells","nextDate":"2026-11-13","notPlannedReason":null,"status":"toStudy"}
     """.trimIndent()
 
@@ -152,7 +152,7 @@ fun examSyllabus(strategy: Boolean = false): PathSyllabus =
          "questionsSource":{"edition":"2024 edition","title":null,"url":"https://www.gov.br/inep"},
          "sharedExams":[],"hasNotice":true,
          "subjects":[$spanishSubject,$essaySubject,$natureSubject,$studySkills${if (strategy) ",$examStrategy" else ""}],"topicCount":8,"topicsMapped":true,
-         "writtenPractice":{"cadence":"weekly","finalWeeksFrom":"2027-10-01","parts":["Essay"],"subjects":[$writtenEssay]}}
+         "writtenPractice":{"cadence":"weekly","finalWeeksFrom":"2027-10-01","lessonsBetween":{"biweekly":30,"weekly":15},"parts":["Essay"],"subjects":[$writtenEssay]}}
         """.trimIndent(),
     )
 

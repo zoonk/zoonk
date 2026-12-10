@@ -228,8 +228,8 @@
     <string name="plan_change_harder">Harder lessons from now on.</string>
     <string name="plan_change_easier">Easier lessons from now on.</string>
     <string name="plan_change_usual_difficulty">Lessons at the usual difficulty from now on.</string>
-    <string name="plan_change_writing_weekly">Writing practice every week from now on.</string>
-    <string name="plan_change_writing_biweekly">Writing practice every other week from now on.</string>
+    <string name="plan_change_writing_weekly">Writing practice as often as recommended from now on.</string>
+    <string name="plan_change_writing_biweekly">Writing practice half as often from now on.</string>
     <string name="plan_change_writing_final_weeks">Writing practice only in the final weeks from now on.</string>
     <string name="plan_change_extras_added">Exam strategy added to your plan.</string>
     <string name="plan_change_extras_removed">Exam strategy isn\'t in your plan.</string>
@@ -378,10 +378,15 @@
     <string name="plan_tool_device">Your device</string>
     <string name="plan_what_you_practice">What you practice</string>
     <string name="plan_when_to_practice_writing">When to practice writing</string>
-    <string name="plan_cadence_weekly">Every week</string>
-    <string name="plan_cadence_biweekly">Every other week</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="one">About every %d lesson</item>
+        <item quantity="other">About every %d lessons</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">Only the final weeks</string>
-    <string name="plan_cadence_weekly_recommended">Every week (recommended)</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="one">About every %d lesson (recommended)</item>
+        <item quantity="other">About every %d lessons (recommended)</item>
+    </plurals>
 
     <string name="plan_try_again">Try again</string>
     <string name="plan_full_course_switch">Keep studying after the exam</string>
@@ -481,9 +486,6 @@
     <string name="plan_ask_remove_extras">Take exam strategy out of your plan?</string>
     <string name="plan_ask_change">Change your plan?</string>
     <string name="plan_change_official_date">The official exam date is %1$s.</string>
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time doesn't reach it. -->
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as "Not in your plan · you took this subject out". -->
-    <string name="plan_outside_others_first">Not in your plan · other topics come first</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Not in your plan · you took this subject out</string>
     <!-- Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules". -->

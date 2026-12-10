@@ -42,8 +42,8 @@
     <string name="generation_placement">Getting your test ready</string>
     <string name="generation_placement_questions">Writing your questions</string>
     <string name="generation_placement_questions_line">Picking the skills to ask about…</string>
-    <string name="generation_first_lesson">Getting your first day ready</string>
-    <string name="generation_first_lesson_day">Planning your first day</string>
+    <string name="generation_first_lesson">Getting your first lessons ready</string>
+    <string name="generation_first_lesson_day">Planning your first lessons</string>
     <string name="generation_first_lesson_day_line_1">Finding lessons for your goal…</string>
     <string name="generation_first_lesson_day_line_2">Choosing where to start…</string>
     <string name="generation_level_test">Preparing your level test</string>

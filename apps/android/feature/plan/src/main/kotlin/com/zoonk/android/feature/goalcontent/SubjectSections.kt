@@ -41,7 +41,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -68,12 +67,10 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.components.reservesRoom
-import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatProgressShare
-import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusChapter
 import com.zoonk.api.models.PathSyllabusSubject
@@ -181,21 +178,8 @@ internal fun NotPlannedNotice(
     val words =
         when (subject.notPlannedReason?.value) {
             "skipped" -> if (module) R.string.goalcontent_module_skipped else R.string.goalcontent_subject_skipped
-            "time" -> if (module) R.string.goalcontent_module_time else R.string.goalcontent_subject_time
             "missing" -> if (module) R.string.goalcontent_module_missing else R.string.goalcontent_subject_missing
             else -> return
-        }
-
-    val sentence = stringResource(words)
-    // Main's `NotPlannedCallout`: for time, the sentence ends with the way to change the plan.
-    val text =
-        if (subject.notPlannedReason?.value == "time") {
-            buildAnnotatedString {
-                append(sentence + spaceAfterSentence(sentence))
-                append(statusLink(stringResource(R.string.goalcontent_adjust_plan), actions.adjustPlan))
-            }
-        } else {
-            AnnotatedString(sentence)
         }
 
     OutlinedCard(Modifier.fillMaxWidth().padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 20.dp)) {
@@ -206,7 +190,7 @@ internal fun NotPlannedNotice(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(words), style = MaterialTheme.typography.bodyMedium)
 
                 if (subject.notPlannedReason?.value == "skipped") {
                     OutlinedButton(

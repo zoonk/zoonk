@@ -81,10 +81,7 @@
   "tutor_offer_country_applied": "6752976c86e7654a6e81670127212e26664328c0cfa81fe97b3f7d3658d0253b",
   "tutor_offer_country_new_plan": "e5363715e14c6c44c4d0205648215e36957691a4eab5838c3e220ad1744296b3",
   "tutor_offer_country_title": "fd3cbcc1f9712d68d7a0fdc11a574d88551dbe2e55dac4587c536de91ee4375e",
-  "tutor_offer_essay_biweekly": "d2097dee7bb040049ae3db20b57bf372d7eee7c62ffd8cae70a107c75329aef9",
   "tutor_offer_essay_final_weeks": "ef0afea1a6f454a05d6ddc7baa4e31fb7659fba0b77c7b6a23ee22498de51d39",
-  "tutor_offer_essay_gate": "3563fa68bb9bb6dd1230ea8d42ab1846bce6e48e8f1048fbf94db00e497b29fa",
-  "tutor_offer_essay_weekly": "782fd4fd0413b174b99f96ee2e6b6e989867e5114afda3db29484f5c816f3d51",
   "tutor_offer_goal": "c82a4788b6b89c5c791aa41114d56888b4c6190184bee9780a435d7f0ea97972",
   "tutor_offer_goal_gate": "ef935027f415caf2ce627ebd6008fd0cae411abd62e3c1a26d225df81a552e3d",
   "tutor_offer_home_country_description": "6e700c0f4a3c3af9c027fca59606383f1872077005e8231ffd55c65c1042c2fc",
@@ -273,16 +270,10 @@
     <string name="tutor_offer_call">Una breve llamada de voz, a tu nivel.</string>
     <string name="tutor_offer_mock">Hacer un simulacro</string>
     <string name="tutor_offer_mock_description">Cuando quieras: un día completo de examen o medio día</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
     <string name="tutor_offer_mock_by_subject">Cuando quieras: un día completo de examen, medio día o una materia</string>
     <string name="tutor_offer_mock_gate">Necesitas una suscripción para hacer simulacros</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">Tu plan incluye práctica cada semana, con una calificación por borrador.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">Tu plan incluye práctica cada dos semanas, con una calificación por borrador.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Práctica en las últimas semanas antes del examen, con una calificación por borrador.</string>
-    <string name="tutor_offer_essay_gate">Necesitas una suscripción para practicar redacción</string>
     <string name="tutor_offer_mistakes">Cuaderno de errores</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="one">%d error por corregir, con ejercicios para repasarlo.</item>
@@ -343,4 +334,5 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Guardado. Estamos preparando tu nuevo plan y puedes seguir estudiando.</string>
     <string name="tutor_offer_home_country_saved">Guardado. Puedes cambiarlo en Preferencias.</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>

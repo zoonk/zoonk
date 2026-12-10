@@ -81,10 +81,7 @@
   "tutor_offer_country_applied": "7c3057a8b314a9ccfc606b3ad0dd2799cb252e87a68eb223a25369c66f5155af",
   "tutor_offer_country_new_plan": "2a5373c3727585437cab05580355438b062978d4ef0f260cc31e52f2af3e6532",
   "tutor_offer_country_title": "fb251f73bc61a77f18179b82bb90e0923da731cfeb13da2b7cff6aa9f4b8b8f3",
-  "tutor_offer_essay_biweekly": "7f6331ed8deb99d9ec28448ac4cbad78b8ee1af7b82056cd30d8b42d833b0e66",
   "tutor_offer_essay_final_weeks": "4685541d4a0d24de7e3240b3864e1d8ca8c31e78d6431cb14e7290e1c6b0b1ae",
-  "tutor_offer_essay_gate": "0b16078919254bb076016d250d56cd0359e80b6452efd3053044385073ae4e85",
-  "tutor_offer_essay_weekly": "47d69286cdc7798cd22fed01b96df1f74d2f7d94786b3abb643e44572e77168c",
   "tutor_offer_goal": "a70f998dd771e2976f7f2ab06ffaa6e5b8b3af227c0352949c354513d8cb1856",
   "tutor_offer_goal_gate": "1a235507d2a716e0e6b524692ee1f276dd62d12c5145251994fe18df882848b3",
   "tutor_offer_home_country_description": "25c31e977865a49dfc537d8ab14fe7deda9deb75575b70b08befffa877844c25",
@@ -271,16 +268,10 @@
     <string name="tutor_offer_call">レベルに合った短い会話を声に出して練習します。</string>
     <string name="tutor_offer_mock">模試を受ける</string>
     <string name="tutor_offer_mock_description">いつでも、試験1日分・半日分から選べます</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
     <string name="tutor_offer_mock_by_subject">いつでも、試験1日分・半日分・1科目から選べます</string>
     <string name="tutor_offer_mock_gate">模試にはサブスクリプションが必要です</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">学習計画に毎週の練習が入り、書いた小論文は毎回採点されます。</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">学習計画に隔週で小論文の練習が入り、書くたびに採点を受けられます。</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">試験直前の数週間に小論文を練習し、書くたびに採点を受けられます。</string>
-    <string name="tutor_offer_essay_gate">小論文の練習にはサブスクリプションが必要です</string>
     <string name="tutor_offer_mistakes">間違いノート</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="other">未克服の間違いが%d件あります。練習でそれぞれ繰り返し出題されます。</item>
@@ -333,4 +324,5 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">保存しました。新しい学習計画を準備しています。このまま学習を続けられます。</string>
     <string name="tutor_offer_home_country_saved">保存しました。設定から変更できます。</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>

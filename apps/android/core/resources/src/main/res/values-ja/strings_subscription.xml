@@ -24,7 +24,6 @@
   "subscription_benefit_buddy": "e0508362a1b5b3e7bc13d6e098853079e1748b4773ed4dc9841959073113deca",
   "subscription_benefit_calls": "ee2014dd733e12aafe49d676dc3cf33d65142206e33d198a78a77c0ad89e2662",
   "subscription_benefit_certificates": "21381b8c5051c4fca237b60f7a0878e797a1682e8ce9c65a37d3dcb5baa7bc6e",
-  "subscription_benefit_exam": "b2d4916fddc1fff0e85833261da4b8d21b7ac5817cbd6105a9eea783844c6f63",
   "subscription_benefit_mocks": "1edaf3ab2ca5a4312fd32b01f2b4ffbacdbba6f8f005a0cef9f926b65d2005ac",
   "subscription_benefits_summary": "473dc7818eb88bbdf74b8452161296d3836b9810146be4e167e669235fd1b663",
   "subscription_billing_period": "bc3a89a3fe251c0b1626350a3459e4be3bab34375abb16e15e5bb4917d886ee2",
@@ -130,7 +129,6 @@
     <string name="subscription_already_plus_google">Google Play経由でPlusに登録済みです。</string>
     <string name="subscription_already_plus_website">Zoonkのウェブサイト経由でPlusに登録済みです。</string>
     <string name="subscription_benefits_summary">すべての目標・すべてのレッスン</string>
-    <string name="subscription_benefit_exam">試験当日までの毎日の学習計画をまるごと</string>
     <string name="subscription_benefit_mocks">本番と同じ制限時間の模試</string>
     <string name="subscription_benefit_buddy">困ったときはいつでも、AIが学習の相棒に</string>
     <string name="subscription_benefit_calls">会話練習の回数が増えます</string>

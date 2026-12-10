@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "goalcontent_add_back": "0f802219e6845b94ac94d4ce89852975fc04b8791f5a843a769fa4d8bc7e6a85",
-  "goalcontent_adjust_plan": "ad0b1bb190075f7d1cda4d199e8349a486315d6a97bfa207a71657f5e7423d4e",
   "goalcontent_also_in_exam_count": "b61d23f5380bef9380f52cec3694faeafa4e8bd5ed7d2c20c8a1e21457a87a8a",
   "goalcontent_also_in_exams": "5413d76ed0c4e3fb9e8ac68b3c35d59b7d4706c033a649ab29be66270edfd508",
   "goalcontent_asked_a_lot": "43b3da3cba0dbb63bf08613564c7066d71f8ac3a5e4f0881ebec7d51e482f1a7",
@@ -29,7 +28,6 @@
   "goalcontent_matrix_title": "6e183eea440439d0fd3a2d3fd44381c7cd3af88e0dc26e2c3fb1f881d8b6f436",
   "goalcontent_module_missing": "7f5e1c1e52d75521a1c88188a35fda3b24d10208199a625846abecb24244b835",
   "goalcontent_module_skipped": "109e3f0cbdfc746bf366e0ff58a5768bb010e851df0d8124afb0508c16b54eec",
-  "goalcontent_module_time": "d5a80e857fda4945f22c34c6edc039aad8fe4e78092927481d188f410598f623",
   "goalcontent_modules": "f1f3bbb9ee6f122205fb84044fb9b158dc30399e8afd6c1e2aa67d9883aabe8c",
   "goalcontent_more_chapters": "299c88859a8d877b96e5489d6667d413145d512fafba2379affd6adc118f8842",
   "goalcontent_new": "573ddc1f641b5ee9e0f6db06f67d3d0736fff0243039fb5c7470d1aafbd17cae",
@@ -64,7 +62,6 @@
   "goalcontent_studied": "77fe506aa903c22ce9224a07cfa0bf15363cca6baf5d207f99b3c5d60f86969b",
   "goalcontent_subject_missing": "c173fa585a202e7f5c039db41d5bd78b0e4c79aad06fe6b4860120fcc328add0",
   "goalcontent_subject_skipped": "52af1e11f8392d71228551ea2b08a2d8aa365f4e90bc58bd950cb21c9f28f90e",
-  "goalcontent_subject_time": "ae93422a222c39727ffe3da5b54630d81d8b2f77dd87bdb9db19cf6f64096e98",
   "goalcontent_subjects": "c6766f1698d9408b3e297e8e1512faa9ce0e6abc8503ef6d4a027ca5d7a1971d",
   "goalcontent_to_review": "e598e585d98c27474196bcb8a7cc5b4130998cf4a779be4fcfd7f40b090cfe97",
   "goalcontent_topic_count": "f1f93c1a7f811ac7eac486451f3babd242a536abf25b9b0f0278b3e93d4c17ff",
@@ -174,18 +171,13 @@
         <item quantity="other">레슨 %d개</item>
     </plurals>
     <string name="goalcontent_subject_skipped">이 과목을 계획에서 뺐어요.</string>
-    <!-- Why a subject isn't in the learner's plan: their time goes to other subjects first. -->
-    <string name="goalcontent_subject_time">이 과목은 계획에 없어요. 다른 과목을 먼저 공부해요.</string>
     <string name="goalcontent_subject_missing">이 과목은 아직 계획에 없어요.</string>
     <!-- On a module's page, on a plan that isn't for an exam: the learner took this module out of their plan. Followed by a button to add it back. -->
     <string name="goalcontent_module_skipped">계획에서 이 모듈을 뺐어요.</string>
-    <!-- Why a module isn't in the learner's plan, on a plan that isn't for an exam: their study time goes to modules that matter more first. Followed by a link to change the plan. -->
-    <string name="goalcontent_module_time">이 모듈은 계획에 없어요. 다른 모듈이 우선이에요.</string>
     <!-- On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet. -->
     <string name="goalcontent_module_missing">이 모듈은 아직 계획에 없어요.</string>
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">다루는 내용</string>
-    <string name="goalcontent_adjust_plan">계획 조정하기</string>
     <string name="goalcontent_add_back">다시 추가하기</string>
     <string name="goalcontent_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <plurals name="goalcontent_chapters_done">

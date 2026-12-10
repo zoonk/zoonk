@@ -59,10 +59,7 @@
   "plan_bases_skip": "ef2e0c222470b624c9c0ca541991140fe1140e5001e6faa0139e6b4012937a89",
   "plan_building_description": "6d72fb449de9337a5c9d2b75eac451ff406174df7c418128bae366152b2ea9a0",
   "plan_building_eyebrow": "98102beaca7cf7f734c5b73ef5b2841989f834d2377f040ef3f0f9bc90c2fee5",
-  "plan_cadence_biweekly": "050f85de65cf37b7946f9b5c2188e23838ab41fb1ebad40e9b33cf1545e0e71b",
   "plan_cadence_final_weeks": "2f0a1504e488c8da4ca832c00268350ed2975c6134f4df25dae1cd3250e37df8",
-  "plan_cadence_weekly": "f4a8803da28fd47b22d1f582f06316fbe03634a5fe13fb4cf3b01a8513974095",
-  "plan_cadence_weekly_recommended": "5ad885e4a3b5d1738554697bb99c81c62c427c289a239a88c01ce48073d55849",
   "plan_cancel": "d3505c361b31efac0ab630c68e84df61a9a7fdc99840b0d2bd076497651fb14c",
   "plan_challenge_won": "4919493b722f9a29fe37b8a7dc48eeb22642cc6fabc962b32419261621d719a8",
   "plan_change_activities_back": "7e45aab44a26813d6ecf486d39cf7971e7b935fda2cf8a3a291e89b180bfbe88",
@@ -221,7 +218,6 @@
   "plan_nothing_planned_until_resume": "1ad66fd19c19b73a063281b2263cbbc499e99748f55b685d98c8ad47fb2e01bb",
   "plan_options": "7c43156b903bd94b5789af13d74ebdab200dafccdeda34beb58a63b5e437ded8",
   "plan_outside_not_ready": "3d843ae3973a7a4e48dbcb032e3b133ef606b8e8ef72b4da71e792805450a3b6",
-  "plan_outside_others_first": "0d689dcc8b828b943b22afb75869a160fa3f0a8ae43ecb1951e0335e0e154193",
   "plan_outside_past_basics": "fda670859c85eaec11331cf7b0e37f6546b301ce126070fcc15708120c730dc8",
   "plan_outside_skipped": "a0e07b803569c696e471be2cd315c6e7a4e679d83bd5d3b0b1f583ae37c2bc76",
   "plan_outside_skipped_base": "0022164f585162501d2450c1016d1cdfbc57efdc13c0f4cec1cb2a78e2d67875",
@@ -728,10 +724,7 @@
     <string name="plan_tool_device">Il tuo dispositivo</string>
     <string name="plan_what_you_practice">Su cosa ti eserciti</string>
     <string name="plan_when_to_practice_writing">Quando esercitarsi nella scrittura</string>
-    <string name="plan_cadence_weekly">Ogni settimana</string>
-    <string name="plan_cadence_biweekly">Ogni due settimane</string>
     <string name="plan_cadence_final_weeks">Solo nelle ultime settimane</string>
-    <string name="plan_cadence_weekly_recommended">Ogni settimana (consigliato)</string>
     <string name="plan_try_again">Riprova</string>
     <string name="plan_full_course_switch">Continua a studiare dopo l’esame</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -830,9 +823,6 @@
     <string name="plan_ask_remove_extras">Vuoi togliere la strategia d’esame dal tuo piano?</string>
     <string name="plan_ask_change">Vuoi modificare il tuo piano?</string>
     <string name="plan_change_official_date">La data ufficiale dell’esame è il %1$s.</string>
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time doesn't reach it. -->
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as "Not in your plan · you took this subject out". -->
-    <string name="plan_outside_others_first">Non è nel tuo piano · prima vengono altri argomenti</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Non è nel tuo piano · hai tolto questa materia</string>
     <!-- Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules". -->

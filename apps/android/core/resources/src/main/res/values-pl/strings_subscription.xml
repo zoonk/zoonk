@@ -24,7 +24,6 @@
   "subscription_benefit_buddy": "de49ac157e537c1a1079558a35a24922077698d46b39d868be686119cd786e03",
   "subscription_benefit_calls": "7c9f95ccadf3d4c52b7c98bb88fe3178cffb5770eee7c0408a722085422c6688",
   "subscription_benefit_certificates": "40e6ca5ed419d28f383f162328903993b64e07195db5dc71356241756311e45e",
-  "subscription_benefit_exam": "8b5ad07c831d5eb4589c67161c6308c1b6008071abffd8483d75657fdd9acabb",
   "subscription_benefit_mocks": "6dcbb151102b48c27d112fbbdb321172ec7f7173b697a31ed4db04694787d517",
   "subscription_benefits_summary": "f3716f932134c8f696e302fdb6ee7e6c05df7fb53dad232471154fefa62c5156",
   "subscription_billing_period": "82cab75dac37e9405e3a756570669c448dbb97d884f738342431cb782ada7d52",
@@ -130,7 +129,6 @@
     <string name="subscription_already_plus_google">Masz już Plus wykupiony w Google Play.</string>
     <string name="subscription_already_plus_website">Masz już Plus wykupiony na stronie Zoonka.</string>
     <string name="subscription_benefits_summary">Każdy cel · każda lekcja</string>
-    <string name="subscription_benefit_exam">Cały twój plan nauki, dzień po dniu aż do egzaminu</string>
     <string name="subscription_benefit_mocks">Egzaminy próbne z limitem czasu jak na prawdziwym egzaminie</string>
     <string name="subscription_benefit_buddy">Kumpel do nauki z AI zawsze, gdy potrzebujesz pomocy</string>
     <string name="subscription_benefit_calls">Więcej rozmów, by ćwiczyć mówienie</string>

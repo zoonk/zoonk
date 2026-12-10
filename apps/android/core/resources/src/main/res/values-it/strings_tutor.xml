@@ -81,10 +81,7 @@
   "tutor_offer_country_applied": "0402581513ca31ec64941b2bac207a86ee44c307c78a56dae604bcf4a4448486",
   "tutor_offer_country_new_plan": "1179e2c1ee15233a96517cfb4b3cd1139f0e2ec27cf8c16055d6baf667df4940",
   "tutor_offer_country_title": "6341df4aeaca19b33bcf9a8eba8c29cec94fb4d38572d8d6ed2f18ce8c21665d",
-  "tutor_offer_essay_biweekly": "19eff3db65dd2b72c753fa0c714281444745f0630e116f2c7470421feef019f7",
   "tutor_offer_essay_final_weeks": "fd5d11fff11e5ffa203993d3ec992079311078b9e97a1ddbdf68a950c48a9202",
-  "tutor_offer_essay_gate": "07ef4d63c3316cca5456862b483d588fa57c3eaa6442fe8534dc03854230d086",
-  "tutor_offer_essay_weekly": "296112c9d72fd2fe8d7febb96063e6721adbca0c5b0ab8ee95f17ff749508637",
   "tutor_offer_goal": "84a6ffc1dc5e93d31ea7b45d61de375bf7ab512fc51e60eeeabf694d03477678",
   "tutor_offer_goal_gate": "106ae4401ae9c6044048b7d4875c828509d317d78f32c5c4f1c6ce165c176109",
   "tutor_offer_home_country_description": "b279e6f472ae045fe6b4db9d968db628e1f01f54f8465312edb62ba291e8aa8a",
@@ -273,16 +270,10 @@
     <string name="tutor_offer_call">Una breve conversazione a voce, al tuo livello.</string>
     <string name="tutor_offer_mock">Fai una simulazione</string>
     <string name="tutor_offer_mock_description">Quando vuoi: un’intera giornata d’esame o mezza giornata</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
     <string name="tutor_offer_mock_by_subject">Quando vuoi: un’intera giornata d’esame, mezza giornata o una materia</string>
     <string name="tutor_offer_mock_gate">Per le simulazioni serve un abbonamento</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">Esercitazioni ogni settimana nel tuo piano, con un voto per ogni bozza.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">Esercitazioni a settimane alterne nel tuo piano, con un voto per ogni bozza.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Esercitazioni nelle ultime settimane prima dell’esame, con un voto per ogni bozza.</string>
-    <string name="tutor_offer_essay_gate">Per esercitarti a scrivere temi serve un abbonamento</string>
     <string name="tutor_offer_mistakes">Quaderno degli errori</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="one">%d errore da correggere, con esercizi che te lo ripropongono.</item>
@@ -343,4 +334,5 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Salvato. Stiamo configurando il tuo nuovo piano e puoi continuare a studiare.</string>
     <string name="tutor_offer_home_country_saved">Salvato. Puoi cambiarlo nelle Preferenze.</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>

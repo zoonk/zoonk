@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "goalcontent_add_back": "b81d32c7f56ca553056aff5fe0e9254b5dab69041dbdb5074412bf4d4aff4f7f",
-  "goalcontent_adjust_plan": "db6013bb3d3cf8fe22e249938e6911ae04887ebe70330079deb93cb899e3f7c6",
   "goalcontent_also_in_exam_count": "766f7a1d63d1d796b324c05a74f318ed5caf031bbef95fb56698ce9f880c96c0",
   "goalcontent_also_in_exams": "c9cbe500ed3aac58c109401763a07807c8162086585902f3c0e781df1f23a02a",
   "goalcontent_asked_a_lot": "1e624477335a1f4cb46db144121721d07b8d3f63ec4c972d2e2c4f2709b99f3d",
@@ -29,7 +28,6 @@
   "goalcontent_matrix_title": "cf51be90bc38c047b077e267131c4dd339b48798755bbf9f1f238d1ebe066e63",
   "goalcontent_module_missing": "939d69eb1531715298030ee80472254937da823c38f0e767d8db0f53f07069a9",
   "goalcontent_module_skipped": "8986a231e6197fbdd6a9f7e1db6b98a56c3ca283ae62813e3445956403d379e8",
-  "goalcontent_module_time": "16549681ca68eca539464b491206414928deb7ddca3611a5aae41f83e1835335",
   "goalcontent_modules": "27676010b67443d416c99b13db8a6c1f7b743410c6e095c30227331f20de77b3",
   "goalcontent_more_chapters": "da02a20f48967355f00ef2396faee2df785b8d16d8f6585c213f66dd6f6369be",
   "goalcontent_new": "a1077b29b1a3654de119a652c00766cd9214768d99cbed015af0c2ea3da2f898",
@@ -64,7 +62,6 @@
   "goalcontent_studied": "f4d586871a37e08db030a7051933ed0ff212f52d3c963334850671993c225dd0",
   "goalcontent_subject_missing": "80cfe19e58fdd29658320e57fb55b3dbfa034d8af1949b46c8ddac4ed59b8f23",
   "goalcontent_subject_skipped": "dc1073f8b376d167469ee392e992cb76d83063474a8c4af1329485012b7b0fa8",
-  "goalcontent_subject_time": "a1ceede1591eec80a39a0e2846c9bd80fa0d1b9117357b44c4b2a6abf08d8ed4",
   "goalcontent_subjects": "f944b6ee2f18f877097bc0fa4fe9924e2cdae00ac1b43aa3bc829e857c8c2dc9",
   "goalcontent_to_review": "c04480e32791a0d0165eec9f7e52aa4776ab599d68135bfe313cf70a70895d4c",
   "goalcontent_topic_count": "c9a4e00051563881849f2779505b8c94fd779e8770c7db1cf2d062cbf107058b",
@@ -174,18 +171,13 @@
         <item quantity="other">%dレッスン</item>
     </plurals>
     <string name="goalcontent_subject_skipped">この科目を学習計画から外しました。</string>
-    <!-- Why a subject isn't in the learner's plan: their time goes to other subjects first. -->
-    <string name="goalcontent_subject_time">この科目は学習計画に含まれていません。ほかの科目を優先しています。</string>
     <string name="goalcontent_subject_missing">この科目はまだ学習計画に入っていません。</string>
     <!-- On a module's page, on a plan that isn't for an exam: the learner took this module out of their plan. Followed by a button to add it back. -->
     <string name="goalcontent_module_skipped">このモジュールを学習計画から外しました。</string>
-    <!-- Why a module isn't in the learner's plan, on a plan that isn't for an exam: their study time goes to modules that matter more first. Followed by a link to change the plan. -->
-    <string name="goalcontent_module_time">このモジュールは学習計画に入っていません。ほかのモジュールが優先されています。</string>
     <!-- On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet. -->
     <string name="goalcontent_module_missing">このモジュールはまだ学習計画に入っていません。</string>
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">扱う内容</string>
-    <string name="goalcontent_adjust_plan">学習計画を調整する</string>
     <string name="goalcontent_add_back">学習計画に戻す</string>
     <string name="goalcontent_save_failed">保存できませんでした。もう一度お試しください。</string>
     <plurals name="goalcontent_chapters_done">

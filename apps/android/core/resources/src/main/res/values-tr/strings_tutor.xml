@@ -81,10 +81,7 @@
   "tutor_offer_country_applied": "876f894eb1ed7675cb7741a6ed1cc9600b8a62798fb20542e1d05d589b3350fa",
   "tutor_offer_country_new_plan": "405a5c529a075d7d3a7b5f7f27fa18089933e8c2c197ef8668366017a9655a3e",
   "tutor_offer_country_title": "b77984fc3d55e95bb648a4134f8611d8136f48f038eb471fc3e162f11654637e",
-  "tutor_offer_essay_biweekly": "c199b2784ca34d0cac0ec5e244bd77c11d59f361ccd8e91963ae94b7c08c2ce4",
   "tutor_offer_essay_final_weeks": "21434e1fa40adecbe6127e214fac7e5f147ed209ba05805eebdf637e282bb347",
-  "tutor_offer_essay_gate": "c949e4eedab5fc38c605e6196cf3edd5df283a43e448da6257256a5c520e4f4d",
-  "tutor_offer_essay_weekly": "5899718ebf2c2d564ae0cccce6dc40756c0b9a37e721287fd0b0689c314ca578",
   "tutor_offer_goal": "f3b12b93174567311d66308058903b723985effb2b2053570c49d8e32aa6dd18",
   "tutor_offer_goal_gate": "40a7a5f9dfb53603794d1bab40248656ee665868a84c29946885df13f9d499db",
   "tutor_offer_home_country_description": "41dd85639b1852d83cf44532a5a829aa7c44739ae1783c596963b59af08c947c",
@@ -272,16 +269,10 @@
     <string name="tutor_offer_call">Seviyene uygun kısa bir sesli sohbet.</string>
     <string name="tutor_offer_mock">Deneme sınavına gir</string>
     <string name="tutor_offer_mock_description">İstediğin zaman: tam gün veya yarım gün</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
     <string name="tutor_offer_mock_by_subject">İstediğin zaman: bir sınav gününün tamamı, yarısı veya tek branş</string>
     <string name="tutor_offer_mock_gate">Deneme sınavları için abonelik gerekiyor</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">Planında her hafta yer alır ve her taslağa not verilir.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">Planında iki haftada bir yer alır ve her taslağa not verilir.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Planında sınavdan önceki son haftalarda yer alır ve her taslağa not verilir.</string>
-    <string name="tutor_offer_essay_gate">Kompozisyon çalışması için abonelik gerekiyor</string>
     <string name="tutor_offer_mistakes">Yanlış defteri</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="one">Düzeltilecek %d hata var; her biri alıştırmalarda tekrar karşına çıkar.</item>
@@ -338,4 +329,5 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Kaydedildi. Yeni planını hazırlıyoruz, bu sırada çalışmaya devam edebilirsin.</string>
     <string name="tutor_offer_home_country_saved">Kaydedildi. Tercihler bölümünden değiştirebilirsin.</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>

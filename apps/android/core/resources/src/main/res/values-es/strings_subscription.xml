@@ -24,7 +24,6 @@
   "subscription_benefit_buddy": "ff3420c65e34aa0829f534432807d8fc132d39c7c2bb76ffc78162a29c4cff64",
   "subscription_benefit_calls": "b378a7f21b57937ad8f16274d419ef8ea5f30287d05d241f84dcf593d736d0c5",
   "subscription_benefit_certificates": "2b0f5aaffb212b019895ef088209c9c0f12c299764221aedb5338fc25db4cce0",
-  "subscription_benefit_exam": "6ab5c43a06dee2d5cd62ee003563871b4e7217e3125c21059d2ade285cbf8f72",
   "subscription_benefit_mocks": "495851e8c4fa073ef9dd8107d61a22fb7335763cc41f11ed453df421553e7e7d",
   "subscription_benefits_summary": "8d8c9b8f1dd7499399eeb16c24b648f10f70ef9b6162a157ed5c2b1c26a75fe9",
   "subscription_billing_period": "33caa9b14cf8895e38a6345311ccaf466bcac657e06df33692ddc1ffdc3df0fa",
@@ -130,7 +129,6 @@
     <string name="subscription_already_plus_google">Ya tienes Plus a través de Google Play.</string>
     <string name="subscription_already_plus_website">Ya tienes Plus a través del sitio web de Zoonk.</string>
     <string name="subscription_benefits_summary">Todos los objetivos · todas las lecciones</string>
-    <string name="subscription_benefit_exam">Tu plan completo de preparación, día a día hasta el examen</string>
     <string name="subscription_benefit_mocks">Simulacros, con el mismo límite de tiempo que el examen real</string>
     <string name="subscription_benefit_buddy">Un compa de estudio con IA cuando no sepas cómo seguir</string>
     <string name="subscription_benefit_calls">Más llamadas para practicar la expresión oral</string>
