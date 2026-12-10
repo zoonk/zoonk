@@ -16,8 +16,16 @@ function idEnum(ids: readonly string[]) {
   return first === undefined ? null : z.enum([first, ...rest]);
 }
 
+function hasMeters(plan: BoundChallengePlan): boolean {
+  return plan.meters.length > 0;
+}
+
+function passesTime(plan: BoundChallengePlan): boolean {
+  return plan.decisions.some((decision) => decision.choices.some((choice) => choice.timePasses));
+}
+
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what's said before a pick comes before the choices and what follows them. */
-function buildChallengeScriptSchema(plan: BoundChallengePlan) {
+function buildFullScriptSchema(plan: BoundChallengePlan) {
   const from = idEnum(plan.team.map((slot) => slot.id)) ?? z.string();
   const meter = idEnum(plan.meters.map((item) => item.id)) ?? z.string();
   const skill = idEnum(plan.skills.map((item) => item.id)) ?? z.string();
@@ -61,7 +69,29 @@ function buildChallengeScriptSchema(plan: BoundChallengePlan) {
 }
 /* oxlint-enable eslint/sort-keys */
 
-export type ChallengeScript = z.infer<ReturnType<typeof buildChallengeScriptSchema>>;
+type FullScript = z.infer<ReturnType<typeof buildFullScriptSchema>>;
+type FullDecision = FullScript["decisions"][number];
+type FullChoice = FullDecision["choices"][number];
+
+type ScriptChoice = Omit<FullChoice, "effects" | "panel"> &
+  Partial<Pick<FullChoice, "effects" | "panel">>;
+
+export type ChallengeScript = Omit<FullScript, "decisions"> & {
+  decisions: (Omit<FullDecision, "choices"> & { choices: ScriptChoice[] })[];
+};
+
+/** `effects` only for a plan with meters and `panel` only for one that lets time pass. */
+function buildChallengeScriptSchema(plan: BoundChallengePlan) {
+  const full = buildFullScriptSchema(plan);
+  const decision = full.shape.decisions.element;
+
+  const choice = decision.shape.choices.element.omit({
+    ...(!hasMeters(plan) && { effects: true }),
+    ...(!passesTime(plan) && { panel: true }),
+  });
+
+  return full.extend({ decisions: z.array(decision.extend({ choices: z.array(choice) })) });
+}
 
 export type ChallengeScriptParams = Pick<
   ChallengeCaseParams,
@@ -95,7 +125,12 @@ function buildUserPrompt({ plan, ...params }: ChallengeScriptParams): string {
 export async function generateChallengeScript(params: ChallengeScriptParams) {
   const { analytics, model = CHALLENGE_MODELS.model, plan, reasoning, serviceTier, speed } = params;
 
-  const systemPrompt = getChallengeSystemPrompt({ ...params, template: promptTemplate });
+  const systemPrompt = getChallengeSystemPrompt({
+    ...params,
+    template: promptTemplate,
+    variants: { meters: hasMeters(plan), timeJumps: passesTime(plan) },
+  });
+
   const userPrompt = buildUserPrompt(params);
 
   const providerOptions = buildProviderOptions({
@@ -112,7 +147,7 @@ export async function generateChallengeScript(params: ChallengeScriptParams) {
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: buildChallengeScriptSchema(plan) }),
+        output: Output.object<ChallengeScript>({ schema: buildChallengeScriptSchema(plan) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,

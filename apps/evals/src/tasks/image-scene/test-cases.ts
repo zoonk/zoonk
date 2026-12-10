@@ -69,6 +69,20 @@ export const TEST_CASES: ImageSceneCase[] = [
   },
   {
     expectations:
+      "A numbered diagram: the heart cut open from the front with its four chambers clearly visible and apart, so a number can point at each. The scene has no labels and no words, since code numbers the parts itself.",
+    expected: { labels: "none" },
+    id: "numbered-heart-chambers-en",
+    userInput: {
+      context: "Biology › The heart › Its four chambers",
+      language: "en",
+      request:
+        "The human heart cut open from the front.\nShow each of these parts clearly: right atrium; left atrium; right ventricle; left ventricle.",
+      screenText: "Which number marks the left ventricle?",
+      textAllowed: false,
+    },
+  },
+  {
+    expectations:
       "A proportion with a scale or bags of rice: 2 kg for R$ 10 next to 3 kg for R$ 15. Labels, if any, must use exactly these numbers and Brazilian Portuguese.",
     expected: { labels: "some" },
     id: "rule-of-three-pt",

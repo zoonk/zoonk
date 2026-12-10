@@ -53,6 +53,13 @@ const schema = z.object({
   officialFound: z.boolean(),
 });
 
+type Answer = z.infer<typeof schema>;
+
+/** Only an exam has a board to name. */
+function answerSchema(topic?: ResearchTopic) {
+  return schema.omit({ ...(topic !== "exam" && { board: true }) });
+}
+
 export type FoundSourceDocument = z.infer<typeof documentSchema>;
 
 /** The reading needs all of a notice: a correction or annex left out loses its counts or dates. */
@@ -151,7 +158,7 @@ export async function findOfficialSources({
     libraryInput: true,
     model,
     reasoning,
-    schema,
+    schema: answerSchema(topic),
     searchTool,
     serviceTier,
     systemPrompt,
@@ -161,16 +168,18 @@ export async function findOfficialSources({
     userPrompt,
   });
 
+  const answer: Omit<Answer, "board"> & Partial<Pick<Answer, "board">> = output;
+
   const documents = keepNoticeParts(
-    output.documents.filter((document) => isSearched(document.url)),
+    answer.documents.filter((document) => isSearched(document.url)),
   );
 
   return {
     data: {
-      board: topic === "exam" ? output.board?.trim() || null : null,
+      board: answer.board?.trim() || null,
       documents,
       officialFound:
-        output.officialFound && documents.some((document) => document.kind === "official"),
+        answer.officialFound && documents.some((document) => document.kind === "official"),
       searchCalls,
     },
     provenance,

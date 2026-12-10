@@ -8,7 +8,7 @@ type StepVariantInput = Omit<
 
 const SHARED_EXPECTATIONS = `
   - The output is the same kind of screen as the original, with every field the original fills
-  - \`image\` stays null, and \`everydayExample\`, \`visual\` and \`explore\` may stay null when the original has none
+  - The output has no \`visual\` or picture: the app shows the original's drawing unchanged with the new text, so the text must still match it
   - Don't evaluate JSON formatting
 `;
 
@@ -150,6 +150,56 @@ export const TEST_CASES: TestCase<never, StepVariantInput>[] = [
             { id: "one", isCorrect: false, reason: "45 is over 30 too.", text: "1" },
           ],
           question: "Four orders came in: $20, $45, $80 and $15. How many are over $30?",
+        },
+        kind: "check",
+      },
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - The same question about the chart (which month sold the most, March at 80) asked the way it's done in a spreadsheet, such as with \`=MAX(B2:B5)\` over the four monthly sales, in a way that works the same in Google Sheets and Excel
+      - The months and numbers it names are the chart's: January 40, February 55, March 80, April 65
+      - Still exactly one right option and a reason on every option
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-tool-spreadsheet-chart-check",
+    userInput: {
+      key: "Spreadsheet (Google Sheets or Excel)",
+      language: "en",
+      lessonTitle: "Reading a bar chart",
+      level: "beginner",
+      screen: {
+        content: {
+          options: [
+            {
+              id: "march",
+              isCorrect: true,
+              reason: "March's bar is the tallest, at 80.",
+              text: "March",
+            },
+            { id: "april", isCorrect: false, reason: "April is second, at 65.", text: "April" },
+            {
+              id: "january",
+              isCorrect: false,
+              reason: "January is the lowest, at 40.",
+              text: "January",
+            },
+          ],
+          question: "In which month did the shop sell the most?",
+          visual: {
+            axisStart: null,
+            categories: ["January", "February", "March", "April"],
+            categoryLabel: "Month",
+            chart: "bar",
+            kind: "chart",
+            series: [{ name: "Sales", values: [40, 55, 80, 65] }],
+            source: null,
+            title: "Bikes sold each month",
+            unit: null,
+            valueLabel: "Bikes sold",
+          },
         },
         kind: "check",
       },

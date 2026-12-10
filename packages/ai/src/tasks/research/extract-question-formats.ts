@@ -1,4 +1,3 @@
-import { normalizeString } from "@zoonk/utils/string";
 import { Output, generateText } from "ai";
 import "server-only";
 import { z } from "zod";
@@ -7,12 +6,9 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { numericEntrySchema, optionSelectSchema } from "../items/item-schemas";
-import { type BlueprintExtraction } from "./extract-exam-blueprint";
 import taskPrompt from "./extract-question-formats.prompt.md";
-import { isSameFormat } from "./format-words";
 import { partialCreditSchema } from "./partial-credit";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
-import { withWrittenTestSubjects } from "./written-test-subjects";
 
 /**
  * Low reasoning, since it reads after the blueprint reading and adds to the wait. On 4 cases (8 Nov
@@ -23,7 +19,7 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 const defaultReasoning: Reasoning = "low";
 
-/** A short read: past this, the blueprint reading's own formats stand alone. */
+/** A short read, since it adds to the wait after the blueprint reading; a step past it retries. */
 const FORMATS_TIMEOUT_MS = 120_000;
 
 /**
@@ -101,10 +97,7 @@ export type ExtractQuestionFormatsParams = {
   analytics?: AiGenerationContext;
 };
 
-/**
- * Takes the lead on formats over the blueprint reading, which drops formats a class's notes announce
- * in passing and runs a practice paper's formats together.
- */
+/** The exam's only read of its formats, tied to the parts the blueprint reading found. */
 export async function extractQuestionFormats({
   analytics,
   documents,
@@ -150,109 +143,4 @@ export async function extractQuestionFormats({
     usage: result.usage,
     userPrompt: intro,
   };
-}
-
-function nameKind({
-  format,
-  read,
-}: {
-  format: QuestionFormat;
-  read: readonly QuestionFormat[];
-}): QuestionFormat[] {
-  if (format.kind !== "other") {
-    return [format];
-  }
-
-  const named = read.filter(
-    (candidate) => candidate.kind !== "other" && isSameFormat(candidate, format),
-  );
-
-  return named.length > 0 ? named : [format];
-}
-
-function isSameAnswer(first: QuestionFormat, second: QuestionFormat): boolean {
-  return first.kind === second.kind && first.select === second.select;
-}
-
-/** Only when each read has one format answered this way, so no format takes another's options. */
-function fillFromReading({
-  format,
-  found,
-  read,
-}: {
-  format: QuestionFormat;
-  found: readonly QuestionFormat[];
-  read: readonly QuestionFormat[];
-}): QuestionFormat {
-  const [reading, ...others] = read.filter((other) => isSameAnswer(other, format));
-  const isOnly = found.filter((other) => isSameAnswer(other, format)).length === 1;
-
-  return reading && others.length === 0 && isOnly
-    ? {
-        ...format,
-        entry: format.entry ?? reading.entry,
-        options: format.options ?? reading.options,
-      }
-    : format;
-}
-
-function isSamePassage(first: QuestionFormat, second: QuestionFormat): boolean {
-  const [one, two] = [first, second].map((format) => normalizeString(format.passage));
-
-  return (
-    first.document === second.document &&
-    Boolean(one && two && (one.includes(two) || two.includes(one)))
-  );
-}
-
-/**
- * One exam's choice formats share words ("choice", "select"), so a reading's format quoting another
- * passage is the same only when it's answered alike.
- */
-function covers({ format, other }: { format: QuestionFormat; other: QuestionFormat }): boolean {
-  if (isSameAnswer(other, format) && isSamePassage(other, format)) {
-    return true;
-  }
-
-  if (!isSameFormat(other, format)) {
-    return false;
-  }
-
-  return (
-    format.kind === "other" ||
-    other.kind === "other" ||
-    (isSameAnswer(other, format) && (format.options === null || other.options === format.options))
-  );
-}
-
-/** The reading adds only the formats it alone names and the options or entry left unstated. */
-export function mergeQuestionFormats({
-  found,
-  read,
-}: {
-  found: readonly QuestionFormat[];
-  read: readonly QuestionFormat[];
-}): QuestionFormat[] {
-  const kept = [...new Set(found.flatMap((format) => nameKind({ format, read })))].map((format) =>
-    found.includes(format) ? fillFromReading({ format, found, read }) : format,
-  );
-
-  const added = read.filter(
-    (format) => !kept.includes(format) && !kept.some((other) => covers({ format, other })),
-  );
-
-  return [...kept, ...added];
-}
-
-export function applyQuestionFormats({
-  extraction,
-  found,
-}: {
-  extraction: BlueprintExtraction;
-  found: Parameters<typeof mergeQuestionFormats>[0]["found"];
-}): BlueprintExtraction {
-  return withWrittenTestSubjects({
-    ...extraction,
-    formats: mergeQuestionFormats({ found, read: extraction.formats }),
-  });
 }

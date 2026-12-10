@@ -29,7 +29,8 @@ const rulesTemplate = promptTemplate
 
 const schema = z.object({
   screens: z.array(
-    z.object({ screen: z.number().int(), ...WRITTEN_SCREEN_SCHEMAS.activity.shape }),
+    // oxlint-disable-next-line eslint/sort-keys -- The model names the screen before writing it.
+    z.object({ screen: z.number().int(), content: WRITTEN_SCREEN_SCHEMAS.activity.shape.content }),
   ),
 });
 
@@ -56,6 +57,7 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
       spotAiMistake: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
+      writesTemplate: false,
     },
   }).replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)));
 
@@ -81,8 +83,8 @@ ${earlier}`;
 
 /**
  * Writes the activity screens a published lesson's revised plan asks for, with the writer's own
- * rules, and nothing else. Each comes back with its 0-based plan screen and the template the plan
- * names; a screen that wasn't asked for is dropped.
+ * rules, and nothing else. The model writes each one's content; it comes back with its 0-based plan
+ * screen and the template the plan names, and a screen that wasn't asked for is dropped.
  */
 export async function writeLessonActivities(params: WriteLessonActivitiesParams) {
   const {
@@ -121,11 +123,13 @@ export async function writeLessonActivities(params: WriteLessonActivitiesParams)
 
   const asked = new Set(params.indexes);
 
-  const data = result.output.screens.flatMap(({ screen, ...activity }) => {
+  const data = result.output.screens.flatMap(({ content, screen }) => {
     const index = screen - 1;
     const template = params.spec.screens[index]?.activityTemplate;
 
-    return asked.has(index) && template ? [{ index, screen: { ...activity, template } }] : [];
+    return asked.has(index) && template
+      ? [{ index, screen: { content, kind: "activity" as const, template } }]
+      : [];
   });
 
   return { data, provenance, systemPrompt: instructions, usage: result.usage, userPrompt };

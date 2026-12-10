@@ -5,8 +5,13 @@ import {
   formatLanguageLessonInputs,
   getSystemPrompt,
   runLanguageLessonTask,
-  tipSchema,
 } from "./language-lesson";
+import {
+  type LanguageLessonTip,
+  buildTipOnlySchema,
+  completeTip,
+  readLessonShape,
+} from "./language-lesson-schema";
 import tipPrompt from "./language-lesson-tip.prompt.md";
 
 export type LanguageLessonTipParams = LanguageLessonParams & {
@@ -20,8 +25,9 @@ ${JSON.stringify(params.lesson, null, 1)}
 `;
 
   return runLanguageLessonTask({
+    complete: ({ tip }): LanguageLessonTip => ({ tip: completeTip(tip) }),
     instructions: getSystemPrompt({ ...params, addendum: tipPrompt }),
-    output: tipSchema,
+    output: buildTipOnlySchema(readLessonShape(params)),
     params,
     task: "language-lesson-tip",
     userPrompt,

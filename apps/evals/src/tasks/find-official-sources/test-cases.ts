@@ -346,6 +346,41 @@ const LAWS: Exam[] = [
   },
 ];
 
+/** Confirming a learner's upload searches its title and publisher alone, with no topic. */
+const UPLOADS: Exam[] = [
+  {
+    expected: {
+      noticeHints: ["dietary", "guidelines"],
+      officialDomains: ["dietaryguidelines.gov", "usda.gov", "hhs.gov", "health.gov"],
+    },
+    id: "upload-dietary-guidelines",
+    language: "en",
+    plan: {
+      board: "U.S. Department of Agriculture",
+      country: "ZZ",
+      edition: null,
+      name: "Dietary Guidelines for Americans, 2020-2025",
+      officialDomains: [],
+      queries: ["Dietary Guidelines for Americans, 2020-2025 U.S. Department of Agriculture"],
+      role: null,
+    },
+  },
+  {
+    expected: { noticeHints: ["guia", "alimentar"], officialDomains: ["gov.br"] },
+    id: "upload-guia-alimentar",
+    language: "pt",
+    plan: {
+      board: "Ministério da Saúde",
+      country: "ZZ",
+      edition: null,
+      name: "Guia Alimentar para a População Brasileira",
+      officialDomains: [],
+      queries: ["Guia Alimentar para a População Brasileira Ministério da Saúde"],
+      role: null,
+    },
+  },
+];
+
 const COPIES: (Exam & { unreadable: string[] })[] = [
   {
     expected: {
@@ -404,6 +439,12 @@ export const TEST_CASES: TestCase<FindOfficialSourcesExpected, FindOfficialSourc
     id: `${law.id}:parallel`,
     language: law.language,
     userInput: { plan: law.plan, searchTool: "parallel" as const, topic: "regulation" as const },
+  })),
+  ...UPLOADS.map((upload) => ({
+    expected: upload.expected,
+    id: `${upload.id}:parallel`,
+    language: upload.language,
+    userInput: { plan: upload.plan, searchTool: "parallel" as const },
   })),
   ...COPIES.map((exam) => ({
     expected: exam.expected,
