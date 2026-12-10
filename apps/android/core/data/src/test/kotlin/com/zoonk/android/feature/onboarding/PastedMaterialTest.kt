@@ -62,6 +62,14 @@ class PastedMaterialTest {
     }
 
     @Test
+    fun aPastedTextIsNamedByItsFirstLineWhateverEndsIt() {
+        val title = "BIO 110 — Introductory Biology"
+        listOf("\r\n", "\r", "\u2028", "\u2029", "\u0085", "\u000B").forEach { end ->
+            assertEquals("ended by ${end.last().code}", title, pastedTitle("$title${end}Final exam: May 12$end Week 1"))
+        }
+    }
+
+    @Test
     fun aLongFirstLineIsCutAtAWord() {
         val line = "Week one ".repeat(20).trim()
         val title = pastedTitle(line)

@@ -70,6 +70,7 @@ import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.subscription.ShownAllowance
+import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
@@ -86,6 +87,8 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.AllowanceItem
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import java.io.File
@@ -454,7 +457,7 @@ internal fun ComposerNotes(
     if (!signUp && capped == null && left == null && !full && tooLong == null && failure == null) return
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (signUp) SignUpPrompt(onCreateAccount)
+        if (signUp) SignUpPrompt(holding = composer.chips.isNotEmpty(), onCreateAccount = onCreateAccount)
         capped?.let {
             LimitNotice(it, LimitSubject.Uploads, onCreateAccount, onSubscribe, allowance = uploads, mark = R.drawable.ic_attach_file)
         }
@@ -511,6 +514,16 @@ internal fun AttachFailure(
     )
 }
 
+/**
+ * The uploads left as this box sees them: a file or link counts as it starts, so the count moves once, and is given back
+ * if it fails. One that landed counts until a new [read] of the allowance does.
+ */
+@Composable
+internal fun MaterialComposer.shownUploads(read: AllowanceResponse?): ShownAllowance? {
+    val counted = remember(read) { landedUploads }
+    return read.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
+}
+
 @Composable
 private fun UploadsLeft(uploads: ShownAllowance) {
     val count = formatNumber(uploads.left.toDouble(), currentLocale())
@@ -524,11 +537,18 @@ private fun UploadsLeft(uploads: ShownAllowance) {
     }
 }
 
-/** Material needs an account: one sentence whose verb is the link that makes one. */
+/**
+ * Material needs an account: one sentence whose verb is the link that makes one. While a guest is [holding] material,
+ * it says the account sends it with their goal; their words and material are kept for their return.
+ */
 @Composable
-fun SignUpPrompt(onCreateAccount: () -> Unit) {
+fun SignUpPrompt(
+    holding: Boolean = false,
+    onCreateAccount: () -> Unit,
+) {
     val link = stringResource(R.string.onboarding_create_account)
-    val sentence = stringResource(R.string.onboarding_material_sign_up, link)
+    val sentence =
+        stringResource(if (holding) R.string.onboarding_material_sign_up_holding else R.string.onboarding_material_sign_up, link)
     val at = sentence.indexOf(link)
     val ink = MaterialTheme.colorScheme.onSurface
     Text(

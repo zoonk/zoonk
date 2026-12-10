@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,6 +71,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -119,7 +121,8 @@ private class PasteAsMaterial(
  * an intent are already chosen), and Enter in an empty box asks for them. [leading] holds the attach button; [placeholder] is a page's own
  * example, as the catalog's is. [hiddenLabel] makes it main's buddy box: no visible "I want to" (TalkBack reads
  * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
- * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it.
+ * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it. [wordsStyle] sets a
+ * box inside a card at the card's text size, and [submitOutlined] gives its send way to a page's own main action.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -141,6 +144,8 @@ fun GoalBox(
     submitLabel: String? = null,
     showsWords: Boolean = true,
     buttonBeside: Boolean = hiddenLabel != null,
+    wordsStyle: TextStyle? = null,
+    submitOutlined: Boolean = false,
 ) {
     var askedForWords by rememberSaveable { mutableStateOf(false) }
 
@@ -167,7 +172,7 @@ fun GoalBox(
     val line = if (isAskingForWords) stringResource(R.string.goal_box_write_first) else note
     val label = hiddenLabel ?: stringResource(R.string.goal_box_label)
     val colors = MaterialTheme.colorScheme
-    val words = MaterialTheme.zoonkType.lead.copy(color = colors.onSurface, lineHeight = GOAL_LINE_HEIGHT)
+    val words = (wordsStyle ?: MaterialTheme.zoonkType.lead.copy(lineHeight = GOAL_LINE_HEIGHT)).copy(color = colors.onSurface)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val left = rememberCharactersLeft(state, MAX_GOAL_LENGTH)
@@ -219,14 +224,12 @@ fun GoalBox(
 
                 val submitButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                     // As main's, it waits for words: a button that would send nothing doesn't look ready.
-                    Button(
-                        onClick = submit,
-                        modifier = buttonModifier,
-                        enabled = isSubmitting || canSubmitEmpty || value.isNotBlank(),
-                        busy = isSubmitting,
-                        size = ButtonSize.Large,
-                    ) {
-                        Text(submitLabel ?: stringResource(R.string.goal_box_submit))
+                    val enabled = isSubmitting || canSubmitEmpty || value.isNotBlank()
+                    val text: @Composable RowScope.() -> Unit = { Text(submitLabel ?: stringResource(R.string.goal_box_submit)) }
+                    if (submitOutlined) {
+                        OutlinedButton(submit, buttonModifier, enabled, busy = isSubmitting, size = ButtonSize.Large, content = text)
+                    } else {
+                        Button(submit, buttonModifier, enabled, busy = isSubmitting, size = ButtonSize.Large, content = text)
                     }
                 }
                 val inPanel: @Composable () -> Unit = { if (pinSubmit == null) submitButton(Modifier) }

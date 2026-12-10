@@ -90,7 +90,17 @@ class MaterialComposer(
     val sourceIds get() = chips.mapNotNull { it.source?.id }
 
     /** A file, photo or link: what counts against uploads. */
-    val hasUpload get() = chips.any { it.kind != MaterialKind.Text }
+    val hasUpload get() = chips.any { it.counts }
+
+    /**
+     * Files and links this box registered, ever: with the ones still being added, what the uploads left count before
+     * the next read of the allowance does ([shownUploads]). A failed one never lands, so it's given back.
+     */
+    var landedUploads by mutableIntStateOf(0)
+        private set
+
+    /** Files and links being added now; each counts as an upload from the moment it starts. */
+    val addingUploads get() = chips.count { it.adding && it.counts }
 
     /** Until an upload limit's day comes, the last refusal keeps files and links out. */
     val uploadsOpen get() = failure.canAttachMaterial(Instant.now())
@@ -201,6 +211,7 @@ class MaterialComposer(
             when (outcome) {
                 is WriteOutcome.Done -> {
                     val source = outcome.value.copy(kind = chip.kind, title = outcome.value.title.ifBlank { chip.title })
+                    if (chip.counts) landedUploads++
                     set(chips.map { if (it.key == chip.key) chip.copy(key = source.id, source = source) else it })
                 }
 
@@ -264,6 +275,7 @@ class MaterialComposer(
                     // the name the learner picked, so its chip doesn't change width; a link takes its page's title.
                     val title = if (chip.kind == MaterialKind.Link) source.title.ifBlank { chip.title } else chip.title
                     val placed = chip.copy(key = source.id, title = title, source = source, adding = false)
+                    landedUploads++
                     set(chips.filterNot { it.key == source.id }.map { if (it.key == chip.key) placed else it })
                     added = placed
                 }
@@ -287,6 +299,9 @@ class MaterialComposer(
 
     private fun newKey() = UUID.randomUUID().toString()
 }
+
+/** Pasted text takes none of the learner's uploads; a file, photo or link takes one. */
+private val MaterialChip.counts get() = kind != MaterialKind.Text
 
 private fun chipOf(source: AttachedSource) =
     MaterialChip(
