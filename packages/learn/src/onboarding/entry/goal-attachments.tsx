@@ -215,8 +215,16 @@ function AttachableGoalEntry({
 
   useTakeCarried({ goal, setItems: setAttached });
 
+  /** An example goes as the box shows it, so it's written in the words before it's sent. */
+  const pick = (example: string) => {
+    if (!waiting) {
+      goal.replace(example);
+      goal.send(example);
+    }
+  };
+
   useEffect(() => {
-    onSendReady?.(goal.send);
+    onSendReady?.(pick);
   });
 
   // Not the next chip's Remove: a learner still pressing Enter would remove what they added.
@@ -262,6 +270,7 @@ function AttachableGoalEntry({
         fromSharedPlan={fromSharedPlan}
         goal={goal}
         hasAccount={canAttach}
+        onPick={pick}
         material={{
           asksAccount: material.asksAccount,
           chips: attached.length > 0 && (

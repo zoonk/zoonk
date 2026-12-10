@@ -204,6 +204,12 @@ test.describe("Material that's read after it's added", () => {
     await expect(sheet.getByRole("button", { name: "Put back in the box" })).toBeHidden();
 
     await sheet.getByRole("button", { exact: true, name: "Close" }).click();
+    await page.getByRole("textbox", { name: "I want to" }).press("ControlOrMeta+z");
+
+    await expect(
+      attached.getByRole("button", { exact: true, name: LONG_NOTES_TITLE }),
+    ).toBeVisible();
+
     finishAdding();
 
     await expect(page).toHaveURL(DRAFT_URL);
@@ -214,6 +220,39 @@ test.describe("Material that's read after it's added", () => {
     ]);
 
     expect(draft.sourceIds).toEqual([upload.sourceId]);
+  });
+
+  test("an example sent while material is being added shows in the box as it waits", async ({
+    userWithoutProgress: page,
+  }) => {
+    const { promise: added, resolve: finishAdding } = Promise.withResolvers<null>();
+    await stopRuns({ page });
+
+    await page.route("**/v1/uploads", async (route) => {
+      await added;
+      await route.continue();
+    });
+
+    await page.goto("/start");
+
+    const goalBox = page.getByRole("textbox", { name: "I want to" });
+    const example = "Understand quantum physics";
+
+    await goalBox.fill(`test on Friday ${uniqueTag()}`);
+    await pasteInto(goalBox, LONG_NOTES);
+    await page.getByRole("button", { name: example }).click();
+
+    await expect(goalBox).toHaveValue(example);
+    await expect(goalBox).toHaveAttribute("readonly");
+
+    finishAdding(null);
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const draftId = new URL(page.url()).searchParams.get("draft") ?? "";
+    const draft = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draftId } });
+
+    expect(draft.prompt).toBe(example);
   });
 
   test("material taken out of the box while the goal waits for it doesn't go with the goal", async ({
