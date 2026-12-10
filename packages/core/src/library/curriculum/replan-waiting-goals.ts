@@ -4,14 +4,12 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { inWaves } from "@zoonk/utils/waves";
 import { oweAskedLessons } from "../../follow-ups/owe-asked-lessons";
+import { PLAN_REFRESHES_AT_ONCE } from "../../plans/plan-refresh-waves";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 
 export type WaitingGoalsReplan = { failedGoalIds: string[]; goalIds: string[] };
 
 type WaitingGoalsQuery = { goalIds?: readonly string[]; skillIds: readonly string[] };
-
-/** Each re-plan owns a transaction, so a popular band's learners share the pool in small waves. */
-const REPLANS_AT_ONCE = 4;
 
 export async function listGoalsWaitingOnSkills({
   goalIds = [],
@@ -66,7 +64,7 @@ export async function replanGoalsWaitingOnSkills(
 ): Promise<WaitingGoalsReplan> {
   const goalIds = await listGoalsWaitingOnSkills(query);
 
-  const replanned = await inWaves(goalIds, REPLANS_AT_ONCE, async (goalId) => {
+  const replanned = await inWaves(goalIds, PLAN_REFRESHES_AT_ONCE, async (goalId) => {
     const { error } = await safeAsync(() => replanWaitingGoal(goalId));
     return { goalId, reason: error };
   });

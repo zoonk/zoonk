@@ -1,3 +1,4 @@
+import { PLAN_REFRESHES_AT_ONCE } from "@zoonk/core/plans/plan-refresh-waves";
 import { safeAsync } from "@zoonk/utils/error";
 import { inWaves } from "@zoonk/utils/waves";
 import { type ContentAnalytics } from "../_shared/content-analytics";
@@ -8,9 +9,6 @@ import {
   logReplanFailureStep,
   replanWaitingGoalStep,
 } from "./steps/course-outline-steps";
-
-/** Each re-plan step owns a transaction, so a popular course's waiting learners share the pool in small waves. */
-const REPLANS_AT_ONCE = 4;
 
 /**
  * A goal that still fails to re-plan leaves the band written, not failed: its plan stays usable on
@@ -33,7 +31,7 @@ export async function replanWaitingGoals({
       ? [initiating, ...listed.filter((id) => id !== initiating)]
       : listed;
 
-  const replanned = await inWaves(waiting, REPLANS_AT_ONCE, async (goalId) => ({
+  const replanned = await inWaves(waiting, PLAN_REFRESHES_AT_ONCE, async (goalId) => ({
     goalId,
     ...(await safeAsync(() => replanWaitingGoalStep(goalId))),
   }));
@@ -41,7 +39,7 @@ export async function replanWaitingGoals({
   const conflicts = replanned.flatMap(({ data, goalId }) => (data?.conflict ? [goalId] : []));
 
   // Healthy goals are planned before any conflicting one waits out its durable retries.
-  const retried = await inWaves(conflicts, REPLANS_AT_ONCE, async (goalId) => ({
+  const retried = await inWaves(conflicts, PLAN_REFRESHES_AT_ONCE, async (goalId) => ({
     goalId,
     ...(await safeAsync(() => retryPlanConflicts(replanWaitingGoalStep, goalId))),
   }));

@@ -703,6 +703,7 @@
     "./plans/plan-link-contract": "./src/plans/plan-link-contract.ts",
     "./plans/plan-member-check": "./src/plans/plan-member-check.ts",
     "./plans/plan-path-view-contract": "./src/plans/plan-path-view-contract.ts",
+    "./plans/plan-refresh-waves": "./src/plans/plan-refresh-waves.ts",
     "./plans/plan-setup": "./src/plans/plan-setup.ts",
     "./plans/plan-tool-choice-contract": "./src/plans/plan-tool-choice-contract.ts",
     "./plans/plan-tools-contract": "./src/plans/plan-tools-contract.ts",
