@@ -291,7 +291,7 @@ class OnboardingStoreTest {
                     AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
                     session,
                 ) { SignInResult.SignedIn }
-            val notes = PickedFile("notes.jpg", "image/jpeg", 3) { "abc".byteInputStream() }
+            val notes = PickedFile("notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }
 
             fun shownStatus() =
                 store.sources[UPLOAD_ID]

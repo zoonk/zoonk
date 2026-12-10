@@ -419,9 +419,9 @@ class OnboardingStore(
         file: PickedFile,
         language: String,
         goalId: UUID? = null,
-    ): WriteOutcome<AttachedSource> =
-        attach { session ->
-            val sent = withContext(Dispatchers.IO) { file.shrunkPhoto() }
+    ): WriteOutcome<AttachedSource> {
+        val sent = withContext(Dispatchers.IO) { file.shrunkPhoto() }
+        return attach { session ->
             val extension =
                 UPLOAD_EXTENSION
                     .find(sent.name.trim())
@@ -443,6 +443,7 @@ class OnboardingStore(
                 ),
             )
         }
+    }
 
     suspend fun askMaterial(
         question: String,
