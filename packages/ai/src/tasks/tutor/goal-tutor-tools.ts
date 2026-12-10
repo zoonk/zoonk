@@ -42,7 +42,7 @@ const APP_TOOL_USES: Record<GoalTutorAppTool, string> = {
   mistakes:
     "their mistakes notebook: every question they got wrong, why, and practice that brings each one back. When they want to go over what they got wrong or keep making the same mistakes.",
   mockExam:
-    "a mock exam of their exam, timed like the real one, to take now: the full exam, half of it or one subject, with results by subject. When they want a mock (a \"simulado\"), timed practice in the exam's format or to see how they'd do on the whole exam.",
+    "a mock exam of their exam, timed like the real one, to take now: the full exam or one subject, with results by subject. When they want a mock (a \"simulado\"), timed practice in the exam's format or to see how they'd do on the whole exam.",
   plus: "Plus, the app's paid plan: what it includes and subscribing or managing it. When they ask about Plus, its price, subscribing or cancelling.",
   pronunciation:
     "the words they mispronounced in the language they're learning, to say again with a native recording and a tip. When they want to work on their pronunciation.",
