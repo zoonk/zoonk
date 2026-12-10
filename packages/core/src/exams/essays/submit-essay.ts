@@ -90,7 +90,7 @@ export async function submitEssay({
       timeZone,
     });
   } finally {
-    await releaseEssayGradeClaims({ attemptIds: [attemptId], userId });
+    await releaseEssayGradeClaims([claim]);
   }
 }
 
