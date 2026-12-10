@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
+import { inWaves } from "@zoonk/utils/waves";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
@@ -92,26 +93,12 @@ export async function refreshPlansWithoutLesson(planIds: readonly string[]): Pro
     where: { id: { in: [...planIds] } },
   });
 
-  const failures: Error[] = [];
+  // Every affected plan settles before a failure is thrown for the step to retry.
+  const refreshed = await inWaves(plans, PLAN_REFRESH_BATCH_SIZE, (plan) =>
+    safeAsync(() => refreshGoalPath({ goalId: plan.goalId, keepsOpenUndo: true })),
+  );
 
-  for (let offset = 0; offset < plans.length; offset += PLAN_REFRESH_BATCH_SIZE) {
-    // oxlint-disable-next-line no-await-in-loop -- Bound planning work while every affected plan settles before retry.
-    const results = await Promise.allSettled(
-      plans
-        .slice(offset, offset + PLAN_REFRESH_BATCH_SIZE)
-        .map((plan) => refreshGoalPath({ goalId: plan.goalId, keepsOpenUndo: true })),
-    );
-
-    for (const result of results) {
-      if (result.status === "rejected") {
-        failures.push(
-          result.reason instanceof Error ? result.reason : new Error(String(result.reason)),
-        );
-      }
-    }
-  }
-
-  const [failure] = failures;
+  const failure = refreshed.find((result) => result.error)?.error;
 
   if (failure) {
     throw failure;
