@@ -6,7 +6,6 @@ import { generateLanguageLessonTip } from "@zoonk/ai/tasks/language/language-les
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { done, skipped } from "../lessons/_utils/lesson-activity-stages";
 import { readStagedLessonVersion } from "../lessons/lesson-versions";
-import { readSavedStepMarks } from "../marks/step-marks";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { safeParseStepContent } from "../steps/contract/step-contract";
 import { type GrammarTip } from "../steps/contract/teaching-steps";
@@ -222,28 +221,14 @@ export async function checkLanguageTipDraft({
     });
   }
 
-  const replacement = {
-    ...(screen.sourceId && { citation: { page: screen.sourcePage, sourceId: screen.sourceId } }),
-    content,
-    idea: readSavedStepMarks(screen.marks)?.ideaIndex ?? null,
-    kind: "explanation" as const,
-    ...(screen.mediaAssetId && { mediaAssetId: screen.mediaAssetId }),
-    ...(screen.skillId && { skillId: screen.skillId }),
-  };
-
   return done({
     ...state,
     costUsd,
     outcome: {
-      added: [],
-      dropped: [],
       findings,
       lessonId,
       reason: REASON,
-      setScreens: {
-        screens: lesson.steps.map(({ id }) => (id === screen.id ? replacement : { id })),
-        version: screen.version,
-      },
+      setStep: { content, id: screen.id },
       status: "drafted",
     },
   });

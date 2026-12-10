@@ -70,7 +70,7 @@ async function legacyLesson() {
     sourceFixture(),
   ]);
 
-  const [screen, blank] = await Promise.all([
+  const [screen] = await Promise.all([
     libraryStepFixture({
       content: PREVIOUS,
       lessonId: lesson.id,
@@ -88,7 +88,7 @@ async function legacyLesson() {
     }),
   ]);
 
-  return { blank, lesson, screen, sentence, skill, source, steps };
+  return { lesson, screen, sentence, skill, source, steps };
 }
 
 function start(lessonId: string) {
@@ -124,8 +124,15 @@ async function recordJob(state: Extract<LessonActivitiesDraftState, { stage: "do
 }
 
 describe("drafting a tip for a published lesson", () => {
-  it("exports an approvable replacement and replays only the same draft kind and source", async () => {
-    const { blank, lesson, screen, sentence, skill, source, steps } = await legacyLesson();
+  it("rewrites the tip screen in place and replays only the same draft kind and source", async () => {
+    const { lesson, screen, sentence, skill, source, steps } = await legacyLesson();
+
+    const before = await prisma.step.findMany({
+      orderBy: { position: "asc" },
+      select: { id: true, version: true },
+      where: { lessonId: lesson.id, ...CURRENT_STEPS },
+    });
+
     const activitiesKey = await readLessonActivitiesSource(lesson.id);
 
     if (!activitiesKey) {
@@ -192,24 +199,14 @@ describe("drafting a tip for a published lesson", () => {
       {
         changes: [
           {
-            id: lesson.id,
-            model: "Lesson",
-            setScreens: {
-              screens: [
-                ...steps.map(({ id }) => ({ id })),
-                {
-                  citation: { page: 2, sourceId: source.id },
-                  content: {
-                    text: expect.stringContaining("1. "),
-                    tip: { language: "en" },
-                    title: TIP.title,
-                  },
-                  kind: "explanation",
-                  skillId: skill.id,
-                },
-                { id: blank.id },
-              ],
-              version: screen.version,
+            id: screen.id,
+            model: "Step",
+            set: {
+              content: {
+                text: expect.stringContaining("1. "),
+                tip: { language: "en" },
+                title: TIP.title,
+              },
             },
           },
         ],
@@ -254,7 +251,7 @@ describe("drafting a tip for a published lesson", () => {
       sourcePage: 2,
     });
 
-    expect(live[steps.length]?.id).not.toBe(screen.id);
+    expect(live.map(({ id, version }) => ({ id, version }))).toStrictEqual(before);
 
     await signInProposer();
 
@@ -326,6 +323,8 @@ describe("drafting a tip for a published lesson", () => {
       content: PREVIOUS,
       retiredAt: null,
     });
+
+    await expect(start(lesson.id)).resolves.toMatchObject({ stage: "tipWrite" });
   });
 
   it("checks the mistake's script before calling the reviewer", async () => {
@@ -350,12 +349,18 @@ describe("drafting a tip for a published lesson", () => {
       }),
     );
 
-    await expect(draft(lesson.id)).resolves.toMatchObject({
+    const result = await draft(lesson.id);
+
+    expect(result).toMatchObject({
       costUsd: 0.01,
       outcome: { reason: expect.stringContaining("Latin letters"), status: "skipped" },
     });
 
     expect(checkLanguageLesson).not.toHaveBeenCalled();
+
+    await recordJob(result);
+
+    await expect(start(lesson.id)).resolves.toMatchObject({ stage: "tipWrite" });
   });
 
   it.each([

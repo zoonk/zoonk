@@ -39,33 +39,36 @@ type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
 
 export type LessonDraftKind = "activities" | "tip";
 
-type ScreenEntry =
+export type ScreenEntry =
   | { id: string }
   | {
       content: object;
       idea: number | null;
-      kind: "activity" | "explanation";
-      citation?: { page: number | null; sourceId: string };
-      mediaAssetId?: string;
+      kind: "activity";
       picture?: { alt: string; parts?: readonly string[]; prompt: string };
       skillId?: string;
     };
 
+type Drafted = {
+  lessonId: string;
+  status: "drafted";
+  /** What the check found on the lesson's other screens, which this fix leaves as they are. */
+  findings: ActivityFinding[];
+  reason: string;
+};
+
 export type LessonActivitiesDraft =
   | { lessonId: string; status: "skipped"; reason: string; findings?: ActivityFinding[] }
-  | {
-      lessonId: string;
-      status: "drafted";
+  | (Drafted & {
       /** Each added activity: its screen number, from 1, and template. */
       added: { screen: number; template: string }[];
       dropped: string[];
-      /** What the check found on the lesson's other screens, which this fix leaves as they are. */
-      findings: ActivityFinding[];
       /** Absent for a language lesson, which has no plan. */
       setPlan?: LessonSpec;
       setScreens: { screens: ScreenEntry[]; version: number };
-      reason: string;
-    };
+    })
+  /** A grammar tip rewrites its explanation screen in place, so learners mid-lesson keep their place. */
+  | (Drafted & { setStep: { content: object; id: string } });
 
 type Plan = { changes: PlannedActivityChange[]; spec: LessonSpec };
 
@@ -219,7 +222,9 @@ async function start(
 
   const draft = saved?.draft;
 
-  if (isSavedDraft(draft)) {
+  // A tip the writer got wrong or the check flagged is kept only for the job's report: another
+  // draft may pass.
+  if (isSavedDraft(draft) && !(path.path === "tip" && draft.status === "skipped")) {
     if (path.path === "language" && draft.status === "skipped" && draft.findings === undefined) {
       return {
         costUsd: 0,

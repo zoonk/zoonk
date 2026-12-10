@@ -58,16 +58,20 @@ type Proposal = {
   proposal: { fixes: ReturnType<typeof toFix>[]; reason: string };
 };
 
+function toChanges(lesson: Extract<LessonActivitiesDraft, { status: "drafted" }>) {
+  if ("setStep" in lesson) {
+    const { content, id } = lesson.setStep;
+    return [{ id, model: "Step", set: { content } }];
+  }
+
+  return [
+    ...(lesson.setPlan ? [{ id: lesson.lessonId, model: "Lesson", setPlan: lesson.setPlan }] : []),
+    { id: lesson.lessonId, model: "Lesson", setScreens: lesson.setScreens },
+  ];
+}
+
 function toFix(lesson: Extract<LessonActivitiesDraft, { status: "drafted" }>) {
-  return {
-    changes: [
-      ...(lesson.setPlan
-        ? [{ id: lesson.lessonId, model: "Lesson", setPlan: lesson.setPlan }]
-        : []),
-      { id: lesson.lessonId, model: "Lesson", setScreens: lesson.setScreens },
-    ],
-    reason: lesson.reason,
-  };
+  return { changes: toChanges(lesson), reason: lesson.reason };
 }
 
 function isDrafted(
