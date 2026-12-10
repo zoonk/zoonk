@@ -222,7 +222,7 @@ __build((Z) => {
     K.tapAt(s, T.build[0], T.build[1], a0 + 3.95);
     cam(p, b0, 300, 1.7, 0.55);
     cam(p, b0 + 1.5, 270, 1.9, 0.55);
-    cam(p, b0 + 2.4, 600, 1.9, 0.7);
+    cam(p, b0 + 2.4, 450, 1.15, 0.7);
     K.tapAt(s, T.dontKnow[0], T.dontKnow[1], b0 + 3.15);
     cam(p, c0, 330, 1.9, 0.55);
     cam(p, c0 + 1.3, 430, 2.2, 1.2);
