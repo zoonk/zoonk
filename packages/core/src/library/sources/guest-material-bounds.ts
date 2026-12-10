@@ -10,7 +10,7 @@ const GUEST_MAX_UPLOAD_MB = 5;
 export const GUEST_MAX_UPLOAD_BYTES = GUEST_MAX_UPLOAD_MB * BYTES_PER_MB;
 
 const GUEST_MAX_PAGES = 1;
-const GUEST_MAX_CHARACTERS = 12_000;
+export const GUEST_MAX_CHARACTERS = 12_000;
 
 export type GuestMaterialBound = "characters" | "pages";
 
