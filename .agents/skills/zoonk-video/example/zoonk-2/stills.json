@@ -9,7 +9,7 @@
   "today-done3": "view=today&done=3",
   "today-back": "view=today-back",
   "exam-plan": "view=exam-plan",
-  "exam-subject": "view=exam-subject",
+  "exam-subject": "view=exam-subject&topics=1",
   "mock-run": "view=mock-run",
   "mock-result": "view=mock-result",
   "mistakes": "view=mistakes",

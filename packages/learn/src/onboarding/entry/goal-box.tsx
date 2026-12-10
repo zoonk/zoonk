@@ -139,10 +139,10 @@ export function GoalBox({
         }
       }}
     >
-      <div className="col-span-2 row-start-1 flex min-w-0 items-start gap-2 @xl:col-span-1">
+      <div className="col-span-2 row-start-1 flex min-w-0 flex-wrap items-start gap-x-2 @xl:col-span-1">
         <GoalFieldLabel htmlFor={inputId}>{t("I want to")}</GoalFieldLabel>
 
-        <div className="group/goal grid min-w-0 flex-1">
+        <div className="group/goal grid min-w-0 grow basis-3/5">
           <GoalFieldExample id={exampleId}>{exampleText}</GoalFieldExample>
           <GoalFieldText
             aria-describedby={exampleId}

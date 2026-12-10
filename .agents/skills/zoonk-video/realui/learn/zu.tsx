@@ -1,5 +1,4 @@
 import { type LessonQuestionResource } from "@repo/packages/core/src/lesson-questions/contract.ts";
-import { getGlassesProgress } from "@repo/packages/core/src/milestones/milestone-rules.ts";
 // The buddy tab (/buddy) on a phone: Zu's conversation with "I already use spreadsheets every day at work",
 // Zu's answer, and the real "Change to your plan" card (proposed, or applied with Undo).
 import { type PlanChangeView } from "@repo/packages/core/src/plans/plan-view-contract.ts";
@@ -40,13 +39,8 @@ function buddyStatus(): BuddyStatusView {
     ...buddyGrowth(BRAIN_POWER),
     buddy: { glasses: "round", kind: "zu", name: null, picked: true },
     energy: { current: 72, state: "awake", studiedToday: false },
-    glasses: getGlassesProgress({
-      bigChallenges: 0,
-      bossesWon: 0,
-      capsulesOpened: 0,
-      finalBossesWon: 0,
-      daysStudied: 2,
-    }),
+    // Two days in, nothing earned yet: the round pair everyone starts with.
+    collection: { pairs: 1, wins: 0 },
     thisWeek: { fixes: 0, newIdeas: 6, reviews: 2 },
     today: { goalId: CAREER_GOAL_ID, localDate: TODAY_ISO, missions: MISSIONS },
   };
@@ -209,7 +203,12 @@ function ZuTab({ lang, q, state }: ViewProps) {
           }),
         }}
         conversations={conversationList(lang)}
-        hrefs={{ energy: "/energy", logbook: "/logbook", memory: "/settings/memory" }}
+        hrefs={{
+          collection: "/collection",
+          energy: "/energy",
+          logbook: "/logbook",
+          memory: "/settings/memory",
+        }}
         situation={{ hasMistake: false, hasToday: true }}
         status={status}
       >
