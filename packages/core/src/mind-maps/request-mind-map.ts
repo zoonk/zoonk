@@ -1,16 +1,16 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
-import { isPrismaUniqueConstraintError, prisma, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import {
-  getEntitlementViewer,
   type EntitlementViewer,
+  getEntitlementViewer,
 } from "../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../entitlements/claim-usage";
-import { isRefusedUsage, type RefusedUsage } from "../entitlements/contract";
+import { type RefusedUsage, isRefusedUsage } from "../entitlements/contract";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import {
@@ -18,10 +18,10 @@ import {
   getMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { findOwnSources } from "../library/sources/own-sources";
+import { updateMindMapListing } from "./_utils/map-listing";
 import { isRunActive } from "./_utils/mind-map-view";
 import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
 import { type MindMapRequestInput, type OwnMindMapView } from "./own-map-contract";
-import { updateMindMapListing } from "./standalone-map-generation";
 
 export type MindMapRequestResult =
   | { status: "unauthorized" }
@@ -113,6 +113,7 @@ async function linkExactMap({
   userId: string;
 }): Promise<string> {
   const id = randomUUID();
+
   const map = await prisma.mindMap.findUniqueOrThrow({
     select: { title: true },
     where: { id: mindMapId },
@@ -297,6 +298,7 @@ export async function requestMindMap(input: MindMapRequestInput): Promise<MindMa
   }
 
   const words = input.words?.trim() || null;
+
   const own = await findOwnSources({
     origin: "upload",
     sourceIds: input.sourceIds ?? [],

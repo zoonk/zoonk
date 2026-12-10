@@ -27,6 +27,45 @@ async function createLearnersWithPlans() {
   return { accountId, goalIds: goals.map((goal) => goal.id), guestId };
 }
 
+function createMindMap({
+  ownerId,
+  visibility,
+}: {
+  ownerId: string | null;
+  visibility: "private" | "public";
+}) {
+  return prisma.mindMap.create({
+    data: {
+      identityKey: randomUUID(),
+      language: "en",
+      normalizedTitle: "cells",
+      ownerId,
+      scope: "",
+      title: "Cells",
+      visibility,
+    },
+  });
+}
+
+function mapRequest({
+  clientKey,
+  mindMapId,
+  userId,
+}: {
+  clientKey: string;
+  mindMapId: string;
+  userId: string;
+}) {
+  return {
+    clientKey,
+    inputHash: clientKey,
+    language: "en",
+    mindMapId,
+    status: "linked" as const,
+    userId,
+  };
+}
+
 describe(linkGuestAccount, () => {
   it("transfers a guest's writing admission without changing its date or prompt exposure", async () => {
     const [accountId, guestId] = await Promise.all([
@@ -154,40 +193,18 @@ describe(linkGuestAccount, () => {
       createLearner({ isAnonymous: true }),
     ]);
 
-    const map = (visibility: "private" | "public", ownerId: string | null) =>
-      prisma.mindMap.create({
-        data: {
-          identityKey: randomUUID(),
-          language: "en",
-          normalizedTitle: "cells",
-          ownerId,
-          scope: "",
-          title: "Cells",
-          visibility,
-        },
-      });
-
     const [privateMap, publicMap] = await Promise.all([
-      map("private", guestId),
-      map("public", null),
+      createMindMap({ ownerId: guestId, visibility: "private" }),
+      createMindMap({ ownerId: null, visibility: "public" }),
     ]);
-
-    const request = (userId: string, clientKey: string, mindMapId: string) => ({
-      clientKey,
-      inputHash: clientKey,
-      language: "en",
-      mindMapId,
-      status: "linked" as const,
-      userId,
-    });
 
     const saved = `saved:${publicMap.id}`;
 
     await prisma.learnerMindMap.createMany({
       data: [
-        request(guestId, "guest-request", privateMap.id),
-        request(guestId, saved, publicMap.id),
-        request(accountId, saved, publicMap.id),
+        mapRequest({ clientKey: "guest-request", mindMapId: privateMap.id, userId: guestId }),
+        mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: guestId }),
+        mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: accountId }),
       ],
     });
 

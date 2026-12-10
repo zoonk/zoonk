@@ -38,6 +38,43 @@ const ownErrors = {
 } as const;
 
 export const ownMindMapPaths = {
+  "/library/mind-maps/{slug}": {
+    get: {
+      description:
+        "A public map of a general topic, anyone's to open, signed in or not: its title, outline and picture. `indexable` says whether search engines may list its page. Private maps have no slug.",
+      operationId: "getLibraryMindMap",
+      requestParams: { path: mindMapSlugPathParamsSchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: publicMindMapSchema } },
+          description: "The public map",
+        },
+        "400": validationErrorResponse,
+        "404": notFoundResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "Get a public mind map",
+      tags: TAGS,
+    },
+  },
+  "/library/mind-maps/{slug}/save": {
+    post: {
+      description:
+        "Keeps a public map in the learner's list (`GET /mind-maps`). Free; saving it again changes nothing.",
+      operationId: "saveLibraryMindMap",
+      requestParams: { path: mindMapSlugPathParamsSchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
+          description: "The learner's row for the map",
+        },
+        ...ownErrors,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Save a public mind map",
+      tags: TAGS,
+    },
+  },
   "/mind-maps": {
     get: {
       description:
@@ -157,43 +194,6 @@ export const ownMindMapPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Share a mind map",
-      tags: TAGS,
-    },
-  },
-  "/library/mind-maps/{slug}": {
-    get: {
-      description:
-        "A public map of a general topic, anyone's to open, signed in or not: its title, outline and picture. `indexable` says whether search engines may list its page. Private maps have no slug.",
-      operationId: "getLibraryMindMap",
-      requestParams: { path: mindMapSlugPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: publicMindMapSchema } },
-          description: "The public map",
-        },
-        "400": validationErrorResponse,
-        "404": notFoundResponse,
-      },
-      security: PUBLIC_SECURITY,
-      summary: "Get a public mind map",
-      tags: TAGS,
-    },
-  },
-  "/library/mind-maps/{slug}/save": {
-    post: {
-      description:
-        "Keeps a public map in the learner's list (`GET /mind-maps`). Free; saving it again changes nothing.",
-      operationId: "saveLibraryMindMap",
-      requestParams: { path: mindMapSlugPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
-          description: "The learner's row for the map",
-        },
-        ...ownErrors,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Save a public mind map",
       tags: TAGS,
     },
   },

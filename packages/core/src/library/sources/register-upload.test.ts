@@ -974,6 +974,7 @@ describe(registerSourceUpload, () => {
 
     const pdfPath = `sources/${guest.id}/${randomUUID()}.pdf`;
     const pdf = await readFile(new URL("_test-fixtures/two-pages.pdf", import.meta.url));
+
     const pdfUrl = mockUploadedFile({
       bytes: pdf,
       contentType: "application/pdf",

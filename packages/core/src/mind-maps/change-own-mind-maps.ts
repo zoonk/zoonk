@@ -3,10 +3,10 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { deleteStoredFile } from "../files/delete-stored-file";
 import { getSession } from "../users/get-session";
+import { updateMindMapListing } from "./_utils/map-listing";
 import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
 import { createShareCode } from "./_utils/share-code";
 import { type MindMapShare, type OwnMindMapView } from "./own-map-contract";
-import { updateMindMapListing } from "./standalone-map-generation";
 
 type Missing = { status: "notFound" | "unauthorized" };
 

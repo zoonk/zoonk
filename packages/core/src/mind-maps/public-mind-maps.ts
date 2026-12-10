@@ -5,9 +5,9 @@ import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { toMindMapOutline } from "./_utils/mind-map-view";
 import { getMapProgress, toCheckedImage } from "./_utils/own-map-view";
 import {
-  mindMapShareCodeSchema,
   type PublicMindMapView,
   type SharedMindMapView,
+  mindMapShareCodeSchema,
 } from "./own-map-contract";
 
 /** A map that failed to draw has no page; one on its way shows what's written so far. */

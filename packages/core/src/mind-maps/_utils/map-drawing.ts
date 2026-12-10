@@ -13,7 +13,7 @@ export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId"
 };
 
 /** What drawing reads from a map's row, chapter map or standalone map alike. */
-export type DrawingRow = {
+type DrawingRow = {
   generatedAt: Date | null;
   imageUrl: string | null;
   language: string;

@@ -20,18 +20,20 @@ import { deleteOwnMindMap, shareOwnMindMap, stopSharingOwnMindMap } from "./chan
 import { getOwnMindMap, listOwnMindMaps } from "./own-mind-maps";
 import { getSharedMindMap } from "./public-mind-maps";
 import { requestMindMap } from "./request-mind-map";
+import { admitMindMapRequest } from "./standalone-map-admission";
 import {
   type MindMapAnalytics,
-  admitMindMapRequest,
   checkStandaloneMindMapImage,
   drawStandaloneMindMap,
   finishStandaloneMindMap,
-  loadMindMapRequest,
-  matchMindMapRequest,
-  readMindMapRequestFor,
   showStandaloneMindMap,
   writeStandaloneMindMapStructure,
 } from "./standalone-map-generation";
+import {
+  loadMindMapRequest,
+  matchMindMapRequest,
+  readMindMapRequestFor,
+} from "./standalone-map-requests";
 
 /** Words only the learner typed: none may reach anything shared. */
 const SENTINEL = "Zxqvlemon";
@@ -273,9 +275,9 @@ describe("standalone mind maps", () => {
 
     const admitted = await Promise.all([runRequest(firstRequest.id), runRequest(secondRequest.id)]);
 
-    expect(
-      admitted.map((admission) => admission.status === "linked" && admission.draw).toSorted(),
-    ).toStrictEqual([false, true]);
+    const draws = admitted.map((admission) => admission.status === "linked" && admission.draw);
+
+    expect(draws.filter(Boolean)).toHaveLength(1);
 
     await expect(prisma.mindMap.count({ where: { title } })).resolves.toBe(1);
 
@@ -291,13 +293,16 @@ describe("standalone mind maps", () => {
     readAs(topicReading(title));
 
     await signedIn();
-    const made = await runRequest((await submit("volcanoes")).id);
+    const first = await submit("volcanoes");
+    const made = await runRequest(first.id);
     await drawRun(made.status === "linked" ? made.mindMapId : "");
 
     const guest = await asGuest();
     await usageRecordsFixture({ count: 1, kind: "mindMap", userId: guest.id });
 
-    const reused = await runRequest((await submit("how volcanoes erupt")).id);
+    const again = await submit("how volcanoes erupt");
+    const reused = await runRequest(again.id);
+
     expect(reused).toMatchObject({ draw: false, status: "linked" });
     await expect(countUsage({ kind: "mindMap", userId: guest.id })).resolves.toBe(1);
 
@@ -335,6 +340,7 @@ describe("standalone mind maps", () => {
 
     await expect(getOwnMindMap(mindMap.id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(listOwnMindMaps()).resolves.toStrictEqual({ mindMaps: [], status: "ready" });
+
     await expect(readOwnFile({ ifNoneMatch: null, pathname })).resolves.toStrictEqual({
       status: "notFound",
     });
@@ -343,9 +349,11 @@ describe("standalone mind maps", () => {
     const asked = await submit(map.title);
 
     expect(asked.status).toBe("reading");
+
     await runRequest(asked.id);
 
     const theirs = await prisma.learnerMindMap.findUniqueOrThrow({ where: { id: asked.id } });
+
     expect(theirs.mindMapId).not.toBe(mindMapId);
     expect(theirs.userId).toBe(other.id);
   });
@@ -361,6 +369,7 @@ describe("standalone mind maps", () => {
     const code = await shareCode();
 
     await expect(shareCode()).resolves.toBe(code);
+
     await expect(getSharedMindMap(code)).resolves.toMatchObject({
       mindMap: { image: { height: expect.any(Number) }, status: "ready" },
       status: "ready",

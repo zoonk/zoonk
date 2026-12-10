@@ -3,14 +3,13 @@ import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET } from "./route";
+import { GET as readSharedImage } from "./route";
 
 const CODE = "0123456789ABCDEF";
 
 function read(query: string) {
   const request = new Request(`http://localhost/v1/shared/mind-maps/${CODE}/image?${query}`);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The handler reads only the URL and headers Next adds to a plain request.
-  return GET(request as never, { params: Promise.resolve({ code: CODE }) });
+  return readSharedImage(request as never, { params: Promise.resolve({ code: CODE }) });
 }
 
 describe("GET /v1/shared/mind-maps/{code}/image", () => {
@@ -62,6 +61,7 @@ describe("GET /v1/shared/mind-maps/{code}/image", () => {
     await prisma.mindMap.update({ data: { shareCode: null }, where: { id: map.id } });
 
     const stopped = await Promise.all(views.map((query) => read(query)));
+
     expect(stopped.map((response) => response.status)).toStrictEqual([404, 404, 404]);
   });
 });

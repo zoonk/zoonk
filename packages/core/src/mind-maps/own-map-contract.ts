@@ -13,7 +13,7 @@ export const mindMapShareCodeSchema = z
   .meta({ description: "A private map's share link code" });
 
 /** Long enough for a question or a paragraph; longer material goes in as an upload. */
-export const MAX_MIND_MAP_WORDS = 2000;
+const MAX_MIND_MAP_WORDS = 2000;
 
 export const mindMapRequestInputSchema = z
   .object({

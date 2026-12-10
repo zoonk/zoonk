@@ -21068,6 +21068,157 @@
         }
       }
     },
+    "/library/mind-maps/{slug}": {
+      "get": {
+        "description": "A public map of a general topic, anyone's to open, signed in or not: its title, outline and picture. `indexable` says whether search engines may list its page. Private maps have no slug.",
+        "operationId": "getLibraryMindMap",
+        "security": [],
+        "summary": "Get a public mind map",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "A public map's slug"
+            },
+            "required": true,
+            "description": "A public map's slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The public map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicMindMap"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/library/mind-maps/{slug}/save": {
+      "post": {
+        "description": "Keeps a public map in the learner's list (`GET /mind-maps`). Free; saving it again changes nothing.",
+        "operationId": "saveLibraryMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save a public mind map",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "A public map's slug"
+            },
+            "required": true,
+            "description": "A public map's slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's row for the map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mind-maps": {
       "get": {
         "description": "The learner's own maps, newest first: the maps they made, the public maps their requests reused and the ones they saved, each map once, with what's still being read or drawn. Requests that made no map (refused, or not drawn for lack of allowance) aren't listed; `GET /mind-maps/{mindMapId}` still answers for them.",
@@ -21526,157 +21677,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MindMapShare"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/library/mind-maps/{slug}": {
-      "get": {
-        "description": "A public map of a general topic, anyone's to open, signed in or not: its title, outline and picture. `indexable` says whether search engines may list its page. Private maps have no slug.",
-        "operationId": "getLibraryMindMap",
-        "security": [],
-        "summary": "Get a public mind map",
-        "tags": [
-          "Mind maps"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200,
-              "description": "A public map's slug"
-            },
-            "required": true,
-            "description": "A public map's slug"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The public map",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicMindMap"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/library/mind-maps/{slug}/save": {
-      "post": {
-        "description": "Keeps a public map in the learner's list (`GET /mind-maps`). Free; saving it again changes nothing.",
-        "operationId": "saveLibraryMindMap",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Save a public mind map",
-        "tags": [
-          "Mind maps"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200,
-              "description": "A public map's slug"
-            },
-            "required": true,
-            "description": "A public map's slug"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The learner's row for the map",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
                 }
               }
             }
@@ -58304,19 +58304,69 @@
         ],
         "additionalProperties": false
       },
-      "OwnMindMaps": {
+      "PublicMindMap": {
         "type": "object",
         "properties": {
-          "mindMaps": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OwnMindMap"
-            },
-            "description": "The learner's maps, newest first: made, reused and saved, each map once. Refused requests and ones not drawn aren't listed"
+          "image": {
+            "nullable": true,
+            "description": "Set once the picture passed its word-by-word check",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MindMapImage"
+              }
+            ]
+          },
+          "indexable": {
+            "type": "boolean",
+            "description": "Whether search engines may list its page: a general topic whose picture passed its check and that more than one account asked for"
+          },
+          "language": {
+            "type": "string"
+          },
+          "outline": {
+            "nullable": true,
+            "description": "Null while it's being written",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MindMapOutline"
+              }
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "drawing",
+              "ready"
+            ],
+            "description": "`drawing`: still being written or drawn. `ready`: finished"
+          },
+          "title": {
+            "type": "string"
           }
         },
         "required": [
-          "mindMaps"
+          "image",
+          "indexable",
+          "language",
+          "outline",
+          "slug",
+          "status",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "OwnMindMapEnvelope": {
+        "type": "object",
+        "properties": {
+          "mindMap": {
+            "$ref": "#/components/schemas/OwnMindMap"
+          }
+        },
+        "required": [
+          "mindMap"
         ],
         "additionalProperties": false
       },
@@ -58444,15 +58494,19 @@
         ],
         "additionalProperties": false
       },
-      "OwnMindMapEnvelope": {
+      "OwnMindMaps": {
         "type": "object",
         "properties": {
-          "mindMap": {
-            "$ref": "#/components/schemas/OwnMindMap"
+          "mindMaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnMindMap"
+            },
+            "description": "The learner's maps, newest first: made, reused and saved, each map once. Refused requests and ones not drawn aren't listed"
           }
         },
         "required": [
-          "mindMap"
+          "mindMaps"
         ],
         "additionalProperties": false
       },
@@ -58473,60 +58527,6 @@
         "required": [
           "shareCode",
           "slug"
-        ],
-        "additionalProperties": false
-      },
-      "PublicMindMap": {
-        "type": "object",
-        "properties": {
-          "image": {
-            "nullable": true,
-            "description": "Set once the picture passed its word-by-word check",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MindMapImage"
-              }
-            ]
-          },
-          "indexable": {
-            "type": "boolean",
-            "description": "Whether search engines may list its page: a general topic whose picture passed its check and that more than one account asked for"
-          },
-          "language": {
-            "type": "string"
-          },
-          "outline": {
-            "nullable": true,
-            "description": "Null while it's being written",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MindMapOutline"
-              }
-            ]
-          },
-          "slug": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "drawing",
-              "ready"
-            ],
-            "description": "`drawing`: still being written or drawn. `ready`: finished"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "image",
-          "indexable",
-          "language",
-          "outline",
-          "slug",
-          "status",
-          "title"
         ],
         "additionalProperties": false
       },

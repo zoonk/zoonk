@@ -6,8 +6,17 @@ export const mindMapPathParamsSchema = z
   .object({ mindMapId: uuidSchema().meta({ description: "The learner's map: its `id`" }) })
   .meta({ id: "MindMapPathParams" });
 
+const MAX_SLUG_LENGTH = 200;
+
 export const mindMapSlugPathParamsSchema = z
-  .object({ slug: z.string().trim().min(1).max(200).meta({ description: "A public map's slug" }) })
+  .object({
+    slug: z
+      .string()
+      .trim()
+      .min(1)
+      .max(MAX_SLUG_LENGTH)
+      .meta({ description: "A public map's slug" }),
+  })
   .meta({ id: "MindMapSlugPathParams" });
 
 export const mindMapCodePathParamsSchema = z

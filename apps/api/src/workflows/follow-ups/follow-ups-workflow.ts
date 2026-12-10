@@ -66,6 +66,14 @@ function startSentenceOrders(lessonId: string) {
   );
 }
 
+function startMindMapRequest(learnerMapId: string) {
+  return startOnce(
+    mindMapRequestWorkflow,
+    [{ learnerMapId }],
+    getMindMapRequestToken(learnerMapId),
+  );
+}
+
 async function startPlacementPreparation(
   followUp: Extract<OwedFollowUp, { kind: "preparePlacementItems" }>,
 ) {
@@ -185,17 +193,8 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
 
       return;
     }
-    case "makeMindMap": {
-      const { learnerMapId } = followUp.input;
-
-      await startOnce(
-        mindMapRequestWorkflow,
-        [{ learnerMapId }],
-        getMindMapRequestToken(learnerMapId),
-      );
-
-      return;
-    }
+    case "makeMindMap":
+      return startMindMapRequest(followUp.input.learnerMapId);
     case "askToCancelSecondStorePlus":
     case "checkFactSensitivity":
     case "classifyMistakeCause":

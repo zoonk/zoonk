@@ -155,6 +155,7 @@ function chapterRows(chapterId: string): DrawingRows {
       }
 
       const ownerId = map.chapter.visibility === "private" ? map.chapter.ownerId : null;
+
       return {
         ...map,
         keepRunning: map.redrawOwedAt !== null,

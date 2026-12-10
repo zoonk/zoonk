@@ -43,8 +43,12 @@ function getOwnStatus({ now, row }: { now: Date; row: OwnMapRow }): OwnMindMapVi
       return isRunActive({ now, row }) ? "reading" : "failed";
     case "linked":
       return row.mindMap ? getMapProgress({ map: row.mindMap, now }) : "failed";
-    default:
+    case "failed":
+    case "notDrawn":
+    case "refused":
       return row.status;
+    default:
+      return row.status satisfies never;
   }
 }
 

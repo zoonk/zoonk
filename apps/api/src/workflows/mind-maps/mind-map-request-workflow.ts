@@ -1,8 +1,6 @@
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
-import {
-  type MindMapAdmission,
-  type MindMapRequestFacts,
-} from "@zoonk/core/mind-maps/standalone-map-generation";
+import { type MindMapAdmission } from "@zoonk/core/mind-maps/standalone-map-admission";
+import { type MindMapRequestFacts } from "@zoonk/core/mind-maps/standalone-map-requests";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce } from "../_shared/run-token";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";

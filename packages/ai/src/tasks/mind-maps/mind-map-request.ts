@@ -5,7 +5,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, chooseServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import { mindMapRequestSchema as schema, normalizeMindMapRequest } from "./mind-map-request-schema";
+import { normalizeMindMapRequest, mindMapRequestSchema as schema } from "./mind-map-request-schema";
 import systemPrompt from "./mind-map-request.prompt.md";
 
 /**
@@ -61,11 +61,5 @@ export async function readMindMapRequest({
     task: "mind-map-request",
   });
 
-  return {
-    data: normalizeMindMapRequest(result.output),
-    provenance,
-    systemPrompt,
-    usage: result.usage,
-    userPrompt,
-  };
+  return { data: normalizeMindMapRequest(result.output), provenance, systemPrompt, userPrompt };
 }

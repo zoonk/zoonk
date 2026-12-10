@@ -1,25 +1,29 @@
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
 import {
   type MindMapAdmission,
-  type MindMapAnalytics,
-  type MindMapMatch,
-  type MindMapRequestFacts,
   type MindMapTarget,
-  adoptChapterMindMap,
   admitMindMapRequest,
+  adoptChapterMindMap,
+} from "@zoonk/core/mind-maps/standalone-map-admission";
+import {
+  type MindMapAnalytics,
   checkStandaloneMindMapImage,
   drawStandaloneMindMap,
-  failMindMapRequest,
   failStandaloneMindMap,
   finishStandaloneMindMap,
-  loadMindMapRequest,
-  matchMindMapRequest,
-  readMindMapRequestFor,
-  recordMindMapRequestRun,
   removeStandaloneMindMapImage,
   showStandaloneMindMap,
   writeStandaloneMindMapStructure,
 } from "@zoonk/core/mind-maps/standalone-map-generation";
+import {
+  type MindMapMatch,
+  type MindMapRequestFacts,
+  failMindMapRequest,
+  loadMindMapRequest,
+  matchMindMapRequest,
+  readMindMapRequestFor,
+  recordMindMapRequestRun,
+} from "@zoonk/core/mind-maps/standalone-map-requests";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
 

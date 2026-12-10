@@ -11,7 +11,19 @@ export const mindMapRequestTask: Task<
 > = {
   description:
     "Read what someone typed into the mind map maker: a shared topic, a personal map or a refusal, with a self-contained title and search terms",
-  generate: readMindMapRequest,
+  generate: async (input) => {
+    const { data, provenance, systemPrompt, userPrompt } = await readMindMapRequest(input);
+
+    return {
+      data,
+      systemPrompt,
+      usage: {
+        inputTokens: provenance.usage.inputTokens,
+        outputTokens: provenance.usage.outputTokens,
+      },
+      userPrompt,
+    };
+  },
   id: "mind-map-request",
   name: "Mind map request",
   priorities: {

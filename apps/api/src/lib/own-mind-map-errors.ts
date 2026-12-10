@@ -20,7 +20,7 @@ export function mindMapRequestResponse(result: MindMapRequestResult) {
       });
     case "refused":
       return usageDecisionError(result.decision);
-    default: {
+    case "ready": {
       const { mindMap } = result;
       const waiting = mindMap.status === "reading" || mindMap.status === "drawing";
 
@@ -31,5 +31,7 @@ export function mindMapRequestResponse(result: MindMapRequestResult) {
         status: waiting ? httpStatus.accepted : httpStatus.ok,
       });
     }
+    default:
+      return result satisfies never;
   }
 }
