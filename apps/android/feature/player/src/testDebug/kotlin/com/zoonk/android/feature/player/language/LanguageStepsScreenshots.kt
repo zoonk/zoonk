@@ -110,8 +110,7 @@ class LanguageStepsScreenshots {
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tablet() = capture("tablet")
 
-    /** A tip stored before tips had steps: its title over its text, as it always drew. */
-    private val olderTip =
+    private val tipWithoutSteps =
         LessonStep(
             "s",
             null,
@@ -157,7 +156,7 @@ class LanguageStepsScreenshots {
             "tip-spanish-same-language" to listOf(tipStep(grammarTip("spanish", sameLanguage = true))),
             "tip-german-two-marks" to listOf(tipStep(grammarTip("german"))),
             "tip-german-reorder" to listOf(tipStep(grammarTip("german-reorder"))),
-            "tip-older" to listOf(olderTip),
+            "tip-older" to listOf(tipWithoutSteps),
             "summary" to listOf(summary),
         )
 

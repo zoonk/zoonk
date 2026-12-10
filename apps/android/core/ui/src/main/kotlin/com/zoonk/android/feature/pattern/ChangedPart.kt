@@ -2,18 +2,12 @@ package com.zoonk.android.feature.pattern
 
 import java.text.BreakIterator
 
-/** A run of a sentence, plain or [changed]. */
 data class ChangedPart(
     val text: String,
     val changed: Boolean,
 )
 
-/**
- * Where two sentences differ, word by word: the words both share in order stay plain and every other word is marked,
- * so "Ich anrufe dich morgen" against "Ich rufe dich morgen an" marks "anrufe" on one side and "rufe" and "an" on the
- * other. Sentences written without spaces (Chinese, Japanese) compare by character instead. Each side comes back as its
- * runs, the answer's first.
- */
+/** Main's `getChangedWords`: each side's runs, the answer's first. */
 fun changedWords(
     answer: String,
     correct: String,
@@ -29,7 +23,6 @@ fun changedWords(
 
 private fun isSpace(token: String) = token.isNotEmpty() && token.all(Char::isWhitespace)
 
-/** Words and the spaces between them, or each character as the reader sees one. */
 private fun tokens(
     text: String,
     byCharacter: Boolean,
@@ -49,14 +42,13 @@ private fun characters(text: String): List<String> {
 }
 
 /**
- * Which words of each side fall outside the longest run of words both share in order. On a tie the correct side's word
- * counts as the change first, so a word that moved is marked on both lines, as 了 in 我吃饭了 against 我吃了饭.
+ * On a tie the correct side's word counts as the change first, so a word that moved is marked on both lines, as 了 in
+ * 我吃饭了 against 我吃了饭.
  */
 private fun markChanged(
     answer: List<String>,
     correct: List<String>,
 ): Pair<BooleanArray, BooleanArray> {
-    // common[i][j]: how many words answer from i and correct from j share in order.
     val common = Array(answer.size + 1) { IntArray(correct.size + 1) }
     for (i in answer.indices.reversed()) {
         for (j in correct.indices.reversed()) {
@@ -89,7 +81,7 @@ private fun markChanged(
     return answerChanged to correctChanged
 }
 
-/** Runs of plain and changed text. A space is changed only between two changed words, so a mark never starts or ends on one. */
+/** A space is changed only between two changed words, so a mark never starts or ends on one. */
 private fun parts(
     tokens: List<String>,
     wordChanged: BooleanArray,

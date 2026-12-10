@@ -144,11 +144,6 @@ fun StepView(
     if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 
-/**
- * Whether [StepView] draws anything on the learner's page ([StepPart.Turn]): a picture, a visual, options, a field or a
- * canvas. A screen without one (a summary, an explanation with nothing beside its text, a grammar tip) reads as one
- * centered column even where the window could show two pages.
- */
 val LessonStep.drawsTurn: Boolean
     get() =
         when (val content = content) {

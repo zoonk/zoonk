@@ -11,18 +11,13 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 
-/** A run of a sentence and whether it's [marked]. */
 @Immutable
 data class SentencePart(
     val text: String,
     val marked: Boolean,
 )
 
-/**
- * A sentence drawn as written, each marked run under the hand-drawn underline a teaching screen gives its phrase. It's
- * never read as lesson text, so a `$5` or a `*` in it stays what it is. A sentence in [language] takes its letters,
- * its line breaks and its direction, and starts on the column's start edge, as every paragraph does.
- */
+/** Never read as lesson text, so a `$5` or a `*` in the sentence stays what it is. */
 @Composable
 fun UnderlinedText(
     parts: List<SentencePart>,
@@ -45,7 +40,6 @@ fun UnderlinedText(
     RichTextLine(SpokenText(text), modifier, inLanguage(style, language))
 }
 
-/** [style] for text in [language]: its letters and line breaks, and its own direction. */
 fun inLanguage(
     style: TextStyle,
     language: String?,

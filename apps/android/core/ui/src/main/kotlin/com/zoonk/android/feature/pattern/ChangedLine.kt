@@ -33,12 +33,7 @@ import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.richtext.withChipRoom
 import com.zoonk.android.ui.theme.zoonk
 
-/**
- * A wrong sentence or its fix, in medium weight, with the words that differ ([parts]) each in a rounded chip: struck on
- * the wrong line (Han and kana only tinted), tinted on the right one. [lead] introduces the line to a screen reader, since the ✕ and ✓ are drawn;
- * the mark grows with the text and sits level with the middle of the first line's capitals. A sentence in [language]
- * reads in its own direction and keeps the column's start edge. [small] sets it in a page list's row.
- */
+/** [lead] introduces the line to a screen reader, since its ✕ or ✓ is drawn. */
 @Composable
 fun ChangedLine(
     parts: List<ChangedPart>,
@@ -78,8 +73,7 @@ fun ChangedLine(
     val textStyle = inLanguage(style, language).copy(fontWeight = FontWeight.Medium)
     val density = LocalDensity.current
     val markSize = with(density) { (if (small) SMALL_MARK else MARK).toDp() }
-    // Half the capitals' height, so the mark's middle sits on theirs.
-    val halfCaps = with(density) { textStyle.fontSize.toPx() } * CAP_HEIGHT / 2
+    val halfCaps = with(density) { textStyle.fontSize.toPx() } * GEIST_CAP_HEIGHT_EM / 2
 
     Row(
         modifier.semantics(mergeDescendants = true) {},
@@ -111,9 +105,8 @@ private val STRIKE_CHANGES_CHARACTER =
 
 private const val CHANGED_TINT = 0.12f
 
-/** Geist's cap height in ems. */
-private const val CAP_HEIGHT = 0.71f
+private const val GEIST_CAP_HEIGHT_EM = 0.71f
 
-/** Main's `size-5` beside a lesson's line and `size-4` in a row, in sp so they grow with the text. */
+// In sp, so the mark grows with the text.
 private val MARK = 20.sp
 private val SMALL_MARK = 16.sp

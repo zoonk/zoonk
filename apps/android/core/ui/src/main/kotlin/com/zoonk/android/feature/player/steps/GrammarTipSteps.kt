@@ -21,17 +21,11 @@ import com.zoonk.android.ui.richtext.SentencePart
 import com.zoonk.android.ui.richtext.UnderlinedText
 import com.zoonk.android.ui.theme.zoonkType
 
-/** How big a grammar tip's steps draw: the lesson's explanation screen, or a row of a language unit's tips. */
 enum class TipScale {
     Screen,
     Row,
 }
 
-/**
- * A grammar tip as the summary's numbered rows: each step's one point, then the sentence that shows it, its pattern
- * underlined, and its romanization and translation as muted lines. The step with a mistake shows the wrong sentence
- * struck where it differs, over the right one. Sentences are in [language].
- */
 @Composable
 fun GrammarTipSteps(
     language: String,

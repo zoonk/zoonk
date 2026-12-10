@@ -134,7 +134,6 @@ class LanguageUnitScreenshots {
         shot("unit-partly-planned-open")
     }
 
-    /** The unit's grammar tips open: written as steps (with a mistake, romanized, Hebrew), and an older one as text. */
     @Test
     @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
     fun grammarTips() = tips("unit-tips-phone")

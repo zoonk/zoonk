@@ -185,7 +185,6 @@ internal fun TeachingText(
     }
 }
 
-/** A teaching screen's title: at least the size of the reading text it heads, set apart by weight. */
 @Composable
 internal fun TeachingTitle(
     title: String,

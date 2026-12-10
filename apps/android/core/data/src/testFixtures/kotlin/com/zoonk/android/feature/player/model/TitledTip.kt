@@ -5,17 +5,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** A grammar tip with its title, as a writer returned it. */
 data class TitledTip(
     val title: String,
     val tip: GrammarTip,
 )
 
-/**
- * A real grammar tip from `fixtures/grammar-tips.json` by [name]: `spanish`, `english` (for a Portuguese reader, with a
- * mistake), `chinese` (romanized), `chinese-mistake`, `hebrew`, `german` (two marks) or `german-reorder` (a word-order mistake). [sameLanguage] drops the
- * translations, as for a learner who reads the app in the tip's language.
- */
 fun grammarTip(
     name: String,
     sameLanguage: Boolean = false,

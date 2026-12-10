@@ -67,7 +67,6 @@ typealias CheckStepContent = PlayableLibraryStepCheckContent
 typealias CheckOption = PlayableLibraryStepCheckContentOptionsInner
 typealias ExplanationStepContent = PlayableLibraryStepExplanationContent
 
-/** A grammar tip's numbered steps, on an explanation screen and in a language unit's tips: each step's sentence in [GrammarTip.language]. */
 typealias GrammarTip = PlayableLibraryStepExplanationContentTip
 typealias GrammarTipStep = LanguageUnitGrammarTipsInnerTipStepsInner
 typealias GrammarTipPart = LanguageUnitGrammarTipsInnerTipStepsInnerPartsInner

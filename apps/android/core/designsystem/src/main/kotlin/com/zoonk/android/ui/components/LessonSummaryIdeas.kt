@@ -36,10 +36,6 @@ fun LessonSummaryIdeas(
     }
 }
 
-/**
- * Main's `divided-rows` of `NumberedLine`s: [count] rows with a hairline between them, each one item of a list a
- * screen reader counts and reads whole. [small] draws them at a page list's size.
- */
 @Composable
 fun NumberedRows(
     count: Int,
@@ -62,10 +58,6 @@ fun NumberedRows(
     }
 }
 
-/**
- * Main's `NumberedLine`: a small muted number in mono on the first line's baseline, its lines beside it, a lesson
- * screen's or, [small], a page list's. The number is drawn, not read: the list's position says it.
- */
 @Composable
 fun NumberedLine(
     number: Int,
