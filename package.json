@@ -56,7 +56,7 @@
     "perf:first-load-js": "node scripts/perf/first-load-js.mts",
     "perf:traces": "node scripts/perf/check-traced-files.mts",
     "pr:capture": "node scripts/pr/capture.mts",
-    "pr:media": "node scripts/pr/media-cli.mts",
+    "pr:read-sheet": "node scripts/pr/read-sheet.mts",
     "pr:prove": "node scripts/pr/prove.mts",
     "pr:status": "node scripts/pr/status.mts",
     "sounds": "node scripts/sounds/render.mts",

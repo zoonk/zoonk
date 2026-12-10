@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process";
 import { once } from "node:events";
 import { createWriteStream } from "node:fs";
 import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import { getPnpmCommand, runForegroundCommand } from "../dev/process.mts";
 
 export const REPOSITORY = resolve(import.meta.dirname, "../..");
@@ -19,6 +21,37 @@ export class ProveError extends Error {
 }
 
 const pnpm = getPnpmCommand(process.env);
+
+const run = promisify(execFile);
+
+/** A whole diff of the app and packages, binary files included, can run to many megabytes. */
+const MAX_GIT_OUTPUT = 268_435_456;
+
+export async function git(repository: string, args: string[]): Promise<string> {
+  const { stdout } = await run("git", args, {
+    cwd: repository,
+    encoding: "utf8",
+    maxBuffer: MAX_GIT_OUTPUT,
+  });
+
+  return stdout.trim();
+}
+
+/** Whether `commit` holds `ancestor`. */
+export async function commitIncludes({
+  ancestor,
+  commit,
+  repository,
+}: {
+  ancestor: string;
+  commit: string;
+  repository: string;
+}): Promise<boolean> {
+  return git(repository, ["merge-base", "--is-ancestor", ancestor, commit]).then(
+    () => true,
+    () => false,
+  );
+}
 
 export function shortSha(sha: string): string {
   return sha.slice(0, 10);

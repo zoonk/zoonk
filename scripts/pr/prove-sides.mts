@@ -8,12 +8,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { getServiceUrl } from "../dev/config.mts";
 import { isAppAnswer } from "../dev/ready.mts";
+import { inlineRscPayload } from "../verify/requests.mts";
 import { type CaptureOptions, captureFrom } from "./capture-side.mts";
 import { compareSides } from "./compare.mts";
-import { readCapture } from "./media.mts";
+import { readShots } from "./media.mts";
 import { type BaseCheckout, prepareBase } from "./prove-base.mts";
 import { OUT, PROOF, ProveError, REPOSITORY, runLogged } from "./prove-shell.mts";
-import { readCheckoutBuild, servedBuildId } from "./provenance.mts";
 import { PAGES_COMPARISON, type PagesComparison } from "./section.mts";
 
 const BUILD_WAIT_MS = 30 * MS_PER_MINUTE;
@@ -21,6 +21,32 @@ const POLL_MS = 3 * MS_PER_SECOND;
 const REQUEST_MS = 10 * MS_PER_SECOND;
 const STOP_WAIT_MS = 60 * MS_PER_SECOND;
 
+function buildField(row: string): unknown {
+  try {
+    const root: unknown = JSON.parse(row.slice("0:".length));
+    return typeof root === "object" && root !== null ? Reflect.get(root, "b") : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Next.js writes the build id into the root row (`0:`) of the payload each page inlines, as `"b"`,
+ * when no deployment id is set, as on a local `next start`.
+ */
+function servedBuildId(html: string): string | undefined {
+  const ids = new Set(
+    inlineRscPayload(html)
+      .split("\n")
+      .filter((row) => row.startsWith("0:"))
+      .map((row) => buildField(row)),
+  );
+
+  const [id] = ids;
+  return ids.size === 1 && typeof id === "string" ? id : undefined;
+}
+
+/** The server answers with the build `pnpm start` just wrote, not an earlier one. */
 async function servesCurrentBuild({
   app,
   checkout,
@@ -30,13 +56,15 @@ async function servesCurrentBuild({
   checkout: string;
   url: string;
 }) {
-  const build = await readCheckoutBuild({ app, repository: checkout });
+  const built = await readFile(join(checkout, "apps", app, ".next", "BUILD_ID"), "utf8").catch(
+    () => "",
+  );
 
   const html = await fetch(url, { signal: AbortSignal.timeout(REQUEST_MS) })
     .then(async (response) => response.text())
     .catch(() => "");
 
-  return build.current !== undefined && servedBuildId(html) === build.current;
+  return built.trim() !== "" && servedBuildId(html) === built.trim();
 }
 
 async function stop(child: ChildProcess | undefined): Promise<void> {
@@ -265,7 +293,7 @@ export async function captureEachSide({
           : pictures.options.email;
 
         // oxlint-disable-next-line no-await-in-loop -- one side at a time
-        const { items } = await captureFrom({
+        const { files } = await captureFrom({
           checkout,
           options: { ...pictures.options, email },
           out: OUT,
@@ -273,7 +301,7 @@ export async function captureEachSide({
         });
 
         console.log(
-          `${items.length} pictures of ${label} in ${relative(REPOSITORY, join(OUT, side))}`,
+          `${files.length} pictures of ${label} in ${relative(REPOSITORY, join(OUT, side))}`,
         );
       }
 
@@ -299,8 +327,8 @@ export async function captureEachSide({
 
 export async function picturesDiffer(): Promise<boolean> {
   const [before, after] = await Promise.all([
-    readCapture(join(OUT, "before")),
-    readCapture(join(OUT, "after")),
+    readShots(join(OUT, "before")),
+    readShots(join(OUT, "after")),
   ]);
 
   const changes = await compareSides(OUT, { after, before });

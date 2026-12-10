@@ -5,10 +5,9 @@ import { parseArgs } from "node:util";
 import { waitForTurn } from "../dev/queue.mts";
 import { baseCheckoutOf, lockBase, prepareBase, removeBase } from "./prove-base.mts";
 import { isTestSupport } from "./prove-overlay.mts";
-import { OUT, PROOF, ProveError, REPOSITORY, runLogged, shortSha } from "./prove-shell.mts";
+import { OUT, PROOF, ProveError, REPOSITORY, git, runLogged, shortSha } from "./prove-shell.mts";
 import { type Measure, type Pictures, captureEachSide, picturesDiffer } from "./prove-sides.mts";
 import { planTest, proveTest } from "./prove-test.mts";
-import { git } from "./provenance.mts";
 import { writeSection } from "./section.mts";
 
 const USAGE = `Usage: pnpm pr:prove --test <file> [-t <title>] [--assert-line <n>]
@@ -18,8 +17,8 @@ const USAGE = `Usage: pnpm pr:prove --test <file> [-t <title>] [--assert-line <n
        pnpm pr:prove base | --clean
 
 Runs the same test, captures or page measurements on the base (the merge base with origin/main)
-and on this branch's commit, the same way, and writes tmp/pr-media/media.md, the Proof section,
-once every picture in it passes pnpm pr:media check. No side is taken by hand. The base runs in a
+and on this branch's commit, the same way, and writes tmp/pr-media/media.md, the Proof section.
+No side is taken by hand. The base runs in a
 checkout of its own that this command keeps warm for its next run: pnpm pr:prove base sets it up and
 prints its path, --clean removes it. zoonk-commit's "Show the change" says when to use it.
 
@@ -45,9 +44,8 @@ that won't be kept proves a fix too.
   --base <ref>        compare with this commit instead of the merge base
 
 Exits 0 when the proof is ready, 1 when both sides ran and the difference isn't there, 2 when a side
-couldn't be prepared or run, 3 when the test gave no verdict that can be trusted (the message says
-why), and 4 when both sides were captured and the pictures still need their read (pnpm pr:media
-tiles, then pnpm pr:media read writes media.md).`;
+couldn't be prepared or run, and 3 when the test gave no verdict that can be trusted (the message
+says why).`;
 
 function readArguments() {
   try {
@@ -78,7 +76,6 @@ function readArguments() {
 
 type Values = ReturnType<typeof readArguments>["values"];
 
-const EXIT_NOT_READ = 4;
 const LISTED_FILES = 5;
 
 async function resolveBase(ref: string | undefined): Promise<string> {
@@ -261,16 +258,14 @@ async function runRequest({
       });
     }
 
-    const { report, written } = await writeSection({ out: OUT, repository: REPOSITORY });
-    console.log(report);
+    console.log(await writeSection({ out: OUT, repository: REPOSITORY }));
 
     if (pictures && !(await picturesDiffer())) {
       console.error("No pair of pictures differs between the base and this branch.");
       return 1;
     }
 
-    // The pictures in tmp/pr-media, from this run or an earlier one, still need the gate.
-    return written ? 0 : EXIT_NOT_READ;
+    return 0;
   } finally {
     release();
     turn?.release();
