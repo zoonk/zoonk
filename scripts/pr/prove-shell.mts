@@ -1,5 +1,5 @@
-import { createWriteStream } from "node:fs";
 import { once } from "node:events";
+import { createWriteStream } from "node:fs";
 import { join, resolve } from "node:path";
 import { getPnpmCommand, runForegroundCommand } from "../dev/process.mts";
 
@@ -24,7 +24,6 @@ export function shortSha(sha: string): string {
   return sha.slice(0, 10);
 }
 
-/** Runs `pnpm <args>` in a checkout with its output appended to `log`; returns its exit code. */
 export async function runLogged({
   args,
   checkout,

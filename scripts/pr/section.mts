@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import { z } from "zod";
 import { chunk } from "../../packages/utils/src/chunk.ts";
 import { shellQuote } from "../verify/plan-check.mts";
 import { checkPictures } from "./check.mts";
@@ -30,22 +31,27 @@ function attachmentSteps(files: string[]): string[] {
 }
 
 /** What `pnpm pr:prove` proved with a test, kept in `<out>/proof/summary.json` for every later write. */
-export type ProofSummary = {
-  base: string;
-  baseLabel: string;
-  error: string;
-  file: string;
-  head: string;
-  line: number;
-  source: string;
-  title: string;
-};
+const proofSummary = z.object({
+  base: z.string(),
+  /** How the PR names the base, such as `main`; the commit follows it. */
+  baseLabel: z.string(),
+  detail: z.array(z.string()),
+  file: z.string(),
+  head: z.string(),
+  line: z.number(),
+  source: z.string(),
+  title: z.string(),
+});
+
+export type ProofSummary = z.infer<typeof proofSummary>;
 
 export const PROOF_SUMMARY = "proof/summary.json";
 
 async function readProof(out: string): Promise<ProofSummary | undefined> {
+  const text = await readFile(join(out, PROOF_SUMMARY), "utf8").catch(() => "");
+
   try {
-    return JSON.parse(await readFile(join(out, PROOF_SUMMARY), "utf8")) as ProofSummary;
+    return proofSummary.parse(JSON.parse(text));
   } catch {
     return undefined;
   }
@@ -53,15 +59,15 @@ async function readProof(out: string): Promise<ProofSummary | undefined> {
 
 const shortSha = (sha: string) => `\`${sha.slice(0, 10)}\``;
 
-/** The test's verdict as the Proof section opens it: where it failed on the base, and that it passes here. */
-export function proofMarkdown(proof: ProofSummary): string {
+function proofMarkdown(proof: ProofSummary): string {
   return [
     `<!-- pr:prove base=${proof.base} head=${proof.head} -->`,
-    `**Fails on ${proof.baseLabel} ${shortSha(proof.base)}, passes here ${shortSha(proof.head)}:** \`${proof.file}\` › ${proof.title}`,
+    `**Fails on ${proof.baseLabel} (${shortSha(proof.base)}), passes here (${shortSha(proof.head)}):** \`${proof.file}\` › ${proof.title}`,
     "",
     "```text",
-    `${proof.file}:${proof.line}  ${proof.source}`,
-    proof.error,
+    `${proof.line}: ${proof.source}`,
+    "",
+    ...proof.detail,
     "```",
   ].join("\n");
 }
@@ -83,10 +89,7 @@ export async function writeSection({ out, repository }: { out: string; repositor
   const proof = await readProof(out);
   const path = join(out, "media.md");
 
-  const markdown = [
-    proof && proofMarkdown(proof),
-    media.attachments.length > 0 && media.markdown,
-  ]
+  const markdown = [proof && proofMarkdown(proof), media.attachments.length > 0 && media.markdown]
     .filter(Boolean)
     .join("\n\n");
 
@@ -113,7 +116,9 @@ export async function writeSection({ out, repository }: { out: string; repositor
           proof
             ? "Write the line that shows the difference above it, in the learner's words, and paste it under ## Proof."
             : "",
-          media.attachments.length > 0 ? "Rewrite each panel's summary to say what changed there." : "",
+          media.attachments.length > 0
+            ? "Rewrite each panel's summary to say what changed there."
+            : "",
           ...(media.attachments.length > 0 ? attachmentSteps(media.attachments) : []),
         ]
           .filter(Boolean)

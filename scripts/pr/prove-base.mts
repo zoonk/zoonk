@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { worktreeDatabaseName } from "../../packages/db/src/local-database-names.ts";
@@ -10,7 +10,7 @@ import { git } from "./provenance.mts";
 
 const ROOT = join(homedir(), ".cache", "zoonk", "prove-base");
 
-export type BaseCheckout = { branch: string; lock: string; path: string };
+export type BaseCheckout = { branch: string; lock: string; owner: string; path: string };
 
 /**
  * The base side's checkout belongs to the checkout that proves, never to a commit: its databases,
@@ -24,6 +24,8 @@ export function baseCheckoutOf(owner: string): BaseCheckout {
   return {
     branch: `prove-base/${id}`,
     lock: join(ROOT, `${id}.lock`),
+    // `pnpm worktree:sweep` removes the base checkout once the checkout this file names is gone.
+    owner: join(ROOT, `${id}.owner`),
     path: join(ROOT, id),
   };
 }
@@ -37,16 +39,22 @@ function isRunning(pid: number): boolean {
   }
 }
 
-/** One run per owner checkout at a time; a lock whose process died is taken over. */
 export function lockBase(base: BaseCheckout): () => void {
+  mkdirSync(ROOT, { recursive: true });
+
   try {
     writeFileSync(base.lock, String(process.pid), { flag: "wx" });
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) {
+      throw error;
+    }
+
     const holder = Number(readFileSync(base.lock, "utf8"));
 
     if (holder !== process.pid && isRunning(holder)) {
       throw new Error(
         `Another pr:prove from this checkout is running (process ${holder}). Wait for it, then run again.`,
+        { cause: error },
       );
     }
 
@@ -73,9 +81,23 @@ async function lockfileHash(checkout: string): Promise<string> {
     .digest("hex");
 }
 
+function isStamp(value: unknown): value is Stamp {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "commit" in value &&
+    typeof value.commit === "string" &&
+    "lockfile" in value &&
+    typeof value.lockfile === "string"
+  );
+}
+
 async function readStamp(base: BaseCheckout): Promise<Stamp | undefined> {
+  const text = await readFile(stampPath(base), "utf8").catch(() => "");
+
   try {
-    return JSON.parse(await readFile(stampPath(base), "utf8")) as Stamp;
+    const stamp: unknown = JSON.parse(text);
+    return isStamp(stamp) ? stamp : undefined;
   } catch {
     return undefined;
   }
@@ -116,9 +138,8 @@ async function dropDatabases({ owner, path }: { owner: string; path: string }): 
 }
 
 /**
- * Puts the base checkout on `commit` with nothing of an earlier run left in it (ignored files such
- * as dependencies, builds and `tmp/` stay), and sets it up the first time and whenever the commit
- * moved back or the lockfile changed. Returns whether setup ran.
+ * Leaves nothing of an earlier run but ignored files (dependencies, builds, `tmp/`), so a run
+ * reuses them, and sets the checkout up again only when the commit moved back or the lockfile changed.
  */
 export async function prepareBase({
   base,
@@ -132,13 +153,24 @@ export async function prepareBase({
   setUp: (path: string) => Promise<void>;
 }): Promise<{ setUp: boolean }> {
   await mkdir(ROOT, { recursive: true });
+  await writeFile(base.owner, realpathSync(owner));
 
   if (existsSync(join(base.path, ".git"))) {
     await git(base.path, ["checkout", "--quiet", "--force", "-B", base.branch, commit]);
     await git(base.path, ["clean", "-fdq"]);
   } else {
     await git(owner, ["worktree", "prune"]);
-    await git(owner, ["worktree", "add", "--quiet", "--force", "-B", base.branch, base.path, commit]);
+
+    await git(owner, [
+      "worktree",
+      "add",
+      "--quiet",
+      "--force",
+      "-B",
+      base.branch,
+      base.path,
+      commit,
+    ]);
   }
 
   const [stamp, lockfile] = await Promise.all([readStamp(base), lockfileHash(base.path)]);
@@ -172,4 +204,5 @@ export async function removeBase({ base, owner }: { base: BaseCheckout; owner: s
   }
 
   await git(owner, ["branch", "-D", base.branch]).catch(() => "");
+  await rm(base.owner, { force: true });
 }

@@ -87,7 +87,6 @@ export async function readOverlay({
 
 export type AppliedFile = { path: string; sha256: string | null };
 
-/** Copies the overlay from `from` into `to`, the base checkout, and returns what it wrote. */
 export async function applyOverlay({
   from,
   overlay,

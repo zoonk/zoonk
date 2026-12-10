@@ -41,6 +41,7 @@ that won't be kept proves a fix too.
                       as pnpm pr:capture
   --measure           measure the paths with pnpm verify:pages on each side instead of capturing
                       them; this branch's report compares itself with the base's
+  --pages <flags>     more verify:pages flags for both --measure runs, such as "--throttle --nav"
   --base <ref>        compare with this commit instead of the merge base
 
 Exits 0 when the proof is ready, 1 when both sides ran and the difference isn't there, 2 when a side
@@ -60,6 +61,7 @@ function readArguments() {
         email: { type: "string" },
         help: { default: false, short: "h", type: "boolean" },
         measure: { default: false, type: "boolean" },
+        pages: { type: "string" },
         persona: { type: "string" },
         schemes: { default: "light", type: "string" },
         steps: { type: "string" },
@@ -91,13 +93,11 @@ async function resolveBase(ref: string | undefined): Promise<string> {
 
 /** A change outside test files must be committed, so "this branch" is a commit the proof can name. */
 async function requireCommitted(): Promise<void> {
-  const status = await git(REPOSITORY, ["status", "--porcelain", "--untracked-files=no"]);
-
-  const dirty = status
+  const changed = await git(REPOSITORY, ["diff", "--name-only", "HEAD"]);
+  // A test file or a document can't change what the product does.
+  const dirty = changed
     .split("\n")
-    .filter(Boolean)
-    .map((line) => line.slice(3))
-    .filter((path) => !isTestSupport(path));
+    .filter((path) => path && !isTestSupport(path) && !path.endsWith(".md"));
 
   if (dirty.length > 0) {
     throw new ProveError(
@@ -140,24 +140,27 @@ function setUpWith(environment: NodeJS.ProcessEnv) {
     });
 
     if (code !== 0) {
-      throw new ProveError(2, `Setting up the base checkout failed. Its output: ${relative(REPOSITORY, log)}`);
+      throw new ProveError(
+        2,
+        `Setting up the base checkout failed. Its output: ${relative(REPOSITORY, log)}`,
+      );
     }
   };
 }
 
-async function main(values: Values, positionals: string[]): Promise<number> {
-  const base = baseCheckoutOf(REPOSITORY);
+type Request = {
+  measure?: Measure;
+  pictures?: Pictures;
+  plan?: Awaited<ReturnType<typeof planTest>>;
+  printBase: boolean;
+};
 
-  if (values.clean) {
-    await removeBase({ base, owner: REPOSITORY });
-    console.log(`Removed ${base.path}.`);
-    return 0;
-  }
-
+async function readRequest(values: Values, positionals: string[]): Promise<Request> {
   const printBase = positionals[0] === "base";
   const paths = printBase ? [] : positionals;
   const pictures = picturesOf(values, paths);
-  const measure: Measure | undefined = values.measure ? { email: values.email, paths } : undefined;
+  const flags = values.pages?.split(/\s+/u).filter(Boolean) ?? [];
+  const measure = values.measure ? { email: values.email, flags, paths } : undefined;
 
   if (!printBase && !values.test && !pictures && !measure) {
     throw new ProveError(2, `Name a test, paths or --steps.\n\n${USAGE}`);
@@ -167,19 +170,6 @@ async function main(values: Values, positionals: string[]): Promise<number> {
     throw new ProveError(2, "--measure needs the paths to measure.");
   }
 
-  const [baseCommit, headCommit] = await Promise.all([
-    resolveBase(values.base),
-    git(REPOSITORY, ["rev-parse", "HEAD"]),
-  ]);
-
-  if (!printBase) {
-    await requireCommitted();
-  }
-
-  console.log(
-    `Base: ${shortSha(baseCommit)} (${values.base ?? "merge base with origin/main"}). This branch: ${shortSha(headCommit)}.`,
-  );
-
   const plan = values.test
     ? await planTest({
         assertLine: values["assert-line"] ? Number(values["assert-line"]) : undefined,
@@ -188,27 +178,51 @@ async function main(values: Values, positionals: string[]): Promise<number> {
       })
     : undefined;
 
+  return { measure, pictures, plan, printBase };
+}
+
+function baseLabelOf({ commit, ref }: { commit: string; ref?: string }): string {
+  if (ref === undefined) {
+    return "`main`";
+  }
+
+  return commit.startsWith(ref) ? "the base" : `\`${ref}\``;
+}
+
+async function runRequest({
+  baseCommit,
+  baseLabel,
+  headCommit,
+  request,
+}: {
+  baseCommit: string;
+  baseLabel: string;
+  headCommit: string;
+  request: Request;
+}): Promise<number> {
+  const { measure, pictures, plan } = request;
+  const base = baseCheckoutOf(REPOSITORY);
   const turn = await waitForTurn();
   const environment = { ...process.env, ...turn?.environment };
   const release = lockBase(base);
   const setUp = setUpWith(environment);
+  const prepare = async () => prepareBase({ base, commit: baseCommit, owner: REPOSITORY, setUp });
 
   try {
     await mkdir(PROOF, { recursive: true });
 
-    if (printBase) {
-      await prepareBase({ base, commit: baseCommit, owner: REPOSITORY, setUp });
+    if (request.printBase) {
+      await prepare();
       console.log(base.path);
       return 0;
     }
 
     if (plan) {
-      const baseLabel = values.base ? `\`${values.base}\`` : "`main`";
       await proveTest({ base, baseCommit, baseLabel, environment, headCommit, plan, setUp });
     }
 
     if (pictures || measure) {
-      await prepareBase({ base, commit: baseCommit, owner: REPOSITORY, setUp });
+      await prepare();
       await captureEachSide({ base, baseCommit, environment, measure, pictures });
     }
 
@@ -225,6 +239,33 @@ async function main(values: Values, positionals: string[]): Promise<number> {
     release();
     turn?.release();
   }
+}
+
+async function main(values: Values, positionals: string[]): Promise<number> {
+  if (values.clean) {
+    const base = baseCheckoutOf(REPOSITORY);
+    await removeBase({ base, owner: REPOSITORY });
+    console.log(`Removed ${base.path}.`);
+    return 0;
+  }
+
+  const request = await readRequest(values, positionals);
+
+  const [baseCommit, headCommit] = await Promise.all([
+    resolveBase(values.base),
+    git(REPOSITORY, ["rev-parse", "HEAD"]),
+  ]);
+
+  if (!request.printBase) {
+    await requireCommitted();
+  }
+
+  console.log(
+    `Base: ${shortSha(baseCommit)} (${values.base ?? "merge base with origin/main"}). This branch: ${shortSha(headCommit)}.`,
+  );
+
+  const baseLabel = baseLabelOf({ commit: baseCommit, ref: values.base });
+  return runRequest({ baseCommit, baseLabel, headCommit, request });
 }
 
 try {

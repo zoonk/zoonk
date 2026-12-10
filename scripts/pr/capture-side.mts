@@ -50,11 +50,7 @@ async function videoFormat(): Promise<VideoFormat> {
   return "webm";
 }
 
-/**
- * Captures one side from the server `checkout` serves (this checkout's by default, the base's for
- * `pr:prove`), with the steps and settings `options` name, into `<out>/<side>`. The build each
- * picture records is the served checkout's, so a before taken from the base names the base's build.
- */
+/** Each picture records the served checkout's build, so a before taken from the base names the base's. */
 export async function captureFrom({
   checkout,
   options,

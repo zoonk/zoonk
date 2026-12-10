@@ -3,15 +3,14 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { type BaseCheckout, prepareBase } from "./prove-base.mts";
+import { type TestCase, findTestCases, titleText } from "./prove-cases.mts";
 import { applyOverlay, readOverlay } from "./prove-overlay.mts";
 import { runnerFor } from "./prove-runner.mts";
 import { OUT, PROOF, ProveError, REPOSITORY, runLogged } from "./prove-shell.mts";
 import {
   type SideOutcome,
   type SideReport,
-  type TestCase,
-  findTestCases,
-  firstLine,
+  failureDetail,
   judgeSide,
   selectCase,
   verdictOf,
@@ -77,7 +76,12 @@ async function runTest({
   plan: TestPlan;
   side: "base" | "head";
 }): Promise<{ log: string; outcome: SideOutcome }> {
-  const runner = runnerFor({ checkout, file: plan.file, line: plan.case.line });
+  const runner = runnerFor({
+    checkout,
+    file: plan.file,
+    line: plan.case.line,
+    title: plan.case.titlePath.at(-1) ?? "",
+  });
 
   if ("problem" in runner) {
     throw new ProveError(2, runner.problem);
@@ -102,7 +106,10 @@ async function runTest({
     });
 
     if (code !== 0 && index < runner.commands.length - 1) {
-      throw new ProveError(2, `On ${SIDE_NAME[side]}, pnpm ${command.args.join(" ")} failed. ${output}`);
+      throw new ProveError(
+        2,
+        `On ${SIDE_NAME[side]}, pnpm ${command.args.join(" ")} failed. ${output}`,
+      );
     }
   }
 
@@ -147,12 +154,21 @@ export async function proveTest({
   plan: TestPlan;
   setUp: (path: string) => Promise<void>;
 }): Promise<void> {
-  await rm(join(OUT, PROOF_SUMMARY), { force: true });
+  // A section left from an earlier proof must not outlive this run's verdict.
+  await Promise.all(
+    [PROOF_SUMMARY, "media.md"].map(async (file) => rm(join(OUT, file), { force: true })),
+  );
+
   const staged = join(PROOF, "overlay");
   await rm(staged, { force: true, recursive: true });
 
   // The files as they are now, so an edit during the run can't make the two sides differ.
-  const overlay = await readOverlay({ base: baseCommit, repository: REPOSITORY, target: plan.file });
+  const overlay = await readOverlay({
+    base: baseCommit,
+    repository: REPOSITORY,
+    target: plan.file,
+  });
+
   const files = await applyOverlay({ from: REPOSITORY, overlay, to: staged });
 
   const head = await runTest({ checkout: REPOSITORY, environment, plan, side: "head" });
@@ -177,7 +193,10 @@ export async function proveTest({
   );
 
   if (verdict.exit !== 0) {
-    throw new ProveError(verdict.exit, `${verdict.reason} Its output: ${relative(REPOSITORY, baseRun.log)}`);
+    throw new ProveError(
+      verdict.exit,
+      `${verdict.reason} Its output: ${relative(REPOSITORY, baseRun.log)}`,
+    );
   }
 
   const source = await readFile(join(staged, plan.file), "utf8");
@@ -185,14 +204,21 @@ export async function proveTest({
   const summary: ProofSummary = {
     base: baseCommit,
     baseLabel,
-    error: firstLine(verdict.base.error.message),
+    detail: failureDetail(verdict.base.error),
     file: plan.file,
     head: headCommit,
     line: verdict.base.line,
-    source: source.split("\n")[verdict.base.line - 1]?.trim() ?? "",
-    title: plan.case.titlePath.join(" › "),
+    source: source
+      .split("\n")
+      .slice(verdict.base.line - 1, plan.case.expectEnds[verdict.base.line] ?? verdict.base.line)
+      .map((line) => line.trim())
+      .join(" "),
+    title: titleText(plan.case.titlePath),
   };
 
   await writeFile(join(OUT, PROOF_SUMMARY), `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(`Proven: line ${verdict.base.line} fails on the base, and the test passes on this branch.`);
+
+  console.log(
+    `Proven: line ${verdict.base.line} fails on the base, and the test passes on this branch.`,
+  );
 }

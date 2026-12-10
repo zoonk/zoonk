@@ -1,7 +1,7 @@
 /* oxlint-disable no-console -- Says which side is serving and capturing, since a build takes minutes. */
 import { type ChildProcess, spawn } from "node:child_process";
-import { createWriteStream } from "node:fs";
 import { once } from "node:events";
+import { createWriteStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -21,7 +21,15 @@ const REQUEST_MS = 10 * MS_PER_SECOND;
 
 type Stack = { child?: ChildProcess; checkout: string };
 
-async function servesCurrentBuild({ app, checkout, url }: { app: string; checkout: string; url: string }) {
+async function servesCurrentBuild({
+  app,
+  checkout,
+  url,
+}: {
+  app: string;
+  checkout: string;
+  url: string;
+}) {
   const build = await readCheckoutBuild({ app, repository: checkout });
 
   const html = await fetch(url, { signal: AbortSignal.timeout(REQUEST_MS) })
@@ -109,14 +117,17 @@ async function personaEmail({ args, checkout }: { args: string; checkout: string
   const email = /[\w.+-]+@zoonk\.test/u.exec(output)?.[0];
 
   if (code !== 0 || !email) {
-    throw new ProveError(2, `pnpm dev:persona ${args} failed in ${checkout}. Its output: ${relative(REPOSITORY, log)}`);
+    throw new ProveError(
+      2,
+      `pnpm dev:persona ${args} failed in ${checkout}. Its output: ${relative(REPOSITORY, log)}`,
+    );
   }
 
   return email;
 }
 
 export type Pictures = { options: CaptureOptions; persona?: string };
-export type Measure = { email?: string; paths: string[] };
+export type Measure = { email?: string; flags: string[]; paths: string[] };
 
 const SIDES = [
   { label: "the base", name: "base", side: "before" },
@@ -141,6 +152,7 @@ async function measureSide({
       "verify:pages",
       ...(name === "base" ? ["--checkout", checkout] : ["--baseline", join(OUT, "pages", "base")]),
       ...(measure.email ? ["--email", measure.email] : []),
+      ...measure.flags,
       "--out",
       folder,
       ...measure.paths,
@@ -153,10 +165,7 @@ async function measureSide({
   return `measured into ${relative(REPOSITORY, folder)}${code === 0 ? "" : " (some checks failed: read its report)"}`;
 }
 
-/**
- * Serves the base's build, then this branch's, one at a time, and captures and measures each the
- * same way: this branch's capture code and steps against each side's server.
- */
+/** This branch's capture code and steps run against each side's server, one side's stack at a time. */
 export async function captureEachSide({
   base,
   baseCommit,
@@ -195,7 +204,9 @@ export async function captureEachSide({
           side,
         });
 
-        console.log(`${items.length} pictures of ${label} in ${relative(REPOSITORY, join(OUT, side))}`);
+        console.log(
+          `${items.length} pictures of ${label} in ${relative(REPOSITORY, join(OUT, side))}`,
+        );
       }
 
       if (measure) {
@@ -218,7 +229,6 @@ async function noSetUp(): Promise<void> {
   // The run already set the base up before its first side.
 }
 
-/** Whether any pair of pictures differs, once both sides are captured. */
 export async function picturesDiffer(): Promise<boolean> {
   const [before, after] = await Promise.all([
     readCapture(join(OUT, "before")),

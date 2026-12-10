@@ -3,7 +3,14 @@
 import { writeFileSync } from "node:fs";
 
 type Stack = { file: string; line: number };
-type ErrorLike = { message?: string; name?: string; stack?: string; stacks?: Stack[] };
+
+type ErrorLike = {
+  diff?: string;
+  message?: string;
+  name?: string;
+  stack?: string;
+  stacks?: Stack[];
+};
 
 type Case = {
   module: { moduleId: string };
@@ -37,6 +44,7 @@ function framesOf(error: ErrorLike): Stack[] {
   return (error.stacks ?? []).map(({ file, line }) => ({ file, line }));
 }
 
+/** @public Vitest loads it by its path. */
 export default class ProveReporter {
   private readonly tests: unknown[] = [];
 
@@ -47,9 +55,12 @@ export default class ProveReporter {
     this.tests.push({
       attempts: (test.diagnostic()?.retryCount ?? 0) + 1,
       errors: (result.errors ?? []).map((error) => ({
-        assertion: error.name === "AssertionError",
+        // A matcher throws AssertionError, but `expect.element` throws its locator's error: where
+        // the error points, the line that checks the bug or not, decides whether it's the matcher.
+        assertion: true,
+        diff: error.diff,
         frames: framesOf(error),
-        message: error.message ?? String(error.stack ?? "unknown error"),
+        message: error.message ?? error.stack ?? "unknown error",
       })),
       file: test.module.moduleId,
       status: state === "passed" || state === "failed" ? state : "skipped",

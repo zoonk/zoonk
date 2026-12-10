@@ -18,19 +18,17 @@ function packageOf({ checkout, file }: { checkout: string; file: string }): stri
   }
 }
 
-/**
- * How one test runs in a checkout, by its path from the repository root: Main's and the API's
- * Playwright suites through their own launchers, anything else through its package's Vitest. Each
- * selects the test by its line, so no other test runs, with the prove reporter and no retries.
- */
+/** Main's E2E needs its launcher, which builds and starts the API and a no-spend live-call provider. */
 export function runnerFor({
   checkout,
   file,
   line,
+  title,
 }: {
   checkout: string;
   file: string;
   line: number;
+  title: string;
 }): Runner | { problem: string } {
   if (/^apps\/(?:apple|android)\//u.test(file)) {
     return {
@@ -39,22 +37,22 @@ export function runnerFor({
     };
   }
 
-  const e2e = /^apps\/(main|api)\/(e2e\/.+\.test\.ts)$/u.exec(file);
+  const e2e = /^apps\/(?<app>main|api)\/(?<spec>e2e\/.+\.test\.ts)$/u.exec(file)?.groups;
   const playwright = ["--reporter", PLAYWRIGHT_REPORTER, "--retries=0", "--workers=1"];
 
-  if (e2e?.[1] === "main" && e2e[2]) {
+  if (e2e?.app === "main" && e2e.spec) {
     return {
-      commands: [{ args: ["e2e:main", `${e2e[2]}:${line}`, ...playwright], cwd: "." }],
+      commands: [{ args: ["e2e:main", `${e2e.spec}:${line}`, ...playwright], cwd: "." }],
       kind: "e2e-main",
     };
   }
 
-  if (e2e?.[1] === "api" && e2e[2]) {
+  if (e2e?.app === "api" && e2e.spec) {
     return {
       commands: [
         { args: ["--filter", "@zoonk/db", "db:setup:e2e"], cwd: "." },
         { args: ["exec", "turbo", "build:e2e", "--filter", "api"], cwd: "." },
-        { args: ["e2e", `${e2e[2]}:${line}`, ...playwright], cwd: "apps/api" },
+        { args: ["e2e", `${e2e.spec}:${line}`, ...playwright], cwd: "apps/api" },
       ],
       kind: "e2e-api",
     };
@@ -76,7 +74,10 @@ export function runnerFor({
           "exec",
           "vitest",
           "run",
-          `${local}:${line}`,
+          local,
+          // Browser mode can't select a test by its line, so Vitest gets the title instead.
+          "--testNamePattern",
+          `${title.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)}$`,
           ...(workflow ? ["--config", "vitest.workflow.config.mts"] : []),
           "--reporter",
           VITEST_REPORTER,
