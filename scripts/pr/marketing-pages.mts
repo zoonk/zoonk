@@ -4,7 +4,8 @@ import { gfm } from "micromark-extension-gfm";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
 import type { Nodes } from "mdast";
 
-const FEAT_SCOPE = /^feat\((?<scope>[^)]*)\)!?:/u;
+/** GitHub titles a revert `Revert "<title>"`. */
+const FEAT_SCOPE = /^(?:Revert ")*feat\((?<scope>[^)]*)\)!?:/u;
 
 const NO_LEARNER_SCOPES = new Set([
   "admin",
@@ -69,8 +70,9 @@ function hasFilledSection(body: string): boolean {
 /**
  * The Features and Solutions pages, the home page and pricing tell visitors what Zoonk does, and
  * nothing else reminds anyone to change them when the product does. So a feature PR in a scope
- * learners meet either changes the marketing pages or says in a "## Marketing pages" section which
- * page it checked and why none needed a change (zoonk-design, references/marketing-pages.md).
+ * learners meet, or a revert of one, either changes the marketing pages or says in a "## Marketing
+ * pages" section which page it checked and why none needed a change (zoonk-design,
+ * references/marketing-pages.md).
  */
 export function marketingPagesProblem({
   body,
@@ -94,5 +96,5 @@ export function marketingPagesProblem({
     return null;
   }
 
-  return 'it adds or changes a feature but changes no marketing page and its body has no "## Marketing pages" section: read the Features and Solutions pages (apps/main/src/components/marketing/pages), the home page and pricing for what this feature changes, update every line and scene it makes untrue or leaves out in this PR, or add the section naming the pages you checked and why none needed a change (zoonk-design, references/marketing-pages.md)';
+  return 'it adds, changes or removes a feature but changes no marketing page and its body has no "## Marketing pages" section: read the Features and Solutions pages (apps/main/src/components/marketing/pages), the home page and pricing for what this feature changes, update every line and scene it makes untrue or leaves out in this PR, or add the section naming the pages you checked and why none needed a change (zoonk-design, references/marketing-pages.md)';
 }

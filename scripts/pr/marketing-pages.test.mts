@@ -14,6 +14,15 @@ test("a learner feature that changes no marketing page and says nothing about th
   ).toContain("## Marketing pages");
 });
 
+test("reverting a learner feature is held like adding one", () => {
+  expect(
+    [
+      'Revert "feat(main): show the mind map maker"',
+      'Revert "Revert "feat(learn): show the next lesson first""',
+    ].map((title) => marketingPagesProblem({ body: "", changedPaths: [LESSON_FILE], title })),
+  ).not.toContain(null);
+});
+
 test("a learner feature that updates a marketing page passes", () => {
   expect(
     marketingPagesProblem({
