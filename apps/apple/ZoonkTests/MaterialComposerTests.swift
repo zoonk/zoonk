@@ -218,6 +218,26 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.items.first?.value, url)
   }
 
+  /// Where the words are the material, as in Today's ask, a long paste's chip takes the typed
+  /// words with it, the paste where it landed, so nothing typed is left behind it.
+  func testALongPasteWhereTheWordsAreMaterialTakesTheTypedWordsWithIt() {
+    let composer = MaterialComposer(capacity: 1)
+    composer.words = "Exam on Friday. Chapters 3 and 4."
+    let words = composer.words
+    let caret = words.range(of: " Chapters")!.lowerBound
+    let syllabus = String(repeating: "Cell cycle. ", count: 100)
+
+    XCTAssertTrue(
+      composer.paste(
+        TextEdit(words, replacing: caret..<caret, with: syllabus), limit: SentGoal.promptLimit,
+        isGuest: false, atUploadsLimit: false, wordsAreMaterial: true,
+        onboarding: makeStore(UploadServer())))
+
+    XCTAssertEqual(
+      composer.items.map(\.value), ["Exam on Friday.\(syllabus) Chapters 3 and 4."])
+    XCTAssertEqual(composer.words, "", "the chip holds them now")
+  }
+
   /// A link the API can't read says its page couldn't be read, not that it's a file of the wrong
   /// kind, and the line goes once a chip is removed.
   func testAnUnreadableLinkSaysItsPageAndRemovingAChipClearsIt() async throws {

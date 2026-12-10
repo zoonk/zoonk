@@ -119,8 +119,34 @@ final class MaterialComposer {
 
   /// Takes a paste that's a lone link or too long for the words as material, and refuses whole a
   /// text too long to read or one past the material a goal holds. False leaves it in the words.
+  /// Where `words` are the material, a paste that becomes a chip takes them with it, the paste
+  /// where it landed.
   func paste(
     _ edit: TextEdit, limit: Int, isGuest: Bool, atUploadsLimit: Bool, language: String? = nil,
+    wordsAreMaterial: Bool = false, onboarding: OnboardingStore
+  ) -> Bool {
+    guard wordsAreMaterial, edit.inserted.count > 1 else {
+      return take(
+        edit, limit: limit, isGuest: isGuest, atUploadsLimit: atUploadsLimit, language: language,
+        onboarding: onboarding)
+    }
+
+    let old = String(edit.before.base)
+    let new = String(edit.before) + edit.inserted + edit.after
+    let held = items.count
+    let taken = take(
+      TextEdit(old, replacing: old.startIndex..<old.endIndex, with: new), limit: limit,
+      isGuest: isGuest, atUploadsLimit: atUploadsLimit, language: language, onboarding: onboarding)
+
+    if items.count > held {
+      words = ""
+    }
+
+    return taken
+  }
+
+  private func take(
+    _ edit: TextEdit, limit: Int, isGuest: Bool, atUploadsLimit: Bool, language: String?,
     onboarding: OnboardingStore
   ) -> Bool {
     switch PastedMaterial(edit, limit: limit) {
