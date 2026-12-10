@@ -3527,9 +3527,9 @@ msgid "Which careers can I plan for?"
 msgstr "어떤 진로를 준비할 수 있나요?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.LUFhcZ"
-msgid "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours."
-msgstr "취업을 약속할 수는 없어요. 직무에 필요한 내용을 가르치고 얼마나 해 왔는지 보여 드려요. 지원과 면접은 직접 하셔야 해요."
+msgctxt "marketing.JnDG_t"
+msgid "We can't promise a job. We teach what the job asks for and show how far you've come. The applications and interviews are yours."
+msgstr "취업을 약속드릴 수는 없어요. 해당 직무에 필요한 내용을 가르치고, 얼마나 성장했는지 보여드려요. 지원하고 면접 보는 과정은 직접 진행하셔야 해요."
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "marketing.f_byvp"
@@ -3537,9 +3537,9 @@ msgid "Will this get me a job?"
 msgstr "이걸로 취업할 수 있을까요?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.ZQlfw9"
-msgid "You start free, no account needed, and a free account gives you {count} lessons a month. Opening your certificates comes with a subscription."
-msgstr "계정 없이도 무료로 시작할 수 있고, 무료 계정으로는 한 달에 레슨 {count}개를 이용할 수 있어요. 인증서를 열어 보려면 구독이 필요해요."
+msgctxt "marketing.LMByTg"
+msgid "You start free, no account needed, and a free account gives you {count} lessons a month. Seeing and sharing your certificates comes with a subscription."
+msgstr "계정 없이 무료로 시작할 수 있고, 무료 계정을 만들면 한 달에 {count}개의 레슨을 이용할 수 있어요. 인증서를 확인하고 공유하려면 구독이 필요해요."
 
 #: src/components/marketing/pages/career-change.tsx
 #: src/components/marketing/pages/grow-your-business.tsx
@@ -4290,9 +4290,9 @@ msgid "Can it prepare me for a language exam?"
 msgstr "언어 시험을 준비하는 데 도움이 되나요?"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.hdlnfo"
-msgid "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Opening your certificates comes with a subscription."
-msgstr "레벨을 하나씩 완료할 때마다 인증서를 받을 수 있어요. 레벨은 A1부터 C2까지 CEFR 기준을 따르며, 인증서는 공식 시험 결과가 아니에요. 인증서를 확인하려면 구독이 필요해요."
+msgctxt "marketing.AB3pMM"
+msgid "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Seeing and sharing your certificates comes with a subscription."
+msgstr "각 레벨을 완료할 때마다 인증서를 하나 받을 수 있어요. 레벨은 A1부터 C2까지 CEFR 기준을 따르며, 인증서는 공식 시험 결과가 아니에요. 인증서를 확인하고 공유하려면 구독이 필요해요."
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.mxqHJ3"

@@ -3527,9 +3527,9 @@ msgid "Which careers can I plan for?"
 msgstr "Which careers can I plan for?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.LUFhcZ"
-msgid "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours."
-msgstr "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours."
+msgctxt "marketing.JnDG_t"
+msgid "We can't promise a job. We teach what the job asks for and show how far you've come. The applications and interviews are yours."
+msgstr "We can't promise a job. We teach what the job asks for and show how far you've come. The applications and interviews are yours."
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "marketing.f_byvp"
@@ -3537,9 +3537,9 @@ msgid "Will this get me a job?"
 msgstr "Will this get me a job?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.ZQlfw9"
-msgid "You start free, no account needed, and a free account gives you {count} lessons a month. Opening your certificates comes with a subscription."
-msgstr "You start free, no account needed, and a free account gives you {count} lessons a month. Opening your certificates comes with a subscription."
+msgctxt "marketing.LMByTg"
+msgid "You start free, no account needed, and a free account gives you {count} lessons a month. Seeing and sharing your certificates comes with a subscription."
+msgstr "You start free, no account needed, and a free account gives you {count} lessons a month. Seeing and sharing your certificates comes with a subscription."
 
 #: src/components/marketing/pages/career-change.tsx
 #: src/components/marketing/pages/grow-your-business.tsx
@@ -4290,9 +4290,9 @@ msgid "Can it prepare me for a language exam?"
 msgstr "Can it prepare me for a language exam?"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.hdlnfo"
-msgid "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Opening your certificates comes with a subscription."
-msgstr "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Opening your certificates comes with a subscription."
+msgctxt "marketing.AB3pMM"
+msgid "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Seeing and sharing your certificates comes with a subscription."
+msgstr "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Seeing and sharing your certificates comes with a subscription."
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.mxqHJ3"

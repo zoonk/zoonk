@@ -3527,9 +3527,9 @@ msgid "Which careers can I plan for?"
 msgstr "Für welche Berufe kann ich einen Plan erstellen?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.LUFhcZ"
-msgid "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours."
-msgstr "Einen Job können wir dir nicht versprechen. Wir bringen dir bei, was für den Job gefragt ist, und zeigen dir, wie weit du schon gekommen bist. Bewerbungen und Vorstellungsgespräche liegen bei dir."
+msgctxt "marketing.JnDG_t"
+msgid "We can't promise a job. We teach what the job asks for and show how far you've come. The applications and interviews are yours."
+msgstr "Wir können dir keinen Job versprechen. Wir bringen dir bei, was für den Job gefragt ist, und zeigen dir, wie weit du schon gekommen bist. Bewerbungen und Vorstellungsgespräche liegen dann bei dir."
 
 #: src/components/marketing/pages/career-change.tsx
 msgctxt "marketing.f_byvp"
@@ -3537,9 +3537,9 @@ msgid "Will this get me a job?"
 msgstr "Kann ich damit einen Job bekommen?"
 
 #: src/components/marketing/pages/career-change.tsx
-msgctxt "marketing.ZQlfw9"
-msgid "You start free, no account needed, and a free account gives you {count} lessons a month. Opening your certificates comes with a subscription."
-msgstr "Du kannst kostenlos und ohne Konto loslegen. Mit einem kostenlosen Konto bekommst du {count} Lektionen pro Monat. Deine Zertifikate kannst du mit einem Abo öffnen."
+msgctxt "marketing.LMByTg"
+msgid "You start free, no account needed, and a free account gives you {count} lessons a month. Seeing and sharing your certificates comes with a subscription."
+msgstr "Du kannst kostenlos und ohne Konto loslegen. Mit einem kostenlosen Konto bekommst du {count} Lektionen im Monat. Mit einem Abo kannst du deine Zertifikate ansehen und teilen."
 
 #: src/components/marketing/pages/career-change.tsx
 #: src/components/marketing/pages/grow-your-business.tsx
@@ -4290,9 +4290,9 @@ msgid "Can it prepare me for a language exam?"
 msgstr "Kann ich mich damit auf eine Sprachprüfung vorbereiten?"
 
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.hdlnfo"
-msgid "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Opening your certificates comes with a subscription."
-msgstr "Für jedes abgeschlossene Level erhältst du ein Zertifikat. Die Level richten sich nach der GER-Skala von A1 bis C2. Das Zertifikat ist kein offizielles Prüfungsergebnis. Deine Zertifikate kannst du mit einem Abo öffnen."
+msgctxt "marketing.AB3pMM"
+msgid "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Seeing and sharing your certificates comes with a subscription."
+msgstr "Für jedes abgeschlossene Level bekommst du ein Zertifikat. Die Level richten sich nach der GER-Skala von A1 bis C2. Das Zertifikat ist kein offizielles Prüfungsergebnis. Mit einem Abo kannst du deine Zertifikate ansehen und teilen."
 
 #: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.mxqHJ3"

@@ -103,7 +103,7 @@ export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Opening your certificates comes with a subscription.",
+          "Each level you finish earns one. Levels follow the CEFR scale, from A1 to C2, and the certificate isn't an official exam result. Seeing and sharing your certificates comes with a subscription.",
         ),
         id: "certificate",
         question: t("Do I get a certificate?"),

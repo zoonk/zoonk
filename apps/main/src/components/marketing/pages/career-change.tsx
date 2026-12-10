@@ -64,14 +64,14 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "We can't promise a job. We teach what the job asks for and shows how far you've come. The applications and interviews are yours.",
+          "We can't promise a job. We teach what the job asks for and show how far you've come. The applications and interviews are yours.",
         ),
         id: "job",
         question: t("Will this get me a job?"),
       },
       {
         answer: t(
-          "You start free, no account needed, and a free account gives you {count} lessons a month. Opening your certificates comes with a subscription.",
+          "You start free, no account needed, and a free account gives you {count} lessons a month. Seeing and sharing your certificates comes with a subscription.",
           { count: String(lessons) },
         ),
         id: "free",
