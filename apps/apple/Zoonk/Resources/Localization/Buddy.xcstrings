@@ -727,6 +727,65 @@
         }
       }
     },
+    "Can I skip what I already know?" : {
+      "comment" : "A question to the buddy, sent with one tap",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kann ich überspringen, was ich schon kann?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Puedo saltarme lo que ya sé?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Est-ce que je peux sauter ce que je sais déjà ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posso saltare ciò che so già?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知っていることはスキップできますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 아는 건 건너뛰어도 돼요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy mogę pominąć to, co już znam?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posso pular o que já sei?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten bildiklerimi atlayabilir miyim?"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "Closes the buddy editor without saving",
       "localizations" : {
@@ -3971,6 +4030,65 @@
         }
       }
     },
+    "What should I study next?" : {
+      "comment" : "A question to the buddy, sent with one tap",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was soll ich als Nächstes lernen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué debería estudiar después?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’est-ce que je devrais étudier ensuite ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa dovrei studiare dopo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次は何を勉強すればいいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음엔 뭘 공부하면 좋을까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czego mam się teraz uczyć?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que devo estudar em seguida?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sırada ne çalışmalıyım?"
+          }
+        }
+      }
+    },
     "What you want to learn" : {
       "comment" : "Placeholder of the goal field",
       "localizations" : {
@@ -4026,6 +4144,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öğrenmek istediğin şey"
+          }
+        }
+      }
+    },
+    "Why am I studying this?" : {
+      "comment" : "A question to the buddy, sent with one tap",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum lerne ich das?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué estoy estudiando esto?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi est-ce que j’étudie ça ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché sto studiando questo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これは何のために学習しているのですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이걸 왜 공부하고 있나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlaczego się tego uczę?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que estou estudando isso?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu neden çalışıyorum?"
           }
         }
       }
@@ -4442,15 +4619,6 @@
           }
         }
       }
-    },
-    "Can I skip what I already know?" : {
-      "comment" : "A question to the buddy, sent with one tap"
-    },
-    "What should I study next?" : {
-      "comment" : "A question to the buddy, sent with one tap"
-    },
-    "Why am I studying this?" : {
-      "comment" : "A question to the buddy, sent with one tap"
     }
   },
   "version" : "1.0"

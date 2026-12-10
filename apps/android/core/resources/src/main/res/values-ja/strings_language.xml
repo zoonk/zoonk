@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "ab427ddbeb892ff31c6e1fafe2467e2c974dff3a063841e5edf52670ccdf081e",
+  "language_alphabet_first_lesson": "72e5f761529c49ad8e07a615291a819929996e0789c2857b4bc2a21abbeea7a2",
   "language_alphabet_skip": "f3675a841de99f72abd1bbe840950506ee7cdef48b5ca0730c4a6742f69fd89d",
   "language_alphabet_skip_failed": "706f7fcf50d08bdb3d3af8a49b4476927934637465181447741bad381524e932",
   "language_can_already": "eef54cdd0bf2d96154ec8312fa66cb206c042818b2b6ae9df63927e0c5eb568f",
@@ -115,6 +116,8 @@
         <item quantity="other">%d語をもう一度声に出して言う</item>
     </plurals>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
+    <string name="language_alphabet_first_lesson">最初のレッスン・%1$s</string>
+    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_anytime">いつでも練習できます・%1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">もう読める</string>
@@ -123,5 +126,4 @@
     <string name="language_say_them">声に出して言う</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">文字体系</string>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
 </resources>

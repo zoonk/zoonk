@@ -25,6 +25,7 @@
   "subscription_benefit_calls": "ee2014dd733e12aafe49d676dc3cf33d65142206e33d198a78a77c0ad89e2662",
   "subscription_benefit_certificates": "21381b8c5051c4fca237b60f7a0878e797a1682e8ce9c65a37d3dcb5baa7bc6e",
   "subscription_benefit_mocks": "1edaf3ab2ca5a4312fd32b01f2b4ffbacdbba6f8f005a0cef9f926b65d2005ac",
+  "subscription_benefit_plan": "76b5a3270aa1aafbc4373680ea22a9ae82b355fb02781d6a7a37dc71954d9fd4",
   "subscription_benefits_summary": "473dc7818eb88bbdf74b8452161296d3836b9810146be4e167e669235fd1b663",
   "subscription_billing_period": "bc3a89a3fe251c0b1626350a3459e4be3bab34375abb16e15e5bb4917d886ee2",
   "subscription_cancel_anytime": "c7c206e8bd8b3f503334b3a4695145818cebb085d6c8e117a453294c15d4a0c0",
@@ -44,7 +45,7 @@
   "subscription_free_calls": "9d8dd06f8f1fe4b515194777ce179ee3430b4879e93a21907d1b61f1f6aa79d1",
   "subscription_free_goals": "2c0bee87e269da8609a9c257a1d846e4ec5757275343dc4e3dc31139f5420624",
   "subscription_free_lessons_a_month": "7a99d147af021c7221aca71dea77a667bec1095c404f15b0204b0f8ed528b968",
-  "subscription_free_plan": "d95676a9d48ded424ed5bd97e7e1bd6523578256adb3a8262a35b6045367ab99",
+  "subscription_free_plan": "1476a5d97cc74a721d0d07d09ed78cf4ba629f7512f19d99ff8118f8c653728b",
   "subscription_free_summary": "d9d7c126172838c081355ba26debdbc7d6dabb39af9c766e39edd316fcc923d8",
   "subscription_hide_answer": "6dc13c62d64c74f2654a96a7c0b8dbef17a9ebaf031b422a3d06ec62df0a92b6",
   "subscription_manage_apple": "1da7f3e5563ead5d95039546cddaff3ce2af287bff0f65d3543be9586d47cfef",
@@ -129,6 +130,7 @@
     <string name="subscription_already_plus_google">Google Play経由でPlusに登録済みです。</string>
     <string name="subscription_already_plus_website">Zoonkのウェブサイト経由でPlusに登録済みです。</string>
     <string name="subscription_benefits_summary">すべての目標・すべてのレッスン</string>
+    <string name="subscription_benefit_plan">レッスン数に月ごとの上限がない、学習計画の全内容</string>
     <string name="subscription_benefit_mocks">本番と同じ制限時間の模試</string>
     <string name="subscription_benefit_buddy">困ったときはいつでも、AIが学習の相棒に</string>
     <string name="subscription_benefit_calls">会話練習の回数が増えます</string>
@@ -146,7 +148,7 @@
     <plurals name="subscription_free_lessons_a_month">
         <item quantity="other">月%dレッスン</item>
     </plurals>
-    <string name="subscription_free_plan">目標と期日に合わせた学習計画</string>
+    <string name="subscription_free_plan">目標に合わせた学習計画</string>
     <plurals name="subscription_free_buddy">
         <item quantity="other">学習の相棒AI：1日%dメッセージ</item>
     </plurals>

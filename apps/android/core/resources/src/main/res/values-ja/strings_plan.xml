@@ -60,6 +60,8 @@
   "plan_building_description": "269fab99e20257f1339ed2a53744e9ea5322aa09cb7b2c8bf5a80029b092b6d3",
   "plan_building_eyebrow": "7c7c93b8fbcaa8ae1d6a99dd2c2f8b3bf4108250cf69432da85f478001018c1f",
   "plan_cadence_final_weeks": "9631865afe2b6636de0f45d2e6c07523849a75b91e1fea8947a72484bd1584ae",
+  "plan_cadence_lessons": "58d2d2015e5b3e365338936f484846d0c6d5f76b8ae4f1cfdd5fadd18a874e02",
+  "plan_cadence_lessons_recommended": "af6eaf7dfe4ba03eae12df6fa2c54aa05c5e4d3ef3b4139d2c570d6cbb42cecc",
   "plan_cancel": "824454a3774b06d69b4fe4d10b0dec13e6588bbfef88fb57ff02164d4bcba937",
   "plan_challenge_won": "bb37edba31a08ae97e260409dc3bdadba2af929245f84e6164cac8f0f9a62a4e",
   "plan_change_activities_back": "0751a21ced69158bd9ce3f8b3d9c714e85b8decf932a57beced3efda8f7a06a4",
@@ -114,9 +116,9 @@
   "plan_change_topics_added": "2f180654a94f7421efaab11651a5bc94c79210f1ff3ca975fd7a3a2232368db9",
   "plan_change_undone": "e11ac053327f278a7cb4fa7903c772e9be7dc9d9ede37db2e8165cbaf54daece",
   "plan_change_usual_difficulty": "3558fc796b90f7b805aeefc359d33050c0965ff8e7628a80efad8d0303e3ceb7",
-  "plan_change_writing_biweekly": "341cb6e4fd0ec425ac4ec39cc06e5555dc004bdae162c03cf3f221ca2a0d9063",
+  "plan_change_writing_biweekly": "dc79cff924d6f2e1aec06b1c4b35ac2e679c4d39ae3463ba991eb6a2143996ed",
   "plan_change_writing_final_weeks": "135c3c8f751cc28cfe01b3f42d7f25e36fa143f8c3c8316488a5ace7867b293b",
-  "plan_change_writing_weekly": "abad8622708c1cf3b85eb2605bdf5c45e32a86100253678c8e00327f1157ce55",
+  "plan_change_writing_weekly": "7b024243bfb7791bd561f7df60f06765c166638077673cbe49c1ed78727f57f8",
   "plan_check_failed": "6887bd97151682cea6e353e39af5a0dbbff4636040339d400e386ce8a9dc9ca7",
   "plan_checking_changes": "921586e6316add192f0bd30b8d9b562399db50678aab8f805bb98a74d3ce497b",
   "plan_choice_change": "2082955ad0d63b38e8fcd3a5e4b1dd88e6c8eef2afa737e9c2cd03aaa585211e",
@@ -535,8 +537,8 @@
     <string name="plan_change_harder">これからは、より難しいレッスンになります。</string>
     <string name="plan_change_easier">これからは、よりやさしいレッスンになります。</string>
     <string name="plan_change_usual_difficulty">これからは通常の難易度のレッスンに戻ります。</string>
-    <string name="plan_change_writing_weekly">今後は毎週ライティングの練習をします。</string>
-    <string name="plan_change_writing_biweekly">今後は2週間に1回、ライティングの練習をします。</string>
+    <string name="plan_change_writing_weekly">これからは、推奨される頻度で小論文を練習します。</string>
+    <string name="plan_change_writing_biweekly">これからは、推奨される頻度の半分で小論文を練習します。</string>
     <string name="plan_change_writing_final_weeks">今後は最後の数週間だけライティングの練習をします。</string>
     <string name="plan_change_extras_added">試験対策を学習計画に追加しました。</string>
     <string name="plan_change_extras_removed">試験対策は学習計画に含まれていません。</string>
@@ -666,7 +668,13 @@
     <string name="plan_tool_device">使う端末</string>
     <string name="plan_what_you_practice">練習内容</string>
     <string name="plan_when_to_practice_writing">ライティングを練習するタイミング</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="other">約%dレッスンごと</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">最後の数週間だけ</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="other">約%dレッスンごと（おすすめ）</item>
+    </plurals>
     <string name="plan_try_again">もう一度試す</string>
     <string name="plan_full_course_switch">試験後も学習を続ける</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->

@@ -60,6 +60,8 @@
   "plan_building_description": "efacca7dd18e0250cf133034d4b8187c591c9f6d1d04e078fd8ba66cd74501da",
   "plan_building_eyebrow": "ce4b47d7bec4f19aeb7a4da7d2fc8b02007a3a25b733c033741109185086e17a",
   "plan_cadence_final_weeks": "87d16919039dfd752e6d4fc9e9ef451265b543e8e5375cef10be8259e657e11b",
+  "plan_cadence_lessons": "6a5a8cccfe970140f772cb7f2dbbc3aabc95aee1e5ffb15fbb5b785e6c1965e4",
+  "plan_cadence_lessons_recommended": "e5d63a8941a317bb03d899ad53a8fc1a9617928810fa39c66680ec71ca89946c",
   "plan_cancel": "3204f6dc1e721d751ec9f07cd67190a0459f04f34f1417d39ae67bb6b37bff1c",
   "plan_challenge_won": "ce8e7a9c9b1ef5599dab5c902d487bb648bf05880ec3d36eabd7b4441a37b377",
   "plan_change_activities_back": "b9ee91d6cf25108a2af31b231fbf2663c94caf4d27db895cc18c14767c4ab43b",
@@ -114,9 +116,9 @@
   "plan_change_topics_added": "0d828983feb84c115c5ad10c53d0c052f2492a968f6590513abca9f988a7ae3f",
   "plan_change_undone": "97aae171b2812b976a7b61d41ec73f04c2933457b6d16b0d386a080b8aee8b6e",
   "plan_change_usual_difficulty": "0d5b140edc1bd12a51a25e43f800b25f0090095eadcdfa133b1988403b1805b4",
-  "plan_change_writing_biweekly": "20109940d3db934f066c52c4b688d79b5b60d3f4ede10e54dd65dc212824ab6e",
+  "plan_change_writing_biweekly": "7d17c0c086fa2c2e8788fb63e593cba2916c58fe864a4fad81491d2c57990452",
   "plan_change_writing_final_weeks": "f0da44dd58e5ead7e87394b60f65a982b1ac9d88fcc28d86e0b690cfb4a9cacd",
-  "plan_change_writing_weekly": "1f7e0f168b6348f5de0d834503aa9cd44531717b6619bc5096875d8293b4baba",
+  "plan_change_writing_weekly": "7d7b6f124777e3845bd50710b97c21e3949e1e43f0efbb8ee9e268b758c69afb",
   "plan_check_failed": "0f44ab158d55d8976414a4f9283b1d8fc826093b5f2b75faab11c0174f60269b",
   "plan_checking_changes": "ca5b49214185e62d8cf57115bdf1cf8572c5d5526531232d5471cb6c926a8e69",
   "plan_choice_change": "12cf6444c9162d832091ed867e749410249408982c77e819381d190c34a8eec8",
@@ -565,8 +567,8 @@
     <string name="plan_change_harder">Aulas mais difíceis a partir de agora.</string>
     <string name="plan_change_easier">Aulas mais fáceis a partir de agora.</string>
     <string name="plan_change_usual_difficulty">Aulas com a dificuldade de sempre daqui para frente.</string>
-    <string name="plan_change_writing_weekly">Prática de escrita toda semana a partir de agora.</string>
-    <string name="plan_change_writing_biweekly">Prática de escrita a cada duas semanas a partir de agora.</string>
+    <string name="plan_change_writing_weekly">Prática de escrita na frequência recomendada daqui em diante.</string>
+    <string name="plan_change_writing_biweekly">Prática de escrita com metade da frequência recomendada daqui em diante.</string>
     <string name="plan_change_writing_final_weeks">Prática de escrita só nas últimas semanas a partir de agora.</string>
     <string name="plan_change_extras_added">Estratégias para a prova adicionadas ao seu plano.</string>
     <string name="plan_change_extras_removed">Estratégias para a prova não estão no seu plano.</string>
@@ -724,7 +726,17 @@
     <string name="plan_tool_device">Seu aparelho</string>
     <string name="plan_what_you_practice">O que você pratica</string>
     <string name="plan_when_to_practice_writing">Quando praticar a escrita</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="one">Aproximadamente a cada %d aula</item>
+        <item quantity="many">Aproximadamente a cada %d aulas</item>
+        <item quantity="other">Aproximadamente a cada %d aulas</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">Só nas últimas semanas</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="one">Aproximadamente a cada %d aula (recomendado)</item>
+        <item quantity="many">Aproximadamente a cada %d aulas (recomendado)</item>
+        <item quantity="other">Aproximadamente a cada %d aulas (recomendado)</item>
+    </plurals>
     <string name="plan_try_again">Tentar de novo</string>
     <string name="plan_full_course_switch">Continuar estudando depois da prova</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->

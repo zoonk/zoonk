@@ -79,7 +79,7 @@
   "onboarding_instrument_description": "c816bbad4886adbf21b7c104e554d22bfe3d51b4290e0b0106d68708692bd097",
   "onboarding_instrument_title": "66c4eb111ecbf076bdce4c351b2032549121dda0fb10b7098fabef7bc2baff1a",
   "onboarding_intent_exam": "0ce54534d07364fa27ac46be349a5b96924538f781fc2c4ef75f6217d3c6dd10",
-  "onboarding_intent_exam_description": "c35dc30af1beaaf925b4b4926510158fe3606a3bdee1aa7b713c320844e82db9",
+  "onboarding_intent_exam_description": "6f86c89e355504544e0e245bc2c368735742b9c71204ef134d3c254b50d2c53e",
   "onboarding_intent_label": "0589034a2371ed7ca6c60b98a439b89f7582e905d16ab5829263f600497f59f9",
   "onboarding_intent_questions": "78c2505bdbe5c490ee778018231bda93e57b538e83a7b125d3db26e92a20f889",
   "onboarding_intent_questions_description": "d74a6ad022263a6fee3c30b64a2c2ee8bd9cc9a7d1da51f19e3265c568e68299",
@@ -493,7 +493,7 @@
     <string name="onboarding_intent_title">何をしたいですか？</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">試験対策をする</string>
-    <string name="onboarding_intent_exam_description">日付を指定すると、その日までの学習計画を立てます</string>
+    <string name="onboarding_intent_exam_description">本番までのレッスンと練習</string>
     <string name="onboarding_intent_understand">この資料の内容を理解する</string>
     <string name="onboarding_intent_understand_description">短いレッスンを学びやすい順番で</string>
     <string name="onboarding_intent_questions">質問する</string>

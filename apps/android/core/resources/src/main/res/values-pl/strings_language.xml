@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "cc9b1705fcfca8565ce264a96df0ca7b8514977d1eb99721add10416b2170fea",
+  "language_alphabet_first_lesson": "a544798c82ca38feed0d20e129be298d9002da12f2c03abe5cbd774a2ec4f745",
   "language_alphabet_skip": "0670c30eca42624359616f9edd7db823423caded1e70a646b6ef4bfc304d9f2e",
   "language_alphabet_skip_failed": "cb800c5d974d03837d2ec8fd3084948b3a5593510ed5ef85e2aba0e9de1a2d44",
   "language_can_already": "15226b1fd1f8c70b4e391b955a1e3d21e103e5f85f465d2f60d493073fe0527b",
@@ -121,6 +122,8 @@
         <item quantity="other">Powiedz jeszcze raz %d słów</item>
     </plurals>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
+    <string name="language_alphabet_first_lesson">Twoja pierwsza lekcja · %1$s</string>
+    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_anytime">Ćwicz, kiedy chcesz · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">Umiem już czytać w tym alfabecie</string>
@@ -129,5 +132,4 @@
     <string name="language_say_them">Powiedz je</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alfabet</string>
-    <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
 </resources>

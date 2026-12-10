@@ -82,6 +82,7 @@
   "tutor_offer_country_new_plan": "a97fbfdb21423e28d9e1c990aef0c318aa2b6ec8158bb5501f648ca6b3eccc99",
   "tutor_offer_country_title": "5055ebc5bf011e3c233409156225b1b2e0491b0b34d17179484ee07a18eb268b",
   "tutor_offer_essay_final_weeks": "c73b0e614bbc677c91cddf1b19c1a40cbc8c342ff3770d13f4916e9caecbe67d",
+  "tutor_offer_essay_lessons": "0715995c9183496669f47f20663e3e76235a81e670fae3138cd1db7b3d5e05fc",
   "tutor_offer_goal": "86d9b5fc1e1b42347f13bee15f79edc40f17e3e5bdcc26504adf6ef7bd71fe47",
   "tutor_offer_goal_gate": "3d738763167869c1499b0e47b912a7d7d62f3dd31a117dac5c1dc0b1d1b147dc",
   "tutor_offer_home_country_description": "d2ee4d61299cc9b95cc72267a12cc4801c9a646f479f768be7e1db843468af02",
@@ -95,8 +96,8 @@
   "tutor_offer_mistakes": "0307d21ef863ec6430c08dec70b0986b6334bdf1d9889741a8b3de6475864c2d",
   "tutor_offer_mistakes_open": "de6b5dc16b5817b069a0009ffcbe4efa17f89321babae6332048f9e6090df997",
   "tutor_offer_mock": "289207f11996d88de2f6c36315c47f899501c3b284f2e16fdb5908959f6a5a49",
-  "tutor_offer_mock_by_subject": "7d46b4a773e9e4acdccd35a14b5358fd8750d2f7681e0167999a5319ed54a352",
-  "tutor_offer_mock_description": "76d73fa3a00af807f112c19235058fce4e69c9a527f616ca450cacf68c63fb72",
+  "tutor_offer_mock_by_subject": "cc9041a5603ef100741d4990030cb9ceccc80a68c549b83551831278d48d7ff2",
+  "tutor_offer_mock_description": "1ef363be13f12135bbcdc450b17bf39082681b93e1051806a6332581a6a38248",
   "tutor_offer_mock_gate": "d670b2373874678fd8a1342cc21c2c5174480c96edf28b6d4375f2a00b0a1f05",
   "tutor_offer_open": "5ca46ef0a06138f1ea5b8e1c21f61ad184db71ede97987d74b9b43ca6ca6a125",
   "tutor_offer_plus": "e0fef3edd9c23ebaed4b44a709ae562e7524473dc0dc85586b6b63bffd43e22a",
@@ -267,9 +268,15 @@
     <string name="tutor_offer_call_with">Uma conversa curta em voz alta com %1$s, %2$s.</string>
     <string name="tutor_offer_call">Uma conversa curta em voz alta, no seu nível.</string>
     <string name="tutor_offer_mock">Fazer um simulado</string>
-    <string name="tutor_offer_mock_description">Quando você quiser: um dia inteiro de prova ou meio dia</string>
-    <string name="tutor_offer_mock_by_subject">Quando quiser: um dia inteiro de prova, meio dia ou uma matéria</string>
+    <string name="tutor_offer_mock_description">A prova completa</string>
+    <string name="tutor_offer_mock_by_subject">A prova inteira ou uma matéria</string>
     <string name="tutor_offer_mock_gate">Para fazer simulados, é preciso assinar</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Prática de redação a cada %d aula do seu plano, com cada rascunho corrigido.</item>
+        <item quantity="many">Prática de redação a cada %d aulas do seu plano, com cada rascunho corrigido.</item>
+        <item quantity="other">Prática de redação a cada %d aulas do seu plano, com cada rascunho corrigido.</item>
+    </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Prática nas últimas semanas antes da prova, com correção de cada rascunho.</string>
     <string name="tutor_offer_mistakes">Caderno de erros</string>
@@ -332,5 +339,4 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Salvo. A gente está preparando seu novo plano e você pode continuar estudando.</string>
     <string name="tutor_offer_home_country_saved">Salvo. Você pode mudar isso em Preferências.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>

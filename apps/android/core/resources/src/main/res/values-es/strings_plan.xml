@@ -60,6 +60,8 @@
   "plan_building_description": "2c92b5909e5e8536a92bd7927bbca0778d1133bdcb9a659f8569d6a58915f1ac",
   "plan_building_eyebrow": "b8b553b5d93755550521fea4a95d65ce6aa4eb9c45bfadf0c43bdf9e3e46cb0b",
   "plan_cadence_final_weeks": "58a2f2f610a6c8d91456eb4ea8e92047e8866d316900f1a0c39f9b1f9c081d55",
+  "plan_cadence_lessons": "656df05c7d400e337a8fb2aac62a5d2d7c242da064d262cde013b60eed10158f",
+  "plan_cadence_lessons_recommended": "4cbec8307115865fb02ebbb9ae3e08d098ab8998b921907a933ca5791d545699",
   "plan_cancel": "113f9c511d044be0f4d68f210c2138b3669f6b3fdcacea73765c809e1f413b09",
   "plan_challenge_won": "e05a81fdc3ff80ac5b6abe8bf01262965b2aef9c6d6bc1a3e4e1a7153071e7d6",
   "plan_change_activities_back": "b700a4b102a2a0a34fcfe64142affe9db42ddddabcd4b1d71d3e724a97e36539",
@@ -114,9 +116,9 @@
   "plan_change_topics_added": "ac4e73a45cf30488409e66de4e97709b0af488a79365bba854e5e941ef0a1fca",
   "plan_change_undone": "ad0525aa607908356326dad2a1f52ea5664aa0a6ad4bce690dadc1269e079a8a",
   "plan_change_usual_difficulty": "3b3f22bf2142242fc094751a1e14d3441dffeabc53a4b4add854c0cd0e68b723",
-  "plan_change_writing_biweekly": "0cf8769899ab72b3b951f9b1196a3ae5f679cb888b5dffa371cd19797ff5aa30",
+  "plan_change_writing_biweekly": "2191853d7ba54180291bd3333bee4f2dc045ca314f925afc5d9f267f1c1bd047",
   "plan_change_writing_final_weeks": "be5965ea01f704f22d20a56c8c47619080d81d960e9b9694dc28f2a8d1611a2f",
-  "plan_change_writing_weekly": "628362184c13f6ad711d9c03e5ba20dec5bd74d707bac9273bf5e6c79ac590e5",
+  "plan_change_writing_weekly": "4313242db4c65b66cdb7ddec9646c970585f6063d9ebc29faf1ea0b44a0b4fe5",
   "plan_check_failed": "63c7d7b8b4c970cb26ca437ab919d356d5ad307f4dd2950bd0dc5d1b7a12b658",
   "plan_checking_changes": "60428f75bb68dc8ab3d02366cd3e3307b18d0ea8a0a0443e0fc2e620156a1780",
   "plan_choice_change": "4c915e6a798ff563b06b890dd69f2a61927348c8e52057f4c78625e9a508768f",
@@ -565,8 +567,8 @@
     <string name="plan_change_harder">Lecciones más difíciles a partir de ahora.</string>
     <string name="plan_change_easier">Lecciones más fáciles a partir de ahora.</string>
     <string name="plan_change_usual_difficulty">Lecciones con la dificultad habitual a partir de ahora.</string>
-    <string name="plan_change_writing_weekly">Práctica de redacción cada semana a partir de ahora.</string>
-    <string name="plan_change_writing_biweekly">Práctica de redacción cada dos semanas a partir de ahora.</string>
+    <string name="plan_change_writing_weekly">A partir de ahora, la práctica de redacción tiene la frecuencia recomendada.</string>
+    <string name="plan_change_writing_biweekly">A partir de ahora, la práctica de redacción es la mitad de frecuente que la recomendada.</string>
     <string name="plan_change_writing_final_weeks">Práctica de redacción solo en las últimas semanas a partir de ahora.</string>
     <string name="plan_change_extras_added">La estrategia para el examen se agregó a tu plan.</string>
     <string name="plan_change_extras_removed">La estrategia para el examen no está en tu plan.</string>
@@ -724,7 +726,17 @@
     <string name="plan_tool_device">Tu dispositivo</string>
     <string name="plan_what_you_practice">Lo que practicas</string>
     <string name="plan_when_to_practice_writing">Cuándo practicar la redacción</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="one">Aproximadamente cada %d lección</item>
+        <item quantity="many">Aproximadamente cada %d lecciones</item>
+        <item quantity="other">Aproximadamente cada %d lecciones</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">Solo en las últimas semanas</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="one">Aproximadamente cada %d lección (recomendado)</item>
+        <item quantity="many">Aproximadamente cada %d lecciones (recomendado)</item>
+        <item quantity="other">Aproximadamente cada %d lecciones (recomendado)</item>
+    </plurals>
     <string name="plan_try_again">Reintentar</string>
     <string name="plan_full_course_switch">Seguir estudiando después del examen</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->

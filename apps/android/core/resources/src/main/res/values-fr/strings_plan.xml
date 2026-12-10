@@ -60,6 +60,8 @@
   "plan_building_description": "608c7036f78c01e8640a7918350521dea0c128cba520662549532d3af5736831",
   "plan_building_eyebrow": "af5050c5511fc9b289360aa853b79cf6548b17d5162acc06abd8dd3cc55d53ec",
   "plan_cadence_final_weeks": "373a5868de0477b372d987a9ab97cf811b08b4e9321560d3900c4795578d5d5b",
+  "plan_cadence_lessons": "47febc9b43f4fef209fc965e2c540dc206b0f795c7048e4a7e2ac38650d1dd0f",
+  "plan_cadence_lessons_recommended": "917a2f20c12e2e3b9255cd7723e2707c141f4ada8d5cf94da4a428b9a74c4fb1",
   "plan_cancel": "cabd34e89ddd2d27312bbed403c2c3c296a60d264568707cf9af27ed58f67706",
   "plan_challenge_won": "bee46d637f06e1f55dcc7ab3cdb771b35a39d5fe9d23b45fcc36a675255374b4",
   "plan_change_activities_back": "fb0f08f0af971fde104a4b404cfd94ff262f5291bb53d06fc6a977be9fdb5b47",
@@ -114,9 +116,9 @@
   "plan_change_topics_added": "bf0cc4103fed69325b6e2fee45fb6626d0abbdb47e1f4b71ece90cfb955b8724",
   "plan_change_undone": "d60d86d083fe93f8fea0eaa9579ebfa5df3b0d4cd0d20f1486fc75a79afce02c",
   "plan_change_usual_difficulty": "772b74dc9bd204fa7c320733090e24fdd96211b3b3abf3d5371096e861052d3a",
-  "plan_change_writing_biweekly": "b16e0d58b59f583cd0381b8f66f8520ef3f98d60e975102937a084a4088a13c9",
+  "plan_change_writing_biweekly": "d105809ae81c48a647cb88f20d00717392069132cd26c893c3c4b137b326a0a5",
   "plan_change_writing_final_weeks": "3e18c26127ae3b97e8fd68a40c67141ae574dde4efad12cccfac63fca7241a6b",
-  "plan_change_writing_weekly": "fa4e0ff311ad0bdb2eae98b83e22b0c8926c833ec2c24e46ccc1a3024317aedf",
+  "plan_change_writing_weekly": "397385d70d4253106db5d37fc8c33499e022acf61e05c71997485dfd62e89b8b",
   "plan_check_failed": "60fc1aad46d843950bd7bbf8a0699574335d49cb79f763e5d60b87d93e5d2954",
   "plan_checking_changes": "eba9ffa512e768a88b0076dbb09a0c7b4782cad14acbb9623e37754d74e3f7b7",
   "plan_choice_change": "50571d2cd66eb8743f8f3e8ea4131429190f08d3ed8935513900431451a735e1",
@@ -565,8 +567,8 @@
     <string name="plan_change_harder">Des leçons plus difficiles dès maintenant.</string>
     <string name="plan_change_easier">Des leçons plus faciles dès maintenant.</string>
     <string name="plan_change_usual_difficulty">Les leçons retrouvent leur difficulté habituelle à partir de maintenant.</string>
-    <string name="plan_change_writing_weekly">À partir de maintenant, entraînement à l’écrit chaque semaine.</string>
-    <string name="plan_change_writing_biweekly">À partir de maintenant, entraînement à l’écrit une semaine sur deux.</string>
+    <string name="plan_change_writing_weekly">À partir de maintenant, l’entraînement à l’écrit est aussi fréquent que recommandé.</string>
+    <string name="plan_change_writing_biweekly">À partir de maintenant, l’entraînement à l’écrit est deux fois moins fréquent que recommandé.</string>
     <string name="plan_change_writing_final_weeks">À partir de maintenant, entraînement à l’écrit uniquement pendant les dernières semaines.</string>
     <string name="plan_change_extras_added">La stratégie d’examen a été ajoutée à ton plan.</string>
     <string name="plan_change_extras_removed">La stratégie d’examen n’est pas dans ton plan.</string>
@@ -724,7 +726,17 @@
     <string name="plan_tool_device">Ton appareil</string>
     <string name="plan_what_you_practice">Ce que tu pratiques</string>
     <string name="plan_when_to_practice_writing">Quand s’entraîner à écrire</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="one">Environ une fois par tranche de %d leçon</item>
+        <item quantity="many">Environ une fois par tranche de %d leçons</item>
+        <item quantity="other">Environ une fois par tranche de %d leçons</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">Seulement les dernières semaines</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="one">Environ une fois par tranche de %d leçon (recommandé)</item>
+        <item quantity="many">Environ une fois par tranche de %d leçons (recommandé)</item>
+        <item quantity="other">Environ une fois par tranche de %d leçons (recommandé)</item>
+    </plurals>
     <string name="plan_try_again">Réessayer</string>
     <string name="plan_full_course_switch">Continuer à étudier après l’examen</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->

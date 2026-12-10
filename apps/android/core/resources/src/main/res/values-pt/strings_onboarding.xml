@@ -79,7 +79,7 @@
   "onboarding_instrument_description": "8f99bf3295d182c6201c232e4ef35f64f984d09e1a1817e036a3e1873b0909ed",
   "onboarding_instrument_title": "ab20699d099664e62fc283ee4ce4b1836385c3183eccb95089ed7c0dfd9eea88",
   "onboarding_intent_exam": "eabdf6dac82c24dac510ecb234fa31777c1f05f482769c8640dbd5ed91249a77",
-  "onboarding_intent_exam_description": "bfef5b93c55f02f19a7ee556a9e18222dc5148dfa6157312a53afa31c7454e20",
+  "onboarding_intent_exam_description": "a4ede6c6e59f3ac84eab1acc30d9f8e8aefdfcb0b4f98424c3ecf0f6a167df83",
   "onboarding_intent_label": "2cc29784e561541c2ee1833a4cad6422aca2c73eebf38af71471a8e94a24462b",
   "onboarding_intent_questions": "f470abf3acbd2d757cb59caea1d480dd34edb951dde0b52bbb574b65cd1b6118",
   "onboarding_intent_questions_description": "c7dbd59016993914fb2c761bca77442e1aa57c56b3d313016bba0861c4c54abd",
@@ -495,7 +495,7 @@
     <string name="onboarding_intent_title">O que você quer fazer?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">Me preparar para uma prova</string>
-    <string name="onboarding_intent_exam_description">Informe uma data e a gente planeja até lá</string>
+    <string name="onboarding_intent_exam_description">Aulas e prática até o dia da prova</string>
     <string name="onboarding_intent_understand">Entender este material</string>
     <string name="onboarding_intent_understand_description">Aulas curtas, na ordem certa</string>
     <string name="onboarding_intent_questions">Fazer perguntas</string>

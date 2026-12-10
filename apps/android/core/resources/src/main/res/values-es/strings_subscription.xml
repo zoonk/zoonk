@@ -25,6 +25,7 @@
   "subscription_benefit_calls": "b378a7f21b57937ad8f16274d419ef8ea5f30287d05d241f84dcf593d736d0c5",
   "subscription_benefit_certificates": "2b0f5aaffb212b019895ef088209c9c0f12c299764221aedb5338fc25db4cce0",
   "subscription_benefit_mocks": "495851e8c4fa073ef9dd8107d61a22fb7335763cc41f11ed453df421553e7e7d",
+  "subscription_benefit_plan": "d61b933667886fc165f9bcb5cd15cda8a2cca37859cd41f38caad5700f45a8ac",
   "subscription_benefits_summary": "8d8c9b8f1dd7499399eeb16c24b648f10f70ef9b6162a157ed5c2b1c26a75fe9",
   "subscription_billing_period": "33caa9b14cf8895e38a6345311ccaf466bcac657e06df33692ddc1ffdc3df0fa",
   "subscription_cancel_anytime": "98d23b5f20816a60485994f2846584fc6f749ed0e104a4fb21bfeeed07529af8",
@@ -44,7 +45,7 @@
   "subscription_free_calls": "cb3ed5ef162a0bcc9b79093165f14beb6eae570f32908867a4757284d56f274d",
   "subscription_free_goals": "eac8c5987d9fdabab172196270be0b46d7b3467d8744d9b3891dacf3d5209d70",
   "subscription_free_lessons_a_month": "37357e79327c71aae5324667632830d6273a579415effdb07c68797149e35cff",
-  "subscription_free_plan": "febe884217d9dfecb387f0662da2ef5ff34576ee524ee1ffd35ec4ed4e357a8a",
+  "subscription_free_plan": "3bd6007c59709a585a35aced11c7e575c1230229d940451e58a1e999ee4dadf4",
   "subscription_free_summary": "e2f5ec144a6dba9af189d6c3431808b4c057626d053ca6c7d9bca203dafba782",
   "subscription_hide_answer": "84ec3ea3757fe72b884def7b29bb462737e37d896da0b2cfa3c9e7a58322288a",
   "subscription_manage_apple": "04cf84dd04a9cd780acbd3c1d822005c6d39ee0f498b5f9e9ae9db3e7bce5c63",
@@ -129,6 +130,7 @@
     <string name="subscription_already_plus_google">Ya tienes Plus a través de Google Play.</string>
     <string name="subscription_already_plus_website">Ya tienes Plus a través del sitio web de Zoonk.</string>
     <string name="subscription_benefits_summary">Todos los objetivos · todas las lecciones</string>
+    <string name="subscription_benefit_plan">Todo tu plan de estudio, sin límite mensual de lecciones</string>
     <string name="subscription_benefit_mocks">Simulacros, con el mismo límite de tiempo que el examen real</string>
     <string name="subscription_benefit_buddy">Un compa de estudio con IA cuando no sepas cómo seguir</string>
     <string name="subscription_benefit_calls">Más llamadas para practicar la expresión oral</string>
@@ -150,7 +152,7 @@
         <item quantity="many">%d lecciones al mes</item>
         <item quantity="other">%d lecciones al mes</item>
     </plurals>
-    <string name="subscription_free_plan">Un plan adaptado a tu objetivo y a tu fecha</string>
+    <string name="subscription_free_plan">Un plan de estudio para tu objetivo</string>
     <plurals name="subscription_free_buddy">
         <item quantity="one">Un compa de estudio con IA: %d mensaje al día</item>
         <item quantity="many">Un compa de estudio con IA: %d mensajes al día</item>

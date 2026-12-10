@@ -20,7 +20,9 @@
   "buddy_page_save_failed": "44241a091e3cf574a95979fd586ebfaf1f57479d06c9cddb7656944515026b13",
   "buddy_page_show_more": "0ee90a15558124bb917c88af351e13e49512c7bc98e26a554950c55213023068",
   "buddy_page_suggest_focus": "a1ba23907dfe5d05ade7ffea4d7f0e16e713447c1e0036a5f154582cecd8acb2",
+  "buddy_page_suggest_known": "c98062cf6fe51f16a5e635754f720b87fb5e3836fa262369858592b44477a21b",
   "buddy_page_suggest_mistake": "79f43d3493cd44e29974463b3701f376ccfd132f6defc444ea42736a28d4a878",
+  "buddy_page_suggest_next": "162c048c3822b6391b26fd8a4709f8acb6b58c035428552a61e0a2ae293e9593",
   "buddy_page_weekly_summary": "d2a31ace4f247079c07357813aee69ed272c13c72f5be3f04158a931d73f6f32"
 }
 -->
@@ -39,6 +41,8 @@
     <string name="buddy_page_goal_label">Ton objectif</string>
     <string name="buddy_page_goal_greeting">Salut ! Moi, c’est %1$s, ton binôme d’étude IA. Dis-moi ce que tu veux apprendre et je préparerai ton plan.</string>
     <string name="buddy_page_placeholder">Demande-moi ce que tu veux</string>
+    <string name="buddy_page_suggest_next">Qu’est-ce que je devrais étudier ensuite ?</string>
+    <string name="buddy_page_suggest_known">Est-ce que je peux sauter ce que je sais déjà ?</string>
     <string name="buddy_page_suggest_mistake">Explique-moi ma dernière erreur</string>
     <string name="buddy_page_suggest_focus">Sur quoi me concentrer en premier ?</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->

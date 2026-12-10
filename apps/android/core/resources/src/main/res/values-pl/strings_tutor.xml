@@ -82,6 +82,7 @@
   "tutor_offer_country_new_plan": "627cd6793528a177693b92fe9923cfa0c04fd5de8d24dbe695d4cfe4fcea8896",
   "tutor_offer_country_title": "1c43a916cf16088ca0424f2f214857ad7ba728ba22f203fcaf1f9dff5af2ce40",
   "tutor_offer_essay_final_weeks": "868e5566ae29c9a392eb6260543d15b6c28119202d9413d5750706042412c94e",
+  "tutor_offer_essay_lessons": "df1b5b95624c58e1ce789c5a8eb38a1bcd5b61c6428d94872b79dc0c473e66bd",
   "tutor_offer_goal": "098d3d189edd1d1ba22ed74044056d3e8b1a3803bfa0324ee97c3d45d7911dca",
   "tutor_offer_goal_gate": "45072c2635c0e22a2e8a177aac2c9f23c3d8245cab33eb6bcb7217927db5d15b",
   "tutor_offer_home_country_description": "5bef901105f4e3dfa51bd435ee19c873d0863e0ea1147491c1985086739a91c9",
@@ -95,8 +96,8 @@
   "tutor_offer_mistakes": "bd7ee670a85d317813d76400a5322b7cc40ff1c7d2b4c4c7120ac986f7a3868f",
   "tutor_offer_mistakes_open": "8ce8bb1d94a48390ed4409b5ecea56eb7eec0daf92d54a8a85f3e967f9787907",
   "tutor_offer_mock": "d30bdfde534873170a86710b40c8da4c0c5e12ecfd1096b64d8e8c4189f73bf2",
-  "tutor_offer_mock_by_subject": "0a772a9fc8dceeafd0338ae425749a1088204d96f2a037953a6e939963758e94",
-  "tutor_offer_mock_description": "527b9a6464ca21ac89f42edb9817d225f853f427eb03749467626cdb4fc3fe91",
+  "tutor_offer_mock_by_subject": "3ecd8ecd8b9077ae10febce10330c7f98584e4d4244d6e8999b4a21699279ff9",
+  "tutor_offer_mock_description": "ab5c06db23a7b2ead22c40fcf8d1a840a8b2432a1f74aca7d733b3cd2c37e1cd",
   "tutor_offer_mock_gate": "0525fee5648d467292c774c669a6681fc1d3a6f77a28879b2b1c5a47ffff6ebd",
   "tutor_offer_open": "5a45e41915c1ab5e1e629f8b383cd3e8a6f9a9efaa8c0ae42eb3801c9637c02b",
   "tutor_offer_plus": "d62d22f6505ec508c184cc9179e92871e4322edf962f363321645380bd9c2f73",
@@ -268,9 +269,16 @@
     <string name="tutor_offer_call_with">Krótka rozmowa na głos. Po drugiej stronie: %1$s, %2$s.</string>
     <string name="tutor_offer_call">Krótka rozmowa na głos, dopasowana do twojego poziomu.</string>
     <string name="tutor_offer_mock">Podejdź do egzaminu próbnego</string>
-    <string name="tutor_offer_mock_description">Kiedy chcesz: cały dzień egzaminacyjny lub pół dnia</string>
-    <string name="tutor_offer_mock_by_subject">Kiedy chcesz: cały dzień egzaminu, pół dnia lub jeden przedmiot</string>
+    <string name="tutor_offer_mock_description">Cały egzamin</string>
+    <string name="tutor_offer_mock_by_subject">Cały egzamin lub jeden przedmiot</string>
     <string name="tutor_offer_mock_gate">Egzaminy próbne wymagają subskrypcji</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Wypracowanie piszesz w planie mniej więcej co %d lekcję, a każde jest oceniane.</item>
+        <item quantity="few">Wypracowanie piszesz w planie mniej więcej co %d lekcje, a każde jest oceniane.</item>
+        <item quantity="many">Wypracowanie piszesz w planie mniej więcej co %d lekcji, a każde jest oceniane.</item>
+        <item quantity="other">Wypracowanie piszesz w planie mniej więcej co %d lekcji, a każde jest oceniane.</item>
+    </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Ćwiczenia w ostatnich tygodniach przed egzaminem, z oceną każdej wersji wypracowania.</string>
     <string name="tutor_offer_mistakes">Zeszyt błędów</string>
@@ -337,5 +345,4 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Zapisano. Przygotowujemy twój nowy plan. Możesz dalej się uczyć.</string>
     <string name="tutor_offer_home_country_saved">Zapisano. Możesz to zmienić w Preferencjach.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>

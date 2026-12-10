@@ -5908,6 +5908,185 @@
         }
       }
     },
+    "Practiced about every %lld lessons in your plan, each draft graded." : {
+      "comment" : "Describes how often essay practice comes in the learner's plan.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Etwa pro %lld Lektion in deinem Plan wird geübt, jeder Entwurf wird bewertet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Etwa pro %lld Lektionen in deinem Plan wird geübt, jeder Entwurf wird bewertet."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Practiced about every %lld lesson in your plan, each draft graded."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Practiced about every %lld lessons in your plan, each draft graded."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se practica aproximadamente cada %lld lección de tu plan y se califica cada borrador."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se practica aproximadamente cada %lld lecciones de tu plan y se califica cada borrador."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Environ une fois par tranche de %lld leçon dans ton plan, chaque brouillon est corrigé."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Environ une fois par tranche de %lld leçons dans ton plan, chaque brouillon est corrigé."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Esercitazione sul tema circa ogni %lld lezione del tuo piano, con valutazione di ogni bozza."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Esercitazione sul tema circa ogni %lld lezioni del tuo piano, con valutazione di ogni bozza."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "学習計画では約%lldレッスンごとに小論文を練習し、下書きは毎回採点されます。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "계획에서 약 %lld레슨마다 에세이를 연습하고, 초안마다 채점해요."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wypracowanie piszesz w planie mniej więcej co %lld lekcje, a każde jest oceniane."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wypracowanie piszesz w planie mniej więcej co %lld lekcji, a każde jest oceniane."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wypracowanie piszesz w planie mniej więcej co %lld lekcję, a każde jest oceniane."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wypracowanie piszesz w planie mniej więcej co %lld lekcji, a każde jest oceniane."
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prática de redação a cada %lld aula do seu plano, com cada rascunho corrigido."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Prática de redação a cada %lld aulas do seu plano, com cada rascunho corrigido."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Planında yaklaşık her %lld derste bir uygulanır; her taslak değerlendirilir."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Practiced in the final weeks before the exam, each draft graded." : {
       "comment" : "Describes when essay practice comes in the learner's plan.",
       "localizations" : {
@@ -8822,6 +9001,64 @@
         }
       }
     },
+    "Why am I studying this?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum lerne ich das?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué estoy estudiando esto?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi est-ce que j’étudie ça ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché sto studiando questo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これは何のために学習しているのですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이걸 왜 공부하고 있나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlaczego się tego uczę?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que estou estudando isso?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu neden çalışıyorum?"
+          }
+        }
+      }
+    },
     "Why did I get this estimate?" : {
       "localizations" : {
         "de" : {
@@ -9343,87 +9580,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın olduğu gibi kalıyor."
-          }
-        }
-      }
-    },
-    "Why am I studying this?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warum lerne ich das?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Por qué estoy estudiando esto?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pourquoi est-ce que j’étudie ça ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perché sto studiando questo?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これは何のために学習しているのですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이걸 왜 공부하고 있나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dlaczego się tego uczę?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por que estou estudando isso?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunu neden çalışıyorum?"
-          }
-        }
-      }
-    },
-    "Practiced about every %lld lessons in your plan, each draft graded." : {
-      "comment" : "Describes how often essay practice comes in the learner's plan.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Practiced about every %lld lesson in your plan, each draft graded."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Practiced about every %lld lessons in your plan, each draft graded."
-                }
-              }
-            }
           }
         }
       }

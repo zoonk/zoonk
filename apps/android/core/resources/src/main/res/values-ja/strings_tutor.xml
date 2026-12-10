@@ -82,6 +82,7 @@
   "tutor_offer_country_new_plan": "2a5373c3727585437cab05580355438b062978d4ef0f260cc31e52f2af3e6532",
   "tutor_offer_country_title": "fb251f73bc61a77f18179b82bb90e0923da731cfeb13da2b7cff6aa9f4b8b8f3",
   "tutor_offer_essay_final_weeks": "4685541d4a0d24de7e3240b3864e1d8ca8c31e78d6431cb14e7290e1c6b0b1ae",
+  "tutor_offer_essay_lessons": "42cd98cfd796f458738f37c0ec6c89132b6fa07bb39dc32eaa679511cc8f7b78",
   "tutor_offer_goal": "a70f998dd771e2976f7f2ab06ffaa6e5b8b3af227c0352949c354513d8cb1856",
   "tutor_offer_goal_gate": "1a235507d2a716e0e6b524692ee1f276dd62d12c5145251994fe18df882848b3",
   "tutor_offer_home_country_description": "25c31e977865a49dfc537d8ab14fe7deda9deb75575b70b08befffa877844c25",
@@ -95,8 +96,8 @@
   "tutor_offer_mistakes": "9493b094bc66e12f8d7803e02ccc4d753673c1b2763ab3d58fbcf650db2531aa",
   "tutor_offer_mistakes_open": "152d748afee2b0309502860e29852ddcddb8732472bd8a0add4974a14ee64ad9",
   "tutor_offer_mock": "3daf47036678fab88dba52a4ee0df18b1838040e06a6f57ec2fb0a1c6de744b7",
-  "tutor_offer_mock_by_subject": "110826a13cf963c4e26ebff7ee8afe96e2694effadd7b1975a01d51731f31131",
-  "tutor_offer_mock_description": "9ada7d75a302f435aa0085669527515324a1e45f1ae409fd1b2172dbaa77a702",
+  "tutor_offer_mock_by_subject": "7bb6b4910d8a62117e59e7574f5c634e03dc0a02fb36498752303037334191e3",
+  "tutor_offer_mock_description": "c125b92ead0364cb2eb25b02d05c504765a188c7156cae36d79138b39fe584b7",
   "tutor_offer_mock_gate": "c8461f8b7508fab4f156443bd8bc9f727b410afd5ce6b19889471776d9765099",
   "tutor_offer_open": "99c584bdb12bd74dfa6debde94dd3c0ca04665cbbfc52ec1673bb18b151d0af3",
   "tutor_offer_plus": "057ddce55049023dce3ba8dec9aad05d42f9e8125679f3a4156eb80597628c47",
@@ -265,9 +266,13 @@
     <string name="tutor_offer_call_with">%1$sさん（%2$s）と声に出して短い会話をします。</string>
     <string name="tutor_offer_call">レベルに合った短い会話を声に出して練習します。</string>
     <string name="tutor_offer_mock">模試を受ける</string>
-    <string name="tutor_offer_mock_description">いつでも、試験1日分・半日分から選べます</string>
-    <string name="tutor_offer_mock_by_subject">いつでも、試験1日分・半日分・1科目から選べます</string>
+    <string name="tutor_offer_mock_description">試験全体</string>
+    <string name="tutor_offer_mock_by_subject">模試全体または1科目</string>
     <string name="tutor_offer_mock_gate">模試にはサブスクリプションが必要です</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="other">学習計画では約%dレッスンごとに小論文を練習し、下書きは毎回採点されます。</item>
+    </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">試験直前の数週間に小論文を練習し、書くたびに採点を受けられます。</string>
     <string name="tutor_offer_mistakes">間違いノート</string>
@@ -322,5 +327,4 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">保存しました。新しい学習計画を準備しています。このまま学習を続けられます。</string>
     <string name="tutor_offer_home_country_saved">保存しました。設定から変更できます。</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>

@@ -82,6 +82,7 @@
   "tutor_offer_country_new_plan": "405a5c529a075d7d3a7b5f7f27fa18089933e8c2c197ef8668366017a9655a3e",
   "tutor_offer_country_title": "b77984fc3d55e95bb648a4134f8611d8136f48f038eb471fc3e162f11654637e",
   "tutor_offer_essay_final_weeks": "21434e1fa40adecbe6127e214fac7e5f147ed209ba05805eebdf637e282bb347",
+  "tutor_offer_essay_lessons": "87558eba7fae6397e397b8c410099a733bbc44cf673eaaa2317e9f884acc317f",
   "tutor_offer_goal": "f3b12b93174567311d66308058903b723985effb2b2053570c49d8e32aa6dd18",
   "tutor_offer_goal_gate": "40a7a5f9dfb53603794d1bab40248656ee665868a84c29946885df13f9d499db",
   "tutor_offer_home_country_description": "41dd85639b1852d83cf44532a5a829aa7c44739ae1783c596963b59af08c947c",
@@ -95,8 +96,8 @@
   "tutor_offer_mistakes": "b805b7f37ed51deda8a7cc3ca475d704767396a6babfa85ebe57c1d5c5e27f10",
   "tutor_offer_mistakes_open": "f05d5d8a11a42997b834e30ee4f8882975edb53bbaa55c15fdf83a9caba545be",
   "tutor_offer_mock": "0065e0bf378e8c119188dd4630581a3e432f78f1d79d64af19b6a60236ebc335",
-  "tutor_offer_mock_by_subject": "3124b8dc0184d20ef4ba6de53de17f6c74b82c78ab57bbf5c14e7e90c1429462",
-  "tutor_offer_mock_description": "4228fce78507ab4d1d62373e7ba32c13db12614c31a33ddc4cf63c0b20807847",
+  "tutor_offer_mock_by_subject": "097adde51d5f5ba91e322243cf158caed2cc621e9ec82350a356a3d27189a38d",
+  "tutor_offer_mock_description": "e771daecbe70e8995786258a260ed3d9fc3801d8d5a9e1deb7aa9f03240b00c9",
   "tutor_offer_mock_gate": "ab59f1743c3f60b6950c4b592636b2bb5300031b452e1a96a5ccd49b09b2abee",
   "tutor_offer_open": "9e46f3734002e9c01cc2d57764dadbdd954ec664c20bb888b948d1cef2cb5ebd",
   "tutor_offer_plus": "4be2023298b2509a31999ee6e7c6dd470734a79bdbeed9ec4667d409b3bdcc3c",
@@ -266,9 +267,14 @@
     <string name="tutor_offer_call_with">%1$s (%2$s) ile kısa bir sesli sohbet.</string>
     <string name="tutor_offer_call">Seviyene uygun kısa bir sesli sohbet.</string>
     <string name="tutor_offer_mock">Deneme sınavına gir</string>
-    <string name="tutor_offer_mock_description">İstediğin zaman: tam gün veya yarım gün</string>
-    <string name="tutor_offer_mock_by_subject">İstediğin zaman: bir sınav gününün tamamı, yarısı veya tek branş</string>
+    <string name="tutor_offer_mock_description">Sınavın tamamı</string>
+    <string name="tutor_offer_mock_by_subject">Sınavın tamamı veya tek bir branş</string>
     <string name="tutor_offer_mock_gate">Deneme sınavları için abonelik gerekiyor</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Planında yaklaşık her %d derste bir uygulanır; her taslak değerlendirilir.</item>
+        <item quantity="other">Planında yaklaşık her %d derste bir uygulanır; her taslak değerlendirilir.</item>
+    </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Planında sınavdan önceki son haftalarda yer alır ve her taslağa not verilir.</string>
     <string name="tutor_offer_mistakes">Yanlış defteri</string>
@@ -327,5 +333,4 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Kaydedildi. Yeni planını hazırlıyoruz, bu sırada çalışmaya devam edebilirsin.</string>
     <string name="tutor_offer_home_country_saved">Kaydedildi. Tercihler bölümünden değiştirebilirsin.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>

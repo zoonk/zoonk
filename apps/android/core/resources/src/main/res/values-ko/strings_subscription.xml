@@ -25,6 +25,7 @@
   "subscription_benefit_calls": "0ea1c880e9be2d54e0db4feb67edc8f2db4fa8deddeb1bf19a152f3f3988c263",
   "subscription_benefit_certificates": "fdfa63fe0b7e89c843d0556f7c2161ca6dd0c953943b2836461d9ba91401d170",
   "subscription_benefit_mocks": "ea18df6e22134d3df2666fdf94dc5b9507dcfc3ab03a126b3673f488bd0768b6",
+  "subscription_benefit_plan": "c4ea1ec9a91cbeae2779b06bd925ee4931dafb358a135e8f6dac3e9a87e4addd",
   "subscription_benefits_summary": "88a3ac4d625d9adb923814d7d10dbd82907ed3b781e0c104251a2083c10ec8c2",
   "subscription_billing_period": "365fd7c100e29f048c7c563f061244836e521406299509c6160a854fc51a365c",
   "subscription_cancel_anytime": "1af8422110d3ce66585540f0e7eb20797e05f1d98e9c46de0cf11908f8dd0f65",
@@ -44,7 +45,7 @@
   "subscription_free_calls": "79599cfb9e33e0ec67b63cb1ecf986de631effabdac52263347e7cad656672ad",
   "subscription_free_goals": "2d0a1eae789639683637fd37bc3257de9b8c83d3bfae6ae3b91bc5e9faa7d66a",
   "subscription_free_lessons_a_month": "a17894afe8dd8589c5347152b3bad096288a5d0925dd73ebacd5e35fd799d3c6",
-  "subscription_free_plan": "cbf2716e9128b543bcda65d0d40d388b63f9fb530829d0ea2f2a6eab913e65ad",
+  "subscription_free_plan": "e611b13f24e12f2ad39e02b05cf6746ae7183cac7e498f6684e025ab395163f9",
   "subscription_free_summary": "a8c75db90f70b7c2e2e9a0afec2c4c713d608e40b85768fa6b5c3b7570240efe",
   "subscription_hide_answer": "6d6c995779f11d6919a9b7b495e4cc7a03e3187d2d71c81c797e6bcf6921a13a",
   "subscription_manage_apple": "763f9c6a2ab2ff16975fd387936bbca588ff6bef0616d90c57c1bc3b500728f7",
@@ -129,6 +130,7 @@
     <string name="subscription_already_plus_google">이미 Google Play에서 Plus를 구독 중이에요.</string>
     <string name="subscription_already_plus_website">이미 Zoonk 웹사이트에서 Plus를 구독 중이에요.</string>
     <string name="subscription_benefits_summary">모든 목표 · 모든 레슨</string>
+    <string name="subscription_benefit_plan">레슨 월간 제한 없이 학습 계획 전체 이용</string>
     <string name="subscription_benefit_mocks">실제 시험과 시간 제한이 같은 모의고사</string>
     <string name="subscription_benefit_buddy">막힐 때마다 도와주는 AI 공부 짝꿍</string>
     <string name="subscription_benefit_calls">더 많은 말하기 연습 대화</string>
@@ -146,7 +148,7 @@
     <plurals name="subscription_free_lessons_a_month">
         <item quantity="other">한 달에 레슨 %d개</item>
     </plurals>
-    <string name="subscription_free_plan">목표와 목표일에 맞춘 계획</string>
+    <string name="subscription_free_plan">목표 학습 계획</string>
     <plurals name="subscription_free_buddy">
         <item quantity="other">AI 공부 짝꿍: 하루 메시지 %d개</item>
     </plurals>

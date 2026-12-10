@@ -60,6 +60,8 @@
   "plan_building_description": "ae624dd58d76f494012883e072934d2bd3c615558a9c2f408b7146fe7c2fe016",
   "plan_building_eyebrow": "f0475ada06c2c84c525194b215d220c6a3d62d62f4cf586a9bd360394d2647f5",
   "plan_cadence_final_weeks": "0023fea27b77dad77211cffa41b7ec704a23eb7d3fe1dbd04185d217821206c2",
+  "plan_cadence_lessons": "7f24a71a6cb0801f5a2e5d6468ad93c5622b67b024efb6d017c49b33136b791c",
+  "plan_cadence_lessons_recommended": "e5117f19de7b75302e28b4c5d299feebf3c0c53a20743fa70663423931aef0f0",
   "plan_cancel": "57ec8a24e096ed0acb636b4c05d8e93a3d2e4867b7e4e70a889fd8e7225237d9",
   "plan_challenge_won": "01e32640058e84195373ef3b9a697d990c622592d12637106d8b4b8249761588",
   "plan_change_activities_back": "56d45511b0ebba4bbda055b032f36f1b8ca34a8353e7da005588f4f6f613ee17",
@@ -114,9 +116,9 @@
   "plan_change_topics_added": "885a5f84d58763f5a8ba4728fc8343c86406be5f1710788d8ed05f9dc1b3743a",
   "plan_change_undone": "d34bc14c877b8f675b8807dfcf02e96deab276e59ad3f07f1ecc08dfae05ad27",
   "plan_change_usual_difficulty": "0acbd3a8ecf9fefd8504d7b96c2ab2442ba3d8793400841adfa16490415b69ad",
-  "plan_change_writing_biweekly": "abe1acf12cae02113b21a686059f9be227928352bf61623a44c2e59365efce50",
+  "plan_change_writing_biweekly": "4f2670a10df485c93ee26dcc28a55a1e9d5ee107729451743ebd31f09df7db8f",
   "plan_change_writing_final_weeks": "265563a7e8dfc7402422ab324730306a6868a48662447994408db8440213bfd3",
-  "plan_change_writing_weekly": "743c6214619e3dab5a15ff1b31d8e2192c69df9c0ea27f110197f0d848404732",
+  "plan_change_writing_weekly": "ef2d37efab9aa31aeb29abed12c94ce1838e4f3b97152a63da43f32ef2fc0315",
   "plan_check_failed": "d65a65a8d02bc6b4db6d15601c3fdb2391f4e53aec5d0553cf64cc66f4fedd03",
   "plan_checking_changes": "8a80627345137e11ec47e6d51147325a1e2ac76832d8219433e186fc03432b00",
   "plan_choice_change": "634caa992c8bf87f6b017a857fa3542c1793c3b63ff68f9c25d2755a619c2745",
@@ -550,8 +552,8 @@
     <string name="plan_change_harder">Bundan sonra dersler daha zor.</string>
     <string name="plan_change_easier">Bundan sonra dersler daha kolay.</string>
     <string name="plan_change_usual_difficulty">Dersler artık normal zorlukta.</string>
-    <string name="plan_change_writing_weekly">Yazma alıştırmaları artık her hafta.</string>
-    <string name="plan_change_writing_biweekly">Yazma alıştırmaları artık iki haftada bir.</string>
+    <string name="plan_change_writing_weekly">Bundan sonra önerilen sıklıkta yazma çalışması.</string>
+    <string name="plan_change_writing_biweekly">Bundan sonra önerilen sıklığın yarısı kadar yazma çalışması.</string>
     <string name="plan_change_writing_final_weeks">Yazma alıştırmaları artık yalnızca son haftalarda.</string>
     <string name="plan_change_extras_added">Sınav stratejisi planına eklendi.</string>
     <string name="plan_change_extras_removed">Sınav stratejisi planında yok.</string>
@@ -695,7 +697,15 @@
     <string name="plan_tool_device">Cihazın</string>
     <string name="plan_what_you_practice">Yapacağın alıştırmalar</string>
     <string name="plan_when_to_practice_writing">Yazma çalışması ne zaman yapılmalı</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="one">Yaklaşık her %d derste bir</item>
+        <item quantity="other">Yaklaşık her %d derste bir</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">Yalnızca son haftalarda</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="one">Yaklaşık her %d derste bir (önerilen)</item>
+        <item quantity="other">Yaklaşık her %d derste bir (önerilen)</item>
+    </plurals>
     <string name="plan_try_again">Tekrar dene</string>
     <string name="plan_full_course_switch">Sınavdan sonra çalışmaya devam et</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->

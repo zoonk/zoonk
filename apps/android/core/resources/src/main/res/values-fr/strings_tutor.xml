@@ -82,6 +82,7 @@
   "tutor_offer_country_new_plan": "e5b70948a6e4e3c65a6c47ba4a12af9fbbdd432e4875102d4d43242e10176287",
   "tutor_offer_country_title": "a5cf3978272d2aadbb2fa9b7cfc635b6719528839764b8967dd8ad31ba9a4b66",
   "tutor_offer_essay_final_weeks": "a7b94bc87ec235173446d9aff7a44d58d494d57d915e42b129477c2446cdff43",
+  "tutor_offer_essay_lessons": "b7c11b290b4d64ea3d0de18afd832372cacc8d117fbf29a0a657acebee0a2f0e",
   "tutor_offer_goal": "97a349212ec4d256c6dc2ab377b7c16ba2b4495f6104551a7e8d2fbb9e63f37b",
   "tutor_offer_goal_gate": "bd38d12dc5d2c2bbfeb6bf6f60d137f292fe3567c2a5b4d4cddf124c018a4309",
   "tutor_offer_home_country_description": "a9af972a9d82b6dc9b9a4bab295588c7e6f1893451dd64758f73b5642369a90c",
@@ -95,8 +96,8 @@
   "tutor_offer_mistakes": "442bb23d36523b5fa8fd40f5cca2af2e593d21f75c6752011dca6498ef4ddd62",
   "tutor_offer_mistakes_open": "3d9f4ab9a9f6c82409af969f1cddc1b4b7f8a4a8b16d557318cfe8d8350beab8",
   "tutor_offer_mock": "76cfdda71965fcc0f599d7ae23aa66fcf9427ee5ca04c5aa2ba4eb84d0359917",
-  "tutor_offer_mock_by_subject": "bbf11c902a1255e0eaac6fa736ed9f94435b50a0439f8dfc45cab43530cc9c79",
-  "tutor_offer_mock_description": "bff3601fe53201470050b91ef2041ac838f521c35f3da83735b9e187dd87e196",
+  "tutor_offer_mock_by_subject": "cd29cf01085ad5b2d60122f1d77df84edb8ac8837c4f2b8059ef1fbbb9bba6e6",
+  "tutor_offer_mock_description": "72b965f3431d323128a7234d35e03789707fafa9cd04516c97c0e7371708bbb2",
   "tutor_offer_mock_gate": "2b66ebca53a9381b656425fec7f687fb913156d12f04fa2c21ac6fbf31da8756",
   "tutor_offer_open": "774b2cc3711c8cde402baeee99e181621c08c2c28d1ff65c3128cca1bba70319",
   "tutor_offer_plus": "c2486a784d71f8da7785fed327b75baaea9f84df9109f09110b2dbe5ae124410",
@@ -267,9 +268,15 @@
     <string name="tutor_offer_call_with">Un court appel vocal avec %1$s, %2$s.</string>
     <string name="tutor_offer_call">Un court appel vocal adapté à ton niveau.</string>
     <string name="tutor_offer_mock">Passer un examen blanc</string>
-    <string name="tutor_offer_mock_description">Quand tu veux : une journée entière ou une demi-journée d’examen</string>
-    <string name="tutor_offer_mock_by_subject">Quand tu veux : une journée complète d’examen, une demi-journée ou une seule matière</string>
+    <string name="tutor_offer_mock_description">L’examen complet</string>
+    <string name="tutor_offer_mock_by_subject">L’examen complet ou une matière</string>
     <string name="tutor_offer_mock_gate">Il faut un abonnement pour les examens blancs</string>
+    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Environ une fois par tranche de %d leçon dans ton plan, chaque brouillon est corrigé.</item>
+        <item quantity="many">Environ une fois par tranche de %d leçons dans ton plan, chaque brouillon est corrigé.</item>
+        <item quantity="other">Environ une fois par tranche de %d leçons dans ton plan, chaque brouillon est corrigé.</item>
+    </plurals>
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Entraînement dans les dernières semaines avant l’examen, avec une évaluation de chaque version.</string>
     <string name="tutor_offer_mistakes">Carnet d’erreurs</string>
@@ -332,5 +339,4 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">C’est enregistré. Ton nouveau plan est en préparation et tu peux continuer à étudier.</string>
     <string name="tutor_offer_home_country_saved">Enregistré. Tu peux modifier ce choix dans les Préférences.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
 </resources>
