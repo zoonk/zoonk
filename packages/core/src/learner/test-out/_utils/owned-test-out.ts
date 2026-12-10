@@ -2,11 +2,8 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findOwnedGoal } from "../../_utils/owned-goal";
-import { type TestOutCelebration, type TestOutView, readTestOutView } from "./test-out-view";
-
-export type TestOutResult =
-  | { status: "ready"; testOut: TestOutView }
-  | { status: "notFound" | "unauthorized" };
+import { type TestOutResult } from "../get-test-out";
+import { type TestOutCelebration, readTestOutView } from "./test-out-view";
 
 /** Internal: `userId` must be the session's. */
 export function findOwnSitting({

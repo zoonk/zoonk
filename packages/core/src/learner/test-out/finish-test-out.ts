@@ -21,10 +21,11 @@ import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { testOutKnownPlanItems } from "../_utils/test-out-known-plan-items";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
 import { finishTestOutPlans, pendingTestOutPlans } from "./_utils/finish-test-out-plans";
-import { type TestOutResult, findOwnSitting, readOwnTestOut } from "./_utils/owned-test-out";
+import { findOwnSitting, readOwnTestOut } from "./_utils/owned-test-out";
 import { loadTestOutPlan } from "./_utils/test-out-plan";
 import { findTestOutEvent, readTestOutReceipt } from "./_utils/test-out-receipt";
 import { loadSittingAnswers, readQuestionRefs } from "./_utils/test-out-view";
+import { type TestOutResult } from "./get-test-out";
 import { scoreLevelTestOut, scoreTestOut, testOutEventName } from "./test-out-rules";
 
 type Answers = Awaited<ReturnType<typeof loadSittingAnswers>>;

@@ -1,6 +1,11 @@
 import "server-only";
-import { type TestOutResult, readOwnTestOut } from "./_utils/owned-test-out";
+import { readOwnTestOut } from "./_utils/owned-test-out";
+import { type TestOutView } from "./_utils/test-out-view";
 import { resumeCompletedTestOut } from "./finish-test-out";
+
+export type TestOutResult =
+  | { status: "ready"; testOut: TestOutView }
+  | { status: "notFound" | "unauthorized" };
 
 /** Reopening a sitting after its last saved answer recovers the same result as Finish. */
 export async function getTestOut(input: {
