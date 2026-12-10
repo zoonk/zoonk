@@ -1,3 +1,4 @@
+import { collectionGlassesSchema, trophySchema } from "@zoonk/core/milestones/collection-contract";
 import { learningBuddySchema } from "@zoonk/core/profile/learning-profile-contract";
 import { studiedDaySchema } from "@zoonk/core/progress/studied-day-contract";
 import { milestoneSchema } from "@zoonk/core/sessions/completion-contract";
@@ -7,26 +8,21 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { logicalDateSchema } from "./study-sessions";
 
+export { milestoneWinsResponseSchema } from "@zoonk/core/milestones/collection-contract";
+
 const countSchema = z.number().int().min(0);
 
 const glassesSchema = z.enum(BuddyGlasses);
-
-const glassesProgressSchema = z
-  .object({
-    current: countSchema,
-    earned: z.boolean(),
-    glasses: glassesSchema,
-    target: countSchema,
-  })
-  .meta({ id: "GlassesProgress" });
 
 export const milestoneListResponseSchema = z
   .object({
     ceremony: milestoneSchema
       .nullable()
       .meta({ description: "The one milestone to celebrate next" }),
-    earned: z.array(milestoneSchema),
-    glasses: z.array(glassesProgressSchema),
+    glasses: z.array(collectionGlassesSchema),
+    next: glassesSchema.nullable(),
+    trophy: trophySchema.nullable(),
+    worn: glassesSchema,
   })
   .meta({ id: "MilestoneList" });
 
@@ -45,6 +41,10 @@ export const weeklyRecapResponseSchema = z
   .object({
     badges: z.array(milestoneSchema),
     buddyAte: buddyDietSchema,
+    challengeWins: countSchema.meta({
+      description:
+        "Every challenge won by the week's end, so the week shows the Challenge wins trophy's tier it had then",
+    }),
     comparison: z.object({
       days: z.number().int(),
       minutes: z.number().int(),
@@ -89,6 +89,7 @@ export const buddyStatusResponseSchema = z
       totalBrainPower: countSchema,
     }),
     buddy: learningBuddySchema,
+    collection: z.object({ pairs: countSchema, wins: countSchema }),
     energy: z.object({
       current: z
         .number()
@@ -102,7 +103,6 @@ export const buddyStatusResponseSchema = z
       state: z.enum(["napping", "awake", "glowing"]),
       studiedToday: z.boolean(),
     }),
-    glasses: z.array(glassesProgressSchema),
     goalMissions: z.array(goalMissionSchema).optional(),
     nextStage: z
       .object({

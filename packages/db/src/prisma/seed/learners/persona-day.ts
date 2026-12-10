@@ -207,10 +207,7 @@ function rewindPersona(learner: SeedLearner, days: number): SeedLearner {
     ?.filter((change) => happened(change.day, change.kind === "testedOut"))
     .map((change) => ({ ...change, day: shift(change.day) }));
 
-  const milestones = rewindEvents(rewind, learner.milestones).map((milestone) => ({
-    ...milestone,
-    bossDay: milestone.bossDay === undefined ? undefined : shift(milestone.bossDay),
-  }));
+  const milestones = rewindEvents(rewind, learner.milestones);
 
   const keepsGlasses = milestones.some(
     (milestone) => milestone.kind === "glasses" && milestone.key === learner.buddy?.glasses,

@@ -18,6 +18,7 @@ import {
 import { toBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS, type CheckpointKind } from "../sessions/brain-power";
 import { finishStudyBlock } from "../sessions/finish-study-block";
+import { getStudyBlockStory } from "../sessions/get-study-block-story";
 import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "./checkpoint-rules";
 import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
@@ -161,6 +162,24 @@ describe("a Trickster prize with open fights on two days", () => {
       vi.setSystemTime(new Date(TOMORROW_NOW.getTime() + 60_000));
       const second = await win(older);
 
+      await prisma.milestone.create({
+        data: {
+          earnedAt: new Date(),
+          key: `trapHunter:${crypto.randomUUID()}`,
+          kind: "badge",
+          userId: user.id,
+        },
+      });
+
+      await expect(getStudyBlockStory(newer)).resolves.toMatchObject({
+        status: "ready",
+        story: {
+          beats: expect.arrayContaining([
+            expect.objectContaining({ kind: "duelOutcome", wins: 1 }),
+          ]),
+        },
+      });
+
       const events = await prisma.learningEvent.findMany({
         orderBy: { endedAt: "asc" },
         select: { brainPower: true },
@@ -174,6 +193,7 @@ describe("a Trickster prize with open fights on two days", () => {
         brainPower: events[0]?.brainPower,
         kind: "duelOutcome",
         outcome: "won",
+        wins: 1,
       });
 
       expect(events[0]?.brainPower).toBeGreaterThan(prize);

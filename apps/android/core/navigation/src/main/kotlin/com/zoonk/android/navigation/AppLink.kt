@@ -114,8 +114,12 @@ object AppLink {
                         AppRoute.Buddy(ask = query["ask"])
                     }
 
+                    "collection" -> {
+                        AppRoute.Collection
+                    }
+
                     "exam" -> {
-                        AppRoute.Exam
+                        AppRoute.Exam(speaking = query["section"] == "speaking")
                     }
 
                     "mind-maps" -> {

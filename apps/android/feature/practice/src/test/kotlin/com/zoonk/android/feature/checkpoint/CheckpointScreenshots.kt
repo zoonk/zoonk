@@ -472,7 +472,7 @@ class CheckpointScreenshots {
     @Config(qualifiers = "pt-rBR-w390dp-h850dp-xxhdpi", fontScale = 2f)
     fun answersLabelPortugueseAtLargeText() = showAnswersLabel("duel-answers-button-pt-font200", "Ver respostas")
 
-    /** One labeled button per row, as every bar has: [label] on its own row over Back and Continue. */
+    /** One button with words per row: [label] takes its own line above Back and Continue, so it never narrows Continue. */
     private fun showAnswersLabel(
         name: String,
         label: String,
@@ -493,7 +493,10 @@ class CheckpointScreenshots {
             val next = rule.onNodeWithText(continueLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
             val centers = listOf(back, next).map { (it.top.value + it.bottom.value) / 2 }
             assertTrue("Back and $continueLabel should share a row: $centers", centers.max() - centers.min() <= 1f)
-            assertTrue("$label should take its own row over them: $answers, $next", answers.bottom <= next.top)
+            assertTrue(
+                "$label should take its own line above Back and $continueLabel: $answers, $back, $next",
+                answers.bottom <= minOf(back.top, next.top),
+            )
         },
     )
 
@@ -525,13 +528,13 @@ class CheckpointScreenshots {
             ended = JsonObject(weeklyDone + ("passMark" to JsonPrimitive(3))),
             story =
                 story(
-                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185},
+                    """{"id":"duel","kind":"duelOutcome","answered":3,"badgeId":"$Q1","brainPower":230,"correct":3,"outcome":"won","passMark":3,"seconds":185,"wins":5},
                     {"id":"glasses","kind":"milestone","key":"aviator","milestoneId":"$Q2","milestoneKind":"glasses","shownAt":null}""",
                 ),
             verify = {
                 rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertIsDisplayed()
                 rule.onNodeWithText("+230").assertIsDisplayed()
-                rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertIsDisplayed()
             },
         )
         rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
@@ -548,7 +551,7 @@ class CheckpointScreenshots {
             play = {
                 rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertIsDisplayed()
                 rule.onNodeWithText("+230").assertIsDisplayed()
-                rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertIsDisplayed()
+                rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertIsDisplayed()
             },
         )
 
@@ -557,7 +560,7 @@ class CheckpointScreenshots {
         rule.onNodeWithText("+30").assertIsDisplayed()
         rule.onNodeWithText(appPlural(R.plurals.checkpoint_right_of, 3, 3, 3)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.checkpoint_beat)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.checkpoint_badge)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.collection_challenge_wins)).assertDoesNotExist()
     }
 
     private fun trickster(

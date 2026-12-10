@@ -8,6 +8,8 @@ import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goa
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { publishLearnerAnswer } from "../../learner/record-learner-answer";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
+import { grantGlasses } from "../../milestones/grant-glasses";
+import { prefersGlasses } from "../../milestones/load-ceremony";
 import { applySessionProgress } from "../../sessions/_utils/session-progress";
 import { findWeekBeat } from "../../sessions/_utils/week-beat";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
@@ -165,9 +167,11 @@ export async function finishPronunciationRound({
         userId,
       });
 
+      const glasses = await grantGlasses(tx, { glasses: "shutter", userId });
+
       const recorded = await recordLearningEvent(tx, {
         brainPower,
-        contentIds: { pronunciationRoundId: roundId },
+        contentIds: { pronunciationRoundId: roundId, ...(glasses && { glasses }) },
         correctAnswers: correct,
         endedAt: lock.completedAt,
         energyDelta,
@@ -197,6 +201,7 @@ export async function finishPronunciationRound({
   const source = { id: roundId, kind: "pronunciationRound" };
 
   const celebration = await celebrateProgress({
+    preferredGlasses: prefersGlasses(settled.event.contentIds, "shutter"),
     progress: settled.progress,
     settleDay: () => settleLearnerMissions({ source, timeZone, userId }),
     userId,

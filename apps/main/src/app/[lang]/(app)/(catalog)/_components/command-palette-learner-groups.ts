@@ -7,6 +7,7 @@ import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { type LearnBuddy, useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
+import { useChallengeWinsLabel } from "@zoonk/learn/collection/use-challenge-wins-label";
 import { useExtracted } from "next-intl";
 import {
   type PaletteGroup,
@@ -124,6 +125,7 @@ export function useLearnerPaletteGroups({
   const buddy = useBuddyName(learner?.buddy ?? null);
   const statsPages = useStatsPaletteItems({ searching });
   const lessonLists = useLessonListItems(learner);
+  const winsLabel = useChallengeWinsLabel();
 
   if (!learner) {
     return null;
@@ -175,6 +177,21 @@ export function useLearnerPaletteGroups({
         keywords: t("Buddy"),
         label: buddy,
         menu: getMenu("buddy"),
+      }),
+    learner.buddy &&
+      createNavigationPaletteItem({
+        id: "collection",
+        keywords: [
+          t("Glasses"),
+          winsLabel,
+          t({
+            description:
+              "Words people type to find the Collection in the search, never shown. Add the words people use in this language.",
+            message: "badges, trophy, medal",
+          }),
+        ].join(" "),
+        label: t("Collection"),
+        menu: getMenu("collection"),
       }),
     createNavigationPaletteItem({
       count: places.readyMistakes,

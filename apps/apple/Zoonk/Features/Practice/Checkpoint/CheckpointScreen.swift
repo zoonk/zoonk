@@ -390,7 +390,7 @@ private struct DuelOver: View {
 
 /// A fight's story opens on the Trickster's own screen, a set of questions with no fight on its
 /// Done; what the questions earned follows, one screen each.
-private struct CheckpointResultView: View {
+struct CheckpointResultView: View {
   let load: CheckpointLoad
   let state: CheckpointDuelState
   @Binding var showsReview: Bool
@@ -418,6 +418,8 @@ private struct CheckpointResultView: View {
         } actions: {
           continueButton(close)
         }
+      } else if !state.isDuel {
+        plainResult(moment: moment)
       } else {
         // A result read back later is still and silent, and opens on its last screen.
         SessionStory(
@@ -438,6 +440,46 @@ private struct CheckpointResultView: View {
     }
   }
 
+  /// Main's `PlainResult`: a set of questions with no duel ends on its score, its answers beside it
+  /// where the screen has two panes and in a sheet on a phone, then what it earned.
+  private func plainResult(moment: BlockMoment?) -> some View {
+    let result = fresh
+    let earned = state.resultBeats(for: checkpoint, moment: moment).filter {
+      if case .done = $0 { false } else { true }
+    }
+    let answers = result?.answers ?? []
+
+    return ResultStory(
+      earned: earned, goalID: moment?.goalId, live: state.completion != nil,
+      openingSound: state.completion != nil
+    ) { page in
+      PracticeTaskLayout(isResult: true) {
+        PracticeResultTitle(
+          title: LocalizedStringResource(
+            "Challenge done", table: "Practice",
+            comment: "Title of a finished challenge's result, over its score."))
+        PracticeResultNumbers(
+          correct: result?.correct ?? checkpoint.result?.correct ?? state.correct,
+          total: result?.total ?? checkpoint.result?.total ?? state.questionCount,
+          brainPower: moment?.brainPower ?? state.completion?.brainPower
+            ?? checkpoint.reward.brainPower)
+      } response: {
+        DockedCheckpointReview(load: load, answers: answers, given: state.given)
+      } actions: {
+        PlainResultReviewButton(hasAnswers: !answers.isEmpty) { showsReview = true }
+
+        if let next = page.next {
+          ResultContinueButton(action: next)
+        } else {
+          continueButton(close)
+        }
+      }
+      .taskProgressBar(page.dots)
+    } wayOn: {
+      continueButton(close)
+    }
+  }
+
   /// "See answers" beside the fight's own screen, once there are answers to read.
   private func review(_ beat: StoryBeat) -> AnyView? {
     guard let answers = fresh?.answers, !answers.isEmpty else { return nil }
@@ -445,14 +487,7 @@ private struct CheckpointResultView: View {
     switch beat {
     case .duelOutcome, .done:
       return AnyView(
-        PracticeSecondaryButton(
-          title: LocalizedStringResource(
-            "See answers", table: "Practice",
-            comment:
-              "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers."
-          ),
-          icon: nil
-        ) { showsReview = true })
+        PracticeSecondaryButton(title: CheckpointCopy.seeAnswers, icon: nil) { showsReview = true })
     default:
       return nil
     }
@@ -485,13 +520,7 @@ private struct CheckpointReviewSheet: View {
   var body: some View {
     NavigationStack {
       CheckpointReview(load: load, answers: answers, given: given)
-        .navigationTitle(
-          Text(
-            "The answers", tableName: "Practice",
-            comment:
-              "Title of the sheet with a finished challenge's questions, the right answers and why."
-          )
-        )
+        .navigationTitle(Text(CheckpointCopy.answers))
         .toolbarTitleDisplayMode(.inline)
         .sheetClose(close)
     }
@@ -503,18 +532,67 @@ private struct CheckpointReviewSheet: View {
 private struct CheckpointReview: View {
   let load: CheckpointLoad
   let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
-  /// The learner's picks from this visit; an answer given before it was right or isn't known.
   let given: [String: PracticeAnswer]
 
   var body: some View {
     ZoonkList {
-      ForEach(load.questions) { question in
-        if let answer = answers.first(where: { $0.itemId == question.itemId }) {
-          CheckpointReviewRow(
-            question: question, answer: answer, given: given[question.itemId],
-            labels: load.trueFalseLabels)
+      CheckpointReviewRows(load: load, answers: answers, given: given)
+    }
+  }
+}
+
+private struct CheckpointReviewRows: View {
+  let load: CheckpointLoad
+  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
+  /// The learner's picks from this visit; an answer given before it was right or isn't known.
+  let given: [String: PracticeAnswer]
+
+  var body: some View {
+    ForEach(load.questions) { question in
+      if let answer = answers.first(where: { $0.itemId == question.itemId }) {
+        CheckpointReviewRow(
+          question: question, answer: answer, given: given[question.itemId],
+          labels: load.trueFalseLabels)
+      }
+    }
+  }
+}
+
+/// A plain result's answers in the pane beside its score, as main's under the outcome where the
+/// aside shows; one column opens them in a sheet instead (`PlainResultReviewButton`).
+private struct DockedCheckpointReview: View {
+  @Environment(\.isPaneSplit) private var isSplit
+
+  let load: CheckpointLoad
+  let answers: [Components.Schemas.StudyBlockCompletion.CheckpointPayload.AnswersPayloadPayload]
+  let given: [String: PracticeAnswer]
+
+  var body: some View {
+    if isSplit, !answers.isEmpty {
+      VStack(alignment: .leading, spacing: 8) {
+        Text(CheckpointCopy.answers)
+          .typeStyle(.section)
+          .accessibilityAddTraits(.isHeader)
+
+        DividedRows {
+          CheckpointReviewRows(load: load, answers: answers, given: given)
         }
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
+/// "See answers" in one column, where the answers aren't beside the score.
+private struct PlainResultReviewButton: View {
+  @Environment(\.isPaneSplit) private var isSplit
+
+  let hasAnswers: Bool
+  let action: () -> Void
+
+  var body: some View {
+    if hasAnswers, !isSplit {
+      PracticeSecondaryButton(title: CheckpointCopy.seeAnswers, icon: nil, action: action)
     }
   }
 }
@@ -600,6 +678,16 @@ private struct CheckpointReviewRow: View {
 }
 
 enum CheckpointCopy {
+  static let answers = LocalizedStringResource(
+    "The answers", table: "Practice",
+    comment: "Title of the sheet with a finished challenge's questions, the right answers and why.")
+
+  static let seeAnswers = LocalizedStringResource(
+    "See answers", table: "Practice",
+    comment:
+      "Button on a finished challenge: opens its questions with the right answers and why. Not a review session to start, and not a count of answers."
+  )
+
   static func title(_ checkpoint: Components.Schemas.Checkpoint) -> LocalizedStringResource {
     if checkpoint.mock {
       return LocalizedStringResource(

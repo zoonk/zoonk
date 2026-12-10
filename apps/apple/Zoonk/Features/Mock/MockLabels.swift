@@ -282,7 +282,7 @@ struct QuestionsSourceText: View {
     }
 
     let publisher = sourceHost(link)
-    var text = AttributedString(
+    return linkingSource(
       edition.map {
         String(
           localized: "Questions per subject in the \($0), as counted by \(publisher).",
@@ -290,20 +290,27 @@ struct QuestionsSourceText: View {
       }
         ?? String(
           localized: "Questions per subject in the latest exam, as counted by \(publisher).",
-          table: "Mock", comment: "Where a mock's question counts come from"))
-
-    if let range = text.range(of: publisher, options: .backwards) {
-      text[range].link = link
-      text[range].underlineStyle = .single
-    }
-
-    return text
+          table: "Mock", comment: "Where a mock's question counts come from"),
+      publisher: publisher, url: link)
   }
 }
 
 /// Main's `getSourceHost`: a source by its site, without "www.".
 func sourceHost(_ url: URL) -> String {
   url.host(percentEncoded: false)?.replacing(/^www\./, with: "") ?? url.absoluteString
+}
+
+/// A sentence that cites a source, its site (the last time the sentence names it) linked and
+/// underlined, as main's source notes link it.
+func linkingSource(_ sentence: String, publisher: String, url: URL) -> AttributedString {
+  var text = AttributedString(sentence)
+
+  if let range = text.range(of: publisher, options: .backwards) {
+    text[range].link = url
+    text[range].underlineStyle = .single
+  }
+
+  return text
 }
 
 extension FactSegments.Fact {

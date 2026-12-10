@@ -20,6 +20,8 @@ struct DuelShowdownFacts: Equatable {
   let outcome: DuelDecision
   let passMark: Int
   let rematch: DuelRematch?
+  /// The challenges won once this win counted; nil in a story told before they were counted.
+  var wins: Int?
 }
 
 /// The fight's ending: it plays once, for the press that finished it, and a result read back later
@@ -96,16 +98,7 @@ struct DuelShowdown: View {
         }
 
         if won, facts.badge {
-          StageReadout(
-            label: Text(
-              "Trap hunter badge", tableName: "Practice",
-              comment: "A badge for catching the Trickster's traps.")
-          ) {
-            TrapHunterMark()
-              .foregroundStyle(.warningText)
-              .frame(width: 44, height: 44)
-              .background(Color.warning.opacity(0.25), in: .circle)
-          }
+          ChallengeWinsReadout(wins: facts.wins, lands: plays)
         }
       }
 
@@ -178,15 +171,44 @@ struct DuelShowdown: View {
   }
 }
 
-/// Main's search-check: a magnifier with a check in its lens, which SF Symbols doesn't draw.
-private struct TrapHunterMark: View {
+/// The Challenge wins medal at the rim this win reached, with the count it reached. A win that
+/// reaches a new rim lands it as this readout's beat.
+private struct ChallengeWinsReadout: View {
+  let wins: Int?
+  let lands: Bool
+
+  @ScaledMetric(relativeTo: .largeTitle) private var medal = 44.0
+
+  private var reachesRim: Bool {
+    guard let wins else { return false }
+    return MedalTier.allCases.contains { $0.reachedAt > 1 && $0.reachedAt == wins }
+  }
+
   var body: some View {
-    Image(systemName: "magnifyingglass")
-      .font(.system(size: 20, weight: .medium))
-      .overlay {
-        Image(systemName: "checkmark")
-          .font(.system(size: 7, weight: .heavy))
-          .offset(x: -1.5, y: -1.5)
+    StageReadout(label: Text(CollectionCopy.challengeWins)) {
+      HStack(spacing: 10) {
+        ChallengeMedal(tier: MedalTier(wins: wins ?? 1) ?? .bronze)
+          .frame(width: medal, height: medal)
+          .modifier(LandsRim(lands: lands && reachesRim))
+
+        if let wins {
+          Text(wins, format: .number.locale(.appLanguage))
+            .stageReadoutStyle()
+        }
       }
+    }
+    .accessibilityValue(wins.map { Text($0, format: .number) } ?? Text(verbatim: ""))
+  }
+}
+
+private struct LandsRim: ViewModifier {
+  let lands: Bool
+
+  func body(content: Content) -> some View {
+    if lands {
+      content.settles(delay: .beat * 2, from: 0.6)
+    } else {
+      content
+    }
   }
 }

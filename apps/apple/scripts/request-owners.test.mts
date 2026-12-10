@@ -19,18 +19,19 @@ const OWNERS: Record<string, string> = {
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
     "Audio calibration on the device, not a request.",
-  "Features/Buddy/BuddyEditor.swift: saving": "The glasses' own sheet: closing it is leaving.",
   "Features/Buddy/BuddyScreen.swift: saving":
     "Zu's page, which holds its PaneBeside: above the day's pane.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
     "A certificate's page has no split.",
+  "Features/Collection/CollectionScreen.swift: opening, wearing":
+    "The collection page has no split; a page pushed over the buddy goes away only when left.",
   "Features/Courses/CatalogStartActions.swift: goalSwitch":
     "The course, chapter and lesson pages' goal switch, attached to the view that holds their PaneSplit.",
   "Features/Essay/EssayScreen.swift: finishing":
     "A written task's screen has no split; closing it is leaving the task.",
   "Features/Essay/WritingStartView.swift: asking":
     "The written question's wait has no split; closing it ends following the run, which goes on.",
-  "Features/Exam/ExamScreen.swift: callStart, dateChange, resultSave":
+  "Features/Exam/ExamScreen.swift: callStart, dateChange, resultSave, speakingStart":
     "The exam page, which holds its PaneSplit.",
   "Features/Exam/WrittenProjection.swift: writing":
     "Write's own button, in a bottom bar or a sheet's footer, outside any split.",
@@ -39,8 +40,8 @@ const OWNERS: Record<string, string> = {
     "The chapter page, which holds its PaneSplit.",
   "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start, practicing":
     "The unit page, which holds its PaneSplit.",
-  "Features/GoalContent/SubjectScreen.swift: restoring":
-    "The subject page, which holds its PaneSplit; the notice drawn in a pane only borrows it.",
+  "Features/GoalContent/SubjectScreen.swift: cadenceChange, restoring":
+    "The subject page, which holds its PaneSplit; the notice and the writing cadence drawn in a pane only borrow them.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":

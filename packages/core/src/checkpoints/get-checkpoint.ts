@@ -2,7 +2,8 @@ import "server-only";
 import { type LearningEvent, type PlanItem, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { MOCK_CHECKLIST } from "../exams/mocks/mock-checklist";
-import { loadMilestoneCounts } from "../milestones/award-milestones";
+import { countChallengeWins, findChallengeWin } from "../milestones/_utils/challenge-wins";
+import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { parsePlanPhases } from "../plans/path/plan-state";
 import { findOwnedStudyBlock } from "../sessions/_utils/study-session-access";
 import { type BlockPayload, readBlockPayload } from "../sessions/block-payload";
@@ -57,15 +58,17 @@ async function loadPlanFacts(goalId: string | null): Promise<CheckpointPhase[]> 
   return parsePlanPhases(plan?.phases).map((phase, index) => ({ index, name: phase.name }));
 }
 
-function getResult({
+async function getResult({
   detail,
   payload,
   savedScore,
+  userId,
 }: {
   detail: BlockDetail;
   payload: BlockPayload;
   savedScore: Pick<LearningEvent, "correctAnswers" | "incorrectAnswers"> | null;
-}): CheckpointView["result"] {
+  userId: string;
+}): Promise<CheckpointView["result"]> {
   if (detail.block.status !== "completed") {
     return null;
   }
@@ -80,16 +83,16 @@ function getResult({
     ? savedScore.correctAnswers + savedScore.incorrectAnswers
     : answered.length;
 
-  const settled =
-    payload.checkpoint && isTricksterDuel(payload.checkpoint) ? payload.milestoneReward : null;
+  const duel = payload.checkpoint && isTricksterDuel(payload.checkpoint);
+  const settled = duel ? payload.milestoneReward : null;
 
-  return {
-    correct,
-    passed:
-      (settled && payload.storyFacts?.opening.kind === "done") ||
-      (settled?.bossWon ?? hasPassedCheckpoint({ correct, passMark: getPassMark(total) })),
-    total,
-  };
+  const passed =
+    (settled && payload.storyFacts?.opening.kind === "done") ||
+    (settled?.bossWon ?? hasPassedCheckpoint({ correct, passMark: getPassMark(total) }));
+
+  const wins = duel && passed ? await getDuelWins(payload, userId) : undefined;
+
+  return { correct, passed, total, ...(wins !== undefined && { wins }) };
 }
 
 function getWonReward(
@@ -99,6 +102,21 @@ function getWonReward(
   return payload.storyFacts?.opening.kind === "done"
     ? { badge: false, brainPower, glasses: null, phaseComplete: false }
     : { ...reward, brainPower };
+}
+
+async function getDuelWins(payload: BlockPayload, userId: string): Promise<number | undefined> {
+  const opening = payload.story?.beats[0] ?? payload.storyFacts?.opening;
+
+  if (opening?.kind === "done" || !payload.planItemId) {
+    return;
+  }
+
+  if (opening?.kind === "duelOutcome" && opening.wins !== undefined) {
+    return opening.wins;
+  }
+
+  const receipt = await findChallengeWin({ planItemId: payload.planItemId, userId });
+  return receipt ? countChallengeWins(userId, prisma, receipt) : undefined;
 }
 
 /** Requires ownership of the block; returns questions without their answers. */
@@ -131,10 +149,10 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
     return { status: "notFound" };
   }
 
-  const [detail, phases, counts, item, reinforcement, savedScore] = await Promise.all([
+  const [detail, phases, glasses, item, reinforcement, savedScore] = await Promise.all([
     loadStudyBlock(owned),
     loadPlanFacts(studySession.goalId),
-    loadMilestoneCounts(userId),
+    listAvailableGlasses(userId),
     planItemId && isUuid(planItemId)
       ? prisma.planItem.findUnique({ where: { id: planItemId } })
       : null,
@@ -152,8 +170,8 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
   ]);
 
   const phase = phases.find((candidate) => candidate.index === checkpoint.phase) ?? null;
-  const result = getResult({ detail, payload, savedScore });
-  const reward = getCheckpointReward({ counts, ...checkpoint });
+  const result = await getResult({ detail, payload, savedScore, userId });
+  const reward = getCheckpointReward({ ...checkpoint, owned: glasses });
   const won = result?.passed && isTricksterDuel(checkpoint);
   const canRetry = isTricksterDuel(checkpoint);
 

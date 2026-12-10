@@ -46,7 +46,9 @@ internal class BuddyDrawing(
         val drawFace: ArtPainter.() -> Unit = {
             part(CharacterPart.Face, FacePivot) {
                 drawBuddyFace(face, snores = whole)
-                group(transform = { if (napping) translate(0f, SLEEPY_EYES_OFFSET) }) { drawGlasses(look.glasses, chain = whole) }
+                group(transform = {
+                    if (napping) translate(0f, SLEEPY_EYES_OFFSET)
+                }) { drawGlasses(look.glasses, chain = if (whole) MonocleChain.Hanging else MonocleChain.None) }
             }
         }
 

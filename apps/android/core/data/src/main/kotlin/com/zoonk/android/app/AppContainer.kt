@@ -65,6 +65,8 @@ import com.zoonk.android.feature.challenge.ChallengeStore
 import com.zoonk.android.feature.challenge.LiveChallengeApi
 import com.zoonk.android.feature.checkpoint.CheckpointStore
 import com.zoonk.android.feature.checkpoint.LiveCheckpointApi
+import com.zoonk.android.feature.collection.CollectionStore
+import com.zoonk.android.feature.collection.LiveCollectionApi
 import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
 import com.zoonk.android.feature.completedlessons.LiveCompletedLessonsApi
 import com.zoonk.android.feature.conversation.ConversationStore
@@ -374,6 +376,7 @@ class AppContainer private constructor(
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 
     val buddy = BuddyStore(LiveBuddyApi(api), cache, timeZone, learnerSummary.summary, scope, isForeground)
+    val collection = CollectionStore(LiveCollectionApi(api), cache, sessions, learningProfile::setBuddyGlasses)
 
     /** Who the shell shows screens to, which its gates read. */
     val learnerAccess: StateFlow<LearnerAccess> =

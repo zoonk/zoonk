@@ -121,7 +121,8 @@ struct PlanPathRows: View {
       $0[explicit: .rowSeparatorStart] ?? separatorStart
     }
     .railPath()
-    .modifier(ListRowTrailingScope())
+    // As main's path: once a phase opens, every row keeps the chevron's column.
+    .keepsChevronColumn(phases.contains(where: \.opens))
   }
 
   @ViewBuilder
@@ -142,7 +143,7 @@ struct PlanPathRows: View {
       Image(systemName: "flag")
     }
     if context.goal.kind == .exam {
-      PlanRouteLink(route: .exam) { row }
+      PlanRouteLink(route: .exam()) { row }
     } else {
       row
     }
@@ -152,6 +153,11 @@ struct PlanPathRows: View {
 extension PlanPhase {
   var hasPhaseTopics: Bool {
     chapters.contains { !$0.isWritingAhead }
+  }
+
+  /// Whether its row opens what's in it, rather than only naming the phase.
+  var opens: Bool {
+    hasPhaseTopics || checkpoint != nil
   }
 
   var mark: StatusMark.Status {
@@ -204,7 +210,7 @@ private struct PlanPhaseRow: View {
       if isOpen {
         checkpointRow(rail: eventRail)
       }
-    } else if !phase.hasPhaseTopics && phase.checkpoint == nil {
+    } else if !phase.opens {
       header(next: false)
     } else {
       // Its chapters sit on the rail through its node, the line walked down to the next one.
@@ -648,14 +654,8 @@ private struct CourseWeightsText: View {
         comment:
           "How the learner's course weighs an exam's parts: the ones counted more; the last argument is the source's site"
       )
-    var text = AttributedString(sentence)
 
-    if let range = text.range(of: publisher, options: .backwards) {
-      text[range].link = url
-      text[range].underlineStyle = .single
-    }
-
-    return text
+    return linkingSource(sentence, publisher: publisher, url: url)
   }
 }
 
@@ -882,6 +882,17 @@ func planNotReadyLine(lessons: Int) -> Text {
   }
 
   return Text(verbatim: planLessonCount(lessons))
+}
+
+/// Main's `useWritingLine`: a topic not written yet, a far one by about how many lessons it has,
+/// any other "Not ready yet".
+func writingLine(far: Bool, lessons: Int?) -> Text? {
+  far ? farTopicLine(lessons: lessons) : planNotReadyLine(lessons: 0)
+}
+
+/// Main's `useFarTopicLine`: how many lessons a topic will have, before they're outlined.
+func farTopicLine(lessons: Int?) -> Text? {
+  lessons.map { Text(verbatim: planLessonCount($0)) }
 }
 
 /// Mirrors main's `getChapterWindow`: four chapters from the one before the next.

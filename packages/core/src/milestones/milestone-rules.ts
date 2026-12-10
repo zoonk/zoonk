@@ -36,28 +36,55 @@ export type GlassesProgress = {
   target: number;
 };
 
-export function getGlassesProgress(counts: MilestoneCounts): GlassesProgress[] {
+export function getGlassesProgress(
+  counts: MilestoneCounts,
+  owned: readonly BuddyGlasses[],
+): GlassesProgress[] {
   return [
     { current: 0, earned: true, glasses: "round", target: 0 },
     ...GLASSES_RULES.map(({ glasses, metric }) => {
       const target = GLASSES_TARGETS[metric];
+      const earned = owned.includes(glasses);
+      const current = target > 1 ? Math.min(counts[metric], target) : Number(earned);
 
-      return {
-        current: Math.min(counts[metric], target),
-        earned: counts[metric] >= target,
-        glasses,
-        target,
-      };
+      return { current, earned, glasses, target };
     }),
+    ...owned
+      .filter(
+        (glasses) => glasses !== "round" && !GLASSES_RULES.some((rule) => rule.glasses === glasses),
+      )
+      .map((glasses) => ({ current: 1, earned: true, glasses, target: 1 })),
   ];
 }
 
 export type MilestoneAward = { kind: MilestoneKind; key: string };
 
 export function getEarnedGlasses(counts: MilestoneCounts): MilestoneAward[] {
-  return getGlassesProgress(counts)
-    .filter((progress) => progress.earned && progress.glasses !== "round")
-    .map((progress) => ({ key: progress.glasses, kind: "glasses" }));
+  return GLASSES_RULES.filter(({ metric }) => counts[metric] >= GLASSES_TARGETS[metric]).map(
+    ({ glasses }) => ({ key: glasses, kind: "glasses" }),
+  );
+}
+
+export type TrophyTier = "bronze" | "silver" | "gold";
+
+export type Trophy = { count: number; tier: TrophyTier; nextAt: number | null };
+
+/** The wins each rim needs, in order: the trophy's ladder. */
+export const TROPHY_TIERS: readonly { at: number; tier: TrophyTier }[] = [
+  { at: 1, tier: "bronze" },
+  { at: 5, tier: "silver" },
+  { at: 25, tier: "gold" },
+];
+
+export function getTrophy(count: number): Trophy | null {
+  const reached = TROPHY_TIERS.findLast(({ at }) => count >= at);
+
+  if (!reached) {
+    return null;
+  }
+
+  const next = TROPHY_TIERS.find(({ at }) => count < at);
+  return { count, nextAt: next?.at ?? null, tier: reached.tier };
 }
 
 /** Counts only crossings in this interval, never retroactive ceremonies for an existing balance. */
@@ -82,8 +109,10 @@ export function getCrossedMilestones({
   });
 }
 
+export const CHALLENGE_WIN_PREFIX = "trapHunter:";
+
 export function getTrapHunterBadge(planItemId: string): MilestoneAward {
-  return { key: `trapHunter:${planItemId}`, kind: "badge" };
+  return { key: `${CHALLENGE_WIN_PREFIX}${planItemId}`, kind: "badge" };
 }
 
 const CEREMONY_PRIORITY: Readonly<Record<MilestoneKind, number>> = {
@@ -99,7 +128,7 @@ export function pickCeremony<
 >(milestones: readonly TMilestone[]): TMilestone | null {
   return (
     milestones
-      .filter((milestone) => milestone.shownAt === null)
+      .filter((milestone) => milestone.kind !== "badge" && milestone.shownAt === null)
       .toSorted(
         (a, b) =>
           CEREMONY_PRIORITY[a.kind] - CEREMONY_PRIORITY[b.kind] ||

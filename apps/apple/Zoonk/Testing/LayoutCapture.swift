@@ -578,8 +578,9 @@
 
     func body(content: Content) -> some View {
       if LayoutCapture.isOn {
-        content.anchorPreference(key: LayoutTypeKey.self, value: .bounds) {
-          [LayoutTypeKey.Entry(style: style, bounds: $0)]
+        // Added after the roles set inside, which draw their text: an equal frame takes the first.
+        content.transformAnchorPreference(key: LayoutTypeKey.self, value: .bounds) {
+          $0.append(LayoutTypeKey.Entry(style: style, bounds: $1))
         }
       } else {
         content

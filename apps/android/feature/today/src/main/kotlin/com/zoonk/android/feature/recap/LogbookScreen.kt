@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.recap
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,12 +46,17 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.today.StudiedDay
 import com.zoonk.android.feature.today.WeekDayRing
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.ui.characters.ChallengeMedal
+import com.zoonk.android.ui.characters.MedalTier
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ListRowChevron
+import com.zoonk.android.ui.components.ListRowChevronSpace
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PlaceMark
@@ -116,7 +123,16 @@ fun LogbookScreen(
     when (val shown = state) {
         is LoadState.Loaded -> {
             TrackShown(AnalyticsEvent.LogbookViewed)
-            Logbook(shown.value, name, onClose = close, onStart = { navigator.showRoot(AppTab.Today) })
+            Logbook(
+                shown.value,
+                name,
+                onClose = close,
+                onStart = { navigator.showRoot(AppTab.Today) },
+                onCollection = {
+                    navigator.showRoot(AppTab.Buddy)
+                    navigator.open(AppRoute.Collection)
+                },
+            )
         }
 
         is LoadState.Failed, LoadState.Empty -> {
@@ -141,6 +157,7 @@ internal fun Logbook(
     learnerName: String?,
     onClose: () -> Unit,
     onStart: () -> Unit,
+    onCollection: () -> Unit,
 ) {
     val studied = recap.ready && recap.days.any { it.studied }
     val scroll = rememberScrollState()
@@ -166,7 +183,7 @@ internal fun Logbook(
                         columnModifier = Modifier.taskColumn(),
                         done = { WeekSummary(recap, learnerName, studied) },
                         next = {
-                            if (studied) WeekRows(recap)
+                            if (studied) WeekRows(recap, onCollection)
                             WeekUpNext(recap)
                         },
                     )
@@ -174,7 +191,7 @@ internal fun Logbook(
                     Box(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll), contentAlignment = Alignment.TopCenter) {
                         Column(Modifier.taskColumn().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             WeekSummary(recap, learnerName, studied)
-                            if (studied) WeekRows(recap)
+                            if (studied) WeekRows(recap, onCollection)
                             WeekUpNext(recap)
                         }
                     }
@@ -301,22 +318,26 @@ private fun WeekRings(recap: WeeklyRecap) {
     }
 }
 
-/** A row with nothing to say isn't drawn, so a light week is a short list. */
+/**
+ * A row with nothing to say isn't drawn, so a light week is a short list. The week's challenge wins
+ * open the collection, and the rows beside them keep its chevron's room, so their values end with its.
+ */
 @Composable
-private fun WeekRows(recap: WeeklyRecap) {
+private fun WeekRows(
+    recap: WeeklyRecap,
+    onCollection: () -> Unit,
+) {
     val locale = currentLocale()
     val ate = recap.buddyAte
-    val badges = recap.badges.size.toLong()
+    val wins = recap.badges.size.toLong()
+    val tier = MedalTier.reachedBy(maxOf(recap.challengeWins, wins)).takeIf { wins > 0 }
+    val chevronSpace = tier != null
     val rows =
         listOfNotNull<@Composable () -> Unit>(
-            countRow({ KindMark(LearnKind.Lesson) }, stringResource(R.string.recap_new_topics), ate.newIdeas),
-            countRow({ KindMark(LearnKind.Review) }, stringResource(R.string.recap_reviews_done), ate.reviews),
-            countRow({ KindMark(LearnKind.Mistakes) }, stringResource(R.string.recap_mistakes_fixed), ate.fixes),
-            countRow(
-                { PlaceMark(R.drawable.ic_search_check) },
-                pluralStringResource(R.plurals.recap_trap_hunter_badge_count, badges.toInt()),
-                badges,
-            ),
+            countRow({ KindMark(LearnKind.Lesson) }, stringResource(R.string.recap_new_topics), ate.newIdeas, chevronSpace),
+            countRow({ KindMark(LearnKind.Review) }, stringResource(R.string.recap_reviews_done), ate.reviews, chevronSpace),
+            countRow({ KindMark(LearnKind.Mistakes) }, stringResource(R.string.recap_mistakes_fixed), ate.fixes, chevronSpace),
+            tier?.let { reached -> { ChallengeWinsRow(reached, wins, onCollection) } },
             recap.turnaround?.let { turnaround ->
                 val value =
                     stringResource(
@@ -326,7 +347,7 @@ private fun WeekRows(recap: WeeklyRecap) {
                         formatPercent(turnaround.to, locale),
                     )
                 val label = stringResource(R.string.recap_most_improved)
-                ({ NameRow({ PlaceMark(R.drawable.ic_trending_up) }, label, value) })
+                ({ NameRow({ PlaceMark(R.drawable.ic_trending_up) }, label, value, chevronSpace) })
             },
         )
 
@@ -342,15 +363,45 @@ private fun countRow(
     icon: @Composable () -> Unit,
     label: String,
     value: Long,
-): (@Composable () -> Unit)? = if (value == 0L) null else ({ CountRow(icon, label, value) })
+    chevronSpace: Boolean,
+): (@Composable () -> Unit)? = if (value == 0L) null else ({ CountRow(icon, label, value, chevronSpace) })
+
+/** Main's `ChallengeWinsRow`: the week's wins beside the medal as it stood at the week's end, opening the collection. */
+@Composable
+private fun ChallengeWinsRow(
+    tier: MedalTier,
+    wins: Long,
+    onOpen: () -> Unit,
+) {
+    WeekRow({ ChallengeMedal(tier, Modifier.size(20.dp)) }, Modifier.clickable(role = Role.Button, onClick = onOpen)) {
+        Text(
+            stringResource(R.string.collection_challenge_wins),
+            modifier = Modifier.weight(1f),
+            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            formatNumber(wins.toDouble(), currentLocale()),
+            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
+        )
+        ListRowChevron()
+    }
+}
 
 @Composable
 private fun WeekRow(
     icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .then(modifier)
+                .semantics(mergeDescendants = true) {}
+                .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -364,6 +415,7 @@ private fun CountRow(
     icon: @Composable () -> Unit,
     label: String,
     value: Long,
+    chevronSpace: Boolean,
 ) {
     WeekRow(icon) {
         Text(label, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge)
@@ -372,6 +424,7 @@ private fun CountRow(
             fontWeight = FontWeight.Medium,
             style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
         )
+        if (chevronSpace) ListRowChevronSpace()
     }
 }
 
@@ -380,6 +433,7 @@ private fun NameRow(
     icon: @Composable () -> Unit,
     label: String,
     value: String,
+    chevronSpace: Boolean,
 ) {
     WeekRow(icon) {
         Text(label, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyLarge)
@@ -390,5 +444,6 @@ private fun NameRow(
             textAlign = layoutEnd(),
             style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
         )
+        if (chevronSpace) ListRowChevronSpace()
     }
 }

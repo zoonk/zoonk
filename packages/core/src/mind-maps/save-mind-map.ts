@@ -4,6 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getSavedMindMapsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { grantGlasses } from "../milestones/grant-glasses";
 import { loadMindMapChapters } from "./_utils/load-mind-map-chapters";
 import { getMindMapStatus } from "./_utils/mind-map-view";
 import { loadScopeLessonMaps } from "./_utils/scope-lesson-maps";
@@ -102,9 +103,13 @@ export async function saveMindMap({
     return { status: target.status };
   }
 
-  await prisma.savedMindMap.createMany({
-    data: [{ goalId: goal.id, kind, targetId, title: target.title, userId }],
-    skipDuplicates: true,
+  await prisma.$transaction(async (tx) => {
+    await tx.savedMindMap.createMany({
+      data: [{ goalId: goal.id, kind, targetId, title: target.title, userId }],
+      skipDuplicates: true,
+    });
+
+    await grantGlasses(tx, { glasses: "hexagon", userId });
   });
 
   revalidateCacheTags([getSavedMindMapsCacheTag(userId)]);

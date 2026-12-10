@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.layout.FoldingFeature
@@ -22,6 +23,7 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CoroutineScope
@@ -147,12 +149,34 @@ class ExamScreenshots {
     @Config(qualifiers = "w1280dp-h1400dp-land-night-xhdpi")
     fun expandedDark() = capture("exam-expanded-dark", dark = true)
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun speakingOpenedPhone() = capture("exam-speaking-opened-phone", exam = SPEAKING, opensAtSpeaking = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun speakingOpenedPhoneDark() = capture("exam-speaking-opened-phone-dark", dark = true, exam = SPEAKING, opensAtSpeaking = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun speakingOpenedExpanded() = capture("exam-speaking-opened-expanded", exam = SPEAKING, opensAtSpeaking = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
+    fun mapPhone() = capture("exam-map-phone", exam = MAP, open = "Mathematics")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h1400dp-land-night-xhdpi")
+    fun mapExpandedDark() = capture("exam-map-expanded-dark", dark = true, exam = MAP, open = "Mathematics")
+
     private fun capture(
         name: String,
         dark: Boolean = false,
         moreContrast: Boolean = false,
         exam: String = PREPARING,
         fold: Boolean = false,
+        opensAtSpeaking: Boolean = false,
+        open: String? = null,
     ) {
         val api = FakeExamApi(exam(exam))
         val mocks =
@@ -184,11 +208,14 @@ class ExamScreenshots {
                         exams = remember { ExamStore(api, cache) { "UTC" } },
                         mockStore = remember { MockStore(mocks, cache) },
                         plans = remember { PlanStore(FakePlanApi(), cache) },
+                        opensAtSpeaking = opensAtSpeaking,
                     )
                 }
             }
         }
         if (fold) unfold()
+        compose.waitForIdle()
+        open?.let { compose.onNodeWithText(it).tapForRender() }
         compose.waitForIdle()
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
     }
@@ -254,6 +281,47 @@ class ExamScreenshots {
             "cutoff":{"course":"Medicine","edition":"2025","institution":"USP","maxScore":1000,"position":null,"quota":null,"score":812.4,
              "source":{"title":"SISU","url":"https://www.sisu.mec.gov.br/cutoffs"}},
             "targetScore":"Medicine at USP"
+            """.trimIndent()
+
+        /** A DELE B1 goal: its speaking paper's four tasks, the first tried once. */
+        val SPEAKING =
+            """
+            "examName":"DELE B1",
+            "speaking":{"exam":"dele","language":"es","level":"B1","paper":"Expresión e interacción orales",
+             "source":"https://examenes.cervantes.es/es/dele/examenes/b1","title":"DELE B1","access":"open",
+             "minutes":{"min":15,"max":15},"prepMinutes":15,"prepTasks":["t1","t2"],
+             "tasks":[
+              {"activity":"presentTopic","key":"t1","minutes":{"min":2,"max":3},"mode":"monologue","name":"Presentación de un tema",
+               "options":2,"prepMinutes":15,"prepShared":null,"role":"examiner","stimulus":"topic",
+               "criteria":[{"key":"coherence","name":"Coherencia"},{"key":"fluency","name":"Fluidez"}],
+               "lastTry":{"atLevel":1,"nearLevel":1,"rated":3,"conversationId":"$BLOCK"}},
+              {"activity":"interviewOnTalk","key":"t2","minutes":{"min":3,"max":4},"mode":"interaction",
+               "name":"Conversación sobre la presentación","options":1,"prepMinutes":0,"prepShared":null,"role":"examiner",
+               "stimulus":"topic","criteria":[{"key":"interaction","name":"Interacción"}],"lastTry":null},
+              {"activity":"describePhoto","key":"t3","minutes":{"min":2,"max":3},"mode":"monologue","name":"Descripción de una fotografía",
+               "options":2,"prepMinutes":0,"prepShared":null,"role":"examiner","stimulus":"photos",
+               "criteria":[{"key":"range","name":"Alcance"}],"lastTry":null},
+              {"activity":"negotiate","key":"t4","minutes":{"min":2,"max":3},"mode":"rolePlay","name":"Diálogo en una situación simulada",
+               "options":1,"prepMinutes":0,"prepShared":null,"role":"examiner","stimulus":"topic",
+               "criteria":[{"key":"accuracy","name":"Corrección"}],"lastTry":null}]}
+            """.trimIndent()
+
+        /** An exam with no format: its subjects under the notice's days, some asked a lot, from a past edition's count. */
+        val MAP =
+            """
+            "map":{"hasFrequency":true,"topicCount":9,
+             "questionsSource":{"edition":"ENEM 2025","title":"Answer key","url":"https://download.inep.gov.br/enem/key.pdf"},
+             "subjects":[
+              {"colorKey":"languages","frequency":"high","group":null,"level":null,"name":"Languages","questions":45,"share":null,
+               "topics":[{"appearances":null,"frequency":"high","name":"Reading and interpreting texts"},
+                {"appearances":null,"frequency":null,"name":"Literature"}]},
+              {"colorKey":"general","frequency":"medium","group":null,"level":null,"name":"Human Sciences","questions":45,"share":null,
+               "topics":[{"appearances":null,"frequency":null,"name":"History of Brazil"},{"appearances":null,"frequency":null,"name":"Geography"}]},
+              {"colorKey":"math","frequency":"high","group":"Day 2","level":null,"name":"Mathematics","questions":45,"share":null,
+               "topics":[{"appearances":12,"frequency":"high","name":"Percentages"},{"appearances":9,"frequency":"high","name":"Functions"},
+                {"appearances":3,"frequency":"medium","name":"Geometry"}]},
+              {"colorKey":"health","frequency":"medium","group":"Day 2","level":null,"name":"Natural Sciences","questions":null,"share":0.25,
+               "topics":[{"appearances":null,"frequency":null,"name":"Ecology"},{"appearances":null,"frequency":null,"name":"Electricity"}]}]}
             """.trimIndent()
 
         const val MATHEMATICS = """{"area":"Mathematics","day":null,"kind":"area"}"""

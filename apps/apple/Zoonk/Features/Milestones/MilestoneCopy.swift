@@ -52,6 +52,18 @@ struct MilestoneCopy {
       String(localized: "Cat-eye glasses!", table: "Session", comment: "Glasses earned")
     case "retro": String(localized: "Retro glasses!", table: "Session", comment: "Glasses earned")
     case "monocle": String(localized: "A monocle!", table: "Session", comment: "Glasses earned")
+    case "diamond":
+      String(localized: "Diamond glasses!", table: "Session", comment: "Glasses earned")
+    case "heart": String(localized: "Heart glasses!", table: "Session", comment: "Glasses earned")
+    case "shutter":
+      String(localized: "Shutter glasses!", table: "Session", comment: "Glasses earned")
+    case "halfMoon":
+      String(localized: "Half-moon glasses!", table: "Session", comment: "Glasses earned")
+    case "goggles": String(localized: "Goggles!", table: "Session", comment: "Glasses earned")
+    case "hexagon":
+      String(localized: "Hexagon glasses!", table: "Session", comment: "Glasses earned")
+    case "flipUp":
+      String(localized: "Flip-up glasses!", table: "Session", comment: "Glasses earned")
     default: String(localized: "New glasses!", table: "Session", comment: "Glasses earned")
     }
   }
@@ -77,6 +89,34 @@ struct MilestoneCopy {
     case "monocle":
       String(
         localized: "For winning your plan's last challenge.", table: "Session",
+        comment: "What earned the glasses")
+    case "diamond":
+      String(
+        localized: "For asking your first question.", table: "Session",
+        comment: "What earned the glasses")
+    case "heart":
+      String(
+        localized: "For finishing your first call.", table: "Session",
+        comment: "What earned the glasses")
+    case "shutter":
+      String(
+        localized: "For finishing your first pronunciation practice.", table: "Session",
+        comment: "What earned the glasses")
+    case "halfMoon":
+      String(
+        localized: "For finishing your first writing task.", table: "Session",
+        comment: "What earned the glasses")
+    case "goggles":
+      String(
+        localized: "For finishing your first mock exam.", table: "Session",
+        comment: "What earned the glasses")
+    case "hexagon":
+      String(
+        localized: "For saving your first mind map.", table: "Session",
+        comment: "What earned the glasses")
+    case "flipUp":
+      String(
+        localized: "For getting a past mistake right on a later day.", table: "Session",
         comment: "What earned the glasses")
     default:
       String(

@@ -6,6 +6,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarDaysIcon, ScaleIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useEffect, useRef } from "react";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
 import { ListGroup, ListRowIcon } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
@@ -155,7 +156,29 @@ function ExamAbout({ entry, lastDays }: { entry: boolean; lastDays: boolean }) {
   );
 }
 
-function ExamSpeaking({ barHasMainAction }: { barHasMainAction: boolean }) {
+function ExamSpeaking({ barHasMainAction, opens }: { barHasMainAction: boolean; opens: boolean }) {
+  const { exam } = useExamScreen();
+  const landing = useRef<HTMLDivElement>(null);
+
+  // After mount, so the router's own scroll for the navigation has already run.
+  useEffect(() => {
+    if (opens) {
+      landing.current?.scrollIntoView({ block: "start" });
+    }
+  }, [opens]);
+
+  if (!exam.speaking && !exam.speakingMock) {
+    return null;
+  }
+
+  return (
+    <div className="scroll-mt-24" ref={landing}>
+      <ExamSpeakingContent barHasMainAction={barHasMainAction} />
+    </div>
+  );
+}
+
+function ExamSpeakingContent({ barHasMainAction }: { barHasMainAction: boolean }) {
   const { actions, exam, hrefs, openSpeakingTask } = useExamScreen();
 
   if (exam.speaking) {
@@ -189,12 +212,15 @@ export function ExamScreen({
   exam,
   hrefs,
   mockAction = null,
+  opensAt = null,
   openSpeakingTask = null,
 }: {
   actions: ExamActions;
   exam: ExamView;
   hrefs: ExamHrefs;
   mockAction?: React.ReactNode;
+  /** The section the page was opened at, scrolled into view. */
+  opensAt?: "speaking" | null;
   openSpeakingTask?: string | null;
 }) {
   const t = useExtracted();
@@ -235,7 +261,7 @@ export function ExamScreen({
           <ExamResultSection />
           {!lastDays && <MockColumns />}
           {exam.format.length === 0 && <ExamMapSection />}
-          <ExamSpeaking barHasMainAction={Boolean(barAction)} />
+          <ExamSpeaking barHasMainAction={Boolean(barAction)} opens={opensAt === "speaking"} />
         </DetailContent>
       </DetailLayout>
     </ExamScreenProvider>

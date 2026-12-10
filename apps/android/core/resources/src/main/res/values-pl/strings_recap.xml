@@ -16,7 +16,6 @@
   "recap_reviews_done": "dd92c2221ae964d3501a46d92b0e1c400e8fe237ebd3ac62d33ddf721486fd92",
   "recap_start": "355b320081698a029e9f6caa258ee4d7dde8d4a2578724197eb9aac269f4589a",
   "recap_time_more": "d3d9ad20db3958cf3365b167bf06111cb0740c7c60e733f27213f772020c9af0",
-  "recap_trap_hunter_badge_count": "ea088397b951a05ba496201f29fb249c43d5b5f5208b4c962012b1f34d64feb7",
   "recap_up_next": "796eba0ddff9d7a6042cfb7cd3665bd624bd9d45e81ec02647e46315ff7e0a84",
   "recap_what_a_week": "8e9d88b5eea37da41375d06766370e11ca2630a866b9b9570d550a7c1afa6602",
   "recap_what_a_week_name": "01cd9b7799980026e6cf30459555d85743784f6cb894146b40ab0df47cf1d6e3"
@@ -52,13 +51,6 @@
     <string name="recap_new_topics">Nowe tematy</string>
     <string name="recap_reviews_done">Ukończone powtórki</string>
     <string name="recap_mistakes_fixed">Poprawione błędy</string>
-    <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
-    <plurals name="recap_trap_hunter_badge_count" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Odznaka za wykrywanie pułapek</item>
-        <item quantity="few">Odznaki za wykrywanie pułapek</item>
-        <item quantity="many">Odznak za wykrywanie pułapek</item>
-        <item quantity="other">Odznaki za wykrywanie pułapek</item>
-    </plurals>
     <string name="recap_most_improved">Największy postęp</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
     <string name="recap_most_improved_value">%1$s · z %2$s do %3$s</string>

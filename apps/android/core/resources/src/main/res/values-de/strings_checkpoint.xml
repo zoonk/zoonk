@@ -3,7 +3,6 @@
 {
   "checkpoint_answers": "ed7f3ee38c908d483b902cdf843cfc8a13da0af426a96e7ba1cd652fc1d33178",
   "checkpoint_answers_button": "b3b2a89309cb928c131d6d63e2cbcd5152def40ae0a1095b6ee3d52ce97b1260",
-  "checkpoint_badge": "1907984b518670661c811da847edba6f1b66eda62b54c6377bcba57c2b786b86",
   "checkpoint_beat": "c161e106bdd62fb1136c51789ba8a78e65107eb80adb02756207004566a64f2a",
   "checkpoint_blocked": "caf882d3fc66c7ddfdda434c428cee0843fcbc5e098a1ed7533d0532961c00a7",
   "checkpoint_every_answered": "c04e7407a03368d2c56bab9d15b5118139b425faff13be6e7c1ef3c933a3e8d7",
@@ -16,21 +15,15 @@
   "checkpoint_misses_value": "3622100f9e0e44d6c76513ec5347d6deaa4ff4fcdd1c9c3f0c6421d2766018c0",
   "checkpoint_more_and_he_wins": "1de858fddb8cc0e5c0565f780356d67d99da04ca31c3ef7f9d521d8d183cf466",
   "checkpoint_more_to_win": "93d8b745ce91d1ad102df9d54b2a4d45a04eb6a43437fab602cf286a7c061ef1",
-  "checkpoint_next_phase": "968c27a02e720566380aec0413ad7463c3c28577fa3b96d84a6feeafe40a5766",
   "checkpoint_no_questions_left": "7328a529b340216b96e0aef758fad6aee1c298cfaa29f8450b94d0d0aa74ebb8",
   "checkpoint_not_this_time": "b78897645a0779b1a5f46613bac16c9e171098af3b541b8e857b8eee5793bf1d",
   "checkpoint_phase": "93d0b670326bf88305aea63ea68f585bd0f0e1e61696b8c07cfb0ec968a74445",
-  "checkpoint_phase_complete": "99a53b26ab0597698e3cdf75ec1092c04d291c773e46c6f3d5126fdec62b4ed5",
-  "checkpoint_phase_complete_plain": "df8a78f0b3a16d708124c655cadd427c0b576c0ed3b3e1db45a32b791ab3b52b",
-  "checkpoint_phase_name": "5a74c0669783dcd9d7a818aa752d8887b0ead683ecc09c127f5198f1e468db0f",
   "checkpoint_phase_plain": "b2f5330aee2c98a80db0e81efe943c5a270ae931bae88098525b30c20d55344e",
   "checkpoint_prize": "66cf98a83dc2c857156df385cc834f1ecfaf5326eefe2f191e4a73c27cfb497a",
-  "checkpoint_prize_phase": "a535ab56fb648e413675e729474a7140955e00dcd86ebfd43218b3369d227c45",
   "checkpoint_questions_left": "b19abb61382ade1ab1b8da85f7408cee4fe914587707200af8c4b14417ac3cbf",
   "checkpoint_rematch_won": "9dfb82e3fbf812c69b73768293356b20fde87ffb69e877f195442c867ccd1892",
   "checkpoint_removed_detail": "96f3f1b1d7dbfe966e11864bfa86cf487d9dea29cc97e45055d6f2ab5fe3d003",
   "checkpoint_removed_title": "78e2766bf05b2c8da4d8a0a36902f2cdd07b9b483ac3ab7095d36a52e2b24fe6",
-  "checkpoint_rewards": "0910641bf0b0a82bb34827febf4a498fbb58347c3bb7b6611609de3cf297c773",
   "checkpoint_right_of": "e5da1ac829cb5303c18362adc02bbaa600ae720fdc67ba1487e828bd7d92933f",
   "checkpoint_right_to_win": "4914e540f77f4027e2f8187d47f179ba7cedc877c9d3190f21727a08ab7c6b39",
   "checkpoint_shield": "07ca348dbf9f64d358f408fbd2f65d67194b8da4e76ed8445ef30432eca5dc02",
@@ -72,21 +65,11 @@
     <string name="checkpoint_finishing">Für den Abschluss</string>
     <!-- %1$s is the Brain Power the challenge gives, like 30. -->
     <string name="checkpoint_prize">+%1$s</string>
-    <!-- %1$s is the Brain Power; %2$s is the phase's number. -->
-    <string name="checkpoint_prize_phase">+%1$s · Phase %2$s abgeschlossen</string>
     <string name="checkpoint_removed_title">Die Fragen wurden entfernt</string>
     <string name="checkpoint_removed_detail">Du hattest noch keine Frage beantwortet, deshalb wird diese Herausforderung nicht gewertet. Nichts ist verloren.</string>
     <string name="checkpoint_weekly_done">Herausforderung abgeschlossen</string>
     <string name="checkpoint_beat">Du hast den Trickser besiegt!</string>
     <string name="checkpoint_not_this_time">Diesmal hat es nicht geklappt</string>
-    <string name="checkpoint_rewards">Belohnungen</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase_complete">Phase %1$s abgeschlossen</string>
-    <string name="checkpoint_phase_complete_plain">Phase abgeschlossen</string>
-    <string name="checkpoint_badge">Fallenjäger-Abzeichen</string>
-    <string name="checkpoint_next_phase">Nächste Phase</string>
-    <!-- A phase without a name, by its number. -->
-    <string name="checkpoint_phase_name">Phase %1$d</string>
     <string name="checkpoint_answers">Die Antworten</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Antworten ansehen</string>

@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.checkpoint
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -39,10 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -126,15 +121,10 @@ import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
-import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
-import com.zoonk.android.ui.scaffold.onPageSpan
-import com.zoonk.android.ui.scaffold.pageFold
-import com.zoonk.android.ui.scaffold.taskAsideBeside
-import com.zoonk.android.ui.theme.layoutEnd
+import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.CheckpointPhase
@@ -524,6 +514,7 @@ private fun DuelAside(
     if (count.decision != DuelDecision.Lost) Prize(read)
 }
 
+/** Main's prize row: what winning, or finishing, earns. */
 @Composable
 private fun Prize(read: CheckpointRead) {
     val points =
@@ -532,66 +523,23 @@ private fun Prize(read: CheckpointRead) {
                 .toDouble(),
             currentLocale(),
         )
-    val phase = read.checkpoint.phase?.let { (it.index + 1).toString() }
-    DetailRow(
-        icon = R.drawable.ic_psychology,
-        title = stringResource(if (read.isDuel) R.string.checkpoint_winning else R.string.checkpoint_finishing),
-        trailing =
-            pointsText(
-                if (phase != null && read.checkpoint.reward.phaseComplete) {
-                    stringResource(R.string.checkpoint_prize_phase, points, phase)
-                } else {
-                    stringResource(R.string.checkpoint_prize, points)
-                },
-                points,
-            ),
-    )
-}
-
-/** Only the points read as Brain Power: "+30 · phase 1 done" colors the "+30". */
-@Composable
-private fun pointsText(
-    text: String,
-    points: String,
-): AnnotatedString {
-    val brain = SpanStyle(color = MaterialTheme.zoonk.brainText)
-    return buildAnnotatedString {
-        append(text)
-        text.indexOf(points).takeIf { it >= 0 }?.let { start ->
-            addStyle(brain, if (start > 0 && text[start - 1] == '+') start - 1 else start, start + points.length)
-        }
-    }
-}
-
-@Composable
-private fun DetailRow(
-    @DrawableRes icon: Int,
-    title: String,
-    detail: String? = null,
-    trailing: AnnotatedString? = null,
-) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(
-            painterResource(icon),
+            painterResource(R.drawable.ic_psychology),
             contentDescription = null,
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium)
-            detail?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
-        }
-        // At most half the row, so a large font wraps the value instead of squeezing the title.
-        trailing?.let {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.TopEnd) {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = layoutEnd(),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
+        Text(
+            stringResource(if (read.isDuel) R.string.checkpoint_winning else R.string.checkpoint_finishing),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            stringResource(R.string.checkpoint_prize, points),
+            color = MaterialTheme.zoonk.brainText,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -688,6 +636,7 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
             passMark = read.passMark,
             brainPower = earnedBrainPower(this, outcome.passed),
             badge = outcome.passed && checkpoint.reward.badge,
+            wins = checkpoint.result?.wins,
         )
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }
@@ -727,21 +676,17 @@ private fun PlainResultPage(
     onDone: () -> Unit,
 ) {
     ResultScreen {
-        val checkpoint = duel.read.checkpoint
         val outcome = duel.outcome()
-        val won = outcome != null
-        val rows = resultRows(duel)
         val answers =
             duel.state.completion
                 ?.checkpoint
                 ?.answers
                 .orEmpty()
         var reviewing by rememberSaveable { mutableStateOf(false) }
-        var span by remember { mutableStateOf<PageSpan?>(null) }
 
-        BoxWithConstraints(Modifier.onPageSpan { span = it }) {
-            // An open book splits the result into its own two pages, with no rail beside it.
-            val folded = pageFold(maxWidth, span) != null
+        BoxWithConstraints {
+            // As main's, the answers sit under the outcome where an aside would show, and in a sheet on a phone.
+            val docked = outcome != null && answers.isNotEmpty() && supportingPaneBeside(maxWidth, panesTouch = true)
 
             TaskScaffold(
                 onClose = viewModel::close,
@@ -750,7 +695,7 @@ private fun PlainResultPage(
                 bottomBar = {
                     TaskActionBar {
                         TaskActions(back = { StepBackButton(onClick = {}, enabled = false) }) { width ->
-                            if (answers.isNotEmpty() && !taskAsideBeside()) {
+                            if (answers.isNotEmpty() && !docked) {
                                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
                             }
                             Button(
@@ -763,15 +708,7 @@ private fun PlainResultPage(
                         }
                     }
                 },
-                // As main's, the challenge's name titles the details beside the result, not the bar over it.
-                aside =
-                    outcome?.takeIf { !rows.isEmpty && !folded }?.let {
-                        TaskAside(
-                            title = eyebrow(checkpoint),
-                        ) { WonDetails(rows, checkpoint.phase) }
-                    },
             ) { padding ->
-                val wide = taskAsideBeside()
                 ResultPages(
                     modifier = Modifier.padding(padding),
                     withMoment = false,
@@ -786,32 +723,25 @@ private fun PlainResultPage(
                                 style = MaterialTheme.typography.headlineSmall,
                             )
                             MomentReadouts(
-                                brainPower = earnedBrainPower(duel, won),
+                                brainPower = earnedBrainPower(duel, won = true),
                                 score = MomentScore(outcome.total, outcome.correct),
                             )
                         }
                     },
-                    next = {
-                        if (outcome != null && !wide && !rows.isEmpty) WonDetails(rows, checkpoint.phase)
-                        if (outcome != null && wide && answers.isNotEmpty()) Review(duel, answers, app)
-                    },
+                    next = { if (docked) Review(duel, answers, app) },
                 )
             }
-        }
 
-        if (reviewing) {
-            ModalBottomSheet(onDismissRequest = { reviewing = false }) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
-                    Review(duel, answers, app, titleStyle = MaterialTheme.typography.titleLarge)
+            if (reviewing && !docked) {
+                ModalBottomSheet(onDismissRequest = { reviewing = false }) {
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
+                        Review(duel, answers, app, titleStyle = MaterialTheme.typography.titleLarge)
+                    }
                 }
             }
         }
     }
 }
-
-@Composable
-private fun phaseLabel(phase: CheckpointPhase): String =
-    phase.name.ifEmpty { stringResource(R.string.checkpoint_phase_name, phase.index + 1) }
 
 @Composable
 private fun Section(
@@ -826,28 +756,6 @@ private fun Section(
             Text(title, modifier = Modifier.semantics { heading() }, style = titleStyle)
         }
         content()
-    }
-}
-
-@Composable
-private fun WonDetails(
-    rows: ResultRows,
-    phase: CheckpointPhase?,
-) {
-    if (rows.phaseComplete || rows.badge) {
-        Section(stringResource(R.string.checkpoint_rewards)) {
-            if (rows.phaseComplete) {
-                DetailRow(
-                    R.drawable.ic_flag,
-                    phase?.let { stringResource(R.string.checkpoint_phase_complete, (it.index + 1).toString()) }
-                        ?: stringResource(R.string.checkpoint_phase_complete_plain),
-                )
-            }
-            if (rows.badge) DetailRow(R.drawable.ic_search_check, stringResource(R.string.checkpoint_badge))
-        }
-    }
-    rows.nextPhase?.let { next ->
-        Section(stringResource(R.string.checkpoint_next_phase)) { DetailRow(R.drawable.ic_arrow_forward, phaseLabel(next)) }
     }
 }
 

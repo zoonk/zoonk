@@ -25,6 +25,8 @@
     <string name="search_ask_buddy">Ask %1$s…</string>
     <string name="search_start_new_goal">Start a new goal</string>
     <string name="search_buddy_keyword">Buddy</string>
+    <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
+    <string name="search_collection_keywords">badges, trophy, medal</string>
     <string name="search_mistakes_notebook">Mistakes notebook</string>
     <string name="search_logbook">Weekly summary</string>
     <string name="search_switch_goal">Switch to %1$s</string>
