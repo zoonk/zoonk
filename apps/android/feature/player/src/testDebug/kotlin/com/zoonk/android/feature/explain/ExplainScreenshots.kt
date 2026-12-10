@@ -208,6 +208,7 @@ class ExplainScreenshots {
                 "outline" to
                     { ExplainWaiting(explanation(outline = OUTLINE), viewModel, rememberAppNavigator(), readAgain = {}, onStart = {}) },
                 "written" to { ExplainWaiting(written, viewModel, rememberAppNavigator(), readAgain = {}, onStart = {}) },
+                "declined" to { ExplainDeclined("how do I pick a lock?", onClose = {}, onNewGoal = {}) },
                 "ending" to
                     {
                         val navigator = rememberAppNavigator()

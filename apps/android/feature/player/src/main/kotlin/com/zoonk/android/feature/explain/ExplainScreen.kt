@@ -161,11 +161,7 @@ private fun ExplanationView(
     LaunchedEffect(explanation, (session as? SessionState.SignedIn)?.session) { viewModel.show(explanation) }
 
     if (explanation.status == Explanation.Status.DECLINED) {
-        TaskScaffold(onClose = navigator::closeTask, lonePage = true) { padding ->
-            Box(Modifier.fillMaxSize().padding(padding)) {
-                DeclinedGoalPage(explanation.question) { finish(explanation, navigator) }
-            }
-        }
+        ExplainDeclined(explanation.question, onClose = navigator::closeTask) { finish(explanation, navigator) }
     } else if (playable != null && (readsAtOnce || started)) {
         val exits = remember(navigator) { explainExits(navigator) }
 
@@ -214,6 +210,18 @@ private fun startGoal(
 ) {
     navigator.closeTask()
     navigator.open(AppRoute.StartGoal(goal = words))
+}
+
+/** A question too harmful to explain, said in Start's words, with a way to a new goal. */
+@Composable
+internal fun ExplainDeclined(
+    question: String,
+    onClose: () -> Unit,
+    onNewGoal: () -> Unit,
+) {
+    TaskScaffold(onClose = onClose, lonePage = true) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) { DeclinedGoalPage(question, onNewGoal) }
+    }
 }
 
 @Composable
