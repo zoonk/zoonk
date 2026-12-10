@@ -45,7 +45,7 @@ A reviewer sees what the change did without running it, from evidence of both si
 
 - [Show the change](show-the-change.md): what each kind of change shows, how to report numbers, and how few pictures make it clear.
 - [Capturing screens](capture.md): `pnpm pr:prove` for both sides, `pnpm pr:capture` for one, steps for a screen behind taps, videos, and the native apps.
-- [The picture gate](picture-gate.md): what `pnpm pr:media check` holds every picture to before the body goes up.
+- [Reading the pictures](picture-gate.md): an agent that built none of the screens reads the after pictures, and the PR deals with what it finds.
 
 ## New commits on an open PR
 
