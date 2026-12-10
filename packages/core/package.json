@@ -570,6 +570,7 @@
     "./library/sources/load-source-documents": "./src/library/sources/load-source-documents.ts",
     "./library/sources/material-question-contract": "./src/library/sources/material-question-contract.ts",
     "./library/sources/material-reading-scope": "./src/library/sources/material-reading-scope.ts",
+    "./library/sources/own-material-text": "./src/library/sources/own-material-text.ts",
     "./library/sources/parse-document": "./src/library/sources/parse-document.ts",
     "./library/sources/read-page": "./src/library/sources/read-page.ts",
     "./library/sources/read-upload-pages": "./src/library/sources/read-upload-pages.ts",

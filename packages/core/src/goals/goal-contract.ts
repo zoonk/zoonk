@@ -174,7 +174,7 @@ export const goalCreateInputSchema = z
       .optional()
       .meta({
         description:
-          "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it",
+          "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it. For an `explain` goal, its explanation is written from the material (a photographed page, a document) and stays private to the learner: it's never shared, matched with other explanations or turned into a public course to go further",
       }),
     timeZone: timeZoneSchema.optional(),
   })

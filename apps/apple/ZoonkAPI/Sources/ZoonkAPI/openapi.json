@@ -29746,7 +29746,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "sourceIds": {
-            "description": "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it",
+            "description": "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it. For an `explain` goal, its explanation is written from the material (a photographed page, a document) and stays private to the learner: it's never shared, matched with other explanations or turned into a public course to go further",
             "maxItems": 5,
             "type": "array",
             "items": {
@@ -64364,7 +64364,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "sourceIds": {
-            "description": "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it",
+            "description": "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it. For an `explain` goal, its explanation is written from the material (a photographed page, a document) and stays private to the learner: it's never shared, matched with other explanations or turned into a public course to go further",
             "maxItems": 5,
             "type": "array",
             "items": {
