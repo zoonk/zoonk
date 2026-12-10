@@ -13,6 +13,7 @@ import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
+import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.canAttachMaterial
 import com.zoonk.android.feature.onboarding.linkHost
@@ -130,8 +131,8 @@ class MaterialComposer(
     val hasUpload get() = chips.any { it.counts }
 
     /**
-     * Files and links this box registered, ever: with the ones still being added, what the uploads left count before
-     * the next read of the allowance does ([shownUploads]). A failed one never lands, so it's given back.
+     * Files and links this box spent, ever: with the ones still being added, what the uploads left count before the next
+     * read of the allowance does ([shownUploads]). Only a refused one is given back ([tookUpload]).
      */
     var landedUploads by mutableIntStateOf(0)
         private set
@@ -247,7 +248,7 @@ class MaterialComposer(
                     chip.url != null -> store.attachLink(chip.url, language)
                     else -> continue
                 }
-            if (outcome is WriteOutcome.Done && chip.counts) landedUploads++
+            if (outcome.tookUpload && chip.counts) landedUploads++
             when {
                 outcome == WriteOutcome.Obsolete -> {
                     return false
@@ -314,7 +315,7 @@ class MaterialComposer(
         val started = visit.number
         scope.launch {
             val outcome = register()
-            if (outcome is WriteOutcome.Done) landedUploads++
+            if (outcome.tookUpload) landedUploads++
             // Taken out while it was added: its answer, or its failure, belongs to nothing in the box now.
             if (chips.none { it.key == chip.key }) return@launch
             when (outcome) {
@@ -360,6 +361,18 @@ class MaterialComposer(
 
     private fun newKey() = UUID.randomUUID().toString()
 }
+
+/**
+ * The server counts a link before it reads it and a file once its upload is signed, so a file or link that fails after
+ * that still took an upload. A refusal took none, and neither did a request another session made obsolete.
+ */
+private val WriteOutcome<*>.tookUpload
+    get() =
+        when (this) {
+            is WriteOutcome.Refused -> refusal !is Refusal.Limit && refusal != Refusal.SignUpRequired && refusal != Refusal.SlowDown
+            WriteOutcome.Obsolete -> false
+            else -> true
+        }
 
 /** Pasted text takes none of the learner's uploads; a file, photo or link takes one. */
 private val MaterialChip.counts get() = kind != MaterialKind.Text

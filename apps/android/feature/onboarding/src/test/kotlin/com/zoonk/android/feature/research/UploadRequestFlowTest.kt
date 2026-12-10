@@ -117,6 +117,19 @@ class UploadRequestFlowTest {
     }
 
     @Test
+    fun aLongPasteAfterTypedNotesSendsTheNotesWithIt() {
+        val pasted = "Edital 2027, conteúdo programático. ".repeat(30)
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("Notes before the paste: ")
+        rule.onNode(hasSetTextAction()).performTextInput(pasted)
+        rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
+        rule.waitForIdle()
+
+        val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value.text
+        assertEquals("Notes before the paste: $pasted".trim(), text)
+    }
+
+    @Test
     fun anAnswerThatDidntSaveKeepsTheAskAndSaysSo() {
         api.researchFailure = ApiException(ApiError.Unavailable)
         show()
@@ -201,9 +214,23 @@ class UploadRequestFlowTest {
     }
 
     @Test
-    fun aLinkThatCouldntBeAddedGivesItsUploadBack() {
+    fun aLinkThatFailedAfterItWasCountedKeepsItsUpload() {
         allowance = uploadAllowance(3)
         api.attachFailure = ApiException(ApiError.Unavailable)
+        show()
+        pasteLink()
+
+        api.attachFailure = null
+        api.attachGate = CompletableDeferred()
+        pasteLink()
+
+        uploadsLeft(1).assertIsDisplayed()
+    }
+
+    @Test
+    fun aRefusedLinkGivesItsUploadBack() {
+        allowance = uploadAllowance(3)
+        api.attachFailure = ApiException(ApiError.Unavailable, code = "SLOW_DOWN", status = 429)
         show()
         pasteLink()
 
