@@ -21,7 +21,7 @@ import {
 } from "./plan-edit-deepening";
 import { type PlanEditSkill, toSkillKey } from "./plan-edit-focus";
 import systemPrompt from "./plan-edit-intent.prompt.md";
-import { formatMemory, formatToday, formatWeek } from "./plan-prompt-format";
+import { formatMemory, formatToday } from "./plan-prompt-format";
 
 /**
  * An edit must match the request, not just its kind: on 58 cases (8 Nov 2026), Flash Lite passed
@@ -34,11 +34,7 @@ const fallbackModels = ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"] as co
 export { type PlanEditTopic } from "./plan-edit-topics";
 
 export const PLAN_EDIT_KINDS = [
-  "setDailyMinutes",
-  "setWeekdayMinutes",
-  "addLightWeek",
   "setTargetDate",
-  "clearTargetDate",
   "focusAreas",
   "reduceAreas",
   "skipAreas",
@@ -68,7 +64,6 @@ const changeSchema = z.object({
   focus: z.enum(LANGUAGE_FOCUSES).nullable(),
   kind: z.enum(PLAN_EDIT_KINDS),
   lessons: z.int().nullable(),
-  minutes: z.number().nullable(),
   parts: z
     .array(z.object({ area: z.string(), name: z.string(), skills: z.array(z.string()) }))
     .nullable(),
@@ -77,7 +72,6 @@ const changeSchema = z.object({
   topics: z
     .array(z.object({ area: z.string().nullable(), description: z.string(), name: z.string() }))
     .nullable(),
-  weekdays: z.array(z.number()).nullable(),
 });
 
 const schema = z.object({
@@ -90,7 +84,6 @@ const schema = z.object({
 export type PlanEditInput = {
   /** The only names "focus" and "skip" may use. */
   areas: string[];
-  dailyMinutes: number;
   examStrategyOffered?: boolean;
   lesson?: DeepeningLesson;
   openProposal?: OpenDeepeningProposal;
@@ -104,13 +97,10 @@ export type PlanEditInput = {
   skills?: readonly PlanEditSkill[];
   targetDate: string | null;
   today: string;
-  /** Sunday first. */
-  weekdayMinutes: number[];
   writtenParts?: readonly string[];
 };
 
 export type PlanEditParams = PlanEditInput & {
-  dailyMinutesLimits: { min: number; max: number };
   analytics?: AiGenerationContext;
   model?: string;
   reasoning?: Reasoning;
@@ -163,8 +153,6 @@ function buildUserPrompt(input: PlanEditInput): string {
     GOAL_KIND: ${input.goalKind}
     LANGUAGE_FOCUS: ${input.languageFocus ?? "none"}
     EXAM_STRATEGY_OFFERED: ${input.examStrategyOffered === true}
-    DAILY_MINUTES: ${input.dailyMinutes}
-    WEEK: ${formatWeek(input.weekdayMinutes)}
     TARGET_DATE: ${input.targetDate ?? "none"}
     AREAS: ${areas}${formatSubjectsNote(input)}
     WRITTEN_PARTS: ${input.writtenParts?.length ? input.writtenParts.join(", ") : "none"}
@@ -228,15 +216,13 @@ function toClassifierInput(input: PlanEditInput): Record<string, string> {
   };
 }
 
-/** Evaluation models can pick a kind but not fill minutes, weekdays, dates or areas. */
+/** Evaluation models can pick a kind but not fill dates or areas. */
 export const planEditKindClassifier = {
   instructions: systemPrompt,
   labels: {
     addExamStrategy: "Add the optional exam strategy lessons currently offered by the plan.",
-    addLightWeek: "A lighter week at half the time: a trip, a busy or tiring week.",
     addTopics:
       "Add topics or a project the plan doesn't teach yet, or more lessons on a topic it teaches, such as more of the learner's field or a portfolio project.",
-    clearTargetDate: "Remove the goal's date or deadline.",
     deepenTopic: "Add more lessons about the lesson or step the learner is studying.",
     focusAreas: "More time and depth for some areas of the plan, which come first.",
     none: "Not a change to the plan, unclear, or a different goal.",
@@ -247,13 +233,11 @@ export const planEditKindClassifier = {
     reviseDeepening: "Revise the prior deepening, such as choosing the areas that make room.",
     setAreaStart:
       "Some areas' lessons are too basic: start them past the basics, or from them again.",
-    setDailyMinutes: "A new daily time for every study day.",
     setDifficultyBias: "Lessons feel too easy or too hard.",
     setLanguageFocus:
       "A language plan that leans toward speaking and holding conversations with people, or back to every skill alike.",
     setPracticeBias: "More practice or more explanation.",
-    setTargetDate: "A new date for the exam or goal.",
-    setWeekdayMinutes: "A different time or a day off on some weekdays only.",
+    setTargetDate: "A new date for the exam.",
     setWrittenCadence:
       "How often to practice the exam's written tests (an essay): every week, every other week or only near the exam.",
     skipActivities: "Leave a kind of language practice (words, listening, writing, speaking) out.",

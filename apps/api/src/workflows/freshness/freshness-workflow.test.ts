@@ -27,7 +27,7 @@ import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract"
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
-import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";

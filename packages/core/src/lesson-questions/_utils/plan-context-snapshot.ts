@@ -10,38 +10,19 @@ import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
-import { getGoalPlan } from "../../plans/get-goal-plan";
-import { type PlanView } from "../../plans/plan-view-contract";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { type PlanStatus } from "../../preparation/plan-status";
+import { getGoalPath } from "../../plans/get-goal-plan";
+import { toIsoDate } from "../../plans/path/plan-date";
+import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { loadGoalCutoff } from "./goal-cutoff";
 import { loadCountryFacts, toContentCountryName } from "./plan-country-facts";
-import { loadPlanDayContext, toChallengeLink, toPlusMark } from "./plan-day-context";
+import { loadPlanDayContext } from "./plan-day-context";
 
-const NEXT_DAYS = 3;
-
-const NEXT_DAY_ITEMS = 8;
 const PHASE_CHAPTERS_AHEAD = 8;
 
 const RECENT_MISTAKES = 3;
 const MAX_MISTAKE_TEXT = 300;
 
-function toStatus(status: PlanStatus | null): PlanScopeContext["status"] {
-  if (!status) {
-    return null;
-  }
-
-  return {
-    challenges: status.kind === "challengesLeft" ? status.challenges : null,
-    days: "days" in status ? status.days : null,
-    extraMinutesPerDay: status.kind === "behind" ? status.extraMinutesPerDay : null,
-    kind: status.kind,
-    lessons: status.kind === "behind" || status.kind === "pastDate" ? status.lessons : null,
-    options: status.kind === "needsAdjusting" ? status.options : [],
-  };
-}
-
-function toPhase(plan: PlanView): PlanScopeContext["phase"] {
+function toPhase(plan: PlanPathView): PlanScopeContext["phase"] {
   const phase = plan.phases.find((candidate) => candidate.state === "current");
 
   if (!phase) {
@@ -60,29 +41,10 @@ function toPhase(plan: PlanView): PlanScopeContext["phase"] {
     })),
     chaptersDone: phase.chapters.length - ahead.length,
     chaptersLater: ahead.length - shown.length,
-    endDate: phase.endDate,
     index: phase.index,
     kind: phase.kind,
-    name: phase.name,
+    name: phase.name ?? "",
   };
-}
-
-function toNextDays(plan: PlanView): PlanScopeContext["next"] {
-  return plan.week.days
-    .filter((day) => day.state === "upcoming" && day.items.length > 0)
-    .slice(0, NEXT_DAYS)
-    .map((day) => ({
-      date: day.date,
-      items: day.items
-        .slice(0, NEXT_DAY_ITEMS)
-        .map((item) => ({
-          kind: item.kind,
-          link: toChallengeLink(item),
-          title: item.title,
-          ...toPlusMark(item),
-        })),
-      moreItems: Math.max(0, day.items.length - NEXT_DAY_ITEMS),
-    }));
 }
 
 async function loadCourse({
@@ -90,7 +52,7 @@ async function loadCourse({
   plan,
 }: {
   goal: Goal;
-  plan: PlanView;
+  plan: PlanPathView;
 }): Promise<{ course: PlanScopeContext["course"]; ownCourse: boolean; country: string | null }> {
   const planCourse = goal.kind === "exam" ? null : plan.course;
   const course = planCourse ? await getLibraryCourse({ courseId: planCourse.courseId }) : null;
@@ -119,7 +81,7 @@ async function loadCourse({
   };
 }
 
-function toSetup(plan: PlanView): NonNullable<PlanScopeContext["setup"]> {
+function toSetup(plan: PlanPathView): NonNullable<PlanScopeContext["setup"]> {
   return {
     areas: plan.areas.map((area) => ({
       focusPart: area.focusPart,
@@ -129,18 +91,9 @@ function toSetup(plan: PlanView): NonNullable<PlanScopeContext["setup"]> {
       reduced: area.reduced,
       skipped: area.skipped,
     })),
-    coverage: plan.feasibility && {
-      coreFits: plan.feasibility.coreFits,
-      fits: plan.feasibility.fits,
-    },
     difficultyBias: plan.steering.difficultyBias,
-    lightWeeks: plan.schedule.lightWeeks.map((week) => ({
-      endDate: week.endDate,
-      startDate: week.startDate,
-    })),
     ownLevel: plan.ownLevel,
     practiceBias: plan.steering.practiceBias,
-    weekdayMinutes: plan.schedule.weekdayMinutes,
     writtenCadence: plan.writtenPractice?.cadence ?? null,
   };
 }
@@ -202,21 +155,18 @@ function getGoalVariety({ targetLanguage: language, targetRegion: region }: Goal
 
 function toGoalContext({
   cutoff,
-  dailyMinutes,
   goal,
 }: {
   cutoff: PlanScopeContext["goal"]["cutoff"];
-  dailyMinutes: number;
   goal: Goal;
 }): PlanScopeContext["goal"] {
   const variety = getGoalVariety(goal);
 
   return {
     cutoff,
-    dailyMinutes,
     kind: goal.kind,
     target: getGoalTarget(goal),
-    targetDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
+    targetDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
     title: goal.title,
     ...(variety && { variety }),
   };
@@ -232,23 +182,19 @@ async function buildPlanBuildingSnapshot(goal: Goal): Promise<PlanScopeContext> 
   ]);
 
   return {
-    catchUp: null,
     challenges: [],
     course: null,
-    estimate: { endDate: null, remainingHours: 0 },
     exam,
     goal: {
-      ...toGoalContext({ cutoff, dailyMinutes: goal.dailyMinutes, goal }),
+      ...toGoalContext({ cutoff, goal }),
       ...(countries.contentCountry && { contentCountry: countries.contentCountry }),
     },
     language: goal.language,
     ...(countries.learnerHomeCountry && { learnerHomeCountry: countries.learnerHomeCountry }),
     mistakes: [],
-    next: [],
     phase: null,
     scope: { kind: "plan" },
     setup: null,
-    status: null,
     today: null,
     version: 1,
   };
@@ -264,7 +210,7 @@ export async function buildPlanContextSnapshot(
     conversation?: boolean;
   } = {},
 ): Promise<PlanScopeContext | null> {
-  const result = await getGoalPlan(goal.id);
+  const result = await getGoalPath(goal.id);
 
   if (result.status !== "ready") {
     return null;
@@ -298,23 +244,16 @@ export async function buildPlanContextSnapshot(
   return {
     course,
     ...day,
-    estimate: { endDate: plan.estimate.endDate, remainingHours: plan.estimate.remainingHours },
     exam,
-    ...(plan.extraOffer?.canApply && { examStrategyOffer: { lessons: plan.extraOffer.lessons } }),
-    goal: {
-      ...toGoalContext({ cutoff, dailyMinutes: plan.schedule.dailyMinutes, goal }),
-      ...(contentCountry && { contentCountry }),
-    },
+    goal: { ...toGoalContext({ cutoff, goal }), ...(contentCountry && { contentCountry }) },
     language: goal.language,
     ...(countries.learnerHomeCountry && { learnerHomeCountry: countries.learnerHomeCountry }),
     mistakes,
-    next: toNextDays(plan),
     phase: toPhase(plan),
     privateContent: ownCourse || exam?.fromMaterial === true,
     scope: { kind: "plan" },
     ...(scope.activeGoal && { selectedGoal: true as const }),
     setup: toSetup(plan),
-    status: toStatus(plan.status),
     version: 1,
   };
 }

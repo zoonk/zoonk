@@ -50,16 +50,8 @@ export type UnderstoodGoalView = {
   scriptChoices: ScriptChoice[];
 };
 
-export type UnderstoodSchedule = {
-  dailyMinutes: number;
-  studyDays: number[] | null;
-  studyTime: string | null;
-  /** When the learner studies, in their words ("At night, after school"). */
-  studyTimeNote: string | null;
-};
-
 export type GoalUnderstandingView =
-  | { goals: UnderstoodGoalView[]; schedule: UnderstoodSchedule; status: "goals" }
+  | { goals: UnderstoodGoalView[]; status: "goals" }
   | { question: string; status: "explain" }
   | { instrument: string; status: "instrument" }
   | { status: "unclear" | "unsafe" };

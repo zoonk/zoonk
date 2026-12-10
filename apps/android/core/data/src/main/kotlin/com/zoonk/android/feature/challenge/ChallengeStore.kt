@@ -10,11 +10,8 @@ import com.zoonk.android.data.perform
 import com.zoonk.api.PreparingAnswer
 import com.zoonk.api.models.Challenge
 import com.zoonk.api.models.ChallengeGeneration
-import com.zoonk.api.models.ChallengeMove
-import com.zoonk.api.models.ChallengeMoveUndo
 import com.zoonk.api.models.ChallengeStart
 import com.zoonk.api.models.StudyBlockStart
-import com.zoonk.api.models.StudySessionTimeZone
 import java.util.UUID
 
 interface ChallengeApi {
@@ -35,19 +32,6 @@ interface ChallengeApi {
         session: AuthenticatedSession,
         planItemId: UUID,
     ): ChallengeGeneration
-
-    suspend fun move(
-        session: AuthenticatedSession,
-        planItemId: UUID,
-        timeZone: String,
-    ): ChallengeMove
-
-    suspend fun undoMove(
-        session: AuthenticatedSession,
-        planItemId: UUID,
-        changeId: UUID,
-        timeZone: String,
-    ): ChallengeMoveUndo
 }
 
 class LiveChallengeApi(
@@ -73,22 +57,9 @@ class LiveChallengeApi(
         session: AuthenticatedSession,
         planItemId: UUID,
     ) = perform { api.clients(session).studySessions.createChallengeGeneration(planItemId) }
-
-    override suspend fun move(
-        session: AuthenticatedSession,
-        planItemId: UUID,
-        timeZone: String,
-    ) = perform { api.clients(session).studySessions.moveChallenge(planItemId, StudySessionTimeZone(timeZone)) }
-
-    override suspend fun undoMove(
-        session: AuthenticatedSession,
-        planItemId: UUID,
-        changeId: UUID,
-        timeZone: String,
-    ) = perform { api.clients(session).studySessions.undoChallengeMove(planItemId, changeId, timeZone) }
 }
 
-/** A plan's challenges before they're played: the intro, its start and its move to Monday. */
+/** A plan's challenges before they're played: the intro and its start. */
 class ChallengeStore(
     private val api: ChallengeApi,
     private val cache: AppCache,
@@ -108,17 +79,7 @@ class ChallengeStore(
     suspend fun writeQuestions(planItemId: UUID): MutationResult<ChallengeGeneration> =
         cache.mutate(invalidating = emptySet()) { session -> api.writeQuestions(session, planItemId) }
 
-    suspend fun move(planItemId: UUID): MutationResult<ChallengeMove> =
-        cache.mutate(invalidating = PLAN_CHANGED) { session -> api.move(session, planItemId, timeZone()) }
-
-    suspend fun undoMove(
-        planItemId: UUID,
-        changeId: UUID,
-    ): MutationResult<ChallengeMoveUndo> =
-        cache.mutate(invalidating = PLAN_CHANGED) { session -> api.undoMove(session, planItemId, changeId, timeZone()) }
-
     private companion object {
         val OPENED = setOf(DataDomain.Goals, DataDomain.UserSession)
-        val PLAN_CHANGED = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserSession)
     }
 }

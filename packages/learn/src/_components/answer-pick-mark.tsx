@@ -1,6 +1,6 @@
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, CircleIcon, MinusIcon, XIcon } from "lucide-react";
+import { CheckIcon, MinusIcon, XIcon } from "lucide-react";
 import { ANSWER_MARK_CLASS, type AnswerOptionResult } from "./answer-tone";
 
 export const RESULT_MARK: Record<AnswerOptionResult, React.ReactNode> = {
@@ -16,6 +16,8 @@ export const RESULT_MARK: Record<AnswerOptionResult, React.ReactNode> = {
 export const CHOICE_MARK_LINE_CLASS = "border-foreground/50 contrast-more:border-foreground";
 
 export type PickMarkKind = "check" | "radio";
+
+const PICKED_CLASS = "in-data-held:visible in-data-[held=unchecked]:invisible!";
 
 /**
  * Says before any tap whether the question takes one answer (a radio) or several (a checkbox), and
@@ -36,8 +38,6 @@ export function PickMark({
   picked: boolean;
   verdict?: React.ReactNode;
 }) {
-  const Icon = kind === "radio" ? CircleIcon : CheckIcon;
-
   return (
     <LineMarker
       aria-hidden="true"
@@ -59,13 +59,13 @@ export function PickMark({
           picked && "border-selected bg-selected dark:bg-selected",
         )}
       >
-        <Icon
-          className={cn(
-            kind === "radio" ? "size-2 fill-current" : "size-3.5",
-            !picked && "invisible",
-            "in-data-held:visible in-data-[held=unchecked]:invisible!",
-          )}
-        />
+        {kind === "radio" ? (
+          <span
+            className={cn("size-2 rounded-full bg-current", PICKED_CLASS, !picked && "invisible")}
+          />
+        ) : (
+          <CheckIcon className={cn("size-3.5", PICKED_CLASS, !picked && "invisible")} />
+        )}
       </span>
     </LineMarker>
   );

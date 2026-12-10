@@ -5,8 +5,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CertificateImageUrls
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.OwnedCertificate
+import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -94,7 +94,7 @@ private class FakeCertificatesApi(
         goalId: UUID,
     ) = held
 
-    override suspend fun goals(session: AuthenticatedSession) = emptyList<Goal>()
+    override suspend fun goals(session: AuthenticatedSession) = emptyList<PathGoal>()
 }
 
 private fun goal(
@@ -102,17 +102,17 @@ private fun goal(
     kind: String,
     status: String = "active",
     lessons: Pair<Int, Int>? = null,
-): Goal {
+): PathGoal {
     val plan =
         lessons?.let { (done, total) ->
-            """{"currentPhase":null,"endDate":null,"lessonsDone":$done,"lessonsTotal":$total,"phaseCount":1,"ready":true}"""
+            """{"currentPhase":null,"lessonsDone":$done,"lessonsTotal":$total,"phaseCount":1,"ready":true}"""
         }
     return ApiJson.decodeFromString(
         """
-        {"createdAt":"2026-11-03T00:00:00.000Z","dailyMinutes":20,"details":{},"examBlueprintId":null,
+        {"createdAt":"2026-11-03T00:00:00.000Z","details":{},"examBlueprintId":null,
          "id":"${UUID.randomUUID()}","isActive":false,"kind":"$kind","language":"en","plan":${plan ?: "null"},
-         "primaryCourseId":null,"prompt":"$title","status":"$status","studyDays":[1,2,3],"studyTime":null,
-         "targetDate":null,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"$title","displayName":"$title"}
+         "primaryCourseId":null,"prompt":"$title","status":"$status",
+         "examDate":null,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"timezone":null,"title":"$title","displayName":"$title"}
         """.trimIndent(),
     )
 }

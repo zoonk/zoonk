@@ -8,7 +8,7 @@ export type AreaPracticeResult =
   | TargetedPracticeResult
   | { status: "goalNotActive" | "notFound" | "unauthorized" };
 
-/** Adds capped extra practice before or after the planned day; repeated taps reuse the area's unfinished block. */
+/** Starts extra practice; repeated taps reuse the area's unfinished block. */
 export async function addAreaPracticeBlock({
   goalId,
   input,

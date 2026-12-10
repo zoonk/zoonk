@@ -53,7 +53,7 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
           />
         ),
         body: t(
-          "What you learned comes back in your day a little before you'd forget it, so it's there when you need it.",
+          "What you learned comes back a little before you'd forget it, so it's there when you need it.",
         ),
         fix: t("It comes back before you forget it."),
         link: { label: t("How spaced review works"), slug: "spaced-review" },
@@ -61,7 +61,7 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes, a few minutes a day. Start free.",
+      "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes. Start free.",
     ),
     example: goals["grow-your-business"],
     lead: t(

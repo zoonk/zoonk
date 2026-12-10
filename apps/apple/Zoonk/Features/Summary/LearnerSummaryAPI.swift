@@ -10,6 +10,8 @@ struct LearnerSummary: Equatable, Sendable {
   var homeCountry: String? = nil
   let identity: LearnerIdentity
   let level: LearnerLevel?
+  /// What comes next in the active goal; nil when no stop is free to start.
+  var next: LearnerNext? = nil
   /// When the summary changes without a write: the next midnight (the active goal's, or one that
   /// changes a goal's days left), the subscription's next change or the session's end.
   let nextChangeAt: Date
@@ -17,9 +19,23 @@ struct LearnerSummary: Equatable, Sendable {
   let readAt: Date
   let tier: LearnerTier
   let timeZone: String?
-  /// Activities left in today's session, nil before the day is saved.
-  let todayBlocksLeft: Int?
   var waitingGoals: [LearnerWaitingGoal] = []
+}
+
+/// The active goal's next stop, as what's next for the goal names it.
+struct LearnerNext: Equatable, Sendable {
+  /// Names the stop in the request that starts it.
+  let key: String
+  let kind: GoalStop.Kind
+  let minutes: Int?
+  /// A mock's place among the goal's mocks.
+  let number: Int?
+  /// The set holding it, the same before and after the set opens.
+  let setID: String
+  let title: String?
+
+  /// Today's name for it.
+  var displayTitle: String { GoalStop.name(kind: kind, title: title, number: number) }
 }
 
 struct LearnerGoal: Equatable, Identifiable, Sendable {
@@ -32,10 +48,6 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
 
   /// The level of the goal's next lesson in that course, where its page opens the outline.
   var courseLevel: CourseLevel? = nil
-  let dailyMinutes: Int
-  /// Days until `targetDate` in the goal's zone, as core counts them: 0 on the day, nil once it
-  /// passed or without a date.
-  var daysLeft: Int? = nil
   let id: String
   /// Questions are left before its plan is set, so continuing it opens its setup instead of Today.
   var isSettingUp = false
@@ -47,7 +59,6 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   let status: Status
   /// `YYYY-MM-DD`, a calendar day.
   let targetDate: String?
-  var targetDateEstimated: Bool = false
   let displayName: String
   /// What the goal is about, which search also matches; screens show `displayName`.
   let title: String
@@ -95,7 +106,7 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
 struct LearnerWaitingGoal: Hashable, Identifiable, Sendable {
   let id: String
   /// POST /goals as it is, with the learner's time zone, starts it.
-  let input: Components.Schemas.GoalCreateInputOutput
+  let input: Components.Schemas.PathGoalCreateInputOutput
   let locked: Bool
   let displayName: String
 }
@@ -289,16 +300,13 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
         courseID: goal.courseId,
         startCourseIDs: goal.startCourseIds,
         courseLevel: goal.courseLevel.flatMap { CourseLevel(rawValue: $0.rawValue) },
-        dailyMinutes: goal.dailyMinutes,
-        daysLeft: goal.daysLeft,
         id: goal.id,
         isSettingUp: goal.isSettingUp,
         kind: LearnerGoal.Kind(rawValue: goal.kind.rawValue) ?? .learn,
         language: goal.language,
         languageFlag: goal.languageFlag,
         status: LearnerGoal.Status(rawValue: goal.status.rawValue) ?? .active,
-        targetDate: goal.targetDate,
-        targetDateEstimated: goal.targetDateEstimated,
+        targetDate: goal.examDate,
         displayName: goal.displayName, title: goal.title,
         variety: LanguageVariety(
           language: goal.targetLanguage, region: goal.targetRegion, choices: goal.regionChoices),
@@ -319,6 +327,13 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
       LearnerLevel(
         belt: ProgressBelt(rawValue: level.color.rawValue) ?? .white, level: level.level)
     },
+    next: summary.next.flatMap { next in
+      GoalStop.Kind(rawValue: next.kind.rawValue).map {
+        LearnerNext(
+          key: next.key, kind: $0, minutes: next.minutes, number: next.number, setID: next.setId,
+          title: next.title)
+      }
+    },
     nextChangeAt: dateFromEpochMilliseconds(summary.nextChangeAt),
     places: LearnerPlaces(
       certificates: summary.places.certificates,
@@ -331,7 +346,6 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     readAt: dateFromEpochMilliseconds(summary.readAt),
     tier: LearnerTier(rawValue: summary.tier.rawValue) ?? .free,
     timeZone: summary.timeZone,
-    todayBlocksLeft: summary.today?.blocksLeft,
     waitingGoals: summary.waitingGoals.map { goal in
       LearnerWaitingGoal(
         id: goal.id, input: goal.input.value1, locked: goal.locked, displayName: goal.displayName)

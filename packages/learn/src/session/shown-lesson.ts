@@ -1,4 +1,4 @@
-import { type NextStopLesson } from "./next-stop";
+import { type NextStopLesson } from "./next-stop-screen";
 import { type LessonReadiness } from "./session-types";
 
 export type ShownLesson = { generationId: string | null; lesson: NextStopLesson };

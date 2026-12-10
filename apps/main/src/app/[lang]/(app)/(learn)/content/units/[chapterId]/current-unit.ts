@@ -1,11 +1,11 @@
-import { type getPlanTabView } from "@zoonk/core/view-models/plan/get-plan-view";
+import { type getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 
 export function isCurrentUnit({
   chapterId,
   plan,
 }: {
   chapterId: string;
-  plan: Awaited<ReturnType<typeof getPlanTabView>>;
+  plan: Awaited<ReturnType<typeof getPlanTabPathView>>;
 }): boolean {
   if (plan.status !== "ready") {
     return false;

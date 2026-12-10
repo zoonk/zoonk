@@ -11,14 +11,14 @@ import com.zoonk.android.feature.profile.profileJobPrefill
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileQuestionDescription
 import com.zoonk.android.feature.profile.profileQuestionTitle
-import com.zoonk.api.models.Onboarding
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathOnboarding
+import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 
 @Composable
 internal fun ColumnScope.ProfileStep(
-    step: OnboardingStep,
-    view: Onboarding,
+    step: PathOnboardingStep,
+    view: PathOnboarding,
     vm: GoalSetupViewModel,
 ) {
     val id = step.profileQuestion ?: return

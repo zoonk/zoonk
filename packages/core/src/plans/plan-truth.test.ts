@@ -12,13 +12,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
-import { getSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
-import { changeGoalPlan } from "./change-goal-plan";
-import { getGoalPlan } from "./get-goal-plan";
-import { findPlanTimeToCover } from "./get-time-advice";
-import { type LearnerPlanOperation } from "./plan-contract";
+import { changeGoalPath } from "./change-goal-plan";
+import { type PlanOperation } from "./plan-contract";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 /** A Monday in 2020, before the learning events other tests write, so nobody's pace moves it. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -32,7 +31,7 @@ const SKILLS = AREAS.flatMap((area, index) => [
   { area, builds: index * 2, lessons: 6, phase: 1, topic: `${area}: aplicação` },
 ]);
 
-async function setup({ dailyMinutes }: { dailyMinutes: number }) {
+async function setup() {
   const user = await userFixture();
 
   const blueprint = await examBlueprintFixture({
@@ -66,7 +65,6 @@ async function setup({ dailyMinutes }: { dailyMinutes: number }) {
   };
 
   const { goal } = await unplannedGoalFixture({
-    dailyMinutes,
     examBlueprintId: blueprint.id,
     kind: "exam",
     settings: { startDate: "2020-09-28" },
@@ -81,12 +79,7 @@ async function setup({ dailyMinutes }: { dailyMinutes: number }) {
 }
 
 async function readTruth(goalId: string) {
-  const [plan, syllabus] = await Promise.all([getGoalPlan(goalId), getSyllabusView({ goalId })]);
-  const feasibility = plan.status === "ready" ? plan.plan.feasibility : null;
-
-  if (!feasibility?.deadline) {
-    throw new Error("Expected coverage for a dated plan");
-  }
+  const syllabus = await getPathSyllabusView({ goalId });
 
   const topics =
     syllabus.status === "ready"
@@ -94,16 +87,12 @@ async function readTruth(goalId: string) {
       : [];
 
   return {
-    coreFits: feasibility.coreFits,
-    outForTime: topics
-      .filter((topic) => topic.status === "notPlanned" && topic.notPlannedReason === "time")
-      .map((topic) => topic.name),
     reasons: Object.fromEntries(topics.map((topic) => [topic.name, topic.notPlannedReason])),
   };
 }
 
-async function change(goalId: string, operations: LearnerPlanOperation[]) {
-  const result = await changeGoalPlan({ goalId, input: { operations } });
+async function change(goalId: string, operations: PlanOperation[]) {
+  const result = await changeGoalPath({ goalId, input: { operations } });
 
   expect(result.status).toBe("applied");
 }
@@ -124,44 +113,8 @@ describe("a plan's headline and its topics tell one truth", () => {
     vi.useRealTimers();
   });
 
-  it("keeps every topic's core through a focus, harder lessons and more time, and says so", async () => {
-    const { goal } = await setup({ dailyMinutes: 30 });
-
-    const first = await readTruth(goal.id);
-
-    expect(first).toMatchObject({ coreFits: true, outForTime: [] });
-
-    await change(goal.id, [{ areas: ["Inglês"], kind: "focusAreas" }]);
-
-    await expect(readTruth(goal.id)).resolves.toMatchObject({ coreFits: true, outForTime: [] });
-
-    await change(goal.id, [{ bias: "harder", kind: "setDifficultyBias" }]);
-
-    await expect(readTruth(goal.id)).resolves.toMatchObject({ coreFits: true, outForTime: [] });
-
-    await change(goal.id, [{ kind: "setDailyMinutes", minutes: 60 }]);
-
-    await expect(readTruth(goal.id)).resolves.toMatchObject({ coreFits: true, outForTime: [] });
-  });
-
-  it("says topics don't fit exactly when subject pages leave some out, and the suggested time brings them in", async () => {
-    const { goal } = await setup({ dailyMinutes: 7 });
-
-    const short = await readTruth(goal.id);
-    const found = await findPlanTimeToCover({ goalId: goal.id, input: {} });
-    const suggested = found.status === "ready" ? found.time.suggested : null;
-
-    expect(short.outForTime.length).toBeGreaterThan(0);
-    expect(short.coreFits).toBe(false);
-    expect(suggested).toMatchObject({ everyTopic: true });
-
-    await change(goal.id, [{ kind: "setDailyMinutes", minutes: suggested?.minutes ?? 0 }]);
-
-    await expect(readTruth(goal.id)).resolves.toMatchObject({ coreFits: true, outForTime: [] });
-  });
-
-  it("says a subject's basics are past, not out of time, once harder lessons skip them", async () => {
-    const { goal, library, user } = await setup({ dailyMinutes: 30 });
+  it("says a subject's basics are past once harder lessons skip them", async () => {
+    const { goal, library, user } = await setup();
 
     await Promise.all(
       Array.from({ length: 8 }, () =>
@@ -174,11 +127,10 @@ describe("a plan's headline and its topics tell one truth", () => {
     const truth = await readTruth(goal.id);
 
     expect(truth.reasons["Direito: fundamentos"]).toBe("pastBasics");
-    expect(truth).toMatchObject({ coreFits: true, outForTime: [] });
   });
 
   it("keeps a topic whose skill only shares a chapter with a lesson placement skipped, and says so", async () => {
-    const { goal, library } = await setup({ dailyMinutes: 30 });
+    const { goal, library } = await setup();
     const english = AREAS.indexOf("Inglês") * 2;
     const [basics, applied] = [library.skills[english], library.skills[english + 1]];
     const [basicsChapter] = library.chapters;
@@ -206,11 +158,9 @@ describe("a plan's headline and its topics tell one truth", () => {
       where: { lessonId: shared.id },
     });
 
-    await change(goal.id, [{ kind: "setDailyMinutes", minutes: 35 }]);
+    await refreshGoalPath({ goalId: goal.id });
 
     await expect(readTruth(goal.id)).resolves.toMatchObject({
-      coreFits: true,
-      outForTime: [],
       reasons: expect.objectContaining({ "Inglês: aplicação": null }),
     });
   });

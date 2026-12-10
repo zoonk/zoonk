@@ -95,7 +95,6 @@ private fun courseBlocks(
     val tryLesson = course.tryLesson
     val courseId = course.id.toString()
     val promise = course.landingPage?.valueProposition?.takeIf { it.isNotBlank() } ?: course.description
-    val pace = plan?.pace?.minutes
     val audience = course.landingPage?.audience.orEmpty()
     val outcomes = course.landingPage?.outcomes.orEmpty()
     val beside = layout.beside
@@ -111,7 +110,6 @@ private fun courseBlocks(
                         navigator = navigator,
                         course = course,
                         promise = promise,
-                        pace = pace,
                         onTryLesson = tryLesson?.takeUnless { beside }?.let { { scope.launch { showBlock("try") } } },
                         modifier = modifier,
                     )
@@ -138,8 +136,8 @@ private fun courseBlocks(
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started) })
         }
 
-        if (plan?.pace != null) {
-            add(CatalogBlock("plan") { CoursePlanSection(plan, detail.chapters, beside) })
+        if (plan != null && plan.exam == null) {
+            add(CatalogBlock("plan") { CoursePlanSection(detail.chapters, beside) })
         }
 
         if (audience.isNotEmpty() || outcomes.isNotEmpty()) {
@@ -166,7 +164,7 @@ private fun courseBlocks(
             },
         )
 
-        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId, pace) })
+        add(CatalogBlock("closing", trailing = true) { CourseClosing(app, navigator, courseId) })
     }
 }
 
@@ -176,7 +174,6 @@ private fun CourseHero(
     navigator: AppNavigator,
     course: CourseResource,
     promise: String?,
-    pace: Long?,
     onTryLesson: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -260,7 +257,7 @@ private fun CourseHero(
         Spacer(Modifier.size(16.dp))
         PlanLine(startsHere = false, untilExam = exam != null)
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, course.id.toString(), dailyMinutes = pace, onTryLesson = onTryLesson)
+        StartActions(app, navigator, course.id.toString(), onTryLesson = onTryLesson)
     }
 }
 
@@ -352,7 +349,6 @@ private fun CourseClosing(
     app: AppContainer,
     navigator: AppNavigator,
     courseId: String,
-    pace: Long?,
 ) {
     val follows = followsCourse(app, courseId)
 
@@ -369,6 +365,6 @@ private fun CourseClosing(
         }
 
         Spacer(Modifier.size(24.dp))
-        StartActions(app, navigator, courseId, dailyMinutes = pace, secondary = true)
+        StartActions(app, navigator, courseId, secondary = true)
     }
 }

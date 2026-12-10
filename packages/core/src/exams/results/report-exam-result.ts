@@ -11,8 +11,8 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { proposeNoticeChange } from "../../plans/notice-plan-change";
-import { fromIsoDate } from "../../plans/planner/plan-calendar";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
+import { fromIsoDate } from "../../plans/path/plan-date";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { getExamCalendar, toStageDates } from "../_utils/exam-calendar";
 import { loadGoalScoreEstimate } from "../estimates/load-goal-estimate";

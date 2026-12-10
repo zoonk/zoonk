@@ -12,7 +12,7 @@ protocol TutorAPIClient: Sendable {
   func decidePlanChange(
     goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
     token: String
-  ) async throws -> Components.Schemas.PlanChange
+  ) async throws -> Components.Schemas.PathPlanChange
   /// False when one of the changes was undone or changed since.
   func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool
 }
@@ -42,7 +42,7 @@ struct PlanChangeDecisionBody: Encodable {
     self.timeZone = timeZone ?? TimeZone.current.identifier
   }
 
-  var input: Components.Schemas.PlanChangeDecisionInput {
+  var input: Components.Schemas.PathPlanChangeDecisionInput {
     get throws { try StudyJSON.recode(self) }
   }
 }
@@ -148,7 +148,7 @@ struct TutorAPI: TutorAPIClient {
   func decidePlanChange(
     goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
     token: String
-  ) async throws -> Components.Schemas.PlanChange {
+  ) async throws -> Components.Schemas.PathPlanChange {
     let body = try PlanChangeDecisionBody(decision, quote: quote).input
 
     return try await clients.perform(token: token) { client in

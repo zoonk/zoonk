@@ -1,10 +1,5 @@
 import { suggestedGoalAnswerSchema } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
-import {
-  acknowledgeTodayPlanChangeInputSchema,
-  acknowledgedTodayPlanChangeSchema,
-} from "@zoonk/core/plans/today-change-contract";
 import { todayStudySessionInputSchema } from "@zoonk/core/sessions/contract";
-import { studyClientFeaturesParams } from "../../study-client-features";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { todayErrorCodes } from "../../today-errors";
 import { suggestedGoalPathParamsSchema } from "../schemas/paths";
@@ -50,9 +45,9 @@ export const todayPaths = {
   "/today": {
     get: {
       description:
-        "Today, the screen learners open every day, for a goal (the active goal by default): the goal and its countdown, the status line (plan status and preparation), the saved day or an unopened preview without persisted IDs (status unstarted), the week, the week's checkpoint, and at most one insight. With `timeZone`, the read uses the device's local day without changing the goal or planning. Start follows the device zone and settles the plan. No study session is created or changed: the learner opens the day through POST /v1/goals/{goalId}/study-sessions.",
+        "The open set or next work, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
       operationId: "getToday",
-      requestParams: { query: todayStudySessionInputSchema, ...studyClientFeaturesParams },
+      requestParams: { query: todayStudySessionInputSchema },
       responses: {
         "200": {
           content: { "application/json": { schema: todayResponseSchema } },
@@ -71,33 +66,6 @@ export const todayPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get Today",
-      tags: ["Study sessions"],
-    },
-  },
-  "/today/plan-change/acknowledgments": {
-    post: {
-      description:
-        "Acknowledges a saved mandatory notice by its UUID without opening a session. Replays acknowledge the same notice. Read Today again if the notice is no longer available.",
-      operationId: "acknowledgeTodayPlanChange",
-      requestBody: {
-        content: { "application/json": { schema: acknowledgeTodayPlanChangeInputSchema } },
-        required: true,
-      },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: acknowledgedTodayPlanChangeSchema } },
-          description: "The stored notice ID",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `The goal is inactive, or the shown day or plan inputs changed (${todayErrorCodes.planChangeReadChanged}). Read Today again.`,
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Acknowledge Today's plan change",
       tags: ["Study sessions"],
     },
   },

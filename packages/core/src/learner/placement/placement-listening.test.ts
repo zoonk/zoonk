@@ -6,8 +6,6 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { askPlacement } from "../_test-utils/exam-test-goal";
-import { loadGoalPlan } from "../_utils/goal-skill-graph";
-import { pickSessionChecks } from "./_utils/session-placement-items";
 import { answerPlacementQuestion } from "./answer-placement-question";
 import { finishGoalPlacement } from "./finish-goal-placement";
 import { getGoalPlacement } from "./get-goal-placement";
@@ -129,23 +127,5 @@ describe("placement on an exam whose listening is practiced only with recordings
     expect(known.filter((id) => listeningSkills.some((skill) => skill.id === id))).toStrictEqual(
       [],
     );
-  });
-
-  it("never asks a listening skill's text question in the first week's sessions", async () => {
-    const { goal, onReading, user } = await setup();
-    const plan = await loadGoalPlan(goal.id);
-
-    const { placementItemIds: picked } = await pickSessionChecks({
-      areaShares: null,
-      excludeItemIds: new Set(),
-      focusAreas: [],
-      goal,
-      limit: MAX_QUESTIONS,
-      quickFormat: "multipleChoice",
-      skills: plan.skills,
-      userId: user.id,
-    });
-
-    expect(picked).toStrictEqual([onReading?.id]);
   });
 });

@@ -109,7 +109,7 @@ describe(getCourseExamDays, () => {
 
     await expect(
       startCourseWithPlan({ courseId: course.id, input: { timeZone: "UTC" } }),
-    ).resolves.toMatchObject({ goal: { targetDate: "2020-10-11" }, status: "created" });
+    ).resolves.toMatchObject({ goal: { examDate: "2020-10-11" }, status: "created" });
   });
 
   it("rolls a past edition to the next estimated edition and agrees with course start", async () => {
@@ -128,7 +128,7 @@ describe(getCourseExamDays, () => {
 
     await expect(
       startCourseWithPlan({ courseId: course.id, input: { timeZone: "UTC" } }),
-    ).resolves.toMatchObject({ goal: { targetDate: "2020-10-11" }, status: "created" });
+    ).resolves.toMatchObject({ goal: { examDate: "2020-10-11" }, status: "created" });
   });
 
   it.each([2020])(
@@ -154,7 +154,7 @@ describe(getCourseExamDays, () => {
 
       await expect(
         startCourseWithPlan({ courseId: course.id, input: { timeZone: "Asia/Tokyo" } }),
-      ).resolves.toMatchObject({ goal: { targetDate: "2020-10-11" }, status: "created" });
+      ).resolves.toMatchObject({ goal: { examDate: "2020-10-11" }, status: "created" });
 
       vi.setSystemTime(new Date("2020-10-11T03:00:00Z"));
 
@@ -171,7 +171,7 @@ describe(getCourseExamDays, () => {
 
       await expect(
         startCourseWithPlan({ courseId: course.id, input: { timeZone: "Asia/Tokyo" } }),
-      ).resolves.toMatchObject({ goal: { targetDate: "2020-10-18" }, status: "created" });
+      ).resolves.toMatchObject({ goal: { examDate: "2020-10-18" }, status: "created" });
     },
   );
 
@@ -196,7 +196,7 @@ describe(getCourseExamDays, () => {
 
       await expect(
         startCourseWithPlan({ courseId: course.id, input: { timeZone: "UTC" } }),
-      ).resolves.toMatchObject({ goal: { targetDate: "2020-10-18" }, status: "created" });
+      ).resolves.toMatchObject({ goal: { examDate: "2020-10-18" }, status: "created" });
 
       vi.setSystemTime(new Date("2020-10-18T03:00:00Z"));
 
@@ -211,7 +211,7 @@ describe(getCourseExamDays, () => {
 
       await expect(
         startCourseWithPlan({ courseId: course.id, input: { timeZone: "UTC" } }),
-      ).resolves.toMatchObject({ goal: { targetDate: "2021-10-10" }, status: "created" });
+      ).resolves.toMatchObject({ goal: { examDate: "2021-10-10" }, status: "created" });
     },
   );
 
@@ -265,7 +265,7 @@ describe(getCourseExamDays, () => {
 
     await expect(
       startCourseWithPlan({ courseId: course.id, input: { timeZone: "UTC" } }),
-    ).resolves.toMatchObject({ goal: { targetDate: "2020-12-13" }, status: "created" });
+    ).resolves.toMatchObject({ goal: { examDate: "2020-12-13" }, status: "created" });
   });
 
   it.each([{ now: "2020-09-29T01:30:00Z", timeZone: "America/Sao_Paulo" }])(
@@ -293,7 +293,7 @@ describe(getCourseExamDays, () => {
       mockSession(user.id);
 
       await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: { targetDate: "2020-10-11" },
+        goal: { examDate: "2020-10-11" },
         status: "created",
       });
     },
@@ -319,7 +319,7 @@ describe(getCourseExamDays, () => {
 
       await expect(
         startCourseWithPlan({ courseId: course.id, input: { timeZone: "America/Sao_Paulo" } }),
-      ).resolves.toMatchObject({ goal: { targetDate: "2020-10-18" }, status: "created" });
+      ).resolves.toMatchObject({ goal: { examDate: "2020-10-18" }, status: "created" });
     },
   );
 });

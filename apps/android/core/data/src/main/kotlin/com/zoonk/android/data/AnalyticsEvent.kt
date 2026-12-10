@@ -121,11 +121,10 @@ sealed class AnalyticsEvent(
 
     data object TodayViewed : AnalyticsEvent("Today Viewed")
 
-    data class StudyBlockSkip(
+    data class StudyBlockSkipped(
         val kind: String,
         val surface: String,
-        val skipped: Boolean,
-    ) : AnalyticsEvent(if (skipped) "Study Block Skipped" else "Study Block Put Back", mapOf("block_kind" to kind, "surface" to surface))
+    ) : AnalyticsEvent("Study Block Skipped", mapOf("block_kind" to kind, "surface" to surface))
 
     data object LogbookViewed : AnalyticsEvent("Logbook Viewed")
 

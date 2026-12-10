@@ -5,11 +5,10 @@ import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  NUMBERS_DAYS,
   NUMBERS_NOW,
   estimateNumbersFixture,
 } from "../catalog/_test-utils/estimate-numbers-fixture";
-import { estimateCoursePlan } from "../catalog/course-estimate";
+import { estimateCoursePath } from "../catalog/course-estimate";
 import { loadCourseExam } from "./_utils/course-exam";
 
 describe("explicit course exam links", () => {
@@ -43,22 +42,13 @@ describe("explicit course exam links", () => {
     expect(exam?.blueprint.id).toBe(fixture.blueprint.id);
     expect(exam?.graph.skills).toHaveLength(fixture.graph.skills.length);
 
-    const estimate = await estimateCoursePlan({
-      courseId: fixture.course.id,
-      dailyMinutes: 30,
-      studyDays: NUMBERS_DAYS,
-      targetDate: "2020-10-23",
-    });
+    const estimate = await estimateCoursePath(fixture.course.id);
 
-    if (!estimate || !("areas" in estimate)) {
+    if (!estimate) {
       throw new Error("Expected an estimate of the linked whole exam");
     }
 
-    expect(new Set(estimate.areas.map((area) => area.area))).toStrictEqual(
-      new Set(["Math", "Science", "Languages", "Humanities", "Essay"]),
-    );
-
-    expect(estimate.numbers.scheduledMinutes).toBeGreaterThan(0);
+    expect(estimate.lessons).toBeGreaterThan(0);
   });
 
   it("never makes a subject course the exam's graph names the exam's course, only the exam course", async () => {

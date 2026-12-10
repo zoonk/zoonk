@@ -550,14 +550,7 @@ private struct MockScoreSections: View {
   private var scoreSection: some View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
-        if let missed = result.points?.missedMinimum {
-          Text(missed.title)
-            .typeStyle(.pageTitle)
-            .foregroundStyle(.destructiveText)
-          Text(missed.line)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        } else if let irt = result.irt {
+        if let irt = result.irt {
           BigQuantity(
             String(
               localized: "\(MockLabels.range(low: irt.low, high: irt.high)) estimated",
@@ -574,16 +567,15 @@ private struct MockScoreSections: View {
         } else {
           Text(score.value)
             .typeStyle(.momentReadout)
-          Text(score.label)
+          FactSegments([score.label, score.minimum].compactMap(\.self))
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
         }
-        if let delta {
+        if let gain {
           Label {
-            Text(delta.text)
+            Text(gain)
           } icon: {
-            Image(
-              systemName: delta.up ? "chart.line.uptrend.xyaxis" : "chart.line.downtrend.xyaxis")
+            Image(systemName: "chart.line.uptrend.xyaxis")
           }
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
@@ -637,8 +629,6 @@ private struct MockScoreSections: View {
   /// A missed minimum's headline stands alone.
   private var verdict: String? {
     if let points = result.points {
-      if points.missedMinimum != nil { return nil }
-
       if points.reachedEveryMinimum {
         return String(localized: "You reached every minimum in this mock exam.", table: "Mock")
       }
@@ -667,7 +657,8 @@ private struct MockScoreSections: View {
   }
 
   /// A range leads on its own, so only the other scores take a line that names the number.
-  private var score: (label: String, value: String) {
+  /// `minimum` only beside a score in the points it's set in.
+  private var score: (label: String, value: String, minimum: String?) {
     if let points = result.points, view.scoreNotes.counts != .rightAnswers {
       return (
         view.scoreNotes.counts == .rawPoints
@@ -678,7 +669,8 @@ private struct MockScoreSections: View {
           )
           : String(
             localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
-        MockLabels.points(points.earned, of: points.asked)
+        MockLabels.points(points.earned, of: points.asked),
+        points.minimum?.line
       )
     }
 
@@ -687,7 +679,8 @@ private struct MockScoreSections: View {
         String(
           localized: "Score out of \(net.max)", table: "Mock", locale: .appLanguage,
           comment: "A net score's label"),
-        MockLabels.number(net.net)
+        MockLabels.number(net.net),
+        nil
       )
     }
 
@@ -695,29 +688,21 @@ private struct MockScoreSections: View {
       String(localized: "Right answers", table: "Mock", comment: "[raw-count] A raw score's label"),
       String(
         localized: "\(MockLabels.number(result.correct)) of \(result.total)", table: "Mock",
-        locale: .appLanguage, comment: "Right answers of the questions")
+        locale: .appLanguage, comment: "Right answers of the questions"),
+      nil
     )
   }
 
-  private var delta: (text: String, up: Bool)? {
+  /// What the learner gained since their last mock exam; a lower score says nothing.
+  private var gain: String? {
     // The change measures right answers, never points, so a points headline can't take it.
-    guard let change = result.change, result.points == nil else {
+    guard let change = result.change, result.points == nil, change > 0 else {
       return nil
     }
 
-    return change > 0
-      ? (
-        String(
-          localized: "+\(change) since the last one", table: "Mock",
-          locale: .appLanguage, comment: "Score went up since the learner's previous mock exam"),
-        true
-      )
-      : (
-        String(
-          localized: "\(MockLabels.number(Double(change))) since the last one", table: "Mock",
-          comment: "Score went down since the learner's previous mock exam"),
-        false
-      )
+    return String(
+      localized: "+\(change) since the last one", table: "Mock",
+      locale: .appLanguage, comment: "Score went up since the learner's previous mock exam")
   }
 
   private var scoreNote: String? {

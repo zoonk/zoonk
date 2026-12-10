@@ -3,10 +3,10 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, scheduledMockSetup } from "../mocks/_test-utils/scheduled-mock";
+import { startMock } from "../mocks/_test-utils/start-mock-block";
 import { getMockOptions } from "../mocks/get-mock-options";
 import { mockConditionsSchema } from "../mocks/mock-contract";
 import { startAnytimeMock } from "../mocks/start-anytime-mock";
-import { startMock } from "../mocks/start-mock";
 import { getExamView } from "./get-exam-view";
 
 async function examOf(goalId: string) {
@@ -49,12 +49,9 @@ describe("the exam's running mock", () => {
   });
 
   it("is the plan's weekly mock once started, with what's answered and its clock, listed once", async () => {
-    const { blockId, goal, mockItem } = await scheduledMockSetup();
+    const { blockId, goal } = await scheduledMockSetup();
 
-    await expect(examOf(goal.id)).resolves.toMatchObject({
-      nextMock: { planItemId: mockItem.id },
-      runningMocks: [],
-    });
+    await expect(examOf(goal.id)).resolves.toMatchObject({ runningMocks: [] });
 
     await startMock({ blockId, input: {} });
     const running = await answerRight({ blockId, count: 2 });
@@ -68,20 +65,19 @@ describe("the exam's running mock", () => {
         number: 1,
         purpose: "planned",
         questions: running.current?.questions.length,
-        shape: null,
+        shape: { area: null, day: null, kind: "full" },
       },
     ]);
 
     expect(exam.nextMock).toBeNull();
   });
 
-  it("is a mock taken any time, by its own id and what it sits, beside the plan's next one", async () => {
-    const { goal, mockItem } = await scheduledMockSetup();
+  it("is a mock taken any time, by its own id and what it sits", async () => {
+    const { goal } = await scheduledMockSetup();
     const { id, shape } = await startAnytime(goal.id);
     await answerRight({ blockId: id, count: 1 });
 
     await expect(examOf(goal.id)).resolves.toMatchObject({
-      nextMock: { planItemId: mockItem.id },
       runningMocks: [{ answered: 1, id, number: 1, purpose: "practice", shape }],
     });
   });

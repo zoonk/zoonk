@@ -4,9 +4,8 @@ import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-p
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { ReadAgainAtDayEnd } from "@/lib/learn/read-again-at-day-end";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
@@ -42,12 +41,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
-async function WelcomeBack({ suggestion }: { suggestion: SuggestedGoalView }) {
+async function SuggestedGoalToday({ suggestion }: { suggestion: SuggestedGoalView }) {
   const [t, buddy] = await Promise.all([getExtracted(), getLearnerBuddy()]);
 
   return (
     <Page className="gap-5">
-      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={t("Welcome back")} />
+      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={t("Today")} />
       <SuggestedGoalClient suggestion={suggestion} />
     </Page>
   );
@@ -86,7 +85,7 @@ async function ExplanationContinue({ explanation }: { explanation: Explanation }
 }
 
 async function loadOpenExplanation(): Promise<Explanation | null> {
-  const list = await listCurrentUserGoals();
+  const list = await listCurrentUserGoalPaths();
 
   const explanation = list?.goals.findLast(
     (goal) => goal.kind === "explain" && goal.status !== "completed" && goal.status !== "archived",
@@ -141,7 +140,7 @@ async function TodaySessionEnded() {
 
   return (
     <AuthGatePage
-      description={t("Each day's lessons, reviews and practice for your goal.")}
+      description={t("Your next lessons, reviews and practice for your goal.")}
       ended
       next="/today"
       title={t("Today")}
@@ -160,7 +159,7 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
     return null;
   }
 
-  const list = await listCurrentUserGoals();
+  const list = await listCurrentUserGoalPaths();
   const goal = list?.goals.find((candidate) => candidate.id === goalId);
 
   return goal?.status === "active" && !goal.isActive
@@ -171,7 +170,7 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
 async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "searchParams">) {
   const { goal } = await searchParams;
 
-  // Read beside the day, but the day never waits for it.
+  // Read beside Today, which never waits for it.
   const unfinishedGoal = getUnfinishedOnboardingDraft();
   const [result, reminderGoal] = await Promise.all([loadTodayScreen(), findReminderGoal(goal)]);
 
@@ -183,7 +182,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
     </Suspense>
   );
 
-  // With no day to show, the card leads the page.
+  // With no set to show, the card leads the page.
   const banner = (
     <>
       {reminder}
@@ -192,7 +191,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   );
 
   if (result.status === "noGoal" && result.suggestedGoal) {
-    return <WelcomeBack suggestion={result.suggestedGoal} />;
+    return <SuggestedGoalToday suggestion={result.suggestedGoal} />;
   }
 
   if (result.status === "noGoal") {
@@ -226,17 +225,13 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   }
 
   return (
-    <>
-      <ReadAgainAtDayEnd dayEndsAt={result.data.today.session.dayEndsAt} readAt={result.readAt} />
-      <TodayClient
-        data={result.data}
-        key={result.day}
-        banner={reminder}
-        readAt={result.readAt}
-        unfinishedGoal={unfinished}
-        userId={result.userId}
-      />
-    </>
+    <TodayClient
+      banner={reminder}
+      data={result.data}
+      key={result.data.today.goal.id}
+      readAt={result.readAt}
+      unfinishedGoal={unfinished}
+    />
   );
 }
 

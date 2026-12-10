@@ -1,0 +1,239 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
+import { isJsonObject } from "@zoonk/utils/json";
+import { type Page, expect, test } from "./fixtures";
+import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
+import {
+  LESSON_QUESTION,
+  goOnTo,
+  openAs,
+  playStudyLesson,
+  storyTitle,
+  waitForLessonStart,
+  writeStudyLesson,
+} from "./study-flow";
+import { createStudySet, findTodayStart, seedPracticeStop } from "./study-set";
+
+function todayMeter(page: Page, name: string) {
+  return page.getByRole("region", { name }).getByRole("img", { name: /of \d+ done/u });
+}
+
+test.describe("A set of lessons", () => {
+  test("starts and resumes a lesson from Today, then finishing the three opens the next set", async ({
+    browser,
+  }) => {
+    const { lesson, user } = await createStudySet();
+    const page = await openAs(browser, user);
+    await page.goto("/today");
+
+    await expect(todayMeter(page, "Percentages")).toHaveAccessibleName("0 of 3 done");
+
+    const started = waitForLessonStart(page, lesson.id);
+    await expectHydrated(findTodayStart(page));
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByText(LESSON_QUESTION)).toBeVisible();
+
+    const response = await started;
+
+    expect(response.ok()).toBe(true);
+
+    await page.getByRole("link", { name: "Leave" }).click();
+
+    await expect(findTodayStart(page)).toHaveAccessibleName("Continue");
+
+    await findTodayStart(page).click();
+    await playStudyLesson(page);
+
+    await goOnTo(page, "Finding the new price");
+    await page.getByRole("link", { name: "Leave" }).click();
+
+    await expect(todayMeter(page, "Percentages")).toHaveAccessibleName("1 of 3 done");
+
+    await findTodayStart(page).click();
+    await playStudyLesson(page);
+    await goOnTo(page, "Comparing discounts");
+
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await playStudyLesson(page);
+    await goOnTo(page, "Percentages");
+
+    await expect(page.getByRole("img", { name: "3 of 3 done" })).toBeVisible();
+
+    await goOnTo(page, "Reading a ratio");
+    await page.getByRole("link", { name: "Leave" }).click();
+
+    await expect(todayMeter(page, "Ratios")).toHaveAccessibleName("0 of 4 done");
+    await expect(page.getByRole("link", { exact: true, name: "Reading a ratio" })).toBeVisible();
+  });
+
+  test("a reload keeps an answered practice waiting for Finish", async ({ browser }) => {
+    const { goal, user } = await createStudySet();
+    await seedPracticeStop(goal.id);
+    const page = await openAs(browser, user);
+    await page.goto("/session");
+
+    await expect(storyTitle(page, "Practice")).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await page.waitForURL((url) => url.searchParams.has("block"));
+
+    const blockWhere = { kind: "practice" as const, session: { goalId: goal.id } };
+
+    await expect.poll(() => prisma.studySessionBlock.count({ where: blockWhere })).toBe(1);
+
+    const block = await prisma.studySessionBlock.findFirstOrThrow({ where: blockWhere });
+    const rawIds = isJsonObject(block.payload) ? block.payload.itemIds : null;
+    const itemIds = Array.isArray(rawIds) ? rawIds.filter((id) => typeof id === "string") : [];
+
+    expect(itemIds.length).toBeGreaterThan(0);
+
+    await Promise.all(
+      itemIds.map((itemId) =>
+        attemptFixture({ itemId, studySessionId: block.sessionId, userId: user.id }),
+      ),
+    );
+
+    await page.reload();
+    const finish = page.getByRole("button", { exact: true, name: "Finish" });
+
+    await expect(finish).toBeVisible();
+
+    const readStatus = async () => {
+      const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+      return saved.status;
+    };
+
+    expect(await readStatus()).toBe("active");
+
+    await finish.click();
+
+    await expect.poll(readStatus).toBe("completed");
+    await expect(storyTitle(page, "Practice complete")).toBeVisible();
+
+    await goOnTo(page, "Ratios");
+    await goOnTo(page, "Finding the average");
+  });
+
+  test("a tap on a stop another device already skipped draws what's next", async ({ browser }) => {
+    const { user } = await createStudySet();
+    const [page, other] = await Promise.all([openAs(browser, user), openAs(browser, user)]);
+    await Promise.all([page.goto("/session"), other.goto("/session")]);
+
+    await expect(storyTitle(other, "Discounts in your head")).toBeVisible();
+
+    await page.getByRole("button", { name: "More options for Discounts in your head" }).click();
+    await page.getByRole("menuitem", { name: "Skip this lesson" }).click();
+
+    await expect(storyTitle(page, "Finding the new price")).toBeVisible();
+
+    await other.getByRole("button", { exact: true, name: "Start" }).click();
+
+    await expect(storyTitle(other, "Finding the new price")).toBeVisible();
+  });
+});
+
+async function readRunId(lessonId: string) {
+  const { contentRunId } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+  return contentRunId;
+}
+
+test.describe("A lesson that isn't written yet", () => {
+  test("is written only once the learner taps Start, and a reload follows the same run", async ({
+    browser,
+  }) => {
+    const { lesson, user } = await createStudySet({ written: false });
+    const page = await openAs(browser, user);
+    await page.goto("/session");
+
+    const start = page.getByRole("button", { exact: true, name: "Start" });
+    const writing = page.getByRole("list", { name: "Writing your lesson" });
+    await expectHydrated(start);
+
+    await expect(writing).toHaveCount(0);
+    expect(await readRunId(lesson.id)).toBeNull();
+
+    await start.click();
+
+    await expect(writing).toBeVisible();
+
+    await expect.poll(() => readRunId(lesson.id)).not.toBeNull();
+
+    const runId = await readRunId(lesson.id);
+    await page.reload();
+
+    await expect(writing).toBeVisible();
+    await expect(start).toHaveCount(0);
+    expect(await readRunId(lesson.id)).toBe(runId);
+
+    await page.context().close();
+  });
+
+  test("writes again from Try again when its writing failed", async ({ browser }) => {
+    const { lesson, user } = await createStudySet({ written: false });
+    await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } });
+
+    const page = await openAs(browser, user);
+    await page.goto("/session");
+    const retry = page.getByRole("button", { name: "Try again" });
+
+    await expect(page.getByText("This lesson didn't finish writing.")).toBeVisible();
+
+    await expectHydrated(retry);
+    await retry.click();
+
+    await expect(page.getByRole("list", { name: "Writing your lesson" })).toBeVisible();
+    await expect(retry).toHaveCount(0);
+
+    await expect.poll(() => readRunId(lesson.id)).not.toBeNull();
+
+    await page.context().close();
+  });
+
+  test("shows its writing as it happens and is offered once written", async ({ browser }) => {
+    const { lesson, user } = await createStudySet({ written: false });
+    const runId = `e2e-set-lesson-${randomUUID()}`;
+
+    const events: StreamEvent[] = [
+      { entityId: lesson.id, status: "started", step: "planLesson" },
+      { entityId: lesson.id, status: "completed", step: "planLesson" },
+      { entityId: lesson.id, status: "started", step: "writeLesson" },
+    ];
+
+    await prisma.lesson.update({
+      data: { contentRunId: runId, contentStatus: "running" },
+      where: { id: lesson.id },
+    });
+
+    const page = await openAs(browser, user);
+    await followRun({ events, page, runId });
+    await confirmLessonWriter({ lessonId: lesson.id, page, runId });
+    await page.goto("/session");
+
+    await expect(
+      page.getByRole("list", { name: "Writing your lesson" }).getByRole("listitem"),
+    ).toHaveText([
+      /^Planning the lesson, done/u,
+      /^Writing the lesson, in progress/u,
+      /^Highlighting the key ideas, not started yet/u,
+      /^Drawing the pictures, not started yet/u,
+    ]);
+
+    await writeStudyLesson(lesson.id);
+    events.push({ entityId: lesson.id, status: "completed", step: "lessonReady" });
+
+    await expect(
+      page.getByRole("status").filter({ hasText: "Your lesson is ready." }),
+    ).toBeVisible();
+
+    await expect(page).toHaveURL(/\/session/u);
+
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+
+    await expect(page.getByText(LESSON_QUESTION)).toBeVisible();
+
+    await page.context().close();
+  });
+});

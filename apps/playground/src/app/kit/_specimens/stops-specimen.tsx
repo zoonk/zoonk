@@ -8,18 +8,11 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import {
-  StageKicker,
-  StageLabel,
-  StageObject,
-  StageReadouts,
-  StageTitle,
-} from "@zoonk/learn/_components/stage";
+import { StageKicker, StageLabel, StageObject, StageTitle } from "@zoonk/learn/_components/stage";
 import { type LineStop, type NextStopState, StopsLine } from "@zoonk/learn/_components/stops-line";
 import { RotateCcwIcon } from "lucide-react";
 import { useState } from "react";
 import { StageScreen, type StageShot } from "./stage-screen";
-import { BrainPower, Time } from "./stage-shot-parts";
 
 const KINDS = ["review", "lesson", "lesson", "review", "practice"] as const;
 
@@ -38,8 +31,18 @@ const MANY_KINDS = [
   "review",
 ] as const;
 
-function getStops(kinds: readonly LineStop["kind"][], next: number): LineStop[] {
-  return kinds.map((kind, index) => ({ done: index < next, kind }));
+type Kind = Exclude<LineStop["kind"], "flag">;
+
+function getState(index: number, next: number) {
+  if (index === next) {
+    return "next";
+  }
+
+  return index < next ? "done" : "later";
+}
+
+function getStops(kinds: readonly Kind[], next: number): LineStop[] {
+  return kinds.map((kind, index) => ({ kind, state: getState(index, next) }));
 }
 
 const WORDS = {
@@ -53,7 +56,7 @@ const WORDS = {
   review: { chip: "Review", minutes: "4 min", sentence: null, title: "Inside the atom" },
 } as const;
 
-function getWords(kind: LineStop["kind"]) {
+function getWords(kind: Kind) {
   if (kind === "practice" || kind === "review") {
     return WORDS[kind];
   }
@@ -65,12 +68,16 @@ function Next({
   arrives = false,
   kinds = KINDS,
   next,
+  onward,
   state = "ready",
+  stops = getStops(kinds, next),
 }: {
   arrives?: boolean;
-  kinds?: readonly LineStop["kind"][];
+  kinds?: readonly Kind[];
   next: number;
+  onward?: boolean;
   state?: NextStopState;
+  stops?: readonly LineStop[];
 }) {
   const words = getWords(kinds[next] ?? "lesson");
 
@@ -79,10 +86,10 @@ function Next({
       <StageObject>
         <StopsLine
           arrives={arrives}
-          label={`${next} of ${kinds.length} done today`}
-          next={next}
+          label={`${next} of ${stops.length} done`}
+          onward={onward}
           state={state}
-          stops={getStops(kinds, next)}
+          stops={stops}
         />
       </StageObject>
       {state !== "locked" && <StageKicker detail={words.minutes}>{words.chip}</StageKicker>}
@@ -114,52 +121,32 @@ const LESSON_NEXT = 2;
 const REVIEW_NEXT = 3;
 const LAST_NEXT = 4;
 const MANY_NEXT = 7;
-const STUDIED = 4;
-const EARNED = 7;
+
+const MARKS: readonly LineStop[] = [
+  { kind: "lesson", state: "done" },
+  { kind: "lesson", state: "known" },
+  { kind: "lesson", state: "skipped" },
+  { kind: "practice", state: "next" },
+];
 
 const SHOTS: Readonly<Record<string, StageShot>> = {
   failed: { action: "Try again", align: "start", body: <Next next={LESSON_NEXT} state="failed" /> },
   first: { action: "Start", align: "start", body: <Next next={0} /> },
   last: { action: "Start", align: "start", body: <Next next={LAST_NEXT} /> },
-  later: {
-    align: "start",
-    body: (
-      <>
-        <StageObject>
-          <StopsLine
-            label="Tomorrow"
-            next={0}
-            state="later"
-            stops={[{ done: false, kind: "lesson" }]}
-          />
-        </StageObject>
-        <StageKicker>Tomorrow</StageKicker>
-        <StageTitle>More confined, more jittery</StageTitle>
-      </>
-    ),
-    finish: true,
-  },
   lesson: { action: "Start", align: "start", body: <Next next={LESSON_NEXT} /> },
   locked: { action: "Subscribe", align: "start", body: <Next next={LESSON_NEXT} state="locked" /> },
   many: { action: "Start", align: "start", body: <Next kinds={MANY_KINDS} next={MANY_NEXT} /> },
-  review: { action: "Start", align: "start", body: <Next next={REVIEW_NEXT} /> },
-  stopped: {
+  marks: {
+    action: "Start",
     align: "start",
-    body: (
-      <>
-        <StageObject>
-          <StopsLine label="1 of 5 done today" next={1} stops={getStops(KINDS, 1)} />
-        </StageObject>
-        <StageKicker detail="19 min left" />
-        <StageTitle>Done for now</StageTitle>
-        <StageReadouts className="justify-start">
-          <Time minutes={STUDIED} />
-          <BrainPower arrives={false} points={EARNED} />
-        </StageReadouts>
-      </>
-    ),
-    second: "Finish",
+    body: <Next kinds={["lesson", "lesson", "lesson", "practice"]} next={3} stops={MARKS} />,
   },
+  onward: {
+    action: "Start",
+    align: "start",
+    body: <Next kinds={["lesson", "lesson", "lesson"]} next={0} onward />,
+  },
+  review: { action: "Start", align: "start", body: <Next next={REVIEW_NEXT} /> },
   waiting: {
     action: "Review now",
     align: "start",

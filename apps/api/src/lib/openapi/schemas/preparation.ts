@@ -26,72 +26,6 @@ export const estimatedScoreSchema = z
   })
   .meta({ id: "EstimatedScore" });
 
-export const planStatusSchema = z
-  .discriminatedUnion("kind", [
-    z.object({ kind: z.literal("onTrack") }),
-    z.object({ days: z.number().int().min(1), kind: z.literal("ahead") }),
-    z.object({
-      days: z
-        .number()
-        .int()
-        .min(0)
-        .meta({ description: "Days of extra time that catch up; 0 when lessons says it instead" }),
-      extraMinutesPerDay: z.number().int().min(0),
-      kind: z.literal("behind"),
-      lessons: z
-        .number()
-        .int()
-        .min(1)
-        .nullable()
-        .meta({
-          description:
-            "Lessons earlier days left that the learner hasn't caught up on: they come first in the plan, and the learner is behind until they're done. When present, it measures how far behind the learner is, and `days` is 0",
-        }),
-    }),
-    z
-      .object({
-        challenges: z
-          .number()
-          .int()
-          .min(1)
-          .meta({ description: "The phases' challenges left to win" }),
-        kind: z.literal("challengesLeft"),
-      })
-      .meta({
-        description:
-          "Every lesson of the plan is studied or tested out (its progress reads 100%) and only required phase challenges on the calendar are left: the plan isn't finished until they're won. Free language call challenges remain pending and locked but don't block finishing. Non-exam reviews are practice and don't block this status, whatever the date. Exams still wait for their mocks and reviews",
-      }),
-    z
-      .object({ kind: z.literal("finished") })
-      .meta({
-        description:
-          "Every lesson of the plan is studied or tested out and every required phase challenge won. Free language call challenges can remain pending and locked, with no won result. Non-exam reviews remain practice after finishing and never delay this status. An exam also waits for its mocks and reviews still ahead",
-      }),
-    z
-      .object({
-        kind: z.literal("needsAdjusting"),
-        options: z.array(z.enum(["addTime", "narrowScope", "moveDate"])),
-      })
-      .meta({
-        description:
-          "The plan no longer fits the time before its date; `options` are the ways to adjust it. Also once every lesson is done while a required phase challenge has no room before the date (a phase's `challengeLeftOut`): winning the challenges on the calendar wouldn't finish it, and only more study days before the date or a later date make room",
-      }),
-    z
-      .object({
-        kind: z.literal("pastDate"),
-        lessons: z
-          .number()
-          .int()
-          .min(1)
-          .meta({ description: "The lessons left, to do or set aside when the date came" }),
-      })
-      .meta({
-        description:
-          "The plan's date came with lessons left, and the plan doesn't end: one change keeps it going, previewed when the learner asks (POST /v1/goals/{goalId}/plan/change-previews): a goal's date moves to the day its time covers what's left by (`fittingDate` from POST /v1/goals/{goalId}/plan/time-to-cover, sent as `setTargetDate`); an exam's plan goes on after it (`setFullCourse`)",
-      }),
-  ])
-  .meta({ id: "PlanStatus" });
-
 const componentsSchema = z
   .object({
     coverage: z.object({
@@ -171,7 +105,6 @@ export const goalPreparationResponseSchema = z
         preparation: shareSchema,
         skills: skillStateCountsSchema,
         title: z.string(),
-        weekGain: z.number().min(-1).max(1),
       }),
     ),
     components: componentsSchema,
@@ -213,20 +146,11 @@ export const goalPreparationResponseSchema = z
         description:
           "The value's stage, capped at growing until the goal's globally heaviest skills have the evidence Solid needs (`components.coverage.heaviest` with the goal's quality evidence). It can stay growing at a value of 0.75 or more; use this stage rather than inferring Solid from the number",
       }),
-    status: planStatusSchema.nullable().meta({ description: "Null while nothing is scheduled" }),
     value: shareSchema.meta({
       description:
         "Preparation: coverage times how well the studied part is known, in each section (`sections`), weighted by its normalized exam share when available, otherwise its skill importance. It sits within its contributing subjects, or is zero when none contributes. An exam goal's one number; other goals read their progress in lessons (the syllabus's `lessons`)",
     }),
     weakestAreaId: z.string().nullable(),
-    weekGain: z
-      .number()
-      .min(-1)
-      .max(1)
-      .meta({
-        description:
-          "Preparation gained since the start of the learner's week (Monday, in their time zone)",
-      }),
     writtenProjection: writtenProjectionSchema.optional(),
   })
   .meta({ id: "GoalPreparation" });

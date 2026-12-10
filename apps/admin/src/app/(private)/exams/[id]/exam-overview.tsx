@@ -9,7 +9,7 @@ import { formatCount, formatDateTime, formatDay } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
-import { parsePlanGraph } from "@zoonk/core/plans/planner/plan-state";
+import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { BrainCircuitIcon, CalendarIcon, ListChecksIcon, TargetIcon } from "lucide-react";
 import Link from "next/link";

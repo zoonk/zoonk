@@ -82,14 +82,9 @@ export async function FeatureMini({ slug }: { slug: FeatureSlug }) {
       return (
         <span className="flex flex-col gap-3">
           <BigQuantity className="text-3xl">
-            {t({
-              description:
-                "A study plan's time for today, such as “25 min today”: the number drawn large.",
-              message: "{minutes, plural, one {# min today} other {# min today}}",
-              values: { minutes: 25 },
-            })}
+            {t("{count, plural, one {# lesson} other {# lessons}}", { count: 3 })}
           </BigQuantity>
-          <Parts done={1} total={6} />
+          <Parts done={1} total={4} />
         </span>
       );
     case "short-lessons":

@@ -80,8 +80,7 @@ struct LessonsMeter: View {
 }
 
 extension [GoalChapter.Lesson] {
-  /// Main's `getPlanLessons`: the lessons the plan counts here, set aside included, or all of them
-  /// when it counts none.
+  /// Main's `getPlanLessons`: the lessons the plan counts here, or all of them when it counts none.
   var planLessons: [GoalChapter.Lesson] {
     let planned = filter { $0.plan != .notPlanned }
     return planned.isEmpty ? self : planned

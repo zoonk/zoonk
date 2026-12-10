@@ -93,8 +93,6 @@ export function getDetailChanges({
         ...(input.requestPlacement && { placementRequested: true }),
         ...(input.knownSubjects?.length ? { knownSubjects: input.knownSubjects } : {}),
       };
-    case "schedule":
-      return { placementPassed: true };
     case "buddy":
     case "examChoice":
     case "placement":

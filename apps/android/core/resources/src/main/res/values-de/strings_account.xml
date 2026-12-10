@@ -51,14 +51,10 @@
   "account_username_required": "e593f6b64980b7a77f8b398b2de43c9483cc4a873065b7a489732d0d5ef80129",
   "account_username_rules": "b44e851c0f342349a06212a725a737bc2bb65f1577c5211104f9b28015cffbd6",
   "account_username_taken": "70c59a8dde53bbf197070d4a4117aa5b5697f6f758dbf2b82ed96decb5e822b0",
-  "account_welcome_description": "7479f9c2a2f88016dbae0e7395771f5830d808e15a00036771d5f2a7cf3c51b0",
-  "account_welcome_note": "b3b4d942ccbcc9ae3ebbc6445313389729455702fc5b1c8a0f82b5987cf4cbfb",
-  "account_welcome_title": "0d3aaafb21f3819f946a0197507c62449c183fbd67f0e6472e2cf44f32cacb26"
+  "account_welcome_note": "b3b4d942ccbcc9ae3ebbc6445313389729455702fc5b1c8a0f82b5987cf4cbfb"
 }
 -->
 <resources>
-    <string name="account_welcome_title">Wisse jeden Tag, was du bis zum großen Tag lernen solltest.</string>
-    <string name="account_welcome_description">Verrate Zoonk dein Ziel und dein Zieldatum. Dein Plan passt zu deinem Alltag und wird angepasst, wenn du einen Tag verpasst.</string>
     <string name="account_welcome_note">Starte kostenlos, ohne Konto.</string>
     <string name="account_terms">Nutzungsbedingungen</string>
     <string name="account_privacy">Datenschutzerklärung</string>

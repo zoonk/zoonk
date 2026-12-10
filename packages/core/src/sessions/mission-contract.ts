@@ -1,17 +1,18 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { FIRST_STEP_KINDS, MISSION_KINDS } from "./missions/catalog";
+import { areaIdSchema } from "./block-identity";
+import { MISSION_KINDS } from "./missions/catalog";
 
 const idSchema = uuidSchema();
 const countSchema = z.int().nonnegative();
 
-export const missionOpensSchema = z
+const missionOpensSchema = z
   .discriminatedUnion("kind", [
     z.object({ blockId: idSchema, kind: z.literal("block") }),
     z.object({ kind: z.literal("pronunciation") }),
     z.object({ chapterId: idSchema, kind: z.literal("call") }),
     z.object({ kind: z.literal("buddy") }),
-    z.object({ areaId: idSchema, kind: z.literal("areaPractice") }),
+    z.object({ areaId: areaIdSchema, kind: z.literal("areaPractice") }),
     z.object({ kind: z.literal("mockChooser") }),
   ])
   .meta({
@@ -37,9 +38,7 @@ const missionDetailSchema = z
   })
   .meta({ id: "StudyMissionDetail" });
 
-export const firstStepKindSchema = z.enum(FIRST_STEP_KINDS);
-
-export const missionWaitReasonSchema = z
+const missionWaitReasonSchema = z
   .enum(["challenge", "lessons"])
   .meta({
     description:
@@ -67,6 +66,30 @@ export const missionSchema = z
   })
   .meta({
     description:
-      "An achievable mission picked when the day's session is built and stored with that session. Reads update progress against the saved target; unavailable kinds are omitted, and an unfinished mission whose planned anchor was removed is dropped. Completed missions remain. A session still running after midnight keeps its original missions. Optional target and detail fields let clients open and describe each kind alongside the progress counters.",
+      "An achievable mission for the learner's day, picked from their path and saved with the day's record when its first stop starts; until then each read picks it again. Reads update progress against the saved target; unavailable kinds are omitted, and an unfinished mission whose planned anchor was removed is dropped. Completed missions remain. A session still running after midnight keeps its original missions. Optional target and detail fields let clients open and describe each kind alongside the progress counters.",
     id: "StudyMission",
   });
+
+const [, ...opensOutsideBlocks] = missionOpensSchema.options;
+
+/** A mission done in a goal's path names its stop, which has no block until it starts. */
+export const goalMissionSchema = missionSchema
+  .omit({ minutes: true, waitReason: true })
+  .extend({
+    detail: missionDetailSchema.omit({ minutes: true }).optional(),
+    opens: z
+      .discriminatedUnion("kind", [
+        z.object({
+          goalId: idSchema,
+          kind: z.literal("stop"),
+          setId: idSchema.meta({
+            description: "The stop's set, the same before and after it opens",
+          }),
+          stopKey: z.string().min(1),
+        }),
+        ...opensOutsideBlocks,
+      ])
+      .optional()
+      .meta({ description: "Where the learner can complete the mission" }),
+  })
+  .meta({ description: "One of the day's missions, as it stands now", id: "GoalMission" });

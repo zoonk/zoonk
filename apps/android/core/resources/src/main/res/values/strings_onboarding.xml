@@ -7,7 +7,7 @@
     <string name="onboarding_how_it_works">How it works</string>
     <string name="onboarding_how_it_works_say">Say what you want to achieve</string>
     <string name="onboarding_how_it_works_answer">Answer a few questions</string>
-    <string name="onboarding_how_it_works_plan">Get a plan with dates, and your first lesson</string>
+    <string name="onboarding_how_it_works_plan">Get your plan and your first lesson</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">current step</string>
     <string name="onboarding_start_free">Start free, no account needed.</string>
@@ -31,11 +31,6 @@
     <string name="onboarding_error_could_not_read">We couldn\'t read your goal. Try again in a moment.</string>
     <string name="onboarding_error_could_not_save">We couldn\'t save your goal. Try again in a moment.</string>
     <string name="onboarding_save_failed">We couldn\'t save that. Try again.</string>
-    <!-- When the time a day is too short for every goal typed together. %1$s is a time, such as "20 min"; %2$d is how many goals. -->
-    <plurals name="onboarding_day_too_short">
-        <item quantity="one">Choose at least %1$s a day for your %2$d goal.</item>
-        <item quantity="other">Choose at least %1$s a day for your %2$d goals.</item>
-    </plurals>
 
     <string name="onboarding_go_to_plan">See plan</string>
     <!-- The new-goal page for a learner already studying as many goals at once as they can. -->
@@ -51,8 +46,6 @@
     <string name="onboarding_understanding_description">Next, we\'ll show you what we understood.</string>
 
     <string name="onboarding_understood_title">Here\'s what we understood</string>
-    <!-- When the learner's words became more than one goal. -->
-    <string name="onboarding_understood_description_shared">These goals share your daily time.</string>
     <!-- Under the goals a guest typed past the one they can start: a free account studies more goals at once. -->
     <string name="onboarding_understood_free_account_title">More goals at once come with a free account</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
@@ -97,9 +90,6 @@
     <string name="onboarding_row_reason">Reason</string>
     <string name="onboarding_row_what_you_do">What you do now</string>
     <string name="onboarding_row_your_role">Your role</string>
-    <string name="onboarding_row_when_you_study">When you study</string>
-    <!-- %1$s is a duration, like "20 min". -->
-    <string name="onboarding_row_minutes_a_day">%1$s a day</string>
     <string name="onboarding_row_material">Your material</string>
     <string name="onboarding_row_material_note">Your plan and lessons follow this material</string>
     <!-- Under the learner's material on the goal card, when some of it is gone. "This material" is what the row lists. -->
@@ -115,7 +105,6 @@
     <string name="onboarding_row_exam_date">Exam date</string>
     <!-- An exam's dates when it takes several days. -->
     <string name="onboarding_row_exam_dates">Exam dates</string>
-    <string name="onboarding_row_deadline">End date</string>
     <plurals name="onboarding_row_days_left">
         <item quantity="one">%d day left</item>
         <item quantity="other">%d days left</item>
@@ -247,7 +236,7 @@
 
     <!-- Title while Zoonk is still building the learner's plan, before it is ready. -->
     <string name="onboarding_reveal_building_title">Building your plan</string>
-    <string name="onboarding_reveal_building_description">We\'re choosing what to learn first and fitting it into your days. A new subject can take a minute or two.</string>
+    <string name="onboarding_reveal_building_description">We\'re choosing what you learn first. A new subject can take a minute or two.</string>
     <!-- Above a published course's title, offered while the learner's plan is built. -->
     <string name="onboarding_library_course_fits">A Library course fits your goal. Start it now</string>
     <string name="onboarding_reveal_reading_title">Reading the exam\'s official documents</string>
@@ -257,24 +246,12 @@
     <string name="onboarding_reveal_reading_last">The next edition\'s documents aren\'t out yet, so your plan follows the last one\'s subjects and topics. We\'ll tell you when the new ones are out. This usually takes a few minutes.</string>
     <string name="onboarding_reveal_reading_done_step">Your plan, from what you told us</string>
     <string name="onboarding_reveal_reading_step">Reading the official documents</string>
-    <!-- When a plan without a date ends at the learner's pace. %1$s is a day, such as "Nov 8". -->
-    <!-- When a plan without a date ends at the learner's pace. %1$s is a month and year, such as "March 2027". -->
-    <!-- %1$s is a duration, such as "30 min". -->
-    <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
     <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Start</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
     <string name="onboarding_start_lesson_one">Start lesson 1</string>
-    <!-- Over the first lesson's title in the row at the head of a new plan. -->
-    <string name="onboarding_reveal_lesson_one">Lesson 1</string>
-    <!-- The plan reveal's main button when nothing of the day can open yet; it goes to the Today tab. -->
-    <string name="onboarding_reveal_go_to_today">Go to Today</string>
     <string name="onboarding_reveal_save_note">Save your plan so it\'s here next time.</string>
     <string name="onboarding_reveal_phases">Phases</string>
-    <string name="onboarding_reveal_usual_structure">This plan follows the exam\'s usual structure while we finish reading its official documents. If they change your plan, you\'ll decide on Today.</string>
-    <!-- %1$s is a date, such as "November 8". -->
-    <string name="onboarding_reveal_notice_day_estimated">The exam\'s likely date is %1$s.</string>
-    <string name="onboarding_reveal_notice_day_notice">The official exam date is %1$s. Use it?</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">No exam date in %1$s</string>
     <string name="onboarding_intent_label">What you want to do with your material</string>
@@ -297,7 +274,7 @@
     <string name="onboarding_level_label">Your level</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
     <string name="onboarding_you_picked">You picked %1$s</string>
-    <string name="onboarding_course_chapter_description">Your plan starts at this chapter and follows the course from there, in the time you have each day.</string>
+    <string name="onboarding_course_chapter_description">Your plan starts at this chapter and follows the course from there.</string>
     <!-- Before the lessons' count, like "3 chapters · 12 lessons". -->
     <plurals name="onboarding_course_chapters">
         <item quantity="one">%d chapter</item>
@@ -312,10 +289,6 @@
     <plurals name="onboarding_course_more_chapters">
         <item quantity="one">and %d more chapter</item>
         <item quantity="other">and %d more chapters</item>
-    </plurals>
-    <plurals name="onboarding_course_daily_minutes">
-        <item quantity="one">%d minute a day for now. You can change it in the next steps.</item>
-        <item quantity="other">%d minutes a day for now. You can change it in the next steps.</item>
     </plurals>
     <!-- Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence -->
     <string name="onboarding_course_language_note">This course is in %1$s. Your lessons will be in %2$s.</string>
@@ -359,21 +332,12 @@
     <string name="onboarding_role_placeholder">E.g., nurse, teacher</string>
     <string name="onboarding_role_tasks">What you\'ll use it for</string>
     <string name="onboarding_role_tasks_placeholder">E.g., reports, A/B tests</string>
-    <!-- %1$s is a date. -->
-    <string name="onboarding_exam_on">Your exam is on %1$s</string>
-    <!-- %1$s is an exam's first day, %2$s its second. -->
-    <string name="onboarding_exam_on_two">Your exam is on %1$s (and %2$s)</string>
     <string name="onboarding_exam_expected">This is the expected date until the notice confirms it.</string>
     <string name="onboarding_another_date">Another date</string>
-    <string name="onboarding_date_title">Is there a date you\'re aiming for?</string>
     <string name="onboarding_date_title_booked">When is your exam?</string>
     <string name="onboarding_date_not_booked">Not booked yet</string>
     <string name="onboarding_date_remove">Remove date</string>
     <string name="onboarding_date_label">Date</string>
-    <!-- Leads the date question asked again because the goal's date passed. %1$s is that date, such as "May 5". -->
-    <string name="onboarding_date_passed">Your date, %1$s, has passed.</string>
-    <!-- Leads the date question asked again because the goal's date is today. -->
-    <string name="onboarding_date_is_today">Your date is today, so there are no days left to plan.</string>
     <string name="onboarding_exam_choice_title_one">Which one will you take?</string>
     <string name="onboarding_exam_choice_title_other">Which ones will you take?</string>
     <string name="onboarding_decide_later">Decide later</string>
@@ -388,17 +352,10 @@
     <string name="onboarding_start_over_title">Start over?</string>
     <string name="onboarding_start_over_confirm">Your answers for this goal are cleared, and you type a goal again.</string>
     <string name="onboarding_plan_so_far">Your plan so far</string>
-    <string name="onboarding_time_a_day">Time a day</string>
     <plurals name="onboarding_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
-    <string name="onboarding_schedule_title">How much time can you study each day?</string>
-    <string name="onboarding_schedule_time_label">Time a day</string>
-    <string name="onboarding_change_exam_date">Change exam date</string>
-    <string name="onboarding_change_end_date">Change end date</string>
-    <string name="onboarding_set_end_date">Set end date</string>
-    <string name="onboarding_study_days">Study days</string>
     <string name="onboarding_answers_saved">Your answers are saved.</string>
     <!-- On a setup question when the plan's run never started. -->
     <string name="onboarding_plan_not_started">We couldn\'t start building your plan</string>
@@ -411,8 +368,6 @@
     <string name="onboarding_reveal_reading_line_dates">Checking the exam\'s dates and format…</string>
     <string name="onboarding_reveal_reading_line_fit">Fitting them into your plan…</string>
     <string name="onboarding_see_plan">See plan</string>
-    <string name="onboarding_reveal_weekends">%1$s on weekends</string>
-    <string name="onboarding_reveal_estimated_finish">estimated finish</string>
     <string name="onboarding_whats_next">What\'s next</string>
     <string name="onboarding_your_plan_ready">Your plan is ready</string>
     <string name="onboarding_aim_travel">Get by on trips</string>
@@ -423,12 +378,6 @@
     <string name="onboarding_aim_title">%1$s level to reach</string>
     <string name="onboarding_aim_change">Change</string>
     <string name="onboarding_aim_picker_title">How far do you want to go?</string>
-    <!-- Under a language level to aim for, when reaching it takes more than ten years at the learner's time. -->
-    <string name="onboarding_aim_beyond">In 10+ years</string>
-    <!-- When a language level is reached. {year} is a year, like "2031". -->
-    <string name="onboarding_aim_around_year">Around %1$s</string>
-    <string name="onboarding_aim_around_month">Around %1$s</string>
-    <string name="onboarding_aim_by_month">by %1$s</string>
     <string name="onboarding_reason_travel">Travel</string>
     <string name="onboarding_reason_travel_description">Get by on trips: order, ask the way, small talk</string>
     <string name="onboarding_reason_talk">Talk with people</string>
@@ -442,11 +391,6 @@
     <string name="onboarding_reason_which_exam">Which one?</string>
     <string name="onboarding_reason_exam_plan">Your plan follows that exam\'s papers and score.</string>
     <string name="onboarding_reason_your_words">In your own words</string>
-    <string name="onboarding_aim_from_none">From scratch, at %1$s a day.</string>
-    <string name="onboarding_aim_from_basic">From the basics, at %1$s a day.</string>
-    <string name="onboarding_aim_from_intermediate">From an intermediate level, at %1$s a day.</string>
-    <string name="onboarding_aim_from_advanced">From an advanced level, at %1$s a day.</string>
-    <string name="onboarding_aim_from_level">From %1$s, at %2$s a day.</string>
     <string name="onboarding_reason_choices">Why you\'re learning it</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">Country</string>
@@ -470,4 +414,21 @@
         <item quantity="one">%1$s upload left</item>
         <item quantity="other">%1$s uploads left</item>
     </plurals>
+    <!-- The title of a plan's first screen while its first lessons are still being picked. -->
+    <string name="onboarding_reveal_choosing">Choosing your first lessons</string>
+    <!-- Over the first few lessons of a plan that was just made, the first one highlighted. -->
+    <string name="onboarding_reveal_start_here">Start here</string>
+    <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
+    <string name="onboarding_reveal_getting_ready">Getting ready…</string>
+    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
+    <plurals name="onboarding_reveal_subjects">
+        <item quantity="one">%d subject</item>
+        <item quantity="other">%d subjects</item>
+    </plurals>
+    <!-- Asks the learner to confirm the exam's day -->
+    <string name="onboarding_exam_date_confirm">Is this your exam date?</string>
+    <!-- Asks the learner to confirm the days of an exam held over several days -->
+    <string name="onboarding_exam_dates_confirm">Are these your exam dates?</string>
+    <!-- Answers the exam date question when the learner doesn't know the date. -->
+    <string name="onboarding_date_dont_know">I don\'t know yet</string>
 </resources>

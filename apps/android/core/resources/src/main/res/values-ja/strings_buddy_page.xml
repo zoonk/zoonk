@@ -20,7 +20,6 @@
   "buddy_page_save_failed": "8f30e08077eb54582b6db1ff9a7c8ba53a028fa19b8a1257b03c8f189c1d8bb9",
   "buddy_page_show_more": "758522051a3e94a123c189eaf077dcc92c179255268da3121ac90bf30dfb9a3f",
   "buddy_page_suggest_focus": "e2366061876326583dcb5cafe28e71a97f039372a95e321e95f60bfb46ed4677",
-  "buddy_page_suggest_lighter": "4075a80a5bbe297af971ccb7b012101cfab0e4438c917f1213a755dc15823ad0",
   "buddy_page_suggest_mistake": "6ce0e7b334621452e9068fb7b9a05fc054da1eaff23f1149c999755aed5690b8",
   "buddy_page_suggest_plan_today": "082b34407df7bd0d8dd3bc63d23b8102db3db32e77002545141dcbb923b9044b",
   "buddy_page_weekly_summary": "04b4c99226f3160d4ac894b1498c9e197d829909a32017db2514044bf25c073e"
@@ -42,7 +41,6 @@
     <string name="buddy_page_goal_greeting">こんにちは！わたしは%1$sです。学習の相棒としてお手伝いするAIです。学びたいことを教えてください。学習計画を作ります。</string>
     <string name="buddy_page_placeholder">何でも聞いてください</string>
     <string name="buddy_page_suggest_plan_today">今日の学習計画はどうなっていますか？</string>
-    <string name="buddy_page_suggest_lighter">今週は学習量を減らしたいです。</string>
     <string name="buddy_page_suggest_mistake">直前の間違いを説明してもらえますか？</string>
     <string name="buddy_page_suggest_focus">まず何に集中すればいいですか？</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->

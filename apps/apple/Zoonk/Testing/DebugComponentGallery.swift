@@ -5,7 +5,8 @@
   /// of main's `/design` and Android's `GalleryActivity`, to check light, dark, more contrast,
   /// accessibility sizes and right to left in a few screenshots. `=buttons`, `=lists` and the other
   /// section names open at that section; `=challenge` plays a case with a chart; `=composer` opens
-  /// the buddy's composer, ready to type in; `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves
+  /// the buddy's composer, ready to type in; `=today` a goal's set, its review, the missions and the
+  /// week as Today lists them; `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves
   /// lessons out (one of them done).
   struct DebugComponentGallery: ViewModifier {
     /// Also a launch argument (`-ZOONK_DEBUG_GALLERY lists`), which device tools can pass.
@@ -29,6 +30,12 @@
               DebugDuelAnswer(hit: section == "duelHit")
             } else if section == "composer" {
               DebugComposer()
+            } else if section == "today" {
+              DebugTodaySet()
+            } else if section == "iconButtons" {
+              DebugIconButtons()
+            } else if DebugPlanStates.sections.contains(section) {
+              DebugPlanStates.view(section)
             } else if section == "lessonBar" {
               DebugLessonBar()
             } else if section == "pronunciation" {
@@ -75,6 +82,7 @@
           GallerySection(id: "rowLine", title: "Row line") { RowLine() }
           GallerySection(id: "panels", title: "Panels and tiles") { Panels() }
           GallerySection(id: "meters", title: "Meters") { Meters() }
+          DebugSetSections()
           GallerySection(id: "waits", title: "Waits") { Waits() }
           GallerySection(id: "recordCue", title: "Record cue") { RecordCues() }
           GallerySection(id: "marks", title: "Marks, kinds and belts") { Marks() }
@@ -96,7 +104,6 @@
           GallerySection(id: "code", title: "Code") { Code() }
           GallerySection(id: "fields", title: "Fields") { Fields() }
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
-          GallerySection(id: "planDates", title: "Plan path dates") { PlanPathDates() }
           GallerySection(id: "charts", title: "Lesson charts") { LessonCharts() }
           GallerySection(id: "maps", title: "Lesson maps") { LessonMaps() }
         }
@@ -791,93 +798,6 @@
     }
   }
 
-  /// Each value a date's place on the Plan's path shows: a date in the data face, words in the
-  /// text face at the date's size.
-  private struct PlanPathDates: View {
-    private static func row(_ phase: PlanPhase, end: PhaseEnd) -> some View {
-      ListRow(Text(phase.label)) {
-        StatusMark(status: phase.mark)
-      } trailing: {
-        end.when.foregroundStyle(.mutedForeground)
-      }
-    }
-
-    var body: some View {
-      Group {
-        Self.row(
-          Self.phase(0),
-          end: PhaseEnd("2027-02-16", estimate: false, grain: .day, today: "2026-11-14"))
-        Self.row(
-          Self.phase(1),
-          end: PhaseEnd("2027-06-01", estimate: true, grain: .month, today: "2026-11-14"))
-        Self.row(
-          Self.phase(2),
-          end: PhaseEnd("2030-05-01", estimate: true, grain: .year, today: "2026-11-14"))
-        Self.row(Self.phase(3), end: .later)
-
-        // A phase with a line under its name, and a folded one, as the path draws them.
-        ListRow(
-          Text(verbatim: "Foundations").fontWeight(.semibold),
-          description: Text(
-            "Continues \(PlanDate.text("2026-11-16", today: "2026-11-14"))",
-            tableName: "Plan")
-        ) {
-          StatusMark(status: .next)
-        } trailing: {
-          PlanWhen.date(Text(verbatim: "18 Feb 2027"))
-        }
-        .disclosureChevron()
-
-        DisclosureGroup(isExpanded: .constant(true)) {
-          EmptyView()
-        } label: {
-          ListRow(Text(verbatim: "Fill the gaps")) {
-            StatusMark(status: .todo)
-          } trailing: {
-            PlanWhen.date(Text(verbatim: "14 Jul 2027"))
-          }
-        }
-
-        ForEach(Array(Self.challengeDays.enumerated()), id: \.offset) { _, when in
-          PlanChallengeLabel(when: when, isLanguage: false)
-        }
-
-        ForEach(Array(Self.finishDays.enumerated()), id: \.offset) { _, when in
-          PlanMarkedRow(title: Text(verbatim: "ENEM 2027"), when: when) {
-            Image(systemName: "flag")
-          }
-        }
-
-        // A goal named in a script and an emoji Geist doesn't draw.
-        PlanMarkedRow(title: Text(verbatim: "日本語の練習 🎯"), when: .words(Text(verbatim: "Today"))) {
-          Image(systemName: "flag")
-        }
-      }
-    }
-
-    private static let challengeDays: [PlanWhen] = [
-      .date(PlanDate.estimateText("2027-02-16", today: "2026-11-14")),
-      .words(Text(verbatim: "Today")),
-      .words(Text(verbatim: "Next time")),
-      .words(Text(verbatim: "Won")),
-    ]
-
-    private static let finishDays: [PlanWhen] = [
-      .date(PlanDate.estimateText("2027-11-14", today: "2026-11-14")),
-      .words(Text(verbatim: "Date to be confirmed")),
-    ]
-
-    private static func phase(_ index: Int) -> PlanPhase {
-      let json = """
-        { "notPlannedReason":null,"challengeLeftOut": false, "chapters": [], "checkpoint": null, "endDate": null,
-          "index": \(index), "kind": "learn", "lessonsDone": 0, "lessonsTotal": 10,
-          "mocks": { "count": 0, "nextDate": null }, "name": "\(index == 0 ? "Foundations" : "Fill the gaps")",
-          "startDate": "2027-02-17", "state": "\(index == 0 ? "current" : "upcoming")" }
-        """
-      return try! JSONDecoder().decode(PlanPhase.self, from: Data(json.utf8))
-    }
-  }
-
   /// `ZOONK_DEBUG_GALLERY=emptyCatalog` opens the catalog on a category with no courses.
   private struct DebugEmptyCatalog: View {
     @State private var catalog = CourseCatalogStore(
@@ -1080,69 +1000,18 @@
 
   /// `ZOONK_DEBUG_GALLERY=limits` opens the buddy's and the explanations' monthly gates, free and
   /// subscribed, as their screens draw them.
-  /// Today's notices no persona reaches on demand, drawn from the shapes the API sends: missed days
-  /// on an exam goal, and a goal suggested from an earlier course.
+  /// A goal suggested from an earlier course, which no persona reaches on demand.
   private struct DebugTodayNotices: View {
-    @State private var isOpen = false
-    @State private var adjusting: AdjustPlanSheet.Section?
     @State private var answer = SuggestedGoalAnswer()
-
-    private static func decode<Value: Decodable>(_ json: String) -> Value {
-      try! JSONDecoder().decode(Value.self, from: Data(json.utf8))
-    }
-
-    private static let view = TodayView(
-      allowance: nil, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
-      goal: decode(
-        #"{"dateEstimated":false,"daysLeft":120,"id":"g1","kind":"exam","title":"ENEM 2027"}"#),
-      insight: nil, mockFunding: nil, notice: nil,
-      planChange: change, progress: nil,
-      session: decode(
-        #"""
-        {"blocks":[],"brainPower":0,"catchUp":null,"current":true,"dayEndsAt":1793242800000,
-        "emptyDay":null,"examAccess":{"includesMockExams":true},"examTomorrow":false,
-        "extraTime":{"available":false,"lessons":[],"minutes":10,"reason":null},"freshStart":null,
-        "fullMeal":{"bonus":50,"earned":false,"ready":false},"goalId":"g1","lessonsComing":false,
-        "lessonsToPrepare":false,"localDate":"2026-11-15",
-        "minutes":{"dailyGoal":45,"done":0,"left":45,"planned":45},"missions":[],
-        "nextPosition":null,"pauseSuggested":false,"sessionBar":{"completed":0,"total":0},
-        "state":"underway","week":{"days":[],"nextStudyDate":null},"status":"unstarted"}
-        """#),
-      sourceChange: nil, studiedToday: false, suggestedGoal: nil, uploadRequest: nil,
-      weeklyActivities: nil)
-
-    private static let change: TodayView.PlanChange = decode(
-      #"""
-      {"behind":{"canFocus":true,"coveredAfter":0.62,"coveredBefore":0.8,"currentMinutes":45,
-      "measure":"exam"},"canApply":true,"canUndo":false,"effect":{"areaEnds":null,
-      "areaLessons":null,"endDateAfter":null,"endDateBefore":null,"lessonsAdded":0,
-      "lessonsAddedEstimated":null,"lessonsLeftOut":null,"lessonsRemoved":12,"nextMock":null,
-      "phaseEnds":null,"topicsAdded":null,"topicsLeftOut":[{"area":"Natural Sciences",
-      "topics":["Ecology and Evolution"]}],"unwrittenLeftOut":null,"weeklyEvents":null},
-      "examDocument":"notice","lessonsSkipped":0,
-      "quote":"q1","id":"c1","kind":"missedDays","officialDate":null,"operations":[],"reason":"",
-      "source":"memory","status":"proposed","todaySession":null}
-      """#)
 
     var body: some View {
       ZoonkList {
-        TodayPlanChangeSection(
-          view: Self.view, shown: AnsweredPlanChange(change: Self.change), next: nil,
-          isOpen: $isOpen, isSaving: false, failed: false, rebuildRetry: VisitRequest(),
-          answer: { _ in }, showNext: {},
-          adjust: { adjusting = $0 })
-
         SuggestedGoalSection(
           suggestion: SuggestedGoal(courseId: nil, id: "s1", title: "Microeconomics"),
           answer: answer)
       }
       .navigationTitle(Text(verbatim: "Today's notices"))
       .navigationBarTitleDisplayMode(.inline)
-      // Where Today opens the Plan editor, so a choice in the missed-days sheet shows it opens.
-      .sheet(item: $adjusting) { section in
-        Text(verbatim: "Plan editor at \(section)")
-          .presentationDetents([.medium])
-      }
     }
   }
 
@@ -1227,7 +1096,7 @@
     func decidePlanChange(
       goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
       token: String
-    ) async throws -> Components.Schemas.PlanChange {
+    ) async throws -> Components.Schemas.PathPlanChange {
       throw APIError.unavailable
     }
 
@@ -1306,10 +1175,6 @@
       VStack(alignment: .leading, spacing: 12) {
         Meter(value: 0.36)
         Meter(value: 0.7, fill: .brain)
-        HStack(spacing: 24) {
-          BrainPowerReward(points: 50, earned: false)
-          BrainPowerReward(points: 50, earned: true)
-        }
         Meter(value: 40, total: 100, fill: .energy)
         MeterParts(parts: [
           .init(fill: .color(.success)), .init(weight: 2, fill: .current),
@@ -1324,6 +1189,7 @@
           label: Text(verbatim: "Lesson progress"))
 
         BigQuantity("38 min left")
+        FigureLine((try? AttributedString(markdown: "**14%** prepared")) ?? AttributedString())
 
         LessonReadouts(correct: 1, answered: 1, brainPower: 12)
         LessonReadouts(correct: 3, answered: 4, brainPower: 30)
@@ -1334,8 +1200,7 @@
             Image(systemName: "checkmark").foregroundStyle(.success)
           }
           GoalRing(share: 0.4, track: .today, size: 26) {}
-          GoalRing(share: 0, track: .missed, size: 26) {}
-          GoalRing(share: 0, track: .rest, size: 26) {}
+          GoalRing(share: 0, size: 26) {}
         }
       }
       .padding(.vertical, 8)
@@ -1586,3 +1451,34 @@
     }
   }
 #endif
+
+/// `ZOONK_DEBUG_GALLERY=iconButtons` draws the buttons that carry an action's icon at rest, small and
+/// regular, so the gap between an icon and its words can be seen.
+private struct DebugIconButtons: View {
+  var body: some View {
+    List {
+      ForEach([ControlSize.small, .regular], id: \.self) { size in
+        Section {
+          VStack(alignment: .leading, spacing: 12) {
+            UseDateButton {}
+
+            ButtonRow {
+              BusyButton(isBusy: false, icon: .undo) {
+              } label: {
+                Text(verbatim: "Undo")
+              }
+              BusyButton(isBusy: false, icon: .retry) {
+              } label: {
+                Text(verbatim: "Try again")
+              }
+            }
+            .buttonStyle(.outline)
+          }
+          .controlSize(size)
+        } header: {
+          Text(verbatim: size == .small ? "Small" : "Regular")
+        }
+      }
+    }
+  }
+}

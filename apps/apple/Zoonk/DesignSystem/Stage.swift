@@ -206,3 +206,76 @@ struct StageTimeReadout: View {
       beside: width == .regular && height == .regular ? .wideStageReadout : .momentReadout)
   }
 }
+
+/// Main's `start` stage (Up next, the next level): its line of stops stands a set distance under the
+/// header, in a room of its own, so the title under it holds its place; a short window keeps only a
+/// little of it.
+private struct StageStartRoom: ViewModifier {
+  @Environment(\.windowHeight) private var windowHeight
+
+  func body(content: Content) -> some View {
+    content
+      .frame(minHeight: isShort ? 96 : 160)
+      .padding(.top, isShort ? 8 : min(max(32, windowHeight * 0.14), 144))
+  }
+
+  private var isShort: Bool { windowHeight > 0 && windowHeight < 36 * 16 }
+}
+
+extension View {
+  func stageStartRoom() -> some View {
+    modifier(StageStartRoom())
+  }
+}
+
+/// The words of a `start` stage: a chip that says what kind of thing it is, with a quiet value at the
+/// line's end, its title and at most one line.
+struct StageStartWords: View {
+  var chip: Text?
+  var value: Text?
+  let title: Text
+  let titleWords: String?
+  var line: String?
+
+  init(chip: Text? = nil, value: Text? = nil, title: some PageTitleSource, line: String? = nil) {
+    self.chip = chip
+    self.value = value
+    self.title = title.pageTitleText
+    self.titleWords = title.pageTitleWords
+    self.line = line
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if chip != nil || value != nil {
+        HStack(alignment: .center, spacing: 12) {
+          if let chip {
+            Chip(chip)
+          }
+
+          Spacer(minLength: 0)
+
+          value
+            .typeStyle(.data)
+            .monospacedDigit()
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+
+      title
+        .typeStyle(.heroTitle)
+        .wholeWords(titleWords, in: .heroTitle, balanced: true)
+        .accessibilityAddTraits(.isHeader)
+
+      if let line {
+        Text(verbatim: line)
+          .typeStyle(.reading)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    // The list sized it short at accessibility sizes and cut the title to one line.
+    .fixedSize(horizontal: false, vertical: true)
+    .layoutBlock(.card)
+  }
+}

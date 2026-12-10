@@ -1,4 +1,5 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { buddyStatusResponseSchema } from "@/lib/openapi/schemas/milestones";
 import { readQueryParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
 import { buddyStatusInputSchema } from "@zoonk/core/milestones/contract";
@@ -14,7 +15,7 @@ async function getBuddy(request: Request) {
     return studySessionError(result);
   }
 
-  return NextResponse.json(result.buddy);
+  return NextResponse.json(buddyStatusResponseSchema.parse(result.buddy));
 }
 
 export const GET = withApiErrorBoundary(getBuddy);

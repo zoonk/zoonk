@@ -1,18 +1,9 @@
 import { prisma } from "@zoonk/db";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
-import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { bringBackMissedLessons } from "../plans/bring-back-missed-lessons";
-import {
-  SESSION_NOW,
-  SESSION_TODAY,
-  dueSkillFixture,
-  sessionGoalFixture,
-} from "./_test-utils/session-goal";
-import { loadSessionBuildInput } from "./_utils/load-build-inputs";
+import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
+import { SESSION_NOW, dueSkillFixture, sessionGoalFixture } from "./_test-utils/session-goal";
 
 async function speakingTakenOut() {
   const user = await userFixture();
@@ -54,7 +45,7 @@ async function speakingTakenOut() {
       where: { id: plan.id },
     }),
     prisma.planItem.update({
-      data: { scheduledFor: SESSION_TODAY, skillId: reading?.id ?? null },
+      data: { skillId: reading?.id ?? null },
       where: { id: planItems[0]?.id },
     }),
     prisma.planItem.update({
@@ -62,7 +53,6 @@ async function speakingTakenOut() {
         completedAt: SESSION_NOW,
         lessonId: null,
         lessons: 3,
-        scheduledFor: SESSION_TODAY,
         skillId: speaking?.id ?? null,
         status: "testedOut",
       },
@@ -86,66 +76,10 @@ describe("a subject the learner took out of their plan", () => {
     vi.useRealTimers();
   });
 
-  it("asks none of its skills, even one placement tested out", async () => {
-    const { goal, speaking, user } = await speakingTakenOut();
-
-    const input = await loadSessionBuildInput({
-      goal: await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      localDate: SESSION_TODAY,
-      now: SESSION_NOW,
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    const asked = [
-      ...input.practice.map((item) => item.skillId),
-      ...input.capsules.flatMap((capsule) => capsule.skillIds),
-    ];
-
-    expect(asked).not.toContain(speaking?.id);
-  });
-
-  it("asks none of the finer skills its finished lessons taught, even one with an open mistake", async () => {
-    const { goal, speaking, speakingItem, user } = await speakingTakenOut();
-    const [finer, lesson] = await Promise.all([skillFixture(), libraryLessonFixture()]);
-
-    await Promise.all([
-      lessonSkillFixture({ lessonId: lesson.id, skillId: speaking?.id ?? "" }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: finer.id }),
-      itemFixture({ content: choiceItemContent(), skillId: finer.id }),
-      dueSkillFixture({ skillId: finer.id, userId: user.id }),
-      mistakeFixture({ createdAt: new Date("2026-01-01"), skillId: finer.id, userId: user.id }),
-      prisma.planItem.update({
-        data: { lessonId: lesson.id, skillId: null, status: "done" },
-        where: { id: speakingItem?.id },
-      }),
-    ]);
-
-    const input = await loadSessionBuildInput({
-      goal: await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      localDate: SESSION_TODAY,
-      now: SESSION_NOW,
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    const asked = [
-      ...input.practice.map((item) => item.skillId),
-      ...input.capsules.flatMap((capsule) => capsule.skillIds),
-    ];
-
-    expect(asked).not.toContain(finer.id);
-  });
-
   it("keeps its lessons out after a miss on it", async () => {
     const { goal, plan, speaking, speakingItem } = await speakingTakenOut();
 
-    await bringBackMissedLessons({
-      goalId: goal.id,
-      now: SESSION_NOW,
-      skillIds: [speaking?.id ?? ""],
-      timeZone: "UTC",
-    });
+    await restorePathLessons({ goalId: goal.id, now: SESSION_NOW, skillIds: [speaking?.id ?? ""] });
 
     const [item, changes] = await Promise.all([
       prisma.planItem.findUniqueOrThrow({ where: { id: speakingItem?.id } }),

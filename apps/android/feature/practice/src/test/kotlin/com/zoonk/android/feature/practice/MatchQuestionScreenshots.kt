@@ -107,7 +107,7 @@ class MatchQuestionScreenshots {
             StudyAnswerFeedback.serializer(),
             """{"blank":false,"correctAnswer":{"matches":${key.joinToString(",", "[", "]")}},
             |"explanation":"Each reply answers the last line of its exchange.","hyperdrive":{"level":1,"streak":0},"isCorrect":$isCorrect,
-            |"mistakeFixed":false,"pauseSuggested":false,"reinforcementLessons":null,"savedToNotebook":${!isCorrect},"transcript":null,
+            |"mistakeFixed":false,"reinforcementLessons":null,"savedToNotebook":${!isCorrect},"transcript":null,
             |"trap":null,"workedSteps":[]}
             """.trimMargin(),
         )

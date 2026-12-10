@@ -3,9 +3,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import {
   type MockCandidate,
   countPlannedQuestions,
-  getMockClock,
   getPlannedItemIds,
-  getWeeklyMockMinutes,
   outlineMock,
   planMock,
 } from "./mock-plan";
@@ -570,14 +568,6 @@ describe(planMock, () => {
   });
 });
 
-describe(getWeeklyMockMinutes, () => {
-  it("reserves half of the first exam day on regular weeks and all of it in the final stretch", () => {
-    expect(getWeeklyMockMinutes({ fullLength: false, structure: ENEM })).toBe(165);
-    expect(getWeeklyMockMinutes({ fullLength: true, structure: ENEM })).toBe(330);
-    expect(getWeeklyMockMinutes({ fullLength: false, structure: null })).toBe(69);
-  });
-});
-
 function sitting(name: string) {
   return { day: 1, kind: "objective" as const, minutes: 210, name, questions: null };
 }
@@ -662,11 +652,6 @@ describe("a mock of an exam with a written test", () => {
     }),
     formats: [essay],
   };
-
-  it("reserves the whole exam day for a full mock, a written test with its own time included", () => {
-    expect(getWeeklyMockMinutes({ fullLength: true, structure: camara })).toBe(480);
-    expect(getWeeklyMockMinutes({ fullLength: false, structure: camara })).toBe(150);
-  });
 
   it("never fills the written test with objective questions: it lists what the notice asks", () => {
     const outline = outlineMock({ fullLength: true, structure: camara });
@@ -838,8 +823,8 @@ describe("a mock of an exam with a written test", () => {
       const plan = outlineMock({ fullLength, structure: exam });
 
       expect.soft(plan.sections.map((section) => section.questions)).toStrictEqual(quotas);
-      expect.soft(plan.sections.reduce((total, part) => total + part.minutes, 0)).toBe(minutes);
-      expect(getMockClock({ day: null, fullLength, structure: exam })).toBe(minutes);
+      expect(plan.sections.reduce((total, part) => total + part.minutes, 0)).toBe(minutes);
+      expect(plan.minutes).toBe(minutes);
     },
   );
 });

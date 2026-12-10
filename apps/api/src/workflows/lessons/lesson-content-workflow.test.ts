@@ -36,7 +36,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { languageLessonDraft } from "../../../../../packages/core/src/library/language/_test-utils/language-lesson-draft";
-import { buildPlan } from "../../../../../packages/core/src/plans/planner/build-plan";
+import { buildPath } from "../../../../../packages/core/src/plans/path/build-path";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
@@ -55,7 +55,7 @@ import * as finishing from "./steps/lesson-ready-steps";
 import { writeLessonContentStep } from "./steps/write-lesson-content-step";
 import { saveLessonSpecStep } from "./steps/write-lesson-spec-step";
 
-vi.mock("../../../../../packages/core/src/plans/planner/build-plan", { spy: true });
+vi.mock("../../../../../packages/core/src/plans/path/build-path", { spy: true });
 
 type RecordedSpec = Awaited<ReturnType<typeof generateLessonSpec>>["data"];
 type RecordedDraft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
@@ -154,13 +154,13 @@ describe(lessonContentWorkflow, () => {
     expect(planManifest?.targets.map((target) => target.lessonId)).toStrictEqual([lesson.id]);
 
     await prisma.planItem.update({ data: { status: "testedOut" }, where: { id: item.id } });
-    vi.mocked(buildPlan).mockClear();
+    vi.mocked(buildPath).mockClear();
 
     await expect(
       lessonContentWorkflow({ lessonId: lesson.id, planGoalId: goal.id, planManifest }),
     ).resolves.toStrictEqual({ lessonId: lesson.id, status: "missing" });
 
-    expect(buildPlan).not.toHaveBeenCalled();
+    expect(buildPath).not.toHaveBeenCalled();
     expect(generateLessonSpec).not.toHaveBeenCalled();
     expect(writeLessonDraft).not.toHaveBeenCalled();
     expect(createHook).not.toHaveBeenCalled();

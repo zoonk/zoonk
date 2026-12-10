@@ -11,9 +11,9 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
 import { answerRight, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
-import { startMock } from "./start-mock";
 
 async function setDayMissions({
   planItemId,
@@ -55,10 +55,10 @@ describe("a mock's mission moment", () => {
     vi.useRealTimers();
   });
 
-  it("says the mock completed the day's last mission, +50 once, on every read that day", async () => {
-    const { blockId, mockItem, user } = await scheduledMockSetup();
+  it("says the mock completed the day's mission on every read that day", async () => {
+    const { blockId, planItemId, user } = await scheduledMockSetup();
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-    await setDayMissions({ planItemId: mockItem.id, sessionId: block.sessionId });
+    await setDayMissions({ planItemId, sessionId: block.sessionId });
 
     await sitMock(blockId);
 
@@ -68,7 +68,6 @@ describe("a mock's mission moment", () => {
 
     expect(moment).toMatchObject({
       completed: ["mock"],
-      fullMeal: { bonus: 50, paid: true },
       missions: [{ kind: "mock", status: "done" }],
     });
 
@@ -76,7 +75,6 @@ describe("a mock's mission moment", () => {
 
     const session = await prisma.studySession.findUniqueOrThrow({ where: { id: block.sessionId } });
 
-    expect(session.startSnapshot).toMatchObject({ fullMealSource: source });
     expect(session.missions).toMatchObject({ picks: [{ completedBy: source, kind: "mock" }] });
 
     const progress = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
@@ -91,50 +89,6 @@ describe("a mock's mission moment", () => {
 
     await expect(readMoment(blockId)).resolves.toBeNull();
   });
-
-  it.each([false, true])(
-    "keeps a carried-over receipt only before today's session starts (started: %s)",
-    async (todayStarted) => {
-      const { blockId, goal, mockItem, user } = await scheduledMockSetup("raw", 240);
-      const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-
-      await setDayMissions({ planItemId: mockItem.id, sessionId: block.sessionId });
-
-      const beforeMidnight = new Date("2026-09-30T22:50:00Z");
-      const afterMidnight = new Date("2026-10-01T00:05:00Z");
-      vi.setSystemTime(beforeMidnight);
-      await startMock({ blockId, input: {} });
-      await answerRight({ blockId, count: 3 });
-
-      vi.setSystemTime(afterMidnight);
-
-      if (todayStarted) {
-        await studySessionFixture({
-          goalId: goal.id,
-          localDate: new Date("2026-10-01T00:00:00Z"),
-          startedAt: new Date("2026-10-01T00:01:00Z"),
-          status: "active",
-          userId: user.id,
-        });
-      }
-
-      await expect(finishMock({ blockId, input: {} })).resolves.toStrictEqual({
-        status: "finished",
-      });
-
-      const moment = await readMoment(blockId);
-
-      if (moment === "notReady") {
-        throw new Error("The finished mock wasn't ready to read");
-      }
-
-      expect(moment?.completed ?? null).toStrictEqual(todayStarted ? null : ["mock"]);
-
-      expect(moment?.fullMeal ?? null).toStrictEqual(
-        todayStarted ? null : { bonus: 50, paid: true },
-      );
-    },
-  );
 
   it("keeps the level its Brain Power reached for every read of its result", async () => {
     const { blockId, user } = await scheduledMockSetup();
@@ -167,6 +121,42 @@ describe("a mock's mission moment", () => {
     });
 
     await expect(read()).resolves.toMatchObject({ level: crossing });
+  });
+
+  it("reads a finished mock whose saved story offers practice for a named area", async () => {
+    const { blockId } = await scheduledMockSetup();
+    await sitMock(blockId);
+
+    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+
+    await prisma.studySessionBlock.update({
+      data: {
+        payload: {
+          ...(isJsonObject(block.payload) ? block.payload : {}),
+          missionResult: {
+            completed: ["mock"],
+            story: {
+              completed: ["mock"],
+              offered: [
+                {
+                  done: 0,
+                  kind: "practice",
+                  opens: { areaId: "mathematics", kind: "areaPractice" },
+                  status: "todo",
+                  total: 1,
+                },
+              ],
+            },
+          },
+        },
+      },
+      where: { id: blockId },
+    });
+
+    await expect(getMock(blockId)).resolves.toMatchObject({
+      mock: { status: "finished" },
+      status: "ready",
+    });
   });
 
   it("keeps the Energy milestone on an old mock result without a saved level total", async () => {
@@ -277,7 +267,6 @@ describe("a mock's mission moment", () => {
 
     await expect(readMoment(mock.id)).resolves.toMatchObject({
       completed: ["call"],
-      fullMeal: { bonus: 50, paid: true },
       missions: [{ kind: "call", status: "done" }],
     });
   });

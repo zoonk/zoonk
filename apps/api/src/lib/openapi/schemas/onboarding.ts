@@ -51,3 +51,5 @@ export const explanationResponseSchema = z
     title: z.string(),
   })
   .meta({ id: "Explanation" });
+
+export { pathOnboardingViewSchema as onboardingResponseSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";

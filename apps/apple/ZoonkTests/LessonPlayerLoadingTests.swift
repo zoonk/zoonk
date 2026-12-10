@@ -23,7 +23,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let store = player(
       cache: cache, content: content,
       transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]),
-      opening: .block("block"), saveReadingScript: { _, _ in true })
+      saveReadingScript: { _, _ in true })
     await store.load()
 
     store.readInOtherScript(true)
@@ -264,6 +264,23 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(clocks.map(\.state), ["paused", "running", "paused", "paused"])
   }
 
+  /// A set's lesson tells its block's story, whose week brings the reminder ask.
+  func testASetsLessonEndsOnItsBlocksStoryWithTheWeekAndTheReminderAsk() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let store = try openingPlayer(markedLesson(), transport: transport)
+    await store.load()
+    store.continueLesson()
+    store.continueLesson()
+    await waitUntil { store.state?.completion?.status == .saved }
+
+    let beats = try XCTUnwrap(store.state?.completion?.summary?.story).beats
+    guard case .week(let week) = beats.last else {
+      return XCTFail("The week was left out: \(beats)")
+    }
+
+    XCTAssertEqual(week.reminder?.time, "07:15")
+  }
+
   func testAFinishedLessonSendsNothingMoreOnItsClock() async throws {
     let transport = OpeningStartTransport(
       holds: false, clockIds: [UUID().uuidString], clockStatus: "ignored")
@@ -339,7 +356,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.results["one"]?.isCorrect, true)
   }
 
-  func testWrittenContentPaintsWhileStartCarriesItsOpening() async throws {
+  func testWrittenContentPaintsWhileTheRunStarts() async throws {
     let transport = OpeningStartTransport(holds: true)
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
@@ -347,7 +364,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     }
     let store = player(
       cache: cache, content: content, transport: transport,
-      opening: .block("block"), activated: true)
+      activated: true)
     let loading = Task { await store.load() }
     let deadline = Date.now.addingTimeInterval(5)
     while await transport.count == 0, Date.now < deadline { await Task.yield() }
@@ -358,7 +375,57 @@ final class LessonPlayerLoadingTests: XCTestCase {
     await loading.value
     XCTAssertEqual(store.studySessionId, "canonical")
     let inputs = await transport.inputs
-    XCTAssertTrue(inputs[0].contains("block"))
+    XCTAssertFalse(inputs[0].contains("opening"))
+  }
+
+  /// Today opens a written lesson at once: its stop starts with the run, which plays in the stop's
+  /// session.
+  func testALessonOpenedForAStopPaintsWhileTheStopStartsAndRunsInItsSession() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+      .ready(try markedLesson())
+    }
+    let stopStarted = TestGate()
+    let store = player(
+      cache: cache, content: content, transport: transport,
+      opensStop: {
+        await stopStarted.wait()
+        return .done(.lesson(lessonID: "lesson", sessionID: "stop-session", blockID: "block"))
+      })
+    let loading = Task { await store.load() }
+
+    try await waitForTestCondition("The lesson didn't paint") { store.screen == .playing }
+    XCTAssertEqual(store.state?.currentStep?.id, "first")
+    let sentBeforeTheStop = await transport.count
+    XCTAssertEqual(sentBeforeTheStop, 0)
+
+    stopStarted.open()
+    await loading.value
+
+    XCTAssertEqual(store.blockId, "block")
+    let inputs = await transport.inputs
+    XCTAssertTrue(inputs[0].contains("stop-session"))
+  }
+
+  func testAStopThatOpensSomethingElseStartsNoRunAndOpensThere() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+      .ready(try markedLesson())
+    }
+    let place = StopPlace(goalID: "goal", stopKey: "lesson:lesson")
+    var opened: [StudyDestination] = []
+    let store = player(
+      cache: cache, content: content, transport: transport,
+      opensStop: { .done(.upNext(place)) }, opensElsewhere: { opened.append($0) })
+
+    await store.load()
+
+    XCTAssertEqual(opened, [.upNext(place)])
+    XCTAssertNil(store.state?.runId)
+    let sent = await transport.count
+    XCTAssertEqual(sent, 0)
   }
 
   func testStandaloneLessonResumesWithoutStartingUntilInput() async throws {
@@ -399,30 +466,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
       let started = await store.ensureRun()
       XCTAssertTrue(started)
     }
-  }
-
-  func testRestoredOpeningWaitsForActionAndFollowsOpenedOnce() async throws {
-    let transport = OpeningStartTransport(holds: false, opensElsewhere: true)
-    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
-      .ready(try markedLesson())
-    }
-    var destinations: [StudyBlockOpening] = []
-    let store = player(
-      cache: cache, content: content, transport: transport,
-      opening: .block("block"), activated: false, onOpened: { destinations.append($0) })
-    await store.load()
-    let before = await transport.count
-    XCTAssertEqual(before, 0)
-    store.activate()
-    let deadline = Date.now.addingTimeInterval(5)
-    while destinations.isEmpty, Date.now < deadline { await Task.yield() }
-    store.activate()
-    let after = await transport.count
-    XCTAssertEqual(after, 2, "one retry for 503")
-    XCTAssertEqual(destinations.count, 1)
-    XCTAssertEqual(destinations.first, .StudyBlockOpeningToday(.init(kind: .today)))
-    XCTAssertNil(store.state?.runId)
   }
 
   func testContinueMovesOnWhileTheRunStarts() async throws {
@@ -1072,22 +1115,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
       "You've used your explanations. More on December 20, or subscribe to keep going.")
   }
 
-  func testASavedLessonKeepsAFractionalDailyBudget() async throws {
-    let response =
-      sessionLessonCompletion
-      .replacingOccurrences(of: "\"dailyGoal\":30", with: "\"dailyGoal\":240.5")
-    let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: JSONTransport(body: response)))
-
-    let outcome = try await api.completeLesson(
-      id: "lesson", runId: "run", skippedWritingStepIds: [], token: "token")
-    guard case .completed(let summary) = outcome else {
-      return XCTFail("Expected a saved lesson")
-    }
-    XCTAssertEqual(summary.block?.minutes.dailyGoal, 240.5)
-  }
-
   func testAFirstLessonWrittenDuringItsWarmUpWaitsForTheWaitBeforeItStarts() async {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let outline = LessonOutline(id: "lesson", title: "Swarms", description: "", estimatedMinutes: 5)
@@ -1462,7 +1489,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
     return player(
-      cache: cache, content: content, transport: transport, opening: .block("block"),
+      cache: cache, content: content, transport: transport,
       activated: true)
   }
 
@@ -1556,26 +1583,25 @@ final class LessonPlayerLoadingTests: XCTestCase {
   private func player(
     cache: AppCache, content: Resource<LessonLoad>,
     transport: any ClientTransport = UnexpectedLessonTransport(),
-    defaults: UserDefaults = .standard, opening: LessonOpening? = nil, activated: Bool = true,
+    defaults: UserDefaults = .standard, activated: Bool = true,
     choices: LessonTodayChoices = LessonTodayChoices(
       today: { "today" }, read: { _ in nil }, write: { _, _ in }),
     canRecord: Bool = true,
-    onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in },
-    sessionStarted: @escaping @MainActor (String) -> Void = { _ in },
     saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
-    }
+    },
+    opensStop: (@MainActor () async -> MutationResult<StudyDestination>)? = nil,
+    opensElsewhere: @escaping @MainActor (StudyDestination) -> Void = { _ in }
   ) -> LessonPlayerStore {
     let preferences: Resource<LearningPreferences> = cache.resource(audience: .signedIn) { _ in nil
     }
     return LessonPlayerStore(
-      lessonId: "lesson", studySessionId: nil, opening: opening, activated: activated,
-      onOpened: onOpened,
+      lessonId: "lesson", studySessionId: nil, activated: activated,
       api: LessonPlayerAPI(
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
       cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
       lessonResource: content, choices: choices, canRecord: canRecord, defaults: defaults,
-      sessionStarted: sessionStarted)
+      opensStop: opensStop, opensElsewhere: opensElsewhere)
   }
 }
 
@@ -1928,19 +1954,27 @@ private struct JSONTransport: ClientTransport {
 
 private let sessionLessonCompletion = #"""
   {"brainPower": 62, "ceremony": null, "certificates": [], "correctCount": 1, "energyDelta": 0.5, "incorrectCount": 0,
-   "isFirstCompletion": true, "seconds": 120, "totalBrainPower": 3501,
+   "isFirstCompletion": true, "seconds": 120, "totalBrainPower": 3501, "finishedChapter": null, "planReveal": null,
    "reached": {"energy": null, "level": {"brainPower": 3501, "color": "yellow", "level": 3}},
    "studyBlock": {
      "blockId": "0192f8a4-3c2b-7d1e-8f00-000000000001", "brainPower": 62, "capsulesOpened": 0,
-     "ceremony": null, "certificates": [], "checkpoint": null,
-     "blocks":[],"dayProgress":{"catchUp":{"doneToday":2,"lessonsLeft":5},"lead":"done","lessonsComing":false,"percent":33},"sessionId":"s1","localDate":"2026-09-30","goalId":null,"finishedChapterId":null,"alternativePosition":null,"held":null,"deferredLessonsCount":0,"minutes":{"dailyGoal":30,"done":10,"left":20,"planned":30},"next":null,"completedMissions": ["somethingNew"],
-     "correct": 1, "fullMeal": {"bonus": 50, "paid": true}, "milestones": [],
+     "ceremony": null, "certificates": [], "checkpoint": null, "sessionId": "s1", "goalId": null,
+     "finishedChapter": null, "held": null, "completedMissions": ["somethingNew"],
+     "correct": 1, "milestones": [],
      "missions": [{"kind": "somethingNew", "status": "done", "done": 1, "total": 1}],
-     "netScore": null, "nextBlockId": null,
+     "netScore": null,
      "reached": {"energy": null, "level": {"brainPower": 3501, "color": "yellow", "level": 3}},
-     "reminderOffer": null, "sessionBar": {"completed": 1, "total": 3}, "sessionCompleted": false,
-     "testOutOffer": null,
-     "topHyperdrive": 0, "total": 1}}
+     "story": {"completionId": "0192f8a4-3c2b-7d1e-8f00-000000000001", "version": 1, "beats": [
+       {"id": "done:b", "brainPower": 62, "correct": 1, "kind": "done", "netScore": null,
+        "seconds": 120, "taskKind": "learn", "total": 1},
+       {"id": "week:b", "kind": "week", "today": "2026-09-30",
+        "reminder": {"channel": "push", "time": "07:15", "timeZone": "America/Sao_Paulo"},
+        "days": [
+          {"date": "2026-09-28", "studied": false}, {"date": "2026-09-29", "studied": false},
+          {"date": "2026-09-30", "studied": true}, {"date": "2026-10-01", "studied": false},
+          {"date": "2026-10-02", "studied": false}, {"date": "2026-10-03", "studied": false},
+          {"date": "2026-10-04", "studied": false}]}]},
+     "testOutOffer": null, "topHyperdrive": 0, "total": 1}}
   """#
 
 private actor OpeningStartTransport: ClientTransport {
@@ -1955,7 +1989,6 @@ private actor OpeningStartTransport: ClientTransport {
   /// By their place among the start requests, from 1: the ones answered only on `release()`, as
   /// every one is with `holds`.
   let heldStarts: Set<Int>
-  let opensElsewhere: Bool
   /// By their place among the start requests, from 1: the ones that don't get through.
   let failingStarts: Set<Int>
   let runAnswers: String
@@ -1975,13 +2008,12 @@ private actor OpeningStartTransport: ClientTransport {
   private(set) var checks: [String] = []
 
   init(
-    holds: Bool, heldStarts: Set<Int> = [], opensElsewhere: Bool = false,
+    holds: Bool, heldStarts: Set<Int> = [],
     failingStarts: Set<Int> = [], runAnswers: String = "[]", clockIds: [String?] = [nil],
     failingClocks: Set<Int> = [], clockStatus: String = "updated", heldClocks: Set<Int> = []
   ) {
     self.holds = holds
     self.heldStarts = heldStarts
-    self.opensElsewhere = opensElsewhere
     self.failingStarts = failingStarts
     self.runAnswers = runAnswers
     self.clockIds = clockIds
@@ -2040,14 +2072,6 @@ private actor OpeningStartTransport: ClientTransport {
     headers[.contentType] = "application/json"
     if failingStarts.contains(count) {
       throw APIError.network
-    }
-    if opensElsewhere {
-      return (
-        HTTPResponse(status: count == 1 ? .serviceUnavailable : .ok, headerFields: headers),
-        HTTPBody(
-          count == 1
-            ? #"{"status":"retryable"}"# : #"{"status":"opened","opening":{"kind":"today"}}"#)
-      )
     }
     return (
       HTTPResponse(status: .created, headerFields: headers),

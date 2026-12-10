@@ -5,9 +5,9 @@
   "ceremony_belt_detail": "d04e0b50971c25d979516264360f0afe35b3aa8bdc4a04e443326b873499a303",
   "ceremony_belt_reached": "8b49d86d91e889bd6694e3e217d3ca946d79b130c86bc6754d987b3784ecfdd1",
   "ceremony_glasses_aviator": "f451fc653e694594bd2fa69f2f6b5bf444b972973446960a4ba21eed81c5ac9e",
-  "ceremony_glasses_aviator_detail": "f31a88f7a894602610ad5a123687ac56af77876919e46768dcea5c011d05a976",
+  "ceremony_glasses_aviator_detail": "a13f6437d12e452d235a6f20bb37e5f9a8be4283839f1dbe01cfd28c979b4021",
   "ceremony_glasses_cat_eye": "6d80bad7036b5c5e8b1fe5a93236cc5a5eda110be4a301223312391584cbb3bd",
-  "ceremony_glasses_cat_eye_detail": "bc148700692c03c5047e91e638b35b7c3d841413fafb49e5bbf97fe6e5abe548",
+  "ceremony_glasses_cat_eye_detail": "749e59fa0a8bf8cdf609186cd7221de49f37ec550ff16381df495654c086489e",
   "ceremony_glasses_monocle": "441a20bc2c72623ea3fe5b6cde0aaf4b5297346baa4173c3336ecd35a46200f5",
   "ceremony_glasses_monocle_detail": "1b8cc0baf4406f8831cf6f2ec234b7470b4dd6888db4ae26aa038cf090420cb7",
   "ceremony_glasses_new": "dc5e42d534d3a1e3850cb35b2ecf105a3fb966a3d6e2c213e6f3ddc8e32bbe04",
@@ -41,9 +41,9 @@
     <string name="ceremony_glasses_star">Des lunettes en forme d’étoile !</string>
     <string name="ceremony_glasses_star_detail">Pour avoir remporté ton premier défi.</string>
     <string name="ceremony_glasses_aviator">Lunettes d’aviateur !</string>
-    <string name="ceremony_glasses_aviator_detail">Pour avoir terminé ton premier combat hebdomadaire contre le Farceur.</string>
+    <string name="ceremony_glasses_aviator_detail">Pour avoir terminé ton premier combat contre le Farceur.</string>
     <string name="ceremony_glasses_cat_eye">Des lunettes œil de chat !</string>
-    <string name="ceremony_glasses_cat_eye_detail">Pour avoir terminé toutes les missions de la journée pendant 7 jours différents.</string>
+    <string name="ceremony_glasses_cat_eye_detail">Pour avoir étudié 7 jours différents.</string>
     <string name="ceremony_glasses_retro">Des lunettes rétro !</string>
     <string name="ceremony_glasses_retro_detail">Pour avoir terminé 50 révisions.</string>
     <string name="ceremony_glasses_monocle">Un monocle !</string>

@@ -1,6 +1,6 @@
 # Social stills
 
-A post image shows one moment of one feature, made from the app's real components on a stage. `example/launch/scenes.ts` holds the launch set (`goal`, `time`, `today`, `goal-angle`); copy it to start a new one.
+A post image shows one moment of one feature, made from the app's real components on a stage. `example/launch/scenes.ts` holds the launch set (`goal`, `reveal`, `today`, `goal-angle`); copy it to start a new one.
 
 ## The look
 
@@ -25,7 +25,7 @@ A post image shows one moment of one feature, made from the app's real component
 4. **Render every size, scheme and language** with the harness running:
 
 ```sh
-node scripts/stills.mjs --film <set> --scenes goal,time --out <dir>   # <dir>/<lang>/<scene>-<16x9|4x5>-<light|black>.png
+node scripts/stills.mjs --film <set> --scenes goal,reveal --out <dir>   # <dir>/<lang>/<scene>-<16x9|4x5>-<light|black>.png
 ```
 
 Narrow a try with `--langs en --formats 16x9 --schemes light`. Each image renders at 2× and is reduced with lanczos to its exact size. `http://localhost:<port>/stage/?film=<set>&scene=<scene>&fmt=4x5&lang=pt` shows one in a browser.

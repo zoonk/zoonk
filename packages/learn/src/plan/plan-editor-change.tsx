@@ -1,21 +1,23 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { SlidersHorizontalIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlanChangeSummary } from "./plan-change-applied";
 import { useEditorChange } from "./plan-editor-change-context";
+import { UndoRefusedNote } from "./undo-refused-note";
 import { useUndoChange } from "./use-undo-change";
 
-function EditorChangeNote({ change }: { change: PlanChangeView }) {
+function EditorChangeNote({ change }: { change: PathChangeView }) {
   const t = useExtracted();
-  const { isPending, undo } = useUndoChange({ change });
+  const { isPending, refused, undo } = useUndoChange({ change });
 
   return (
     <PlanChangeSummary change={change} icon={SlidersHorizontalIcon}>
-      {change.canUndo && (
+      {refused && <UndoRefusedNote className="mt-1.5" />}
+      {change.canUndo && !refused && (
         <Button
           busy={isPending}
           className="mt-1.5 self-start"

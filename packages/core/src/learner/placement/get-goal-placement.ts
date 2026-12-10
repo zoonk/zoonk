@@ -1,7 +1,4 @@
 import "server-only";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getAnswerTimeZone } from "../_utils/owned-goal";
-import { getRequestInstant } from "../facts/request-instant";
 import { getOwnedGoal } from "../get-owned-goal";
 import { type PlacementState, loadPlacementState } from "./_utils/load-placement-state";
 import { getOwnLevel } from "./placement-contract";
@@ -12,16 +9,13 @@ export type GoalPlacementResult =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-/** Uncached flow read; after today's budget is used, first-week sessions ask the remaining questions. */
+/** Uncached flow read. */
 export async function getGoalPlacement({
   goalId,
   level,
-  timeZone,
 }: {
   goalId: string;
   level?: OwnLevel | null;
-  /** The learner's timezone, so the day's few minutes of placement follow their day. */
-  timeZone?: string;
 }): Promise<GoalPlacementResult> {
   const owned = await getOwnedGoal(goalId);
 
@@ -29,16 +23,9 @@ export async function getGoalPlacement({
     return owned;
   }
 
-  const now = await getRequestInstant();
-
   const placement = await loadPlacementState({
     goalId,
     ownLevel: getOwnLevel({ goal: owned.goal, level }),
-    timeZone,
-    today: getDateInTimeZone({
-      date: now,
-      timeZone: getAnswerTimeZone({ goal: owned.goal, timeZone }),
-    }),
     userId: owned.userId,
   });
 

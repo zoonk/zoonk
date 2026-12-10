@@ -50,6 +50,9 @@ enum class LearnKind(
 
     /** lucide RotateCcw, SF arrow.counterclockwise. */
     Review(R.drawable.ic_replay),
+
+    /** lucide ListChecks, SF checklist. */
+    Test(R.drawable.ic_checklist),
 }
 
 val LearnKind.color: Color
@@ -59,7 +62,7 @@ val LearnKind.color: Color
         when (this) {
             LearnKind.Lesson -> MaterialTheme.colorScheme.onSurfaceVariant
             LearnKind.Mistakes, LearnKind.Practice, LearnKind.Review -> MaterialTheme.zoonk.kindReview
-            LearnKind.Challenge, LearnKind.Mock -> MaterialTheme.zoonk.kindMock
+            LearnKind.Challenge, LearnKind.Mock, LearnKind.Test -> MaterialTheme.zoonk.kindMock
             LearnKind.Conversation, LearnKind.Essay -> MaterialTheme.zoonk.kindConversation
             LearnKind.MindMap -> MaterialTheme.zoonk.kindMindMap
         }

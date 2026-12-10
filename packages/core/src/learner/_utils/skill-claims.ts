@@ -189,7 +189,7 @@ function getAnswerClaim({
   return claim === "toConfirm" ? "confirmed" : claim;
 }
 
-export type DatedClaim = { claim: SkillClaim; since: Date };
+type DatedClaim = { claim: SkillClaim; since: Date };
 
 function readClaimStates(events: readonly ClaimEvent[]) {
   return events
@@ -263,7 +263,7 @@ export function listPassedOverToRelearn(events: readonly ClaimEvent[]): Set<stri
 }
 
 /** Omits skills with no claim. */
-export function readDatedClaims(events: readonly ClaimEvent[]): Map<string, DatedClaim> {
+function readDatedClaims(events: readonly ClaimEvent[]): Map<string, DatedClaim> {
   const states = readClaimStates(events);
 
   return new Map(
@@ -271,6 +271,14 @@ export function readDatedClaims(events: readonly ClaimEvent[]): Map<string, Date
       claim ? [[skillId, { claim, since }] as const] : [],
     ),
   );
+}
+
+/** The skills whose claim no answer has confirmed yet, the longest-standing claim first. */
+export function listToConfirm(events: readonly ClaimEvent[]): string[] {
+  return [...readDatedClaims(events)]
+    .filter(([, { claim }]) => claim === "toConfirm")
+    .toSorted(([, a], [, b]) => a.since.getTime() - b.since.getTime())
+    .map(([skillId]) => skillId);
 }
 
 /** Studied skills have no claim to take on trust; practice misses reopen unstudied claims even after confirmation. */

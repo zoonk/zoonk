@@ -129,7 +129,6 @@ fun Refusal.goalLimitReason(): GoalLimitReason =
         Refusal.AlreadyRead,
         Refusal.MaterialReading,
         Refusal.UploadUnreadable,
-        is Refusal.DayTooShort,
         is Refusal.MaterialUnavailable,
         -> {
             GoalLimitReason.SlowDown
@@ -162,7 +161,6 @@ fun WriteOutcome<*>.startError(): GoalError =
                 Refusal.AlreadyRead,
                 Refusal.MaterialReading,
                 Refusal.UploadUnreadable,
-                is Refusal.DayTooShort,
                 is Refusal.MaterialUnavailable,
                 -> {
                     GoalError.CouldNotRead

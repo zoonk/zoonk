@@ -1,16 +1,14 @@
 import { randomUUID } from "node:crypto";
+import { type Page, expect } from "@playwright/test";
 import { type WritingResult, writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CRITERIA, GRADING, getWrittenExamStructure, task } from "./written-exam-blueprint";
@@ -20,7 +18,8 @@ const SHORT_OTHER_TITLE = "Accountability of public agents";
 
 /** The bank holds two 30-line prompts, and a start may admit either. */
 export const SHORT_TITLES = new RegExp(`^(${SHORT_TITLE}|${SHORT_OTHER_TITLE})$`, "u");
-const DAYS_TO_EXAM = 23;
+/** In an exam's last days, a goal that practises written answers on "final weeks" brings one each week. */
+const DAYS_TO_EXAM = 2;
 
 function promptContent({
   key,
@@ -79,15 +78,14 @@ function addWrittenExamPrompts({ blueprintId, skillId }: { blueprintId: string; 
 }
 
 /**
- * A CGU-like exam learner with a written-question block today, the question's prompt in the bank
- * and, with `prompts: false`, none, so its start has to write one.
+ * A CGU-like exam learner whose next stop is a written question, after a finished first set, with the
+ * question's prompt in the bank and, with `prompts: false`, none, so its start has to write one.
  */
-export async function createWrittenExamDay({
+export async function createWrittenExamGoal({
   plus = false,
   prompts = true,
   specialty = false,
-  taskKey = "short",
-}: { plus?: boolean; prompts?: boolean; specialty?: boolean; taskKey?: string } = {}) {
+}: { plus?: boolean; prompts?: boolean; specialty?: boolean } = {}) {
   const [user, skill, blueprint] = await Promise.all([
     createE2EUser(getBaseURL()),
     skillFixture({ name: `Write answers about public control ${randomUUID()}` }),
@@ -99,7 +97,6 @@ export async function createWrittenExamDay({
   ]);
 
   const goal = await goalFixture({
-    dailyMinutes: 240,
     examBlueprintId: blueprint.id,
     kind: "exam",
     targetDate: new Date(toUTCMidnight(new Date()).getTime() + DAYS_TO_EXAM * MS_PER_DAY),
@@ -113,7 +110,7 @@ export async function createWrittenExamDay({
     skills: [
       {
         area: "Written test",
-        lessons: 1,
+        lessons: 2,
         name: skill.name,
         phase: 0,
         skillId: skill.id,
@@ -126,9 +123,14 @@ export async function createWrittenExamDay({
     ? await addWrittenExamPrompts({ blueprintId: blueprint.id, skillId: skill.id })
     : [];
 
-  const [session, plan] = await Promise.all([
-    studySessionFixture({ goalId: goal.id, userId: user.id }),
-    planFixture({ goalId: goal.id, graph }),
+  const [plan] = await Promise.all([
+    planFixture({
+      goalId: goal.id,
+      graph,
+      inputsKey: "path:e2e",
+      phases: [{ name: "Basics" }],
+      settings: { writtenCadence: "finalWeeks", writtenSkillIds: [skill.id] },
+    }),
     learningProfileFixture({ activeGoalId: goal.id, buddyKind: "zu", userId: user.id }),
     plus &&
       prisma.subscription.create({
@@ -136,33 +138,48 @@ export async function createWrittenExamDay({
       }),
   ]);
 
-  // A plan with a studied lesson is past its build, so Today shows the day.
-  await planItemFixture({ kind: "lesson", planId: plan.id, skillId: skill.id, status: "done" });
+  const { lesson } = await playableLessonFixture({ steps: ["check"] });
 
-  const block = await studySessionBlockFixture({
-    estimatedMinutes: 70,
-    kind: "produce",
-    payload: {
-      itemIds: [],
-      skillIds: [],
-      title: "The 30-line question",
-      writing: { admissionId: null, draft: null, taskKey, unit: "answer" },
-      writingPacing: "estimated",
+  // One lesson studied in a finished set and one left, so the written question comes between two sets.
+  const [studied] = await Promise.all([
+    planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, status: "done" }),
+    planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 1, skillId: skill.id }),
+    planItemFixture({ kind: "boss", planId: plan.id, position: 2, titleSnapshot: "Basics" }),
+  ]);
+
+  await prisma.goalSet.create({
+    data: {
+      finishedAt: new Date(Date.now() - MS_PER_DAY),
+      goalId: goal.id,
+      number: 1,
+      openedAt: new Date(Date.now() - MS_PER_DAY),
+      phase: 0,
+      stops: {
+        create: {
+          finishedAt: new Date(Date.now() - MS_PER_DAY),
+          key: `item:${studied.id}`,
+          kind: "lesson",
+          planItemId: studied.id,
+          position: 0,
+          status: "done",
+        },
+      },
     },
-    position: 0,
-    sessionId: session.id,
-    status: "pending",
   });
 
-  return {
-    blockId: block.id,
-    blueprintId: blueprint.id,
-    goalId: goal.id,
-    items,
-    sessionId: session.id,
-    skillId: skill.id,
-    user,
-  };
+  return { blueprintId: blueprint.id, goalId: goal.id, items, skillId: skill.id, user };
+}
+
+/** Today's Start opens the written question, which the tap admits. */
+export async function startWrittenQuestion(page: Page) {
+  await page.goto("/today");
+  await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
+  await expect(page).toHaveURL(/\/essay\/[\w-]+/u);
+
+  const blockId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
+  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+
+  return { blockId, sessionId: block.sessionId };
 }
 
 const GRADED_TEXT =
@@ -205,7 +222,7 @@ export const POINTS_GRADE = {
   zeroReason: null,
 } satisfies WritingResult;
 
-/** The day's first answer, graded with points, admitted and saved as the grader would. */
+/** The question's first answer, graded with points, admitted and saved as the grader would. */
 export async function addGradedAnswer({
   admissionId: existingAdmissionId,
   blockId,

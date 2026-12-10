@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <plurals name="mindmaps_count">
-        <item quantity="one">%d map</item>
-        <item quantity="other">%d maps</item>
-    </plurals>
-    <plurals name="mindmaps_review_offer">
-        <item quantity="one">Review %d mind map</item>
-        <item quantity="other">Review %d mind maps</item>
-    </plurals>
     <string name="mindmaps_review_progress">Map %1$d of %2$d</string>
     <string name="mindmaps_review_empty">There are no maps to study here yet.</string>
     <string name="mindmaps_finish_review">Finish review</string>

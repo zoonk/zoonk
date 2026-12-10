@@ -14,13 +14,13 @@ import {
   SPANISH_HISTORY,
   twoChoiceBlueprintFixture,
 } from "../exams/choices/_test-utils/choice-blueprint";
-import { chooseExamOption } from "../exams/choices/choose-exam-option";
+import { choosePathExamOption } from "../exams/choices/choose-exam-option";
 import { getMock } from "../exams/mocks/get-mock";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
-import { type PlanGraph, parsePlanGraph } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
+import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates stay out of it. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -37,7 +37,6 @@ async function setup({ options = true }: { options?: boolean } = {}) {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 30,
     examBlueprintId: blueprint.id,
     kind: "exam",
     language: "es",
@@ -67,7 +66,7 @@ async function setup({ options = true }: { options?: boolean } = {}) {
     });
   }
 
-  await createGoalPlan({ goalId: goal.id, graph });
+  await createGoalPath({ goalId: goal.id, graph });
   mockSession(user.id);
 
   const areaOf = new Map(library.graph.skills.map((skill) => [skill.skillId, skill.area]));
@@ -102,16 +101,11 @@ async function loadGraphAreas(planId: string) {
 
 function pick({ goalId, subject }: { goalId: string; subject: string }) {
   const group = subject === SPANISH_HISTORY || subject === PHILOSOPHY ? HISTORY : FOREIGN_LANGUAGE;
-  return chooseExamOption({ goalId, input: { group, subjects: [subject], timeZone: TIME_ZONE } });
-}
 
-function namedAreas(result: Awaited<ReturnType<typeof chooseExamOption>>) {
-  const effect = result.status === "applied" ? result.change?.effect : null;
-
-  return {
-    added: (effect?.topicsAdded ?? []).map((topics) => topics.area),
-    leftOut: (effect?.topicsLeftOut ?? []).map((topics) => topics.area),
-  };
+  return choosePathExamOption({
+    goalId,
+    input: { group, subjects: [subject], timeZone: TIME_ZONE },
+  });
 }
 
 describe("plans of an exam with choices of subject", () => {
@@ -143,7 +137,10 @@ describe("plans of an exam with choices of subject", () => {
     const flush = runDeferredWork();
     const french = await pick({ goalId: goal.id, subject: FRENCH });
 
-    expect(namedAreas(french)).toStrictEqual({ added: [FRENCH], leftOut: [] });
+    expect(french).toMatchObject({
+      change: { effect: { topics: [expect.stringMatching(/^Planned skill/u)] } },
+      status: "applied",
+    });
 
     await flush();
 
@@ -156,7 +153,12 @@ describe("plans of an exam with choices of subject", () => {
 
     const philosophy = await pick({ goalId: goal.id, subject: PHILOSOPHY });
 
-    expect(namedAreas(philosophy)).toStrictEqual({ added: [PHILOSOPHY], leftOut: [] });
+    expect(philosophy).toMatchObject({
+      change: {
+        effect: { topics: expect.arrayContaining([expect.stringMatching(/^Planned skill/u)]) },
+      },
+      status: "applied",
+    });
 
     await expect(loadPlannedAreas({ areaOf, planId: plan.id })).resolves.toStrictEqual([
       CASTELLANA,
@@ -166,7 +168,12 @@ describe("plans of an exam with choices of subject", () => {
 
     const history = await pick({ goalId: goal.id, subject: SPANISH_HISTORY });
 
-    expect(namedAreas(history)).toStrictEqual({ added: [SPANISH_HISTORY], leftOut: [PHILOSOPHY] });
+    expect(history).toMatchObject({
+      change: {
+        effect: { topics: expect.arrayContaining([expect.stringMatching(/^Planned skill/u)]) },
+      },
+      status: "applied",
+    });
 
     await expect(loadPlannedAreas({ areaOf, planId: plan.id })).resolves.toStrictEqual([
       CASTELLANA,
@@ -179,10 +186,10 @@ describe("plans of an exam with choices of subject", () => {
       studied: [CASTELLANA, SPANISH_HISTORY, FRENCH],
     });
 
-    await decidePlanChange({
+    await decidePathChange({
       changeId: history.status === "applied" ? (history.change?.id ?? "") : "",
+      decision: { status: "undone", timeZone: TIME_ZONE },
       goalId: goal.id,
-      input: { status: "undone", timeZone: TIME_ZONE },
     });
 
     await expect(loadPlannedAreas({ areaOf, planId: plan.id })).resolves.toStrictEqual([
@@ -197,7 +204,10 @@ describe("plans of an exam with choices of subject", () => {
 
     const result = await pick({ goalId: goal.id, subject: ENGLISH_II });
 
-    expect(namedAreas(result)).toStrictEqual({ added: [ENGLISH_II], leftOut: [] });
+    expect(result).toMatchObject({
+      change: { effect: { topics: [expect.stringMatching(/^Planned skill/u)] } },
+      status: "applied",
+    });
 
     await expect(loadPlannedAreas({ areaOf, planId: plan.id })).resolves.toStrictEqual([
       CASTELLANA,

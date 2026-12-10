@@ -20,7 +20,7 @@ import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.understoodDraft
 import com.zoonk.api.models.GoalUnderstandingInput
-import com.zoonk.api.models.OnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraft
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,7 +60,7 @@ class StartOutcomesTest {
                     override suspend fun understand(
                         session: AuthenticatedSession,
                         input: GoalUnderstandingInput,
-                    ): OnboardingDraft {
+                    ): PathOnboardingDraft {
                         gate.await()
                         return fake.understand(session, input)
                     }

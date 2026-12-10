@@ -4,7 +4,7 @@ What only a celebration does in motion: how loud it is, when it plays, and the o
 
 ## How loud
 
-A celebration is louder as it's rarer (the ladder on `/design/motion`): Done counts its Brain Power up; a level lands its badge; today's missions and a milestone may burst once. A task's end is a story of screens, one fact each, in the order core gives. Each screen plays one beat when Continue opens it; a rare one adds a burst. No screen stacks two things that were earned, so a new result gets the motion by sending its beats through `Story`.
+A celebration is louder as it's rarer (the ladder on `/design/motion`): Done counts its Brain Power up; a level lands its badge; a milestone may burst once. A task's end is a story of screens, one fact each, in the order core gives. Each screen plays one beat when Continue opens it; a rare one adds a burst. No screen stacks two things that were earned, so a new result gets the motion by sending its beats through `Story`.
 
 ## Once, right after the action
 

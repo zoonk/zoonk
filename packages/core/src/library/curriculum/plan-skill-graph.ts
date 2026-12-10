@@ -1,8 +1,8 @@
 import "server-only";
 import { type CourseLevel, prisma } from "@zoonk/db";
-import { joinOptionSkills } from "../../plans/planner/option-skills";
-import { type PlanGraph, parsePlanGraph } from "../../plans/planner/plan-state";
-import { DEFAULT_LESSON_MINUTES } from "../../plans/planner/plan-units";
+import { joinOptionSkills } from "../../plans/path/option-skills";
+import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
+import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
 
 type GraphSkill = PlannedSkillGraph["skills"][number];

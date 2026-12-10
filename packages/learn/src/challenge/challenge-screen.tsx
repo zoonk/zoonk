@@ -1,7 +1,6 @@
 "use client";
 
 import { type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import {
   GenerationTimelineDescription,
   GenerationTimelineTitle,
@@ -24,9 +23,7 @@ import {
   useChallengeFooterNote,
 } from "./challenge-footer";
 import { ChallengeIntro, useChallengeIntroAside, useIsDuelIntro } from "./challenge-intro";
-import { ChallengeMovedScreen } from "./challenge-moved-screen";
 import { DuelIntro, DuelIntroMenu, useDuelIntroAside } from "./duel-intro";
-import { useChallengeMove } from "./use-challenge-move";
 import { useChallengeStart } from "./use-challenge-start";
 
 export type { ChallengeActions, ChallengeWriting } from "./challenge-context";
@@ -95,7 +92,6 @@ export function ChallengeScreen({
   actions,
   challenge,
   hrefs,
-  moved,
   rereading = false,
   soundsEnabled,
   writing = null,
@@ -103,24 +99,19 @@ export function ChallengeScreen({
   actions: ChallengeActions;
   challenge: ChallengeView;
   hrefs: ChallengeHrefs;
-  moved: { changeId: string; effect: PlanChangeView["effect"] | null } | null;
   rereading?: boolean;
   soundsEnabled: boolean;
   writing?: ChallengeWriting | null;
 }) {
-  const move = useChallengeMove(actions);
   const ownStart = useChallengeStart(actions);
   const start = rereading ? { ...ownStart, busy: true } : ownStart;
 
   return (
     <ChallengeProvider
-      value={{ challenge, hrefs, mockWriting: actions.mockWriting, move, start, writing }}
+      value={{ challenge, hrefs, mockWriting: actions.mockWriting, start, writing }}
     >
-      {moved && <ChallengeMovedScreen changeId={moved.changeId} effect={moved.effect} />}
-      {!moved && writing?.kind === "writing" && <ChallengeWritingScreen run={writing.run} />}
-      {!moved && writing?.kind !== "writing" && (
-        <ChallengeIntroScreen soundsEnabled={soundsEnabled} />
-      )}
+      {writing?.kind === "writing" && <ChallengeWritingScreen run={writing.run} />}
+      {writing?.kind !== "writing" && <ChallengeIntroScreen soundsEnabled={soundsEnabled} />}
     </ChallengeProvider>
   );
 }

@@ -48,13 +48,6 @@ class FakeTodayApi(
         return (if (answers.size > 1) answers.removeAt(0) else answers.single())()
     }
 
-    override suspend fun brainPower(session: AuthenticatedSession): Long? = null
-
-    override suspend fun prepareLessons(
-        session: AuthenticatedSession,
-        goalId: UUID,
-    ) = Unit
-
     override suspend fun mistakes(
         session: AuthenticatedSession,
         goalId: UUID,

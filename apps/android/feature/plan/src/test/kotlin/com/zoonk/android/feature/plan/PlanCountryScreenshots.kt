@@ -44,9 +44,9 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.GoalContentCountry
-import com.zoonk.api.models.GoalExamCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearningProfileSuggestedInner
+import com.zoonk.api.models.PathGoalExamCountry
 import com.zoonk.api.models.TutorToolOffer
 import com.zoonk.api.models.TutorToolOfferCountry
 import kotlinx.coroutines.CoroutineScope
@@ -144,7 +144,7 @@ class PlanCountryScreenshots {
             summary.goals.first().copy(
                 title = "Learn Python",
                 displayName = "Learn Python",
-                examplesCountry = GoalExamCountry("PT", "Portugal"),
+                examplesCountry = PathGoalExamCountry("PT", "Portugal"),
             )
         val pages =
             linkedMapOf(

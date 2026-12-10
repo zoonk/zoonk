@@ -3,7 +3,7 @@
 import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { useRouter } from "@/i18n/navigation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
-import { useStudyNavigation } from "@/lib/session/use-study-navigation";
+import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LessonMoment } from "@zoonk/learn/session/lesson-moment";
@@ -16,8 +16,8 @@ type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
 type LessonEnd = Parameters<NonNullable<LessonPlayerSlots["completion"]>>[0];
 
 /**
- * A lesson's end tells its story from Main: what it marks as seen, plays and links to, and, in the
- * day's session, Up next as its last screen. The session screen's frame is static, so it's
+ * A lesson's end tells its story from Main: what it marks as seen, plays and links to, and, for a
+ * stop of the goal's set, Up next as its last screen. The session screen's frame is static, so it's
  * prefetched for the step that opens there.
  */
 export function useLessonStorySlots({
@@ -76,7 +76,7 @@ function SessionLessonMoment({
     !dismissed && completion.status === "saved" ? completion.result?.placementOffer : null;
 
   const moment = completion.result?.studyBlock;
-  const navigation = useStudyNavigation(moment?.sessionId ?? "");
+  const continueStudy = useContinueStudy();
   const startTestOut = useStartTestOut();
 
   return (
@@ -104,7 +104,7 @@ function SessionLessonMoment({
           />
         )
       }
-      onContinue={navigation.continueSession}
+      onContinue={continueStudy}
       onRetry={end.onRetry}
       onStartTestOut={(chapterId) =>
         moment?.goalId

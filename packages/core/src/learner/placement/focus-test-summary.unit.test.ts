@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NEW_FOCUS_TEST_RECORD } from "./focus-test-state";
-import { getDailyTimeFocus, readFocusSubjects, readTodayFocusTest } from "./focus-test-summary";
+import { readTodayFocusTest } from "./focus-test-summary";
 
 const SUMMARY = {
   asked: 0,
@@ -13,11 +13,6 @@ const SUMMARY = {
   unasked: 24,
 };
 
-const SUGGESTED = [
-  { areas: ["Licitações", "Contratos"], name: "Direito Administrativo", shortName: "Adm" },
-  { areas: ["Redação"], name: "Redação", shortName: null },
-];
-
 function examGoal(focusTest: object | null, details: object = {}) {
   return {
     createdAt: new Date("2030-03-01T12:00:00Z"),
@@ -26,19 +21,18 @@ function examGoal(focusTest: object | null, details: object = {}) {
   };
 }
 
-const DAY_THREE = { localDate: new Date("2030-03-04T00:00:00Z"), timeShort: true, timeZone: "UTC" };
+const DAY_THREE = { localDate: new Date("2030-03-04T00:00:00Z"), timeZone: "UTC" };
 
 describe(readTodayFocusTest, () => {
   const untouched = { ...NEW_FOCUS_TEST_RECORD, summary: SUMMARY };
 
-  it("suggests the test in the first week of a short plan that hasn't started it", () => {
+  it("suggests the test in the first week of a plan that hasn't started it", () => {
     expect(readTodayFocusTest({ ...DAY_THREE, goal: examGoal(untouched) })).toStrictEqual({
       minutes: 6,
     });
   });
 
   it.each([
-    ["the time covers everything", { ...DAY_THREE, timeShort: false }, untouched, {}],
     ["the first week is over", { ...DAY_THREE, localDate: new Date("2030-03-08") }, untouched, {}],
     [
       "the learner dismissed it",
@@ -63,47 +57,5 @@ describe(readTodayFocusTest, () => {
     const goal = { ...examGoal(untouched), kind: "learn" as const };
 
     expect(readTodayFocusTest({ ...DAY_THREE, goal })).toBeNull();
-  });
-});
-
-describe(getDailyTimeFocus, () => {
-  const answered = {
-    ...NEW_FOCUS_TEST_RECORD,
-    summary: { ...SUMMARY, asked: 3, suggested: SUGGESTED },
-  };
-
-  const areas = ["Licitações", "Contratos", "Redação"];
-
-  it("focuses what the test suggests when the time is short", () => {
-    const goal = examGoal(answered);
-
-    expect(getDailyTimeFocus({ focusAreas: [], goal, timeShort: true })).toStrictEqual(areas);
-
-    expect(readFocusSubjects(goal)).toStrictEqual([
-      { name: "Direito Administrativo", shortName: "Adm" },
-      { name: "Redação", shortName: null },
-    ]);
-  });
-
-  it("changes nothing when the time covers everything, or the learner answered nothing", () => {
-    const skipped = examGoal({ ...answered, summary: { ...SUMMARY, suggested: SUGGESTED } });
-
-    expect(
-      getDailyTimeFocus({ focusAreas: [], goal: examGoal(answered), timeShort: false }),
-    ).toBeNull();
-
-    expect(getDailyTimeFocus({ focusAreas: [], goal: skipped, timeShort: true })).toBeNull();
-    expect(readFocusSubjects(skipped)).toStrictEqual([]);
-  });
-
-  it("removes its own focus once more time covers everything, and leaves one the learner picked", () => {
-    const set = examGoal({ ...answered, focus: areas });
-
-    expect(getDailyTimeFocus({ focusAreas: areas, goal: set, timeShort: false })).toStrictEqual([]);
-    expect(getDailyTimeFocus({ focusAreas: areas, goal: set, timeShort: true })).toBeNull();
-
-    expect(
-      getDailyTimeFocus({ focusAreas: ["Informática"], goal: set, timeShort: true }),
-    ).toBeNull();
   });
 });

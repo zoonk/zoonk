@@ -7,9 +7,9 @@ import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut } from "../learner/_utils/known-skills";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { type PlanGraph } from "./planner/plan-state";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { type PlanGraph } from "./path/plan-state";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 const PLACED_AT = new Date("2020-09-28T12:05:00Z");
 
@@ -54,7 +54,6 @@ async function setup() {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 60,
     examBlueprintId: blueprint.id,
     kind: "exam",
     settings: { startDate: "2020-09-28" },
@@ -62,7 +61,7 @@ async function setup() {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: toGraph(new Set([essay?.skillId ?? ""])) });
+  await createGoalPath({ goalId: goal.id, graph: toGraph(new Set([essay?.skillId ?? ""])) });
   mockSession(user.id);
 
   const { items, skills } = await loadGoalPlan(goal.id);
@@ -91,7 +90,7 @@ async function setup() {
 
 function lessonsOf({ planId, skillId }: { planId: string; skillId: string }) {
   return prisma.planItem.findMany({
-    select: { completedAt: true, scheduledFor: true, status: true },
+    select: { completedAt: true, status: true },
     where: { kind: "lesson", planId, skillId },
   });
 }
@@ -115,21 +114,13 @@ describe("a skill that joins an exam's written part", () => {
     expect(before.every((item) => item.status === "testedOut")).toBe(true);
 
     vi.setSystemTime(new Date("2020-09-30T12:00:00Z"));
-    await createGoalPlan({ goalId: goal.id, graph: moved });
+    await createGoalPath({ goalId: goal.id, graph: moved });
 
     const after = await lessonsOf({ planId: plan.id, skillId: languageId });
 
     expect(after.length).toBeGreaterThan(0);
 
-    expect(after).toStrictEqual(
-      after.map(() => ({
-        completedAt: null,
-        scheduledFor: expect.toSatisfy(
-          (day: Date | null) => day !== null && day >= new Date("2020-09-30T00:00:00Z"),
-        ),
-        status: "todo",
-      })),
-    );
+    expect(after).toStrictEqual(after.map(() => ({ completedAt: null, status: "todo" })));
 
     await expect(
       prisma.learnerSkill.findUniqueOrThrow({
@@ -142,11 +133,6 @@ describe("a skill that joins an exam's written part", () => {
     const { blueprint, goal, languageId, plan } = await setup();
 
     await prisma.planItem.updateMany({
-      data: { scheduledFor: new Date("2020-09-28T00:00:00Z") },
-      where: { planId: plan.id, skillId: languageId },
-    });
-
-    await prisma.planItem.updateMany({
       data: { completedAt: PLACED_AT, status: "done" },
       where: { kind: "lesson", planId: plan.id, status: "todo" },
     });
@@ -157,20 +143,12 @@ describe("a skill that joins an exam's written part", () => {
     });
 
     vi.setSystemTime(new Date("2020-09-30T12:00:00Z"));
-    await refreshGoalPlan({ goalId: goal.id });
+    await refreshGoalPath({ goalId: goal.id });
 
     const after = await lessonsOf({ planId: plan.id, skillId: languageId });
 
     expect(after.length).toBeGreaterThan(0);
 
-    expect(after).toStrictEqual(
-      after.map(() => ({
-        completedAt: null,
-        scheduledFor: expect.toSatisfy(
-          (day: Date | null) => day !== null && day >= new Date("2020-09-30T00:00:00Z"),
-        ),
-        status: "todo",
-      })),
-    );
+    expect(after).toStrictEqual(after.map(() => ({ completedAt: null, status: "todo" })));
   });
 });

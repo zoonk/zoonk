@@ -14,7 +14,7 @@ import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.android.feature.profile.ProfileDraft
-import com.zoonk.api.models.OnboardingStep
+import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
@@ -51,7 +51,7 @@ class ProfileAnswerRecoveryTest {
                 vm.changeProfile(ProfileQuestion.WATCH, ProfileDraft(picks = listOf("sciFi"), text = "Star Trek"))
                 api.refusal = ApiException(ApiError.Network)
                 assertTrue(vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.WATCH, memoryEnabled = true)))
-                assertEquals(OnboardingStep.PLAN, vm.flow.current)
+                assertEquals(PathOnboardingStep.PLAN, vm.flow.current)
                 assertEquals(ProfileDraft(), vm.profileDraft(question, null))
                 runCurrent()
                 assertTrue(vm.flow.queue.failed)

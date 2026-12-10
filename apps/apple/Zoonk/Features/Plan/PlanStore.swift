@@ -17,9 +17,7 @@ final class PlanStore {
   @ObservationIgnored private var languageStandings: [String: Resource<LanguageStanding>] = [:]
   @ObservationIgnored private var languageUnitLists: [String: Resource<LanguageUnitsOverview>] = [:]
   @ObservationIgnored private var outlines: [String: Resource<SkillOutline>] = [:]
-  @ObservationIgnored private var timesToCover: [String: Resource<TimeToCover>] = [:]
   @ObservationIgnored private var plans: [String: Resource<PlanRead>] = [:]
-  @ObservationIgnored private var resumePreviews: [String: Resource<Bool>] = [:]
   @ObservationIgnored private var standings: [String: Resource<GoalStanding>] = [:]
   @ObservationIgnored private var planEnds: [String: Resource<PlanEnd>] = [:]
   @ObservationIgnored private var syllabi: [String: Resource<GoalSyllabus>] = [:]
@@ -33,7 +31,6 @@ final class PlanStore {
     /// Nil until the learner opens or closes it: the phase they're in starts open.
     var isExpanded: Bool?
     var showsAllChapters = false
-    var showsLeftOut = false
   }
 
   struct SuggestionState {
@@ -103,22 +100,12 @@ final class PlanStore {
   }
 
   /// The server plans the goal with every prerequisite in depth to answer, so only the prerequisites
-  /// sheet reads it, and a reopen shows the answer it already has. Read `freshValue`, as for
-  /// `timeToCover`.
+  /// sheet reads it, and a reopen shows the answer it already has. A plan change invalidates it:
+  /// read `freshValue`, since the answer it had describes the plan before that change.
   func basesAdvice(goalId: String) -> Resource<PlanBasesAdvice> {
     resource(&basesAdvices, goalId) { api, token in
       let advice = try await api.basesAdvice(token: token, goalId: goalId)
       return try Self.ready(advice, advice.ready)
-    }
-  }
-
-  /// The server plans the goal at each daily time to answer, so it's read only where the learner
-  /// changes their time, never by the plan page. A plan change invalidates it: read `freshState`,
-  /// since the answer it had describes the plan before that change.
-  func timeToCover(goalId: String) -> Resource<TimeToCover> {
-    resource(&timesToCover, goalId) { api, token in
-      let time = try await api.timeToCover(token: token, goalId: goalId)
-      return try Self.ready(time, time.ready)
     }
   }
 
@@ -161,12 +148,6 @@ final class PlanStore {
       domains: [.certificates, .goals, .learnerModel, .userProgress, .userSubscription]
     ) { api, token in
       try await api.planEnd(token: token, goalId: goalId)
-    }
-  }
-
-  func resumeChangesPlan(goalId: String) -> Resource<Bool> {
-    resource(&resumePreviews, goalId, domains: [.goals]) { api, token in
-      try await api.resumeChangesPlan(token: token, goalId: goalId)
     }
   }
 
@@ -363,7 +344,6 @@ final class PlanStore {
     // Changed elsewhere (another device, a rebuild, a new day) with no write here to invalidate
     // them: an answer only the editor or the sheet looks at is read again when it's next shown.
     if plans[goalId]?.value.map({ PlanInputs($0.plan) }) != PlanInputs(read.plan) {
-      timesToCover[goalId]?.invalidate()
       // Each answer costs a plan computation, so only the sheet's next opening asks again.
       basesAdvices[goalId]?.invalidate(rereadsWhileShown: false)
     }
@@ -372,23 +352,16 @@ final class PlanStore {
   }
 }
 
-/// What the plan's answers (time to cover, the prerequisites advice) are worked out from, the day
-/// included: the days left change them.
+/// What the prerequisites advice is worked out from.
 struct PlanInputs: Equatable {
-  let today: String
   let planId: String
-  let schedule: GoalPlan.Schedule
-  let feasibility: GoalPlan.Feasibility?
   let steering: GoalPlan.Steering
   let areas: [GoalPlan.Area]
   let bases: GoalPlan.Bases?
   let examChoices: [GoalPlan.ExamChoice]
 
   init(_ plan: GoalPlan) {
-    today = plan.today
     planId = plan.planId
-    schedule = plan.schedule
-    feasibility = plan.feasibility
     steering = plan.steering
     areas = plan.areas
     bases = plan.bases

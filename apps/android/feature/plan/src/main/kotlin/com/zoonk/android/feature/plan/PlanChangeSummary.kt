@@ -21,21 +21,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.api.models.PlanChange
-import java.time.LocalDate
 
 /**
- * What an applied change did, as main's `PlanChangeSummary`: its sentence, its consequence and every
- * change behind "All changes", and whether today's session took it. An undone change says so
- * instead. [targetDate] and [fullCourse] are the plan's after the change.
+ * What an applied change did, as main's `PlanChangeSummary`: its sentence and what it moved. An undone change says so
+ * instead.
  */
 @Composable
 fun PlanChangeSummary(
     change: PlanChange,
-    targetDate: LocalDate?,
-    fullCourse: Boolean,
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
-    dateKind: GoalDateKind = GoalDateKind.Unknown,
 ) {
     val undone = change.status == PlanChange.Status.UNDONE
 
@@ -51,19 +46,11 @@ fun PlanChangeSummary(
         )
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = if (undone) stringResource(R.string.plan_change_undone) else planChangeSentence(change, dateKind),
+                text = if (undone) stringResource(R.string.plan_change_undone) else planChangeSentence(change),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
             )
-            if (!undone) {
-                PlanEffectDiff(change.effect, byDate = targetDate != null && !fullCourse, dateKind = dateKind)
-                planChangeAppliedLine(change.todaySession, change.effect)?.let { SupportingLine(it) }
-            }
+            if (!undone) PlanEffectDiff(change.effect)
         }
     }
-}
-
-@Composable
-private fun SupportingLine(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

@@ -56,7 +56,7 @@
 - “tap” (a beat the learner taps in a rhythm activity): “vuruş”; the verb: “dokun”
 - “prerequisite”: “ön bilgi”, not “ön koşul”
 - “musicianship”: “müzik temelleri”
-- “study time”, the daily amount: “çalışma süresi”; the time of day the learner studies: “çalışma saati”
+- “study time”, the time spent studying: “çalışma süresi”; the time of day the learner studies: “çalışma saati”
 - “You've reached today's study time”: “Bugünkü çalışma süreni doldurdun”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus’ı koru”
 
@@ -78,7 +78,6 @@
 - “the Trickster”: “Hilebaz”
 - “Broken” / “Held” (shield): “Kırıldı” / “Dayandı”
 - “Phase challenge”: “Aşama meydan okuması”
-- “Weekly challenge”: “Haftalık meydan okuma”
 - “Mock exam”, including speaking mocks: “deneme sınavı”, never just “deneme”, which is a try
 - The placement test, whatever the English calls it (“level test”, “placement”, an exam's “diagnostic”): “seviye tespit testi”, never “seviye belirleme” or a bare “seviye testi”
 - “Logbook”: “Çalışma günlüğü”
@@ -93,15 +92,8 @@
 
 ## Plan terminology
 
-- “Pace”: “Tempo”; the “Up to date” status (formerly “On pace” / “Keeping pace”): “Yolunda”
 - “Finished”: “Tamamlandı”
-- “Date passed”, “Exam date passed” (formerly “Past date”): “Hedef tarih geçti”, not “Süresi doldu”, “Tarihi geçti” or “Bitti”
-- “Needs adjusting”: “Ayarlanmalı”
-- “Too tight”: “Çok sıkışık”
-- “left out”: “dışarıda kaldı”, not “atlandı”
 - “Skip” (the learner's choice) and “skipped” (a test showed it's known): “atla” / “atlandı”
-- “Time a day” as a label or a setting's name (how long the learner studies each day; formerly “Daily time”): “Günlük çalışma süresi”
-- “rest day”: “dinlenme günü”
 
 ## Buddy names
 

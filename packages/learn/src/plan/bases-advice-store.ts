@@ -1,10 +1,10 @@
 "use client";
 
-import { type PlanBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
+import { type PathBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState } from "react";
 
-type RecommendedBases = NonNullable<PlanBasesAdvice["recommended"]>;
+type RecommendedBases = NonNullable<PathBasesAdvice["recommended"]>;
 
 type Asked = {
   recommended: RecommendedBases | null;
@@ -23,7 +23,7 @@ export function useBasesAdviceStore({
   advise,
   revision,
 }: {
-  advise: () => Promise<PlanBasesAdvice | null>;
+  advise: () => Promise<PathBasesAdvice | null>;
   revision: string;
 }): BasesAdviceStore {
   const [asked, setAsked] = useState<Asked | null>(null);

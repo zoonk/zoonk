@@ -52,7 +52,7 @@
     <!-- On a level test's result when listening wasn't tested, such as after the learner said they can't listen now. -->
     <string name="placementtest_take_again_later">You can take the test again later, from your plan.</string>
     <string name="placementtest_not_tested">Not tested yet</string>
-    <!-- The name of a course's placement test, on the card that offers it. -->
+    <!-- [placement-test] The name of a course's placement test, on the card that offers it. -->
     <string name="placementtest_test">Test</string>
     <!-- Over the name of the chapter a course's placement test starts the learner in. -->
     <string name="placementtest_you_start_here">You start here</string>

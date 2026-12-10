@@ -50,6 +50,16 @@ extension View {
     .contentShape(.rect)
   }
 
+  /// A row that opens its options, as main's `SelectRow`: the up-down chevron in the chevron's
+  /// slot.
+  func disclosureSelect() -> some View {
+    HStack(spacing: 12) {
+      self.environment(\.rowHasChevron, true)
+      DisclosureMark(symbol: "chevron.up.chevron.down")
+    }
+    .contentShape(.rect)
+  }
+
   /// A row that's locked: the lock in the chevron's slot, as main's locked path rows.
   func disclosureLock() -> some View {
     HStack(spacing: 12) {

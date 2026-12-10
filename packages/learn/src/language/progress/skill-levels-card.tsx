@@ -5,7 +5,6 @@ import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { ArrowDownIcon, ArrowUpIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useFormatIsoDate } from "../../_utils/iso-date";
 import { useLanguageNameInSentence } from "../../_utils/use-language-name";
 import { getLevelShare, listRises } from "../_utils/level-scale";
 import { useSkillName } from "../_utils/use-skill-name";
@@ -20,12 +19,8 @@ const ROW_GRID = "grid grid-cols-[8rem_1fr_3.5rem] items-center gap-x-3";
 const BAR_START = "8rem + 0.75rem";
 const BAR_WIDTH = "100% - 8rem - 3.5rem - 1.5rem";
 
-function TargetLabel({
-  target,
-  targetDate,
-}: Pick<LanguageProgressView, "target"> & { targetDate: string | null }) {
+function TargetLabel({ target }: Pick<LanguageProgressView, "target">) {
   const t = useExtracted();
-  const formatDate = useFormatIsoDate();
 
   if (!target) {
     return null;
@@ -37,17 +32,7 @@ function TargetLabel({
         aria-hidden="true"
         className="border-foreground/50 inline-block h-3 border-l-[1.5px] border-dashed"
       />
-      {targetDate
-        ? t({
-            description:
-              '{level} is a language level, like "B2". {date} is a month, like "May 2027".',
-            message: "Goal {level} by {date}",
-            values: {
-              date: formatDate(targetDate, "sentenceMonth", { year: "always" }),
-              level: target.label,
-            },
-          })
-        : t("Goal {level}", { level: target.label })}
+      {t("Goal {level}", { level: target.label })}
     </p>
   );
 }
@@ -176,7 +161,7 @@ export function SkillLevelsCard({ progress }: { progress: LanguageProgressView }
         <span className="sr-only" id="language-levels-title">
           {title}
         </span>
-        <TargetLabel target={target} targetDate={progress.goal.targetDate} />
+        <TargetLabel target={target} />
       </div>
 
       <div aria-hidden="true" className={ROW_GRID}>

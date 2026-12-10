@@ -4,6 +4,7 @@ import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
 import { useStatsPages } from "@/app/[lang]/(app)/(stats)/_components/stats-pages";
 import { getMenu } from "@/lib/menu";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { type LearnBuddy, useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
 import { useExtracted } from "next-intl";
@@ -24,10 +25,12 @@ export type LearnerPalette = {
   canAskBuddy: boolean;
   explanations: { id: string; title: string }[];
   goals: { displayName: string; id: string; kind: string; title: string }[];
+  next: LearnerSummary["next"];
   /** Resolves to whether the goal is now the active one. */
   onSwitchGoal: (goalId: string) => Promise<boolean>;
   places: LearnerSummary["places"];
-  today: LearnerSummary["today"];
+  /** The learner the palette was drawn for, so a start made for someone who left does nothing. */
+  userId: string | null;
 };
 
 /** For a browser whose session hint says it holds a session, before its learner is read: never a visitor's way in. */
@@ -37,6 +40,7 @@ export const UNREAD_LEARNER_PALETTE: LearnerPalette = {
   canAskBuddy: false,
   explanations: [],
   goals: [],
+  next: null,
   onSwitchGoal: switchGoal,
   places: {
     certificates: false,
@@ -47,28 +51,30 @@ export const UNREAD_LEARNER_PALETTE: LearnerPalette = {
     savedLessons: false,
     speaking: false,
   },
-  today: null,
+  userId: null,
 };
 
 function isPaletteItem(item: PaletteItem | false | null): item is PaletteItem {
   return Boolean(item);
 }
 
-function useContinueItem(today: LearnerSummary["today"]): PaletteItem | null {
-  const t = useExtracted();
+/** The active goal's next stop by its own name, as Today's tile names it. */
+function useContinueItem(learner: LearnerPalette | undefined): PaletteItem | null {
+  const stopTitle = useStopTitle();
   const formatDuration = useFormatDuration();
-  const next = today?.next;
+  const next = learner?.next;
+  const goalId = learner?.activeGoalId;
 
-  if (!next) {
+  if (!next || !goalId) {
     return null;
   }
 
-  const minutes = formatDuration(next.minutes);
-
   return createContinuePaletteItem({
-    label: t("Continue today's session"),
-    meta: next.title ? `${next.title} · ${minutes}` : minutes,
-    sessionId: next.sessionId,
+    goalId,
+    label: stopTitle(next),
+    meta: next.minutes ? formatDuration(next.minutes) : undefined,
+    setId: next.setId,
+    stopKey: next.key,
   });
 }
 
@@ -114,7 +120,7 @@ export function useLearnerPaletteGroups({
   searching: boolean;
 }): PaletteGroup[] | null {
   const t = useExtracted();
-  const continueItem = useContinueItem(learner?.today ?? null);
+  const continueItem = useContinueItem(learner);
   const buddy = useBuddyName(learner?.buddy ?? null);
   const statsPages = useStatsPaletteItems({ searching });
   const lessonLists = useLessonListItems(learner);
@@ -134,8 +140,8 @@ export function useLearnerPaletteGroups({
       createNavigationPaletteItem({
         chip: t({
           description:
-            "The sizes of mock exam the learner can take: the full exam, half of it, or one subject.",
-          message: "full, half or one subject",
+            "The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.",
+          message: "whole exam or one part",
         }),
         id: "mock",
         label: t("Take a mock exam"),

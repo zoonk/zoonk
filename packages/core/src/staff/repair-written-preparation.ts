@@ -9,7 +9,7 @@ import { getWritingSkillIds } from "../learner/writing-skills";
 import { loadWritingEvidence } from "../learner/written-evidence";
 import { getSharedExamNotice } from "../library/exams/exam-identity";
 import { readBlueprintContent } from "../library/exams/save-exam-blueprint";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 
 const PAGE_SIZE = 20;
 

@@ -61,7 +61,6 @@ describe("the written mock API", () => {
         { kind: "objective", sections: [{ questions: 170, session: "Morning" }] },
         { kind: "written", minutes: 210, sections: [{ questions: 2, session: "Afternoon" }] },
         { kind: "full", minutes: 510 },
-        { kind: "half", objectiveOnly: true },
       ],
     });
 

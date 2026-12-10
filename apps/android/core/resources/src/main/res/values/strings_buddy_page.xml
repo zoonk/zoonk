@@ -16,7 +16,6 @@
     <string name="buddy_page_goal_greeting">Hi! I\'m %1$s, your AI study buddy. Tell me what you want to learn, and I\'ll build your plan.</string>
     <string name="buddy_page_placeholder">Ask anything</string>
     <string name="buddy_page_suggest_plan_today">What\'s in my plan for today?</string>
-    <string name="buddy_page_suggest_lighter">I want to study less this week</string>
     <string name="buddy_page_suggest_mistake">Explain my last mistake</string>
     <string name="buddy_page_suggest_focus">What should I focus on first?</string>
 
@@ -33,5 +32,4 @@
     <string name="buddy_page_remembers">What %1$s remembers</string>
     <!-- Under the buddy's glasses: the learner picks a pair they've earned, and the buddy wears it. -->
     <string name="buddy_page_glasses_description">Pick a pair you\'ve earned.</string>
-
 </resources>

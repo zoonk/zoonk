@@ -10,7 +10,7 @@ import {
   readLessonOrigin,
 } from "@/lib/public/public-hrefs";
 import { readLessonOpening } from "@/lib/session/lesson-opening";
-import { readLessonSkip } from "@/lib/session/read-study-block-skip";
+import { readStopSkip } from "@/lib/session/read-stop-skip";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
@@ -71,13 +71,7 @@ function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
 
   const opening = readLessonOpening(query);
 
-  const blockId =
-    opening && opening !== "invalid" && !("goalId" in opening) && opening.target.kind !== "next"
-      ? opening.target.blockId
-      : undefined;
-
   return {
-    blockId,
     firstAnswer: typeof firstAnswer === "string" ? firstAnswer : null,
     inSession: opening !== null || isUuid(sessionParam),
     opening,
@@ -201,19 +195,16 @@ function isGuestLesson({
 async function LessonPlayerContent({ params, searchParams }: Props) {
   const [{ lessonId }, query] = await Promise.all([params, searchParams]);
 
-  const { blockId, firstAnswer, inSession, opening, origin, studySessionId } =
-    readPlayerQuery(query);
+  const { firstAnswer, inSession, opening, origin, studySessionId } = readPlayerQuery(query);
 
-  const skipRead = readLessonSkip({ blockId, lessonId, opening });
+  const skipRead = inSession
+    ? readStopSkip((stop) => stop.lessonId === lessonId)
+    : Promise.resolve(null);
 
   const lessonRead = getPlayableLibraryLesson({ lessonId });
   const sessionRead = getSession();
 
-  const finishedBlockRead = getFinishedLessonStudyBlock({
-    blockId,
-    lessonId,
-    sessionId: studySessionId,
-  });
+  const finishedBlockRead = getFinishedLessonStudyBlock({ lessonId, sessionId: studySessionId });
 
   const lessonDetailsRead = lessonRead.then((lessonResult) => {
     const lesson = lessonResult?.status === "ready" ? lessonResult.lesson : null;

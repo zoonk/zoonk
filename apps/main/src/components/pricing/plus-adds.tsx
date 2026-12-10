@@ -1,6 +1,5 @@
 import { ProductWindow } from "@/components/public/product-window";
 import { Stop, StopBody, StopHeader, StopTitle } from "@/components/public/stop";
-import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
@@ -9,34 +8,32 @@ import { getExtracted } from "next-intl/server";
 
 const PLUS_ADDS_TITLE_ID = "plus-adds";
 
-/** The picture's example: a plan at 15 minutes a day has about four short lessons each weekday. */
-const EXAMPLE_MINUTES = 15;
-const EXAMPLE_LESSONS_A_DAY = 4;
+/** One mark is three lessons, as many as a plan gives at a time. */
+const LESSONS_A_MARK = 3;
 
-const WEEKS_IN_PICTURE = 4;
-const WEEKDAYS_IN_WEEK = 5;
+const GROUPS_IN_PICTURE = 4;
+const MARKS_IN_GROUP = 5;
 
-const WEEKS = Array.from({ length: WEEKS_IN_PICTURE }, (_, week) => week);
-const WEEKDAYS = Array.from({ length: WEEKDAYS_IN_WEEK }, (_, day) => day);
+const GROUPS = Array.from({ length: GROUPS_IN_PICTURE }, (_, group) => group);
+const MARKS = Array.from({ length: MARKS_IN_GROUP }, (_, mark) => mark);
+
+const MARKS_TOTAL = GROUPS.length * MARKS.length;
 
 /** Each row spans the month's grid, so every label shares the widest one's column. */
 const MONTH_ROW_CLASS = "col-span-2 grid grid-cols-subgrid items-center";
 
-const WEEKS_CLASS = "grid grid-cols-4 gap-2";
-
-/** One mark is one weekday of study. */
-function MonthRow({ daysCovered, name }: { daysCovered: number; name: string }) {
+function MonthRow({ marks, name }: { marks: number; name: string }) {
   return (
     <div className={MONTH_ROW_CLASS}>
       <p className="text-sm font-semibold">{name}</p>
 
-      <div aria-hidden="true" className={WEEKS_CLASS}>
-        {WEEKS.map((week) => (
-          <MeterParts className="h-2.5" key={week}>
-            {WEEKDAYS.map((day) => (
+      <div aria-hidden="true" className="grid grid-cols-4 gap-2">
+        {GROUPS.map((group) => (
+          <MeterParts className="h-2.5" key={group}>
+            {MARKS.map((mark) => (
               <MeterPart
-                className={cn(week * WEEKDAYS.length + day < daysCovered && "bg-success")}
-                key={day}
+                className={cn(group * MARKS.length + mark < marks && "bg-success")}
+                key={mark}
               />
             ))}
           </MeterParts>
@@ -46,33 +43,9 @@ function MonthRow({ daysCovered, name }: { daysCovered: number; name: string }) 
   );
 }
 
-async function WeekLabels() {
-  const t = await getExtracted();
-
-  return (
-    <div aria-hidden="true" className={cn(MONTH_ROW_CLASS, "text-muted-foreground -mb-2 text-xs")}>
-      <span className="whitespace-nowrap">
-        {t({
-          description: "Beside the numbers 1 to 4, one per week, in a picture of a month of study.",
-          message: "Weeks",
-        })}
-      </span>
-      <div className={WEEKS_CLASS}>
-        {WEEKS.map((week) => (
-          <span className="tabular-nums" key={week}>
-            {week + 1}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export async function PlusAdds() {
   const t = await getExtracted();
-  const minutesText = await getMinutesFormatter();
   const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
-  const freeDays = Math.ceil(lessons / EXAMPLE_LESSONS_A_DAY);
 
   return (
     <Stop aria-labelledby={PLUS_ADDS_TITLE_ID} band>
@@ -86,8 +59,8 @@ export async function PlusAdds() {
 
         <StopTitle id={PLUS_ADDS_TITLE_ID}>
           {t(
-            "At {minutes, number} minutes a day, {lessons, plural, one {# lesson lasts} other {# lessons last}} {days, plural, =5 {about a week} =10 {about two weeks} one {a day} other {about # days of study}}.",
-            { days: freeDays, lessons, minutes: EXAMPLE_MINUTES },
+            "A free account has {count, plural, one {# lesson} other {# lessons}} a month. Plus has no monthly limit.",
+            { count: lessons },
           )}
         </StopTitle>
       </StopHeader>
@@ -98,19 +71,16 @@ export async function PlusAdds() {
             <p className="text-sm font-semibold">{t("A month of study")}</p>
             <p className="text-muted-foreground text-compact">
               {t({
-                description:
-                  "Under a picture of a month of study: the example it draws. {time} is a duration such as “15 min”.",
-                message:
-                  "Example · {time} a day, about {count, plural, one {# short lesson} other {# short lessons}}",
-                values: { count: EXAMPLE_LESSONS_A_DAY, time: minutesText(EXAMPLE_MINUTES) },
+                description: "Under a picture of a month of study: the example it draws.",
+                message: "Example · {count, plural, one {# short lesson} other {# short lessons}}",
+                values: { count: MARKS_TOTAL * LESSONS_A_MARK },
               })}
             </p>
           </div>
 
           <div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-5">
-            <WeekLabels />
-            <MonthRow daysCovered={freeDays} name={t("Free")} />
-            <MonthRow daysCovered={WEEKS.length * WEEKDAYS.length} name={t("Plus")} />
+            <MonthRow marks={Math.ceil(lessons / LESSONS_A_MARK)} name={t("Free")} />
+            <MonthRow marks={MARKS_TOTAL} name={t("Plus")} />
           </div>
         </ProductWindow>
       </StopBody>

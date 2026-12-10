@@ -19,7 +19,6 @@ import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 
 const LEARN: GoalUnderstanding = {
-  dailyMinutes: 20,
   followUps: [],
   goals: [
     {
@@ -139,13 +138,12 @@ describe(goalUnderstandingWorkflow, () => {
         goals: [
           {
             draft: {
-              details: { answered: ["schedule"], onboardingId: draft.id, subject: "Welding" },
+              details: { answered: [], onboardingId: draft.id, subject: "Welding" },
               kind: "learn",
               title: "Learn to weld",
             },
           },
         ],
-        schedule: { dailyMinutes: 20 },
         status: "goals",
       },
     });

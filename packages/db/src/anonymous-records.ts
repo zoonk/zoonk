@@ -34,18 +34,6 @@ const LEDGER_LESSON_ID = Prisma.sql`
     THEN (e.content_ids->>'lessonId')::uuid
   END`;
 
-export function lessonPacesSql({ since, until }: { since: Date; until: Date }): Prisma.Sql {
-  return Prisma.sql`(
-    SELECT e.user_id, ${LEDGER_LESSON_ID} AS lesson_id, e.seconds
-    FROM learning_events e
-    WHERE e.local_date BETWEEN ${since}::date AND ${until}::date AND ${FINISHED_LESSON}
-    UNION ALL
-    SELECT NULL::uuid, lesson_id, seconds
-    FROM anonymous_lesson_paces
-    WHERE local_date BETWEEN ${since}::date AND ${until}::date
-  )`;
-}
-
 const FINISHED_MOCK = Prisma.sql`m.status = 'finished'`;
 
 /** `learner` is a live learner's id, or the random key a deleted learner's mocks share. */

@@ -84,7 +84,7 @@ private struct HowItWorks: View {
         step(
           3,
           Text(
-            "Get a plan with dates, and your first lesson", tableName: "Onboarding",
+            "Get your plan and your first lesson", tableName: "Onboarding",
             comment: "How it works, last step: the plan"))
       } header: {
         SectionTitle(

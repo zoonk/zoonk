@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -55,33 +55,7 @@ describe(getMockPaperWriting, () => {
     });
   });
 
-  it("names a scheduled mock by its day, not owed by an ask for another paper", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "exam", userId: user.id });
-    const plan = await planFixture({ goalId: goal.id });
-    const scheduledFor = new Date("2026-12-05T00:00:00.000Z");
-
-    const item = await planItemFixture({
-      kind: "mock",
-      planId: plan.id,
-      scheduledFor,
-      titleSnapshot: "Mock exam",
-    });
-
-    mockSession(user.id);
-    await owedAsk({ goalId: goal.id, paper: DAY_1_PAPER, userId: user.id });
-
-    await expect(
-      getMockPaperWriting({ goalId: goal.id, planItemId: item.id }),
-    ).resolves.toStrictEqual({
-      goalId: goal.id,
-      owed: false,
-      paper: scheduledFor.toISOString(),
-      status: "ready",
-    });
-  });
-
-  it("never reads another learner's goal or plan item", async () => {
+  it("never reads another learner's goal", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
 
     const [goal, ownGoal] = await Promise.all([
@@ -89,17 +63,17 @@ describe(getMockPaperWriting, () => {
       goalFixture({ kind: "exam", userId: other.id }),
     ]);
 
-    const plan = await planFixture({ goalId: goal.id });
-    const item = await planItemFixture({ kind: "mock", planId: plan.id, titleSnapshot: "Mock" });
-
     mockSession(other.id);
 
     await expect(getMockPaperWriting({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",
     });
 
-    await expect(
-      getMockPaperWriting({ goalId: ownGoal.id, planItemId: item.id }),
-    ).resolves.toStrictEqual({ status: "notFound" });
+    await expect(getMockPaperWriting({ goalId: ownGoal.id })).resolves.toStrictEqual({
+      goalId: ownGoal.id,
+      owed: false,
+      paper: null,
+      status: "ready",
+    });
   });
 });

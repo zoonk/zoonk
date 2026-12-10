@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
-import { LEARN_KINDS } from "../../../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 
 export async function applyCourseStart({
   goalId,

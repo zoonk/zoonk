@@ -15,7 +15,6 @@ import {
   ESSAY_GRADE_COST_MICROS,
   GUEST_DAILY_SPEND_BUDGET_MICROS,
 } from "../../entitlements/limits";
-import { findCarriedOverSession } from "../../sessions/_utils/current-session";
 import { readEssayContent } from "./_utils/essay-content";
 import { claimEssayGrades } from "./_utils/essay-grade-claims";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
@@ -158,7 +157,7 @@ describe("writing receipts and drafts", () => {
   });
 
   it("issues one receipt to two starts, hides the key, saves one draft revision, and resumes the same block", async () => {
-    const { block, goal, item, session, user } = await setup();
+    const { block, goal, item, user } = await setup();
     mockSession(user.id);
 
     await expect(getEssay({ blockId: block.id })).resolves.toStrictEqual({ status: "notFound" });
@@ -211,14 +210,7 @@ describe("writing receipts and drafts", () => {
     expect(values).toHaveLength(2);
     expect(values[0]).toStrictEqual(values[1]);
 
-    const resumed = await findCarriedOverSession({
-      goalId: goal.id,
-      now: new Date("2026-11-23T14:00:00Z"),
-      timeZone: "UTC",
-      userId: user.id,
-    });
-
-    expect(resumed?.id).toBe(session.id);
+    vi.setSystemTime(new Date("2026-11-23T14:00:00Z"));
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: { draft: values[0] },

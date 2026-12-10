@@ -10,7 +10,7 @@ import {
   loadLearnerBlueprint,
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { readExamPicks } from "../../choices/exam-choices";
 import { loadExamPicks } from "../../choices/load-exam-choices";
 import { getExamName } from "../../exam-name";

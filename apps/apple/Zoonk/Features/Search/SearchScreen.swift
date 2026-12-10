@@ -9,10 +9,13 @@ struct SearchScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
   @Environment(SessionStore.self) private var session
+  @Environment(TodayStore.self) private var today
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @State private var query = ""
   @State private var isFeedbackPresented = false
   @State private var goalSwitch = GoalSwitch()
+  /// Continue's start, which opens the stop once it lands.
+  @State private var continuing = VisitRequest<ContinueOutcome>()
 
   var body: some View {
     PaneSplit(primaryShare: 0.55) {
@@ -58,7 +61,20 @@ struct SearchScreen: View {
         comment: "Switching to another goal from search didn't go through"),
       isPresented: Bindable(goalSwitch).failed
     ) {}
-    .onDisappear { goalSwitch.leave() }
+    .alert(
+      Text(
+        "Couldn't open your next step. Try again.", tableName: "Search",
+        comment: "Continue from search couldn't start the goal's next step"),
+      isPresented: Binding {
+        continuing.outcome == .failed
+      } set: {
+        if !$0 { continuing.outcome = nil }
+      }
+    ) {}
+    .onDisappear {
+      goalSwitch.leave()
+      continuing.leave()
+    }
   }
 
   /// Before a query, the places to go face what the learner can do. A query's own matches face the
@@ -106,8 +122,13 @@ struct SearchScreen: View {
               } else {
                 RowSymbol(item.systemImage)
               }
+            } trailing: {
+              if let meta = item.meta {
+                Text(verbatim: meta)
+              }
             }
           }
+          .disabled(item.id == "continue" && continuing.isRunning)
           .badge(item.badge)
           .foregroundStyle(.primary)
         }
@@ -225,6 +246,23 @@ struct SearchScreen: View {
       router.present(sheet)
     case .feedback:
       isFeedbackPresented = true
+    case .startStop(let request):
+      continuing.run { [today] in
+        switch await today.start(request) {
+        case .done(let destination): .opened(destination)
+        case .failed: .failed
+        case .obsolete: nil
+        }
+      } then: { [router] outcome in
+        guard case .opened(let destination) = outcome else { return }
+
+        // What changed since the summary was read shows on Today, as a tap there would.
+        if case .changed = destination {
+          router.showRoot(of: .today)
+        } else {
+          router.openStudy(destination)
+        }
+      }
     case .switchGoal(let goalID):
       goalSwitch.start(goalID, learner: learner, router: router)
     }
@@ -254,4 +292,10 @@ private struct SearchTitle: ViewModifier {
       content.barTitleAfterHero(String(localized: AppTab.search.title))
     }
   }
+}
+
+/// How Continue's start ended for the visit that asked.
+private enum ContinueOutcome: Equatable {
+  case opened(StudyDestination)
+  case failed
 }

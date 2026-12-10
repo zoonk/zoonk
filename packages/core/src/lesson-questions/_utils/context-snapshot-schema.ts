@@ -31,8 +31,6 @@ const PLAN_ITEM_REASONS = [
   "weakArea",
 ] as const;
 
-const plusMarkSchema = z.literal(true).optional();
-
 const tutorLinkSchema = z
   .discriminatedUnion("kind", [
     z.object({ blockId: z.string(), kind: z.literal("block") }),
@@ -42,34 +40,15 @@ const tutorLinkSchema = z
   ])
   .nullable();
 
-const planNextItemSchema = z.object({
-  kind: z.string(),
-  link: tutorLinkSchema.optional(),
-  plusRequired: plusMarkSchema,
-  title: z.string(),
-});
-
 const planScopeSnapshotSchema = z.object({
-  catchUp: z
-    .object({
-      lessons: z.array(
-        z.object({ inToday: z.boolean(), link: tutorLinkSchema, title: z.string() }),
-      ),
-      offeredToday: z.boolean(),
-      total: z.number().int(),
-    })
-    .nullable(),
   challenges: z.array(
     z.object({
-      date: z.string().nullable(),
       kind: z.enum(["challenge", "mock", "weekly"]),
       link: tutorLinkSchema,
       locked: z.boolean(),
-      when: z.enum(["date", "nextSession", "queued"]),
     }),
   ),
   course: courseOutlineSchema.nullable(),
-  estimate: z.object({ endDate: z.string().nullable(), remainingHours: z.number() }),
   exam: z
     .object({
       days: z.array(z.object({ date: z.string(), label: z.string().nullable() })),
@@ -105,7 +84,6 @@ const planScopeSnapshotSchema = z.object({
         target: z.string(),
       })
       .nullable(),
-    dailyMinutes: z.number(),
     kind: z.string(),
     target: z.string().nullable(),
     targetDate: z.string().nullable(),
@@ -124,9 +102,6 @@ const planScopeSnapshotSchema = z.object({
       skill: z.string().nullable(),
     }),
   ),
-  next: z.array(
-    z.object({ date: z.string(), items: z.array(planNextItemSchema), moreItems: z.number().int() }),
-  ),
   phase: z
     .object({
       chapters: z.array(
@@ -139,7 +114,6 @@ const planScopeSnapshotSchema = z.object({
       ),
       chaptersDone: z.number().int(),
       chaptersLater: z.number().int(),
-      endDate: z.string().nullable(),
       index: z.number(),
       kind: z.string(),
       name: z.string(),
@@ -162,31 +136,10 @@ const planScopeSnapshotSchema = z.object({
           skipped: z.boolean(),
         }),
       ),
-      coverage: z.object({ coreFits: z.boolean(), fits: z.boolean() }).nullable(),
       difficultyBias: z.string(),
-      lightWeeks: z.array(z.object({ endDate: z.string(), startDate: z.string() })),
       ownLevel: z.string().nullable(),
       practiceBias: z.string(),
-      weekdayMinutes: z.array(z.number()),
       writtenCadence: z.string().nullable(),
-    })
-    .nullable(),
-  status: z
-    .object({
-      challenges: z.number().nullable(),
-      days: z.number().nullable(),
-      extraMinutesPerDay: z.number().nullable(),
-      kind: z.enum([
-        "ahead",
-        "behind",
-        "challengesLeft",
-        "finished",
-        "needsAdjusting",
-        "onTrack",
-        "pastDate",
-      ]),
-      lessons: z.number().nullable(),
-      options: z.array(z.string()),
     })
     .nullable(),
   today: z
@@ -195,18 +148,15 @@ const planScopeSnapshotSchema = z.object({
       items: z.array(
         z.object({
           canDo: z.string().nullable(),
-          catchUp: z.literal(true).optional(),
           goalConnection: z.string().optional(),
           kind: z.string(),
           link: tutorLinkSchema.optional(),
           minutes: z.number().nullable(),
-          plusRequired: plusMarkSchema,
           reason: z.enum(PLAN_ITEM_REASONS),
           status: z.string(),
           title: z.string().nullable(),
         }),
       ),
-      source: z.enum(["plan", "session"]),
     })
     .nullable(),
   version: z.literal(1),

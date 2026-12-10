@@ -20,8 +20,6 @@
   "focustest_not_in_test": "1f7e1e17bb2ef5bb49ff7656606d4d3ffd6f555e71cd719c28ecf16078d3cacb",
   "focustest_not_known_yet": "004f73400d2279699da23f5e0aef2544712fcb1f9165cb85fee3a2369414ad13",
   "focustest_not_now": "82a2fd49edcb0cb31625362dda2aa399230f7df9d05d4159e630501b2c4e828f",
-  "focustest_not_today": "3fc78286effb52d39b49ff35083f477ad2b54f20bdac9734b700153640a00a81",
-  "focustest_not_today_failed": "d03e1a326741384284a1a18734c75008a596ef7584481fea82663e809bee7a72",
   "focustest_offer_line": "028ea6e484a6eda3e7a8706810fc04f0ecd66552ed4dc2e15987cc274d1c59e3",
   "focustest_offer_sentence": "bd4933f3b17e16c046b5c5d025de92d718b32437e063a246664356478de25a86",
   "focustest_other_subjects": "0e784c45894685216d732ff6c952ef210a484e526a8d87969e728e5ecabba2bd",
@@ -38,8 +36,6 @@
   "focustest_right_of": "82017f5ff13075d06e8e10fa10b18e392cf12bc88efcc36860f5757e0521a58e",
   "focustest_see_my_result": "914b3fcd4f66021086ff7cc0be1b4eacd8fcd2eb7008fbeedf9ad1ce8d9b0dd0",
   "focustest_see_your_result": "4720f6a30d3c33a4f16ed6368d2b975e7faeefd146952748d9d24140e85d26d7",
-  "focustest_session_questions": "bce89da9cf3414c3690f10048b80b5547a9d67c13d95e48dc75e26daec41c427",
-  "focustest_session_questions_when": "60c7d40967538293f4962498c7c88eafbfa1e7d50802a4fd826161593cbdb203",
   "focustest_skip_note": "ac83484e4b22c65dc511e2435159c6f213d5c98aea546c86bacbf9b0c15e67b6",
   "focustest_speaking_not_checked": "87676ccbcf6d89c7a3bc7af5b356e5c89d51c2837916529dd6c6890659940101",
   "focustest_start": "d0bf6e205cdb52925956906304ef287ea00c0e4e622d75745845b445e0e9f5c7",
@@ -48,7 +44,6 @@
   "focustest_suggestion_body": "abfbdfb8a4d360f0cf8a23aa3b1ca88652d5d449872af071b1cb6b2963bb0f2c",
   "focustest_suggestion_dismissed": "271a42b1b05dae6f68bd1ae7bfee102b1bbee6c253631442e7d2a8ebd10614c3",
   "focustest_suggestion_line": "db14df5e7aee36571dffebd8875c4e7c9d436c73cdab888a9c30a5d21153a984",
-  "focustest_take_test": "e26753e8c0f1f53fbde6997bd7a9c5b148f0c5d9e002b5ba5c7d73f3665a7776",
   "focustest_title": "8afc5c17406a8b2bf621b336641d6131cd50b35754357f2f084a56af5a93add6",
   "focustest_title_basics": "19e9027220f1a0a526b7cedb4a3c6e8e4176dd3c066be2909f707108e8623572",
   "focustest_title_focus": "e98f2d2af2851aea48780a88829f293352863f148782aa2d183991d57939eca0",
@@ -83,9 +78,6 @@
     <string name="focustest_result_declined">Planın olduğu gibi kalıyor.</string>
     <string name="focustest_change_focus">Odağını değiştir</string>
     <string name="focustest_subjects">Branşlar</string>
-    <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
-    <string name="focustest_session_questions">Çalışırken bana birkaç soru daha sor</string>
-    <string name="focustest_session_questions_when">İlk haftan boyunca</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Tamam</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -113,15 +105,11 @@
     <string name="focustest_practical_not_checked">Uygulamalı bölüm: bu testte yok</string>
     <string name="focustest_in_progress">Devam ediyor</string>
     <string name="focustest_see_your_result">Sonucunu gör</string>
-    <!-- Link that opens the Focus test, for a learner who has not taken it. -->
-    <string name="focustest_take_test">Odak testini çöz</string>
     <string name="focustest_suggestion_line">Odak testi en çok neye çalışman gerektiğini gösterir.</string>
     <!-- %1$s is a duration with its unit, such as "15 min". -->
     <string name="focustest_suggestion_body">%1$s süren test zaten bildiklerini gösterir, böylece en çok çalışman gereken konulara daha fazla zaman ayırırsın. Hiçbir branşı planından çıkarmaz.</string>
     <!-- After "Not now" on Today's suggestion: it won't be suggested again. -->
     <string name="focustest_suggestion_dismissed">Tamam. Testi planından çözebilirsin.</string>
-    <string name="focustest_not_today">Bugünlük atla</string>
-    <string name="focustest_not_today_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Bu branşa odaklan</item>

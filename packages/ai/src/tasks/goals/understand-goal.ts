@@ -59,14 +59,10 @@ const goalSchema = z.object({
 });
 
 const materialSchema = z.object({
-  dailyMinutes: z.number().nullable(),
   goals: z.array(goalSchema),
   instrument: z.string().nullable(),
   question: z.string().nullable(),
   route: z.enum(["goals", "explain", "instrument", "unsafe", "unclear"]),
-  studyDays: z.array(z.number()).nullable(),
-  studyTime: z.string().nullable(),
-  studyTimeNote: z.string().nullable(),
 }) satisfies z.ZodType<RawGoalUnderstanding>;
 
 /**
@@ -96,7 +92,6 @@ export type UnderstandGoalInput = {
 };
 
 export type UnderstandGoalParams = UnderstandGoalInput & {
-  dailyMinutesLimits: { min: number; max: number };
   analytics?: AiGenerationContext;
   model?: string;
   reasoning?: Reasoning;
@@ -203,7 +198,6 @@ export async function understandGoal(params: UnderstandGoalParams) {
   });
 
   const data = normalizeGoalUnderstanding({
-    dailyMinutesLimits: params.dailyMinutesLimits,
     materialIntent: params.material?.intent ?? null,
     raw: result.output,
     today: params.today,

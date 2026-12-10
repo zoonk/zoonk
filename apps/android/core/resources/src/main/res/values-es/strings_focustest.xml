@@ -20,8 +20,6 @@
   "focustest_not_in_test": "4403d820bef94f2c9657f662d7dcf2800853d21aab88f135394901894b1ccb3c",
   "focustest_not_known_yet": "d02e8b398ba94ca230e1e886a81e403fb11a22b1cd1b1c3c7dc19c116ee6be5d",
   "focustest_not_now": "70df1526d32228b0a9b88c37a441c108df6e517189c051a8c659300b6d5d3bfa",
-  "focustest_not_today": "1cd24f018636fe75be2d3604aab232720333f2b63e11f2d9463f3236cff2ef57",
-  "focustest_not_today_failed": "1053455a9274542e303ae34836761e9dfb1686c2fbf7bb72a173b4ce3c17828b",
   "focustest_offer_line": "9ce53589fd51f7599c0d0cfeb5b46badd1f095aa25c063b9e08ad3bbbdae08ba",
   "focustest_offer_sentence": "a66bb58f75ca5ff7672eee3f5969230321813cd145484f4dfc3adfddc525e50a",
   "focustest_other_subjects": "b64f00c2c575d19578c1b9f1e6fca1792824c023d87788efb2ab992dae4b089c",
@@ -38,8 +36,6 @@
   "focustest_right_of": "d67ca2b53d823dcee03a2f2b21964e868918c57608be6847f19c9a20fb48e319",
   "focustest_see_my_result": "2d088d20a6b3e1c4ce8ffa5386dc9a2dec59d269055edfe089f5f0d1e4762030",
   "focustest_see_your_result": "cb898c52b0fea4db6776aef3331fb8a09229f0c56f9202a07044c318a6c2a769",
-  "focustest_session_questions": "383a7f4c39e84121d8d921096ce96810d67a2bcdae7ae99416c8bbe2eabf6903",
-  "focustest_session_questions_when": "7e5d2be040c867f2f345a8e1f51acc3cc872c157a756376f1108b4b47e6b5609",
   "focustest_skip_note": "3b7ee250072313275f52494839bf24dcab10c6ed9744f0fbe9318301050bec22",
   "focustest_speaking_not_checked": "34d392af00f890ac0fbe29f345d391b0aabe2ce6e0df2e14b894bc36b1c201bb",
   "focustest_start": "366c43e8a75554afa5a569f6e5bf11ce51f13152b5b768bd77207cfcd617cd3f",
@@ -48,7 +44,6 @@
   "focustest_suggestion_body": "5d82b564c4b71d3f5f2609f274a71d80c388b18859e905e07c12d5d8445c4b02",
   "focustest_suggestion_dismissed": "d994e744309482c0f6e00560dd24ab40a0676c6cf1c98ce213b3f5c1e250593d",
   "focustest_suggestion_line": "8b73940dd3eeee665987268998a696edc8564df1e7491b8c7320bda175a8ee55",
-  "focustest_take_test": "b42e76dffe2a6f844a640f8fc2344a95afe0f6b534f3e21da2da8dc8e5588813",
   "focustest_title": "773d409aa367417c2b824679b29f8c556eb57115d843ef18cfe4b413df7e5f6d",
   "focustest_title_basics": "10f66c52782eecab6c421f1b126fceb327a65f9e80d1efb6b4029a82ca09306c",
   "focustest_title_focus": "04026880eb6617398a1bb9795de6e46e38d9e013dc4dad300531491aa3af8f0a",
@@ -84,9 +79,6 @@
     <string name="focustest_result_declined">Tu plan sigue igual.</string>
     <string name="focustest_change_focus">Cambiar el enfoque</string>
     <string name="focustest_subjects">Materias</string>
-    <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
-    <string name="focustest_session_questions">Hacerme algunas preguntas más mientras estudio</string>
-    <string name="focustest_session_questions_when">Durante tu primera semana</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Listo</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
@@ -115,15 +107,11 @@
     <string name="focustest_practical_not_checked">Parte práctica: no se incluye en esta prueba</string>
     <string name="focustest_in_progress">En curso</string>
     <string name="focustest_see_your_result">Ver tu resultado</string>
-    <!-- Link that opens the Focus test, for a learner who has not taken it. -->
-    <string name="focustest_take_test">Hacer la Prueba de enfoque</string>
     <string name="focustest_suggestion_line">La Prueba de enfoque te muestra qué estudiar más.</string>
     <!-- %1$s is a duration with its unit, such as "15 min". -->
     <string name="focustest_suggestion_body">Una prueba de %1$s muestra lo que ya sabes para que dediques más tiempo a lo que más necesitas. No elimina ninguna materia.</string>
     <!-- After "Not now" on Today's suggestion: it won't be suggested again. -->
     <string name="focustest_suggestion_dismissed">Entendido. Puedes hacer la prueba desde tu plan.</string>
-    <string name="focustest_not_today">Hoy no</string>
-    <string name="focustest_not_today_failed">No se guardó. Inténtalo de nuevo.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
         <item quantity="one">Enfócate en esta materia</item>

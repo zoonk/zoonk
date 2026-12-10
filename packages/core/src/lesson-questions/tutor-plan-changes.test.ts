@@ -21,10 +21,10 @@ import {
   uniqueWord,
 } from "../library/identity/_test-utils/identity-mocks";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
-import { seenQuote } from "../plans/_test-utils/seen-quote";
-import { changeGoalPlan } from "../plans/change-goal-plan";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { decidePlanChange } from "../plans/decide-plan-change";
+import { loadPlanChangeView } from "../plans/_utils/owned-plan";
+import { changeGoalPath } from "../plans/change-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { decidePathChange } from "../plans/decide-plan-change";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
@@ -93,12 +93,11 @@ async function setup() {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     settings: { startDate: "2020-09-28" },
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
 
   return { goal, library, plan, user };
@@ -159,6 +158,11 @@ async function proposeInAnswer({
   return result.change.id;
 }
 
+async function proposalQuote(changeId: string) {
+  const change = await loadPlanChangeView(changeId);
+  return change.quote;
+}
+
 async function readStatuses(ids: string[]) {
   const changes = await prisma.planChange.findMany({
     select: { id: true, status: true },
@@ -179,60 +183,6 @@ describe("plan changes the buddy proposes", () => {
     vi.useRealTimers();
   });
 
-  it("frees a rest day the learner asks for: the week's challenges move to a study day, as the card says", async () => {
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ area: "Math", lessons: 60 }] });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
-
-    const before = await prisma.planItem.findMany({
-      where: { kind: "checkpoint", planId: plan.id, status: "todo" },
-    });
-
-    expect(before.length).toBeGreaterThan(0);
-    expect(before.every((item) => item.scheduledFor?.getUTCDay() === 0)).toBe(true);
-
-    mockWords({
-      leftOut: [],
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
-      summary: "Sundays stay free.",
-      understood: true,
-    });
-
-    const asked = await askBuddy({ goalId: goal.id, question: "Sunday is my rest day" });
-    const result = await proposeTutorPlanChange({ ...asked, request: "Sunday is a rest day" });
-
-    expect(result).toMatchObject({
-      change: { effect: { weeklyEvents: { after: 6, before: 0, kind: "challenge" } } },
-      status: "proposed",
-    });
-
-    const changeId = result.status === "proposed" ? result.change.id : "";
-
-    await decidePlanChange({
-      changeId,
-      goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied" },
-    });
-
-    const after = await prisma.planItem.findMany({
-      where: { kind: { in: ["checkpoint", "mock", "boss"] }, planId: plan.id, status: "todo" },
-    });
-
-    const weekly = after.filter((item) => item.kind === "checkpoint");
-
-    expect(weekly.length).toBeGreaterThan(0);
-    expect(weekly.every((item) => item.scheduledFor?.getUTCDay() === 6)).toBe(true);
-    expect(after.filter((item) => item.scheduledFor?.getUTCDay() === 0)).toStrictEqual([]);
-  });
-
   it("adds a topic asked for with personal details as a shared skill named without them", async () => {
     const { goal, plan } = await setup();
     const word = uniqueWord();
@@ -251,7 +201,6 @@ describe("plan changes the buddy proposes", () => {
       operations: [
         {
           kind: "addTopics",
-          startDate: null,
           topics: [
             {
               area: "Biology",
@@ -267,13 +216,20 @@ describe("plan changes the buddy proposes", () => {
 
     const asked = await askBuddy({ goalId: goal.id, question: "add the organelles table" });
     const result = await proposeTutorPlanChange({ ...asked, request: "add Ms. Ana's table" });
-    const changeId = result.status === "proposed" ? result.change.id : "";
 
-    await decidePlanChange({
-      changeId,
-      goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied" },
-    });
+    if (result.status !== "proposed") {
+      throw new Error(`Expected an offer, got ${result.status}`);
+    }
+
+    expect(result.change.canApply).toBe(true);
+
+    await expect(
+      decidePathChange({
+        changeId: result.change.id,
+        decision: { quote: result.change.quote, status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     const skill = await prisma.skill.findFirstOrThrow({ where: { name: canonical } });
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
@@ -315,7 +271,6 @@ describe("plan changes the buddy proposes", () => {
       operations: [
         {
           kind: "addTopics",
-          startDate: null,
           topics: [
             {
               area: "Biology",
@@ -331,13 +286,18 @@ describe("plan changes the buddy proposes", () => {
 
     const asked = await askBuddy({ goalId: goal.id, question: "add the organelles table" });
     const result = await proposeTutorPlanChange({ ...asked, request: "add the organelles table" });
-    const changeId = result.status === "proposed" ? result.change.id : "";
 
-    await decidePlanChange({
-      changeId,
-      goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied" },
-    });
+    if (result.status !== "proposed") {
+      throw new Error(`Expected an offer, got ${result.status}`);
+    }
+
+    await expect(
+      decidePathChange({
+        changeId: result.change.id,
+        decision: { quote: result.change.quote, status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const graph = stored.graph as { skills: { skillId: string }[] };
@@ -354,12 +314,11 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const word = uniqueWord();
@@ -373,7 +332,6 @@ describe("plan changes the buddy proposes", () => {
       operations: [
         {
           kind: "addTopics",
-          startDate: null,
           topics: names.map((name) => ({ area: "Math", description: `${name}.`, name })),
         },
       ],
@@ -387,13 +345,18 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const result = await proposeTutorPlanChange({ ...asked, request: "add my field's topics" });
-    const changeId = result.status === "proposed" ? result.change.id : "";
 
-    await decidePlanChange({
-      changeId,
-      goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied" },
-    });
+    if (result.status !== "proposed") {
+      throw new Error(`Expected an offer, got ${result.status}`);
+    }
+
+    await expect(
+      decidePathChange({
+        changeId: result.change.id,
+        decision: { quote: result.change.quote, status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const graph = stored.graph as { skills: { name: string }[] };
@@ -408,123 +371,30 @@ describe("plan changes the buddy proposes", () => {
     expect(gaps.every((gap) => gap > 1)).toBe(true);
   });
 
-  it.each([
-    { startDate: "2020-09-28", when: "soon" },
-    { startDate: "2020-10-05", when: "from next week" },
-  ])(
-    "starts added topics the learner wants $when as their next new skill, and says when",
-    async ({ startDate }) => {
-      const user = await userFixture();
-
-      const library = await planLibraryFixture({
-        skills: Array.from({ length: 6 }, () => ({ area: "Math", lessons: 4 })),
-      });
-
-      const { goal, plan } = await unplannedGoalFixture({
-        dailyMinutes: 12,
-        settings: { startDate: "2020-09-28" },
-        userId: user.id,
-      });
-
-      await createGoalPlan({ goalId: goal.id, graph: library.graph });
-      mockSession(user.id);
-
-      const [started] = await prisma.planItem.findMany({
-        orderBy: { position: "asc" },
-        take: 1,
-        where: { kind: "lesson", planId: plan.id },
-      });
-
-      await prisma.planItem.update({
-        data: { completedAt: NOW, status: "done" },
-        where: { id: started?.id ?? "" },
-      });
-
-      const word = uniqueWord();
-      const name = `Run a UX case study at my school ${word}`;
-
-      mockSearchTerms([word]);
-      mockDecision(null);
-
-      mockWords({
-        leftOut: [],
-        operations: [
-          {
-            kind: "addTopics",
-            startDate,
-            topics: [{ area: "Math", description: "A case study at school.", name }],
-          },
-        ],
-        summary: "Your school project comes into your plan.",
-        understood: true,
-      });
-
-      const asked = await askBuddy({ goalId: goal.id, question: "start my school project soon" });
-      const result = await proposeTutorPlanChange({ ...asked, request: "school project soon" });
-
-      const items = await prisma.planItem.findMany({
-        orderBy: { position: "asc" },
-        where: { kind: "lesson", planId: plan.id },
-      });
-
-      const firstDays = Map.groupBy(
-        items.filter((item) => item.skillId !== started?.skillId),
-        (item) => item.skillId ?? "",
-      );
-
-      const [anchorId] =
-        [...firstDays].find(
-          ([, skillItems]) =>
-            (skillItems[0]?.scheduledFor?.toISOString().slice(0, 10) ?? "") >= startDate,
-        ) ?? [];
-
-      const changeId = result.status === "proposed" ? result.change.id : "";
-
-      await decidePlanChange({
-        changeId,
-        goalId: goal.id,
-        input: { quote: await seenQuote(changeId), status: "applied" },
-      });
-
-      const skill = await prisma.skill.findFirstOrThrow({ where: { name } });
-      const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-      const graph = stored.graph as { skills: { skillId: string }[] };
-      const order = graph.skills.map((entry) => entry.skillId);
-
-      expect(anchorId).toBeDefined();
-      expect(order.indexOf(skill.id)).toBe(order.indexOf(anchorId ?? "") - 1);
-
-      expect(startDate > "2020-09-28" || order.indexOf(skill.id) === 1).toBe(true);
-
-      const standIn = await prisma.planItem.findFirstOrThrow({
-        where: { kind: "lesson", lessonId: null, planId: plan.id, skillId: skill.id },
-      });
-
-      const due = standIn.scheduledFor?.toISOString().slice(0, 10) ?? "";
-
-      expect(result).toMatchObject({ change: { effect: { addedTopicsStart: due } } });
-      expect([startDate, due].toSorted()).toStrictEqual([startDate, due]);
-    },
-  );
-
   it("waits for the learner's tap even for a small change, then applies it", async () => {
     const { goal, plan } = await setup();
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     mockWords({
       leftOut: [],
-      operations: [{ kind: "setDailyMinutes", minutes: 13 }],
-      summary: "Your daily time goes up to 13 minutes.",
+      operations: [{ bias: "harder", kind: "setDifficultyBias" }],
+      summary: "The plan will use harder lessons.",
       understood: true,
     });
 
-    const asked = await askBuddy({ goalId: goal.id, question: "Can I study 13 minutes a day?" });
+    const asked = await askBuddy({
+      goalId: goal.id,
+      question: "Can you make the lessons a little harder?",
+    });
 
-    const result = await proposeTutorPlanChange({ ...asked, request: "Study 13 minutes a day" });
+    const result = await proposeTutorPlanChange({
+      ...asked,
+      request: "Make the lessons a little harder",
+    });
 
     expect(result).toMatchObject({
       change: {
-        operations: [{ kind: "setDailyMinutes", minutes: 13 }],
+        operations: [{ bias: "harder", kind: "setDifficultyBias" }],
         reason: null,
         source: "planEdit",
         status: "proposed",
@@ -533,16 +403,13 @@ describe("plan changes the buddy proposes", () => {
     });
 
     expect(interpretPlanEdit).toHaveBeenCalledWith(
-      expect.objectContaining({ dailyMinutes: 12, request: "Study 13 minutes a day" }),
+      expect.objectContaining({ request: "Make the lessons a little harder" }),
     );
 
-    const [planAfter, goalAfter] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-    ]);
-
-    expect(planAfter.version).toBe(before.version);
-    expect(goalAfter.dailyMinutes).toBe(12);
+    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: { difficultyBias: "standard" },
+      version: before.version,
+    });
 
     const changeId = result.status === "proposed" ? result.change.id : "";
 
@@ -557,15 +424,15 @@ describe("plan changes the buddy proposes", () => {
     ]);
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId,
+        decision: { quote: await proposalQuote(changeId), status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(changeId), status: "applied" },
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      dailyMinutes: 13,
+    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: { difficultyBias: "harder" },
     });
 
     await expect(readThread(goal.id)).resolves.toMatchObject([
@@ -576,23 +443,23 @@ describe("plan changes the buddy proposes", () => {
   it("replaces a waiting proposal when a newer one changes the same thing, and says so", async () => {
     const { goal } = await setup();
 
-    const saturdays = await proposeInAnswer({
+    const harder = await proposeInAnswer({
       goalId: goal.id,
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [6] }],
-      question: "No study on Saturdays",
-      summary: "Saturdays are off.",
+      operations: [{ bias: "harder", kind: "setDifficultyBias" }],
+      question: "Make the lessons harder",
+      summary: "The plan will use harder lessons.",
     });
 
-    const sundays = await proposeInAnswer({
+    const easier = await proposeInAnswer({
       goalId: goal.id,
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
-      question: "Actually, Sundays off instead",
-      summary: "Sundays are off.",
+      operations: [{ bias: "easier", kind: "setDifficultyBias" }],
+      question: "Actually, make the lessons easier",
+      summary: "The plan will use easier lessons.",
     });
 
-    await expect(readStatuses([saturdays, sundays])).resolves.toStrictEqual([
-      { id: saturdays, status: "replaced" },
-      { id: sundays, status: "proposed" },
+    await expect(readStatuses([harder, easier])).resolves.toStrictEqual([
+      { id: harder, status: "replaced" },
+      { id: easier, status: "proposed" },
     ]);
 
     const thread = await readThread(goal.id);
@@ -603,22 +470,22 @@ describe("plan changes the buddy proposes", () => {
     ]);
 
     await expect(
-      decidePlanChange({
-        changeId: saturdays,
+      decidePathChange({
+        changeId: harder,
+        decision: { quote: await proposalQuote(harder), status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(saturdays), status: "applied", timeZone: "UTC" },
       }),
-    ).resolves.toStrictEqual({ status: "conflict" });
+    ).resolves.toStrictEqual({ status: "gone" });
   });
 
   it("keeps every earlier proposal answerable while newer ones change other things", async () => {
     const { goal } = await setup();
 
-    const saturdays = await proposeInAnswer({
+    const harder = await proposeInAnswer({
       goalId: goal.id,
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [6] }],
-      question: "No study on Saturdays",
-      summary: "Saturdays are off.",
+      operations: [{ bias: "harder", kind: "setDifficultyBias" }],
+      question: "Make the lessons harder",
+      summary: "The plan will use harder lessons.",
     });
 
     const biology = await proposeInAnswer({
@@ -628,24 +495,24 @@ describe("plan changes the buddy proposes", () => {
       summary: "Biology gets priority.",
     });
 
-    await expect(readStatuses([saturdays, biology])).resolves.toStrictEqual([
-      { id: saturdays, status: "proposed" },
+    await expect(readStatuses([harder, biology])).resolves.toStrictEqual([
+      { id: harder, status: "proposed" },
       { id: biology, status: "proposed" },
     ]);
 
     await expect(
-      decidePlanChange({
-        changeId: saturdays,
+      decidePathChange({
+        changeId: harder,
+        decision: { quote: await proposalQuote(harder), status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(saturdays), status: "applied", timeZone: "UTC" },
       }),
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     await expect(
-      decidePlanChange({
+      decidePathChange({
         changeId: biology,
+        decision: { quote: await proposalQuote(biology), status: "applied" },
         goalId: goal.id,
-        input: { quote: await seenQuote(biology), status: "applied", timeZone: "UTC" },
       }),
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
   });
@@ -653,11 +520,11 @@ describe("plan changes the buddy proposes", () => {
   it("replaces a waiting proposal when the learner changes the same thing themselves", async () => {
     const { goal } = await setup();
 
-    const hour = await proposeInAnswer({
+    const harder = await proposeInAnswer({
       goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 60 }],
-      question: "One hour a day",
-      summary: "One hour a day.",
+      operations: [{ bias: "harder", kind: "setDifficultyBias" }],
+      question: "Make the lessons harder",
+      summary: "The plan will use harder lessons.",
     });
 
     const biology = await proposeInAnswer({
@@ -668,17 +535,14 @@ describe("plan changes the buddy proposes", () => {
     });
 
     await expect(
-      changeGoalPlan({
+      changeGoalPath({
         goalId: goal.id,
-        input: {
-          operations: [{ kind: "setWeekdayMinutes", minutes: 20, weekdays: [1, 2, 3, 4, 5] }],
-          timeZone: "UTC",
-        },
+        input: { operations: [{ bias: "easier", kind: "setDifficultyBias" }] },
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
-    await expect(readStatuses([hour, biology])).resolves.toStrictEqual([
-      { id: hour, status: "replaced" },
+    await expect(readStatuses([harder, biology])).resolves.toStrictEqual([
+      { id: harder, status: "replaced" },
       { id: biology, status: "proposed" },
     ]);
   });
@@ -694,12 +558,11 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
+      settings: { focusAreas: ["Math"], startDate: "2020-09-28" },
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const chapterId = library.chapters[0]?.id ?? "";
@@ -735,7 +598,7 @@ describe("plan changes the buddy proposes", () => {
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
   });
 
-  it("says what the change itself does, not what the Library's new lessons do", async () => {
+  it("keeps unrelated Library additions out of a focus proposal’s lesson counts", async () => {
     const user = await userFixture();
 
     const library = await planLibraryFixture({
@@ -746,12 +609,11 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const chapterId = library.chapters[0]?.id ?? "";
@@ -773,13 +635,13 @@ describe("plan changes the buddy proposes", () => {
 
     mockWords({
       leftOut: [],
-      operations: [{ kind: "setDailyMinutes", minutes: 24 }],
-      summary: "Twenty-four minutes a day.",
+      operations: [{ areas: ["Biology"], kind: "focusAreas" }],
+      summary: "Biology comes first.",
       understood: true,
     });
 
-    const asked = await askBuddy({ goalId: goal.id, question: "24 minutes a day" });
-    const result = await proposeTutorPlanChange({ ...asked, request: "24 minutes a day" });
+    const asked = await askBuddy({ goalId: goal.id, question: "Put Biology first" });
+    const result = await proposeTutorPlanChange({ ...asked, request: "Put Biology first" });
 
     expect(result.status).toBe("proposed");
 
@@ -825,7 +687,12 @@ describe("plan changes the buddy proposes", () => {
           ],
         },
       }),
-      planLibraryFixture({ skills: [{ area: "Ethics", lessons: 4 }] }),
+      planLibraryFixture({
+        skills: [
+          { area: "Ethics", lessons: 4 },
+          { area: "Constitutional law", lessons: 2 },
+        ],
+      }),
     ]);
 
     const { goal, plan } = await unplannedGoalFixture({
@@ -838,7 +705,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const asked = await askBuddy({ goalId: goal.id, question: "I'll take the March exam instead" });
@@ -885,15 +752,21 @@ describe("plan changes the buddy proposes", () => {
 
     mockWords({
       leftOut: ["aim for 60 points"],
-      operations: [{ kind: "setDailyMinutes", minutes: 30 }],
-      summary: "Thirty minutes a day.",
+      operations: [{ areas: ["Constitutional law"], kind: "focusAreas" }],
+      summary: "Constitutional law comes first.",
       understood: true,
     });
 
-    const again = await askBuddy({ goalId: goal.id, question: "30 minutes, and aim for 60" });
+    const again = await askBuddy({
+      goalId: goal.id,
+      question: "Put constitutional law first, and aim for 60",
+    });
 
     await expect(
-      proposeTutorPlanChange({ ...again, request: "30 minutes a day, and aim for 60 points" }),
+      proposeTutorPlanChange({
+        ...again,
+        request: "Put constitutional law first, and aim for 60 points",
+      }),
     ).resolves.toMatchObject({
       change: { officialDate: null, status: "proposed" },
       leftOut: ["aim for 60 points"],
@@ -942,7 +815,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const asked = await askBuddy({ goalId: goal.id, question: "The test moved to Monday" });
@@ -967,7 +840,7 @@ describe("plan changes the buddy proposes", () => {
     ).resolves.toMatchObject({ change: { officialDate: null }, status: "proposed" });
   });
 
-  it("says a class test's review day ahead starts with the topics the learner focuses on", async () => {
+  it("keeps a focus proposal scoped to the class test topics the learner asked for", async () => {
     const user = await userFixture();
 
     const [material, library] = await Promise.all([
@@ -987,7 +860,6 @@ describe("plan changes the buddy proposes", () => {
     ]);
 
     const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 30,
       examBlueprintId: material.id,
       kind: "exam",
       settings: { startDate: "2020-09-28" },
@@ -996,7 +868,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     const chosen = library.skills.slice(1).map((skill) => skill.id);
@@ -1020,7 +892,13 @@ describe("plan changes the buddy proposes", () => {
 
     expect(result).toMatchObject({
       change: {
-        effect: { reviewFirst: { areas: ["Osmosis and organelles"], date: "2020-09-29" } },
+        operations: [
+          {
+            areas: ["Cells"],
+            kind: "focusAreas",
+            parts: [{ area: "Cells", name: "Osmosis and organelles", skillIds: chosen }],
+          },
+        ],
       },
       leftOut: ["treinar a dissertativa"],
       status: "proposed",
@@ -1059,7 +937,6 @@ describe("plan changes the buddy proposes", () => {
     };
 
     const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 30,
       examBlueprintId: material.id,
       kind: "exam",
       language: "pt",
@@ -1069,7 +946,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: graph as typeof library.graph });
+    await createGoalPath({ goalId: goal.id, graph: graph as typeof library.graph });
     mockSession(user.id);
 
     mockWords({
@@ -1103,14 +980,14 @@ describe("plan changes the buddy proposes", () => {
     });
   });
 
-  it("gives less time to a subject the learner wants less of, and the buddy sees it after Apply", async () => {
+  it("gives less priority to a subject the learner wants less of, and the buddy sees it after Apply", async () => {
     const { goal, plan } = await setup();
 
     const changeId = await proposeInAnswer({
       goalId: goal.id,
       operations: [{ areas: ["Math"], kind: "reduceAreas" }],
       question: "less math, please",
-      summary: "Math gets less time.",
+      summary: "Math gets less priority.",
     });
 
     await expect(
@@ -1120,11 +997,15 @@ describe("plan changes the buddy proposes", () => {
       status: "proposed",
     });
 
-    await decidePlanChange({
-      changeId,
-      goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied" },
-    });
+    const offer = await loadPlanChangeView(changeId);
+
+    await expect(
+      decidePathChange({
+        changeId,
+        decision: { quote: offer.quote, status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
@@ -1151,31 +1032,27 @@ describe("plan changes the buddy proposes", () => {
 
     mockWords({
       leftOut: [],
-      operations: [{ kind: "setDailyMinutes", minutes: 20 }],
-      summary: "Twenty minutes a day.",
+      operations: [{ bias: "harder", kind: "setDifficultyBias" }],
+      summary: "Harder questions.",
       understood: true,
     });
 
-    const asked = await askBuddy({ goalId: goal.id, question: "20 minutes a day" });
+    const asked = await askBuddy({ goalId: goal.id, question: "Make it harder" });
 
     await expect(
-      proposeTutorPlanChange({
-        ...asked,
-        request: "20 minutes a day",
-        revision: asked.revision - 1,
-      }),
+      proposeTutorPlanChange({ ...asked, request: "Make it harder", revision: asked.revision - 1 }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(other.id);
 
     await expect(
-      proposeTutorPlanChange({ ...asked, request: "20 minutes a day" }),
+      proposeTutorPlanChange({ ...asked, request: "Make it harder" }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(null);
 
     await expect(
-      proposeTutorPlanChange({ ...asked, request: "20 minutes a day" }),
+      proposeTutorPlanChange({ ...asked, request: "Make it harder" }),
     ).resolves.toStrictEqual({ status: "unauthorized" });
 
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
@@ -1195,12 +1072,11 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     mockWords({
@@ -1229,11 +1105,15 @@ describe("plan changes the buddy proposes", () => {
     const changeId = result.status === "proposed" ? result.change.id : "";
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 
-    await decidePlanChange({
-      changeId,
-      goalId: goal.id,
-      input: { quote: await seenQuote(changeId), status: "applied" },
-    });
+    const offer = await loadPlanChangeView(changeId);
+
+    await expect(
+      decidePathChange({
+        changeId,
+        decision: { quote: offer.quote, status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
     const [planAfter, todo] = await Promise.all([
       prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
@@ -1290,7 +1170,6 @@ describe("plan changes the buddy proposes", () => {
     });
 
     const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 30,
       examBlueprintId: blueprint.id,
       kind: "exam",
       language: blueprint.language,
@@ -1299,7 +1178,7 @@ describe("plan changes the buddy proposes", () => {
       userId: user.id,
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
     mockSession(user.id);
 
     mockWords({
@@ -1318,17 +1197,17 @@ describe("plan changes the buddy proposes", () => {
     });
   });
 
-  it("marks the decline when a real answer claim is lost while the model is proposing", async () => {
+  it("saves no proposal when the answer loses its claim before saving", async () => {
     const { goal, plan } = await setup();
 
     mockWords({
       leftOut: [],
-      operations: [{ kind: "setDailyMinutes", minutes: 20 }],
-      summary: "Twenty minutes a day.",
+      operations: [{ areas: ["Biology"], kind: "focusAreas" }],
+      summary: "Biology comes first.",
       understood: true,
     });
 
-    const asked = await askBuddy({ goalId: goal.id, question: "20 minutes a day" });
+    const asked = await askBuddy({ goalId: goal.id, question: "Put Biology first" });
     const words = vi.mocked(interpretPlanEdit).getMockImplementation();
 
     if (!words) {
@@ -1345,11 +1224,9 @@ describe("plan changes the buddy proposes", () => {
     });
 
     await expect(
-      proposeTutorPlanChange({ ...asked, request: "20 minutes a day" }),
+      proposeTutorPlanChange({ ...asked, request: "Put Biology first" }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(
-      prisma.planChange.findFirstOrThrow({ where: { planId: plan.id } }),
-    ).resolves.toMatchObject({ status: "declined" });
+    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
   });
 });

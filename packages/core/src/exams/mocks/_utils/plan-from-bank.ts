@@ -1,27 +1,14 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import { getMockFormatMix } from "../mock-format-mix";
 import { planOptionMock } from "../mock-option-plan";
 import { type MockOption } from "../mock-options";
-import {
-  type MockCandidate,
-  type MockPlan,
-  countPlannedQuestions,
-  getPlannedItemIds,
-} from "../mock-plan";
+import { type MockCandidate, type MockPlan, countPlannedQuestions } from "../mock-plan";
 import { countReused } from "../mock-reuse";
-import { hasMockWriting, outlineWrittenPrompts } from "../written-test-plan";
+import { outlineWrittenPrompts } from "../written-test-plan";
 import { type AnytimeMockSetup, loadMockSkillIds } from "./anytime-mock-setup";
 import { loadMockCandidates } from "./mock-candidates";
-import { isScheduledPaperComplete } from "./mock-complete";
 import { loadListeningCandidates } from "./mock-listening";
-import { planWeeklyMock } from "./plan-weekly-mock";
-import { readScheduledStructure } from "./read-mock-structure";
-import {
-  SCHEDULED_SUPPLY_PLAN_SELECT,
-  listScheduledSupplyOptions,
-} from "./scheduled-supply-options";
 
 type BankPlan = {
   candidates: MockCandidate[];
@@ -71,117 +58,6 @@ async function loadAvailableSetup({
   };
 }
 
-function toScheduledShape(plan: Pick<MockPlan, "day" | "fullLength">) {
-  return { day: plan.day, kind: plan.fullLength ? ("full" as const) : ("half" as const) };
-}
-
-export async function planScheduledFromBank({
-  client = prisma,
-  exclude,
-  goal,
-  identity,
-  finishedMocks,
-  paperPlan,
-  scheduledFor,
-  now,
-  setup,
-}: {
-  client?: TransactionClient;
-  exclude: ReadonlySet<string>;
-  goal: Goal;
-  identity: Parameters<typeof planWeeklyMock>[0]["identity"];
-  finishedMocks: number;
-  paperPlan: { graph: unknown; settings: unknown } | null;
-  scheduledFor: Date;
-  now?: Date;
-  setup: AnytimeMockSetup;
-}) {
-  const structure = readScheduledStructure({
-    blueprint: setup.blueprint,
-    date: scheduledFor,
-    goal,
-    settings: paperPlan?.settings,
-  });
-
-  const goalPlan = await loadGoalPlan(goal.id, undefined, { tx: client });
-
-  const plan = await planWeeklyMock({
-    client,
-    exclude,
-    finishedMocks: Promise.resolve(finishedMocks),
-    goal,
-    graph: paperPlan?.graph,
-    identity,
-    now,
-    skillIds: goalPlan.skills.map((skill) => skill.id),
-    structure,
-    today: scheduledFor,
-    userId: goal.userId,
-  });
-
-  return {
-    available: {
-      ...setup,
-      listening: plan.audio.recordings,
-      missingParts: plan.audio.missingParts,
-      structure,
-      unvoiced: plan.audio.unvoiced,
-    },
-    candidates: plan.candidates,
-    complete: isScheduledPaperComplete(
-      plan,
-      hasMockWriting({ essays: setup.essays, shape: toScheduledShape(plan), structure }),
-    ),
-    option: {
-      area: null,
-      areas: [],
-      ...toScheduledShape(plan),
-      questions: countPlannedQuestions(plan.outline),
-    },
-    plan,
-    reuse: false,
-  };
-}
-
-async function reserveScheduled({
-  client,
-  goal,
-  setup,
-  now,
-}: {
-  now?: Date;
-  client: TransactionClient;
-  goal: Goal;
-  setup: AnytimeMockSetup;
-}) {
-  const plan = await client.plan.findUnique({
-    select: SCHEDULED_SUPPLY_PLAN_SELECT,
-    where: { goalId: goal.id },
-  });
-
-  const reserved = new Set<string>();
-  const scheduled = await listScheduledSupplyOptions({ client, goal, plan });
-
-  for (const paper of scheduled) {
-    // oxlint-disable-next-line no-await-in-loop -- Each paper draws from what the previous paper left.
-    const planned = await planScheduledFromBank({
-      client,
-      exclude: reserved,
-      goal,
-      ...paper,
-      now,
-      paperPlan: plan,
-      setup,
-    });
-
-    for (const id of getPlannedItemIds(planned.plan)) {
-      reserved.add(id);
-    }
-  }
-
-  return reserved;
-}
-
 type BankInput = {
   goal: Goal;
   setup: AnytimeMockSetup;
@@ -196,9 +72,9 @@ export async function planFromBank({
   option,
   ...input
 }: BankInput & { option: MockOption }): Promise<BankPlan> {
-  // The written test sits only written questions, so it reads nothing from the reserve.
+  // A paper that sits only written questions reads nothing from the reserve.
   const bank =
-    option.kind === "written"
+    option.questions === 0
       ? { available: input.setup, reuse: input.reuse ?? false, text: [] }
       : await loadMockBank(input);
 
@@ -225,7 +101,7 @@ export async function loadMockBank({
     userId,
   });
 
-  const protectedIds = exclude ?? (await reserveScheduled({ client, goal, now, setup }));
+  const protectedIds = exclude ?? new Set<string>();
 
   const available =
     reuse || protectedIds.size > 0 || client !== prisma

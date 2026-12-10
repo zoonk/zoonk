@@ -32,12 +32,12 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.goalLimitReason
 import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
-import com.zoonk.api.models.GoalCreateInput
-import com.zoonk.api.models.GoalUnderstanding
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.MaterialQuestionAnswer
-import com.zoonk.api.models.OnboardingDraft
-import com.zoonk.api.models.OnboardingDraftEdit
+import com.zoonk.api.models.PathGoalCreateInput
+import com.zoonk.api.models.PathGoalUnderstanding
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraftEdit
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -458,7 +458,7 @@ class StartGoalViewModel(
 
     fun backToEntry(words: String) = showEntry(words)
 
-    fun editDraft(draft: OnboardingDraft) {
+    fun editDraft(draft: PathOnboardingDraft) {
         restoreDraftMaterial(draft)
         showEntry(draft.prompt)
     }
@@ -495,8 +495,8 @@ class StartGoalViewModel(
     }
 
     /** Follows the draft the screen shows while it's read; a draft read before needs nothing. */
-    fun follow(draft: OnboardingDraft) {
-        val id = draft.generationId.takeIf { draft.status == OnboardingDraft.Status.UNDERSTANDING }
+    fun follow(draft: PathOnboardingDraft) {
+        val id = draft.generationId.takeIf { draft.status == PathOnboardingDraft.Status.UNDERSTANDING }
         if (id == followed) return
         followed = id
         if (id != null) follower.follow(id) else follower.stop()
@@ -543,7 +543,7 @@ class StartGoalViewModel(
     /** A fact that couldn't be saved keeps its editor open. */
     fun revise(
         field: String,
-        edit: OnboardingDraftEdit,
+        edit: PathOnboardingDraftEdit,
     ) {
         val id = draftId ?: return
         if (savingEdit != null) return
@@ -567,7 +567,7 @@ class StartGoalViewModel(
     }
 
     fun rewrite(
-        draft: OnboardingDraft,
+        draft: PathOnboardingDraft,
         words: String,
         language: String,
     ) {
@@ -576,9 +576,9 @@ class StartGoalViewModel(
     }
 
     /** A draft's material back in the box. What it was for isn't: words say it again, or the learner picks it again. */
-    private fun restoreDraftMaterial(draft: OnboardingDraft) = composer.restore(draft.sources)
+    private fun restoreDraftMaterial(draft: PathOnboardingDraft) = composer.restore(draft.sources)
 
-    fun confirm(input: GoalCreateInput) = create(input, GoalOpens.Setup)
+    fun confirm(input: PathGoalCreateInput) = create(input, GoalOpens.Setup)
 
     fun joinWaitlist(
         instrument: String,
@@ -616,13 +616,13 @@ class StartGoalViewModel(
      * material, is asked about that material; coming back to it later waits for "Explain it".
      */
     fun settle(
-        draft: OnboardingDraft,
+        draft: PathOnboardingDraft,
         language: String,
-        explanation: (OnboardingDraft, String) -> GoalCreateInput,
+        explanation: (PathOnboardingDraft, String) -> PathGoalCreateInput,
     ) {
         val id = draft.id.toString()
-        val read = (draft.understanding as? GoalUnderstanding.GoalUnderstandingExplainValue)?.value
-        if (draft.status != OnboardingDraft.Status.UNDERSTOOD || !store.wasSentHere(id)) return
+        val read = (draft.understanding as? PathGoalUnderstanding.PathGoalUnderstandingExplainValue)?.value
+        if (draft.status != PathOnboardingDraft.Status.UNDERSTOOD || !store.wasSentHere(id)) return
         store.forgetSent(id)
         when {
             read == null -> {}
@@ -644,11 +644,11 @@ class StartGoalViewModel(
         if (activeGoalsLeft != 0L && (creationError as? GoalError.Limit)?.reason == GoalLimitReason.ActiveGoals) creationFailure.clear()
     }
 
-    fun isOpeningExplanation(draft: OnboardingDraft) = isCreating || store.wasSentHere(draft.id.toString())
+    fun isOpeningExplanation(draft: PathOnboardingDraft) = isCreating || store.wasSentHere(draft.id.toString())
 
     /** A card creates only from a draft read since its last create whose outcome this device didn't learn. */
     fun create(
-        input: GoalCreateInput,
+        input: PathGoalCreateInput,
         opens: GoalOpens,
     ) {
         if (isCreating || draftId?.let { store.drafts[it].freshState.value !is LoadState.Loaded } == true) return
@@ -687,7 +687,7 @@ class StartGoalViewModel(
             is WriteOutcome.Done -> {
                 val draft = outcome.value
                 when (draft.status) {
-                    OnboardingDraft.Status.UNDERSTOOD -> null
+                    PathOnboardingDraft.Status.UNDERSTOOD -> null
                     else -> (draft.generationId ?: error("The read couldn't start again")).also { followed = it }
                 }
             }
@@ -710,10 +710,10 @@ class StartGoalViewModel(
         readFailed = draft.state
             .first()
             .value
-            ?.status != OnboardingDraft.Status.UNDERSTOOD
+            ?.status != PathOnboardingDraft.Status.UNDERSTOOD
     }
 
-    private fun showDraft(draft: OnboardingDraft) {
+    private fun showDraft(draft: PathOnboardingDraft) {
         readFailed = false
         draftLimit = null
         waitlist = null

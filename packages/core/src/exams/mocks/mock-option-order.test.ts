@@ -3,11 +3,11 @@ import { choiceItemContent } from "@zoonk/testing/fixtures/skills";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
+import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startMock } from "./start-mock";
 
 const STORED_ORDER = choiceItemContent().options.map((option) => option.text);
 const RIGHT = "Right answer";

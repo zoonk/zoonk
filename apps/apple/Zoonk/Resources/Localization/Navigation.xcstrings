@@ -1,65 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ a day" : {
-      "comment" : "How long the learner studies a goal each day, such as 45 min a day",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ täglich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ al día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ par jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ al giorno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1日%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하루 %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ dziennie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ por dia"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günde %@"
-          }
-        }
-      }
-    },
     "A chapter of your plan, with its lessons and how far you are." : {
       "comment" : "What a chapter page shows, under its title until it can open",
       "localizations" : {
@@ -2242,61 +2183,61 @@
         }
       }
     },
-    "Tell us what you want to learn, and we'll plan every day until you get there." : {
+    "Tell us what you want to learn, and we'll plan your lessons until you get there." : {
       "comment" : "Explains what starting a goal does, on a page that needs one",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sag uns, was du lernen möchtest, und wir planen jeden Tag, bis du dein Ziel erreichst."
+            "value" : "Sag uns, was du lernen möchtest. Wir planen deine Lektionen so, dass du dein Ziel erreichst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuéntanos qué quieres aprender y organizaremos tu estudio día a día hasta que lo logres."
+            "value" : "Cuéntanos qué quieres aprender y planearemos tus lecciones hasta que lo consigas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dis-nous ce que tu veux apprendre et nous préparerons ton plan jour après jour jusqu’à ton objectif."
+            "value" : "Dis-nous ce que tu veux apprendre et nous préparerons tes leçons jusqu’à ce que tu atteignes ton objectif."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dicci cosa vuoi imparare e organizzeremo lo studio di ogni giorno finché non raggiungerai il tuo obiettivo."
+            "value" : "Dicci cosa vuoi imparare e prepareremo le tue lezioni fino a farti raggiungere il tuo obiettivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学びたいことを教えてください。目標を達成するまで、毎日の学習計画を立てます。"
+            "value" : "学びたいことを教えてください。目標にたどり着くまでのレッスンを計画します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "배우고 싶은 것을 알려 주세요. 목표를 이룰 때까지 하루하루 학습 계획을 세워 드릴게요."
+            "value" : "배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiedz nam, czego chcesz się nauczyć, a zaplanujemy każdy dzień aż do osiągnięcia celu."
+            "value" : "Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conte o que você quer aprender e a gente planeja cada dia até você chegar lá."
+            "value" : "Conte para a gente o que você quer aprender, e a gente planeja suas aulas até você chegar lá."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne öğrenmek istediğini anlat, hedefine ulaşana kadar her gün ne çalışacağını planlayalım."
+            "value" : "Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım."
           }
         }
       }
@@ -2890,61 +2831,61 @@
         }
       }
     },
-    "What you'll study each day until your goal, and what it covers." : {
+    "What you'll study to reach your goal, and what it covers." : {
       "comment" : "What the plan shows, under its title until it can open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was du jeden Tag bis zu deinem Ziel lernst und welche Inhalte dein Plan abdeckt."
+            "value" : "Was du lernst, um dein Ziel zu erreichen, und welche Inhalte dazugehören."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué estudiarás cada día hasta alcanzar tu objetivo y qué temas incluye el plan."
+            "value" : "Lo que estudiarás para alcanzar tu objetivo y lo que incluye."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que tu étudieras chaque jour jusqu’à ton objectif et les sujets abordés."
+            "value" : "Ce que tu étudieras pour atteindre ton objectif et ce que ça comprend."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa studierai ogni giorno fino a raggiungere il tuo obiettivo e cosa comprende il piano."
+            "value" : "Cosa studierai per raggiungere il tuo obiettivo e quali argomenti comprende."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目標達成までの毎日の学習内容と、学ぶ範囲を確認できます。"
+            "value" : "目標に向けて学ぶ内容と、その範囲"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "목표를 이룰 때까지 매일 공부할 내용과 전체 학습 범위를 볼 수 있어요."
+            "value" : "목표를 이루기 위해 배울 내용과 그 범위예요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czego będziesz się uczyć każdego dnia na drodze do celu i co obejmuje plan."
+            "value" : "Czego się nauczysz, aby osiągnąć swój cel, i co obejmuje plan."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que você vai estudar a cada dia até alcançar seu objetivo e o que o plano abrange."
+            "value" : "O que você vai estudar para alcançar seu objetivo e o que ele inclui."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hedefine ulaşana kadar her gün ne çalışacağın ve planının neleri kapsadığı."
+            "value" : "Hedefine ulaşmak için neler çalışacağını ve planın neleri kapsadığını burada görebilirsin."
           }
         }
       }

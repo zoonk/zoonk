@@ -1,9 +1,9 @@
 import Foundation
 import OpenAPIRuntime
 
-typealias OnboardingDraft = Components.Schemas.OnboardingDraft
+typealias OnboardingDraft = Components.Schemas.PathOnboardingDraft
 typealias OnboardingDraftSource = Components.Schemas.OnboardingDraftSource
-typealias GoalOnboarding = Components.Schemas.Onboarding
+typealias GoalOnboarding = Components.Schemas.PathOnboarding
 
 extension GoalOnboarding {
   /// The draft the goal came from, which joins the attempt's events to the goal's.
@@ -19,7 +19,7 @@ extension GoalOnboarding {
     languageAim.flatMap { try? PracticeJSON.recode($0, as: LanguageAimView.self) }
   }
 }
-typealias OnboardingAnswer = Components.Schemas.OnboardingAnswerInput
+typealias OnboardingAnswer = Components.Schemas.PathOnboardingAnswerInput
 typealias GoalPlacement = Components.Schemas.Placement
 
 /// Only product refusals; transport and session failures are `APIError`s.
@@ -33,9 +33,6 @@ enum OnboardingError: Error, Equatable, Sendable {
   /// Too many new goals at once (`SLOW_DOWN`).
   case slowDown
   case unsupported
-  /// A schedule shorter than the goals typed together need, at least 5 minutes each
-  /// (`DAY_TOO_SHORT`): `minutes` is the least the day takes.
-  case dayTooShort(minutes: Int, goals: Int)
   /// The server didn't take a setup answer, such as an About you answer with memory off, so it's
   /// asked again (`UNPROCESSABLE_ENTITY`, `MEMORY_OFF`, `CONSENT_REQUIRED`).
   case refused
@@ -131,20 +128,6 @@ struct OnboardingResume: Decodable, Equatable, Sendable {
   }
 }
 
-private struct DayTooShortBody: Decodable {
-  struct Body: Decodable {
-    struct Details: Decodable {
-      let goals: Int
-      let minutes: Int
-    }
-
-    let code: String
-    let details: Details?
-  }
-
-  let error: Body
-}
-
 private struct ResumeBody: Decodable {
   struct Resume: Decodable {
     let kind: String
@@ -188,112 +171,6 @@ private struct BlobPresignRequest: Encodable {
 
   let type = "blob.generate-presigned-url"
   let payload: Payload
-}
-
-/// Study days Sunday first.
-struct ScheduleWeek: Hashable, Sendable {
-  var studyDays: [Int]
-  var weekendMinutes: Int?
-}
-
-private struct ScheduleWeekInput: Encodable {
-  let studyDays: [Int]
-  let weekendMinutes: Int?
-  let dailyMinutes: Int?
-  /// A language goal's other aim, answered as picking it would lay the plan out.
-  let aim: String?
-
-  init(week: ScheduleWeek, dailyMinutes: Int?, aim: String? = nil) {
-    studyDays = week.studyDays
-    weekendMinutes = week.weekendMinutes
-    self.dailyMinutes = dailyMinutes
-    self.aim = aim
-  }
-}
-
-/// Whether the plan can answer the time question yet: not while it's built, while it owes placement
-/// or while it waits for its exam's official documents to be read (`readingNotice`).
-struct PlanReadiness: Equatable, Sendable {
-  let ready: Bool
-  let readingNotice: Bool
-}
-
-extension PlanReadiness {
-  init(_ readiness: Components.Schemas.Onboarding.PlanReadinessPayload) {
-    self.init(ready: readiness.ready, readingNotice: readiness.readingNotice)
-  }
-}
-
-/// An answer about the plan, which isn't `ready` while the plan can't answer yet.
-protocol PlanAnswer: Equatable, Sendable {
-  var ready: Bool { get }
-  var readingNotice: Bool { get }
-}
-
-extension PlanAnswer {
-  var readiness: PlanReadiness { PlanReadiness(ready: ready, readingNotice: readingNotice) }
-}
-
-/// The day the goals typed together share, split as saving the schedule splits it: this goal's
-/// minutes and the others' together.
-struct DaySplit: Decodable, Equatable, Sendable {
-  let mine: Int
-  let others: Int
-  let rest: Int
-}
-
-/// A daily time the time question offers, with core's split of it.
-struct TimeChoice: Equatable, Sendable {
-  let minutes: Int
-  let split: DaySplit?
-}
-
-extension TimeChoice {
-  init(_ choice: Components.Schemas.Onboarding.TimeChoicesPayloadPayload) {
-    self.init(
-      minutes: choice.minutes,
-      split: choice.split.map { DaySplit(mine: $0.mine, others: $0.others, rest: $0.rest) })
-  }
-}
-
-struct TimeAdvice: PlanAnswer, Decodable {
-  /// When a goal without a date finishes at this time.
-  let endDate: String?
-  let finishReason: PlanForecast.Reason?
-  /// For an exam studying everything: when everything ends at this time, once the plan holds it.
-  let fullCourseEndDate: String?
-  let precision: PlanForecast.Precision?
-  let readingNotice: Bool
-  let ready: Bool
-
-  var forecast: PlanForecast? {
-    PlanForecast(date: endDate, precision: precision, reason: finishReason)
-  }
-}
-
-struct TimeToCover: PlanAnswer, Decodable {
-  struct Suggested: Equatable, Sendable, Decodable {
-    /// `focus` is what's worth most first, never to be said to cover everything.
-    enum Kind: String, Sendable, Decodable {
-      case everything
-      case focus
-    }
-
-    let kind: Kind
-    let minutes: Int
-    let split: DaySplit?
-  }
-
-  /// For a goal that isn't an exam: the date its saved time covers everything by.
-  let fittingDate: String?
-  let pastDate: Bool
-  let readingNotice: Bool
-  let ready: Bool
-  /// The time the question starts on, never more than 4 hours: what covers everything, else what's
-  /// worth most first.
-  let suggested: Suggested?
-  let targetDate: String?
-  let targetDateNamedMonth: Bool
 }
 
 struct LevelTest: Decodable, Equatable, Sendable {
@@ -490,7 +367,7 @@ struct OnboardingAPI: Sendable {
   /// Saves one fix on "Here's what we understood"; the server recomputes what depends on it.
   func revise(
     id: String,
-    edit: Components.Schemas.OnboardingDraftEdit,
+    edit: Components.Schemas.PathOnboardingDraftEdit,
     token: String
   ) async throws -> OnboardingDraft {
     // Every edit sends a value; the generated client leaves out a nil one.
@@ -512,7 +389,7 @@ struct OnboardingAPI: Sendable {
   }
 
   func createGoals(
-    _ input: Components.Schemas.GoalCreateInput,
+    _ input: Components.Schemas.PathGoalCreateInput,
     token: String
   ) async throws -> Components.Schemas.GoalCreateResponse {
     let output = try await clients.perform(token: token) { client in
@@ -562,14 +439,8 @@ struct OnboardingAPI: Sendable {
     switch output {
     case .ok(let response):
       return try response.body.json
-    case .unprocessableContent(let response):
-      let refusal: DayTooShortBody = try PracticeJSON.recode(try response.body.json)
-
-      guard refusal.error.code == "DAY_TOO_SHORT", let details = refusal.error.details else {
-        throw OnboardingError.refused
-      }
-
-      throw OnboardingError.dayTooShort(minutes: details.minutes, goals: details.goals)
+    case .unprocessableContent:
+      throw OnboardingError.refused
     case .unauthorized:
       throw APIError.unauthorized
     case .notFound:
@@ -581,16 +452,16 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  /// The goal's first day as Today will show it; nil while its plan isn't ready to show.
-  func revealToday(goalID: String, token: String) async throws -> PlanRevealRead? {
+  /// What the goal's plan opens on; nil while its plan isn't ready to show.
+  func goalNext(goalID: String, token: String) async throws -> GoalNext? {
     let output = try await clients.perform(token: token) { client in
-      try await client.getPlanRevealToday(
+      try await client.getGoalNext(
         path: .init(goalId: goalID), query: .init(timeZone: TimeZone.current.identifier))
     }
 
     switch output {
     case .ok(let response):
-      return try StudyJSON.recode(try response.body.json, as: PlanRevealRead.self)
+      return try GoalNext(try response.body.json)
     case .unauthorized:
       throw APIError.unauthorized
     case .notFound, .conflict:
@@ -670,8 +541,7 @@ struct OnboardingAPI: Sendable {
 
   func placement(goalID: String, token: String) async throws -> GoalPlacement {
     let output = try await clients.perform(token: token) { client in
-      try await client.getGoalPlacement(
-        path: .init(goalId: goalID), query: .init(timeZone: TimeZone.current.identifier))
+      try await client.getGoalPlacement(path: .init(goalId: goalID))
     }
 
     switch output {
@@ -736,48 +606,6 @@ struct OnboardingAPI: Sendable {
       return try response.body.json.focusTest.map { try PracticeJSON.recode($0) }
     case .unauthorized:
       throw APIError.unauthorized
-    default:
-      throw APIError.unavailable
-    }
-  }
-
-  func timeAdvice(
-    goalID: String, week: ScheduleWeek, dailyMinutes: Int, aim: String?, token: String
-  ) async throws -> TimeAdvice {
-    let input = try PracticeJSON.recode(
-      ScheduleWeekInput(week: week, dailyMinutes: dailyMinutes, aim: aim),
-      as: Components.Schemas.PlanTimeAdviceInput.self)
-    let output = try await clients.perform(token: token) { client in
-      try await client.getPlanTimeAdvice(path: .init(goalId: goalID), body: .json(input))
-    }
-
-    switch output {
-    case .ok(let response):
-      return try PracticeJSON.recode(try response.body.json)
-    case .unauthorized:
-      throw APIError.unauthorized
-    case .notFound:
-      throw APIError.notFound
-    default:
-      throw APIError.unavailable
-    }
-  }
-
-  func timeToCover(goalID: String, week: ScheduleWeek, token: String) async throws -> TimeToCover {
-    let input = try PracticeJSON.recode(
-      ScheduleWeekInput(week: week, dailyMinutes: nil),
-      as: Components.Schemas.PlanTimeToCoverInput.self)
-    let output = try await clients.perform(token: token) { client in
-      try await client.findPlanTimeToCover(path: .init(goalId: goalID), body: .json(input))
-    }
-
-    switch output {
-    case .ok(let response):
-      return try PracticeJSON.recode(try response.body.json)
-    case .unauthorized:
-      throw APIError.unauthorized
-    case .notFound:
-      throw APIError.notFound
     default:
       throw APIError.unavailable
     }
@@ -924,21 +752,6 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func prepareLessons(goalID: String, token: String) async throws {
-    let output = try await clients.perform(token: token) { client in
-      try await client.createGoalLessonPreparation(path: .init(goalId: goalID))
-    }
-
-    switch output {
-    case .accepted:
-      return
-    case .unauthorized:
-      throw APIError.unauthorized
-    default:
-      throw APIError.unavailable
-    }
-  }
-
   /// A nil level asks for a quick test. The learner's goal already on the course starts nothing new.
   func startCourse(
     courseID: String,
@@ -996,15 +809,11 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func startFromPlanLink(
-    id: String,
-    dailyMinutes: Int,
-    token: String
-  ) async throws -> (goalID: String, isNew: Bool) {
+  func startFromPlanLink(id: String, token: String) async throws -> (goalID: String, isNew: Bool) {
     let output = try await clients.perform(token: token) { client in
       try await client.createGoalFromPlanLink(
         path: .init(planId: id),
-        body: .json(.init(dailyMinutes: dailyMinutes, timeZone: TimeZone.current.identifier)))
+        body: .json(.init(value1: .init(timeZone: TimeZone.current.identifier))))
     }
 
     switch output {

@@ -284,7 +284,6 @@ internal fun StartActions(
     courseId: String,
     modifier: Modifier = Modifier,
     chapterId: String? = null,
-    dailyMinutes: Long? = null,
     note: String? = null,
     secondary: Boolean = false,
     onTryLesson: (() -> Unit)? = null,
@@ -302,7 +301,7 @@ internal fun StartActions(
                 when (val next = goal?.let(::courseContinue)) {
                     null -> {
                         navigator.open(
-                            AppRoute.CourseStart(courseId = courseId, chapterId = chapterId, dailyMinutes = dailyMinutes?.toInt()),
+                            AppRoute.CourseStart(courseId = courseId, chapterId = chapterId),
                         )
                     }
 

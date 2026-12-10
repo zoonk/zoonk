@@ -1,5 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -10,10 +9,6 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -127,6 +122,7 @@ describe(getWeeklyRecap, () => {
           correctAnswers: 20,
           date: weekDay(0, 0),
           incorrectAnswers: 5,
+          lessonsCompleted: 2,
           timeSpentSeconds: 2700,
           userId: user.id,
         },
@@ -134,6 +130,7 @@ describe(getWeeklyRecap, () => {
           correctAnswers: 10,
           date: weekDay(2, 0),
           incorrectAnswers: 2,
+          lessonsCompleted: 1,
           timeSpentSeconds: 1500,
           userId: user.id,
         },
@@ -141,6 +138,7 @@ describe(getWeeklyRecap, () => {
           correctAnswers: 5,
           date: weekDay(-3, 0),
           incorrectAnswers: 5,
+          lessonsCompleted: 1,
           timeSpentSeconds: 1800,
           userId: user.id,
         },
@@ -250,7 +248,13 @@ describe(getWeeklyRecap, () => {
     const user = await userFixture();
 
     await dailyProgressFixtureMany([
-      { correctAnswers: 4, date: weekDay(1, 0), timeSpentSeconds: 600, userId: user.id },
+      {
+        correctAnswers: 4,
+        date: weekDay(1, 0),
+        lessonsCompleted: 1,
+        timeSpentSeconds: 600,
+        userId: user.id,
+      },
       { correctAnswers: 2, date: weekDay(8, 0), timeSpentSeconds: 300, userId: user.id },
     ]);
 
@@ -320,6 +324,7 @@ describe(getBuddyStatus, () => {
       data: {
         date: new Date(new Date().toISOString().slice(0, 10)),
         dayOfWeek: 0,
+        lessonsCompleted: 1,
         timeSpentSeconds: 300,
         userId: user.id,
       },
@@ -351,55 +356,15 @@ describe(getBuddyStatus, () => {
 
     await Promise.all([
       userProgressFixture({ currentEnergy: 2, totalBrainPower: 30n, userId: user.id }),
-      dailyProgressFixtureMany([{ date: today, timeSpentSeconds: 300, userId: user.id }]),
+      dailyProgressFixtureMany([
+        { date: today, lessonsCompleted: 1, timeSpentSeconds: 300, userId: user.id },
+      ]),
     ]);
 
     await expect(energyOf()).resolves.toStrictEqual({
       current: 2,
       state: "awake",
       studiedToday: true,
-    });
-  });
-
-  it("reads today's missions from the active goal's session, never building one", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ timezone: "UTC", userId: user.id });
-    await learningProfileFixture({ activeGoalId: goal.id, buddyKind: "zu", userId: user.id });
-    mockSession(user.id);
-
-    const before = await getBuddyStatus({ timeZone: "UTC" });
-
-    expect(before.status === "ready" && before.buddy.today).toBeNull();
-    await expect(prisma.studySession.count({ where: { userId: user.id } })).resolves.toBe(0);
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      missions: {
-        picks: [{ anchor: { blockKind: "learn" }, kind: "somethingNew", total: 1 }],
-        version: 1,
-      },
-      userId: user.id,
-    });
-
-    await studySessionBlockFixture({
-      kind: "learn",
-      position: 0,
-      sessionId: session.id,
-      status: "completed",
-    });
-
-    const after = await getBuddyStatus({ timeZone: "UTC" });
-
-    expect(after).toMatchObject({
-      buddy: {
-        today: {
-          fullMeal: { bonus: 50, earned: false },
-          goalId: goal.id,
-          localDate: session.localDate.toISOString().slice(0, 10),
-          missions: [{ kind: "somethingNew", status: "done" }],
-        },
-      },
-      status: "ready",
     });
   });
 });

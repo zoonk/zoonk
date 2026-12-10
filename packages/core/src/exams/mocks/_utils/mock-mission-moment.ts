@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { io } from "next/cache";
+import { type WeekBeat, findWeekBeat } from "../../../sessions/_utils/week-beat";
 import { type MissionMomentView } from "../../../sessions/completion-contract";
 import { joinMissionMoments } from "../../../sessions/missions/join-mission-moments";
 import { loadMissionMoment } from "../../../sessions/missions/mission-moment";
@@ -41,4 +42,32 @@ export async function loadMockMissionMoment({
   );
 
   return joinMissionMoments(moments);
+}
+
+/**
+ * The week's rings for a finished mock that made its day studied, since its result has a page of
+ * its own instead of a story. A sitting in a study block keeps its finish under the block; one
+ * started on its own keeps it under the sitting.
+ */
+export async function loadMockWeek(mock: MockSitting | null): Promise<WeekBeat | null> {
+  if (mock?.status !== "finished") {
+    return null;
+  }
+
+  const { blockId } = mock;
+
+  const finish = blockId
+    ? null
+    : await prisma.learningEvent.findFirst({
+        select: { id: true },
+        where: {
+          contentIds: { equals: mock.id, path: ["mockExamId"] },
+          kind: "mock",
+          userId: mock.userId,
+        },
+      });
+
+  const activityId = blockId ?? finish?.id;
+
+  return activityId ? findWeekBeat({ activityId, userId: mock.userId }) : null;
 }

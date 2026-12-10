@@ -4,9 +4,9 @@
   "generation_connection_lost": "aa1998702eebce03c2ef276ad79773cd20867506c634acc29f822bdbae8b718f",
   "generation_connection_lost_description": "da0333a4012fabb9ebf2d6b1deeebcbc6a59c7e0b156311092afb44714312ee6",
   "generation_curriculum": "7efcc8d50d1ed1ac62af11a4e01c6acf1809fbfd512283feaab56a800d922416",
-  "generation_curriculum_plan": "6972e1b7d020777c4b2303913f86b03ea291d188d81ac240b3073da24f9d307d",
+  "generation_curriculum_plan": "a618d7e17345f40d2a9264c56aa9b4303dab23e611e81454b18c97082697e56b",
   "generation_curriculum_plan_line_1": "db2c740c3ee6098dd826705d09e301a6b27bd796643172dee99445fb00df9109",
-  "generation_curriculum_plan_line_2": "eef943eea04dda77a755647adabc228b8ed20863084dcf747333470e8b7ffa4f",
+  "generation_curriculum_plan_line_2": "16595d0527161dbc4ddc141b88ef0b8e345d1456a0566230edcc68c2e5c9a80d",
   "generation_curriculum_plan_line_3": "6a00457d75c76c358aebd4a6b10c744aa8390c4f4432b3e64edc6a1c4958f8c9",
   "generation_failed_description": "113611f70e50d67c7f5f60a156f8481dc40d0e653f3777eb013fbaa46de8453b",
   "generation_failed_ours": "34711d67eecbf8a8f3a2051f719059338b86f95a3bdde23de720101cb49e9191",
@@ -88,9 +88,9 @@
     <string name="generation_understanding_dates_line_1">Consultando o calendário da prova…</string>
     <string name="generation_understanding_dates_line_2">Buscando as datas do ano da sua prova…</string>
     <string name="generation_curriculum">Montando seu plano</string>
-    <string name="generation_curriculum_plan">Ajustando o plano à sua rotina</string>
+    <string name="generation_curriculum_plan">Organizando suas aulas</string>
     <string name="generation_curriculum_plan_line_1">Buscando aulas para seu objetivo…</string>
-    <string name="generation_curriculum_plan_line_2">Distribuindo as habilidades pelos seus dias…</string>
+    <string name="generation_curriculum_plan_line_2">Organizando as habilidades para que cada uma se baseie na anterior…</string>
     <string name="generation_curriculum_plan_line_3">Salvando seu plano…</string>
     <string name="generation_placement">Preparando seu teste</string>
     <string name="generation_placement_questions">Criando suas perguntas</string>

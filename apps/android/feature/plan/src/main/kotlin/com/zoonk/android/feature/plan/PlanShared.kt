@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,23 +27,18 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.listRowWordsStart
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.api.models.PathPhase
 import com.zoonk.api.models.PlanLinkOutline
 import com.zoonk.api.models.PlanLinkOutlinePhasesInner
-import com.zoonk.api.models.PlanPhase
-import kotlin.math.roundToInt
 
-/** How long a shared plan is and its phases, drawn: the figures over a meter with a part per phase, sized by its time. */
+/** How many lessons a shared plan holds and its phases, drawn: the figures over a meter with a part per phase, sized by its lessons. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SharedPlanReadout(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
-    val locale = currentLocale()
-    val minutes = approximateMinutes(outline.hours).coerceAtLeast(1)
+    val lessons = outline.lessons.toInt()
     val count = outline.phases.size
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -54,18 +48,11 @@ fun SharedPlanReadout(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.Bottom,
         ) {
-            Readout(
-                if (minutes < MINUTES_PER_HOUR) {
-                    stringResource(R.string.planlink_minutes_of_study, formatNumber(minutes.toDouble(), locale))
-                } else {
-                    stringResource(R.string.planlink_hours_of_study, formatNumber((minutes / MINUTES_PER_HOUR).toDouble(), locale))
-                },
-                style = MaterialTheme.typography.displayMedium,
-            )
+            Readout(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons), style = MaterialTheme.typography.displayMedium)
             Readout(pluralStringResource(R.plurals.planlink_phases, count, count), style = MaterialTheme.typography.headlineMedium)
         }
         MeterParts(
-            outline.phases.map { MeterPart(MeterPart.Fill.Track, weight = it.hours.coerceAtLeast(1.0).toFloat()) },
+            outline.phases.map { MeterPart(MeterPart.Fill.Track, weight = it.lessons.coerceAtLeast(1).toFloat()) },
             height = 8.dp,
         )
     }
@@ -99,8 +86,8 @@ private fun SharedPhaseRow(
     edge: RailEdge?,
     alignChevron: Boolean,
 ) {
-    val locale = currentLocale()
-    val name = phase.name.ifEmpty { phaseKindName(PlanPhase.Kind.LEARN, index + 1) }
+    val lessons = phase.lessons.toInt()
+    val name = phase.name.ifEmpty { phaseKindName(PathPhase.Kind.LEARN, index + 1) }
     val milestone = phase.milestone
     var open by rememberSaveable { mutableStateOf(false) }
 
@@ -110,8 +97,8 @@ private fun SharedPhaseRow(
         headline = { Text(name, fontWeight = FontWeight.SemiBold) },
         onClick = milestone?.let { { open = !open } },
         expanded = if (milestone != null) open else null,
-        leading = { PhaseNode(PlanPhase.State.UPCOMING) },
-        meta = { Text(formatMinutes(approximateMinutes(phase.hours).coerceAtLeast(1), locale)) },
+        leading = { PhaseNode(PhaseProgress.NotStarted) },
+        meta = { Text(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons)) },
         // Main's PathRowBody gives its titles 9rem. Scale the base size before multiplying because Android scales text nonlinearly.
         headlineBasis = with(LocalDensity.current) { 16.sp.toDp() * 9 },
     )
@@ -127,11 +114,3 @@ private fun SharedPhaseRow(
         )
     }
 }
-
-/** Under an hour in minutes, from an hour in whole hours, as main rounds a plan's size. */
-private fun approximateMinutes(hours: Double): Int {
-    val minutes = (hours * MINUTES_PER_HOUR).roundToInt()
-    return if (minutes < MINUTES_PER_HOUR) minutes else hours.roundToInt() * MINUTES_PER_HOUR
-}
-
-private const val MINUTES_PER_HOUR = 60

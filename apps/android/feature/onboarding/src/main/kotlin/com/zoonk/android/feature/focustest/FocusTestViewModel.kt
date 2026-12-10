@@ -19,9 +19,9 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.tap
 import com.zoonk.api.models.FocusTest
+import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangeDecisionInput
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -30,7 +30,7 @@ internal enum class Pressed { Main, Other }
 
 /** The learner's answer to the checkpoint's proposed focus, and the change as it now stands. */
 internal data class ProposalAnswer(
-    val status: PlanChangeDecisionInput.Status,
+    val status: PathPlanChangeDecisionInput.Status,
     val change: PlanChange,
 )
 
@@ -95,7 +95,7 @@ internal class FocusTestViewModel(
     var proposalAnswer by mutableStateOf<ProposalAnswer?>(null)
         private set
 
-    var deciding by mutableStateOf<PlanChangeDecisionInput.Status?>(null)
+    var deciding by mutableStateOf<PathPlanChangeDecisionInput.Status?>(null)
         private set
 
     private val decisionFailure = visit.outcome<Unit>()
@@ -199,7 +199,7 @@ internal class FocusTestViewModel(
 
     fun decide(
         change: PlanChange,
-        status: PlanChangeDecisionInput.Status,
+        status: PathPlanChangeDecisionInput.Status,
     ) {
         if (deciding != null) return
         val on = sittings
@@ -212,7 +212,7 @@ internal class FocusTestViewModel(
             when (result) {
                 is MutationResult.Done -> {
                     val saved = result.value
-                    val repriced = status == PlanChangeDecisionInput.Status.APPLIED && saved.status == PlanChange.Status.PROPOSED
+                    val repriced = status == PathPlanChangeDecisionInput.Status.APPLIED && saved.status == PlanChange.Status.PROPOSED
                     repricedProposal = saved.takeIf { repriced }
                     proposalAnswer = ProposalAnswer(status, saved).takeIf { !repriced }
                 }

@@ -243,233 +243,67 @@
         }
       }
     },
-    "%lld of %lld days with every mission done" : {
+    "%lld of %lld days studied" : {
       "comment" : "Progress toward the cat-eye glasses",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Alle Missionen an %arg von %2$lld Tagen erledigt"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%1$lld von %2$lld Tagen gelernt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg of %2$lld days with every mission done"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg of %2$lld days with every mission done"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%1$lld of %2$lld days studied"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg de %2$lld días con todas las misiones completadas"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%1$lld de %2$lld días estudiados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg sur %2$lld jours avec toutes les missions terminées"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%1$lld jours étudiés sur %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg su %2$lld giorni con tutte le missioni completate"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%1$lld su %2$lld giorni di studio"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "ミッションをすべて終えた日は%arg日（目標%2$lld日）"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%2$lld日のうち%1$lld日学習"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "모든 미션을 끝낸 날은 %arg일이에요 (목표 %2$lld일)"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "공부한 날 %1$lld/%2$lld일"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg z %2$lld dni z kompletem ukończonych misji"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%1$lld z %2$lld dni nauki"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg de %2$lld dias com todas as missões concluídas"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%1$lld de %2$lld dias estudados"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$#@count@"
-          },
-          "substitutions" : {
-            "count" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Tüm görevlerin tamamlandığı %arg / %2$lld gün"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "%1$lld / %2$lld gün çalışıldı"
           }
         }
       }
@@ -1364,8 +1198,8 @@
         }
       }
     },
-    "Do well on the CSAT" : {
-      "comment" : "An example goal: South Korea's college entrance exam (수능)",
+    "Do well on the Common Test" : {
+      "comment" : "An example goal: Japan's Common Test for University Admissions",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1423,8 +1257,8 @@
         }
       }
     },
-    "Do well on the Common Test" : {
-      "comment" : "An example goal: Japan's Common Test for University Admissions",
+    "Do well on the CSAT" : {
+      "comment" : "An example goal: South Korea's college entrance exam (수능)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1718,120 +1552,61 @@
         }
       }
     },
-    "Finish every mission on 7 different days" : {
-      "comment" : "How the cat-eye glasses are earned",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An 7 verschiedenen Tagen alle Missionen abschließen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa todas las misiones del día en 7 días diferentes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer toutes les missions pendant 7 jours différents"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completa tutte le missioni del giorno in 7 giorni diversi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "合計7日、その日のミッションをすべて終える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하루 미션을 모두 끝낸 날 7일 채우기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukończ wszystkie misje w 7 różnych dniach"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conclua todas as missões em 7 dias diferentes"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 farklı günde tüm görevleri tamamla"
-          }
-        }
-      }
-    },
-    "Finish your first weekly Trickster fight" : {
+    "Finish your first Trickster fight" : {
       "comment" : "How the aviator glasses are earned",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ersten wöchentlichen Kampf gegen den Trickser abschließen"
+            "value" : "Schließe deinen ersten Kampf gegen den Trickser ab"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Completa tu primer combate semanal contra el Tramposo"
+            "value" : "Termina tu primera pelea contra el Tramposo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminer ton premier combat hebdomadaire contre le Farceur"
+            "value" : "Terminer ton premier combat contre le Farceur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Completa il tuo primo scontro settimanale con il Briccone"
+            "value" : "Completa la tua prima sfida contro il Briccone"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "初めての週間トリックスター対決を完了する"
+            "value" : "初めてトリックスターとの戦いを終える"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첫 주간 트릭스터 대결 완료하기"
+            "value" : "첫 트릭스터 대결 완료하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ukończ pierwszą cotygodniową walkę ze Spryciarzem"
+            "value" : "Ukończ pierwszą walkę ze Spryciarzem"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concluir sua primeira luta semanal contra o Pegadinha"
+            "value" : "Termine sua primeira luta contra o Pegadinha"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlk haftalık Hilebaz savaşını tamamla"
+            "value" : "İlk Hilebaz savaşını tamamla"
           }
         }
       }
@@ -2245,65 +2020,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Merhaba! Ben %@, yapay zekâ ders arkadaşın. Ne öğrenmek istediğini söyle, planını hazırlayayım."
-          }
-        }
-      }
-    },
-    "I want to study less this week" : {
-      "comment" : "A question to the buddy, sent with one tap",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich möchte diese Woche weniger lernen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quiero estudiar menos esta semana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je veux étudier moins cette semaine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voglio studiare meno questa settimana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今週は学習量を減らしたいです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번 주에는 공부를 덜 하고 싶어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chcę się mniej uczyć w tym tygodniu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quero estudar menos esta semana"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hafta daha az çalışmak istiyorum"
           }
         }
       }
@@ -2780,6 +2496,65 @@
         }
       }
     },
+    "Pass the bac" : {
+      "comment" : "An example goal: France's school-leaving exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Abitur bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで目標点を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능 목표 점수 달성하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no vestibular"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı olmak"
+          }
+        }
+      }
+    },
     "Pass the ENEM" : {
       "comment" : "An example goal: Brazil's national exam",
       "localizations" : {
@@ -2898,124 +2673,6 @@
         }
       }
     },
-    "Pass the SAT" : {
-      "comment" : "[sat-goal] An example goal: the US college entrance exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Abitur bestehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar el EXANI-II"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réussir le bac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superare il test di ammissione all’università"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大学入学共通テストで目標点を取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수능 목표 점수 달성하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdać maturę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passar no vestibular"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YKS’de başarılı olmak"
-          }
-        }
-      }
-    },
-    "Pass the bac" : {
-      "comment" : "An example goal: France's school-leaving exam",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Abitur bestehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprobar el EXANI-II"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réussir le bac"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superare la Maturità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大学入学共通テストで目標点を取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수능 목표 점수 달성하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdać maturę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passar no vestibular"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YKS’de başarılı olmak"
-          }
-        }
-      }
-    },
     "Pass the matura" : {
       "comment" : "An example goal: Poland's school-leaving exam",
       "localizations" : {
@@ -3100,6 +2757,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで目標点を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능 목표 점수 달성하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no vestibular"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı olmak"
+          }
+        }
+      }
+    },
+    "Pass the SAT" : {
+      "comment" : "[sat-goal] An example goal: the US college entrance exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Abitur bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
           }
         },
         "ja" : {
@@ -3602,6 +3318,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yıldız"
+          }
+        }
+      }
+    },
+    "Study on 7 different days" : {
+      "comment" : "How the cat-eye glasses are earned",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lerne an 7 verschiedenen Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estudia en 7 días distintos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étudier 7 jours différents"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studia in 7 giorni diversi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別々の日に7日学習する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서로 다른 날에 7일 학습하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ucz się przez 7 różnych dni"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estude em 7 dias diferentes"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 farklı günde çalış"
           }
         }
       }

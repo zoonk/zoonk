@@ -5,14 +5,15 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
-import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
+import { loadClaimEvents } from "../learner/_utils/load-skill-claims";
+import { readSkillClaims } from "../learner/_utils/skill-claims";
 import { finishGoalPlacement } from "../learner/placement/finish-goal-placement";
 import { type OwnLevel } from "../learner/placement/placement-steps";
 import { markPlanInputsUntil } from "./_test-utils/mark-plan-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { settleNewPlan } from "./_utils/recommended-bases";
-import { createGoalPlan } from "./create-goal-plan";
-import { parsePlanSettings } from "./planner/plan-state";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanSettings } from "./path/plan-state";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 async function settledLearner(
   details: { knownSubjects?: string[]; level: OwnLevel | null },
@@ -36,7 +37,6 @@ async function settledLearner(
   ]);
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 60,
     details,
     examBlueprintId: blueprint.id,
     kind: "exam",
@@ -48,7 +48,7 @@ async function settledLearner(
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
   const stop = new AbortController();
 
   if (!duringBurst) {
@@ -60,7 +60,7 @@ async function settledLearner(
   let marks = 0;
 
   try {
-    await settleNewPlan({ goalId: goal.id });
+    await refreshGoalPath({ goalId: goal.id });
   } finally {
     stop.abort();
     marks = await marking;
@@ -105,9 +105,11 @@ describe("a language exam's listening basics at the learner's own level", () => 
 
     const basics = [sounds?.id ?? "", exchanges?.id ?? ""];
 
-    await expect(
-      loadSkillsToConfirm({ goalId: goal.id, skillIds: basics, userId: user.id }),
-    ).resolves.toStrictEqual(new Set(basics));
+    const events = await loadClaimEvents({ goalId: goal.id, skillIds: basics, userId: user.id });
+
+    expect([...readSkillClaims(events)].filter(([, claim]) => claim === "toConfirm")).toStrictEqual(
+      basics.map((skillId) => [skillId, "toConfirm"]),
+    );
   });
 
   it("start past the basics when the learner says they know Listening well", async () => {
@@ -164,7 +166,6 @@ async function placedLearner({
   ]);
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 60,
     details: { level: null },
     examBlueprintId: blueprint.id,
     kind: "exam",
@@ -176,7 +177,7 @@ async function placedLearner({
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const reading = library.skills.slice(4, 6);
 
@@ -197,7 +198,7 @@ async function placedLearner({
   );
 
   const finished = await finishGoalPlacement({ goalId: goal.id, input: {} });
-  await settleNewPlan({ goalId: goal.id });
+  await refreshGoalPath({ goalId: goal.id });
 
   const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 

@@ -642,197 +642,6 @@
         }
       }
     },
-    "%lld more mock exams planned before the exam" : {
-      "comment" : "The mocks the plan still holds before the exam, drawn as small stubs",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Noch %lld Probeprüfung vor der Prüfung geplant"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Noch %lld Probeprüfungen vor der Prüfung geplant"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld more mock exam planned before the exam"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld more mock exams planned before the exam"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld simulacro de examen más planeado antes del examen"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld simulacros de examen más planeados antes del examen"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld examen blanc de plus prévu avant l’examen"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld examens blancs de plus prévus avant l’examen"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld altre simulazioni d’esame previste prima dell’esame"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld altra simulazione d’esame prevista prima dell’esame"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld altre simulazioni d’esame previste prima dell’esame"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "試験までに予定されている模試があと%lld回"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "시험 전 모의고사 %lld회 더 예정"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzaminy próbne"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzaminów próbnych"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzamin próbny"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzaminu próbnego"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld simulado a mais planejado antes da prova"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld simulados a mais planejados antes da prova"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sınavdan önce planlanan %lld deneme sınavı daha var"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Sınavdan önce planlanan %lld deneme sınavı daha var"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld of %lld" : {
       "comment" : "Checklist items ticked off of all of them",
       "localizations" : {
@@ -1948,65 +1757,6 @@
         }
       }
     },
-    "Based on past exams, the likely date is %@. Use it as your exam date?" : {
-      "comment" : "An estimated date and what adopting it changes",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Termine früherer Prüfungen deuten auf %@ hin. Diesen Termin für deine Prüfung übernehmen?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Según los exámenes anteriores, la fecha probable es %@. ¿Quieres usarla como fecha de tu examen?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "D’après les examens précédents, la date probable est le %@. L’utiliser comme date d’examen ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In base agli esami precedenti, la data più probabile è %@. Vuoi usarla come data dell’esame?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "過去の試験日程から、試験日は%@と予想されます。この日を試験日に設定しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지난 시험 일정을 보면 %@에 열릴 가능성이 높아요. 이 날짜를 시험일로 정할까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sądząc po poprzednich egzaminach, prawdopodobny termin to %@. Ustawić go jako datę twojego egzaminu?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base nas provas anteriores, a data provável é %@. Usar como data da sua prova?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geçmiş sınavlara göre tahmini tarih %@. Bunu sınav tarihin olarak kullanalım mı?"
-          }
-        }
-      }
-    },
     "By subject" : {
       "comment" : "Each subject's latest result",
       "localizations" : {
@@ -2848,65 +2598,6 @@
         }
       }
     },
-    "From now on, review and mock exams." : {
-      "comment" : "What the final stretch does",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab jetzt: Wiederholung und Probeprüfungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir de ahora, repaso y simulacros."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désormais, place aux révisions et aux examens blancs."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da ora in poi, ripasso e simulazioni."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからは復習と模試に取り組みます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제부터는 복습과 모의고사에 집중해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od teraz powtórki i egzaminy próbne."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daqui em diante, revisão e simulados."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bundan sonra tekrar ve deneme sınavları var."
-          }
-        }
-      }
-    },
     "From past exams" : {
       "comment" : "Where topic counts come from",
       "localizations" : {
@@ -3139,6 +2830,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "IELTS konuşma deneme sınavı"
+          }
+        }
+      }
+    },
+    "In %lld days" : {
+      "comment" : "Under an exam's days, in its last 30: how long until it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %lld Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %lld días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans %lld jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tra %lld giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あと%lld日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일 후"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za %lld dni"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em %lld dias"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün içinde"
+          }
+        }
+      }
+    },
+    "In ~%lld days" : {
+      "comment" : "Under an exam's estimated days, in its last 30: about how long until it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In etwa %lld Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ~%lld días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans environ %lld jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tra circa %lld giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あと約%lld日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "약 %lld일 후"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za około %lld dni"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em ~%lld dias"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşık %lld gün içinde"
           }
         }
       }
@@ -3444,7 +3253,7 @@
       }
     },
     "Next mock exam" : {
-      "comment" : "Spoken first on the next mock's column, then its date and size",
+      "comment" : "Spoken first on the next mock's column, then its size",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4854,65 +4663,6 @@
         }
       }
     },
-    "The final stretch" : {
-      "comment" : "The exam's last weeks",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Endspurt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La recta final"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La dernière ligne droite"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’ultimo tratto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "試験まであと少し"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "막바지 준비"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ostatnia prosta"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reta final"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son düzlük"
-          }
-        }
-      }
-    },
     "The mock didn't start. Try again in a moment." : {
       "comment" : "Starting the speaking mock failed",
       "localizations" : {
@@ -5027,64 +4777,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resmî tarihler henüz açıklanmadı. Açıklandığında sana haber vereceğiz."
-          }
-        }
-      }
-    },
-    "The official exam date is %@. Use it?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der offizielle Prüfungstermin ist der %@. Möchtest du ihn verwenden?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La fecha oficial del examen es %@. ¿Usarla?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La date officielle de l’examen est le %@. Tu veux l’utiliser ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La data ufficiale dell’esame è %@. Vuoi usarla?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "公式な試験日は%@です。この日付を使いますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공식 시험일은 %@예요. 이 날짜를 사용할까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oficjalny termin egzaminu to %@. Przyjąć ten termin?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A data oficial da prova é %@. Quer usar essa data?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resmî sınav tarihi %@. Bu tarihi kullanalım mı?"
           }
         }
       }
@@ -5498,65 +5190,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ tarihini kullan"
-          }
-        }
-      }
-    },
-    "Use this date" : {
-      "comment" : "Moves the plan to the notice's day",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Datum übernehmen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar esta fecha"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser cette date"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa questa data"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この日付にする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 날짜 선택하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz tę datę"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar esta data"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu tarihi kullan"
           }
         }
       }
@@ -6089,65 +5722,6 @@
         }
       }
     },
-    "You've prepared for this." : {
-      "comment" : "Prepared",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast dich darauf vorbereitet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te preparaste para esto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu t’es préparé pour ce moment."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai studiato per questo momento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この日のために準備してきました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 시험을 위해 준비해 왔어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masz za sobą przygotowania."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você se preparou para isso."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buna hazırlandın."
-          }
-        }
-      }
-    },
     "Your AP score (1 to 5)" : {
       "comment" : "AP score field",
       "localizations" : {
@@ -6439,124 +6013,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deneme sınavın hazır olur olmaz açılacak."
-          }
-        }
-      }
-    },
-    "Your plan keeps your date unless you switch to one of the closest." : {
-      "comment" : "The closest sittings to pick from",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan behält deinen Termin bei, solange du nicht zu einem der nächstliegenden wechselst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan mantiene tu fecha a menos que elijas una de las más cercanas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan garde ta date, sauf si tu choisis l’une des sessions les plus proches."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La data del tuo piano resta invariata, a meno che tu non scelga una delle più vicine."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最も近い試験日のいずれかに変更しない限り、学習計画の日付は変わりません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가장 가까운 시험일 중 하나로 바꾸지 않으면 계획의 날짜는 그대로예요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W planie zostaje twoja data, chyba że wybierzesz jeden z najbliższych terminów."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano mantém a data escolhida, a menos que você mude para uma das mais próximas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En yakın sınav tarihlerinden birini seçmediğin sürece planındaki tarih değişmez."
-          }
-        }
-      }
-    },
-    "Your plan keeps your date unless you switch to the closest one." : {
-      "comment" : "One closest sitting to pick",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan behält deinen Termin bei, solange du nicht zum nächstliegenden wechselst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan mantiene tu fecha a menos que elijas la más cercana."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan garde ta date, sauf si tu choisis la session la plus proche."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La data del tuo piano resta invariata, a meno che tu non scelga quella più vicina."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最も近い試験日に変更しない限り、学習計画の日付は変わりません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가장 가까운 시험일로 바꾸지 않으면 계획의 날짜는 그대로예요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W planie zostaje twoja data, chyba że wybierzesz najbliższy termin."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano mantém a data escolhida, a menos que você mude para a mais próxima."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En yakın sınav tarihini seçmediğin sürece planındaki tarih değişmez."
           }
         }
       }

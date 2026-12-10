@@ -13,40 +13,10 @@ const MAX_GOAL_LENGTH = 2000;
 const MAX_TOPIC_LENGTH = 80;
 
 export type GoalTutorPlanChangeEffect = {
-  /** For topics the learner adds: they come before lessons of the plan's first phase. */
-  addedTopicsBeforeBasics?: true;
-  /** For added topics: when their first lesson is due with the change. */
-  addedTopicsStart?: string;
-  /** For more or less time on some areas; lessons gained are negative when it loses some. */
-  areaEnds?: {
-    area: string;
-    lastLessonNow: string;
-    lastLessonWithChange: string;
-    lessonsGained?: number;
-  }[];
-  /**
-   * For a focus: when each focused area's first lesson is due with the change, and now.
-   * `notInPlanByDate` when it still has no lesson because its lessons don't fit by the date, with
-   * the daily time (`fitsAtDailyMinutes`) or else the end date (`fitsByEndDate`) that brings it in.
-   */
-  areaStarts?: {
-    area: string;
-    firstLessonNow: string | null;
-    firstLessonWithChange: string | null;
-    fitsAtDailyMinutes?: number;
-    fitsByEndDate?: string;
-    notInPlanByDate?: true;
-  }[];
-  endDateAfter: string | null;
-  endDateBefore: string | null;
-  /**
-   * How many more or fewer lessons the plan has with the change; absent when it stays the same or
-   * when `topicsLeftOut` lists topics. `estimated` when some aren't written yet.
-   */
-  lessonCount?: { count: number; estimated?: true; kind: "fewer" | "more" };
-  lessonsLeftOut?: string[];
-  topicsAdded?: { area: string; topics: string[] }[];
-  topicsLeftOut?: { area: string; topics: string[] }[];
+  /** How many more or fewer lessons the plan has with the change; absent when it stays the same. */
+  lessonCount?: { count: number; kind: "fewer" | "more" };
+  /** The topics the change brings in or takes out. */
+  topics: string[];
 } | null;
 
 /** The change itself only happens once the learner confirms it on the card. */
@@ -54,10 +24,7 @@ export type GoalTutorPlanChangeResult =
   | {
       effect: GoalTutorPlanChangeEffect;
       /** What the change costs, to say before the learner applies it. */
-      cautions: (
-        | { area: string; kind: "leavesOutExamSubject"; questions: number }
-        | { endDate: string; kind: "endsBeforeDate"; targetDate: string }
-      )[];
+      cautions: { area: string; kind: "leavesOutExamSubject"; questions: number }[];
       /** To answer in words. */
       leftOut: string[];
       /** Set when the change moves the exam off the notice's day. */
@@ -69,14 +36,7 @@ export type GoalTutorPlanChangeResult =
   | { keptArea: string | null; leftOut: string[]; status: "deepening"; topic: string }
   | { leftOut?: string[]; reason: string; status: "notPossible" }
   /** The plan already works that way, or the change wouldn't move anything in it. */
-  | {
-      date?: string;
-      leftOut: string[];
-      minutes?: number;
-      plannedTopic?: { date: string | null; title: string };
-      reason?: string;
-      status: "unchanged";
-    }
+  | { leftOut: string[]; plannedTopic?: { title: string }; reason?: string; status: "unchanged" }
   | { status: "notReady" | "notUnderstood" };
 
 export type ProposeGoalPlanChange = (request: string) => Promise<GoalTutorPlanChangeResult>;
@@ -112,7 +72,6 @@ export type GoalTutorAppToolResult =
         | "alreadySet"
         | "changeFirst"
         | "countryNotOffered"
-        | "everythingFits"
         | "noMistakes"
         | "notCountryGoal"
         | "noMock"

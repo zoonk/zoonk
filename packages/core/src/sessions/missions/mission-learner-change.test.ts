@@ -24,7 +24,6 @@ async function setup(pendingMission = false) {
       version: 1,
     },
     startedAt: new Date(),
-    status: "active",
     userId: user.id,
   });
 
@@ -47,7 +46,6 @@ async function setup(pendingMission = false) {
       settleMissions({
         sessionId: session.id,
         source: { id: block.id, kind: "studySessionBlock" },
-        timeZone: "UTC",
         userId: user.id,
       }),
   };
@@ -62,21 +60,18 @@ async function assertMission(day: Awaited<ReturnType<typeof setup>>) {
   await expect(
     prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
   ).resolves.toMatchObject({
-    fullMealAt: expect.any(Date),
     missions: { picks: [expect.objectContaining({ done: 1, kind: "practice", total: 1 })] },
   });
 
-  await expect(
-    prisma.userProgress.findUniqueOrThrow({ where: { userId: day.user.id } }),
-  ).resolves.toMatchObject({ totalBrainPower: 50n });
+  await expect(prisma.dailyProgress.count({ where: { userId: day.user.id } })).resolves.toBe(0);
 }
 
 describe("the mission owning transaction", () => {
-  it("marks partial progress without paying the completion bonus or changing teaching inputs", async () => {
+  it("marks partial progress without changing teaching inputs", async () => {
     const day = await setup(true);
     const before = await versions(day);
 
-    await expect(day.write()).resolves.toMatchObject({ fullMealPaid: false });
+    await expect(day.write()).resolves.toMatchObject({ newlyDone: [{ kind: "practice" }] });
 
     const changed = { ...before };
 
@@ -85,38 +80,37 @@ describe("the mission owning transaction", () => {
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
     ).resolves.toMatchObject({
-      fullMealAt: null,
       missions: {
         picks: [expect.objectContaining({ done: 1 }), expect.objectContaining({ total: 1 })],
       },
     });
 
-    await expect(day.write()).resolves.toMatchObject({ fullMealPaid: false });
+    await expect(day.write()).resolves.toMatchObject({ newlyDone: [] });
     await expect(versions(day)).resolves.toStrictEqual(changed);
   });
 
-  it("pays and marks new mission progress, while a replay changes neither", async () => {
+  it("marks every mission done without paying Brain Power, and a replay changes nothing", async () => {
     const day = await setup();
     const before = await versions(day);
 
-    await expect(day.write()).resolves.toMatchObject({ fullMealPaid: true });
+    await expect(day.write()).resolves.toMatchObject({ newlyDone: [{ kind: "practice" }] });
 
     await assertMission(day);
     const changed = { ...before };
 
     await expect(versions(day)).resolves.toStrictEqual(changed);
-    await expect(day.write()).resolves.toMatchObject({ fullMealPaid: false });
+    await expect(day.write()).resolves.toMatchObject({ newlyDone: [] });
     await expect(versions(day)).resolves.toStrictEqual(changed);
 
     await assertMission(day);
   });
 
-  it("two completing activities commit one reward", async () => {
+  it("two activities finishing at once complete a mission once", async () => {
     const day = await setup();
     const before = await versions(day);
     const results = await Promise.all([day.write(), day.write()]);
 
-    expect(results.filter((result) => result.fullMealPaid)).toHaveLength(1);
+    expect(results.filter((result) => result.newlyDone.length > 0)).toHaveLength(1);
 
     await assertMission(day);
 

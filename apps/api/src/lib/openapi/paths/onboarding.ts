@@ -1,16 +1,12 @@
-import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
+import { goalUnderstandingInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import {
-  goalUnderstandingInputSchema,
-  onboardingAnswerInputSchema,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
-import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
-import {
-  onboardingDraftViewSchema,
   onboardingResumeSchema,
+  pathOnboardingDraftViewSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
+import { pathOnboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
-import { explanationResponseSchema } from "../schemas/onboarding";
+import { explanationResponseSchema, onboardingResponseSchema } from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -22,7 +18,6 @@ import {
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { planRevealTodayResponseSchema } from "../schemas/study-day";
 import { AUTHENTICATED_SECURITY } from "../security";
 
 const location = z.object({
@@ -49,12 +44,12 @@ export const onboardingPaths = {
       },
       responses: {
         "201": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "Understood at once",
           headers: location,
         },
         "202": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "Saved; a run is reading it",
           headers: location,
         },
@@ -85,7 +80,7 @@ export const onboardingPaths = {
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "The typed goal",
         },
         "400": validationErrorResponse,
@@ -98,16 +93,16 @@ export const onboardingPaths = {
     },
     patch: {
       description:
-        "One fix on the \"Here's what we understood\" card, recomputing the fields that depend on it: the learner's own date (any full date, such as the notice's day it offers) replaces the exam's dates, and null brings them back; a study time replaces the time the words gave. 409 while it's being read or once goals were created from it; 422 when the fix doesn't apply to that goal or its date is out of range. Fixing the words themselves is a new understanding.",
+        "One fix on the \"Here's what we understood\" card, recomputing the fields that depend on it: the learner's own date (any full date, such as the notice's day it offers) replaces the exam's dates, and null brings them back; dates apply to exam goals. 409 while it's being read or once goals were created from it; 422 when the fix doesn't apply to that goal or its date is out of range. Fixing the words themselves is a new understanding.",
       operationId: "reviseGoalUnderstanding",
       requestBody: {
-        content: { "application/json": { schema: onboardingDraftEditSchema } },
+        content: { "application/json": { schema: pathOnboardingDraftEditSchema } },
         required: true,
       },
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "The card with the fix",
         },
         "400": validationErrorResponse,
@@ -133,11 +128,11 @@ export const onboardingPaths = {
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "Already understood",
         },
         "202": {
-          content: { "application/json": { schema: onboardingDraftViewSchema } },
+          content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
           description: "A run is reading it",
         },
         "400": validationErrorResponse,
@@ -182,7 +177,7 @@ export const onboardingPaths = {
       responses: {
         ...goalErrors,
         "200": {
-          content: { "application/json": { schema: onboardingViewSchema } },
+          content: { "application/json": { schema: onboardingResponseSchema } },
           description: "The screens still ahead",
         },
       },
@@ -194,50 +189,26 @@ export const onboardingPaths = {
   "/goals/{goalId}/onboarding/answers": {
     post: {
       description:
-        "Saves one onboarding answer and returns the screens still ahead. A placement answer with an attempt id requires a finished placement part. Skippable questions take null and are never asked again. The schedule re-plans, splits the day's time between goals typed together and starts writing the lessons and outlines the first days now hold, as `POST /goals/{goalId}/lesson-preparations` does. The buddy goes to the learner's profile. A language goal whose reason names a language certificate (IELTS, DELE, Celpe-Bras…) moves to an exam goal for it, whose research and curriculum start: the response is then that goal's onboarding (`goal.id` changes), and the next answers go to it.",
+        "Saves an answer and returns the remaining questions. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
       operationId: "answerOnboardingQuestion",
       requestBody: {
-        content: { "application/json": { schema: onboardingAnswerInputSchema } },
+        content: { "application/json": { schema: pathOnboardingAnswerInputSchema } },
         required: true,
       },
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...goalErrors,
         "200": {
-          content: { "application/json": { schema: onboardingViewSchema } },
+          content: { "application/json": { schema: onboardingResponseSchema } },
           description: "The screens still ahead",
         },
         "422": {
           ...unprocessableEntityResponse,
-          description:
-            "The answer can't be applied to the goal. A schedule whose dailyMinutes or weekendMinutes is shorter than the goals typed together need, at least 5 minutes each, gets `DAY_TOO_SHORT` with `details.minutes`, the least it takes, and `details.goals`, how many goals share it",
+          description: "The answer cannot be applied to this goal",
         },
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Answer an onboarding question",
-      tags: ["Onboarding"],
-    },
-  },
-  "/goals/{goalId}/plan-reveal/today": {
-    get: {
-      description:
-        "The day the plan reveal's Start opens, read before the learner has seen their plan: `today` is the day Today will show, the same `StudyDay` as `GET /today`'s `session`, its lessons, review and practice included. It answers like `GET /today` otherwise: `PLAN_NOT_READY` while the plan is built or questions are left, 404 for a goal that isn't the learner's. Read-only: it never creates or settles the day; the learner opens it through `POST /goals/{goalId}/study-sessions` after Start.",
-      operationId: "getPlanRevealToday",
-      requestParams: { path: goalPathParamsSchema, query: studySessionTimeZoneInputSchema },
-      responses: {
-        ...goalErrors,
-        "200": {
-          content: { "application/json": { schema: planRevealTodayResponseSchema } },
-          description: "The day Today will show",
-        },
-        "409": {
-          ...conflictResponse,
-          description:
-            "The goal is paused, completed or archived, or its plan isn't ready (`PLAN_NOT_READY`, with the goal in `details`), as `GET /today` answers",
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get the plan reveal's Today",
       tags: ["Onboarding"],
     },
   },

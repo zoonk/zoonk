@@ -23,9 +23,8 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.SuggestionAction
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionDescription
+import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanChangePreview
-import java.time.LocalDate
 
 /**
  * Main's `PlanPreviewState`: a preview belongs to the operations it asked about and the plan it
@@ -53,18 +52,13 @@ sealed class PlanPreviewState {
     class Ready(
         operations: List<PlanOp>,
         plan: Plan,
-        val preview: PlanChangePreview,
+        val preview: PathPlanChangePreview,
     ) : Asked(operations, plan)
 }
 
-/** Offer checks use the whole plan; date and coverage previews depend only on its advice inputs. */
+/** A preview depends only on the plan's advice inputs. */
 internal fun PlanPreviewState.Asked.matchesPlan(other: Plan?): Boolean =
-    other != null &&
-        if (operations.any { it == PlanOp.FitLessons || it is PlanOp.Extras }) {
-            plan.copy(focusTest = null) == other.copy(focusTest = null)
-        } else {
-            planAdviceRevision(plan) == planAdviceRevision(other)
-        }
+    other != null && planAdviceRevision(plan) == planAdviceRevision(other)
 
 /** Idle unless it previews [operations] on [plan]; a refresh that reads the same plan again keeps it. */
 internal fun PlanPreviewState.of(
@@ -85,7 +79,7 @@ internal fun PlanPreviewState.of(
  */
 internal fun PlanPreviewState.resolve(
     request: PlanPreviewState.Loading,
-    preview: PlanChangePreview?,
+    preview: PathPlanChangePreview?,
 ): PlanPreviewState =
     when {
         this !== request -> {
@@ -104,16 +98,9 @@ internal fun PlanPreviewState.resolve(
         }
     }
 
-/** Main's `getGoalDateMove`: the goal's date before and after, for a change that sets it. */
-internal fun goalDateMove(
-    operations: List<PlanOp>,
-    targetDate: LocalDate?,
-): GoalDateMove? = (operations.firstOrNull() as? PlanOp.TargetDate)?.date?.let { GoalDateMove(after = it, before = targetDate) }
-
 /**
  * Main's `OfferPreview`, in a suggestion: what a previewed change would do, and Apply, which is never
- * offered without the diff it makes. [goalDate] adds the goal's date to the diff for a change that
- * moves it; [pending] while Apply saves.
+ * offered without the diff it makes; [pending] while Apply saves.
  */
 @Composable
 internal fun PlanPreviewResult(
@@ -121,9 +108,7 @@ internal fun PlanPreviewResult(
     onApply: () -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
-    goalDate: GoalDateMove? = null,
     pending: Boolean = false,
-    dateKind: GoalDateKind = GoalDateKind.Unknown,
     /** The card showed other numbers before this check. */
     repriced: Boolean = false,
     /** The consequence lines the card held before the check, so its buttons stay where they were. */
@@ -160,7 +145,7 @@ internal fun PlanPreviewResult(
                 if (preview.unchanged) {
                     SuggestionDescription(stringResource(R.string.plan_stays_as_it_is))
                 } else {
-                    PlanEffectDiff(preview.effect, goalDate = goalDate, dateKind = dateKind, repriced = repriced)
+                    PlanEffectDiff(preview.effect, repriced = repriced)
                 }
             }
             SuggestionActions {

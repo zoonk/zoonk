@@ -21,8 +21,7 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { isPlanReady } from "../plans/_utils/apply-plan-change";
 import { loadPlanAtToken } from "../plans/_utils/plan-token";
-import { isPlanUnchanged } from "../plans/_utils/plan-unchanged";
-import { computePlan } from "../plans/_utils/replan";
+import { computePath } from "../plans/path/compute-path";
 import { withPlanRetry } from "../plans/plan-conflict";
 import { replanAfterPlacement } from "../plans/replan-after-placement";
 import { getGoalRepairActor } from "./_utils/goal-repair-actor";
@@ -102,9 +101,9 @@ async function wouldReplan({ details, goal }: { details: JsonObject; goal: Langu
     return false;
   }
 
-  const computed = await computePlan({ context, mode: "forced" });
+  const computed = await computePath({ context });
 
-  return computed.inputsKey !== context.plan.inputsKey || !isPlanUnchanged({ computed, context });
+  return computed.inputsKey !== context.plan.inputsKey;
 }
 
 /** The goal as the repair left it, with the placement it saved; null when it's no longer active. */

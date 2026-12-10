@@ -1,7 +1,7 @@
 import "server-only";
 import { type ContentAudience, type CourseLevel, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { proposePlanChange } from "../../plans/propose-plan-change";
+import { proposePathChange } from "../../plans/propose-plan-change";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { contentIdentityKey } from "../content-country";
 import { type GoalSkillRef } from "../curriculum/curriculum-scope";
@@ -249,8 +249,7 @@ async function offerToGoal({ goalId, offer }: { goalId: string; offer: ReleaseOf
     where: { plan: { goalId }, skillId: { not: null }, status: "todo" },
   });
 
-  await proposePlanChange({
-    approval: "always",
+  await proposePathChange({
     goalId,
     operations: [
       {
@@ -265,9 +264,9 @@ async function offerToGoal({ goalId, offer }: { goalId: string; offer: ReleaseOf
         })),
       },
     ],
-    payload: { releaseId: offer.releaseId },
     provenance: toProvenanceData(offer.provenance),
     reason: offer.offer,
+    releaseId: offer.releaseId,
     source: "release",
   });
 }

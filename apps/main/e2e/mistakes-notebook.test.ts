@@ -4,7 +4,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { type Page, expect, test } from "./fixtures";
 import { createMistakeLearner } from "./mistake-drill-days";
-import { openAs } from "./study-day";
+import { openAs, pressThrough, storyOnward } from "./study-flow";
 
 /** The readout over the tabs, such as "2 to fix" or "1 fixed". */
 function tally(page: Page, text: string) {
@@ -90,7 +90,9 @@ test.describe("Mistakes notebook", () => {
 
     await expect(page.getByRole("heading", { name: "Practice complete" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Done" }).click();
+    const done = page.getByRole("link", { name: "Done" });
+    await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), done);
+    await done.click();
 
     await expect(tally(page, "1 fixed")).toBeVisible();
     await expect(tally(page, "1 to fix")).toBeVisible();

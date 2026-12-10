@@ -21,7 +21,7 @@ import {
 import { GenerationFailureNotice, GenerationWait } from "@zoonk/learn/generation/generation-wait";
 import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
-import { type NextStopLesson } from "@zoonk/learn/session/next-stop";
+import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
 import { TaskMainButton } from "@zoonk/learn/shell/task-frame";
 import { LessonWaitStatus } from "@zoonk/learn/wait/lesson-wait-status";

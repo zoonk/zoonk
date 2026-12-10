@@ -3,18 +3,17 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { markPlanWrite } from "./_utils/mark-plan-write";
 import { loadPlanContext } from "./_utils/plan-context";
 import { savePlanSnapshot } from "./_utils/plan-snapshot";
-import { loadPlanSnapshot, restorePlan } from "./_utils/restore-plan";
-import { createGoalPlan } from "./create-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { parsePlanGraph } from "./path/plan-state";
+import { undoPathChange } from "./path/undo-path-change";
 import {
   listGoalsOwingConnections,
   loadConnectionRequest,
   savePlanConnections,
   writePlanConnections,
 } from "./plan-goal-connections";
-import { parsePlanGraph } from "./planner/plan-state";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -32,7 +31,6 @@ async function plannedGoal({
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     details: { breadth },
     settings: { startDate: "2020-09-28" },
     timezone: "UTC",
@@ -40,7 +38,7 @@ async function plannedGoal({
     ...attrs,
   });
 
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   return { goal, library, plan, user };
 }
@@ -269,7 +267,7 @@ describe(savePlanConnections, () => {
   });
 });
 
-describe(restorePlan, () => {
+describe(undoPathChange, () => {
   it("keeps the sentences saved after the snapshot an undo restores", async () => {
     const { goal, library, plan } = await plannedGoal();
     const sentence = "First tells the cases apart.";
@@ -305,25 +303,7 @@ describe(restorePlan, () => {
       request: await request(goal.id),
     });
 
-    const snapshot = await loadPlanSnapshot(change.id);
-
-    if (!snapshot) {
-      throw new Error("Expected the change's snapshot");
-    }
-
-    const context = await loadContext();
-
-    await prisma.$transaction(async (tx) => {
-      const writeContext = { ...context, plan: await markPlanWrite(tx, context.plan) };
-
-      await restorePlan({
-        changeId: change.id,
-        context: writeContext,
-        items: snapshot.items,
-        snapshot,
-        tx,
-      });
-    });
+    await expect(undoPathChange({ change, context: await loadContext() })).resolves.toBe(true);
 
     await expect(readConnections(plan.id)).resolves.toStrictEqual({
       checkedAt: expect.any(Date),
@@ -332,7 +312,7 @@ describe(restorePlan, () => {
   });
 });
 
-describe(createGoalPlan, () => {
+describe(createGoalPath, () => {
   it("keeps the sentences through a build of the same skills, and owes one for a skill a build adds", async () => {
     const { goal, library, plan } = await plannedGoal();
     const sentence = "First tells the cases apart.";
@@ -347,7 +327,7 @@ describe(createGoalPlan, () => {
       phases: [...library.graph.phases, { milestone: null, name: "Again" }],
     };
 
-    await createGoalPlan({ goalId: goal.id, graph: again });
+    await createGoalPath({ goalId: goal.id, graph: again });
 
     await expect(readConnections(plan.id)).resolves.toStrictEqual({
       checkedAt: expect.any(Date),
@@ -357,7 +337,7 @@ describe(createGoalPlan, () => {
     const added = await planLibraryFixture({ skills: [{ lessons: 2 }] });
     const wider = { ...library.graph, skills: [...library.graph.skills, ...added.graph.skills] };
 
-    await createGoalPlan({ goalId: goal.id, graph: wider });
+    await createGoalPath({ goalId: goal.id, graph: wider });
 
     await expect(readConnections(plan.id)).resolves.toStrictEqual({
       checkedAt: null,

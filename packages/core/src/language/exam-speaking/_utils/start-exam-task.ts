@@ -3,7 +3,7 @@ import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session"
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AllowanceLimit } from "../../../entitlements/contract";
-import { saveDayBeforeActivity } from "../../../sessions/ensure-study-session";
+import { saveDayBeforeActivity } from "../../../sessions/save-day-before-activity";
 import { type PreparingCall } from "../../conversations/call-writing-contract";
 import { type SpeakingFormat, type SpeakingTaskFormat } from "../speaking-format";
 import { getSpeakingTask } from "../speaking-formats";

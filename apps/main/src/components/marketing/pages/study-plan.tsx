@@ -2,36 +2,36 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { MissedDay, ReviewToday } from "../scenes/day-scenes";
-import { ExamDay, ExamSubjects } from "../scenes/exam-scenes";
+import { LessonsDoneScene, ReviewToday, WeekScene } from "../scenes/day-scenes";
+import { ExamLessons } from "../scenes/exam-scenes";
 
 export async function getStudyPlanPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
   const limits = getFreePlanLimits();
 
   return {
-    art: <ExamDay />,
+    art: <ExamLessons />,
     beats: [
       {
-        art: <MissedDay plan="exam" />,
+        art: <WeekScene plan="exam" />,
         body: t(
-          "What's left moves into the next days. If you fall behind, you choose: add time, keep your time, or see what changes first.",
+          "Study three days this week or all seven. Your next lesson stays where you left it, and nothing piles up in between.",
         ),
-        fix: t("Miss a day and what's left comes first."),
+        fix: t("Your next lesson waits for you."),
         pain: t("One bad day and the whole plan falls apart."),
       },
       {
-        art: <ExamSubjects />,
+        art: <LessonsDoneScene />,
         body: t(
-          "Pick the minutes you have each day, and the plan fits your goal into them, part by part.",
+          "You get about three short lessons on one topic, then a short practice on them. Do one lesson or keep going: the next few open as soon as you finish.",
         ),
-        fix: t("Sized to the minutes you have."),
+        fix: t("A few minutes of study counts."),
         pain: t("Every plan I find assumes I have all day."),
       },
       {
         art: <ReviewToday />,
         body: t(
-          "Your days mix in short reviews of what you learned before, timed for right before you'd forget it.",
+          "On a day you study, a short review brings back your mistakes and what you're about to forget.",
         ),
         fix: t("Reviews are part of the plan."),
         link: { label: t("How spaced review works"), slug: "spaced-review" },
@@ -39,24 +39,26 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Tell Zoonk your goal and the minutes you have. It builds a study plan for each day that moves when you miss one and shows every change before it makes it. Start free.",
+      "Tell Zoonk your goal. It builds a study plan that puts everything in order and gives you a few short lessons at a time, with reviews built in. Start free.",
     ),
     example: goals["exam-prep"],
     lead: t(
-      "Tell us your goal and the minutes you have each day. We plan each day, and when you miss one, the plan moves with you.",
+      "Tell us your goal. We put everything it takes in order and give you a few short lessons at a time. Study as much or as little as you like.",
     ),
     questions: [
       {
         answer: t(
-          "What's left comes first the next day. If you fall behind, we ask whether to add time or keep your time, and show what changes before you choose.",
+          "You pick up at the same lesson. Nothing piles up while you're away, and a short review brings back what you'd started to forget.",
         ),
-        id: "missed-day",
-        question: t("What if I miss a day?"),
+        id: "time-away",
+        question: t("What if I don't study for a while?"),
       },
       {
-        answer: t("Yes. Change your minutes a day whenever you want, and your plan fits to them."),
+        answer: t(
+          "As much as you like. Each lesson takes a few minutes, and one is enough for a day.",
+        ),
         id: "time",
-        question: t("Can I change how much time I study?"),
+        question: t("How much do I have to study?"),
       },
       {
         answer: t(
@@ -84,6 +86,6 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
         message: "What your study plan works with",
       }),
     },
-    title: t("Study plan: a plan for each day that fits your time | Zoonk"),
+    title: t("Study plan: a few lessons at a time, at your pace | Zoonk"),
   };
 }

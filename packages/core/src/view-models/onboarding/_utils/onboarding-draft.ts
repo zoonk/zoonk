@@ -2,6 +2,7 @@ import "server-only";
 import { type GoalUnderstanding } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
@@ -22,7 +23,7 @@ import {
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../../plans/path/plan-date";
 import { withPlannableDate } from "../../../plans/target-date-range";
 import { type GoalUnderstandingView, type OnboardingDraftView } from "../onboarding-contract";
 import { goalUnderstandingViewSchema } from "../onboarding-view-schemas";
@@ -64,9 +65,24 @@ export async function findDraftGoalId(
   return goal?.id ?? null;
 }
 
+function readStoredGoal(goal: unknown): unknown {
+  if (!isJsonObject(goal) || !isJsonObject(goal.draft)) {
+    return goal;
+  }
+
+  const { dailyMinutes: _dailyMinutes, targetDate, ...fields } = goal.draft;
+
+  return { ...goal, draft: { ...fields, ...(fields.kind === "exam" && { targetDate }) } };
+}
+
 /** A stored understanding is read back through its contract, so an old shape can't leak out. */
 export function parseStoredUnderstanding(value: unknown): GoalUnderstandingView | null {
-  const parsed = goalUnderstandingViewSchema.safeParse(value).data;
+  const stored =
+    isJsonObject(value) && value.status === "goals" && Array.isArray(value.goals)
+      ? { ...value, goals: value.goals.map(readStoredGoal) }
+      : value;
+
+  const parsed = goalUnderstandingViewSchema.safeParse(stored).data;
 
   if (!parsed || parsed.status !== "goals") {
     return parsed ?? null;

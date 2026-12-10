@@ -11,8 +11,8 @@ import { startLanguageLevelTest } from "../language/level-test/start-language-le
 import { addSkillEvidence } from "../language/levels/record-language-evidence";
 import { LEVEL_WINDOW_ANSWERS } from "../sessions/_utils/living-plan-window";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { refreshGoalPlan } from "./refresh-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 async function takeTest(
   goalId: string,
@@ -131,7 +131,7 @@ describe("the first lesson after language placement", () => {
         ),
       );
 
-      await createGoalPlan({ goalId: goal.id, graph: library.graph });
+      await createGoalPath({ goalId: goal.id, graph: library.graph });
       mockSession(user.id);
 
       const end =
@@ -141,7 +141,7 @@ describe("the first lesson after language placement", () => {
 
       const readFirstLesson = () =>
         prisma.planItem.findFirstOrThrow({
-          orderBy: [{ scheduledFor: "asc" }, { position: "asc" }],
+          orderBy: { position: "asc" },
           where: { kind: "lesson", planId: plan.id, status: "todo" },
         });
 
@@ -185,7 +185,7 @@ describe("the first lesson after language placement", () => {
         }
       }
 
-      await refreshGoalPlan({ goalId: goal.id, mode: "forced" });
+      await refreshGoalPath({ goalId: goal.id });
 
       const first = await readFirstLesson();
 

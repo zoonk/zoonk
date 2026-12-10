@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  type OnboardingAnswerInput,
-  type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { goBackToApp } from "../shell/app-history";
@@ -20,7 +17,11 @@ import {
   retryAnswers,
   saveAnswer,
 } from "./_utils/answered-step";
-import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
+import {
+  type OnboardingActions,
+  type OnboardingAnswer,
+  type OnboardingNavigation,
+} from "./onboarding-actions";
 
 type LeaveControl = "close" | "menu";
 
@@ -35,7 +36,7 @@ export function useAnswerQueue({
 }: {
   actions: Pick<OnboardingActions, "answer">;
   navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
-  onboarding: OnboardingView;
+  onboarding: PathOnboardingView;
 }) {
   const [state, setState] = useState<FlowState>(() => ({
     current: onboarding.steps[0] ?? "plan",
@@ -92,13 +93,8 @@ export function useAnswerQueue({
       leaveRequested.current = false;
       setLeaving(null);
 
-      if (outcome?.status === "dayTooShort" || outcome?.status === "refused") {
-        const dayTooShort =
-          outcome.status === "dayTooShort"
-            ? { goals: outcome.goals, minutes: outcome.minutes }
-            : null;
-
-        setState((previous) => refuseAnswer({ dayTooShort, id: answer.id, state: previous }));
+      if (outcome?.status === "refused") {
+        setState((previous) => refuseAnswer({ id: answer.id, state: previous }));
         return;
       }
 
@@ -147,7 +143,7 @@ export function useAnswerQueue({
 
   return {
     /** Takes the answer for the screen shown; one that decides what follows keeps its screen until it's saved. */
-    answer: (input: OnboardingAnswerInput) => {
+    answer: (input: OnboardingAnswer) => {
       if (leaveRequested.current) {
         return;
       }

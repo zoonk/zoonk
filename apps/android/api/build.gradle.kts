@@ -59,7 +59,6 @@ openApiGenerate {
             "LanguageLevelTestSpokenAnswerRequest",
             // Its explicit nulls mean "clear it" (no active goal), which the model can't tell from absent.
             "LearningProfileUpdate",
-            "LibraryLessonOpened",
             "MeDeletion",
             "PronunciationAnswerRequest",
             "SpokenAnswerRequest",

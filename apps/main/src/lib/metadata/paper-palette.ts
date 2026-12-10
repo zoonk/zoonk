@@ -56,6 +56,7 @@ export const KIND_COLORS: Record<LearnKind, MarkColors> = {
   mock: { text: "#e27641", tint: "rgba(226, 118, 65, 0.15)" },
   practice: { text: "#d38d38", tint: "rgba(211, 141, 56, 0.15)" },
   review: { text: "#d38d38", tint: "rgba(211, 141, 56, 0.15)" },
+  test: { text: "#e27641", tint: "rgba(226, 118, 65, 0.15)" },
 };
 
 /** A feature that isn't an activity: `--foreground` on `--muted`, `--success` or `--brain`. */

@@ -2,7 +2,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getOnboarding } from "../view-models/onboarding/get-onboarding";
+import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { moveLanguageGoalToExam } from "./move-language-goal";
 
 describe("moved exam onboarding", () => {
@@ -16,7 +16,7 @@ describe("moved exam onboarding", () => {
       userId: user.id,
     });
 
-    const result = await getOnboarding({ goalId: goal.id });
+    const result = await getPathOnboarding({ goalId: goal.id });
 
     if (result.status !== "ready") {
       throw new Error(result.status);
@@ -44,7 +44,7 @@ describe("moved exam onboarding", () => {
       throw new Error(moved.status);
     }
 
-    const result = await getOnboarding({ goalId: moved.goal.id });
+    const result = await getPathOnboarding({ goalId: moved.goal.id });
 
     if (result.status !== "ready") {
       throw new Error(result.status);

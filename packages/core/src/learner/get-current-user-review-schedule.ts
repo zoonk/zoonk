@@ -10,23 +10,11 @@ import { type ReviewScheduleInput } from "./contract";
 import { getRequestInstant } from "./facts/request-instant";
 import { getSkillRetrievability } from "./fsrs-scheduler";
 import { getOwnedGoal } from "./get-owned-goal";
-import {
-  type ReviewCandidate,
-  forecastReviewLoad,
-  getDailyReviewCap,
-  selectDueReviews,
-} from "./review-load";
-
-const FORECAST_DAYS = 7;
-
-const DEFAULT_DAILY_MINUTES = 20;
+import { type ReviewCandidate, selectDueReviews } from "./review-load";
 
 type ReviewSchedule = {
-  cap: number;
   /** Lowest retrievability first. */
   dueToday: { due: Date | null; name: string; retrievability: number | null; skillId: string }[];
-  /** Local-day counts from today; overdue work is spread under the daily cap. */
-  forecast: { localDate: Date; reviews: number }[];
 };
 
 export type ReviewScheduleResult =
@@ -85,23 +73,22 @@ export async function getCurrentUserReviewSchedule(
     timeZone,
   });
 
-  const cap = getDailyReviewCap({
-    dailyMinutes: scope.goal?.dailyMinutes ?? DEFAULT_DAILY_MINUTES,
-  });
-
   const candidates = await loadCandidates({ goal: scope.goal, userId });
-  const dueToday: ReviewCandidate[] = selectDueReviews({ candidates, cap, until: endOfToday });
+
+  const dueToday: ReviewCandidate[] = selectDueReviews({
+    candidates,
+    cap: candidates.length,
+    until: endOfToday,
+  });
 
   return {
     schedule: {
-      cap,
       dueToday: dueToday.map(({ memory, skillId }) => ({
         due: memory.due,
         name: candidates.find((candidate) => candidate.skillId === skillId)?.name ?? "",
         retrievability: getSkillRetrievability({ memory, now }),
         skillId,
       })),
-      forecast: forecastReviewLoad({ candidates, cap, days: FORECAST_DAYS, from: today, timeZone }),
     },
     status: "ready",
   };

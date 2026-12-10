@@ -1,5 +1,4 @@
 import { GoalKind } from "@zoonk/db/enums";
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
@@ -9,7 +8,6 @@ import {
   type ReaderScriptView,
   readingScriptSchema,
 } from "../language/reading-script/reading-script-contract";
-import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../plans/daily-minutes";
 import { isDraftReadingScript, isDraftRegion, withTargetRegion } from "./_utils/draft-language";
 import { type GoalAudience } from "./audience-contract";
 import { type GoalCountryFields, countryCodeSchema } from "./country-contract";
@@ -19,9 +17,8 @@ import {
   MAX_GOAL_SOURCES,
   MAX_SAVED_GOAL_TITLE_LENGTH,
 } from "./goal-input-limits";
-import { studyTimeSchema } from "./study-time";
 
-const MAX_GOALS_AT_ONCE = 3;
+export const MAX_GOALS_AT_ONCE = 3;
 const MAX_LANGUAGE_LENGTH = 10;
 
 const languageTagSchema = z
@@ -42,26 +39,6 @@ export const regionChoiceSchema = z
       .meta({ description: "The country whose variety lessons and their audio teach" }),
   })
   .meta({ id: "RegionChoice" }) satisfies z.ZodType<RegionChoice>;
-
-export const dailyMinutesSchema = z
-  .int()
-  .min(MIN_DAILY_MINUTES)
-  .max(MAX_PICKABLE_DAILY_MINUTES)
-  .meta({ description: "Minutes a day for this goal" });
-
-const studyDaysSchema = z
-  .array(
-    z
-      .int()
-      .min(0)
-      .max(DAYS_PER_WEEK - 1),
-  )
-  .min(1)
-  .max(DAYS_PER_WEEK)
-  .meta({
-    description:
-      "Weekdays the learner studies, Sunday (0) to Saturday (6); every day when left out",
-  });
 
 const timeZoneSchema = z
   .string()
@@ -112,7 +89,7 @@ const detailsSchema = z
     description: `What onboarding understood: exam, date, target score, course or position, level, reason, purpose, role. At most ${MAX_GOAL_DETAILS_LENGTH} characters as JSON`,
   });
 
-export const goalDraftSchema = z
+export const goalDraftFields = z
   .object({
     contentCountry: countryCodeSchema
       .nullable()
@@ -121,7 +98,6 @@ export const goalDraftSchema = z
         description:
           "The content country for a non-exam, non-language goal, or null for its language’s own country. Changing a country-dependent goal rebuilds the same goal, keeps finished lessons, and leaves its current plan usable until the new graph saves. Refused for exam and language goals.",
       }),
-    dailyMinutes: dailyMinutesSchema.optional(),
     details: detailsSchema.optional(),
     displayName: z.string().trim().min(1).optional(),
     examBlueprintId: uuidSchema().optional(),
@@ -145,7 +121,7 @@ export const goalDraftSchema = z
       .optional()
       .meta({
         description:
-          "A new goal's deadline: from tomorrow through calendar day 3,650 after the learner's today, inclusive. A date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE before any goal is created, except on a goal from an onboarding card (`details.onboardingId`): a card's date can stop being ahead after the card was read, so that goal starts without it and its setup asks for one.",
+          "The exam date: from tomorrow through calendar day 3,650 after the learner's today, inclusive. A date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE before any goal is created, except on a goal from an onboarding card (`details.onboardingId`): a card's date can stop being ahead after the card was read, so that goal starts without it and its setup asks for one.",
       }),
     targetLanguage: languageTagSchema
       .optional()
@@ -161,7 +137,13 @@ export const goalDraftSchema = z
       }),
     title: z.string().trim().min(1).max(MAX_SAVED_GOAL_TITLE_LENGTH),
   })
-  .strict()
+  .strict();
+
+export const goalDraftSchema = goalDraftFields
+  .refine((goal) => goal.kind === "exam" || goal.targetDate === undefined, {
+    error: "Only exam goals have an exam date",
+    path: ["targetDate"],
+  })
   .refine((goal) => goal.kind !== "language" || goal.targetLanguage !== undefined, {
     error: "Language goals need a target language",
     path: ["targetLanguage"],
@@ -179,9 +161,6 @@ export const goalDraftSchema = z
 
 export const goalCreateInputSchema = z
   .object({
-    dailyMinutes: dailyMinutesSchema.meta({
-      description: "The day's time, shared by the new goals",
-    }),
     goals: z.array(goalDraftSchema).min(1).max(MAX_GOALS_AT_ONCE),
     pauseGoalId: uuidSchema()
       .optional()
@@ -197,8 +176,6 @@ export const goalCreateInputSchema = z
         description:
           "Material the learner uploaded with the goal (`POST /v1/uploads`), linked to the main goal so its research and curriculum read it",
       }),
-    studyDays: studyDaysSchema.optional(),
-    studyTime: studyTimeSchema.optional(),
     timeZone: timeZoneSchema.optional(),
   })
   .strict()
@@ -216,22 +193,19 @@ export const goalUpdateInputSchema = z
         description:
           "The content country for a non-exam, non-language goal, or null for its language’s own country. Changing a country-dependent goal rebuilds the same goal, keeps finished lessons, and leaves its current plan usable until the new graph saves. Refused for exam and language goals.",
       }),
-    dailyMinutes: dailyMinutesSchema.optional(),
     details: detailsSchema.optional(),
     displayName: z.string().trim().min(1).max(MAX_SAVED_GOAL_TITLE_LENGTH).optional(),
     status: z
       .enum(["active", "paused", "archived", "completed"])
       .optional()
       .meta({ description: "Pause, resume, archive or complete the goal" }),
-    studyDays: studyDaysSchema.optional(),
-    studyTime: studyTimeSchema.nullable().optional(),
     targetDate: z.iso
       .date()
       .nullable()
       .optional()
       .meta({
         description:
-          "The goal's new deadline, or null for none: after the learner's today (an earlier one is refused with 422 PLAN_CHANGE_INVALID `pastDate`) and at most 3,650 days after it (a later one with 422 TARGET_DATE_OUT_OF_RANGE). The goal's current date, even a passed one, can be sent again",
+          "An exam goal's new exam date: after the learner's today (an earlier one is refused with 422 PLAN_CHANGE_INVALID `pastDate`) and at most 3,650 days after it (a later one with 422 TARGET_DATE_OUT_OF_RANGE). The goal's current date, even a passed one, can be sent again",
       }),
     targetRegion: targetRegionSchema
       .nullable()
@@ -242,12 +216,6 @@ export const goalUpdateInputSchema = z
       }),
     timeZone: timeZoneSchema.optional(),
     title: z.string().trim().min(1).max(MAX_SAVED_GOAL_TITLE_LENGTH).optional(),
-    weekendMinutes: dailyMinutesSchema
-      .optional()
-      .meta({
-        description:
-          "Minutes on Saturday and Sunday when they differ from the daily time; only study days take them",
-      }),
   })
   .strict()
   .refine((input) => Object.values(input).some((value) => value !== undefined), {
@@ -262,7 +230,6 @@ export type GoalView = GoalCountryFields &
     audience: GoalAudience | null;
     displayName: string;
     createdAt: string;
-    dailyMinutes: number;
     details: Record<string, unknown>;
     examBlueprintId: string | null;
     id: string;
@@ -275,7 +242,6 @@ export type GoalView = GoalCountryFields &
       /** False until the planner has written the plan's phases. */
       ready: boolean;
       currentPhase: number | null;
-      endDate: string | null;
       lessonsDone: number;
       /** Every lesson the plan teaches but those tested out. */
       lessonsTotal: number;
@@ -286,12 +252,12 @@ export type GoalView = GoalCountryFields &
     /** The countries a language goal can pick, named in its language; empty for other goals. */
     regionChoices: RegionChoice[];
     status: "active" | "archived" | "completed" | "paused";
-    studyDays: number[];
-    studyTime: string | null;
-    targetDate: string | null;
+    examDate: string | null;
     targetLanguage: string | null;
     /** Set only when the learner asked for a country. */
     targetRegion: string | null;
     timezone: string | null;
     title: string;
   };
+
+export type GoalPathView = GoalView;

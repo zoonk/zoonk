@@ -16,8 +16,8 @@ import {
   readLearnerExamContent,
   readLearnerExamStructure,
 } from "../../../library/exams/words/learner-exam";
+import { toIsoDate } from "../../../plans/path/plan-date";
 import { type NoSitting } from "../../../plans/plan-view-contract";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type OnboardingView } from "../onboarding-contract";
 
 /** Before a POST saves it, an option the learner's stated position or answers name already counts as picked, so only a choice nothing names is asked. */

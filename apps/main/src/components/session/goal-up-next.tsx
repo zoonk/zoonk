@@ -1,0 +1,178 @@
+"use client";
+
+import { useRouter } from "@/i18n/navigation";
+import { readMockWriting } from "@/lib/mocks/read-mock-writing";
+import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
+import { type StopWait } from "@/lib/session/session-stop-param";
+import { useSkipStop, useStartStop } from "@/lib/session/use-stop-taps";
+import { useOpenSession } from "@/lib/session/use-study-navigation";
+import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
+import { UpNext } from "@zoonk/learn/session/up-next";
+import { safeAsync } from "@zoonk/utils/error";
+import { type ComponentProps, useState } from "react";
+
+const EXIT_HREF = "/today";
+
+type Came = { from: GoalNextSet; next: GoalNextSet; stop: GoalStop };
+
+/** What a tap's answer brought is drawn at once, until the screen reads the goal again. */
+function useCameBack({
+  goalId,
+  next,
+  rereads,
+}: {
+  goalId: string;
+  next: GoalNextSet;
+  rereads: boolean;
+}) {
+  const router = useRouter();
+  const openSession = useOpenSession();
+  const [came, setCame] = useState<Came | null>(null);
+
+  const onNext = (answer: GoalNext) => {
+    const stop =
+      answer.status === "set" ? findSetStop(answer, ({ key }) => key === answer.nextKey) : null;
+
+    if (answer.status !== "set" || !stop) {
+      router.push(EXIT_HREF);
+      return;
+    }
+
+    setCame({ from: next, next: answer, stop });
+
+    if (rereads || stop.wait) {
+      openSession({ goalId, limit: null });
+    }
+  };
+
+  return { came: came?.from === next ? came : null, onNext };
+}
+
+/** Another stop the learner can take while this one's lesson is written, or past the free lessons. */
+function getAlternative({ review }: GoalNextSet, stop: GoalStop): GoalStop | null {
+  return review &&
+    review.key !== stop.key &&
+    (review.status === "todo" || review.status === "active")
+    ? review
+    : null;
+}
+
+/**
+ * The run writing a mock's paper, a fight's questions or an essay's question, until it ends; then
+ * Start takes what there is.
+ */
+function useStopWriting({ goalId, wait }: { goalId: string; wait: StopWait | null }) {
+  const [ended, setEnded] = useState(false);
+  const end = () => setEnded(true);
+
+  if (!wait || ended) {
+    return { ended, writing: null };
+  }
+
+  if (wait === "questions") {
+    return { ended, writing: { kind: "challengeQuestions" as const, onEnded: end } };
+  }
+
+  if (wait === "essay") {
+    return { ended, writing: { kind: "writingPrompt" as const, onEnded: end } };
+  }
+
+  return {
+    ended,
+    writing: {
+      kind: "mockPaper" as const,
+      onEnded: end,
+      readRun: async () => {
+        const { generationId, namespace, status } = await readMockWriting({ goalId });
+
+        if (status === "none") {
+          end();
+        }
+
+        return generationId && namespace ? { id: generationId, namespace } : null;
+      },
+    },
+  };
+}
+
+type Facts = Pick<
+  ComponentProps<typeof UpNext>,
+  | "availability"
+  | "extra"
+  | "generationId"
+  | "hosted"
+  | "lesson"
+  | "lessonKind"
+  | "notWritten"
+  | "story"
+  | "warmUp"
+>;
+
+/**
+ * Up next as Main opens, skips and waits for it, on the session's own screen (`rereads`) and as the
+ * last screen of a task's story.
+ */
+export function GoalUpNext({
+  goalId,
+  next: read,
+  rereads = false,
+  stop: opened,
+  wait = null,
+  ...facts
+}: Facts & {
+  goalId: string;
+  next: GoalNextSet;
+  rereads?: boolean;
+  stop: GoalStop;
+  /** What a stop that isn't a lesson waits for. */
+  wait?: StopWait | null;
+}) {
+  const router = useRouter();
+  const saveFailed = useChangeSaveFailed();
+  const { came, onNext } = useCameBack({ goalId, next: read, rereads });
+  const { ended, writing } = useStopWriting({ goalId, wait: came ? null : wait });
+  const next = came?.next ?? read;
+  const stop = came?.stop ?? opened;
+  const startStop = useStartStop({ onNext });
+  const skipStop = useSkipStop({ onNext, surface: "nextStop" });
+  const { extra, hosted, story } = facts;
+
+  // What was read about the stop the screen opened with says nothing about the one that came back.
+  const shown = came ? { extra, hosted, story } : facts;
+  const setId = next.set.id;
+
+  return (
+    <UpNext
+      {...shown}
+      actions={{
+        readLesson: readLessonReadiness,
+        refresh: () => router.refresh(),
+        skip: async (skipped) => {
+          const { data: saved } = await safeAsync(() => skipStop({ goalId, setId, stop: skipped }));
+
+          if (!saved) {
+            saveFailed();
+          }
+        },
+        start: (started) =>
+          startStop(
+            { goalId, setId, stopKey: started.key },
+            { afterWriting: (ended && started.key === stop.key) || undefined },
+          ),
+      }}
+      alternative={
+        (shown.lesson && shown.lesson !== "ready") || shown.availability || writing || stop.wait
+          ? getAlternative(next, stop)
+          : null
+      }
+      exitHref={EXIT_HREF}
+      goalId={goalId}
+      key={stop.key}
+      next={next}
+      stop={stop}
+      writing={writing}
+    />
+  );
+}

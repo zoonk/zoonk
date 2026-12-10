@@ -5,7 +5,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getActiveSubscription } from "../auth/subscription";
-import { listCurrentUserGoals } from "../goals/list-current-user-goals";
+import { listCurrentUserGoalPaths } from "../goals/list-current-user-goals";
 import { getCurrentUserMemory } from "../memory/get-current-user-memory";
 import { getLearningProfile } from "../profile/get-learning-profile";
 import { findGoalStartLimit } from "./find-goal-start-limit";
@@ -16,7 +16,7 @@ describe("settings reads", () => {
     ["allowance", getAllowance],
     ["start limit", findGoalStartLimit],
     ["subscription", getActiveSubscription],
-    ["goals", listCurrentUserGoals],
+    ["goals", listCurrentUserGoalPaths],
     ["profile", getLearningProfile],
     ["memory", getCurrentUserMemory],
   ] as const)("reads %s without writing", async (_name, read) => {

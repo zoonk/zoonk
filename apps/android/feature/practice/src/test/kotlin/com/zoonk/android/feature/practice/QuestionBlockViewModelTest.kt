@@ -10,8 +10,6 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.focustest.FocusTestStore
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.player.TodayChoice
@@ -23,8 +21,6 @@ import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.questions.Answer
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudySessionStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
@@ -71,7 +67,6 @@ class QuestionBlockViewModelTest {
     private val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
     private val key = BlockKey(UUID.fromString(SESSION), UUID.fromString(BLOCK))
     private val sent = mutableListOf<StudyAnswerInput>()
-    private var placement = false
     private var answered = setOf<String>()
     private var status = "active"
     private var answer: () -> StudyAnswerFeedback = { feedback(isCorrect = true) }
@@ -97,7 +92,7 @@ class QuestionBlockViewModelTest {
             "itemId" to id,
             "answered" to
                 if (id in answered) JsonObject(mapOf("blank" to JsonPrimitive(false), "isCorrect" to JsonPrimitive(true))) else null,
-            "placement" to placement,
+            "placement" to false,
         )
 
     private fun detail(): StudyBlockDetail =
@@ -135,7 +130,6 @@ class QuestionBlockViewModelTest {
     }
 
     private fun TestScope.viewModel(
-        focusTests: (AppCache) -> FocusTestStore = ::unusedFocusTests,
         clock: () -> Long = { 0L },
         choices: TodayChoices = TodayChoices(DraftStore(folder.root, backgroundScope, io = dispatcher)),
     ): QuestionBlockViewModel {
@@ -180,8 +174,6 @@ class QuestionBlockViewModelTest {
         return QuestionBlockViewModel(
             key,
             QuestionBlockStore(api, cache) { "UTC" },
-            UnusedSessionSteps,
-            focusTests(cache),
             choices,
             session,
             clock,
@@ -199,59 +191,6 @@ class QuestionBlockViewModelTest {
             )
             advanceUntilIdle()
             requireNotNull(viewModel.read.value)
-        }
-
-    @Test
-    fun aNotTodayThatFailsAfterTheLearnerLeftSaysNothingOnReturn() = notToday(leaveFirst = true)
-
-    @Test
-    fun aNotTodayFailureShownBeforeTheLearnerLeftIsGoneOnReturn() = notToday(leaveFirst = false)
-
-    /** An exam's placement questions in a session can be put off with "Not today", which here waits and then fails. */
-    private fun notToday(leaveFirst: Boolean) =
-        runTest(dispatcher) {
-            placement = true
-            val held = CompletableDeferred<Unit>()
-            val exam = learnerSummary(kind = "exam")
-            val day =
-                FakeStudyApi().apply {
-                    session =
-                        decodeFixture(
-                            "study-session",
-                            "goalId" to
-                                exam.goals
-                                    .first()
-                                    .id
-                                    .toString(),
-                        )
-                }
-            val viewModel =
-                viewModel(focusTests = { cache ->
-                    FocusTestStore(
-                        api = { _, _, _ ->
-                            held.await()
-                            throw ApiException(ApiError.Network)
-                        },
-                        cache = cache,
-                        sessions = StudySessionStore(day, cache) { "UTC" },
-                        summary = cache.resource(Audience.SignedIn, emptySet()) { exam },
-                        timeZone = { "UTC" },
-                    )
-                })
-            started(viewModel)
-            advanceUntilIdle()
-
-            requireNotNull(viewModel.notToday).onSkip()
-            runCurrent()
-            if (leaveFirst) viewModel.visit.end()
-            held.complete(Unit)
-            advanceUntilIdle()
-            if (!leaveFirst) {
-                assertTrue(viewModel.notToday?.failed == true)
-                viewModel.visit.end()
-            }
-
-            assertEquals(false, viewModel.notToday?.failed)
         }
 
     @Test
@@ -626,7 +565,7 @@ class QuestionBlockViewModelTest {
             ApiJson.decodeFromString(
                 StudyAnswerFeedback.serializer(),
                 """{"blank":false,"correctAnswer":{"selectedIndex":0},"explanation":null,"hyperdrive":{"level":1,"streak":0},"isCorrect":$isCorrect,
-                |"mistakeFixed":false,"pauseSuggested":false,"reinforcementLessons":null,"savedToNotebook":false,"transcript":null,"trap":null,"workedSteps":[]}
+                |"mistakeFixed":false,"reinforcementLessons":null,"savedToNotebook":false,"transcript":null,"trap":null,"workedSteps":[]}
                 """.trimMargin(),
             )
     }

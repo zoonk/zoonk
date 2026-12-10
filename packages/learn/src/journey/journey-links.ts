@@ -1,4 +1,4 @@
-import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 
 export type JourneyPathLinks = {
   call: (block: { blockId: string; sessionId: string }) => string;
@@ -8,7 +8,7 @@ export type JourneyPathLinks = {
 };
 
 export function getPlanLibraryCourse(
-  plan: PlanView,
+  plan: Pick<PlanPathView, "course">,
 ): { brandSlug: string; courseSlug: string } | null {
   const { course } = plan;
 

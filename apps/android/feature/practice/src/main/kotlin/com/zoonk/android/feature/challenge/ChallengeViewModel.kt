@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.challenge
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.GenerationFailure
@@ -15,10 +14,8 @@ import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.mock.chooser.examChoiceGroups
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
-import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ChallengeGeneration
 import com.zoonk.api.models.ChallengeStart
-import com.zoonk.api.models.PlanEffect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -29,38 +26,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.datetime.LocalDate
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 
 enum class StartProblem { Failed, PlusRequired }
 
-sealed interface MoveRefusal {
-    data object BeforeNextMonday : MoveRefusal
-
-    data object MockCollision : MoveRefusal
-
-    data object NoRoom : MoveRefusal
-
-    data class Unfunded(
-        val date: LocalDate,
-        val minutes: Int,
-    ) : MoveRefusal
-}
-
-@Serializable
-data class Moved(
-    @Contextual val changeId: UUID,
-    @Contextual val date: LocalDate,
-    val effect: PlanEffect?,
-)
-
-/** Where starting, writing and moving stand; the challenge itself is the store's read. */
 data class ChallengeUi(
     val planItemId: UUID,
     val starting: Boolean = false,
@@ -69,10 +38,6 @@ data class ChallengeUi(
     val writing: Boolean = false,
     val refused: Limit? = null,
     val choiceGroups: List<String>? = null,
-    val moving: Boolean = false,
-    val moveFailed: Boolean = false,
-    val refusal: MoveRefusal? = null,
-    val moved: Moved? = null,
     val opening: AppRoute? = null,
 )
 
@@ -82,26 +47,18 @@ class ChallengeViewModel(
     private val sessionId: String?,
     private val store: ChallengeStore,
     generations: GenerationSource,
-    private val saved: SavedStateHandle,
     private val mocks: MockStore,
 ) : ViewModel() {
-    // A move replaces the route's plan item, so the one it became and its Undo outlive the process.
-    private val mutableUi =
-        MutableStateFlow(
-            ChallengeUi(
-                planItemId = saved.get<String>(PLAN_ITEM)?.let(UUID::fromString) ?: planItemId,
-                moved = saved.get<String>(MOVED)?.let { ApiJson.decodeFromString(Moved.serializer(), it) },
-            ),
-        )
+    private val mutableUi = MutableStateFlow(ChallengeUi(planItemId = planItemId))
     val ui: StateFlow<ChallengeUi> = mutableUi.asStateFlow()
 
     val challenge get() = store.challenges[mutableUi.value.planItemId]
 
-    /** The wait on a scheduled mock's paper while it's being prepared; it lives as long as its note. */
+    /** The wait on a mock's paper while it's being prepared; it lives as long as its note. */
     fun paperWait(
         scope: CoroutineScope,
         goalId: UUID,
-    ): MockPaperWait = mocks.paperWait(scope, goalId, mutableUi.value.planItemId)
+    ): MockPaperWait = mocks.paperWait(scope, goalId)
 
     private val follower =
         GenerationFollower(
@@ -116,7 +73,7 @@ class ChallengeViewModel(
     private var starting: Job? = null
 
     fun start() {
-        if (starting?.isActive == true || mutableUi.value.moving) return
+        if (starting?.isActive == true) return
         mutableUi.update { it.copy(starting = true, slow = false, problem = null) }
         starting =
             viewModelScope.launch {
@@ -132,61 +89,6 @@ class ChallengeViewModel(
 
     /** Opened once: the screen navigates and clears it, so returning never opens it twice. */
     fun opened() = mutableUi.update { it.copy(opening = null) }
-
-    fun moveToMonday() {
-        val ui = mutableUi.value
-        if (ui.moving || ui.starting) return
-        mutableUi.update { it.copy(moving = true, moveFailed = false, refusal = null) }
-        viewModelScope.launch {
-            when (val result = store.move(ui.planItemId)) {
-                is MutationResult.Done -> {
-                    val move = result.value
-                    mutableUi.update {
-                        it.copy(
-                            moving = false,
-                            planItemId = move.planItemId ?: it.planItemId,
-                            moved = move.changeId?.let { changeId -> Moved(changeId, move.date, move.effect) },
-                        )
-                    }
-                    keep()
-                }
-
-                is MutationResult.Failed -> {
-                    val refusal = refusal(result)
-                    mutableUi.update { it.copy(moving = false, refusal = refusal, moveFailed = refusal == null) }
-                }
-
-                MutationResult.Obsolete -> {}
-            }
-        }
-    }
-
-    fun undoMove() {
-        val ui = mutableUi.value
-        val moved = ui.moved ?: return
-        if (ui.moving) return
-        mutableUi.update { it.copy(moving = true, moveFailed = false) }
-        viewModelScope.launch {
-            when (val result = store.undoMove(ui.planItemId, moved.changeId)) {
-                is MutationResult.Done -> {
-                    mutableUi.update { it.copy(moving = false, moved = null, planItemId = result.value.planItemId ?: it.planItemId) }
-                    keep()
-                }
-
-                is MutationResult.Failed -> {
-                    mutableUi.update { it.copy(moving = false, moveFailed = true) }
-                }
-
-                MutationResult.Obsolete -> {}
-            }
-        }
-    }
-
-    private fun keep() {
-        val ui = mutableUi.value
-        saved[PLAN_ITEM] = ui.planItemId.toString()
-        saved[MOVED] = ui.moved?.let { ApiJson.encodeToString(Moved.serializer(), it) }
-    }
 
     private sealed interface Outcome {
         data object Started : Outcome
@@ -371,39 +273,8 @@ class ChallengeViewModel(
     private companion object {
         const val SLOW_MILLIS = 10_000L
         const val TIMEOUT_MILLIS = 45_000L
-        const val PLAN_ITEM = "planItemId"
-        const val MOVED = "moved"
 
-        // The API says "not in today's session" as a plain conflict.
+        // A challenge whose earlier lessons remain returns a conflict.
         val REREAD_CODES = setOf("EARLIER_FIRST", "CONFLICT")
-    }
-}
-
-/** A plan change the plan refused: why, and for a mock with no room, the day and its length. */
-private fun refusal(failed: MutationResult.Failed): MoveRefusal? {
-    if (failed.code != "PLAN_CHANGE_INVALID") return null
-    val details = failed.details as? JsonObject ?: return null
-    return when (details["reason"]?.jsonPrimitive?.content) {
-        "moveBeforeNextMonday" -> {
-            MoveRefusal.BeforeNextMonday
-        }
-
-        "mockCollision" -> {
-            MoveRefusal.MockCollision
-        }
-
-        "badMove" -> {
-            MoveRefusal.NoRoom
-        }
-
-        "unfundedMove" -> {
-            details["unfundedMove"]?.jsonObject?.let {
-                MoveRefusal.Unfunded(LocalDate.parse(it.getValue("date").jsonPrimitive.content), it.getValue("minutes").jsonPrimitive.int)
-            }
-        }
-
-        else -> {
-            null
-        }
     }
 }

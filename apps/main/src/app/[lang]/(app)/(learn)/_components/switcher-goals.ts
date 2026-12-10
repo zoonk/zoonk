@@ -8,7 +8,6 @@ import { hasNothingToSwitch } from "@zoonk/learn/shell/goal-switch-options";
 export function toSwitcherGoals(goals: readonly LearnerSummaryGoal[]) {
   return goals.flatMap(
     ({
-      dailyMinutes,
       daysLeft,
       displayName,
       id,
@@ -23,7 +22,6 @@ export function toSwitcherGoals(goals: readonly LearnerSummaryGoal[]) {
         ? []
         : [
             {
-              dailyMinutes,
               daysLeft,
               displayName,
               id,

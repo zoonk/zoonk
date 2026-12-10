@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { getFoundationSkillIds, getSkillArea } from "../../../plans/planner/graph-areas";
-import { type PlanGraph, type PlanSettings } from "../../../plans/planner/plan-state";
+import { getFoundationSkillIds, getSkillArea } from "../../../plans/path/graph-areas";
+import { type PlanGraph, type PlanSettings } from "../../../plans/path/plan-state";
 import { type SyllabusItem } from "./syllabus-input";
 
 /** Propagate test-out credit to every covered skill while retaining the same item id for once-only lesson counts. */

@@ -4,8 +4,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { findRunningMockId } from "../../exams/mocks/_utils/running-mock";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
-import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
-import { type SyllabusSubject } from "../../view-models/syllabus/syllabus-contract";
+import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
+import { type PathSyllabusView } from "../../view-models/syllabus/syllabus-contract";
 import { type TutorTarget } from "../contract";
 import { type CallSubject, findCallSubject } from "./call-subject";
 import { type LibraryQuestionLesson, getLessonQuestionAccess } from "./question-access";
@@ -15,7 +15,12 @@ export type TutorSubject =
   | { chapterId: string; kind: "chapter"; language: string; targetLanguage: string | null }
   | { conversationId: string; goal: Goal; kind: "plan"; language: string }
   | { item: { id: string; language: string }; kind: "item"; language: string }
-  | { goal: Goal; kind: "subject"; language: string; syllabusSubject: SyllabusSubject }
+  | {
+      goal: Goal;
+      kind: "subject";
+      language: string;
+      syllabusSubject: PathSyllabusView["subjects"][number];
+    }
   | {
       blockId: string | null;
       goalId: string | null;
@@ -84,7 +89,7 @@ async function findSyllabusSubject({
 }) {
   const [goal, syllabus] = await Promise.all([
     prisma.goal.findFirst({ where: { id: goalId, userId } }),
-    getSyllabusView({ goalId }),
+    getPathSyllabusView({ goalId }),
   ]);
 
   const syllabusSubject =

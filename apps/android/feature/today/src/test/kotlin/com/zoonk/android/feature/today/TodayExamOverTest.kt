@@ -5,13 +5,9 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanOp
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudyOpener
-import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
@@ -75,15 +71,7 @@ class TodayExamOverTest {
         }
     }
 
-    private fun today(): TodayViewModel {
-        val study = FakeStudyApi()
-        return TodayViewModel(
-            StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
-            store,
-            PlanStore(plans, cache),
-            unusedFocusTests(cache),
-        )
-    }
+    private fun today(): TodayViewModel = todayViewModel(cache, store, plans)
 
     /** Today's exam-over read on screen, as the learner answers it. */
     private suspend fun TestScope.examOverShown(): TodayViewModel {
@@ -242,15 +230,9 @@ class TodayExamOverTest {
         }
 
     private companion object {
-        val EXAM_OVER: Today =
-            decodeFixture(
-                "today",
-                "goal" to TodayExamOverWindowTest.EXAM_GOAL,
-                "session" to TodayExamOverWindowTest.PAST_DATE_DAY,
-                "progress" to TodayExamOverWindowTest.PAST_DATE,
-            )
+        val EXAM_OVER: Today = todayResponse("mock-next")
 
-        /** The day after an answer saved: the plan studies on, no exam-over notice. */
-        val AFTER_ANSWER: Today = decodeFixture("today", "goal" to TodayExamOverWindowTest.EXAM_GOAL)
+        /** Today after an answer saved: the plan goes on. */
+        val AFTER_ANSWER: Today = todayResponse("mid-set")
     }
 }

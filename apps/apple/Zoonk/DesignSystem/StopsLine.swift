@@ -1,12 +1,28 @@
 import SwiftUI
 
-/// Main's `StopsLine`: the day as a line of stops. Done ones are blue checks, the next one is large
-/// with its kind's mark, and later ones are small outlines. `arrives` plays the one beat, once: the
-/// stop just finished gets its check and the track fills to the next.
+/// Main's `StopsLine`: a set as a line of stops. A done one is a blue check, a lesson found known a
+/// pale-blue check, a skipped one an open ring, a finished goal its flag; the next one is large with its
+/// kind's mark, and later ones are small outlines. `arrives` plays the one beat, once: the stop just
+/// finished lands and the track fills to what follows it.
 struct StopsLine: View {
   struct Stop: Hashable {
-    let done: Bool
+    enum Mark {
+      case done
+      case known
+      case skipped
+      case later
+      case flag
+
+      var isOver: Bool { self != .later }
+    }
+
+    let mark: Mark
     let kind: LearnKind
+
+    init(_ mark: Mark, kind: LearnKind = .lesson) {
+      self.mark = mark
+      self.kind = kind
+    }
   }
 
   /// How the next stop stands: ready to start, still being written, failed to open, closed by a
@@ -15,11 +31,20 @@ struct StopsLine: View {
     case ready, waiting, failed, locked, later
   }
 
+  enum Size {
+    case regular
+    /// The stops gone by are the screen's object, as a finished set's checks.
+    case large
+  }
+
   let stops: [Stop]
-  /// The index of the stop the screen is about.
-  let next: Int
+  /// The index of the stop the screen is about; nil when it's about the ones gone by.
+  var next: Int?
   var state = NextState.ready
-  /// Says the same to VoiceOver ("2 of 5 done today").
+  var size = Size.regular
+  /// The line fades on past its last stop: more comes after.
+  var runsOn = false
+  /// Says the same to VoiceOver ("2 of 5 done").
   let label: Text
   var arrives = false
 
@@ -32,23 +57,23 @@ struct StopsLine: View {
 
   private var plays: Bool { arrives && celebrates && !reduceMotion }
 
-  var body: some View {
-    HStack(spacing: 0) {
-      ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
-        if index > 0 {
-          track(done: stops[index - 1].done, fills: plays && index == next)
-        }
+  /// The stop the last one gone by leads to.
+  private var arrival: Int? {
+    next ?? stops.lastIndex { $0.mark.isOver }.map { $0 + 1 }
+  }
 
-        if index == next {
-          NextStopMark(kind: stop.kind, state: state)
-        } else {
-          small(stop)
-        }
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      if size == .large, !isDense {
+        line(markSize: 48)
+        line(markSize: 40)
       }
+
+      line(markSize: 28)
     }
     // Room for the next stop's halo, which reaches past its mark.
-    .padding(.horizontal, 8)
-    .frame(maxWidth: .infinity)
+    .padding(.horizontal, next == nil ? 0 : 8)
+    .frame(maxWidth: .infinity, alignment: next == nil ? .center : .leading)
     .layoutBlock(.graphic)
     .task {
       guard plays, !filled else { return }
@@ -62,45 +87,110 @@ struct StopsLine: View {
     .accessibilityAddTraits(.isImage)
   }
 
-  private func track(done: Bool, fills: Bool) -> some View {
-    Rectangle()
+  private func line(markSize: CGFloat) -> some View {
+    HStack(spacing: 0) {
+      ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
+        if index > 0 {
+          track(to: index)
+        }
+
+        if index == next {
+          NextStopMark(kind: stop.kind, state: state)
+        } else if isDense {
+          dot(stop)
+        } else {
+          SmallStop(stop: stop, size: stop.mark.isOver ? markSize : 28)
+            .environment(\.celebrates, arrives && celebrates && index + 1 == arrival)
+        }
+      }
+
+      if runsOn {
+        LinearGradient(
+          colors: [.surface3, .surface3.opacity(0)], startPoint: .leading, endPoint: .trailing
+        )
+        .frame(minWidth: 16, maxWidth: 40)
+        .frame(height: 2)
+        // Clear of the next stop's halo.
+        .padding(.leading, next == stops.count - 1 ? 8 : 0)
+      }
+    }
+  }
+
+  private func track(to index: Int) -> some View {
+    let from = stops[index - 1]
+    let leadsOn = from.mark == .flag || (index != next && stops[index].mark == .later)
+
+    return Rectangle()
       .fill(.surface3)
       .overlay(alignment: .leading) {
-        if done {
+        if from.mark.isOver {
           Rectangle()
-            .fill(.success)
-            .scaleEffect(x: fills && !filled ? 0.001 : 1, anchor: .leading)
+            .fill(
+              LinearGradient(
+                colors: [.success, leadsOn ? .surface3 : .success], startPoint: .leading,
+                endPoint: .trailing)
+            )
+            .scaleEffect(x: plays && index == arrival && !filled ? 0.001 : 1, anchor: .leading)
         }
       }
       .frame(minWidth: isDense ? 4 : 8, maxWidth: .infinity)
       .frame(height: 2)
   }
 
-  @ViewBuilder
-  private func small(_ stop: Stop) -> some View {
-    if isDense {
-      Circle()
-        .fill(stop.done ? Color.success : .clear)
-        .overlay {
-          if !stop.done {
-            Circle().strokeBorder(Color.border)
-          }
-        }
-        .frame(width: 10, height: 10)
-    } else if stop.done {
-      Image(systemName: "checkmark")
-        .font(.system(size: 12, weight: .bold))
-        .foregroundStyle(Color(.systemBackground))
-        .frame(width: 28, height: 28)
-        .background(.success, in: .circle)
-    } else {
-      Image(systemName: stop.kind.systemImage)
-        .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(.mutedForeground)
-        .frame(width: 28, height: 28)
-        .overlay {
+  private func dot(_ stop: Stop) -> some View {
+    let isFilled = stop.mark == .done || stop.mark == .flag
+    let isKnown = stop.mark == .known
+
+    return Circle()
+      .fill(isFilled ? Color.success : isKnown ? Color.success.opacity(0.4) : .clear)
+      .overlay {
+        if !isFilled && !isKnown {
           Circle().strokeBorder(Color.border)
         }
+      }
+      .frame(width: 10, height: 10)
+  }
+}
+
+private struct SmallStop: View {
+  let stop: StopsLine.Stop
+  let size: CGFloat
+
+  var body: some View {
+    let glyph = ZStack {
+      if let symbol {
+        Image(systemName: symbol)
+          .font(.system(size: size * 0.43, weight: isFilled ? .bold : .medium))
+      }
+    }
+    .frame(width: size, height: size)
+
+    if isFilled {
+      glyph
+        .foregroundStyle(Color(.systemBackground))
+        .background(.success, in: .circle)
+        .settles()
+    } else if stop.mark == .known {
+      glyph
+        .foregroundStyle(Color.successText)
+        .background(Color.success.opacity(0.15), in: .circle)
+    } else {
+      glyph
+        .foregroundStyle(.mutedForeground)
+        .overlay {
+          Circle().strokeBorder(Color.border, lineWidth: size > 28 ? 2 : 1)
+        }
+    }
+  }
+
+  private var isFilled: Bool { stop.mark == .done || stop.mark == .flag }
+
+  private var symbol: String? {
+    switch stop.mark {
+    case .done, .known: "checkmark"
+    case .skipped: nil
+    case .flag: "flag.fill"
+    case .later: stop.kind.systemImage
     }
   }
 }
@@ -121,7 +211,7 @@ private struct NextStopMark: View {
         Circle().strokeBorder(ring, lineWidth: 2)
       }
       .background {
-        Circle().fill(halo).padding(-8)
+        Circle().strokeBorder(halo, lineWidth: 8).padding(-8)
       }
   }
 

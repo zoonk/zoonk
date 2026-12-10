@@ -5,9 +5,15 @@ import { type Rule } from "./shared.mts";
  * Catalog wording checks. `allowed` is where the
  * string may stay: the web's strings by the sources that use them, Apple's and Android's by their
  * catalog's file, since those list no sources. `allowedNote` lets a string through by what its
- * translator note says about who sees it.
+ * translator note says about who sees it, and `allowedText` by the string itself, each with why.
  */
-type CatalogRule = Rule & { allowed?: RegExp; allowedNote?: RegExp; id: string; text: RegExp };
+type CatalogRule = Rule & {
+  allowed?: RegExp;
+  allowedNote?: RegExp;
+  allowedText?: readonly { reason: string; text: RegExp }[];
+  id: string;
+  text: RegExp;
+};
 
 const COMPARES_PLANS =
   /(?:^|\/)(?:pricing|subscription|subscribe)[^/]*(?:\/|$)|Subscriptions\.xcstrings$|strings_subscription\.xml$/u;
@@ -41,11 +47,48 @@ export const CATALOG_RULES = [
   },
   {
     id: "weeklyChallenge",
-    name: "The week's challenge is the Trickster",
-    question:
-      'A week has one challenge, the Trickster\'s: name the Trickster or the task itself ("Conversation"), never "weekly challenge".',
+    name: "The Trickster isn't a weekly challenge",
+    question: 'Name the Trickster or the task itself ("Conversation"), never "weekly challenge".',
     role: "design",
     text: /\bweekly challenges?\b/iu,
+  },
+  {
+    allowedText: [
+      {
+        reason:
+          "A verdict on the learner's answers: it names what they got wrong so they can learn it, never a day or a debt.",
+        text: /^Missed(?:: .*)?$|\bwas missed\b|\bmissed (?:\S+ )*?(?:questions?|links?)\b|\b(?:questions|what) you missed\b|\b(?:why|reason) you missed it\b/iu,
+      },
+      {
+        reason: "What lies under something (the rule behind it), not a learner falling behind.",
+        text: /\bbehind it\b/iu,
+      },
+      {
+        reason:
+          "We may have cut the recording short: the miss is ours, and the learner just says it again.",
+        text: /^We may have missed the start\b/iu,
+      },
+      {
+        reason:
+          "A mock exam runs on the real exam's clock, its breaks included, and this names that clock.",
+        text: /^(?:Break )?time left\b/iu,
+      },
+      {
+        reason: "How many more mind maps the learner can make today: an allowance, not study owed.",
+        text: /^(?:%\S+|\{count, plural, one \{#) left today\b/iu,
+      },
+      {
+        reason:
+          "Counts the days the learner studied: what they did, never a schedule they kept or missed.",
+        text: /^(?:Your study days, lessons finished\b|Your belt, Energy, study days\b|%\S+ study days in the past\b)/iu,
+      },
+    ],
+    id: "noDebtWords",
+    name: "Nothing owed",
+    question:
+      'No screen, reminder or email reports a debt, a miss or a shortfall, or names the dated plan it came from: say what comes next ("Next up: Fractions") and lead a result with what was earned (.agents/skills/zoonk-design/references/words.md#nothing-owed).',
+    role: "design",
+    text: /\b(?:behind|missed|miss(?:es|ing)? a day|catch(?:es|ing)? up|caught up|up to date|needs? adjusting|date passed|days? ahead|rest days?|days? off|end date|finish by|study days|time left|left today|done for (?:today|now)|stop for today|welcome back|lessons from earlier days|short of|below the minimum|your days|each day's|plan (?:every|each) day|time you have each day|daily time|with dates)\b|\b(?:min(?:ute)?s?|hours?)\}*\s+a day\b|\{time\}\s+a day\b/iu,
   },
 ] as const satisfies readonly CatalogRule[];
 
@@ -53,13 +96,16 @@ export type CatalogRuleId = (typeof CATALOG_RULES)[number]["id"];
 
 /** A rule fails the check on a platform once that platform's catalogs hold none of its matches. */
 export const SWITCHED_ON: Record<"web" | "apple" | "android", CatalogRuleId[]> = {
-  android: [],
-  apple: [],
-  web: ["subscribe", "planName", "noneOption"],
+  android: ["noDebtWords"],
+  apple: ["noDebtWords"],
+  web: ["subscribe", "planName", "noneOption", "noDebtWords"],
 };
 
 function allowedHere(rule: CatalogRule, path: string, string: CatalogString) {
-  if (rule.allowedNote?.test(string.note)) {
+  if (
+    rule.allowedNote?.test(string.note) ||
+    rule.allowedText?.some(({ text }) => text.test(string.text))
+  ) {
     return true;
   }
 

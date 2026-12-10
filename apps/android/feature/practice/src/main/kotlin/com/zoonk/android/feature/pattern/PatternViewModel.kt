@@ -4,8 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.player.SessionMover
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.MistakePattern
 import com.zoonk.api.models.MistakePatternDrillInner
@@ -59,22 +57,9 @@ class PatternViewModel(
     private val patternId: UUID,
     private val store: PatternStore,
     private val saved: SavedStateHandle,
-    /** Opened from its row on Today: its end goes on to the day's next stop. */
-    private val sessionId: UUID? = null,
-    steps: SessionSteps? = null,
+    /** A study block's drill ends as the goal's other tasks do, on what comes next. */
+    val leadsOn: Boolean = false,
 ) : ViewModel() {
-    internal val sessionMover = if (sessionId != null && steps != null) SessionMover(steps, viewModelScope) else null
-
-    val leadsOn: Boolean get() = sessionMover != null
-
-    fun continueSession() {
-        sessionId?.let { sessionMover?.continueSession(it) }
-    }
-
-    fun stopSession() {
-        sessionId?.let { sessionMover?.stop(it) }
-    }
-
     private val mutableState = MutableStateFlow<PatternDrill?>(null)
     val state: StateFlow<PatternDrill?> = mutableState.asStateFlow()
 

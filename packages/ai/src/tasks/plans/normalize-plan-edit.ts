@@ -1,13 +1,7 @@
 import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { matchAreas } from "./plan-edit-areas";
-import {
-  type DateOperation,
-  type TimeOperation,
-  isValidDate,
-  toDateOperation,
-  toTimeOperation,
-} from "./plan-edit-calendar";
+import { type DateOperation, toDateOperation } from "./plan-edit-calendar";
 import {
   type DeepenOperation,
   type DeepeningLesson,
@@ -44,11 +38,10 @@ type PlanEditOperation =
   | { bias: (typeof PRACTICE_BIASES)[number]; kind: "setPracticeBias" }
   | { focus: LanguageFocus; kind: "setLanguageFocus" }
   | DateOperation
-  | TimeOperation
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
   | { kind: "addExamStrategy" }
   | DeepenOperation
-  | { kind: "addTopics"; startDate: string | null; topics: PlanEditTopic[] };
+  | { kind: "addTopics"; topics: PlanEditTopic[] };
 
 export type PlanEdit = {
   /** In the learner's words. */
@@ -71,15 +64,12 @@ type RawChange = {
   focus?: string | null;
   kind: string;
   lessons?: number | null;
-  minutes: number | null;
   scope?: DeepeningScope | null;
   start: (typeof AREA_STARTS)[number] | null;
   topics: readonly PlanEditTopic[] | null;
-  weekdays: number[] | null;
 };
 
 type Context = {
-  dailyMinutesLimits: { min: number; max: number };
   examStrategyOffered?: boolean;
   lesson?: DeepeningLesson;
   openProposal?: OpenDeepeningProposal;
@@ -206,15 +196,6 @@ function toSettingOperation({ change, context }: { change: RawChange; context: C
     : toBiasOperation(change);
 }
 
-/** Before the goal's date, since topics after it are never studied. Null spreads them instead. */
-function toTopicsStart({ context, date }: { context: Context; date: string | null }) {
-  if (!isValidDate(date) || date < context.today) {
-    return null;
-  }
-
-  return context.targetDate && date >= context.targetDate ? null : date;
-}
-
 function toOperation({
   change,
   context,
@@ -223,13 +204,12 @@ function toOperation({
   context: Context;
 }): PlanEditOperation | null {
   switch (change.kind) {
-    case "setDailyMinutes":
-    case "setWeekdayMinutes":
-      return toTimeOperation({ change, dailyMinutesLimits: context.dailyMinutesLimits });
-    case "addLightWeek":
     case "setTargetDate":
-    case "clearTargetDate":
-      return toDateOperation({ change, today: context.today });
+      return toDateOperation({
+        date: change.date,
+        goalKind: context.goalKind,
+        today: context.today,
+      });
     case "focusAreas":
       return toFocusOperation({ areas: change.areas, context, parts: change.parts });
     case "skipAreas":
@@ -252,11 +232,7 @@ function toOperation({
         context,
       });
     case "addTopics":
-      return toTopicsOperation({
-        areas: context.areas,
-        startDate: toTopicsStart({ context, date: change.date }),
-        topics: change.topics ?? [],
-      });
+      return toTopicsOperation({ areas: context.areas, topics: change.topics ?? [] });
     default:
       return toSettingOperation({ change, context });
   }

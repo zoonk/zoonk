@@ -30,7 +30,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -62,8 +61,11 @@ import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
+import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
-import com.zoonk.android.feature.session.StudyBlockSkipViewModel
+import com.zoonk.android.feature.session.GoalNextView
+import com.zoonk.android.feature.session.StopKind
+import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.LearnerAccess
@@ -83,12 +85,10 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionCard
 import com.zoonk.android.ui.components.SuggestionDescription
 import com.zoonk.android.ui.components.SuggestionHeader
-import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
@@ -106,6 +106,7 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
@@ -120,7 +121,7 @@ fun TodayScreen(
     navigator: AppNavigator,
 ) {
     val access by app.learnerAccess.collectAsStateWithLifecycle()
-    val viewModel = viewModel { TodayViewModel(app.studyOpener, app.today, app.plans, app.focusTests) }
+    val viewModel = viewModel { TodayViewModel(app.goalStops, app.today, app.plans, app.focusTests) }
     // A visitor's send signs a guest in, which would swap the welcome out while the words are read: its send belongs to
     // Today, and the welcome stays until goal setup opens from it or its failure shows under its box.
     val welcome = viewModel(key = "visitor-welcome") { GoalSenderViewModel(app.onboarding, app.analytics) }
@@ -136,7 +137,7 @@ fun TodayScreen(
     ActOn(viewModel.route) { tapped ->
         // A goal switch or a new day since the tap: what it opened belongs to the day no longer shown.
         val shown = app.today.today.state.value.value as? TodayRead.Day
-        val same = tapped.goalId == null || (shown?.today?.goal?.id == tapped.goalId && shown.day.localDate == tapped.localDate)
+        val same = tapped.goalId == null || (shown?.today?.goal?.id == tapped.goalId && shown.week.today == tapped.localDate)
         if (same && app.goalSwitch.pending.value == null) navigator.open(tapped.route)
     }
 
@@ -182,7 +183,7 @@ private fun TodayRead(
     reveal: RevealViewModel,
     padding: PaddingValues,
 ) {
-    val blockSkips = viewModel(key = "today-block-skip") { StudyBlockSkipViewModel(app) }
+    val skips = viewModel(key = "today-stop-skip") { StopSkipViewModel(app) }
     val state by app.today.today.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
     val switchingTo by app.goalSwitch.pending.collectAsStateWithLifecycle()
@@ -224,11 +225,12 @@ private fun TodayRead(
                         } else {
                             null
                         }
-                    TodayDay(
+                    TodayGoalPage(
                         read = read,
                         today = app.today.today,
                         switching = behind,
                         viewModel = viewModel,
+                        skips = skips,
                         navigator = navigator,
                         padding = padding,
                         buddy = buddy,
@@ -242,14 +244,14 @@ private fun TodayRead(
                                 isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
                                 completedLessons = summary.value?.places?.completedLessons == true,
                                 savedLessons = summary.value?.places?.savedLessons == true,
+                                mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
                         },
                         snackbars = app.snackbars,
-                        schedule = app.mockSchedule,
-                        blockSkips = blockSkips,
                         refreshIfChanged = app.today::refreshIfChanged,
                         refreshIfLessonsMoved = app.today::refreshIfLessonsMoved,
+                        examOver = examOver(app.plans, read),
                         language = language,
                         onboarding = app.onboarding,
                     )
@@ -258,7 +260,7 @@ private fun TodayRead(
                 is TodayRead.NoGoal -> {
                     val suggestion = read.suggestedGoal
                     if (suggestion != null) {
-                        WelcomeBack(suggestion, viewModel, padding, summary.value?.buddy?.look() ?: BuddyLook())
+                        SuggestedGoalToday(suggestion, viewModel, padding, summary.value?.buddy?.look() ?: BuddyLook())
                     } else {
                         FirstGoal(summary.value, app, navigator, padding)
                     }
@@ -276,8 +278,26 @@ private fun TodayRead(
     }
 }
 
+/**
+ * Whether Today asks if the learner goes on after their exam: its day passed and they haven't said. Only the plan knows, so it's
+ * read only then; null while it is.
+ */
 @Composable
-internal fun WelcomeBack(
+private fun examOver(
+    plans: PlanStore,
+    read: TodayRead.Day,
+): Boolean? {
+    if (read.today.exam?.stage != ExamMoment.Stage.AFTER_EXAM) return false
+    val plan by plans.plan[read.today.goal.id].collectShown()
+    return when (val shown = plan) {
+        is LoadState.Loaded -> shown.value.plan.keepsStudying != true
+        LoadState.Idle, LoadState.Loading -> null
+        is LoadState.Failed, LoadState.Empty -> false
+    }
+}
+
+@Composable
+internal fun SuggestedGoalToday(
     suggestion: SuggestedGoal,
     viewModel: TodayViewModel,
     padding: PaddingValues,
@@ -307,7 +327,7 @@ internal fun WelcomeBack(
             }
         },
     ) {
-        TodayPageHeader(stringResource(R.string.today_welcome_back), buddy = buddy)
+        TodayPageHeader(stringResource(R.string.today_title), buddy = buddy)
         TodayStatusLine(
             icon = R.drawable.ic_explore,
             sentence = stringResource(R.string.today_suggested_goal_question, suggestion.title),

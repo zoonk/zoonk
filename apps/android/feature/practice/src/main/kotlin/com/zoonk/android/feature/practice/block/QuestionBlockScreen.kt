@@ -20,12 +20,9 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.mindmaps.MindMapReviewScreen
 import com.zoonk.android.feature.player.BlockStory
-import com.zoonk.android.feature.player.SessionMoveEffects
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
@@ -48,22 +45,15 @@ import com.zoonk.android.feature.practice.runReportTarget
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.TrueFalseWords
-import com.zoonk.android.feature.session.CatchUpLine
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
-import com.zoonk.android.feature.session.SessionDayProgress
 import com.zoonk.android.feature.session.blockTitle
-import com.zoonk.android.feature.session.ownBrainPower
 import com.zoonk.android.feature.session.studyBlockSkip
-import com.zoonk.android.feature.session.toDayStep
 import com.zoonk.android.feature.story.StoryTask
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.MomentReadouts
-import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyBlockCompletion
@@ -111,8 +101,8 @@ fun QuestionBlock(
     val viewModel =
         viewModel(
             key = "block:$blockId:${runAccount(app)}",
-        ) { QuestionBlockViewModel(key, app.questionBlocks, app.studyOpener, app.focusTests, app.todayChoices, app.sessions) }
-    val skip = studyBlockSkip(app, navigator, key.sessionId, select = { it.id == key.blockId })
+        ) { QuestionBlockViewModel(key, app.questionBlocks, app.todayChoices, app.sessions) }
+    val skip = studyBlockSkip(app, navigator) { it.blockId == key.blockId }
     CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
         QuestionBlockContent(viewModel, app, navigator, onClose, onLeave, finished)
     }
@@ -134,13 +124,12 @@ internal fun QuestionBlockContent(
     BackHandler(onBack = close)
     VisitOf(viewModel.visit)
     LaunchedEffect(closed) { if (closed) onClose() }
-    SessionMoveEffects(viewModel.sessionMover, onLeave)
 
     when (val state = loaded) {
         is LoadState.Loaded -> {
             val block = state.value.block
             if (block.maps != null) {
-                MapReviewBlock(block, app, navigator, viewModel, close, finished)
+                MapReviewBlock(block, app, navigator, viewModel, close, onLeave, finished)
                 return
             }
 
@@ -163,8 +152,8 @@ internal fun QuestionBlockContent(
                         BlockFinished(
                             phase.completion,
                             read.detail.isReview,
-                            viewModel,
                             close,
+                            onLeave,
                             navigator::open,
                         )
                     }
@@ -197,6 +186,7 @@ private fun MapReviewBlock(
     navigator: AppNavigator,
     viewModel: QuestionBlockViewModel,
     close: () -> Unit,
+    onLeave: (AppRoute) -> Unit,
     finished: (@Composable (StudyBlockCompletion) -> Unit)?,
 ) {
     val review = viewModel.mapReviewFinish.value
@@ -206,14 +196,14 @@ private fun MapReviewBlock(
         if (finished != null) {
             finished(completion)
         } else {
-            BlockFinished(completion, true, viewModel, close, navigator::open)
+            BlockFinished(completion, true, close, onLeave, navigator::open)
         }
         return
     }
 
-    val session = app.studySessions.day[viewModel.sessionId]
-    val day = session.collectShown().value
-    val goalId = day.value?.goalId
+    val summary = app.learnerSummary.summary
+    val learner by summary.collectShown()
+    val goalId = learner.value?.activeGoalId
     val scope = rememberCoroutineScope()
     when {
         goalId != null -> {
@@ -231,11 +221,11 @@ private fun MapReviewBlock(
             )
         }
 
-        day is LoadState.Failed && day.error != ApiError.NotFound -> {
-            RunLoadFailed(close, onRetry = { scope.launch { session.refresh() } })
+        learner is LoadState.Failed -> {
+            RunLoadFailed(close, onRetry = { scope.launch { summary.refresh() } })
         }
 
-        day is LoadState.Failed || day == LoadState.Empty || day is LoadState.Loaded -> {
+        learner is LoadState.Loaded -> {
             TaskNotFound(navigator)
         }
 
@@ -254,12 +244,10 @@ private fun blockKey(
 internal fun BlockFinished(
     completion: StudyBlockCompletion?,
     review: Boolean,
-    viewModel: QuestionBlockViewModel,
     onClose: () -> Unit,
+    onLeave: (AppRoute) -> Unit = {},
     navigate: (AppRoute) -> Unit = {},
 ) {
-    val move = viewModel.sessionMover.move
-
     if (completion == null) {
         RunFinished(
             title = stringResource(if (review) R.string.practice_done_review else R.string.practice_done_title),
@@ -274,8 +262,7 @@ internal fun BlockFinished(
     BlockStory(
         completion = completion,
         task = if (review) StoryTask.Review else StoryTask.Practice,
-        move = move,
-        onContinue = viewModel::continueSession,
+        onLeave = onLeave,
         onClose = onClose,
         navigate = navigate,
     )
@@ -301,7 +288,7 @@ internal fun Runner(
     val sayIt by viewModel.sayIt.collectAsStateWithLifecycle()
 
     if (run.phase == RunPhase.Finishing) {
-        BlockFinished(null, detail.isReview, viewModel, onClose, navigator::open)
+        BlockFinished(null, detail.isReview, onClose)
         return
     }
 
@@ -320,7 +307,7 @@ internal fun Runner(
     val ask: @Composable () -> Unit = { question?.let { RunAskButton(it, run, blockId, app, navigator) } }
 
     RunFrame(
-        title = blockTitle(detail.block.toDayStep()),
+        title = blockTitle(detail.block),
         question = question,
         place = run.index,
         app = app,

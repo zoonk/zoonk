@@ -12,7 +12,7 @@ import { type LessonHref } from "../../mistakes/drill/drill-types";
 import { type QuestionTutor } from "../../questions/question-tutor";
 import { usePreloadMath } from "../../rich-text/use-preload-math";
 import { SessionFrame } from "../session-frame";
-import { type SayItRenderer, type StudyBlockDetail } from "../session-types";
+import { type SayItRenderer, type StoryMoment, type StudyBlockDetail } from "../session-types";
 import { SessionStory } from "../story/session-story";
 import { getBlockStoryBeats } from "../story/story-beats";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-skip-menu";
@@ -63,8 +63,7 @@ function getQuestionSegments({
 }
 
 type SessionActions = QuestionBlockActions & {
-  continueSession: () => Promise<boolean>;
-  stop: () => Promise<boolean>;
+  continueSession: (moment: StoryMoment) => Promise<boolean>;
 };
 
 function FinishedBlock({
@@ -137,6 +136,7 @@ export function QuestionBlock({
   exitHref,
   lessonHref = null,
   renderSayIt,
+  title = null,
   tutor,
 }: {
   actions: SessionActions;
@@ -145,6 +145,8 @@ export function QuestionBlock({
   exitHref: string;
   lessonHref?: LessonHref | null;
   renderSayIt?: SayItRenderer;
+  /** What the stop these questions are is called; without one they go by what they practice. */
+  title?: string | null;
   tutor?: QuestionTutor | null;
 }) {
   const blockTitle = useBlockTitle();
@@ -192,7 +194,14 @@ export function QuestionBlock({
             />
           }
           segments={getQuestionSegments({ detail, sayIt, state: run.state })}
-          title={blockTitle(detail.block)}
+          title={
+            title ??
+            blockTitle(detail.block, {
+              placementOnly:
+                detail.questions.length > 0 &&
+                detail.questions.every((blockQuestion) => blockQuestion.placement),
+            })
+          }
           total={run.total}
         />
 

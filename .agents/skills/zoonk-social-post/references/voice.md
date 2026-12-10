@@ -26,7 +26,7 @@ Good, from the 2.0 launch drafts:
 >
 > So we built it.
 >
-> "I want to speak Spanish before I move to Madrid in June" → a plan for every day until June. Skip a day and it adjusts.
+> "I want to speak Spanish before I move to Madrid in June" → a plan that starts from what I already know, three lessons at a time. Skip a day and nothing piles up.
 >
 > zoonk.com
 

@@ -1,0 +1,464 @@
+{
+  "mid-set": {
+    "allowance": null,
+    "exam": null,
+    "examChoice": null,
+    "focusTest": null,
+    "goal": {
+      "displayName": "Living on dividends",
+      "examDocument": "notice",
+      "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
+      "kind": "learn",
+      "title": "Living on dividends"
+    },
+    "insight": null,
+    "lessonStatus": {
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103": "ready"
+    },
+    "missions": [
+      {
+        "detail": { "title": "Where a price comes from" },
+        "done": 0,
+        "kind": "somethingNew",
+        "opens": {
+          "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
+          "kind": "stop",
+          "setId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002",
+          "stopKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102"
+        },
+        "status": "todo",
+        "total": 1
+      },
+      { "done": 1, "kind": "askBuddy", "opens": { "kind": "buddy" }, "status": "done", "total": 1 },
+      {
+        "detail": { "count": 8 },
+        "done": 0,
+        "kind": "review",
+        "opens": {
+          "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
+          "kind": "stop",
+          "setId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002",
+          "stopKey": "review:2026-12-10"
+        },
+        "status": "todo",
+        "total": 1
+      }
+    ],
+    "next": {
+      "exam": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+      "review": {
+        "answeredShare": 0,
+        "big": false,
+        "blockId": null,
+        "canSkip": true,
+        "fullPaper": false,
+        "hold": null,
+        "key": "review:2026-12-10",
+        "kind": "review",
+        "lessonId": null,
+        "minutes": 3,
+        "number": null,
+        "planItemId": null,
+        "questions": 8,
+        "sessionId": null,
+        "status": "later",
+        "summary": null,
+        "title": null,
+        "wait": null,
+        "afterKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102"
+      },
+      "set": {
+        "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002",
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 1,
+            "big": false,
+            "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+            "canSkip": false,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "minutes": 5,
+            "number": null,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "questions": null,
+            "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+            "status": "done",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "big": false,
+            "blockId": null,
+            "canSkip": true,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "minutes": 6,
+            "number": null,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "questions": null,
+            "sessionId": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "big": false,
+            "blockId": null,
+            "canSkip": true,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "minutes": 5,
+            "number": null,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "questions": null,
+            "sessionId": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "big": false,
+            "blockId": null,
+            "canSkip": true,
+            "fullPaper": false,
+            "hold": null,
+            "key": "practice",
+            "kind": "practice",
+            "lessonId": null,
+            "minutes": 4,
+            "number": null,
+            "planItemId": null,
+            "questions": 6,
+            "sessionId": null,
+            "status": "todo",
+            "summary": null,
+            "title": null,
+            "wait": null
+          }
+        ],
+        "title": "How shares work"
+      },
+      "status": "set",
+      "following": { "lessons": 3, "title": "Picking dividend payers" }
+    },
+    "notice": null,
+    "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
+    "rebuild": null,
+    "sourceChange": null,
+    "suggestedGoal": null,
+    "uploadRequest": null,
+    "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
+    "week": {
+      "days": [
+        { "date": "2026-12-07", "seconds": 420, "studied": true },
+        { "date": "2026-12-08", "seconds": 420, "studied": true },
+        { "date": "2026-12-09", "seconds": 0, "studied": false },
+        { "date": "2026-12-10", "seconds": 420, "studied": true },
+        { "date": "2026-12-11", "seconds": 0, "studied": false },
+        { "date": "2026-12-12", "seconds": 0, "studied": false },
+        { "date": "2026-12-13", "seconds": 0, "studied": false }
+      ],
+      "daysStudied": 3,
+      "today": "2026-12-10"
+    }
+  },
+  "first-day": {
+    "allowance": null,
+    "exam": null,
+    "examChoice": null,
+    "focusTest": null,
+    "goal": {
+      "displayName": "Living on dividends",
+      "examDocument": "notice",
+      "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
+      "kind": "learn",
+      "title": "Living on dividends"
+    },
+    "insight": null,
+    "lessonStatus": {
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103": "ready"
+    },
+    "missions": [],
+    "next": {
+      "exam": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "review": null,
+      "set": {
+        "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500f",
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "big": false,
+            "blockId": null,
+            "canSkip": true,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "minutes": 5,
+            "number": null,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "questions": null,
+            "sessionId": null,
+            "status": "todo",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "big": false,
+            "blockId": null,
+            "canSkip": true,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "minutes": 6,
+            "number": null,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "questions": null,
+            "sessionId": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "big": false,
+            "blockId": null,
+            "canSkip": true,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "minutes": 5,
+            "number": null,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "questions": null,
+            "sessionId": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          }
+        ],
+        "title": "How shares work"
+      },
+      "status": "set",
+      "following": { "lessons": 3, "title": "Picking dividend payers" }
+    },
+    "notice": null,
+    "progress": { "lessons": { "done": 0, "total": 48 }, "measure": "lessons", "value": 0.0 },
+    "rebuild": null,
+    "sourceChange": null,
+    "suggestedGoal": null,
+    "uploadRequest": null,
+    "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
+    "week": {
+      "days": [
+        { "date": "2026-12-07", "seconds": 0, "studied": false },
+        { "date": "2026-12-08", "seconds": 0, "studied": false },
+        { "date": "2026-12-09", "seconds": 0, "studied": false },
+        { "date": "2026-12-10", "seconds": 0, "studied": false },
+        { "date": "2026-12-11", "seconds": 0, "studied": false },
+        { "date": "2026-12-12", "seconds": 0, "studied": false },
+        { "date": "2026-12-13", "seconds": 0, "studied": false }
+      ],
+      "daysStudied": 0,
+      "today": "2026-12-10"
+    }
+  },
+  "mock-next": {
+    "allowance": null,
+    "exam": null,
+    "examChoice": null,
+    "focusTest": null,
+    "goal": {
+      "displayName": "CGU: Auditor Federal",
+      "examDocument": "notice",
+      "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500b",
+      "kind": "exam",
+      "title": "CGU: Auditor Federal"
+    },
+    "insight": null,
+    "lessonStatus": {},
+    "missions": [
+      {
+        "done": 0,
+        "kind": "mock",
+        "opens": {
+          "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500b",
+          "kind": "stop",
+          "setId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5003",
+          "stopKey": "mock"
+        },
+        "status": "todo",
+        "total": 1
+      }
+    ],
+    "next": {
+      "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
+      "nextKey": "mock",
+      "review": null,
+      "set": {
+        "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5003",
+        "kind": "mock",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "big": false,
+            "blockId": null,
+            "canSkip": true,
+            "fullPaper": true,
+            "hold": null,
+            "key": "mock",
+            "kind": "mock",
+            "lessonId": null,
+            "minutes": 240,
+            "number": 2,
+            "planItemId": null,
+            "questions": 120,
+            "sessionId": null,
+            "status": "todo",
+            "summary": null,
+            "title": null,
+            "wait": null
+          }
+        ],
+        "title": null
+      },
+      "status": "set",
+      "following": { "lessons": 3, "title": "Internal control" }
+    },
+    "notice": null,
+    "progress": { "measure": "preparation", "value": 0.18, "weekGain": 0.02 },
+    "rebuild": null,
+    "sourceChange": null,
+    "suggestedGoal": null,
+    "uploadRequest": null,
+    "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
+    "week": {
+      "days": [
+        { "date": "2026-12-07", "seconds": 420, "studied": true },
+        { "date": "2026-12-08", "seconds": 420, "studied": true },
+        { "date": "2026-12-09", "seconds": 0, "studied": false },
+        { "date": "2026-12-10", "seconds": 0, "studied": false },
+        { "date": "2026-12-11", "seconds": 0, "studied": false },
+        { "date": "2026-12-12", "seconds": 0, "studied": false },
+        { "date": "2026-12-13", "seconds": 0, "studied": false }
+      ],
+      "daysStudied": 2,
+      "today": "2026-12-10"
+    }
+  },
+  "preparing": {
+    "allowance": null,
+    "exam": null,
+    "examChoice": null,
+    "focusTest": null,
+    "goal": {
+      "displayName": "Living on dividends",
+      "examDocument": "notice",
+      "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
+      "kind": "learn",
+      "title": "Living on dividends"
+    },
+    "insight": null,
+    "lessonStatus": {},
+    "missions": [],
+    "next": { "status": "preparing", "writing": false },
+    "notice": null,
+    "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
+    "rebuild": null,
+    "sourceChange": null,
+    "suggestedGoal": null,
+    "uploadRequest": null,
+    "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
+    "week": {
+      "days": [
+        { "date": "2026-12-07", "seconds": 420, "studied": true },
+        { "date": "2026-12-08", "seconds": 420, "studied": true },
+        { "date": "2026-12-09", "seconds": 0, "studied": false },
+        { "date": "2026-12-10", "seconds": 0, "studied": false },
+        { "date": "2026-12-11", "seconds": 0, "studied": false },
+        { "date": "2026-12-12", "seconds": 0, "studied": false },
+        { "date": "2026-12-13", "seconds": 0, "studied": false }
+      ],
+      "daysStudied": 2,
+      "today": "2026-12-10"
+    }
+  },
+  "finished": {
+    "allowance": null,
+    "exam": null,
+    "examChoice": null,
+    "focusTest": null,
+    "goal": {
+      "displayName": "Living on dividends",
+      "examDocument": "notice",
+      "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
+      "kind": "learn",
+      "title": "Living on dividends"
+    },
+    "insight": null,
+    "lessonStatus": {},
+    "missions": [],
+    "next": {
+      "offer": {
+        "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5001",
+        "kind": "level",
+        "level": "intermediate",
+        "startedGoalId": null,
+        "title": "Living on dividends"
+      },
+      "status": "finished"
+    },
+    "notice": null,
+    "progress": { "lessons": { "done": 48, "total": 48 }, "measure": "lessons", "value": 1.0 },
+    "rebuild": null,
+    "sourceChange": null,
+    "suggestedGoal": null,
+    "uploadRequest": null,
+    "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
+    "week": {
+      "days": [
+        { "date": "2026-12-07", "seconds": 420, "studied": true },
+        { "date": "2026-12-08", "seconds": 420, "studied": true },
+        { "date": "2026-12-09", "seconds": 0, "studied": false },
+        { "date": "2026-12-10", "seconds": 0, "studied": false },
+        { "date": "2026-12-11", "seconds": 0, "studied": false },
+        { "date": "2026-12-12", "seconds": 0, "studied": false },
+        { "date": "2026-12-13", "seconds": 0, "studied": false }
+      ],
+      "daysStudied": 2,
+      "today": "2026-12-10"
+    }
+  }
+}

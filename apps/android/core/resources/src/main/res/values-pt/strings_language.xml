@@ -20,7 +20,6 @@
   "language_estimates_rose": "e6bdb390401856fbebe51acd7e1c1fe65ae7624007a16eaeec4cc1d189b85fbf",
   "language_level_down": "9c6e792123ae46f0bb8dfbeac4e14410359777f55ab82d8ee9b1c61907ad95fc",
   "language_level_goal": "5fb69ddbb3e877f1a47f9ef1043e03e06957e04f74aed3117addd80431cf8d0c",
-  "language_level_goal_by": "922996b7a450d6bc1726c6476fec3b53efc4a3bde2f16638569c726a250ed852",
   "language_level_toward_goal": "b0030930880d7dc43d088ecd56c3348581b97544cd1588c6625f784bac80160a",
   "language_level_up": "2c67746afd51d6da6900a2ad2c6361dc72d3ee586b29a5af912fa8dbf8b7e0c9",
   "language_levels_move": "cfbbaf171bfa3430b6598e5ca0bdf68e23bf5d53e3d84bf7134fa946fdeec2f9",
@@ -78,8 +77,6 @@
     <string name="language_skill_writing">Escrita</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Níveis estimados para a prática</string>
-    <!-- The level the learner aims for and when: "Goal B2 by June 2027". %1$s is a CEFR level, %2$s a month and year. -->
-    <string name="language_level_goal_by">Objetivo: %1$s até %2$s</string>
     <!-- The level the learner aims for: "Goal B2". -->
     <string name="language_level_goal">Objetivo: %1$s</string>
     <!-- What TalkBack says for a skill's row. %1$s is a CEFR level, such as "B1". -->

@@ -5,10 +5,10 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { createGoals } from "./create-goals";
-import { getGoal } from "./get-goal";
+import { createPathGoals } from "./create-goals";
+import { getPathGoal } from "./get-goal";
 import { type GoalDraft, goalCreateInputSchema } from "./goal-contract";
-import { listCurrentUserGoals } from "./list-current-user-goals";
+import { listCurrentUserGoalPaths } from "./list-current-user-goals";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -36,7 +36,7 @@ async function useLearner({ plus = false } = {}) {
   return user;
 }
 
-describe(createGoals, () => {
+describe(createPathGoals, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
@@ -49,31 +49,26 @@ describe(createGoals, () => {
   it("requires a signed-in learner", async () => {
     mockSession(null);
 
-    await expect(createGoals({ dailyMinutes: 20, goals: [draft()] })).resolves.toStrictEqual({
+    await expect(createPathGoals({ goals: [draft()] })).resolves.toStrictEqual({
       status: "unauthorized",
     });
   });
 
-  it("creates the goal with an empty plan shaped by the study days, and makes it the main goal", async () => {
+  it("creates the goal with an empty plan, and makes it the main goal", async () => {
     const user = await useLearner();
 
-    const result = await createGoals({
-      dailyMinutes: 45,
+    const result = await createPathGoals({
       goals: [draft({ details: { level: "basic" } })],
-      studyDays: [1, 2, 3, 4, 5, 6],
-      studyTime: "20:00",
+
       timeZone: "America/Sao_Paulo",
     });
 
     expect(result).toMatchObject({
       goals: [
         {
-          dailyMinutes: 45,
           details: { level: "basic" },
           isActive: true,
           plan: { lessonsTotal: 0, phaseCount: 0, ready: false },
-          studyDays: [1, 2, 3, 4, 5, 6],
-          studyTime: "20:00",
         },
       ],
       refused: [],
@@ -83,10 +78,7 @@ describe(createGoals, () => {
     const goalId = result.status === "created" ? result.goals[0]?.id : "";
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
 
-    expect(plan.settings).toStrictEqual({
-      startDate: "2020-09-28",
-      weekdayMinutes: [0, 45, 45, 45, 45, 45, 45],
-    });
+    expect(plan.settings).not.toHaveProperty("weekdayMinutes");
 
     const profile = await prisma.userLearningProfile.findUniqueOrThrow({
       where: { userId: user.id },
@@ -98,8 +90,7 @@ describe(createGoals, () => {
   it("starts a language goal's plan stopping at its aim", async () => {
     await useLearner();
 
-    const result = await createGoals({
-      dailyMinutes: 30,
+    const result = await createPathGoals({
       goals: [
         draft({
           details: { targetScore: "A2" },
@@ -122,7 +113,6 @@ describe(createGoals, () => {
     const user = await useLearner();
 
     const latin = goalCreateInputSchema.parse({
-      dailyMinutes: 30,
       goals: [
         draft({
           kind: "language",
@@ -133,7 +123,7 @@ describe(createGoals, () => {
       ],
     });
 
-    await expect(createGoals(latin)).resolves.toMatchObject({
+    await expect(createPathGoals(latin)).resolves.toMatchObject({
       goals: [{ readingScript: "Latn", targetLanguage: "sr", targetRegion: null }],
       status: "created",
     });
@@ -150,7 +140,6 @@ describe(createGoals, () => {
     const user = await useLearner();
 
     const input = goalCreateInputSchema.parse({
-      dailyMinutes: 30,
       goals: [
         draft({
           kind: "language",
@@ -162,7 +151,7 @@ describe(createGoals, () => {
       ],
     });
 
-    await expect(createGoals(input)).resolves.toMatchObject({
+    await expect(createPathGoals(input)).resolves.toMatchObject({
       goals: [{ readingScript: "Latn" }],
       status: "created",
     });
@@ -183,19 +172,17 @@ describe(createGoals, () => {
     });
 
     const input = goalCreateInputSchema.parse({
-      dailyMinutes: 30,
       goals: [
         draft({ kind: "language", prompt: "Serbian", targetLanguage: "sr", title: "Serbian" }),
       ],
     });
 
-    await expect(createGoals(input)).resolves.toMatchObject({
+    await expect(createPathGoals(input)).resolves.toMatchObject({
       goals: [{ readingScript: "Latn", targetLanguage: "sr" }],
     });
 
     expect(
       goalCreateInputSchema.safeParse({
-        dailyMinutes: 30,
         goals: [draft({ kind: "language", readingScript: "Latn", targetLanguage: "ru" })],
       }).success,
     ).toBe(false);
@@ -204,8 +191,7 @@ describe(createGoals, () => {
   it("gives a language certificate's exam goal the language it tests when onboarding leaves it out", async () => {
     await useLearner();
 
-    const result = await createGoals({
-      dailyMinutes: 30,
+    const result = await createPathGoals({
       goals: [
         draft({
           details: { examName: "DELE B2" },
@@ -241,8 +227,7 @@ describe(createGoals, () => {
       examBlueprintFixture({ name: "IELTS Academic" }),
     ]);
 
-    const result = await createGoals({
-      dailyMinutes: 30,
+    const result = await createPathGoals({
       goals: [
         draft({
           examBlueprintId: pte.id,
@@ -267,67 +252,23 @@ describe(createGoals, () => {
     ).toStrictEqual({ "IELTS Academic band 7": "en", "PTE Academic 65": "en" });
   });
 
-  it("gives unassigned goals the time left after explicit allocations", async () => {
-    await useLearner({ plus: true });
-
-    const result = await createGoals({
-      dailyMinutes: 480,
-      goals: [draft({ title: "Drawing" }), draft({ dailyMinutes: 475, title: "Geometry" })],
-    });
-
-    expect(result).toMatchObject({
-      goals: [{ dailyMinutes: 5 }, { dailyMinutes: 475 }],
-      status: "created",
-    });
-  });
-
-  it.each([
-    { budget: 5, dailyMinutes: undefined, minimum: 10 },
-    { budget: 30, dailyMinutes: 30, minimum: 35 },
-  ])(
-    "refuses an infeasible shared day of $budget minutes before any goal is created",
-    async ({ budget, dailyMinutes, minimum }) => {
-      const user = await useLearner({ plus: true });
-
-      const result = await createGoals({
-        dailyMinutes: budget,
-        goals: [draft({ dailyMinutes, title: "Drawing" }), draft({ title: "Geometry" })],
-      });
-
-      expect(result).toStrictEqual({ goals: 2, minutes: minimum, status: "dayTooShort" });
-      await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
-      await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
-    },
-  );
-
-  it("creates the three goals the free plan follows and says why the rest wasn't created", async () => {
+  it("creates three goals on Free", async () => {
     await useLearner();
 
-    const result = await createGoals({
-      dailyMinutes: 40,
-      goals: [
-        draft(),
-        draft({ title: "Chemistry" }),
-        draft({ title: "Statistics" }),
-        draft({ title: "Guitar" }),
-      ],
+    const result = await createPathGoals({
+      goals: [draft(), draft({ title: "Chemistry" }), draft({ title: "Statistics" })],
     });
 
     expect(result).toMatchObject({
       goals: [{ title: "Understand AI" }, { title: "Chemistry" }, { title: "Statistics" }],
-      refused: [
-        {
-          decision: { limit: { limit: 3, resource: "activeGoals" }, status: "limitReached" },
-          index: 3,
-        },
-      ],
+      refused: [],
       status: "created",
     });
 
     const [first] = result.status === "created" ? result.goals : [];
     await prisma.goal.update({ data: { status: "paused" }, where: { id: first?.id } });
 
-    await expect(createGoals({ dailyMinutes: 30, goals: [draft()] })).resolves.toMatchObject({
+    await expect(createPathGoals({ goals: [draft()] })).resolves.toMatchObject({
       refused: [
         { decision: { limit: { period: "day", resource: "goal" }, status: "limitReached" } },
       ],
@@ -345,70 +286,57 @@ describe(createGoals, () => {
     });
 
     await expect(
-      createGoals({
-        dailyMinutes: 30,
-        goals: [draft({ examBlueprintId: crypto.randomUUID(), kind: "exam" })],
-      }),
+      createPathGoals({ goals: [draft({ examBlueprintId: crypto.randomUUID(), kind: "exam" })] }),
     ).resolves.toStrictEqual({ status: "invalidReference" });
 
     await expect(
-      createGoals({
-        dailyMinutes: 30,
-        goals: [draft({ examBlueprintId: privateExam.id, kind: "exam" })],
-      }),
+      createPathGoals({ goals: [draft({ examBlueprintId: privateExam.id, kind: "exam" })] }),
     ).resolves.toStrictEqual({ status: "invalidReference" });
   });
 });
 
-describe(listCurrentUserGoals, () => {
-  it("lists the learner's goals with the day's total and hides archived ones", async () => {
+describe(listCurrentUserGoalPaths, () => {
+  it("lists the learner's goals and hides archived ones", async () => {
     const user = await useLearner({ plus: true });
 
-    const created = await createGoals({
-      dailyMinutes: 70,
-      goals: [
-        draft({ dailyMinutes: 45, title: "ENEM" }),
-        draft({ dailyMinutes: 10 }),
-        draft({ dailyMinutes: 15, title: "Old" }),
-      ],
+    const created = await createPathGoals({
+      goals: [draft({ title: "ENEM" }), draft({}), draft({ title: "Old" })],
     });
 
     const old = created.status === "created" ? created.goals.at(-1) : undefined;
     await prisma.goal.update({ data: { status: "archived" }, where: { id: old?.id } });
 
-    const list = await listCurrentUserGoals();
+    const list = await listCurrentUserGoalPaths();
 
-    expect(list).toMatchObject({
-      dailyMinutes: 55,
-      goals: [{ title: "ENEM" }, { title: "Understand AI" }],
-    });
+    expect(list).toMatchObject({ goals: [{ title: "ENEM" }, { title: "Understand AI" }] });
 
     expect(list?.goals).toHaveLength(2);
 
     mockSession(null);
 
-    await expect(listCurrentUserGoals()).resolves.toBeNull();
+    await expect(listCurrentUserGoalPaths()).resolves.toBeNull();
 
     const stranger = await userFixture();
     mockSession(stranger.id);
 
-    await expect(getGoal(old?.id ?? "")).resolves.toStrictEqual({ status: "notFound" });
+    await expect(getPathGoal(old?.id ?? "")).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(user.id);
 
-    await expect(getGoal(old?.id ?? "")).resolves.toMatchObject({
+    await expect(getPathGoal(old?.id ?? "")).resolves.toMatchObject({
       goal: { status: "archived" },
       status: "ready",
     });
   });
 
-  it("is in the earliest phase with work left, though a later phase's lesson comes first", async () => {
+  it("reads the current phase from the first unfinished lesson in path order", async () => {
     const user = await useLearner();
     const goal = await goalFixture({ userId: user.id });
 
     const plan = await planFixture({
       goalId: goal.id,
-      phases: ["Basics", "Projects"].map((name) => ({ endDate: null, kind: "learn", name })),
+      inputsKey: "path:fixture",
+      phases: ["Basics", "Projects"].map((name) => ({ kind: "learn", name })),
     });
 
     await Promise.all(
@@ -423,16 +351,19 @@ describe(listCurrentUserGoals, () => {
       ),
     );
 
-    await expect(getGoal(goal.id)).resolves.toMatchObject({ goal: { plan: { currentPhase: 0 } } });
+    await expect(getPathGoal(goal.id)).resolves.toMatchObject({
+      goal: { plan: { currentPhase: 1 } },
+    });
   });
 
-  it("counts the plan's lessons as the Journey does, never a lesson set aside as done", async () => {
+  it("counts known lessons toward progress and keeps set-aside lessons to study", async () => {
     const user = await useLearner();
     const [goal, skill] = await Promise.all([goalFixture({ userId: user.id }), skillFixture()]);
 
     const plan = await planFixture({
       goalId: goal.id,
-      phases: [{ endDate: null, kind: "learn", name: "Basics" }],
+      inputsKey: "path:fixture",
+      phases: [{ kind: "learn", name: "Basics" }],
     });
 
     await Promise.all(
@@ -447,16 +378,15 @@ describe(listCurrentUserGoals, () => {
       ),
     );
 
-    await expect(getGoal(goal.id)).resolves.toMatchObject({
-      goal: { plan: { lessonsDone: 1, lessonsTotal: 6 } },
+    await expect(getPathGoal(goal.id)).resolves.toMatchObject({
+      goal: { plan: { lessonsDone: 2, lessonsTotal: 7 } },
     });
   });
 
   it("leads with the first active goal while none is picked, the goal the tabs show", async () => {
     const user = await useLearner({ plus: true });
 
-    const created = await createGoals({
-      dailyMinutes: 40,
+    const created = await createPathGoals({
       goals: [draft({ title: "ENEM" }), draft({ title: "Chemistry" })],
     });
 
@@ -470,7 +400,7 @@ describe(listCurrentUserGoals, () => {
       }),
     ]);
 
-    const list = await listCurrentUserGoals();
+    const list = await listCurrentUserGoalPaths();
 
     expect(list?.goals.map((goal) => [goal.title, goal.isActive])).toStrictEqual([
       ["Chemistry", true],

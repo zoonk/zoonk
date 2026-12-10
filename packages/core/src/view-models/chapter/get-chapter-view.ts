@@ -14,9 +14,7 @@ import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
-import { hasGoalPlanDeadline } from "../../plans/_utils/plan-end";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { loadChapterNumbering } from "../syllabus/_utils/chapter-numbers";
@@ -121,7 +119,6 @@ export async function getChapterView({
   const lessonStates = buildChapterLessons({
     chapterId,
     connections: goal.kind === "learn" ? readGoalConnections(map.savedPlan?.graph) : NO_CONNECTIONS,
-    deadline: hasGoalPlanDeadline({ goal, settings: parsePlanSettings(map.savedPlan?.settings) }),
     finishedLessonIds,
     items: map.items,
     lessons,

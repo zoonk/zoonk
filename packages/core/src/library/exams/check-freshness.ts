@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
-import { addDays } from "../../plans/planner/plan-calendar";
+import { addDays } from "../../plans/path/plan-date";
 import { checksProductPage } from "../products/product-pages";
 import { findNewestReleaseSearch, isReleasesPageUnread } from "../products/product-releases";
 import { getNextExamCheck, getNextSourceCheck } from "../sources/freshness-schedule";

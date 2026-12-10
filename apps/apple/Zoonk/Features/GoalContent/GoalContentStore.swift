@@ -21,8 +21,6 @@ struct GoalChapter: Decodable, Equatable, Sendable {
     enum Plan: String, Decodable, Sendable {
       /// Counts in the Plan's chapter row.
       case planned
-      /// Still counts, but has no day, so Today won't bring it.
-      case setAside
       /// Left out by the plan; the learner can still study it.
       case notPlanned
     }

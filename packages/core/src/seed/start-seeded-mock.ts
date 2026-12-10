@@ -1,45 +1,15 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { showMockChoice } from "../exams/mocks/_utils/mock-items";
 import { getAskedItemIds } from "../exams/mocks/_utils/mock-sections";
 import { findScheduledMock } from "../exams/mocks/_utils/owned-mock";
-import { recordFollowUps } from "../follow-ups/owe-follow-ups";
 import { parseChoiceItem } from "../learner/_utils/choice-items";
-import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { parsePlanGraph } from "../plans/planner/plan-state";
-import { captureSessionSnapshot } from "../sessions/_utils/capture-snapshot";
-import {
-  StudyBlockStartUnchangedError,
-  startBlockInTransaction,
-} from "../sessions/_utils/start-block-transaction";
-import { findStudySessionFor } from "../sessions/_utils/study-session-access";
-import { readBlockPayload } from "../sessions/block-payload";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
 
-/** Call before today is planned, so the day core plans is that mock's day. */
-export async function scheduleSeededMock({
-  goalId,
-  localDate,
-}: {
-  goalId: string;
-  localDate: Date;
-}): Promise<void> {
-  const next = await prisma.planItem.findFirst({
-    orderBy: { scheduledFor: "asc" },
-    where: { kind: "mock", plan: { goalId }, scheduledFor: { gte: localDate }, status: "todo" },
-  });
-
-  if (!next) {
-    throw new Error("A mock state needs an exam plan with a mock ahead. Try Ana.");
-  }
-
-  await prisma.planItem.update({ data: { scheduledFor: localDate }, where: { id: next.id } });
-}
-
 /** Each area gets the whole paper's count: how a paper splits across areas is decided at its start. */
-async function writeOwnQuestions({
+export async function writeOwnQuestions({
   goal,
   perArea,
   tx,
@@ -99,106 +69,29 @@ async function writeOwnQuestions({
   return questions.map((question) => question.id);
 }
 
-async function findTodayMock({ goalId, userId }: { goalId: string; userId: string }) {
-  const today = await prisma.studySession.findFirstOrThrow({
-    orderBy: { localDate: "desc" },
-    select: { id: true },
-    where: { goalId, userId },
-  });
-
-  const owned = await findStudySessionFor({ sessionId: today.id, userId });
-  const session = owned.status === "ready" ? owned.session : null;
-
-  const block = session?.blocks.find(
-    (candidate) => candidate.status === "pending" && readBlockPayload(candidate).checkpoint?.mock,
-  );
-
-  if (!session?.goal || !block) {
-    throw new Error("Today's plan has no mock to start: mocks are for Plus. Leave out --free.");
-  }
-
-  return { block, goal: session.goal, session };
-}
-
 /**
- * Writes today's mock's questions and leaves them in the bank, so the mock is ready and its Start
- * draws them through core. Until then any learner of that exam can draw them too, so this is for a
- * development database: `pnpm dev:remove-test-learners` deletes the ones no sitting holds.
+ * Sits a mock from questions written for one copy alone. They're written, drawn by `start` and
+ * retired in the caller's transaction, so no other learner's mock, or another test, ever sees
+ * them: a retired question stays with the sitting that holds it.
  */
-export async function writeSeededMockPaper(copy: {
-  goalId: string;
-  userId: string;
-}): Promise<string> {
-  const { block, goal } = await findTodayMock(copy);
-  const { checkpoint, planItemId } = readBlockPayload(block);
-
-  if (!planItemId) {
-    throw new Error("Today's mock has no plan item to open.");
-  }
-
-  await prisma.$transaction((tx) =>
-    writeOwnQuestions({ goal, perArea: checkpoint?.mockQuestions ?? 0, tx }),
-  );
-
-  return planItemId;
-}
-
-/**
- * Starts today's mock through core, from questions written for this copy alone. They're written,
- * drawn and retired in the start's own transaction, so no other learner's mock, or another test,
- * ever sees them: a retired question stays with the sitting that holds it.
- */
-export async function startSeededMock({
-  goalId,
-  userId,
+export async function sitOwnQuestions<Started>({
+  goal,
+  perArea,
+  start,
+  tx,
 }: {
-  goalId: string;
-  userId: string;
-}): Promise<string> {
-  const { block, goal, session } = await findTodayMock({ goalId, userId });
-  const timeZone = getAnswerTimeZone({ goal });
-  const snapshot = await captureSessionSnapshot({ goalId, now: new Date(), timeZone, userId });
-  const perArea = readBlockPayload(block).checkpoint?.mockQuestions ?? 0;
+  goal: Pick<Goal, "examBlueprintId" | "id" | "language">;
+  perArea: number;
+  start: () => Promise<Started>;
+  tx: TransactionClient;
+}): Promise<Started> {
+  const questions = await writeOwnQuestions({ goal, perArea, tx });
+  const started = await start();
 
-  const { error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const questions = await writeOwnQuestions({ goal, perArea, tx });
+  await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
+  await tx.item.updateMany({ data: { retiredAt: new Date() }, where: { id: { in: questions } } });
 
-      const started = await startBlockInTransaction({
-        blockId: block.id,
-        input: {},
-        owe: recordFollowUps,
-        session,
-        snapshot,
-        timeZone,
-        tx,
-        userId,
-      });
-
-      if (started.status !== "ready") {
-        throw new StudyBlockStartUnchangedError(started);
-      }
-
-      await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
-
-      await tx.item.updateMany({
-        data: { retiredAt: new Date() },
-        where: { id: { in: questions } },
-      });
-    }),
-  );
-
-  const refused = error instanceof StudyBlockStartUnchangedError ? error.result.status : null;
-
-  if (refused) {
-    throw new Error(`Today's mock didn't start (${refused}).`);
-  }
-
-  if (error) {
-    throw error;
-  }
-
-  return block.id;
+  return started;
 }
 
 /**

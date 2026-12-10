@@ -18,10 +18,10 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.course.CourseStartViewModel
 import com.zoonk.api.models.CreateUploadRequest
-import com.zoonk.api.models.Goal
-import com.zoonk.api.models.OnboardingDraft
-import com.zoonk.api.models.OnboardingDraftEdit
-import com.zoonk.api.models.OnboardingDraftEditName
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathOnboardingDraftEdit
+import com.zoonk.api.models.PathOnboardingDraftEditName
 import com.zoonk.api.models.Source
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -62,8 +62,8 @@ class StartVisitFailureTest {
             override suspend fun revise(
                 session: AuthenticatedSession,
                 id: String,
-                edit: OnboardingDraftEdit,
-            ): OnboardingDraft {
+                edit: PathOnboardingDraftEdit,
+            ): PathOnboardingDraft {
                 held.await()
                 throw failure
             }
@@ -72,7 +72,7 @@ class StartVisitFailureTest {
                 session: AuthenticatedSession,
                 courseId: String,
                 body: JsonObject,
-            ): Goal {
+            ): PathGoal {
                 held.await()
                 throw failure
             }
@@ -116,8 +116,8 @@ class StartVisitFailureTest {
         check(leaveFirst) { store ->
             val vm = StartGoalViewModel(store, SavedStateHandle(), null, DRAFT_ID, null).kept()
             val edit =
-                OnboardingDraftEdit.OnboardingDraftEditNameValue(
-                    OnboardingDraftEditName(OnboardingDraftEditName.Field.entries.first(), 0, "x"),
+                PathOnboardingDraftEdit.PathOnboardingDraftEditNameValue(
+                    PathOnboardingDraftEditName(PathOnboardingDraftEditName.Field.entries.first(), 0, "x"),
                 )
             vm.visit to ({ vm.revise("title", edit) } to { vm.failedEdit })
         }
@@ -125,7 +125,7 @@ class StartVisitFailureTest {
     private fun courseStart(leaveFirst: Boolean) =
         check(leaveFirst) { store ->
             val vm = CourseStartViewModel(store, SavedStateHandle()).kept()
-            vm.visit to ({ vm.start("course", null, null, "en") } to { vm.failure })
+            vm.visit to ({ vm.start("course", null, "en") } to { vm.failure })
         }
 
     @Test

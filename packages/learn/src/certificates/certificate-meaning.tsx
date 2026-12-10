@@ -92,7 +92,7 @@ export function CertificateStart({ facts, href }: { facts: CertificateFacts; hre
             : t("Learn {language} on Zoonk", { language: languageName(facts.targetLanguage) })}
         </h2>
         <p className="text-muted-foreground mt-1.5 text-sm">
-          {t("A plan for each day that fits your time, starting from what you already know.")}
+          {t("A plan of short lessons, starting from what you already know.")}
         </p>
       </div>
       <div className="flex flex-col items-start gap-1.5 sm:items-end">

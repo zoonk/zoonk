@@ -1,12 +1,12 @@
 import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startGoalWork } from "@/lib/goal-content";
-import { dayTooShort, goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
+import { goalCreateRequestSchema } from "@/lib/openapi/schemas/goals";
+import { goalRefusedError, planErrorCodes } from "@/lib/plan-errors";
 import { readBody } from "@/lib/request-input";
 import { type GoalRefusal } from "@zoonk/core/goals/create-goals";
-import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
-import { listCurrentUserGoals } from "@zoonk/core/goals/list-current-user-goals";
-import { createOnboardingGoals } from "@zoonk/core/view-models/onboarding/create-onboarding-goals";
+import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { createPathOnboardingGoals } from "@zoonk/core/view-models/onboarding/create-onboarding-goals";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
@@ -22,14 +22,18 @@ function toRefusalView(refusal: GoalRefusal) {
 }
 
 async function listGoals() {
-  const list = await listCurrentUserGoals();
-  return list ? NextResponse.json(list) : errors.unauthorized();
+  const list = await listCurrentUserGoalPaths();
+
+  if (!list) {
+    return errors.unauthorized();
+  }
+
+  return NextResponse.json(list);
 }
 
 async function createGoal(request: NextRequest) {
-  const parsed = await readBody(request, goalCreateInputSchema);
-
-  const result = await createOnboardingGoals(parsed);
+  const body = await readBody(request, goalCreateRequestSchema);
+  const result = await createPathOnboardingGoals(body);
 
   if (result.status === "unauthorized") {
     return errors.unauthorized();
@@ -41,10 +45,6 @@ async function createGoal(request: NextRequest) {
       message: "The exam or course isn't available",
       status: httpStatus.unprocessableEntity,
     });
-  }
-
-  if (result.status === "dayTooShort") {
-    return dayTooShort(result);
   }
 
   if (result.status === "refused") {

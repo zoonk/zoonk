@@ -88,16 +88,16 @@ struct ReadDraftView: View {
 
   @ViewBuilder private var outcome: some View {
     switch draft.understanding?.value1 {
-    case .GoalUnderstandingUnknown: EmptyView()
-    case .GoalUnderstandingGoals(let understood):
+    case .PathGoalUnderstandingUnknown: EmptyView()
+    case .PathGoalUnderstandingGoals(let understood):
       UnderstoodCard(
         draft: draft, understood: understood, isCreating: isWaiting, error: creation.error,
         onRewrite: onRewrite
       ) {
         create {
           try await onboarding.createGoals(
-            understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft.value1),
-            from: draft.id, schedule: understood.schedule, timeZone: draft.timeZone)
+            understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
+            from: draft.id, timeZone: draft.timeZone)
         } then: {
           onCreated($0)
         }
@@ -109,7 +109,7 @@ struct ReadDraftView: View {
           creation.error = nil
         }
       }
-    case .GoalUnderstandingExplain(let explain):
+    case .PathGoalUnderstandingExplain(let explain):
       ExplainOutcome(
         goal: draft.prompt, question: explain.question, isStarting: isWaiting,
         error: creation.error
@@ -122,7 +122,7 @@ struct ReadDraftView: View {
           startExplanation(question: explain.question)
         }
       }
-    case .GoalUnderstandingInstrument(let instrument):
+    case .PathGoalUnderstandingInstrument(let instrument):
       InstrumentOutcome(
         goal: draft.prompt, instrument: instrument.instrument, isStarting: isWaiting,
         error: creation.error
@@ -133,9 +133,9 @@ struct ReadDraftView: View {
           onCreated($0)
         }
       }
-    case .GoalUnderstandingStatus(let declined) where declined.status == .unsafe:
+    case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
       DeclinedOutcome(goal: draft.prompt, onRetry: onBack)
-    case .GoalUnderstandingStatus, nil:
+    case .PathGoalUnderstandingStatus, nil:
       UnclearOutcome(goal: draft.prompt, onRetry: onBack)
     }
   }
@@ -159,7 +159,7 @@ struct ReadDraftView: View {
 
 private struct UnderstoodCard: View {
   let draft: OnboardingDraft
-  let understood: Components.Schemas.GoalUnderstandingGoals
+  let understood: Components.Schemas.PathGoalUnderstandingGoals
   let isCreating: Bool
   let error: GoalError?
   let onRewrite: (String) -> Void
@@ -192,13 +192,7 @@ private struct UnderstoodCard: View {
       RewritableWords(
         words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating, onRewrite: onRewrite)
 
-      StepHeader(
-        title: Text("Here's what we understood", tableName: "Onboarding"),
-        description: startable.count > 1
-          ? Text(
-            "These goals share your daily time.", tableName: "Onboarding",
-            comment: "Under several understood goals")
-          : nil)
+      StepHeader(title: Text("Here's what we understood", tableName: "Onboarding"))
 
       ForEach(startable, id: \.self) { index in
         Section {
@@ -276,7 +270,7 @@ private struct UnderstoodCard: View {
     }
     .sheet(item: $choosingAim) { choice in
       if let languageAim = languageAim(goal: choice.goal) {
-        AimChoicesSheet(languageAim: languageAim, readEnd: { _ in nil }) { aim in
+        AimChoicesSheet(languageAim: languageAim) { aim in
           await save(field: .targetScore, goal: choice.goal, value: aim)
         }
         .zoonkSheet()
@@ -339,7 +333,7 @@ private struct UnderstoodCard: View {
           comment:
             "Title of the sheet that picks a language goal's country, such as Argentina; the row that opens it says Language"
         ),
-        language: (try? UnderstoodFacts(goal.draft.value1))?.language ?? OnboardingAPI.language,
+        language: (try? UnderstoodFacts(goal.draft))?.language ?? OnboardingAPI.language,
         suggested: .init(suggested: goal.suggested),
         selected: ContentCountry(goal.contentCountry)?.code
       ) { choice in
@@ -367,7 +361,7 @@ private struct UnderstoodCard: View {
     }
 
     let goal = understood.goals[index]
-    let facts = try? UnderstoodFacts(goal.draft.value1)
+    let facts = try? UnderstoodFacts(goal.draft)
 
     return LanguageVariety(
       language: facts?.targetLanguage, region: facts?.targetRegion, choices: goal.regionChoices)
@@ -402,15 +396,14 @@ private struct UnderstoodCard: View {
       callsRequirePlus: draft.activeGoalsLeft != nil,
       today: GoalDate.today(now: .now, timeZone: draft.timeZone))
 
-    // The material and the schedule go with the first goal that starts, so they leave when none can.
+    // The material goes with the first goal that starts, so it leaves when none can.
     guard index == 0, !startable.isEmpty else {
       return rows
     }
 
     return rows
       + [
-        UnderstoodRows.materialRow(sources: draft.sources, missing: draft.materialMissing),
-        UnderstoodRows.scheduleRow(understood),
+        UnderstoodRows.materialRow(sources: draft.sources, missing: draft.materialMissing)
       ].compactMap(\.self)
   }
 
@@ -498,8 +491,8 @@ private struct LockedGoalsNote: View {
   }
 }
 
-extension Components.Schemas.GoalUnderstandingGoals {
-  fileprivate func startableGoals(left: Int?) -> ArraySlice<Components.Schemas.UnderstoodGoal> {
+extension Components.Schemas.PathGoalUnderstandingGoals {
+  fileprivate func startableGoals(left: Int?) -> ArraySlice<Components.Schemas.PathUnderstoodGoal> {
     goals.prefix(left ?? goals.count)
   }
 }
@@ -640,11 +633,7 @@ private struct UnderstoodRowView: View {
     VStack(alignment: .leading, spacing: 6) {
       ButtonRow {
         if let suggested = suggestedDate {
-          Button {
-            use(suggested)
-          } label: {
-            Text("Use this date", tableName: "Onboarding", comment: "Takes the exam notice's day")
-          }
+          UseDateButton(isBusy: isSaving) { use(suggested) }
         }
 
         ForEach(choiceDates, id: \.self) { date in
@@ -822,10 +811,6 @@ private struct RowEditor: View {
         DatePicker(selection: $date, in: dateRange, displayedComponents: .date) {
           caption
         }
-      case .time:
-        DatePicker(selection: $date, displayedComponents: .hourAndMinute) {
-          caption
-        }
       }
 
       if failed {
@@ -871,13 +856,6 @@ private struct RowEditor: View {
       let range = dateRange
       date = min(
         max(UnderstoodRows.day(value) ?? range.lowerBound, range.lowerBound), range.upperBound)
-    case .time:
-      let parts = value.split(separator: ":").compactMap { Int($0) }
-      date =
-        parts.count >= 2
-        ? Calendar.current.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: .now)
-          ?? .now
-        : .now
     }
   }
 
@@ -888,11 +866,6 @@ private struct RowEditor: View {
         trimmed
       case .date:
         isoDay(date)
-      case .time:
-        date.formatted(
-          .verbatim(
-            "\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)",
-            timeZone: .current, calendar: .current))
       }
 
     guard !value.isEmpty, !isSaving else {

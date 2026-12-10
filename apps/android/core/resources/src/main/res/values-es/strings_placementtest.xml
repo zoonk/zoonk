@@ -91,7 +91,7 @@
     <!-- On a level test's result when listening wasn't tested, such as after the learner said they can't listen now. -->
     <string name="placementtest_take_again_later">Puedes volver a hacer la prueba más adelante desde tu plan.</string>
     <string name="placementtest_not_tested">Aún no se evaluó</string>
-    <!-- The name of a course's placement test, on the card that offers it. -->
+    <!-- [placement-test] The name of a course's placement test, on the card that offers it. -->
     <string name="placementtest_test">Prueba de nivel</string>
     <!-- Over the name of the chapter a course's placement test starts the learner in. -->
     <string name="placementtest_you_start_here">Empiezas aquí</string>

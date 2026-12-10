@@ -23,7 +23,6 @@ export const STORY_BUDDY_CLASS =
   "[--buddy-height:--spacing(60)] lg:[--buddy-height:--spacing(72)] [@media(height<36em)]:[--buddy-height:--spacing(28)]";
 
 const SECONDS_PER_MINUTE = 60;
-const KIND_SHARE = 0.5;
 
 type DoneFacts = {
   brainPower: number;
@@ -139,11 +138,6 @@ function TimeReadout({ seconds }: { seconds: number }) {
   );
 }
 
-/** A hard run gets the kind face: the buddy never cheers at a result the learner didn't enjoy. */
-function getDoneFace({ correct, total }: DoneFacts): "happy" | "kind" {
-  return total > 0 && correct / total < KIND_SHARE ? "kind" : "happy";
-}
-
 export function DoneScreen({
   arrives,
   buddy,
@@ -156,7 +150,6 @@ export function DoneScreen({
   testedOut: boolean;
 }) {
   const title = useDoneTitle({ taskKind: facts.taskKind, testedOut });
-  const face = getDoneFace(facts);
 
   return (
     <>
@@ -164,9 +157,9 @@ export function DoneScreen({
         <BuddyArt
           buddy={buddy}
           className={STORY_BUDDY_CLASS}
-          expression={face}
+          expression="happy"
           fit="ink"
-          reaction={arrives && face === "happy" ? { act: "cheer", delayMs: 0 } : undefined}
+          reaction={arrives ? { act: "cheer", delayMs: 0 } : undefined}
         />
       </StageObject>
       <StageTitle>{title}</StageTitle>

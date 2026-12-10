@@ -35,7 +35,6 @@ function testWith(focusTest: Partial<FocusTestView> = {}): FocusTestView {
   return {
     checkpoint: null,
     offer: null,
-    sessionQuestions: "off",
     sitting: null,
     subjects: [],
     suggestsFocus: true,

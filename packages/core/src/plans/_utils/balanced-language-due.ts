@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { isConversationGoal } from "../../language/conversations/_utils/planned-unit-calls";
+import { isConversationGoal } from "../../language/conversations/_utils/conversation-goal";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { BALANCED_LANGUAGE_SOURCE } from "../plan-change-contract";
 

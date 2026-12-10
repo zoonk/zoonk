@@ -190,26 +190,26 @@ sealed interface AppRoute : NavKey {
         val goalId: String,
     ) : AppRoute
 
-    /** `dailyMinutes` is the time a day the course's example plan showed. */
     @Serializable
     data class CourseStart(
         val courseId: String,
         val chapterId: String? = null,
-        val dailyMinutes: Int? = null,
     ) : AppRoute
 
     /**
-     * `blockId` opens one of today's blocks; `goalId` shows that goal's day before it has a saved
-     * block; `sessionId` shows that session's day. `stopped` follows Stop for today, whose summary
-     * offers to keep going.
+     * What's next in a goal: the active one without [goalId], and its next stop without [stopKey]. [writing] is what that
+     * stop waits for, written by the run [generationId]. [storyId] plays a story a tap handed over first, and [blockId] with
+     * [sessionId] reads back a finished block's.
      */
     @Serializable
     data class Session(
-        val blockId: String? = null,
         val goalId: String? = null,
+        val stopKey: String? = null,
+        val writing: String? = null,
+        val generationId: String? = null,
+        val storyId: String? = null,
+        val blockId: String? = null,
         val sessionId: String? = null,
-        val stopped: Boolean = false,
-        val summaryRequested: Boolean = false,
     ) : AppRoute
 
     /** A practice or review block of a session, which main plays inside its session screen. */
@@ -233,9 +233,7 @@ sealed interface AppRoute : NavKey {
         val sessionId: String? = null,
         val firstAnswer: String? = null,
         val fromCatalog: Boolean = false,
-        val opening: String? = null,
         val blockId: String? = null,
-        val shownDate: String? = null,
     ) : AppRoute
 
     /**

@@ -8,17 +8,14 @@ import {
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { readBody } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import {
-  type OnboardingDraftView,
-  goalUnderstandingInputSchema,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
+import { goalUnderstandingInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { startPathGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
 import { type NextRequest, NextResponse } from "next/server";
 
 const CREATED = 201;
 
 /** A draft no run has recorded was paid for by its start; one whose run already ran is read again as a retry. */
-async function runDraft(draft: OnboardingDraftView) {
+async function runDraft(draft: Parameters<typeof runSavedDraft>[0]) {
   if (draft.generationId === null) {
     return { draft: await startUnderstandingRun(draft), status: "reading" as const };
   }
@@ -29,7 +26,7 @@ async function runDraft(draft: OnboardingDraftView) {
 async function createGoalUnderstanding(request: NextRequest) {
   const parsed = await readBody(request, goalUnderstandingInputSchema);
 
-  const result = await startGoalUnderstanding(parsed);
+  const result = await startPathGoalUnderstanding(parsed);
 
   if (result.status === "unauthorized" || isRefusedUsage(result)) {
     return usageDecisionError(result);

@@ -1,7 +1,6 @@
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { getLibraryOutlineStats } from "@/lib/public/library-outline";
 import { getLevelLabels } from "@/lib/public/public-labels";
-import { type DatedEstimate } from "@zoonk/core/catalog/course-plan-example-contract";
 import { listCourseLevels } from "@zoonk/core/library/courses/course-levels";
 import { type CourseFormat } from "@zoonk/db/enums";
 import { RouteStop, RouteTitle } from "@zoonk/learn/_components/route-line";
@@ -25,7 +24,7 @@ export async function LibraryCourseOutline({
   outline,
   params,
 }: {
-  areas: DatedEstimate | null;
+  areas: ReadonlyMap<string, string> | null;
   className?: string;
   courseFormat: CourseFormat;
   courseId: string;
@@ -106,7 +105,7 @@ export async function LibraryCourseOutline({
       </div>
 
       {stats.chapterCount > 0 && areas && (
-        <AreaOutline courseId={courseId} estimate={areas} outline={outline} params={params} />
+        <AreaOutline courseId={courseId} areas={areas} outline={outline} params={params} />
       )}
 
       {stats.chapterCount > 0 && !areas && onlyBand && (

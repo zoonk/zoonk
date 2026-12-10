@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
-import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
+import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { getSession } from "../users/get-session";
 import { answerItemMistake } from "./_utils/answer-item-mistake";
 import { answerLessonMistake } from "./_utils/answer-lesson-mistake";

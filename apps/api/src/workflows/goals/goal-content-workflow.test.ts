@@ -26,7 +26,6 @@ import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { type WrittenItemSet, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { fitPlanToRoutineFacts } from "@zoonk/ai/tasks/plans/plan-routine-fit";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { checkWarmUpCards } from "@zoonk/ai/tasks/warm-up/check-warm-up-cards";
@@ -38,7 +37,6 @@ import {
   failWarmUp,
   readWarmUpState,
 } from "@zoonk/core/library/warm-ups/claim-warm-up";
-import { loadPlanLessons } from "@zoonk/core/lookahead/speculative-lessons";
 import { getNoticeWaitState } from "@zoonk/core/plans/notice-wait";
 import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
@@ -93,6 +91,14 @@ import * as lookaheadSteps from "./steps/goal-lookahead-steps";
 import * as planSteps from "./steps/goal-plan-steps";
 import * as warmUpSteps from "./steps/goal-warm-up-steps";
 import * as noticeSteps from "./steps/notice-steps";
+
+function loadPlanLessons(goalId: string) {
+  return prisma.planItem.findMany({
+    orderBy: { position: "asc" },
+    select: { lessonId: true, phase: true },
+    where: { kind: "lesson", plan: { goalId }, status: "todo" },
+  });
+}
 
 type SkillGraph = Awaited<ReturnType<typeof generateWholeSkillGraph>>["data"];
 type CourseOutline = Awaited<ReturnType<typeof generateCourseOutline>>["data"];
@@ -979,13 +985,7 @@ describe(goalContentWorkflow, () => {
       }),
     ]);
 
-    expect(trackServerEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        distinctId: goal.userId,
-        name: "Plan Created",
-        shared: expect.objectContaining({ platform: "web" }),
-      }),
-    );
+    expect(plan.inputsKey).toMatch(/^path:/u);
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0].serviceTier).toBe("priority");
 
@@ -1326,7 +1326,7 @@ describe(goalContentWorkflow, () => {
     expect(JSON.stringify(params)).not.toMatch(/Joana|Pelotas|Santa Rita|Professora/u);
   });
 
-  it("sets a new plan up in steps of its own, and finishes a task that kept failing on the goal's next run", async () => {
+  it("leaves the path undated even when the learner has saved routine preferences", async () => {
     const { goal, user } = await newGoal();
 
     await Promise.all([
@@ -1338,34 +1338,13 @@ describe(goalContentWorkflow, () => {
       }),
     ]);
 
-    const overloaded = new Error("The provider is overloaded");
-    vi.mocked(fitPlanToRoutineFacts).mockRejectedValue(overloaded);
-
     await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
       status: "built",
     });
 
-    const setupOf = async () => {
-      const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
-      return plan.setupTasks;
-    };
-
-    await expect(setupOf()).resolves.toStrictEqual(["routine"]);
-
-    vi.mocked(fitPlanToRoutineFacts).mockResolvedValue(
-      taskResult({
-        operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
-        reason: "Sundays are off, since you never study then.",
-      }),
-    );
-
-    await goalContentWorkflow({ goalId: goal.id });
-
-    await expect(setupOf()).resolves.toStrictEqual([]);
-
     await expect(
-      prisma.planChange.findMany({ where: { plan: { goalId: goal.id }, status: "applied" } }),
-    ).resolves.toMatchObject([{ reason: "Sundays are off, since you never study then." }]);
+      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+    ).resolves.toMatchObject({ inputsKey: expect.stringMatching(/^path:/u), setupTasks: [] });
   });
 
   it("reports a goal that no longer exists without building anything", async () => {
@@ -1381,19 +1360,26 @@ describe(goalContentWorkflow, () => {
     expect(getStreamedEvents().at(-1)).toMatchObject({ reason: "notFound", status: "error" });
   });
 
-  it("starts the first lessons of the likely starting phases once the first outline lands", async () => {
+  it("writes the first set immediately and starts the following lessons in the background", async () => {
     const { goal, user } = await newGoal();
     runOutlinesInline();
 
     const result = await goalContentWorkflow({ goalId: goal.id });
-
-    expect(result.speculativeLessonIds).toHaveLength(2);
-
     const analytics = { distinctId: user.id, goalId: goal.id };
 
-    for (const [index, lessonId] of result.speculativeLessonIds.entries()) {
+    expect(result.speculativeLessonIds).toHaveLength(5);
+
+    const starts = getStartMock().mock.calls.flatMap(([workflow, args]) =>
+      workflow === lessonContentWorkflow ? (args as Parameters<typeof lessonContentWorkflow>) : [],
+    );
+
+    expect(starts[0]?.wait).toBe("learner");
+    expect(starts.filter(({ wait }) => wait === "soon")).toHaveLength(3);
+    expect(starts.filter(({ wait }) => wait === "later")).toHaveLength(1);
+
+    for (const { lessonId, wait } of starts) {
       expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [
-        {
+        expect.objectContaining({
           analytics,
           forExam: false,
           lessonId,
@@ -1402,23 +1388,13 @@ describe(goalContentWorkflow, () => {
             goalId: goal.id,
             targets: expect.arrayContaining([expect.objectContaining({ lessonId })]),
           }),
-          wait: index === 0 ? "learner" : "soon",
-        },
+          wait,
+        }),
       ]);
     }
-
-    const { goal: plusGoal, user: plus } = await newGoal();
-
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: plus.id, status: "active" },
-    });
-
-    await expect(goalContentWorkflow({ goalId: plusGoal.id })).resolves.toMatchObject({
-      speculativeLessonIds: expect.toSatisfy((ids: string[]) => ids.length === 4),
-    });
   });
 
-  it("outlines only the courses a Plus subscriber's plan reaches within two weeks, like anyone's", async () => {
+  it("outlines the opening topics before a later phase for a Plus learner", async () => {
     const [phase] = graph.phases;
     const [course] = graph.courses;
 
@@ -1461,7 +1437,7 @@ describe(goalContentWorkflow, () => {
       },
     });
 
-    expect(laterFirst.scheduledFor?.getTime()).toBeGreaterThan(Date.now() + 14 * MS_PER_DAY);
+    expect(laterFirst).toMatchObject({ phase: 1 });
 
     const outlined = getStartMock().mock.calls.flatMap(([workflow, args]) =>
       workflow === courseOutlineWorkflow
@@ -1519,7 +1495,7 @@ describe(goalContentWorkflow, () => {
     ]);
   });
 
-  it("writes the first lesson of each phase placement may start the learner in", async () => {
+  it("writes ahead within the first phase while that phase still has sets", async () => {
     const { goal } = await newGoal({ details: { level: "basic", purpose: "overview" } });
     const [phase] = graph.phases;
 
@@ -1536,8 +1512,8 @@ describe(goalContentWorkflow, () => {
 
     const items = await loadPlanLessons(goal.id);
 
-    const phaseStarts = [...new Set(items.map((item) => item.phase))].map(
-      (planPhase) => items.find((item) => item.phase === planPhase)?.lessonId,
+    const earlyLessons = new Set(
+      items.filter((item) => item.phase === 0).map((item) => item.lessonId),
     );
 
     const startedLessons = getStartMock()
@@ -1548,8 +1524,9 @@ describe(goalContentWorkflow, () => {
       )
       .map((input) => input.lessonId);
 
-    expect(phaseStarts).toHaveLength(2);
-    expect(startedLessons).toStrictEqual(phaseStarts);
+    expect(items.some((item) => item.phase === 1)).toBe(true);
+    expect(startedLessons).toHaveLength(5);
+    expect(startedLessons.every((id) => earlyLessons.has(id))).toBe(true);
   });
 
   it("starts the plan's first lesson once other runs' writes stop moving the plan", async () => {
@@ -1719,8 +1696,10 @@ describe(goalContentWorkflow, () => {
     expect(countSleepsBeforeFirstLesson()).toBe(1);
 
     await expect(
-      prisma.planItem.count({ where: { lessonId: { not: null }, plan: { goalId: goal.id } } }),
-    ).resolves.toBe(0);
+      prisma.planItem.findFirst({
+        where: { lessonId: first?.lessonId, plan: { goalId: goal.id } },
+      }),
+    ).resolves.toMatchObject({ position: 0 });
   });
 
   it("writes only the plan's first lesson ahead for a guest", async () => {
@@ -1762,8 +1741,10 @@ describe(goalContentWorkflow, () => {
     ]);
 
     await expect(
-      prisma.planItem.count({ where: { lessonId: { not: null }, plan: { goalId: goal.id } } }),
-    ).resolves.toBe(0);
+      prisma.planItem.findFirst({
+        where: { lessonId: first?.lessonId, plan: { goalId: goal.id } },
+      }),
+    ).resolves.toMatchObject({ position: 0 });
 
     expect(getStartMock().mock.calls.some(([workflow]) => workflow === courseDetailsWorkflow)).toBe(
       false,
@@ -1908,7 +1889,7 @@ describe(goalContentWorkflow, () => {
 
     await Promise.all(
       skills.map((skill, position) =>
-        planItemFixture({ planId: plan.id, position, scheduledFor: new Date(), skillId: skill.id }),
+        planItemFixture({ planId: plan.id, position, skillId: skill.id }),
       ),
     );
 
@@ -1977,12 +1958,7 @@ describe(goalContentWorkflow, () => {
       where: { goalId: goal.id },
     });
 
-    await planItemFixture({
-      planId: plan.id,
-      position: 0,
-      scheduledFor: new Date(),
-      skillId: skill.id,
-    });
+    await planItemFixture({ planId: plan.id, position: 0, skillId: skill.id });
 
     await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
       speculativeLessonIds: [],
@@ -2532,23 +2508,19 @@ describe(goalContentWorkflow, () => {
       }),
     ]);
 
-    const noticeDuringSetup: PlanView["notice"][] = [];
+    const noticeBeforeResearch: PlanView["notice"][] = [];
 
-    vi.mocked(fitPlanToRoutineFacts).mockImplementation(async () => {
+    researchEndsWhenAsked(async () => {
       const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
 
-      noticeDuringSetup.push(
+      noticeBeforeResearch.push(
         getNoticeWaitState({ noticeWaitUntil: plan.noticeWaitUntil, now: new Date() }),
       );
-
-      return taskResult({ operations: [], reason: "Nothing to fit." });
     });
-
-    researchEndsWhenAsked(async () => {});
 
     await goalContentWorkflow({ goalId: goal.id, researchId: "research-run" });
 
-    expect(noticeDuringSetup).toStrictEqual(["reading"]);
+    expect(noticeBeforeResearch).toStrictEqual(["reading"]);
   });
 
   it("reconciles a new exam's plan with the notice research reads: adds what it missed once, corrects weights and plans to the exam's day", async () => {

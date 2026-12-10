@@ -255,7 +255,7 @@ struct ConversationTitle {
 
   static func checkpoint(weekly: Bool) -> Text {
     weekly
-      ? Text("Conversation", tableName: "Voice", comment: "A weekly practice call's title")
+      ? Text("Conversation", tableName: "Voice", comment: "A practice call's title")
       : Text("Unit challenge", tableName: "Voice")
   }
 }
@@ -307,7 +307,7 @@ private struct LiveCallRun: View {
       call.dropped == nil, saving == nil
     else { return nil }
 
-    return checkpointBlockId.map { .task(.block($0)) }
+    return checkpointBlockId.map { .task(blockID: $0) }
   }
 
   private func makeCall(soFar: CallSoFar? = nil) {

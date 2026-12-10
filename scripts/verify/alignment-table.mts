@@ -49,14 +49,16 @@ export type WebPiece = {
  */
 type Piece = { name: string; relations: Relation[]; web?: WebPiece };
 
+const SELECT_ROW_CHEVRON = "svg.lucide-chevrons-up-down";
+
 const LIST_PARTS = {
-  end: "svg.lucide-chevron-right, svg.lucide-bookmark, [data-slot=fold-chevron], [data-slot=radio-group-item], [data-slot=checkbox], [role=switch]",
+  end: `svg.lucide-chevron-right, svg.lucide-bookmark, ${SELECT_ROW_CHEVRON}, [data-slot=fold-chevron], [data-slot=radio-group-item], [data-slot=checkbox], [role=switch]`,
   label: "[data-slot=list-row-title]",
   lead: "[data-slot=list-row-lead]",
   mark: "[data-slot=list-row-leading], [data-slot=list-row-icon]",
   // A line under the label: a description, or a progress bar, which has no words.
   note: "[data-slot=list-row-description], [data-slot=coverage-bar]",
-  value: "[data-slot=list-row-trailing]",
+  value: `[data-slot=list-row-trailing]:not(:has(> ${SELECT_ROW_CHEVRON})), [data-slot=list-row-trailing]:has(> ${SELECT_ROW_CHEVRON}) > :not(svg)`,
 } satisfies WebPiece["parts"];
 
 /**

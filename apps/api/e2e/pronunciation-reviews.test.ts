@@ -187,11 +187,11 @@ test.describe("Pronunciation reviews API", () => {
       correct: 1,
       missionMoment: {
         completed: ["pronunciation"],
-        fullMeal: { bonus: 50, paid: true },
         missions: [{ kind: "pronunciation", status: "done" }],
       },
-      reached: { level: { brainPower: 301, color: "white", level: 2 } },
+      reached: { level: { brainPower: 251, color: "white", level: 2 } },
       total: 2,
+      week: { kind: "week" },
     });
 
     await expect(

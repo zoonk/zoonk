@@ -11,7 +11,7 @@ import { readLevelTestAttempts } from "../../../language/level-test/read-level-t
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { readFocusTestRecord } from "../../../learner/placement/focus-test-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
-import { getAnsweredQuestions, isPlacementAhead } from "../onboarding-steps";
+import { isPlacementAhead } from "../onboarding-steps";
 import { readOnboardingPlacementOffer } from "./onboarding-placement";
 
 function canPassPlacement(goal: Goal): boolean {
@@ -75,10 +75,7 @@ export async function readOnboardingPlacementEvent({
   goal: Goal;
   input: OnboardingAnswerInput;
 }): Promise<AnalyticsEvent | null> {
-  if (
-    (input.question !== "schedule" && input.question !== "placement") ||
-    !canPassPlacement(goal)
-  ) {
+  if (input.question !== "placement" || !canPassPlacement(goal)) {
     return null;
   }
 
@@ -95,7 +92,7 @@ export async function readOnboardingPlacementEvent({
 
   const details = isJsonObject(goal.details) ? goal.details : {};
 
-  if (details.placementRequested === true || getAnsweredQuestions(details).includes("schedule")) {
+  if (details.placementRequested === true) {
     return null;
   }
 

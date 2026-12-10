@@ -47,30 +47,9 @@ enum LessonLoad: Hashable, Sendable {
   case sessionRequired(LessonOutline)
 }
 
-struct LessonOpening: Hashable, Sendable {
-  let data: Data
-  var skipTarget: StudySkipTarget?
-
-  init(_ input: some Encodable, skipTarget: StudySkipTarget? = nil) throws {
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = .sortedKeys
-    data = try encoder.encode(input)
-    self.skipTarget = skipTarget
-  }
-
-  init(data: Data) { self.data = data }
-
-  static func block(_ id: String) -> LessonOpening {
-    try! LessonOpening(
-      Components.Schemas.StudyBlockOpeningInput(
-        target: .block(.init(blockId: id, kind: .block))), skipTarget: .block(id))
-  }
-}
-
 enum LessonStartOutcome: Sendable {
   case success(LessonRunStart)
   case failure(LessonRunRefusal)
-  case opened(StudyBlockOpening)
 }
 
 struct LessonRunStart: Hashable, Sendable {
@@ -185,30 +164,17 @@ struct LessonPlayerAPI: Sendable {
 
   /// Resumes the open run (within half an hour) with its answers.
   func startLesson(
-    id: String, studySessionId: String?, opening: LessonOpening? = nil, runId: String? = nil,
+    id: String, studySessionId: String?, runId: String? = nil,
     token: String
   ) async throws -> LessonStartOutcome {
     let body = Components.Schemas.LibraryLessonStartInput(
-      opening: try opening.map {
-        try JSONDecoder().decode(
-          Components.Schemas.LibraryLessonStartInput.OpeningPayload.self, from: $0.data)
-      }, runId: runId, studySessionId: studySessionId, timeZone: TimeZone.current.identifier)
+      runId: runId, studySessionId: studySessionId, timeZone: TimeZone.current.identifier)
 
-    var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(body)) as! [String: Any]
-    if let opening { json["opening"] = try JSONSerialization.jsonObject(with: opening.data) }
-    let encoded = try JSONSerialization.data(withJSONObject: json)
-    func send() async throws -> Operations.CreateLibraryLessonStart.Output {
-      try await clients.perform(token: token, body: encoded) {
-        try await $0.createLibraryLessonStart(path: .init(lessonId: id), body: .json(body))
-      }
+    let output = try await clients.perform(token: token) {
+      try await $0.createLibraryLessonStart(path: .init(lessonId: id), body: .json(body))
     }
-    let first = try await send()
-    let output: Operations.CreateLibraryLessonStart.Output
-    if case .serviceUnavailable = first { output = try await send() } else { output = first }
 
     switch output {
-    case .ok(let response): return .opened(try response.body.json.opening)
-    case .serviceUnavailable: return .failure(.failed)
     case .created(let response):
       guard let run = try? response.body.json else {
         return .failure(.failed)
@@ -317,7 +283,7 @@ struct LessonPlayerAPI: Sendable {
 
       return .completed(
         LessonCompletionSummary(
-          brainPower: block?.ownBrainPower ?? completion.brainPower,
+          brainPower: block?.brainPower ?? completion.brainPower,
           totalBrainPower: completion.totalBrainPower,
           correctCount: completion.correctCount, incorrectCount: completion.incorrectCount,
           energyDelta: completion.energyDelta, seconds: completion.seconds,
@@ -340,7 +306,8 @@ struct LessonPlayerAPI: Sendable {
               nil
             }
           },
-          story: completion.story.flatMap { CompletionStory($0) }))
+          // A set's lesson tells its block's story, which brings the week and the reminder ask.
+          story: completion.story.flatMap { CompletionStory($0) } ?? block?.story))
     case .unprocessableContent:
       return .incomplete
     case .unauthorized:
@@ -558,8 +525,7 @@ struct LessonPlayerAPI: Sendable {
 
   /// Reads a refused allowance or AI claim: `USAGE_LIMIT_REACHED` with `details.limit`,
   /// `SLOW_DOWN` with `details.retryAfterSeconds`, or a guest's `SIGN_UP_REQUIRED`.
-  private static func refusal(_ error: Components.Schemas._Error?, status: Int) -> LessonRunRefusal
-  {
+  static func refusal(_ error: Components.Schemas._Error?, status: Int) -> LessonRunRefusal {
     let code = error?.error.code
     let details = error?.error.details?.value as? [String: (any Sendable)?]
 

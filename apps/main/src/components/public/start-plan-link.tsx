@@ -11,16 +11,14 @@ import { getSecondaryStartControlClassName, getStartControlClassName } from "./p
 export async function StartPlanLink({
   chapterId,
   courseId,
-  minutes,
   secondary = false,
 }: {
   chapterId?: string | null;
   courseId: string;
-  minutes?: number;
   secondary?: boolean;
 }) {
   const t = await getExtracted();
-  const href = getCourseStartHref({ chapterId, courseId, minutes });
+  const href = getCourseStartHref({ chapterId, courseId });
 
   return (
     <>

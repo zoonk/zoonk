@@ -18,7 +18,7 @@ struct CheckpointCallIntro: View {
   var body: some View {
     content
       .loads(call)
-      .studySkipOptions(isStarting && !isWriting ? nil : .task(.block(blockId)))
+      .studySkipOptions(isStarting && !isWriting ? nil : .task(blockID: blockId))
       .navigationTitle(ConversationTitle.checkpoint(weekly: isWeekly))
       .onDisappear { starting?.cancel() }
       .onChange(of: call.value, initial: true) { _, value in

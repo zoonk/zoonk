@@ -57,7 +57,7 @@ export type SeedPlanItem = {
 };
 
 export type SeedPlanChange = {
-  kind: "edited" | "estimateUpdated" | "missedDays" | "resumed" | "testedOut";
+  kind: "edited" | "testedOut";
   status?: "applied" | "proposed";
   reason: SeedText;
   payload: LocalizedObject;
@@ -91,8 +91,7 @@ export type SeedGoal = {
     question?: SeedText;
   };
   targetDate?: Date;
-  dailyMinutes: number;
-  studyTime: string;
+  activityTime: string;
   createdDay: Day;
   /** The warm-up deck onboarding writes for the goal, quizzed while its first lesson is written. */
   warmUp?: readonly SeedWarmUpCard[];

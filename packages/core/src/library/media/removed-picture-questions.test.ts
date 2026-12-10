@@ -53,11 +53,7 @@ async function heldQuestions({
 
   mockSession(user.id);
 
-  const session = await studySessionFixture({
-    startedAt: new Date(),
-    status: "active",
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
   const block = await studySessionBlockFixture({
     kind,
@@ -409,11 +405,7 @@ describe("a question block with nothing answered yet", () => {
 
     mockSession(user.id);
 
-    const session = await studySessionFixture({
-      startedAt: new Date(),
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "produce",

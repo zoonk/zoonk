@@ -15,7 +15,7 @@ export function unfinishedExtraWritingWhere({
     ],
     kind: "produce",
     session: { goalId, userId },
-    status: { in: ["active", "pending"] },
+    status: "active",
   } satisfies NonNullable<
     Parameters<TransactionClient["studySessionBlock"]["findMany"]>[0]
   >["where"];

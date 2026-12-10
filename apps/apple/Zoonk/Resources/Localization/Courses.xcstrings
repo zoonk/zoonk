@@ -174,187 +174,8 @@
         }
       }
     },
-    "%lld days left" : {
-      "comment" : "How long until an exam's sitting",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Tag übrig"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Tage übrig"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld day left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld days left"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Queda %lld día"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Quedan %lld días"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld jour restant"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld jours restants"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld giorno rimanente"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld giorni rimanenti"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "残り%lld日"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld일 남음"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld dni"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld dni"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld dzień"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld dnia"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld dia restante"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld dias restantes"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld gün kaldı"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld lessons" : {
-      "comment" : "How many lessons a course has, before how long it takes",
+      "comment" : "How many lessons a course has\nHow many lessons a course has, before how long it takes",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -527,7 +348,7 @@
       }
     },
     "%lld lessons · %@" : {
-      "comment" : "How many lessons a chapter has, and how long\nHow many lessons an example plan's first day has, and how long",
+      "comment" : "How many lessons a chapter has, and how long",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -948,460 +769,61 @@
         }
       }
     },
-    "+ %lld more lessons · %@" : {
-      "comment" : "The rest of an example plan's first day, folded",
+    "A few lessons at a time" : {
+      "comment" : "Heading on a course's page: the learner studies the course in small groups of lessons.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg weitere Lektion"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg weitere Lektionen"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg more lesson"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "new",
-                      "value" : "%arg more lessons"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "Ein paar Lektionen auf einmal"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg lección más"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg lecciones más"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "Unas cuantas lecciones a la vez"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg leçon de plus"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg leçons de plus"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "Quelques leçons à la fois"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg altra lezione"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg altre lezioni"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "Poche lezioni alla volta"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@・%2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%argレッスン"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "レッスンを少しずつ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "추가 레슨 %arg개"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "한 번에 몇 개씩 레슨"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "few" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kolejne lekcje"
-                    }
-                  },
-                  "many" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kolejnych lekcji"
-                    }
-                  },
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kolejna lekcja"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg kolejnej lekcji"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "Kilka lekcji naraz"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg aula a mais"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg aulas a mais"
-                    }
-                  }
-                }
-              }
-            }
+            "value" : "Poucas aulas por vez"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %#@lessons@ · %2$@"
-          },
-          "substitutions" : {
-            "lessons" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg ders daha"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "~%lld weeks" : {
-      "comment" : "How many weeks a course's plan takes",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld Woche"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld Wochen"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "~%lld week"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "~%lld weeks"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld semana"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld semanas"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld semaine"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld semaines"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld settimana"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld settimane"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "約%lld週間"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "약 %lld주"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld tygodnie"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld tygodni"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld tydzień"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld tygodnia"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld semana"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld semanas"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "~%lld hafta"
-                }
-              }
-            }
+            "value" : "Her seferinde birkaç ders"
           }
         }
       }
@@ -1461,173 +883,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Birkaç kısa soru, ardından planın ve ilk dersin."
-          }
-        }
-      }
-    },
-    "about %lld days left" : {
-      "comment" : "How long until an exam's estimated sitting",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Noch etwa %lld Tag"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Noch etwa %lld Tage"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "about %lld day left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "about %lld days left"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "falta aproximadamente %lld día"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "faltan aproximadamente %lld días"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "environ %lld jour restant"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "environ %lld jours restants"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "manca circa %lld giorno"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "mancano circa %lld giorni"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "あと約%lld日"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "약 %lld일 남음"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "zostało około %lld dnia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "zostało około %lld dni"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Falta cerca de %lld dia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Faltam cerca de %lld dias"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "yaklaşık %lld gün kaldı"
-                }
-              }
-            }
           }
         }
       }
@@ -1868,61 +1123,61 @@
         }
       }
     },
-    "become a data analyst by June" : {
-      "comment" : "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados até junho”.",
+    "become a data analyst" : {
+      "comment" : "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bis Juni Datenanalyst werden"
+            "value" : "Datenanalyst werden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ser analista de datos para junio"
+            "value" : "convertirme en analista de datos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "devenir analyste de données d’ici juin"
+            "value" : "devenir analyste de données"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "diventare analista di dati entro giugno"
+            "value" : "Diventare analista dei dati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6月までにデータアナリストになる"
+            "value" : "データアナリストになる"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6월까지 데이터 분석가 되기"
+            "value" : "데이터 분석가 되기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zostać analitykiem danych do czerwca"
+            "value" : "Zająć się analizą danych zawodowo"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "virar analista de dados até junho"
+            "value" : "virar analista de dados"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hazirana kadar veri analisti olmak"
+            "value" : "Veri analisti olmak"
           }
         }
       }
@@ -3467,132 +2722,120 @@
         }
       }
     },
-    "Exam around %@ · %@" : {
-      "comment" : "An exam course's estimated next sitting: its days, then how long until it",
+    "Exam around %@" : {
+      "comment" : "An exam course's estimated next sitting: its days",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prüfung etwa am %1$@ · %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Exam around %1$@ · %2$@"
+            "value" : "Prüfung etwa am %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Examen alrededor del %1$@ · %2$@"
+            "value" : "Fecha aproximada del examen: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Examen vers le %1$@ · %2$@"
+            "value" : "Examen vers le %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esame intorno al %1$@ · %2$@"
+            "value" : "Esame intorno al %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試験日：%1$@ごろ・%2$@"
+            "value" : "試験日：%@ごろ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시험일 %1$@쯤 · %2$@"
+            "value" : "시험일 %@쯤"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin około %1$@ · %2$@"
+            "value" : "Egzamin około %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prova por volta de %1$@ · %2$@"
+            "value" : "Prova por volta de %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahmini sınav: %1$@ · %2$@"
+            "value" : "Sınav %@ civarında"
           }
         }
       }
     },
-    "Exam on %@ · %@" : {
-      "comment" : "An exam course's next sitting: its days, then how long until it",
+    "Exam on %@" : {
+      "comment" : "An exam course's next sitting: its days",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prüfung am %1$@ · %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Exam on %1$@ · %2$@"
+            "value" : "Prüfung am %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Examen el %1$@ · %2$@"
+            "value" : "Examen: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Examen le %1$@ · %2$@"
+            "value" : "Examen le %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esame il %1$@ · %2$@"
+            "value" : "Esame il %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試験日：%1$@・%2$@"
+            "value" : "試験日：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시험일 %1$@ · %2$@"
+            "value" : "시험일 %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egzamin %1$@ · %2$@"
+            "value" : "Egzamin %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prova em %1$@ · %2$@"
+            "value" : "Prova em %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınav: %1$@ · %2$@"
+            "value" : "Sınav %@ tarihinde"
           }
         }
       }
@@ -4182,65 +3425,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarih"
-          }
-        }
-      }
-    },
-    "How long it takes" : {
-      "comment" : "Header of how long a course takes to finish",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So lange dauert es"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuánto dura el curso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durée du cours"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quanto tempo ci vuole"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "修了までの期間"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "완료까지 걸리는 시간"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ile trwa cały kurs"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quanto tempo leva"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne kadar sürer"
           }
         }
       }
@@ -6370,185 +5554,6 @@
         }
       }
     },
-    "Studying %lld minutes a day. Your plan skips what you already know, so it can take less." : {
-      "comment" : "Under the weeks a course's plan takes",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bei %lld Minute Lernzeit am Tag. Dein Plan überspringt, was du schon weißt, daher kann es schneller gehen."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bei %lld Minuten Lernzeit am Tag. Dein Plan überspringt, was du schon weißt, daher kann es schneller gehen."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Studying %lld minute a day. Your plan skips what you already know, so it can take less."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Studying %lld minutes a day. Your plan skips what you already know, so it can take less."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Estudiando %lld minuto al día. Tu plan se salta lo que ya sabes, así que puedes terminar antes."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Estudiando %lld minutos al día. Tu plan se salta lo que ya sabes, así que puedes terminar antes."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Avec %lld minute d’étude par jour. Ton plan saute ce que tu sais déjà, donc tu peux finir plus vite."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Avec %lld minutes d’étude par jour. Ton plan saute ce que tu sais déjà, donc tu peux finir plus vite."
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Con %lld minuto di studio al giorno. Il tuo piano salta ciò che sai già, quindi può volerci meno tempo."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Con %lld minuti di studio al giorno. Il tuo piano salta ciò che sai già, quindi può volerci meno tempo."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "1日%lld分学習した場合です。すでに知っている内容は学習計画でスキップするので、もっと早く終わることもあります。"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "하루 %lld분 학습 기준이에요. 이미 아는 내용은 계획에서 건너뛰니 더 빨리 마칠 수도 있어요."
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przy nauce przez %lld minut dziennie. Twój plan pomija to, co już wiesz, więc kurs może zająć mniej czasu."
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przy nauce przez %lld minutę dziennie. Twój plan pomija to, co już wiesz, więc kurs może zająć mniej czasu."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przy nauce przez %lld minuty dziennie. Twój plan pomija to, co już wiesz, więc kurs może zająć mniej czasu."
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Estudando %lld minuto por dia. Seu plano pula o que você já sabe, então pode levar menos tempo."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Estudando %lld minutos por dia. Seu plano pula o que você já sabe, então pode levar menos tempo."
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Günde %lld dakika çalışmaya göre hesaplandı. Planın zaten bildiklerini atlar, bu yüzden daha kısa sürebilir."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Günde %lld dakika çalışmaya göre hesaplandı. Planın zaten bildiklerini atlar, bu yüzden daha kısa sürebilir."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Technology" : {
       "comment" : "Course category for technology.",
       "localizations" : {
@@ -6844,65 +5849,6 @@
         }
       }
     },
-    "today" : {
-      "comment" : "An exam's sitting is today, after its days",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "heute"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aujourd’hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "oggi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dziś"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hoje"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bugün"
-          }
-        }
-      }
-    },
     "Try a lesson" : {
       "comment" : "Opens one of the course's lessons to try before starting a plan",
       "localizations" : {
@@ -7021,176 +5967,176 @@
         }
       }
     },
-    "We build you a study plan for each day until your exam. It fits your time and starts from what you already know." : {
+    "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir erstellen dir einen Lernplan für jeden Tag bis zu deiner Prüfung. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt."
+            "value" : "Wir erstellen dir einen Plan für deine Prüfung. Er setzt bei dem an, was du schon weißt, und umfasst immer ein paar Lektionen auf einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prepararemos un plan de estudio para cada día hasta tu examen. Se adapta a tu tiempo y empieza con lo que ya sabes."
+            "value" : "Te preparamos un plan de estudio para tu examen. Parte de lo que ya sabes, con unas cuantas lecciones a la vez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous te créons un plan d’étude pour chaque jour jusqu’à ton examen. Il s’adapte au temps dont tu disposes et part de ce que tu connais déjà."
+            "value" : "Nous préparons un plan d’étude pour ton examen. Il commence par ce que tu connais déjà, avec quelques leçons à la fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creiamo un piano di studio per ogni giorno fino alla prova. Si adatta al tempo che hai e parte da ciò che sai già."
+            "value" : "Ti prepariamo un piano di studio per il tuo esame. Parte da ciò che sai già, con poche lezioni alla volta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試験の日までの毎日の学習計画を作成します。学習時間に合わせて、すでに知っていることから始められます。"
+            "value" : "試験に向けた学習計画を作ります。すでに知っていることから始まり、レッスンをいくつかずつ進めます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시험일까지 매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이미 아는 내용부터 시작해요."
+            "value" : "시험에 맞는 학습 계획을 세워 드려요. 이미 아는 내용부터 시작해 레슨을 한 번에 몇 개씩 공부해요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień aż do egzaminu. Dopasujemy go do twojego czasu i zaczniemy od tego, co już wiesz."
+            "value" : "Ułożymy dla ciebie plan nauki do egzaminu. Zacznie się od tego, co już znasz, i będzie obejmować po kilka lekcji naraz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A gente cria um plano de estudos para cada dia até a sua prova. Ele se adapta ao seu tempo e parte do que você já sabe."
+            "value" : "A gente cria um plano de estudos para sua prova. Ele começa pelo que você já sabe, com algumas aulas por vez."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınavına kadar her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor."
+            "value" : "Sınavın için bir çalışma planı hazırlıyoruz. Plan zaten bildiklerinden başlıyor ve sana her seferinde birkaç ders sunuyor."
           }
         }
       }
     },
-    "We build you a study plan for each day. It fits your time and starts at this chapter." : {
+    "We build you a study plan that starts at this chapter, a few lessons at a time." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir erstellen dir einen Lernplan für jeden Tag. Er passt zu deiner verfügbaren Zeit und beginnt mit diesem Kapitel."
+            "value" : "Wir erstellen dir einen Plan, der bei diesem Kapitel beginnt, immer mit ein paar Lektionen auf einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prepararemos un plan de estudio para cada día. Se adapta a tu tiempo y empieza en este capítulo."
+            "value" : "Te preparamos un plan de estudio que empieza en este capítulo, con unas cuantas lecciones a la vez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous te créons un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et commence à ce chapitre."
+            "value" : "Nous préparons un plan d’étude qui commence à ce chapitre, avec quelques leçons à la fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creiamo un piano di studio per ogni giorno. Si adatta al tempo che hai e parte da questo capitolo."
+            "value" : "Ti prepariamo un piano di studio che parte da questo capitolo, con poche lezioni alla volta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "毎日の学習計画を作成します。学習時間に合わせて、この章から始められます。"
+            "value" : "この章から始まる学習計画を作り、レッスンをいくつかずつ進めます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이 챕터부터 시작해요."
+            "value" : "이 챕터부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień. Dopasujemy go do twojego czasu i zaczniemy od tego rozdziału."
+            "value" : "Ułożymy dla ciebie plan nauki, który zaczyna się od tego rozdziału, i podamy ci po kilka lekcji naraz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A gente cria um plano de estudos para cada dia. Ele se adapta ao seu tempo e começa neste capítulo."
+            "value" : "A gente cria um plano de estudos que começa neste capítulo, com algumas aulas por vez."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve bu üniteden başlıyor."
+            "value" : "Bu üniteden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz."
           }
         }
       }
     },
-    "We build you a study plan for each day. It fits your time and starts from what you already know." : {
+    "We build you a study plan that starts from what you already know, a few lessons at a time." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir erstellen dir einen Lernplan für jeden Tag. Er passt zu deiner verfügbaren Zeit und baut auf dem auf, was du schon weißt."
+            "value" : "Wir erstellen dir einen Plan, der bei dem ansetzt, was du schon weißt, immer mit ein paar Lektionen auf einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prepararemos un plan de estudio para cada día. Se adapta a tu tiempo y empieza con lo que ya sabes."
+            "value" : "Te preparamos un plan de estudio que parte de lo que ya sabes, con unas cuantas lecciones a la vez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous te créons un plan d’étude pour chaque jour. Il s’adapte au temps dont tu disposes et part de ce que tu connais déjà."
+            "value" : "Nous préparons un plan d’étude qui commence par ce que tu connais déjà, avec quelques leçons à la fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creiamo un piano di studio per ogni giorno. Si adatta al tempo che hai e parte da ciò che sai già."
+            "value" : "Ti prepariamo un piano di studio che parte da ciò che sai già, con poche lezioni alla volta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "毎日の学習計画を作成します。学習時間に合わせて、すでに知っていることから始められます。"
+            "value" : "すでに知っていることから始まる学習計画を作り、レッスンをいくつかずつ進めます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매일 할 학습 계획을 만들어 드려요. 학습 시간에 맞추고 이미 아는 내용부터 시작해요."
+            "value" : "이미 아는 내용부터 시작하는 학습 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ułożymy dla ciebie plan nauki na każdy dzień. Dopasujemy go do twojego czasu i zaczniemy od tego, co już wiesz."
+            "value" : "Ułożymy dla ciebie plan nauki, który zaczyna się od tego, co już znasz, i podamy ci po kilka lekcji naraz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A gente cria um plano de estudos para cada dia. Ele se adapta ao seu tempo e parte do que você já sabe."
+            "value" : "A gente cria um plano de estudos que começa pelo que você já sabe, com algumas aulas por vez."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her gün için sana bir çalışma planı hazırlıyoruz. Plan, ayırabildiğin süreye uyuyor ve zaten bildiklerinden başlıyor."
+            "value" : "Zaten bildiklerinden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz."
           }
         }
       }
@@ -7608,61 +6554,120 @@
         }
       }
     },
-    "You get a plan for each day, from this chapter to the end of the course." : {
+    "You get a plan from this chapter to the end of the course, a few lessons at a time." : {
       "comment" : "Under a chapter page's last call",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bekommst einen Plan für jeden Tag, von diesem Kapitel bis zum Ende des Kurses."
+            "value" : "Du bekommst einen Plan ab diesem Kapitel bis zum Kursende, immer ein paar Lektionen auf einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recibes un plan para cada día, desde este capítulo hasta el final del curso."
+            "value" : "Tendrás un plan desde este capítulo hasta el final del curso, con unas cuantas lecciones a la vez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu obtiens un plan pour chaque jour, de ce chapitre jusqu’à la fin du cours."
+            "value" : "Tu obtiens un plan qui couvre ce chapitre jusqu’à la fin du cours, avec quelques leçons à la fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avrai un piano per ogni giorno, da questo capitolo fino alla fine del corso."
+            "value" : "Hai un piano che parte da questo capitolo e prosegue fino alla fine del corso, con poche lezioni alla volta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この章からコースの最後まで、1日ごとの学習計画を用意します。"
+            "value" : "この章からコースの最後まで、レッスンをいくつかずつ進める学習計画を作ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 챕터부터 코스 끝까지 매일의 학습 계획을 세워 드려요."
+            "value" : "이 챕터부터 코스 끝까지 이어지는 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostajesz plan na każdy dzień, od tego rozdziału do końca kursu."
+            "value" : "Dostaniesz plan od tego rozdziału aż do końca kursu, po kilka lekcji naraz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você recebe um plano para cada dia, deste capítulo até o fim do curso."
+            "value" : "Você recebe um plano que vai deste capítulo até o fim do curso, com algumas aulas por vez."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu üniteden kursun sonuna kadar her gün için bir planın olur."
+            "value" : "Bu üniteden kursun sonuna kadar olan planını alırsın; dersler sana her seferinde birkaç tane sunulur."
+          }
+        }
+      }
+    },
+    "You study the next few, then a short practice on them. Your plan skips what you already know." : {
+      "comment" : "Under the lessons a course has",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du lernst die nächsten Lektionen und machst danach eine kurze Übung dazu. Dein Plan überspringt, was du schon kennst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estudia las siguientes lecciones y luego practica un poco con ellas. Tu plan deja fuera lo que ya sabes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu étudies les prochaines leçons, puis tu fais un petit exercice dessus. Ton plan écarte ce que tu connais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studia le prossime lezioni, poi fai un breve esercizio su quello che hai imparato. Il piano salta ciò che sai già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のレッスンを進めてから、短い練習に取り組みます。学習計画では、すでに知っている内容がスキップされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 레슨 몇 개를 공부한 뒤 짧은 연습을 해요. 이미 아는 내용은 계획에서 건너뛰어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uczysz się kolejnych lekcji, a potem krótko je powtarzasz. Plan pomija to, co już znasz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você estuda as próximas aulas e depois faz uma prática rápida sobre elas. Seu plano pula o que você já sabe."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki birkaç dersi çalışırsın, ardından bunlarla ilgili kısa bir alıştırma yaparsın. Planın zaten bildiklerini atlar."
           }
         }
       }
@@ -7726,61 +6731,61 @@
         }
       }
     },
-    "Your first day" : {
-      "comment" : "Header of the lessons a course's plan starts with",
+    "Your first lessons" : {
+      "comment" : "Heading over the first few lessons a new learner of this course studies.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein erster Tag"
+            "value" : "Deine ersten Lektionen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu primer día"
+            "value" : "Tus primeras lecciones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton premier jour"
+            "value" : "Tes premières leçons"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo primo giorno"
+            "value" : "Le tue prime lezioni"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "初日の学習"
+            "value" : "最初のレッスン"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첫날 배울 내용"
+            "value" : "초반 레슨"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój pierwszy dzień"
+            "value" : "Pierwsze lekcje"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu primeiro dia"
+            "value" : "Suas primeiras aulas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlk günün"
+            "value" : "İlk derslerin"
           }
         }
       }

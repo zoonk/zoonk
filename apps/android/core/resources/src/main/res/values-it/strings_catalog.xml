@@ -7,8 +7,8 @@
   "catalog_build_plan": "7d40d2570e94e5be5e6720129796f354a25de499a103981a025a108f1fb2033f",
   "catalog_categories": "78193f0acdb67eaa2388a7ae036ce7d4c08e0bd38132efe205ad02daef0468ed",
   "catalog_category_title": "129dabba0d63f76a8ff398bf0eaa9336e29211b4e6925481de1e616ec7bd5589",
-  "catalog_chapter_closing": "ee5e06c8f257e019e3cd10dbaf37a1f3b2bbb847e32678c23dcbacc81fd22be1",
-  "catalog_chapter_closing_steps": "a78de7799e6ae4ae1e55ad9aa7f55bb26f9c9016180d9c2d8367a2c6ba6fabe7",
+  "catalog_chapter_closing": "b8d8b97b53e9883787e3bb55331fc7dc48b771b7f346a737b5303715b0edac05",
+  "catalog_chapter_closing_steps": "72d30df1233db71017032367bf3389e9be7d8fdbe2cc8f4f296f9ec1734b5616",
   "catalog_chapter_heading": "fd25d949d64b304040a9ebb4ab51e2c76bc4740d5b72b7227d4ac4e4687be570",
   "catalog_chapter_position": "a102a26ee4b7537d8086fcc6303a45c71c54fe8d84bea31a3943d997d8d84e1c",
   "catalog_chapter_strip": "af7633c39e3a9de932f006c0fb3e67f154f77ec686e877423d349a4bc12e4512",
@@ -28,12 +28,12 @@
   "catalog_exam_around_today": "899385d322752a27447908f7ab0fd1b2e43050307d58b2527fb5a8d66ba974f8",
   "catalog_exam_on": "a36360d99e2097f4d58a660829de25b5fd7d00793bc862b73046a3044f6907e6",
   "catalog_exam_on_today": "1682620983b9e04debc11cb1ea18a31e59795550cde49e0e44b7f2e545e4a5b9",
-  "catalog_example_plan": "357d9e5eec51d03ea30d6157c3f21c955920bea0d57742ea7707fa057dd68e55",
+  "catalog_example_plan": "7c2b64146b863c295403c00cb67d29f5478af37b7ec7b7d61d2e6e3370373af7",
   "catalog_expand": "a36c3478113b9a0e9a6a5df68fc66e8ae9807e90bc4719ec525e9b9eb9e10b17",
   "catalog_for_everyone": "e700a5ea425a4bfc2d155d3e96029a032591e9032446fb6c83e59dafbf2953d7",
   "catalog_for_professionals": "82a466bcc02b629d28581b90c9f93a27ecb300f76046d905af6c6f943cea031a",
   "catalog_go_to_chapter": "beef7f66b7e02950c5090017f11b0209a864d7475f6a4ee52d6adf58341566a6",
-  "catalog_goal_example": "ffa50ab4f1ef618e146f9a32931210f8ca5c28774a9f971d80b0946e0e72e446",
+  "catalog_goal_example": "4a86412973cad3d079af743023bd767a37e9b10f678f30c67079df871d098613",
   "catalog_goal_example_enem": "41a8ca44b3ea59eb0bc5e243bcffa387f13e9a38cebfd4d5851c5a4b721f78a3",
   "catalog_guess_chip": "76c66ba75c9b4db5ed86b106da47bcc7265bc411f2e30d33b921c8082890bdfc",
   "catalog_guess_note": "ed6182d404a19e1996472dd73d2ec3db7034ebd09fac34fb8e38409fec091c55",
@@ -54,14 +54,12 @@
   "catalog_outcomes": "c560aa013140ae432a9c0d7de3354f00e4b14999ffdaa50a4d6f17958e94b1dc",
   "catalog_outline": "90df6ce86319608f5056b261a1af3fd93566b8892f034d8f9d7c59abb57cac1f",
   "catalog_outline_unwritten": "4c96ec203700c020d711729d8c2911b4c73952013c495cf4df3ad4a168b9f66c",
+  "catalog_plan_first_lessons": "e6629ad8c35b5949d15ebbe4d5e4b5587167eea876fdf96ea7ffe30fe4759aef",
+  "catalog_plan_how": "37b2d6d52f365ea9d2487047043fc0f18b47e2982e980c54ad19acb8dec1ea23",
   "catalog_plan_lessons": "b36f2d74a987b1cdbee2493f770c6e0f4b03357f8401ba54b3587f2a18ebc701",
-  "catalog_plan_line": "f286881860d5a044c1a9f598bf0c9eb635a7404074b0166f465f97a3a13e0137",
-  "catalog_plan_line_chapter": "49da975381a745a81fd95e9e6c0ce666ed1d7cea5560b3d901eb3dbd21910482",
-  "catalog_plan_line_exam": "14872dbc81153098cf5fc4c1aa8b1a913b2ad05287c08697de665ca3fa201da3",
-  "catalog_plan_more_lessons": "7e054e66795942d2df6f274978ae8c505f7e7c77f041e20c64e35fee430ad57c",
-  "catalog_plan_today": "f89906f9c464f8b58a1f6d6b3bd873c2341f942633c499338f1c3261657a490b",
-  "catalog_plan_weeks": "7e0f8fd1b7e593fcb26e37ef2476538d23f7dc69994e998fa5d96ec1b8aeeea0",
-  "catalog_plan_whole_course": "1c244cabc50ea5c17ff9247e79dfa119c2e580b24688490411afe4f4d6330647",
+  "catalog_plan_line": "ab9241076bba262ac27a6194a005fc72d58c9303e8f88f67016b674a980948ac",
+  "catalog_plan_line_chapter": "11b32ad62c7fc578131dd6848f821a202399d57dd425c9fbfd109faf9c2ac0f5",
+  "catalog_plan_line_exam": "92a11e8889f7ac04d20d7c085e04e28ce3270b42290b980918c10668209fe8b5",
   "catalog_quick_question": "dac25b32be702b1a4b70bfe8cd16d373dc5da0734535aab1359f9298306fc19c",
   "catalog_show_fewer_chapters": "2fd2395af6afa30844b80e2e1653e6ce7bd165456ddd3b470183da00f01d9f82",
   "catalog_show_more_chapters": "ff6b6bf37ec4d0aa62d4d80b9db6019cbc809b7a4699e252f83420d7d23dd3e3",
@@ -113,8 +111,8 @@
     <string name="catalog_subject_tech">Tecnologia</string>
     <string name="catalog_title">Esplora i corsi</string>
     <string name="catalog_category_title">Corsi di %1$s</string>
-    <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
-    <string name="catalog_goal_example">diventare analista di dati entro giugno</string>
+    <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. In Brazilian Portuguese: “virar analista de dados”. -->
+    <string name="catalog_goal_example">Diventare analista dei dati</string>
     <string name="catalog_goal_example_enem">prepararmi per un concorso pubblico a novembre</string>
     <string name="catalog_subtitle">Parti da un corso o racconta a Zoonk per cosa ti stai preparando.</string>
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
@@ -143,9 +141,9 @@
         <item quantity="many">Esame intorno al %1$s · mancano circa %2$d giorni</item>
         <item quantity="other">Esame intorno al %1$s · mancano circa %2$d giorni</item>
     </plurals>
-    <string name="catalog_plan_line">Creiamo un piano di studio per ogni giorno. Si adatta al tempo che hai e parte da ciò che sai già.</string>
-    <string name="catalog_plan_line_chapter">Creiamo un piano di studio per ogni giorno. Si adatta al tempo che hai e parte da questo capitolo.</string>
-    <string name="catalog_plan_line_exam">Creiamo un piano di studio per ogni giorno fino alla prova. Si adatta al tempo che hai e parte da ciò che sai già.</string>
+    <string name="catalog_plan_line">Ti prepariamo un piano di studio che parte da ciò che sai già, con poche lezioni alla volta.</string>
+    <string name="catalog_plan_line_chapter">Ti prepariamo un piano di studio che parte da questo capitolo, con poche lezioni alla volta.</string>
+    <string name="catalog_plan_line_exam">Ti prepariamo un piano di studio per il tuo esame. Parte da ciò che sai già, con poche lezioni alla volta.</string>
     <string name="catalog_build_plan">Crea il mio piano</string>
     <string name="catalog_continue_plan">Continua il tuo piano</string>
     <string name="catalog_try_lesson">Prova una lezione</string>
@@ -156,27 +154,15 @@
     <string name="catalog_guess_chip">È solo un’ipotesi, non conta</string>
     <string name="catalog_quick_question">Una domanda al volo</string>
     <string name="catalog_guess_note">La tua risposta avvia la lezione da %1$s minuti.</string>
-    <string name="catalog_example_plan">Quanto tempo ci vuole</string>
-    <plurals name="catalog_plan_weeks">
-        <item quantity="one">~%1$s settimana</item>
-        <item quantity="many">~%1$s settimane</item>
-        <item quantity="other">~%1$s settimane</item>
-    </plurals>
-    <plurals name="catalog_plan_whole_course">
-        <item quantity="one">Con %1$d minuto di studio al giorno. Il tuo piano salta ciò che sai già, quindi può volerci meno tempo.</item>
-        <item quantity="many">Con %1$d minuti di studio al giorno. Il tuo piano salta ciò che sai già, quindi può volerci meno tempo.</item>
-        <item quantity="other">Con %1$d minuti di studio al giorno. Il tuo piano salta ciò che sai già, quindi può volerci meno tempo.</item>
-    </plurals>
-    <string name="catalog_plan_today">Il tuo primo giorno</string>
+    <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
+    <string name="catalog_example_plan">Poche lezioni alla volta</string>
+    <string name="catalog_plan_how">Studia le prossime lezioni, poi fai un breve esercizio su quello che hai imparato. Il piano salta ciò che sai già.</string>
+    <!-- Heading over the first few lessons a new learner of this course studies. -->
+    <string name="catalog_plan_first_lessons">Le tue prime lezioni</string>
     <plurals name="catalog_plan_lessons">
         <item quantity="one">%1$d lezione</item>
         <item quantity="many">%1$d lezioni</item>
         <item quantity="other">%1$d lezioni</item>
-    </plurals>
-    <plurals name="catalog_plan_more_lessons">
-        <item quantity="one">+ %1$d lezione in più</item>
-        <item quantity="many">+ %1$d lezioni in più</item>
-        <item quantity="other">+ %1$d lezioni in più</item>
     </plurals>
     <string name="catalog_audience">A chi è rivolto</string>
     <string name="catalog_outcomes">Cosa saprai fare</string>
@@ -211,8 +197,8 @@
     <string name="catalog_closing_steps">Qualche domanda veloce, poi il tuo piano e la tua prima lezione.</string>
     <string name="catalog_chapter_writes_lessons">Inizia da qui e Zoonk prepara le lezioni in base al tuo livello.</string>
     <string name="catalog_what_you_learn">Cosa imparerai</string>
-    <string name="catalog_chapter_closing">Il tuo piano da questo capitolo</string>
-    <string name="catalog_chapter_closing_steps">Segue il corso da qui, al tuo ritmo, con ripassi al momento giusto per non dimenticare.</string>
+    <string name="catalog_chapter_closing">Inizia da questo capitolo</string>
+    <string name="catalog_chapter_closing_steps">Hai un piano che parte da questo capitolo e prosegue fino alla fine del corso, con poche lezioni alla volta.</string>
     <string name="catalog_lessons">Lezioni</string>
     <string name="catalog_chapter_position">Capitolo %1$s di %2$s</string>
     <string name="catalog_chapter_strip">Dove si trova questo capitolo nel corso</string>

@@ -6,7 +6,11 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type CheckpointAnswer } from "./checkpoint-duel-state";
 import { type CheckpointDuel } from "./use-checkpoint-duel";
 
-export type CheckpointHrefs = { continue: string; exit: string };
+export type CheckpointHrefs = {
+  challenge: (planItemId: string) => string;
+  continue: string;
+  exit: string;
+};
 
 type CheckpointScreenValue = {
   answersGiven: Record<string, CheckpointAnswer>;

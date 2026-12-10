@@ -4,23 +4,26 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.StopRef
+import com.zoonk.android.feature.session.stopTitle
+import com.zoonk.android.feature.session.toStopKind
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatDuration
+import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.CatalogSearchResponse
 import com.zoonk.api.models.ExamMockSummary
 import com.zoonk.api.models.LearnerSummary
+import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.Syllabus
+import com.zoonk.api.models.PathSyllabus
 import java.text.Normalizer
+import java.util.Locale
 import java.util.UUID
-import kotlin.math.roundToLong
 
 internal sealed interface SearchAction {
     data class Open(
@@ -39,11 +42,13 @@ internal sealed interface SearchAction {
 
     data object SendFeedback : SearchAction
 
-    /** Main's Continue: opens today's next block itself, as Today's Start does. */
-    data object Continue : SearchAction
+    /** Main's Continue: opens the goal's next stop itself, as a tap on Today does. */
+    data class Continue(
+        val stop: StopRef,
+    ) : SearchAction
 }
 
-/** [keywords] and [detail] are searched with the label: searching the next block's name keeps Continue. */
+/** [keywords] and [detail] are searched with the label. [meta] sits at the row's end, as a [count] does; [face] draws the buddy in place of [icon]. */
 internal data class SearchItem(
     val id: String,
     val label: String,
@@ -52,6 +57,8 @@ internal data class SearchItem(
     val detail: String? = null,
     val keywords: String = "",
     val count: Long? = null,
+    val meta: String? = null,
+    val face: LearnerSummaryBuddy? = null,
 ) {
     val searchValue: String get() = listOfNotNull(label, keywords, detail).joinToString(" ")
 }
@@ -67,7 +74,7 @@ internal data class SearchSources(
     val summary: LearnerSummary?,
     val signedIn: Boolean,
     val catalog: CatalogSearchResponse?,
-    val syllabus: Syllabus?,
+    val syllabus: PathSyllabus?,
     val mocks: List<ExamMockSummary>,
 )
 
@@ -183,6 +190,24 @@ private fun filtered(
     query: String,
 ) = groups.map { group -> group.copy(items = group.items.filter { matchesSearch(query, it.searchValue) }) }
 
+/** Main's `useContinueItem`: the active goal's next stop by its own name, as Today's tile names it, with its minutes. */
+@Composable
+private fun continueItem(
+    summary: LearnerSummary?,
+    locale: Locale,
+): SearchItem? {
+    val next = summary?.next ?: return null
+    val goalId = summary.activeGoalId ?: return null
+    val kind = next.kind.toStopKind() ?: return null
+    return SearchItem(
+        "continue",
+        stopTitle(kind, next.title, next.number?.toInt()),
+        SearchAction.Continue(StopRef(goalId, next.setId, next.key)),
+        R.drawable.ic_play_arrow,
+        meta = next.minutes?.takeIf { it > 0 }?.let { formatMinutes(it.toInt(), locale) },
+    )
+}
+
 @Composable
 private fun learnerGroups(
     summary: LearnerSummary?,
@@ -193,17 +218,12 @@ private fun learnerGroups(
 ): List<SearchGroup> {
     val locale = currentLocale()
     val places = summary?.places
-    val next = summary?.today?.next
     val readyMistakes = places?.readyMistakes ?: 0
     val activeGoalId = summary?.activeGoalId ?: summary?.goals?.firstOrNull()?.id
 
     val actions =
         listOfNotNull(
-            next?.let {
-                val minutes = formatDuration((it.minutes * SECONDS_PER_MINUTE).roundToLong(), locale)
-                val detail = factsLine(it.title, minutes)
-                SearchItem("continue", stringResource(R.string.search_continue), SearchAction.Continue, R.drawable.ic_play_arrow, detail)
-            },
+            continueItem(summary, locale),
             SearchItem(
                 "mock",
                 stringResource(R.string.search_take_mock),
@@ -242,6 +262,7 @@ private fun learnerGroups(
                     SearchAction.ShowTab(AppTab.Buddy),
                     PlaceIcon.Buddy.icon,
                     keywords = stringResource(R.string.search_buddy_keyword),
+                    face = summary?.buddy,
                 )
             },
             SearchItem(
@@ -424,7 +445,7 @@ private fun settingsItems(isLoggedIn: Boolean): List<SearchItem> {
 @Composable
 private fun planGroup(
     query: String,
-    syllabus: Syllabus?,
+    syllabus: PathSyllabus?,
 ): SearchGroup {
     val subjects = syllabus?.subjects.orEmpty()
     val language = syllabus?.goal?.kind?.value == "language"

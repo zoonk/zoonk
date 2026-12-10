@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.checkpoint
 
-import android.graphics.Bitmap
-import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -10,7 +8,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -26,15 +23,10 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.SessionState
-import com.zoonk.android.data.account
-import com.zoonk.android.feature.player.SessionSteps
-import com.zoonk.android.feature.practice.FailingSessionContinuation
 import com.zoonk.android.feature.practice.studyFeedback
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
@@ -47,11 +39,9 @@ import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
-import com.zoonk.api.models.StudySession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -64,7 +54,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -92,7 +81,6 @@ class CheckpointScreenshots {
         name: String,
         checkpoint: Checkpoint = checkpoint(),
         feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
-        offersStop: Boolean = false,
         play: () -> Unit = {},
     ) {
         val api =
@@ -123,19 +111,7 @@ class CheckpointScreenshots {
         runBlocking { viewModel.checkpoint.load() }
         viewModel.begin((viewModel.checkpoint.state.value as LoadState.Loaded).value)
 
-        val app =
-            AppContainer.preview(rule.activity, account = if (offersStop) account(ANA) else null)
-        if (offersStop) {
-            app.scope.launch { app.sessions.restore() }
-            rule.waitUntil {
-                shadowOf(Looper.getMainLooper()).idle()
-                app.sessions.state.value is SessionState.SignedIn
-            }
-            val block = fixture("study-block", "id" to checkpoint.blockId.toString(), "kind" to "checkpoint", "screen" to "challenge")
-            app.studySessions.day[requireNotNull(checkpoint.sessionId)].replace(
-                decodeFixture<StudySession>("study-session", "blocks" to JsonArray(listOf(block))),
-            )
-        }
+        val app = AppContainer.preview(rule.activity)
         rule.setContent {
             ZoonkTheme {
                 val duel by viewModel.duel.collectAsStateWithLifecycle()
@@ -143,8 +119,6 @@ class CheckpointScreenshots {
                 duel?.let {
                     if (it.state.showsResult) {
                         DuelResult(it, viewModel, app, navigator)
-                    } else if (offersStop) {
-                        DuelPlayWithMenu(it, viewModel, app, navigator)
                     } else {
                         DuelPlay(it, viewModel, app)
                     }
@@ -153,7 +127,7 @@ class CheckpointScreenshots {
         }
         play()
         rule.waitForIdle()
-        val bitmap = (if (offersStop) rule.onNode(isPopup()) else rule.onRoot()).captureRender().asAndroidBitmap()
+        val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png"), bitmap)
     }
 
@@ -177,16 +151,6 @@ class CheckpointScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneWrong() = show("phone-wrong", feedback = { studyFeedback(isCorrect = false) }) { confirm("Moon") }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneStopAfterVerdict() =
-        show("duel-stop-after-verdict", offersStop = true, feedback = { studyFeedback(isCorrect = false) }) {
-            confirm("Moon")
-            writeRender(File(folder, "duel-verdict-with-menu.png"), rule.onRoot().captureRender().asAndroidBitmap())
-            rule.onNodeWithContentDescription(appString(R.string.feedback_more)).tapForRender()
-            rule.onNodeWithText(appString(R.string.session_next_stop)).assertIsDisplayed()
-        }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -419,7 +383,6 @@ class CheckpointScreenshots {
         answers: JsonArray = defaultAnswers,
         openReview: Boolean = false,
         story: JsonObject? = null,
-        steps: SessionSteps? = null,
         verify: () -> Unit = {},
     ) {
         val missionKind = if (ended["kind"] == JsonPrimitive("weekly")) "weeklyChallenge" else "challenge"
@@ -431,8 +394,6 @@ class CheckpointScreenshots {
                 "story" to story,
                 "missions" to missions(missionKind, missionDone),
                 "completedMissions" to JsonArray(if (missionDone) listOf(JsonPrimitive(missionKind)) else emptyList()),
-                // Core pays the day's bonus only once every mission is done, and the review mission never is here.
-                "fullMeal" to JsonObject(mapOf("bonus" to JsonPrimitive(20), "paid" to JsonPrimitive(false))),
                 "reached" to
                     JsonObject(
                         mapOf(
@@ -473,7 +434,7 @@ class CheckpointScreenshots {
                 ): StudyBlockCompletion = error("Not used")
             }
         val viewModel =
-            CheckpointViewModel(read.blockId, CheckpointStore(api, cache) { "UTC" }, sessionId = steps?.let { UUID(0, 1) }, steps = steps)
+            CheckpointViewModel(read.blockId, CheckpointStore(api, cache) { "UTC" })
         val duel = Duel(read.read(), DuelState.of(read).finished(completion))
         rule.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = dark) {
@@ -501,7 +462,7 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "en-w390dp-h850dp-xxhdpi", fontScale = 2f)
-    fun answersLabelEnglishAtLargeText() = showAnswersLabel("duel-answers-button-en-font200", "See answers", sharesRow = false)
+    fun answersLabelEnglishAtLargeText() = showAnswersLabel("duel-answers-button-en-font200", "See answers")
 
     @Test
     @Config(qualifiers = "pt-rBR-w390dp-h850dp-xxhdpi")
@@ -509,13 +470,12 @@ class CheckpointScreenshots {
 
     @Test
     @Config(qualifiers = "pt-rBR-w390dp-h850dp-xxhdpi", fontScale = 2f)
-    fun answersLabelPortugueseAtLargeText() = showAnswersLabel("duel-answers-button-pt-font200", "Ver respostas", sharesRow = false)
+    fun answersLabelPortugueseAtLargeText() = showAnswersLabel("duel-answers-button-pt-font200", "Ver respostas")
 
-    /** The bar keeps Back, [label] and Continue on one row while their labels fit, else Continue takes a row of its own, last. */
+    /** One labeled button per row, as every bar has: [label] on its own row over Back and Continue. */
     private fun showAnswersLabel(
         name: String,
         label: String,
-        sharesRow: Boolean = true,
     ) = showResult(
         name,
         trickster(paidNow = true),
@@ -531,15 +491,9 @@ class CheckpointScreenshots {
             val back = rule.onNodeWithContentDescription(backLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
             val answers = rule.onNodeWithText(label).assertIsDisplayed().getUnclippedBoundsInRoot()
             val next = rule.onNodeWithText(continueLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-            if (sharesRow) {
-                val centers = listOf(back, answers, next).map { (it.top.value + it.bottom.value) / 2 }
-                assertTrue("Back, $label and $continueLabel should share a row: $centers", centers.max() - centers.min() <= 1f)
-                assertTrue("$label should sit between Back and Continue", back.right <= answers.left && answers.right <= next.left)
-            } else {
-                val centers = listOf(back, answers).map { (it.top.value + it.bottom.value) / 2 }
-                assertTrue("Back and $label should share a row: $centers", centers.max() - centers.min() <= 1f)
-                assertTrue("$continueLabel should take its own row under $label: $answers, $next", answers.bottom <= next.top)
-            }
+            val centers = listOf(back, next).map { (it.top.value + it.bottom.value) / 2 }
+            assertTrue("Back and $continueLabel should share a row: $centers", centers.max() - centers.min() <= 1f)
+            assertTrue("$label should take its own row over them: $answers, $next", answers.bottom <= next.top)
         },
     )
 
@@ -636,7 +590,7 @@ class CheckpointScreenshots {
     fun phoneResultLostFresh() =
         showResult(
             "phone-result-lost-fresh",
-            checkpoint(fields = arrayOf("answeredQuestions" to lossAnswers)),
+            checkpoint(fields = arrayOf("answeredQuestions" to lossAnswers, "planItemId" to "0b6f8f62-58a5-4e0e-8f0e-2f7d0ad0c0b2")),
             answers = lossAnswers,
             story =
                 story(
@@ -726,21 +680,6 @@ class CheckpointScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneResultWeeklyFresh() = showResult("phone-result-weekly-fresh", weekly, JsonObject(weeklyDone))
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneResultWeeklyContinueFailed() =
-        showResult(
-            "phone-result-weekly-continue-failed",
-            weekly,
-            JsonObject(weeklyDone),
-            story = story("""{"id":"done","kind":"done","brainPower":30,"correct":3,"total":3,"seconds":185,"taskKind":"checkpoint"}"""),
-            steps = FailingSessionContinuation(),
-            verify = {
-                rule.onNodeWithText(appString(R.string.practice_continue)).tapForRender()
-                rule.onNodeWithText(appString(R.string.player_next_step_failed)).assertIsDisplayed()
-            },
-        )
 
     @Test
     @Config(qualifiers = MEDIUM)

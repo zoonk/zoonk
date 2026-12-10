@@ -2,7 +2,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { MissedDay } from "../scenes/day-scenes";
+import { WeekScene } from "../scenes/day-scenes";
 import { CareerPlan, PlacementResult } from "../scenes/plan-scenes";
 import { CertificateScene } from "../scenes/proof-scenes";
 import { getAiLessonsQuestion } from "./shared-questions";
@@ -29,11 +29,11 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
         pain: t("I already know some of this. I don't want to start over."),
       },
       {
-        art: <MissedDay plan="career" />,
+        art: <WeekScene plan="career" />,
         body: t(
-          "Pick the minutes you have each day. Lessons take a few minutes each, and a missed day moves what's left forward instead of piling up.",
+          "Lessons take a few minutes each. Do one on a busy day or several on a free one, and your plan goes on from there.",
         ),
-        fix: t("A few minutes a day, around the job you have."),
+        fix: t("One short lesson at a time, around the job you have."),
         link: { label: t("How short lessons work"), slug: "short-lessons" },
         pain: t("I have a job. I can't study for hours."),
       },
@@ -48,7 +48,7 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and fits your study around the time you have. Start free.",
+      "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and gives you a few short lessons at a time. Start free.",
     ),
     example: goals["career-change"],
     lead: t(

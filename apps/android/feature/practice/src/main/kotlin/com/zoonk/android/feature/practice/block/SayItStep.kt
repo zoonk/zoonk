@@ -42,7 +42,6 @@ import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.practice.segments
 import com.zoonk.android.feature.session.blockTitle
-import com.zoonk.android.feature.session.toDayStep
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LocalOptionKeys
@@ -153,7 +152,7 @@ internal fun SayItStep(
         )
 
     RunFrame(
-        title = blockTitle(read.detail.block.toDayStep()),
+        title = blockTitle(read.detail.block),
         question = null,
         place = run.index,
         app = app,

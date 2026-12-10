@@ -56,7 +56,7 @@ struct PlanBasesView: View {
           }
 
           ForEach([BaseChoice.deep, .essential, .quick, .skip], id: \.self) { choice in
-            option(choice, minutes: open.reduce(0) { $0 + minutes($1, choice) })
+            option(choice, lessons: open.reduce(0) { $0 + $1.lessons.count(choice) })
               .tag(BaseChoice?.some(choice))
           }
         } label: {
@@ -65,11 +65,6 @@ struct PlanBasesView: View {
             comment: "Picks one choice for every prerequisite")
         }
         .pickerStyle(.inline)
-
-        if let recommended {
-          Text(recommendation(recommended))
-            .foregroundStyle(.mutedForeground)
-        }
       } header: {
         Text("What your topics build on. Choose how much to study.", tableName: "Plan")
           .typeStyle(.note)
@@ -94,7 +89,7 @@ struct PlanBasesView: View {
                 set: { choices[item.skillId] = $0 })
             ) {
               ForEach(item.choices, id: \.self) { choice in
-                option(choice, minutes: minutes(item, choice)).tag(choice)
+                option(choice, lessons: item.lessons.count(choice)).tag(choice)
               }
             } label: {
               Text(item.name)
@@ -127,10 +122,7 @@ struct PlanBasesView: View {
             Text(
               "Your plan stays as it is.", tableName: "Plan", comment: "A preview with no change")
           case .changes(let previewed):
-            PlanEffectDiff(
-              effect: previewed.effect, today: plan.today,
-              options: PlanChangeOptions(
-                byDate: plan.schedule.targetDate != nil, dateKind: editor.dateKind))
+            PlanEffectDiff(effect: previewed.effect)
           }
 
           BusyButton(isBusy: editor.isSaving, isRow: true) {
@@ -158,47 +150,21 @@ struct PlanBasesView: View {
     }
   }
 
-  /// An option's name and the time it takes, the recommended one marked.
-  private func option(_ choice: BaseChoice, minutes: Int) -> some View {
+  /// An option's name and the lessons it holds, the recommended one marked.
+  private func option(_ choice: BaseChoice, lessons: Int) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       choice == .skip
         ? planBaseChoiceName(choice)
         : Text(
-          "\(planBaseChoiceName(choice))\u{00A0}· \(planDurationText(minutes: Double(minutes)))",
-          tableName: "Plan",
-          comment: "A prerequisite option and the time it takes, like \"Every lesson · 12 hr\"")
+          "\(planBaseChoiceName(choice))\u{00A0}· \(planLessonCount(lessons))", tableName: "Plan",
+          comment:
+            "A prerequisite option and the lessons it holds, like \"Every lesson · 12 lessons\"")
 
       if choice == recommended {
         Text("Recommended", tableName: "Plan", comment: "Marks the recommended prerequisite option")
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }
-    }
-  }
-
-  private func recommendation(_ choice: BaseChoice) -> String {
-    switch choice {
-    case .deep:
-      String(
-        localized: "We recommend every lesson. Your time covers them.", table: "Plan",
-        comment: "The app's recommendation for the prerequisites")
-    case .essential:
-      String(
-        localized: "We recommend the first lessons only.", table: "Plan",
-        comment: "The app's recommendation for the prerequisites")
-    case .quick, .skip:
-      String(
-        localized: "We recommend one short lesson each, so there's time for the rest.",
-        table: "Plan", comment: "The app's recommendation for the prerequisites")
-    }
-  }
-
-  private func minutes(_ item: GoalPlan.Bases.Item, _ choice: BaseChoice) -> Int {
-    switch choice {
-    case .deep: item.minutes.deep
-    case .essential: item.minutes.essential
-    case .quick: item.minutes.quick
-    case .skip: 0
     }
   }
 
@@ -267,26 +233,25 @@ func planBaseChoiceName(_ choice: BaseChoice) -> Text {
   }
 }
 
-/// "12 prerequisites · first lessons only · 4 hr".
+/// "12 lessons".
+func planLessonCount(_ count: Int) -> String {
+  String(
+    localized: "\(count) lessons", table: "Plan", locale: .appLanguage,
+    comment: "How many lessons something holds")
+}
+
+/// "12 prerequisites · first lessons only · 18 lessons".
 func planBasesSummary(_ bases: GoalPlan.Bases) -> String {
   let open = bases.items.filter { !$0.studied }
   let count = bases.items.count
   let picked = Set(open.map(\.choice))
-  let minutes = open.reduce(0) { sum, item in
-    switch item.choice {
-    case .deep: sum + item.minutes.deep
-    case .essential: sum + item.minutes.essential
-    case .quick: sum + item.minutes.quick
-    case .skip: sum
-    }
-  }
-  let time = planDurationText(minutes: Double(minutes))
+  let time = planLessonCount(open.reduce(0) { $0 + $1.lessons.count($1.choice) })
 
   guard picked.count == 1, let choice = picked.first else {
     return String(
       localized: "\(count) prerequisites\u{00A0}· your choices\u{00A0}· \(time)", table: "Plan",
       locale: .appLanguage,
-      comment: "The plan's prerequisites with different choices, and the time they take")
+      comment: "The plan's prerequisites with different choices, and the lessons they hold")
   }
 
   switch choice {
@@ -294,19 +259,19 @@ func planBasesSummary(_ bases: GoalPlan.Bases) -> String {
     return String(
       localized: "\(count) prerequisites\u{00A0}· every lesson\u{00A0}· \(time)", table: "Plan",
       locale: .appLanguage,
-      comment: "The plan's prerequisites, all studied with every lesson, and the time they take")
+      comment: "The plan's prerequisites, all studied with every lesson, and the lessons they hold")
   case .essential:
     return String(
       localized: "\(count) prerequisites\u{00A0}· first lessons only\u{00A0}· \(time)",
       table: "Plan",
       locale: .appLanguage,
-      comment: "The plan's prerequisites, all studied with their first lessons only, and the time")
+      comment:
+        "The plan's prerequisites, all studied with their first lessons only, and the lessons they hold"
+    )
   case .quick:
     return String(
-      localized: "\(count) prerequisites\u{00A0}· one short lesson each\u{00A0}· \(time)",
-      table: "Plan",
-      locale: .appLanguage,
-      comment: "The plan's prerequisites, each studied with one short lesson, and the time")
+      localized: "\(count) prerequisites\u{00A0}· one short lesson each", table: "Plan",
+      locale: .appLanguage, comment: "The plan's prerequisites, each studied with one short lesson")
   case .skip:
     return String(
       localized: "\(count) prerequisites\u{00A0}· skipped", table: "Plan",

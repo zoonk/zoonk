@@ -4,36 +4,17 @@ import { cacheTag } from "next/cache";
 import { getGoalsCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
 import { getLinkSubject, keepPublicGraph, loadLinkedPlan } from "./_utils/linked-plan";
-import { DAILY_TIME_CHOICES } from "./daily-minutes";
-import { type PlanLinkOutline } from "./plan-link-contract";
-import { getLearningShare } from "./planner/plan-phases";
-import { type PlanGraph, parsePlanGraph } from "./planner/plan-state";
-import { DEFAULT_LESSON_MINUTES } from "./planner/plan-units";
+import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
+import { type PathLinkOutline } from "./plan-link-contract";
 
-export type PlanLinkResult =
-  | {
-      dailyTimes: number[];
-      outline: PlanLinkOutline;
-      owner: { goalId: string } | null;
-      status: "ready";
-    }
-  | { status: "notFound" };
-
-const MINUTES_PER_HOUR = 60;
-
-function toHours({ graph, phase }: { graph: PlanGraph; phase?: number }): number {
-  const lessons = graph.skills
+function countLessons({ graph, phase }: { graph: PlanGraph; phase?: number }): number {
+  return graph.skills
     .filter((skill) => phase === undefined || skill.phase === phase)
     .reduce((total, skill) => total + skill.lessons, 0);
-
-  const share = getLearningShare({ phaseKind: "learn", practiceBias: "balanced" });
-  return Math.round(((lessons * DEFAULT_LESSON_MINUTES) / share / MINUTES_PER_HOUR) * 10) / 10;
 }
 
 /** Anyone with the link reads the subject and the plan's shape; `owner` is set only for its owner. */
-export async function getPlanLink(planId: string): Promise<PlanLinkResult> {
-  "use cache: private";
-
+async function readLink(planId: string) {
   if (!isUuid(planId)) {
     return { status: "notFound" };
   }
@@ -54,13 +35,12 @@ export async function getPlanLink(planId: string): Promise<PlanLinkResult> {
   ]);
 
   return {
-    dailyTimes: DAILY_TIME_CHOICES,
     outline: {
       goalKind: plan.goal.kind,
-      hours: toHours({ graph }),
       language: plan.goal.language,
+      lessons: countLessons({ graph }),
       phases: graph.phases.map((phase, index) => ({
-        hours: toHours({ graph, phase: index }),
+        lessons: countLessons({ graph, phase: index }),
         milestone: phase.milestone,
         name: phase.name,
       })),
@@ -69,6 +49,18 @@ export async function getPlanLink(planId: string): Promise<PlanLinkResult> {
       targetLanguage: plan.goal.targetLanguage,
     },
     owner: isOwner ? { goalId: plan.goal.id } : null,
-    status: "ready",
+    status: "ready" as const,
   };
+}
+
+export async function getPathLink(
+  planId: string,
+): Promise<
+  | { outline: PathLinkOutline; owner: { goalId: string } | null; status: "ready" }
+  | { status: "notFound" }
+> {
+  "use cache: private";
+
+  const link = await readLink(planId);
+  return link.outline ? link : { status: "notFound" };
 }

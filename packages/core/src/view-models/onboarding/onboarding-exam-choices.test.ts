@@ -19,9 +19,9 @@ import {
   twoChoiceBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
-import { parsePlanSettings } from "../../plans/planner/plan-state";
-import { answerOnboardingQuestion } from "./answer-onboarding-question";
-import { getOnboarding } from "./get-onboarding";
+import { parsePlanSettings } from "../../plans/path/plan-state";
+import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
+import { getPathOnboarding } from "./get-onboarding";
 
 async function setup() {
   const user = await userFixture();
@@ -57,7 +57,7 @@ async function specialtyGoal(prompt: string, details: object = {}) {
 }
 
 async function loadOnboarding(goalId: string) {
-  const result = await getOnboarding({ goalId });
+  const result = await getPathOnboarding({ goalId });
 
   if (result.status !== "ready") {
     throw new Error(`Onboarding isn't ready: ${result.status}`);
@@ -100,7 +100,7 @@ describe("onboarding an exam with a choice", () => {
     const { goal, plan } = await setup();
 
     await expect(
-      answerOnboardingQuestion({
+      answerPathOnboardingQuestion({
         goalId: goal.id,
         input: { choices: [{ group: FOREIGN, subjects: [SPANISH] }], question: "examChoice" },
       }),
@@ -131,7 +131,7 @@ describe("onboarding an exam with a choice", () => {
   it("leaves the choice for the plan when the learner decides later, and doesn't ask again", async () => {
     const { goal, plan } = await setup();
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { choices: null, question: "examChoice" },
     });
@@ -147,7 +147,7 @@ describe("onboarding an exam with a choice", () => {
     const { goal, plan } = await setup();
 
     await expect(
-      answerOnboardingQuestion({
+      answerPathOnboardingQuestion({
         goalId: goal.id,
         input: {
           choices: [{ group: FOREIGN, subjects: ["Língua Francesa"] }],
@@ -176,7 +176,7 @@ describe("onboarding an exam with a choice", () => {
     expect(onboarding.examSubjects.map((subject) => subject.name)).toContain(SOFTWARE);
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { level: "basic", question: "level" },
     });
@@ -203,7 +203,7 @@ describe("onboarding an exam with a choice", () => {
       examTarget: "position",
     });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { question: "target", target: "Desenvolvimento de Sistemas" },
     });
@@ -224,7 +224,10 @@ describe("onboarding an exam with a choice", () => {
         examTarget: "position",
       });
 
-      await answerOnboardingQuestion({ goalId: goal.id, input: { question: "target", target } });
+      await answerPathOnboardingQuestion({
+        goalId: goal.id,
+        input: { question: "target", target },
+      });
 
       await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 
@@ -239,12 +242,12 @@ describe("onboarding an exam with a choice", () => {
       followUps: [{ question: "Qual área?" }],
     });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { choices: null, question: "examChoice" },
     });
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { answers: ["Desenvolvimento de Sistemas"], question: "followUps" },
     });
@@ -278,7 +281,7 @@ describe("onboarding an exam with a choice", () => {
       { group: FOREIGN_LANGUAGE, subjects: [FRENCH] },
     ];
 
-    await answerOnboardingQuestion({
+    await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { choices: picks, question: "examChoice" },
     });

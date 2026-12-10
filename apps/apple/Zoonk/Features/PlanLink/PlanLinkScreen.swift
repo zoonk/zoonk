@@ -9,7 +9,6 @@ struct PlanLinkScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
   @Environment(SettingsStore.self) private var settings
-  @State private var dailyMinutes = 30
   @State private var makesRoom = false
   @State private var isStarting = false
   @State private var error: GoalError?
@@ -114,7 +113,8 @@ struct PlanLinkScreen: View {
             comment: "Chip over a study plan someone shared with the learner")),
         supporting: describes ? outline.subject?.description.map { Text($0) } : nil)
 
-      PlanLinkReadout(hours: outline.hours, phases: outline.phases.map(\.hours))
+      PlanLinkReadout(
+        lessons: outline.lessons, phases: outline.phases.map(\.lessons))
     }
   }
 
@@ -193,28 +193,12 @@ struct PlanLinkScreen: View {
               .listRowSeparator(.hidden)
           } else {
             Text(
-              "You get your own plan for the same subject. It starts from what you already know.",
+              "You get your own plan for the same goal. It starts from what you already know.",
               tableName: "PlanLink"
             )
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
             .listRowSeparator(.hidden)
-          }
-        }
-      }
-
-      OpeningClock(availableAt: error?.limit?.availableAt) { now in
-        if GoalLimitGate(error?.limit, at: now) == nil {
-          Section {
-            Picker(selection: $dailyMinutes) {
-              ForEach(ScheduleTime.dailyTimes(link.dailyTimes), id: \.self) { minutes in
-                Text(studyDuration(minutes: minutes)).tag(minutes)
-              }
-            } label: {
-              Text(
-                "How much time a day?", tableName: "PlanLink",
-                comment: "Label of the daily time picker for a shared plan")
-            }
           }
         }
       }
@@ -244,8 +228,8 @@ struct PlanLinkScreen: View {
     Section {
       ForEach(Array(outline.phases.enumerated()), id: \.offset) { index, phase in
         IconLabeledContent {
-          if let size = phaseSize(phase.hours) {
-            Text(size)
+          if phase.lessons > 0 {
+            Text(verbatim: planLessonCount(phase.lessons))
               .monospacedDigit()
           }
         } title: {
@@ -263,13 +247,6 @@ struct PlanLinkScreen: View {
       SectionTitle(
         Text("A study plan", tableName: "PlanLink", comment: "Header over a shared plan's phases")
       )
-    } footer: {
-      SectionFooter {
-        Text(
-          "~\(studyDuration(minutes: max(1, minutes(outline.hours)))) of study\u{00A0}· \(outline.phases.count) phases\u{00A0}· \(outline.skillCount) topics",
-          tableName: "PlanLink",
-          comment: "A shared plan's size: its study time, phases and topics")
-      }
     }
   }
 
@@ -285,7 +262,7 @@ struct PlanLinkScreen: View {
       defer { isStarting = false }
 
       do {
-        let started = try await onboarding.startFromPlanLink(id: planId, dailyMinutes: dailyMinutes)
+        let started = try await onboarding.startFromPlanLink(id: planId)
 
         if started.isNew {
           goalID = started.goalID
@@ -307,65 +284,45 @@ struct PlanLinkScreen: View {
       }
     }
   }
-
-  /// A phase too small to measure shows no size, so nothing ever reads "~0 min".
-  private func phaseSize(_ hours: Double) -> String? {
-    let minutes = minutes(hours)
-    return minutes > 0 ? "~" + studyDuration(minutes: minutes) : nil
-  }
-
-  /// Under an hour counts in minutes; from an hour on, in whole hours, since it's an estimate.
-  private func minutes(_ hours: Double) -> Int {
-    let minutes = Int((hours * 60).rounded())
-    return minutes < 60 ? minutes : Int(hours.rounded()) * 60
-  }
 }
 
 private struct MakeRoomFailure: Error {}
 
-/// Main's `PlanReadout`: how long the plan is and its phases, drawn as figures over a meter with a
-/// part per phase, as wide as the phase is long.
+/// Main's `PlanReadout`: how many lessons the plan holds and its phases, drawn as figures over a
+/// meter with a part per phase, as wide as its lessons.
 private struct PlanLinkReadout: View {
-  let hours: Double
-  let phases: [Double]
+  let lessons: Int
+  let phases: [Int]
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline) {
-          time
+          lessonCount
           Spacer(minLength: 16)
           count
         }
 
         VStack(alignment: .leading, spacing: 4) {
-          time
+          lessonCount
           count
         }
       }
 
       MeterParts(
-        parts: phases.map { MeterParts.Part(weight: max($0, 1), fill: .track) }, height: 8,
+        parts: phases.map { MeterParts.Part(weight: Double(max($0, 1)), fill: .track) }, height: 8,
         minimumWidth: 24)
     }
     .accessibilityElement(children: .combine)
   }
 
-  private var minutes: Int {
-    let minutes = Int((hours * 60).rounded())
-    return max(1, minutes < 60 ? minutes : Int(hours.rounded()) * 60)
-  }
-
-  private var time: FigureLine {
-    minutes < 60
-      ? FigureLine(
-        AttributedString(
-          localized: "**\(minutes)** min of study", table: "PlanLink",
-          comment: "A shared plan's study time under an hour, its number drawn large"))
-      : FigureLine(
-        AttributedString(
-          localized: "**\(minutes / 60)** hr of study", table: "PlanLink",
-          comment: "A shared plan's study time in hours, its number drawn large"))
+  private var lessonCount: FigureLine {
+    FigureLine(
+      AttributedString(
+        localized: "**\(lessons)** lessons", table: "PlanLink",
+        comment:
+          "How many lessons a shared plan holds, its number drawn large. One and many differ only in the noun's number"
+      ))
   }
 
   private var count: FigureLine {

@@ -64,23 +64,12 @@ export const skillListResponseSchema = z
 
 export const reviewScheduleResponseSchema = z
   .object({
-    cap: z
-      .number()
-      .int()
-      .min(0)
-      .meta({ description: "Most reviews one day holds at the goal's daily time" }),
     dueToday: z.array(
       z.object({
         due: z.iso.datetime().nullable(),
         name: z.string(),
         retrievability: probabilitySchema.nullable(),
         skillId: skillIdSchema,
-      }),
-    ),
-    forecast: z.array(
-      z.object({
-        date: z.iso.date().meta({ description: "Learner-local calendar date" }),
-        reviews: z.number().int().min(0),
       }),
     ),
   })

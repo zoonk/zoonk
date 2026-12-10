@@ -1,6 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
-import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -12,13 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { examStructure } from "../library/exams/_test-utils/exam-formats";
 import { thirdsMath, thirdsQuestion } from "../library/items/_test-utils/math-problems";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
+import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
 import { getStudyBlock } from "./get-study-block";
@@ -145,7 +144,6 @@ async function todayPractice({
       items.map((item) => itemFixture({ content: item.content, format: item.format, skillId })),
     ),
     prisma.planItem.update({ data: { status: "done" }, where: { id: fixture.planItems[0]?.id } }),
-    layOutPlanFixture(fixture.plan.id),
     prisma.goal.update({
       data: { details: { level: "none", purpose: "deep" } },
       where: { id: fixture.goal.id },
@@ -154,14 +152,8 @@ async function todayPractice({
   ]);
 
   mockSession(user.id);
-  const today = await getTodayStudySession({ goalId: fixture.goal.id });
-  const sessionId = today.status === "ready" ? today.session.id : "";
-
-  const blocks = await prisma.studySessionBlock.findMany({
-    where: { kind: "practice", sessionId },
-  });
-
-  return { created, itemIds: blocks.flatMap((block) => readBlockPayload(block).itemIds) };
+  const block = await setPracticeFixture(fixture.goal.id);
+  return { created, itemIds: readBlockPayload(block).itemIds };
 }
 
 function answer({

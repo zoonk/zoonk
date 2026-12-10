@@ -7,21 +7,21 @@ import { captureAnalytics } from "./analytics";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
 import { mapGoalSkills } from "./onboarding-fixtures";
-import { createStudyDay, openAs, writeStudyLesson } from "./study-day";
+import { openAs, writeStudyLesson } from "./study-flow";
+import { createStudySet } from "./study-set";
 
-/** The time question asks the plan every 3 s while it's being built. */
+/** The wait asks the plan every 3 s while it's being built. */
 const NEXT_CHECK_TIMEOUT_MS = 10_000;
 
-const TIME_QUESTION = "How much time can you study each day?";
+/** Onboarding's last screen, while the first set's lessons are outlined. */
+const LAST_SCREEN = "Choosing your first lessons";
 
 const FIRST_CARD = "Why do beekeepers puff smoke into a hive before opening it?";
-
-const DAILY_MINUTES = Array.from({ length: 7 }, () => 20);
 
 const PLAY_QUIZ = "Play a quiz";
 
 /**
- * A goal at the time question while its plan is built, by a run that already reported its deck. A
+ * A goal at the end of onboarding while its plan is built, by a run that already reported its deck. A
  * page opened on the wait reads the deck after it draws, so the quiz is offered, not shown.
  */
 async function openPlanWait({
@@ -50,12 +50,7 @@ async function openPlanWait({
   ]);
 
   // As creating the goal does: an empty plan its build replaces.
-  await prisma.plan.create({
-    data: {
-      goalId: goal.id,
-      settings: { startDate: new Date().toISOString().slice(0, 10), weekdayMinutes: DAILY_MINUTES },
-    },
-  });
+  await prisma.plan.create({ data: { goalId: goal.id } });
 
   await followRun({
     events: [
@@ -136,15 +131,15 @@ test("a learner who guessed stays once the plan is ready, and the first lesson's
 
   await mapGoalSkills({ goalId: goal.id });
 
-  await expect(page.getByRole("heading", { name: "One last question" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "Your plan is ready" })).toBeVisible({
     timeout: NEXT_CHECK_TIMEOUT_MS,
   });
 
   await expect(page.getByRole("button", { name: "Next guess" })).toBeHidden();
 
-  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "See plan" }).click();
 
-  await expect(page.getByRole("heading", { name: TIME_QUESTION })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: LAST_SCREEN })).toBeVisible();
 
   await prisma.goal.update({ data: { warmUpId: deck.id }, where: { id: goal.id } });
   const lesson = await addFirstLessonBeingWritten({ goalId: goal.id, page });
@@ -162,7 +157,7 @@ test("a learner who guessed stays once the plan is ready, and the first lesson's
   await expect(page.getByRole("button", { name: /^Planning the lesson/u })).toBeVisible();
 });
 
-test("a learner who didn't guess moves on to the time question as soon as the plan is ready", async ({
+test("a learner who didn't guess moves on to the plan as soon as it's ready", async ({
   noProgressUser,
   userWithoutProgress: page,
 }) => {
@@ -172,7 +167,7 @@ test("a learner who didn't guess moves on to the time question as soon as the pl
 
   await mapGoalSkills({ goalId: goal.id });
 
-  await expect(page.getByRole("heading", { name: TIME_QUESTION })).toBeVisible({
+  await expect(page.getByRole("heading", { level: 1, name: LAST_SCREEN })).toBeVisible({
     timeout: NEXT_CHECK_TIMEOUT_MS,
   });
 });
@@ -181,7 +176,7 @@ test("a learner who guessed on the session's first lesson wait sees every step d
   browser,
 }) => {
   const [{ goal, lesson, user }, deck] = await Promise.all([
-    createStudyDay({ reviewDone: true, writtenLesson: false }),
+    createStudySet({ written: false }),
     warmUpFixture(),
   ]);
 
@@ -236,7 +231,7 @@ test("a learner who guessed on the session's first lesson wait sees every step d
 
   await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}\\?session=`, "u"));
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 
   await page.context().close();
 });

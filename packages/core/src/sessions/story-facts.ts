@@ -1,21 +1,37 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
-import { type CompletionStory, storyBeatSchema } from "./completion-story-contract";
+import {
+  type CompletionStory,
+  chapterBeatSchema,
+  doneBeatSchema,
+  duelOutcomeBeatSchema,
+  setDoneBeatSchema,
+} from "./completion-story-contract";
 
 export const storyProgressSchema = z.object({
   brainPower: brainPowerRewardSchema,
   energy: brainPowerRewardSchema,
 });
 
+const finishedSetSchema = setDoneBeatSchema.omit({ id: true, kind: true });
+
 export const storyFactsSchema = storyProgressSchema.extend({
   certificateCodes: z.array(z.string()).optional(),
-  chapter: storyBeatSchema.options[7].optional(),
+  chapter: chapterBeatSchema.optional(),
+  /** The finish's row in the ledger, when that row keeps neither its block's id nor its run's. */
+  eventId: uuidSchema().optional(),
+  /** The goal this finish left with no lesson to study and no challenge to win. */
+  finishedGoalId: uuidSchema().optional(),
+  /** The set this finish left with no stop to do. */
+  finishedSet: finishedSetSchema.optional(),
   glasses: z.array(z.string()).optional(),
-  opening: z.union([storyBeatSchema.options[0], storyBeatSchema.options[1]]),
+  opening: z.union([doneBeatSchema, duelOutcomeBeatSchema]),
   progress: z.array(storyProgressSchema).optional(),
 });
 
 export type StoryFacts = z.infer<typeof storyFactsSchema>;
+export type FinishedSet = z.infer<typeof finishedSetSchema>;
 
 export function doneBeat({
   brainPower,

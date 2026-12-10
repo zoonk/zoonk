@@ -2,8 +2,6 @@ import { createFixedScore } from "@/lib/score";
 import { type ClassificationOutcome, type TaskScorer } from "@/lib/types";
 import { isJsonObject } from "@zoonk/utils/json";
 
-type ExpectedMinutes = number | { max: number; min: number };
-
 export type ExpectedChange = {
   activities?: string[];
   areas?: string[];
@@ -14,7 +12,6 @@ export type ExpectedChange = {
   focus?: string;
   kind: string;
   lessons?: number;
-  minutes?: ExpectedMinutes;
   objective?: string | null;
   payFrom?: string[] | null;
   revise?: boolean;
@@ -22,7 +19,6 @@ export type ExpectedChange = {
   start?: string;
   topics?: (string | null)[];
   topicsAvoid?: string[];
-  weekdays?: number[];
 };
 
 export type PlanEditExpected = {
@@ -52,8 +48,12 @@ function parseOutput(output: string): {
     }
 
     if (typeof parsed.kind === "string" && !Array.isArray(parsed.operations)) {
-      const kind = parsed.kind === "clearTargetDate" ? "setTargetDate" : parsed.kind;
-      return { kind, leftOut: 0, operations: null, understood: kind !== "none" };
+      return {
+        kind: parsed.kind,
+        leftOut: 0,
+        operations: null,
+        understood: parsed.kind !== "none",
+      };
     }
 
     const operations = (Array.isArray(parsed.operations) ? parsed.operations : []).flatMap(
@@ -76,16 +76,6 @@ function parseOutput(output: string): {
 
 function sameSet(a: unknown, b: readonly (number | string)[]): boolean {
   return Array.isArray(a) && a.length === b.length && b.every((value) => a.includes(value));
-}
-
-function matchesMinutes(value: unknown, expected: ExpectedMinutes): boolean {
-  if (typeof value !== "number") {
-    return false;
-  }
-
-  return typeof expected === "number"
-    ? value === expected
-    : value >= expected.min && value <= expected.max;
 }
 
 function matchesParts(value: unknown, expected: NonNullable<ExpectedChange["parts"]>): boolean {
@@ -122,10 +112,6 @@ function matchesTopics(value: unknown, expected: NonNullable<ExpectedChange["top
   );
 }
 
-function getValue(operation: GeneratedOperation, keys: string[]): unknown {
-  return keys.map((key) => operation[key]).find((value) => value !== undefined);
-}
-
 function matches(operation: GeneratedOperation, expected: ExpectedChange): boolean {
   const checks = [
     operation.kind === expected.kind,
@@ -136,8 +122,6 @@ function matches(operation: GeneratedOperation, expected: ExpectedChange): boole
         ? operation.payFrom === undefined
         : sameSet(operation.payFrom, expected.payFrom)),
     expected.revise === undefined || operation.revise === expected.revise,
-    expected.minutes === undefined || matchesMinutes(operation.minutes, expected.minutes),
-    expected.weekdays === undefined || sameSet(operation.weekdays, expected.weekdays),
     expected.areas === undefined || sameSet(operation.areas, expected.areas),
     expected.activities === undefined || sameSet(operation.activities, expected.activities),
     expected.bias === undefined || operation.bias === expected.bias,
@@ -148,8 +132,7 @@ function matches(operation: GeneratedOperation, expected: ExpectedChange): boole
     expected.parts === undefined || matchesParts(operation.parts, expected.parts),
     expected.topics === undefined || matchesTopics(operation.topics, expected.topics),
     expected.topicsAvoid === undefined || avoidsWords(operation.topics, expected.topicsAvoid),
-    expected.date === undefined ||
-      getValue(operation, ["startDate", "targetDate"]) === expected.date,
+    expected.date === undefined || operation.targetDate === expected.date,
   ];
 
   return checks.every(Boolean);

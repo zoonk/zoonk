@@ -9,11 +9,10 @@ import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixture
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { TEACHING_LESSON_STEPS } from "@zoonk/testing/fixtures/playable-step-contents";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { captureAnalytics } from "./analytics";
 import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
-import { waitForLessonStart } from "./study-day";
+import { pressThrough, storyOnward, waitForLessonStart } from "./study-flow";
 
 const RIGHT_TYPED = "It shows where the electron is likely to be";
 
@@ -101,7 +100,6 @@ async function createChapterGuest(browser: Browser) {
     playableLessonFixture({ lesson: { title: "Why the electron doesn't fall" }, steps: ["check"] }),
   ]);
 
-  const nextWeek = new Date(Date.now() + MS_PER_WEEK);
   const lessons = [first.lesson, second.lesson];
 
   const [
@@ -114,7 +112,6 @@ async function createChapterGuest(browser: Browser) {
       items: lessons.map((lesson) => ({
         chapterId: chapter.id,
         lessonId: lesson.id,
-        scheduledFor: nextWeek,
         skillId: skill.id,
       })),
     }),
@@ -243,7 +240,9 @@ test.describe("Library lesson player", () => {
         )
         .toStrictEqual({ status: "done" });
 
-      await page.getByRole("link", { name: "Back to chapter" }).click();
+      const back = page.getByRole("link", { name: "Back to chapter" });
+      await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), back);
+      await back.click();
 
       await expect(page).toHaveURL(new RegExp(`/content/chapters/${chapterId}$`, "u"));
       await expect(page.getByRole("img", { name: "1 of 2 lessons done" })).toBeVisible();

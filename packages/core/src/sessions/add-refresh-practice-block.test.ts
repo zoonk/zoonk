@@ -2,11 +2,14 @@ import { prisma } from "@zoonk/db";
 import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import { SESSION_NOW, daysAgo } from "./_test-utils/session-goal";
 import { addRefreshPracticeBlock } from "./add-refresh-practice-block";
 import { readBlockPayload } from "./block-payload";
@@ -69,37 +72,47 @@ describe(addRefreshPracticeBlock, () => {
     });
   });
 
-  it("opens today's reviews of the fading skills before adding anything", async () => {
-    const { goal, skills } = await setup();
+  it("goes on with the day's unfinished block that already asks the fading skills", async () => {
+    const { goal, skills, user } = await setup();
 
-    const result = await addRefreshPracticeBlock({ goalId: goal.id, input: { timeZone: "UTC" } });
-    const blockId = result.status === "ready" ? result.block.id : "";
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-    const payload = readBlockPayload(block);
-    const fading = new Set([skills[0]?.id, skills[1]?.id]);
+    const session = await studySessionFixture({
+      goalId: goal.id,
+      localDate: new Date("2026-09-30"),
+      userId: user.id,
+    });
 
-    const asked = [...payload.skillIds, ...payload.capsules.flatMap((capsule) => capsule.skillIds)];
+    const review = await studySessionBlockFixture({
+      kind: "review",
+      payload: {
+        skillIds: [skills[0]?.id ?? ""],
+        timing: { activeAt: SESSION_NOW.toISOString(), clock: null, elapsedMs: 0 },
+      },
+      sessionId: session.id,
+      startedAt: SESSION_NOW,
+      status: "active",
+    });
 
-    expect(payload.extra).toBe(false);
-    expect(asked.some((skillId) => fading.has(skillId))).toBe(true);
+    await expect(
+      addRefreshPracticeBlock({ goalId: goal.id, input: { timeZone: "UTC" } }),
+    ).resolves.toMatchObject({
+      block: { id: review.id, status: "active" },
+      sessionId: session.id,
+      status: "ready",
+    });
+
+    await expect(
+      prisma.studySessionBlock.count({ where: { sessionId: session.id } }),
+    ).resolves.toBe(1);
   });
 
-  it("practices only the fading skills once today's session is done", async () => {
+  it("starts a practice on only the fading skills, and a second tap goes on with it", async () => {
     const { goal, skills } = await setup();
     const input = { timeZone: "UTC" };
-
-    const today = await addRefreshPracticeBlock({ goalId: goal.id, input });
-    const sessionId = today.status === "ready" ? today.sessionId : "";
-
-    await prisma.studySessionBlock.updateMany({
-      data: { status: "completed" },
-      where: { sessionId },
-    });
 
     const first = await addRefreshPracticeBlock({ goalId: goal.id, input });
 
     expect(first).toMatchObject({
-      block: { areaId: null, extra: true, kind: "practice", refresh: true, status: "pending" },
+      block: { areaId: null, kind: "practice", refresh: true, status: "active" },
       status: "ready",
     });
 
@@ -136,17 +149,11 @@ describe(addRefreshPracticeBlock, () => {
       where: { skillId: dueLater, userId: user.id },
     });
 
-    const today = await getTodayStudySession({ goalId: goal.id, timeZone: "UTC" });
-    const sessionId = today.status === "ready" ? today.session.id : "";
-
-    await Promise.all([
-      prisma.studySessionBlock.updateMany({ data: { status: "completed" }, where: { sessionId } }),
-      itemFixture({ content: choiceItemContent(), skillId: dueLater }),
-    ]);
+    await itemFixture({ content: choiceItemContent(), skillId: dueLater });
 
     const result = await addRefreshPracticeBlock({ goalId: goal.id, input });
 
-    expect(result).toMatchObject({ block: { extra: true, kind: "practice" }, status: "ready" });
+    expect(result).toMatchObject({ block: { kind: "practice" }, status: "ready" });
 
     const blockId = result.status === "ready" ? result.block.id : "";
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });

@@ -16,20 +16,16 @@ import com.zoonk.android.data.WritingWaits
 import com.zoonk.android.data.Written
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.language.ReadingScriptStore
+import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.feature.session.keepGoing
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBase
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanBase
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangePreview
-import com.zoonk.api.models.PlanChangeResult
-import com.zoonk.api.models.PlanEffect
-import com.zoonk.api.models.PlanExtraOffer
-import com.zoonk.api.models.PlanFitOffer
-import com.zoonk.api.models.PlanTimeToCover
 import com.zoonk.api.models.ReadingScript
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -59,7 +55,6 @@ enum class PlanPart {
     Audience,
     AudienceRebuild,
     Date,
-    Schedule,
     ExamChoices,
     Bases,
     Activities,
@@ -85,7 +80,11 @@ data class EditorChange(
     val undone: Boolean = change.status == PlanChange.Status.UNDONE,
     val undoing: Boolean = false,
     val undoFailed: Boolean = false,
-)
+    /** The plan said no: this change can't be undone any more, which trying again won't change. */
+    val undoRefused: Boolean = false,
+) {
+    val canUndo: Boolean get() = change.canUndo && !undoRefused
+}
 
 class PlanViewModel(
     private val store: PlanStore,
@@ -99,11 +98,9 @@ class PlanViewModel(
     private val askedOperations = MutableStateFlow(emptyMap<PlanPart, List<PlanOp>>())
     private val trackedChanges = MutableStateFlow(emptyMap<UUID, EditorChange>())
     private val editorChangeIds = MutableStateFlow(emptySet<UUID>())
-    private val sheetAnswersState = MutableStateFlow(emptyMap<UUID, PlanChangeResult?>())
-    private val timeToCoverState = MutableStateFlow<TimeToCoverState>(TimeToCoverState.Idle)
-    private var search: TimeToCoverSearch? = null
+    private val sheetAnswersState = MutableStateFlow(emptyMap<UUID, PathChangeResult?>())
+    private val sheetRefusalsState = MutableStateFlow(emptySet<UUID>())
     private val previewState = MutableStateFlow<PlanPreviewState>(PlanPreviewState.Idle)
-    private val slotPreviewState = MutableStateFlow<PlanPreviewState>(PlanPreviewState.Idle)
     private val renameDialog = MutableStateFlow<RenameDialog?>(null)
 
     /** Counts the editor's openings, so a change saved in one doesn't show its answer in the next. */
@@ -127,13 +124,6 @@ class PlanViewModel(
         PlanOutcomes(
             visit,
             endTools = { setupLessons.clear() },
-            endSuggestion = {
-                clearSlotPreview()
-                slotState.asking = null
-                slotState.intent = CoverageIntent.Time
-                slotState.waiting = 0
-                if (slotState.dateSearch == DateSearch.Finding) slotState.dateSearch = null
-            },
         )
 
     /** Parts whose change is saving, which take no other tap meanwhile. */
@@ -152,7 +142,10 @@ class PlanViewModel(
      * What each sheet opening's save answered (null: it didn't save), kept here so the sheet showing
      * that opening finds it, after turning the device too, and an earlier opening's never reaches it.
      */
-    val sheetAnswers: StateFlow<Map<UUID, PlanChangeResult?>> = sheetAnswersState.asStateFlow()
+    val sheetAnswers: StateFlow<Map<UUID, PathChangeResult?>> = sheetAnswersState.asStateFlow()
+
+    /** Sheet openings whose save the plan refused because it changed while they were open; the plan shown is read again first. */
+    val sheetRefusals: StateFlow<Set<UUID>> = sheetRefusalsState.asStateFlow()
 
     /** The change this opening of the editor made last, which it shows with Undo; answers can arrive out of order. */
     val latest: StateFlow<EditorChange?> =
@@ -162,14 +155,8 @@ class PlanViewModel(
     /** The suggestion slot's state, kept here so a save's answer, with its Undo, survives turning the device. */
     internal val slotState = SlotState(visit = visit)
 
-    /** Read it with [forPlan]: it's the plan revision it was asked of. */
-    val timeToCover: StateFlow<TimeToCoverState> = timeToCoverState.asStateFlow()
-
     /** Read it with [of]: it's the operations and plan it was asked of. */
     val preview: StateFlow<PlanPreviewState> = previewState.asStateFlow()
-
-    /** The suggestion slot's own, as main's: Study everything's preview never replaces what the slot shows. */
-    val slotPreview: StateFlow<PlanPreviewState> = slotPreviewState.asStateFlow()
 
     private var nextLevelStart by mutableStateOf(NextLevelStart.Idle)
 
@@ -381,7 +368,7 @@ class PlanViewModel(
         basesAdviceJob =
             viewModelScope.launch {
                 val advice = (store.basesAdvice(goalId) as? MutationResult.Done)?.value
-                val recommended = advice?.recommended?.takeIf { advice.ready }?.let { PlanBase.Choice.valueOf(it.name) }
+                val recommended = advice?.recommended?.takeIf { advice.ready }?.let { PathBase.Choice.valueOf(it.name) }
                 val status = if (recommended != null) BasesAdviceAsk.Status.Answered else BasesAdviceAsk.Status.Unanswered
                 basesAdviceState.compareAndSet(pending, pending.copy(status = status, recommended = recommended))
             }
@@ -393,7 +380,8 @@ class PlanViewModel(
     }
 
     /** Null when it couldn't be asked. */
-    suspend fun preview(operations: List<PlanOp>): PlanChangePreview? = (store.preview(goalId, operations) as? MutationResult.Done)?.value
+    suspend fun preview(operations: List<PlanOp>): PathPlanChangePreview? =
+        (store.preview(goalId, operations) as? MutationResult.Done)?.value
 
     /**
      * [write] saves [operations], which show as asked for until the plan shown has them; it answers null while it waits
@@ -404,7 +392,7 @@ class PlanViewModel(
         operations: List<PlanOp>,
         asker: PlanAsker?,
         started: Int,
-        write: suspend () -> MutationResult<PlanChangeResult>?,
+        write: suspend () -> MutationResult<PathChangeResult>?,
     ) {
         if (part in savingParts.value) return
         val opening = openings
@@ -420,17 +408,20 @@ class PlanViewModel(
                 return@launch
             }
             val saved = (result as? MutationResult.Done)?.value
+            val refused = result is MutationResult.Failed && result.code == PLAN_CHANGE_INVALID
             // The recommendation was the plan's before this change, even when the plan can't be read again.
             if (saved != null) dropBasesAdvice()
             val shown = if (saved != null) store.awaitWritesShown(goalId) else null
+            if (refused) store.readAgain(goalId)
             val sameOpening = opening == openings
             if (saved != null && shown == PlanShown.Current) {
-                if (saved.status == PlanChangeResult.Status.APPLIED) saved.change?.let { report(it, editor = sameOpening) }
+                if (saved.status == PathChangeResult.Status.APPLIED) saved.change?.let { report(it.asPlanChange(), editor = sameOpening) }
                 answer(asker, started, opened, saved)
-            } else if (asker is PlanAsker.Offer && result.refused()) {
-                store.plan[goalId].refresh()
             } else if (result is MutationResult.Failed || shown == PlanShown.Stale) {
                 if (sameOpening) markFailed(part, opened)
+                if (refused && sameOpening && started == visit.number && asker is PlanAsker.Sheet) {
+                    sheetRefusalsState.update { it + asker.opening }
+                }
                 answer(asker, started, opened, null)
             }
             askedOperations.update { it - part }
@@ -447,11 +438,13 @@ class PlanViewModel(
             val result = store.undo(goalId, change.id)
             if (result is MutationResult.Done) dropBasesAdvice()
             val shown = if (result is MutationResult.Done) store.awaitWritesShown(goalId) else null
+            val refused = result is MutationResult.Failed && result.status == HTTP_CONFLICT
             update(change.id) {
                 copy(
                     undone = undone || shown == PlanShown.Current,
                     undoing = false,
-                    undoFailed = result is MutationResult.Failed || shown == PlanShown.Stale,
+                    undoFailed = !refused && (result is MutationResult.Failed || shown == PlanShown.Stale),
+                    undoRefused = refused,
                 )
             }
         }
@@ -465,9 +458,9 @@ class PlanViewModel(
         asker: PlanAsker?,
         started: Int,
         opened: Int,
-        result: PlanChangeResult?,
+        result: PathChangeResult?,
     ) {
-        val applied = result?.takeIf { it.status == PlanChangeResult.Status.APPLIED }
+        val applied = result?.takeIf { it.status == PathChangeResult.Status.APPLIED }
         if (started != visit.number) return
         when (asker) {
             null -> {}
@@ -482,20 +475,11 @@ class PlanViewModel(
 
             is PlanAsker.Suggestion -> {
                 if (result == null) slotState.failed = asker.item.key
-                applied?.let { showInSlot(asker.item, it.change) }
-            }
-
-            is PlanAsker.Offer -> {
-                if (result == null) outcomes.saveFailed.send(started, Unit)
-                applied?.let { showInSlot(asker.item, it.change) }
+                applied?.let { showInSlot(asker.item, it.change?.asPlanChange()) }
             }
 
             is PlanAsker.SuggestedChoice -> {
-                applied?.change?.let { slotState.result = SlotResult(asker.item, it) }
-            }
-
-            PlanAsker.MoveDate -> {
-                if (result != null) outcomes.dateMoved.send(opened, Unit)
+                applied?.change?.let { slotState.result = SlotResult(asker.item, it.asPlanChange()) }
             }
         }
     }
@@ -504,7 +488,6 @@ class PlanViewModel(
         item: SlotItem,
         change: PlanChange?,
     ) {
-        clearSlotPreview()
         slotState.result = SlotResult(item, change)
     }
 
@@ -521,156 +504,16 @@ class PlanViewModel(
         transform: EditorChange.() -> EditorChange,
     ) = trackedChanges.update { all -> all[id]?.let { all + (id to it.transform()) } ?: all }
 
-    /**
-     * Main's time-to-cover store: one search per plan revision, which [asker] joins while it runs,
-     * and an answer stays only for the plan it was found for. Only from the learner's tap: it plans
-     * the goal at each daily time. What it found goes to [asker] while the opening that asked lasts.
-     */
-    internal fun findTimeToCover(
-        plan: Plan,
-        asker: TimeAsker? = null,
-    ) {
-        val revision = planAdviceRevision(plan)
-        val ask = asker?.let(outcomes::ask)
-        (timeToCoverState.value as? TimeToCoverState.Answered)?.takeIf { it.revision == revision }?.let { answered ->
-            ask?.let { outcomes.found(it, TimeToCoverOutcome.Answered(answered.time)) }
-            return
-        }
-        val running = search?.takeIf { it.revision == revision } ?: startSearch(revision)
-        ask ?: return
-        viewModelScope.launch {
-            val result = running.result.await()
-            outcomes.found(ask, if (shownRevision() != revision) TimeToCoverOutcome.Stale else result.outcome())
-        }
-    }
-
-    private fun startSearch(revision: List<Any?>): TimeToCoverSearch {
-        timeToCoverState.value = TimeToCoverState.Pending(revision)
-        val started = TimeToCoverSearch(revision, viewModelScope.async { store.timeToCover(goalId) })
-        search = started
-        viewModelScope.launch {
-            val result = started.result.await()
-            if (search === started) search = null
-            timeToCoverState.update {
-                when {
-                    it != TimeToCoverState.Pending(revision) -> it
-                    shownRevision() != revision -> TimeToCoverState.Idle
-                    else -> result.state(revision)
-                }
-            }
-        }
-        return started
-    }
-
     private fun shownPlan() =
         store.plan[goalId]
             .state.value.value
             ?.plan
-
-    private fun shownRevision() = shownPlan()?.let(::planAdviceRevision)
-
-    private class TimeToCoverSearch(
-        val revision: List<Any?>,
-        val result: Deferred<MutationResult<PlanTimeToCover>>,
-    )
-
-    private fun MutationResult<PlanTimeToCover>.outcome(): TimeToCoverOutcome =
-        when (this) {
-            is MutationResult.Done -> if (value.ready) TimeToCoverOutcome.Answered(value) else TimeToCoverOutcome.Building
-            is MutationResult.Failed -> TimeToCoverOutcome.Failed
-            MutationResult.Obsolete -> TimeToCoverOutcome.Stale
-        }
-
-    private fun MutationResult<PlanTimeToCover>.state(revision: List<Any?>): TimeToCoverState =
-        when (this) {
-            is MutationResult.Done -> if (value.ready) TimeToCoverState.Answered(revision, value) else TimeToCoverState.Building(revision)
-            is MutationResult.Failed -> TimeToCoverState.Failed(revision)
-            MutationResult.Obsolete -> TimeToCoverState.Idle
-        }
 
     /** What [operations] would do to [plan], from the learner's tap: it saves nothing. */
     fun requestPreview(
         plan: Plan,
         operations: List<PlanOp>,
     ) = ask(previewState, plan, operations)
-
-    fun requestSlotPreview(
-        plan: Plan,
-        operations: List<PlanOp>,
-    ) = ask(slotPreviewState, plan, operations)
-
-    fun clearSlotPreview() {
-        slotPreviewState.value = PlanPreviewState.Idle
-    }
-
-    fun addFitOffer(
-        plan: Plan,
-        offer: PlanFitOffer,
-    ) = addOffer(plan, SlotItem.FitLessons(offer), offer.operations.map { it.op }, offer.effect, offer.canApply)
-
-    fun addExtraOffer(
-        plan: Plan,
-        offer: PlanExtraOffer,
-    ) = addOffer(plan, SlotItem.ExtraOffer(offer), offer.operations.map { it.op }, offer.effect, offer.canApply)
-
-    /**
-     * Main's fit offer, which the exam strategy offer shares: adds its lessons when its numbers are
-     * today's, and applies the numbers a check showed instead on the next tap. Otherwise it checks
-     * today's first, in the slot's preview, and adds them only when they're the card's, while the
-     * suggestion's opening that asked lasts: Not now, closing the suggestion, a recreated layout that
-     * no longer shows it, or leaving the Plan drops the check, so a late answer adds nothing. A check
-     * the plan refuses, or one that finds the plan already holds the offer, reads the plan again.
-     */
-    private fun addOffer(
-        plan: Plan,
-        item: SlotItem,
-        operations: List<PlanOp>,
-        effect: PlanEffect,
-        canApply: Boolean,
-    ) {
-        val shown = slotPreviewState.value.of(operations, plan)
-        if (canApply || (shown is PlanPreviewState.Ready && !shown.preview.unchanged && shown.preview.effect != null)) {
-            addOfferLessons(item, operations)
-            return
-        }
-
-        val request = PlanPreviewState.Loading(operations, plan)
-        val opened = outcomes.suggestion.number
-        slotPreviewState.value = request
-        viewModelScope.launch {
-            val result = store.preview(goalId, operations)
-            if (result is MutationResult.Obsolete) return@launch
-            val today = (result as? MutationResult.Done)?.value
-            if (result.refused() || (today?.ready == true && today.unchanged)) {
-                store.plan[goalId].refresh()
-                slotPreviewState.compareAndSet(request, PlanPreviewState.Idle)
-                return@launch
-            }
-            val same = today != null && today.ready && !today.unchanged && today.effect == effect
-            val asking = opened == outcomes.suggestion.number
-            var wanted = false
-            slotPreviewState.update { current ->
-                wanted = current === request && asking && request.matchesPlan(shownPlan())
-                when {
-                    current === request && !wanted -> PlanPreviewState.Idle
-                    wanted && same -> PlanPreviewState.Idle
-                    else -> current.resolve(request, today)
-                }
-            }
-            if (wanted && same) addOfferLessons(item, operations)
-        }
-    }
-
-    /**
-     * The plan no longer holds what an offer asked for: it changed since it was read, on this device or another. Asking
-     * again would be refused again, so the plan is read again and shows the offer it holds now, if any.
-     */
-    private fun MutationResult<*>.refused() = this is MutationResult.Failed && status == UNPROCESSABLE
-
-    private fun addOfferLessons(
-        item: SlotItem,
-        operations: List<PlanOp>,
-    ) = change(PlanPart.Suggestion, operations, PlanAsker.Offer(item))
 
     private fun ask(
         state: MutableStateFlow<PlanPreviewState>,
@@ -692,15 +535,16 @@ class PlanViewModel(
         }
     }
 
-    fun continueAtNextLevel() {
+    /** Main's "Keep going": a course's next level is a new goal, a language's a higher aim. */
+    fun keepGoing(offer: NextLevel) {
         if (nextLevelStart == NextLevelStart.Starting || nextLevelStart == NextLevelStart.Started) return
         nextLevelStart = NextLevelStart.Starting
         nextLevelFailure.clear()
         val started = visit.number
         viewModelScope.launch {
-            val result = store.continueAtNextLevel(goalId)
-            nextLevelStart = if (result is MutationResult.Done) NextLevelStart.Started else NextLevelStart.Idle
-            if (result is MutationResult.Failed) nextLevelFailure.send(started, Unit)
+            val saved = store.keepGoing(offer)
+            nextLevelStart = if (saved && offer is NextLevel.Level) NextLevelStart.Started else NextLevelStart.Idle
+            if (!saved) nextLevelFailure.send(started, Unit)
         }
     }
 
@@ -718,12 +562,14 @@ class PlanViewModel(
         openings++
         editorChangeIds.value = emptySet()
         sheetAnswersState.value = emptyMap()
+        sheetRefusalsState.value = emptySet()
         outcomes.failedParts.clear()
     }
 
     private companion object {
         const val TOO_MANY_REQUESTS = 429
         const val UNPROCESSABLE = 422
+        const val PLAN_CHANGE_INVALID = "PLAN_CHANGE_INVALID"
     }
 }
 
@@ -741,3 +587,6 @@ class PlanNavigationModel(
         if (isCurrent(started)) event.send(started.visit, started)
     }
 }
+
+/** The API refuses an undo it can no longer make with a conflict. */
+private const val HTTP_CONFLICT = 409

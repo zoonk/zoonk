@@ -5,10 +5,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -39,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -66,7 +63,6 @@ import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.mindmaps.item
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
@@ -199,14 +195,12 @@ internal fun PlayingLesson(
                 lessonId = route.lessonId,
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
-                opening = route.opening,
                 tapped = navigator.takeLessonTap(route),
                 store = app.lessonPlayer,
                 cache = app.cache,
                 sessions = app.sessions,
                 choices = app.todayChoices,
                 drafts = app.drafts,
-                sessionSteps = app.studyOpener,
                 endsAsGuest = {
                     route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true
                 },
@@ -232,10 +226,6 @@ internal fun PlayingLesson(
     val played by viewModel.state.collectAsStateWithLifecycle()
     val state = remember(played) { played?.showAttemptInView() }
     val ending by viewModel.ending.collectAsStateWithLifecycle()
-    val redirect by viewModel.redirect.collectAsStateWithLifecycle()
-    LaunchedEffect(redirect) {
-        redirect?.takeIf { navigator.currentRoute == route }?.let { navigator.leaveTaskFor(it) }
-    }
     val profile by app.learningProfile.profile.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
 
@@ -516,14 +506,7 @@ private fun lessonBlockSkip(
     navigator: AppNavigator,
     sessionId: String? = route.sessionId,
 ): StudyBlockSkipAction {
-    if (sessionId == null && route.opening == null) return StudyBlockSkipAction()
-    val blockId = route.blockId?.toUuidOrNull()
+    if (sessionId == null) return StudyBlockSkipAction()
     val lessonId = route.lessonId.toUuidOrNull() ?: return StudyBlockSkipAction()
-    return studyBlockSkip(
-        app,
-        navigator,
-        sessionId?.toUuidOrNull(),
-        shownDate = route.shownDate,
-        select = { if (blockId != null) it.id == blockId else it.lessonId == lessonId },
-    )
+    return studyBlockSkip(app, navigator) { it.lessonId == lessonId }
 }

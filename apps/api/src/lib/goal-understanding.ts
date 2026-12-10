@@ -6,18 +6,22 @@ import {
   goalUnderstandingWorkflow,
 } from "@/workflows/onboarding/goal-understanding-workflow";
 import { getRequestPlatform } from "@zoonk/core/analytics/request-platform";
+import { getPathOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { recordUnderstandingRun } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
-import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type pathOnboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import {
   type GoalUnderstandingRunResult,
   prepareGoalUnderstandingRun,
 } from "@zoonk/core/view-models/onboarding/prepare-goal-understanding-run";
+import { type z } from "zod";
+
+type PathDraft = z.infer<typeof pathOnboardingDraftViewSchema>;
 
 type DraftRun =
-  | Exclude<GoalUnderstandingRunResult, { draft: OnboardingDraftView }>
-  | { draft: OnboardingDraftView; status: "reading" | "understood" };
+  | Exclude<GoalUnderstandingRunResult, { draft: unknown }>
+  | { draft: PathDraft; status: "reading" | "understood" };
 
-async function isUnderstandingRunning(draft: OnboardingDraftView): Promise<boolean> {
+async function isUnderstandingRunning(draft: PathDraft): Promise<boolean> {
   return (
     draft.status === "understanding" &&
     draft.generationId !== null &&
@@ -26,9 +30,7 @@ async function isUnderstandingRunning(draft: OnboardingDraftView): Promise<boole
 }
 
 /** Saved on the draft right away, so a second start in the meantime follows it. */
-export async function startUnderstandingRun(
-  draft: OnboardingDraftView,
-): Promise<OnboardingDraftView> {
+export async function startUnderstandingRun(draft: PathDraft): Promise<PathDraft> {
   const runId = await startOnce(
     goalUnderstandingWorkflow,
     [{ draftId: draft.id, platform: await getRequestPlatform() }],
@@ -41,7 +43,7 @@ export async function startUnderstandingRun(
 }
 
 /** Follows the run still reading a saved draft, or reads it again as a retry does. */
-export async function runSavedDraft(draft: OnboardingDraftView): Promise<DraftRun> {
+export async function runSavedDraft(draft: PathDraft): Promise<DraftRun> {
   if (await isUnderstandingRunning(draft)) {
     return { draft, status: "reading" };
   }
@@ -52,11 +54,15 @@ export async function runSavedDraft(draft: OnboardingDraftView): Promise<DraftRu
     return prepared;
   }
 
-  if (prepared.status === "understood") {
-    return { draft: prepared.draft, status: "understood" };
+  const latest = await getPathOnboardingDraft({ draftId: draft.id });
+
+  if (latest.status !== "ready") {
+    return latest;
   }
 
-  return { draft: await startUnderstandingRun(prepared.draft), status: "reading" };
+  return prepared.status === "understood"
+    ? { draft: latest.draft, status: "understood" }
+    : { draft: await startUnderstandingRun(latest.draft), status: "reading" };
 }
 
 export function getUnderstandingLocation(draftId: string): string {

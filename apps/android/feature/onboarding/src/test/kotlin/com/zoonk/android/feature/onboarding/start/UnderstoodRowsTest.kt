@@ -3,9 +3,9 @@ package com.zoonk.android.feature.onboarding.start
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.GoalDraftOutput
-import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingExamDate
+import com.zoonk.api.models.PathGoalDraftOutput
+import com.zoonk.api.models.PathGoalUnderstandingGoals
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.ScriptChoice
 import org.junit.Assert.assertEquals
@@ -23,7 +23,7 @@ class UnderstoodRowsTest {
     private val today = LocalDate.of(2026, 10, 28)
     private val rows = UnderstoodRows(RuntimeEnvironment.getApplication().resources, Locale.US, is24Hour = false, today = today)
 
-    private fun understanding(json: String): GoalUnderstandingGoals = ApiJson.decodeFromString(json)
+    private fun understanding(json: String): PathGoalUnderstandingGoals = ApiJson.decodeFromString(json)
 
     private fun day(
         date: String,
@@ -33,7 +33,7 @@ class UnderstoodRowsTest {
     ) =
         """{"date":"$date","estimated":$estimated,"label":"Exam","registrationClosed":$closed,"source":${if (source) """{"title":"Edital 2026","url":"https://exam.gov/edital.pdf"}""" else "null"}}"""
 
-    private fun dateRow(understanding: GoalUnderstandingGoals) =
+    private fun dateRow(understanding: PathGoalUnderstandingGoals) =
         rows.rows(understanding.goals.single()).single {
             it.editable ==
                 EditableField.TargetDate
@@ -46,7 +46,7 @@ class UnderstoodRowsTest {
             goal.copy(
                 draft =
                     goal.draft.copy(
-                        kind = GoalDraftOutput.Kind.LANGUAGE,
+                        kind = PathGoalDraftOutput.Kind.LANGUAGE,
                         title = "Learn Serbian",
                         displayName = "Talk with my family",
                         targetLanguage = "sr",

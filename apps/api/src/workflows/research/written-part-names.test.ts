@@ -23,6 +23,7 @@ import {
   WRITTEN_PART,
 } from "../../../../../packages/core/src/library/exams/words/_test-utils/shared-paper";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
 import { ensureExamWords } from "./exam-words";
 import { publishWithExamWords } from "./publish-exam-words";
 
@@ -82,6 +83,28 @@ async function learnerOf({
 const asShared = { analytics: { contentScope: "shared" as const }, wait: "later" as const };
 
 describe("the sweep names written parts that share their paper's name", () => {
+  it("prepares a goal without renaming its plan for an optional written-part name", async () => {
+    const { id: examBlueprintId } = await examBlueprintFixture({
+      ...EGE_ROW,
+      language: "pt",
+      structure: structureNamed({ paper: JOINT_PAPER, subject: "Prova Discursiva" }),
+    });
+
+    const key = { examBlueprintId, language: "pt" };
+    const { goal, plan } = await learnerOf({ ...key, area: JOINT_PAPER });
+
+    await expect(
+      sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: goal.userId }),
+    ).resolves.toMatchObject({ status: "prepared" });
+
+    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+      graph: plan.graph,
+      version: plan.version,
+    });
+
+    await expect(listOwedExamWords(null)).resolves.toContainEqual(key);
+  });
+
   it("writes only that name for an exam worded before, once, while its learners never wait for it", async () => {
     const { id: examBlueprintId } = await examBlueprintFixture({
       ...EGE_ROW,
@@ -200,6 +223,9 @@ describe("the sweep names written parts that share their paper's name", () => {
     vi.mocked(translateExamWords).mockRejectedValue(new UnusableOutputError("No usable name"));
 
     await expect(ensureExamWords({ goalId: goal.id })).resolves.toBe(false);
+    expect(translateExamWords).not.toHaveBeenCalled();
+
+    await expect(ensureExamWords({ ...asShared, ...key })).resolves.toBe(false);
 
     await publishWithExamWords(
       (deferred) =>

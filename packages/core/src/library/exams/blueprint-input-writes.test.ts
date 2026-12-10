@@ -37,7 +37,6 @@ describe("blueprint inputs while its writer waits", () => {
         await prisma.$transaction(async (tx) => {
           await tx.goal.create({
             data: {
-              dailyMinutes: 20,
               displayName: "Test exam",
               id: arrivingId,
               kind: "exam",
@@ -86,7 +85,6 @@ describe("blueprint inputs while its writer waits", () => {
 
         if (registration === "create") {
           await createGoal({
-            dailyMinutes: 20,
             draft: {
               examBlueprintId: blueprint.id,
               kind: "exam",
@@ -95,7 +93,7 @@ describe("blueprint inputs while its writer waits", () => {
               title: "Test exam",
             },
             id: arrivingId,
-            input: { dailyMinutes: 20, goals: [] },
+            input: { goals: [] },
             testedLanguage: null,
             userId: arrivingUser.id,
             viewer: { isGuest: false, tier: "free", userId: arrivingUser.id },

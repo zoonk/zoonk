@@ -1,12 +1,11 @@
 import { skillStateCountsSchema } from "@zoonk/core/learner/contract";
 import { studyBlockSchema } from "@zoonk/core/sessions/block-view-contract";
 import { type ContentView } from "@zoonk/core/view-models/content/get-content-view";
-import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { GoalKind, MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { goalPreparationResponseSchema } from "./preparation";
-import { logicalDateSchema } from "./study-sessions";
 
 const masteryStateSchema = z.enum(MasteryState);
 
@@ -15,14 +14,6 @@ const stillNeededAreaSchema = z.object({
   left: z
     .array(z.object({ name: z.string(), skillId: uuidSchema() }))
     .meta({ description: "The area's skills still below their bar, in plan order" }),
-  minutes: z
-    .number()
-    .int()
-    .min(0)
-    .meta({
-      description:
-        "Study time the plan still gives these skills at the learner's pace, reviews included",
-    }),
   title: z.string(),
   total: z.number().int().min(0).meta({ description: "The area's skills in the goal" }),
 });
@@ -31,7 +22,6 @@ const stillNeededSchema = z
   .object({
     areas: z.array(stillNeededAreaSchema),
     left: z.number().int().min(0),
-    minutes: z.number().int().min(0),
     rule: z
       .enum(["examWeighted", "solid"])
       .meta({
@@ -50,7 +40,6 @@ export const goalProgressResponseSchema = z
       displayName: z.string(),
       id: uuidSchema(),
       kind: z.enum(GoalKind),
-      targetDate: logicalDateSchema.nullable(),
       title: z.string(),
     }),
     mistakes: z.object({
@@ -61,7 +50,7 @@ export const goalProgressResponseSchema = z
       .meta({ description: "Null for a quick explanation: one answer, not a goal to prepare for" }),
     stillNeeded: stillNeededSchema,
   })
-  .meta({ id: "GoalProgress" }) satisfies z.ZodType<ProgressView>;
+  .meta({ id: "GoalProgress" }) satisfies z.ZodType<PathProgressView>;
 
 const contentCardSchema = z
   .object({

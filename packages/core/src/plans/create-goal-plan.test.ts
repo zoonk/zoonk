@@ -12,15 +12,13 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
-import { readEveryLearnersPace } from "./_test-utils/keep-pace-own";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
-import { createGoalPlan } from "./create-goal-plan";
-import { getGoalPlan } from "./get-goal-plan";
+import { createGoalPath } from "./create-goal-plan";
+import { getGoalPath } from "./get-goal-plan";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -42,7 +40,6 @@ async function setup({ day = "2020-09-28" }: { day?: string } = {}) {
   });
 
   const { goal, plan } = await unplannedGoalFixture({
-    dailyMinutes: 12,
     details: { answered: [] },
     settings: { startDate: day },
     userId: user.id,
@@ -65,11 +62,7 @@ async function teachingLesson(chapterId: string, position: number, skillIds: str
   return created;
 }
 
-function datesOf(items: { scheduledFor: Date | null }[]) {
-  return items.map((item) => item.scheduledFor?.toISOString().slice(0, 10) ?? null);
-}
-
-describe(createGoalPlan, () => {
+describe(createGoalPath, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
@@ -84,7 +77,6 @@ describe(createGoalPlan, () => {
     const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 1 }] });
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       details: { answered: ["level", "placement"], level: "intermediate" },
       settings: { startDate: "2020-09-28" },
       userId: user.id,
@@ -99,18 +91,18 @@ describe(createGoalPlan, () => {
     mockSession(user.id);
     mockClock("2020-09-28");
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } });
 
     expect(items.map((item) => item.status)).toStrictEqual(["todo", "todo", "todo"]);
   });
 
-  it("plans the graph's lessons in order with dates, placeholders and phase checkpoints", async () => {
+  it("plans the graph's lessons in order with placeholders and phase checkpoints", async () => {
     const { goal, library, plan } = await setup();
 
-    await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
-      setupTasks: ["placement", "routine"],
+    await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
+      setupTasks: expect.any(Array),
       status: "created",
     });
 
@@ -128,30 +120,12 @@ describe(createGoalPlan, () => {
       ["boss", false, null],
     ]);
 
-    expect(datesOf(items)).toStrictEqual([
-      "2020-09-28",
-      "2020-09-28",
-      "2020-09-28",
-      "2020-09-29",
-      "2020-10-02",
-      "2020-10-03",
-    ]);
-
     const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     expect(stored.graph).toMatchObject({ skills: library.graph.skills });
 
-    expect(stored.phases).toMatchObject([
-      { kind: "learn", name: "Basics", startDate: "2020-09-28" },
-      { endDate: "2020-10-03", kind: "learn", name: "Advanced" },
-    ]);
-
-    expect(stored.estimateHours).toBeGreaterThan(0);
-
-    expect(stored.settings).toMatchObject({
-      pace: { factor: 1, source: "typical" },
-      startDate: "2020-09-28",
-    });
+    expect(stored.phases).toMatchObject([{ name: "Basics" }, { name: "Advanced" }]);
+    expect(stored.inputsKey).toMatch(/^path:/u);
   });
 
   it("never shows a lesson another course made first as its own chapter next to this plan's", async () => {
@@ -178,7 +152,7 @@ describe(createGoalPlan, () => {
       prisma.chapterSkill.create({ data: { chapterId: planChapter.id, skillId: correlations.id } }),
     ]);
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: "Explain entanglement", name: "Entanglement" }],
@@ -214,7 +188,6 @@ describe(createGoalPlan, () => {
     ]);
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       primaryCourseId: enem.id,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
@@ -242,7 +215,7 @@ describe(createGoalPlan, () => {
       }),
     );
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: "Use Ohm's law", name: "Electricity" }],
@@ -285,7 +258,6 @@ describe(createGoalPlan, () => {
     ]);
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 60,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
@@ -293,7 +265,7 @@ describe(createGoalPlan, () => {
     mockSession(user.id);
     mockClock("2020-09-28");
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Cells" }],
@@ -331,7 +303,7 @@ describe(createGoalPlan, () => {
       skillId: crypto.randomUUID(),
     } as (typeof library.graph.skills)[number];
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: { ...library.graph, skills: [unknown, ...library.graph.skills] },
     });
@@ -344,98 +316,16 @@ describe(createGoalPlan, () => {
     expect(skillIds.map((item) => item.skillId)).not.toContain(unknown.skillId);
   });
 
-  it("counts an exam down to the month the learner named while no notice gives its day", async () => {
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ lessons: 4 }] });
-
-    const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 30,
-      details: { examMonth: 3, examYear: 2021 },
-      kind: "exam",
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-    mockClock("2020-09-28");
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    const [saved, result] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      getGoalPlan(goal.id),
-    ]);
-
-    expect(saved.targetDate?.toISOString().slice(0, 10)).toBe("2021-03-01");
-
-    expect(result.status === "ready" && result.plan.schedule).toMatchObject({
-      targetDate: "2021-03-01",
-      targetDateEstimated: true,
-    });
-  });
-
-  it("paces an official exam whose days aren't out for its expected day in the year named", async () => {
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ lessons: 4 }] });
-    const citation = { passage: "4 June 2020 – Physics", sourceId: "order" };
-
-    const blueprint = await examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [],
-        expectedFrom: {
-          checkedAt: "2020-09-20T00:00:00.000Z",
-          dates: [
-            { citation, date: "2020-06-04", kind: "exam", label: "Physics", startTime: null },
-          ],
-        },
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: 2021,
-      },
-    });
-
-    const { goal } = await unplannedGoalFixture({
-      dailyMinutes: 15,
-      details: { examDay: "official", examYear: 2021 },
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-    mockClock("2020-09-28");
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    const [saved, result] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      getGoalPlan(goal.id),
-    ]);
-
-    expect(saved.targetDate?.toISOString().slice(0, 10)).toBe("2021-06-03");
-
-    expect(result.status === "ready" && result.plan.schedule).toMatchObject({
-      targetDate: "2021-06-03",
-      targetDateEarlierNotice: false,
-      targetDateEstimated: true,
-    });
-  });
-
   it("writes nothing when planning again changes nothing", async () => {
     const { goal, library, plan } = await setup();
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const items = await prisma.planItem.findMany({ where: { planId: plan.id } });
 
-    await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
-      setupTasks: ["placement", "routine"],
+    await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
+      setupTasks: expect.any(Array),
       status: "unchanged",
     });
 
@@ -451,8 +341,8 @@ describe(createGoalPlan, () => {
     const [first, ...rest] = library.graph.skills;
     const reordered = { ...library.graph, skills: [...rest, ...(first ? [first] : [])] };
 
-    await expect(createGoalPlan({ goalId: goal.id, graph: reordered })).resolves.toStrictEqual({
-      setupTasks: ["placement", "routine"],
+    await expect(createGoalPath({ goalId: goal.id, graph: reordered })).resolves.toStrictEqual({
+      setupTasks: expect.any(Array),
       status: "created",
     });
 
@@ -464,10 +354,10 @@ describe(createGoalPlan, () => {
   it("records a rebuild's member check when planning again changes nothing", async () => {
     const { goal, library, plan } = await setup();
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph, membersCheckedAt: null });
+    await createGoalPath({ goalId: goal.id, graph: library.graph, membersCheckedAt: null });
 
     await expect(
-      createGoalPlan({ goalId: goal.id, graph: library.graph, membersCheckedAt: NOW }),
+      createGoalPath({ goalId: goal.id, graph: library.graph, membersCheckedAt: NOW }),
     ).resolves.toMatchObject({ status: "unchanged" });
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
@@ -479,89 +369,25 @@ describe(createGoalPlan, () => {
     const { goal, library, plan } = await setup();
     const other = await planLibraryFixture({ skills: [{ lessons: 2 }] });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph, membersCheckedAt: null });
+    await createGoalPath({ goalId: goal.id, graph: library.graph, membersCheckedAt: null });
 
     const updateMany = prisma.plan.updateMany.bind(prisma.plan);
 
     vi.spyOn(prisma.plan, "updateMany").mockImplementationOnce(
       (args) =>
-        createGoalPlan({ goalId: goal.id, graph: other.graph, membersCheckedAt: null }).then(() =>
+        createGoalPath({ goalId: goal.id, graph: other.graph, membersCheckedAt: null }).then(() =>
           updateMany(args),
         ) as ReturnType<typeof updateMany>,
     );
 
     await expect(
-      createGoalPlan({ goalId: goal.id, graph: library.graph, membersCheckedAt: NOW }),
+      createGoalPath({ goalId: goal.id, graph: library.graph, membersCheckedAt: NOW }),
     ).resolves.toMatchObject({ status: "unchanged" });
 
     const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
 
     expect(saved.membersCheckedAt).toBeNull();
     expect(saved.graph).toMatchObject({ skills: [{ skillId: other.skills[0]?.id }] });
-  });
-
-  it("keeps this week's lessons when planning again finds only a later week out of course order", async () => {
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ lessons: 12 }, { lessons: 12 }] });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-    mockClock("2020-09-28");
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    const endOfWeek = new Date("2020-10-04T00:00:00Z");
-
-    const lessonItems = () =>
-      prisma.planItem.findMany({
-        orderBy: { position: "asc" },
-        where: { kind: "lesson", lessonId: { not: null }, planId: plan.id },
-      });
-
-    const planned = await lessonItems();
-    const onDay = (day: string) => planned.find((item) => item.scheduledFor?.toISOString() === day);
-    const later = planned.filter((item) => item.scheduledFor && item.scheduledFor > endOfWeek);
-
-    const pairs = [
-      [onDay("2020-09-29T00:00:00.000Z"), onDay("2020-09-30T00:00:00.000Z")],
-      [later[0], later[1]],
-    ];
-
-    await prisma.$transaction(
-      pairs.flatMap(([first, second]) => {
-        if (!first || !second) {
-          throw new Error("The plan needs lessons on Tuesday, on Wednesday and after this week.");
-        }
-
-        return [
-          prisma.planItem.update({
-            data: { lessonId: second.lessonId, titleSnapshot: second.titleSnapshot },
-            where: { id: first.id },
-          }),
-          prisma.planItem.update({
-            data: { lessonId: first.lessonId, titleSnapshot: first.titleSnapshot },
-            where: { id: second.id },
-          }),
-        ];
-      }),
-    );
-
-    const thisWeek = (items: typeof planned) =>
-      items
-        .filter((item) => item.scheduledFor && item.scheduledFor <= endOfWeek)
-        .map((item) => ({ lessonId: item.lessonId, scheduledFor: item.scheduledFor }));
-
-    const before = thisWeek(await lessonItems());
-
-    await expect(createGoalPlan({ goalId: goal.id, graph: library.graph })).resolves.toMatchObject({
-      status: "unchanged",
-    });
-
-    expect(thisWeek(await lessonItems())).toStrictEqual(before);
   });
 
   it("checks off a lesson the learner finished before the plan existed, from when it ended", async () => {
@@ -574,7 +400,7 @@ describe(createGoalPlan, () => {
     }
 
     await learningEventFixture({ contentIds: { lessonId: finished.id }, endedAt, userId: user.id });
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     const items = await prisma.planItem.findMany({
       select: { completedAt: true, lessonId: true, status: true },
@@ -594,13 +420,8 @@ describe(createGoalPlan, () => {
     ).toStrictEqual(["todo", "todo"]);
 
     // What the plan reads: the lesson checked on today, and counted as done.
-    const result = await getGoalPlan(goal.id);
+    const result = await getGoalPath(goal.id);
     const read = result.status === "ready" ? result.plan : null;
-    const today = read?.week.days.find((day) => day.state === "today");
-
-    expect(today?.items.find((item) => item.lessonId === finished.id)).toMatchObject({
-      status: "done",
-    });
 
     expect(read?.phases.reduce((done, phase) => done + phase.lessonsDone, 0)).toBe(1);
   });
@@ -629,7 +450,6 @@ describe(createGoalPlan, () => {
     ]);
 
     const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
       settings: { startDate: "2020-09-28" },
       userId: user.id,
     });
@@ -643,7 +463,7 @@ describe(createGoalPlan, () => {
       userId: user.id,
     });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: "Can read a stock", name: "Basics" }],
@@ -675,12 +495,12 @@ describe(createGoalPlan, () => {
 
   it("reports a goal that doesn't exist", async () => {
     await expect(
-      createGoalPlan({ goalId: crypto.randomUUID(), graph: { phases: [], skills: [] } }),
+      createGoalPath({ goalId: crypto.randomUUID(), graph: { phases: [], skills: [] } }),
     ).resolves.toStrictEqual({ setupTasks: [], status: "notFound" });
   });
 });
 
-describe(getGoalPlan, () => {
+describe(getGoalPath, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
@@ -692,39 +512,22 @@ describe(getGoalPlan, () => {
 
   it("says a plan isn't ready while the planner hasn't built it", async () => {
     const { goal } = await setup();
-    const result = await getGoalPlan(goal.id);
+    const result = await getGoalPath(goal.id);
 
     expect(result.status === "ready" && result.plan).toMatchObject({ phases: [], ready: false });
   });
 
-  it("shows every phase, the current one chapter by chapter, this week and what fits", async () => {
+  it("shows every phase and the current chapter", async () => {
     const { goal, library } = await setup();
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-    const result = await getGoalPlan(goal.id);
+    const result = await getGoalPath(goal.id);
 
     expect(result.status).toBe("ready");
 
     const plan = result.status === "ready" ? result.plan : null;
 
-    expect(plan).toMatchObject({
-      currentPhase: 0,
-      feasibility: { coveredShare: 1, deadline: null, fits: true },
-      ready: true,
-      schedule: {
-        dailyMinutes: 12,
-        shape: {
-          canDiffer: true,
-          weekdayDays: [1, 2, 3, 4, 5],
-          weekdays: 12,
-          weekend: null,
-          weekendDays: [0, 6],
-        },
-        studyDays: 7,
-        weekdayMinutes: [12, 12, 12, 12, 12, 12, 12],
-      },
-      status: { kind: "onTrack" },
-    });
+    expect(plan).toMatchObject({ currentPhase: 0, ready: true });
 
     expect(
       plan?.phases.map((phase) => [phase.name, phase.state, phase.lessonsTotal]),
@@ -735,18 +538,18 @@ describe(getGoalPlan, () => {
 
     expect(plan?.phases[0]?.chapters).toStrictEqual([
       {
+        cells: ["next", "todo", "todo"],
         chapterId: library.chapters[0]?.id,
         deeper: false,
         far: false,
         lessonsDone: 0,
         lessonsTotal: 3,
-        nextDate: "2020-09-28",
-        plannedLessons: null,
         skillId: null,
         skills: [],
         state: "current",
         testedOut: false,
         title: library.chapters[0]?.title,
+        unitCall: null,
         writing: false,
       },
     ]);
@@ -754,51 +557,5 @@ describe(getGoalPlan, () => {
     expect(
       plan?.phases[1]?.chapters.map((chapter) => [chapter.state, chapter.writing]),
     ).toStrictEqual([["upcoming", true]]);
-
-    expect(plan?.week.startDate).toBe("2020-09-28");
-    expect(plan?.week.days[0]).toMatchObject({ date: "2020-09-28", minutes: 12, state: "today" });
-
-    expect(plan?.week.days[0]?.items.map((item) => item.kind)).toStrictEqual([
-      "lesson",
-      "lesson",
-      "lesson",
-    ]);
-
-    expect(plan?.phases.at(-1)?.endDate).toBe("2020-10-03");
-    expect(plan?.estimate).toMatchObject({ endDate: "2020-10-03", precision: "month" });
-    expect(plan?.feasibility).not.toHaveProperty("alternative");
-  });
-
-  it("reads the plan at the pace it was saved with, however others' lessons went since", async () => {
-    const { goal, library } = await setup();
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-
-    const read = async () => {
-      const result = await getGoalPlan(goal.id);
-      return result.status === "ready" ? result.plan.estimate : null;
-    };
-
-    const before = await read();
-    readEveryLearnersPace();
-    const other = await userFixture();
-
-    // Fewer samples than the all-lesson average needs, and removed after, so no other test's plan
-    // reads them.
-    await Promise.all(
-      Array.from({ length: 24 }, (_, index) =>
-        learningEventFixture({
-          contentIds: { lessonId: library.lessons[index % library.lessons.length]?.id },
-          endedAt: new Date("2020-09-27T12:00:00Z"),
-          seconds: 360,
-          userId: other.id,
-        }),
-      ),
-    );
-
-    try {
-      await expect(read()).resolves.toStrictEqual(before);
-    } finally {
-      await prisma.learningEvent.deleteMany({ where: { userId: other.id } });
-    }
   });
 });

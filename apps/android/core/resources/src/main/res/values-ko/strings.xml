@@ -24,9 +24,6 @@
   "citation_slide": "b652e51a549d27dc0b686763494d6fc9b01c118f1d7c480b9c0b35b0a9688c4d",
   "citation_sources_chip": "afa0a4d8d38a03eb600e8aab87e2ff6dbe94efe35df2e799eedd40f3dcfcc9da",
   "close_sheet": "2226e0bb1dd73bd5f3492587f5d4f2cadd3546ebe1a6eae6515e2ffff8ea0418",
-  "daily_time_less": "3c98d57603b40f800e1dc23ae5714758d98c98ef842ecab3e7c9520314e7feb9",
-  "daily_time_more": "31d29913115284a26bf2d97ef839f276dc3915a26cb38a1d97e4d025bcf802d7",
-  "daily_time_suggested": "4c6e8233add2942858ec019bd50aba479510e99796d3ffc0afb9269e8417f19a",
   "diff_line_spoken": "f66f3dacd3e54539f78d1b11c26a47e16c8b32eb8beaa9c1958ff67f5ac38139",
   "disclosure_collapsed": "fa1bad44df758dfa625098ee66aee098f1952e1601d149bb16e36b7a94b449b6",
   "disclosure_expanded": "27af94e7a4369888430cbe0ef55a24057455dfaad9c6d8691aa91621de99a6a1",
@@ -41,11 +38,10 @@
   "gate_session_ended_title": "be938fc77b9739081b98f546303c1a70eeec86156f161dcbb62e82cc5a593910",
   "gate_sign_in_title": "8a5e135549f45f9240e7f441a9eb2a59fcfa757ecf0061bf024cdfae6eb85e49",
   "gate_start_goal": "17821e7c9587bbb4ac48675905e0771c0e872a17101e2a77286b2a9628d498fd",
-  "gate_start_goal_description": "a6a7cdd87b6bb69a49890cac0f6c503edd4aa2b33f0f1e77fb1bbcb66dd1f3f3",
+  "gate_start_goal_description": "7d5de495273a1cd2784391e5fe4c7d2cbde2846f74af7b8fd02318d82e5433f7",
   "gate_start_goal_title": "890ceb447f4409567806bae91da4bbdb87508a42861088ee345598a0657a87da",
   "goal_with_variety": "70862f927a401b687ca5e7170e639cb884043f678f16027d898cd87538cfb27c",
   "lesson_summaries_title": "2bc180e0bc0a3d3aa46398616298bf8d1aaffafd192243ce41dc71eec154306f",
-  "lessons_anytime": "2aaf0e7357bc1dec932524129861b1549897e02fa1807f6c3459697d0a7c2bf6",
   "lessons_coming_up": "7f332dc92fb26ef862808d62ffcf668b8c912c8a5a1cb9373eec3d9dc79f02b4",
   "lessons_done": "c72bc8d69bf4896de630a2674b1467b23039094adebf73504ccfb5621b0c4506",
   "lessons_in_your_plan": "06f0b4be9d0a63b8e45eaba3c47e9c61cf85adeafd97438d62c0d76d24643ad9",
@@ -89,9 +85,7 @@
   "verdict_saved": "e4bb4e81ac6e49cc17a5ebfca846e77618c01ad2925f91d43d8d753a5a0bb934",
   "verdict_saved_said": "aa74d6678c47ede5337a318ade4d3bf40254dba3f8c1e0747ddf266abebf2f6d",
   "verdict_streak": "9185984d519a25bc2b15c98e0fb1478a78e46da4a1c2daf551205c82d05a799b",
-  "web_page_unavailable": "9412c97ce9e2b4e9954ffc571950465206b6af7a2e17ea4c3a50b7dcf5a5a1c2",
-  "weekend_time_differs": "7a9fab227fa9a0e39053fd2465c0d8c904347660aaa3e71c91779f0894fd97e5",
-  "weekend_time_label": "0a35cc6691bf0f1e7887d44aebc5153d9270563e1477afe439af7026f3acd83b"
+  "web_page_unavailable": "9412c97ce9e2b4e9954ffc571950465206b6af7a2e17ea4c3a50b7dcf5a5a1c2"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -119,7 +113,7 @@
     <string name="gate_log_in">로그인</string>
     <string name="gate_build_plan">내 계획 만들기</string>
     <string name="gate_start_goal_title">목표부터 정해 보세요</string>
-    <string name="gate_start_goal_description">배우고 싶은 것을 알려 주세요. 목표를 이룰 때까지 하루하루 학습 계획을 세워 드릴게요.</string>
+    <string name="gate_start_goal_description">배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요.</string>
     <string name="gate_start_goal">새 목표</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
@@ -150,9 +144,6 @@
     <string name="suggestion_other_options">다른 방법</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">최대 %1$d개를 고르세요.</string>
-    <!-- A switch to study a different amount of time a day on weekends. -->
-    <string name="weekend_time_differs">주말 학습 시간 따로 설정</string>
-    <string name="weekend_time_label">주말 학습 시간</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
     <string name="exam_choice_left_out">계획에 포함할 항목을 하나 고르세요.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
@@ -162,8 +153,6 @@
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_in_your_plan">내 계획에 포함</string>
-    <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
-    <string name="lessons_anytime">언제든</string>
     <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -182,9 +171,6 @@
     <string name="web_page_unavailable">이 페이지를 열 수 있는 앱이 없어요.</string>
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">하단 패널 닫기</string>
-    <string name="daily_time_suggested">%1$s (추천)</string>
-    <string name="daily_time_less">시간 줄이기</string>
-    <string name="daily_time_more">시간 늘리기</string>
     <!-- {date} is a month and year, like "May 2026". -->
     <string name="citation_sources_chip">출처 · %1$s 확인</string>
     <!-- {date} is a full date, like "May 5, 2026". -->

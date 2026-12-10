@@ -20,7 +20,6 @@
 - “check” (an answer): “comprobar”
 - “guess” (a pick that doesn't count): “suposición”, never “respuesta”
 - “write” (Zoonk generating content): “preparar”; learner writing: “escribir”
-- “learning” (study days): “estudio”
 - “Brain Power”: “Poder Mental”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “PM”
 - “score”, including an exam's: “puntaje”, not “puntuación” or “nota”; the admission cut-off: “puntaje mínimo”
@@ -68,7 +67,6 @@
 - “the Trickster”: “el Tramposo”
 - “Broken” / “Held” (shield): “Roto” / “Resistió”
 - “Phase challenge”: “Desafío de la fase”, not “reto”, “control”, or “examen”
-- “Weekly challenge”: “Desafío semanal”
 - “Mock exam”, including speaking mocks: “Simulacro”; standalone title: “Simulacro de examen”
 - A mock exam's “Not sure” (the button and the mark it leaves on an answer): “Tengo dudas”
 - “Logbook”: “Bitácora”
@@ -80,13 +78,7 @@
 
 - Phases “Foundations” / “Fill the gaps” / “Practice” / “Final stretch”: “Bases” / “Cubrir lo que falta” / “Práctica” / “Recta final”
 - “Finished”: “Completado”
-- “Date passed”, “Exam date passed” (formerly “Past date” / “Past your date”): “Fecha pasada”, not “Terminado”, “Caducado”, or “Vencido”
-- “Needs adjusting”: “Necesita ajustes”
-- “Too tight”: “Demasiado ajustado”
-- “left out”: “omitir”, not “saltar”
-- “Up to date” (a plan's state; formerly “On pace” / “Keeping pace”): “Al día”, not “A buen ritmo”
 - Whom a goal's lessons are written for: “someone in the field”, “I work in this field”: “alguien que trabaja en este campo”, “Trabajo en este campo”; “someone new to the field”, “I'm new to this field”: “alguien que está empezando en este campo”, “Estoy empezando en este campo”, which doesn't mark the learner's gender. The learner's “background” in the field: “experiencia”, never “trasfondo”
-- “Time a day” as a label or a setting's name (how long the learner studies each day; formerly “Daily time”): “Tiempo diario”
 
 ## Buddy names
 

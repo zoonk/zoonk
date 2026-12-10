@@ -5,7 +5,7 @@ let onboardingAnswerLimit = 200
 /// A single choice moves on as soon as it's picked; boxes wait for Continue, and optional ones can be
 /// skipped.
 struct QuestionStep: View {
-  let step: Components.Schemas.OnboardingStep
+  let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let subject: String
   let onAnswer: ([String: Any]) -> Void
@@ -32,7 +32,7 @@ struct QuestionStep: View {
     case .targetDate:
       DateQuestion(
         subject: subject, booked: view.bookedExam, examDays: view.examDays,
-        initialDate: view.goal.targetDate,
+        initialDate: view.goal.examDate,
         problem: DateProblem(view.dateProblem),
         today: GoalDate.today(now: .now, timeZone: view.goal.timezone), onAnswer: onAnswer)
     case .followUps:
@@ -52,7 +52,8 @@ struct QuestionStep: View {
     case .addressForm, .work, .tools, .studies, .watch, .listen, .play, .read, .activities,
       .conditions, .learningSupport:
       EmptyView()
-    case .schedule, .placement, .plan:
+    // The path has no time question; the spec lists it until the old flow is gone.
+    case .placement, .plan:
       EmptyView()
     }
   }
@@ -842,13 +843,13 @@ private struct TextQuestion: View {
   }
 }
 
-/// A date is optional: like main, there's no date until the learner chooses one, and Continue
-/// without one goes on as Skip does.
+/// Main's `DateStep`: asked only for an exam. Its calendar's day to confirm, or the learner's own;
+/// not knowing it yet is the other answer, and Continue without one goes on as that does.
 private struct DateQuestion: View {
   let subject: String
   /// An exam the learner books their own day for: not having booked it yet is the other answer.
   let booked: Bool
-  let examDays: Components.Schemas.Onboarding.ExamDaysPayload?
+  let examDays: Components.Schemas.PathOnboarding.ExamDaysPayload?
   let initialDate: String?
   let problem: DateProblem?
   /// The goal's today, `YYYY-MM-DD`.
@@ -861,7 +862,7 @@ private struct DateQuestion: View {
   init(
     subject: String,
     booked: Bool,
-    examDays: Components.Schemas.Onboarding.ExamDaysPayload?,
+    examDays: Components.Schemas.PathOnboarding.ExamDaysPayload?,
     initialDate: String?,
     problem: DateProblem?,
     today: String,
@@ -887,14 +888,7 @@ private struct DateQuestion: View {
       examDate(examDays, first: first, firstDay: firstDay)
     } else {
       QuestionForm {
-        StepHeader(
-          subject: subject,
-          title: booked
-            ? Text("When is your exam?", tableName: "Onboarding")
-            : Text(
-              "Is there a date you're aiming for?", tableName: "Onboarding",
-              comment: "Onboarding question"),
-          description: passedNote.map { Text($0) })
+        StepHeader(subject: subject, title: Text("When is your exam?", tableName: "Onboarding"))
 
         Section {
           if let date {
@@ -934,7 +928,11 @@ private struct DateQuestion: View {
         .locksWhileSaving()
       } buttons: {
         StepButtons(
-          skipLabel: booked ? Text("Not booked yet", tableName: "Onboarding") : nil,
+          skipLabel: booked
+            ? Text("Not booked yet", tableName: "Onboarding")
+            : Text(
+              "I don't know yet", tableName: "Onboarding",
+              comment: "Answers the exam date question: the learner doesn't know the date yet"),
           skipIcon: .skip
         ) {
           let targetDate: Any = if let date { isoDay(date) } else { NSNull() }
@@ -943,28 +941,6 @@ private struct DateQuestion: View {
           onAnswer(["question": "targetDate", "targetDate": NSNull()])
         }
       }
-    }
-  }
-
-  /// Why the date shown before can't be planned; the screen then starts without it.
-  private var passedNote: String? {
-    guard let initialDate, studyDate(initialDate) != nil else {
-      return nil
-    }
-
-    switch problem {
-    case .passed:
-      return String(
-        localized: LocalizedStringResource(
-          "Your date, \(PlanDate.format(initialDate, .sentence, today: PlanDate.today())), has passed.",
-          table: "Onboarding", comment: "Above the date question when the goal's date has passed"))
-    case .today:
-      return String(
-        localized: LocalizedStringResource(
-          "Your date is today, so there are no days left to plan.", table: "Onboarding",
-          comment: "Above the date question when the goal's date is today"))
-    case .noSitting, nil:
-      return nil
     }
   }
 
@@ -996,15 +972,10 @@ private struct DateQuestion: View {
 
   @ViewBuilder
   private func examDate(
-    _ examDays: Components.Schemas.Onboarding.ExamDaysPayload,
+    _ examDays: Components.Schemas.PathOnboarding.ExamDaysPayload,
     first: String,
     firstDay: Date
   ) -> some View {
-    let today = PlanDate.today()
-    let second = examDays.days.dropFirst().first.map {
-      PlanDate.format($0, .sentence, today: today, year: .never)
-    }
-    let date = PlanDate.format(first, .sentence, today: today)
     let estimated =
       examDays.estimated
       ? String(
@@ -1012,18 +983,28 @@ private struct DateQuestion: View {
           "This is the expected date until the notice confirms it.", table: "Onboarding",
           comment: "Under an exam date estimated from past years"))
       : nil
-    let notes = [passedNote, estimated].compactMap { $0 }
 
     QuestionForm {
       StepHeader(
         subject: subject,
-        title: second.map {
-          Text(
-            "Your exam is on \(date) (and \($0))",
-            tableName: "Onboarding",
-            comment: "An exam held over two days")
-        } ?? Text("Your exam is on \(date)", tableName: "Onboarding", comment: "An exam's date"),
-        description: notes.isEmpty ? nil : Text(notes.joinedSentences()))
+        title: examDays.days.count > 1
+          ? Text(
+            "Are these your exam dates?", tableName: "Onboarding",
+            comment: "Asks the learner to confirm the days of an exam held over several days")
+          : Text(
+            "Is this your exam date?", tableName: "Onboarding",
+            comment: "Asks the learner to confirm the exam's day"),
+        description: estimated.map { Text($0) })
+
+      Section {
+        FlowLayout(spacing: 12) {
+          ForEach(examDays.days, id: \.self) { day in
+            DateLeaf(isoDate: day, size: .page, today: PlanDate.today())
+          }
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+      }
     } buttons: {
       StepButtons(
         skipLabel: Text(
@@ -1045,14 +1026,14 @@ enum DateProblem: Equatable {
   /// The exam isn't held in `month`; `closest` are the nearest sittings still open.
   case noSitting(month: String, closest: [String])
 
-  init?(_ payload: Components.Schemas.Onboarding.DateProblemPayload?) {
+  init?(_ payload: Components.Schemas.PathOnboarding.DateProblemPayload?) {
     switch payload {
-    case .OnboardingDateProblemPassed:
+    case .PathOnboardingDateProblemPassed:
       self = .passed
-    case .OnboardingDateProblemToday:
+    case .PathOnboardingDateProblemToday:
       self = .today
-    case .OnboardingDateProblemUnknown: return nil
-    case .OnboardingDateProblemNoSitting(let noSitting):
+    case .PathOnboardingDateProblemUnknown: return nil
+    case .PathOnboardingDateProblemNoSitting(let noSitting):
       self = .noSitting(month: noSitting.month, closest: noSitting.closest)
     case nil:
       return nil
@@ -1345,7 +1326,7 @@ enum LevelChoices {
 
 private struct SubjectsLevelQuestion: View {
   let subject: String
-  let subjects: [Components.Schemas.Onboarding.ExamSubjectsPayloadPayload]
+  let subjects: [Components.Schemas.PathOnboarding.ExamSubjectsPayloadPayload]
   let onAnswer: ([String: Any]) -> Void
 
   @State private var known: Set<String> = []

@@ -6,9 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.missions.MissionMark
 import com.zoonk.android.feature.missions.missionName
@@ -86,13 +82,12 @@ internal fun ColumnScope.DoneScreen(
     testedOut: Boolean,
     arrives: Boolean,
 ) {
-    val hard = beat.total > 0 && beat.correct.toFloat() / beat.total < KIND_SHARE
     StageObject {
         BuddyActor(
             buddy.look,
             Modifier.size(storyBuddySize()),
-            expression = if (hard) BuddyExpression.Kind else BuddyExpression.Happy,
-            reaction = ActReaction(BuddyAct.Cheer, 0).takeIf { arrives && !hard },
+            expression = BuddyExpression.Happy,
+            reaction = ActReaction(BuddyAct.Cheer, 0).takeIf { arrives },
         )
     }
     StageTitle(doneTitle(beat.task, testedOut))
@@ -219,57 +214,27 @@ internal fun ColumnScope.EnergyScreen(
 internal fun ColumnScope.MissionsScreen(
     beat: StoryBeat.Missions,
     buddy: MomentBuddy,
-    arrives: Boolean,
 ) {
-    if (beat.everyDone) {
-        StageObject(burst = true) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                BuddyActor(
-                    buddy.look,
-                    Modifier.size(if (stageIsShort()) 80.dp else 160.dp),
-                    expression = BuddyExpression.Cheer,
-                    reaction = ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS).takeIf { arrives },
-                )
-                MissionDiscs(beat, buddy, DiscSize.Tight)
-            }
-        }
-        StageTitle(stringResource(R.string.story_missions_all_done))
-        StageReadouts(1) { StageBrainPower(beat.bonus) }
-        return
-    }
-
     val locale = currentLocale()
     val names =
         beat.offered
             .filter { it.kind in beat.completed }
             .mapNotNull { it.toDayMission() }
             .map { missionName(it, buddy.name) }
-    StageObject {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            MissionDiscs(beat, buddy, if (beat.offered.size > ROOMY_MISSIONS) DiscSize.Tight else DiscSize.Roomy)
-            if (beat.bonus > 0) {
-                Icon(
-                    painterResource(R.drawable.ic_chevron_right),
-                    null,
-                    Modifier.size(20.dp),
-                    tint = MaterialTheme.zoonk.brain.copy(alpha = OUTLINE_ALPHA),
-                )
-                BonusBox(beat.bonus)
-            }
-        }
-    }
+    StageObject { MissionDiscs(beat, buddy, if (beat.offered.size > ROOMY_MISSIONS) DiscSize.Tight else DiscSize.Roomy) }
     val done = beat.completed.size
-    val title =
+    val label =
         when (done) {
             1 -> stringResource(R.string.story_mission_done)
             else -> pluralStringResource(R.plurals.story_missions_done, done, done)
         }
-    StageTitle(title)
-    if (names.isNotEmpty()) StageText(formatList(names, locale))
+    // Titled by the mission a task completed, as main's; the count is the label under it.
+    StageTitle(if (names.isNotEmpty()) formatList(names, locale) else label)
+    if (names.isNotEmpty()) {
+        StageLabel {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+        }
+    }
 }
 
 private enum class DiscSize(
@@ -328,24 +293,6 @@ private fun MissionDiscs(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun BonusBox(amount: Long) {
-    val brain = MaterialTheme.zoonk.brain
-    Box(
-        Modifier
-            .height(if (stageIsShort()) 48.dp else 64.dp)
-            .border(2.dp, brain.copy(alpha = OUTLINE_ALPHA), RoundedCornerShape(16.dp))
-            .padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            "+" + formatNumber(amount.toDouble(), currentLocale()),
-            color = MaterialTheme.zoonk.brainText,
-            style = MaterialTheme.typography.titleLarge.withTabularFigures(),
-        )
     }
 }
 
@@ -520,7 +467,6 @@ private fun ChapterLine(
     }
 }
 
-private const val KIND_SHARE = 0.5f
 private const val SECONDS_PER_MINUTE = 60L
 private const val PERCENT = 100f
 private const val ENERGY_STEP = 10L

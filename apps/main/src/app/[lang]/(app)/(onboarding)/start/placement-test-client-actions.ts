@@ -13,7 +13,7 @@ export function getPlacementTestActions(goalId: string): PlacementTestActions {
     answer: (input) => answerPlacementAction({ ...input, goalId, timeZone: getLocalTimeZone() }),
     finish: (input) =>
       finishPlacementTestAction({ ...input, goalId, timeZone: getLocalTimeZone() }),
-    get: () => getPlacementAction({ goalId, timeZone: getLocalTimeZone() }),
+    get: () => getPlacementAction({ goalId }),
     start: () => startPlacementSittingAction({ goalId, timeZone: getLocalTimeZone() }),
     undo: (changeId) => decidePlanChangeAction(goalId, { changeId, status: "undone" }),
   };

@@ -7,7 +7,6 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.api.models.MistakePattern
 import com.zoonk.api.models.MistakePatternContrastInner
 import com.zoonk.api.models.MistakePatternDrillInner
@@ -129,12 +128,11 @@ internal class FakePatternApi(
 internal fun patternViewModel(
     api: FakePatternApi = FakePatternApi(),
     saved: SavedStateHandle = SavedStateHandle(),
-    steps: SessionSteps? = null,
 ): PatternViewModel {
     val cache =
         AppCache(
             FakeSession(AuthenticatedSession(ANA, "token", "local")),
             CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
         )
-    return PatternViewModel(PATTERN_ID, PatternStore(api, cache) { "UTC" }, saved, steps?.let { UUID(0, 1) }, steps)
+    return PatternViewModel(PATTERN_ID, PatternStore(api, cache) { "UTC" }, saved)
 }

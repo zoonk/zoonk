@@ -119,7 +119,7 @@ data class ZoonkTypography(
     val sectionTitle: TextStyle,
     /** `ListRowTrailing`, `PageSectionDetail`: data that lines up, in `onSurfaceVariant`. */
     val data: TextStyle,
-    /** `PageEyebrow`, uppercase (the `Eyebrow` composable writes it so), in `faint`. */
+    /** Main's `text-2xs font-mono`: `PageEyebrow`, uppercase (the `Eyebrow` composable writes it so), in `faint`, and a week day's letter. */
     val eyebrow: TextStyle,
     /** Matches web's `text-label` for catalog metadata and panel labels outside Material controls. */
     val label: TextStyle,

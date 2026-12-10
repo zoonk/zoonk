@@ -1,8 +1,9 @@
 package com.zoonk.android.feature.onboarding
 
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.LanguageLevelTest
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAttempt
 import com.zoonk.api.models.PlacementCompletion
@@ -11,7 +12,6 @@ import com.zoonk.api.models.PlacementResultCourse
 import com.zoonk.api.models.PlacementResultCourseChaptersInner
 import com.zoonk.api.models.PlacementResultNextLesson
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.Syllabus
 import java.time.LocalDate
 
 const val ITEM_ID = "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182"
@@ -182,7 +182,7 @@ fun focusOfferOf(
 
 /** Suggested focus rows, the most needed first. */
 fun focusOf(
-    state: String = "ifTimeShort",
+    state: String = "suggested",
     proposal: String? = null,
 ) = """
     {"state":"$state","proposal":${proposal ?: "null"},"rows":[
@@ -201,88 +201,61 @@ fun focusTestOf(
     sitting: String? = null,
     offer: String? = focusOfferOf(),
     checkpoint: String? = null,
-    sessionQuestions: String = "off",
     suggestsFocus: Boolean = true,
 ) = """
     {"suggestsFocus":$suggestsFocus,"subjects":[${focusSubjects(asked).joinToString(",")}],
-     "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"checkpoint":${checkpoint ?: "null"},"sessionQuestions":"$sessionQuestions"}
+     "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"checkpoint":${checkpoint ?: "null"}}
     """.trimIndent()
 
 fun phaseOf(
     index: Int,
     kind: String,
     state: String,
-    start: LocalDate,
-    end: LocalDate,
     chapters: String = "[]",
+    name: String? = null,
+    milestone: String? = null,
 ) = """
-    {"chapterCount":0,"chapters":$chapters,"hours":20,"index":$index,"kind":"$kind","lessonsDone":0,"lessonsTotal":12,
-     "mocks":{"count":0,"nextDate":null},"name":"","notPlannedReason":${if (state == "leftOut") "\"time\"" else "null"},"state":"$state","startDate":"$start","endDate":"$end"}
+    {"chapters":$chapters,"checkpoint":null,"index":$index,"kind":"$kind","lessonShare":0.333333,
+     "lessonsDone":0,"lessonsTotal":12,"name":${ApiJson.encodeToString(name)},
+     "milestone":${ApiJson.encodeToString(milestone)},"state":"$state"}
     """.trimIndent()
 
 fun chapterOf(title: String) =
     """
-    {"chapterId":null,"deeper":false,"far":false,"lessonsDone":0,"lessonsTotal":4,"skills":[],"state":"upcoming",
-     "testedOut":false,"title":"$title","writing":false}
+    {"cells":null,"chapterId":null,"deeper":false,"far":false,"lessonsDone":0,"lessonsTotal":4,"skillId":null,
+     "skills":[],"state":"upcoming","testedOut":false,"title":"$title","unitCall":null,"writing":false}
     """.trimIndent()
 
-private fun examPhases(): List<String> {
-    val today = LocalDate.now()
-    return listOf(
-        phaseOf(0, "foundations", "current", today, today.plusDays(20)),
-        phaseOf(1, "practice", "upcoming", today.plusDays(21), today.plusDays(40)),
-        phaseOf(2, "finalStretch", "upcoming", today.plusDays(41), today.plusDays(52)),
+private fun examPhases(): List<String> =
+    listOf(
+        phaseOf(0, "foundations", "current"),
+        phaseOf(1, "gaps", "upcoming"),
+        phaseOf(2, "practice", "upcoming"),
     )
-}
 
 fun planOf(
     ready: Boolean = true,
     phases: List<String> = examPhases(),
     targetDate: LocalDate? = LocalDate.now().plusDays(53),
     notice: String? = null,
-    feasibility: String? = null,
-    numbers: String? = null,
-    endDate: LocalDate? = null,
     examChoices: String = "[]",
 ): Plan {
-    val weekStart = LocalDate.now()
+    val examDate =
+        targetDate?.let {
+            """{"date":"$it","earlierNotice":false,"estimated":false,"namedMonth":false,"noSitting":null,"noticeDay":null,"over":false}"""
+        }
     return ApiJson.decodeFromString(
         """
-        {"access":{"mocksRequirePlus":false},"areas":[],"changes":[],
-         "estimate":{"remainingHours":40,"totalHours":40${endDate?.let { ""","endDate":"$it"""" } ?: ""}},
-         "examChoices":$examChoices,"examDocument":"notice","fundedMocks":[],"goalId":"$GOAL_ID","phases":[${phases.joinToString(",")}],
-         "planId":"$PLAN_ID","ready":$ready${notice?.let {
-            ""","notice":"$it""""
-        } ?: ""}${feasibility?.let { ""","feasibility":$it""" } ?: ""}
-         ${numbers?.let { ""","numbers":$it""" } ?: ""},
-         "schedule":{"dailyMinutes":30,"dailyTimes":[15,30,45],"fullCourse":false,"lightWeeks":[],"studyDays":5,"targetDateEarlierNotice":false,"targetDateEstimated":false,
-           "targetDateNamedMonth":false,
-           "shape":{"canDiffer":false,"weekdayDays":[1,2,3,4,5],"weekdays":30,"weekend":null,"weekendDays":[]},
-           "weekdayMinutes":[0,30,30,30,30,30,0]${targetDate?.let { ""","targetDate":"$it"""" } ?: ""}},
+        {"access":{"mocksRequirePlus":false},"areas":[],"changes":[],"bases":null,
+         "examChoices":$examChoices,"examDocument":"notice","goalId":"$GOAL_ID","phases":[${phases.joinToString(",")}],
+         "planId":"$PLAN_ID","ready":$ready${notice?.let { ""","notice":"$it"""" }.orEmpty()},
+         "currentPhase":${0.takeIf { ready }},"challengesLeft":0,"keepsStudying":false,"next":null,"pendingRedos":[],"examDate":$examDate,
+         "state":null,"numbers":{"known":0,"studied":0,"total":${12 * phases.size}},
          "steering":{"difficultyBias":"standard","lessonsStudied":0,"practiceBias":"balanced","skippedActivities":[]},
-         "languageAim":null,"tools":[],"week":{"days":[],"startDate":"$weekStart","endDate":"${weekStart.plusDays(
-            6,
-        )}"},
-         "weekTime":{"studiedMinutes":0,"targetMinutes":150}}
+         "languageAim":null,"tools":[]}
         """.trimIndent(),
     )
 }
-
-fun numbersOf(beforeDeadlineMinutes: Double) =
-    """
-    {"beforeDeadlineMinutes":$beforeDeadlineMinutes,"scheduledMinutes":${beforeDeadlineMinutes + 60},"context":{"dailyMinutes":30,
-     "fromDate":"${LocalDate.now()}","fullCourse":false,"paceFactor":1,"targetDate":"${LocalDate.now().plusDays(53)}",
-     "weekdayMinutes":[0,30,30,30,30,30,0]},
-     "workload":{"checkpointMinutes":0,"lessonMinutes":0,"practiceMinutes":0,"unwrittenLessonMinutes":0}}
-    """.trimIndent()
-
-fun feasibilityOf(
-    coreFits: Boolean = true,
-    deepensMostAsked: Boolean = true,
-) = """
-    {"coreFits":$coreFits,"coveredShare":0.8,"deadline":"${LocalDate.now().plusDays(53)}",
-     "deepensMostAsked":$deepensMostAsked,"fits":false,"measure":"exam","timeCovers":false}
-    """.trimIndent()
 
 fun subjectOf(
     name: String,
@@ -299,7 +272,7 @@ fun subjectOf(
 fun syllabusOf(
     subjects: List<String>,
     kind: String = "notice",
-): Syllabus =
+): PathSyllabus =
     ApiJson.decodeFromString(
         """
         {"examDocument":"notice","fromMaterial":false,"goal":{"id":"$GOAL_ID","kind":"exam","title":"Pass the bar exam","displayName":"Pass the bar exam"},
@@ -308,7 +281,7 @@ fun syllabusOf(
         """.trimIndent(),
     )
 
-fun examGoal(): Goal = goalCreated().goals.single()
+fun examGoal(): PathGoal = goalCreated().goals.single()
 
 private fun readingQuestion() =
     """
@@ -379,73 +352,20 @@ fun specialtyChoice(subject: String? = null) =
       "subjects":[${subject?.let { "\"$it\"" }.orEmpty()}],"take":1,"required":false}]
     """.trimIndent()
 
-fun revealTodayOf(): com.zoonk.api.models.PlanRevealToday {
-    val today = LocalDate.now().toString()
-    val blocks =
-        listOf(
-            com.zoonk.android.feature.session.fixture(
-                "unstarted-study-day-blocks-inner",
-                "kind" to "learn",
-                "position" to 0,
-                "title" to "Mean, median and mode",
-                "lessonId" to "019a482c-6a00-7000-8000-000000000011",
-                "subject" to "Summarize data with averages and spread",
-                "estimatedMinutes" to 6,
-                "screen" to "lesson",
-            ),
-            com.zoonk.android.feature.session.fixture(
-                "unstarted-study-day-blocks-inner",
-                "kind" to "practice",
-                "position" to 1,
-                "subject" to "Summarize data with averages and spread",
-                "estimatedMinutes" to 4,
-            ),
-            com.zoonk.android.feature.session.fixture(
-                "unstarted-study-day-blocks-inner",
-                "kind" to "review",
-                "position" to 2,
-                "estimatedMinutes" to 5,
-            ),
-        )
-    val todayDay =
-        com.zoonk.android.feature.session.decodeFixture<com.zoonk.api.models.StudyDay>(
-            "unstarted-study-day",
-            "localDate" to today,
-            "blocks" to kotlinx.serialization.json.JsonArray(blocks),
-            "nextPosition" to 0,
-            "state" to "underway",
-            "minutes" to
-                kotlinx.serialization.json.buildJsonObject {
-                    put("dailyGoal", kotlinx.serialization.json.JsonPrimitive(0))
-                    put("done", kotlinx.serialization.json.JsonPrimitive(0))
-                    put("planned", kotlinx.serialization.json.JsonPrimitive(15))
-                    put("left", kotlinx.serialization.json.JsonPrimitive(15))
-                },
-        )
-    return com.zoonk.api.models
-        .PlanRevealToday(today = todayDay)
-}
-
 /** A Statistics plan in three phases of three chapters each, its first phase current. */
 fun learnPlanOf(): Plan =
     planOf(
         targetDate = null,
-        endDate = LocalDate.now().plusDays(120),
         phases =
             listOf(
                 "Descriptive statistics" to "Summarize data with averages and spread",
                 "Probability" to "Reason about chance and outcomes",
                 "Inference" to "Draw conclusions from samples",
             ).mapIndexed { index, (name, milestone) ->
-                val start = LocalDate.now().plusDays(index * 40L)
                 val chapters = listOf("Averages", "Spread", "Charts").joinToString(",", "[", "]") { chapterOf("$name: $it") }
-                """
-                {"chapterCount":3,"chapters":$chapters,"hours":20,"index":$index,"kind":"learn","lessonsDone":0,"lessonsTotal":12,
-                 "mocks":{"count":0,"nextDate":null},"milestone":"$milestone","name":"$name","notPlannedReason":null,
-                 "state":"${if (index == 0) "current" else "upcoming"}","startDate":"$start","endDate":"${start.plusDays(39)}"}
-                """.trimIndent()
+                phaseOf(index, "learn", if (index == 0) "current" else "upcoming", chapters, name, milestone)
             },
     )
 
 /** The Statistics goal [learnPlanOf] plans. */
-fun learnGoalOf(): Goal = examGoal().copy(kind = Goal.Kind.LEARN, title = "Learn statistics", displayName = "Statistics")
+fun learnGoalOf(): PathGoal = examGoal().copy(kind = PathGoal.Kind.LEARN, title = "Learn statistics", displayName = "Statistics")

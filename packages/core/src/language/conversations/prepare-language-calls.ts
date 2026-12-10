@@ -7,7 +7,6 @@ import { type LanguageUnit } from "../units/language-units";
 import { findCheckpointUnit, toCheckpointScenarioUnit } from "./_utils/checkpoint-block";
 import { getSpeakingLevel } from "./_utils/conversation-goal";
 import { toScenarioUnit } from "./_utils/conversation-scenario";
-import { isConversationGoal } from "./_utils/planned-unit-calls";
 import {
   findSpeakingMockSetup,
   findWaitingSpeakingMock,
@@ -35,17 +34,12 @@ async function findBossUnit(goal: Goal): Promise<LanguageUnit | null> {
 
 /** The current unit's practice call and the next checkpoint's call, both shared at the level. */
 async function findNextUnitCall(goal: Goal): Promise<LanguageUnit | null> {
-  if (!isConversationGoal(goal)) {
-    return null;
-  }
-
   const next = await prisma.planItem.findFirst({
     orderBy: { position: "asc" },
     where: {
       chapterId: { not: null },
       facts: { gt: 0, path: ["unitCall", "minutes"] },
       kind: "checkpoint",
-      minutes: { gt: 0 },
       plan: { goalId: goal.id },
       status: "todo",
     },

@@ -8,6 +8,7 @@ import {
 } from "../checkpoints/_utils/checkpoint-results";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
+import { LEARNING_DAY_WHERE } from "../progress/progress-metrics";
 import { type BrainPowerReward } from "./milestone-reward";
 import {
   GLASSES_TARGETS,
@@ -24,7 +25,7 @@ export async function loadMilestoneCounts(
   userId: string,
   db: TransactionClient = prisma,
 ): Promise<MilestoneCounts> {
-  const [bosses, weekly, capsulesOpened, fullMeals] = await Promise.all([
+  const [bosses, weekly, capsulesOpened, daysStudied] = await Promise.all([
     db.learningEvent.findMany({
       select: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
       where: {
@@ -54,7 +55,10 @@ export async function loadMilestoneCounts(
       take: GLASSES_TARGETS.capsulesOpened,
       where: { kind: "review", lessonKind: CAPSULE_LEDGER_KIND, userId },
     }),
-    db.studySession.count({ where: { fullMealAt: { not: null }, userId } }),
+    db.dailyProgress.count({
+      take: GLASSES_TARGETS.daysStudied,
+      where: { ...LEARNING_DAY_WHERE, userId },
+    }),
   ]);
 
   const won = bosses.filter((boss) =>
@@ -68,11 +72,11 @@ export async function loadMilestoneCounts(
     bigChallenges: weekly[0]?.earned ? GLASSES_TARGETS.bigChallenges : 0,
     bossesWon: Math.min(won.length, GLASSES_TARGETS.bossesWon),
     capsulesOpened,
+    daysStudied,
     finalBossesWon: Math.min(
       won.filter((boss) => boss.lessonKind === CHECKPOINT_LEDGER_KINDS.finalBoss).length,
       GLASSES_TARGETS.finalBossesWon,
     ),
-    fullMeals: Math.min(fullMeals, GLASSES_TARGETS.fullMeals),
   };
 }
 

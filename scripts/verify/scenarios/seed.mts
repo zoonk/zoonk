@@ -19,21 +19,14 @@ import { mistakeFixture } from "../../../packages/testing/src/fixtures/learner.t
 import { learningEventFixture } from "../../../packages/testing/src/fixtures/learning-events.ts";
 import { onboardingDraftFixture } from "../../../packages/testing/src/fixtures/onboarding-drafts.ts";
 import { itemFixture } from "../../../packages/testing/src/fixtures/skills.ts";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "../../../packages/testing/src/fixtures/study-sessions.ts";
+import { studySessionBlockFixture } from "../../../packages/testing/src/fixtures/study-sessions.ts";
 import { usageRecordsFixture } from "../../../packages/testing/src/fixtures/usage.ts";
 import { userFixture } from "../../../packages/testing/src/fixtures/users.ts";
 import { MS_PER_DAY } from "../../../packages/utils/src/date.ts";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { seedClock } from "./seed-clock.mts";
-import {
-  seedCourseMatch,
-  seedFocusMatch,
-  seedLessonLimit,
-  seedNumberedPractice,
-} from "./seed-questions.mts";
+import { seedCourseMatch, seedFocusQuestion } from "./seed-questions.mts";
+import { seedFinishedGoal, seedFirstSet } from "./seed-sets.mts";
 
 async function seed(state: string, email: string) {
   const refusal = getTestLearnerRefusal();
@@ -195,16 +188,26 @@ async function seedChallenge({ goal, localDate, now, state, userId }: SeedContex
   });
 
   if (state === "lost") {
-    await prisma.studySession.deleteMany({ where: { userId } });
-
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      localDate,
-      planVersion: goal.plan?.version,
-      userId,
-    });
+    const [session] = await Promise.all([
+      prisma.studySession.upsert({
+        create: { goalId: goal.id, localDate, userId },
+        update: {},
+        where: { userGoalDate: { goalId: goal.id, localDate, userId } },
+      }),
+      prisma.planItem.updateMany({
+        data: { completedAt: now, status: "done" },
+        where: {
+          kind: { in: ["chapter", "lesson"] },
+          phase: boss.phase,
+          planId: boss.planId,
+          status: "todo",
+        },
+      }),
+    ]);
 
     const block = await studySessionBlockFixture({
+      completedAt: now,
+      finishedOn: localDate,
       kind: "checkpoint",
       payload: {
         checkpoint: {
@@ -250,26 +253,19 @@ async function seedMistakes({ goal, userId }: SeedContext) {
   return "/mistakes";
 }
 
-async function findRunningMock({ userId }: SeedContext) {
-  const { blockId } = await prisma.mockExam.findFirstOrThrow({
-    where: { blockId: { not: null }, status: "active", userId },
-  });
-
-  return `/mock/${blockId}`;
-}
-
 const SEEDS: Record<string, (context: SeedContext) => Promise<string>> = {
   call: seedUnit,
   challenge: seedChallenge,
   "course-match": seedCourseMatch,
+  "failed-lesson": seedFirstSet,
   "failed-plan": seedFailedPlan,
-  "focus-match": seedFocusMatch,
+  "finished-goal": seedFinishedGoal,
+  "first-set": seedFirstSet,
+  "focus-match": seedFocusQuestion,
+  "focus-select-all": seedFocusQuestion,
   "goal-limit": seedGoalLimit,
-  "lesson-limit": seedLessonLimit,
   lost: seedChallenge,
   mistakes: seedMistakes,
-  mock: findRunningMock,
-  "numbered-practice": seedNumberedPractice,
   paused: seedPaused,
   suggested: seedSuggested,
   understood: seedUnderstood,
