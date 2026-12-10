@@ -25,12 +25,6 @@ Staff (production data)
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
       --sum <field>                        Also add up a number field, in all or per group: "sum"
 
-Language bands repair
-  staff repair-language-bands <goalId> [--apply]
-                                           Preview the bands an active language goal's graph has
-                                           no situations in. --apply rebuilds the plan so its graph
-                                           covers every band; finished lessons stay.
-
 Language start repair
   staff repair-language-start <goalId> [--apply]
                                            Preview where an active language goal's plan starts and

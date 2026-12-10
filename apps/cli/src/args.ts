@@ -62,7 +62,6 @@ const COMMANDS = new Map<string, CommandSpec>([
     "whoami",
     { arguments: 0, build: () => ({ name: "request", request: WHOAMI_REQUEST }), options: [] },
   ],
-  ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
   ["staff repair-language-start", goalRepair("/staff/language-start-repair")],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   [
