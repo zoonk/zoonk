@@ -1,0 +1,93 @@
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { getHandedOffGoal, getSentGoal } from "./entry/understanding-start";
+import { type GoalError } from "./goal-errors";
+
+export type StartState =
+  | { error: GoalError | null; kind: "entry"; words: string }
+  | { kind: "choose" }
+  /** `firstQuestion`: words the learner sent with their material, asked of it as they wrote them. */
+  | { firstQuestion?: string; kind: "questions" }
+  | { attemptId?: string; goal: string; kind: "sending"; sentAt: number }
+  | { draft: OnboardingDraftView; kind: "draft"; sentAt?: number };
+
+export function getInitialState({
+  defaultGoal,
+  initialDraft,
+  takesHandedOffGoal,
+}: {
+  defaultGoal: string;
+  initialDraft: OnboardingDraftView | null;
+  takesHandedOffGoal: boolean;
+}): StartState {
+  if (initialDraft) {
+    return { draft: initialDraft, kind: "draft", sentAt: getSentGoal(initialDraft.id)?.sentAt };
+  }
+
+  const handedOff = takesHandedOffGoal ? getHandedOffGoal() : null;
+
+  return handedOff
+    ? {
+        attemptId: handedOff.attemptId,
+        goal: handedOff.goal,
+        kind: "sending",
+        sentAt: handedOff.sentAt,
+      }
+    : { error: null, kind: "entry", words: defaultGoal };
+}
+
+/** The draft's read goes on from the wait its send began, so its bar never starts over. */
+export function toDraftState({
+  current,
+  draft,
+}: {
+  current: StartState;
+  draft: OnboardingDraftView;
+}): StartState {
+  const sentAt =
+    current.kind === "sending" || (current.kind === "draft" && current.draft.id === draft.id)
+      ? current.sentAt
+      : undefined;
+
+  return { draft, kind: "draft", sentAt };
+}
+
+export function getScreenKey(state: StartState): string {
+  if (state.kind === "draft") {
+    return state.draft.status === "understood" ? `${state.draft.id}:read` : "wait";
+  }
+
+  return state.kind;
+}
+
+export function getBack({
+  editDraft,
+  showEntry,
+  state,
+}: {
+  editDraft: (draft: OnboardingDraftView) => void;
+  showEntry: (entry: { words: string }) => void;
+  state: StartState;
+}): (() => void) | undefined {
+  if (state.kind === "questions" || state.kind === "choose") {
+    return () =>
+      showEntry({ words: state.kind === "questions" ? (state.firstQuestion ?? "") : "" });
+  }
+
+  return state.kind === "draft" ? () => editDraft(state.draft) : undefined;
+}
+
+/** "How it works" describes a plan's path, which an explanation offer doesn't have. */
+export function showsRail({
+  atGoalLimit,
+  state,
+}: {
+  atGoalLimit: boolean;
+  state: StartState;
+}): boolean {
+  const offersExplanation =
+    state.kind === "draft" &&
+    state.draft.status === "understood" &&
+    state.draft.understanding?.status === "explain";
+
+  return !atGoalLimit && !offersExplanation;
+}

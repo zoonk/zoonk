@@ -191,6 +191,15 @@ struct TodayActions: View {
     }
   }
 
+  /// Whether the bar holds a filled action, which an answer on the page gives way to.
+  static func hasMainAction(next: GoalNext, isWriting: Bool) -> Bool {
+    switch next {
+    case .set(let next): next.next != nil
+    case .preparing: !isWriting
+    case .finished(let offer, _): offer?.isOneStep == true
+    }
+  }
+
   private func button(_ action: TodayGoalView.Tap, @ViewBuilder label: () -> Text) -> some View {
     BusyButton(isBusy: busy == action) {
       tap(action)

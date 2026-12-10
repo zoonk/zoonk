@@ -97,8 +97,7 @@ class MaterialQuestionsScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.setAttached(listOf(AttachedSource(UUID.randomUUID().toString(), "Cell cycle.pdf")))
-            vm.setIntent(MaterialIntent.Questions)
-            vm.submit("", "", "en")
+            vm.pick(MaterialIntent.Questions, "", "en")
         }
         compose.waitForIdle()
         write("material-questions-empty-$name")

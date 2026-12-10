@@ -80,6 +80,9 @@ sealed interface Refusal {
 
     data object Unsupported : Refusal
 
+    /** A link whose page has nothing the server can read: nothing was added. */
+    data object UnreadableLink : Refusal
+
     /** Research already read this upload for an earlier ask, so it needs a different one. */
     data object AlreadyRead : Refusal
 
@@ -111,11 +114,16 @@ sealed interface WriteOutcome<out T> {
     data object Obsolete : WriteOutcome<Nothing>
 }
 
+/** What a learner added: its kind picks its mark, and is unknown for material a draft brings back. */
+@Serializable
+enum class MaterialKind { File, Photo, Link, Text }
+
 @Serializable
 data class AttachedSource(
     val id: String,
     val title: String,
     val readStatus: SourceReadStatus = SourceReadStatus.READABLE,
+    val kind: MaterialKind? = null,
 )
 
 private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
@@ -146,6 +154,8 @@ class OnboardingStore(
     private val sessions: SessionSource,
     /** When a refusal arrives, as [Limit.Reached.received] reads it. */
     private val clock: Clock = Clock.systemUTC(),
+    /** Where a goal box keeps the text it holds on the device, for a reclaimed process to find. */
+    val heldTexts: HeldTexts = HeldTexts.Unkept,
     private val startGuest: suspend () -> SignInResult,
 ) {
     /**
@@ -185,6 +195,18 @@ class OnboardingStore(
     fun forgetSent(draftId: String) {
         sent -= draftId
     }
+
+    /**
+     * A paste a goal box outside Start doesn't keep as words, which Start holds as material once it opens. Kept in
+     * memory only, since a paste can be past what saved state holds and the clipboard still has it.
+     */
+    private var handed: PastedMaterial? = null
+
+    fun handOver(material: PastedMaterial) {
+        handed = material
+    }
+
+    fun takeHandedOver(): PastedMaterial? = handed.also { handed = null }
 
     /** Reads as whoever is signed in at each read: a visitor's first send signs in a guest while its run is followed. */
     val generations: GenerationSource =
@@ -380,14 +402,24 @@ class OnboardingStore(
         language: String,
     ) = write(setOf(DataDomain.InstrumentWaitlist)) { api.joinWaitlist(it, instrument, language) }
 
-    /** With a [goalId], the upload is that goal's source; without one, onboarding attaches it before the goal exists. */
+    /**
+     * With a [goalId], the upload is that goal's source; without one, onboarding attaches it before the goal exists. A
+     * pasted text's [title] names it wherever it shows again.
+     */
     suspend fun attachText(
         text: String,
         language: String,
         goalId: UUID? = null,
+        title: String? = null,
     ) = attach(
         CreateUploadRequest.CreateUploadRequestTextValue(
-            CreateUploadRequestText(language = language, kind = CreateUploadRequestText.Kind.TEXT, text = text, goalId = goalId),
+            CreateUploadRequestText(
+                language = language,
+                kind = CreateUploadRequestText.Kind.TEXT,
+                text = text,
+                goalId = goalId,
+                title = title,
+            ),
         ),
     )
 
@@ -401,12 +433,14 @@ class OnboardingStore(
                 URI(url).takeIf { it.scheme == "http" || it.scheme == "https" }
             } catch (e: URISyntaxException) {
                 null
-            } ?: return WriteOutcome.Refused(Refusal.Unsupported)
-        return attach(
-            CreateUploadRequest.CreateUploadRequestLinkValue(
-                CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri, goalId = goalId),
-            ),
-        )
+            } ?: return WriteOutcome.Refused(Refusal.UnreadableLink)
+        val outcome =
+            attach(
+                CreateUploadRequest.CreateUploadRequestLinkValue(
+                    CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri, goalId = goalId),
+                ),
+            )
+        return if (outcome == WriteOutcome.Refused(Refusal.Unsupported)) WriteOutcome.Refused(Refusal.UnreadableLink) else outcome
     }
 
     /**

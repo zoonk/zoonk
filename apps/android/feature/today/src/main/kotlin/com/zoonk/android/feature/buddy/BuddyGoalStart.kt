@@ -86,6 +86,7 @@ internal fun BuddyGoalStart(
                 GoalBox(
                     state = goal,
                     onSubmit = { sender.send(it, language) },
+                    onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
                     isSubmitting = sender.isSending,
                     placeholder = stringResource(R.string.buddy_page_goal_placeholder),
                     hiddenLabel = stringResource(R.string.buddy_page_goal_label),

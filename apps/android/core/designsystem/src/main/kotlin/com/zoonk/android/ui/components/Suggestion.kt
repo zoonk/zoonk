@@ -309,9 +309,13 @@ fun SuggestionMainAction(
     onClick,
     enabled = enabled,
     busy = busy,
-    secondary = LocalPresentation.current != Presentation.Sheet,
+    secondary = suggestionMainActionOutlined(),
     leadingIcon = leadingIcon,
 )
+
+/** Whether a suggestion's main answer is outlined, as [SuggestionMainAction] draws it, for one drawn by another piece. */
+@Composable
+fun suggestionMainActionOutlined(): Boolean = LocalPresentation.current != Presentation.Sheet
 
 /** On a line it's always [secondary], beside the summary. */
 @Composable

@@ -1,6 +1,124 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "**Create a free account** to add a PDF, a photo of your notes or any text to your goal." : {
+      "comment" : "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Erstelle ein kostenloses Konto**, um deinem Ziel ein PDF, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crear una cuenta gratis** para agregar un PDF, una foto de tus apuntes o cualquier texto a tu objetivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crée un compte gratuit** pour ajouter un PDF, une photo de tes notes ou n’importe quel texte à ton objectif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crea un account gratuito** per aggiungere un PDF, una foto dei tuoi appunti o qualsiasi testo al tuo obiettivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**無料アカウントを作成**すると、PDFやノートの写真、テキストを目標に追加できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표에 PDF, 노트 사진 또는 텍스트를 추가하려면 **무료 계정 만들기**"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Utwórz bezpłatne konto**, aby dodać do celu plik PDF, zdjęcie notatek lub dowolny tekst."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crie uma conta grátis** para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefine PDF, notlarının fotoğrafını veya herhangi bir metni eklemek için **ücretsiz hesap oluştur**."
+          }
+        }
+      }
+    },
+    "**Create a free account** to send your material with your goal." : {
+      "comment" : "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Kostenloses Konto erstellen**, um dein Material zusammen mit deinem Ziel einzureichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crear una cuenta gratis** para enviar tu material junto con tu objetivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crée un compte gratuit** pour envoyer tes documents avec ton objectif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crea un account gratuito** per inviare il tuo materiale insieme al tuo obiettivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標と一緒に資料を送るには、**無料アカウントを作成する**必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표와 자료를 함께 보내려면 **무료 계정 만들기**"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Utwórz bezpłatne konto**, aby przesłać materiały razem z celem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crie uma conta grátis** para enviar seu material junto com seu objetivo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Materyalini hedefinle birlikte göndermek için **ücretsiz bir hesap oluştur**."
+          }
+        }
+      }
+    },
     "%@ level to reach" : {
       "comment" : "Titles the language level a learner picks to reach, like \"B2\". {language} is a language name as in a sentence, like \"English\".",
       "localizations" : {
@@ -428,61 +546,61 @@
         }
       }
     },
-    "%lld files is the most for one goal. Remove one to add another." : {
-      "comment" : "Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.",
+    "%lld is the most for one goal. Remove one to add another." : {
+      "comment" : "Under the goal box when it holds as much material as a goal can use, so the paperclip is off. {count} is that limit, like 5; it counts files, photos, links and texts together.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für ein Ziel sind höchstens %lld Dateien möglich. Entferne eine, um eine weitere hinzuzufügen."
+            "value" : "%lld ist das Maximum für ein Ziel. Entferne einen Eintrag, um einen weiteren hinzuzufügen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un objetivo puede tener como máximo %lld archivos. Quita uno para agregar otro."
+            "value" : "%lld es el máximo por objetivo. Quita uno para agregar otro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maximum de %lld fichiers par objectif. Supprime-en un pour en ajouter un autre."
+            "value" : "Tu peux ajouter au maximum %lld éléments à un objectif. Supprime-en un pour en ajouter un autre."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per ogni obiettivo puoi aggiungere al massimo %lld file. Rimuovine uno per aggiungerne un altro."
+            "value" : "Per ogni obiettivo puoi aggiungere al massimo %lld elementi. Rimuovine uno per aggiungerne un altro."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1つの目標に添付できる資料は最大%lld件です。1件削除すると、別の資料を追加できます。"
+            "value" : "追加できるのは、1つの目標につき最大%lld件です。別のものを追加するには、1つ削除してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "목표 하나에는 파일을 최대 %lld개까지 첨부할 수 있어요. 파일 하나를 삭제하면 다른 파일을 추가할 수 있어요."
+            "value" : "목표 하나에 추가할 수 있는 최대 개수는 %lld개예요. 하나를 삭제하면 다른 항목을 추가할 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do jednego celu możesz dodać maksymalnie %lld plików. Usuń jeden, aby dodać kolejny."
+            "value" : "Maksymalnie %lld materiałów na jeden cel. Usuń jeden, aby dodać kolejny."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você pode anexar no máximo %lld arquivos a um objetivo. Remova um para adicionar outro."
+            "value" : "O limite por objetivo é %lld. Remova um item para adicionar outro."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir hedefe en fazla %lld dosya ekleyebilirsin. Bir tane daha eklemek için bir dosyayı kaldır."
+            "value" : "Bir hedefe en fazla %lld materyal ekleyebilirsin. Bir tane daha eklemek için birini kaldır."
           }
         }
       }
@@ -1176,238 +1294,120 @@
         }
       }
     },
-    "Add link" : {
-      "comment" : "Adds the pasted link",
+    "Add a file or a photo" : {
+      "comment" : "The goal box's paperclip: opens the ways to add a photo or a file to a goal",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link hinzufügen"
+            "value" : "Datei oder Foto hinzufügen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agregar enlace"
+            "value" : "Agregar un archivo o una foto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter le lien"
+            "value" : "Ajouter un fichier ou une photo"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi link"
+            "value" : "Aggiungi un file o una foto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リンクを追加する"
+            "value" : "ファイルまたは写真を追加"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "링크 추가"
+            "value" : "파일 또는 사진 추가"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj link"
+            "value" : "Dodaj plik lub zdjęcie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar link"
+            "value" : "Adicionar arquivo ou foto"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bağlantı ekle"
+            "value" : "Dosya veya fotoğraf ekle"
           }
         }
       }
     },
-    "Add text" : {
-      "comment" : "Adds the pasted text",
+    "Added to your material: %@" : {
+      "comment" : "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text hinzufügen"
+            "value" : "Deinem Material hinzugefügt: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agregar texto"
+            "value" : "Se agregó a tu material: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter le texte"
+            "value" : "Ajouté à tes documents : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi testo"
+            "value" : "Aggiunto al tuo materiale: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テキストを追加する"
+            "value" : "資料に追加しました：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "텍스트 추가"
+            "value" : "자료에 추가했어요: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj tekst"
+            "value" : "Dodano do twoich materiałów: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar texto"
+            "value" : "Adicionado ao seu material: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metin ekle"
-          }
-        }
-      }
-    },
-    "Add your material" : {
-      "comment" : "Opens the ways to add a file, text or a link to a goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Material hinzufügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agregar tu material"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter tes documents"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungi il tuo materiale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "資料を追加する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자료 추가하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj swoje materiały"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adicionar seu material"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Materyalini ekle"
-          }
-        }
-      }
-    },
-    "Adding your material…" : {
-      "comment" : "While material is added",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir fügen dein Material hinzu…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agregando tu material…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajout de tes documents…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo aggiungendo il tuo materiale…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "資料を追加しています…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자료를 추가하고 있어요…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodajemy twoje materiały…"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adicionando seu material…"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Materyalini ekliyoruz…"
+            "value" : "Materyallerine eklendi: %@"
           }
         }
       }
@@ -2475,7 +2475,7 @@
       }
     },
     "Cancel" : {
-      "comment" : "Closes the box for pasted material\nStops changing the typed words\nStops fixing an understood fact",
+      "comment" : "Stops changing the typed words\nStops fixing an understood fact",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3007,6 +3007,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir tarih seç"
+          }
+        }
+      }
+    },
+    "Choose File" : {
+      "comment" : "In the goal box's paperclip menu: picks a file, like a PDF, to add as material",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un fichier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 선택"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz plik"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher arquivo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya seç"
           }
         }
       }
@@ -3661,7 +3720,7 @@
       }
     },
     "Create a free account" : {
-      "comment" : "Opens sign-up from the plan\nOpens sign-up to add material\nOpens sign-up; a guest's plan and progress come with them",
+      "comment" : "Opens sign-up from the plan\nOpens sign-up; a guest's plan and progress come with them",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3715,65 +3774,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ücretsiz hesap oluştur"
-          }
-        }
-      }
-    },
-    "Create a free account to add a PDF, a photo of your notes or any text to your goal." : {
-      "comment" : "Why a guest can't add material yet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leg ein kostenloses Konto an, um deinem Ziel eine PDF-Datei, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea una cuenta gratis para agregar un PDF, una foto de tus apuntes o cualquier texto a tu objetivo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crée un compte gratuit pour ajouter un PDF, une photo de tes notes ou du texte à ton objectif."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea un account gratuito per aggiungere al tuo obiettivo un PDF, una foto dei tuoi appunti o qualsiasi testo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無料アカウントを作成すると、PDFやノートの写真、テキストを目標に追加できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF나 필기 사진, 텍스트를 목표에 추가하려면 무료 계정을 만드세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Załóż bezpłatne konto, aby dodać do swojego celu plik PDF, zdjęcie notatek lub dowolny tekst."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crie uma conta grátis para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedefine bir PDF, notlarının fotoğrafını veya istediğin bir metni eklemek için ücretsiz hesap oluştur."
           }
         }
       }
@@ -6720,65 +6720,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şu an ne kadar bilgin var?"
-          }
-        }
-      }
-    },
-    "https://… an article, a class page or a PDF" : {
-      "comment" : "Placeholder of the box for a material link",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… ein Artikel, eine Kursseite oder ein PDF"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… un artículo, la página de una clase o un PDF"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… un article, une page de cours ou un PDF"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… un articolo, una pagina di un corso o un PDF"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… 記事や授業のページ、PDFなど"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… 글, 수업 페이지 또는 PDF"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… artykuł, strona zajęć lub PDF"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… um artigo, uma página de aula ou um PDF"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "https://… bir makale, ders sayfası veya PDF"
           }
         }
       }
@@ -10263,6 +10204,65 @@
         }
       }
     },
+    "Opens your text" : {
+      "comment" : "VoiceOver hint on a chip of pasted text in the goal box",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet deinen Text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre tu texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre ton texte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre il tuo testo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트 열기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera tekst"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre seu texto"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metnini açar"
+          }
+        }
+      }
+    },
     "Ordering the skills so each builds on the last…" : {
       "comment" : "What the wait is doing while a plan is built",
       "localizations" : {
@@ -11207,183 +11207,6 @@
         }
       }
     },
-    "Paste a link" : {
-      "comment" : "Adds a link as material",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Link einfügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pegar un enlace"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coller un lien"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incolla un link"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リンクを貼り付ける"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "링크 붙여 넣기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wklej link"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colar link"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bağlantı yapıştır"
-          }
-        }
-      }
-    },
-    "Paste text" : {
-      "comment" : "Adds pasted text as material",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text einfügen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pegar texto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coller du texte"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incolla testo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テキストを貼り付ける"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "텍스트 붙여 넣기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wklej tekst"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colar texto"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Metin yapıştır"
-          }
-        }
-      }
-    },
-    "Paste the syllabus, your notes or a chapter" : {
-      "comment" : "Placeholder of the box for pasted material",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füge den Lehrplan, deine Notizen oder ein Kapitel ein"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pega el temario, tus apuntes o un capítulo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colle le programme, tes notes ou un chapitre"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incolla il programma, i tuoi appunti o un capitolo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シラバスやメモ、本の1章分を貼り付ける"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "강의 계획서, 필기한 내용이나 챕터 내용을 붙여 넣으세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wklej program nauczania, swoje notatki lub rozdział"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cole o conteúdo programático, suas anotações ou um capítulo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Müfredatı, notlarını veya bir üniteyi yapıştır"
-          }
-        }
-      }
-    },
     "Pause another goal to start these." : {
       "comment" : "Under the goals a card can't start yet; pausing a goal keeps its progress",
       "localizations" : {
@@ -11557,6 +11380,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan bölümünde bir hedefi duraklat veya aynı anda daha fazla hedef üzerinde çalışmak için abone ol."
+          }
+        }
+      }
+    },
+    "Photo Library" : {
+      "comment" : "In the goal box's paperclip menu: picks photos to add as material",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotomediathek"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteca de fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photothèque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libreria foto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真ライブラリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 보관함"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteka zdjęć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biblioteca de Fotos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf arşivi"
           }
         }
       }
@@ -12147,6 +12029,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seviye tespit testini hazırlıyoruz"
+          }
+        }
+      }
+    },
+    "Put back in the box" : {
+      "comment" : "In the sheet of a pasted text: moves the text back into the goal box's words",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück ins Feld legen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devolver al cuadro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre dans la zone de texte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimetti nella casella"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力欄に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력란에 다시 넣기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć do pola"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devolver à caixa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kutudaki metne geri taşı"
           }
         }
       }
@@ -13509,6 +13450,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çalıştığım konuları tekrar etmek"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "comment" : "[material] On the sheet that shows a pasted text: takes it out of the goal's material.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
           }
         }
       }
@@ -15706,6 +15706,65 @@
         }
       }
     },
+    "Take Photo" : {
+      "comment" : "In the goal box's paperclip menu: takes a photo to add as material",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aufnehmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomar una foto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre une photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scatta una foto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を撮る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 촬영"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrób zdjęcie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar foto"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf çek"
+          }
+        }
+      }
+    },
     "Take the test again" : {
       "comment" : "A quiet action on the result of a placement test opened again from the plan: it offers a new test.",
       "localizations" : {
@@ -17478,6 +17537,65 @@
         }
       }
     },
+    "This text is too long to add. Save it as a file and attach that instead." : {
+      "comment" : "Under the goal box when the learner pasted more text than can be read; nothing was added",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Text ist zu lang zum Hinzufügen. Speichere ihn als Datei und hänge diese stattdessen an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto es demasiado largo para agregarlo. Guárdalo como archivo y adjúntalo en su lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce texte est trop long pour être ajouté. Enregistre-le dans un fichier et joins-le à la place."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo testo è troppo lungo per essere aggiunto. Salvalo come file e allega quello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このテキストは長すぎて追加できません。ファイルとして保存して添付してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트가 너무 길어 추가할 수 없어요. 파일로 저장한 다음 첨부해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten tekst jest za długi, aby go dodać. Zapisz go jako plik i załącz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto é longo demais para adicionar. Salve o texto em um arquivo e anexe-o."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu metin eklenemeyecek kadar uzun. Dosya olarak kaydedip ekle."
+          }
+        }
+      }
+    },
     "To be confirmed" : {
       "comment" : "An exam date that isn't out yet",
       "localizations" : {
@@ -18377,65 +18495,6 @@
         }
       }
     },
-    "Upload a file" : {
-      "comment" : "Adds a file as material",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datei hochladen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subir un archivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importer un fichier"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carica un file"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファイルをアップロードする"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "파일 올리기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prześlij plik"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviar arquivo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dosya yükle"
-          }
-        }
-      }
-    },
     "Use it at work" : {
       "comment" : "Purpose choice",
       "localizations" : {
@@ -19199,6 +19258,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bunu okuyamadık, bu yüzden planın bunu temel almayacak."
+          }
+        }
+      }
+    },
+    "We couldn't read that page. Try another link or paste its text." : {
+      "comment" : "When a link the learner added leads to a page with nothing we can read on it. Nothing was added.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten diese Seite nicht lesen. Versuch es mit einem anderen Link oder füge den Text ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos leer esa página. Prueba con otro enlace o pega el texto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On n’a pas réussi à lire cette page. Essaie avec un autre lien ou colle son texte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a leggere quella pagina. Prova con un altro link o incolla il testo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのページを読み取れませんでした。別のリンクを試すか、テキストを貼り付けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지를 읽을 수 없어요. 다른 링크를 사용하거나 페이지의 텍스트를 붙여넣어 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało nam się odczytać tej strony. Spróbuj innego linku albo wklej jej tekst."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos ler essa página. Tente outro link ou cole o texto dela."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sayfayı okuyamadık. Başka bir bağlantı dene ya da metnini yapıştır."
           }
         }
       }
@@ -23616,65 +23734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın ve derslerin bu materyale göre hazırlanır"
-          }
-        }
-      }
-    },
-    "Your plan and lessons will use it." : {
-      "comment" : "Over the ways to add material to a goal, in their menu",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan und deine Lektionen nutzen es."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan y tus lecciones usarán este material."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan et tes leçons s’appuieront sur tes documents."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo useremo per il tuo piano e le tue lezioni."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画とレッスンに使います。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획과 레슨에 이 자료를 반영해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wykorzystamy te materiały w twoim planie i lekcjach."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano e suas aulas vão usar esse material."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu materyali planında ve derslerinde kullanacağız."
           }
         }
       }

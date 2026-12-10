@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -7,116 +8,219 @@ enum MaterialIntent: Hashable {
   case questions
 }
 
-/// Main's paperclip inside the goal box: the ways to add material for an account, or how to get
-/// one for a guest or a visitor, which `GoalMaterialSections` shows after the box.
-struct GoalMaterialButton: View {
-  @Binding var material: [AttachedSource]
-  @Binding var draft: MaterialDraft
+/// Main's composer: the words, then the material as chips under them, then the paperclip and the
+/// send. A long paste or a lone link becomes a chip instead of words, and a pasted or dropped file
+/// or photo is added. With room for one piece, as an answer to an ask, the words give way to its
+/// chip.
+struct MaterialBox<Send: View>: View {
+  @Binding var words: String
+  /// Without one, the box takes only words.
+  let composer: MaterialComposer?
+  /// The language added material is read in, where the box's own isn't the app's.
+  var language: String?
+  /// Before the words, as "I want to".
+  var lead: Text?
+  let prompt: Text
+  let label: Text
+  var limit = SentGoal.promptLimit
+  /// The goal box's words are its lead; a card's box takes the card's body.
+  var style = TypeStyle.lead
+  var returnKey = UIReturnKeyType.go
+  /// While a goal waits on its material, the words it went with can't change under it.
+  var isReadOnly = false
+  /// Without a composer: takes a paste elsewhere, as a box that carries it to Start.
+  var carries: ((TextEdit) -> Bool)?
+  let onSubmit: () -> Void
+  @ViewBuilder let send: Send
 
+  @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SettingsStore.self) private var settings
+  @State private var isFocused = false
+  @AccessibilityFocusState private var paperclipFocused: Bool
 
   var body: some View {
-    Group {
-      if learner.canAttachMaterial, settings.allowance.value?.shownUploads?.limit != nil {
-        // At the upload limit the paperclip leaves the box: the limit shows under it untapped.
-        EmptyView()
-      } else if learner.canAttachMaterial {
-        MaterialAttachMenu(draft: $draft, header: header) {
-          Paperclip()
-        } onAttached: { source in
-          material.attach(source)
+    VStack(alignment: .leading, spacing: 8) {
+      if showsWords {
+        // Tops rather than first baselines, as the field reports no baseline of its own. Both are
+        // the same role, so their first lines still share a baseline.
+        AccessibilityStack(alignment: .top, spacing: 8) {
+          if let lead {
+            lead
+              .typeStyle(.lead.weight(.medium))
+              .foregroundStyle(Color(.foreground))
+              .accessibilityHidden(true)
+              .onTapGesture { isFocused = true }
+          }
+
+          wordsField
         }
-      } else {
-        Button {
-          draft.showsSignUp.toggle()
-        } label: {
-          Paperclip()
+        // Main's goal box gives its words a control's room above them, so they sit as far under
+        // the top edge as the paperclip sits over the bottom one.
+        .padding(.top, lead == nil ? 0 : 10)
+      }
+
+      if let composer, !composer.items.isEmpty {
+        MaterialChips(composer: composer)
+      }
+
+      HStack(alignment: .bottom, spacing: 4) {
+        if let composer, showsPaperclip(composer) {
+          MaterialPaperclip(composer: composer, language: language)
+            .accessibilityFocused($paperclipFocused)
         }
+
+        Spacer(minLength: 0)
+
+        send
       }
     }
-    // Only the paperclip, not the box's row it's in, opens it.
-    .menuStyle(.button)
-    .buttonStyle(.borderless)
-    .disabled(!material.hasRoom)
-  }
-}
-
-extension GoalMaterialButton {
-  /// What the material is for, and from three uploads left how many are.
-  fileprivate var header: Text {
-    let use = Text(
-      "Your plan and lessons will use it.", tableName: "Onboarding",
-      comment: "Over the ways to add material to a goal, in their menu")
-
-    guard let left = settings.allowance.value?.shownUploads?.allowance.left else {
-      return use
-    }
-
-    return Text(
-      "\(use) \(Text("\(left) uploads left", tableName: "Onboarding", comment: "Beside the cells of uploads a free learner has left, as in “2 uploads left”."))"
+    .padding(12)
+    .inputPanel(isFocused: isFocused)
+    // What's left of the uploads shows under the box and takes the paperclip away at none, on
+    // every screen the box is on.
+    .loads(
+      composer != nil && learner.canAttachMaterial ? [settings.allowance] : [], refreshable: false
     )
-  }
-}
-
-/// Its muted ink overrides the borderless style's disabled look, so it fades as ghost buttons do.
-private struct Paperclip: View {
-  @Environment(\.isEnabled) private var isEnabled
-
-  var body: some View {
-    Label {
-      Text(
-        "Add your material", tableName: "Onboarding",
-        comment: "Opens the ways to add a file, text or a link to a goal")
-    } icon: {
-      Image(systemName: "paperclip")
+    .onChange(of: settings.allowance.value) {
+      composer?.allowanceRead()
     }
-    .labelStyle(.iconOnly)
-    .foregroundStyle(.mutedForeground)
-    .opacity(isEnabled ? 1 : 0.5)
-    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-    .contentShape(.rect)
+    .onDrop(of: MaterialDrop.types, isTargeted: nil) { providers in
+      guard let composer else {
+        return false
+      }
+
+      return MaterialDrop.take(
+        providers, into: composer, language: language, canAttach: learner.canAttachMaterial,
+        atLimit: atUploadsLimit, onboarding: onboarding)
+    }
+    .onChange(of: showsWords) { _, shows in
+      // The words gave way to a chip: nothing in the box is typed in.
+      if !shows {
+        isFocused = false
+      }
+    }
+    .onChange(of: composer?.focus) { _, focus in
+      guard let composer, let focus else {
+        return
+      }
+
+      composer.focus = nil
+
+      if focus == .paperclip, showsPaperclip(composer) {
+        paperclipFocused = true
+      } else {
+        isFocused = true
+      }
+    }
+    .sheet(item: opened) { item in
+      MaterialTextSheet(item: item, fits: fits(item)) {
+        let separator = words.isEmpty ? "" : " "
+        // Set from outside, the words put the caret after the text put back.
+        words += separator + item.value
+        composer?.remove(item.id)
+        composer?.focus = .words
+      } remove: {
+        composer?.remove(item.id)
+      }
+    }
+  }
+
+  private var wordsField: some View {
+    MaterialWords(
+      text: $words, isFocused: $isFocused, limit: limit, prompt: prompt, label: label,
+      style: style, returnKey: returnKey, isReadOnly: isReadOnly, paste: takes,
+      pasteImages: takesImages, onSubmit: onSubmit)
+  }
+
+  /// The words give way to the one piece a box with room for one holds.
+  private var showsWords: Bool {
+    guard let composer, composer.capacity == 1 else {
+      return true
+    }
+
+    return composer.items.isEmpty
+  }
+
+  /// At the uploads limit it leaves the box, and so does a box with room for one once that one is
+  /// in it; a goal at the most it holds keeps it, off, with the line that says why.
+  private func showsPaperclip(_ composer: MaterialComposer) -> Bool {
+    !(learner.canAttachMaterial && atUploadsLimit) && (composer.capacity > 1 || composer.hasRoom)
+  }
+
+  private var atUploadsLimit: Bool {
+    settings.allowance.value?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
+  }
+
+  private func takes(_ edit: TextEdit) -> Bool {
+    guard let composer else {
+      return carries?(edit) ?? false
+    }
+
+    // A box with room for one is an answer to an ask, whose words are the material.
+    return composer.paste(
+      edit, limit: limit, isGuest: !learner.canAttachMaterial, atUploadsLimit: atUploadsLimit,
+      language: language, wordsAreMaterial: composer.capacity == 1, onboarding: onboarding)
+  }
+
+  /// A pasted photo is added as a dropped one is.
+  private var takesImages: (([NSItemProvider]) -> Bool)? {
+    guard let composer else {
+      return nil
+    }
+
+    return { [onboarding, learner, language, atUploadsLimit] providers in
+      MaterialDrop.take(
+        providers, into: composer, language: language, canAttach: learner.canAttachMaterial,
+        atLimit: atUploadsLimit, onboarding: onboarding)
+    }
+  }
+
+  private var opened: Binding<BoxMaterial?> {
+    Binding {
+      composer?.opened
+    } set: { item in
+      composer?.openedID = item?.id
+    }
+  }
+
+  /// Put back only while the words and the text fit the words' limit together.
+  private func fits(_ item: BoxMaterial) -> Bool {
+    let separator = words.isEmpty ? 0 : 1
+    return words.utf16.count + separator + item.value.utf16.count <= limit
   }
 }
 
-/// What `GoalMaterialButton` added, as main's chips with what they need to say under them. One
-/// row of the goal box's section, so it sits under the box as main's does.
-struct GoalMaterialChips: View {
-  @Binding var material: [AttachedSource]
+/// The material in a composer, as main's chips: a mark for its kind, its name and ✕. Pasted text
+/// opens to be read, put back or removed.
+struct MaterialChips: View {
+  let composer: MaterialComposer
+  /// Read only, as the choice of what to do with it shows it.
+  var removable = true
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
-    if !material.isEmpty {
-      VStack(alignment: .leading, spacing: 12) {
-        FlowLayout {
-          ForEach(material) { source in
-            MaterialChip(title: source.shownTitle, look: look(of: source)) {
-              material.removeAll { $0.id == source.id }
-            }
-          }
-        }
-
-        if let fullLine {
-          Text(fullLine)
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-        }
+    FlowLayout {
+      ForEach(composer.items) { item in
+        MaterialChip(
+          item: item,
+          open: removable && item.kind == .text ? { composer.openedID = item.id } : nil,
+          remove: removable ? { composer.remove(item.id) } : nil)
       }
-      .announcesStatus(fullLine)
-      .listRowSeparator(.hidden)
-      .listRowInsets(.bottom, 0)
-      // Read only: a file still being read is followed until it's read, while its chip shows, and
-      // checked again as soon as the learner comes back to it.
-      .task(id: scenePhase == .active ? reading : []) {
-        await follow(scenePhase == .active ? reading : [])
-      }
+    }
+    // Read only: a file still being read is followed until it's read, while its chip shows, and
+    // checked again as soon as the learner comes back to it.
+    .task(id: scenePhase == .active ? reading : []) {
+      await follow(scenePhase == .active ? reading : [])
     }
   }
 
   private var reading: [String] {
-    material.filter { $0.readStatus == .reading && !$0.isUnavailable }.map(\.id)
+    composer.items.compactMap(\.source)
+      .filter { $0.readStatus == .reading && !$0.isUnavailable }
+      .map(\.id)
   }
 
   private func follow(_ ids: [String]) async {
@@ -126,10 +230,10 @@ struct GoalMaterialChips: View {
           let status = try await onboarding.readStatus(sourceID: id)
 
           if status != .reading {
-            material.update(id) { $0.readStatus = status }
+            composer.items.update(sourceID: id) { $0.readStatus = status }
           }
         } catch APIError.notFound {
-          material.update(id) { $0.isUnavailable = true }
+          composer.items.update(sourceID: id) { $0.isUnavailable = true }
         } catch {
           // Asked again on the next beat.
         }
@@ -142,53 +246,740 @@ struct GoalMaterialChips: View {
       }
     }
   }
+}
 
-  private func look(of source: AttachedSource) -> MaterialChip.Look {
-    if source.isUnavailable {
-      .gone
-    } else if source.readStatus == .unreadable {
-      .unreadable
-    } else if source.readStatus == .reading {
-      .reading
+/// One piece of material: its kind's mark (a photo's own picture), its name and ✕. One being
+/// added or read shows a spinner in its mark's place; one with nothing to read, or a goal found
+/// gone, takes main's soft error look.
+private struct MaterialChip: View {
+  let item: BoxMaterial
+  var open: (() -> Void)?
+  var remove: (() -> Void)?
+
+  @ScaledMetric(relativeTo: .body) private var markSize = 16
+
+  var body: some View {
+    HStack(spacing: 6) {
+      if let open {
+        Button(action: open) {
+          name
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(
+          Text(
+            "Opens your text", tableName: "Onboarding",
+            comment: "VoiceOver hint on a chip of pasted text in the goal box"))
+      } else {
+        name
+      }
+
+      if let remove {
+        Button(action: remove) {
+          Image(systemName: "xmark")
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
+            .accessibilityLabel(Text("Remove \(item.title)", tableName: "Onboarding"))
+        }
+        .buttonStyle(.plain)
+        // Laid out as main's 28pt button, so the chip is main's height; its 44pt target reaches past
+        // the chip.
+        .padding(-8)
+      }
+    }
+    .typeStyle(.body)
+    .foregroundStyle(isAlert ? .destructiveText : Color(.foreground))
+    .padding(.leading, 12)
+    .padding(.trailing, remove == nil ? 12 : 4)
+    .padding(.vertical, remove == nil ? 6 : 4)
+    .background(
+      isAlert ? Color.destructiveSoft : Color(.muted),
+      in: .rect(cornerRadius: Radius.md))
+  }
+
+  private var name: some View {
+    HStack(spacing: 6) {
+      mark
+        // The spinner takes the mark's place and size, so the chip doesn't move as it's read.
+        .opacity(isBusy ? 0 : 1)
+        .overlay {
+          if isBusy {
+            ProgressView()
+              .controlSize(.mini)
+          }
+        }
+        .accessibilityHidden(true)
+
+      Text(item.title)
+        .lineLimit(1)
+        .accessibilityValue(status ?? Text(verbatim: ""), isEnabled: status != nil)
+    }
+    .contentShape(.rect)
+  }
+
+  @ViewBuilder private var mark: some View {
+    if !isAlert, item.kind == .photo, let thumbnail = item.thumbnail,
+      let image = UIImage(data: thumbnail)
+    {
+      Image(uiImage: image)
+        .resizable()
+        .scaledToFill()
+        .frame(width: markSize, height: markSize)
+        .clipShape(.rect(cornerRadius: Radius.sm))
     } else {
-      .ready
+      Image(systemName: symbol)
+        .frame(width: markSize, height: markSize)
     }
   }
 
-  /// Why the paperclip is off once the goal holds all the material it can use.
-  private var fullLine: String? {
-    material.hasRoom
-      ? nil
-      : String(
-        localized: LocalizedStringResource(
-          "\(AttachedSource.maxPerGoal) files is the most for one goal. Remove one to add another.",
-          table: "Onboarding",
-          comment:
-            "Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5."
-        ))
+  private var symbol: String {
+    if isAlert {
+      return "exclamationmark.circle"
+    }
+
+    return switch item.kind {
+    case .file, .sent: "doc.text"
+    case .photo: "photo"
+    case .link: "link"
+    case .text: "text.pad.header"
+    }
+  }
+
+  private var isBusy: Bool {
+    item.isAdding || (item.source?.readStatus == .reading && item.source?.isUnavailable == false)
+  }
+
+  /// Gone or with nothing to read on it, it takes main's soft error look.
+  private var isAlert: Bool {
+    item.source.map { $0.isUnavailable || $0.readStatus == .unreadable } ?? false
+  }
+
+  private var status: Text? {
+    if item.source?.isUnavailable == true {
+      return Text(
+        "Can't be read anymore", tableName: "Onboarding",
+        comment:
+          "Read by screen readers after the name of an attached file that's gone, so it must be added again."
+      )
+    }
+
+    if item.source?.readStatus == .unreadable {
+      return Text(
+        "Nothing on it could be read", tableName: "Onboarding",
+        comment:
+          "Read by screen readers after the name of an attached file, like a blurry photo of notes, where nothing could be read."
+      )
+    }
+
+    return isBusy
+      ? Text(
+        "Being read", tableName: "Onboarding",
+        comment:
+          "Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read."
+      )
+      : nil
   }
 }
 
-/// Why attached material won't be read: files a goal found gone, to add again, and files with
-/// nothing to read on them, in one line as main's. After the choices of what to do with it, not
-/// under the chips: a read ends while the learner is choosing, and the line would push the choice
-/// under their finger.
-private struct MaterialUnreadSection: View {
-  let material: [AttachedSource]
+/// Main's paperclip: for an account, the ways to add a photo or a file; for a guest, how to get
+/// an account.
+private struct MaterialPaperclip: View {
+  let composer: MaterialComposer
+  let language: String?
+
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(OnboardingStore.self) private var onboarding
+  @State private var way: Way?
+  @State private var pickedPhotos: [PhotosPickerItem] = []
+
+  private enum Way: Identifiable {
+    case camera
+    case photos
+    case files
+
+    var id: Self { self }
+  }
 
   var body: some View {
-    if let message {
-      Section {
-        FailureLine(message: message)
-          .listRowInsets(.top, 0)
+    Group {
+      if learner.canAttachMaterial {
+        Menu {
+          if UIImagePickerController.isSourceTypeAvailable(.camera) {
+            Button {
+              way = .camera
+            } label: {
+              Label {
+                Text(
+                  "Take Photo", tableName: "Onboarding",
+                  comment: "In the goal box's paperclip menu: takes a photo to add as material")
+              } icon: {
+                Image(systemName: "camera")
+              }
+            }
+          }
+
+          Button {
+            way = .photos
+          } label: {
+            Label {
+              Text(
+                "Photo Library", tableName: "Onboarding",
+                comment: "In the goal box's paperclip menu: picks photos to add as material")
+            } icon: {
+              Image(systemName: "photo.on.rectangle")
+            }
+          }
+
+          Button {
+            way = .files
+          } label: {
+            Label {
+              Text(
+                "Choose File", tableName: "Onboarding",
+                comment:
+                  "In the goal box's paperclip menu: picks a file, like a PDF, to add as material")
+            } icon: {
+              Image(systemName: "folder")
+            }
+          }
+        } label: {
+          Paperclip()
+        }
+      } else {
+        Button {
+          composer.showsSignUp.toggle()
+        } label: {
+          Paperclip()
+        }
       }
-      // Main's line sits a small gap under the choices it follows.
-      .sectionSpacing(12)
+    }
+    // Only the paperclip, not the box's row it's in, opens it.
+    .menuStyle(.button)
+    .buttonStyle(.borderless)
+    .disabled(!composer.hasRoom)
+    .fileImporter(
+      isPresented: isChoosing(.files), allowedContentTypes: MaterialDrop.readableTypes,
+      allowsMultipleSelection: true
+    ) { result in
+      if case .success(let files) = result {
+        for file in files.prefix(room) {
+          addFile(file, scoped: true)
+        }
+      }
+    }
+    .photosPicker(
+      isPresented: isChoosing(.photos), selection: $pickedPhotos, maxSelectionCount: max(1, room),
+      matching: .images
+    )
+    .onChange(of: pickedPhotos) { _, picked in
+      guard !picked.isEmpty else {
+        return
+      }
+
+      pickedPhotos = []
+
+      for photo in picked.prefix(room) {
+        addPhoto {
+          try await photo.loadTransferable(type: PickedImage.self)
+        }
+      }
+    }
+    .fullScreenCover(isPresented: isChoosing(.camera)) {
+      CameraPicker { image in
+        addPhoto(named: "Photo.jpg") { PickedImage(image: image) }
+      }
+      .ignoresSafeArea()
     }
   }
 
-  private var message: AttributedString? {
-    let lines = [unavailableLine, unreadableLine].compactMap { $0 }.map {
+  private var room: Int { max(0, composer.capacity - composer.items.count) }
+
+  private func isChoosing(_ chosen: Way) -> Binding<Bool> {
+    Binding {
+      way == chosen
+    } set: { isOn in
+      if !isOn, way == chosen {
+        way = nil
+      }
+    }
+  }
+
+  private func addFile(_ file: URL, scoped: Bool) {
+    composer.add(BoxMaterial(kind: .file, value: file.lastPathComponent, isAdding: true)) {
+      [onboarding, language] in
+      let isScoped = scoped && file.startAccessingSecurityScopedResource()
+      defer {
+        if isScoped {
+          file.stopAccessingSecurityScopedResource()
+        }
+      }
+
+      return try await onboarding.attachFile(file, language: language)
+    }
+  }
+
+  private func addPhoto(
+    named name: String = "", load: @escaping () async throws -> PickedImage?
+  ) {
+    MaterialPhoto.add(
+      name: name, to: composer, language: language, onboarding: onboarding, load: load)
+  }
+}
+
+/// Its muted ink overrides the borderless style's disabled look, so it fades as ghost buttons do.
+private struct Paperclip: View {
+  @Environment(\.isEnabled) private var isEnabled
+
+  var body: some View {
+    Label {
+      Text(
+        "Add a file or a photo", tableName: "Onboarding",
+        comment: "The goal box's paperclip: opens the ways to add a photo or a file to a goal")
+    } icon: {
+      Image(systemName: "paperclip")
+    }
+    .labelStyle(.iconOnly)
+    .foregroundStyle(.mutedForeground)
+    .opacity(isEnabled ? 1 : 0.5)
+    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+    .contentShape(.rect)
+  }
+}
+
+/// A photo from the library, the camera or a drop, as the uploads route reads one.
+private struct PickedImage: Transferable {
+  /// The library's own name for it, without its extension, where it gives one.
+  var name = ""
+  let image: UIImage
+
+  static var transferRepresentation: some TransferRepresentation {
+    FileRepresentation(importedContentType: .image) { received in
+      let data = try Data(contentsOf: received.file)
+
+      guard let image = UIImage(data: data) else {
+        throw CocoaError(.fileReadCorruptFile)
+      }
+
+      return PickedImage(
+        name: received.file.deletingPathExtension().lastPathComponent, image: image)
+    }
+  }
+}
+
+private enum MaterialPhoto {
+  /// The long side a photo is sent at: past it a page reads no better, and the upload takes longer.
+  nonisolated static let longSide: CGFloat = 2_048
+
+  @MainActor
+  static func add(
+    name: String, to composer: MaterialComposer, language: String?,
+    onboarding: OnboardingStore, load: @escaping () async throws -> PickedImage?
+  ) {
+    let item = BoxMaterial(kind: .photo, value: name, isAdding: true)
+
+    composer.add(item) {
+      guard let picked = try await load() else {
+        throw CocoaError(.fileReadUnknown)
+      }
+
+      let named = picked.name.isEmpty ? (name.isEmpty ? "Photo.jpg" : name) : "\(picked.name).jpg"
+      let prepared = try await Task.detached { try prepare(picked.image, named: named) }.value
+      composer.items.update(item.id) {
+        $0.value = named
+        $0.thumbnail = prepared.thumbnail
+      }
+
+      return try await onboarding.attachFile(prepared.file, language: language)
+    }
+  }
+
+  /// A JPEG at most `longSide` on its long side, and its chip's small picture.
+  nonisolated static func prepare(_ image: UIImage, named name: String) throws -> (
+    file: URL, thumbnail: Data?
+  ) {
+    let size = image.size
+    let scale = min(1, longSide / max(size.width, size.height, 1))
+
+    guard
+      let data = redrawn(image, to: CGSize(width: size.width * scale, height: size.height * scale))
+        .jpegData(compressionQuality: 0.8)
+    else {
+      throw CocoaError(.fileWriteUnknown)
+    }
+
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let file = folder.appending(path: MaterialDrop.fileName(name) ?? "Photo.jpg")
+    try data.write(to: file)
+
+    let side: CGFloat = 96
+    let thumbScale = side / max(min(size.width, size.height), 1)
+    let thumbnail = redrawn(
+      image, to: CGSize(width: size.width * thumbScale, height: size.height * thumbScale))
+
+    return (file, thumbnail.jpegData(compressionQuality: 0.7))
+  }
+
+  /// Drawn upright at `size` points, one pixel each.
+  nonisolated private static func redrawn(_ image: UIImage, to size: CGSize) -> UIImage {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    format.opaque = true
+
+    return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      image.draw(in: CGRect(origin: .zero, size: size))
+    }
+  }
+}
+
+/// What a box takes dropped on it, on iPad: photos and the files the uploads route reads.
+private enum MaterialDrop {
+  /// What the uploads route reads.
+  static let readableTypes: [UTType] = [
+    .pdf, .plainText, .jpeg, .png, .webP,
+    UTType("org.openxmlformats.wordprocessingml.document"),
+    UTType("org.openxmlformats.presentationml.presentation"),
+    UTType(filenameExtension: "md"),
+  ].compactMap { $0 }
+
+  static let types: [UTType] = [.image] + readableTypes
+
+  /// A name another app gave a file, as one file's name in a folder of ours: never a path.
+  nonisolated static func fileName(_ name: String) -> String? {
+    let last = name.split(separator: "/").last.map(String.init) ?? ""
+    let trimmed = last.trimmingCharacters(in: .whitespacesAndNewlines)
+    return trimmed.isEmpty || trimmed.allSatisfy({ $0 == "." }) ? nil : trimmed
+  }
+
+  @MainActor
+  static func take(
+    _ providers: [NSItemProvider], into composer: MaterialComposer,
+    language: String?, canAttach: Bool, atLimit: Bool,
+    onboarding: OnboardingStore
+  ) -> Bool {
+    guard canAttach else {
+      composer.showsSignUp = true
+      return true
+    }
+
+    guard !atLimit, composer.hasRoom else {
+      return false
+    }
+
+    for provider in providers.prefix(composer.capacity - composer.items.count) {
+      let dropped = Dropped(provider: provider)
+
+      if let type = readableTypes.first(where: {
+        $0 != .jpeg && $0 != .png && $0 != .webP
+          && provider.hasItemConformingToTypeIdentifier($0.identifier)
+      }) {
+        let item = BoxMaterial(kind: .file, value: dropped.name(as: type) ?? "", isAdding: true)
+
+        composer.add(item) {
+          let file = try await dropped.copy(as: type)
+          // Named as it was copied, so the chip keeps that name once added.
+          composer.items.update(item.id) { $0.value = file.lastPathComponent }
+          return try await onboarding.attachFile(file, language: language)
+        }
+      } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+        MaterialPhoto.add(name: "", to: composer, language: language, onboarding: onboarding) {
+          try await dropped.image()
+        }
+      }
+    }
+
+    return true
+  }
+
+  /// What was dropped, read off the main actor; the system's provider is safe to read from any.
+  private struct Dropped: @unchecked Sendable {
+    let provider: NSItemProvider
+
+    func name(as type: UTType) -> String? {
+      provider.suggestedName.flatMap {
+        MaterialDrop.fileName("\($0).\(type.preferredFilenameExtension ?? "")")
+      }
+    }
+
+    func image() async throws -> PickedImage {
+      let suggested = provider.suggestedName ?? ""
+
+      return try await withCheckedThrowingContinuation { continuation in
+        _ = provider.loadTransferable(type: PickedImage.self) { result in
+          continuation.resume(
+            with: result.map { picked in
+              var picked = picked
+              picked.name = picked.name.isEmpty ? suggested : picked.name
+              return picked
+            })
+        }
+      }
+    }
+
+    /// The drop's file lives only while its handler runs, so it's copied first.
+    func copy(as type: UTType) async throws -> URL {
+      let name = name(as: type)
+
+      return try await withCheckedThrowingContinuation { continuation in
+        _ = provider.loadFileRepresentation(forTypeIdentifier: type.identifier) { url, error in
+          guard let url else {
+            continuation.resume(throwing: error ?? CocoaError(.fileReadUnknown))
+            return
+          }
+
+          do {
+            let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let copy = folder.appending(
+              path: name ?? MaterialDrop.fileName(url.lastPathComponent) ?? UUID().uuidString)
+            try FileManager.default.copyItem(at: url, to: copy)
+            continuation.resume(returning: copy)
+          } catch {
+            continuation.resume(throwing: error)
+          }
+        }
+      }
+    }
+  }
+}
+
+/// The system camera, for a photo of notes or a page.
+private struct CameraPicker: UIViewControllerRepresentable {
+  let onTaken: (UIImage) -> Void
+
+  @Environment(\.dismiss) private var dismiss
+
+  func makeUIViewController(context: Context) -> UIImagePickerController {
+    let picker = UIImagePickerController()
+    picker.sourceType = .camera
+    picker.delegate = context.coordinator
+    return picker
+  }
+
+  func updateUIViewController(_ picker: UIImagePickerController, context: Context) {}
+
+  func makeCoordinator() -> Coordinator {
+    Coordinator(onTaken: onTaken) { dismiss() }
+  }
+
+  final class Coordinator: NSObject, UIImagePickerControllerDelegate,
+    UINavigationControllerDelegate
+  {
+    let onTaken: (UIImage) -> Void
+    let close: () -> Void
+
+    init(onTaken: @escaping (UIImage) -> Void, close: @escaping () -> Void) {
+      self.onTaken = onTaken
+      self.close = close
+    }
+
+    func imagePickerController(
+      _ picker: UIImagePickerController,
+      didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+    ) {
+      if let image = info[.originalImage] as? UIImage {
+        onTaken(image)
+      }
+
+      close()
+    }
+
+    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+      close()
+    }
+  }
+}
+
+/// A pasted text, whole, to read; put back in the words while they and it fit, or removed.
+private struct MaterialTextSheet: View {
+  let item: BoxMaterial
+  let fits: Bool
+  let putBack: () -> Void
+  let remove: () -> Void
+
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    DetailsSheet(title: Text(AttachedSource.untitled)) {
+      Section {
+        Text(item.value)
+          .textSelection(.enabled)
+      }
+    } footer: {
+      Button {
+        remove()
+        dismiss()
+      } label: {
+        Text(
+          "Remove", tableName: "Onboarding",
+          comment:
+            "[material] On the sheet that shows a pasted text: takes it out of the goal's material."
+        )
+      }
+      .buttonStyle(.outline)
+
+      if fits {
+        Button {
+          putBack()
+          dismiss()
+        } label: {
+          Text(
+            "Put back in the box", tableName: "Onboarding",
+            comment: "In the sheet of a pasted text: moves the text back into the goal box's words")
+        }
+        .buttonStyle(.mainAction)
+      }
+    }
+  }
+}
+
+/// Under a composer: a guest's way to an account, the uploads left or their limit, the most a goal
+/// holds, what adding failed with and what couldn't be read.
+struct MaterialBoxNotes: View {
+  let composer: MaterialComposer
+
+  @Environment(\.legibilityWeight) private var legibility
+  @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(SettingsStore.self) private var settings
+
+  var body: some View {
+    if hasNotes {
+      VStack(alignment: .leading, spacing: 12) {
+        if showsSignUp {
+          signUp
+        }
+
+        if let uploads = shownUploads {
+          if let limit = uploads.limit {
+            VStack(alignment: .leading, spacing: 4) {
+              studyYourOwn
+              LimitNotice(
+                limit: limit, kind: .uploads, allowance: uploads.allowance, mark: "paperclip")
+            }
+          } else {
+            UploadsLeft(allowance: uploads.allowance)
+          }
+        }
+
+        if let full = composer.fullLine {
+          Text(full)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+        }
+
+        if let failure = composer.failure {
+          MaterialFailureView(failure: failure, kind: .uploads)
+        }
+
+        if let unread = MaterialUnread.message(composer.items.compactMap(\.source)) {
+          FailureLine(message: unread)
+        }
+      }
+      .announcesStatus(composer.fullLine.map { String(localized: $0) })
+      .layoutSectionText()
+    }
+  }
+
+  private var hasNotes: Bool {
+    showsSignUp || shownUploads != nil || composer.fullLine != nil || composer.failure != nil
+      || MaterialUnread.message(composer.items.compactMap(\.source)) != nil
+  }
+
+  private var showsSignUp: Bool {
+    Self.showsSignUp(composer, learner: learner)
+  }
+
+  /// A guest who reached for the paperclip, or holds material.
+  static func showsSignUp(_ composer: MaterialComposer, learner: LearnerSummaryStore) -> Bool {
+    !learner.canAttachMaterial && (composer.showsSignUp || !composer.items.isEmpty)
+  }
+
+  /// From three left once a file or a link is in the box, and their limit at none.
+  private var shownUploads: (allowance: Allowance, limit: HelpLimit?)? {
+    guard learner.canAttachMaterial,
+      let uploads = settings.allowance.value?.shownUploads(spent: composer.spentUploads)
+    else {
+      return nil
+    }
+
+    let usesUploads = composer.items.contains(where: \.takesUpload)
+    return uploads.limit != nil || usesUploads ? uploads : nil
+  }
+
+  private var studyYourOwn: some View {
+    Text(
+      "Study your own material", tableName: "Onboarding",
+      comment: "Title over adding material: a guest's way to an account, or the uploads limit"
+    )
+    .typeStyle(.body.weight(.semibold))
+  }
+
+  /// One sentence, whose bold words read as main's link: the whole line opens sign-up.
+  private var signUp: some View {
+    Button {
+      router.present(.signIn)
+    } label: {
+      Text(
+        Self.signUpLine(holding: !composer.items.isEmpty), strong: .medium,
+        legibility: legibility
+      )
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+      .multilineTextAlignment(.leading)
+    }
+    .buttonStyle(.plain)
+  }
+
+  /// Holding material, an account sends it with their goal; reaching for the paperclip, it adds it.
+  private static func signUpLine(holding: Bool) -> AttributedString {
+    var line =
+      holding
+      ? AttributedString(
+        localized: "**Create a free account** to send your material with your goal.",
+        table: "Onboarding",
+        comment:
+          "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. Keep the ** around the words that open it."
+      )
+      : AttributedString(
+        localized:
+          "**Create a free account** to add a PDF, a photo of your notes or any text to your goal.",
+        table: "Onboarding",
+        comment:
+          "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
+      )
+
+    for run in line.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
+      line[run.range].foregroundColor = Color(.foreground)
+      line[run.range].underlineStyle = .single
+    }
+
+    return line
+  }
+}
+
+/// Main's uploads left: the cells, then the count, in data type.
+private struct UploadsLeft: View {
+  let allowance: Allowance
+
+  var body: some View {
+    HStack(spacing: 12) {
+      AllowanceCells(allowance: allowance)
+
+      Text(
+        "\(allowance.left) uploads left", tableName: "Onboarding",
+        comment: "Beside the cells of uploads a free learner has left, as in “2 uploads left”.")
+    }
+    .typeStyle(.data)
+    .foregroundStyle(.mutedForeground)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// Why attached material won't be read: material a goal found gone, to add again, and files with
+/// nothing to read on them, in one line as main's.
+enum MaterialUnread {
+  static func message(_ sources: [AttachedSource]) -> AttributedString? {
+    let lines = [unavailableLine(sources), unreadableLine(sources)].compactMap { $0 }.map {
       AttributedString(localized: $0)
     }
 
@@ -196,8 +987,8 @@ private struct MaterialUnreadSection: View {
   }
 
   /// Names the one file a goal found gone; several are said together.
-  private var unavailableLine: LocalizedStringResource? {
-    let unavailable = material.filter(\.isUnavailable)
+  private static func unavailableLine(_ sources: [AttachedSource]) -> LocalizedStringResource? {
+    let unavailable = sources.filter(\.isUnavailable)
 
     guard let first = unavailable.first else {
       return nil
@@ -220,8 +1011,8 @@ private struct MaterialUnreadSection: View {
 
   /// Names the one file with nothing to read on it; several are said together, and their red chips
   /// show which.
-  private var unreadableLine: LocalizedStringResource? {
-    let unreadable = material.filter { $0.readStatus == .unreadable && !$0.isUnavailable }
+  private static func unreadableLine(_ sources: [AttachedSource]) -> LocalizedStringResource? {
+    let unreadable = sources.filter { $0.readStatus == .unreadable && !$0.isUnavailable }
 
     guard let first = unreadable.first else {
       return nil
@@ -238,190 +1029,54 @@ private struct MaterialUnreadSection: View {
   }
 }
 
-/// What `GoalMaterialButton` is adding, and what to do with the material, after the goal box.
-struct GoalMaterialSections: View {
-  @Binding var material: [AttachedSource]
-  @Binding var intent: MaterialIntent?
-  @Binding var draft: MaterialDraft
-
-  @Environment(AppRouter.self) private var router
-  @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(SettingsStore.self) private var settings
+/// Main's "What do you want to do?": after sending material with no words, what it's for. The
+/// material shows as a quiet row, and one tap goes on.
+struct MaterialIntentView: View {
+  let composer: MaterialComposer
+  let onPick: (MaterialIntent) -> Void
 
   var body: some View {
-    Section {
-      if learner.canAttachMaterial, uploadsLimit == nil {
-        MaterialAttachProgress(draft: $draft) { source in
-          material.attach(source)
-        }
-      } else if draft.showsSignUp {
-        VStack(alignment: .leading, spacing: 8) {
-          Text(
-            "Study your own material", tableName: "Onboarding",
-            comment: "Title over adding material: a guest's way to an account, or the uploads limit"
-          )
-          .typeStyle(.body.weight(.semibold))
+    ZoonkList {
+      StepHeader(
+        title: Text(
+          "What do you want to do?", tableName: "Onboarding",
+          comment: "Header over what to do with attached material"))
 
-          Text(
-            "Create a free account to add a PDF, a photo of your notes or any text to your goal.",
-            tableName: "Onboarding", comment: "Why a guest can't add material yet"
-          )
-          .foregroundStyle(.mutedForeground)
-
-          Button {
-            router.present(.signIn)
-          } label: {
-            Text(
-              "Create a free account", tableName: "Onboarding",
-              comment: "Opens sign-up to add material")
-          }
-        }
-      }
-    }
-
-    if !material.isEmpty {
       Section {
-        ChoiceRows(
-          choices: [
-            .init(
-              value: MaterialIntent.exam,
-              label: String(
-                localized: "Prepare for an exam", table: "Onboarding",
-                comment: "Material intent: the learner wants to prepare for an exam on it"),
-              detail: Text(
-                "Lessons and practice until exam day", tableName: "Onboarding",
-                comment: "Under the exam material intent")),
-            .init(
-              value: .understand,
-              label: String(
-                localized: "Understand this material", table: "Onboarding",
-                comment: "Material intent: lessons that teach it"),
-              detail: Text(
-                "Short lessons, in the right order", tableName: "Onboarding",
-                comment: "Under the understand material intent")),
-            .init(
-              value: .questions,
-              label: String(
-                localized: "Ask questions", table: "Onboarding",
-                comment: "Material intent: answers from it"),
-              detail: Text(
-                "Answers show the page they came from", tableName: "Onboarding",
-                comment: "Under the questions material intent")),
-          ],
-          picked: intent
-        ) { intent = $0 }
-      } header: {
-        SectionTitle(
-          Text(
-            "What do you want to do?", tableName: "Onboarding",
-            comment: "Header over what to do with attached material"))
+        MaterialChips(composer: composer, removable: false)
+          .layoutBlock(.graphic)
       }
-      // Main's question sits 24 under the chips: this gap and the header's own room above its text.
-      .sectionSpacing(12)
+      .listRowBackground(Color.clear)
+      .listRowSeparator(.hidden)
 
-      MaterialUnreadSection(material: material)
-    }
-
-    if learner.canAttachMaterial, let uploads = settings.allowance.value?.shownUploads,
-      let limit = uploads.limit
-    {
-      Section {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "Study your own material", tableName: "Onboarding",
-            comment: "Title over adding material: a guest's way to an account, or the uploads limit"
-          )
-          .typeStyle(.body.weight(.semibold))
-
-          LimitNotice(limit: limit, kind: .uploads, allowance: uploads.allowance, mark: "paperclip")
-        }
-      }
-    }
-  }
-
-  private var uploadsLimit: HelpLimit? {
-    settings.allowance.value?.shownUploads?.limit
-  }
-}
-
-/// One attached source, removed with its ✕ as main's chip is, or by swiping. One still being read
-/// shows a spinner in place of its icon; one with nothing to read, or a goal found gone, takes
-/// main's soft error look.
-private struct MaterialChip: View {
-  enum Look {
-    case ready
-    case reading
-    case unreadable
-    /// A goal found it gone.
-    case gone
-  }
-
-  let title: String
-  let look: Look
-  let remove: () -> Void
-
-  var body: some View {
-    HStack(spacing: 6) {
-      Image(systemName: isAlert ? "exclamationmark.circle" : "doc.text")
-        // The spinner takes the icon's place and size, so the chip doesn't move as it's read.
-        .opacity(look == .reading ? 0 : 1)
-        .overlay {
-          if look == .reading {
-            ProgressView()
-              .controlSize(.mini)
-          }
-        }
-        .accessibilityHidden(true)
-
-      Text(title)
-        .lineLimit(1)
-        .accessibilityValue(status ?? Text(verbatim: ""), isEnabled: status != nil)
-
-      Button(action: remove) {
-        Image(systemName: "xmark")
-          .frame(minWidth: 44, minHeight: 44)
-          .contentShape(.rect)
-          .accessibilityLabel(Text("Remove \(title)", tableName: "Onboarding"))
-      }
-      .buttonStyle(.plain)
-      // Laid out as main's 28pt button, so the chip is main's height; its 44pt target reaches past
-      // the chip.
-      .padding(-8)
-    }
-    .typeStyle(.body)
-    .foregroundStyle(isAlert ? .destructiveText : Color(.foreground))
-    .padding(.leading, 12)
-    .padding([.vertical, .trailing], 4)
-    .background(
-      isAlert ? Color.destructiveSoft : Color(.muted),
-      in: .rect(cornerRadius: Radius.md))
-  }
-
-  /// Gone or with nothing to read on it, it takes main's soft error look.
-  private var isAlert: Bool { look == .unreadable || look == .gone }
-
-  private var status: Text? {
-    switch look {
-    case .ready:
-      nil
-    case .reading:
-      Text(
-        "Being read", tableName: "Onboarding",
-        comment:
-          "Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read."
-      )
-    case .unreadable:
-      Text(
-        "Nothing on it could be read", tableName: "Onboarding",
-        comment:
-          "Read by screen readers after the name of an attached file, like a blurry photo of notes, where nothing could be read."
-      )
-    case .gone:
-      Text(
-        "Can't be read anymore", tableName: "Onboarding",
-        comment:
-          "Read by screen readers after the name of an attached file that's gone, so it must be added again."
-      )
+      ChoiceRows(
+        choices: [
+          .init(
+            value: MaterialIntent.exam,
+            label: String(
+              localized: "Prepare for an exam", table: "Onboarding",
+              comment: "Material intent: the learner wants to prepare for an exam on it"),
+            detail: Text(
+              "Lessons and practice until exam day", tableName: "Onboarding",
+              comment: "Under the exam material intent")),
+          .init(
+            value: .understand,
+            label: String(
+              localized: "Understand this material", table: "Onboarding",
+              comment: "Material intent: lessons that teach it"),
+            detail: Text(
+              "Short lessons, in the right order", tableName: "Onboarding",
+              comment: "Under the understand material intent")),
+          .init(
+            value: .questions,
+            label: String(
+              localized: "Ask questions", table: "Onboarding",
+              comment: "Material intent: answers from it"),
+            detail: Text(
+              "Answers show the page they came from", tableName: "Onboarding",
+              comment: "Under the questions material intent")),
+        ],
+        onPick: onPick)
     }
   }
 }
@@ -429,11 +1084,7 @@ private struct MaterialChip: View {
 extension LocalizedStringResource {
   /// Under material with nothing to read on it, wherever it was added; pasted text has no title.
   nonisolated static func unreadableMaterial(title: String) -> LocalizedStringResource {
-    let title =
-      title.isEmpty
-      ? String(
-        localized: "Your text", table: "Onboarding", comment: "Pasted material without a title")
-      : title
+    let title = title.isEmpty ? AttachedSource.untitled : title
 
     return LocalizedStringResource(
       "We couldn't read “\(title)”. Try a sharper photo or paste the text.",
@@ -446,619 +1097,15 @@ extension LocalizedStringResource {
 
 extension LearnerSummaryStore {
   /// Only accounts add material.
-  fileprivate var canAttachMaterial: Bool {
+  var canAttachMaterial: Bool {
     summary.value.map { !$0.identity.isAnonymous } ?? false
   }
 }
 
-extension AttachedSource {
-  /// Core's `MAX_GOAL_SOURCES`: a goal is sent with this many at most.
-  static let maxPerGoal = 5
-
-  /// Pasted text has no title, so it's named as its chip is.
-  var shownTitle: String {
-    title.flatMap { $0.isEmpty ? nil : $0 }
-      ?? String(
-        localized: "Your text", table: "Onboarding", comment: "Pasted material without a title")
-  }
-}
-
-extension [AttachedSource] {
-  var hasRoom: Bool { count < AttachedSource.maxPerGoal }
-
-  /// Marks the sources a goal found gone, by id, for the learner to remove.
-  func marking(unavailable ids: [String]) -> [AttachedSource] {
-    map { source in
-      var source = source
-      source.isUnavailable = ids.contains(source.id)
-      return source
-    }
-  }
-
-  fileprivate mutating func update(_ id: String, _ change: (inout AttachedSource) -> Void) {
-    if let index = firstIndex(where: { $0.id == id }) {
-      change(&self[index])
-    }
-  }
-
-  /// The same source added again replaces itself at the end.
-  fileprivate mutating func attach(_ source: AttachedSource) {
-    self = filter { $0.id != source.id } + [source]
-  }
-}
-
-/// What the uploads route reads.
-private let readableMaterialTypes: [UTType] = [
-  .pdf, .plainText, .jpeg, .png, .webP,
-  UTType("org.openxmlformats.wordprocessingml.document"),
-  UTType("org.openxmlformats.presentationml.presentation"),
-  UTType(filenameExtension: "md"),
-].compactMap { $0 }
-
-/// What the learner is adding as material: text or a link being pasted, a source being read and
-/// what failed, or for a guest, how to get an account. Kept by the screen above its panes, so
-/// folding keeps it, and left as the screen's visit ends.
-@MainActor
-struct MaterialDraft {
-  enum Pasting {
-    case text
-    case link
-  }
-
-  enum Attached {
-    case source(AttachedSource)
-    case failed(MaterialFailure)
-  }
-
-  var pasting: Pasting?
-  var value = ""
-  var showsSignUp = false
-  /// Words sent while a source was still being added: they go with it once it's added, and not at
-  /// all if adding it fails.
-  var heldWords: String?
-  let attaching = VisitRequest<Attached>()
-
-  var isAdding: Bool { attaching.isRunning }
-
-  var error: MaterialFailure? {
-    if case .failed(let failure)? = attaching.outcome { failure } else { nil }
-  }
-
-  /// What the learner pasted stays; what was being added still saves, and shows nothing, and words
-  /// held for it aren't sent.
-  mutating func leave() {
-    heldWords = nil
-    attaching.leave()
-  }
-
-  static var adding: String {
-    String(
-      localized: "Adding your material…", table: "Onboarding", comment: "While material is added")
-  }
-}
-
-/// The ways to add a source: a file, pasted text or a link.
-struct MaterialAttachMenu<Label: View>: View {
-  /// A goal's material is read in its language and kept with it; onboarding's has no goal yet.
-  var goal: (id: String, language: String)?
-  @Binding var draft: MaterialDraft
-  /// Over the ways, what the material is for.
-  var header: Text?
-  @ViewBuilder let label: Label
-  /// Saves the added source where it's for; its throw shows as a failure to add.
-  var save: (AttachedSource) async throws -> Void = { _ in }
-  /// Once the source is added and saved, while the visit that added it lasts.
-  let onAttached: (AttachedSource) -> Void
-
-  @Environment(OnboardingStore.self) private var onboarding
-  @State private var isImporting = false
-
-  var body: some View {
-    Menu {
-      if let header {
-        Section {
-          ways
-        } header: {
-          header
-        }
-      } else {
-        ways
-      }
-    } label: {
-      label
-    }
-    .disabled(draft.isAdding)
-    .announcesStatus(draft.isAdding ? MaterialDraft.adding : nil)
-    .fileImporter(isPresented: $isImporting, allowedContentTypes: readableMaterialTypes) { result in
-      if case .success(let file) = result {
-        $draft.add({ try await attach(file) }, save: save, then: onAttached)
-      }
-    }
-  }
-
-  @ViewBuilder private var ways: some View {
-    Button {
-      isImporting = true
-    } label: {
-      SwiftUI.Label {
-        Text("Upload a file", tableName: "Onboarding", comment: "Adds a file as material")
-      } icon: {
-        Image(systemName: "arrow.up.doc")
-      }
-    }
-
-    Button {
-      draft.pasting = .text
-      draft.value = ""
-    } label: {
-      SwiftUI.Label {
-        Text("Paste text", tableName: "Onboarding", comment: "Adds pasted text as material")
-      } icon: {
-        Image(systemName: "doc.plaintext")
-      }
-    }
-
-    Button {
-      draft.pasting = .link
-      draft.value = ""
-    } label: {
-      SwiftUI.Label {
-        Text("Paste a link", tableName: "Onboarding", comment: "Adds a link as material")
-      } icon: {
-        Image(systemName: "link")
-      }
-    }
-  }
-
-  private func attach(_ file: URL) async throws -> AttachedSource {
-    let isScoped = file.startAccessingSecurityScopedResource()
-    defer {
-      if isScoped {
-        file.stopAccessingSecurityScopedResource()
-      }
-    }
-
-    return try await onboarding.attachFile(file, goal: goal)
-  }
-}
-
-/// What `MaterialAttachMenu` started: the text or link being pasted, the source being read and
-/// what failed.
-struct MaterialAttachProgress: View {
-  var goal: (id: String, language: String)?
-  @Binding var draft: MaterialDraft
-  var save: (AttachedSource) async throws -> Void = { _ in }
-  let onAttached: (AttachedSource) -> Void
-
-  @Environment(OnboardingStore.self) private var onboarding
-
-  var body: some View {
-    if let pasting = draft.pasting {
-      PasteMaterialRow(value: $draft.value, isLink: pasting == .link, isAdding: draft.isAdding) {
-        value in
-        $draft.add(
-          {
-            try await onboarding.attach(
-              pasting == .link ? .link(value, goal: goal) : .text(value, goal: goal))
-          }, save: save, then: onAttached)
-      } onCancel: {
-        draft.pasting = nil
-        draft.value = ""
-      }
-    }
-
-    if draft.isAdding {
-      HStack(spacing: 8) {
-        ProgressView()
-        Text(MaterialDraft.adding)
-      }
-      .foregroundStyle(.mutedForeground)
-    }
-
-    if let error = draft.error {
-      MaterialFailureView(failure: error, kind: .uploads)
-    }
-  }
-}
-
-extension Binding<MaterialDraft> {
-  /// Reads one source, saves it and hands it on; a throw from either shows as a failure to add.
-  @MainActor
-  fileprivate func add(
-    _ read: @escaping () async throws -> AttachedSource,
-    save: @escaping (AttachedSource) async throws -> Void,
-    then onAttached: @escaping (AttachedSource) -> Void
-  ) {
-    wrappedValue.attaching.run {
-      do {
-        let source = try await read()
-        try await save(source)
-        return .source(source)
-      } catch is CancellationError {
-        return nil
-      } catch {
-        return .failed(MaterialFailure(error) { MaterialDraft.message(for: $0) })
-      }
-    } then: { attached in
-      if case .source(let source)? = attached {
-        let held = wrappedValue.heldWords
-        wrappedValue = MaterialDraft()
-        wrappedValue.heldWords = held
-        onAttached(source)
-      }
-    }
-  }
-}
-
-extension MaterialDraft {
-  nonisolated fileprivate static func message(for error: Error) -> LocalizedStringResource {
-    switch error as? OnboardingError {
-    case .limit(let limit) where limit.tier == "plus":
-      LocalizedStringResource(
-        "No more material today. More tomorrow.",
-        table: "Onboarding", comment: "A subscriber added as much material as allowed today")
-    case .limit:
-      LocalizedStringResource(
-        "No more material today. More tomorrow, or subscribe to keep going.",
-        table: "Onboarding", comment: "A free learner added as much material as allowed today")
-    case .slowDown:
-      LocalizedStringResource(
-        "You're adding material quickly. Try again in a few minutes.", table: "Onboarding",
-        comment: "Material is added too quickly")
-    case .unsupported:
-      LocalizedStringResource(
-        "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.",
-        table: "Onboarding", comment: "A file of a kind that can't be read")
-    case .signUpRequired:
-      LocalizedStringResource(
-        "Create an account to add your own material.", table: "Onboarding",
-        comment: "Only accounts add material")
-    case .unreadable(let title):
-      .unreadableMaterial(title: title)
-    case .alreadyRead:
-      LocalizedStringResource(
-        "We already read this document. Upload a different one.", table: "Onboarding",
-        comment: "The learner sent again a document research already read for an earlier ask")
-    default:
-      LocalizedStringResource(
-        "We couldn't add that. Try again in a moment.", table: "Onboarding",
-        comment: "Adding material failed")
-    }
-  }
-}
-
-private struct PasteMaterialRow: View {
-  private static let linkLimit = 2_000
-  private static let textLimit = 200_000
-
-  @Binding var value: String
-  let isLink: Bool
-  let isAdding: Bool
-  let onAdd: (String) -> Void
-  let onCancel: () -> Void
-
-  @FocusState private var isFocused: Bool
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Group {
-        if isLink {
-          FittedTextInput(text: $value, limit: Self.linkLimit) { text, selection in
-            let example = Text(
-              "https://… an article, a class page or a PDF", tableName: "Onboarding",
-              comment: "Placeholder of the box for a material link")
-            TextField(text: text, selection: selection, prompt: example.fieldPrompt()) { example }
-              .keyboardType(.URL)
-              .textContentType(.URL)
-              .textInputAutocapitalization(.never)
-              .autocorrectionDisabled()
-              .onSubmit(add)
-          }
-        } else {
-          MultilineTextField(
-            text: $value, limit: Self.textLimit,
-            prompt: Text(
-              "Paste the syllabus, your notes or a chapter", tableName: "Onboarding",
-              comment: "Placeholder of the box for pasted material"),
-            label: Text(
-              "Your text", tableName: "Onboarding", comment: "Pasted material without a title")
-          )
-          .lineLimit(3...12)
-        }
-      }
-      .focused($isFocused)
-
-      ButtonRow {
-        BusyButton(isBusy: isAdding, icon: .create, action: add) {
-          isLink
-            ? Text("Add link", tableName: "Onboarding", comment: "Adds the pasted link")
-            : Text("Add text", tableName: "Onboarding", comment: "Adds the pasted text")
-        }
-        .buttonStyle(.outline)
-        .disabled(trimmed.isEmpty)
-
-        Button(role: .cancel, action: onCancel) {
-          Text("Cancel", tableName: "Onboarding", comment: "Closes the box for pasted material")
-        }
-        .buttonStyle(.outline)
-      }
-      .controlSize(.small)
-    }
-    .keepsOffFold()
-    .onAppear { isFocused = true }
-  }
-
-  private var trimmed: String {
-    value.trimmingCharacters(in: .whitespacesAndNewlines)
-  }
-
-  private func add() {
-    guard !trimmed.isEmpty else {
-      return
-    }
-
-    onAdd(trimmed)
-  }
-}
-
-struct MaterialQuestionsView: View {
-  let sources: [AttachedSource]
-
-  @Environment(OnboardingStore.self) private var onboarding
-  @State private var question = ""
-  @State private var turns: [Turn] = []
-  /// The question sent and not answered yet. It's asked once nothing it's about is still being
-  /// read; leaving drops it.
-  @State private var pending: String?
-  @FocusState private var isFocused: Bool
-
-  private struct Turn: Identifiable {
-    let id = UUID()
-    let question: String
-    let answer: Result<MaterialAnswer, Error>
-  }
-
-  private static let maxLength = 500
-
-  var body: some View {
-    ZoonkList {
-      StepHeader(
-        title: Text(
-          "Ask about your material", tableName: "Onboarding",
-          comment: "Title of questions about the learner's material"),
-        description: Text(
-          "Answers come from your pages and show where they came from.", tableName: "Onboarding",
-          comment: "Under the title of questions about the learner's material"))
-
-      ForEach(turns) { turn in
-        Section {
-          Text(turn.question)
-            .typeWeight(.medium)
-
-          switch turn.answer {
-          case .success(let answer):
-            Text(answer.answer)
-              .textSelection(.enabled)
-
-            ForEach(answer.citations, id: \.self) { citation in
-              Label {
-                Text(label(citation))
-              } icon: {
-                Image(systemName: "doc.text")
-              }
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-            }
-          case .failure(let error):
-            MaterialFailureView(
-              failure: MaterialFailure(error) { Self.message(for: $0) }, kind: .questions)
-          }
-        }
-      }
-
-      if let pending {
-        Section {
-          Text(pending)
-            .typeWeight(.medium)
-
-          HStack(spacing: 8) {
-            ProgressView()
-            Text(Self.reading)
-          }
-          .foregroundStyle(.mutedForeground)
-        }
-      }
-    }
-    .announcesStatus(isAsking ? Self.reading : turns.last.flatMap(Self.spoken))
-    .task(id: pending) {
-      if let pending {
-        await answer(pending)
-      }
-    }
-    .safeAreaInset(edge: .bottom) {
-      HStack(alignment: .bottom, spacing: 8) {
-        MultilineTextField(
-          text: $question, limit: Self.maxLength,
-          prompt: Text(
-            "E.g., why does glycolysis net only 2 ATP?", tableName: "Onboarding",
-            comment: "Placeholder of the box for a question about the learner's material"),
-          label: Text(
-            "Your question", tableName: "Onboarding",
-            comment: "The box for a question about the learner's material"),
-          onSubmit: ask
-        )
-        .lineLimit(1...5)
-        .focused($isFocused)
-        .submitLabel(.send)
-        .padding(.vertical, 10)
-        .padding(.leading, 10)
-
-        BusyButton(isBusy: isAsking, action: ask) {
-          Label {
-            Text("Ask", tableName: "Onboarding", comment: "Sends a question about the material")
-          } icon: {
-            Image(systemName: "arrow.up")
-          }
-          .labelStyle(.iconOnly)
-        }
-        .buttonStyle(.mainAction.icon)
-        .controlSize(.large)
-        .disabled(trimmed.isEmpty)
-      }
-      .padding(6)
-      .inputPanel(isFocused: isFocused)
-      .padding()
-      .keepsOffFold()
-      .background(.bar)
-    }
-    .onAppear { isFocused = true }
-  }
-
-  private var trimmed: String {
-    question.trimmingCharacters(in: .whitespacesAndNewlines)
-  }
-
-  private var isAsking: Bool { pending != nil }
-
-  private static var reading: String {
-    String(
-      localized: "Reading your material…", table: "Onboarding",
-      comment: "While a question about the learner's material is answered")
-  }
-
-  /// A failed answer is a `FailureLine`, which reads itself out.
-  private static func spoken(_ turn: Turn) -> String? {
-    switch turn.answer {
-    case .success(let answer): answer.answer
-    case .failure: nil
-    }
-  }
-
-  private func ask() {
-    let asked = trimmed
-
-    guard !asked.isEmpty, !isAsking else {
-      return
-    }
-
-    question = ""
-    pending = asked
-  }
-
-  /// Waits while the material is still being read, then asks. Material still being read when it
-  /// asks makes it wait again.
-  private func answer(_ asked: String) async {
-    var reading = sources.filter { $0.readStatus == .reading }.map(\.id)
-
-    while true {
-      guard await settle(reading) else {
-        return
-      }
-
-      do {
-        let answer = try await onboarding.askMaterial(
-          question: asked, sourceIDs: sources.map(\.id))
-        finish(asked, .success(answer))
-        return
-      } catch is CancellationError {
-        return
-      } catch OnboardingError.materialReading {
-        reading = sources.map(\.id)
-
-        guard await beat() else {
-          return
-        }
-      } catch {
-        finish(asked, .failure(error))
-        return
-      }
-    }
-  }
-
-  /// Until none of these is still being read; false once the screen is left.
-  private func settle(_ ids: [String]) async -> Bool {
-    var waiting = ids
-
-    while !waiting.isEmpty {
-      var still: [String] = []
-
-      for id in waiting {
-        do {
-          if try await onboarding.readStatus(sourceID: id) == .reading {
-            still.append(id)
-          }
-        } catch APIError.notFound {
-          // Gone: nothing left to wait for, and the answer leaves it out.
-        } catch {
-          still.append(id)
-        }
-      }
-
-      waiting = still
-
-      if !waiting.isEmpty {
-        guard await beat() else {
-          return false
-        }
-      }
-    }
-
-    return !Task.isCancelled
-  }
-
-  /// The wait between checks; false once the screen is left.
-  private func beat() async -> Bool {
-    do {
-      try await Task.sleep(for: .seconds(3))
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  private func finish(_ asked: String, _ answer: Result<MaterialAnswer, Error>) {
-    guard !Task.isCancelled else {
-      return
-    }
-
-    turns.append(Turn(question: asked, answer: answer))
-    pending = nil
-  }
-
-  /// Pasted text has no title, so it's named as its chip is.
-  private func label(_ citation: MaterialAnswer.Citation) -> String {
-    let title =
-      citation.title.isEmpty
-      ? String(
-        localized: "Your text", table: "Onboarding", comment: "Pasted material without a title")
-      : citation.title
-
-    return CitationLabel.material(title: title, page: citation.page, unit: citation.unit)
-  }
-
-  private static func message(for error: Error) -> LocalizedStringResource {
-    switch error as? OnboardingError {
-    case .limit(let limit) where limit.tier == "plus":
-      LocalizedStringResource(
-        "No more questions today. More tomorrow.", table: "Onboarding",
-        comment: "A subscriber asked as many material questions as allowed today")
-    case .limit:
-      LocalizedStringResource(
-        "No more questions today. More tomorrow, or subscribe to keep going.",
-        table: "Onboarding",
-        comment: "A free learner asked as many material questions as allowed today")
-    case .slowDown:
-      LocalizedStringResource(
-        "You're asking quickly. Try again in a few minutes.", table: "Onboarding",
-        comment: "Material questions are asked too quickly")
-    case .signUpRequired:
-      LocalizedStringResource(
-        "Create an account to ask about your material.", table: "Onboarding",
-        comment: "Only accounts ask about material")
-    default:
-      LocalizedStringResource(
-        "We couldn't answer that. Try again in a moment.", table: "Onboarding",
-        comment: "Answering a material question failed")
+extension [BoxMaterial] {
+  fileprivate mutating func update(sourceID: String, _ change: (inout AttachedSource) -> Void) {
+    if let index = firstIndex(where: { $0.source?.id == sourceID }), self[index].source != nil {
+      change(&self[index].source!)
     }
   }
 }
