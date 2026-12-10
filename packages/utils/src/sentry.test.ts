@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepLoggedErrorsAnonymous } from "./sentry";
+import { IGNORED_SERVER_ERRORS, keepLoggedErrorsAnonymous } from "./sentry";
 
 const LEARNER = "01a246c7-9094-78b6-9054-720ee49487ec";
 
@@ -14,7 +14,7 @@ describe(keepLoggedErrorsAnonymous, () => {
     });
 
     expect(event).toStrictEqual({
-      exception: { values: [{ value: "No memory row for :id" }] },
+      exception: { values: [{ type: "console.error", value: "No memory row for :id" }] },
       extra: { log: "Could not read memory for learner :id." },
       logger: "console",
       message: undefined,
@@ -32,7 +32,7 @@ describe(keepLoggedErrorsAnonymous, () => {
     });
 
     expect(event).toStrictEqual({
-      exception: { values: [{ value: "Email send failed" }] },
+      exception: { values: [{ type: "console.error", value: "Email send failed" }] },
       extra: { log: "Email send failed" },
       logger: "console",
       message: "Email send failed",
@@ -65,5 +65,25 @@ describe(keepLoggedErrorsAnonymous, () => {
     };
 
     expect(keepLoggedErrorsAnonymous(event)).toBe(event);
+  });
+});
+
+function isIgnored(line: string) {
+  return IGNORED_SERVER_ERRORS.some((pattern) => pattern.test(line));
+}
+
+describe("ignored server errors", () => {
+  it("drops the warnings Node prints through console.error", () => {
+    const experimental =
+      "(node:8) ExperimentalWarning: vm.USE_MAIN_CONTEXT_DEFAULT_LOADER is an experimental feature";
+
+    expect(isIgnored(experimental)).toBe(true);
+    expect(isIgnored("(node:12) [DEP0040] DeprecationWarning: The `punycode` module")).toBe(true);
+    expect(isIgnored("(node:12) DeprecationWarning: Buffer() is deprecated")).toBe(true);
+  });
+
+  it("keeps errors the app logs, even when they mention a warning", () => {
+    expect(isIgnored("Email send failed")).toBe(false);
+    expect(isIgnored("Warning: plan refresh failed for (node:1)")).toBe(false);
   });
 });
