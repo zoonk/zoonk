@@ -291,37 +291,54 @@ async function generateModelOutputs({
 
   const failed: FailedAttempt[] = [];
   const sourceHash = await generationSourceHash(task.id);
+  const newOutputs: OutputEntry[] = [];
+  let saving = Promise.resolve();
+
+  const save = () => {
+    const writtenRuns = new Set(newOutputs.map((entry) => entry.testCaseId));
+
+    const snapshot = createModelOutputs({
+      failed: [...failed],
+      failedRuns: existingOutputs?.failedRuns,
+      modelId,
+      outputs: [
+        ...existingEntries.filter((entry) => !writtenRuns.has(entry.testCaseId)),
+        ...newOutputs,
+      ],
+      taskId: task.id,
+    });
+
+    saving = saving.then(() => saveModelOutputs(task.id, modelId, snapshot));
+    return saving;
+  };
 
   const results = await settleWithConcurrency({
     concurrency: GENERATION_CONCURRENCY,
     items: runsToExecute,
-    run: ({ testCase, runNumber }) =>
-      generateOutputForTestCase({ failed, model, runNumber, sourceHash, task, testCase }),
+    run: async ({ testCase, runNumber }) => {
+      try {
+        const output = await generateOutputForTestCase({
+          failed,
+          model,
+          runNumber,
+          sourceHash,
+          task,
+          testCase,
+        });
+
+        newOutputs.push(output);
+        return output;
+      } finally {
+        await save();
+      }
+    },
   });
 
-  const newOutputs = extractSuccessfulOutputs(results);
-  const writtenRuns = new Set(newOutputs.map((entry) => entry.testCaseId));
+  await save();
+  const generated = extractSuccessfulOutputs(results);
+  logInfo(`Saved ${generated.length} new outputs`);
 
-  const allOutputs = [
-    ...existingEntries.filter((entry) => !writtenRuns.has(entry.testCaseId)),
-    ...newOutputs,
-  ];
-
-  await saveModelOutputs(
-    task.id,
-    modelId,
-    createModelOutputs({
-      failed,
-      failedRuns: existingOutputs?.failedRuns,
-      modelId,
-      outputs: allOutputs,
-      taskId: task.id,
-    }),
-  );
-
-  logInfo(`Saved ${allOutputs.length} total outputs`);
-
-  return newOutputs;
+  return generated;
 }
 
 export async function generateComparisonRun(args: {
