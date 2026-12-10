@@ -1,3 +1,4 @@
+import { type APIRequestContext } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
@@ -141,14 +142,24 @@ async function createTestOutLearner() {
   };
 }
 
-async function startChapterTest(page: Page, goalId: string, chapterId: string) {
+async function startChapterTest({
+  api,
+  chapterId,
+  goalId,
+  page,
+}: {
+  api: APIRequestContext;
+  chapterId: string;
+  goalId: string;
+  page: Page;
+}) {
   const session = await page.request.get("/api/auth/get-session");
 
   const {
     session: { token },
   } = z.object({ session: z.object({ token: z.string() }) }).parse(await session.json());
 
-  const start = await page.request.post(`${process.env.E2E_API_URL}/v1/goals/${goalId}/test-outs`, {
+  const start = await api.post(`${process.env.E2E_API_URL}/v1/goals/${goalId}/test-outs`, {
     data: { chapterId },
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -195,10 +206,17 @@ async function answerRight(page: Page) {
 test.describe("A chapter's test", () => {
   test("reopened from an old link whose run ended without its questions, says writing them failed and offers Try again", async ({
     browser,
+    request,
   }) => {
     const { goal, unwrittenChapterId, user } = await createTestOutLearner();
     const page = await openAs(browser, user);
-    const { generationId: runId, id } = await startChapterTest(page, goal.id, unwrittenChapterId);
+
+    const { generationId: runId, id } = await startChapterTest({
+      api: request,
+      chapterId: unwrittenChapterId,
+      goalId: goal.id,
+      page,
+    });
 
     if (!runId) {
       throw new Error("Expected a run writing the chapter's questions");
@@ -214,11 +232,12 @@ test.describe("A chapter's test", () => {
 
   test("passes with every kind of question answered right, tells it on its own page, then what it earned, and Enter goes back to the chapter", async ({
     browser,
+    request,
   }) => {
     const { chapterId, goal, user } = await createTestOutLearner();
     const page = await openAs(browser, user);
 
-    const { id } = await startChapterTest(page, goal.id, chapterId);
+    const { id } = await startChapterTest({ api: request, chapterId, goalId: goal.id, page });
     await page.goto(`/test-out/${id}`);
     await expectHydrated(page.getByRole("button", { exact: true, name: "I don't know yet" }));
 
