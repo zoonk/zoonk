@@ -31,7 +31,11 @@ function CaseLine({ parts, result }: { parts: readonly ChangedPart[]; result: "r
           id: "patternYouSaid",
           message: "You said",
         })
-      : t("Correct version");
+      : t({
+          description:
+            "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.",
+          message: "Correct version",
+        });
 
   return <ChangedLine lead={lead} parts={parts} result={result} />;
 }

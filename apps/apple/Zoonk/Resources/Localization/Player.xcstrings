@@ -3744,19 +3744,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Korrigierte Version"
+            "value" : "Korrekte Version"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versión corregida"
+            "value" : "Versión correcta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version corrigée"
+            "value" : "Version correcte"
           }
         },
         "it" : {
@@ -3786,7 +3786,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versão corrigida"
+            "value" : "Versão correta"
           }
         },
         "tr" : {

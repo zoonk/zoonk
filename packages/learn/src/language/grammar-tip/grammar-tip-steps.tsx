@@ -62,7 +62,11 @@ function TipMistake({
       />
       <ChangedLine
         lang={language}
-        lead={t("Correct version")}
+        lead={t({
+          description:
+            "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.",
+          message: "Correct version",
+        })}
         parts={changed.correct}
         result="right"
         size={size}

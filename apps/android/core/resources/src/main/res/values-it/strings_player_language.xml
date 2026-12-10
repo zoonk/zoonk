@@ -20,7 +20,7 @@
   "player_language_remove": "77a2f49959e44123e666859dc17722ef7885fc30b647ef137993dbe66f921bf3",
   "player_language_show_translation": "64645a0d78cbeffca74a4edee91850e06740ff5c0983ef63c04900895e9dc529",
   "player_language_tip_correct": "342f201a2d392b0bd97983e5f53e1470e7649c6e7e0cf13cbea44077abd33e7a",
-  "player_language_tip_wrong": "c4ef7c95c6d43afcca86661a4f4586e8fd195b7ab0d4d403ff5d4b3f7c657fd7",
+  "player_language_tip_wrong": "3099d311598db388732cbca0a7121288164dbd8944e6463d353c45101a4f8211",
   "player_language_translate": "2d49da0762273ef0168bb5e9ae6fec48a362820c082d27120250bcb3bf430095",
   "player_language_usage": "6697946811b88532d302b59e5711136ad5067f21389b98e420be7ee044fc9ddd",
   "player_language_vocabulary": "ffbcb9bfcd18c3471c1ae6d23a2ef7b79c0f7e4494f4e3883431be5700ef715a",
@@ -67,8 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Spazio %1$d: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Forma le coppie.</string>
-    <!-- Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
-    <string name="player_language_tip_wrong">Non corretto</string>
-    <!-- Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <!-- [spoken-lead-in] Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">Sbagliato</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
     <string name="player_language_tip_correct">Versione corretta</string>
 </resources>

@@ -6524,6 +6524,7 @@ msgctxt "y2fpaL"
 msgid "Wrong"
 msgstr "Niepoprawnie"
 
+#. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
 #: src/language/grammar-tip/grammar-tip-steps.tsx
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "3kIIo-"

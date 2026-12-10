@@ -20,7 +20,7 @@
   "player_language_remove": "14ff913326249a3c362be8bb0d8e33406004a23f670d76887dad57722f3941e3",
   "player_language_show_translation": "1a33eb95999a1850171271e0314404fa18a987d82973929f9fb50aaf041c307f",
   "player_language_tip_correct": "c3f61656771950dad55f695b99b688943a4f0bd28410058b46cd9744ab3f8c31",
-  "player_language_tip_wrong": "8e106407c161544c431c8772ab5b92ef45a5af13aae8f04ed354cbcdd98c0f04",
+  "player_language_tip_wrong": "ffd587918c8a364e82be494adf9dd6d847ce6e04941a769e531e8fe4c82fb48e",
   "player_language_translate": "fe842c72b11015a10d6bdbc069a5e65ad14bb6ee198bf33c657bfc2f1ea15b72",
   "player_language_usage": "6d6afda6f0f542a88afc6af1afd0bb5d2a92aebf2522e870c37fdce149cbcb61",
   "player_language_vocabulary": "2f48978a275ca2636bc1fa0860570c78e6206dd32dd2676c7d57e6152e003047",
@@ -67,8 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Luka %1$d: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Połącz w pary.</string>
-    <!-- Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
-    <string name="player_language_tip_wrong">Niepoprawne</string>
-    <!-- Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <!-- [spoken-lead-in] Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">Niepoprawnie</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
     <string name="player_language_tip_correct">Poprawna wersja</string>
 </resources>

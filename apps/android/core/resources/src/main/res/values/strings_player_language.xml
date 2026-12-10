@@ -36,8 +36,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Blank %1$d: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Match the pairs.</string>
-    <!-- Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <!-- [spoken-lead-in] Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
     <string name="player_language_tip_wrong">Wrong</string>
-    <!-- Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
     <string name="player_language_tip_correct">Correct version</string>
 </resources>
