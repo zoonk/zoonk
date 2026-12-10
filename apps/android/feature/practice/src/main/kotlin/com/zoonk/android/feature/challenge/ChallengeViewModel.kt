@@ -9,14 +9,10 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.mock.MockPaperWait
-import com.zoonk.android.feature.mock.MockStore
-import com.zoonk.android.feature.mock.chooser.examChoiceGroups
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.ChallengeGeneration
 import com.zoonk.api.models.ChallengeStart
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,7 +33,6 @@ data class ChallengeUi(
     val problem: StartProblem? = null,
     val writing: Boolean = false,
     val refused: Limit? = null,
-    val choiceGroups: List<String>? = null,
     val opening: AppRoute? = null,
 )
 
@@ -47,18 +42,11 @@ class ChallengeViewModel(
     private val sessionId: String?,
     private val store: ChallengeStore,
     generations: GenerationSource,
-    private val mocks: MockStore,
 ) : ViewModel() {
     private val mutableUi = MutableStateFlow(ChallengeUi(planItemId = planItemId))
     val ui: StateFlow<ChallengeUi> = mutableUi.asStateFlow()
 
     val challenge get() = store.challenges[mutableUi.value.planItemId]
-
-    /** The wait on a mock's paper while it's being prepared; it lives as long as its note. */
-    fun paperWait(
-        scope: CoroutineScope,
-        goalId: UUID,
-    ): MockPaperWait = mocks.paperWait(scope, goalId)
 
     private val follower =
         GenerationFollower(
@@ -95,23 +83,19 @@ class ChallengeViewModel(
 
         data object Writing : Outcome
 
-        /** The day changed (not today, the day's time used up, earlier steps first): the intro is read again. */
+        /** The challenge changed (its lessons aren't done, the day's time used up): the intro is read again. */
         data object Reread : Outcome
 
         data object PlusRequired : Outcome
 
         data object SignUpRequired : Outcome
 
-        data class NeedsChoice(
-            val groups: List<String>,
-        ) : Outcome
-
         data object Failed : Outcome
     }
 
     private suspend fun startOnce(afterWriting: Boolean): Outcome =
         when (val result = store.start(mutableUi.value.planItemId, afterWriting)) {
-            is MutationResult.Done -> result.value?.let(::open) ?: Outcome.Reread
+            is MutationResult.Done -> open(result.value)
             is MutationResult.Failed -> failedStart(result, afterWriting)
             MutationResult.Obsolete -> Outcome.Failed
         }
@@ -128,7 +112,8 @@ class ChallengeViewModel(
             // A kept intro can say Start after another device already finished this block.
             failed.code == "BLOCK_FINISHED" -> {
                 challenge.state.value.value
-                    ?.let { read -> read.blockId?.let { openBlock(it, read.mock) } }
+                    ?.blockId
+                    ?.let(::openBlock)
                     ?: Outcome.Failed
             }
 
@@ -138,10 +123,6 @@ class ChallengeViewModel(
 
             failed.code == "SIGN_UP_REQUIRED" -> {
                 Outcome.SignUpRequired
-            }
-
-            failed.code == "EXAM_CHOICE_REQUIRED" -> {
-                Outcome.NeedsChoice(failed.details.examChoiceGroups())
             }
 
             failed.code == "QUESTIONS_NEEDED" && !afterWriting -> {
@@ -240,10 +221,6 @@ class ChallengeViewModel(
                 mutableUi.update { it.copy(starting = false, slow = false, refused = Limit.SignUpRequired) }
             }
 
-            is Outcome.NeedsChoice -> {
-                mutableUi.update { it.copy(starting = false, slow = false, choiceGroups = outcome.groups) }
-            }
-
             Outcome.Failed -> {
                 mutableUi.update { it.copy(starting = false, slow = false, problem = StartProblem.Failed) }
             }
@@ -257,16 +234,13 @@ class ChallengeViewModel(
         }
     }
 
-    private fun open(start: ChallengeStart): Outcome =
-        openBlock(start.blockId, mock = start.kind == ChallengeStart.Kind.MOCK, start.sessionId.toString())
+    private fun open(start: ChallengeStart): Outcome = openBlock(start.blockId, start.sessionId.toString())
 
     private fun openBlock(
         blockId: UUID,
-        mock: Boolean,
         session: String? = sessionId,
     ): Outcome {
-        val route = if (mock) AppRoute.Mock(blockId.toString(), session) else AppRoute.Checkpoint(blockId.toString(), session)
-        mutableUi.update { it.copy(opening = route) }
+        mutableUi.update { it.copy(opening = AppRoute.Checkpoint(blockId.toString(), session)) }
         return Outcome.Started
     }
 
@@ -274,7 +248,7 @@ class ChallengeViewModel(
         const val SLOW_MILLIS = 10_000L
         const val TIMEOUT_MILLIS = 45_000L
 
-        // A challenge whose earlier lessons remain returns a conflict.
-        val REREAD_CODES = setOf("EARLIER_FIRST", "CONFLICT")
+        // A challenge whose lessons remain returns a conflict.
+        val REREAD_CODES = setOf("CONFLICT")
     }
 }

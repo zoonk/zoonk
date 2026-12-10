@@ -15,8 +15,6 @@
   "mock_every_answered": "6db1c3f830e94e0f68512203d23d84cab1ae0e2eb50bda4699c21ecd988123df",
   "mock_expired_detail": "ca3e4071ba983d9f66b38de719d7a3ed306d6f4ee4e1f647d15e7d8ded225dcc",
   "mock_expired_title": "972be9e0303c0232e3823717775f3e61bedcbc35822e3987ae96b27aaad08647",
-  "mock_full_length": "29dd2fbf75a63f6bbb9a1f3961f6ddcf15020d89583f841067da44a90afed9e3",
-  "mock_half_length": "24506f687a811428428c0bbc94a4a12415a916166caba2e543859b6070fdb53f",
   "mock_hand_in": "d575d9bcc15433fa77420f48975d339edb88907eb4639147a720d18adfe9b340",
   "mock_hand_in_final": "d9671583324d31ea97b0825479b2a35537b6a08bbc4e08f2b025062c0e11328c",
   "mock_hand_in_mock_title": "234c8553f6382e20682115284e83efbedc8e85a9c6d5aa1895210fb37d361ee4",
@@ -93,7 +91,6 @@
   "mock_take": "30928f615cde2694384e1defce2099fe2c6d984567068283e2c4c1ce369802fd",
   "mock_take_another": "9d561cbc5bcc5263d4741d3416619f07796be695d52b0d663a3c506a8657d012",
   "mock_take_exam": "8cb59836ef7110eeb80d6c40d2f976a61d954500d00642ec27b1463d34e6dd7d",
-  "mock_take_extra": "f0a1d83d1d3f0507ca17e2e92397688589675aa7ff7999977c6c828fbd10dccc",
   "mock_time_left_caption": "b493eaabd85dc13d9fe1dd01320a7c9d147ef9825650cb926d89428dc6762811",
   "mock_time_left_label": "ec3512e5be433a79317e639b1b62cac9d7a80b3afe68228c6a54d26a226e6656",
   "mock_time_left_question": "95303d9bda308ddc2f36c055ffc08b9e217eee2e924442c3f1e1a882c7ffa6ba",
@@ -116,10 +113,6 @@
 -->
 <resources>
     <string name="mock_title">%1$d회 모의고사</string>
-    <!-- A scheduled mock that is as long as the real exam. -->
-    <string name="mock_full_length">전체 분량</string>
-    <!-- A scheduled mock that is half as long as the real exam. -->
-    <string name="mock_half_length">절반 분량</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">감점 반영 %1$s/%2$d점</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -134,8 +127,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">새 모의고사</string>
     <string name="mock_take_exam">모의고사 보기</string>
-    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
-    <string name="mock_take_extra">추가 모의고사 보기</string>
     <string name="mock_continue">계속하기</string>
     <string name="mock_label">모의고사</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mock_title">Mock exam %1$d</string>
-    <!-- A scheduled mock that is as long as the real exam. -->
-    <string name="mock_full_length">Full length</string>
-    <!-- A scheduled mock that is half as long as the real exam. -->
-    <string name="mock_half_length">Half length</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Net %1$s of %2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -21,8 +17,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">New mock exam</string>
     <string name="mock_take_exam">Take a mock exam</string>
-    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
-    <string name="mock_take_extra">Take an extra mock</string>
     <string name="mock_continue">Continue</string>
     <string name="mock_label">Mock exam</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

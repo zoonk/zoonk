@@ -14,16 +14,9 @@
   "challenge_call_to_win": "77433963e7f5bdadd5dec9d489b1817f97931786235de06f67c932048ebb3a72",
   "challenge_continue": "6339892df6812ab0b742027ac2ae28f7418ed2f8d72f56bcc0ac71c283454134",
   "challenge_mock_gate": "985a216ac299334b9363c45002529eb6a717147412698b37a3d814f83f52808d",
-  "challenge_mock_start": "fb96498f1b8967f86e558bc1857cdcca78ecc154eeaca365fb67c8b577ef3862",
-  "challenge_not_ready": "ffba56842f35859ce62836c60562ca32e1b356e140a53c275ed59426afdd7c9e",
   "challenge_opens_after_lessons": "3720a6029728ccb4734b72f0628b54802bd5b4e853bbbb8a77442c5a99bafe25",
-  "challenge_penalty_cancels": "a2a1aeff3dbda74c9d183fc65c693ea937af017c3af680fd8c8430fe5043096a",
-  "challenge_penalty_costs": "fa7f5e6040239ab5a4352196423800654f39e437b2f98ac8083299c8b1848092",
   "challenge_prize": "d89ef011e01d214068bffb6697c672f0727943fd7832b366080ae16fc1e1ba08",
   "challenge_questions": "6272d4dbd9c9ad6c1077b0a1e9e8573ee6388ccaa643b090f186d3fb2fdd52e5",
-  "challenge_result_at_end": "aa70e133d7172f552b503b414988142b581b3ed3bd6b1ae6e6075bb219ffdfcd",
-  "challenge_section_questions": "0d434b9d57392c7fc77837155577407e94309094ad6f44215e4ebabec7f07722",
-  "challenge_section_size": "6aaaba40b380f6e4eea08896b8689bc8a36054cb06b134a455c616c3c8a7374b",
   "challenge_see_result": "9a3dbde37631ba30802ddbed3166e1b909bded385d074003c9d718ef6e1b32ba",
   "challenge_start": "1567afe92f50d8f985ec940f73f23c8fe40e9eedc38da5c7b0531d36574d2745",
   "challenge_start_failed": "477b68b1e70838b180a64877d624c6f32305d8802060ce5e5ca3023de798512d",
@@ -78,18 +71,6 @@
     <string name="challenge_topics_asked">Sorduğu konular</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">Soracağı konular</string>
-    <string name="challenge_mock_start">Deneme sınavına başla</string>
-    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
-    <string name="challenge_section_questions">Sorular</string>
-    <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
-    <plurals name="challenge_section_size">
-        <item quantity="one">%1$d soru · %2$s</item>
-        <item quantity="other">%1$d soru · %2$s</item>
-    </plurals>
-    <string name="challenge_penalty_cancels">Bir yanlış cevap bir doğru cevabı götürür, bu yüzden emin değilsen ifadeyi boş bırak.</string>
-    <!-- %1$s is the share of a right answer a wrong one costs, like 25%; %2$s is the confidence below which leaving it blank pays off, like 20%. -->
-    <string name="challenge_penalty_costs">Yanlış bir cevap, doğru bir cevabın puanından %1$s götürür; bu yüzden en az %2$s emin değilsen soruyu boş bırak.</string>
-    <string name="challenge_result_at_end">Sonucunu en sonda görürsün.</string>
     <string name="challenge_call_title">Ünite sohbeti</string>
     <string name="challenge_call_detail">Kendini ifade edeceğin canlı bir sohbet. Konuş ya da yaz.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
@@ -117,5 +98,4 @@
     <string name="challenge_continue">Devam et</string>
     <string name="challenge_see_result">Sonucu gör</string>
     <string name="challenge_opens_after_lessons">Önceki dersleri bitirince açılır</string>
-    <string name="challenge_not_ready">Bu meydan okuma henüz hazır değil.</string>
 </resources>

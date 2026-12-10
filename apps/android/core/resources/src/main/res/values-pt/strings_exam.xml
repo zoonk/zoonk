@@ -43,7 +43,6 @@
   "exam_mocks_score": "3dd43e4301909faea838ae8aa92a195c322685775805e06181fed8bfea3be14f",
   "exam_mocks_taken": "634a0deffb546c2c45eb1b00620743c385d5980b90e9ea0c3d3dba90c0345b59",
   "exam_mocks_title": "3593577d78be9fc9f66f4621610b0e0b86f1c0aed3ff14b2a6f01d8747904751",
-  "exam_next_mock": "69c17d3205a74f2d002fadea9afaf8bcb791d1b90a993712420a820e79b5a709",
   "exam_no_sitting_detail_one": "b8d380ddbf3746fd576c3622c10bd69d7915e9a6884f5de48f7f70797da29bc8",
   "exam_no_sitting_detail_several": "a6c1136740cc4a9da0d76ced0d9397ae4f496e4f5cac04035c9d8cdfb26f92b2",
   "exam_no_sitting_title": "dd451ddec249ba202a3b19bdf39b89d936395fc3101914d0238069bff9c02794",
@@ -168,7 +167,6 @@
     <string name="exam_passed_unknown">Ainda não sei</string>
     <string name="exam_save_result">Salvar meu resultado</string>
     <string name="exam_mocks_title">Simulados</string>
-    <string name="exam_next_mock">Próximo simulado</string>
     <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d questão</item>

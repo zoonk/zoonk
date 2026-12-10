@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.challenge
 
-import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,7 +27,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -58,20 +56,17 @@ import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.checkpoint.checkpointName
 import com.zoonk.android.feature.conversation.ChecklistRow
-import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.subscription.GateWords
-import com.zoonk.android.feature.writing.ChooseOnToday
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -80,24 +75,17 @@ import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.format.DAYS_PER_WEEK
-import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.formatPercent
-import com.zoonk.android.ui.format.formatTimeOfDay
-import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.TaskAside
@@ -108,9 +96,6 @@ import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Challenge
 import kotlinx.coroutines.launch
-import kotlinx.datetime.toJavaLocalDate
-import java.time.LocalTime
-import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @Composable
@@ -137,7 +122,6 @@ fun ChallengeScreen(
                 route.sessionId,
                 app.challenges,
                 LiveGenerationSource(app.api, signedIn),
-                app.mocks,
             )
         }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
@@ -168,7 +152,7 @@ fun ChallengeScreen(
             }
             val skipId = route.blockId?.toUuidOrNull() ?: blockId
             val skip =
-                skipId?.takeUnless { challenge.mock }?.let { id ->
+                skipId?.let { id ->
                     studyBlockSkip(app, navigator) { it.blockId == id }
                 }
             val view = LocalView.current
@@ -244,7 +228,7 @@ private class ChallengeActions(
     fun openBlock(challenge: Challenge) {
         val blockId = challenge.blockId?.toString() ?: return
         navigator.closeTask()
-        navigator.open(if (challenge.mock) AppRoute.Mock(blockId, sessionId) else AppRoute.Checkpoint(blockId, sessionId))
+        navigator.open(AppRoute.Checkpoint(blockId, sessionId))
     }
 }
 
@@ -324,12 +308,11 @@ private fun IntroScreen(
             onClose = actions::close,
             actions = { if (challenge.isDuel) DuelIntroMenu(blockSkip, aside) else TaskBlockMenu(blockSkip) },
             lonePage = true,
-            bottomBar = if (footerEmpty(challenge, ui)) null else ({ TaskActionBar { ChallengeFooter(challenge, ui, actions) } }),
-            note = if (isPreparing(challenge, ui)) ({ PreparingNote(challenge.goalId, actions) }) else null,
+            bottomBar = { TaskActionBar { ChallengeFooter(challenge, ui, actions) } },
             aside = beside?.let { TaskAside(title = it.title) { it.content(false) } },
         ) { padding ->
             CenteredColumn(Modifier.padding(padding)) {
-                if (challenge.mock) MockIntro(challenge) else Intro(challenge, onTheme)
+                Intro(challenge, onTheme)
                 if (!taskAsideBeside() && !challenge.isDuel) aside?.content?.invoke(true)
             }
         }
@@ -375,15 +358,6 @@ private fun DuelIntroMenu(
     }
 }
 
-/** A mock that can't start yet has nothing to press or say: its page draws the day and the move. */
-private fun footerEmpty(
-    challenge: Challenge,
-    ui: ChallengeUi,
-): Boolean =
-    challenge.mock &&
-        challenge.status in setOf(Challenge.Status.QUEUED, Challenge.Status.UPCOMING) &&
-        ui.problem == null && ui.choiceGroups == null && ui.refused == null
-
 /** What sits beside the intro from a tablet up, and under it on a phone with its own title. */
 private class Aside(
     val title: String,
@@ -426,7 +400,7 @@ private fun name(challenge: Challenge): String =
 @Composable
 private fun topicsTitle(challenge: Challenge): String? =
     when {
-        challenge.mock || challenge.topics.isEmpty() -> null
+        challenge.topics.isEmpty() -> null
         challenge.kind == Challenge.Kind.WEEKLY -> stringResource(R.string.challenge_topics_weekly)
         challenge.status == Challenge.Status.DONE -> stringResource(R.string.challenge_topics_asked)
         else -> stringResource(R.string.challenge_topics_will_ask)
@@ -536,26 +510,7 @@ private fun Facts(
     )
 }
 
-/** Main's `Callout`: a quiet note on how the challenge plays or is scored. */
-@Composable
-internal fun RuleLine(
-    text: String,
-    @DrawableRes icon: Int? = null,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        icon?.let {
-            Icon(
-                painterResource(it),
-                contentDescription = null,
-                modifier = Modifier.padding(top = 2.dp).size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-/** A topic group, a mock section or a written part: its name and details, with its numbers at the end. */
+/** A topic group: its name and details, with its numbers at the end. */
 @Composable
 private fun DetailRow(
     title: String,
@@ -610,27 +565,6 @@ private fun Topics(
 }
 
 @Composable
-internal fun scoringLine(challenge: Challenge): String {
-    val locale = currentLocale()
-    val penalty = challenge.wrongPenalty
-    return when {
-        !challenge.netScored -> {
-            stringResource(R.string.challenge_result_at_end)
-        }
-
-        penalty == 1.0 -> {
-            stringResource(R.string.challenge_penalty_cancels)
-        }
-
-        else -> {
-            // A guess pays off only above this chance of being right.
-            val breakEven = penalty / (1 + penalty)
-            stringResource(R.string.challenge_penalty_costs, formatPercent(penalty, locale), formatPercent(breakEven, locale))
-        }
-    }
-}
-
-@Composable
 private fun ChallengeFooter(
     challenge: Challenge,
     ui: ChallengeUi,
@@ -639,12 +573,7 @@ private fun ChallengeFooter(
     // A challenge that needs a subscription looks like any other until Start is pressed.
     var gated by rememberSaveable { mutableStateOf(false) }
     if (gated || ui.problem == StartProblem.PlusRequired) {
-        ChallengeGate(challenge, actions)
-        return
-    }
-    val groups = ui.choiceGroups
-    if (groups != null) {
-        ChooseOnToday(groups, onChoose = actions::toToday)
+        ChallengeGate(actions)
         return
     }
     if (ui.refused == Limit.SignUpRequired) {
@@ -654,58 +583,36 @@ private fun ChallengeFooter(
     when (challenge.status) {
         Challenge.Status.UNKNOWN_DEFAULT_OPEN_API -> {}
 
-        Challenge.Status.READY, Challenge.Status.STARTED -> {
-            when {
-                isPreparing(challenge, ui) -> {
-                    PreparingActions(actions)
-                }
-
-                challenge.status == Challenge.Status.READY -> {
-                    StartActions(challenge, ui, actions)
-                }
-
-                else -> {
-                    TaskActions { width ->
-                        Button(
-                            busy = ui.starting,
-                            onClick = actions.viewModel::start,
-                            modifier = width,
-                        ) { Text(stringResource(R.string.challenge_continue)) }
-                    }
-                }
-            }
+        Challenge.Status.READY -> {
+            StartActions(ui, actions)
         }
 
-        Challenge.Status.TRIED -> {
-            StartActions(challenge, ui, actions)
+        Challenge.Status.STARTED -> {
+            TaskActions { width ->
+                Button(
+                    busy = ui.starting,
+                    onClick = actions.viewModel::start,
+                    modifier = width,
+                ) { Text(stringResource(R.string.challenge_continue)) }
+            }
         }
 
         Challenge.Status.DONE -> {
             SeeResult(challenge, actions)
         }
 
-        Challenge.Status.WAITING -> {
-            val empty = challenge.questions == 0L && challenge.call == null && !challenge.mock
-            if (empty) {
-                StatusLine(R.drawable.ic_calendar_clock, stringResource(R.string.challenge_not_ready))
-            } else {
-                StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
-            }
-        }
-
-        Challenge.Status.QUEUED, Challenge.Status.UPCOMING -> {
-            if (!challenge.mock) StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
+        Challenge.Status.UPCOMING -> {
+            StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
         }
 
         Challenge.Status.PLUS_REQUIRED -> {
-            StartActions(challenge, ui, actions) { gated = true }
+            StartActions(ui, actions) { gated = true }
         }
     }
 }
 
 @Composable
 private fun StartActions(
-    challenge: Challenge,
     ui: ChallengeUi,
     actions: ChallengeActions,
     onStart: () -> Unit = actions.viewModel::start,
@@ -731,38 +638,8 @@ private fun StartActions(
             onClick = onStart,
             modifier = width,
         ) {
-            Text(stringResource(if (challenge.mock) R.string.challenge_mock_start else R.string.challenge_start))
+            Text(stringResource(R.string.challenge_start))
         }
-    }
-}
-
-/** A mock whose paper is still being written: its note shows in the bar's note slot, over these actions, as on the chooser. */
-private fun isPreparing(
-    challenge: Challenge,
-    ui: ChallengeUi,
-): Boolean =
-    (challenge.status == Challenge.Status.READY || challenge.status == Challenge.Status.STARTED) &&
-        challenge.access == Challenge.Access.PREPARING &&
-        ui.problem != StartProblem.PlusRequired && ui.choiceGroups == null && ui.refused != Limit.SignUpRequired
-
-@Composable
-private fun PreparingNote(
-    goalId: UUID,
-    actions: ChallengeActions,
-) {
-    MockPreparingNote(
-        stringResource(R.string.mock_preparing_title),
-        goalId = goalId.toString(),
-        surface = "scheduledMock",
-        createWait = { scope -> actions.viewModel.paperWait(scope, goalId) },
-        onWritten = { actions.viewModel.challenge.refresh() },
-    )
-}
-
-@Composable
-private fun PreparingActions(actions: ChallengeActions) {
-    TaskActions { width ->
-        Button(onClick = actions::toToday, modifier = width) { Text(stringResource(R.string.mock_preparing_keep_studying)) }
     }
 }
 
@@ -779,14 +656,11 @@ private fun SeeResult(
 
 /** The challenge limit appears above Subscribe in the task bar. */
 @Composable
-private fun ChallengeGate(
-    challenge: Challenge,
-    actions: ChallengeActions,
-) {
+private fun ChallengeGate(actions: ChallengeActions) {
     TrackShown(AnalyticsEvent.SubscriptionGateShown)
     GateWords(
-        title = stringResource(if (challenge.mock) R.string.challenge_mock_gate else R.string.challenge_call_gate),
-        line = stringResource(R.string.challenge_call_gate_line).takeUnless { challenge.mock },
+        title = stringResource(R.string.challenge_call_gate),
+        line = stringResource(R.string.challenge_call_gate_line),
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
     TaskActions { width ->

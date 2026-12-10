@@ -76,7 +76,6 @@
     <string name="exam_passed_unknown">Not yet</string>
     <string name="exam_save_result">Save my result</string>
     <string name="exam_mocks_title">Mock exams</string>
-    <string name="exam_next_mock">Next mock exam</string>
     <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d question</item>

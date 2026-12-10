@@ -15,8 +15,6 @@
   "mock_every_answered": "8bcdc71e7406b5b1b75248772891005be0b24493905662c5b70b7e268d89c2a1",
   "mock_expired_detail": "689aaabfcb494ac73f5d4fd4f581b5a4b6246844753b8c09c0d4f568d9c9e554",
   "mock_expired_title": "1db67f0b4790b3d2e5258ff80dfff78b4d5a321f4bd15da4d58043c9e7c9c9e7",
-  "mock_full_length": "b19fcf94d2b708c95d113816ef3ddc6c786a5d61e780ad0b87f5d51f49d14585",
-  "mock_half_length": "4922cc7bf4502b344704e64d7e16b4e5f1555f6b2fe23d1294a4c6f72d9f3a88",
   "mock_hand_in": "e4480de1f117143755bb0938f6e495f11930797c2ffd96d2ca558a2792773a70",
   "mock_hand_in_final": "09974785c9bcb8bdf83d096c4b4afe5da55de63d2f21efefefb5afab9e7c9265",
   "mock_hand_in_mock_title": "36eed1b97c9385b588b6a1ed12de33621ae545d463eb52326fb6ef355b26038c",
@@ -93,7 +91,6 @@
   "mock_take": "b15be5957e682ffabf85f2eeb12c3694a062c87cdae85117b5eeff87ccbea537",
   "mock_take_another": "4eb52ece16494d070977ad02cd13ce9a9d2b6fda7a3f1610b98668437ca06126",
   "mock_take_exam": "9cedb147ffd5aa34150d77b07b48f542c585cc08e67d31d720c61101c04493ef",
-  "mock_take_extra": "e7e697c0097bb0f6467ee69e4075ef69ef7804a795d03675e8bd6d6f1387c932",
   "mock_time_left_caption": "3f13505cc4d3dde44e75b54b5287421da796ffb8a373c18f5615c85b986b1225",
   "mock_time_left_label": "eb66be9ccfe02fb3f803a9bb8945f38ecc2e0c00b3e0106e3abde6fae737a07d",
   "mock_time_left_question": "636ab4b94a5a9c8832363b3a44ec82029cb9fc0f378d2369da1870d5498ac861",
@@ -116,10 +113,6 @@
 -->
 <resources>
     <string name="mock_title">模試%1$d</string>
-    <!-- A scheduled mock that is as long as the real exam. -->
-    <string name="mock_full_length">全範囲</string>
-    <!-- A scheduled mock that is half as long as the real exam. -->
-    <string name="mock_half_length">半分の範囲</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">減点後のスコア %1$s／%2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -134,8 +127,6 @@
     <string name="mock_row_detail">%1$s・%2$s</string>
     <string name="mock_take">新しい模試</string>
     <string name="mock_take_exam">模試を受ける</string>
-    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
-    <string name="mock_take_extra">追加の模試を受ける</string>
     <string name="mock_continue">続ける</string>
     <string name="mock_label">模試</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

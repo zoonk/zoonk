@@ -176,7 +176,7 @@ class CheckpointScreenshots {
                 fields =
                     arrayOf(
                         "status" to "completed",
-                        "retry" to "tomorrow",
+                        "retry" to "open",
                         "reinforcementLessons" to 2,
                         "result" to
                             kotlinx.serialization.json.JsonObject(

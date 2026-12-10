@@ -15,8 +15,6 @@
   "mock_every_answered": "5475446ac8498b987139bf1fcbece7737d00a97d09a26feee8b247458c7ef96c",
   "mock_expired_detail": "f43a3e596c2a0608ba58c8d975bdd6f7480e7e9594ceceb91538e5c995a772fa",
   "mock_expired_title": "ca1831aa279d7008c8a88c4814c738b79ea2294915ecb689670c09102b0f1b1d",
-  "mock_full_length": "dd12785ec886efb972efa32070ade3f39c9ac8929ff51186a398273fe95893d9",
-  "mock_half_length": "7fb70296c9a5fd2e94e8d7c2660d8a252ac85160e30ed19830e33cf029c0a61a",
   "mock_hand_in": "6bd471ecb3d67783ee05949464a142699d1dba328c2fb45eccf184eec88dc61d",
   "mock_hand_in_final": "17237c49b6498e915341eb73db9f1e4347ba038a03d89e9f71b863122e99a9eb",
   "mock_hand_in_mock_title": "2242d680dcada9996d57547bf6d38b4ab406ac90d0191df268724c47503c853b",
@@ -93,7 +91,6 @@
   "mock_take": "3c817e4e5a83c031714288bfedacbf55b7ed15af1c29219ef87dd260d870862c",
   "mock_take_another": "212202b2f2f0e5bbf39de5344348eef2c8444a096e82f7c75e33938f664536f1",
   "mock_take_exam": "0cb9318dd016ae2d3bda2b509f237dc5587fd5eb0df696363e3b998b51e6397e",
-  "mock_take_extra": "7d4289bc096946b46c798f77654efb101d6eb2f49304e88093a16c026234ee19",
   "mock_time_left_caption": "d555aad45835a2829636e1b8b3af7329dbde02a5299ed1f20e082c346d6f5e5d",
   "mock_time_left_label": "0adf969ffb5897738e1f9099788de2081660bf3a16a7d3224f28fb584d869574",
   "mock_time_left_question": "098c03020bd0bd8b388417614393ed41a3cfbb2710d2e9cd0ca26dd2dfe379b8",
@@ -116,10 +113,6 @@
 -->
 <resources>
     <string name="mock_title">Simulazione %1$d</string>
-    <!-- A scheduled mock that is as long as the real exam. -->
-    <string name="mock_full_length">Durata completa</string>
-    <!-- A scheduled mock that is half as long as the real exam. -->
-    <string name="mock_half_length">Mezza durata</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Punteggio netto: %1$s su %2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -138,8 +131,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nuova simulazione</string>
     <string name="mock_take_exam">Fai una simulazione</string>
-    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
-    <string name="mock_take_extra">Sostieni una simulazione in più</string>
     <string name="mock_continue">Continua</string>
     <string name="mock_label">Simulazione d’esame</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

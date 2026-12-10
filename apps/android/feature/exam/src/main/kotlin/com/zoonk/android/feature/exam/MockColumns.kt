@@ -46,13 +46,11 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockDate
 import com.zoonk.android.feature.mock.mockSubject
 import com.zoonk.android.feature.mock.mockTitle
-import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.feature.plan.isInAnotherYear
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
-import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -65,7 +63,7 @@ import com.zoonk.api.models.ExamViewScoring
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 
-internal val ExamView.hasMockColumns: Boolean get() = mocks.isNotEmpty() || runningMocks.isNotEmpty() || nextMock != null
+internal val ExamView.hasMockColumns: Boolean get() = mocks.isNotEmpty() || runningMocks.isNotEmpty()
 
 /** Main's `MockColumns`: the mock exams as a section of the page, once there's one taken, running or planned. */
 @Composable
@@ -96,8 +94,8 @@ internal fun MockColumnsSection(
 }
 
 /**
- * Each taken mock a column filled to its share, the one running outlined, the next one dashed, from the
- * row's start, and the exam's flag at its end. Each column opens its mock.
+ * Each taken mock a column filled to its share and the one running outlined, from the row's start, and
+ * the exam's flag at its end. Each column opens its mock.
  */
 @Composable
 internal fun MockColumnsChart(
@@ -105,7 +103,7 @@ internal fun MockColumnsChart(
     navigator: AppNavigator,
 ) {
     val taken = exam.mocks.sortedBy { it.finishedAt }
-    val labeled = taken.size + exam.runningMocks.size + (if (exam.nextMock != null) 1 else 0) <= LABELED_COLUMNS
+    val labeled = taken.size + exam.runningMocks.size <= LABELED_COLUMNS
 
     Layout(
         contents =
@@ -118,11 +116,6 @@ internal fun MockColumnsChart(
                     }
                     exam.runningMocks.forEach { mock ->
                         RunningColumn(mock) { navigator.open(AppRoute.Mock(mock.id.toString())) }
-                    }
-                    exam.nextMock?.let { next ->
-                        NextColumn(null, next.questions.toInt()) {
-                            navigator.open(AppRoute.Challenge(next.planItemId.toString()))
-                        }
                     }
                 },
                 {
@@ -263,43 +256,6 @@ private fun RunningColumn(
 }
 
 @Composable
-private fun NextColumn(
-    date: LocalDate?,
-    questions: Int,
-    onOpen: () -> Unit,
-) {
-    val locale = currentLocale()
-    val day = date?.let { formatPlanDate(it, LocalDate.now(), locale) }
-    val count = pluralStringResource(R.plurals.exam_questions, questions, questions)
-    val label = listOfNotNull(stringResource(R.string.exam_next_mock), day, count).joinToString()
-    val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = DASH_ALPHA)
-
-    Column(
-        Modifier.mockColumn(label, onOpen),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        ColumnLabel("")
-        Box(
-            Modifier
-                .barBottom()
-                .fillMaxWidth()
-                .height(BAR_HEIGHT)
-                .dashedBorder(2.dp, edge, BAR_SHAPE),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_calendar_month),
-                contentDescription = null,
-                modifier = Modifier.padding(bottom = 10.dp).size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        ColumnLabel(day.orEmpty())
-    }
-}
-
-@Composable
 private fun ExamFlag(
     date: LocalDate?,
     estimated: Boolean,
@@ -382,7 +338,6 @@ private const val LABELED_COLUMNS = 4
 
 /** An empty column still shows a sliver of fill, so a zero reads as taken. */
 private const val LEAST_FILL = 0.04f
-private const val DASH_ALPHA = 0.3f
 private val BAR_HEIGHT = 96.dp
 private val LABEL_HEIGHT = 20.dp
 private val LABEL_MIN_SIZE = 5.sp
