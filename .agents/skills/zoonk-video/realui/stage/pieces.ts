@@ -76,7 +76,7 @@ export const pieces = {
       hide: CHROME,
       radius: 0,
     }),
-    /** The first set: its line of stops and its lessons, the first one large. */
+    /** The plan's first screen: its line of stops, "Your plan is ready" and the set's lessons, the first one large. */
     set: (who, o) => ({
       ...base("reveal", who, o, 660),
       crop: ['[data-slot="stops-line"]', '[data-slot="first-set"]'],

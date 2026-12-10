@@ -57,8 +57,7 @@ const goal: Scene = async (stage) => void (await placeGoal(stage));
 const reveal: Scene = async (stage) => {
   const who = CAST.goal[stage.lang];
   const { wide } = stage;
-  const [heading, set, structure] = await Promise.all([
-    stage.piece(pieces.reveal.heading(who, { wide })),
+  const [set, structure] = await Promise.all([
     stage.piece(pieces.reveal.set(who, { wide })),
     stage.piece(pieces.reveal.structure(who, { wide })),
   ]);
@@ -66,8 +65,7 @@ const reveal: Scene = async (stage) => {
   const s = wide ? 2.6 : 2.3;
   const x = (stage.size.w - set.w * s) / 2;
   const top = wide ? 90 : 130;
-  const setTop = top + (heading.h + 22) * s;
-  heading.place({ x, y: top, s });
+  const setTop = top;
   set.place({ x, y: setTop, s });
   stage.touch(x + (first.x + first.w * 0.84) * s, setTop + (first.y + first.h * 0.56) * s, 80);
   const structureTop = setTop + set.h * s + (wide ? 56 : 70);
@@ -160,11 +158,10 @@ const clip: Scene = async (stage) => {
   const { safe, column } = FRAMING[stage.fmt];
   const middle = (safe.top + safe.bottom) / 2;
   // The box is laid out with the whole sentence in it, so the shot leaves room for every line it grows to.
-  const [heading, box, button, planTitle, plan, day, week] = await Promise.all([
+  const [heading, box, button, plan, day, week] = await Promise.all([
     stage.piece(pieces.goal.heading(who, { wide })),
     stage.piece(pieces.goal.box(who, { wide })),
     stage.piece(pieces.goal.button(who, { query: "typed=0", wide })),
-    stage.piece(pieces.reveal.heading(who, { wide })),
     stage.piece(pieces.reveal.set(who, { wide })),
     stage.piece(pieces.today.day(who, { w: wide ? 540 : undefined, wide })),
     stage.piece(pieces.today.week(who, { w: wide ? 540 : undefined, wide })),
@@ -180,10 +177,9 @@ const clip: Scene = async (stage) => {
   const boxTop1 = top1 + (heading.h + 22) * S1;
   const S2 = wide ? 2.4 : S1;
   const x2 = (size.w - box.w * S2) / 2;
-  // The title sits far enough above the set to be out of frame once the camera rests on the set.
+  // The sentence sits far enough above the plan to be out of frame once the camera rests on the set.
   const boxY2 = wide ? 96 : safe.top - 40;
-  const titleY = boxY2 + box.h * S2 + (wide ? 54 : 70);
-  const planY = { box: boxY2, plan: titleY + planTitle.h * S2 + (wide ? 96 : 60), title: titleY };
+  const planY = { box: boxY2, plan: boxY2 + box.h * S2 + (wide ? 54 : 70) };
   /** The camera's y for a world point to land on the middle of the words' band, at zoom z. */
   const aim = (y: number, z = 1) => y + (size.h / 2 - middle) / z;
   // The camera rests on the set; a tall one leaves at the bottom, never at the top.
@@ -201,7 +197,6 @@ const clip: Scene = async (stage) => {
     y: buttonY,
     s: buttonS,
   });
-  const titleAt = mover(tl, planTitle, { x: x2, y: planY.title, s: S2, o: 0 });
   const planAt = mover(tl, plan, { x: x2, y: planY.plan, s: S2, o: 0 });
 
   // Today is placed so its lessons land exactly on the plan's: the set's rows carry the change of screen.
@@ -275,8 +270,10 @@ const clip: Scene = async (stage) => {
   boxAt.x.to(B.toPlan, 0.85, x2, EASE.inOut);
   boxAt.y.to(B.toPlan, 0.85, planY.box, EASE.inOut);
   boxAt.s.to(B.toPlan, 0.85, S2, EASE.inOut);
-  for (const at of [titleAt, planAt]) at.o.set(B.toPlan, 1);
-  arrive(tl, [planTitle.q("h1"), planTitle.q("p")], B.toPlan + 0.32, { stagger: 0.08, rise: 14 });
+  planAt.o.set(B.toPlan, 1);
+  // The plan's own screen: its line of stops, "Your plan is ready" and the first set, in the app's order.
+  const title = plan.q('[data-slot="onboarding-heading"]');
+  arrive(tl, [...title.children] as HTMLElement[], B.toPlan + 0.32, { stagger: 0.08, rise: 14 });
   const line = plan.q('[data-slot="stops-line"]');
   const setHeader = plan.q('[data-slot="first-set"] [data-slot="page-section-header"]');
   const rows = plan.all<HTMLElement>('[data-slot="first-set"] [data-slot="stop-row"]');
@@ -286,13 +283,13 @@ const clip: Scene = async (stage) => {
 
   // 3. The plan becomes today. Everything but the lessons goes first, so nothing sits under the rows arriving.
   // What leaves is the children of what arrived, so the two fades don't fight over one opacity.
-  for (const at of [boxAt, titleAt]) at.o.set(B.toToday, 0);
+  boxAt.o.set(B.toToday, 0);
   // The two screens space their rows differently, so only the first lesson's tile carries across: the
   // plan's other rows go first and today's rise into place after.
   const laterRows = rows.slice(1).flatMap((row) => [...row.children] as HTMLElement[]);
   leave(
     tl,
-    [...line.children, ...setHeader.children, ...laterRows] as HTMLElement[],
+    [...line.children, ...title.children, ...setHeader.children, ...laterRows] as HTMLElement[],
     B.swap - 0.2,
     0.25,
   );
