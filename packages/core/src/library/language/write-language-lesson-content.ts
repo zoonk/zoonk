@@ -78,7 +78,10 @@ function withSharedIds({
   };
 }
 
-/** The writer's output with what a learner can't use dropped, or null when too little is left. */
+/**
+ * The writer's output with what a learner can't use dropped, or null when too little is left: a
+ * lesson needs words, sentences and a grammar tip with a title and at least one step.
+ */
 export function cleanWrittenLanguageLesson({
   content,
   inputs,
@@ -95,7 +98,13 @@ export function cleanWrittenLanguageLesson({
     targetLanguage: inputs.targetLanguage,
   });
 
-  return cleaned.words.length === 0 || cleaned.sentences.length < MIN_SENTENCES ? null : cleaned;
+  const usable =
+    cleaned.words.length > 0 &&
+    cleaned.sentences.length >= MIN_SENTENCES &&
+    Boolean(cleaned.tip.title) &&
+    cleaned.tip.steps.length > 0;
+
+  return usable ? cleaned : null;
 }
 
 export type LanguageLessonRows = Omit<Parameters<typeof saveLanguageLesson>[0], "workflowRunId">;
@@ -206,7 +215,8 @@ export async function writeLanguageLessonDraft({
       : [
           {
             code: "insufficientLanguageContent",
-            problem: "The lesson could not supply enough usable language exercises.",
+            problem:
+              "The lesson could not supply a grammar tip and enough usable language exercises.",
             screen: null,
             source: "code",
           },

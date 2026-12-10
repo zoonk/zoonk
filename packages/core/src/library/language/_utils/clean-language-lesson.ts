@@ -6,6 +6,7 @@ import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-ru
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
 import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
 import { isRomanizationOf, toStoredRomanization } from "./romanization";
+import { cleanMarks } from "./tip-marks";
 
 const BLANK = "[BLANK]";
 
@@ -245,29 +246,6 @@ function cleanDialogue(
 
 type WrittenTipStep = LanguageLessonContent["tip"]["steps"][number];
 
-/**
- * A mark is the part of its sentence the app underlines, so it's written as the sentence writes it.
- * One that differs only in case takes the sentence's spelling; one that isn't in the sentence, or is
- * the whole sentence, underlines nothing useful and goes.
- */
-function cleanMarks({ marks, sentence }: { marks: readonly string[]; sentence: string }) {
-  const lower = sentence.toLocaleLowerCase();
-
-  const found = marks.flatMap((mark) => {
-    const cleaned = cleanText(mark);
-    const start = lower.indexOf(cleaned.toLocaleLowerCase());
-    const written = sentence.slice(start, start + cleaned.length);
-
-    return cleaned && start !== -1 && !isSameKey(written, sentence) ? [written] : [];
-  });
-
-  return [...new Set(found)];
-}
-
-function isSameKey(text: string, other: string): boolean {
-  return normalizeDistractorKey(text) === normalizeDistractorKey(other);
-}
-
 /** A tip is read on a phone in one glance: three steps at most, one crossed-out mistake. */
 const MAX_TIP_STEPS = 3;
 
@@ -285,8 +263,8 @@ export function cleanLanguageTip({
     const mistake = cleanOptional(step.mistake);
 
     return {
-      marks: cleanMarks({ marks: step.marks, sentence }),
-      mistake: mistake && !isSameKey(mistake, sentence) ? mistake : null,
+      marks: cleanMarks({ language: targetLanguage, marks: step.marks, sentence }),
+      mistake: mistake === sentence ? null : mistake,
       romanization: cleanRomanization({
         language: targetLanguage,
         romanization: step.romanization,

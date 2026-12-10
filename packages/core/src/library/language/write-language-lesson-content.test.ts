@@ -772,4 +772,27 @@ describe(writeLanguageLessonDraft, () => {
     expect(saved.contentStatus).toBe("failed");
     expect(saved.steps).toHaveLength(0);
   });
+
+  it("holds back a draft whose grammar tip has no usable step, so a redraft writes one", async () => {
+    await aiOrganizationFixture();
+    const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
+    const draft = uniqueDraft(crypto.randomUUID());
+
+    mockDraft({
+      ...draft,
+      tip: { ...draft.tip, steps: draft.tip.steps.map((step) => ({ ...step, translation: " " })) },
+    });
+
+    await expect(
+      writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId }),
+    ).resolves.toStrictEqual({ status: "heldBack" });
+
+    const saved = await prisma.lesson.findUniqueOrThrow({
+      include: { steps: true },
+      where: { id: lesson.id },
+    });
+
+    expect(saved.contentStatus).toBe("failed");
+    expect(saved.steps).toHaveLength(0);
+  });
 });

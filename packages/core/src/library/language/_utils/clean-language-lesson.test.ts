@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { languageLessonDraft, sameLanguageLessonDraft } from "../_test-utils/language-lesson-draft";
-import { cleanLanguageLesson } from "./clean-language-lesson";
+import { cleanLanguageLesson, cleanLanguageTip } from "./clean-language-lesson";
 
 describe(cleanLanguageLesson, () => {
   it("keeps a clean draft as it is", () => {
@@ -222,5 +222,34 @@ describe(cleanLanguageLesson, () => {
       null,
       null,
     ]);
+  });
+
+  it("places a mark by the sentence's own letters when lowercasing changes their length", () => {
+    const draft = languageLessonDraft();
+    const [first] = draft.tip.steps;
+
+    const cleaned = cleanLanguageTip({
+      sameLanguage: false,
+      targetLanguage: "tr",
+      tip: {
+        ...draft.tip,
+        steps: [{ ...first!, marks: ["Misin", "iyi"], mistake: null, sentence: "İyi misin?" }],
+      },
+    });
+
+    expect(cleaned.steps[0]?.marks).toStrictEqual(["misin", "İyi"]);
+  });
+
+  it("keeps a mistake that differs from its sentence only in case or punctuation", () => {
+    const draft = languageLessonDraft();
+    const [first] = draft.tip.steps;
+
+    const cleaned = cleanLanguageTip({
+      sameLanguage: false,
+      targetLanguage: "en",
+      tip: { ...draft.tip, steps: [{ ...first!, mistake: "i am here.", sentence: "I am here." }] },
+    });
+
+    expect(cleaned.steps[0]?.mistake).toBe("i am here.");
   });
 });
