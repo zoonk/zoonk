@@ -90,6 +90,9 @@ sealed interface Refusal {
 
     data object Unsupported : Refusal
 
+    /** A link whose page has nothing the server can read: nothing was added. */
+    data object UnreadableLink : Refusal
+
     /** Research already read this upload for an earlier ask, so it needs a different one. */
     data object AlreadyRead : Refusal
 
@@ -470,12 +473,14 @@ class OnboardingStore(
                 URI(url).takeIf { it.scheme == "http" || it.scheme == "https" }
             } catch (e: URISyntaxException) {
                 null
-            } ?: return WriteOutcome.Refused(Refusal.Unsupported)
-        return attach(
-            CreateUploadRequest.CreateUploadRequestLinkValue(
-                CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri, goalId = goalId),
-            ),
-        )
+            } ?: return WriteOutcome.Refused(Refusal.UnreadableLink)
+        val outcome =
+            attach(
+                CreateUploadRequest.CreateUploadRequestLinkValue(
+                    CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri, goalId = goalId),
+                ),
+            )
+        return if (outcome == WriteOutcome.Refused(Refusal.Unsupported)) WriteOutcome.Refused(Refusal.UnreadableLink) else outcome
     }
 
     /**

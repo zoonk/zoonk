@@ -125,6 +125,7 @@ fun Refusal.goalLimitReason(): GoalLimitReason =
 
         Refusal.SlowDown,
         Refusal.Unsupported,
+        Refusal.UnreadableLink,
         Refusal.AlreadyRead,
         Refusal.MaterialReading,
         Refusal.UploadUnreadable,
@@ -157,6 +158,7 @@ fun WriteOutcome<*>.startError(): GoalError =
                 }
 
                 Refusal.Unsupported,
+                Refusal.UnreadableLink,
                 Refusal.AlreadyRead,
                 Refusal.MaterialReading,
                 Refusal.UploadUnreadable,

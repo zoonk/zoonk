@@ -366,13 +366,14 @@ private fun ChipMark(
     }
 }
 
+/** A paste is a notepad with lines: main's `NotepadText`, Apple's `note.text`. */
 private val MaterialKind.mark
     get() =
         when (this) {
             MaterialKind.File -> R.drawable.ic_description
             MaterialKind.Photo -> R.drawable.ic_image
             MaterialKind.Link -> R.drawable.ic_link
-            MaterialKind.Text -> R.drawable.ic_content_paste
+            MaterialKind.Text -> R.drawable.ic_event_note
         }
 
 /** A chip's name: a file's, a link's title (its host until the page is read), a paste's first line, or "Your text". */
@@ -412,8 +413,27 @@ internal fun HeldTextSheet(
 }
 
 /**
+ * What a screen reader hears as material comes in or is refused for room. It's drawn with the chips, which are always
+ * in the box when it speaks, so it never takes a line of its own under the box.
+ */
+@Composable
+internal fun ComposerAnnouncements(composer: MaterialComposer) {
+    composer.added?.let { added ->
+        key(added.key) { ActivityAnnouncement(stringResource(R.string.onboarding_material_added, chipTitle(added))) }
+    }
+    composer.note?.takeIf { it.refusal == ComposerRefusal.Full }?.let { note ->
+        key(note.count) {
+            ActivityAnnouncement(
+                stringResource(R.string.onboarding_material_limit, formatNumber(composer.capacity.toDouble(), currentLocale())),
+            )
+        }
+    }
+}
+
+/**
  * What shows under a box that holds material: the uploads left once a file or link is in it, the one line that says
- * why the last add didn't work, a refusal, and what a learner without an account does to add material.
+ * why the last add didn't work, a refusal, and what a learner without an account does to add material. With none of
+ * them it draws nothing, so the space under the box stays the same.
  */
 @Composable
 internal fun ComposerNotes(
@@ -424,33 +444,22 @@ internal fun ComposerNotes(
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
 ) {
-    val capped = uploads?.limit
+    val capped = uploads?.limit?.takeIf { hasAccount }
+    val signUp = !hasAccount && (signUpAsked || composer.chips.isNotEmpty())
+    val left = uploads?.takeIf { hasAccount && capped == null && composer.hasUpload }
+    // A box that holds one piece says so by giving its words' room to it: no count to read.
+    val full = composer.isFull && composer.capacity > 1
+    val tooLong = composer.note?.takeIf { it.refusal == ComposerRefusal.TooLong }
+    val failure = composer.failure
+    if (!signUp && capped == null && left == null && !full && tooLong == null && failure == null) return
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        composer.added?.let { added ->
-            key(added.key) { ActivityAnnouncement(stringResource(R.string.onboarding_material_added, chipTitle(added))) }
+        if (signUp) SignUpPrompt(onCreateAccount)
+        capped?.let {
+            LimitNotice(it, LimitSubject.Uploads, onCreateAccount, onSubscribe, allowance = uploads, mark = R.drawable.ic_attach_file)
         }
-        when {
-            !hasAccount -> {
-                if (signUpAsked || composer.chips.isNotEmpty()) SignUpPrompt(onCreateAccount)
-            }
-
-            capped != null -> {
-                LimitNotice(
-                    capped,
-                    LimitSubject.Uploads,
-                    onCreateAccount,
-                    onSubscribe,
-                    allowance = uploads,
-                    mark = R.drawable.ic_attach_file,
-                )
-            }
-
-            uploads != null && composer.hasUpload -> {
-                UploadsLeft(uploads)
-            }
-        }
-        // A box that holds one piece says so by giving its words' room to it: no count to read.
-        if (composer.isFull && composer.capacity > 1) {
+        left?.let { UploadsLeft(it) }
+        if (full) {
             Text(
                 stringResource(R.string.onboarding_material_limit, formatNumber(composer.capacity.toDouble(), currentLocale())),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -458,7 +467,7 @@ internal fun ComposerNotes(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        composer.note?.takeIf { it.refusal == ComposerRefusal.TooLong }?.let { note ->
+        tooLong?.let { note ->
             key(note.count) {
                 Text(
                     stringResource(R.string.onboarding_paste_too_long),
@@ -468,15 +477,8 @@ internal fun ComposerNotes(
                 )
             }
         }
-        composer.note?.takeIf { it.refusal == ComposerRefusal.Full }?.let { note ->
-            key(note.count) {
-                ActivityAnnouncement(
-                    stringResource(R.string.onboarding_material_limit, formatNumber(composer.capacity.toDouble(), currentLocale())),
-                )
-            }
-        }
-        composer.failure?.let { failure ->
-            Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { AttachFailure(failure, onCreateAccount, onSubscribe) }
+        failure?.let {
+            Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { AttachFailure(it, onCreateAccount, onSubscribe) }
         }
     }
 }
@@ -498,6 +500,7 @@ internal fun AttachFailure(
             when (refusal) {
                 Refusal.SlowDown -> R.string.onboarding_attach_slow_down
                 Refusal.Unsupported -> R.string.onboarding_attach_unsupported
+                Refusal.UnreadableLink -> R.string.onboarding_attach_unreadable_link
                 Refusal.SignUpRequired -> R.string.onboarding_attach_sign_in
                 Refusal.AlreadyRead -> R.string.onboarding_attach_already_read
                 else -> R.string.onboarding_attach_failed
@@ -523,7 +526,7 @@ private fun UploadsLeft(uploads: ShownAllowance) {
 
 /** Material needs an account: one sentence whose verb is the link that makes one. */
 @Composable
-private fun SignUpPrompt(onCreateAccount: () -> Unit) {
+fun SignUpPrompt(onCreateAccount: () -> Unit) {
     val link = stringResource(R.string.onboarding_create_account)
     val sentence = stringResource(R.string.onboarding_material_sign_up, link)
     val at = sentence.indexOf(link)

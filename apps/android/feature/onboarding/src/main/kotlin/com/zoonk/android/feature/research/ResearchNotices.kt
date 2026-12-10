@@ -15,6 +15,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.AttachButton
 import com.zoonk.android.feature.onboarding.start.AttachFailure
+import com.zoonk.android.feature.onboarding.start.ComposerAnnouncements
 import com.zoonk.android.feature.onboarding.start.ComposerNotes
 import com.zoonk.android.feature.onboarding.start.MaterialChips
 import com.zoonk.android.feature.onboarding.start.followedChips
@@ -146,7 +147,17 @@ private fun UploadBox(
             } else {
                 null
             },
-        attachments = if (chips.isEmpty()) null else ({ MaterialChips(chips, onRemove = vm::remove) }),
+        attachments =
+            if (chips.isEmpty()) {
+                null
+            } else {
+                {
+                    Box {
+                        MaterialChips(chips, onRemove = vm::remove)
+                        ComposerAnnouncements(composer)
+                    }
+                }
+            },
         onPasteMaterial = { vm.paste(visit, request, it, canUpload) },
     )
     if (vm.addedOn == visit || composer.chips.isNotEmpty()) {

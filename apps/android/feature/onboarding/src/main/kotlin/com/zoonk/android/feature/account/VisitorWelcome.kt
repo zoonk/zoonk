@@ -17,6 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,6 +31,8 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
+import com.zoonk.android.feature.onboarding.start.PaperclipButton
+import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonEdge
@@ -52,6 +58,8 @@ fun VisitorWelcome(
     modifier: Modifier = Modifier,
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
+    // Material needs an account: the paperclip says so under the box, as main's does for a visitor.
+    var signUpAsked by rememberSaveable { mutableStateOf(false) }
     PageWithSupportingPane(
         atFoldOnly = true,
         supportingPane = {
@@ -90,13 +98,17 @@ fun VisitorWelcome(
                     )
                 }
 
-                GoalBox(
-                    state = goal,
-                    onSubmit = onSend,
-                    note = stringResource(R.string.account_welcome_note),
-                    isSubmitting = isSending,
-                    onPasteMaterial = onPasteMaterial,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    GoalBox(
+                        state = goal,
+                        onSubmit = onSend,
+                        note = stringResource(R.string.account_welcome_note),
+                        isSubmitting = isSending,
+                        onPasteMaterial = onPasteMaterial,
+                        leading = { PaperclipButton(onClick = { signUpAsked = true }, enabled = !isSending) },
+                    )
+                    if (signUpAsked) SignUpPrompt { navigator.open(AppRoute.Login) }
+                }
 
                 GoalErrorAlert(
                     error,

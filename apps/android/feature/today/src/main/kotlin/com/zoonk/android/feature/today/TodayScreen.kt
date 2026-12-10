@@ -20,7 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +61,7 @@ import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
+import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.session.StudyBlockSkipViewModel
 import com.zoonk.android.navigation.AppNavigator
@@ -354,8 +357,8 @@ private fun FirstGoal(
 
 /**
  * Main's Today before any goal: the box and an example both read the words at their tap. The paperclip takes the
- * words to Start with its menu open, and a long paste or a lone link takes them there with it, since material is
- * added there.
+ * words to Start with its menu open (a guest's says under the box that material needs an account), and a long paste or
+ * a lone link takes them there with it, since material is added there.
  */
 @Composable
 internal fun FirstGoalPage(
@@ -371,6 +374,8 @@ internal fun FirstGoalPage(
     unfinished: @Composable () -> Unit = {},
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
+    // A guest's material needs an account: their paperclip says so under the box, as main's does.
+    var signUpAsked by rememberSaveable { mutableStateOf(false) }
     PageWithSupportingPane(
         atFoldOnly = true,
         supportingPane = {
@@ -397,13 +402,18 @@ internal fun FirstGoalPage(
                     leading = {
                         PaperclipButton(
                             onClick = {
-                                val words = goal.text.trim().toString()
-                                navigate(AppRoute.StartGoal(goal = words.ifEmpty { null }, attach = true))
+                                if (guest) {
+                                    signUpAsked = true
+                                } else {
+                                    val words = goal.text.trim().toString()
+                                    navigate(AppRoute.StartGoal(goal = words.ifEmpty { null }, attach = true))
+                                }
                             },
                             enabled = !isSending,
                         )
                     },
                 )
+                if (guest && signUpAsked) SignUpPrompt { navigate(AppRoute.Login) }
             }
             GoalErrorAlert(
                 error,
