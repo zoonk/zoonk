@@ -6,6 +6,7 @@ import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { carryPastedMaterial } from "@zoonk/learn/onboarding/entry/carried-material";
+import { takeEarlyPastes } from "@zoonk/learn/onboarding/entry/goal-box";
 import {
   GOAL_FIELD_STACKED_CLASS,
   GoalField,
@@ -127,12 +128,11 @@ export function GoalForm({
   const reset = useResetWhenDone();
   const [picked, setPicked] = useState<string | null>(null);
 
-  // A paste made before the page's code arrived landed in the box whole: it goes on as one would.
+  // A paste made before the page's code arrived goes on as one would, with the words typed beside it.
   const takeEarlyPaste = useEffectEvent(() => {
-    const text = fieldRef.current?.value ?? "";
-    const paste = { files: [], selectionLength: 0, text, words: "" };
+    const field = fieldRef.current;
 
-    if (text.trim() && carryPastedMaterial(paste)) {
+    if (field && takeEarlyPastes({ field, onPaste: carryPastedMaterial }) !== null) {
       router.push("/start");
     }
   });

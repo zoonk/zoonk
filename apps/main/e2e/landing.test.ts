@@ -53,17 +53,20 @@ test.describe("Home page", () => {
     await expect(field).toHaveValue("pass my bio exam on May 12");
   });
 
-  test("a syllabus pasted before the page's code arrives opens Start with it whole as material", async ({
+  test("a syllabus pasted before the page's code arrives opens Start with it whole as material, beside the words typed then", async ({
     page,
   }) => {
     const release = await holdScripts(page);
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await page.getByRole("textbox", { name: "I want to" }).fill(LONG_NOTES);
+    const field = page.getByRole("textbox", { name: "I want to" });
+    await field.fill("pass my bio exam on May 12");
+    await pasteInto(field, LONG_NOTES);
     await release();
 
     await expect(page).toHaveURL(/\/start$/u);
     await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
+    await expect(field).toHaveValue("pass my bio exam on May 12");
   });
 });
 

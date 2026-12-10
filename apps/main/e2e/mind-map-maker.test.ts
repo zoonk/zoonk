@@ -1,6 +1,6 @@
 import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
-import { expectHydrated } from "@zoonk/e2e/hydration";
+import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { normalizeString } from "@zoonk/utils/string";
 import { expect, test } from "./fixtures";
@@ -139,6 +139,7 @@ test.describe("Mind map maker", () => {
     const make = page.getByRole("button", { name: "Make my map" });
 
     await page.goto("/features/mind-maps");
+    await expectHydrated(box);
     await box.fill(words);
     await pasteInto(box, "Reefs grow slowly. ".repeat(700));
 
@@ -164,6 +165,25 @@ test.describe("Mind map maker", () => {
         where: { id },
       }),
     ).resolves.toEqual({ sourceIds: [], words });
+  });
+
+  test("words typed and a text pasted before the page's code arrives stay apart", async ({
+    page,
+  }) => {
+    const words = `Coral reefs ${uniqueTag()}`;
+    const release = await holdScripts(page);
+
+    await page.goto("/features/mind-maps", { waitUntil: "domcontentloaded" });
+    const box = page.getByRole("textbox", { name: "A mind map of" });
+    await box.fill(words);
+    await pasteInto(box, "Reefs grow slowly. ".repeat(700));
+    await release();
+
+    const material = page.getByRole("list", { name: "Your material" });
+
+    await expect(material).toContainText("Reefs grow slowly.");
+    await expect(box).toHaveValue(words);
+    await expect(material).not.toContainText("Coral reefs");
   });
 
   test("sent again after its answer was lost, the same box makes one map", async ({ page }) => {

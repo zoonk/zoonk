@@ -2,6 +2,7 @@
 
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { takeKeptPastes } from "@zoonk/ui/hooks/use-kept-typing";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import {
@@ -11,6 +12,7 @@ import {
   GoalFieldText,
   type useGoalFieldAction,
 } from "./goal-field";
+import { withoutPasted } from "./pasted-material";
 import { useLocalGoalExample } from "./use-local-goal-example";
 
 type GoalAction = ReturnType<typeof useGoalFieldAction>;
@@ -35,30 +37,48 @@ function toPaste(field: HTMLTextAreaElement, transfer: DataTransfer): GoalPaste 
 }
 
 /**
+ * Each text pasted into `field` before the page's code arrived goes to `onPaste` as a paste would,
+ * with the words typed around it. Returns the words left once it took any, or null.
+ */
+export function takeEarlyPastes({
+  field,
+  onPaste,
+}: {
+  field: HTMLTextAreaElement;
+  onPaste: GoalPasteHandler;
+}): string | null {
+  let words: string | null = null;
+
+  for (const text of takeKeptPastes(field)) {
+    const rest = withoutPasted({ pasted: text, words: words ?? field.value });
+
+    if (rest !== null && onPaste({ files: [], selectionLength: 0, text, words: rest })) {
+      words = rest;
+    }
+  }
+
+  return words;
+}
+
+/**
  * The limit stays out of the server's HTML: a browser cuts a paste at `maxLength` before the page's
- * code arrives. What landed in the box before then, besides its own words, goes to `onPaste` whole,
- * as a paste would.
+ * code arrives. What was pasted then goes to `onPaste` as a paste would, and the words typed stay.
  */
 function useWordsLimit({
-  defaultValue = "",
   goal,
   onPaste,
 }: {
-  defaultValue?: string;
   goal: Pick<GoalAction, "field" | "replace">;
   onPaste?: GoalPasteHandler;
 }) {
   const mounted = useIsMounted();
 
   const takeEarlyPaste = useEffectEvent(() => {
-    const words = goal.field.ref.current?.value ?? "";
+    const field = goal.field.ref.current;
+    const words = field && onPaste ? takeEarlyPastes({ field, onPaste }) : null;
 
-    if (!onPaste || !words.trim() || words === defaultValue) {
-      return;
-    }
-
-    if (onPaste({ files: [], selectionLength: 0, text: words, words: "" })) {
-      goal.replace("");
+    if (words !== null) {
+      goal.replace(words);
     }
   });
 
@@ -112,7 +132,7 @@ export function ComposerBox({
   const inputId = useId();
   const exampleId = useId();
   const [dragging, setDragging] = useState(false);
-  const maxLength = useWordsLimit({ defaultValue, goal, onPaste });
+  const maxLength = useWordsLimit({ goal, onPaste });
 
   return (
     <GoalField

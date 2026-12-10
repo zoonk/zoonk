@@ -143,7 +143,7 @@ test("a syllabus pasted in the Plan's box before its code arrives opens Start wi
   const release = await holdScripts(page);
 
   await page.goto("/plan", { waitUntil: "domcontentloaded" });
-  await page.getByRole("textbox", { name: "I want to" }).fill(LONG_NOTES);
+  await pasteInto(page.getByRole("textbox", { name: "I want to" }), LONG_NOTES);
   await release();
 
   await expect(page).toHaveURL(/\/start$/u);
