@@ -19,6 +19,8 @@
   "player_language_pronunciation_tip": "3774bed6789c3489e454de8d6a50b5d778d5e43be5ed528d0cddea3068589b3d",
   "player_language_remove": "6023582fd97f79ebe7ee821b057bb50f53e752101f12692c2d7724405dd7aef6",
   "player_language_show_translation": "64bf1166cfd16cb0d558fc92814bc068ea160def48b12a805215a7e81a2d5dce",
+  "player_language_tip_correct": "5e40caecfdb8020e7393d30fe5ee5dff4861124bd21e4d4236c45f0f2a0df1b2",
+  "player_language_tip_wrong": "3c71bff28d5c6241626d35f2d2cdb06d56db4e6e3d00764fa131ca976bf38c30",
   "player_language_translate": "8a127ac14d8dd565ac09fc272f44248fbaec8112733b062481665294ef0198bd",
   "player_language_usage": "316d589b51836c8fe37412350330dc5fe21321cf1783a36ad82b3c1963ca0373",
   "player_language_vocabulary": "c51ab5d310158807edfc9400f4a277ebd4990a9af90643ffb1e04e8fca61d2f8",
@@ -65,4 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Lücke %1$d: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Ordne die Paare zu.</string>
+    <!-- Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">Falsch</string>
+    <!-- Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <string name="player_language_tip_correct">Korrekte Version</string>
 </resources>

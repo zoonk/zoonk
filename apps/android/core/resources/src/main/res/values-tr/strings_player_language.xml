@@ -19,6 +19,8 @@
   "player_language_pronunciation_tip": "53280989b781adb3fafc1e68fc17f49f2046a61da460e142c8b2c7065ee75c30",
   "player_language_remove": "563d07f384f7196e2a52ddb65c27a4d45f8b494faf40113697dcb2eeb398e869",
   "player_language_show_translation": "126f7a65b85296605989b561cbfc5df35683286e9f09ad0ebe7b1bdf45396ef1",
+  "player_language_tip_correct": "3587b3bb7b5b660723111ab46d40c87f8f153f869aa69dc689468bd3f76b33ea",
+  "player_language_tip_wrong": "322574f53d341a11fe903fda751dce492f29c35ebca317bcaa7ecec34df5dc91",
   "player_language_translate": "d59947f470ae772914d5a47fbba1d80aa8a91ab02c701f1fe043cb2712d4d592",
   "player_language_usage": "840cb72a7d812ab89566a03dff81121838700fecd17cc91af5030df6605d3e81",
   "player_language_vocabulary": "1bdf6c805c9e33f40ca5e270f55aa39f3812db724cee095c4a062d96c7b1f637",
@@ -65,4 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">%1$d. boşluk: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Çiftleri eşleştir.</string>
+    <!-- Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">Yanlış</string>
+    <!-- Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <string name="player_language_tip_correct">Doğru hâli</string>
 </resources>
