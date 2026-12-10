@@ -13,7 +13,7 @@ const planChangeQuoteSchema = z
     id: "PlanChangeQuote",
   });
 
-export type PlanChangeQuote = z.infer<typeof planChangeQuoteSchema>;
+type PlanChangeQuote = z.infer<typeof planChangeQuoteSchema>;
 
 /**
  * swift-openapi-generator clients leave out a required key whose value is null, so an absent quote
