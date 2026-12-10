@@ -68,7 +68,7 @@ extension AppRouter {
       return
     }
 
-    composer.send(onboarding: onboarding) { _ in
+    composer.send(words: words, onboarding: onboarding) { _ in
       send(words)
     }
   }
