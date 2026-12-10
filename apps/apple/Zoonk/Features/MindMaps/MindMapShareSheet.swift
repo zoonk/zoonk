@@ -41,43 +41,39 @@ struct MindMapShareSheet: View {
             .truncationMode(.middle)
             .textSelection(.enabled)
 
-          VStack(spacing: 12) {
-            Button {
-              UIPasteboard.general.string = url.absoluteString
-              copied = true
-              announcePolitely(String(localized: Self.copiedLine))
-            } label: {
-              Label {
-                copied
-                  ? Text(Self.copiedLine)
-                  : Text("Copy link", tableName: "MindMaps", comment: "Copies a shared map's link")
-              } icon: {
-                Image(systemName: copied ? "checkmark" : "link")
-              }
-            }
-            .buttonStyle(.mainAction)
-            .frame(maxWidth: .infinity)
-
-            BusyButton(isBusy: stopping.isRunning, role: .destructive) {
-              stop()
-            } label: {
-              Text(
-                "Stop sharing", tableName: "MindMaps",
-                comment: "Stops a private map's link from opening")
-            }
-            .buttonStyle(.outline)
-            .frame(maxWidth: .infinity)
-
-            if stopping.outcome == false {
-              FailureLine(
-                message: LocalizedStringResource(
-                  "We couldn't stop sharing it. Try again in a moment.", table: "MindMaps",
-                  comment: "Stopping a map's link failed"))
-            }
+          if stopping.outcome == false {
+            FailureLine(
+              message: LocalizedStringResource(
+                "We couldn't stop sharing it. Try again in a moment.", table: "MindMaps",
+                comment: "Stopping a map's link failed"))
           }
-          .controlSize(.large)
         }
         .scenePadding()
+      }
+      .bottomBar {
+        BusyButton(isBusy: stopping.isRunning, role: .destructive) {
+          stop()
+        } label: {
+          Text(
+            "Stop sharing", tableName: "MindMaps",
+            comment: "Stops a private map's link from opening")
+        }
+        .buttonStyle(.outline)
+
+        Button {
+          UIPasteboard.general.string = url.absoluteString
+          copied = true
+          announcePolitely(String(localized: Self.copiedLine))
+        } label: {
+          Label {
+            copied
+              ? Text(Self.copiedLine)
+              : Text("Copy link", tableName: "MindMaps", comment: "Copies a shared map's link")
+          } icon: {
+            Image(systemName: copied ? "checkmark" : "link")
+          }
+        }
+        .buttonStyle(.mainAction)
       }
       .navigationTitle(
         Text("Share map", tableName: "MindMaps", comment: "Title of a private map's share sheet")
@@ -85,19 +81,20 @@ struct MindMapShareSheet: View {
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
     }
-    .presentationDetents([.medium, .large])
     .onDisappear { stopping.leave() }
   }
 
   private var thumbnail: some View {
     let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
 
-    return AsyncImage(url: shown.thumbnail) { image in
-      image.resizable().scaledToFill()
-    } placeholder: {
-      Color.muted
+    return Group {
+      if let thumbnail = shown.thumbnail {
+        MindMapPicture(url: thumbnail, maxPixelSize: 288)
+      } else {
+        Color.muted
+      }
     }
-    .frame(width: 120, height: 120)
+    .frame(width: 96, height: 96)
     .clipShape(shape)
     .overlay(shape.strokeBorder(.border))
     .accessibilityHidden(true)

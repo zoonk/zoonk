@@ -5,6 +5,11 @@ import OpenAPIRuntime
 enum MindMapMakeAnswer: Equatable, Sendable {
   case made(OwnMindMap)
   case refused(MindMapMakeFailure)
+
+  /// Only a map made wrote anything; a refusal changed nothing.
+  var isMade: Bool {
+    if case .made = self { true } else { false }
+  }
 }
 
 protocol OwnMindMapsAPIClient: Sendable {

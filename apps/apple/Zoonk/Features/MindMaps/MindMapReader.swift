@@ -440,15 +440,11 @@ struct MindMapPage: View {
     Button {
       zoom(url)
     } label: {
-      AsyncImage(url: url) { image in
-        image.resizable().scaledToFit()
-      } placeholder: {
-        Color.muted
-      }
-      .aspectRatio(content.picture?.aspectRatio ?? 1, contentMode: .fit)
-      .clipShape(.rect(cornerRadius: Radius.lg, style: .continuous))
-      .overlay(
-        RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.border))
+      MindMapPicture(url: url)
+        .aspectRatio(content.picture?.aspectRatio ?? 1, contentMode: .fit)
+        .clipShape(.rect(cornerRadius: Radius.lg, style: .continuous))
+        .overlay(
+          RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.border))
     }
     .buttonStyle(.plain)
     .accessibilityLabel(

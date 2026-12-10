@@ -135,7 +135,7 @@ final class OwnMindMapsStore {
     let api = api
     let result = await cache.mutate(
       invalidating: [.ownMindMaps, .allowance],
-      wrote: { if case .made = $0 { true } else { false } }
+      wrote: \.isMade
     ) { identity in
       try await api.make(
         token: identity.bearerToken, clientKey: ask.clientKey, words: ask.words,

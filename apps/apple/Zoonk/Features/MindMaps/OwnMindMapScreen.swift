@@ -7,7 +7,9 @@ import UniformTypeIdentifiers
 /// then the map, with Share, Download and Delete. A request that made no map says why here too.
 struct OwnMindMapScreen: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.imageLoader) private var images
   @Environment(OwnMindMapsStore.self) private var store
+  @Environment(SessionStore.self) private var session
 
   let id: String
 
@@ -33,7 +35,9 @@ struct OwnMindMapScreen: View {
           }
         }
         .task(id: value?.image?.url) {
-          await picture.load(value?.image.flatMap { URL(string: $0.url) })
+          await picture.load(
+            value?.image.flatMap { URL(string: $0.url) }, with: images,
+            token: session.authenticatedSession?.bearerToken)
         }
         .taskTitle(Text(value.map(\.shownTitle) ?? ""))
         .taskClose {
@@ -293,11 +297,13 @@ struct OwnMindMapScreen: View {
     }
 
     if map.outline != nil, map.image != nil {
-      Toggle(isOn: $showsText) {
+      Button {
+        showsText.toggle()
+      } label: {
         Label {
           Text("As text", tableName: "MindMaps")
         } icon: {
-          Image(systemName: "text.alignleft")
+          Image(systemName: showsText ? "checkmark" : "text.alignleft")
         }
       }
     }
@@ -357,13 +363,16 @@ extension OwnMindMap.Stage {
     switch self {
     case .reading:
       LocalizedStringResource(
-        "Reading", table: "MindMaps", comment: "[wait-step] A map's request is being read")
+        "Understanding", table: "MindMaps",
+        comment: "Meter step while making a mind map: what the learner asked for is being read")
     case .writing:
       LocalizedStringResource(
-        "Writing", table: "MindMaps", comment: "[wait-step] A map's outline is being written")
+        "Outlining", table: "MindMaps",
+        comment: "Meter step while making a mind map: its outline is being written")
     case .drawing:
       LocalizedStringResource(
-        "Drawing", table: "MindMaps", comment: "[wait-step] A map's picture is being drawn")
+        "Drawing", table: "MindMaps",
+        comment: "Meter step while making a mind map: its picture is being drawn")
     }
   }
 }
@@ -412,15 +421,16 @@ final class MindMapPictureLoad {
   private(set) var image: UIImage?
   @ObservationIgnored private var url: URL?
 
-  func load(_ url: URL?) async {
-    guard let url, url != self.url || image == nil else {
+  /// A private map's picture is read from the API's files with the learner's session.
+  func load(_ url: URL?, with images: ImageLoader?, token: String?) async {
+    guard let url, let images, url != self.url || image == nil else {
       return
     }
 
     self.url = url
 
-    if let (data, _) = try? await URLSession.shared.data(from: url), !Task.isCancelled {
-      image = UIImage(data: data)
+    if let loaded = await images.image(for: url, token: token), !Task.isCancelled {
+      image = loaded
     }
   }
 }
@@ -615,9 +625,15 @@ private struct MindMapFailed: View {
         KindMark(kind: .mindMap)
       }
     } description: {
-      Text(
-        "Try again in a moment.", tableName: "MindMaps",
-        comment: "Under a mind map that failed to be made")
+      if store.canAskAgain(id: id) {
+        Text(
+          "Try again in a moment.", tableName: "MindMaps",
+          comment: "Under a mind map that failed to be made")
+      } else {
+        Text(
+          "Make a new map to try again.", tableName: "MindMaps",
+          comment: "Under a mind map that failed, opened where it can't be asked again as it was")
+      }
     } actions: {
       if store.canAskAgain(id: id) {
         BusyButton(isBusy: asking.isRunning) {

@@ -862,6 +862,7 @@ final class MindMapsStoreTests: XCTestCase {
     try show(
       MindMapsScreen()
         .environment(store)
+        .environment(OwnMindMapsStore(api: NoOwnMindMaps(), cache: cache))
         .environment(learner)
         .environment(session)
         .environment(AppRouter())
@@ -1219,4 +1220,22 @@ private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
   }
   func retryRebuild(token: String, goalID: String) async throws {}
   func setAudience(token: String, goalID: String, audience: String) async throws {}
+}
+
+/// A learner who made no maps of their own.
+private struct NoOwnMindMaps: OwnMindMapsAPIClient {
+  func list(token: String) async throws -> OwnMindMapList { OwnMindMapList(mindMaps: []) }
+  func map(token: String, id: String) async throws -> OwnMindMap { throw APIError.notFound }
+  func make(token: String, clientKey: String, words: String?, sourceIds: [String]) async throws
+    -> MindMapMakeAnswer
+  { throw APIError.unavailable }
+  func delete(token: String, id: String) async throws {}
+  func share(token: String, id: String) async throws -> MindMapShare { throw APIError.notFound }
+  func stopSharing(token: String, id: String) async throws {}
+  func publicMap(token: String?, slug: String) async throws -> PublicMindMap {
+    throw APIError.notFound
+  }
+  func save(token: String, slug: String) async throws -> OwnMindMap { throw APIError.notFound }
+  func sharedMap(code: String) async throws -> SharedMindMap { throw APIError.notFound }
+  func sharedPicture(code: String) -> URL { URL(string: "https://api.zoonk.test")! }
 }

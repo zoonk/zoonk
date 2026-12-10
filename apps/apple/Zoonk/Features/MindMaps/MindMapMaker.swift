@@ -90,6 +90,8 @@ final class MindMapMaker {
 /// pasted material, and "Make my map", then what was added and what stopped the map.
 struct MindMapMakerBox: View {
   @Bindable var maker: MindMapMaker
+  /// Opened to type, as "New map" is; the page's empty state waits for a tap.
+  var focusesOnAppear = false
   let onMade: (String) -> Void
 
   @Environment(OwnMindMapsStore.self) private var store
@@ -113,7 +115,7 @@ struct MindMapMakerBox: View {
           MultilineTextField(
             text: $maker.words, limit: MindMapMaker.wordsLimit,
             prompt: Text(
-              "photosynthesis, the Cold War…", tableName: "MindMaps",
+              "a topic or your notes", tableName: "MindMaps",
               comment: "Example topics in the empty mind map maker box"),
             label: Text(
               "A mind map of", tableName: "MindMaps",
@@ -152,6 +154,11 @@ struct MindMapMakerBox: View {
       }
       .padding(12)
       .inputPanel(isFocused: isFocused)
+      .onAppear {
+        if focusesOnAppear {
+          isFocused = true
+        }
+      }
       .layoutBlock(.card)
       .keepsOffFold()
       .listRowBackground(Color.clear)
@@ -227,7 +234,7 @@ struct MindMapMakerSheet: View {
   var body: some View {
     NavigationStack {
       ZoonkList {
-        MindMapMakerBox(maker: maker) { id in
+        MindMapMakerBox(maker: maker, focusesOnAppear: true) { id in
           router.sheet = nil
           router.open(.ownMindMap(id: id))
         }

@@ -1412,6 +1412,65 @@
         }
       }
     },
+    "a topic or your notes" : {
+      "comment" : "Example topics in the empty mind map maker box",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ein Thema oder deine Notizen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un tema o tus apuntes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un sujet ou tes notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un argomento o i tuoi appunti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トピックやメモ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제나 내 자료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "temat lub twoje notatki"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "um tópico ou suas anotações"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bir konu ya da notların"
+          }
+        }
+      }
+    },
     "About half a minute. You can leave; it'll be here." : {
       "localizations" : {
         "de" : {
@@ -2821,7 +2880,7 @@
       }
     },
     "Drawing" : {
-      "comment" : "[wait-step] A map's picture is being drawn",
+      "comment" : "Meter step while making a mind map: its picture is being drawn",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3285,6 +3344,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bağlantı kopyalandı"
+          }
+        }
+      }
+    },
+    "Make a new map to try again." : {
+      "comment" : "Under a mind map that failed, opened where it can't be asked again as it was",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstell eine neue Mindmap, um es noch einmal zu versuchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear un mapa nuevo para volver a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crée une nouvelle carte mentale pour réessayer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una nuova mappa per riprovare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいマップを作ってもう一度試す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도하려면 새 마인드맵을 만들어 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz nową mapę, aby spróbować ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crie um novo mapa para tentar de novo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar denemek için yeni bir zihin haritası oluştur."
           }
         }
       }
@@ -4705,61 +4823,61 @@
         }
       }
     },
-    "photosynthesis, the Cold War…" : {
-      "comment" : "Example topics in the empty mind map maker box",
+    "Outlining" : {
+      "comment" : "Meter step while making a mind map: its outline is being written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotosynthese, der Kalte Krieg…"
+            "value" : "Wir erstellen die Gliederung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la fotosíntesis, la Guerra Fría…"
+            "value" : "Preparando el esquema"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la photosynthèse, la guerre froide…"
+            "value" : "Structuration"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la fotosintesi, la Guerra fredda…"
+            "value" : "Strutturazione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "光合成、冷戦…"
+            "value" : "構成を作成しています"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "광합성, 냉전…"
+            "value" : "개요를 만들고 있어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "fotosynteza, zimna wojna…"
+            "value" : "Układanie konspektu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "fotossíntese, a Guerra Fria…"
+            "value" : "Criando o esboço"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "fotosentez, Soğuk Savaş…"
+            "value" : "Ana hatlar çıkarılıyor"
           }
         }
       }
@@ -4819,65 +4937,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öncekine dön"
-          }
-        }
-      }
-    },
-    "Reading" : {
-      "comment" : "[wait-step] A map's request is being read",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird gelesen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leyendo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecture"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lettura"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "読み取り中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "읽는 중"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odczytywanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lendo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okunuyor"
           }
         }
       }
@@ -6469,6 +6528,65 @@
         }
       }
     },
+    "Understanding" : {
+      "comment" : "Meter step while making a mind map: what the learner asked for is being read",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir lesen deine Anfrage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendiendo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compréhension"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprensione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依頼内容を読み取っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요청을 읽고 있어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizowanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendendo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstek anlaşılıyor"
+          }
+        }
+      }
+    },
     "We can't make a map of that." : {
       "comment" : "Title when the learner's words can't become a mind map",
       "localizations" : {
@@ -6877,65 +6995,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu haritayı henüz hazırlamadık"
-          }
-        }
-      }
-    },
-    "Writing" : {
-      "comment" : "[wait-step] A map's outline is being written",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird geschrieben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribiendo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rédaction"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scrittura"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "構成を作成中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "작성 중"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pisanie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escrevendo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazılıyor"
           }
         }
       }
