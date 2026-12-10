@@ -50,10 +50,7 @@ function differs(first: Pixels, second: Pixels, x: number, y: number): boolean {
 }
 
 /** Shots of different sizes compare from their top-left corner: what only one covers changed. */
-async function compareShots(
-  before: Buffer | string,
-  after: Buffer | string,
-): Promise<ShotChange> {
+async function compareShots(before: Buffer | string, after: Buffer | string): Promise<ShotChange> {
   const [first, second] = await Promise.all([readPixels(before), readPixels(after)]);
   const width = Math.max(first.width, second.width);
   const height = Math.max(first.height, second.height);

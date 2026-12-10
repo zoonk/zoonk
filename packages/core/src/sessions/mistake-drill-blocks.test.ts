@@ -13,9 +13,13 @@ import { pickInBlock } from "../_test-utils/shown-choice";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { SESSION_NOW, daysAgo } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
+import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
 
-async function drillBlockFixture(drill: Record<string, unknown>) {
+async function drillBlockFixture(
+  drill: Record<string, unknown>,
+  kind: "practice" | "review" = "practice",
+) {
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
 
   const [item, goal] = await Promise.all([
@@ -36,7 +40,7 @@ async function drillBlockFixture(drill: Record<string, unknown>) {
   ]);
 
   const block = await studySessionBlockFixture({
-    kind: "practice",
+    kind,
     payload: { drills: [{ ...drill, itemIds: [item.id], mistakeId: mistake.id }] },
     sessionId: session.id,
     startedAt: new Date(),
@@ -45,7 +49,7 @@ async function drillBlockFixture(drill: Record<string, unknown>) {
 
   mockSession(user.id);
 
-  return { block, item, mistake, session };
+  return { block, item, mistake, session, user };
 }
 
 describe("mistake drills in today's session", () => {
@@ -98,5 +102,35 @@ describe("mistake drills in today's session", () => {
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
     ).resolves.toMatchObject({ status: "fixed" });
+  });
+
+  it("keeps a Review made only of drills in the ledger with the Brain Power it added", async () => {
+    const { block, item, session, user } = await drillBlockFixture({}, "review");
+
+    await answerStudyQuestion({
+      blockId: block.id,
+      input: {
+        answer: pickInBlock({ blockId: block.id, item }),
+        durationMs: 5000,
+        itemId: item.id,
+      },
+      sessionId: session.id,
+    });
+
+    const totalBefore = await prisma.userProgress.findUnique({ where: { userId: user.id } });
+
+    await expect(
+      finishStudyBlock({ blockId: block.id, input: {}, sessionId: session.id }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    const [progress, events] = await Promise.all([
+      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
+      prisma.learningEvent.findMany({ where: { userId: user.id } }),
+    ]);
+
+    const gained = Number(progress.totalBrainPower - (totalBefore?.totalBrainPower ?? 0n));
+
+    expect(gained).toBeGreaterThan(0);
+    expect(events).toMatchObject([{ brainPower: gained, correctAnswers: 1, kind: "review" }]);
   });
 });

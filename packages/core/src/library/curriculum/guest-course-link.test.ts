@@ -10,7 +10,6 @@ import {
   signInWithPassword,
 } from "../../../../auth/src/guests/_test-utils/guest-auth";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
-import { upsertDailyProgress } from "../../stats/daily-progress";
 import { createLibraryChapter } from "../chapters/create-library-chapter";
 import { findOrCreateGoalCourse } from "./find-or-create-goal-course";
 import { setGoalPrimaryCourse } from "./goal-primary-course";
@@ -326,13 +325,17 @@ describe("guest linking during private curriculum persistence", () => {
         ready.resolve(session?.pid ?? 0);
         await write.promise;
 
-        await upsertDailyProgress(transaction, {
-          clampedEnergy: progress.currentEnergy + 1,
-          date: completionDate,
-          durationSeconds: 21,
-          finished: true,
-          score: { brainPower: 7, correctCount: 1, incorrectCount: 0 },
-          userId: guest.guestId,
+        await transaction.dailyProgress.create({
+          data: {
+            brainPowerEarned: 7,
+            correctAnswers: 1,
+            date: completionDate,
+            dayOfWeek: completionDate.getUTCDay(),
+            energyAtEnd: progress.currentEnergy + 1,
+            lessonsCompleted: 1,
+            timeSpentSeconds: 21,
+            userId: guest.guestId,
+          },
         });
 
         return completionDate;

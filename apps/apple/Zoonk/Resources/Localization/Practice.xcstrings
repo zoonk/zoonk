@@ -5895,6 +5895,7 @@
       }
     },
     "Correct version" : {
+      "comment" : "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

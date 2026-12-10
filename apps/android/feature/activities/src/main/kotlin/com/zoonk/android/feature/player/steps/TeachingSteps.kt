@@ -110,6 +110,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.MissingPicture
+import com.zoonk.android.ui.components.NumberedLine
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -351,7 +352,13 @@ internal fun ExplanationView(
     ReadScene {
         if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
         if (part.showsTurn) StepPicture(step, PictureFrame.Hero)
-        if (part.showsScreen) {
+        val tip = explanation.tip
+        if (part.showsScreen && tip != null) {
+            Column {
+                explanation.title?.let { TeachingTitle(it, Modifier.padding(bottom = 4.dp)) }
+                GrammarTipSteps(tip.language, tip.steps)
+            }
+        } else if (part.showsScreen) {
             TeachingText(
                 explanation.title,
                 explanation.text,
@@ -479,19 +486,12 @@ internal fun WorkedExampleView(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     steps.forEachIndexed { index, line ->
-                        Row(
+                        NumberedLine(
+                            index + 1,
                             Modifier.then(if (index == steps.lastIndex && !isDone) Modifier.bringIntoViewRequester(newest) else Modifier),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(
-                                text = count(index + 1),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
-                            )
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                RichText(text = line.text, style = MaterialTheme.typography.bodyLarge, marksTerms = marksTerms)
-                                line.math?.let { MathText(it) }
-                            }
+                            RichText(text = line.text, style = MaterialTheme.zoonkType.lessonText, marksTerms = marksTerms)
+                            line.math?.let { MathText(it) }
                         }
                     }
                 }
@@ -507,9 +507,9 @@ internal fun WorkedExampleView(
                         Text(
                             text = stringResource(R.string.player_worked_example_result),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.titleSmall,
                         )
-                        RichText(text = worked.result, style = MaterialTheme.typography.bodyLarge, marksTerms = marksTerms)
+                        RichText(text = worked.result, style = MaterialTheme.zoonkType.lessonText, marksTerms = marksTerms)
                     }
                 }
             }

@@ -38,7 +38,7 @@ A shared piece names its parts with `Modifier.layoutPart(piece, part)` (`LayoutP
 
 A dialog or a sheet is a window of its own: with one open, `onRoot()` fails on two roots, so capture `onNode(isDialog())` or the last root (`onAllNodes(isRoot()).onLast()`). The picture is that window alone, without the page and the dim behind it, and its capture counts filled actions on its own surface. Robolectric's PixelCopy of a dialog's window returns the page behind it, cut to the dialog's bounds, so `captureRender()` draws a dialog's window root itself: the picture is the dialog's surface on a transparent corner. A picture that must show the sheet over its page comes from an emulator running this checkout's Debug build: `agent-device screenshot <file>`.
 
-Renders go in a PR like the web's pictures. Render each side into its own `before` and `after` folder, and `pnpm pr:read-sheet <after folder>` lays them out for the [read](../../zoonk-commit/references/picture-gate.md) with their numbers and their befores.
+Renders go in a PR like the web's pictures. Render each side into its own `before` and `after` folder, and `pnpm pr:read-sheet <after folder>` lays them out for the [read](../../zoonk-commit/references/picture-read.md) with their numbers and their befores.
 
 What it can't measure, as the capture states:
 

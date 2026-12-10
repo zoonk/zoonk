@@ -1,7 +1,6 @@
 import "server-only";
 import { type ContentAudience, type CourseLevel, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { proposePathChange } from "../../plans/propose-plan-change";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { contentIdentityKey } from "../content-country";
 import { type GoalSkillRef } from "../curriculum/curriculum-scope";
@@ -11,11 +10,8 @@ import {
   type SavedOutlineChapter,
   saveOutlineChapter,
 } from "../curriculum/save-outline-chapter";
-import { courseFollowersFilter } from "./course-release";
 import { toNameKey } from "./product-keys";
 import { type WhatsNew } from "./release-advance";
-
-const OFFER_PAGE_SIZE = 50;
 
 function toWhatsNewKeys({
   audience,
@@ -122,9 +118,8 @@ export async function loadWhatsNewOutline(courseId: string) {
 }
 
 /**
- * Internal workflow bridge: the course's chapter teaching the release's What's new skills, when an
- * earlier run that failed before the move already saved it, so a new run offers what that chapter
- * teaches instead of writing a second one.
+ * Internal workflow bridge: whether an earlier run that failed before the move already saved the
+ * release's What's new chapter, so a new run doesn't write a second one.
  */
 export async function findWhatsNewChapter({
   courseId,
@@ -132,26 +127,20 @@ export async function findWhatsNewChapter({
 }: {
   courseId: string;
   releaseId: string;
-}): Promise<{ lessonIds: string[]; skills: GoalSkillRef[] } | null> {
+}): Promise<boolean> {
   const course = await prisma.course.findUnique({
     select: { audience: true },
     where: { id: courseId },
   });
 
   if (!course) {
-    return null;
+    return false;
   }
 
   const { chapter: key } = toWhatsNewKeys({ audience: course.audience, releaseId });
 
   const chapter = await prisma.chapter.findFirst({
-    select: {
-      goalSkills: {
-        select: { skill: { select: { description: true, id: true, name: true } } },
-        where: { skill: { identityKey: { startsWith: `${key}:` } } },
-      },
-      lessons: { select: { lessonId: true } },
-    },
+    select: { id: true },
     where: {
       courses: { some: { courseId } },
       goalSkills: { some: { skill: { identityKey: { startsWith: `${key}:` } } } },
@@ -160,14 +149,7 @@ export async function findWhatsNewChapter({
     },
   });
 
-  if (!chapter) {
-    return null;
-  }
-
-  return {
-    lessonIds: chapter.lessons.map((placement) => placement.lessonId),
-    skills: chapter.goalSkills.map(({ skill }) => ({ ...skill, key: skill.id })),
-  };
+  return chapter !== null;
 }
 
 /** Internal workflow bridge: the chapter goes last in its band of the product's main course. */
@@ -217,89 +199,4 @@ export async function saveWhatsNewChapter({
     },
     workflowRunId,
   });
-}
-
-type ReleaseOffer = {
-  courseId: string;
-  /** Lessons each skill adds to a plan. */
-  lessons: number;
-  offer: string;
-  provenance: LibraryProvenance;
-  releaseId: string;
-  skills: GoalSkillRef[];
-};
-
-async function hasReleaseChange({ goalId, releaseId }: { goalId: string; releaseId: string }) {
-  const change = await prisma.planChange.findFirst({
-    select: { id: true },
-    where: { payload: { equals: releaseId, path: ["releaseId"] }, plan: { goalId } },
-  });
-
-  return change !== null;
-}
-
-async function offerToGoal({ goalId, offer }: { goalId: string; offer: ReleaseOffer }) {
-  if (await hasReleaseChange({ goalId, releaseId: offer.releaseId })) {
-    return;
-  }
-
-  const next = await prisma.planItem.findFirst({
-    orderBy: { position: "asc" },
-    select: { skillId: true },
-    where: { plan: { goalId }, skillId: { not: null }, status: "todo" },
-  });
-
-  await proposePathChange({
-    goalId,
-    operations: [
-      {
-        kind: "addSkills",
-        skills: offer.skills.map((skill) => ({
-          area: null,
-          beforeSkillId: next?.skillId ?? null,
-          courseId: offer.courseId,
-          lessons: offer.lessons,
-          name: skill.name,
-          skillId: skill.id,
-        })),
-      },
-    ],
-    provenance: toProvenanceData(offer.provenance),
-    reason: offer.offer,
-    releaseId: offer.releaseId,
-    source: "release",
-  });
-}
-
-/**
- * Internal workflow bridge, run before the course moves. Offers the "What's new" skills, as a
- * change to approve, to one page of the course's followers already past its start (a learner who
- * hasn't done a lesson in it, or starts later, gets the updated course), once per goal and release.
- * Returns where the next page starts, or null after the last.
- */
-export async function offerWhatsNew({
-  after,
-  ...offer
-}: ReleaseOffer & { after: string | null }): Promise<string | null> {
-  const goals = await prisma.goal.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    take: OFFER_PAGE_SIZE,
-    where: {
-      ...courseFollowersFilter(offer.courseId),
-      plan: {
-        items: {
-          some: { chapter: { courses: { some: { courseId: offer.courseId } } }, status: "done" },
-        },
-      },
-      ...(after && { id: { gt: after } }),
-    },
-  });
-
-  await goals.reduce(
-    (previous, goal) => previous.then(() => offerToGoal({ goalId: goal.id, offer })),
-    Promise.resolve(),
-  );
-
-  return goals.length === OFFER_PAGE_SIZE ? (goals.at(-1)?.id ?? null) : null;
 }

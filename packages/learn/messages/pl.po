@@ -6500,6 +6500,19 @@ msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "Ostatni wynik"
 
+#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
+#: src/language/grammar-tip/grammar-tip-steps.tsx
+msgctxt "y2fpaL"
+msgid "Wrong"
+msgstr "Niepoprawnie"
+
+#. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
+#: src/language/grammar-tip/grammar-tip-steps.tsx
+#: src/language/pattern/pattern-intro.tsx
+msgctxt "3kIIo-"
+msgid "Correct version"
+msgstr "Poprawna wersja"
+
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-out-screens.tsx
@@ -6646,11 +6659,6 @@ msgstr "Ćwiczenia ukończone"
 msgctxt "patternYouSaid"
 msgid "You said"
 msgstr "Twoja wypowiedź"
-
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "3kIIo-"
-msgid "Correct version"
-msgstr "Poprawna wersja"
 
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "PcukE0"

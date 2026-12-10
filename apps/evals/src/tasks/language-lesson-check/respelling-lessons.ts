@@ -40,11 +40,24 @@ const portugueseToEnglish: LanguageLessonCheckInput = {
     },
     summary: ["“My brother and I work together” conta que você trabalha com seu irmão."],
     tip: {
-      examples: [
-        { sentence: "I work on Thursday", translation: "Eu trabalho na quinta-feira" },
-        { sentence: "We cook on Sunday", translation: "Nós cozinhamos no domingo" },
+      steps: [
+        {
+          marks: ["on"],
+          mistake: null,
+          romanization: null,
+          sentence: "I work on Thursday",
+          text: "Use “on” antes do dia da semana.",
+          translation: "Eu trabalho na quinta-feira",
+        },
+        {
+          marks: ["Sunday"],
+          mistake: null,
+          romanization: null,
+          sentence: "We cook on Sunday",
+          text: "O dia começa com letra maiúscula.",
+          translation: "Nós cozinhamos no domingo",
+        },
       ],
-      text: "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.",
       title: "“On” com os dias da semana",
     },
     words: [
@@ -110,11 +123,24 @@ const spanishToEnglish: LanguageLessonCheckInput = {
     },
     summary: ["«This is my mother» presenta a tu madre."],
     tip: {
-      examples: [
-        { sentence: "This is my father", translation: "Este es mi padre" },
-        { sentence: "This is my sister", translation: "Esta es mi hermana" },
+      steps: [
+        {
+          marks: ["This is"],
+          mistake: null,
+          romanization: null,
+          sentence: "This is my father",
+          text: "Para presentar, di «this is» y quién es.",
+          translation: "Este es mi padre",
+        },
+        {
+          marks: ["This is"],
+          mistake: null,
+          romanization: null,
+          sentence: "This is my sister",
+          text: "Sirve igual para una mujer.",
+          translation: "Esta es mi hermana",
+        },
       ],
-      text: "Para presentar a alguien, di `this is` y quién es. Sirve igual para un hombre o una mujer.",
       title: "Presentar a alguien con «this is»",
     },
     words: [
@@ -172,11 +198,24 @@ const frenchToEnglish: LanguageLessonCheckInput = {
     },
     summary: ["« These shoes are cheap » dit que des chaussures ne coûtent pas cher."],
     tip: {
-      examples: [
-        { sentence: "This shirt is cheap", translation: "Cette chemise est bon marché" },
-        { sentence: "These socks are cheap", translation: "Ces chaussettes sont bon marché" },
+      steps: [
+        {
+          marks: ["This"],
+          mistake: null,
+          romanization: null,
+          sentence: "This shirt is cheap",
+          text: "Une seule chose près de vous : « this ».",
+          translation: "Cette chemise est bon marché",
+        },
+        {
+          marks: ["These"],
+          mistake: null,
+          romanization: null,
+          sentence: "These socks are cheap",
+          text: "Plusieurs choses : « these ».",
+          translation: "Ces chaussettes sont bon marché",
+        },
       ],
-      text: "`This` montre une seule chose près de vous, `these` en montre plusieurs. Il n'y a pas de forme différente pour le masculin et le féminin.",
       title: "« This » et « these »",
     },
     words: [
@@ -248,11 +287,24 @@ const germanToEnglish: LanguageLessonCheckInput = {
     },
     summary: ["„I like my job“ sagt, dass du deine Arbeit magst."],
     tip: {
-      examples: [
-        { sentence: "She works here", translation: "Sie arbeitet hier" },
-        { sentence: "I work here", translation: "Ich arbeite hier" },
+      steps: [
+        {
+          marks: ["works"],
+          mistake: "She work here",
+          romanization: null,
+          sentence: "She works here",
+          text: "Bei „he“, „she“ und „it“: Verb mit -s.",
+          translation: "Sie arbeitet hier",
+        },
+        {
+          marks: ["work"],
+          mistake: null,
+          romanization: null,
+          sentence: "I work here",
+          text: "Bei „I“, „you“, „we“, „they“: ohne -s.",
+          translation: "Ich arbeite hier",
+        },
       ],
-      text: "Bei `he`, `she` und `it` bekommt das Verb in der Gegenwart ein -s. Bei `I`, `you`, `we` und `they` bleibt es ohne Endung.",
       title: "Das -s bei „he“, „she“ und „it“",
     },
     words: [
@@ -310,11 +362,24 @@ const turkishToEnglish: LanguageLessonCheckInput = {
     },
     summary: ["“I want cheese” ile peynir istediğini söylersin."],
     tip: {
-      examples: [
-        { sentence: "I want butter", translation: "Tereyağı istiyorum" },
-        { sentence: "I want bread", translation: "Ekmek istiyorum" },
+      steps: [
+        {
+          marks: ["I want"],
+          mistake: null,
+          romanization: null,
+          sentence: "I want butter",
+          text: "Önce “I want” de.",
+          translation: "Tereyağı istiyorum",
+        },
+        {
+          marks: ["bread"],
+          mistake: null,
+          romanization: null,
+          sentence: "I want bread",
+          text: "Sonra istediğin şeyi ekle.",
+          translation: "Ekmek istiyorum",
+        },
       ],
-      text: "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
       title: "“I want” ile istemek",
     },
     words: [
@@ -373,12 +438,25 @@ const portugueseToJapanese: LanguageLessonCheckInput = {
     },
     summary: ["「これは本です」 diz que isto é um livro."],
     tip: {
-      examples: [
-        { sentence: "これは本です", translation: "Isto é um livro" },
-        { sentence: "これは花です", translation: "Isto é uma flor" },
+      steps: [
+        {
+          marks: ["です"],
+          mistake: null,
+          romanization: null,
+          sentence: "これは本です",
+          text: "“です” funciona como “é”.",
+          translation: "Isto é um livro",
+        },
+        {
+          marks: ["です"],
+          mistake: null,
+          romanization: null,
+          sentence: "これは花です",
+          text: "Ele vem sempre no fim da frase.",
+          translation: "Isto é uma flor",
+        },
       ],
-      text: "`です` funciona como «é» e vem no fim da frase. Em português, o verbo fica no meio.",
-      title: "`です` no fim da frase",
+      title: "“です” no fim da frase",
     },
     words: [
       {
@@ -438,12 +516,25 @@ const polishToJapanese: LanguageLessonCheckInput = {
     },
     summary: ["「水をください」 to prośba o wodę."],
     tip: {
-      examples: [
-        { sentence: "水をください", translation: "Poproszę wodę" },
-        { sentence: "お茶をください", translation: "Poproszę herbatę" },
+      steps: [
+        {
+          marks: ["水を"],
+          mistake: null,
+          romanization: null,
+          sentence: "水をください",
+          text: "Najpierw nazwa rzeczy i „を”.",
+          translation: "Poproszę wodę",
+        },
+        {
+          marks: ["ください"],
+          mistake: null,
+          romanization: null,
+          sentence: "お茶をください",
+          text: "Na końcu „ください”.",
+          translation: "Poproszę herbatę",
+        },
       ],
-      text: "Żeby o coś poprosić, powiedz nazwę rzeczy, potem `を` i `ください` na końcu.",
-      title: "Prośba z `ください`",
+      title: "Prośba z „ください”",
     },
     words: [
       {
@@ -502,11 +593,24 @@ const englishToGerman: LanguageLessonCheckInput = {
     },
     summary: ["“Ich verstehe nicht” says you don't understand."],
     tip: {
-      examples: [
-        { sentence: "Ich komme nicht", translation: "I'm not coming" },
-        { sentence: "Das ist nicht gut", translation: "That isn't good" },
+      steps: [
+        {
+          marks: ["nicht"],
+          mistake: null,
+          romanization: null,
+          sentence: "Ich komme nicht",
+          text: "“Nicht” comes after the verb.",
+          translation: "I'm not coming",
+        },
+        {
+          marks: ["nicht"],
+          mistake: null,
+          romanization: null,
+          sentence: "Das ist nicht gut",
+          text: "No extra word like “don't”.",
+          translation: "That isn't good",
+        },
       ],
-      text: "Use `nicht` for “not”. It comes after the verb, and German has no extra word like “don't”.",
       title: "Saying “not” with “nicht”",
     },
     words: [
@@ -565,11 +669,24 @@ const englishToRussian: LanguageLessonCheckInput = {
     },
     summary: ["“Всё хорошо, спасибо” says that everything is good, with thanks."],
     tip: {
-      examples: [
-        { sentence: "Всё хорошо", translation: "Everything is good" },
-        { sentence: "Всё готово", translation: "Everything is ready" },
+      steps: [
+        {
+          marks: ["Всё"],
+          mistake: null,
+          romanization: null,
+          sentence: "Всё хорошо",
+          text: "Say “всё”, then how it is.",
+          translation: "Everything is good",
+        },
+        {
+          marks: ["готово"],
+          mistake: null,
+          romanization: null,
+          sentence: "Всё готово",
+          text: "No word for “is” in between.",
+          translation: "Everything is ready",
+        },
       ],
-      text: "Russian has no word for “is” in sentences like these: say `всё` and then how it is.",
       title: "No “is” in the present",
     },
     words: [
@@ -634,12 +751,25 @@ const japaneseToEnglish: LanguageLessonCheckInput = {
     },
     summary: ["“This seat is free” で、この席が空いていると言えます。"],
     tip: {
-      examples: [
-        { sentence: "This room is free", translation: "この部屋は空いています" },
-        { sentence: "This table is free", translation: "このテーブルは空いています" },
+      steps: [
+        {
+          marks: ["This room"],
+          mistake: null,
+          romanization: null,
+          sentence: "This room is free",
+          text: "“this” の後に物の名前を一つ。",
+          translation: "この部屋は空いています",
+        },
+        {
+          marks: ["is"],
+          mistake: "This table free",
+          romanization: null,
+          sentence: "This table is free",
+          text: "“is” は省けません。",
+          translation: "このテーブルは空いています",
+        },
       ],
-      text: "`this` の後に物の名前を一つ置き、`is` と状態を続けます。日本語と違い、`is` は省けません。",
-      title: "`this … is …` で状態を言う",
+      title: "“this … is …” で状態を言う",
     },
     words: [
       {

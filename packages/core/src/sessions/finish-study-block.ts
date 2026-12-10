@@ -8,6 +8,7 @@ import {
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
+import { type ProgressChange } from "../stats/credit-activity";
 import { getSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
@@ -19,7 +20,6 @@ import { readSettledQuestionBlock } from "./_utils/read-settled-question-block";
 import { type SessionAnswer } from "./_utils/session-answers";
 import { trackBlockCompleted } from "./_utils/session-events";
 import { gradeSessionAnswer, parseSessionItem, readRecordedAnswer } from "./_utils/session-items";
-import { type ProgressChange } from "./_utils/session-progress";
 import { settleQuestionBlock } from "./_utils/settle-question-block";
 import { type StudySessionRow, findStudyBlockFor } from "./_utils/study-session-access";
 import { isMapReview, readBlockPayload } from "./block-payload";

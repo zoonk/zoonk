@@ -34,7 +34,7 @@ This isn't a rule to strip screens. A screen cut down to a title and a button is
 
 ## Draw it
 
-Look at the sketch as a picture before anyone builds or briefs it. `pnpm design:sketch <file.html>` renders an HTML fragment written with the app's classes and tokens at phone size in a few seconds, with no server, and writes a squint copy beside it ([how](#the-sketch-tool)). Change the fragment until the picture passes the scan below, then build that. A debate's result and a build brief carry this picture ([what a debate about screens decides](../../../guides/design-debate.md#what-a-debate-about-screens-decides)), and `pnpm pr:media sketch <sketch.png> <the built screen's after pictures>` records it so the picture reader sees it beside the built screen ([the picture gate](../../zoonk-commit/references/picture-gate.md) fails a new screen that has none).
+Look at the sketch as a picture before anyone builds or briefs it. `pnpm design:sketch <file.html>` renders an HTML fragment written with the app's classes and tokens at phone size in a few seconds, with no server, and writes a squint copy beside it ([how](#the-sketch-tool)). Change the fragment until the picture passes the scan below, then build that. A debate's result and a build brief carry this picture ([what a debate about screens decides](../../../guides/design-debate.md#what-a-debate-about-screens-decides)), and the reader of the PR's pictures gets it with the reading sheet ([reading the pictures](../../zoonk-commit/references/picture-read.md)).
 
 ## The scan
 

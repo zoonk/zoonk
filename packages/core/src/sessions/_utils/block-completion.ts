@@ -8,6 +8,7 @@ import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
 import { openFinishDay } from "../../sets/_utils/day-record";
 import { getNextHold } from "../../sets/_utils/next-hold";
+import { type ProgressChange } from "../../stats/credit-activity";
 import { type BlockPayload } from "../block-payload";
 import { isTricksterDuel } from "../brain-power";
 import { type StudyBlockCompletion } from "../completion-contract";
@@ -15,7 +16,6 @@ import { type MissionCompletionSource, settleMissions } from "../missions/settle
 import { NOTHING_REACHED, getReached } from "../reached";
 import { basicStory, doneBeat } from "../story-facts";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
-import { type ProgressChange } from "./session-progress";
 
 type BlockResult = Pick<
   StudyBlockCompletion,

@@ -33,7 +33,7 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
-import { screenContentProblem } from "./screen-content";
+import { prepareScreenContent } from "./screen-content";
 
 type ScreenModel = "Step" | "StepVariant";
 
@@ -104,18 +104,16 @@ function resolveContent<Model extends ScreenModel>({
   step: ScreenRow;
   tables: DataTables;
 }): Resolution<ContentStored<Model>> {
-  const after = toJson(normalizeStepContentValue(sent));
-
-  const invalid = screenContentProblem({
+  const { content: after, problem } = prepareScreenContent({
     before,
-    content: after,
+    content: toJson(normalizeStepContentValue(sent)),
     kind: step.kind,
     language: step.lesson.targetLanguage,
     tables,
   });
 
-  if (invalid) {
-    return refuse(invalid);
+  if (problem) {
+    return refuse(problem);
   }
 
   const copied = copiedFieldProblem({ after, before, step });

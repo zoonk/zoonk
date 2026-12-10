@@ -389,7 +389,7 @@ describe("exact-question practice", () => {
       prisma.modelGrade.count({ where: { questionId: step.id, userId: user.id } }),
     ).resolves.toBe(1);
 
-    await expect(prisma.testSubmissionClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
   it("returns unchecked feedback without fixing or counting an over-cap typed answer", async () => {

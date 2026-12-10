@@ -31,6 +31,7 @@
     <string name="pattern_rule">La regola</string>
     <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Hai detto</string>
+    <!-- [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one. -->
     <string name="pattern_correct_version">Versione corretta</string>
     <string name="pattern_see_rule">Vedi la regola</string>
     <string name="pattern_see_how_it_went">Vedi il risultato</string>

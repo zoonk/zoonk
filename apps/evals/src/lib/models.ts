@@ -151,6 +151,7 @@ const SPEECH_MODELS: ListedModel[] = [
 const TRANSCRIPTION_MODELS: ListedModel[] = [
   { id: "openai/gpt-transcribe", name: "gpt-transcribe" },
   { id: "google/gemini-3.5-transcribe", name: "gemini-3.5-transcribe" },
+  { id: "google/gemini-transcribe-1", name: "gemini-transcribe-1" },
   { id: "microsoft/mai-transcribe-2", name: "mai-transcribe-2" },
   { id: "microsoft/mai-transcribe-2.5", name: "mai-transcribe-2.5" },
   { id: "spacexai/grok-stt", name: "grok-stt" },
