@@ -4,7 +4,7 @@ Read this before you send a PR body that shows screenshots or videos.
 
 ## Check them first
 
-Before a body with pictures is sent, run `pnpm pr:media check <body.md> --root .` from the repository root and send it only once it passes: every picture captured, current and read ([what it holds a picture to](../../zoonk-commit/references/picture-gate.md)). Write each picture as `![description](path)`, with no spaces in the path; an `<img>`, `<video>` or reference-style picture fails, and so does picture syntax shown as an example in code (leave out the `!`). A picture from `pnpm pr:media device` goes in the body only in the section `pnpm pr:media device-section` writes ([the device section](../../zoonk-commit/references/picture-gate.md)). A picture copied away from its capture folder needs `--manifests <that folder>`. `NO PICTURES` means the body links none, so nothing was checked.
+Before a body with pictures is sent, run `pnpm pr:media check <body.md> --root .` from the repository root and send it only once it passes: every picture captured from a committed build and read ([what it holds a picture to](../../zoonk-commit/references/picture-gate.md)). Write each picture as `![description](path)`, with no spaces in the path; an `<img>`, `<video>` or reference-style picture fails, and so does picture syntax shown as an example in code (leave out the `!`). A picture from `pnpm pr:media device` goes in the body only in the section `pnpm pr:media device-section` writes ([the device section](../../zoonk-commit/references/picture-gate.md)). A picture copied away from its capture folder needs `--manifests <that folder>`. `NO PICTURES` means the body links none, so nothing was checked.
 
 ## Upload them
 
@@ -14,4 +14,4 @@ A harness tool that opens or edits a PR without taking files can't upload pictur
 
 ## After a push
 
-`pnpm pr:media check` names the file and commit when a change by the PR makes a picture stale. Capture it again, read the changed pictures, and pass the check before editing the body.
+A merge or a fix that doesn't change what a pictured screen shows keeps the pictures, their reads and the body as they are. When the PR's own change visibly alters a pictured screen, retake that screen, have the retake read, and send the body again ([the picture gate](../../zoonk-commit/references/picture-gate.md)).
