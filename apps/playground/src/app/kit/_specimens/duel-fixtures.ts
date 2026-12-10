@@ -206,7 +206,6 @@ export function duelCompletion({
     netScore: null,
     reached: { energy: null, level: null },
     sessionId: checkpoint.sessionId,
-    testOutOffer: null,
     topHyperdrive: 0,
     total: verdicts.length,
   };

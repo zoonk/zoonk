@@ -1,10 +1,6 @@
 import { type TestProgress } from "./focus-test-progress";
-import {
-  START_PACE_MS,
-  type SittingKind,
-  getSittingMinutes,
-  getSittingQuestions,
-} from "./focus-test-rules";
+import { type SittingKind, getSittingQuestions } from "./focus-test-rules";
+import { getTestMinutes } from "./test-minutes";
 
 /** What the sitting can still do, from what the engine found to ask next. */
 export type AskingNow = {
@@ -55,7 +51,7 @@ export function getOffer({
   openSubjects: number;
   progress: TestProgress;
 }): SittingOffer | null {
-  const { paceMs, sitting } = progress;
+  const { sitting } = progress;
 
   if (!askable || (sitting && sitting.answered > 0)) {
     return null;
@@ -64,15 +60,11 @@ export function getOffer({
   const kind = sitting?.kind ?? (progress.answers > 0 ? "continuation" : "first");
 
   const questions =
-    sitting?.questions ?? getSittingQuestions({ kind, paceMs, quickSubjects: openSubjects });
+    sitting?.questions ?? getSittingQuestions({ kind, quickSubjects: openSubjects });
 
   if (questions === 0) {
     return null;
   }
 
-  return {
-    kind,
-    minutes: getSittingMinutes({ paceMs: kind === "first" ? START_PACE_MS : paceMs, questions }),
-    questions,
-  };
+  return { kind, minutes: getTestMinutes(questions), questions };
 }

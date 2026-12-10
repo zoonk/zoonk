@@ -324,7 +324,6 @@ msgstr "Continuer"
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
 #: src/today/today-action.tsx
-#: src/today/today-suggested-goal.tsx
 #: src/week/logbook-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -1136,18 +1135,6 @@ msgid "The test didn't open. Try again."
 msgstr "Le test ne s’est pas ouvert. Réessaie."
 
 #: src/_components/test-out-start-link.tsx
-msgctxt "M-RtUs"
-msgid "Already know this chapter?"
-msgstr "Tu connais déjà ce chapitre ?"
-
-#: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "Passer le test"
-
-#: src/_components/test-out-start-link.tsx
 #: src/questions/test-out-preparing.tsx
 msgctxt "27gMHa"
 msgid "Already know this?"
@@ -1157,6 +1144,13 @@ msgstr "Tu connais déjà ça ?"
 msgctxt "osZ9ZA"
 msgid "Opening the test…"
 msgstr "Ouverture du test…"
+
+#: src/_components/test-out-start-link.tsx
+#: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "Passer le test"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -3179,12 +3173,6 @@ msgid "Practice"
 msgstr "S’entraîner"
 
 #: src/conversation/tutor-plan-change.tsx
-#: src/plan/plan-rebuild-notice.tsx
-msgctxt "pTY-Gt"
-msgid "Getting your new plan ready"
-msgstr "Préparation de ton nouveau plan"
-
-#: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
 msgctxt "PxpLj-"
 msgid "Your plan stays as it was."
@@ -3197,11 +3185,6 @@ msgstr "Ton plan reste inchangé."
 msgctxt "nzNqsl"
 msgid "Undone. Your plan is back as it was."
 msgstr "Changement annulé. Ton plan est revenu à son état précédent."
-
-#: src/conversation/tutor-plan-change.tsx
-msgctxt "KoauMa"
-msgid "This suggestion no longer applies."
-msgstr "Cette suggestion ne s’applique plus."
 
 #: src/conversation/tutor-plan-change.tsx
 msgctxt "k6RpkN"
@@ -3236,7 +3219,6 @@ msgstr "Garder la date officielle"
 #: src/session/level-check-offer.tsx
 #: src/session/story/story-bar.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "Pas maintenant"
@@ -6531,13 +6513,6 @@ msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "Version correcte"
 
-#: src/language/level-test/level-test-offer.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/plan/plan-placement-test.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "Test de niveau"
-
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-out-screens.tsx
@@ -6628,6 +6603,17 @@ msgstr "Il n’y a pas encore assez de questions pour le niveau {level}."
 msgctxt "8CPaDq"
 msgid "{level} stays in your plan"
 msgstr "Le niveau {level} reste dans ton plan"
+
+#. The test that finds a learner's level in a language, such as "English level test".
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "cOFsvz"
+msgid "{language} level test"
+msgstr ""
+
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -6758,16 +6744,16 @@ msgid "Writing went up to {level}"
 msgstr "Expression écrite : ton niveau est passé à {level}"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "Dy0WBR"
-msgid "up since the level test"
-msgstr "en hausse depuis le test de niveau"
+msgctxt "p8_2vf"
+msgid "up since you started"
+msgstr ""
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "LPKiOF"
-msgid "down since the level test"
-msgstr "en baisse depuis le test de niveau"
+msgctxt "-OMMIa"
+msgid "down since you started"
+msgstr ""
 
-#. Two or more skills' levels rose since the level test. {skills} lists them: "Speaking and Writing".
+#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "4DuYAS"
 msgid "{skills} went up"
@@ -9597,9 +9583,9 @@ msgid "Reading the official documents"
 msgstr "Lecture des documents officiels"
 
 #: src/onboarding/steps/placement-screens.tsx
-msgctxt "rxz4rg"
-msgid "We'll see what you know in your first few days"
-msgstr "On verra ce que tu sais pendant tes premiers jours"
+msgctxt "XoyADp"
+msgid "Let's start with your lessons"
+msgstr ""
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -10131,30 +10117,6 @@ msgctxt "wZi8IG"
 msgid "{count, plural, one {−# lesson} other {−# lessons}}"
 msgstr "{count, plural, one {−# leçon} many {−# leçons} other {−# leçons}}"
 
-#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "wEr1sG"
-msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "D’après ce que tu nous as dit de ton travail, tes prochaines leçons utiliseront les termes et les cas du domaine. Les leçons terminées le restent."
-
-#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "lHx69x"
-msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "D’après ce que tu nous as dit de ton travail, tes prochaines leçons expliqueront les termes du domaine au fur et à mesure. Les leçons terminées le restent."
-
-#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "iuXLr1"
-msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "Tu as demandé plusieurs fois à aller plus loin, alors tes prochaines séances utiliseront les termes et les cas de ton domaine. Les séances terminées restent terminées."
-
-#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "Jo3L0d"
-msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "Tes premières leçons étaient difficiles, alors les prochaines expliqueront les termes du domaine au fur et à mesure. Les leçons terminées le restent."
-
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-audience-text.ts
 msgctxt "ftO1OT"
@@ -10428,6 +10390,11 @@ msgid "Keep studying this one until then."
 msgstr "En attendant, continue à étudier avec ce plan."
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "pTY-Gt"
+msgid "Getting your new plan ready"
+msgstr "Préparation de ton nouveau plan"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
 msgid "Your new plan is ready."
 msgstr "Ton nouveau plan est prêt."
@@ -10595,12 +10562,6 @@ msgstr "{count, plural, many {# prérequis · premières leçons uniquement ·
 msgctxt "vTRlTp"
 msgid "Set your exam date to around {date}?"
 msgstr "Fixer la date de ton examen aux alentours du {date} ?"
-
-#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
-#: src/plan/use-change-sentence.ts
-msgctxt "8CYih_"
-msgid "You skipped most of your calls lately."
-msgstr "Tu as sauté la plupart de tes appels dernièrement."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "r84WhO"
@@ -11487,9 +11448,9 @@ msgid "What a pass skips"
 msgstr "Ce que tu sautes si tu réussis"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "2L2enW"
-msgid "A few questions on this chapter. Do well, and your plan skips what you already know."
-msgstr "Quelques questions sur ce chapitre. Si tu réussis, ton plan sautera ce que tu connais déjà."
+msgctxt "sHQoQj"
+msgid "Get every question right to skip this chapter."
+msgstr ""
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11498,9 +11459,9 @@ msgid "Start the test"
 msgstr "Commencer le test"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "gb32bG"
-msgid "We're writing a few questions on this chapter. The test opens here when they're ready."
-msgstr "On prépare quelques questions sur ce chapitre. Le test s’ouvrira ici quand elles seront prêtes."
+msgctxt "a2gNFw"
+msgid "We're writing questions on this chapter. The test opens here when they're ready."
+msgstr ""
 
 #: src/questions/test-out-run.tsx
 msgctxt "1ovpGI"
@@ -11793,9 +11754,9 @@ msgid "A short test can skip {level} if you already know it."
 msgstr "Un petit test peut te faire sauter le niveau {level} si tu le connais déjà."
 
 #: src/session/level-check-offer.tsx
-msgctxt "gAcanw"
-msgid "A quick test can skip lessons you already know."
-msgstr "Un petit test peut te faire sauter les leçons que tu connais déjà."
+msgctxt "xnA9Dx"
+msgid "A quick test of the whole course can skip lessons you already know."
+msgstr ""
 
 #: src/session/moment-header.tsx
 msgctxt "uPG65F"
@@ -12922,26 +12883,6 @@ msgstr "Ta semaine"
 msgctxt "4JBtJN"
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, one {# restante} other {# restantes}}"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "wF_58q"
-msgid "Continue {course}?"
-msgstr "Continuer {course} ?"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Vr1VPb"
-msgid "Suggested goal"
-msgstr "Objectif suggéré"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "DwjT1H"
-msgid "Answer"
-msgstr "Répondre"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Ie2Ije"
-msgid "Build a plan in 1 minute."
-msgstr "Crée un plan en 1 minute."
 
 #: src/topic-outline/far-topic-sheet.tsx
 msgctxt "xYCwcS"

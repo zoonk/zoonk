@@ -4,7 +4,6 @@ import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapte
 import { useRouter } from "@/i18n/navigation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
 import { useContinueStudy } from "@/lib/session/use-study-navigation";
-import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LessonMoment } from "@zoonk/learn/session/lesson-moment";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
@@ -75,9 +74,7 @@ function SessionLessonMoment({
   const offer =
     !dismissed && completion.status === "saved" ? completion.result?.placementOffer : null;
 
-  const moment = completion.result?.studyBlock;
   const continueStudy = useContinueStudy();
-  const startTestOut = useStartTestOut();
 
   return (
     <LessonMoment
@@ -106,11 +103,6 @@ function SessionLessonMoment({
       }
       onContinue={continueStudy}
       onRetry={end.onRetry}
-      onStartTestOut={(chapterId) =>
-        moment?.goalId
-          ? startTestOut({ chapterId, fromSession: true, goalId: moment.goalId })
-          : Promise.resolve({ status: "failed" })
-      }
     />
   );
 }

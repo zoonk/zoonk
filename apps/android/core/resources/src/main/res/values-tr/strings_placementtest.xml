@@ -11,7 +11,6 @@
   "placementtest_known_other": "77f01258e7ef152acaa3669739f59754ac5232abb048a20f8d1966f70f0ae9b3",
   "placementtest_lessons_skipped": "e9910e6d564e61e012d073baa8c5bad70ae9596a33b407c770fb871f2f2aca7d",
   "placementtest_level_stays": "d6eda51f18be37751548dcba13d65ae337fdc928ec2eb4416c5df1f76fd5a9a4",
-  "placementtest_level_title": "c3c9b6d7d26941e8d3c537f0b1acc9c06719299630655fdef861a13e6eacb8b0",
   "placementtest_listening_range": "a181b1263290aa62941dabf8266bd35e77a2657520d2fa8f69b7ebf26338f117",
   "placementtest_no_lessons_skipped": "e6ffe69770cd92565cd67936c05677c45a740f8e5f900ed92e1b28bb35339c20",
   "placementtest_not_now": "ff6548c044a88debb5ce0572a2f19fa658f3c86b4a6b2678255b0ff4ec7ed14f",
@@ -40,7 +39,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Bildiklerini test et</string>
-    <string name="placementtest_level_title">Seviye tespit testi</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">Atlanan ders yok</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -95,4 +93,5 @@
     <string name="placementtest_you_start_here">Buradan başlıyorsun</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Testi yeniden çöz</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

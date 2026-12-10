@@ -11,7 +11,6 @@
   "placementtest_known_other": "bf10158f8bab1fc0f3fb9ab7d9b386c912845c55388d866ae6daa99c853f00ac",
   "placementtest_lessons_skipped": "37c5614e133add5890bac8871fe4dd7a03c6811a4a94e4228ba68a60dd201ea3",
   "placementtest_level_stays": "2fb90d73bc6bd92084b9392f5fa651e9fe03373d2c06ef7e0c108c06f72f00ed",
-  "placementtest_level_title": "97ae29de33f77f3829464d0b2fdaeb7ef2e2d07738486f69019dbd72ae4696f7",
   "placementtest_listening_range": "4b9deec9d30f71067bce5ee98ae34e340938a9afe87d6daf25774b2b7cb952b8",
   "placementtest_no_lessons_skipped": "01236d1209f8e08d9f85291fbb4f1df0059c0755dac1373f18038665775da58b",
   "placementtest_not_now": "4b1444588801d825e79d1cf9eeed0a59cc6f1f9eac5a906398c4d42564613a9f",
@@ -40,7 +39,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Tester tes connaissances</string>
-    <string name="placementtest_level_title">Test de niveau</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">Aucune leçon sautée</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -97,4 +95,5 @@
     <string name="placementtest_you_start_here">Tu commences ici</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Refaire le test</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

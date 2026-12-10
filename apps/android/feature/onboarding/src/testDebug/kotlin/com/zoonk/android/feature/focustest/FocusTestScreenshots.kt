@@ -89,7 +89,7 @@ class FocusTestScreenshots(
     @Test
     fun offer() = shoot("offer", FakeOnboardingApi().apply { placement = NOT_STARTED })
 
-    /** An exam whose answers only set where each subject starts: no date, or one subject. */
+    /** An exam whose answers only set where each subject starts: it has one subject. */
     @Test
     fun offerStart() =
         shoot(

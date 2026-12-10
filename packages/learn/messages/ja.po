@@ -324,7 +324,6 @@ msgstr "続ける"
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
 #: src/today/today-action.tsx
-#: src/today/today-suggested-goal.tsx
 #: src/week/logbook-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -1136,18 +1135,6 @@ msgid "The test didn't open. Try again."
 msgstr "テストを開けませんでした。もう一度お試しください。"
 
 #: src/_components/test-out-start-link.tsx
-msgctxt "M-RtUs"
-msgid "Already know this chapter?"
-msgstr "この章の内容はもう知っていますか？"
-
-#: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "テストを受ける"
-
-#: src/_components/test-out-start-link.tsx
 #: src/questions/test-out-preparing.tsx
 msgctxt "27gMHa"
 msgid "Already know this?"
@@ -1157,6 +1144,13 @@ msgstr "もう知っていますか？"
 msgctxt "osZ9ZA"
 msgid "Opening the test…"
 msgstr "テストを開いています…"
+
+#: src/_components/test-out-start-link.tsx
+#: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "テストを受ける"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -3179,12 +3173,6 @@ msgid "Practice"
 msgstr "練習する"
 
 #: src/conversation/tutor-plan-change.tsx
-#: src/plan/plan-rebuild-notice.tsx
-msgctxt "pTY-Gt"
-msgid "Getting your new plan ready"
-msgstr "新しい学習計画を準備しています"
-
-#: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
 msgctxt "PxpLj-"
 msgid "Your plan stays as it was."
@@ -3197,11 +3185,6 @@ msgstr "学習計画はこれまでのままです。"
 msgctxt "nzNqsl"
 msgid "Undone. Your plan is back as it was."
 msgstr "変更を取り消しました。学習計画は元どおりです。"
-
-#: src/conversation/tutor-plan-change.tsx
-msgctxt "KoauMa"
-msgid "This suggestion no longer applies."
-msgstr "この提案はもう当てはまりません。"
 
 #: src/conversation/tutor-plan-change.tsx
 msgctxt "k6RpkN"
@@ -3236,7 +3219,6 @@ msgstr "正式な試験日のままにする"
 #: src/session/level-check-offer.tsx
 #: src/session/story/story-bar.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "今はやめておく"
@@ -6531,13 +6513,6 @@ msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "正しい文"
 
-#: src/language/level-test/level-test-offer.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/plan/plan-placement-test.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "レベル診断テスト"
-
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-out-screens.tsx
@@ -6628,6 +6603,17 @@ msgstr "{level}の問題はまだ十分にありません。"
 msgctxt "8CPaDq"
 msgid "{level} stays in your plan"
 msgstr "{level}は学習計画に残ります"
+
+#. The test that finds a learner's level in a language, such as "English level test".
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "cOFsvz"
+msgid "{language} level test"
+msgstr ""
+
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -6758,16 +6744,16 @@ msgid "Writing went up to {level}"
 msgstr "ライティングのレベルが{level}に上がりました"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "Dy0WBR"
-msgid "up since the level test"
-msgstr "レベル診断テストのときより上がっています"
+msgctxt "p8_2vf"
+msgid "up since you started"
+msgstr ""
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "LPKiOF"
-msgid "down since the level test"
-msgstr "レベル診断テストのときより下がっています"
+msgctxt "-OMMIa"
+msgid "down since you started"
+msgstr ""
 
-#. Two or more skills' levels rose since the level test. {skills} lists them: "Speaking and Writing".
+#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "4DuYAS"
 msgid "{skills} went up"
@@ -9597,9 +9583,9 @@ msgid "Reading the official documents"
 msgstr "公式資料を読み込んでいます"
 
 #: src/onboarding/steps/placement-screens.tsx
-msgctxt "rxz4rg"
-msgid "We'll see what you know in your first few days"
-msgstr "最初の数日で、知っていることを確認します"
+msgctxt "XoyADp"
+msgid "Let's start with your lessons"
+msgstr ""
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -10131,30 +10117,6 @@ msgctxt "wZi8IG"
 msgid "{count, plural, one {−# lesson} other {−# lessons}}"
 msgstr "{count, plural, other {−#レッスン}}"
 
-#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "wEr1sG"
-msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "仕事について教えてもらった内容をもとに、次のレッスンではその分野の用語や事例を使います。完了したレッスンはそのまま完了です。"
-
-#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "lHx69x"
-msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "仕事について教えてもらった内容をもとに、次のレッスンではその分野の用語を出てくるたびに説明します。完了したレッスンはそのまま完了です。"
-
-#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "iuXLr1"
-msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "何度かもっと詳しく知りたいと伝えてくれたので、次のレッスンではこの分野の用語や事例を使います。完了したレッスンはそのまま完了です。"
-
-#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "Jo3L0d"
-msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "最初のレッスンが難しかったため、次のレッスンではその分野の用語を出てくるたびに説明します。完了したレッスンはそのまま完了です。"
-
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-audience-text.ts
 msgctxt "ftO1OT"
@@ -10428,6 +10390,11 @@ msgid "Keep studying this one until then."
 msgstr "それまでは今の計画で学習を続けてください。"
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "pTY-Gt"
+msgid "Getting your new plan ready"
+msgstr "新しい学習計画を準備しています"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
 msgid "Your new plan is ready."
 msgstr "新しい学習計画ができました。"
@@ -10595,12 +10562,6 @@ msgstr "{count, plural, other {前提知識#項目・最初の数レッスンの
 msgctxt "vTRlTp"
 msgid "Set your exam date to around {date}?"
 msgstr "試験日を{date}ごろに設定しますか？"
-
-#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
-#: src/plan/use-change-sentence.ts
-msgctxt "8CYih_"
-msgid "You skipped most of your calls lately."
-msgstr "最近、会話練習のほとんどをスキップしました。"
 
 #: src/plan/use-change-sentence.ts
 msgctxt "r84WhO"
@@ -11487,9 +11448,9 @@ msgid "What a pass skips"
 msgstr "合格するとスキップできる内容"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "2L2enW"
-msgid "A few questions on this chapter. Do well, and your plan skips what you already know."
-msgstr "この章の問題にいくつか答えます。よくできると、すでに知っている内容は学習計画からスキップされます。"
+msgctxt "sHQoQj"
+msgid "Get every question right to skip this chapter."
+msgstr ""
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11498,9 +11459,9 @@ msgid "Start the test"
 msgstr "テストを始める"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "gb32bG"
-msgid "We're writing a few questions on this chapter. The test opens here when they're ready."
-msgstr "この章の問題をいくつか作成しています。準備ができたら、ここでテストを受けられます。"
+msgctxt "a2gNFw"
+msgid "We're writing questions on this chapter. The test opens here when they're ready."
+msgstr ""
 
 #: src/questions/test-out-run.tsx
 msgctxt "1ovpGI"
@@ -11793,9 +11754,9 @@ msgid "A short test can skip {level} if you already know it."
 msgstr "すでに知っていれば、短いテストで{level}をスキップできます。"
 
 #: src/session/level-check-offer.tsx
-msgctxt "gAcanw"
-msgid "A quick test can skip lessons you already know."
-msgstr "すでに知っているレッスンを、簡単なテストでスキップできます。"
+msgctxt "xnA9Dx"
+msgid "A quick test of the whole course can skip lessons you already know."
+msgstr ""
 
 #: src/session/moment-header.tsx
 msgctxt "uPG65F"
@@ -12922,26 +12883,6 @@ msgstr "今週の学習"
 msgctxt "4JBtJN"
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, other {残り#}}"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "wF_58q"
-msgid "Continue {course}?"
-msgstr "{course}を続けますか？"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Vr1VPb"
-msgid "Suggested goal"
-msgstr "おすすめの目標"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "DwjT1H"
-msgid "Answer"
-msgstr "答える"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Ie2Ije"
-msgid "Build a plan in 1 minute."
-msgstr "1分で学習計画が作れます。"
 
 #: src/topic-outline/far-topic-sheet.tsx
 msgctxt "xYCwcS"

@@ -27,15 +27,6 @@ export type CheckpointResultView = CheckpointOutcome & {
   }[];
 };
 
-/** Offer once after the qualifying lesson streak, for that lesson's planned chapter. */
-export type TestOutOffer = {
-  chapterId: string;
-  chapterTitle: string;
-  goalId: string;
-  /** Includes pending lessons elsewhere that teach only the same skills. */
-  lessonsLeft: number;
-};
-
 export type StudyBlockCompletion = {
   blockId: string;
   brainPower: number;
@@ -57,9 +48,7 @@ export type StudyBlockCompletion = {
   netScore: number | null;
   /** Only the settling request reports newly reached levels; retries report none. */
   reached: Reached;
-  /** Null unless the lesson completes a qualifying streak and the chapter has lessons left to skip. */
   sessionId: string;
-  testOutOffer: TestOutOffer | null;
   topHyperdrive: number;
   story?: CompletionStory;
   total: number;
@@ -195,20 +184,6 @@ export const studyBlockCompletionSchema = z
     }),
     sessionId: idSchema,
     story: completionStorySchema.optional(),
-    testOutOffer: z
-      .object({
-        chapterId: idSchema,
-        chapterTitle: z.string(),
-        goalId: idSchema,
-        lessonsLeft: countSchema.meta({
-          description: "Lessons of the chapter still to do: what passing its test skips",
-        }),
-      })
-      .nullable()
-      .meta({
-        description:
-          "After a second lesson in a row of a chapter with every answer right: its test-out (GET /goals/{goalId}/chapters/{chapterId}/test-out), offered once. Null otherwise",
-      }),
     topHyperdrive: countSchema,
     total: countSchema,
   })

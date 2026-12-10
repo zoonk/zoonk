@@ -82,21 +82,21 @@
     <string name="language_estimate_listening">듣기 수준 추정치: %1$s</string>
     <string name="language_estimate_speaking">말하기 수준 추정치: %1$s</string>
     <string name="language_estimate_writing">쓰기 수준 추정치: %1$s</string>
-    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since the level test". -->
+    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started". -->
     <string name="language_estimate_trend">%1$s, %2$s</string>
-    <!-- Read by TalkBack after a skill's level that went up since the learner's first level test. -->
+    <!-- Read by TalkBack after a skill's level that went up since the learner started. -->
     <string name="language_level_up">레벨 테스트 때보다 올랐어요</string>
-    <!-- Read by TalkBack after a skill's level that went down since the learner's first level test. -->
+    <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
     <string name="language_level_down">레벨 테스트 때보다 내려갔어요</string>
     <string name="language_levels_move">연습하면서 레벨이 바뀌어요. 매주 더 정확해져요.</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">이 추정치에 맞춰 연습 난이도를 정해요. 인증서는 계획에서 완료한 레슨을 기준으로 발급돼요.</string>
-    <!-- One skill's estimate rose since the level test. %1$s is a CEFR level, such as "B2". -->
+    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
     <string name="language_estimate_rose_reading">읽기 수준 추정치가 %1$s까지 올랐어요</string>
     <string name="language_estimate_rose_listening">듣기 수준 추정치가 %1$s까지 올랐어요</string>
     <string name="language_estimate_rose_speaking">말하기 수준 추정치가 %1$s까지 올랐어요</string>
     <string name="language_estimate_rose_writing">쓰기 수준 추정치가 %1$s까지 올랐어요</string>
-    <!-- The count is how many skills' estimates rose since the level test, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
+    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
     <plurals name="language_estimates_rose">
         <item quantity="other">%1$s 수준 추정치가 올랐어요</item>
     </plurals>
@@ -113,11 +113,11 @@
     <plurals name="language_say_again">
         <item quantity="other">단어 %d개 다시 소리 내어 말하기</item>
     </plurals>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">이미 읽을 수 있어요</string>
     <string name="language_alphabet_skip_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">소리 내어 말하기</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">문자 체계</string>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
 </resources>

@@ -6,7 +6,6 @@
   "checkpoint_beat": "68a2c4e4e1f9dc787550af57c9b550e70fa0a37a33e677480344243725f13384",
   "checkpoint_blocked": "7c69139b5e208beb7d6c80970e330ea0070e18fbdb0b27d9e0f677fc4c431681",
   "checkpoint_every_answered": "d446083b0c131a48e3b38ba2feda24a45d735489c0bc999dfd85a3f1a44bc7ad",
-  "checkpoint_final": "ecfbe972d69a15278814704945c327e7baee7c7ae1b9ca140ec821894746b458",
   "checkpoint_finishing": "06a326da61b879a40470cb4e458ddac98d3dcfb3268785b61a8c3a644af21d82",
   "checkpoint_he_won": "c8c4cd1ea7ccc4665d07fd054c94caf9067f271a7fafb7948fcee1672c38bc15",
   "checkpoint_hit": "327d3e4eefbbe3329f72e0616dfe124703f0a82c52e1e37ce5184adf94ea2710",
@@ -17,8 +16,6 @@
   "checkpoint_more_to_win": "55bf71523531255e353e13ccb355de0ed9b3aacd2c1e23b3092642095bc28b42",
   "checkpoint_no_questions_left": "dfd3185db6d8225ae0d2641c2895867c8e9bafe7b4edeb8853fd8aa95feada0e",
   "checkpoint_not_this_time": "efcb23a9f729eaa669052aaef6916c4336ced6ce59405bd020bc1e43429c4d9d",
-  "checkpoint_phase": "20c002cea6389e887cbc0c12e5db3e993980db4e7d2428e78f838eee9950759b",
-  "checkpoint_phase_plain": "d8b9a43be9ff9bce3f7e326be0bcb6980ef2c4cec123455a33e68d3b0ee947bb",
   "checkpoint_prize": "9880e69ed9e57645a4a9687823726d7ea90c0acb9a984460c41e835d6926557d",
   "checkpoint_questions_left": "1d477a45b59ecca6b60532dc59702c0e575910bac967e446892f753ac70758f4",
   "checkpoint_rematch_won": "cb479cee23363eb3908761fa4f943a2a0d3242a2131f599b35a3fc8e6414733b",
@@ -40,10 +37,6 @@
 <resources>
     <string name="checkpoint_trickster">O Pegadinha</string>
     <string name="checkpoint_weekly">Desafio</string>
-    <string name="checkpoint_final">Desafio final</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">Desafio da fase %1$s</string>
-    <string name="checkpoint_phase_plain">Desafio da fase</string>
     <string name="checkpoint_every_answered">Todas as perguntas foram respondidas.</string>
     <string name="checkpoint_shield">Escudo do Pegadinha</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

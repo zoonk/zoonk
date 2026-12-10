@@ -65,7 +65,7 @@
          "completedMissions":[],"correct":2,"fullMeal":{"bonus":0,"paid":false},"milestones":[],
          "missions":[],"netScore":null,"nextBlockId":null,"reached":{"energy":null,"level":null},
          "sessionBar":{"completed":1,"total":3},"reminderOffer":null,"sessionCompleted":false,
-         "testOutOffer":null,"topHyperdrive":1,"total":3}
+         "topHyperdrive":1,"total":3}
         """#
       state.finished(
         try! JSONDecoder().decode(

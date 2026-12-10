@@ -126,7 +126,7 @@ class PlacementTestScreenshots(
                 sentence = "A test finds the lessons you can skip.",
                 cards =
                     listOf(
-                        testCard(TestRow.Quick, "Level test", 12, 6),
+                        testCard(TestRow.Quick, "English level test", 12, 6),
                         OfferCard(TestRow.TestOut, "Test out of B2", LearnKind.Mock, line = "Skip B2 if you already know it"),
                     ),
                 initial = TestRow.TestOut,

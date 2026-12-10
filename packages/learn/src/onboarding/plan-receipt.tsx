@@ -12,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { useAudienceNames } from "../_components/audience-mark";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
+import { useLevelTestName } from "../language/level-test/use-level-test-name";
 import { readSetupLevel } from "./_utils/setup-level";
 import { OnboardingRailSection } from "./onboarding-rail";
 import { useOwnLevelLabels } from "./steps/level-choices";
@@ -52,13 +53,14 @@ function useLevelFact(goal: GoalPathView, testRanges?: LevelTestRanges | null): 
   const t = useExtracted();
   const levelText = useLevelText();
   const levelRangeFacts = useLevelRangeFacts();
+  const levelTestName = useLevelTestName();
 
   if (goal.kind === "language") {
     const shown = testRanges === undefined ? readSavedTestRanges(goal.details) : testRanges;
     const ranges = levelRangeFacts(shown ?? {});
 
     return ranges.length > 0
-      ? { id: "level", label: t("Level test"), value: ranges.join(" · ") }
+      ? { id: "level", label: levelTestName(goal.targetLanguage), value: ranges.join(" · ") }
       : null;
   }
 

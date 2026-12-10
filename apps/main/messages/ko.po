@@ -1006,9 +1006,9 @@ msgid "Quick questions that find where your study time should go"
 msgstr "짧은 문제로 어떤 부분에 학습 시간을 써야 할지 알아봐요"
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "레벨 테스트"
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
 msgctxt "Ye4GUJ"
@@ -6158,9 +6158,9 @@ msgid "Test out of a chapter"
 msgstr "챕터 테스트"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "marketing.Z05RU-"
-msgid "Level test"
-msgstr "레벨 테스트"
+msgctxt "marketing.2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.p3xJ23"

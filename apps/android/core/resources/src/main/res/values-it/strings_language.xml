@@ -82,21 +82,21 @@
     <string name="language_estimate_listening">Livello stimato di ascolto: %1$s</string>
     <string name="language_estimate_speaking">Livello stimato nella parte orale: %1$s</string>
     <string name="language_estimate_writing">Livello stimato di scrittura: %1$s</string>
-    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since the level test". -->
+    <!-- What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started". -->
     <string name="language_estimate_trend">%1$s, %2$s</string>
-    <!-- Read by TalkBack after a skill's level that went up since the learner's first level test. -->
+    <!-- Read by TalkBack after a skill's level that went up since the learner started. -->
     <string name="language_level_up">più alto rispetto al test di livello</string>
-    <!-- Read by TalkBack after a skill's level that went down since the learner's first level test. -->
+    <!-- Read by TalkBack after a skill's level that went down since the learner started. -->
     <string name="language_level_down">più basso rispetto al test di livello</string>
     <string name="language_levels_move">I livelli cambiano con la pratica. Diventano più precisi ogni settimana.</string>
     <!-- Under the skill estimates: they set how hard practice is, while certificates come from finishing the plan's lessons. -->
     <string name="language_estimates_note">Queste stime servono a regolare la difficoltà degli esercizi. I certificati si basano sulle lezioni completate nel tuo piano.</string>
-    <!-- One skill's estimate rose since the level test. %1$s is a CEFR level, such as "B2". -->
+    <!-- One skill's estimate rose since the learner started. %1$s is a CEFR level, such as "B2". -->
     <string name="language_estimate_rose_reading">Il tuo livello stimato di lettura è salito a %1$s</string>
     <string name="language_estimate_rose_listening">Il tuo livello stimato di ascolto è salito a %1$s</string>
     <string name="language_estimate_rose_speaking">Il tuo livello stimato nella parte orale è salito a %1$s</string>
     <string name="language_estimate_rose_writing">Il tuo livello stimato di scrittura è salito a %1$s</string>
-    <!-- The count is how many skills' estimates rose since the level test, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
+    <!-- The count is how many skills' estimates rose since the learner started, always two or more; %1$s lists them: "Speaking and Writing estimates went up". -->
     <plurals name="language_estimates_rose">
         <item quantity="one">I livelli stimati per %1$s sono saliti</item>
         <item quantity="many">I livelli stimati per %1$s sono saliti</item>
@@ -117,11 +117,11 @@
         <item quantity="many">Di’ di nuovo %d parole</item>
         <item quantity="other">Di’ di nuovo %d parole</item>
     </plurals>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">So già leggerlo</string>
     <string name="language_alphabet_skip_failed">Il salvataggio non è riuscito. Riprova.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Dille</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alfabeto</string>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
 </resources>

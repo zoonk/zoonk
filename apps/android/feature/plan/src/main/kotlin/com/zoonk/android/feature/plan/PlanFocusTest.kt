@@ -12,6 +12,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.FocusTestOffer
 import com.zoonk.api.models.FocusTestSummary
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
@@ -141,9 +142,19 @@ fun PlanPlacementTest.isShown(): Boolean =
         }
     }
 
+/** "Level" alone is the game's level, so the test says whose level it finds. */
+@Composable
+fun levelTestName(language: String?): String =
+    if (language.isNullOrEmpty()) {
+        stringResource(R.string.placementtest_any_language_level_title)
+    } else {
+        stringResource(R.string.placementtest_language_level_title, languageName(language, currentLocale()))
+    }
+
 @Composable
 internal fun PlanPlacementTestRow(
     test: PlanPlacementTest,
+    language: String?,
     onOpen: () -> Unit,
 ) {
     val result = stringResource(R.string.plan_test_result)
@@ -169,7 +180,7 @@ internal fun PlanPlacementTestRow(
         }
     TestRow(
         R.drawable.ic_fast_forward,
-        stringResource(if (test.isLanguage) R.string.placementtest_level_title else R.string.placementtest_title),
+        if (test.isLanguage) levelTestName(language) else stringResource(R.string.placementtest_title),
         end,
         onOpen,
     )

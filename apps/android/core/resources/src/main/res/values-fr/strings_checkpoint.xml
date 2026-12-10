@@ -6,7 +6,6 @@
   "checkpoint_beat": "4cb07057a6acd4f595197f1bd0d616dd3ddf0a905baa97a09338ebe4eb9ede02",
   "checkpoint_blocked": "316eff0c581463a3adb6063302494190f8495b05d409207391dedd2036d067ec",
   "checkpoint_every_answered": "aa23ff2ded935f4a22818ece68b2e5b2494d866c8939090f10dce00d871ee28f",
-  "checkpoint_final": "950f02250e8be4f916327a7951cec91b397e13387b1715bd6f303f87df519214",
   "checkpoint_finishing": "44d748c2fd627f17e1d12d07c9c253a8204e9ccec1c697d7b030a1fe294ab3d9",
   "checkpoint_he_won": "3db15a23c8421ed364de317a034db2ab2d561b1c2bf4b698c9af832c9c87cd96",
   "checkpoint_hit": "4a76708d4f34cd63c4bb0c0f56e0303c740d702c47c4fe5fb10b0e724d239809",
@@ -17,8 +16,6 @@
   "checkpoint_more_to_win": "7d90445b398f9e5510f1c1625256ea53ee4a1a3f4e6f837173fa0b1629070193",
   "checkpoint_no_questions_left": "fcadc8bf1f7a01c99640720fdd1ba8399dc4f29c3367a8f85a3833ab6083dfef",
   "checkpoint_not_this_time": "90c170eb452e87ea7d435141c7bb03041ce1f6c27b924742b96ad46eee2bcb53",
-  "checkpoint_phase": "39fa2e9e76cf30be67de8125dbc79be078bfe2c6279bfbb75698a33a317e9d5b",
-  "checkpoint_phase_plain": "9b8bf8cb82ecd5d42766e6183cbd1eda54df60216bb53c1a282a645227081f5b",
   "checkpoint_prize": "c96503b80b5e6cb939c34141f3491735ba9bf5111c9392c825ce56f8cc2af75a",
   "checkpoint_questions_left": "4528d3fa97ebc525eb7bb5a5d0ed695be3ea228742af9133a14d4161c2797387",
   "checkpoint_rematch_won": "e9ff407c9f246bc4be5e07157752d59c21f04591b64d9d1d8d0c3cf75a9efecb",
@@ -40,10 +37,6 @@
 <resources>
     <string name="checkpoint_trickster">Le Farceur</string>
     <string name="checkpoint_weekly">Défi</string>
-    <string name="checkpoint_final">Défi final</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase">Défi de la phase %1$s</string>
-    <string name="checkpoint_phase_plain">Défi de la phase</string>
     <string name="checkpoint_every_answered">Tu as répondu à toutes les questions.</string>
     <string name="checkpoint_shield">Le bouclier du Farceur</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->

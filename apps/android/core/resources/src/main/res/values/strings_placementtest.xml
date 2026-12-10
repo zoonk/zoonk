@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Test what you know</string>
-    <string name="placementtest_level_title">Level test</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
+    <string name="placementtest_language_level_title">%1$s level test</string>
+    <string name="placementtest_any_language_level_title">Language level test</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">No lessons skipped</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -38,7 +40,7 @@
     <string name="placementtest_level_stays">%1$s stays in your plan</string>
     <string name="placementtest_test_out_unavailable">There aren\'t enough questions for %1$s yet.</string>
     <string name="placementtest_offer_title">This looks easy for you</string>
-    <string name="placementtest_offer_quick">A quick test can skip lessons you already know.</string>
+    <string name="placementtest_offer_quick">A quick test of the whole course can skip lessons you already know.</string>
     <string name="placementtest_offer_level">A short test can skip %1$s if you already know it.</string>
     <string name="placementtest_where_to_start">Where would you like to start?</string>
     <string name="placementtest_first_lesson">First lesson</string>

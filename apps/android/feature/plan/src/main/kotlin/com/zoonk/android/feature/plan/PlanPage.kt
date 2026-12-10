@@ -252,7 +252,7 @@ internal fun PlanPage(
         focusTest =
             focusTest?.let { { PlanFocusTestRow(it, links::focusTest) } }
                 ?: page.plan.placementTest?.takeIf { it.isShown() }?.let { test ->
-                    { PlanPlacementTestRow(test) { links.placementTest(test.opensLevelTest) } }
+                    { PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(test.opensLevelTest) } }
                 },
         structure = syllabus.value?.takeIf { it.hasSubjectPages },
         resume = Resume.Plain,
