@@ -1,7 +1,6 @@
 import "server-only";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
 import { type LearnerMindMapOrigin, type MindMap, type TransactionClient, prisma } from "@zoonk/db";
-import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
@@ -12,6 +11,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import {
   adoptableChapterMapWhere,
   getMindMapIdentityKey,
+  getPrivateMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { updateMindMapListing } from "./_utils/map-listing";
 import { isRunActive } from "./_utils/mind-map-view";
@@ -116,11 +116,13 @@ export type MindMapAdmission =
   | { status: "settled" };
 
 async function insertTarget({
+  inputHash,
   language,
   target,
   transaction,
   userId,
 }: {
+  inputHash: string;
   language: string;
   target: Exclude<MindMapTarget, { kind: "existing" }>;
   transaction: TransactionClient;
@@ -132,7 +134,7 @@ async function insertTarget({
 
   const identityKey = isPublic
     ? normalizedTitle
-    : scopeIdentityKey({ key: normalizedTitle, ownerId: userId });
+    : getPrivateMindMapIdentityKey({ inputHash, ownerId: userId });
 
   await transaction.mindMap.createMany({
     data: {
@@ -213,16 +215,16 @@ export async function admitMindMapRequest({
 }): Promise<MindMapAdmission> {
   const now = new Date();
 
-  const owner = await prisma.learnerMindMap.findUnique({
-    select: { userId: true },
+  const sent = await prisma.learnerMindMap.findUnique({
+    select: { inputHash: true, userId: true },
     where: { id: request.id },
   });
 
-  if (!owner) {
+  if (!sent) {
     return { status: "settled" };
   }
 
-  const { userId } = owner;
+  const { inputHash, userId } = sent;
 
   const admission = await writeLearnerChange<MindMapAdmission>({ userId }, async (transaction) => {
     const current = await transaction.learnerMindMap.findUnique({
@@ -237,7 +239,13 @@ export async function admitMindMapRequest({
     const mindMap =
       target.kind === "existing"
         ? await lockExisting(transaction, target.mindMapId)
-        : await insertTarget({ language: request.language, target, transaction, userId });
+        : await insertTarget({
+            inputHash,
+            language: request.language,
+            target,
+            transaction,
+            userId,
+          });
 
     if (isDrawnOrDrawing({ map: mindMap, now })) {
       await linkRequest({ mindMap, origin: "reused", requestId: request.id, transaction });

@@ -137,6 +137,11 @@ async function runRequest(learnerMapId: string) {
   });
 }
 
+async function submitAndRun(words: string) {
+  const requested = await submit(words);
+  return runRequest(requested.id);
+}
+
 /** Writes, draws, checks and finishes a map as its drawing run does. */
 async function drawRun(mindMapId: string) {
   const run = analytics();
@@ -364,6 +369,22 @@ describe("standalone mind maps", () => {
 
     expect(row.mindMap?.ownerId).toBe(account.id);
     await expect(countUsage({ kind: "mindMap", userId: account.id })).resolves.toBe(1);
+  });
+
+  it("draws a new personal map for changed notes under the same title, and reopens one for the same notes", async () => {
+    await signedIn();
+    readAs({ ...topicReading(`My study schedule ${randomUUID().slice(0, 8)}`), scope: "personal" });
+
+    const first = await submitAndRun("Two hours on Mondays");
+    const changed = await submitAndRun("Four hours on weekends");
+    const again = await submitAndRun("Two hours on Mondays");
+
+    const firstMapId = first.status === "linked" ? first.mindMapId : "";
+
+    expect(first).toMatchObject({ draw: true, status: "linked" });
+    expect(changed).toMatchObject({ draw: true, status: "linked" });
+    expect(changed).not.toMatchObject({ mindMapId: firstMapId });
+    expect(again).toStrictEqual({ draw: false, mindMapId: firstMapId, status: "linked" });
   });
 
   it("keeps a private map, its picture and its title out of every other account's reach", async () => {

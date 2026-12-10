@@ -2,7 +2,6 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { type TransactionClient, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import {
@@ -16,6 +15,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import {
   findPublicMindMapByKey,
   getMindMapIdentityKey,
+  getPrivateMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { findOwnSources } from "../library/sources/own-sources";
 import { updateMindMapListing } from "./_utils/map-listing";
@@ -148,8 +148,8 @@ async function createMaterialMap({
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<RefusedUsage | null> {
-  const identityKey = scopeIdentityKey({
-    key: `material:${sent.inputHash}`,
+  const identityKey = getPrivateMindMapIdentityKey({
+    inputHash: sent.inputHash,
     ownerId: viewer.userId,
   });
 
