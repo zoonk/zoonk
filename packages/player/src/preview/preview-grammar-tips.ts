@@ -111,11 +111,11 @@ const GRAMMAR_TIPS = [
           translation: "I ate",
         },
         {
-          mistake: "我吃饭了",
-          romanization: "Wǒ chī le fàn",
-          sentence: "我吃了饭",
-          text: "Not at the end for a finished meal",
-          translation: "I ate",
+          mistake: "我不吃了饭",
+          romanization: "Wǒ méi chī fàn",
+          sentence: "我没吃饭",
+          text: "To say you didn't, use 没, without 了",
+          translation: "I didn't eat",
         },
         {
           marks: ["了吗"],
