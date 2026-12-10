@@ -19,41 +19,6 @@ function sentRequest(argv: string[]) {
 }
 
 describe(parseInvocation, () => {
-  it("previews an exam goal repair by default and sends one answer", () => {
-    expect(sentRequest(["staff", "repair-exam-goal", "goal-1", "--country", "ca"])).toStrictEqual({
-      body: { apply: false, country: "CA", goalId: "goal-1" },
-      method: "POST",
-      path: "/staff/exam-goal-repair",
-    });
-
-    expect(
-      sentRequest([
-        "staff",
-        "repair-exam-goal",
-        "goal-1",
-        "--choice",
-        "Discipline = Mechanical",
-        "--apply",
-      ]),
-    ).toStrictEqual({
-      body: {
-        apply: true,
-        choice: { group: "Discipline", subjects: ["Mechanical"] },
-        goalId: "goal-1",
-      },
-      method: "POST",
-      path: "/staff/exam-goal-repair",
-    });
-
-    expect(
-      sentRequest(["staff", "repair-exam-goal", "goal-1", "--paper", "ЕГЭ по физике"]),
-    ).toStrictEqual({
-      body: { apply: false, goalId: "goal-1", paper: "ЕГЭ по физике" },
-      method: "POST",
-      path: "/staff/exam-goal-repair",
-    });
-  });
-
   it("previews a goal breadth repair by default and refuses an unknown breadth", () => {
     expect(
       sentRequest(["staff", "repair-goal-breadth", "goal-1", "--breadth", "bounded"]),
@@ -96,32 +61,6 @@ describe(parseInvocation, () => {
       method: "POST",
       path,
     });
-  });
-
-  it("refuses an exam goal repair that names no answer or two", () => {
-    expect(() => parseInvocation(["staff", "repair-exam-goal", "goal-1"])).toThrow(
-      "one of --country, --choice or --paper",
-    );
-
-    expect(() =>
-      parseInvocation([
-        "staff",
-        "repair-exam-goal",
-        "goal-1",
-        "--country",
-        "CA",
-        "--choice",
-        "Discipline=Mechanical",
-      ]),
-    ).toThrow("one of --country, --choice or --paper");
-
-    expect(() =>
-      parseInvocation(["staff", "repair-exam-goal", "goal-1", "--country", "RU", "--paper", "ЕГЭ"]),
-    ).toThrow("one of --country, --choice or --paper");
-
-    expect(() =>
-      parseInvocation(["staff", "repair-exam-goal", "goal-1", "--choice", "Mechanical"]),
-    ).toThrow("<group>=<option>");
   });
 
   it("sends a fix file's proposal, a revert's reason and a withdrawal to their staff routes", () => {
