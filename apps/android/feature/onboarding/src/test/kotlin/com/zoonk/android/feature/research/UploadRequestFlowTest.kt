@@ -24,8 +24,11 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.UPLOAD_ID
 import com.zoonk.android.feature.onboarding.uploadAskOf
 import com.zoonk.android.ui.components.SuggestionLayout
+import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +51,7 @@ class UploadRequestFlowTest {
     private val goalId = UUID.fromString(GOAL_ID)
     private var request = uploadAskOf()
     private var layout by mutableStateOf(SuggestionLayout.Panel)
+    private var allowance by mutableStateOf<AllowanceResponse?>(null)
 
     private fun show() {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
@@ -67,6 +71,7 @@ class UploadRequestFlowTest {
                     layout,
                     onCreateAccount = {},
                     onSubscribe = {},
+                    allowance = allowance,
                 )
             }
         }
@@ -78,6 +83,13 @@ class UploadRequestFlowTest {
         rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
         rule.waitForIdle()
     }
+
+    private fun pasteLink() {
+        rule.onNode(hasSetTextAction()).performTextInput("https://example.com/notice.pdf")
+        rule.waitForIdle()
+    }
+
+    private fun uploadsLeft(left: Int) = rule.onNodeWithText(appPlural(R.plurals.onboarding_uploads_left, left, left.toString()))
 
     private fun thanks() = rule.onNodeWithText(appString(R.string.research_upload_thanks))
 
@@ -168,6 +180,50 @@ class UploadRequestFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
         assertEquals(2, api.researchAnswers.size)
     }
+
+    @Test
+    fun aLinkCountsAgainstTheUploadsLeftAsItStartsAndOnceItLands() {
+        allowance = uploadAllowance(3)
+        api.attachGate = CompletableDeferred()
+        show()
+
+        pasteLink()
+        uploadsLeft(2).assertIsDisplayed()
+
+        api.attachGate?.complete(Unit)
+        rule.waitForIdle()
+        uploadsLeft(2).assertIsDisplayed()
+
+        // The next read counts it itself.
+        allowance = uploadAllowance(2)
+        rule.waitForIdle()
+        uploadsLeft(2).assertIsDisplayed()
+    }
+
+    @Test
+    fun aLinkThatCouldntBeAddedGivesItsUploadBack() {
+        allowance = uploadAllowance(3)
+        api.attachFailure = ApiException(ApiError.Unavailable)
+        show()
+        pasteLink()
+
+        api.attachFailure = null
+        api.attachGate = CompletableDeferred()
+        pasteLink()
+
+        uploadsLeft(2).assertIsDisplayed()
+    }
 }
 
 private const val READ_CHECK_MS = 3_000L
+
+/** A free learner with [left] of three uploads left today. */
+private fun uploadAllowance(left: Int): AllowanceResponse =
+    ApiJson.decodeFromString(
+        """
+        {"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,
+          "resets":{"day":"2026-10-29T00:00:00Z"},
+          "items":[{"kind":"upload","dailyLimit":3,"fairUseDailyLimit":null,"remaining":$left,"totalLimit":null,
+            "usedToday":${3 - left},"usedTotal":${3 - left},"availableAt":null,"rollingLimit":null,"usedLast30Days":${3 - left}}]}
+        """.trimIndent(),
+    )

@@ -20,6 +20,7 @@ import com.zoonk.android.feature.onboarding.start.ComposerNotes
 import com.zoonk.android.feature.onboarding.start.MaterialChips
 import com.zoonk.android.feature.onboarding.start.followedChips
 import com.zoonk.android.feature.onboarding.start.shownReadStatus
+import com.zoonk.android.feature.onboarding.start.shownUploads
 import com.zoonk.android.feature.onboarding.start.unreadHint
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.ui.components.GoalBox
@@ -33,6 +34,8 @@ import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
+import com.zoonk.android.ui.components.suggestionMainActionOutlined
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
@@ -53,7 +56,7 @@ fun UploadRequestNotice(
     onSubscribe: () -> Unit,
     modifier: Modifier = Modifier,
     onAnswering: () -> Unit = {},
-    uploads: ShownAllowance? = null,
+    allowance: AllowanceResponse? = null,
 ) {
     val vm = viewModel(key = "upload-request-$goalId") { UploadRequestViewModel(store, goalId, createSavedStateHandle()) }
     val answer = vm.on(visit)
@@ -70,6 +73,7 @@ fun UploadRequestNotice(
     val unreadable = answer.unreadable ?: sent?.title?.takeIf { sentUnreadable } ?: shown.unreadableUpload?.title
     val hint = unreadable?.let { unreadHint(listOf(it)) }
     val idle = vm.work == null
+    val uploads = vm.composer.shownUploads(allowance)
 
     Suggestion(
         label = stringResource(R.string.research_upload_label),
@@ -140,6 +144,8 @@ private fun UploadBox(
         hiddenLabel = stringResource(R.string.onboarding_your_text),
         buttonBeside = false,
         submitLabel = action,
+        submitOutlined = suggestionMainActionOutlined(),
+        wordsStyle = MaterialTheme.typography.bodyLarge,
         showsWords = composer.chips.isEmpty(),
         leading =
             if (composer.chips.isEmpty() && canUpload) {

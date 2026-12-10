@@ -59,7 +59,6 @@ import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.subscription.ShownAllowance
-import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -81,7 +80,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
 import com.zoonk.api.models.PathGoalUnderstanding
@@ -213,7 +211,7 @@ fun StartGoalScreen(
                             language,
                             actions,
                             freeNote = !canAttach && !paneBeside && !signUpShown,
-                            uploads = caps.value.shownAllowance(AllowanceItem.Kind.UPLOAD),
+                            uploads = vm.composer.shownUploads(caps.value),
                         )
                     }
 

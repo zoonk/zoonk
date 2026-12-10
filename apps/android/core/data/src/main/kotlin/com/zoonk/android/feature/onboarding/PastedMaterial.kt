@@ -49,11 +49,17 @@ fun pastedMaterial(
 /** The most a pasted text's name holds, as core's `MAX_GOAL_TITLE_LENGTH`. */
 const val MAX_PASTED_TITLE_LENGTH = 120
 
+/**
+ * Every character that ends a line. A document's text, copied and committed by a keyboard, can end its paragraphs with
+ * U+2029 or its lines with U+2028, which `lineSequence` doesn't split on.
+ */
+private val LINE_ENDS = charArrayOf('\n', '\r', '\u000B', '\u000C', '\u0085', '\u2028', '\u2029')
+
 /** A pasted text is named by its first line that has words, cut at a word with "…" when it's longer than a name. */
 fun pastedTitle(text: String): String {
     val line =
         text
-            .lineSequence()
+            .split(*LINE_ENDS)
             .firstOrNull { it.isNotBlank() }
             ?.trim()
             .orEmpty()
