@@ -24,9 +24,10 @@
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">테스트: %1$s</string>
     <string name="testout_intro_title">이미 아는 내용인가요?</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_intro_detail">이 챕터에 관한 문제 몇 개를 풀어요. 잘 풀면 이미 아는 내용은 계획에서 건너뛰어요.</string>
     <string name="testout_start">테스트 시작하기</string>
     <string name="testout_writing">문제를 만들고 있어요</string>
@@ -34,8 +35,7 @@
     <string name="testout_writing_line">문제로 확인할 스킬을 고르고 있어요…</string>
     <string name="testout_writing_title">테스트를 준비하고 있어요</string>
     <string name="testout_writing_detail">이 챕터에 관한 문제를 몇 개 만들고 있어요. 준비되면 여기서 테스트가 열려요.</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">정답률 %1$d%% 이상이면 챕터 건너뜀</string>
+    <string name="testout_rule">정답률 {arg1}%% 이상이면 챕터 건너뜀</string>
     <string name="testout_aside_title">통과하면 건너뛰는 내용</string>
     <plurals name="testout_lessons_left">
         <item quantity="other">레슨 %d개 남음</item>
@@ -43,13 +43,14 @@
     <string name="testout_passed">테스트를 통과했어요</string>
     <string name="testout_not_passed">아직은 아니지만 괜찮아요</string>
     <string name="testout_not_passed_detail">챕터는 계획에 그대로 남고, 답안을 바탕으로 알맞은 수준에서 시작해요.</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">계획에서 이미 건너뛴 챕터예요.</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="other">이미 아는 레슨 %d개는 계획에서 건너뛰어요.</item>
     </plurals>
     <string name="testout_lessons_back_one">레슨이 계획에 다시 포함됐어요.</string>
     <string name="testout_lessons_back_other">레슨이 계획에 다시 포함됐어요.</string>
     <string name="testout_continue">계속하기</string>
+    <!-- Over a test-out's first question: what the test is for. -->
 </resources>

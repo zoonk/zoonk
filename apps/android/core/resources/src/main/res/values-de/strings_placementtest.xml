@@ -10,7 +10,6 @@
   "placementtest_known_one": "6f57dd777c3bc2b17c3144b5ef7d3f85bae12c624dae04c6cadb9e95e46b2272",
   "placementtest_known_other": "b8e5064dfd80e81571ec225fb8ec143ea9dfb7aee16f5142ffba56c8885bc0c1",
   "placementtest_lessons_skipped": "4f5b3576073b0b4f6e176f89f740db49e367befd790b01eb84a76f81243b7ee0",
-  "placementtest_level_stays": "d97fae8760c83fd01b2bf14b5f4aa47a645def4252cafc830e315e2195aa5a03",
   "placementtest_level_title": "c8621c59232dbee24b23d820b8d89bc7c86f646cac5cd3ab39adedcf7031bed6",
   "placementtest_listening_range": "978694582ea6d214a46ebff65f968048791c00da7e48339e8b597f4c28feee93",
   "placementtest_no_lessons_skipped": "80b55144bfb1bedde3d2a324499a1f580fbd178c6305fd6fa7dc527a42dedfc9",
@@ -29,7 +28,6 @@
   "placementtest_test": "d7de9248ea5c0591cd709a559ed983e0e8771f4b9e91c21047c95f9a72cbbbc9",
   "placementtest_test_out": "d91c9f55d19be58eb7b6741e596cbbd365bb74f539413e39d54f9cf2a3e30e30",
   "placementtest_test_out_description": "55579cdbc3acf91bae8b92cfe53f37e7acb28a09f95b227e1f0a2675060bb85c",
-  "placementtest_test_out_unavailable": "14937aa60724a2b8e98e59f1ed04a8cd9dd4aed073b6208632a87e7666291f15",
   "placementtest_title": "c69e651655c899a52e4a1dd1583fdd68f53121d40b300251182513e361c88dc8",
   "placementtest_up_next": "fedd369d343f9b845f90eec08c0606ac7758c857c4d4addaaa086b4dde066b9e",
   "placementtest_up_to_questions": "005d4087704a375801c5397e0c534bd44125be8130f9efbf1aac28e6ea10f626",
@@ -72,8 +70,6 @@
     <string name="placementtest_not_now">Jetzt nicht</string>
     <string name="placementtest_your_level">Dein Level in %1$s</string>
     <string name="placementtest_keeps_adjusting">Deine Lektionen passen sich deinen Antworten an.</string>
-    <string name="placementtest_level_stays">%1$s bleibt in deinem Plan</string>
-    <string name="placementtest_test_out_unavailable">Für %1$s gibt es noch nicht genug Fragen.</string>
     <string name="placementtest_offer_title">Das sieht leicht für dich aus</string>
     <string name="placementtest_offer_quick">Mit einem kurzen Test kannst du Lektionen überspringen, die du schon kennst.</string>
     <string name="placementtest_offer_level">Mit einem kurzen Test kannst du %1$s überspringen, wenn du es schon kennst.</string>

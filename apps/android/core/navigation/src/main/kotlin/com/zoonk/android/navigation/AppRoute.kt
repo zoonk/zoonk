@@ -259,9 +259,15 @@ sealed interface AppRoute : NavKey {
         val blockId: String? = null,
     ) : AppRoute
 
+    /**
+     * `/test-out/{testOutId}`: a test-out's sitting. An offer's tap opens it by what it covers instead, a [chapterId] or a
+     * language [level], which starts it (or goes on with the open one of that scope).
+     */
     @Serializable
     data class TestOut(
-        val chapterId: String,
+        val testOutId: String? = null,
+        val chapterId: String? = null,
+        val level: String? = null,
         val sessionId: String? = null,
     ) : AppRoute
 

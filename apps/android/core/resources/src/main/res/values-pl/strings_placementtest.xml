@@ -10,7 +10,6 @@
   "placementtest_known_one": "c568817de705836a9fbe4feec505527ba47993c1a0a892dc2e9d9ea7ddcd2ec5",
   "placementtest_known_other": "5f6295cca41f5a269a1a898de179357264df0fecf773e5e0be4e483d3acdf5a7",
   "placementtest_lessons_skipped": "81ce5adb4438102a5754e7a94fc351b143280b30a8f6c45b2d873473b39194e8",
-  "placementtest_level_stays": "15662db80265288ae3bf0ff5351b8d9f08212c46661bbf026fa25b24a4d645cf",
   "placementtest_level_title": "9f5f1b283682b8c9e16aee0959491681d2c9ea0e9de87e68303cd6b0b66bd4d6",
   "placementtest_listening_range": "c0b7bdece2161899aa7b517917da4efc302baa30b2a8f7a77f77a4de6429a211",
   "placementtest_no_lessons_skipped": "96dc7d0a4954b9b401b1f22b3e9ea0cc2abaf7dd00348e731c8867c5d6a7fc39",
@@ -29,7 +28,6 @@
   "placementtest_test": "4dd7b0538eccd213a45e86fd3ae7c6d59546ad41db05d294ac152d033cef0684",
   "placementtest_test_out": "deecca55a8d20f1062e5654692ef1c0d6d9efd16de69a12b41628241595bd4d5",
   "placementtest_test_out_description": "c7555ff52c4f82c414d36dc56d8ea19e7c8cc8f9c78fed9ab8c04be27583f93f",
-  "placementtest_test_out_unavailable": "90b9620e6159b5cf0fd5dfa8f597fd1f4c005b7eb8dc48f14a6d6898425809a1",
   "placementtest_title": "17db165ceda770c13ecd933455c0d75886a5dab6cf4cece91999e820c72ac5cb",
   "placementtest_up_next": "e7a95e74b1da0318b8684db3b1b36ffb87dfe6c16ccffec774ec054a7f1b20c4",
   "placementtest_up_to_questions": "a548ab2059dcf140507aa266981f939f6a4d2ff75ad3811ef713c1eda48e357e",
@@ -74,8 +72,6 @@
     <string name="placementtest_not_now">Nie teraz</string>
     <string name="placementtest_your_level">Twój poziom: %1$s</string>
     <string name="placementtest_keeps_adjusting">Lekcje na bieżąco dostosowują się do twoich odpowiedzi.</string>
-    <string name="placementtest_level_stays">Poziom %1$s zostaje w twoim planie</string>
-    <string name="placementtest_test_out_unavailable">Na razie nie ma wystarczającej liczby pytań dla poziomu %1$s.</string>
     <string name="placementtest_offer_title">Wygląda na to, że to dla ciebie łatwe</string>
     <string name="placementtest_offer_quick">Szybki test pozwoli pominąć lekcje, które już znasz.</string>
     <string name="placementtest_offer_level">Krótki test pozwoli pominąć %1$s, jeśli już go znasz.</string>

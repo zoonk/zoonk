@@ -300,7 +300,7 @@ object AppLink {
                     }
 
                     "test-out" -> {
-                        AppRoute.TestOut(chapterId = second, sessionId = session)
+                        AppRoute.TestOut(testOutId = second, sessionId = session)
                     }
 
                     "challenge" -> {

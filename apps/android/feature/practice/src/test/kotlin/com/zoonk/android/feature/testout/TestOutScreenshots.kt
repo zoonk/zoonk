@@ -14,7 +14,6 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
@@ -30,18 +29,18 @@ import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.ChapterTestOutInput
-import com.zoonk.api.models.ChapterTestOutRecord
-import com.zoonk.api.models.ChapterTestOutResult
-import com.zoonk.api.models.CreateChapterTestOutGeneration200Response
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.MistakePatternPracticeResultReached
-import com.zoonk.api.models.SubmitChapterTestOut200Response
+import com.zoonk.api.models.StartTestOut200Response
+import com.zoonk.api.models.TestOut
+import com.zoonk.api.models.TestOutAnswerInput
+import com.zoonk.api.models.TestOutCelebration
+import com.zoonk.api.models.TestOutResult
+import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -83,44 +82,61 @@ class TestOutScreenshots {
             Question("00000000-0000-4000-8000-000000000003", QuestionFormat.MultipleChoice, "Q3", listOf("a", "b")),
         )
 
-    private fun viewModel(
-        passed: Boolean = true,
-        chapter: String = "Porcentagem",
-    ): TestOutViewModel {
+    private fun viewModel(passed: Boolean = true): TestOutViewModel {
+        val sittingId = UUID.randomUUID()
+
+        fun sitting(result: TestOutResult? = null) =
+            TestOut(
+                answered = 0,
+                celebration =
+                    result?.let {
+                        TestOutCelebration(null, emptyList(), MistakePatternPracticeResultReached(energy = 64, level = null), null)
+                    },
+                chapterId = null,
+                chapterTitle = null,
+                generationId = null,
+                id = sittingId,
+                lessonsAhead = 4,
+                level = null,
+                questions = emptyList(),
+                result = result,
+                targetLanguage = null,
+                total = 3,
+                trueFalseLabels = TrueFalseLabels.TRUE_FALSE,
+            )
         val api =
             object : TestOutApi {
+                override suspend fun start(
+                    session: AuthenticatedSession,
+                    goalId: UUID,
+                    subject: TestOutSubject,
+                ): StartTestOut200Response = error("Not used")
+
                 override suspend fun testOut(
                     session: AuthenticatedSession,
                     key: TestOutKey,
-                ) = TestOutRead.Ready(chapter, 0.8, questions, TrueFalseWords.TrueFalse)
+                ) = sitting()
 
-                override suspend fun writeQuestions(
+                override suspend fun answer(
                     session: AuthenticatedSession,
                     key: TestOutKey,
-                ): CreateChapterTestOutGeneration200Response = error("Not used")
+                    input: TestOutAnswerInput,
+                ) = sitting()
 
-                override suspend fun submit(
+                override suspend fun finish(
                     session: AuthenticatedSession,
                     key: TestOutKey,
-                    input: ChapterTestOutInput,
-                ) = SubmitChapterTestOut200Response.ChapterTestOutResultValue(
-                    ChapterTestOutResult(
-                        ceremony = null,
-                        certificates = emptyList(),
-                        reached = MistakePatternPracticeResultReached(energy = 64, level = null),
+                ) = sitting(
+                    TestOutResult(
                         changeId = UUID.randomUUID().takeIf { passed },
                         correct = if (passed) 3 else 1,
-                        finishedChapter = null,
                         lessonsSkipped = if (passed) 4 else 0,
                         passed = passed,
                         total = 3,
+                        undone = false,
+                        week = null,
                     ),
                 )
-
-                override suspend fun recorded(
-                    session: AuthenticatedSession,
-                    key: RecordKey,
-                ): ChapterTestOutRecord = error("Not used")
             }
         val source =
             object : GenerationSource {
@@ -133,10 +149,18 @@ class TestOutScreenshots {
                 FakeSession(AuthenticatedSession(ANA, "token", "local")),
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
-        val key = TestOutKey(UUID.randomUUID(), UUID.randomUUID())
-        val drafts = DraftStore(File(folder, "drafts"), CoroutineScope(Dispatchers.Main.immediate))
-        val store = TestOutStore(api, cache, drafts) { "UTC" }
-        return TestOutViewModel(key, store, PlanStore(FakePlanApi(), cache), null, source, SavedStateHandle())
+        val store = TestOutStore(api, cache) { "UTC" }
+        return TestOutViewModel(
+            UUID.randomUUID(),
+            null,
+            sittingId,
+            store,
+            PlanStore(FakePlanApi(), cache),
+            source,
+            SavedStateHandle(),
+        ).also {
+            it.begin(sitting())
+        }
     }
 
     private fun write(name: String) {
@@ -149,14 +173,13 @@ class TestOutScreenshots {
         name: String,
         writing: Boolean = false,
         fold: Boolean = false,
-        chapter: String = "Porcentagem",
+        topic: String = CHAPTER,
     ) {
-        val viewModel = viewModel(chapter = chapter)
+        val viewModel = viewModel()
         rule.setContent {
             ZoonkTheme {
                 val ui by viewModel.ui.collectAsStateWithLifecycle()
-                val page = testOutPage(TestOutRead.Ready(chapter, 0.8, emptyList(), TrueFalseWords.TrueFalse), lessonsLeft = 4)
-                TestOutPreparing(viewModel, ui.copy(writing = writing), page.title, rememberAppNavigator())
+                TestOutPreparing(viewModel, ui.copy(writing = writing), "Test: $topic", topic, rememberAppNavigator())
             }
         }
         if (fold) rule.unfoldBook(folds)
@@ -165,22 +188,16 @@ class TestOutScreenshots {
 
     private fun run(
         name: String,
-        chapter: String = "Porcentagem",
+        topic: String = CHAPTER,
+        answered: Int = 0,
     ) {
-        val viewModel = viewModel(chapter = chapter)
-        runBlocking { viewModel.testOut.load() }
-        viewModel.begin(questions)
-        val test = TestOutRead.Ready(chapter, 0.8, questions, TrueFalseWords.TrueFalse)
+        val viewModel = viewModel()
+        repeat(answered) { viewModel.answer(questions, questions[it], Answer.Choice(0)) }
         rule.setContent {
             ZoonkTheme {
                 val ui by viewModel.ui.collectAsStateWithLifecycle()
-                TestOutQuestions(
-                    test,
-                    viewModel,
-                    ui,
-                    testOutPage(test, lessonsLeft = 4),
-                    AppContainer.preview(rule.activity),
-                ) {}
+                val page = TestOutRunPage("Test: $topic", topic, "sitting", questions, TrueFalseWords.TrueFalse, lessonsAhead = 4)
+                TestOutQuestions(page, viewModel, ui, AppContainer.preview(rule.activity)) {}
             }
         }
         write(name)
@@ -194,8 +211,6 @@ class TestOutScreenshots {
         dark: Boolean = false,
     ) {
         val viewModel = viewModel(passed)
-        viewModel.begin(questions)
-        rule.waitForIdle()
         questions.forEach { viewModel.answer(questions, it, Answer.Choice(0)) }
         rule.setContent {
             ZoonkTheme(darkTheme = dark) {
@@ -208,6 +223,22 @@ class TestOutScreenshots {
         if (fold) rule.unfoldBook(folds)
         write(name)
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneLevelIntro() = intro("phone-level-intro", topic = LEVEL)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneLevelRun() = run("phone-level-run", topic = LEVEL)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneRunSecondQuestion() = run("phone-run-second", answered = 1)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun tabletLevelRun() = run("tablet-level-run", topic = LEVEL)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -246,11 +277,11 @@ class TestOutScreenshots {
 
     @Test
     @Config(qualifiers = "de-w360dp-h780dp-xxhdpi")
-    fun narrowGermanLongTitleIntro() = intro("narrow-de-long-intro", chapter = LONG_GERMAN_CHAPTER)
+    fun narrowGermanLongTitleIntro() = intro("narrow-de-long-intro", topic = LONG_GERMAN_CHAPTER)
 
     @Test
     @Config(qualifiers = "de-w360dp-h780dp-xxhdpi")
-    fun narrowGermanLongTitleRun() = run("narrow-de-long-run", chapter = LONG_GERMAN_CHAPTER)
+    fun narrowGermanLongTitleRun() = run("narrow-de-long-run", topic = LONG_GERMAN_CHAPTER)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -304,6 +335,8 @@ class TestOutScreenshots {
     }
 
     private companion object {
+        const val CHAPTER = "Porcentagem"
+        const val LEVEL = "Spanish B2"
         const val LONG_GERMAN_CHAPTER = "Prozentrechnung im Alltag: Rabatte, Zinseszinsen und Mehrwertsteuer verstehen"
     }
 }

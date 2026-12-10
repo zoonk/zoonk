@@ -24,9 +24,10 @@
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">テスト：%1$s</string>
     <string name="testout_intro_title">もう知っていますか？</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_intro_detail">この章の問題にいくつか答えます。よくできると、すでに知っている内容は学習計画からスキップされます。</string>
     <string name="testout_start">テストを始める</string>
     <string name="testout_writing">問題を作成しています</string>
@@ -34,8 +35,7 @@
     <string name="testout_writing_line">出題するスキルを選んでいます…</string>
     <string name="testout_writing_title">テストを準備しています</string>
     <string name="testout_writing_detail">この章の問題をいくつか作成しています。準備ができたら、ここでテストを受けられます。</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">%1$d%%正解でこの章をスキップ</string>
+    <string name="testout_rule">{arg1}%%正解でこの章をスキップ</string>
     <string name="testout_aside_title">合格するとスキップできる内容</string>
     <plurals name="testout_lessons_left">
         <item quantity="other">あと%dレッスン</item>
@@ -43,13 +43,14 @@
     <string name="testout_passed">テストに合格しました</string>
     <string name="testout_not_passed">今はわからなくても大丈夫です</string>
     <string name="testout_not_passed_detail">この章は学習計画に残ります。回答をもとに、ちょうどよいレベルから始められます。</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">学習計画では、この章をすでにスキップしています。</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="other">学習計画では、すでに知っている内容の%dレッスンをスキップします。</item>
     </plurals>
     <string name="testout_lessons_back_one">レッスンが学習計画に戻ります。</string>
     <string name="testout_lessons_back_other">レッスンが学習計画に戻ります。</string>
     <string name="testout_continue">続ける</string>
+    <!-- Over a test-out's first question: what the test is for. -->
 </resources>

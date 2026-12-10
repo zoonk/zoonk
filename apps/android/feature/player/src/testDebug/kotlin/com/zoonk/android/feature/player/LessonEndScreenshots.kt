@@ -335,7 +335,7 @@ class LessonEndScreenshots {
         if (checkTestOut) {
             compose.onNodeWithText(appString(R.string.session_test_out_this_chapter)).assertIsDisplayed()
             compose.onNodeWithText(appString(R.string.tutor_offer_take_test)).tapForRender()
-            compose.runOnIdle { assertEquals(listOf(AppRoute.TestOut(TEST_OUT_CHAPTER)), opened) }
+            compose.runOnIdle { assertEquals(listOf(AppRoute.TestOut(chapterId = TEST_OUT_CHAPTER)), opened) }
         }
     }
 

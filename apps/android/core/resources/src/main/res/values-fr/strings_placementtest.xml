@@ -10,7 +10,6 @@
   "placementtest_known_one": "4955c4bfd367c81302f57dbe60765d17d7f42c3623b3602f9341e6cce8b4f7a1",
   "placementtest_known_other": "bf10158f8bab1fc0f3fb9ab7d9b386c912845c55388d866ae6daa99c853f00ac",
   "placementtest_lessons_skipped": "37c5614e133add5890bac8871fe4dd7a03c6811a4a94e4228ba68a60dd201ea3",
-  "placementtest_level_stays": "2fb90d73bc6bd92084b9392f5fa651e9fe03373d2c06ef7e0c108c06f72f00ed",
   "placementtest_level_title": "97ae29de33f77f3829464d0b2fdaeb7ef2e2d07738486f69019dbd72ae4696f7",
   "placementtest_listening_range": "4b9deec9d30f71067bce5ee98ae34e340938a9afe87d6daf25774b2b7cb952b8",
   "placementtest_no_lessons_skipped": "01236d1209f8e08d9f85291fbb4f1df0059c0755dac1373f18038665775da58b",
@@ -29,7 +28,6 @@
   "placementtest_test": "83cd27c3bbecf3a2f5978ab78d2dacad1c54317b01625a319bd7d1ea95edff30",
   "placementtest_test_out": "9b1fca8f8662f2f9fcbf4bf8b9d497b2caff51425f037a37280050225cb9a3f4",
   "placementtest_test_out_description": "5d9072489ba4a4c16dccce8f2db3cab81e2c8dac81e778c2644c63f173280122",
-  "placementtest_test_out_unavailable": "2cc1005e042280908c8e8bf9527201f3e4c8e09451e9d52508f054f41f34aa41",
   "placementtest_title": "e570042b7fe7e929d2468cfa00acb962fd3a1f6789a5dc2d11ee90f46ce41cb0",
   "placementtest_up_next": "087e4de1bfaedf1fca75747c98e1c485ada0accaf6c2c22b43e8a5eb3e668169",
   "placementtest_up_to_questions": "7906ba0e1033503b9b7fe8d0f0512e2c5767e4c03a871bdef353a40d3a968dd3",
@@ -73,8 +71,6 @@
     <string name="placementtest_not_now">Pas maintenant</string>
     <string name="placementtest_your_level">Ton niveau en %1$s</string>
     <string name="placementtest_keeps_adjusting">Tes leçons s’adaptent au fur et à mesure de tes réponses.</string>
-    <string name="placementtest_level_stays">Le niveau %1$s reste dans ton plan</string>
-    <string name="placementtest_test_out_unavailable">Il n’y a pas encore assez de questions pour le niveau %1$s.</string>
     <string name="placementtest_offer_title">Ça a l’air facile pour toi</string>
     <string name="placementtest_offer_quick">Un petit test peut te faire sauter les leçons que tu connais déjà.</string>
     <string name="placementtest_offer_level">Un petit test peut te faire sauter le niveau %1$s si tu le connais déjà.</string>

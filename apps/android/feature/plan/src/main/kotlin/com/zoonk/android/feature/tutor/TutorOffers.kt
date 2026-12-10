@@ -311,7 +311,7 @@ private fun ChapterTestOffer(
         modifier = modifier,
     ) {
         OfferButton(stringResource(R.string.tutor_offer_take_test), icon = R.drawable.ic_play_arrow) {
-            routes.open(AppRoute.TestOut(offer.chapterId.toString()))
+            routes.open(AppRoute.TestOut(chapterId = offer.chapterId.toString()))
         }
     }
 }

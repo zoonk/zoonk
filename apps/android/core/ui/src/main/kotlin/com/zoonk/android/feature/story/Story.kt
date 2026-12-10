@@ -130,7 +130,7 @@ fun StoryTestOut(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(
-            onClick = { navigate(AppRoute.TestOut(chapterId.toString())) },
+            onClick = { navigate(AppRoute.TestOut(chapterId = chapterId.toString())) },
             size = ButtonSize.Small,
             edge = ButtonEdge.Start,
         ) { Text(stringResource(R.string.test_out_take)) }

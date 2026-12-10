@@ -10,7 +10,6 @@
   "placementtest_known_one": "4cd42c596364863fef6fc1af3c2f5fffab64d3254b7a4b965e0eaf9666b79287",
   "placementtest_known_other": "a776ce044be84d9e85c247df574b8184c8ad839c6f1dbd4d36b649b98a892165",
   "placementtest_lessons_skipped": "37faf6fd5ef2a4052aa1045567a6136c8565e249b5a67064ca6ba4a1fcda04de",
-  "placementtest_level_stays": "1b7f731c944e205bd2d38f4b7ac63e26afee8d321656091f238b39afa298b615",
   "placementtest_level_title": "cced61830ce132471ccd60df6c3836839a22b48288283e23c2a62478a42afcd4",
   "placementtest_listening_range": "e387ab2d8e77671783585a709edf4b59d81a9f97094f8e9ca3d0da605498afd8",
   "placementtest_no_lessons_skipped": "d5fea4ebcdb3c1d2a37f8a3cbd88288b3399623485d7718dce75550e17a3e9d8",
@@ -29,7 +28,6 @@
   "placementtest_test": "ea0911b18251371ebe888c63854683e09e1d8011aa68b997f3ee8f673e6c0616",
   "placementtest_test_out": "af198f4465b7e60ae4aa7db1fb2710ceb491cdd461822592d511725ab837aba3",
   "placementtest_test_out_description": "225152815c136c9b23b953ad394ff6cd45ae93bf20b0965a977e72192e8da4bc",
-  "placementtest_test_out_unavailable": "c7784dc86eb8fbf7f040ba51aa8b4cc26d988c626368ca398fe1d49eea7f209f",
   "placementtest_title": "a1c5e9421a2e3f1c2f6ff33c8a77af1f6723187f25e403b277c535dfc1e14696",
   "placementtest_up_next": "c249ae7caff5de81cb524425af4b8cf8988b140bba06e6d0a1f6b48490c52aa8",
   "placementtest_up_to_questions": "2dfcf2da11d1defe469553a7c8032f003dd0aea00d96ecc014845272bfc7a546",
@@ -71,8 +69,6 @@
     <string name="placementtest_not_now">나중에</string>
     <string name="placementtest_your_level">내 %1$s 레벨</string>
     <string name="placementtest_keeps_adjusting">답변에 따라 레슨이 계속 조정돼요.</string>
-    <string name="placementtest_level_stays">%1$s은 계획에 남아요</string>
-    <string name="placementtest_test_out_unavailable">아직 %1$s 문제는 충분하지 않아요.</string>
     <string name="placementtest_offer_title">쉬워 보이네요</string>
     <string name="placementtest_offer_quick">간단한 테스트로 이미 아는 레슨을 건너뛸 수 있어요.</string>
     <string name="placementtest_offer_level">이미 아는 %1$s은 짧은 테스트로 건너뛸 수 있어요.</string>
