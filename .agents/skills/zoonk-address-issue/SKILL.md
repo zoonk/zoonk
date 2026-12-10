@@ -7,7 +7,7 @@ description: Use when asked to address, fix, work on, look into, triage or verif
 
 An issue is someone's report of a problem or an idea, not a spec. Agents file and address issues in parallel, so one problem often arrives as a few slightly different issues, and agents that take them separately end up with competing PRs. So find the related issues and open PRs first (minutes, against an hour to reproduce), make sure nobody else is on them, mark them In progress, question them, verify them, name what the learner gets, then address them together. The commands for each step are in [issue commands](references/commands.md).
 
-Being asked to address or verify an issue covers the issues related to it too, and is the go-ahead for what this skill does on GitHub for all of them: comments, closing, links, type, priority, labels and status. Every comment you post opens with the [disclosure](../zoonk-post-on-behalf/SKILL.md#the-disclosure).
+Being asked to address or verify an issue covers the issues related to it too, and is the go-ahead for what this skill does on GitHub for all of them: comments, closing, links, type, priority, labels and status. Comments read as [post-on-behalf](../zoonk-post-on-behalf/SKILL.md#how-it-reads) says.
 
 ## 1. Read it
 
