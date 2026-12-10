@@ -483,13 +483,18 @@ final class OnboardingStore {
     let id = UUID().uuidString.lowercased()
     let pathname = "sources/\(userID)/\(id)\(Self.uploadExtension(fileName))"
 
-    return try await Task { [cache, api] in
-      try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
-        try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
-        return try await api.attach(
-          .file(pathname, fileName: fileName, goal: goal), token: identity.bearerToken)
-      }
-    }.value
+    do {
+      return try await Task { [cache, api] in
+        try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
+          try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
+          return try await api.attach(
+            .file(pathname, fileName: fileName, goal: goal), token: identity.bearerToken)
+        }
+      }.value
+    } catch OnboardingError.guestMaterialBound(let bound, _) {
+      // Named here, so its chip says which file it was.
+      throw OnboardingError.guestMaterialBound(bound, title: fileName)
+    }
   }
 
   static func uploadExtension(_ fileName: String) -> String {

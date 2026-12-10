@@ -14,7 +14,8 @@ final class MindMapMaker {
   /// Core's limit on a map's words: longer material goes in as an upload.
   static let wordsLimit = 2000
 
-  var words = ""
+  var words: String
+  /// What was added, a guest's refused files among them, which stay as chips and are never sent.
   var material: [AttachedSource] = []
   var draft = MaterialDraft()
   let making = VisitRequest<Outcome>()
@@ -22,8 +23,18 @@ final class MindMapMaker {
   /// so a lost answer never makes two maps.
   @ObservationIgnored private var sent: MindMapAsk?
 
+  /// Words already in the box, such as a request that made no map, to send again.
+  init(words: String? = nil) {
+    self.words = words ?? ""
+  }
+
   var canMake: Bool {
-    (!trimmed.isEmpty || !material.isEmpty) && !draft.isAdding
+    (!trimmed.isEmpty || !sentMaterial.isEmpty) && !draft.isAdding
+  }
+
+  /// How many of a guest's files are past their bounds.
+  var overBoundCount: Int {
+    material.count { $0.overBound != nil }
   }
 
   var failure: MindMapMakeFailure? {
@@ -34,13 +45,18 @@ final class MindMapMaker {
     material = material.filter { $0.id != source.id } + [source]
   }
 
+  /// A guest's file past their bounds stays as a chip that says why.
+  func refuse(_ source: AttachedSource) {
+    material.append(source)
+  }
+
   func make(with store: OwnMindMapsStore, then open: @escaping (String) -> Void) {
     guard canMake, !making.isRunning else {
       return
     }
 
     let words = trimmed.isEmpty ? nil : trimmed
-    let ids = material.map(\.id)
+    let ids = sentMaterial.map(\.id)
     let ask =
       sent.flatMap { $0.words == words && $0.sourceIds == ids ? $0 : nil }
       ?? MindMapAsk(words: words, sourceIds: ids)
@@ -84,6 +100,10 @@ final class MindMapMaker {
   private var trimmed: String {
     words.trimmingCharacters(in: .whitespacesAndNewlines)
   }
+
+  private var sentMaterial: [AttachedSource] {
+    material.filter { $0.overBound == nil }
+  }
 }
 
 /// Main's maker box: "A mind map of" with the learner's words, the paperclip for a photo, a file or
@@ -95,7 +115,6 @@ struct MindMapMakerBox: View {
   let onMade: (String) -> Void
 
   @Environment(OwnMindMapsStore.self) private var store
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(AppRouter.self) private var router
   @FocusState private var isFocused: Bool
 
@@ -115,8 +134,9 @@ struct MindMapMakerBox: View {
           MultilineTextField(
             text: $maker.words, limit: MindMapMaker.wordsLimit,
             prompt: Text(
-              "a topic or your notes", tableName: "MindMaps",
-              comment: "Example topics in the empty mind map maker box"),
+              "photosynthesis", tableName: "MindMaps",
+              comment:
+                "The example in the mind map maker's box, after “A mind map of”: a school topic."),
             label: Text(
               "A mind map of", tableName: "MindMaps",
               comment: "The mind map maker box's label, before the learner's words"),
@@ -130,9 +150,14 @@ struct MindMapMakerBox: View {
 
         HStack(alignment: .bottom, spacing: 4) {
           MaterialAttachMenu(draft: $maker.draft) {
-            Paperclip()
+            Paperclip(
+              label: Text(
+                "Add a file or a photo", tableName: "MindMaps",
+                comment: "The mind map maker's paperclip: adds the learner's own file or photo"))
           } onAttached: { source in
             maker.attach(source)
+          } onOverBound: { source in
+            maker.refuse(source)
           }
           // Only the paperclip, not the box's row it's in, opens it.
           .menuStyle(.button)
@@ -165,16 +190,38 @@ struct MindMapMakerBox: View {
       .listRowSeparator(.hidden)
 
       GoalMaterialChips(material: $maker.material)
+
+      // A guest's file past their bounds stays as its chip; an account takes it, and the words
+      // they typed stay.
+      if maker.overBoundCount > 0 {
+        SentenceWithAction(
+          AttributedString(
+            localized: maker.overBoundCount == 1
+              ? LocalizedStringResource(
+                "to add it.", table: "MindMaps",
+                comment:
+                  "After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big)."
+              )
+              : LocalizedStringResource(
+                "to add them.", table: "MindMaps",
+                comment:
+                  "After the link “Create a free account”, under files a visitor without one attached that are past what a visitor can add (more than one page, too much text or too big)."
+              )),
+          action: String(localized: Self.createAccount), leads: true
+        ) {
+          router.present(.signIn)
+        }
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
+        .listRowSeparator(.hidden)
+      }
     }
 
     Section {
       MaterialAttachProgress(draft: $maker.draft) { source in
         maker.attach(source)
-      }
-
-      // A guest's file past their bounds keeps the box as it was; an account takes it.
-      if maker.draft.error != nil, isGuest {
-        signUp
+      } onOverBound: { source in
+        maker.refuse(source)
       }
     }
 
@@ -190,8 +237,27 @@ struct MindMapMakerBox: View {
   @ViewBuilder
   private func failureView(_ failure: MindMapMakeFailure) -> some View {
     switch failure {
+    case .refused(let limit) where limit.limit == .signUpRequired:
+      SentenceWithAction(
+        AttributedString(
+          localized: LocalizedStringResource(
+            "to make more maps.", table: "MindMaps",
+            comment:
+              "After the link “Create a free account”, when a visitor without one asks for another new mind map."
+          )),
+        action: String(localized: Self.createAccount), leads: true
+      ) {
+        router.present(.signIn)
+      }
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
     case .refused(let limit):
-      LimitNotice(limit: limit.limit, words: limit.words(now:))
+      LimitNotice(
+        limit: limit.limit,
+        words: LimitWords(
+          title: LocalizedStringResource(
+            "No more new mind maps for now.", table: "MindMaps",
+            comment: "Under the mind map maker box when the learner can't make another map yet")))
     case .materialUnavailable:
       // `MaterialUnreadSection` names what's gone.
       EmptyView()
@@ -199,24 +265,15 @@ struct MindMapMakerBox: View {
       FailureLine(
         message: AttributedString(
           localized: LocalizedStringResource(
-            "We couldn't make your map. Try again in a moment.", table: "MindMaps",
+            "We couldn't start your map. Try again.", table: "MindMaps",
             comment: "Under the mind map maker box when the request didn't reach the server")))
     }
   }
 
-  private var signUp: some View {
-    Button {
-      router.present(.signIn)
-    } label: {
-      Text(
-        "Create a free account", tableName: "MindMaps",
-        comment: "Opens sign-up from a mind map's ask for an account")
-    }
-    .buttonStyle(.outline)
-  }
-
-  private var isGuest: Bool {
-    learner.summary.value?.identity.isAnonymous ?? false
+  static var createAccount: LocalizedStringResource {
+    LocalizedStringResource(
+      "Create a free account", table: "MindMaps",
+      comment: "Opens sign-up from a mind map's ask for an account")
   }
 
   private func make() {

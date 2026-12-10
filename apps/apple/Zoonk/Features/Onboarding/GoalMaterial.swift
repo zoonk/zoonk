@@ -64,11 +64,15 @@ extension GoalMaterialButton {
 struct Paperclip: View {
   @Environment(\.isEnabled) private var isEnabled
 
+  /// What it adds, where a box names it its own way, as the mind map maker does.
+  var label: Text?
+
   var body: some View {
     Label {
-      Text(
-        "Add your material", tableName: "Onboarding",
-        comment: "Opens the ways to add a file, text or a link to a goal")
+      label
+        ?? Text(
+          "Add your material", tableName: "Onboarding",
+          comment: "Opens the ways to add a file, text or a link to a goal")
     } icon: {
       Image(systemName: "paperclip")
     }
@@ -117,7 +121,8 @@ struct GoalMaterialChips: View {
   }
 
   private var reading: [String] {
-    material.filter { $0.readStatus == .reading && !$0.isUnavailable }.map(\.id)
+    material.filter { $0.readStatus == .reading && !$0.isUnavailable && $0.overBound == nil }.map(
+      \.id)
   }
 
   private func follow(_ ids: [String]) async {
@@ -145,7 +150,9 @@ struct GoalMaterialChips: View {
   }
 
   private func look(of source: AttachedSource) -> MaterialChip.Look {
-    if source.isUnavailable {
+    if let bound = source.overBound {
+      .overBound(bound)
+    } else if source.isUnavailable {
       .gone
     } else if source.readStatus == .unreadable {
       .unreadable
@@ -349,12 +356,14 @@ struct GoalMaterialSections: View {
 /// shows a spinner in place of its icon; one with nothing to read, or a goal found gone, takes
 /// main's soft error look.
 private struct MaterialChip: View {
-  enum Look {
+  enum Look: Equatable {
     case ready
     case reading
     case unreadable
     /// A goal found it gone.
     case gone
+    /// A guest's file refused whole, with what it's past.
+    case overBound(GuestMaterialBound)
   }
 
   let title: String
@@ -378,6 +387,14 @@ private struct MaterialChip: View {
         .lineLimit(1)
         .accessibilityValue(status ?? Text(verbatim: ""), isEnabled: status != nil)
 
+      if case .overBound(let bound) = look {
+        Text(verbatim: "·")
+          .accessibilityHidden(true)
+        Self.boundWords(bound)
+          .fontWeight(.medium)
+          .fixedSize()
+      }
+
       Button(action: remove) {
         Image(systemName: "xmark")
           .frame(minWidth: 44, minHeight: 44)
@@ -398,12 +415,41 @@ private struct MaterialChip: View {
       in: .rect(cornerRadius: Radius.md))
   }
 
-  /// Gone or with nothing to read on it, it takes main's soft error look.
-  private var isAlert: Bool { look == .unreadable || look == .gone }
+  /// Gone, refused or with nothing to read on it, it takes main's soft error look.
+  private var isAlert: Bool {
+    switch look {
+    case .unreadable, .gone, .overBound: true
+    case .ready, .reading: false
+    }
+  }
+
+  /// Main's few words on a guest's refused file.
+  private static func boundWords(_ bound: GuestMaterialBound) -> Text {
+    switch bound {
+    case .pages:
+      Text(
+        "More than one page", tableName: "Onboarding",
+        comment:
+          "On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add."
+      )
+    case .characters:
+      Text(
+        "Too much text", tableName: "Onboarding",
+        comment:
+          "On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add."
+      )
+    case .size:
+      Text(
+        "Over 5 MB", tableName: "Onboarding",
+        comment:
+          "On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add."
+      )
+    }
+  }
 
   private var status: Text? {
     switch look {
-    case .ready:
+    case .ready, .overBound:
       nil
     case .reading:
       Text(
@@ -508,6 +554,8 @@ struct MaterialDraft {
 
   enum Attached {
     case source(AttachedSource)
+    /// A guest's file past their bounds, for a host that shows it as its chip.
+    case overBound(AttachedSource)
     case failed(MaterialFailure)
   }
 
@@ -550,8 +598,12 @@ struct MaterialAttachMenu<Label: View>: View {
   var save: (AttachedSource) async throws -> Void = { _ in }
   /// Once the source is added and saved, while the visit that added it lasts.
   let onAttached: (AttachedSource) -> Void
+  /// A guest's file past their bounds, which a host that takes guests' files shows as its chip;
+  /// without one, it's a failure to add.
+  var onOverBound: ((AttachedSource) -> Void)?
 
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(LearnerSummaryStore.self) private var learner
   @State private var isImporting = false
   @State private var isTakingPhoto = false
   @State private var isPickingPhoto = false
@@ -575,7 +627,8 @@ struct MaterialAttachMenu<Label: View>: View {
     .announcesStatus(draft.isAdding ? MaterialDraft.adding : nil)
     .fileImporter(isPresented: $isImporting, allowedContentTypes: readableMaterialTypes) { result in
       if case .success(let file) = result {
-        $draft.add({ try await attach(file) }, save: save, then: onAttached)
+        $draft.add(
+          { try await attach(file) }, save: save, then: onAttached, overBound: onOverBound)
       }
     }
     .photosPicker(isPresented: $isPickingPhoto, selection: $pickedPhoto, matching: .images)
@@ -670,7 +723,7 @@ struct MaterialAttachMenu<Label: View>: View {
         }.value
 
         return try await onboarding.attachFile(file, goal: goal)
-      }, save: save, then: onAttached)
+      }, save: save, then: onAttached, overBound: onOverBound)
   }
 
   private func attach(_ file: URL) async throws -> AttachedSource {
@@ -679,6 +732,14 @@ struct MaterialAttachMenu<Label: View>: View {
       if isScoped {
         file.stopAccessingSecurityScopedResource()
       }
+    }
+
+    // A guest's file past 5 MB is refused here, as main's is, before it's sent.
+    let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+    if learner.summary.value?.identity.isAnonymous == true,
+      size > GuestMaterialBound.maxUploadBytes
+    {
+      throw OnboardingError.guestMaterialBound(.size, title: file.lastPathComponent)
     }
 
     return try await onboarding.attachFile(file, goal: goal)
@@ -692,6 +753,7 @@ struct MaterialAttachProgress: View {
   @Binding var draft: MaterialDraft
   var save: (AttachedSource) async throws -> Void = { _ in }
   let onAttached: (AttachedSource) -> Void
+  var onOverBound: ((AttachedSource) -> Void)?
 
   @Environment(OnboardingStore.self) private var onboarding
 
@@ -703,7 +765,7 @@ struct MaterialAttachProgress: View {
           {
             try await onboarding.attach(
               pasting == .link ? .link(value, goal: goal) : .text(value, goal: goal))
-          }, save: save, then: onAttached)
+          }, save: save, then: onAttached, overBound: onOverBound)
       } onCancel: {
         draft.pasting = nil
         draft.value = ""
@@ -730,7 +792,8 @@ extension Binding<MaterialDraft> {
   fileprivate func add(
     _ read: @escaping () async throws -> AttachedSource,
     save: @escaping (AttachedSource) async throws -> Void,
-    then onAttached: @escaping (AttachedSource) -> Void
+    then onAttached: @escaping (AttachedSource) -> Void,
+    overBound onOverBound: ((AttachedSource) -> Void)?
   ) {
     wrappedValue.attaching.run {
       do {
@@ -739,15 +802,26 @@ extension Binding<MaterialDraft> {
         return .source(source)
       } catch is CancellationError {
         return nil
+      } catch OnboardingError.guestMaterialBound(let bound, let title) where onOverBound != nil {
+        return .overBound(
+          AttachedSource(
+            id: "over-bound-\(UUID().uuidString)", title: title, readStatus: .readable,
+            overBound: bound))
       } catch {
         return .failed(MaterialFailure(error) { MaterialDraft.message(for: $0) })
       }
     } then: { attached in
-      if case .source(let source)? = attached {
+      switch attached {
+      case .source(let source)?:
         let held = wrappedValue.heldWords
         wrappedValue = MaterialDraft()
         wrappedValue.heldWords = held
         onAttached(source)
+      case .overBound(let source)?:
+        wrappedValue = MaterialDraft()
+        onOverBound?(source)
+      case .failed?, nil:
+        break
       }
     }
   }
