@@ -303,4 +303,26 @@ class OnboardingStoreTest {
 
             assertEquals(SourceReadStatus.READING, shownStatus())
         }
+
+    @Test
+    fun aPageWithNothingToReadIsRefusedAsALinkWhileAFileStaysUnsupported() =
+        runTest {
+            val session = FakeSession(ana)
+            val api =
+                FakeOnboardingApi().apply {
+                    attachFailure = ApiException(ApiError.Unavailable, code = "UNPROCESSABLE_ENTITY", status = 422)
+                }
+            val store =
+                OnboardingStore(
+                    api,
+                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
+                    session,
+                ) { SignInResult.SignedIn }
+
+            assertEquals(WriteOutcome.Refused(Refusal.UnreadableLink), store.attachLink("https://example.com/empty", "en"))
+            assertEquals(
+                WriteOutcome.Refused(Refusal.Unsupported),
+                store.attachFile(PickedFile("notes.xyz", "application/octet-stream", 3) { "abc".byteInputStream() }, "en"),
+            )
+        }
 }

@@ -2,6 +2,7 @@ package com.zoonk.android.feature.onboarding.start
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -334,19 +335,22 @@ private fun ColumnScope.Entry(
         attachments =
             if (shown.isNotEmpty()) {
                 {
-                    MaterialChips(
-                        shown,
-                        onRemove = { key ->
-                            vm.removeAttached(key)
-                            // Not the next chip's ✕: a learner still pressing Enter would remove that too.
-                            if (showsPaperclip && !composer.isFull) {
-                                paperclip.requestFocus()
-                            } else if (keyboardInput) {
-                                words.requestFocus()
-                            }
-                        },
-                        onOpen = { openText = it },
-                    )
+                    Box {
+                        MaterialChips(
+                            shown,
+                            onRemove = { key ->
+                                vm.removeAttached(key)
+                                // Not the next chip's ✕: a learner still pressing Enter would remove that too.
+                                if (showsPaperclip && !composer.isFull) {
+                                    paperclip.requestFocus()
+                                } else if (keyboardInput) {
+                                    words.requestFocus()
+                                }
+                            },
+                            onOpen = { openText = it },
+                        )
+                        ComposerAnnouncements(composer)
+                    }
                 }
             } else {
                 null
