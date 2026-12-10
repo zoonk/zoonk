@@ -70,9 +70,8 @@ function getReviewRow(context: BlockEventContext, own: readonly SessionAnswer[])
 }
 
 /**
- * One row per opened capsule, splitting points and seconds without
- * rounding each share upward. The last row takes every remainder, mistake drills included, so the
- * rows add up to the whole block; a Review of only drills is one row.
+ * One row per opened capsule and a separate row for mistake drills. The last capsule absorbs
+ * the rounding remainder so the rows add up to the whole block.
  */
 function getReviewEvents(context: BlockEventContext): [BlockEvent, ...BlockEvent[]] {
   const { answers, block, payload } = context;
@@ -102,8 +101,6 @@ function getReviewEvents(context: BlockEventContext): [BlockEvent, ...BlockEvent
     ];
   });
 
-  const opened = capsules;
-
   const whole = {
     brainPower: context.brainPower,
     contentIds: getIds({ block, payload }),
@@ -114,11 +111,21 @@ function getReviewEvents(context: BlockEventContext): [BlockEvent, ...BlockEvent
     titleSnapshot: payload.title,
   };
 
-  const rest = (field: "brainPower" | "correctAnswers" | "incorrectAnswers" | "seconds") =>
-    whole[field] - opened.reduce((sum, event) => sum + event[field], 0);
+  if (capsules.length === 0) {
+    return [whole];
+  }
 
-  const [first, ...more] = opened.map((event, index) => {
-    if (index < opened.length - 1) {
+  const capsuleIds = new Set(payload.capsules.flatMap(({ itemIds }) => itemIds));
+  const drillIds = new Set(payload.drills.flatMap(({ itemIds }) => itemIds));
+  const drills = answers.filter(
+    ({ itemId }) => itemId && drillIds.has(itemId) && !capsuleIds.has(itemId),
+  );
+  const drillRow = { ...whole, ...getReviewRow(context, drills) };
+  const rest = (field: "brainPower" | "correctAnswers" | "incorrectAnswers" | "seconds") =>
+    whole[field] - drillRow[field] - capsules.reduce((sum, event) => sum + event[field], 0);
+
+  const [first, ...more] = capsules.map((event, index) => {
+    if (index < capsules.length - 1) {
       return event;
     }
 
@@ -135,7 +142,7 @@ function getReviewEvents(context: BlockEventContext): [BlockEvent, ...BlockEvent
     };
   });
 
-  return first ? [first, ...more] : [whole];
+  return first ? [first, ...more, ...(drills.length > 0 ? [drillRow] : [])] : [whole];
 }
 
 function getCheckpointEvent(context: BlockEventContext): BlockEvent {
