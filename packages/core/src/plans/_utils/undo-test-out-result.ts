@@ -13,7 +13,7 @@ import {
 } from "../../language/level-test/read-level-test-summary";
 import { readPlacementAttempt } from "../../learner/placement/_utils/placement-attempt-record";
 import { readPlacementNextLesson } from "../../learner/placement/_utils/placement-result";
-import { levelTestOutReceipt, levelTestReceipt, placementPartReceipt } from "./test-out-receipt";
+import { levelTestReceipt, placementPartReceipt } from "./test-out-receipt";
 
 function clearResult(result: LevelTestResult | undefined, receipt: string) {
   return result && levelTestReceipt(result.attemptId) === receipt
@@ -23,15 +23,8 @@ function clearResult(result: LevelTestResult | undefined, receipt: string) {
 
 function restoreLevelTest(details: Goal["details"], receipt: string) {
   const goal = { details };
-  const { attempt, completedAttempt, lastResult, testOut } = readLevelTestAttempts(goal);
+  const { attempt, completedAttempt, lastResult } = readLevelTestAttempts(goal);
   const levelTest = readLevelTestDetails(goal);
-
-  if (testOut?.result && levelTestOutReceipt(testOut.id) === receipt) {
-    return {
-      ...levelTest,
-      testOut: { ...testOut, result: { ...testOut.result, planItemIds: [], topicsSkipped: [] } },
-    };
-  }
 
   const result = attempt?.result && clearResult(attempt.result, receipt);
   const completed = completedAttempt?.result && clearResult(completedAttempt.result, receipt);
@@ -127,14 +120,9 @@ function testContextFromReceipt({
 }): TestEventContext {
   const [kindOrId, value] = receipt.split(":");
 
+  // A level's test-out undone from the time its sitting lived on the goal.
   if (kindOrId === "levelTestOut") {
-    const { testOut } = readLevelTestAttempts({ details });
-
-    return testEventContext(goal, {
-      attemptId: value,
-      questions: testOut && testOut.id === value ? testOut.questions.length : null,
-      test: "level_test_out",
-    });
+    return testEventContext(goal, { attemptId: value, questions: null, test: "level_test_out" });
   }
 
   if (kindOrId === "levelTest") {

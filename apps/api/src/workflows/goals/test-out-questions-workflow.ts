@@ -1,27 +1,120 @@
-import { isChapterTestOutWritten } from "@zoonk/core/learner/test-out/is-chapter-test-out-written";
+import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import {
+  fillTestOut,
+  readTestOutListening,
+  writeTestOutListeningSet,
+} from "@zoonk/core/learner/test-out/write-test-out-questions";
 import {
   TEST_OUT_QUESTIONS_READY_STEP,
   type TestOutQuestionsStepName,
 } from "@zoonk/core/library/generation/generation-steps";
 import { getWorkflowMetadata } from "workflow";
-import { type ContentAnalytics } from "../_shared/content-analytics";
+import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import { storeKeyCheckedItemSet } from "../_shared/item-set-steps";
+import { acquireRunToken } from "../_shared/run-token";
+import { voiceListeningRecording } from "../listening/voice-listening-recording";
 import { preparePlacementItems } from "./placement-items";
 import { type QuestionWritingResult, runQuestionWriting } from "./question-writing-run";
 
 export type TestOutQuestionsInput = {
   analytics?: ContentAnalytics;
-  chapterId: string;
   goalId: string;
+  /** A level's test-out also needs a recording with its questions. */
+  listening: boolean;
   skillIds: string[];
+  testOutId: string;
 };
 
 const TEST_OUT_FORMATS = ["multipleChoice", "tap"] as const;
+const wait = "soon";
 
-export function getTestOutQuestionsToken({
-  chapterId,
-  goalId,
-}: Pick<TestOutQuestionsInput, "chapterId" | "goalId">): string {
-  return `test-out-questions:${goalId}:${chapterId}`;
+type Listening = NonNullable<Awaited<ReturnType<typeof readTestOutListening>>>;
+
+export function getTestOutQuestionsToken({ testOutId }: Pick<TestOutQuestionsInput, "testOutId">) {
+  return `test-out-questions:${testOutId}`;
+}
+
+async function readListeningStep(testOutId: string) {
+  "use step";
+
+  return readTestOutListening(testOutId);
+}
+
+async function writeListeningStep({
+  analytics,
+  language,
+  level,
+  scriptLanguage,
+  topic,
+}: Pick<Listening, "language" | "level" | "scriptLanguage"> & {
+  analytics: ReturnType<typeof toContentAnalytics>;
+  topic: NonNullable<Listening["topic"]>;
+}) {
+  "use step";
+
+  return writeTestOutListeningSet({
+    analytics,
+    language,
+    level,
+    scriptLanguage,
+    serviceTier: chooseServiceTier({ wait }),
+    topic,
+  });
+}
+
+/** One recording for the level's first shared topic; a run already writing it for another learner is left to finish. */
+async function writeListening({
+  analytics,
+  testOutId,
+  workflowRunId,
+}: {
+  analytics: ContentAnalytics;
+  testOutId: string;
+  workflowRunId: string;
+}) {
+  const needed = await readListeningStep(testOutId);
+  const key = needed?.unvoicedSetId ?? needed?.topic?.id;
+
+  if (!key) {
+    return;
+  }
+
+  using claim = await acquireRunToken(`level-test-out-listening:${key}`);
+  const current = await readListeningStep(testOutId);
+
+  if (claim.conflict || !current) {
+    return;
+  }
+
+  const { language, level, scriptLanguage, topic } = current;
+  const content = toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId });
+
+  const setId =
+    current.unvoicedSetId ??
+    (topic?.id === key
+      ? await storeKeyCheckedItemSet({
+          analytics: content,
+          set: await writeListeningStep({
+            analytics: content,
+            language,
+            level,
+            scriptLanguage,
+            topic,
+          }),
+          wait,
+        })
+      : null);
+
+  if (setId) {
+    await voiceListeningRecording({ analytics, setId, wait, workflowRunId });
+  }
+}
+
+/** What was written stays, so the learner's Try again writes only what the test still needs. */
+async function fillTestOutStep(testOutId: string) {
+  "use step";
+
+  return fillTestOut(testOutId);
 }
 
 export async function testOutQuestionsWorkflow(
@@ -29,29 +122,33 @@ export async function testOutQuestionsWorkflow(
 ): Promise<QuestionWritingResult> {
   "use workflow";
 
-  const { analytics, chapterId, goalId, skillIds } = input;
+  const { goalId, listening, skillIds, testOutId } = input;
   const { workflowRunId } = getWorkflowMetadata();
+  const analytics = input.analytics ?? { distinctId: goalId, goalId };
 
   return runQuestionWriting<TestOutQuestionsStepName>({
     steps: { ready: TEST_OUT_QUESTIONS_READY_STEP, write: "writeTestOutQuestions" },
     write: async () => {
-      await preparePlacementItems({
-        analytics,
-        exceptAnswered: true,
-        formats: TEST_OUT_FORMATS,
-        goalId,
-        skillIds,
-        workflowRunId,
-      });
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The first failure is rethrown below, once both have ended.
+      const results = await Promise.allSettled([
+        preparePlacementItems({
+          analytics: input.analytics,
+          exceptAnswered: true,
+          formats: TEST_OUT_FORMATS,
+          goalId,
+          skillIds,
+          workflowRunId,
+        }),
+        listening ? writeListening({ analytics, testOutId, workflowRunId }) : null,
+      ]);
 
-      return (await isTestOutWrittenStep({ chapterId, goalId })) ? "written" : "failed";
+      const failed = results.find((result) => result.status === "rejected");
+
+      if (failed) {
+        throw failed.reason;
+      }
+
+      return (await fillTestOutStep(testOutId)) ? "written" : "failed";
     },
   });
-}
-
-/** What was written stays, so the learner's Try again writes only what the test still needs. */
-async function isTestOutWrittenStep(input: { chapterId: string; goalId: string }) {
-  "use step";
-
-  return isChapterTestOutWritten(input);
 }

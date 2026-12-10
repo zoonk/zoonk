@@ -4424,65 +4424,6 @@
         }
       }
     },
-    "%lld%% right skips the chapter" : {
-      "comment" : "A chapter test's rule, a label over its first question",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab %lld %% richtigen Antworten wird das Kapitel übersprungen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con %lld%% de aciertos, tu plan se salta el capítulo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld %% de bonnes réponses pour sauter le chapitre"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld%% di risposte corrette per saltare il capitolo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld%%正解でこの章をスキップ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답률 %lld%% 이상이면 챕터 건너뜀"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld%% poprawnych odpowiedzi wystarczy, by pominąć rozdział"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld%% de acertos para pular o capítulo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%%%lld doğru cevapla ünite atlanır"
-          }
-        }
-      }
-    },
     "%lld×" : {
       "comment" : "A small badge beside a mistake pattern's title: how many times it came up, such as “2×”.",
       "localizations" : {
@@ -6130,7 +6071,7 @@
       }
     },
     "Every question is answered" : {
-      "comment" : "Title of a block opened again with every answer in.\nTitle of a test whose answers are all in, before they're graded.",
+      "comment" : "Title of a block opened again with every answer in.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6477,124 +6418,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonucunu görmek için bitir."
-          }
-        }
-      }
-    },
-    "Finish with the answers you gave: they still choose where your plan goes deeper." : {
-      "comment" : "A focus test can finish with the answers given when its writing stopped short.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schließ den Test mit deinen bisherigen Antworten ab: Sie bestimmen auch so, welche Inhalte dein Plan vertieft."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finaliza con las respuestas que diste: aún determinan qué temas de tu plan se trabajan más a fondo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termine avec les réponses que tu as données : elles aideront quand même à déterminer les points à approfondir dans ton plan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina con le risposte date: servono comunque a stabilire cosa approfondire nel tuo piano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここまでの回答で終了できます。この回答をもとに、学習計画で重点的に学ぶ内容を決めます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금까지 답한 내용으로 끝내세요. 이 답변만으로도 계획에서 더 집중해서 공부할 부분을 정할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończ z tymi odpowiedziami: nadal zdecydują, które tematy twój plan omówi dokładniej."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finalize com as respostas que você deu: elas ainda ajudam a decidir o que aprofundar no seu plano."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verdiğin cevaplarla bitir: planında hangi konuların daha ayrıntılı işleneceğini yine bu cevaplar belirler."
-          }
-        }
-      }
-    },
-    "Finish with these answers" : {
-      "comment" : "Finishes a test whose writing stopped short.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit diesen Antworten abschließen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finalizar con estas respuestas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer avec ces réponses"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina con queste risposte"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここまでの回答で終了する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금까지 답한 내용으로 끝내기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończ z tymi odpowiedziami"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concluir com essas respostas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu cevaplarla bitir"
           }
         }
       }
@@ -8763,7 +8586,7 @@
       }
     },
     "Nothing to skip" : {
-      "comment" : "A chapter test-out with no lessons left to skip.",
+      "comment" : "A test-out with no lessons left to skip.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11782,65 +11605,6 @@
         }
       }
     },
-    "Some questions couldn't be written" : {
-      "comment" : "A test's writing stopped short.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einige Fragen konnten nicht erstellt werden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron preparar algunas preguntas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Certaines questions n’ont pas pu être préparées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non siamo riusciti a preparare alcune domande"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一部の問題を作成できませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일부 문제를 만들지 못했어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się przygotować części pytań"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Algumas perguntas não puderam ser criadas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bazı sorular hazırlanamadı"
-          }
-        }
-      }
-    },
     "Start" : {
       "comment" : "[start-button] Starts a challenge.",
       "localizations" : {
@@ -12421,64 +12185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cevaplar"
-          }
-        }
-      }
-    },
-    "The chapter stays in your plan, and your answers help it start at the right level." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Kapitel bleibt in deinem Plan. Deine Antworten helfen dabei, auf dem passenden Level zu beginnen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El capítulo sigue en tu plan y tus respuestas ayudan a que empiece en el nivel adecuado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le chapitre reste dans ton plan et tes réponses aident à le commencer au bon niveau."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il capitolo resta nel tuo piano e le tue risposte aiutano a scegliere il livello di partenza giusto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この章は学習計画に残ります。回答をもとに、ちょうどよいレベルから始められます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "챕터는 계획에 그대로 남고, 답안을 바탕으로 알맞은 수준에서 시작해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozdział zostaje w twoim planie, a twoje odpowiedzi pomagają dobrać poziom, od którego zaczniesz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O capítulo continua no seu plano, e suas respostas ajudam a começar no nível certo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ünite planında kalıyor ve cevapların sana uygun seviyeden başlamasına yardımcı oluyor."
           }
         }
       }
@@ -13890,7 +13596,7 @@
       }
     },
     "Undo" : {
-      "comment" : "Puts a passed test-out's skipped lessons back in the plan.",
+      "comment" : "Puts a test-out's skipped lessons back in the plan.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14297,65 +14003,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrarlayan bir hata fark ettik"
-          }
-        }
-      }
-    },
-    "We're writing the rest of the test. It goes on here when they're ready." : {
-      "comment" : "A test waits for the questions still being written.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir erstellen die restlichen Fragen für den Test. Sobald sie fertig sind, geht es hier weiter."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estamos preparando el resto de la prueba. Podrás seguir aquí cuando las preguntas estén listas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On prépare la suite des questions. Le test continuera ici quand elles seront prêtes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo preparando le domande rimanenti del test. Potrai continuare qui quando saranno pronte."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テストの残りの問題を作成しています。準備ができたら、ここでテストが再開します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나머지 테스트 문제를 만들고 있어요. 준비되면 여기서 테스트가 이어져요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowujemy resztę pytań do testu. Gdy będą gotowe, test będzie kontynuowany tutaj."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estamos criando o resto do teste. Ele continua aqui quando as perguntas estiverem prontas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testin kalan sorularını hazırlıyoruz. Sorular hazır olduğunda test burada devam edecek."
           }
         }
       }
@@ -15471,67 +15118,8 @@
         }
       }
     },
-    "Your next questions are on the way" : {
-      "comment" : "Waiting for a test's next questions.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine nächsten Fragen sind unterwegs"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus próximas preguntas están en camino"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes prochaines questions se préparent"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo preparando le tue prossime domande"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次の問題を準備しています"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 문제를 준비하고 있어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowujemy kolejne pytania"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suas próximas perguntas estão chegando"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıradaki sorularını hazırlıyoruz"
-          }
-        }
-      }
-    },
     "Your plan already skips it." : {
-      "comment" : "A passed test-out that skipped nothing new.",
+      "comment" : "A passed test-out that skipped nothing new. \"It\" is what the test covered: a chapter or a level.\nWhy a test-out has nothing to skip.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15585,65 +15173,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın bu üniteyi zaten atlıyor."
-          }
-        }
-      }
-    },
-    "Your plan already skips this chapter." : {
-      "comment" : "Why a test-out has nothing to skip.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan überspringt dieses Kapitel bereits."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan ya se salta este capítulo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan écarte déjà ce chapitre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo piano salta già questo capitolo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この章は学習計画ですでにスキップされています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획에서 이미 건너뛴 챕터예요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój plan już pomija ten rozdział."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano já pula este capítulo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu ünite planında zaten atlanıyor."
           }
         }
       }
@@ -15707,7 +15236,7 @@
       }
     },
     "Your plan skips %lld lessons you already know." : {
-      "comment" : "How many lessons a passed test-out skipped.",
+      "comment" : "How many lessons a test-out skipped.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -16060,8 +15589,20 @@
         }
       }
     },
-    "Get every question right to skip this chapter." : {},
-    "We're writing questions on this chapter. The test opens here when they're ready." : {}
+    "A few questions on %@. Do well, and your plan skips what you already know." : {
+      "comment" : "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
+    },
+    "Skip what you already know" : {
+      "comment" : "Over a test-out's first question: what the test is for"
+    },
+    "Test" : {
+      "comment" : "Names a test-out's screen"
+    },
+    "The lesson is back in your plan." : {
+      "comment" : "After undoing a test-out's skip of one lesson."
+    },
+    "These lessons stay in your plan, and your answers help them start in the right place." : {},
+    "We're writing a few questions for your test. It opens here when they're ready." : {}
   },
   "version" : "1.0"
 }

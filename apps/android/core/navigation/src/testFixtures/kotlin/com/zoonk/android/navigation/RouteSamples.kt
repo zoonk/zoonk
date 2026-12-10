@@ -51,7 +51,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.Lesson("lesson-1"),
         AppRoute.MistakePractice(),
         AppRoute.Pattern("pattern-1"),
-        AppRoute.TestOut("chapter-1"),
+        AppRoute.TestOut(testOutId = "test-out-1"),
         AppRoute.FocusTest(),
         AppRoute.PlacementTest(),
         AppRoute.LevelTest(),

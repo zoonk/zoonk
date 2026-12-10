@@ -174,8 +174,6 @@ type LearningEvents = {
     skill_id: string;
   };
   "Skill Level Changed": { from_state: MasteryState; skill_id: string; to_state: MasteryState };
-  /** `score` is the percent of answers right. */
-  "Test-out Taken": { chapter_id: string; passed: boolean; score: number };
   "Tutor Asked":
     | { chapter_id: string; scope: "chapter" }
     | { goal_id: string; scope: "plan" }

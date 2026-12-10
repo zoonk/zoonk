@@ -10,7 +10,6 @@
   "placementtest_known_one": "0c89af28ca5ab398382c8be8cf4d833fa1f68904d0ceb1b6227c65487c786ed1",
   "placementtest_known_other": "59ab3b474f38e6f0f9c30b403b3dadcd7948da8664c9d50bb74a59b741f5c073",
   "placementtest_lessons_skipped": "08c5ee7e856652695e34e8da537227a9e48ccf94917ca20cf83c359f8cd72494",
-  "placementtest_level_stays": "50e02b4c50590f0bae9d87349b5a26c238b8e880f05de771f2589f0fee5649a7",
   "placementtest_listening_range": "b3d49f32655878f9cadf0a0c912dcc9a80f868bc561df30b2781f6cb97770674",
   "placementtest_no_lessons_skipped": "d7a3ff8f972afd0923c9757763ebf15e70fce9aea8330a9443b04d2ba6c8e529",
   "placementtest_not_now": "7154f6e2bd51b2f70a9f2c6ddf9c15ee21a1320fb01c90b98b05dc66a20664ed",
@@ -28,7 +27,6 @@
   "placementtest_test": "f5a0950dfe65d32abe433ddeef9ab65c1f4b5eac230aa2cd0d43f8240a4cb57a",
   "placementtest_test_out": "5938c797a204e1ba2dc716cc78c83fad14e1f35ffedfe5e0ba37218126cd4b46",
   "placementtest_test_out_description": "4f0a2a17138bfb535b1209daa37106cb561b3b8193ae8e76fdfa2c1023da2b6f",
-  "placementtest_test_out_unavailable": "9c78e8b0d4e85833e4dcd3e25d5d604f256eccde2a7f4c2fdbbb998f10509aac",
   "placementtest_title": "91fa4b0bc74b7ba1efd42fd5eee58dc8737ecf44dee078c012a3eac62ec4cad7",
   "placementtest_up_next": "080e102fad6e336c7bf87743b3a8d011c813c20287f6ab380fa500f6e162f249",
   "placementtest_up_to_questions": "ccc4a2870e3f4f0c32d779670844b3118bf74acee65b51452385e857739b9162",
@@ -69,8 +67,6 @@
     <string name="placementtest_not_now">今はやめておく</string>
     <string name="placementtest_your_level">%1$sのレベル</string>
     <string name="placementtest_keeps_adjusting">答えに合わせて、レッスンが調整されていきます。</string>
-    <string name="placementtest_level_stays">%1$sは学習計画に残ります</string>
-    <string name="placementtest_test_out_unavailable">%1$sの問題はまだ十分にありません。</string>
     <string name="placementtest_offer_title">簡単そうですね</string>
     <string name="placementtest_offer_quick">すでに知っているレッスンを、簡単なテストでスキップできます。</string>
     <string name="placementtest_offer_level">すでに知っていれば、短いテストで%1$sをスキップできます。</string>

@@ -3,73 +3,49 @@ package com.zoonk.android.feature.placementtest
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AnalyticsEvent
-import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.TestContext
 import com.zoonk.android.data.TestRow
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.Pressed
-import com.zoonk.android.feature.onboarding.LevelTestAttempt
 import com.zoonk.android.feature.onboarding.setup.InterfaceOffer
 import com.zoonk.android.feature.onboarding.setup.LevelRow
 import com.zoonk.android.feature.onboarding.setup.LevelRows
 import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
-import com.zoonk.android.feature.onboarding.setup.PlacementDone
-import com.zoonk.android.feature.onboarding.setup.PlacementQuestion
-import com.zoonk.android.feature.onboarding.setup.PlacementWaiting
 import com.zoonk.android.feature.onboarding.setup.PlanAttempt
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.setup.StepLoading
 import com.zoonk.android.feature.onboarding.setup.isPending
-import com.zoonk.android.feature.onboarding.setup.rememberPoll
-import com.zoonk.android.feature.onboarding.setup.withPoll
-import com.zoonk.android.feature.plan.lessonsSkippedLine
 import com.zoonk.android.feature.plan.levelRange
 import com.zoonk.android.feature.plan.levelTestName
-import com.zoonk.android.feature.questions.ItemSet
-import com.zoonk.android.feature.questions.ItemSetText
-import com.zoonk.android.feature.questions.ListeningStimulus
-import com.zoonk.android.feature.questions.Question
-import com.zoonk.android.feature.questions.SetPlace
-import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LevelRangeBar
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.LanguageLevelTest
-import com.zoonk.api.models.LanguageLevelTestOut
-import com.zoonk.api.models.LanguageLevelTestOutNext
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.LanguageLevelTestResultLevelsInner
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanPlacementTest
-import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -118,14 +94,13 @@ private fun ColumnScope.LevelTestPlanFlow(
     val open = opened.value?.takeIf { !it.isFinished }?.openAttemptId
     LaunchedEffect(open) { open?.let(vm::resume) }
     val attempt = vm.attemptId
-    val testOut = vm.testOutId
     val test = languageTest(goalId, onboarding = false, opened.value)
+    val testOut = { level: String ->
+        navigator.closeTask()
+        navigator.open(AppRoute.TestOut(level = level))
+    }
 
     when {
-        testOut != null -> {
-            TestOutFlow(goalId, testOut, app, vm, onSitting, onLeave = navigator::closeTask)
-        }
-
         attempt != null -> {
             LevelTestSteps(
                 goalId = goalId,
@@ -161,7 +136,7 @@ private fun ColumnScope.LevelTestPlanFlow(
                                     navigator.open(AppRoute.Lesson(it.id.toString()))
                                 }
                             },
-                            onTestOut = { vm.testOut(it, Pressed.Other) },
+                            onTestOut = testOut,
                             undo = undo,
                         )
                     },
@@ -203,7 +178,7 @@ private fun ColumnScope.LevelTestPlanFlow(
                 initial = if (testOutFirst) TestRow.TestOut else TestRow.Quick,
                 pressed = vm.pressed,
                 failed = vm.failed,
-                onChoose = { if (it == TestRow.TestOut) testOutLevel?.let(vm::testOut) else vm.start() },
+                onChoose = { if (it == TestRow.TestOut) testOutLevel?.let(testOut) else vm.start() },
                 test = test,
                 onNotNow = {
                     tracker.track(AnalyticsEvent.TestSkipped(test))
@@ -336,149 +311,6 @@ private fun levelRows(ranges: Map<String, LanguageLevelTestResultResultRangesVal
             }
         }
     }
-
-/** A level's test-out: its questions once written, then what it skipped. */
-@Composable
-private fun ColumnScope.TestOutFlow(
-    goalId: String,
-    attemptId: UUID,
-    app: AppContainer,
-    vm: LevelTestPlanViewModel,
-    onSitting: (Sitting?) -> Unit,
-    onLeave: () -> Unit,
-) {
-    val resource = app.onboarding.levelTestOuts[LevelTestAttempt(goalId, attemptId)]
-    val state by resource.collectShown()
-    val test = state.value
-    val scope = rememberCoroutineScope()
-    val preparing = test?.preparing == true
-    val run = remember { GenerationRun() }
-    val poll = rememberPoll(active = preparing) { vm.checkTestOut() }
-    val hold = rememberReadyHold(ready = !preparing)
-    val next = test?.next?.takeIf { hold.over }
-    val context =
-        TestContext(
-            goalId,
-            TestContext.Kind.LevelTestOut,
-            TestContext.Surface.Plan,
-            questions = test?.total,
-            attemptId = attemptId.toString(),
-        )
-    val title = test?.let { stringResource(R.string.placementtest_test_out, it.level.value) }
-    LaunchedEffect(next?.itemId, test?.total, title, vm.busy) {
-        onSitting(
-            if (title != null && next != null && test.total > 0) {
-                asking(
-                    context,
-                    title,
-                    test.answered,
-                    test.total,
-                    stop =
-                        TestStop(enabled = !vm.busy, onStop = vm::stopTestOut).takeIf {
-                            test.answered >
-                                0
-                        },
-                )
-            } else {
-                Sitting()
-            },
-        )
-    }
-    DisposableEffect(Unit) { onDispose { onSitting(null) } }
-
-    when {
-        test == null && state is LoadState.Failed -> {
-            SetupContent { LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }) }
-        }
-
-        test == null -> {
-            StepLoading()
-        }
-
-        preparing || !hold.over -> {
-            PlacementWaiting(
-                run = run.withPoll(poll.stopped),
-                onRetry = if (poll.stopped) poll::restart else null,
-                hold = hold,
-                pending = false,
-                failed = false,
-                onSkip = onLeave,
-                onboarding = false,
-            )
-        }
-
-        next != null -> {
-            TrackFirstQuestion(vm.sitting, context, test.answered + 1, attemptId.toString())
-            SetupContent {
-                key(next.itemId) {
-                    val question = next.recode<LanguageLevelTestOutNext, Question>()
-                    PlacementQuestion(
-                        item = question,
-                        labels = TrueFalseLabels.TRUE_FALSE,
-                        pending = vm.answering,
-                        saveFailures = vm.saveFailures,
-                        onAnswer = { answer, durationMs -> vm.answerTestOut(next.itemId.toString(), answer, durationMs) },
-                        media = { question.set?.let { TestOutMaterial(it, "$attemptId:${question.itemId}", app) } },
-                    )
-                }
-            }
-        }
-
-        test.result == null && test.total > 0 -> {
-            PlacementDone(pending = vm.busy, failed = vm.saveFailures > 0, onContinue = vm::stopTestOut)
-        }
-
-        else -> {
-            val changeId = test.result?.takeIf { it.lessonsSkipped > 0 }?.changeId
-            TestOutResult(test, onLeave, undo = rememberPlacementUndo(app.plans, UUID.fromString(goalId), changeId))
-        }
-    }
-}
-
-@Composable
-private fun TestOutMaterial(
-    set: ItemSet,
-    askedIn: String,
-    app: AppContainer,
-) {
-    val listening = set.listening
-    if (listening == null) {
-        ItemSetText(set)
-        return
-    }
-    val session = app.sessions.current ?: return
-    SetPlace(set)
-    ListeningStimulus(
-        listening = listening,
-        playsKey = "$askedIn:${set.id}",
-        session = session,
-        speech = app.speech,
-        plays = app.listeningPlays,
-    )
-}
-
-/** Main's `TestOutResult`: what a level's test-out skipped, or why it couldn't check. */
-@Composable
-internal fun ColumnScope.TestOutResult(
-    test: LanguageLevelTestOut,
-    onDone: () -> Unit,
-    undo: PlacementUndoViewModel? = null,
-) {
-    val lessons = test.result?.lessonsSkipped?.toInt() ?: 0
-    val level = test.level.value
-    TestOutcome(
-        title = if (lessons > 0) lessonsSkippedLine(lessons) else stringResource(R.string.placementtest_level_stays, level),
-        lead =
-            when {
-                test.total == 0L -> stringResource(R.string.placementtest_test_out_unavailable, level)
-                lessons > 0 -> placementKnownLine(lessons)
-                else -> stringResource(R.string.placementtest_keeps_adjusting)
-            },
-        action = stringResource(R.string.placementtest_done),
-        onAction = onDone,
-        undo = undo,
-    )
-}
 
 private val CEFR_LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private const val READING = "reading"

@@ -24,9 +24,10 @@
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Bunu zaten biliyor musun?</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_intro_detail">Bu üniteden birkaç soru. İyi yaparsan planın zaten bildiğin konuları atlar.</string>
     <string name="testout_start">Teste başla</string>
     <string name="testout_writing">Sorularını hazırlıyoruz</string>
@@ -34,8 +35,7 @@
     <string name="testout_writing_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
     <string name="testout_writing_title">Testini hazırlıyoruz</string>
     <string name="testout_writing_detail">Bu üniteyle ilgili birkaç soru hazırlıyoruz. Sorular hazır olduğunda test burada açılacak.</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">%%%1$d doğru cevapla ünite atlanır</string>
+    <string name="testout_rule">%%\'{\'arg1\'}\' doğru cevapla ünite atlanır</string>
     <string name="testout_aside_title">Testi geçince atlanacaklar</string>
     <plurals name="testout_lessons_left">
         <item quantity="one">%d ders kaldı</item>
@@ -44,9 +44,9 @@
     <string name="testout_passed">Testi geçtin</string>
     <string name="testout_not_passed">Henüz olmadı, sorun değil</string>
     <string name="testout_not_passed_detail">Ünite planında kalıyor ve cevapların sana uygun seviyeden başlamasına yardımcı oluyor.</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Planın bu üniteyi zaten atlıyor.</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="one">Planın zaten bildiğin %d dersi atlıyor.</item>
         <item quantity="other">Planın zaten bildiğin %d dersi atlıyor.</item>
@@ -54,4 +54,5 @@
     <string name="testout_lessons_back_one">Ders planına geri döndü.</string>
     <string name="testout_lessons_back_other">Dersler planına geri döndü.</string>
     <string name="testout_continue">Devam et</string>
+    <!-- Over a test-out's first question: what the test is for. -->
 </resources>

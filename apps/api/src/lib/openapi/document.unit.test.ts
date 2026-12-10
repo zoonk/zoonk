@@ -270,11 +270,13 @@ describe("OpenAPI document", () => {
 
     expect(schemas.LessonMapGroup).not.toHaveProperty("properties.locked");
 
-    const testOut = document.paths["/goals/{goalId}/chapters/{chapterId}/test-out"];
+    const testOut = "/goals/{goalId}/test-outs/{testOutId}";
 
-    expect(testOut?.get?.responses).not.toHaveProperty("402");
+    expect(document.paths[testOut]?.get?.responses).not.toHaveProperty("402");
 
-    expect(testOut?.post?.responses).not.toHaveProperty("402");
+    expect(document.paths[`${testOut}/answers`]?.post?.responses).not.toHaveProperty("402");
+
+    expect(document.paths[`${testOut}/completions`]?.post?.responses).not.toHaveProperty("402");
 
     expect(document.paths["/goals/{goalId}/mind-maps/saved"]?.post?.responses).not.toHaveProperty(
       "402",
@@ -303,7 +305,7 @@ describe("OpenAPI document", () => {
 
     expect(schemas?.MistakePracticeCompletion).toHaveProperty("properties.goalNext");
     expect(schemas?.PronunciationRoundResult).toHaveProperty("properties.week");
-    expect(schemas?.ChapterTestOutRecord).toHaveProperty("properties.week");
+    expect(schemas?.TestOutResult).toHaveProperty("properties.week");
   });
 
   it("creates an OpenAPI 3.0 compatibility document for Swift generation", () => {

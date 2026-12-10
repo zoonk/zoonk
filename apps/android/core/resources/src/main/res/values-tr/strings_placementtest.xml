@@ -10,7 +10,6 @@
   "placementtest_known_one": "2266ba70420963867bef5e75e8c14f7f66b7807bc33261d537f64e2510df26e1",
   "placementtest_known_other": "77f01258e7ef152acaa3669739f59754ac5232abb048a20f8d1966f70f0ae9b3",
   "placementtest_lessons_skipped": "e9910e6d564e61e012d073baa8c5bad70ae9596a33b407c770fb871f2f2aca7d",
-  "placementtest_level_stays": "d6eda51f18be37751548dcba13d65ae337fdc928ec2eb4416c5df1f76fd5a9a4",
   "placementtest_listening_range": "a181b1263290aa62941dabf8266bd35e77a2657520d2fa8f69b7ebf26338f117",
   "placementtest_no_lessons_skipped": "e6ffe69770cd92565cd67936c05677c45a740f8e5f900ed92e1b28bb35339c20",
   "placementtest_not_now": "ff6548c044a88debb5ce0572a2f19fa658f3c86b4a6b2678255b0ff4ec7ed14f",
@@ -28,7 +27,6 @@
   "placementtest_test": "f672badd5abcd955f9205a950908af904058eee3a6780c5b49c168c88d4a4562",
   "placementtest_test_out": "b7d39d9b2aa9ee6364a998a761b113e6be611badd132435548bed7e390486278",
   "placementtest_test_out_description": "8d36a874b0bb57c785ec8982c79155466d0130820de1029ca8a584f5695e284c",
-  "placementtest_test_out_unavailable": "64b1d108553f6341dc76561c1033bf2a8655edca82da633feb6b0e38f72ce57e",
   "placementtest_title": "6b9565f72ab097bc91ed0b3de292b9056249128d8cd31880a9f9abf491e157ed",
   "placementtest_up_next": "fd500bc5da44eace258e4d04ae9e2565d4e332422603803b955bdfb09dff385f",
   "placementtest_up_to_questions": "0ccd3e94b3e10efa225f5e5f0b5bcd9dc8031051e7e2607c0838075eb34adad0",
@@ -70,8 +68,6 @@
     <string name="placementtest_not_now">Şimdi değil</string>
     <string name="placementtest_your_level">%1$s seviyen</string>
     <string name="placementtest_keeps_adjusting">Cevap verdikçe derslerin ayarlanmaya devam ediyor.</string>
-    <string name="placementtest_level_stays">%1$s planında kalıyor</string>
-    <string name="placementtest_test_out_unavailable">Henüz %1$s düzeyi için yeterli soru yok.</string>
     <string name="placementtest_offer_title">Bu sana kolay görünüyor</string>
     <string name="placementtest_offer_quick">Kısa bir testle zaten bildiğin dersleri atlayabilirsin.</string>
     <string name="placementtest_offer_level">Zaten biliyorsan kısa bir testle %1$s düzeyini atlayabilirsin.</string>

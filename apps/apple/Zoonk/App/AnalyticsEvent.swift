@@ -68,7 +68,6 @@ enum AnalyticsEvent: Equatable {
   struct TestContext: Equatable {
     enum Test: String {
       case language, course, focus
-      case levelTestOut = "level_test_out"
     }
 
     enum Surface: String {

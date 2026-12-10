@@ -12,7 +12,6 @@ import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
 import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
-import { levelTestOutPreparationWorkflow } from "../language/level-test-out-preparation-workflow";
 import { replenishLevelTestChecksWorkflow } from "../language/replenish-level-test-checks";
 import {
   getSentenceOrdersToken,
@@ -131,14 +130,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
 
       return;
     }
-    case "prepareLevelTestOut":
-      await startOnce(
-        levelTestOutPreparationWorkflow,
-        [{ ...followUp.input, userId }],
-        `prepare-level-test-out:${followUp.id}:${followUp.revision}`,
-      );
-
-      return;
     case "rebuildGoalCurriculum": {
       const ask = getGoalRebuildAsk({ followUp, goalId: followUp.input.goalId });
 

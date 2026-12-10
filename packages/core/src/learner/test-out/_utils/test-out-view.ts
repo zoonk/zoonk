@@ -1,0 +1,191 @@
+import "server-only";
+import { type Goal, type TestOut, type TransactionClient, prisma } from "@zoonk/db";
+import { z } from "zod";
+import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../../language/reading-script/_utils/learner-script";
+import { getTrueFalseLabels } from "../../../library/exams/true-false-labels";
+import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
+import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
+import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
+import { canUndoChange } from "../../../plans/_utils/plan-change-view";
+import { loadExamStructure } from "../../../sessions/_utils/exam-structure";
+import { findWeekBeat } from "../../../sessions/_utils/week-beat";
+import { type FinishedChapter } from "../../../sessions/completion-contract";
+import { type ProgressCelebration } from "../../../sessions/progress-celebration";
+import {
+  parsePlacementItem,
+  toPlacementQuestionView,
+} from "../../placement/_utils/placement-items";
+import { countSkippableItems } from "./chapter-items";
+import { loadTestOutPlan } from "./test-out-plan";
+import { findTestOutEvent, readTestOutReceipt } from "./test-out-receipt";
+
+const questionRefsSchema = z.array(z.object({ id: z.string(), skillId: z.string() }));
+
+type ViewGoal = Pick<
+  Goal,
+  "createdAt" | "examBlueprintId" | "id" | "kind" | "language" | "targetLanguage" | "timezone"
+>;
+
+export type TestOutCelebration = ProgressCelebration & { finishedChapter: FinishedChapter | null };
+
+export function readQuestionRefs(sitting: Pick<TestOut, "questions">) {
+  return questionRefsSchema.safeParse(sitting.questions).data ?? [];
+}
+
+/** The sitting's answers in the order given, one per question. */
+export async function loadSittingAnswers({
+  testOutId,
+  tx = prisma,
+  userId,
+}: {
+  testOutId: string;
+  tx?: TransactionClient;
+  userId: string;
+}) {
+  const answers = await tx.attempt.findMany({
+    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+    select: {
+      answer: true,
+      durationMs: true,
+      isCorrect: true,
+      item: { select: { content: true, format: true } },
+      itemId: true,
+      localDate: true,
+      skillId: true,
+    },
+    where: { focusTestId: testOutId, userId },
+  });
+
+  return answers.filter(
+    (answer, index) => answers.findIndex((other) => other.itemId === answer.itemId) === index,
+  );
+}
+
+async function loadQuestions(refs: readonly { id: string }[]) {
+  const rows = await prisma.item.findMany({
+    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
+    where: { id: { in: refs.map(({ id }) => id) } },
+  });
+
+  return refs.flatMap(({ id }) => {
+    const row = rows.find((candidate) => candidate.id === id);
+    const item = row ? parsePlacementItem(row) : null;
+
+    return row && item
+      ? [{ ...toPlacementQuestionView(item), set: toItemSetView({ item: row, reveal: false }) }]
+      : [];
+  });
+}
+
+async function readResult({
+  goalId,
+  testOutId,
+  userId,
+}: {
+  goalId: string;
+  testOutId: string;
+  userId: string;
+}) {
+  const event = await findTestOutEvent({ goalId, testOutId, userId });
+
+  if (!event) {
+    return {
+      changeId: null,
+      correct: 0,
+      lessonsSkipped: 0,
+      passed: false,
+      total: 0,
+      undone: false,
+      week: null,
+    };
+  }
+
+  const receipt = await readTestOutReceipt(event);
+
+  const [change, week] = await Promise.all([
+    receipt.changeId
+      ? prisma.planChange.findFirst({
+          include: {
+            plan: { select: { version: true } },
+            snapshot: { select: { changeId: true } },
+          },
+          where: { id: receipt.changeId, plan: { goalId } },
+        })
+      : null,
+    findWeekBeat({ activityId: receipt.eventId, userId }),
+  ]);
+
+  const canUndo = Boolean(
+    change?.snapshot &&
+    (parsePlanChangePayload(change.payload).pathEffect ||
+      change.plan.version === receipt.planVersion) &&
+    canUndoChange({ change, planVersion: change.plan.version }),
+  );
+
+  return {
+    changeId: canUndo ? receipt.changeId : null,
+    correct: receipt.correct,
+    lessonsSkipped: receipt.lessonsSkipped,
+    passed: receipt.passed,
+    total: receipt.total,
+    undone: change?.status === "undone",
+    week,
+  };
+}
+
+/** What a pass could still skip: the lessons ahead that teach only the topics it asks about. */
+async function countLessonsAhead(goal: ViewGoal, refs: readonly { skillId: string }[]) {
+  const plan = await loadTestOutPlan(goal.id, { goal });
+  const skills = [...new Set(refs.map(({ skillId }) => skillId))].map((id) => ({ id }));
+  return countSkippableItems({ plan, skills });
+}
+
+/** Read-only. `celebration` is what the finishing request earned; every other read has none. */
+export async function readTestOutView({
+  celebration = null,
+  goal,
+  sitting,
+  userId,
+}: {
+  celebration?: TestOutCelebration | null;
+  goal: ViewGoal;
+  sitting: TestOut;
+  userId: string;
+}) {
+  const refs = readQuestionRefs(sitting);
+  const finished = sitting.finishedAt !== null;
+
+  const [questions, answers, chapter, structure, lessons, result] = await Promise.all([
+    finished ? [] : loadQuestions(refs),
+    loadSittingAnswers({ testOutId: sitting.id, userId }),
+    sitting.chapterId
+      ? prisma.chapter.findUnique({ select: { title: true }, where: { id: sitting.chapterId } })
+      : null,
+    loadExamStructure(goal),
+    finished || refs.length === 0 ? 0 : countLessonsAhead(goal, refs),
+    finished ? readResult({ goalId: goal.id, testOutId: sitting.id, userId }) : null,
+  ]);
+
+  const view = {
+    answered: answers.length,
+    celebration,
+    chapterId: sitting.chapterId,
+    chapterTitle: chapter?.title ?? null,
+    id: sitting.id,
+    lessonsAhead: lessons,
+    level: levelTestOutLevelSchema.safeParse(sitting.level).data ?? null,
+    questions,
+    result,
+    targetLanguage: sitting.level ? goal.targetLanguage : null,
+    total: refs.length,
+    trueFalseLabels: getTrueFalseLabels(structure),
+  };
+
+  return inLearnerScript(view, { language: getGoalContentLanguage(goal), userId });
+}
+
+export type TestOutView = Awaited<ReturnType<typeof readTestOutView>>;

@@ -53,8 +53,8 @@ model LearnerSkill {
 /// `targetLanguage` is kept on the row so language stats never read content. A mock's answers keep
 /// their mock, so each question is recorded once however often it's finished. `isPlacement` marks a
 /// placement question's answer as a test's, never practice, even when a session asked it.
-/// `focusTestId` is the Focus test sitting it was answered in (kept on the goal, not a table), so
-/// only that sitting rewards it.
+/// `focusTestId` is the Focus test sitting (kept on the goal) or the `TestOut` sitting it was
+/// answered in, so only that sitting rewards it.
 model Attempt {
   id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId         String           @map("user_id") @db.Uuid
@@ -139,4 +139,27 @@ model WorkClaim {
 
   @@index([userId])
   @@map("test_out_claims")
+}
+
+/// One sitting of a test-out: the questions picked for a chapter's topics (`chapterId`) or for a
+/// language level's (`level`), exactly one of the two. Its answers are attempts whose `focusTestId`
+/// is its id, saved one at a time; finishing sets `finishedAt` and records the `testOut` learning
+/// event whose `testOutId` is its id. `questions` is `[{ id, skillId }]` in the order asked, empty
+/// while they're being written.
+model TestOut {
+  id         String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId     String     @map("user_id") @db.Uuid
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId     String     @map("goal_id") @db.Uuid
+  goal       Goal       @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  /// A plain id, so the sitting outlives the chapter.
+  chapterId  String?    @map("chapter_id") @db.Uuid
+  level      CefrLevel?
+  questions  Json       @default("[]")
+  createdAt  DateTime   @default(now()) @map("created_at")
+  finishedAt DateTime?  @map("finished_at")
+
+  @@index([goalId, finishedAt])
+  @@index([userId])
+  @@map("test_outs")
 }

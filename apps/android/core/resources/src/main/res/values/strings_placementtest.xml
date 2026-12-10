@@ -37,8 +37,6 @@
     <string name="placementtest_not_now">Not now</string>
     <string name="placementtest_your_level">Your %1$s level</string>
     <string name="placementtest_keeps_adjusting">Your lessons keep adjusting as you answer.</string>
-    <string name="placementtest_level_stays">%1$s stays in your plan</string>
-    <string name="placementtest_test_out_unavailable">There aren\'t enough questions for %1$s yet.</string>
     <string name="placementtest_offer_title">This looks easy for you</string>
     <string name="placementtest_offer_quick">A quick test of the whole course can skip lessons you already know.</string>
     <string name="placementtest_offer_level">A short test can skip %1$s if you already know it.</string>

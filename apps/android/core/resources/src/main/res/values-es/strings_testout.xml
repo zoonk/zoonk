@@ -24,9 +24,10 @@
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">Prueba: %1$s</string>
     <string name="testout_intro_title">¿Ya lo sabes?</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_intro_detail">Unas cuantas preguntas sobre este capítulo. Si te va bien, tu plan se saltará lo que ya sabes.</string>
     <string name="testout_start">Iniciar la prueba</string>
     <string name="testout_writing">Preparando tus preguntas</string>
@@ -34,8 +35,7 @@
     <string name="testout_writing_line">Eligiendo qué habilidades evaluar…</string>
     <string name="testout_writing_title">Preparando tu prueba</string>
     <string name="testout_writing_detail">Estamos preparando unas preguntas sobre este capítulo. La prueba se abrirá aquí cuando estén listas.</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">Con %1$d%% de aciertos, tu plan se salta el capítulo</string>
+    <string name="testout_rule">Con \'{\'arg1\'}\'%% de aciertos, tu plan se salta el capítulo</string>
     <string name="testout_aside_title">Lo que te saltas al aprobar</string>
     <plurals name="testout_lessons_left">
         <item quantity="one">%d lección pendiente</item>
@@ -45,9 +45,9 @@
     <string name="testout_passed">Aprobaste la prueba</string>
     <string name="testout_not_passed">Aún no, y está bien</string>
     <string name="testout_not_passed_detail">El capítulo sigue en tu plan y tus respuestas ayudan a que empiece en el nivel adecuado.</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Tu plan ya se salta este capítulo.</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="one">Tu plan se salta %d lección que ya conoces.</item>
         <item quantity="many">Tu plan se salta %d lecciones que ya conoces.</item>
@@ -56,4 +56,5 @@
     <string name="testout_lessons_back_one">La lección volvió a tu plan.</string>
     <string name="testout_lessons_back_other">Las lecciones volvieron a tu plan.</string>
     <string name="testout_continue">Continuar</string>
+    <!-- Over a test-out's first question: what the test is for. -->
 </resources>

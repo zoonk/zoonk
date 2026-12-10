@@ -2,8 +2,6 @@
 
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
-import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
-import { type OnboardingActions } from "../../onboarding/onboarding-actions";
 import { OnboardingTask } from "../../onboarding/onboarding-frame";
 import { PlanReceipt } from "../../onboarding/plan-receipt";
 import { PlacementDone } from "../../onboarding/steps/placement-screens";
@@ -15,7 +13,6 @@ import {
   useTestAnalytics,
 } from "../../placement-test/use-test-analytics";
 import { LevelTestOfferStep } from "./level-test-offer";
-import { LevelTestOutScreens } from "./level-test-out-screens";
 import { type LevelTestPhase } from "./level-test-phase";
 import { LevelTestPreparing } from "./level-test-preparing";
 import { LevelTestQuestion, useLevelTestAudio } from "./level-test-questions";
@@ -28,18 +25,15 @@ import {
 
 export type { LanguagePlanTestActions } from "./use-language-plan-test";
 
-/** Says the first question the learner sees of the level test and of a test-out. */
-function useQuestionsShown({
+/** Says the first question the learner sees of the level test. */
+function useQuestionShown({
   analytics,
   phase,
-  testOutAnalytics,
 }: {
   analytics: TestAnalytics;
   phase: LevelTestPhase;
-  testOutAnalytics: TestAnalytics;
 }) {
   const asked = phase.kind === "test" ? phase : null;
-  const testOut = phase.kind === "testOut" ? phase.view : null;
 
   useFirstQuestionShown({
     onShown: () =>
@@ -50,17 +44,6 @@ function useQuestionsShown({
         questions: asked.test.total,
       }),
     sitting: asked && asked.attemptId,
-  });
-
-  useFirstQuestionShown({
-    onShown: () =>
-      testOut &&
-      testOutAnalytics.firstQuestionShown({
-        attemptId: testOut.attemptId,
-        number: testOut.answered + 1,
-        questions: testOut.total,
-      }),
-    sitting: testOut && testOut.attemptId,
   });
 }
 
@@ -76,15 +59,15 @@ type LanguagePlanTestProps = {
   onLeave: () => Promise<boolean>;
   /** Opens a lesson from a result on the Plan. */
   onStartLesson?: (lessonId: string) => Promise<boolean>;
+  /** Opens a level's test-out on its own screen; false when it couldn't start. */
+  onStartTestOut?: (level: string) => Promise<boolean>;
   /** Onboarding's offer, on the result, to use the app in the learner's own language. */
   ownLanguage?: OwnLanguage;
-  readWarmUp: OnboardingActions["readWarmUp"];
   targetLanguage: string;
   /** Opened from a lesson's offer to test out of a level, so that choice comes picked. */
   testOutFirst?: boolean;
   /** The next level the learner can test out of; null when none is left. */
   testOutLevel: string | null;
-  trueFalseLabels: TrueFalseLabels;
 };
 
 export function LanguagePlanTestFlow({
@@ -95,26 +78,19 @@ export function LanguagePlanTestFlow({
   initial,
   onLeave,
   onStartLesson,
+  onStartTestOut,
   ownLanguage,
-  readWarmUp,
   targetLanguage,
   testOutFirst = false,
   testOutLevel,
-  trueFalseLabels,
 }: LanguagePlanTestProps) {
   const { surface } = host;
   const analytics = useTestAnalytics({ goalId, surface, test: "language" });
-  const testOutAnalytics = useTestAnalytics({ goalId, surface, test: "level_test_out" });
-  const test = useLanguagePlanTest({ actions, analytics, host, initial, onLeave });
+  const test = useLanguagePlanTest({ actions, analytics, host, initial, onLeave, onStartTestOut });
   const { failed, phase, pressed } = test;
   const onboarding = surface === "onboarding";
   const waitLeave = useWaitLeave(onboarding);
-  useQuestionsShown({ analytics, phase, testOutAnalytics });
-
-  const startTestOut = (level: string, button: "main" | "other") => {
-    testOutAnalytics.markStarted();
-    test.onTestOut(level, button);
-  };
+  useQuestionShown({ analytics, phase });
 
   const audioArriving = useLevelTestAudio({
     onRead: (view) => {
@@ -159,15 +135,10 @@ export function LanguagePlanTestFlow({
           />
         );
       case "finish":
-      case "testOutFinish":
         return (
           <PlacementDone
             failed={failed}
-            onContinue={() =>
-              shown.kind === "finish"
-                ? test.onStop(shown.attemptId)
-                : test.onTestOutStop(shown.attemptId)
-            }
+            onContinue={() => test.onStop(shown.attemptId)}
             pending={test.isPending}
           />
         );
@@ -180,7 +151,7 @@ export function LanguagePlanTestFlow({
               analytics.lessonStarted({ attemptId: shown.result?.attemptId, lessonId });
               test.onOpenLesson(lessonId, onStartLesson);
             }}
-            onTestOut={(level) => startTestOut(level, "other")}
+            onTestOut={(level) => test.onTestOut(level, "other")}
             onUndo={actions.undo}
             onboarding={onboarding}
             ownLanguage={ownLanguage}
@@ -189,19 +160,6 @@ export function LanguagePlanTestFlow({
             result={shown.result}
             targetLanguage={targetLanguage}
             testOutLevel={onboarding ? null : shown.nextTestOutLevel}
-          />
-        );
-      case "testOut":
-      case "testOutWaiting":
-      case "testOutResult":
-        return (
-          <LevelTestOutScreens
-            analytics={testOutAnalytics}
-            onUndo={actions.undo}
-            phase={shown}
-            readWarmUp={readWarmUp}
-            test={test}
-            trueFalseLabels={trueFalseLabels}
           />
         );
       default:
@@ -220,7 +178,7 @@ export function LanguagePlanTestFlow({
           analytics={analytics}
           firstLessonTitle={host.surface === "onboarding" ? host.firstLessonTitle : null}
           offer={phase.offer}
-          onStartTestOut={(level) => startTestOut(level, "main")}
+          onStartTestOut={(level) => test.onTestOut(level, "main")}
           onboarding={onboarding}
           targetLanguage={targetLanguage}
           test={test}
@@ -231,11 +189,7 @@ export function LanguagePlanTestFlow({
     case "waiting":
     case "test":
     case "finish":
-    case "testOutFinish":
     case "result":
-    case "testOut":
-    case "testOutWaiting":
-    case "testOutResult":
       return <OnboardingTask>{openScreen(phase)}</OnboardingTask>;
     default:
       return phase satisfies never;

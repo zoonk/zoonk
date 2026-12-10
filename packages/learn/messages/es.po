@@ -865,11 +865,11 @@ msgstr "{done, plural, =0 {# completados de {total, number}} one {# de {total, n
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/test-ways-out.tsx
 #: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -1107,8 +1107,8 @@ msgid "View"
 msgstr "Ver"
 
 #: src/_components/task-close.tsx
+#: src/_components/test-ways-out.tsx
 #: src/mock/mock-runner-view.tsx
-#: src/onboarding/onboarding-task.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "fnihsY"
 msgid "Leave"
@@ -1151,6 +1151,17 @@ msgstr "Abriendo la prueba…"
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Hacer la prueba"
+
+#: src/_components/test-ways-out.tsx
+#: src/onboarding/start-over-menu.tsx
+msgctxt "c6IvRW"
+msgid "Finish later"
+msgstr "Terminar después"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "8Zf--i"
+msgid "Stop and use my answers"
+msgstr "Parar y usar mis respuestas"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -3204,7 +3215,6 @@ msgstr "Conservar la fecha oficial"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-out-screens.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/research/upload-request-card.tsx
@@ -3847,7 +3857,6 @@ msgstr "Preguntas"
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
-#: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
@@ -4736,9 +4745,9 @@ msgid "Checking the facts…"
 msgstr "Verificando la información…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "84wriC"
-msgid "Writing questions on this chapter"
-msgstr "Preparando preguntas sobre este capítulo"
+msgctxt "96HnMF"
+msgid "Writing questions for your test"
+msgstr ""
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
@@ -6507,7 +6516,6 @@ msgstr "Versión correcta"
 
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-out-screens.tsx
 #: src/language/level-test/level-test-results.tsx
 #: src/session/level-check-offer.tsx
 msgctxt "h5ZSCC"
@@ -6585,16 +6593,6 @@ msgstr "Puedes volver a hacer la prueba más adelante desde tu plan."
 msgctxt "pdcoIY"
 msgid "Your lessons keep adjusting as you answer."
 msgstr "Tus lecciones se ajustan a medida que respondes."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "Jrp0gH"
-msgid "There aren't enough questions for {level} yet."
-msgstr "Aún no hay suficientes preguntas para {level}."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "8CPaDq"
-msgid "{level} stays in your plan"
-msgstr "{level} se mantiene en tu plan"
 
 #. The test that finds a learner's level in a language, such as "English level test".
 #: src/language/level-test/use-level-test-name.ts
@@ -9306,17 +9304,6 @@ msgctxt "EKtClK"
 msgid "Getting started"
 msgstr "Primeros pasos"
 
-#: src/onboarding/onboarding-task.tsx
-#: src/onboarding/start-over-menu.tsx
-msgctxt "c6IvRW"
-msgid "Finish later"
-msgstr "Terminar después"
-
-#: src/onboarding/onboarding-task.tsx
-msgctxt "8Zf--i"
-msgid "Stop and use my answers"
-msgstr "Parar y usar mis respuestas"
-
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10050,6 +10037,7 @@ msgid "A test finds the lessons you can skip."
 msgstr "Una prueba identifica las lecciones que puedes saltarte."
 
 #: src/placement-test/placement-test-offers.tsx
+#: src/questions/test-out-aside.tsx
 msgctxt "LW1Em4"
 msgid "Skip what you already know"
 msgstr "Sáltate lo que ya sabes"
@@ -11437,14 +11425,9 @@ msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, one {Elige # opción.} other {Elige # opciones.}}"
 
 #: src/questions/test-out-aside.tsx
-msgctxt "r3SOxo"
-msgid "{passMark, number}% right skips the chapter"
-msgstr "Con {passMark, number}% de aciertos, tu plan se salta el capítulo"
-
-#: src/questions/test-out-aside.tsx
-msgctxt "4x1wtn"
-msgid "{passMark, number}% right skips the chapter. No feedback until the end."
-msgstr "Con {passMark, number}% de aciertos, te saltas el capítulo. No recibirás comentarios hasta el final."
+msgctxt "xj4RJ5"
+msgid "Lessons on what you already know come off your plan. No feedback until the end."
+msgstr ""
 
 #: src/questions/test-out-aside.tsx
 msgctxt "LzwC46"
@@ -11452,8 +11435,8 @@ msgid "What a pass skips"
 msgstr "Lo que te saltas al aprobar"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "sHQoQj"
-msgid "Get every question right to skip this chapter."
+msgctxt "IQaNGj"
+msgid "A few questions on {topic}. Do well, and your plan skips what you already know."
 msgstr ""
 
 #: src/questions/test-out-preparing.tsx
@@ -11463,16 +11446,16 @@ msgid "Start the test"
 msgstr "Iniciar la prueba"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "a2gNFw"
-msgid "We're writing questions on this chapter. The test opens here when they're ready."
+msgctxt "y8mWpf"
+msgid "We're writing a few questions for your test. It opens here when they're ready."
 msgstr ""
 
 #: src/questions/test-out-run.tsx
-msgctxt "1ovpGI"
-msgid "The chapter stays in your plan, and your answers help it start at the right level."
-msgstr "El capítulo sigue en tu plan y tus respuestas ayudan a que empiece en el nivel adecuado."
+msgctxt "7mpxE_"
+msgid "These lessons stay in your plan, and your answers help them start in the right place."
+msgstr ""
 
-#. The learner passed this chapter's test. "It" is the chapter.
+#. The learner passed this test. "It" is what the test covered: a chapter or a level.
 #: src/questions/test-out-run.tsx
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"

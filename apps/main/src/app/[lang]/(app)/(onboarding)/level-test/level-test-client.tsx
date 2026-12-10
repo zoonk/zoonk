@@ -2,7 +2,8 @@
 
 import { getLanguagePlanTestActions } from "@/app/[lang]/(app)/(onboarding)/start/language-plan-test-client-actions";
 import { useRouter } from "@/i18n/navigation";
-import { readWarmUp } from "@/lib/goals/read-warm-up";
+import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
+import { levelTestOutLevelSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { LanguagePlanTestFlow } from "@zoonk/learn/language/level-test/level-test-flow";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 
@@ -21,6 +22,7 @@ export function LevelTestClient({
   testOutLevel: string | null;
 }) {
   const router = useRouter();
+  const startTestOut = useStartTestOut();
 
   const leaveTo = async (href: "/plan" | `/learn/${string}`) => {
     router.push(href);
@@ -36,11 +38,14 @@ export function LevelTestClient({
         initial={initial}
         onLeave={() => leaveTo("/plan")}
         onStartLesson={(lessonId) => leaveTo(`/learn/${lessonId}`)}
-        readWarmUp={readWarmUp}
+        onStartTestOut={async (picked) => {
+          const level = levelTestOutLevelSchema.safeParse(picked).data;
+          const started = level && (await startTestOut({ goalId, scope: { level } }));
+          return started?.status === "started";
+        }}
         targetLanguage={targetLanguage}
         testOutFirst={testOutFirst}
         testOutLevel={testOutLevel}
-        trueFalseLabels="trueFalse"
       />
     </OnboardingFrame>
   );

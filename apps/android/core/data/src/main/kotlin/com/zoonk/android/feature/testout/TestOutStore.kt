@@ -5,148 +5,137 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
-import com.zoonk.android.data.DraftHandle
-import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
-import com.zoonk.android.data.recode
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
-import com.zoonk.android.feature.practice.AnswersDraft
-import com.zoonk.android.feature.practice.input
-import com.zoonk.android.feature.questions.Question
-import com.zoonk.android.feature.questions.TrueFalseWords
-import com.zoonk.api.models.ChapterTestOutInput
-import com.zoonk.api.models.ChapterTestOutRecord
-import com.zoonk.api.models.CreateChapterTestOutGeneration200Response
-import com.zoonk.api.models.GetChapterTestOut200Response
-import com.zoonk.api.models.SubmitChapterTestOut200Response
+import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.tap
+import com.zoonk.api.models.StartTestOut200Response
+import com.zoonk.api.models.TestOut
+import com.zoonk.api.models.TestOutAnswerInput
+import com.zoonk.api.models.TestOutScope
+import com.zoonk.api.models.TestOutScopeChapterId
+import com.zoonk.api.models.TestOutScopeLevel
 import java.util.UUID
 
 data class TestOutKey(
     val goalId: UUID,
-    val chapterId: UUID,
+    val testOutId: UUID,
 )
 
-data class RecordKey(
-    val test: TestOutKey,
-    val requestId: UUID,
-)
+/** What a test-out covers: a chapter's topics, or a language level's. */
+sealed interface TestOutSubject {
+    data class Chapter(
+        val chapterId: UUID,
+    ) : TestOutSubject
 
-sealed interface TestOutRead {
-    /** No [questions] yet: the learner's Start writes them. */
-    data class Ready(
-        val chapterTitle: String,
-        val passMark: Double,
-        val questions: List<Question>,
-        val words: TrueFalseWords,
-    ) : TestOutRead
-
-    /** The plan already skips the whole chapter. */
-    data object NothingToSkip : TestOutRead
+    data class Level(
+        val level: TestOutScopeLevel.Level,
+    ) : TestOutSubject
 }
 
 interface TestOutApi {
+    suspend fun start(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        subject: TestOutSubject,
+    ): StartTestOut200Response
+
     suspend fun testOut(
         session: AuthenticatedSession,
         key: TestOutKey,
-    ): TestOutRead
+    ): TestOut
 
-    suspend fun writeQuestions(
+    suspend fun answer(
         session: AuthenticatedSession,
         key: TestOutKey,
-    ): CreateChapterTestOutGeneration200Response
+        input: TestOutAnswerInput,
+    ): TestOut
 
-    suspend fun submit(
+    suspend fun finish(
         session: AuthenticatedSession,
         key: TestOutKey,
-        input: ChapterTestOutInput,
-    ): SubmitChapterTestOut200Response
-
-    suspend fun recorded(
-        session: AuthenticatedSession,
-        key: RecordKey,
-    ): ChapterTestOutRecord
+    ): TestOut
 }
 
 class LiveTestOutApi(
     private val api: ApiClients,
     private val maps: BaseMaps,
 ) : TestOutApi {
+    override suspend fun start(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        subject: TestOutSubject,
+    ): StartTestOut200Response {
+        val scope =
+            when (subject) {
+                is TestOutSubject.Chapter -> TestOutScope.TestOutScopeChapterIdValue(TestOutScopeChapterId(subject.chapterId))
+                is TestOutSubject.Level -> TestOutScope.TestOutScopeLevelValue(TestOutScopeLevel(subject.level))
+            }
+        return maps.prepareFor(perform { api.clients(session).learner.startTestOut(goalId, scope) })
+    }
+
     override suspend fun testOut(
         session: AuthenticatedSession,
         key: TestOutKey,
-    ): TestOutRead =
-        when (val read = maps.prepareFor(perform { api.clients(session).learner.getChapterTestOut(key.goalId, key.chapterId) })) {
-            is GetChapterTestOut200Response.ChapterTestOutValue -> {
-                TestOutRead.Ready(
-                    chapterTitle = read.value.chapterTitle,
-                    passMark = read.value.passMark,
-                    questions = read.value.questions.map { it.recode() },
-                    words = read.value.trueFalseLabels.recode(),
-                )
-            }
+    ) = maps.prepareFor(perform { api.clients(session).learner.getTestOut(key.goalId, key.testOutId) })
 
-            is GetChapterTestOut200Response.NothingToSkipValue -> {
-                TestOutRead.NothingToSkip
-            }
-        }
-
-    override suspend fun writeQuestions(
+    override suspend fun answer(
         session: AuthenticatedSession,
         key: TestOutKey,
-    ) = perform { api.clients(session).learner.createChapterTestOutGeneration(key.goalId, key.chapterId) }
+        input: TestOutAnswerInput,
+    ) = perform { api.clients(session).learner.answerTestOut(key.goalId, key.testOutId, input) }
 
-    override suspend fun submit(
+    override suspend fun finish(
         session: AuthenticatedSession,
         key: TestOutKey,
-        input: ChapterTestOutInput,
-    ) = perform { api.clients(session).learner.submitChapterTestOut(key.goalId, key.chapterId, input) }
-
-    override suspend fun recorded(
-        session: AuthenticatedSession,
-        key: RecordKey,
-    ) = perform { api.clients(session).learner.getChapterTestOutResult(key.test.goalId, key.test.chapterId, key.requestId) }
+    ) = perform { api.clients(session).learner.finishTestOut(key.goalId, key.testOutId) }
 }
 
-/** A chapter's test-out: its questions, the answers kept on the device until graded, and their result. */
+/** A test-out of a chapter or a language level: its sitting, each answer as it's given, and its finish. */
 class TestOutStore(
     private val api: TestOutApi,
     private val cache: AppCache,
-    private val drafts: DraftStore,
     private val timeZone: () -> String,
 ) {
     val testOuts =
-        cache.keyed<TestOutKey, TestOutRead>(Audience.SignedIn, READ_DOMAINS) { session, key ->
+        cache.keyed<TestOutKey, TestOut>(Audience.SignedIn, READ_DOMAINS) { session, key ->
             session?.let { api.testOut(it, key) }
         }
 
-    val records =
-        cache.keyed<RecordKey, ChapterTestOutRecord>(Audience.SignedIn, READ_DOMAINS) { session, key ->
-            session?.let { api.recorded(it, key) }
+    /** From the learner's tap only: a chapter's start counts as AI help, and either may write questions. */
+    suspend fun start(
+        goalId: UUID,
+        subject: TestOutSubject,
+    ): MutationResult<StartTestOut200Response> = cache.mutate { session -> api.start(session, goalId, subject) }
+
+    /** The same answer sent again changes nothing. */
+    suspend fun answer(
+        key: TestOutKey,
+        itemId: String,
+        answer: Answer,
+        durationMs: Long,
+    ): MutationResult<TestOut> =
+        cache.mutate(invalidating = ANSWERED, shows = ShownFailure.AnswersNotSent) { session ->
+            val input =
+                TestOutAnswerInput(checkNotNull(answer.tap()), durationMs.coerceAtMost(HOUR_MS), UUID.fromString(itemId), timeZone())
+            api.answer(session, key, input)
         }
 
-    fun answers(
-        session: AuthenticatedSession,
-        key: TestOutKey,
-    ): DraftHandle<AnswersDraft> = drafts.open(session, "test-out:${key.goalId}:${key.chapterId}", AnswersDraft.serializer())
-
-    /** From the learner's Start only: it writes the questions. */
-    suspend fun writeQuestions(key: TestOutKey): MutationResult<CreateChapterTestOutGeneration200Response> =
-        cache.mutate { session -> api.writeQuestions(session, key) }
-
-    /** The same [draft] sent again gets what it recorded the first time. */
-    suspend fun submit(
-        key: TestOutKey,
-        draft: AnswersDraft,
-    ): MutationResult<SubmitChapterTestOut200Response> =
-        cache.mutate(invalidating = SUBMITTED, shows = ShownFailure.AnswersNotSent) { session ->
-            api.submit(session, key, ChapterTestOutInput(draft.answers.map { it.input() }, UUID.fromString(draft.requestId), timeZone()))
-        }
+    /** Finishing again returns the same result without counting it twice. */
+    suspend fun finish(key: TestOutKey): MutationResult<TestOut> =
+        cache.mutate(
+            invalidating = FINISHED,
+            replacing = { listOf(testOuts[key].replacing(it)) },
+            shows = ShownFailure.AnswersNotSent,
+        ) { session -> api.finish(session, key) }
 
     private companion object {
         val READ_DOMAINS = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSubscription)
-        val SUBMITTED = setOf(DataDomain.LearnerModel, DataDomain.UserProgress)
+        val ANSWERED = setOf(DataDomain.LearnerModel)
+        val FINISHED = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress)
+        const val HOUR_MS = 3_600_000L
     }
 }

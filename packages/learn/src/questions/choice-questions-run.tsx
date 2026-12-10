@@ -1,11 +1,11 @@
 "use client";
 
-import { type ChapterTestOutResult } from "@zoonk/core/learner/test-out/get-chapter-test-out";
-import { type ChapterTestOutInput } from "@zoonk/core/learner/test-out/test-out-contract";
+import { type TestOutResult } from "@zoonk/core/learner/test-out/get-test-out";
+import { type TestOutAnswerInput } from "@zoonk/core/learner/test-out/test-out-contract";
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eyebrow } from "../_components/eyebrow";
 import {
   QuestionActions,
@@ -13,8 +13,9 @@ import {
   QuestionMainAction,
 } from "../_components/question-actions";
 import { QuestionTitle } from "../_components/question-title";
-import { AnswersSaveError, type UnsentAnswers } from "../_components/save-error";
+import { AnswersSaveError } from "../_components/save-error";
 import { TaskHeaderTitle } from "../_components/task-header";
+import { TestWaysOut } from "../_components/test-ways-out";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { type AnswerSender } from "../mistakes/drill/drill-types";
@@ -26,7 +27,7 @@ import {
   toTestInputs,
 } from "../session/question-block/question-view";
 import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
-import { getResumableAnswers, readAnswerDraft, writeAnswerDraft } from "./_utils/answer-draft";
+import { useAnswerSaves } from "./_utils/use-answer-saves";
 import { initialOrderAnswer } from "./initial-order-answer";
 import { ItemSupport } from "./item-text";
 
@@ -36,11 +37,11 @@ type QuestionsHeader = { closeHref: string; screen: string; title: string };
 
 /** Never says which answer is right. */
 export type ChoiceQuestionView = Extract<
-  ChapterTestOutResult,
+  TestOutResult,
   { status: "ready" }
 >["testOut"]["questions"][number];
 
-type TestAnswer = ChapterTestOutInput["answers"][number]["answer"];
+type TestAnswer = TestOutAnswerInput["answer"];
 
 export type ChoiceQuestionAnswer = { answer: TestAnswer; durationMs: number; itemId: string };
 
@@ -57,56 +58,6 @@ function useQuestionAnswer(question: ChoiceQuestionView | undefined) {
     (draft.itemId === itemId ? draft.answer : null) ?? initialOrderAnswer(question),
     (answer: TestAnswer | null) => setDraft({ answer, itemId }),
   ] as const;
-}
-
-/**
- * The host clears the draft once the answers are graded (`clearAnswerDraft`); until then, a reload
- * goes on from the next question.
- */
-function useAnswerDraft({
-  answers,
-  draftKey,
-  onResume,
-  questions,
-}: {
-  answers: readonly ChoiceQuestionAnswer[];
-  draftKey: string | undefined;
-  onResume: (answers: ChoiceQuestionAnswer[]) => void;
-  questions: readonly ChoiceQuestionView[];
-}) {
-  const resumed = useRef(false);
-
-  // Read after hydration: the server never has the device's draft.
-  useEffect(() => {
-    if (!draftKey || resumed.current || questions.length === 0) {
-      return;
-    }
-
-    resumed.current = true;
-
-    const saved = getResumableAnswers({
-      answers: readAnswerDraft<ChoiceQuestionAnswer>(draftKey),
-      questions,
-    });
-
-    if (saved.length > 0) {
-      onResume(saved);
-    }
-  }, [draftKey, onResume, questions]);
-
-  useEffect(() => {
-    if (draftKey && answers.length > 0) {
-      writeAnswerDraft({ answers: [...answers], key: draftKey });
-    }
-  }, [answers, draftKey]);
-
-  return {
-    finish: (all: ChoiceQuestionAnswer[]) => {
-      if (draftKey) {
-        writeAnswerDraft({ answers: all, key: draftKey });
-      }
-    },
-  };
 }
 
 /**
@@ -135,30 +86,113 @@ function useFocusNewQuestion({
   }, [container, itemId]);
 }
 
-export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
-  aside,
-  draftKey,
-  header,
+function QuestionBody({
+  current,
   hint,
-  onFinish,
-  pending,
-  questions,
+  hintBesideAside,
+  locked,
+  media,
+  onAnswer,
+  onSelect,
+  question,
+  ref,
+  selected,
+  total,
   trueFalseLabels,
-  unsent,
 }: {
-  aside?: TaskFrameAside | null;
-  draftKey?: string;
-  header: QuestionsHeader;
-  hint?: (question: Question) => string | null;
-  onFinish: (answers: ChoiceQuestionAnswer[]) => void;
-  pending: boolean;
-  questions: readonly Question[];
+  current: number;
+  hint: string | null | undefined;
+  /** The aside says the hint too, where it shows. */
+  hintBesideAside: boolean;
+  locked: boolean;
+  media: React.ReactNode;
+  onAnswer: (answer: TestAnswer) => void;
+  onSelect: (answer: TestAnswer | null) => void;
+  question: ChoiceQuestionView;
+  ref: React.Ref<HTMLDivElement>;
+  selected: TestAnswer | null;
+  total: number;
   trueFalseLabels: TrueFalseLabels;
-  unsent: UnsentAnswers<ChoiceQuestionAnswer[]> | null;
 }) {
   const t = useExtracted();
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<ChoiceQuestionAnswer[]>([]);
+
+  return (
+    <div className="flex flex-col gap-4" ref={ref}>
+      <div className="text-muted-foreground flex items-center justify-between gap-3">
+        {hint && (
+          <Eyebrow className={cn("min-w-0", hintBesideAside && "with-aside:hidden")}>
+            {hint}
+          </Eyebrow>
+        )}
+        <p className="ml-auto shrink-0 font-mono text-xs tabular-nums">
+          {t("{current, number} of {total, number}", { current, total })}
+        </p>
+      </div>
+
+      <section className="flex flex-col gap-4" key={question.itemId}>
+        {media}
+
+        <ItemSupport context={question.context} image={question.image} visual={question.visual} />
+
+        {!drawsOwnTitle(question.format) && (
+          <QuestionTitle tabIndex={-1} text={question.question} />
+        )}
+
+        <QuestionInputs
+          allowBlank={false}
+          disabled={locked}
+          onChange={(value) => onSelect(value && toTestAnswer(value))}
+          onSubmit={(value) => {
+            const sent = toTestAnswer(value);
+
+            if (sent && !locked) {
+              onAnswer(sent);
+            }
+          }}
+          order={selected && "order" in selected ? selected.order : undefined}
+          question={toTestInputs(question)}
+          result={null}
+          title={{ tabIndex: -1 }}
+          trueFalseLabels={trueFalseLabels}
+        />
+      </section>
+    </div>
+  );
+}
+
+export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
+  answered,
+  aside,
+  finishFailures,
+  finishing,
+  header,
+  hint,
+  onAnswer,
+  onFinish,
+  questions,
+  renderMedia,
+  trueFalseLabels,
+}: {
+  /** Answers already saved: the run goes on from the next question. */
+  answered: number;
+  aside?: TaskFrameAside | null;
+  /** Sends of the finish that failed in a row, kept for Try again. */
+  finishFailures: number;
+  /** The finish is being sent. */
+  finishing: boolean;
+  header: QuestionsHeader;
+  hint?: (question: Question) => string | null;
+  /** False when the answer wasn't saved. */
+  onAnswer: (answer: ChoiceQuestionAnswer) => Promise<boolean>;
+  /** After the last answer is saved, or when the learner stops with the answers given. */
+  onFinish: () => void;
+  questions: readonly Question[];
+  /** What a question asks about, above it: a recording or a passage. */
+  renderMedia?: (question: Question) => React.ReactNode;
+  trueFalseLabels: TrueFalseLabels;
+}) {
+  const t = useExtracted();
+  const [index, setIndex] = useState(answered);
   const [sender, setSender] = useState<AnswerSender | null>(null);
   const shownAt = useRef(0);
   const questionRef = useRef<HTMLDivElement>(null);
@@ -166,14 +200,7 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const [selected, setSelected] = useQuestionAnswer(question);
   const total = questions.length;
   const itemId = question?.itemId ?? null;
-  const hintText = question && hint ? hint(question) : null;
-
-  const resume = useCallback((saved: ChoiceQuestionAnswer[]) => {
-    setAnswers(saved);
-    setIndex(saved.length);
-  }, []);
-
-  const draft = useAnswerDraft({ answers, draftKey, onResume: resume, questions });
+  const saves = useAnswerSaves(onAnswer);
   usePreloadMath(questions);
 
   useEffect(() => {
@@ -185,53 +212,52 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   useFocusNewQuestion({ container: questionRef, itemId });
   useScreenAtTop(itemId);
 
+  const finish = () => saves.thenDone(onFinish);
+
   const answer = (choice: TestAnswer, by: AnswerSender) => {
     if (!question) {
       return;
     }
 
-    const next = [
-      ...answers,
-      { answer: choice, durationMs: Date.now() - shownAt.current, itemId: question.itemId },
-    ];
+    saves.save({
+      answer: choice,
+      durationMs: Date.now() - shownAt.current,
+      itemId: question.itemId,
+    });
 
     if (index + 1 < total) {
-      setAnswers(next);
       setIndex(index + 1);
       return;
     }
 
     setSender(by);
-    draft.finish(next);
-    onFinish(next);
+    finish();
   };
 
+  const isLast = index + 1 >= total;
+  const ended = isLast && sender !== null;
+  const failed = saves.failures > 0 || finishFailures > 0;
+  const pending = finishing || (ended && saves.saving);
   const current = Math.min(index + 1, total);
-  const locked = pending || unsent !== null;
 
   return (
     <TaskFrame
       aside={aside}
+      exitAsk={index > 0 && <TestWaysOut onStop={finish} waits={pending || failed} />}
       exitHref={header.closeHref}
       footer={
         question && (
-          <>
-            {unsent && !pending && (
-              <AnswersSaveError
-                failures={unsent.failures}
-                onRetry={() => onFinish(unsent.answers)}
-              />
-            )}
-            <QuestionsFooter
-              isLast={index + 1 >= total}
-              locked={locked}
-              onDontKnow={() => answer({ dontKnow: true }, "notSure")}
-              onNext={() => selected && answer(selected, "check")}
-              pending={pending}
-              selected={selected !== null}
-              sender={sender}
-            />
-          </>
+          <QuestionsFooter
+            failures={Math.max(saves.failures, finishFailures)}
+            isLast={isLast}
+            locked={pending || failed || ended}
+            onDontKnow={() => answer({ dontKnow: true }, "notSure")}
+            onNext={() => selected && answer(selected, "check")}
+            onRetry={saves.failures > 0 ? saves.retry : finish}
+            pending={pending}
+            selected={selected !== null}
+            sender={sender}
+          />
         )
       }
       headerEnd={
@@ -244,92 +270,70 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
         )
       }
       headerTitle={<TaskHeaderTitle title={header.title} />}
-      progress={
-        total > 0
-          ? {
-              label: t("Question {current, number} of {total, number}", { current, total }),
-              value: (index / total) * PERCENT,
-            }
-          : undefined
-      }
+      progress={{
+        label: t("Question {current, number} of {total, number}", { current, total }),
+        value: (index / Math.max(total, 1)) * PERCENT,
+      }}
     >
       {question && (
-        <div className="flex flex-col gap-4" ref={questionRef}>
-          <div className="text-muted-foreground flex items-center justify-between gap-3">
-            {hintText && (
-              <Eyebrow className={cn("min-w-0", aside && "with-aside:hidden")}>{hintText}</Eyebrow>
-            )}
-            <p className="ml-auto shrink-0 font-mono text-xs tabular-nums">
-              {t("{current, number} of {total, number}", { current, total })}
-            </p>
-          </div>
-
-          <section className="flex flex-col gap-4" key={question.itemId}>
-            <ItemSupport
-              context={question.context}
-              image={question.image}
-              visual={question.visual}
-            />
-
-            {!drawsOwnTitle(question.format) && (
-              <QuestionTitle tabIndex={-1} text={question.question} />
-            )}
-
-            <QuestionInputs
-              allowBlank={false}
-              disabled={locked}
-              onChange={(value) => setSelected(value && toTestAnswer(value))}
-              onSubmit={(value) => {
-                const sent = toTestAnswer(value);
-
-                if (sent && !locked) {
-                  answer(sent, "check");
-                }
-              }}
-              order={selected && "order" in selected ? selected.order : undefined}
-              question={toTestInputs(question)}
-              result={null}
-              title={{ tabIndex: -1 }}
-              trueFalseLabels={trueFalseLabels}
-            />
-          </section>
-        </div>
+        <QuestionBody
+          current={current}
+          hint={question && hint?.(question)}
+          hintBesideAside={Boolean(aside)}
+          locked={pending || failed || ended}
+          media={renderMedia?.(question)}
+          onAnswer={(sent) => answer(sent, "check")}
+          onSelect={setSelected}
+          question={question}
+          ref={questionRef}
+          selected={selected}
+          total={total}
+          trueFalseLabels={trueFalseLabels}
+        />
       )}
     </TaskFrame>
   );
 }
 
 function QuestionsFooter({
+  failures,
   isLast,
   locked,
   onDontKnow,
   onNext,
+  onRetry,
   pending,
   selected,
   sender,
 }: {
+  /** Saves that failed in a row, an answer's or the finish's, kept for Try again. */
+  failures: number;
   isLast: boolean;
-  /** A failed send keeps its answers as they are: only its Try again sends them. */
+  /** A failed save holds the test as it is: only its Try again sends the answers on. */
   locked: boolean;
   onDontKnow: () => void;
   onNext: () => void;
+  onRetry: () => void;
   pending: boolean;
   selected: boolean;
   sender: AnswerSender | null;
 }) {
   return (
-    <QuestionActions>
-      <QuestionDontKnow
-        busy={pending && sender === "notSure"}
-        disabled={locked}
-        onPress={onDontKnow}
-      />
-      <QuestionMainAction
-        action={isLast ? "finish" : "next"}
-        busy={pending && sender === "check"}
-        disabled={locked || !selected}
-        onPress={onNext}
-      />
-    </QuestionActions>
+    <>
+      {failures > 0 && !pending && <AnswersSaveError failures={failures} onRetry={onRetry} />}
+      <QuestionActions>
+        <QuestionDontKnow
+          busy={pending && sender === "notSure"}
+          disabled={locked}
+          onPress={onDontKnow}
+        />
+        <QuestionMainAction
+          action={isLast ? "finish" : "next"}
+          busy={pending && sender === "check"}
+          disabled={locked || !selected}
+          onPress={onNext}
+        />
+      </QuestionActions>
+    </>
   );
 }

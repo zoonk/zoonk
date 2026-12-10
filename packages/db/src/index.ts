@@ -101,6 +101,7 @@ export type {
   StudySessionBlock,
   StudyReminder,
   Subscription,
+  TestOut,
   TutorSharedAnswer,
   User,
   UsageRecord,

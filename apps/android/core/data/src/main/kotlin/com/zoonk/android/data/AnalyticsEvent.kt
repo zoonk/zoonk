@@ -317,7 +317,6 @@ data class TestContext(
         Language("language"),
         Course("course"),
         Focus("focus"),
-        LevelTestOut("level_test_out"),
     }
 
     /** `plan` includes a test opened from Today. */

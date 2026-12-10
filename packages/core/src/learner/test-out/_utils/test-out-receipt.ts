@@ -33,37 +33,24 @@ export async function readTestOutReceipt(event: LearningEvent): Promise<TestOutR
   };
 }
 
-/** A requestId is scoped to learner, goal, and chapter; another chapter's receipt is not reusable. */
+/** A sitting's result: the `testOut` learning event its finish recorded, none when it had no answers. */
 export function findTestOutEvent({
-  chapterId,
   goalId,
-  requestId,
+  testOutId,
   tx = prisma,
   userId,
 }: {
-  chapterId: string;
   goalId: string;
-  requestId: string;
+  testOutId: string;
   tx?: TransactionClient;
   userId: string;
 }) {
   return tx.learningEvent.findFirst({
     where: {
-      AND: [
-        { contentIds: { equals: requestId, path: ["testOutId"] } },
-        { contentIds: { equals: chapterId, path: ["chapterId"] } },
-      ],
+      contentIds: { equals: testOutId, path: ["testOutId"] },
       goalId,
       lessonKind: "testOut",
       userId,
     },
   });
-}
-
-export async function findTestOutReceipt(input: Parameters<typeof findTestOutEvent>[0]) {
-  const event = await findTestOutEvent(input);
-
-  return event && !(isJsonObject(event.contentIds) && event.contentIds.pendingPlans)
-    ? readTestOutReceipt(event)
-    : null;
 }

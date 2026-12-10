@@ -255,37 +255,7 @@ private func makeGrade(isCorrect: Bool) -> MistakePracticeGrade {
     trap: nil)
 }
 
-final class GradedRunTests: XCTestCase {
-  func testAFullDraftReopensReadyToSubmit() {
-    let saved = ["a", "b"].map {
-      PracticeChoiceAnswer(answer: .choice(0), durationMs: 1, itemId: $0)
-    }
-    let resumed = PracticeAnswerDraft.resumable(saved, questionIds: ["a", "b"])
-
-    XCTAssertEqual(resumed.count, 2)
-    XCTAssertEqual(GradedRunStage(answered: resumed.count, asked: 2, total: 2), .readyToSubmit)
-  }
-
-  func testADraftForOtherQuestionsStartsOver() {
-    let saved = [PracticeChoiceAnswer(answer: .dontKnow, durationMs: 1, itemId: "old")]
-    XCTAssertEqual(PracticeAnswerDraft.resumable(saved, questionIds: ["a", "b"]), [])
-  }
-
-  func testAResumedDraftKeepsItsRequestIdAndOneForOtherQuestionsGetsANewOne() {
-    let key = "test.\(UUID().uuidString)"
-    defer { PracticeAnswerDraft.clear(key: key) }
-
-    PracticeAnswerDraft.write(
-      [PracticeChoiceAnswer(answer: .choice(0), durationMs: 1, itemId: "a")], key: key)
-    let sent = PracticeAnswerDraft.requestId(key: key)
-
-    XCTAssertEqual(PracticeAnswerDraft.resume(key: key, questionIds: ["a", "b"]).count, 1)
-    XCTAssertEqual(PracticeAnswerDraft.requestId(key: key), sent)
-
-    XCTAssertEqual(PracticeAnswerDraft.resume(key: key, questionIds: ["c", "d"]), [])
-    XCTAssertNotEqual(PracticeAnswerDraft.requestId(key: key), sent)
-  }
-
+final class PracticeAnswerTests: XCTestCase {
   func testTextAsTypedStaysOnTheDeviceAndOnlyItsAnswerIsSent() {
     let unfinished = PracticeAnswer.typing("2/", reads: nil)
     let typed = PracticeAnswer.typing("1.", reads: .number(1))
@@ -293,12 +263,6 @@ final class GradedRunTests: XCTestCase {
     XCTAssertNil(unfinished.complete, "nothing to check yet")
     XCTAssertEqual(typed.complete, .number(1))
     XCTAssertThrowsError(try JSONEncoder().encode(typed))
-  }
-
-  func testStages() {
-    XCTAssertEqual(GradedRunStage(answered: 1, asked: 2, total: 2), .asking)
-    XCTAssertEqual(GradedRunStage(answered: 2, asked: 2, total: 5), .waiting)
-    XCTAssertEqual(GradedRunStage(answered: 0, asked: 0, total: 0), .waiting)
   }
 }
 

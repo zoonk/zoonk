@@ -45,7 +45,6 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.LanguageLevelTestOut
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.PlacementResultCourse
 import com.zoonk.api.models.PlacementResultCourseChaptersInner
@@ -399,12 +398,6 @@ class PlacementTestScreenshots(
         }
 
     @Test
-    fun testOutResult() =
-        shoot("test-out-result", captureUndo = true) {
-            TestOutResult(ApiJson.decodeFromString(LanguageLevelTestOut.serializer(), TEST_OUT), onDone = {}, undo = undo())
-        }
-
-    @Test
     fun existingPlanWait() =
         shoot("wait-plan") {
             PlacementWaiting(
@@ -444,13 +437,6 @@ class PlacementTestScreenshots(
                 onSkip = {},
                 onboarding = false,
             )
-        }
-
-    @Test
-    fun testOutWithoutQuestions() =
-        shoot("unavailable-b2") {
-            val test = ApiJson.decodeFromString(LanguageLevelTestOut.serializer(), TEST_OUT)
-            TestOutResult(test.copy(answered = 0, total = 0, result = null), onDone = {})
         }
 
     @Test
@@ -577,9 +563,5 @@ class PlacementTestScreenshots(
         const val READING_ONLY =
             """{"levels":[],"result":{"attemptId":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","finishedAt":"2026-11-21T14:00:00Z","end":"audio_deferred",
              "lessonsSkipped":0,"levelsSkipped":[],"ranges":{"reading":{"low":"B1","high":"B2"}}}}"""
-
-        const val TEST_OUT =
-            """{"answered":12,"attemptId":"0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d","level":"B2","next":null,"preparing":false,"total":12,
-             "result":{"finishedAt":"2026-11-21T14:00:00Z","lessonsSkipped":9,"topicsSkipped":[]}}"""
     }
 }

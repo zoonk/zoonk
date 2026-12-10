@@ -10,7 +10,6 @@
   "placementtest_known_one": "333d2c86a94573a90429cff617c1f52a2b938ef26ffa7860ce808b7cbc8722dd",
   "placementtest_known_other": "70a19f98e54c8adab632045c8e9ec73b0d46b097cea116c717fc0b8584fdeead",
   "placementtest_lessons_skipped": "0fdb3f632713fc215f20e21e7a59c50cab014163e0672e4284e797b2a9577868",
-  "placementtest_level_stays": "fd4a62131e1668dddced1dac1791301c31950636cca8bba99272c845ff57f045",
   "placementtest_listening_range": "0a465c45e3a0ca92010668600b680d95f411b14b1418011ca6e301a8b866f816",
   "placementtest_no_lessons_skipped": "4e57535eb14147b3342deb2cd85904458f6b9406a418e2048ee9e9b6aca23c18",
   "placementtest_not_now": "8ab20cdcace010d072fd36acdc9cfdad014f485ee5d97e9edebef21b82cf9ef1",
@@ -28,7 +27,6 @@
   "placementtest_test": "14195149ea455a08ad637cef5e4661865e08567c473726521a0f877887f2a8a2",
   "placementtest_test_out": "d2251381e8fedb25af9b9c4944e79f106d4fab3c126a489f87272def30dac367",
   "placementtest_test_out_description": "d2fdda710997421d57fa9e0cd86f76e4fa6a3fb1cf9dea42de1d00e7cbe9d1e8",
-  "placementtest_test_out_unavailable": "648c9616af1695202237fd3aedc0e956cb3f2647db42dec835bd7953f8894ce9",
   "placementtest_title": "cc5f17e9971bc0690fe402fbffeb009b300c30d72253991bdb15846d52909943",
   "placementtest_up_next": "ea4cca9e2439a9afec9ead58380b2d4d491479938b57563cbf164fced4679705",
   "placementtest_up_to_questions": "c524f6eee99f3768c5f5bcd60d41ed011c194d47e7483d7e930ec458fec5a58a",
@@ -71,8 +69,6 @@
     <string name="placementtest_not_now">Non ora</string>
     <string name="placementtest_your_level">Il tuo livello di %1$s</string>
     <string name="placementtest_keeps_adjusting">Le tue lezioni si adattano man mano che rispondi.</string>
-    <string name="placementtest_level_stays">%1$s resta nel tuo piano</string>
-    <string name="placementtest_test_out_unavailable">Per %1$s non ci sono ancora abbastanza domande.</string>
     <string name="placementtest_offer_title">Sembra facile per te</string>
     <string name="placementtest_offer_quick">Con un breve test puoi saltare le lezioni che conosci già.</string>
     <string name="placementtest_offer_level">Con un breve test puoi saltare %1$s se lo conosci già.</string>

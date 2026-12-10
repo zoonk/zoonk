@@ -1,13 +1,47 @@
-import { type QuestionWriting, requestQuestionWriting } from "@/lib/questions/question-writing";
+import { postFromBrowser } from "@/lib/api/browser-api";
+import { readRefusedLimit } from "@/lib/api/refused-limit";
+import { type TestOutScope } from "@zoonk/core/learner/test-out/test-out-contract";
+import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { getString } from "@zoonk/utils/json";
 
-export function requestTestOutWriting({
-  chapterId,
+export type TestOutOpening =
+  | { generationId: string | null; status: "started"; testOutId: string }
+  | { limit: HelpLimit; status: "refused" }
+  | { status: "failed" | "nothingToSkip" };
+
+/** The learner's tap: opens their test-out of this scope, with a run writing its questions when it needs one. */
+export async function openTestOutFromBrowser({
   goalId,
+  scope,
 }: {
-  chapterId: string;
   goalId: string;
-}): Promise<QuestionWriting> {
-  return requestQuestionWriting(
-    `/goals/${encodeURIComponent(goalId)}/chapters/${encodeURIComponent(chapterId)}/test-out/generations`,
-  );
+  scope: TestOutScope;
+}): Promise<TestOutOpening> {
+  const response = await postFromBrowser({
+    body: scope,
+    path: `/v1/goals/${encodeURIComponent(goalId)}/test-outs`,
+  });
+
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The API always answers JSON, so only a connection cut mid-body lands here: a failed request the screen offers to retry.
+  const answer: unknown = response ? await response.json().catch(() => null) : null;
+
+  if (!response || answer === null) {
+    return { status: "failed" };
+  }
+
+  const limit = readRefusedLimit({ body: answer, status: response.status });
+
+  if (limit) {
+    return { limit, status: "refused" };
+  }
+
+  if (getString(answer, "status") === "nothingToSkip") {
+    return { status: "nothingToSkip" };
+  }
+
+  const testOutId = response.ok ? getString(answer, "id") : null;
+
+  return testOutId
+    ? { generationId: getString(answer, "generationId"), status: "started", testOutId }
+    : { status: "failed" };
 }

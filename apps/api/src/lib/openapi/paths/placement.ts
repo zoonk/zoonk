@@ -7,35 +7,19 @@ import {
   placementAnswerInputSchema,
   placementCompletionInputSchema,
 } from "@zoonk/core/learner/placement/placement-contract";
-import { chapterTestOutInputSchema } from "@zoonk/core/learner/test-out/test-out-contract";
-import { z } from "zod";
 import {
   placementAnswerResponseSchema,
   placementCompletionResponseSchema,
   placementResponseSchema,
 } from "../schemas/learner";
-import {
-  goalChapterPathParamsSchema,
-  goalChapterTestOutResultPathParamsSchema,
-  goalPathParamsSchema,
-} from "../schemas/paths";
+import { goalPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
-  guestRefusalResponse,
   notFoundResponse,
-  paymentRequiredResponse,
-  tooManyRequestsResponse,
   unauthorizedResponse,
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import {
-  chapterTestOutRecordSchema,
-  chapterTestOutResponseSchema,
-  chapterTestOutResultSchema,
-  nothingToSkipSchema,
-  testOutGenerationSchema,
-} from "../schemas/test-out";
 import { AUTHENTICATED_SECURITY } from "../security";
 
 const learnerErrors = {
@@ -45,109 +29,6 @@ const learnerErrors = {
 } as const;
 
 export const placementPaths = {
-  "/goals/{goalId}/chapters/{chapterId}/test-out": {
-    get: {
-      description:
-        "Four unseen questions per sampled topic. Nothing is stored until the answers are submitted.",
-      operationId: "getChapterTestOut",
-      requestParams: { path: goalChapterPathParamsSchema },
-      responses: {
-        ...learnerErrors,
-        "200": {
-          content: {
-            "application/json": {
-              schema: z.union([chapterTestOutResponseSchema, nothingToSkipSchema]),
-            },
-          },
-          description:
-            "The chapter's test-out questions, or nothingToSkip when no lessons remain to skip",
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get a chapter test-out",
-      tags: ["Learner"],
-    },
-    post: {
-      description:
-        "Grades the test-out. One correct quick choice and three correct low-guess tap answers confirm each topic. Only lessons teaching confirmed topics are skipped. The same test sent again (its `requestId`) returns what it recorded without grading, counting or celebrating it again.",
-      operationId: "submitChapterTestOut",
-      requestBody: {
-        content: { "application/json": { schema: chapterTestOutInputSchema } },
-        required: true,
-      },
-      requestParams: { path: goalChapterPathParamsSchema },
-      responses: {
-        ...learnerErrors,
-        "200": {
-          content: {
-            "application/json": {
-              schema: z.union([chapterTestOutResultSchema, nothingToSkipSchema]),
-            },
-          },
-          description:
-            "The test-out result, or nothingToSkip for a new submission with no lessons left to skip",
-        },
-        "422": unprocessableEntityResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Submit a chapter test-out",
-      tags: ["Learner"],
-    },
-  },
-  "/goals/{goalId}/chapters/{chapterId}/test-out/generations": {
-    post: {
-      description:
-        "Gets a chapter's test-out ready when the learner asks for it (never on a screen view). `ready` when it has a question for every skill it samples. Otherwise a run writes missing tap questions for the sampled skills (shared with placement, reviews and practice) and answers 202; a second request joins that run. Each start counts as small AI help, so a refusal is `SLOW_DOWN` or `USAGE_LIMIT_REACHED`.",
-      operationId: "createChapterTestOutGeneration",
-      requestParams: { path: goalChapterPathParamsSchema },
-      responses: {
-        ...learnerErrors,
-        "200": {
-          content: {
-            "application/json": { schema: z.union([testOutGenerationSchema, nothingToSkipSchema]) },
-          },
-          description:
-            "The test-out has its questions, or nothingToSkip without starting generation",
-        },
-        "202": {
-          content: { "application/json": { schema: testOutGenerationSchema } },
-          description: "A run is writing the questions",
-          headers: z.object({
-            Location: z
-              .string()
-              .meta({ description: "The run's status URL: GET /generations/{generationId}" }),
-          }),
-        },
-        "402": {
-          ...paymentRequiredResponse,
-          description: "The learner's AI help allowance is spent",
-        },
-        "403": guestRefusalResponse,
-        "429": tooManyRequestsResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Write a chapter test-out's questions",
-      tags: ["Learner"],
-    },
-  },
-  "/goals/{goalId}/chapters/{chapterId}/test-out/results/{requestId}": {
-    get: {
-      description:
-        "A test-out the learner sent, as it was recorded: its score, the lessons it skipped, and whether that skip can still be undone or was undone. Read it again after a reload or from a link instead of starting a new test. Nothing is written. 404 for a test never sent, another chapter's or another learner's.",
-      operationId: "getChapterTestOutResult",
-      requestParams: { path: goalChapterTestOutResultPathParamsSchema },
-      responses: {
-        ...learnerErrors,
-        "200": {
-          content: { "application/json": { schema: chapterTestOutRecordSchema } },
-          description: "The test-out's recorded result",
-        },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get a sent chapter test-out's result",
-      tags: ["Learner"],
-    },
-  },
   "/goals/{goalId}/placement": {
     get: {
       description:

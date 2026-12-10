@@ -20,9 +20,6 @@ import com.zoonk.api.models.JoinInstrumentWaitlistRequest
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.LanguageLevelTestGeneration
-import com.zoonk.api.models.LanguageLevelTestOut
-import com.zoonk.api.models.LanguageLevelTestOutAnswerInput
-import com.zoonk.api.models.LanguageLevelTestOutFinishInput
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MaterialQuestionAnswer
@@ -44,7 +41,6 @@ import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.StartLanguageLevelTestInput
-import com.zoonk.api.models.StartLanguageLevelTestOutInput
 import com.zoonk.api.models.UploadTokenRequest
 import com.zoonk.api.models.UploadTokenRequestPayload
 import kotlinx.coroutines.Dispatchers
@@ -256,31 +252,6 @@ interface OnboardingApi {
         goalId: String,
         attemptId: UUID? = null,
     ): LanguageLevelTestResult
-
-    /** Reading it writes nothing; `preparing` while the level's questions are written. */
-    suspend fun levelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ): LanguageLevelTestOut
-
-    suspend fun startLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        level: StartLanguageLevelTestOutInput.Level,
-    ): LanguageLevelTestOut
-
-    suspend fun answerLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: LanguageLevelTestOutAnswerInput,
-    ): LanguageLevelTestOut
-
-    suspend fun finishLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ): LanguageLevelTestOut
 }
 
 class LiveOnboardingApi(
@@ -557,36 +528,6 @@ class LiveOnboardingApi(
         goalId: String,
         attemptId: UUID?,
     ) = perform { api.clients(session).language.finishLanguageLevelTest(UUID.fromString(goalId), FinishLanguageLevelTestInput(attemptId)) }
-
-    override suspend fun levelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ) = maps.prepareFor(perform { api.clients(session).language.getLanguageLevelTestOut(UUID.fromString(goalId), attemptId) })
-
-    override suspend fun startLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        level: StartLanguageLevelTestOutInput.Level,
-    ) = maps.prepareFor(
-        perform {
-            api.clients(session).language.startLanguageLevelTestOut(UUID.fromString(goalId), StartLanguageLevelTestOutInput(level))
-        },
-    )
-
-    override suspend fun answerLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: LanguageLevelTestOutAnswerInput,
-    ) = maps.prepareFor(perform { api.clients(session).language.answerLanguageLevelTestOut(UUID.fromString(goalId), input) })
-
-    override suspend fun finishLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ) = perform {
-        api.clients(session).language.finishLanguageLevelTestOut(UUID.fromString(goalId), LanguageLevelTestOutFinishInput(attemptId))
-    }.let { maps.prepareFor(it) }
 }
 
 @Serializable

@@ -17,8 +17,6 @@ import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.LanguageLevelTestGeneration
-import com.zoonk.api.models.LanguageLevelTestOut
-import com.zoonk.api.models.LanguageLevelTestOutAnswerInput
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
@@ -38,7 +36,6 @@ import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
-import com.zoonk.api.models.StartLanguageLevelTestOutInput
 import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -549,43 +546,6 @@ class FakeOnboardingApi : OnboardingApi {
         writeFailure?.let { throw it }
         finishedLevelTests++
         return levelTestResult
-    }
-
-    var levelTestOut: LanguageLevelTestOut? = null
-    val levelTestOutAnswers = mutableListOf<LanguageLevelTestOutAnswerInput>()
-
-    override suspend fun levelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ) = checkNotNull(levelTestOut)
-
-    override suspend fun startLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        level: StartLanguageLevelTestOutInput.Level,
-    ): LanguageLevelTestOut {
-        writeFailure?.let { throw it }
-        return checkNotNull(levelTestOut)
-    }
-
-    override suspend fun answerLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        input: LanguageLevelTestOutAnswerInput,
-    ): LanguageLevelTestOut {
-        levelTestOutAnswers += input
-        writeFailure?.let { throw it }
-        return checkNotNull(levelTestOut)
-    }
-
-    override suspend fun finishLevelTestOut(
-        session: AuthenticatedSession,
-        goalId: String,
-        attemptId: UUID,
-    ): LanguageLevelTestOut {
-        writeFailure?.let { throw it }
-        return checkNotNull(levelTestOut)
     }
 }
 

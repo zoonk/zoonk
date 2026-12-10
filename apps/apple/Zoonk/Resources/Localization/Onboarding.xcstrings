@@ -249,65 +249,6 @@
         }
       }
     },
-    "%@ stays in your plan" : {
-      "comment" : "After a level's test-out that skipped nothing, such as \"B2 stays in your plan\"",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ bleibt in deinem Plan"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ se mantiene en tu plan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le niveau %@ reste dans ton plan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ resta nel tuo piano"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@は学習計画に残ります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@은 계획에 남아요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poziom %@ zostaje w twoim planie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ continua no seu plano"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ planında kalıyor"
-          }
-        }
-      }
-    },
     "%@, to be confirmed" : {
       "comment" : "[formatted-date-row] An exam date that isn't out yet, with the month the learner named",
       "localizations" : {
@@ -16938,65 +16879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesli mesajı hazırlıyoruz…"
-          }
-        }
-      }
-    },
-    "There aren't enough questions for %@ yet." : {
-      "comment" : "After a level's test-out that had too few questions to check, such as B2",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für %@ gibt es noch nicht genug Fragen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay suficientes preguntas para %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il n’y a pas encore assez de questions pour le niveau %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per %@ non ci sono ancora abbastanza domande."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@の問題はまだ十分にありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 %@ 문제는 충분하지 않아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na razie nie ma wystarczającej liczby pytań dla poziomu %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não há perguntas suficientes para %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz %@ düzeyi için yeterli soru yok."
           }
         }
       }

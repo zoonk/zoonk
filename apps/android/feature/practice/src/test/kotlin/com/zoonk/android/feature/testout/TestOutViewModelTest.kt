@@ -1,45 +1,35 @@
 package com.zoonk.android.feature.testout
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.DraftStore
-import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.practice.AnswersDraft
-import com.zoonk.android.feature.practice.GradedAnswer
 import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
-import com.zoonk.android.feature.questions.TrueFalseWords
-import com.zoonk.api.models.ChapterTestOutInput
-import com.zoonk.api.models.ChapterTestOutRecord
-import com.zoonk.api.models.ChapterTestOutResult
-import com.zoonk.api.models.CreateChapterTestOutGeneration200Response
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.MistakePatternPracticeResultReached
 import com.zoonk.api.models.PathPlanChangeDecisionInput
-import com.zoonk.api.models.SubmitChapterTestOut200Response
-import com.zoonk.api.models.TestOutGeneration
+import com.zoonk.api.models.StartTestOut200Response
+import com.zoonk.api.models.TestOut
+import com.zoonk.api.models.TestOutAnswerInput
+import com.zoonk.api.models.TestOutCelebration
+import com.zoonk.api.models.TestOutResult
+import com.zoonk.api.models.TestOutScopeLevel
+import com.zoonk.api.models.TrueFalseLabels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -49,32 +39,24 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import java.util.UUID
 
+/** What the app owns of a test-out: one start per tap, answers saved in order, a held save, a stop, and the result. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TestOutViewModelTest {
-    @get:Rule
-    val folder = TemporaryFolder()
-
     private val dispatcher = StandardTestDispatcher()
     private val signedIn = AuthenticatedSession(ANA, "token", "local")
-    private val key = TestOutKey(UUID.fromString(GOAL), UUID.fromString(CHAPTER))
+    private val goalId = UUID.fromString(GOAL)
+    private val sittingId = UUID.fromString(SITTING)
     private val questions =
         List(3) { Question("00000000-0000-4000-8000-00000000000$it", QuestionFormat.MultipleChoice, "Q$it", listOf("a", "b")) }
-    private var read: TestOutRead = TestOutRead.Ready("Porcentagem", 0.8, questions, TrueFalseWords.TrueFalse)
-    private var write: () -> CreateChapterTestOutGeneration200Response = {
-        CreateChapterTestOutGeneration200Response.TestOutGenerationValue(TestOutGeneration("gen-1", TestOutGeneration.Status.GENERATING))
-    }
-    private var submit: (ChapterTestOutInput) -> SubmitChapterTestOut200Response = { passed() }
-    private var recorded: () -> ChapterTestOutRecord = { throw ApiException(ApiError.NotFound) }
-    private val sent = mutableListOf<ChapterTestOutInput>()
-    private var reads = 0
+    private val starts = mutableListOf<TestOutSubject>()
+    private val answers = mutableListOf<TestOutAnswerInput>()
+    private var finishes = 0
+    private var answerFails = false
     private val plansApi = FakePlanApi()
     private var clock = 0L
 
@@ -84,111 +66,128 @@ class TestOutViewModelTest {
     @After
     fun reset() = Dispatchers.resetMain()
 
-    private fun passed() =
-        SubmitChapterTestOut200Response.ChapterTestOutResultValue(
-            ChapterTestOutResult(
-                ceremony = null,
-                certificates = emptyList(),
-                reached = MistakePatternPracticeResultReached(energy = null, level = null),
-                changeId = UUID.fromString(CHANGE),
-                correct = 3,
-                finishedChapter = null,
-                lessonsSkipped = 4,
-                passed = true,
-                total = 3,
-            ),
-        )
+    private fun sitting(
+        answered: Long = 0,
+        result: TestOutResult? = null,
+        celebration: TestOutCelebration? = null,
+    ) = TestOut(
+        answered = answered,
+        celebration = celebration,
+        chapterId = null,
+        chapterTitle = null,
+        generationId = null,
+        id = sittingId,
+        lessonsAhead = 4,
+        level = TestOut.Level.B2,
+        questions = emptyList(),
+        result = result,
+        targetLanguage = "es",
+        total = questions.size.toLong(),
+        trueFalseLabels = TrueFalseLabels.TRUE_FALSE,
+    )
 
-    private fun record(canUndo: Boolean) =
-        ChapterTestOutRecord(
-            canUndo = canUndo,
+    private val passed =
+        TestOutResult(
             changeId = UUID.fromString(CHANGE),
-            correct = 2,
-            lessonsSkipped = 3,
+            correct = 3,
+            lessonsSkipped = 4,
             passed = true,
             total = 3,
             undone = false,
+            week = null,
         )
 
-    private fun TestScope.parts(): Triple<TestOutStore, PlanStore, DraftStore> {
-        val scope = CoroutineScope(SupervisorJob() + dispatcher)
-        val cache = AppCache(FakeSession(signedIn), scope)
-        val drafts = DraftStore(folder.root, scope, io = dispatcher)
+    private fun TestScope.store(): Pair<TestOutStore, PlanStore> {
+        val cache = AppCache(FakeSession(signedIn), CoroutineScope(SupervisorJob() + dispatcher))
         val api =
             object : TestOutApi {
+                override suspend fun start(
+                    session: AuthenticatedSession,
+                    goalId: UUID,
+                    subject: TestOutSubject,
+                ): StartTestOut200Response {
+                    starts += subject
+                    return StartTestOut200Response.TestOutValue(sitting())
+                }
+
                 override suspend fun testOut(
                     session: AuthenticatedSession,
                     key: TestOutKey,
-                ) = read.also { reads++ }
+                ) = sitting(answered = answers.size.toLong())
 
-                override suspend fun writeQuestions(
+                override suspend fun answer(
                     session: AuthenticatedSession,
                     key: TestOutKey,
-                ) = write()
+                    input: TestOutAnswerInput,
+                ): TestOut {
+                    if (answerFails) throw ApiException(ApiError.Network)
+                    answers += input
+                    return sitting(answered = answers.size.toLong())
+                }
 
-                override suspend fun submit(
+                override suspend fun finish(
                     session: AuthenticatedSession,
                     key: TestOutKey,
-                    input: ChapterTestOutInput,
-                ) = input.also(sent::add).let(submit)
-
-                override suspend fun recorded(
-                    session: AuthenticatedSession,
-                    key: RecordKey,
-                ) = recorded()
+                ): TestOut {
+                    finishes++
+                    val reached = MistakePatternPracticeResultReached(energy = null, level = null)
+                    return sitting(
+                        answered = answers.size.toLong(),
+                        result = passed,
+                        celebration = TestOutCelebration(null, emptyList(), reached, null),
+                    )
+                }
             }
-        return Triple(TestOutStore(api, cache, drafts) { "UTC" }, PlanStore(plansApi, cache), drafts)
+        return TestOutStore(api, cache) { "UTC" } to PlanStore(plansApi, cache)
     }
 
     private val generations =
         object : GenerationSource {
             override fun events(id: String): Flow<GenerationEvent> =
-                flowOf(
-                    GenerationEvent(status = "completed", step = "writeTestOutQuestions"),
-                    GenerationEvent(status = "completed", step = "testOutQuestionsReady"),
-                )
+                flowOf(GenerationEvent(status = "completed", step = "testOutQuestionsReady"))
 
             override suspend fun status(id: String) = Generation.Status.COMPLETED
         }
 
-    private suspend fun TestScope.viewModel(
-        saved: SavedStateHandle = SavedStateHandle(),
-        parts: Triple<TestOutStore, PlanStore, DraftStore> = parts(),
-    ): TestOutViewModel {
-        val (store, plans, drafts) = parts
-        drafts.follow { DraftsChange(signedIn.accountId) }
-        return TestOutViewModel(key, store, plans, store.answers(signedIn, key), generations, saved) { clock }
+    private fun TestScope.viewModel(saved: SavedStateHandle = SavedStateHandle()): TestOutViewModel {
+        val (store, plans) = store()
+        return TestOutViewModel(
+            goalId,
+            TestOutSubject.Level(TestOutScopeLevel.Level.B2),
+            null,
+            store,
+            plans,
+            generations,
+            saved,
+        ) { clock }
     }
 
-    private suspend fun TestScope.started(viewModel: TestOutViewModel) {
-        viewModel.testOut.load()
-        viewModel.begin(questions)
+    private fun TestScope.opened(viewModel: TestOutViewModel) {
         advanceUntilIdle()
+        viewModel.begin(sitting(answered = answers.size.toLong()))
     }
 
     @Test
-    fun startWritesTheQuestionsAndTheTestOpensWhenTheyAreReady() =
+    fun theTapStartsOneSittingAndARestoredVisitDoesNotStartAgain() =
         runTest(dispatcher) {
-            read = TestOutRead.Ready("Porcentagem", 0.8, emptyList(), TrueFalseWords.TrueFalse)
-            val viewModel = viewModel()
-            viewModel.testOut.load()
-            assertEquals(1, reads)
+            val saved = SavedStateHandle()
+            viewModel(saved)
+            advanceUntilIdle()
+            assertEquals(1, starts.size)
+            assertEquals(SITTING, saved.get<String>("testOutId"))
 
-            read = TestOutRead.Ready("Porcentagem", 0.8, questions, TrueFalseWords.TrueFalse)
-            viewModel.start()
+            val restored = viewModel(saved)
             advanceUntilIdle()
 
-            assertEquals(2, reads)
-            assertEquals(false, viewModel.ui.value.writing)
-            val shown = viewModel.testOut.state.value as LoadState.Loaded<*>
-            assertEquals(questions, (shown.value as TestOutRead.Ready).questions)
+            assertEquals(1, starts.size)
+            assertEquals(sittingId, restored.ui.value.testOutId)
         }
 
     @Test
-    fun theLastAnswerSendsThemAllAndShowsTheResult() =
+    fun eachAnswerSavesInOrderAndTheLastOneFinishesTheTest() =
         runTest(dispatcher) {
             val viewModel = viewModel()
-            started(viewModel)
+            opened(viewModel)
 
             questions.forEachIndexed { index, question ->
                 clock += 1_000L * (index + 1)
@@ -196,37 +195,53 @@ class TestOutViewModelTest {
             }
             advanceUntilIdle()
 
-            val input = sent.single()
-            assertEquals(questions.map { UUID.fromString(it.itemId) }, input.answers.map { it.itemId })
-            assertEquals(listOf(1_000L, 2_000L, 3_000L), input.answers.map { it.durationMs })
-            val outcome = viewModel.ui.value.outcome
-            assertEquals(4, outcome?.skippedLessons)
-            assertEquals(UUID.fromString(CHANGE), outcome?.changeId)
+            assertEquals(questions.map { UUID.fromString(it.itemId) }, answers.map { it.itemId })
+            assertEquals(listOf(1_000L, 2_000L, 3_000L), answers.map { it.durationMs })
+            assertEquals(1, finishes)
+            assertEquals(
+                4,
+                viewModel.ui.value.outcome
+                    ?.skippedLessons,
+            )
             assertTrue(viewModel.ui.value.celebrate)
         }
 
     @Test
-    fun aFailedSendKeepsTheAnswersAndTryAgainSendsTheSameTest() =
+    fun aFailedSaveHoldsTheTestUntilTryAgainSendsItAndFinishes() =
         runTest(dispatcher) {
             val viewModel = viewModel()
-            started(viewModel)
-            submit = { throw ApiException(ApiError.Network) }
+            opened(viewModel)
+            answerFails = true
 
-            questions.forEach { viewModel.answer(questions, it, Answer.Choice(1)) }
+            viewModel.answer(questions, questions[0], Answer.Choice(0))
             advanceUntilIdle()
-            assertEquals(1, viewModel.ui.value.sendFailures)
-            assertEquals(
-                3,
-                viewModel.ui.value.answers
-                    ?.size,
-            )
+            assertEquals(1, viewModel.ui.value.failures)
+            viewModel.answer(questions, questions[1], Answer.Choice(0))
+            assertEquals(1, viewModel.ui.value.given)
 
-            submit = { passed() }
-            viewModel.retrySend()
+            answerFails = false
+            viewModel.retry()
+            advanceUntilIdle()
+            viewModel.answer(questions, questions[1], Answer.Choice(1))
+            viewModel.answer(questions, questions[2], Answer.Choice(1))
             advanceUntilIdle()
 
-            assertEquals(2, sent.size)
-            assertEquals(sent[0].requestId, sent[1].requestId)
+            assertEquals(questions.map { UUID.fromString(it.itemId) }, answers.map { it.itemId })
+            assertEquals(1, finishes)
+        }
+
+    @Test
+    fun stoppingFinishesWithTheAnswersGiven() =
+        runTest(dispatcher) {
+            val viewModel = viewModel()
+            opened(viewModel)
+
+            viewModel.answer(questions, questions[0], Answer.Choice(0))
+            viewModel.stop()
+            advanceUntilIdle()
+
+            assertEquals(1, answers.size)
+            assertEquals(1, finishes)
             assertEquals(
                 true,
                 viewModel.ui.value.outcome
@@ -235,142 +250,24 @@ class TestOutViewModelTest {
         }
 
     @Test
-    fun anAnswerIsKeptWhenTheTestClosesRightAfterIt() =
+    fun reopenedTheTestGoesOnFromTheSavedAnswers() =
         runTest(dispatcher) {
-            val parts = parts()
-            val first = viewModel(parts = parts)
-            started(first)
-            val owner = ViewModelStore()
-            ViewModelProvider.create(owner, viewModelFactory { initializer { first } })[TestOutViewModel::class]
-
-            first.answer(questions, questions[0], Answer.Choice(0))
-            owner.clear()
+            val viewModel = viewModel()
+            opened(viewModel)
+            viewModel.answer(questions, questions[0], Answer.Choice(0))
             advanceUntilIdle()
 
-            val again = viewModel(parts = parts)
-            started(again)
-            assertEquals(
-                1,
-                again.ui.value.answers
-                    ?.size,
-            )
-        }
+            val again = viewModel(SavedStateHandle(mapOf("testOutId" to SITTING)))
+            opened(again)
 
-    @Test
-    fun reopenedTheTestGoesOnFromTheKeptAnswersShortOfTheLast() =
-        runTest(dispatcher) {
-            val parts = parts()
-            val first = viewModel(parts = parts)
-            started(first)
-            questions.forEach { first.answer(questions, it, Answer.Choice(0)) }
-            submit = { throw ApiException(ApiError.Network) }
-            advanceUntilIdle()
-
-            val again = viewModel(parts = parts)
-            started(again)
-
-            assertEquals(
-                2,
-                again.ui.value.answers
-                    ?.size,
-            )
-        }
-
-    @Test
-    fun aTestSentBeforeTheProcessEndedShowsItsRecordedResultWithoutCelebrating() =
-        runTest(dispatcher) {
-            val saved = SavedStateHandle(mapOf("sentRequestId" to REQUEST))
-            recorded = { record(canUndo = false) }
-            val viewModel = viewModel(saved)
-            assertEquals(REQUEST, viewModel.ui.value.sent)
-
-            val record = viewModel.record(REQUEST)
-            record.load()
-            viewModel.showRecorded(record.state.value)
-
-            assertEquals(
-                3,
-                viewModel.ui.value.outcome
-                    ?.skippedLessons,
-            )
-            assertNull(
-                viewModel.ui.value.outcome
-                    ?.changeId,
-            )
-            assertEquals(false, viewModel.ui.value.celebrate)
-        }
-
-    @Test
-    fun aSendThatNeverReachedTheServerOpensTheTestAgain() =
-        runTest(dispatcher) {
-            val viewModel = viewModel(SavedStateHandle(mapOf("sentRequestId" to REQUEST)))
-
-            val record = viewModel.record(REQUEST)
-            record.load()
-            viewModel.showRecorded(record.state.value)
-
-            assertNull(viewModel.ui.value.sent)
-            assertNull(viewModel.ui.value.outcome)
-        }
-
-    @Test
-    fun aRecordThatCouldNotBeReadKeepsTheSentTestToTryAgain() =
-        runTest(dispatcher) {
-            recorded = { throw ApiException(ApiError.Network) }
-            val viewModel = viewModel(SavedStateHandle(mapOf("sentRequestId" to REQUEST)))
-
-            val record = viewModel.record(REQUEST)
-            record.load()
-            viewModel.showRecorded(record.state.value)
-
-            assertEquals(REQUEST, viewModel.ui.value.sent)
-        }
-
-    @Test
-    fun aShownRecordClearsTheAnswersKeptOnTheDevice() =
-        runTest(dispatcher) {
-            val parts = parts()
-            val first = viewModel(parts = parts)
-            started(first)
-            submit = { throw ApiException(ApiError.Network) }
-            questions.forEach { first.answer(questions, it, Answer.Choice(0)) }
-            advanceUntilIdle()
-
-            recorded = { record(canUndo = true) }
-            val again = viewModel(SavedStateHandle(mapOf("sentRequestId" to sent[0].requestId.toString())), parts)
-            val record = again.record(sent[0].requestId.toString())
-            record.load()
-            again.showRecorded(record.state.value)
-            advanceUntilIdle()
-
-            assertNull(
-                parts.first
-                    .answers(signedIn, key)
-                    .value
-                    .first(),
-            )
-        }
-
-    @Test
-    fun aTestWithNothingToResumeIsSentAsANewOne() =
-        runTest(dispatcher) {
-            val parts = parts()
-            parts.third.follow { DraftsChange(signedIn.accountId) }
-            parts.first.answers(signedIn, key).save(AnswersDraft(REQUEST, listOf(GradedAnswer("another-question", Answer.Choice(1), 500))))
-            val viewModel = viewModel(parts = parts)
-            started(viewModel)
-
-            questions.forEach { viewModel.answer(questions, it, Answer.Choice(0)) }
-            advanceUntilIdle()
-
-            assertTrue(sent.single().requestId != UUID.fromString(REQUEST))
+            assertEquals(1, again.ui.value.given)
         }
 
     @Test
     fun undoPutsTheLessonsBack() =
         runTest(dispatcher) {
             val viewModel = viewModel()
-            started(viewModel)
+            opened(viewModel)
             questions.forEach { viewModel.answer(questions, it, Answer.Choice(0)) }
             advanceUntilIdle()
 
@@ -381,27 +278,9 @@ class TestOutViewModelTest {
             assertEquals(UndoState.Done, viewModel.ui.value.undo)
         }
 
-    @Test
-    fun aSentTestClearsTheAnswersKeptOnTheDevice() =
-        runTest(dispatcher) {
-            val parts = parts()
-            val viewModel = viewModel(parts = parts)
-            started(viewModel)
-            questions.forEach { viewModel.answer(questions, it, Answer.Choice(0)) }
-            advanceUntilIdle()
-
-            assertNull(
-                parts.first
-                    .answers(signedIn, key)
-                    .value
-                    .first(),
-            )
-        }
-
     private companion object {
         const val GOAL = "00000000-0000-4000-8000-0000000000a1"
-        const val CHAPTER = "00000000-0000-4000-8000-0000000000b1"
+        const val SITTING = "00000000-0000-4000-8000-0000000000b1"
         const val CHANGE = "00000000-0000-4000-8000-0000000000c1"
-        const val REQUEST = "00000000-0000-4000-8000-0000000000d1"
     }
 }

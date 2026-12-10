@@ -16,8 +16,9 @@ import { saveMockAnswer } from "../../exams/mocks/save-mock-answer";
 import { submitMockSection } from "../../exams/mocks/submit-mock-section";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { placementItemBank } from "../../learner/_test-utils/placement-tap-items";
-import { getChapterTestOut } from "../../learner/test-out/get-chapter-test-out";
-import { submitChapterTestOut } from "../../learner/test-out/submit-chapter-test-out";
+import { openTestOut } from "../../learner/_test-utils/test-out";
+import { answerTestOut } from "../../learner/test-out/answer-test-out";
+import { finishTestOut } from "../../learner/test-out/finish-test-out";
 import { answerStudyQuestion } from "../../sessions/answer-study-question";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
@@ -363,8 +364,8 @@ describe("a question whose picture is removed after a failed check", () => {
 
     mockSession(user.id);
     const chapterId = chapters[0]?.id ?? "";
-    const testOut = await getChapterTestOut({ chapterId, goalId: goal.id });
-    const asked = testOut.status === "ready" ? testOut.testOut.questions : [];
+    const testOut = await openTestOut({ goalId: goal.id, scope: { chapterId } });
+    const asked = testOut.questions;
 
     expect(asked.find((question) => question.itemId === bank[0]![0]!.item.id)?.image?.url).toBe(
       asset.url,
@@ -372,20 +373,19 @@ describe("a question whose picture is removed after a failed check", () => {
 
     await removeImageAsset({ assetId: asset.id });
 
-    await expect(
-      submitChapterTestOut({
-        chapterId,
+    for (const question of asked) {
+      // oxlint-disable-next-line no-await-in-loop -- Each answer goes to the question the last one left next.
+      await answerTestOut({
         goalId: goal.id,
-        input: {
-          answers: asked.map((question) => ({
-            answer: answers.get(question.itemId)!,
-            durationMs: 4000,
-            itemId: question.itemId,
-          })),
-          requestId: randomUUID(),
-        },
-      }),
-    ).resolves.toMatchObject({ outcome: { correct: 16, total: 16 }, status: "ready" });
+        input: { answer: answers.get(question.itemId)!, durationMs: 4000, itemId: question.itemId },
+        testOutId: testOut.id,
+      });
+    }
+
+    await expect(finishTestOut({ goalId: goal.id, testOutId: testOut.id })).resolves.toMatchObject({
+      status: "ready",
+      testOut: { result: { correct: 16, total: 16 } },
+    });
   });
 });
 

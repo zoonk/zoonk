@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInPlacement } from "../_test-utils/shown-choice";
 import { findCourseWeightsLookup, recordCourseWeights } from "../goals/course-weights-research";
-import { submitChapterTestOut } from "../learner/test-out/submit-chapter-test-out";
+import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
+import { takeTestOut } from "../learner/_test-utils/test-out";
 import { holdBackLessonDraft } from "../library/generation/hold-back-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
@@ -104,31 +105,24 @@ describe("saved input writers", () => {
   it("refreshes once at the end of a failed standalone test-out", async () => {
     const { goal, library, read } = await setup();
 
-    const questions = await Promise.all(
-      library.skills.map((skill) =>
+    await Promise.all(
+      library.skills.flatMap((skill) => [
         itemFixture({ content: choiceItemContent(), skillId: skill.id }),
-      ),
+        lowGuessTapItems(skill.id),
+      ]),
     );
 
     const before = await read();
 
-    const result = await submitChapterTestOut({
-      chapterId: library.chapters[0]!.id,
+    const { finished } = await takeTestOut({
+      answer: (question, index) => pickInPlacement({ itemId: question.itemId, right: index === 0 }),
+      answered: 2,
+      durationMs: 10_000,
       goalId: goal.id,
-      input: {
-        answers: await Promise.all(
-          questions.map(async (item, index) => ({
-            answer: await pickInPlacement({ itemId: item.id, right: index === 0 }),
-            durationMs: 10_000,
-            itemId: item.id,
-          })),
-        ),
-        requestId: randomUUID(),
-        timeZone: "UTC",
-      },
+      scope: { chapterId: library.chapters[0]!.id },
     });
 
-    expect(result).toMatchObject({ outcome: { passed: false }, status: "ready" });
+    expect(finished).toMatchObject({ status: "ready", testOut: { result: { passed: false } } });
 
     const saved = await read();
 

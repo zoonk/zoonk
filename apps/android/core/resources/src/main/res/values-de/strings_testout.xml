@@ -24,9 +24,10 @@
 }
 -->
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Kennst du das schon?</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_intro_detail">Ein paar Fragen zu diesem Kapitel. Wenn du gut abschneidest, überspringt dein Plan alles, was du schon weißt.</string>
     <string name="testout_start">Test starten</string>
     <string name="testout_writing">Wir erstellen deine Fragen</string>
@@ -34,8 +35,7 @@
     <string name="testout_writing_line">Wir wählen die Fähigkeiten aus, zu denen wir Fragen stellen…</string>
     <string name="testout_writing_title">Wir bereiten deinen Test vor</string>
     <string name="testout_writing_detail">Wir erstellen ein paar Fragen zu diesem Kapitel. Sobald sie fertig sind, öffnet sich der Test hier.</string>
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">Ab %1$d %% richtigen Antworten wird das Kapitel übersprungen</string>
+    <string name="testout_rule">Ab \'{\'arg1\'}\' %% richtigen Antworten wird das Kapitel übersprungen</string>
     <string name="testout_aside_title">Was du beim Bestehen überspringst</string>
     <plurals name="testout_lessons_left">
         <item quantity="one">%d Lektion übrig</item>
@@ -44,9 +44,9 @@
     <string name="testout_passed">Du hast den Test bestanden</string>
     <string name="testout_not_passed">Noch nicht, und das ist okay</string>
     <string name="testout_not_passed_detail">Das Kapitel bleibt in deinem Plan. Deine Antworten helfen dabei, auf dem passenden Level zu beginnen.</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Dein Plan überspringt dieses Kapitel schon.</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="one">Dein Plan überspringt %d Lektion, die du schon kennst.</item>
         <item quantity="other">Dein Plan überspringt %d Lektionen, die du schon kennst.</item>
@@ -54,4 +54,5 @@
     <string name="testout_lessons_back_one">Die Lektion ist wieder in deinem Plan.</string>
     <string name="testout_lessons_back_other">Die Lektionen sind wieder in deinem Plan.</string>
     <string name="testout_continue">Weiter</string>
+    <!-- Over a test-out's first question: what the test is for. -->
 </resources>

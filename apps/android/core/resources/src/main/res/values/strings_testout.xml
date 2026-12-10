@@ -1,31 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A chapter test-out's title. %1$s is the chapter's name. -->
+    <!-- A test-out's title. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Already know this?</string>
-    <string name="testout_intro_detail">Get every question right to skip this chapter.</string>
+    <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
+    <string name="testout_intro_detail">A few questions on %1$s. Do well, and your plan skips what you already know.</string>
     <string name="testout_start">Start the test</string>
 
     <string name="testout_writing">Writing your questions</string>
-    <string name="testout_writing_questions">Writing questions on this chapter</string>
+    <string name="testout_writing_questions">Writing questions for your test</string>
     <string name="testout_writing_line">Picking the skills to ask about…</string>
     <string name="testout_writing_title">Getting your test ready</string>
-    <string name="testout_writing_detail">We\'re writing questions on this chapter. The test opens here when they\'re ready.</string>
+    <string name="testout_writing_detail">We\'re writing a few questions for your test. It opens here when they\'re ready.</string>
 
-    <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
-    <string name="testout_rule">%1$d%% right skips the chapter</string>
+    <!-- Over a test-out's first question: what the test is for. -->
+    <string name="testout_label">Skip what you already know</string>
+    <string name="testout_rule">Lessons on what you already know come off your plan. No feedback until the end.</string>
     <string name="testout_aside_title">What a pass skips</string>
     <plurals name="testout_lessons_left">
-        <item quantity="one">%d lesson left</item>
-        <item quantity="other">%d lessons left</item>
+        <item quantity="one">%d lesson</item>
+        <item quantity="other">%d lessons</item>
     </plurals>
 
     <string name="testout_passed">You passed the test</string>
     <string name="testout_not_passed">Not yet, and that\'s fine</string>
-    <string name="testout_not_passed_detail">The chapter stays in your plan, and your answers help it start at the right level.</string>
-    <!-- The learner passed this chapter\'s test. "It" is the chapter. -->
+    <string name="testout_not_passed_detail">These lessons stay in your plan, and your answers help them start in the right place.</string>
+    <!-- The learner passed this test. "It" is what the test covered: a chapter or a level. -->
     <string name="testout_already_skipped">Your plan already skips it.</string>
-    <!-- The learner passed this chapter\'s test, so these lessons left the plan. -->
+    <!-- The learner's test-out took these lessons off the plan. -->
     <plurals name="testout_lessons_off">
         <item quantity="one">Your plan skips %d lesson you already know.</item>
         <item quantity="other">Your plan skips %d lessons you already know.</item>
