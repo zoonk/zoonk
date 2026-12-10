@@ -341,11 +341,15 @@ class FakeOnboardingApi : OnboardingApi {
     var attachGate: CompletableDeferred<Unit>? = null
     var attachFailure: ApiException? = null
 
+    /** One turn per upload, in the order they're added: each completes with the failure it throws, or null to land. */
+    val attachTurns = ArrayDeque<CompletableDeferred<ApiException?>>()
+
     override suspend fun attach(
         session: AuthenticatedSession,
         request: CreateUploadRequest,
     ): Source {
         attachRequests += request
+        attachTurns.removeFirstOrNull()?.let { turn -> turn.await()?.let { throw it } }
         attachGate?.await()
         attachFailure?.let { throw it }
         return uploadSource(UPLOAD_ID, readStatuses.first())
