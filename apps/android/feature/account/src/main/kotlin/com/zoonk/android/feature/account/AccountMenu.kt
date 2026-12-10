@@ -91,6 +91,7 @@ fun AccountMenu(
             }
 
             if (signedIn != null) {
+                MenuItem(stringResource(R.string.navigation_statistics), PlaceIcon.Statistics.icon) { go(AppRoute.Statistics) }
                 MenuItem(stringResource(R.string.certificates_title), PlaceIcon.Certificates.icon) { go(AppRoute.Certificates) }
             }
             MenuItem(stringResource(R.string.account_menu_settings), R.drawable.ic_settings) { go(AppRoute.Settings) }

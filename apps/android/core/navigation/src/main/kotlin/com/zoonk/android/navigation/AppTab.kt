@@ -26,18 +26,26 @@ enum class StudyPlace(
     Speaking(AppRoute.Speaking(), R.string.navigation_speaking, PlaceIcon.Speaking),
     SavedLessons(AppRoute.SavedLessons, R.string.navigation_saved_lessons, PlaceIcon.SavedLessons),
     CompletedLessons(AppRoute.CompletedLessons, R.string.navigation_completed_lessons, PlaceIcon.CompletedLessons),
-    Certificates(AppRoute.Certificates, R.string.certificates_title, PlaceIcon.Certificates),
-    Statistics(AppRoute.Statistics, R.string.navigation_statistics, PlaceIcon.Statistics),
-    Collection(AppRoute.Collection, R.string.collection_title, PlaceIcon.Collection),
     ;
 
     fun isShowing(route: AppRoute): Boolean =
         when (this) {
-            Statistics -> route.section == AppSection.Statistics
             Speaking -> route is AppRoute.Speaking
             MindMaps -> route is AppRoute.MindMaps
             Exam -> route is AppRoute.Exam
-            Certificates -> route == AppRoute.Certificates || route is AppRoute.Certificate || route is AppRoute.ClaimedCertificates
             else -> route == this.route
         }
+}
+
+/** The drawer's Statistics group, in main's order. Every number covers all of the learner's goals, so it never changes with the goal. */
+enum class StatsPlace(
+    val route: AppRoute,
+    @param:StringRes val label: Int,
+    val icon: PlaceIcon,
+) {
+    Level(AppRoute.StatsLevel, R.string.stats_level, PlaceIcon.Level),
+    Energy(AppRoute.StatsEnergy, R.string.stats_energy, PlaceIcon.Energy),
+    Activity(AppRoute.StatsActivity, R.string.stats_activity, PlaceIcon.Activity),
+    Score(AppRoute.StatsScore, R.string.stats_score, PlaceIcon.Score),
+    Patterns(AppRoute.StatsPatterns, R.string.stats_patterns, PlaceIcon.Patterns),
 }

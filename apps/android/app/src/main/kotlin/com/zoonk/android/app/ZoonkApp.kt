@@ -110,6 +110,7 @@ import com.zoonk.android.navigation.AppSection
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.PlaceIcon
+import com.zoonk.android.navigation.StatsPlace
 import com.zoonk.android.navigation.StudyPlace
 import com.zoonk.android.navigation.appEntries
 import com.zoonk.android.navigation.gatedEntries
@@ -496,6 +497,7 @@ private fun AppNavigationSuite(
 
         NavigationSuiteType.NavigationDrawer -> {
             val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
+            val isShowingStats = route.section == AppSection.Statistics
 
             PermanentDrawerSheet {
                 Column(
@@ -507,7 +509,7 @@ private fun AppNavigationSuite(
                             .padding(vertical = 12.dp),
                 ) {
                     AppTab.entries.forEach { tab ->
-                        val isSelected = tab == navigator.selectedTab && shownPlace == null
+                        val isSelected = tab == navigator.selectedTab && shownPlace == null && !isShowingStats
                         DrawerItem(
                             label = tab.title(summary),
                             icon = { TabIcon(tab, isSelected, summary) },
@@ -517,21 +519,23 @@ private fun AppNavigationSuite(
                         ) { navigator.select(tab) }
                     }
 
-                    Text(
-                        text = stringResource(R.string.navigation_study),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier =
-                            Modifier
-                                .padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 8.dp)
-                                .semantics { heading() },
-                    )
+                    DrawerHeading(stringResource(R.string.navigation_study))
 
                     StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
                         val isSelected = place == shownPlace
                         val badge = if (place == StudyPlace.Mistakes) summary?.places?.readyMistakes else null
 
                         DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, badge) {
+                            navigator.open(place.route)
+                        }
+                    }
+
+                    DrawerHeading(stringResource(R.string.navigation_statistics))
+
+                    StatsPlace.entries.forEach { place ->
+                        val isSelected = place.route == route
+
+                        DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, null) {
                             navigator.open(place.route)
                         }
                     }
@@ -548,6 +552,19 @@ private fun AppNavigationSuite(
 
         else -> {}
     }
+}
+
+@Composable
+private fun DrawerHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier =
+            Modifier
+                .padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 8.dp)
+                .semantics { heading() },
+    )
 }
 
 @Composable
@@ -630,8 +647,8 @@ private fun AppTab.title(summary: LearnerSummary?): String {
 }
 
 /**
- * Mock exam, Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them; Certificates once
- * there's one. Saved lessons stays while it's [shown]: removing the last save there takes it away once the learner leaves.
+ * Mock exam, Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them. Saved lessons stays
+ * while it's [shown]: removing the last save there takes it away once the learner leaves.
  */
 private fun StudyPlace.isListed(
     places: LearnerSummaryPlaces?,
@@ -640,11 +657,10 @@ private fun StudyPlace.isListed(
     when (this) {
         StudyPlace.SavedLessons -> places?.savedLessons == true || shown == this
         StudyPlace.CompletedLessons -> places?.completedLessons == true
-        StudyPlace.Certificates -> places?.certificates == true
         StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
         StudyPlace.MindMaps -> places?.mindMaps == true
-        StudyPlace.Mistakes, StudyPlace.Statistics, StudyPlace.Collection -> true
+        StudyPlace.Mistakes -> true
     }
 
 private fun PlaceIcon.drawable(selected: Boolean) = if (selected) selectedIcon else icon

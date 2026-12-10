@@ -119,6 +119,7 @@ export function UserDropdownMenu({
           {t("Pricing")}
         </MenuPageItem>
       )}
+      {status !== "visitor" && <MenuPageItem page="stats">{t("Statistics")}</MenuPageItem>}
       {status !== "visitor" && <MenuPageItem page="certificates">{t("Certificates")}</MenuPageItem>}
       <MenuPageItem page="settings">{t("Settings")}</MenuPageItem>
       <PlanItem isAccount={isAccount} plus={summary?.tier === "plus"} />

@@ -44,6 +44,18 @@ enum class PlaceIcon(
     /** lucide ChartNoAxesColumn, SF chart.bar. */
     Statistics(R.drawable.ic_bar_chart, R.drawable.ic_bar_chart_filled),
 
-    /** lucide Glasses, SF eyeglasses; Material has no filled eyeglasses. */
-    Collection(R.drawable.ic_eyeglasses, R.drawable.ic_eyeglasses),
+    /** lucide Brain, SF brain; Material's filled psychology is the same drawing. */
+    Level(R.drawable.ic_psychology, R.drawable.ic_psychology),
+
+    /** lucide Zap, SF bolt; Material's filled bolt is the same drawing. */
+    Energy(R.drawable.ic_bolt, R.drawable.ic_bolt),
+
+    /** lucide ChartNoAxesColumnIncreasing, SF chart.bar. */
+    Activity(R.drawable.ic_bar_chart, R.drawable.ic_bar_chart_filled),
+
+    /** lucide Target, SF target; Material has no filled target. */
+    Score(R.drawable.ic_target, R.drawable.ic_target),
+
+    /** lucide ChartSpline, SF chart.xyaxis.line; Material's show chart has no filled drawing. */
+    Patterns(R.drawable.ic_show_chart, R.drawable.ic_show_chart),
 }

@@ -14,21 +14,18 @@ enum AppTab: Hashable {
   case speaking
   case mindMaps
   case statistics
-  /// A statistics page of its own, from the sidebar's Stats group.
+  /// A statistics page of its own, from the sidebar's Statistics group.
   case stats(StatsSection)
-  /// The buddy's glasses and the challenges won, last in the Stats group as on main.
-  case collection
 
   /// The sidebar's Study group, in its order. Certificates and the statistics overview aren't in
-  /// the sidebar: the account menu, the belt mark and search open them.
+  /// the sidebar: the account sheet, the belt mark and search open them.
   static let study: [AppTab] = [
     .mistakes, .mindMaps, .mockExam, .exam, .speaking, .savedLessons, .completedLessons,
   ]
 
-  /// The sidebar's Stats group, in main's order, the collection after the statistics.
+  /// The sidebar's Statistics group, in main's order.
   static let stats: [AppTab] = [
     .stats(.level), .stats(.energy), .stats(.activity), .stats(.score), .stats(.patterns),
-    .collection,
   ]
 
   static let sidebarPlaces = study + stats
@@ -61,7 +58,6 @@ enum AppTab: Hashable {
     case .mindMaps: .mindMaps()
     case .statistics: .statistics()
     case .stats(let section): .statistics(section: section)
-    case .collection: .collection
     case .today, .plan, .buddy, .search: nil
     }
   }
@@ -113,7 +109,6 @@ enum AppTab: Hashable {
         "Statistics", table: "Navigation", comment: "Study place with the learner's statistics")
     case .stats(let section):
       section.title
-    case .collection: CollectionCopy.title
     }
   }
 
@@ -132,12 +127,11 @@ enum AppTab: Hashable {
     case .mindMaps: "point.3.connected.trianglepath.dotted"
     case .mockExam: "timer"
     case .statistics: "chart.bar"
-    case .stats(.level): "medal"
+    case .stats(.level): "brain"
     case .stats(.energy): "bolt"
-    case .stats(.patterns): "calendar"
-    case .stats(.score): "chart.line.uptrend.xyaxis"
+    case .stats(.patterns): "chart.xyaxis.line"
+    case .stats(.score): "target"
     case .stats(.activity): "chart.bar"
-    case .collection: "eyeglasses"
     }
   }
 }

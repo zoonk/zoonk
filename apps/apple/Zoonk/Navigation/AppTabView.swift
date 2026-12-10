@@ -103,9 +103,7 @@ struct AppTabView: View {
             }
           }
         } header: {
-          Text(
-            "Stats", tableName: "Navigation",
-            comment: "Sidebar section with a page for each of the learner's statistics")
+          Text(AppTab.statistics.title)
         }
         .defaultVisibility(.hidden, for: .tabBar)
       }
