@@ -149,6 +149,21 @@ describe("auth failure reports", () => {
     expect(reports).toStrictEqual([]);
   });
 
+  it("reports nothing for another endpoint's redirect that carries a provider's error code", async () => {
+    const reports = recordFailureReports();
+    const verify = new URL(authUrl("/verify-email"));
+
+    verify.search = new URLSearchParams({
+      callbackURL: "/?error=server_error",
+      token: "not-a-token",
+    }).toString();
+
+    const response = await auth.handler(new Request(verify));
+
+    expect(response.headers.get("location")).toContain("error=server_error");
+    expect(reports).toStrictEqual([]);
+  });
+
   it("reports nothing for a wrong sign-in code", async () => {
     const email = `failure-reports-${randomUUID()}@zoonk.test`;
     await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
