@@ -45,14 +45,7 @@ Write the title and every field in plain English, whatever language the person u
 - Name screens the way the English app does when you know it; otherwise quote the name they saw.
 - Make the title the symptom as a learner sees it, in under about 80 characters: "Correct answer marked wrong in a Spanish listening exercise", not "Bug in practice".
 
-Open the body with the [disclosure](../zoonk-post-on-behalf/SKILL.md#the-disclosure), adding ", translated from <language>" when they didn't write in English:
-
-```markdown
-> [!NOTE]
-> 🤖 **<model> opening this issue on behalf of <first name>, translated from <language>**
-```
-
-Then add the form's fields in its order, each as a `### <label>` heading with the answer below it, or `_No response_` when there's none. That's how GitHub writes a form submission, so every report reads the same however it was filed.
+When they didn't write in English, open the body with `_Translated from <language>._`, so the team knows a reply may need translating. Then add the form's fields in its order, each as a `### <label>` heading with the answer below it, or `_No response_` when there's none. That's how GitHub writes a form submission, so every report reads the same however it was filed.
 
 ## Keep private things out
 
@@ -70,7 +63,7 @@ gh issue create --repo zoonk/zoonk --title "<title>" --body-file <folder>/report
 
 If the account can write to zoonk/zoonk (`gh api repos/zoonk/zoonk --jq .permissions.push` prints `true`), add `--type Bug`, a `--label` for each of its [labels](../zoonk-github-issues/references/metadata.md#labels), and `--attach <folder>/screen.png` for each screenshot, shown under the screenshots heading as `![What the screen shows](./screen.png)`, then set its [priority](../zoonk-github-issues/references/metadata.md#priority) and its [links to related issues](../zoonk-github-issues/references/linking.md). Other accounts can't set these, so leave them out. If gh fails, look for the issue (`gh issue list --repo zoonk/zoonk --author @me --limit 3`) before running it again; it may already exist.
 
-Otherwise, or when they have screenshots the account can't attach, give them a link to the filled-in form, with each value URL-encoded and the disclosure at the start of `what-happened`:
+Otherwise, or when they have screenshots the account can't attach, give them a link to the filled-in form, with each value URL-encoded and the translation line, when there is one, at the start of `what-happened`:
 
 ```text
 https://github.com/zoonk/zoonk/issues/new?template=bug_report.yml&title=<title>&what-happened=<text>&expected=<text>&steps=<text>&device=<text>&language=<text>&when=<text>
