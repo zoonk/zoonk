@@ -1,4 +1,5 @@
 import { languageName } from "@/lib/comparisons/labels";
+import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { toStoredGrammarTip } from "@zoonk/core/library/language/_utils/grammar-tip";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
@@ -193,7 +194,13 @@ function sections({
   output: string;
 }): Section[] {
   const { knownWords = [], learnerLanguage, targetLanguage } = input as LanguageInput;
-  const content = JSON.parse(output) as Lesson;
+  const content = parseSavedLanguageLesson(output);
+
+  if (!content) {
+    return [
+      section("dropped", "Dropped", html`<p class="rejected">The output isn't a lesson.</p>`),
+    ];
+  }
 
   const cleaned = cleanWrittenLanguageLesson({
     content,
@@ -206,8 +213,8 @@ function sections({
         "dropped",
         "Dropped",
         html`<p class="rejected">
-          Production would drop this lesson: too few usable words or sentences are left after
-          cleanup.
+          Production would drop this lesson: too few usable words or sentences, or no usable grammar
+          tip step, are left after cleanup.
         </p>`,
       ),
       ...lessonSections(content),
