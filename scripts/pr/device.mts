@@ -26,7 +26,7 @@ const run = promisify(execFile);
  * stamp (`apps/apple/scripts/stamp-debug-build.sh`); an emulator's app carries no commit, only
  * when it was installed and its version.
  */
-export type Installed = { commit: string; dirty: boolean } | { installedAt: Date; version: string };
+type Installed = { commit: string; dirty: boolean } | { installedAt: Date; version: string };
 
 export type DeviceBridge = {
   appearance: (id: string) => Promise<"dark" | "light">;
