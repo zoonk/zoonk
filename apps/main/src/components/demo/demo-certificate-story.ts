@@ -1,13 +1,15 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
+import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 
 const EARNED_ON = "2026-11-20";
 
-/** Spanish for every page but the Spanish one, which learns English. */
-export function getExampleTargetLanguage(locale: string): string {
-  return locale === "es" ? "en" : "es";
+/** The language the page's example learner moves abroad to speak: English in London, or Spanish in Mexico City. */
+export function getExampleTargetLanguage(locale: SupportedLocale): "en" | "es" {
+  return getLocaleExampleSet(locale).move === "london" ? "en" : "es";
 }
 
 /** The example learner's name, as a person in the page's country could be called. */

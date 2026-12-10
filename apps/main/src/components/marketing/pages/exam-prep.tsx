@@ -1,63 +1,39 @@
 import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
-import { getDemoHref } from "@/lib/public/demo-screens";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExampleExams } from "@/lib/public/examples/exams";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
+import { TryDemo } from "../demo-action";
 import { ExampleSwitch } from "../example-chips";
 import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
-import {
-  CAPTION_ACTION_CLASS,
-  HERO_STAGE_CLASS,
-  ProductFrame,
-  SceneBlock,
-} from "../marketing-stage";
-import { MarketingStill } from "../marketing-still";
+import { HERO_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
 import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
-
-/** A phone's screen on the stage: the frame is drawn here, the picture is the screen's content. */
-function PhoneScreen({
-  alt,
-  priority,
-  screen,
-}: {
-  alt: string;
-  priority?: boolean;
-  screen: string;
-}) {
-  return (
-    <ProductFrame className="max-w-[24rem]">
-      <MarketingStill
-        alt={alt}
-        priority={priority}
-        screen={screen}
-        sizes="(min-width: 40rem) 24rem, 90vw"
-      />
-    </ProductFrame>
-  );
-}
 
 /** A question to try, the mock result and a mistake coming back: one learner's exam through all three. */
 async function getExamPrepBeats(): Promise<MarketingPageContent["beats"]> {
   const t = await getExtracted("marketing");
 
   const tryLesson = (
-    <Link className={CAPTION_ACTION_CLASS} href={getDemoHref("exam-question")} prefetch={false}>
-      {t({
+    <TryDemo
+      label={t({
         description: "Opens a short example lesson a visitor can try.",
         message: "Try a question",
       })}
-    </Link>
+      screen="exam-question"
+    />
   );
 
   return [
     {
       action: tryLesson,
       art: (
-        <PhoneScreen
-          alt={t("A practice question on percent change, with three answers to choose from.")}
-          screen="exam-question"
+        <PhoneScreens
+          screens={[
+            {
+              alt: t("A practice question on percent change, with three answers to choose from."),
+              screen: "exam-question",
+            },
+          ]}
         />
       ),
       body: t(
@@ -76,12 +52,20 @@ async function getExamPrepBeats(): Promise<MarketingPageContent["beats"]> {
     },
     {
       art: (
-        <PhoneScreen
-          alt={t("A practice exam's result: an estimated score range on the exam's scale.")}
-          screen="mock-result"
+        <PhoneScreens
+          screens={[
+            {
+              alt: t(
+                "A practice exam's result: an estimated score range on the exam's scale, the answers, and a range for each part.",
+              ),
+              screen: "mock-result",
+            },
+          ]}
         />
       ),
-      body: t("A mock exam timed like the real one gives you an estimated score range."),
+      body: t(
+        "A mock exam timed like the real one gives you an estimated range, overall and for each part.",
+      ),
       caption: t({
         description: "What an example shows: a practice exam's result.",
         message: "Mock exam result",
@@ -95,9 +79,13 @@ async function getExamPrepBeats(): Promise<MarketingPageContent["beats"]> {
     },
     {
       art: (
-        <PhoneScreen
-          alt={t("A question from an earlier lesson, back again and answered right this time.")}
-          screen="mistake"
+        <PhoneScreens
+          screens={[
+            {
+              alt: t("A question from an earlier lesson, back again and answered right this time."),
+              screen: "mistake",
+            },
+          ]}
         />
       ),
       body: t("A question you miss comes back on another day, until you get it right."),
@@ -140,10 +128,9 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
       key={exam.id}
       scene={{
         art: (
-          <PhoneScreen
-            alt={planAlt(exam.label)}
+          <PhoneScreens
             priority={index === 0}
-            screen={`plan-exam-${index}`}
+            screens={[{ alt: planAlt(exam.label), screen: `plan-exam-${index}` }]}
           />
         ),
         caption: exam.label,

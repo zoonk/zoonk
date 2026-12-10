@@ -198,6 +198,12 @@ async function captureOne({
   await page.waitForTimeout(SETTLE_MS);
   await pressThrough(page);
 
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+
   const content = page.locator("[data-slot=demo-content]");
   const box = await content.boundingBox();
 

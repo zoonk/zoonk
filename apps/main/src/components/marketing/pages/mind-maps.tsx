@@ -2,7 +2,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { ExampleMindMap } from "../example-mind-map";
 import { type MarketingPageContent } from "../marketing-page";
-import { ReviewToday } from "../scenes/day-scenes";
+import { PhoneScreens } from "../marketing-stage";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getMindMapsPage(): Promise<MarketingPageContent> {
@@ -23,7 +23,20 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
         inset: "thin",
       },
       {
-        art: <ReviewToday />,
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a study plan's next lessons.",
+                  message: "A study plan's next lessons, with a short review among them.",
+                }),
+                screen: "plan-exam-0",
+              },
+            ]}
+          />
+        ),
         body: t(
           "Open a map to go over a lesson fast. Reviews bring back what you're about to forget.",
         ),

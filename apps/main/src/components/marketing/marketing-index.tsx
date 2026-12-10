@@ -6,7 +6,7 @@ import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
-import { FEATURE_CARD_SCREENS, SOLUTION_PLAN_SCREENS } from "@/lib/public/demo-screens";
+import { SOLUTION_PLAN_SCREENS } from "@/lib/public/demo-screens";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import {
   FEATURE_GROUPS,
@@ -229,16 +229,22 @@ export async function FeaturesIndexPage() {
               {groups[group.id]}
             </h2>
             <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-12 lg:gap-x-6">
-              {group.slugs.toSorted(byCardSize).map((slug) => {
+              {group.slugs.toSorted(byCardSize).map((slug, index, sorted) => {
                 const large = LARGE_FEATURES.has(slug);
+                const compacts = sorted.filter((item) => !LARGE_FEATURES.has(item));
+                const pair = compacts.length === 2;
+                const lastOdd = !large && compacts.length % 2 === 1 && index === sorted.length - 1;
 
                 return (
                   <FeatureCard
-                    className={large ? "col-span-2 lg:col-span-6" : "lg:col-span-4"}
+                    className={cn(
+                      large || pair ? "col-span-2 lg:col-span-6" : "lg:col-span-4",
+                      lastOdd && "max-lg:col-span-2",
+                    )}
                     key={slug}
-                    screen={FEATURE_CARD_SCREENS[slug]}
-                    size={large ? "large" : "compact"}
+                    size={large || pair ? "large" : "compact"}
                     slug={slug}
+                    wideOnPhone={lastOdd}
                   />
                 );
               })}

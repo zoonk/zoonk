@@ -1,40 +1,93 @@
-import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { MaterialScene, SchoolPlan } from "../scenes/material-scenes";
-import { MatrixMindMap } from "../scenes/mind-map-scenes";
+import { ExampleSwitch } from "../example-chips";
+import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
+import { HERO_STAGE_CLASS, PhoneScreens, SceneBlock } from "../marketing-stage";
+import { getSampleFiles } from "./sample-files";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
-  const freeQuestion = await getFreeQuestion();
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const [t, files, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getSampleFiles(),
+    getFreeQuestion(),
+  ]);
+
+  const [first] = files;
 
   return {
-    art: <MaterialScene />,
+    art: null,
     beats: [
       {
-        art: <SchoolPlan />,
-        body: t(
-          "A short test finds what you need most. Then your plan follows your material, a few short lessons at a time.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a study plan built from a file.",
+                  message:
+                    "A study plan built from a biology chapter: its first lessons and the next chapter.",
+                }),
+                screen: "plan-material",
+              },
+            ]}
+          />
         ),
-        headline: t("Start on it today."),
-      },
-      {
-        art: <MatrixMindMap />,
-        body: t("Each lesson and chapter from your material gets a mind map, on one page."),
-        headline: t("Each chapter on one page."),
+        body: t("Its lessons follow your file, in its order and with its terms."),
+        caption: t({
+          description: "What an example shows: the plan built from an attached file.",
+          message: "The plan from that file",
+        }),
+        headline: t("A plan that follows your material."),
       },
     ],
     description: t(
-      "Upload your PDF, slides, photos of your notes or a link, and Zoonk builds a study plan from them with short lessons, mind maps and reviews. Start free.",
+      "Attach your notes, a syllabus or a PDF, and Zoonk builds a study plan from it: short lessons that follow your material. Start free.",
     ),
-    example: goals["school-and-college"],
+    example: first?.goal ?? "",
+    hero: (
+      <ExampleSwitch
+        examples={files.map((file) => ({ id: file.screen, label: file.label, words: file.goal }))}
+        formId={GOAL_FORM_ID}
+        label={t({
+          description: "Before an example goal on a chip that writes it into the goal box.",
+          message: "Try:",
+        })}
+        slides={files.map((file, index) => (
+          <SceneBlock
+            key={file.screen}
+            scene={{
+              art: (
+                <PhoneScreens
+                  priority={index === 0}
+                  screens={[
+                    {
+                      alt: t({
+                        description:
+                          "Describes a picture of the app for screen readers: what Zoonk read from an attached file.",
+                        message:
+                          "What Zoonk read from {file}: the goal, and the file the plan will follow.",
+                        values: { file: file.label },
+                      }),
+                      screen: file.screen,
+                    },
+                  ]}
+                />
+              ),
+              caption: file.label,
+            }}
+            slug="your-own-material"
+            stageClassName={HERO_STAGE_CLASS}
+          />
+        ))}
+      />
+    ),
     questions: [
       {
         answer: t(
-          "PDF, Word and PowerPoint files, text files, photos, scanned PDFs, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal.",
+          "PDF, Word and PowerPoint files, text files, photos, scanned pages, pasted text or a link to a page.",
         ),
-        id: "upload",
+        id: "what",
         question: t("What can I upload?"),
       },
       {

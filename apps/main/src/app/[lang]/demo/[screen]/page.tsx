@@ -3,6 +3,7 @@ import { DemoCertificatePage } from "@/components/demo/demo-certificate";
 import { DemoDuel } from "@/components/demo/demo-duel";
 import { DemoHost, OnDevice } from "@/components/demo/demo-host";
 import { DemoLesson } from "@/components/demo/demo-lesson";
+import { DemoLevel, DemoMockReview, DemoTestOut } from "@/components/demo/demo-practice";
 import { DemoMockResult, DemoPlan } from "@/components/demo/demo-screens";
 import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
 import { DemoNotebook, DemoReminders, DemoUnderstood } from "@/components/demo/demo-study";
@@ -52,21 +53,28 @@ function DemoContent({
       return (
         <DemoLesson
           answered={story.answered}
+          finished={story.finished ?? false}
           back={back}
           language={language}
           lesson={story.lesson}
         />
       );
+    case "level":
+      return <DemoLevel level={story.level} />;
     case "memory":
       return <DemoMemory memory={story.memory} />;
     case "mock":
       return <DemoMockResult mock={story.mock} />;
+    case "mockReview":
+      return <DemoMockReview review={story.review} />;
     case "notebook":
       return <DemoNotebook notebook={story.notebook} />;
     case "plan":
       return <DemoPlan today={story.today} />;
     case "reminders":
       return <DemoReminders reminder={story.reminder} />;
+    case "testOut":
+      return <DemoTestOut testOut={story.testOut} />;
     case "tutor":
       return <DemoTutor tutor={story.tutor} />;
     case "understood":

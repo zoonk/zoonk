@@ -3,6 +3,7 @@ import { type MarketingSlug } from "@/lib/public/marketing-pages";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
+import { MarketingStill } from "./marketing-still";
 
 /**
  * The page's hue behind a real screen of the product: edge to edge on a phone, a rounded panel from
@@ -40,7 +41,7 @@ function MarketingStage({
  * The product's own surface on a stage, with the one soft shadow overlays take. Drawn here rather
  * than baked into a picture, so it follows the theme.
  */
-export function ProductFrame({ children, className }: { children: ReactNode; className?: string }) {
+function ProductFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
@@ -133,3 +134,46 @@ export function SceneBlock({
 /** How tall a hero's stage is: what's left of a phone's first screen once name, title, caption and goal box fit. */
 export const HERO_STAGE_CLASS =
   "h-[clamp(14rem,calc(100svh-30rem),25rem)] sm:h-[28rem] lg:h-[34rem] xl:h-[36rem]";
+
+/** A real screen on a stage: which capture, and what it shows for a screen reader. */
+export type StageScreen = { alt: string; screen: string };
+
+const PHONE_SIZES = {
+  one: "(min-width: 64rem) 28rem, (min-width: 40rem) 24rem, 90vw",
+  several: "(min-width: 64rem) 22rem, (min-width: 40rem) 24rem, 90vw",
+} as const;
+
+/**
+ * Phone screens on a stage, anchored to its top. A phone shows the first; a laptop shows them side
+ * by side, or one larger, so the stage is filled with the product rather than its color.
+ */
+export function PhoneScreens({
+  priority = false,
+  screens,
+}: {
+  priority?: boolean;
+  screens: readonly StageScreen[];
+}) {
+  const several = screens.length > 1;
+
+  return (
+    <div className="flex w-full min-w-0 items-start justify-center gap-5 lg:gap-6">
+      {screens.map((item, index) => (
+        <ProductFrame
+          className={cn(
+            several ? "max-w-[24rem] lg:max-w-88 lg:flex-1" : "max-w-[24rem] lg:max-w-md",
+            index > 0 && "max-lg:hidden",
+          )}
+          key={item.screen}
+        >
+          <MarketingStill
+            alt={item.alt}
+            priority={priority && index === 0}
+            screen={item.screen}
+            sizes={several ? PHONE_SIZES.several : PHONE_SIZES.one}
+          />
+        </ProductFrame>
+      ))}
+    </div>
+  );
+}

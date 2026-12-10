@@ -1,62 +1,93 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
+import { ExampleMindMap } from "../example-mind-map";
 import { type MarketingPageContent } from "../marketing-page";
-import { MistakeNotebook } from "../scenes/exam-scenes";
-import { SchoolPlan } from "../scenes/material-scenes";
-import { MatrixMindMap } from "../scenes/mind-map-scenes";
-import { LinearAlgebraChat } from "../scenes/tutor-chat-scenes";
-import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
+import { PhoneScreens } from "../marketing-stage";
+import { getFreeQuestion } from "./shared-questions";
+import { SolutionHero } from "./solution-hero";
 
 export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
-  const freeQuestion = await getFreeQuestion();
-
-  const [t, goals, aiQuestion] = await Promise.all([
+  const [t, goals, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
-    getAiLessonsQuestion(),
+    getFreeQuestion(),
   ]);
 
   return {
-    art: <SchoolPlan />,
+    art: null,
     beats: [
       {
-        art: <MatrixMindMap />,
-        body: t(
-          "Every lesson and every chapter has a mind map, so you see the big idea and its parts before the details.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: what Zoonk read from an attached file.",
+                  message:
+                    "What Zoonk read from a file of class notes: the goal, and the file the plan will follow.",
+                }),
+                screen: "understood-notes",
+              },
+            ]}
+          />
         ),
-        feature: "mind-maps",
-        headline: t("A whole chapter on one page."),
+        body: t("Attach your class notes or slides, and the plan follows them."),
+        caption: t({
+          description: "What an example shows: what Zoonk read from a file of class notes.",
+          message: "Class notes, read",
+        }),
+        feature: "your-own-material",
+        headline: t("Can it follow my own class?"),
       },
       {
-        art: <LinearAlgebraChat />,
-        body: t({
+        art: <ExampleMindMap id="percent" />,
+        body: t("Each lesson and chapter comes with a map of how its ideas connect."),
+        caption: t({
+          description: "What an example mind map is about: a math topic.",
+          message: "Math",
+        }),
+        feature: "mind-maps",
+        headline: t("How do I review before the test?"),
+        inset: "thin",
+      },
+      {
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a conversation with the study buddy.",
+                  message:
+                    "A learner asks why a percent change divides by where it started, and the buddy explains.",
+                }),
+                screen: "tutor-why",
+              },
+            ]}
+          />
+        ),
+        body: t("Ask about the exercise you're on, and get an answer from your lesson."),
+        caption: t({
           description:
-            "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
-          message:
-            "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are.",
+            "What an example shows: a question to the study buddy about a lesson on percents.",
+          message: "A question about percent change",
         }),
         feature: "personal-tutor",
-        headline: t("Ask the question you didn't ask in class."),
-      },
-      {
-        art: <MistakeNotebook rows={[t("Determinants"), t("Matrix multiplication")]} />,
-        body: t(
-          "A wrong answer is saved with the reason you missed it. It comes back another day and leaves only when you get it right.",
-        ),
-        feature: "mistake-review",
-        headline: t("Every miss comes back until you get it right."),
+        headline: t("What if I don't get it?"),
       },
     ],
     description: t(
       "Upload your class slides, notes or syllabus, and Zoonk builds a study plan from them: short lessons on what your exam covers, a few at a time. Start free.",
     ),
     example: goals["school-and-college"],
+    hero: <SolutionHero slug="school-and-college" />,
     questions: [
       {
         answer: t(
-          "PDF, Word and PowerPoint files, text files, photos, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal.",
+          "PDF, Word and PowerPoint files, text files, photos, scanned pages, pasted text or a link to a page.",
         ),
-        id: "upload",
+        id: "what",
         question: t("What can I upload?"),
       },
       {
@@ -66,18 +97,18 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
         id: "university",
         question: t("Does it work for university?"),
       },
-      aiQuestion,
       freeQuestion,
     ],
     related: [
       "your-own-material",
+      "study-plan",
+      "short-lessons",
       "mind-maps",
       "personal-tutor",
       "mistake-review",
-      "mock-exams",
       "spaced-review",
-      "study-plan",
-      "short-lessons",
+      "mock-exams",
+      "study-reminders",
     ],
     title: t("School and college: a study plan from your class material | Zoonk"),
   };

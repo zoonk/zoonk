@@ -1,5 +1,6 @@
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { FEATURE_CARD_SCREENS } from "@/lib/public/demo-screens";
 import { getStill } from "@/lib/public/examples/stills";
 import { getHueAttributes } from "@/lib/public/marketing-hues";
 import {
@@ -59,11 +60,13 @@ async function CardPicture({
   screen,
   size,
   slug,
+  wideOnPhone,
 }: {
   alt: string;
   screen?: string;
   size: "compact" | "large";
   slug: MarketingSlug;
+  wideOnPhone: boolean;
 }) {
   const locale = await getAppLocale();
 
@@ -84,7 +87,8 @@ async function CardPicture({
     <span
       className={cn(
         "bg-stage contrast-more:ring-border relative flex items-center justify-center overflow-hidden rounded-2xl contrast-more:ring-1 contrast-more:ring-inset",
-        size === "large" ? "aspect-16/10" : "aspect-4/3",
+        size === "large" && "aspect-16/10",
+        size === "compact" && (wideOnPhone ? "aspect-16/10 lg:aspect-4/3" : "aspect-4/3"),
       )}
     >
       {still ? (
@@ -104,14 +108,15 @@ async function CardPicture({
  */
 export async function FeatureCard({
   className,
-  screen,
   size = "compact",
   slug,
+  wideOnPhone = false,
 }: {
   className?: string;
-  screen?: string;
   size?: "compact" | "large";
   slug: FeatureSlug;
+  /** A compact card alone on a phone's last row, which takes the row's whole width. */
+  wideOnPhone?: boolean;
 }) {
   const page = await getMarketingName(slug);
 
@@ -123,7 +128,13 @@ export async function FeatureCard({
         prefetch
       >
         <HueScope slug={slug}>
-          <CardPicture alt={page.line} screen={screen} size={size} slug={slug} />
+          <CardPicture
+            alt={page.line}
+            screen={FEATURE_CARD_SCREENS[slug]}
+            size={size}
+            slug={slug}
+            wideOnPhone={wideOnPhone}
+          />
         </HueScope>
         <span className="flex flex-col gap-0.5 px-1">
           <span

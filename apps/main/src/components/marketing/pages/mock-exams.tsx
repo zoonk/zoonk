@@ -1,33 +1,64 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { MockResult, MockStart, PlanAfterMock } from "../scenes/mock-scenes";
+import { PhoneScreens } from "../marketing-stage";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getMockExamsPage(): Promise<MarketingPageContent> {
-  const freeQuestion = await getFreeQuestion();
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <MockStart />,
+    art: (
+      <PhoneScreens
+        priority
+        screens={[
+          {
+            alt: t({
+              description:
+                "Describes a picture of the app for screen readers: a practice exam's result.",
+              message:
+                "A practice exam's result: the estimated score range, the answers, and a range for each part.",
+            }),
+            screen: "mock-result",
+          },
+        ]}
+      />
+    ),
     beats: [
       {
-        art: <MockResult />,
-        body: t(
-          "Your estimated score is a range, with each section under it, and you see what's going well and what to review.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a practice exam's questions to review.",
+                  message:
+                    "A practice exam's questions to go over, each with the answer given and the right one.",
+                }),
+                screen: "mock-review",
+              },
+            ]}
+          />
         ),
-        headline: t("A score range, and what it's made of."),
-      },
-      {
-        art: <PlanAfterMock />,
-        body: t(
-          "What you missed comes sooner, and your wrong answers go to your notebook to practice. Where you clearly know a topic, we offer to skip its lessons.",
-        ),
-        headline: t("Your plan changes with the result."),
+        body: t("Open any question to see your answer, the right one and why."),
+        caption: t({
+          description: "What an example shows: a practice exam's questions to review.",
+          message: "Questions to review",
+        }),
+        headline: t("Go over every question after."),
       },
     ],
+    caption: t({
+      description: "What an example shows: a practice exam's result.",
+      message: "Mock exam result",
+    }),
     description: t(
-      "Take a full practice exam with the real exam's sections and clock. Zoonk gives you an estimated score range, section by section, and moves what you missed sooner in your plan.",
+      "Take mock exams timed like the real one and see an estimated score range, a range for each part and the questions to review. Start free.",
     ),
     example: goals["exam-prep"],
     questions: [
@@ -40,7 +71,7 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "Any exam whose official format we can read: its sections, its number of questions and its time. If the format isn't published, you can upload the exam's guide.",
+          "Any exam whose official format we can read: its sections, its questions and its time. If the format isn't published, you can upload the exam's guide.",
         ),
         id: "which",
         question: t("Which exams have mock exams?"),

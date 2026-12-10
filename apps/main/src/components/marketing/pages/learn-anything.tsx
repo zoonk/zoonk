@@ -1,51 +1,86 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
+import { ExampleMindMap } from "../example-mind-map";
 import { type MarketingPageContent } from "../marketing-page";
-import { ChallengeScene } from "../scenes/challenge-scenes";
-import { QuantumLessonStep } from "../scenes/lesson-step-scenes";
-import { ShortAnswer, TopicCourse } from "../scenes/plan-scenes";
+import { PhoneScreens } from "../marketing-stage";
 import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
+import { SolutionHero } from "./solution-hero";
 
 export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
-  const freeQuestion = await getFreeQuestion();
-
-  const [t, goals, aiQuestion] = await Promise.all([
+  const [t, goals, aiQuestion, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
+    getFreeQuestion(),
   ]);
 
   return {
-    art: <TopicCourse />,
+    art: null,
     beats: [
       {
-        art: <QuantumLessonStep />,
-        body: t(
-          "Each lesson takes a few minutes and asks something of you on every screen, so you're doing, not watching.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a question in a short lesson.",
+                  message: "A short lesson's question: is light a wave or a particle?",
+                }),
+                screen: "lesson-light",
+              },
+            ]}
+          />
         ),
+        body: t("Each lesson takes a few minutes and starts from what you'd wonder."),
+        caption: t({
+          description: "What an example shows: a question in a short lesson about light.",
+          message: "A lesson on light",
+        }),
         feature: "short-lessons",
-        headline: t("Lessons of a few minutes, with something to do."),
+        headline: t("Will I get lost in the details?"),
       },
       {
-        art: <ShortAnswer />,
-        body: t(
-          "Not every question needs a course. Ask one and get a short explanation you can read in about five minutes.",
-        ),
-        headline: t("Or ask one question, and read the answer in five."),
+        art: <ExampleMindMap id="atom" />,
+        body: t("Each lesson and chapter comes with a map of how its ideas connect."),
+        caption: t({
+          description: "What an example mind map is about: a science topic.",
+          message: "Physics",
+        }),
+        feature: "mind-maps",
+        headline: t("How does it all fit together?"),
+        inset: "thin",
       },
       {
-        art: <ChallengeScene fight="short" />,
-        body: t(
-          "Every few topics, you face a rival in a short challenge on what you studied, and each part of your plan ends with a bigger one. Lose, and you can try again.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a challenge against the Trickster.",
+                  message:
+                    "A challenge against the Trickster: a question about light, with three answers.",
+                }),
+                screen: "duel",
+              },
+            ]}
+          />
         ),
+        body: t("Challenges along the way check what you learned, against a rival."),
+        caption: t({
+          description: "What an example shows: a challenge against a rival called the Trickster.",
+          message: "A challenge",
+        }),
         feature: "challenges",
-        headline: t("A rival to beat along the way."),
+        headline: t("How do I know it stuck?"),
       },
     ],
     description: t(
-      "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes, or a short answer you can read in five. Start free.",
+      "Tell Zoonk what you're curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free.",
     ),
     example: goals["learn-anything"],
+    hero: <SolutionHero slug="learn-anything" />,
     questions: [
       {
         answer: t(
@@ -66,13 +101,14 @@ export async function getLearnAnythingPage(): Promise<MarketingPageContent> {
     ],
     related: [
       "short-lessons",
-      "study-plan",
-      "spaced-review",
       "mind-maps",
       "challenges",
       "personal-tutor",
-      "study-reminders",
+      "study-plan",
+      "spaced-review",
+      "mistake-review",
       "certificates",
+      "study-reminders",
     ],
     title: t("Learn anything: a course from scratch, a few minutes at a time | Zoonk"),
   };

@@ -70,15 +70,15 @@ export async function getUnderstoodStory(sample: SampleFile): Promise<DemoUnders
       file: t({
         description:
           "The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.",
-        message: "Linear algebra class notes.pdf",
+        message: "Math class notes - percentages.pdf",
       }),
       goal: t({
         description: "What an example learner wants, written after “I want to”, on a public page.",
-        message: "understand my linear algebra class",
+        message: "keep up with percentages in my math class",
       }),
       title: t({
         description: "The title of an example study plan built from a document, on a public page.",
-        message: "Linear algebra",
+        message: "Percentages",
       }),
     },
   };

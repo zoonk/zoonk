@@ -16,7 +16,8 @@ export type DemoStep =
   | { kind: "explanation"; content: object }
   | { kind: "workedExample"; content: object };
 
-export type DemoLessonStory = { steps: readonly DemoStep[]; title: string };
+/** `presses`: how many times a still presses Enter first, such as to show a worked example's steps. */
+export type DemoLessonStory = { presses?: number; steps: readonly DemoStep[]; title: string };
 
 export function toCheckSteps(questions: readonly DemoQuestion[]): DemoStep[] {
   return questions.map((question) => ({ kind: "check", question }));

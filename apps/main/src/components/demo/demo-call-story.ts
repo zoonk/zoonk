@@ -14,11 +14,11 @@ const SPOKEN = {
     wentWell: ["Is the electricity included?", "I'd like to see the bedroom."],
   },
   es: {
-    better: "¿Me podría decir cuánto es el alquiler, por favor?",
-    hints: ["¿Cuánto es el alquiler?", "¿Está incluida la luz?", "¿Cuándo podría mudarme?"],
-    openingLine: "¡Hola! ¿Vienes por el piso? ¡Pasa, pasa!",
-    said: "¿Cuánto alquiler?",
-    wentWell: ["¿Está incluida la luz?", "Me gustaría ver el dormitorio."],
+    better: "¿Me podría decir cuánto es la renta, por favor?",
+    hints: ["¿Cuánto es la renta?", "¿Incluye la luz?", "¿Cuándo me podría mudar?"],
+    openingLine: "¡Hola! ¿Vienes a ver el departamento? ¡Pásale!",
+    said: "¿Cuánto renta?",
+    wentWell: ["¿Incluye la luz?", "Me gustaría ver la recámara."],
   },
 } as const;
 
@@ -34,13 +34,22 @@ export async function getCallStory({
 }): Promise<LanguageConversationView> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const targetLanguage = getExampleTargetLanguage(locale);
-  const spoken = SPOKEN[targetLanguage === "en" ? "en" : "es"];
+  const spoken = SPOKEN[targetLanguage];
 
   return {
     challenge: null,
     character: {
       name: targetLanguage === "en" ? "Emma" : "Lucía",
-      place: targetLanguage === "en" ? "London" : "Madrid",
+      place:
+        targetLanguage === "en"
+          ? t({
+              description: "The city name London, where an example practice call is set.",
+              message: "London",
+            })
+          : t({
+              description: "The city name Mexico City, where an example practice call is set.",
+              message: "Mexico City",
+            }),
       role: t({
         description: "The role of a character in an example practice call on a public page.",
         message: "Landlord",

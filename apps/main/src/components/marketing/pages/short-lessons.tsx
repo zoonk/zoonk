@@ -1,51 +1,103 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
+import { TryDemo } from "../demo-action";
 import { type MarketingPageContent } from "../marketing-page";
-import { ExamLessons } from "../scenes/exam-scenes";
-import { LessonStep } from "../scenes/lesson-step-scenes";
-import { SavedMiss } from "../scenes/practice-scenes";
-import { getFreeQuestion } from "./shared-questions";
+import { PhoneScreens } from "../marketing-stage";
+import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
 
 export async function getShortLessonsPage(): Promise<MarketingPageContent> {
-  const freeQuestion = await getFreeQuestion();
+  const [t, goals, aiQuestion, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getAiLessonsQuestion(),
+    getFreeQuestion(),
+  ]);
 
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const question = t(
+    "A short lesson's question on percent change, with three answers to choose from.",
+  );
 
   return {
-    art: <LessonStep />,
+    action: (
+      <TryDemo
+        label={t({
+          description: "Opens a short example lesson a visitor can try.",
+          message: "Try a lesson",
+        })}
+        screen="lesson-try"
+      />
+    ),
+    art: <PhoneScreens priority screens={[{ alt: question, screen: "exam-question" }]} />,
     beats: [
       {
-        art: <SavedMiss />,
-        body: t(
-          "You see right away whether you got it, the right answer and one line of why. A miss is saved to come back another day.",
+        art: (
+          <PhoneScreens
+            screens={[
+              { alt: question, screen: "exam-question" },
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a worked example.",
+                  message: "A worked example: a percent change solved one step at a time.",
+                }),
+                screen: "lesson-worked",
+              },
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a lesson screen with a chart.",
+                  message: "A lesson screen with a bar chart of sales by month.",
+                }),
+                screen: "lesson-chart",
+              },
+            ]}
+          />
         ),
-        headline: t("Check each answer as you go."),
+        body: t("Questions to answer, examples worked out step by step, and charts to read."),
+        caption: t({
+          description: "What an example shows: three screens of one short lesson.",
+          message: "Three screens of one lesson",
+        }),
+        headline: t("Every lesson does something different."),
       },
       {
-        art: <ExamLessons />,
-        body: t(
-          "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: the end of a lesson.",
+                  message: "A finished lesson: Brain Power earned and the minutes it took.",
+                }),
+                screen: "lesson-done",
+              },
+            ]}
+          />
         ),
-        headline: t("Do one, or a few."),
+        body: t("Do one on a busy day or several on a free one."),
+        caption: t({
+          description: "What an example shows: the end of a lesson.",
+          message: "Lesson complete",
+        }),
+        headline: t("Done in a few minutes."),
       },
     ],
+    caption: t({
+      description: "What an example shows: a question in a short lesson.",
+      message: "A lesson on percent change",
+    }),
     description: t(
-      "Zoonk lessons take a few minutes and give you something to do on every screen, with each answer checked as you go. Do one, or keep going. Start free.",
+      "Zoonk teaches in short lessons of a few minutes each: questions, worked examples and charts, with every answer explained. Start free.",
     ),
-    example: goals["exam-prep"],
+    example: goals["learn-anything"],
     questions: [
       {
         answer: t("A few minutes. Your plan shows the minutes for each one."),
         id: "length",
         question: t("How long is a lesson?"),
       },
-      {
-        answer: t(
-          "Answer questions, put steps in order and match pairs. Some subjects let you run code, query a table, read a map or a chart, or play notes.",
-        ),
-        id: "what-you-do",
-        question: t("What do I do in a lesson?"),
-      },
+      aiQuestion,
       freeQuestion,
     ],
     related: ["study-plan", "mind-maps", "mistake-review"],

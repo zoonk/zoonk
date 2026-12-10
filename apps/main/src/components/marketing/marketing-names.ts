@@ -66,7 +66,13 @@ export async function getMarketingHeroes(
   const t = await getExtracted({ locale, namespace: "marketing" });
 
   return {
-    "career-change": { promise: t("Career change: what the job asks for, in order.") },
+    "career-change": {
+      promise: t({
+        description:
+          "The Career change page's headline, as a visitor changing careers would ask it.",
+        message: "Career change: what do I need to learn?",
+      }),
+    },
     certificates: { promise: t("Certificates for each course and level you finish.") },
     challenges: { promise: t("Challenges along the way, against a rival.") },
     "conversation-practice": {
@@ -79,9 +85,26 @@ export async function getMarketingHeroes(
         message: "Exam prep: where do I even start?",
       }),
     },
-    "grow-your-business": { promise: t("Grow your business: learn what each step takes.") },
-    "language-learning": { promise: t("Language learning for the conversations you'll have.") },
-    "learn-anything": { promise: t("Learn any subject, a few minutes at a time.") },
+    "grow-your-business": {
+      promise: t({
+        description: "The Grow your business page's headline, as a business owner would ask it.",
+        message: "Grow your business: what should I learn first?",
+      }),
+    },
+    "language-learning": {
+      promise: t({
+        description:
+          "The Language learning page's headline, as a visitor learning a language would ask it.",
+        message: "Language learning: when will I actually speak?",
+      }),
+    },
+    "learn-anything": {
+      promise: t({
+        description:
+          "The page's headline for learning any subject, as a curious visitor would ask it.",
+        message: "Learn any subject: where do I begin?",
+      }),
+    },
     "mind-maps": {
       promise: t({
         description:
@@ -99,7 +122,10 @@ export async function getMarketingHeroes(
       }),
     },
     "school-and-college": {
-      promise: t("School and college, with a plan from your own class material."),
+      promise: t({
+        description: "The School and college page's headline, as a student would ask it.",
+        message: "School and college: how do I keep up?",
+      }),
     },
     "short-lessons": { promise: t("Short lessons, a few minutes each.") },
     "skip-what-you-know": { promise: t("Skip what you know with a short test.") },

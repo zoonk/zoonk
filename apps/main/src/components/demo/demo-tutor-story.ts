@@ -6,7 +6,7 @@ import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 
 /** A finished question and answer in the buddy's conversation; a proposed change rides on an answer. */
-export type DemoTutorTurn = { answer: string; planChange: PlanChangeView | null; question: string };
+type DemoTutorTurn = { answer: string; planChange: PlanChangeView | null; question: string };
 
 export type DemoTutorStory = { greeting: string; turns: readonly DemoTutorTurn[] };
 
@@ -14,7 +14,7 @@ const ASKED_AT = "2026-11-18T18:30:00.000Z";
 
 const NUMBERS = { added: 5, class: 20, grown: 10_000, start: 40_000 };
 
-type Asked = "another" | "practice" | "why";
+type Asked = "another" | "customers" | "practice" | "why";
 
 /** One learner on their percent change lesson: why it works, another example, more practice. */
 export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
@@ -47,6 +47,19 @@ export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
       question: t({
         description: "An example question a learner asks the study buddy, on a public page.",
         message: "Can you give me another example?",
+      }),
+    },
+    customers: {
+      answer: t({
+        description:
+          "An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.",
+        message:
+          "Start with the people who already trust you: friends, neighbors and past coworkers. Ask five of them **who they know** that has the problem you solve. Those first conversations teach you more than any ad.",
+      }),
+      planChange: null,
+      question: t({
+        description: "An example question a learner asks the study buddy, on a public page.",
+        message: "I bake cakes at home. How do I find my first customers?",
       }),
     },
     practice: {

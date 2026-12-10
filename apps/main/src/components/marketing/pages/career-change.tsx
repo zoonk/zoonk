@@ -1,52 +1,99 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { WeekScene } from "../scenes/day-scenes";
-import { CareerPlan, PlacementResult } from "../scenes/plan-scenes";
-import { CertificateScene } from "../scenes/proof-scenes";
+import { PhoneScreens } from "../marketing-stage";
 import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
+import { SolutionHero } from "./solution-hero";
 
 export async function getCareerChangePage(): Promise<MarketingPageContent> {
-  const freeQuestion = await getFreeQuestion();
-
-  const [t, goals, aiQuestion] = await Promise.all([
+  const [t, goals, aiQuestion, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
+    getFreeQuestion(),
   ]);
 
   return {
-    art: <CareerPlan />,
+    art: null,
     beats: [
       {
-        art: <PlacementResult />,
-        body: t(
-          "A short test at the start finds what you already know and skips it. Later, you can test out of any part of your plan.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a test-out's result.",
+                  message:
+                    "A test's result: the lessons of a part the learner already knew, skipped.",
+                }),
+                screen: "test-out",
+              },
+            ]}
+          />
         ),
+        body: t("A short test finds what you already know, and your plan skips it."),
+        caption: t({
+          description: "What an example shows: a test that skipped part of a plan.",
+          message: "Lessons skipped",
+        }),
         feature: "skip-what-you-know",
-        headline: t("Skip what you already know."),
+        headline: t("Do I have to start from zero?"),
       },
       {
-        art: <WeekScene plan="career" />,
-        body: t(
-          "Lessons take a few minutes each. Do one on a busy day or several on a free one, and your plan goes on from there.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a lesson with an SQL query and its result.",
+                  message:
+                    "A lesson screen with an SQL query that joins two tables, and the rows it returns.",
+                }),
+                screen: "lesson-sql",
+              },
+            ]}
+          />
         ),
+        body: t("Lessons show the work the job asks for, with real code and what it returns."),
+        caption: t({
+          description: "What an example shows: a lesson with code and its result.",
+          message: "A lesson with a query",
+        }),
         feature: "short-lessons",
-        headline: t("One short lesson at a time, around the job you have."),
+        headline: t("Will I learn the real work?"),
       },
       {
-        art: <CertificateScene of="career" />,
-        body: t(
-          "Finish a course and you earn a certificate to share with a link or add to LinkedIn. It shows what you studied, and it isn't a degree or an official exam result.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a certificate's page.",
+                  message:
+                    "A certificate's page: who earned it, the certificate and the topics it covers.",
+                }),
+                screen: "certificate-course",
+              },
+            ]}
+          />
         ),
+        body: t("Finish a course and share a certificate of it, or add it to LinkedIn."),
+        caption: t({
+          description: "What an example shows: the page of a certificate for a course.",
+          message: "A course certificate",
+        }),
         feature: "certificates",
-        headline: t("A certificate for each course you finish."),
+        headline: t("Can I show what I learned?"),
       },
     ],
     description: t(
       "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and gives you a few short lessons at a time. Start free.",
     ),
     example: goals["career-change"],
+    hero: <SolutionHero slug="career-change" />,
     questions: [
       {
         answer: t(

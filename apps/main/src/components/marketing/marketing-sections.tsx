@@ -2,11 +2,14 @@ import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { type FeatureSlug, type MarketingSlug } from "@/lib/public/marketing-pages";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
+import { type ReactNode } from "react";
 import { FeatureCard, FeatureLink } from "./feature-links";
 import { type MarketingScene, SceneBlock } from "./marketing-stage";
 
 export type MarketingBeat = MarketingScene & {
   body?: string;
+  /** Replaces the stage and its caption, such as with chips that swap the screen. */
+  stage?: ReactNode;
   /** On a solution page, the feature the beat's screen belongs to. */
   feature?: FeatureSlug;
   headline: string;
@@ -28,12 +31,15 @@ export function FeatureBeat({
           <h2 className="text-headline">{beat.headline}</h2>
           {beat.body && <p className="text-lead mt-4">{beat.body}</p>}
         </div>
-        <SceneBlock
-          className="mt-8 lg:mt-12"
-          scene={beat}
-          slug={slug}
-          stageClassName="h-[26rem] sm:h-[32rem] lg:h-[36rem]"
-        />
+        <div className="mt-8 lg:mt-12">
+          {beat.stage ?? (
+            <SceneBlock
+              scene={beat}
+              slug={slug}
+              stageClassName="h-[26rem] sm:h-[32rem] lg:h-[36rem]"
+            />
+          )}
+        </div>
       </section>
     );
   }
@@ -49,12 +55,11 @@ export function FeatureBeat({
         <h2 className="text-headline">{beat.headline}</h2>
         {beat.body && <p className="text-lead mt-4">{beat.body}</p>}
       </div>
-      <SceneBlock
-        className="lg:col-span-7"
-        scene={beat}
-        slug={slug}
-        stageClassName="h-[24rem] sm:h-[28rem]"
-      />
+      <div className="min-w-0 lg:col-span-7">
+        {beat.stage ?? (
+          <SceneBlock scene={beat} slug={slug} stageClassName="h-[24rem] sm:h-[28rem]" />
+        )}
+      </div>
     </section>
   );
 }
@@ -82,13 +87,7 @@ export function SolutionBeat({ beat, slug }: { beat: MarketingBeat; slug: Market
   );
 }
 
-export async function SeeAlso({
-  screens,
-  slugs,
-}: {
-  screens?: Partial<Record<FeatureSlug, string>>;
-  slugs: readonly FeatureSlug[];
-}) {
+export async function SeeAlso({ slugs }: { slugs: readonly FeatureSlug[] }) {
   const t = await getExtracted("marketing");
 
   return (
@@ -101,7 +100,7 @@ export async function SeeAlso({
       </h2>
       <ul className="mt-8 grid grid-cols-3 gap-x-3 gap-y-8 sm:gap-x-4 lg:gap-x-6">
         {slugs.map((slug) => (
-          <FeatureCard key={slug} screen={screens?.[slug]} slug={slug} />
+          <FeatureCard key={slug} slug={slug} />
         ))}
       </ul>
     </section>

@@ -66,6 +66,8 @@ function toStep(step: DemoStep, position: number): PlayableLibraryStep {
 
 type DemoLessonProps = {
   answered: boolean;
+  /** Opens on the lesson's end: its one screen is read, so the lesson finishes. */
+  finished: boolean;
   back: string;
   language: string;
   lesson: DemoLessonStory;
@@ -87,7 +89,23 @@ function CheckFirstAnswer({ enabled }: { enabled: boolean }) {
   return null;
 }
 
-function DemoLessonPlayer({ answered, back, language, lesson }: DemoLessonProps) {
+/** With `finished`, the lesson moves past its one screen as it opens, so it shows its end. */
+function FinishLesson({ enabled }: { enabled: boolean }) {
+  const { actions } = useLessonPlayer();
+  const finished = useRef(false);
+  const finish = useEffectEvent(actions.continue);
+
+  useEffect(() => {
+    if (enabled && !finished.current) {
+      finished.current = true;
+      finish();
+    }
+  }, [enabled]);
+
+  return null;
+}
+
+function DemoLessonPlayer({ answered, back, finished, language, lesson }: DemoLessonProps) {
   const playable = useMemo(
     (): PlayableLibraryLesson => ({
       canDo: null,
@@ -129,6 +147,7 @@ function DemoLessonPlayer({ answered, back, language, lesson }: DemoLessonProps)
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
         <CheckFirstAnswer enabled={firstAnswer !== null} />
+        <FinishLesson enabled={finished} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>
@@ -142,5 +161,10 @@ function DemoLessonPlayer({ answered, back, language, lesson }: DemoLessonProps)
  */
 export function DemoLesson(props: DemoLessonProps) {
   const mounted = useIsMounted();
-  return mounted ? <DemoLessonPlayer {...props} /> : null;
+
+  return (
+    <div className="contents" data-still-enter={props.lesson.presses}>
+      {mounted && <DemoLessonPlayer {...props} />}
+    </div>
+  );
 }

@@ -50,8 +50,6 @@ export type MarketingPageContent = MarketingScene & {
   questions: readonly MarketingQuestion[];
   /** A feature's "See also" cards (three), or a solution's features to explore. */
   related: readonly FeatureSlug[];
-  /** Screens a related feature's card shows, by slug, where one is captured. */
-  relatedScreens?: Partial<Record<FeatureSlug, string>>;
   /** The search result's and the browser tab's title, whole. */
   title: string;
 };
@@ -181,11 +179,7 @@ export async function MarketingPage({
         ),
       )}
 
-      {solution ? (
-        <ExploreFeatures slugs={content.related} />
-      ) : (
-        <SeeAlso screens={content.relatedScreens} slugs={content.related} />
-      )}
+      {solution ? <ExploreFeatures slugs={content.related} /> : <SeeAlso slugs={content.related} />}
 
       <PublicQuestions id="questions-title">
         {content.questions.map((item, index) => (

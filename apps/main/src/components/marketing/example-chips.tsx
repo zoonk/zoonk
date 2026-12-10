@@ -31,7 +31,8 @@ export function TryChip({
   );
 }
 
-export type SwitchExample = { id: string; label: string; words: string };
+/** `words` is the goal a chip writes into the goal box; a chip without them only swaps the screen. */
+export type SwitchExample = { id: string; label: string; words?: string };
 
 /**
  * A solution's hero: one example goal's screen at a time, and chips that show another one's and
@@ -69,7 +70,10 @@ export function ExampleSwitch({
             key={example.id}
             onClick={() => {
               setShown(index);
-              fillGoalForm({ formId, words: example.words });
+
+              if (example.words) {
+                fillGoalForm({ formId, words: example.words });
+              }
             }}
             type="button"
           >

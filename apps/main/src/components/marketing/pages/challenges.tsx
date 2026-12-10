@@ -1,38 +1,86 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
+import { TryDemo } from "../demo-action";
 import { type MarketingPageContent } from "../marketing-page";
-import { ChallengeLost, ChallengeScene } from "../scenes/challenge-scenes";
+import { PhoneScreens } from "../marketing-stage";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getChallengesPage(): Promise<MarketingPageContent> {
-  const freeQuestion = await getFreeQuestion();
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const [t, goals, freeQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getFreeQuestion(),
+  ]);
 
   return {
-    art: <ChallengeScene fight="short" />,
+    action: (
+      <TryDemo
+        label={t({
+          description:
+            "Opens a short example challenge against the Trickster that a visitor can play.",
+          message: "Try a challenge",
+        })}
+        screen="duel"
+      />
+    ),
+    art: (
+      <PhoneScreens
+        priority
+        screens={[
+          {
+            alt: t({
+              description:
+                "Describes a picture of the app for screen readers: a challenge against the Trickster.",
+              message:
+                "A challenge against the Trickster: a question about light, with three answers.",
+            }),
+            screen: "duel",
+          },
+        ]}
+      />
+    ),
     beats: [
       {
-        art: <ChallengeScene fight="part" />,
-        body: t(
-          "When you finish a part of your plan, the challenge is up to ten questions on all of it. Get seven in ten right to win.",
+        art: (
+          <PhoneScreens
+            screens={[
+              {
+                alt: t({
+                  description:
+                    "Describes a picture of the app for screen readers: a won challenge.",
+                  message:
+                    "A won challenge: the Trickster beaten, the Brain Power earned and a win added.",
+                }),
+                screen: "duel-won",
+              },
+            ]}
+          />
         ),
-        headline: t("A bigger one at the end of each part."),
-      },
-      {
-        art: <ChallengeLost />,
-        body: t("A win pays a prize. A loss keeps every point you earned, and you can try again."),
-        headline: t("Lose, and keep what you earned."),
+        body: t(
+          "Beat the Trickster and earn Brain Power and a win. Lose, and keep what you earned.",
+        ),
+        caption: t({
+          description: "What an example shows: the screen after winning a challenge.",
+          message: "A win",
+        }),
+        headline: t("Win, and earn your prize."),
       },
     ],
+    caption: t({
+      description: "What an example shows: a challenge against a rival called the Trickster.",
+      message: "A challenge",
+    }),
     description: t(
-      "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans up to ten at the end of each part. Lose, and try again. Start free.",
+      "Every Zoonk plan has challenges along the way: a few questions against the Trickster on what you just learned. Start free.",
     ),
     example: goals["learn-anything"],
     questions: [
       {
-        answer: t("About every nine lessons, and a bigger one when a part of your plan ends."),
-        id: "how-often",
-        question: t("How often is there a challenge?"),
+        answer: t(
+          "Along your plan, after a few lessons, and a bigger one at the end of each part.",
+        ),
+        id: "when",
+        question: t("When is there a challenge?"),
       },
       {
         answer: t("Someone who'd like you to lose. You'll meet them in your first challenge."),
