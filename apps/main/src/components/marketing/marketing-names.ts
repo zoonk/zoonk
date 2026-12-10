@@ -214,7 +214,8 @@ export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, str
     }),
     practice: t({
       description:
-        "A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges). A verb.",
+        "[noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges).",
+      id: "featureGroupPractice",
       message: "Practice",
     }),
   };

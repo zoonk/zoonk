@@ -74,6 +74,7 @@ export default async function Demo({ params }: Props) {
         values: { page: page.name },
       })}
       fullScreen={story.kind === "lesson"}
+      heading={story.kind === "lesson" ? story.lesson.title : undefined}
     >
       <DemoContent back={back} language={locale} story={story} />
     </DemoHost>

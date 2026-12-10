@@ -25,16 +25,20 @@ export function DemoHost({
   backLabel,
   children,
   fullScreen,
+  heading,
 }: {
   back: string;
   backLabel: string;
   children: ReactNode;
   /** A screen that brings its own bar, such as a lesson, which also returns with its ✕. */
   fullScreen: boolean;
+  /** The page's title for a screen that draws none of its own, such as a lesson's player. */
+  heading?: string;
 }) {
   return (
     <LearnProvider adapters={DEMO_ADAPTERS}>
       <div className="bg-background flex min-h-dvh flex-col" data-slot="demo">
+        {heading && <h1 className="sr-only">{heading}</h1>}
         {!fullScreen && (
           <div className="flex h-14 shrink-0 items-center px-2 sm:px-4">
             <Link

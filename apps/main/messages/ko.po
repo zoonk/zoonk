@@ -3033,10 +3033,8 @@ msgctxt "marketing.R-J5ox"
 msgid "Review"
 msgstr "복습"
 
-#. A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges). A verb.
 #. [action] Button to practice mistakes saved from a mock exam.
 #: src/components/marketing/example-lessons.ts
-#: src/components/marketing/marketing-names.ts
 #: src/components/marketing/scenes/day-scenes.tsx
 #: src/components/marketing/scenes/material-scenes.tsx
 #: src/components/marketing/scenes/mock-scenes.tsx
@@ -3525,6 +3523,12 @@ msgctxt "marketing.fz0z4c"
 msgid "Plan"
 msgstr "계획"
 
+#. [noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges).
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.featureGroupPractice"
+msgid "Practice"
+msgstr "연습"
+
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.npIkqE"
 msgid "Start free, no account needed."
@@ -3818,9 +3822,9 @@ msgid "Am I ready yet?"
 msgstr "이제 시험을 볼 준비가 됐을까요?"
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "marketing.EaMxVr"
-msgid "A question missed earlier, back in a lesson and answered right this time."
-msgstr "앞서 틀렸던 문제를 레슨에서 다시 풀어 이번에는 맞힌 모습"
+msgctxt "marketing.WhzOlJ"
+msgid "A question from an earlier lesson, back again and answered right this time."
+msgstr "이전 레슨에서 나온 문제가 다시 나왔고, 이번엔 정답을 맞혔어요."
 
 #: src/components/marketing/pages/exam-prep.tsx
 msgctxt "marketing.05kGug"

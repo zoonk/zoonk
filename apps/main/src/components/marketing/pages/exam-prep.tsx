@@ -96,7 +96,7 @@ async function getExamPrepBeats(): Promise<MarketingPageContent["beats"]> {
     {
       art: (
         <PhoneScreen
-          alt={t("A question missed earlier, back in a lesson and answered right this time.")}
+          alt={t("A question from an earlier lesson, back again and answered right this time.")}
           screen="mistake"
         />
       ),

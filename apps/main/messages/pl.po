@@ -3033,10 +3033,8 @@ msgctxt "marketing.R-J5ox"
 msgid "Review"
 msgstr "Powtórka"
 
-#. A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges). A verb.
 #. [action] Button to practice mistakes saved from a mock exam.
 #: src/components/marketing/example-lessons.ts
-#: src/components/marketing/marketing-names.ts
 #: src/components/marketing/scenes/day-scenes.tsx
 #: src/components/marketing/scenes/material-scenes.tsx
 #: src/components/marketing/scenes/mock-scenes.tsx
@@ -3525,6 +3523,12 @@ msgctxt "marketing.fz0z4c"
 msgid "Plan"
 msgstr "Plan"
 
+#. [noun] A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges).
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.featureGroupPractice"
+msgid "Practice"
+msgstr "Ćwiczenia"
+
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.npIkqE"
 msgid "Start free, no account needed."
@@ -3818,9 +3822,9 @@ msgid "Am I ready yet?"
 msgstr "Czy dam już sobie radę?"
 
 #: src/components/marketing/pages/exam-prep.tsx
-msgctxt "marketing.EaMxVr"
-msgid "A question missed earlier, back in a lesson and answered right this time."
-msgstr "Pytanie, na które wcześniej odpowiedziano źle, wraca w lekcji i tym razem ma poprawną odpowiedź."
+msgctxt "marketing.WhzOlJ"
+msgid "A question from an earlier lesson, back again and answered right this time."
+msgstr "Pytanie z wcześniejszej lekcji wraca, a tym razem odpowiadasz poprawnie."
 
 #: src/components/marketing/pages/exam-prep.tsx
 msgctxt "marketing.05kGug"
