@@ -21,7 +21,7 @@ describe("checkpoint stored correction evidence", () => {
     const item = await itemFixture({ content, skillId: skill.id });
 
     const [session, mistake] = await Promise.all([
-      studySessionFixture({ startedAt: new Date(), status: "active", userId: user.id }),
+      studySessionFixture({ startedAt: new Date(), userId: user.id }),
       mistakeFixture({
         createdAt: new Date(Date.now() - 86_400_000),
         itemId: item.id,

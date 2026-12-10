@@ -1,14 +1,15 @@
-import { errors } from "@/lib/api-errors";
+import { errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { startGoalWork } from "@/lib/goal-content";
+import { resumeGoalWork, startGoalWork } from "@/lib/goal-content";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { continueGoalAtNextLevel } from "@zoonk/core/goals/continue-goal-at-next-level";
 import { NextResponse } from "next/server";
 
-const CREATED = 201;
-
-type Refusal = Exclude<Awaited<ReturnType<typeof continueGoalAtNextLevel>>, { status: "created" }>;
+type Refusal = Exclude<
+  Awaited<ReturnType<typeof continueGoalAtNextLevel>>,
+  { status: "created" | "existing" }
+>;
 
 function refuse({ status }: Refusal) {
   if (status === "unauthorized") {
@@ -32,13 +33,21 @@ async function postNextLevel(
 
   const result = await continueGoalAtNextLevel(path.goalId);
 
-  if (result.status !== "created") {
+  if (!("goal" in result)) {
     return refuse(result);
   }
 
-  const { generations, research } = await startGoalWork([result.goal]);
+  const goal = { ...result.goal, examDate: null };
+  const isNew = result.status === "created";
 
-  return NextResponse.json({ generations, goal: result.goal, research }, { status: CREATED });
+  const { generations, research } = await (isNew
+    ? startGoalWork([result.goal])
+    : resumeGoalWork(result.goal));
+
+  return NextResponse.json(
+    { generations, goal, research },
+    { status: isNew ? httpStatus.created : httpStatus.ok },
+  );
 }
 
 export const POST = withApiErrorBoundary(postNextLevel);

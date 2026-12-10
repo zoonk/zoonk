@@ -1,6 +1,6 @@
 package com.zoonk.android.feature.testout
 
-import com.zoonk.api.models.PlanPhase
+import com.zoonk.api.models.PathPhase
 import java.util.UUID
 
 data class PlanChapter(
@@ -10,7 +10,7 @@ data class PlanChapter(
 
 /** A chapter whose lessons go deeper in a later phase shows in each of them, so its lessons are counted across them. */
 fun planChapter(
-    phases: List<PlanPhase>,
+    phases: List<PathPhase>,
     chapterId: UUID,
 ): PlanChapter? {
     val rows = phases.flatMap { phase -> phase.chapters.filter { it.chapterId == chapterId } }

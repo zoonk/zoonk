@@ -59,7 +59,7 @@
 - “examiner” / “another candidate” (the AI's roles in a speaking exam): “試験官” / “ほかの受験者”
 - “prerequisite”: “前提知識”, not “前提条件”
 - “musicianship”: “音楽の基礎”
-- “study time”, the daily amount: “学習時間”; the time of day the learner studies: “学習する時刻”
+- “study time”, the time spent studying: “学習時間”; the time of day the learner studies: “学習する時刻”
 - “You've reached today's study time”: “今日の学習時間に達しました”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plusを継続する”
 
@@ -81,7 +81,6 @@
 - “the Trickster”: “トリックスター”
 - “Broken” / “Held” (shield): “壊れた” / “耐えた”
 - “Phase challenge”: “フェーズチャレンジ”
-- “Weekly challenge”: “週間チャレンジ”
 - “Mock exam”, including speaking mocks: “模試”
 - “Logbook”: “学習記録”
 - “Fading” (needs review): “忘れかけ”
@@ -97,15 +96,8 @@
 ## Plan terminology
 
 - The learner's “background” in a field (“Your background”, “Change background”): “経験”, not “背景”, which reads as a picture's backdrop
-- “Pace”: “ペース”; the “Up to date” status (formerly “On pace” / “Keeping pace”): “順調”
 - “Finished”: “完了”
-- “Date passed”, “Exam date passed” (formerly “Past date”): “期日を過ぎた”, not “期限切れ” or “終了”
-- “Needs adjusting”: “調整が必要”
-- “Too tight”: “詰め込みすぎ”
-- “left out”: “入りきらない” (“計画に入りきらなかったレッスン”), not “外れた” or “スキップ”
 - “Skip” (the learner's choice) and “skipped” (a test showed it's known): “スキップ”
-- “Time a day” as a label or a setting's name (how long the learner studies each day; formerly “Daily time”): “1日の学習時間”
-- “rest day”: “休みの日”
 
 ## Buddy names
 

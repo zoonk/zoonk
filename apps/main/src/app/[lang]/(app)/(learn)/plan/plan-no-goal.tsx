@@ -17,7 +17,7 @@ export async function PlanNoGoal() {
   if (!session) {
     return (
       <LearnNoGoal
-        description={t("What you'll study each day until your goal, and what it covers.")}
+        description={t("What you'll study until your goal, and what it covers.")}
         next="/plan"
         title={t("Plan")}
       />
@@ -30,7 +30,7 @@ export async function PlanNoGoal() {
         <PageHeaderContent>
           <PageTitle>{t("Plan")}</PageTitle>
           <PageSubtitle>
-            {t("Tell us what you want to learn, and we'll plan every day until you get there.")}
+            {t("Tell us what you want to learn, and we'll plan your lessons until you get there.")}
           </PageSubtitle>
         </PageHeaderContent>
       </PageHeader>

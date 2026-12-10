@@ -5,14 +5,14 @@
   "buddy_glasses_aviator": "e03f097d561abcb6bc13092128514cacbd3ebc23b7224043b2c6a5b41e050c2e",
   "buddy_glasses_cat_eye": "ea48dc1dc103304a916b0de5a9a30cf0625d96f80973326cf16aefb99ef0eea4",
   "buddy_glasses_diamond": "f26ea2cc69c09c2d2b571ef7f153b6be5247b216aca8038e73831b574122921d",
-  "buddy_glasses_earn_aviator": "42e56156313faa75f9581809997645542119115d91917686eab141a44064b374",
-  "buddy_glasses_earn_cat_eye": "509bd693b58bb48690178ee51a41365e73589591199281d162949ccbd502194b",
   "buddy_glasses_earn_diamond": "34ce6a03512d470406e90924291941286cbe84a7ccf9b02eedb8e5e6a2185fec",
   "buddy_glasses_earn_flip_up": "f19167d5af2255c8a911e0029c6d0e3a5ab53a4bdcb32d93a1810771a9279cf4",
   "buddy_glasses_earn_goggles": "a2c30bdbd2627f353e20e27b95604f57eb9a8a3d04632959fbd1039dcbbc41c5",
   "buddy_glasses_earn_half_moon": "66d5cf97b9fd99b8a28454822cfd377ca593facdd5d5969c72d13b51728a28f6",
   "buddy_glasses_earn_heart": "1cc2df869236f37deefdd4b199f2ee5cd00585e345a1b77ca9ea9ed9659cc657",
   "buddy_glasses_earn_hexagon": "e29bc22813a15952f6d123b7f63841edb010a12dac20ceaf582f0fa70f3d6080",
+  "buddy_glasses_earn_aviator": "64273890672818c5a1caefa8f30c2d6d63f51413a1b64fe64af39d4ec8d12684",
+  "buddy_glasses_earn_cat_eye": "2f78018042137ec5f3d10eb7e2d4447720ad957d8c9c4f66376ff582e8612743",
   "buddy_glasses_earn_monocle": "4d8ec4e401e58132a34cec532051c5c2117b034ef8771d053614feb668096a96",
   "buddy_glasses_earn_retro": "29b3bdf29e7451c9c765317860664d31d18005416ad28e236d3686392ea9bf2f",
   "buddy_glasses_earn_round": "2c28b2af4de783c937437e41f04656acc407dc6bfa322ff428133f454ed8ea09",
@@ -79,8 +79,8 @@
     <string name="buddy_glasses_worn_flip_up">올림 안경</string>
     <string name="buddy_glasses_earn_round">짝꿍이 처음부터 갖고 있어요</string>
     <string name="buddy_glasses_earn_star">첫 챌린지에서 이기기</string>
-    <string name="buddy_glasses_earn_aviator">주간 트릭스터 전투 끝내기</string>
-    <string name="buddy_glasses_earn_cat_eye">하루 미션을 모두 끝낸 날 7일 채우기</string>
+    <string name="buddy_glasses_earn_aviator">첫 트릭스터 대결 완료하기</string>
+    <string name="buddy_glasses_earn_cat_eye">서로 다른 날에 7일 학습하기</string>
     <string name="buddy_glasses_earn_retro">복습 50회 끝내기</string>
     <string name="buddy_glasses_earn_monocle">계획의 마지막 챌린지에서 이기기</string>
     <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->

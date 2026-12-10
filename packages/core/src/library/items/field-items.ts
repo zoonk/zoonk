@@ -1,6 +1,6 @@
 import "server-only";
 import { type Skill, prisma } from "@zoonk/db";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { ITEM_WRITING_SKILL_SELECT, type ItemWritingSkill } from "./item-writing-skill";
 import { loadUsedSituations } from "./used-situations";
 

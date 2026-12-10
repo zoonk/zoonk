@@ -51,14 +51,10 @@
   "account_username_required": "c66480e83142e9ec2e00be13081ccbb1bae243c3d6cc38c2cceeeb41875eac79",
   "account_username_rules": "ea54270e98801e83b04fc02fa91eee0f4ea7f9007d6771ceb2446c5ebcd3f149",
   "account_username_taken": "05110d5bed96879c0fefc0a6b8f9f521f5e5a75c22c64850ce618f425825d8fd",
-  "account_welcome_description": "16bfa6b6e6243d6e5b237938198edeac759b057746b442b8ca5060cc8c8f440d",
-  "account_welcome_note": "85494947c3735eccc8f0f2e2d02a5e8847cb441d8fab3bd49cfc48bb02ec3221",
-  "account_welcome_title": "ace8f8d198bdc5b2214ae7a82d54ef77ee70d3641873ce9e1a9c9c52ce2b0a6a"
+  "account_welcome_note": "85494947c3735eccc8f0f2e2d02a5e8847cb441d8fab3bd49cfc48bb02ec3221"
 }
 -->
 <resources>
-    <string name="account_welcome_title">目標の日まで、毎日何を学ぶかがわかります。</string>
-    <string name="account_welcome_description">Zoonkに目標と日付を教えてください。予定に合わせて学習計画を作り、学習できない日があっても調整します。</string>
     <string name="account_welcome_note">アカウントなしで、無料で始められます。</string>
     <string name="account_terms">利用規約</string>
     <string name="account_privacy">プライバシーポリシー</string>

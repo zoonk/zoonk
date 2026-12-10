@@ -235,6 +235,7 @@ fun AttachControls(
                     action = stringResource(R.string.onboarding_add_text),
                     enabled = enabled,
                     minLines = 4,
+                    maxLength = MAX_PASTED_TEXT_LENGTH,
                     keyboardType = KeyboardType.Text,
                     onAdd = onText,
                 )
@@ -248,6 +249,7 @@ fun AttachControls(
                     action = stringResource(R.string.onboarding_add_link),
                     enabled = enabled,
                     minLines = 1,
+                    maxLength = MAX_LINK_LENGTH,
                     keyboardType = KeyboardType.Uri,
                     onAdd = onLink,
                 )
@@ -294,6 +296,7 @@ private fun PasteField(
     action: String,
     enabled: Boolean,
     minLines: Int,
+    maxLength: Int,
     keyboardType: KeyboardType,
     onAdd: (String) -> Unit,
 ) {
@@ -303,6 +306,7 @@ private fun PasteField(
             modifier = Modifier.fillMaxWidth(),
             label = label,
             placeholder = { Text(placeholder) },
+            maxLength = maxLength,
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = minLines, maxHeightInLines = 10),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         )
@@ -646,3 +650,6 @@ private fun ContentResolver.picked(uri: Uri): PickedFile {
             ?: throw java.io.IOException("Unreadable $uri")
     })
 }
+
+private const val MAX_LINK_LENGTH = 2000
+private const val MAX_PASTED_TEXT_LENGTH = 200_000

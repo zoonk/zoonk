@@ -1,12 +1,13 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type Goal, type TransactionClient } from "@zoonk/db";
-import { getLanguageCountry } from "@zoonk/utils/countries";
+import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import { type GoalUpdateInput, onlyCoreDetails, withoutCoreDetails } from "../goal-contract";
 import { oweGoalCurriculumRebuild } from "../goal-rebuild-follow-up";
 import { hasCountryReading, isCountryGoal } from "./goal-content-country";
+import { isGoalRegion } from "./goal-region";
 import { ActiveGoalLimitError, findActiveGoalLimit, moveActiveGoalAway } from "./goal-status";
 
 /** A learner's details replace theirs whole but keep what only core writes. */
@@ -25,7 +26,7 @@ function mergeDetails({
   return { ...withoutCoreDetails(details), ...onlyCoreDetails(stored) };
 }
 
-export function goalMetadata({ current, input }: { current: Goal; input: GoalUpdateInput }) {
+function goalMetadata({ current, input }: { current: Goal; input: GoalUpdateInput }) {
   const details = mergeDetails({ current, details: input.details });
   const resolvedDetails = details ?? (isJsonObject(current.details) ? current.details : {});
 
@@ -44,7 +45,6 @@ export function goalMetadata({ current, input }: { current: Goal; input: GoalUpd
     details: countryDetails,
     displayName: input.displayName,
     status: input.status,
-    studyTime: input.studyTime,
     targetRegion: input.targetRegion,
     timezone: input.timeZone,
     title: input.title,
@@ -65,7 +65,12 @@ function changesMetadata(goal: Goal, input: GoalUpdateInput): boolean {
  */
 export async function saveMetadataInTransaction(
   tx: TransactionClient,
-  { goal, input, userId }: { goal: Goal; input: GoalUpdateInput; userId: string },
+  {
+    examDate,
+    goal,
+    input,
+    userId,
+  }: { examDate?: Date; goal: Goal; input: GoalUpdateInput; userId: string },
 ) {
   const current = await tx.goal.findFirstOrThrow({ where: { id: goal.id, userId } });
 
@@ -78,10 +83,16 @@ export async function saveMetadataInTransaction(
     throw new ActiveGoalLimitError(limit);
   }
 
-  const changed = changesMetadata(current, input);
+  const changedDate =
+    examDate !== undefined && examDate.getTime() !== current.targetDate?.getTime();
+
+  const changed = changesMetadata(current, input) || changedDate;
 
   const updated = changed
-    ? await tx.goal.update({ data: goalMetadata({ current, input }), where: { id: current.id } })
+    ? await tx.goal.update({
+        data: { ...goalMetadata({ current, input }), ...(changedDate && { targetDate: examDate }) },
+        where: { id: current.id },
+      })
     : current;
 
   const ownCountry = getLanguageCountry(current.language);
@@ -109,4 +120,21 @@ export async function saveMetadataInTransaction(
     completed: current.status !== "completed" && updated.status === "completed",
     goal: updated,
   };
+}
+
+export function validateRegionAndCountry({ goal, input }: { goal: Goal; input: GoalUpdateInput }) {
+  if (input.targetRegion && !isGoalRegion({ goal, region: input.targetRegion })) {
+    return "regionNotOffered" as const;
+  }
+
+  if (
+    input.contentCountry !== undefined &&
+    (goal.kind === "exam" ||
+      goal.kind === "language" ||
+      (input.contentCountry !== null && !isCountryCode(input.contentCountry)))
+  ) {
+    return "countryNotOffered" as const;
+  }
+
+  return null;
 }

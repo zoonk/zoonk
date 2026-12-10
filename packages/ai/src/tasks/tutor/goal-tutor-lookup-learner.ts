@@ -22,10 +22,7 @@ type WeekNumbers = {
 
 export type LearnerLookUpFound =
   | {
-      /** Finishing every mission included. */
       brainPower: { today: number; total: number };
-      /** What finishing every mission adds once, and whether today earned it. */
-      bonus: { brainPower: number; earned: boolean };
       /** The day Today shows: today, or the day before while they're still in its session. */
       date: string;
       missions: {
@@ -42,18 +39,17 @@ export type LearnerLookUpFound =
       what: "missions";
     }
   | {
-      dailyMinutes: number;
       goals: {
-        dailyMinutes: number;
+        /** An exam's day; null for other goals and an exam without one. */
+        examDate: string | null;
         kind: string;
         /** Only for the goal the app has open. */
         link: TutorLink | null;
         open: boolean;
         /** Null before the plan is built. */
-        plan: { endDate: string | null; lessonsDone: number; lessonsTotal: number } | null;
+        plan: { lessonsDone: number; lessonsTotal: number } | null;
         /** `active`, `paused` or `completed`. */
         status: string;
-        targetDate: string | null;
         thisGoal: boolean;
         title: string;
       }[];
@@ -130,25 +126,19 @@ export type LearnerLookUpFound =
         estimatedScore: { high: number; low: number; scale: string } | null;
         /** 0 to 100. */
         percent: number;
-        /** The plan's pace: `onTrack`, `ahead`, `behind`, `pastDate`, `finished`, and so on. */
-        planStatus: string | null;
         /** `starting`, `building`, `growing` or `solid`. */
         stage: string;
-        /** Points gained since the week began. */
-        weekGain: number;
         weakestArea: string | null;
       } | null;
       /** The totals count only the areas found. */
       stillNeeded: {
         areas: {
-          minutes: number;
           /** Some of them; `skillsLeft` counts them all. */
           skills: string[];
           skillsLeft: number;
           skillsTotal: number;
           title: string;
         }[];
-        minutes: number;
         moreAreas: number;
         skillsLeft: number;
       } | null;
@@ -161,11 +151,11 @@ export const LEARNER_LOOKUP_USES: Record<LearnerLookUp, string> = {
   courses:
     "the courses they study, most recent first, each with the lessons they finished and how far they are (`percentDone`), and whether it's the course this goal is built on. Narrow it with `query` (a course's title). For their courses outside this goal.",
   goals:
-    "every goal they have (not archived): its title, kind and status, the one the app has open (`open`) and the one this conversation is about (`thisGoal`), its daily minutes and date, and its plan's lessons done of the total and end date. For their other goals or how they compare.",
+    "every goal they have (not archived): its title, kind and status, the one the app has open (`open`) and the one this conversation is about (`thisGoal`), an exam's date, and its plan's lessons done of the total. For their other goals or how they compare.",
   missions:
-    "today's missions as Today shows them (done of total, status, each linked while still to do), the Brain Power they earned today and in all, and the bonus for finishing every mission. For what's left of today's missions or their Brain Power.",
+    "today's missions as Today shows them (done of total, status, each linked while still to do), and the Brain Power they earned today and in all. For what's left of today's missions or their Brain Power.",
   progress:
-    "their progress toward this goal as the Plan shows it: their preparation (a percent from 0 to 100 with its stage, its gain this week, the plan's pace, the weakest area, and an estimated score range only after mocks), what's still needed by area (skills left and the plan's minutes for them; `area` for one), open mistakes, and for a language goal their level by skill, the target and the \"I can\" checks. Say preparation, never a pass or a result. For how ready they are or what's left.",
+    "their progress toward this goal as the Plan shows it: their preparation (a percent from 0 to 100 with its stage, the weakest area, and an estimated score range only after mocks), what's still needed by area (skills left; `area` for one), open mistakes, and for a language goal their level by skill, the target and the \"I can\" checks. Say preparation, never a pass or a result. For how ready they are or what's left.",
   weekly:
     "their week in review, as the logbook tells it: the latest finished week (this week on Sunday) next to the one before (days studied, minutes, questions), the skill they improved most and how, badges, phases finished and the next lesson. For how their week went.",
 };

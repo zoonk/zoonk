@@ -10,30 +10,27 @@
   "checkpoint_finishing": "82c95546b48eeae2df3d607ed9aa2b89d5537f82b80f1a9481e7002108171fdd",
   "checkpoint_he_won": "46104cdd440dde132efdf3e99c90e354a493726c0e7bcce43d96fcd6fa9c9b6a",
   "checkpoint_hit": "993d0936c8ba641052bf8c91cc7fbce6864c878f71420717b81a86c9eb558c22",
-  "checkpoint_lost_answers": "b0de7a965d58b8e44e3842484fa212e7f762b001a1a1d4971a06d423619d64f3",
-  "checkpoint_lost_misses": "842307e9550d70dce5c26641bfe0c2237cd2cf5b2f04f10340cab9a3ba7c281e",
-  "checkpoint_lost_right": "e40f9ead8a5703045353dd3e9b7ece77a3748d3e9cd6436ab5dbe432678093a9",
+  "checkpoint_lost_right": "d017e75f3dd650f92842665f485aa1b5e82b491f35eb5981cc6631affd3d0f8a",
   "checkpoint_misses": "48274c5b4459d2ab34bf3b64103747301acde599f705621239f90d03b47058bf",
   "checkpoint_misses_value": "10c6a66dc986d1250d86b5a97fca9a3c01044d4ce651b643d45f70e4f433d586",
   "checkpoint_more_and_he_wins": "a2e46dab7c3348eebeaddcb68c0ad7f930f74f7305a63f802c6111b679daec95",
   "checkpoint_more_to_win": "6db8b7427663e0b531408547eb5d1f84fe520d01b320754c237b21ca07432b5b",
+  "checkpoint_next_phase": "5f2361eec9b5001180048b15222ea054e87dccdf758a713f4c0b50aab4f24f87",
   "checkpoint_no_questions_left": "813ba353daa5862462377be824b3d210620dad6917d8bbdadd69d64758df3408",
   "checkpoint_not_this_time": "ca0860ff4b5d6c8dee52c89541d7f7aa251b46b4ce68dcc6c79de144ca4c072c",
   "checkpoint_phase": "20f8405c8627b3301aeb1e1b612aa23f55793f9c8968514c83d0dfaa1cb27b08",
+  "checkpoint_phase_complete": "eec510a7143c74da7822f479973461bb2a9a4c25ab815f09aebd58a7ddd8358c",
+  "checkpoint_phase_complete_plain": "976e5231c45596cb7de56255bfcfddacf73b195f5a5374552ba15c7d5a74c976",
+  "checkpoint_phase_name": "cd2a22b9c843467829197aa7c85d02880d958c736391cda867b19092a0faeabe",
   "checkpoint_phase_plain": "2957a6bc281e5aa03b3337e5f810f3dc0ef79dc422d9484c48ed4ac65cea7d43",
   "checkpoint_prize": "17392c3b5f90326166de8377ba8f740fca93ec197166e298d28ef9a60ee0bdba",
   "checkpoint_questions_left": "96560c0c7019b26c4bd6d93688b545493de6b06c81dcb099aa5f55dd80fbda45",
-  "checkpoint_rematch_next": "f71da1d8a3ef2aa4692962a08e0d9964f4dcfd31b1ae98f682e039d35317469f",
-  "checkpoint_rematch_next_after": "4e38be1f56bc1ede3d325f2a97c6b48bf38e57046229f30f5e008c23d6c32a8c",
-  "checkpoint_rematch_tomorrow": "09795f4fb4fa57797606c7f9a879fff259a3f5ae15148335c4eef09962427e83",
-  "checkpoint_rematch_tomorrow_after": "3abc5870be9dbad120d6694ae79ca5314a7bdb9d1c79655afd6ec882464e3865",
-  "checkpoint_rematch_week": "44cb92dcd2c3b76587b991b429ee09f6fc82d65812a719b6e1b58102f3174ad3",
-  "checkpoint_rematch_week_after": "9c59711e9723119c494aec69d31ef3f3edda259b010dd21bd6f8f32e52fd850f",
   "checkpoint_rematch_won": "914acd7540a6fcb167938c1864350fa9b3833ee457d4933433044fa477a1fb93",
   "checkpoint_removed_detail": "3cc1033f1ee2c1e31a2075f2cbaff0bb09acd7c6fafb5fb81b2180164ba08cbd",
   "checkpoint_removed_title": "3207b4d02e5695e39d7de11b3d6d0c429811d26275e62fc91d9b7903d738921c",
   "checkpoint_retry_after_lessons": "ccd828d34d2a88d0e0dbf50418df4939ab482913cc8df5b08d7c5e416757035d",
   "checkpoint_retry_tomorrow": "48488bb58ce71dddea5f32acd0269fe656b719cdf0b7ab8ebcbb7a94c856a0fd",
+  "checkpoint_rewards": "2192af6a53970dc6bd45cf06f50042c6627f1f4d2b640a4b956740260f5e7361",
   "checkpoint_right_of": "72d4f72ea59009f54b814cf9b99d83756bdd0c6c69d1063c5a038f29782fee14",
   "checkpoint_right_to_win": "be9d54beee9a95b3d2526371fd48693c6dff8dfd0753d20ec4c5cb00d0d7377a",
   "checkpoint_shield": "5733f4f3474101d0e2442e0e35be543554cb8e5ca9ad32c2cab1d746c1ae00af",
@@ -54,11 +51,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">%1$s. aşama meydan okuması</string>
     <string name="checkpoint_phase_plain">Aşama meydan okuması</string>
-    <string name="checkpoint_retry_tomorrow">Rövanş yarın.</string>
-    <plurals name="checkpoint_retry_after_lessons">
-        <item quantity="one">Yarın %d kısa dersten sonra rövanş var.</item>
-        <item quantity="other">Yarın %d kısa dersten sonra rövanş var.</item>
-    </plurals>
     <string name="checkpoint_every_answered">Tüm sorular cevaplandı.</string>
     <string name="checkpoint_shield">Hilebaz’ın kalkanı</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
@@ -85,6 +77,14 @@
     <string name="checkpoint_weekly_done">Meydan okuma tamamlandı</string>
     <string name="checkpoint_beat">Hilebaz’ı yendin!</string>
     <string name="checkpoint_not_this_time">Bu kez olmadı</string>
+    <string name="checkpoint_rewards">Ödüller</string>
+    <!-- %1$s is the phase's number. -->
+    <string name="checkpoint_phase_complete">%1$s. aşama tamamlandı</string>
+    <string name="checkpoint_phase_complete_plain">Aşama tamamlandı</string>
+    <string name="checkpoint_badge">Tuzak avcısı rozeti</string>
+    <string name="checkpoint_next_phase">Sonraki aşama</string>
+    <!-- A phase without a name, by its number. -->
+    <string name="checkpoint_phase_name">%1$d. aşama</string>
     <string name="checkpoint_answers">Cevaplar</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Cevapları gör</string>
@@ -122,32 +122,10 @@
         <item quantity="one">%1$d / %2$d doğru</item>
         <item quantity="other">%1$d / %2$d doğru</item>
     </plurals>
-    <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
+    <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
     <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d doğru</item>
-        <item quantity="other">%d doğru</item>
+        <item quantity="one">%d doğru cevap</item>
+        <item quantity="other">%d doğru cevap</item>
     </plurals>
-    <!-- The second part of checkpoint_lost_answers: how many answers were wrong in a lost quiz duel. -->
-    <plurals name="checkpoint_lost_misses">
-        <item quantity="one">%d yanlış</item>
-        <item quantity="other">%d yanlış</item>
-    </plurals>
-    <!-- Under a lost quiz duel's answer marks, in the words the duel's start used for its rule: %1$s is checkpoint_lost_right, like "1 right"; %2$s is checkpoint_lost_misses, like "2 misses". -->
-    <string name="checkpoint_lost_answers">%1$s, %2$s</string>
     <string name="checkpoint_rematch_won">Rövanşı kazandın</string>
-    <string name="checkpoint_rematch_tomorrow">Yarın rövanş</string>
-    <plurals name="checkpoint_rematch_tomorrow_after">
-        <item quantity="one">Yarın, %d kısa dersten sonra rövanş</item>
-        <item quantity="other">Yarın, %d kısa dersten sonra rövanş</item>
-    </plurals>
-    <string name="checkpoint_rematch_week">Bu hafta rövanş</string>
-    <plurals name="checkpoint_rematch_week_after">
-        <item quantity="one">Bu hafta, %d kısa dersten sonra rövanş</item>
-        <item quantity="other">Bu hafta, %d kısa dersten sonra rövanş</item>
-    </plurals>
-    <string name="checkpoint_rematch_next">Bir sonraki çalışmanda rövanş</string>
-    <plurals name="checkpoint_rematch_next_after">
-        <item quantity="one">Bir sonraki çalışmanda, %d kısa dersten sonra rövanş</item>
-        <item quantity="other">Bir sonraki çalışmanda, %d kısa dersten sonra rövanş</item>
-    </plurals>
 </resources>

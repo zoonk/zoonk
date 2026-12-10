@@ -46,7 +46,6 @@ async function setup(kind: CompletionKind) {
     goalId: goal.id,
     missions: { picks: [], version: 1 },
     startedAt: new Date(),
-    status: "active",
     userId: user.id,
   });
 
@@ -78,6 +77,7 @@ async function setup(kind: CompletionKind) {
     kind: "practice",
     position: 1,
     sessionId: session.id,
+    status: "pending",
   });
 
   await prepareCompletion({ block, item, kind, lesson, session, user });
@@ -155,7 +155,7 @@ async function assertCompleted({
 
   await expect(
     prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
-  ).resolves.toMatchObject({ status: "active" });
+  ).resolves.toMatchObject({ startedAt: day.session.startedAt });
 }
 
 describe("block completions before the day finishes", () => {

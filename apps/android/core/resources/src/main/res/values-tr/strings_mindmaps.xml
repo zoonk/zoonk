@@ -12,7 +12,6 @@
   "mindmaps_chapter_map": "d3b9a3717e10688d8d38d9309eb3b9994f9eab4bf5d5c94b996bac789b9ce9ae",
   "mindmaps_chapter_number": "b6da9ea62e607e364f23fc15e7255236a7a1f22c87cfb00a5def582442aa19cc",
   "mindmaps_chapters_with_no_map": "da1481161e5e0ab1bd116bb87c603e1729badc986e87f46ac6d97cfced7b5429",
-  "mindmaps_count": "a4a8b7c22a566df96496e8e6135fb9da015304b5e6505bfb28bc001907058ddc",
   "mindmaps_create": "03191730764d64d8b6a55a0688d1329343d34b7435d02efb7e37a15f5919c385",
   "mindmaps_create_all": "3acf04638ae425118cbc6335aa2eea09c1b797b31f7946e514c38ee59297d452",
   "mindmaps_create_spoken": "ca96a4020ef46f6f29ff2eca9e73ba5ceb0c797b662d80225a9454127ee5ef91",
@@ -49,7 +48,6 @@
   "mindmaps_remove_map_failed": "bd885d9191be0be131cb7eeaa70d97284d8517c95ca8c9ab99ff1d671ac8b3f4",
   "mindmaps_remove_spoken": "32ef42f7fdc03b64f0a365cff21dd3d7cbe44d0c02d7be0bf1f73474e165951e",
   "mindmaps_review_empty": "441bd95fe0b1720ec179a3f7f98f5252ac3148ea4163883d39a50a1ebccf53d7",
-  "mindmaps_review_offer": "4e4a4d12e0b50903deda087cc062bafa323051385304752021770b5f294926e3",
   "mindmaps_review_progress": "a0e8bdc5559cb437860a62b2166d614028c677508f95f41a9c7ab52fbf6ed0eb",
   "mindmaps_row_description_finish": "33bba190b67b3bec6061869bb3e51752874de4fddbb1ce4d618a2d10e8d6c87e",
   "mindmaps_row_title": "66858ed33aa31d5d49a19b4bae7e37ede863966cfc751847b8e3a66eb67bf318",
@@ -86,14 +84,6 @@
 }
 -->
 <resources>
-    <plurals name="mindmaps_count">
-        <item quantity="one">%d harita</item>
-        <item quantity="other">%d harita</item>
-    </plurals>
-    <plurals name="mindmaps_review_offer">
-        <item quantity="one">%d zihin haritasını tekrar et</item>
-        <item quantity="other">%d zihin haritasını tekrar et</item>
-    </plurals>
     <string name="mindmaps_review_progress">Harita %1$d / %2$d</string>
     <string name="mindmaps_review_empty">Burada henüz çalışabileceğin bir harita yok.</string>
     <string name="mindmaps_finish_review">Tekrarı tamamla</string>

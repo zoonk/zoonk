@@ -1,6 +1,9 @@
-import { type PlanChapterView } from "@zoonk/core/plans/plan-view-contract";
+import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 
-type ChapterRow = Pick<PlanChapterView, "chapterId" | "lessonsDone" | "lessonsTotal" | "title">;
+type ChapterRow = Pick<
+  PlanPathView["phases"][number]["chapters"][number],
+  "chapterId" | "lessonsDone" | "lessonsTotal" | "title"
+>;
 
 /** A chapter whose lessons go deeper in a later phase shows in each of them, so its lessons are counted across them. */
 export function findPlanChapter({

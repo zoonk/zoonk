@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -66,42 +65,37 @@ import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.MAX_GOAL_LENGTH
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.TimeOfDayDialog
-import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.api.models.GoalUnderstandingGoals
-import com.zoonk.api.models.OnboardingDraftEdit
-import com.zoonk.api.models.OnboardingDraftEditContentCountry
-import com.zoonk.api.models.OnboardingDraftEditDetails
-import com.zoonk.api.models.OnboardingDraftEditLanguageFocus
-import com.zoonk.api.models.OnboardingDraftEditName
-import com.zoonk.api.models.OnboardingDraftEditReadingScript
-import com.zoonk.api.models.OnboardingDraftEditStudyTime
-import com.zoonk.api.models.OnboardingDraftEditTargetDate
-import com.zoonk.api.models.OnboardingDraftEditTargetRegion
 import com.zoonk.api.models.OnboardingDraftSource
+import com.zoonk.api.models.PathGoalUnderstandingGoals
+import com.zoonk.api.models.PathOnboardingDraftEdit
+import com.zoonk.api.models.PathOnboardingDraftEditContentCountry
+import com.zoonk.api.models.PathOnboardingDraftEditDetails
+import com.zoonk.api.models.PathOnboardingDraftEditLanguageFocus
+import com.zoonk.api.models.PathOnboardingDraftEditName
+import com.zoonk.api.models.PathOnboardingDraftEditReadingScript
+import com.zoonk.api.models.PathOnboardingDraftEditTargetDate
+import com.zoonk.api.models.PathOnboardingDraftEditTargetRegion
+import com.zoonk.api.models.PathUnderstoodGoal
 import com.zoonk.api.models.ReadingScript
-import com.zoonk.api.models.UnderstoodGoal
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
-import java.time.LocalTime
 
 @Composable
 internal fun ColumnScope.UnderstoodScreen(
     goal: String,
-    understanding: GoalUnderstandingGoals,
+    understanding: PathGoalUnderstandingGoals,
     activeGoalsLeft: Long?,
     timeZone: String,
     material: List<OnboardingDraftSource>,
@@ -127,7 +121,6 @@ internal fun ColumnScope.UnderstoodScreen(
     val firstGoalRows =
         listOfNotNull(
             rows.materialRow(material, materialMissing),
-            rows.scheduleRow(understanding.schedule, minutesSaid(understanding.goals.firstOrNull())),
         )
     val startable = understanding.startableGoals(activeGoalsLeft)
     // Only a subscription has no cap on goals, and only a subscription calls.
@@ -149,10 +142,7 @@ internal fun ColumnScope.UnderstoodScreen(
         TypedGoal(goal)
     }
 
-    OnboardingHeading(
-        stringResource(R.string.onboarding_understood_title),
-        stringResource(R.string.onboarding_understood_description_shared).takeIf { startable.size > 1 },
-    )
+    OnboardingHeading(stringResource(R.string.onboarding_understood_title))
 
     // One row's words edit at a time, and the bar saves or cancels them.
     val editField = rememberTextFieldState()
@@ -251,7 +241,7 @@ internal fun ColumnScope.UnderstoodScreen(
  */
 @Composable
 private fun LockedGoals(
-    goals: List<UnderstoodGoal>,
+    goals: List<PathUnderstoodGoal>,
     rows: UnderstoodRows,
     timeZone: String,
     waiting: Boolean,
@@ -323,7 +313,7 @@ private fun RewriteWords(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             state = valueField,
-            inputTransformation = InputTransformation.fitTo(MAX_GOAL_LENGTH),
+            maxLength = MAX_GOAL_LENGTH,
             modifier = Modifier.fillMaxWidth().focusRequester(focus).submitOnEnter(valueField) { submit() },
             label = stringResource(R.string.onboarding_what_you_wrote),
             supportingText = { Text(stringResource(R.string.onboarding_rewrite_hint)) },
@@ -348,7 +338,7 @@ internal class FactEdits(
     val saving: String?,
     val failed: String?,
     val onEdit: (String?) -> Unit,
-    val onRevise: (String, OnboardingDraftEdit) -> Unit,
+    val onRevise: (String, PathOnboardingDraftEdit) -> Unit,
 )
 
 @Composable
@@ -356,7 +346,7 @@ private fun FactRow(
     row: UnderstoodRow,
     languageAim: com.zoonk.api.models.LanguageAim? = null,
     variety: Variety? = null,
-    country: UnderstoodGoal? = null,
+    country: PathUnderstoodGoal? = null,
     callsRequirePlus: Boolean = false,
     timeZone: String,
     editValue: String,
@@ -488,9 +478,6 @@ private fun FactRow(
             label = languageAim.label,
         )
     }
-    if (editing && editor == EditorKind.Time) {
-        TimeEditor(initial = editValue, onDismiss = { onEdit(false) }, onPick = save)
-    }
     if (editing && country != null) {
         CountrySheet(
             title = stringResource(R.string.onboarding_variety_title),
@@ -508,7 +495,7 @@ private fun FactRow(
     }
 }
 
-private fun UnderstoodGoal.variety() =
+private fun PathUnderstoodGoal.variety() =
     draft.targetLanguage
         ?.takeIf {
             regionChoices.isNotEmpty()
@@ -553,7 +540,7 @@ private fun TextEditor(
     OutlinedTextField(
         state = state,
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
-        inputTransformation = InputTransformation.fitTo(maxLength),
+        maxLength = maxLength,
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         onKeyboardAction = { onSubmit() },
@@ -562,22 +549,6 @@ private fun TextEditor(
         state.setTextAndPlaceCursorAtEnd(initial)
         focus.requestFocus()
     }
-}
-
-@Composable
-private fun TimeEditor(
-    initial: String,
-    onDismiss: () -> Unit,
-    onPick: (String) -> Unit,
-) {
-    TimeOfDayDialog(
-        initial = runCatching { LocalTime.parse(initial) }.getOrNull() ?: LocalTime.of(DEFAULT_STUDY_HOUR, 0),
-        title = stringResource(R.string.onboarding_row_when_you_study),
-        confirmLabel = stringResource(R.string.onboarding_save),
-        dismissLabel = stringResource(R.string.onboarding_cancel),
-        onPick = { onPick(it.toString()) },
-        onDismiss = onDismiss,
-    )
 }
 
 private fun sourceName(source: RowSource): String {
@@ -591,11 +562,11 @@ private fun sourceName(source: RowSource): String {
 }
 
 private fun editValue(
-    goal: UnderstoodGoal,
+    goal: PathUnderstoodGoal,
     row: UnderstoodRow,
 ): String =
     when (row.editable) {
-        null, EditableField.StudyTime, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry -> {
+        null, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry -> {
             row.editDefault ?: row.value
         }
 
@@ -622,24 +593,18 @@ private fun draftEdit(
     field: EditableField,
     goal: Int,
     value: String,
-): OnboardingDraftEdit =
+): PathOnboardingDraftEdit =
     when (field) {
-        EditableField.StudyTime -> {
-            OnboardingDraftEdit.OnboardingDraftEditStudyTimeValue(
-                OnboardingDraftEditStudyTime(OnboardingDraftEditStudyTime.Field.STUDY_TIME, value),
-            )
-        }
-
         EditableField.ContentCountry -> {
-            OnboardingDraftEdit.OnboardingDraftEditContentCountryValue(
-                OnboardingDraftEditContentCountry(OnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
+            PathOnboardingDraftEdit.PathOnboardingDraftEditContentCountryValue(
+                PathOnboardingDraftEditContentCountry(PathOnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
             )
         }
 
         EditableField.ReadingScript -> {
-            OnboardingDraftEdit.OnboardingDraftEditReadingScriptValue(
-                OnboardingDraftEditReadingScript(
-                    OnboardingDraftEditReadingScript.Field.READING_SCRIPT,
+            PathOnboardingDraftEdit.PathOnboardingDraftEditReadingScriptValue(
+                PathOnboardingDraftEditReadingScript(
+                    PathOnboardingDraftEditReadingScript.Field.READING_SCRIPT,
                     goal.toLong(),
                     ReadingScript.entries.first { it.value == value },
                 ),
@@ -647,32 +612,36 @@ private fun draftEdit(
         }
 
         EditableField.LanguageFocus -> {
-            OnboardingDraftEdit.OnboardingDraftEditLanguageFocusValue(
-                OnboardingDraftEditLanguageFocus(
-                    OnboardingDraftEditLanguageFocus.Field.LANGUAGE_FOCUS,
+            PathOnboardingDraftEdit.PathOnboardingDraftEditLanguageFocusValue(
+                PathOnboardingDraftEditLanguageFocus(
+                    PathOnboardingDraftEditLanguageFocus.Field.LANGUAGE_FOCUS,
                     goal.toLong(),
-                    OnboardingDraftEditLanguageFocus.Value.entries.firstOrNull { it.value == value }
-                        ?: OnboardingDraftEditLanguageFocus.Value.BALANCED,
+                    PathOnboardingDraftEditLanguageFocus.Value.entries.firstOrNull { it.value == value }
+                        ?: PathOnboardingDraftEditLanguageFocus.Value.BALANCED,
                 ),
             )
         }
 
         EditableField.TargetRegion -> {
-            OnboardingDraftEdit.OnboardingDraftEditTargetRegionValue(
-                OnboardingDraftEditTargetRegion(OnboardingDraftEditTargetRegion.Field.TARGET_REGION, goal.toLong(), value.ifEmpty { null }),
+            PathOnboardingDraftEdit.PathOnboardingDraftEditTargetRegionValue(
+                PathOnboardingDraftEditTargetRegion(
+                    PathOnboardingDraftEditTargetRegion.Field.TARGET_REGION,
+                    goal.toLong(),
+                    value.ifEmpty { null },
+                ),
             )
         }
 
         EditableField.DisplayName -> {
-            OnboardingDraftEdit.OnboardingDraftEditNameValue(
-                OnboardingDraftEditName(OnboardingDraftEditName.Field.DISPLAY_NAME, goal.toLong(), value),
+            PathOnboardingDraftEdit.PathOnboardingDraftEditNameValue(
+                PathOnboardingDraftEditName(PathOnboardingDraftEditName.Field.DISPLAY_NAME, goal.toLong(), value),
             )
         }
 
         EditableField.TargetDate -> {
-            OnboardingDraftEdit.OnboardingDraftEditTargetDateValue(
-                OnboardingDraftEditTargetDate(
-                    OnboardingDraftEditTargetDate.Field.TARGET_DATE,
+            PathOnboardingDraftEdit.PathOnboardingDraftEditTargetDateValue(
+                PathOnboardingDraftEditTargetDate(
+                    PathOnboardingDraftEditTargetDate.Field.TARGET_DATE,
                     goal.toLong(),
                     LocalDate.parse(value).toKotlinLocalDate(),
                 ),
@@ -680,8 +649,12 @@ private fun draftEdit(
         }
 
         else -> {
-            OnboardingDraftEdit.OnboardingDraftEditDetailsValue(
-                OnboardingDraftEditDetails(OnboardingDraftEditDetails.Field.entries.first { it.value == field.key }, goal.toLong(), value),
+            PathOnboardingDraftEdit.PathOnboardingDraftEditDetailsValue(
+                PathOnboardingDraftEditDetails(
+                    PathOnboardingDraftEditDetails.Field.entries.first { it.value == field.key },
+                    goal.toLong(),
+                    value,
+                ),
             )
         }
     }
@@ -690,4 +663,3 @@ private fun editLimit(field: EditableField?): Int = if (field == EditableField.D
 
 private const val MAX_SOURCE_TITLE_LENGTH = 40
 private const val MAX_GOAL_NAME_LENGTH = 120
-private const val DEFAULT_STUDY_HOUR = 19

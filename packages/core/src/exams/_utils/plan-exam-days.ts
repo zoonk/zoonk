@@ -1,6 +1,6 @@
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { examEditionSchema } from "../../library/exams/blueprint-contract";
-import { addDays, fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
+import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { findMeantExamDays } from "../kept-month";
 import {
   type EditionExamDays,

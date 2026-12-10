@@ -1,19 +1,23 @@
 "use client";
 
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { useStillMounted } from "../_utils/use-still-mounted";
-import { useSharedRequest } from "./layout-shared";
+import { useSharedRequest, useSharedState } from "./layout-shared";
 import { usePlanScreen } from "./plan-context";
 import { useReportEditorChange } from "./plan-editor-change-context";
 
+/**
+ * Undo for a change the learner made. `refused` once the plan moved on since the change (another
+ * change, or another device), so Undo gives way to the note that says so.
+ */
 export function useUndoChange({
   change,
   onUndone,
 }: {
-  change: Pick<PlanChangeView, "id">;
+  change: Pick<PathChangeView, "id">;
   onUndone?: () => void;
 }) {
   const { actions } = usePlanScreen();
@@ -22,17 +26,23 @@ export function useUndoChange({
   const saveFailed = useChangeSaveFailed();
   const isMounted = useStillMounted();
   const request = useSharedRequest("undo", isPending);
+  const [refusedId, setRefusedId] = useSharedState<string | null>("undoRefused", null);
 
   const undo = () => {
     startTransition(async () => {
       request.start();
 
-      const { data: undone } = await safeAsync(() =>
+      const { data: reply } = await safeAsync(() =>
         actions.decide({ changeId: change.id, status: "undone" }),
       );
 
       startTransition(() => {
-        if (!undone) {
+        if (reply === "refused") {
+          setRefusedId(change.id);
+          return;
+        }
+
+        if (reply !== "saved") {
           saveFailed();
           return;
         }
@@ -46,5 +56,5 @@ export function useUndoChange({
     });
   };
 
-  return { isPending: request.busy, undo };
+  return { isPending: request.busy, refused: refusedId === change.id, undo };
 }

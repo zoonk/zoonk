@@ -6,9 +6,9 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getGoalPreparation } from "./get-goal-preparation";
+import { getPathGoalPreparation } from "./get-goal-preparation";
 
-describe(getGoalPreparation, () => {
+describe(getPathGoalPreparation, () => {
   it("weighs equal exam shares equally through the authenticated preparation capability", async () => {
     const [user, blueprint, math, ...languages] = await Promise.all([
       userFixture(),
@@ -73,7 +73,7 @@ describe(getGoalPreparation, () => {
     ]);
 
     mockSession(user.id);
-    const result = await getGoalPreparation(goal.id);
+    const result = await getPathGoalPreparation(goal.id);
 
     expect(result.status).toBe("ready");
 
@@ -93,7 +93,7 @@ describe(getGoalPreparation, () => {
       where: { id: goal.id },
     });
 
-    const language = await getGoalPreparation(goal.id);
+    const language = await getPathGoalPreparation(goal.id);
 
     expect(language.status).toBe("ready");
 
@@ -109,11 +109,13 @@ describe(getGoalPreparation, () => {
 
     mockSession(null);
 
-    await expect(getGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(getPathGoalPreparation(goal.id)).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
 
     const other = await userFixture();
     mockSession(other.id);
 
-    await expect(getGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(getPathGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
 });

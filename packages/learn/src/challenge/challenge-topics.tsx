@@ -37,7 +37,7 @@ export function useTopicsTitle(): string | null {
   }
 
   if (!isTricksterDuel(challenge)) {
-    return t("This week's topics");
+    return t("Topics");
   }
 
   return challenge.status === "done"

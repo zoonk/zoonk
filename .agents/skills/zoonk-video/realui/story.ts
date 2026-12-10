@@ -20,11 +20,6 @@ export const story = {
       goalText: "become a data analyst in 6 months. I work in sales today",
       title: "Become a data analyst",
       badge: "B",
-      date: "2027-05-03",
-      daysLeft: 181,
-      minutesPerDay: 60,
-      coverage: 0.39,
-      coverEverything: "2 hr 25 min",
       lessons: [
         ["What a data analyst does", "Thinking like an analyst"],
         ["Reading a spreadsheet", "Spreadsheets"],
@@ -34,14 +29,13 @@ export const story = {
         ["Charts that answer one question", "Data visualization with Tableau"],
       ],
       modules: [
-        { name: "Thinking like an analyst", inPlan: true },
-        { name: "Spreadsheets", inPlan: true },
-        { name: "SQL basics", inPlan: true },
-        { name: "Statistics for analysts", inPlan: true },
-        { name: "Data visualization with Tableau", inPlan: true },
+        { name: "Thinking like an analyst" },
+        { name: "Spreadsheets" },
+        { name: "SQL basics" },
+        { name: "Statistics for analysts" },
+        { name: "Data visualization with Tableau" },
         {
           name: "Python for analysts",
-          inPlan: false,
           covers: [
             "Write basic Python for data work",
             "Load a spreadsheet into pandas",
@@ -50,8 +44,8 @@ export const story = {
             "Chart a trend with matplotlib",
           ],
         },
-        { name: "Portfolio project", inPlan: true },
-        { name: "Job search", inPlan: true },
+        { name: "Portfolio project" },
+        { name: "Job search" },
       ],
       tools: ["Spreadsheet (Google Sheets or Excel)", "SQL", "Tableau"],
       diagnosticQuestion: "Which chart shows how sales changed month by month?",
@@ -62,9 +56,6 @@ export const story = {
       name: "SAT",
       badge: "S",
       date: "2027-03-13",
-      daysLeft: 130,
-      minutesPerDay: 45,
-      coverage: 0.52,
       preparation: 0.13,
       // Copied from core's getExamAreaColor on these areas; recompute when they change.
       areaColors: { "Reading and Writing": "general", Math: "languages" },
@@ -140,7 +131,6 @@ export const story = {
     learn: {
       title: "Quantum physics from scratch",
       badge: "Q",
-      finishMonth: "June",
       chapters: [
         ["Functions and graphs", "3 / 3"],
         ["Exponents and scientific notation", "1 / 3"],
@@ -150,19 +140,13 @@ export const story = {
       explain: "How does inflation work?",
     },
     buddyName: "Zu",
-    zuAsk: "I want to study less this week",
-    planEnds: ["Plan ends May 3, 2027", "Plan ends May 7, 2027"],
+    zuAsk: "I already use spreadsheets every day at work",
   },
   pt: {
     career: {
       goalText: "virar analista de dados em 6 meses. Hoje eu trabalho com vendas",
       title: "Virar analista de dados",
       badge: "V",
-      date: "2027-05-03",
-      daysLeft: 181,
-      minutesPerDay: 60,
-      coverage: 0.39,
-      coverEverything: "2 h 25 min",
       lessons: [
         ["O que faz um analista de dados", "Pensar como analista"],
         ["Lendo uma planilha", "Planilhas"],
@@ -172,14 +156,13 @@ export const story = {
         ["Gráficos que respondem uma pergunta", "Visualização de dados com Power BI"],
       ],
       modules: [
-        { name: "Pensar como analista", inPlan: true },
-        { name: "Planilhas", inPlan: true },
-        { name: "SQL básico", inPlan: true },
-        { name: "Estatística para analistas", inPlan: true },
-        { name: "Visualização de dados com Power BI", inPlan: true },
+        { name: "Pensar como analista" },
+        { name: "Planilhas" },
+        { name: "SQL básico" },
+        { name: "Estatística para analistas" },
+        { name: "Visualização de dados com Power BI" },
         {
           name: "Python para analistas",
-          inPlan: false,
           covers: [
             "Escrever Python básico para análise de dados",
             "Carregar uma planilha no pandas",
@@ -188,8 +171,8 @@ export const story = {
             "Fazer um gráfico de tendência com matplotlib",
           ],
         },
-        { name: "Projeto de portfólio", inPlan: true },
-        { name: "Busca de emprego", inPlan: true },
+        { name: "Projeto de portfólio" },
+        { name: "Busca de emprego" },
       ],
       tools: ["Planilha (Google Sheets ou Excel)", "SQL", "Power BI"],
       diagnosticQuestion: "Qual gráfico mostra como as vendas mudaram mês a mês?",
@@ -200,9 +183,6 @@ export const story = {
       name: "Enem",
       badge: "E",
       date: "2027-11-14",
-      daysLeft: 376,
-      minutesPerDay: 45,
-      coverage: 0.49,
       preparation: 0.13,
       // Copied from core's getExamAreaColor on these areas and the mock's short names; recompute when they change.
       areaColors: {
@@ -303,7 +283,6 @@ export const story = {
     learn: {
       title: "Física quântica do zero",
       badge: "F",
-      finishMonth: "junho",
       chapters: [
         ["Funções e gráficos", "3 / 3"],
         ["Expoentes e notação científica", "1 / 3"],
@@ -313,8 +292,7 @@ export const story = {
       explain: "Como funciona a inflação?",
     },
     buddyName: "Zu",
-    zuAsk: "Quero estudar menos esta semana",
-    planEnds: ["Plano termina em 3 de maio de 2027", "Plano termina em 7 de maio de 2027"],
+    zuAsk: "Eu já uso planilha todo dia no trabalho",
   },
 } as const;
 

@@ -5,7 +5,7 @@ import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { goalUnderstandingPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { isRefusedUsage } from "@zoonk/core/entitlements/contract";
-import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
+import { getPathOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createGoalUnderstandingGeneration(
@@ -13,7 +13,7 @@ async function createGoalUnderstandingGeneration(
   context: RouteContext<"/v1/goal-understandings/[understandingId]/generations">,
 ) {
   const path = await readPathParams(context, goalUnderstandingPathParamsSchema);
-  const current = await getOnboardingDraft({ draftId: path.understandingId });
+  const current = await getPathOnboardingDraft({ draftId: path.understandingId });
 
   if (current.status !== "ready") {
     return accessError(current.status);

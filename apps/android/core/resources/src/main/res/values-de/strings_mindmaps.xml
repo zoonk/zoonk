@@ -12,7 +12,6 @@
   "mindmaps_chapter_map": "6f77b40184aa4b7ffc04f8f3b31ad265f2ba2e9df13a7c0472a360e13ea9acde",
   "mindmaps_chapter_number": "a5b50abb0415d05f0d721cb4c6ad829ca7fa219955eca6f3300682810f05975e",
   "mindmaps_chapters_with_no_map": "a91979c3b4ea4542a075f4376f207c692267e2ca8cae1cd29cf05f860a4b613c",
-  "mindmaps_count": "78756ad8eeefb9f757ea86583741366980caff23db08b02bfcb1ebb392598fa4",
   "mindmaps_create": "81d6d735e06d6566fca73d6200b66b03396cd74c7df7acbf4861030f8abe648a",
   "mindmaps_create_all": "621b9a72fc2ef19e8035e0af2c66976145e2a6dc58f4b6fa1deb1a84f480e61a",
   "mindmaps_create_spoken": "9ae9904178c0311a2b08687dcfd8c57ede8c50cb9c030c2d8d217b5933e007b2",
@@ -49,7 +48,6 @@
   "mindmaps_remove_map_failed": "5e7b4c305f690bab610a92be7151653e57d73cde83b23b58a91ecb3e0330af9f",
   "mindmaps_remove_spoken": "9e57e8c98c2fd07dbea6116b86cf68e0971e8d3a92f91f5fe41dd33109e6c665",
   "mindmaps_review_empty": "6e119035a09005e1b19e8dc72f83b9c7db4943f4025d852222c04af64e853d23",
-  "mindmaps_review_offer": "1fd6afcc6caa00f3dc732aa6a7da2781155f1b6aaadf9cf8f9aea719bec8f31e",
   "mindmaps_review_progress": "282f15dc11958db5e29b1cd129aac7db2f537d6f7566e6c6c2d5650fa30000dc",
   "mindmaps_row_description_finish": "20b872a1c4242f85b4b21b322ac448377aec07d5206c978f1720f8a2712d1058",
   "mindmaps_row_title": "53549372867870f90b521a3c808eb2c922ce4c6c11f09b70d12dbc91e47082e0",
@@ -86,14 +84,6 @@
 }
 -->
 <resources>
-    <plurals name="mindmaps_count">
-        <item quantity="one">%d Mindmap</item>
-        <item quantity="other">%d Mindmaps</item>
-    </plurals>
-    <plurals name="mindmaps_review_offer">
-        <item quantity="one">%d Mindmap wiederholen</item>
-        <item quantity="other">%d Mindmaps wiederholen</item>
-    </plurals>
     <string name="mindmaps_review_progress">Mindmap %1$d von %2$d</string>
     <string name="mindmaps_review_empty">Hier gibt es noch keine Mindmaps zum Lernen.</string>
     <string name="mindmaps_finish_review">Wiederholung abschließen</string>

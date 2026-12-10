@@ -14,7 +14,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.goalLimitReason
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
-import com.zoonk.api.models.OnboardingAnswerInputLevel
+import com.zoonk.api.models.PathOnboardingAnswerInputLevel
 import kotlinx.coroutines.launch
 
 internal sealed interface CourseStartFailure {
@@ -59,7 +59,6 @@ internal class CourseStartViewModel(
     fun start(
         courseId: String,
         chapterId: String?,
-        dailyMinutes: Int?,
         language: String,
     ) {
         if (isStarting) return
@@ -67,7 +66,7 @@ internal class CourseStartViewModel(
         startFailure.clear()
         val asked = visit.number
         viewModelScope.launch {
-            when (val outcome = store.startCourse(courseId, chapterId, dailyMinutes, level.takeIf { chapterId == null }, language)) {
+            when (val outcome = store.startCourse(courseId, chapterId, level.takeIf { chapterId == null }, language)) {
                 is WriteOutcome.Done -> {
                     started = outcome.value
                     return@launch
@@ -96,7 +95,7 @@ private fun levelOf(key: String): LevelChoice? =
     if (key == QUICK_TEST) {
         LevelChoice.QuickTest
     } else {
-        OnboardingAnswerInputLevel.Level.entries
+        PathOnboardingAnswerInputLevel.Level.entries
             .find { it.value == key }
             ?.let(LevelChoice::Own)
     }

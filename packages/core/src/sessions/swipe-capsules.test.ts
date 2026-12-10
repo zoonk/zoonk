@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -9,7 +9,6 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getTodayStudySession } from "./_test-utils/open-today";
 import {
   NET_SCORED_EXAM_STRUCTURE,
   SESSION_NOW,
@@ -17,6 +16,7 @@ import {
   sessionGoalFixture,
   statementContent,
 } from "./_test-utils/session-goal";
+import { dailyReviewFixture } from "./_test-utils/set-question-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
@@ -38,7 +38,7 @@ describe("swipe capsules", () => {
       examBlueprintFixture({ structure: NET_SCORED_EXAM_STRUCTURE }),
     ]);
 
-    const { goal, plan, planItems, skills } = await sessionGoalFixture({
+    const { goal, planItems, skills } = await sessionGoalFixture({
       challengesDone: true,
       goal: { examBlueprintId: blueprint.id, kind: "exam" },
       itemsPerSkill: 0,
@@ -50,7 +50,6 @@ describe("swipe capsules", () => {
 
     await Promise.all([
       prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
-      layOutPlanFixture(plan.id),
       dueSkillFixture({ skillId, userId: user.id }),
       ...[true, true, false].map((isTrue) =>
         itemFixture({ content: statementContent(isTrue), format: "trueFalse", skillId }),
@@ -58,11 +57,11 @@ describe("swipe capsules", () => {
     ]);
 
     mockSession(user.id);
-    const today = await getTodayStudySession({ goalId: goal.id });
-    const session = today.status === "ready" ? today.session : null;
-    const review = session?.blocks[0];
+    const { block: review, review: payload, session } = await dailyReviewFixture(goal.id);
 
-    expect(review?.capsules).toMatchObject([{ format: "swipe", questions: 3 }]);
+    expect(payload.capsules).toMatchObject([
+      { format: "swipe", itemIds: [expect.any(String), expect.any(String), expect.any(String)] },
+    ]);
 
     await startStudyBlock({ blockId: review?.id ?? "", input: {}, sessionId: session?.id ?? "" });
     const detail = await getStudyBlock({ blockId: review?.id ?? "", sessionId: session?.id ?? "" });
@@ -138,6 +137,7 @@ describe("swipe capsules", () => {
       },
       position: 0,
       sessionId: session.id,
+      status: "active",
     });
 
     mockSession(user.id);

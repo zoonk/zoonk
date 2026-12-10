@@ -32,13 +32,11 @@ function examInput({
 }): PlanEditInput {
   return {
     areas: language === "en" ? ENEM_AREAS_EN : ENEM_AREAS_PT,
-    dailyMinutes: 45,
     goalKind: "exam",
     language,
     request,
     targetDate: "2026-11-08",
     today: TODAY,
-    weekdayMinutes: [45, 45, 45, 45, 45, 45, 45],
     writtenParts: [language === "en" ? "Essay" : "Redação"],
   };
 }
@@ -52,13 +50,11 @@ function learnInput({
 }): PlanEditInput {
   return {
     areas: PHYSICS_AREAS,
-    dailyMinutes: 30,
     goalKind: "learn",
     language,
     request,
     targetDate: null,
     today: TODAY,
-    weekdayMinutes: [0, 30, 30, 30, 30, 30, 30],
   };
 }
 
@@ -73,14 +69,12 @@ function languageInput({
 }): PlanEditInput {
   return {
     areas: ["Arriving", "Renting an apartment", "Bank and phone"],
-    dailyMinutes: 25,
     goalKind: "language",
     language,
     languageFocus,
     request,
     targetDate: "2027-03-01",
     today: TODAY,
-    weekdayMinutes: [25, 25, 25, 25, 25, 25, 25],
   };
 }
 
@@ -131,32 +125,22 @@ function oabInput(request: string): PlanEditInput {
       "Direito Eleitoral",
       "Estratégia de prova",
     ],
-    dailyMinutes: 120,
     goalKind: "exam",
     language: "pt",
     request,
     targetDate: "2027-01-10",
     today: TODAY,
-    weekdayMinutes: [120, 120, 120, 120, 120, 120, 120],
   };
 }
-
-const LESS_ON_WEEKENDS = {
-  kind: "setWeekdayMinutes",
-  minutes: { max: 30, min: 5 },
-  weekdays: [0, 6],
-};
 
 function interviewInput(request: string): PlanEditInput {
   return {
     areas: ["Inglês"],
-    dailyMinutes: 45,
     goalKind: "language",
     language: "pt",
     request,
     targetDate: "2027-01-06",
     today: TODAY,
-    weekdayMinutes: [0, 45, 45, 45, 45, 45, 0],
   };
 }
 
@@ -169,13 +153,11 @@ function careerInput(request: string): PlanEditInput {
       "Portfólio de UX",
       "Busca de emprego em UX",
     ],
-    dailyMinutes: 60,
     goalKind: "learn",
     language: "pt",
     request,
     targetDate: "2027-04-07",
     today: TODAY,
-    weekdayMinutes: [60, 60, 60, 60, 60, 60, 60],
   };
 }
 
@@ -324,37 +306,14 @@ export const TEST_CASES: PlanEditTestCase[] = [
     }),
   }),
   editCase({
-    changes: [LESS_ON_WEEKENDS],
-    id: "en-less-on-weekends",
-    userInput: examInput({ language: "en", request: "less on weekends" }),
-  }),
-  editCase({
-    changes: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
-    id: "en-no-sundays",
-    userInput: examInput({
-      language: "en",
-      request: "I can't study on Sundays, that's family day",
-    }),
-  }),
-  editCase({
     changes: [{ areas: ["Mathematics"], kind: "focusAreas" }],
     id: "en-focus-math",
     userInput: examInput({ language: "en", request: "focus on math" }),
   }),
   editCase({
-    changes: [{ date: "2026-10-05", kind: "addLightWeek" }],
-    id: "en-traveling-next-week",
-    userInput: learnInput({ request: "I'm traveling next week for work, I'll have way less time" }),
-  }),
-  editCase({
     changes: [{ date: "2026-12-12", kind: "setTargetDate" }],
     id: "en-exam-moved",
     userInput: examInput({ language: "en", request: "my exam got moved to December 12" }),
-  }),
-  editCase({
-    changes: [{ kind: "setDailyMinutes", minutes: 20 }],
-    id: "en-twenty-minutes",
-    userInput: learnInput({ request: "new job, I only have 20 minutes a day now" }),
   }),
   editCase({
     changes: [{ areas: ["Essay"], kind: "skipAreas" }],
@@ -411,31 +370,6 @@ export const TEST_CASES: PlanEditTestCase[] = [
     userInput: learnInput({ request: "more exercises, less theory please" }),
   }),
   editCase({
-    alternatives: [
-      [
-        { kind: "setDailyMinutes", minutes: 30 },
-        { kind: "setWeekdayMinutes", minutes: 60, weekdays: [6] },
-      ],
-    ],
-    changes: [
-      { kind: "setWeekdayMinutes", minutes: 30, weekdays: [1, 2, 3, 4, 5] },
-      { kind: "setWeekdayMinutes", minutes: 60, weekdays: [6] },
-    ],
-    id: "en-weekdays-and-saturday",
-    userInput: examInput({
-      language: "en",
-      request: "30 min on weekdays and an hour on Saturdays",
-    }),
-  }),
-  editCase({
-    changes: [{ date: null, kind: "setTargetDate" }],
-    id: "en-no-deadline",
-    userInput: {
-      ...learnInput({ request: "forget the deadline, I'll go at my own pace" }),
-      targetDate: "2027-03-01",
-    },
-  }),
-  editCase({
     changes: [],
     id: "en-content-question",
     userInput: learnInput({ request: "what's the derivative of x squared?" }),
@@ -453,24 +387,9 @@ export const TEST_CASES: PlanEditTestCase[] = [
     }),
   }),
   editCase({
-    changes: [LESS_ON_WEEKENDS],
-    id: "pt-menos-fim-de-semana",
-    userInput: examInput({ language: "pt", request: "menos tempo nos fins de semana" }),
-  }),
-  editCase({
     changes: [{ areas: ["Matemática", "Redação"], kind: "focusAreas" }],
     id: "pt-foco-matematica-redacao",
     userInput: examInput({ language: "pt", request: "foca em matemática e redação" }),
-  }),
-  editCase({
-    changes: [{ date: "2026-10-05", kind: "addLightWeek" }],
-    id: "pt-viagem",
-    userInput: examInput({ language: "pt", request: "semana que vem vou viajar, vai ser corrido" }),
-  }),
-  editCase({
-    changes: [{ kind: "setDailyMinutes", minutes: 60 }],
-    id: "pt-uma-hora",
-    userInput: examInput({ language: "pt", request: "quero estudar 1 hora por dia" }),
   }),
   editCase({
     changes: [{ areas: ["Ciências Humanas"], kind: "skipAreas" }],
@@ -514,7 +433,6 @@ export const TEST_CASES: PlanEditTestCase[] = [
   }),
   editCase({
     changes: [
-      { kind: "setWeekdayMinutes", minutes: 60, weekdays: [0] },
       { areas: [OAB_CIVIL_PROCEDURE], kind: "focusAreas" },
       { areas: [OAB_PHILOSOPHY], kind: "reduceAreas" },
     ],

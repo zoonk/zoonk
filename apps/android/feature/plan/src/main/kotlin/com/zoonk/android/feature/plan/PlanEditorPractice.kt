@@ -75,10 +75,14 @@ internal fun PlanWrittenPractice(
         pending = edits.isPending(PlanPart.Writing),
         failed = edits.hasFailed(PlanPart.Writing),
         onChange = { edits.change(PlanPart.Writing, listOf(PlanOp.WrittenCadence(it.value)), null) },
+        inList = true,
     )
 }
 
-/** Main's choice of when to practice the written tests, on the Plan and on a written test's page; [asked] shows while it saves. */
+/**
+ * Main's choice of when to practice the written tests, on the Plan and on a written test's page; [asked] shows while it
+ * saves. [inList] is a row of a list that reaches the edges and says a failed save under it.
+ */
 @Composable
 internal fun WrittenCadenceChoice(
     practice: WrittenPractice,
@@ -87,6 +91,7 @@ internal fun WrittenCadenceChoice(
     failed: Boolean,
     onChange: (WrittenPractice.Cadence) -> Unit,
     modifier: Modifier = Modifier,
+    inList: Boolean = false,
 ) {
     val shown = asked ?: practice.cadence
     val cadences =
@@ -106,10 +111,10 @@ internal fun WrittenCadenceChoice(
                 if (it == WrittenPractice.Cadence.WEEKLY) stringResource(R.string.plan_cadence_weekly_recommended) else cadenceLabel(it)
             },
             onPick = { if (it != shown) onChange(it) },
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            modifier = if (inList) Modifier else Modifier.bleed(LIST_ITEM_INSET),
             pending = pending,
         )
-        if (failed) SaveFailedText()
+        if (failed && !inList) SaveFailedText()
     }
 }
 

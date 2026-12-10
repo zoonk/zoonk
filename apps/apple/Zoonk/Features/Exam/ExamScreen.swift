@@ -293,84 +293,23 @@ private struct ExamHero: View {
 
     }
 
-    if !exam.isLastDays, let noticeDay = exam.noticeDay, studyDate(noticeDay.date) != nil {
+    let noticeDay = exam.noticeDay.flatMap { day in
+      studyDate(day.date) == nil ? nil : (date: day.date, estimated: day.estimated)
+    }
+
+    if !exam.isLastDays, noticeDay != nil || exam.noSitting != nil {
       Section {
-        VStack(alignment: .leading, spacing: 8) {
-          let day = PlanDate.longDay(noticeDay.date, today: PlanDate.today())
-          if noticeDay.estimated {
-            Text(
-              "Based on past exams, the likely date is \(day). Use it as your exam date?",
-              tableName: "Exam", comment: "An estimated date and what adopting it changes")
-          } else {
-            Text("The official exam date is \(day). Use it?", tableName: "Exam")
-          }
+        NoticeDatesCard(
+          noticeDay: noticeDay,
+          noSitting: exam.noSitting.map { (month: $0.month, closest: $0.closest) },
+          isBusy: change.isRunning, use: useDate
+        ) {
           if change.outcome == false {
             FailureLine(
               message: LocalizedStringResource(
                 "That didn't go through. Try again in a moment.", table: "Exam",
                 comment: "Changing the date failed"))
           }
-          Button {
-            useDate(noticeDay.date)
-          } label: {
-            Text("Use this date", tableName: "Exam", comment: "Moves the plan to the notice's day")
-          }
-          .buttonStyle(.outline)
-          .disabled(change.isRunning)
-        }
-      }
-    }
-
-    noSittingSection
-  }
-
-  @ViewBuilder
-  private var noSittingSection: some View {
-    if !exam.isLastDays, exam.noticeDay == nil, let noSitting = exam.noSitting {
-      let month = PlanDate.longText(noSitting.month, month: true)
-      Section {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "No exam date in \(month)", tableName: "Exam",
-            comment:
-              "An exam with no sitting in the learner's month; the argument is a month like 'May'"
-          )
-          .typeStyle(.body.weight(.semibold))
-          Group {
-            if noSitting.closest.count == 1 {
-              Text(
-                "Your plan keeps your date unless you switch to the closest one.",
-                tableName: "Exam", comment: "One closest sitting to pick")
-            } else {
-              Text(
-                "Your plan keeps your date unless you switch to one of the closest.",
-                tableName: "Exam", comment: "The closest sittings to pick from")
-            }
-          }
-          .foregroundStyle(.mutedForeground)
-        }
-
-        ForEach(noSitting.closest, id: \.self) { closest in
-          if studyDate(closest) != nil {
-            Button {
-              useDate(closest)
-            } label: {
-              Text(
-                "Use \(PlanDate.format(closest, .sentence, today: PlanDate.today()))",
-                tableName: "Exam",
-                comment:
-                  "[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'"
-              )
-            }
-            .disabled(change.isRunning)
-          }
-        }
-
-        if change.outcome == false {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn't go through. Try again in a moment.", table: "Exam",
-              comment: "Changing the date failed"))
         }
       }
     }
@@ -378,7 +317,7 @@ private struct ExamHero: View {
 
   private func useDate(_ date: String) {
     change.run { [plan, goalId = exam.goalId] in
-      switch await plan.change(goalId: goalId, edits: [.targetDate(date)]) {
+      switch await plan.change(goalId: goalId, edits: [.examDate(date)]) {
       case .done(.applied), .done(.saved), .done(.undone), .done(.unchanged): return true
       case .done(.invalid), .failed: return false
       case .obsolete: return nil
@@ -387,9 +326,9 @@ private struct ExamHero: View {
   }
 }
 
-/// Main's `Days` in the exam's hero: how many days are left, large, beside a leaf for each exam
-/// day; the day before and on the day, that day's leaf ringed with "Tomorrow" or "Today"; an exam
-/// known only by its month writes the month.
+/// Main's `Days` in the exam's hero: a leaf for each exam day, with how many days are left under
+/// them in the last 30; the day before and on the day, that day's leaf ringed with "Tomorrow" or
+/// "Today"; an exam known only by its month writes the month.
 private struct ExamDays: View {
   let exam: ExamView
 
@@ -397,7 +336,7 @@ private struct ExamDays: View {
     let days = exam.days.filter { studyDate($0.date) != nil }
 
     if exam.namedMonth {
-      VStack(alignment: .leading, spacing: 24) {
+      VStack(alignment: .leading, spacing: 12) {
         if !days.isEmpty {
           FactSegments(days.map { monthText($0.date) })
             .typeStyle(.data)
@@ -412,37 +351,40 @@ private struct ExamDays: View {
     {
       comingDayView(coming.day, index: coming.index, count: days.count)
     } else if !days.isEmpty {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .top, spacing: 16) {
-          countdown
-            .fixedSize()
-            .frame(maxWidth: .infinity, alignment: .leading)
-          taggedLeaves(days)
-        }
-
-        VStack(alignment: .leading, spacing: 24) {
-          countdown
-          taggedLeaves(days)
-        }
+      VStack(alignment: .leading, spacing: 12) {
+        leaves(days, size: .row)
+        countdown
+        ExamDateTag(exam: exam)
       }
     }
   }
 
+  /// Main's `Countdown`: only in the last 30 days, as Today says it; before then the date is the
+  /// fact, never a count.
   @ViewBuilder
   private var countdown: some View {
-    if let days = exam.daysLeft, days > 0 {
-      let text = daysLeftText(days, estimated: exam.daysEstimated)
-
-      BigQuantity(text.shown, style: .examCountdown)
-        .accessibilityLabel(Text(verbatim: text.spoken))
+    if let days = exam.daysLeft, days > 0, days <= 30 {
+      Group {
+        if exam.daysEstimated {
+          Text(
+            "In ~\(days) days", tableName: "Exam",
+            comment: "Under an exam's estimated days, in its last 30: about how long until it")
+        } else {
+          Text(
+            "In \(days) days", tableName: "Exam",
+            comment: "Under an exam's days, in its last 30: how long until it")
+        }
+      }
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
     }
   }
 
-  private func leaves(_ days: [ExamView.Day]) -> some View {
-    HStack(alignment: .top, spacing: 8) {
+  private func leaves(_ days: [ExamView.Day], size: DateLeaf.Size) -> some View {
+    HStack(alignment: .top, spacing: size == .page ? 16 : 8) {
       ForEach(Array(days.enumerated()), id: \.element.date) { index, day in
         VStack(spacing: 8) {
-          DateLeaf(isoDate: day.date, today: PlanDate.today())
+          DateLeaf(isoDate: day.date, size: size, today: PlanDate.today())
 
           if let name = dayName(index, count: days.count) {
             Text(name)
@@ -454,14 +396,6 @@ private struct ExamDays: View {
       }
     }
     .fixedSize()
-  }
-
-  /// Main's leaves column: the tag saying the days are estimated sits right under them.
-  private func taggedLeaves(_ days: [ExamView.Day]) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      leaves(days)
-      ExamDateTag(exam: exam)
-    }
   }
 
   private func comingDay(_ days: [ExamView.Day]) -> (day: ExamView.Day, index: Int)? {
@@ -508,12 +442,6 @@ private struct ExamDays: View {
     let text = PlanDate.format(isoDate, .sentenceMonth, today: PlanDate.today(), year: .always)
     return text.prefix(1).uppercased() + text.dropFirst()
   }
-}
-
-extension TypeStyle {
-  fileprivate static let examCountdown = TypeStyle(
-    size: 60, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true,
-    lineHeight: 1)
 }
 
 /// Main's `DateTag`: a small tag after the facts that opens one sentence on where the dates come

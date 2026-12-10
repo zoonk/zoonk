@@ -21,14 +21,14 @@ import { mockSession } from "../_test-utils/mock-session";
 import { toTextSearch } from "../library/identity/_utils/text-search-sql";
 import { getChapterIdentitySearch } from "../library/identity/kinds/chapter-identity";
 import { planLibraryFixture } from "../plans/_test-utils/plan-library";
-import { createGoalPlan } from "../plans/create-goal-plan";
-import { getGoalPlan } from "../plans/get-goal-plan";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { getGoalPath } from "../plans/get-goal-plan";
 import { saveAnswerInputs } from "../view-models/onboarding/_utils/save-onboarding-answer";
 import { getMissingQuestions } from "../view-models/onboarding/onboarding-steps";
-import { createGoals } from "./create-goals";
+import { createPathGoals } from "./create-goals";
 import { readSavedGoalOpening } from "./goal-opening";
 import { finishGoalRebuild } from "./goal-rebuild-follow-up";
-import { updateGoal } from "./update-goal";
+import { updatePathGoal } from "./update-goal";
 
 describe("country boundaries for reused chapters", () => {
   it("excludes a Brazilian home chapter from a Portugal course's ranked candidates", async () => {
@@ -156,7 +156,7 @@ describe("country onboarding lifecycle", () => {
 
     await planFixture({ goalId: general.id });
     const library = await planLibraryFixture({ skills: [{ lessons: 1 }] });
-    await createGoalPlan({ goalId: general.id, graph: library.graph });
+    await createGoalPath({ goalId: general.id, graph: library.graph });
     const current = await prisma.goal.findUniqueOrThrow({ where: { id: general.id } });
 
     await expect(
@@ -190,7 +190,7 @@ describe("country onboarding lifecycle", () => {
 
       const answers = [
         saveAnswerInputs({ goal, input: { country: "PT", question: "contentCountry" } }),
-        updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } }),
+        updatePathGoal({ goalId: goal.id, input: { contentCountry: "PT" } }),
       ];
 
       try {
@@ -252,7 +252,7 @@ describe("country onboarding lifecycle", () => {
 
       mockSession(user.id);
 
-      const created = await createGoals({ dailyMinutes: 15, goals: [draft] });
+      const created = await createPathGoals({ goals: [draft] });
 
       if (created.status !== "created" || !created.goals[0]) {
         throw new Error("Expected the reviewed goal to start");
@@ -292,8 +292,7 @@ describe("country onboarding lifecycle", () => {
 
     mockSession(user.id);
 
-    const created = await createGoals({
-      dailyMinutes: 15,
+    const created = await createPathGoals({
       goals: [
         {
           details: { examCountries: ["US"], examName: "Matura", onboardingId: card.id },
@@ -368,15 +367,15 @@ describe("country rebuild continuity", () => {
 
     await planFixture({ goalId: goal.id });
     const library = await planLibraryFixture({ skills: [{ lessons: 2 }] });
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-    const ready = await getGoalPlan(goal.id);
+    const ready = await getGoalPath(goal.id);
 
     expect(ready).toMatchObject({ plan: { ready: true }, status: "ready" });
 
-    await updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
+    await updatePathGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
 
-    const during = await getGoalPlan(goal.id);
+    const during = await getGoalPath(goal.id);
 
     expect(during).toMatchObject({ plan: { ready: true }, status: "ready" });
 
@@ -393,7 +392,7 @@ describe("country rebuild continuity", () => {
       goalId: goal.id,
     });
 
-    const after = await getGoalPlan(goal.id);
+    const after = await getGoalPath(goal.id);
 
     expect(after).toMatchObject({ plan: { ready: true }, status: "ready" });
   });

@@ -1,7 +1,6 @@
 import { type Page } from "@playwright/test";
 import { writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
 import { prisma } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { isJsonObject } from "@zoonk/utils/json";
 import { WRITTEN_ESSAY } from "./anytime-mock-exams";
@@ -13,7 +12,8 @@ import {
 import { expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import { continueToStep } from "./result-steps";
-import { openAs } from "./study-day";
+import { openAs } from "./study-flow";
+import { findTodayStart, seedMockStop } from "./study-set";
 
 async function confirmMockHandIn(page: Page) {
   const mockId = new URL(page.url()).pathname.split("/").at(-1);
@@ -185,17 +185,17 @@ test.describe("Mocks whenever the learner wants", () => {
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
   });
 
-  test("a scheduled mock follows its paper after a long queue and offers Start when it is written", async ({
+  test("a mock stop follows its paper after a long queue and offers Start when it is written", async ({
     browser,
   }) => {
-    const { blueprint, goal, plan, skills, user } = await createAnytimeMockLearner({
+    const { blueprint, goal, skills, user } = await createAnytimeMockLearner({
       plus: true,
       questionsPerSkill: 0,
     });
 
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
-    const mock = await planItemFixture({ kind: "mock", planId: plan.id, scheduledFor: today });
+    await seedMockStop(goal.id);
     const runId = "scheduled-paper";
     const namespace = `mock-paper:${goal.id}:${today.toISOString()}`;
     const events = [{ at: Date.now(), status: "started", step: "writeMockQuestions" }];
@@ -208,21 +208,26 @@ test.describe("Mocks whenever the learner wants", () => {
       const starting = { generationId: null, namespace: null, status: "starting" };
       let claimed = false;
 
-      await page.route(`**/v1/goals/${goal.id}/mock-writing?*`, (route) =>
-        route.fulfill({
-          json: claimed ? { generationId: runId, namespace, status: "writing" } : starting,
-        }),
+      await page.route(
+        (url) => url.pathname === `/v1/goals/${goal.id}/mock-writing`,
+        (route) =>
+          route.fulfill({
+            json: claimed ? { generationId: runId, namespace, status: "writing" } : starting,
+          }),
       );
 
       const lookup = page.waitForResponse(
         (response) => new URL(response.url()).pathname === `/v1/goals/${goal.id}/mock-writing`,
       );
 
-      await page.goto(`/challenge/${mock.id}`);
+      await page.goto("/today");
+      await findTodayStart(page).click();
       await lookup;
       await page.clock.fastForward(60_000);
 
-      await expect(page.getByRole("progressbar")).toBeVisible();
+      const writing = page.getByRole("list", { name: "Getting your mock exam ready" });
+
+      await expect(writing).toBeVisible();
 
       const stream = page.waitForRequest(
         (request) =>
@@ -237,8 +242,11 @@ test.describe("Mocks whenever the learner wants", () => {
 
       const start = page.getByRole("button", { exact: true, name: "Start" });
 
-      await expect(page.getByText(/Writing the questions · About/u)).toBeVisible();
-      await expect(page.getByRole("link", { name: "Keep studying" })).toBeVisible();
+      await expect(
+        writing.getByRole("listitem").filter({ hasText: "Writing the questions" }),
+      ).toHaveText(/in progress/u);
+
+      await expect(page.getByRole("link", { name: "Leave" })).toBeVisible();
       await expect(start).toBeHidden();
 
       await Promise.all(

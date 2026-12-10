@@ -10,7 +10,7 @@ import {
 } from "../../sessions/_utils/session-items";
 import { type CheckpointItemCandidate } from "../checkpoint-rules";
 
-export async function listCheckpointQuestions({
+async function listCheckpointQuestions({
   examBlueprintId,
   publicOnly = false,
   skillIds,

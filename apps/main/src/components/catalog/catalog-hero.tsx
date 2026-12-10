@@ -20,14 +20,12 @@ export async function PlanLine({ start = "known" }: { start?: PlanStart }) {
   const t = await getExtracted();
 
   const lines: Record<PlanStart, string> = {
-    chapter: t(
-      "We build you a study plan for each day. It fits your time and starts at this chapter.",
-    ),
+    chapter: t("We build you a study plan that starts at this chapter, a few lessons at a time."),
     exam: t(
-      "We build you a study plan for each day until your exam. It fits your time and starts from what you already know.",
+      "We build you a study plan for your exam. It starts from what you already know, a few lessons at a time.",
     ),
     known: t(
-      "We build you a study plan for each day. It fits your time and starts from what you already know.",
+      "We build you a study plan that starts from what you already know, a few lessons at a time.",
     ),
   };
 

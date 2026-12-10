@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
 import { prisma } from "@zoonk/db";
 import { seedPlus, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/prisma/seed";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -9,6 +10,7 @@ import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { mockSession } from "../../../../packages/core/src/_test-utils/mock-session";
 import { clonePersona, createPersona } from "./personas";
 import { countTestLeftovers, findTestLearners, removeTestLearner } from "./test-learners";
 
@@ -43,13 +45,9 @@ async function atStudyClock(clock: string, check: () => Promise<void>): Promise<
 type LoadedPersona = Awaited<ReturnType<typeof loadPersona>>;
 
 function listSessionDays(persona: LoadedPersona, timeZone: string) {
-  const days = (status: "finished" | "open") =>
-    persona.studySessions
-      .filter((session) => (session.status === "completed") === (status === "finished"))
-      .map((session) => daysBefore(session.localDate, timeZone))
-      .toSorted((first, second) => first - second);
-
-  return { finished: days("finished"), open: days("open") };
+  return persona.studySessions
+    .map((session) => daysBefore(session.localDate, timeZone))
+    .toSorted((first, second) => first - second);
 }
 
 function listStudyDays(persona: LoadedPersona, timeZone: string) {
@@ -153,7 +151,6 @@ function describePlan(
       kind: item.kind,
       lessonId: lesson(item.lessonId),
       position: item.position,
-      scheduledFor: later(item.scheduledFor),
       status: item.status,
       title: item.titleSnapshot,
     })),
@@ -164,7 +161,6 @@ function describePlan(
         status: block.status,
       })),
       localDate: later(session.localDate),
-      status: session.status,
     })),
   };
 }
@@ -175,6 +171,28 @@ describe("persona command", () => {
   }, 120_000);
 
   describe(createPersona, () => {
+    it("copies Pedro onto a path with the open set's next lesson waiting to be written", async () => {
+      const { goalId, opening, userId } = await createPersona({
+        name: "pedro",
+        state: "lesson-writing",
+      });
+
+      mockSession(userId);
+
+      const [{ plan }, result] = await Promise.all([loadPlan(userId), getGoalNext({ goalId })]);
+      const next = result.status === "ready" ? result.next : null;
+      const stop = next?.status === "set" && next.set.stops.find(({ key }) => key === next.nextKey);
+
+      expect(plan.inputsKey).toMatch(/^path:/u);
+      expect(opening).toMatchObject({ id: expect.any(String), kind: "lesson-writing" });
+      expect(next).toMatchObject({ set: { id: expect.any(String) }, status: "set" });
+      expect(stop).toMatchObject({ kind: "lesson", lessonId: opening?.id, status: "todo" });
+
+      await expect(
+        prisma.lesson.findUnique({ where: { id: opening?.id ?? "" } }),
+      ).resolves.toMatchObject({ contentStatus: "pending", ownerId: userId });
+    });
+
     it.each(STUDY_CLOCKS)(
       "rewinds a persona to the day its plan was made, before anything after placement (at %s)",
       (clock) =>
@@ -216,10 +234,10 @@ describe("persona command", () => {
       expect(daysAgo(goal.createdAt, goal.timeZone)).toBe(29);
       expect(oldestStudy).toBeGreaterThan(20);
 
-      expect(listSessionDays(persona, goal.timeZone)).toStrictEqual({
-        finished: listStudyDays(persona, goal.timeZone),
-        open: [0],
-      });
+      expect(listSessionDays(persona, goal.timeZone)).toStrictEqual([
+        0,
+        ...listStudyDays(persona, goal.timeZone),
+      ]);
     });
 
     it.each(STUDY_CLOCKS)(
@@ -238,10 +256,10 @@ describe("persona command", () => {
 
           expect(daysAgo(goal.createdAt, goal.timeZone)).toBe(18 + 5);
 
-          expect(listSessionDays(persona, goal.timeZone)).toStrictEqual({
-            finished: listStudyDays(persona, goal.timeZone).filter((day) => day > 5),
-            open: [5],
-          });
+          expect(listSessionDays(persona, goal.timeZone)).toStrictEqual([
+            5,
+            ...listStudyDays(persona, goal.timeZone).filter((day) => day > 5),
+          ]);
 
           expect(newestStudy).toBe(5);
           expect(daysAgo(persona.progress?.lastActiveAt ?? new Date(), goal.timeZone)).toBe(5);

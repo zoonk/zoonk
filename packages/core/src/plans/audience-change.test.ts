@@ -7,16 +7,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalRebuild } from "../goals/_utils/goal-country-views";
-import { getGoal } from "../goals/get-goal";
-import { updateGoal } from "../goals/update-goal";
+import { getPathGoal } from "../goals/get-goal";
+import { updatePathGoal } from "../goals/update-goal";
 import { offerAudienceFromWindow } from "../sessions/_utils/audience-window-offer";
 import { type ClosedLivingPlanWindow } from "../sessions/_utils/living-plan-window";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { writeAudienceProposal } from "./_utils/audience-change";
-import { loadTodayPlanChange } from "./_utils/today-plan-change";
 import { changeOwnLevel } from "./change-own-level";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TODAY = "2020-09-28";
@@ -41,7 +40,7 @@ async function setup(goalAttrs: GoalAttrs = {}) {
     userId: user.id,
   });
 
-  await createGoalPlan({ goalId: created.id, graph: library.graph });
+  await createGoalPath({ goalId: created.id, graph: library.graph });
 
   const goal = await prisma.goal.update({
     data: { planRevealedAt: NOW, subjectIsDiscipline: true, ...goalAttrs },
@@ -73,14 +72,13 @@ function propose({
 }
 
 function decide(goalId: string, changeId: string, status: "applied" | "declined") {
-  return decidePlanChange({
+  return decidePathChange({
     changeId,
-    goalId,
-    input:
+    decision:
       status === "applied"
         ? { quote: null, status, timeZone: TIME_ZONE }
         : { status, timeZone: TIME_ZONE },
-    trackAnalytics: false,
+    goalId,
   });
 }
 
@@ -227,7 +225,7 @@ describe("audience changes", () => {
     await decide(goal.id, offer?.changeId ?? "", "declined");
 
     await expect(decide(goal.id, offer?.changeId ?? "", "applied")).resolves.toStrictEqual({
-      status: "conflict",
+      status: "gone",
     });
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
@@ -261,8 +259,6 @@ describe("audience changes", () => {
     await expect(listOwed(user.id)).resolves.not.toContainEqual(
       expect.objectContaining({ kind: "rebuildGoalCurriculum" }),
     );
-
-    await expect(loadTodayPlanChange({ goal, now: NOW, timeZone: TIME_ZONE })).resolves.toBeNull();
   });
 
   it("the learner's own choice wins over a later verdict and replaces a waiting offer", async () => {
@@ -312,7 +308,7 @@ describe("audience changes", () => {
     const { goal, user } = await setup();
     await prisma.goal.update({ data, where: { id: goal.id } });
 
-    await expect(getGoal(goal.id)).resolves.toMatchObject({ goal: { audience: null } });
+    await expect(getPathGoal(goal.id)).resolves.toMatchObject({ goal: { audience: null } });
 
     await expect(
       changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: TIME_ZONE } }),
@@ -333,14 +329,14 @@ describe("audience changes", () => {
       const { goal, user } = await setup();
       const input = { timeZone: TIME_ZONE };
 
-      await expect(getGoal(goal.id)).resolves.toMatchObject({
+      await expect(getPathGoal(goal.id)).resolves.toMatchObject({
         goal: { audience: { built: "general", choice: null } },
       });
 
       await changeOwnLevel({ goalId: goal.id, input: { ...input, audience: "practitioner" } });
 
       if (changeCountry) {
-        await updateGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
+        await updatePathGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
       }
 
       await expect(listOwed(user.id)).resolves.toContainEqual(
@@ -456,7 +452,7 @@ describe("audience changes", () => {
   it("hides the audience choice and makes no offer on a non-discipline subject", async () => {
     const { goal, plan, user } = await setup({ subjectIsDiscipline: false });
 
-    await expect(getGoal(goal.id)).resolves.toMatchObject({ goal: { audience: null } });
+    await expect(getPathGoal(goal.id)).resolves.toMatchObject({ goal: { audience: null } });
 
     await expect(
       changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: TIME_ZONE } }),
@@ -482,28 +478,5 @@ describe("audience changes", () => {
     });
 
     await expect(offerFromWindow({ goal, planId: plan.id, result: "hard" })).resolves.toBeNull();
-  });
-
-  it("shows the day's offer on Today in place of that day's living-plan change", async () => {
-    const { goal, plan } = await setup({ audience: "practitioner" });
-    const offer = await offerFromWindow({ goal, planId: plan.id, result: "hard" });
-
-    await prisma.planChange.create({
-      data: {
-        kind: "relearn",
-        payload: { livingPlanDay: TODAY, source: "system", versionAfter: 0 },
-        planId: plan.id,
-        reason: "A topic came back.",
-        status: "applied",
-      },
-    });
-
-    await expect(
-      loadTodayPlanChange({ goal, now: NOW, timeZone: TIME_ZONE }),
-    ).resolves.toMatchObject({ canApply: true, id: offer?.changeId, status: "proposed" });
-
-    await decide(goal.id, offer?.changeId ?? "", "declined");
-
-    await expect(loadTodayPlanChange({ goal, now: NOW, timeZone: TIME_ZONE })).resolves.toBeNull();
   });
 });

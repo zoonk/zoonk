@@ -771,7 +771,12 @@ describe(finishPronunciationRound, () => {
     expect(finished).toStrictEqual(again);
 
     expect(finished).toMatchObject({
-      result: { ceremony: { key: "shutter", kind: "glasses" }, correct: 1, total: 2 },
+      result: {
+        ceremony: { key: "shutter", kind: "glasses" },
+        correct: 1,
+        total: 2,
+        week: { kind: "week" },
+      },
       status: "ready",
     });
 

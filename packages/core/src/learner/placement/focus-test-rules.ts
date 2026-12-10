@@ -1,5 +1,4 @@
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { type SessionQuestions } from "./focus-test-contract";
 import { PLACEMENT_WEEK_DAYS } from "./placement-budget";
 
 /** What an answer takes before the learner has a pace of their own, in either quick format. */
@@ -120,12 +119,13 @@ export function rankFocus(
     .map(({ candidate }) => ({ key: candidate.key }));
 }
 
-/** Sessions ask the test's questions through the first week, then only while a subject it can ask about has no answer. */
-export function getSessionQuestions({
+/**
+ * A started test keeps asking through the goal's first week, then only while a subject it can ask
+ * about has no answer.
+ */
+export function isFocusTestAsking({
   complete,
   goalDay,
-  paused,
-  skippedToday,
   started,
   unaskedSubjects,
 }: {
@@ -133,19 +133,9 @@ export function getSessionQuestions({
   complete: boolean;
   /** Days since the goal was created, 0 on its first. */
   goalDay: number;
-  paused: boolean;
-  skippedToday: boolean;
   started: boolean;
   /** A subject the test can ask about has no answer yet. */
   unaskedSubjects: boolean;
-}): SessionQuestions {
-  if (!started || complete || !(goalDay < PLACEMENT_WEEK_DAYS || unaskedSubjects)) {
-    return "off";
-  }
-
-  if (paused) {
-    return "paused";
-  }
-
-  return skippedToday ? "skippedToday" : "on";
+}): boolean {
+  return started && !complete && (goalDay < PLACEMENT_WEEK_DAYS || unaskedSubjects);
 }

@@ -70,9 +70,7 @@ export async function markSkillsKnown({
 export async function markPlanItemsTestedOut({
   announceAlso = [],
   extraWrites,
-  followToday = false,
   goalId,
-  livingPlanDay,
   items,
   knownSkillIds,
   now,
@@ -85,9 +83,7 @@ export async function markPlanItemsTestedOut({
   /** Other writes that must land with the announcement (see `announceTestedOutItems`). */
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
   /** Today's blocks not started follow the re-plan (see `announceTestedOutItems`). */
-  followToday?: boolean;
   goalId: string;
-  livingPlanDay?: string;
   items: readonly GoalPlanItem[];
   knownSkillIds: ReadonlySet<string>;
   /** When the plan is planned again from: `testedOutAt`, unless a retry kept an earlier one. */
@@ -147,9 +143,7 @@ export async function markPlanItemsTestedOut({
   const announce = () =>
     announceTestedOutItems({
       extraWrites,
-      followToday,
       goalId,
-      livingPlanDay,
       now: now ?? testedOutAt,
       planItemIds: announced,
       timeZone,

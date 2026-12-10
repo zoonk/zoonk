@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
-import { type PlanGraph } from "../../plans/planner/plan-state";
+import { type PlanGraph } from "../../plans/path/plan-state";
 import { loadSkillPrerequisites } from "../skills/skill-prerequisites";
 import { findOutsideNoticeSkills } from "./prune-notice-skills";
 

@@ -5,10 +5,10 @@ import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
-import { updateGoal } from "../../goals/update-goal";
+import { updatePathGoal } from "../../goals/update-goal";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
-import { createOnboardingGoals } from "./create-onboarding-goals";
-import { reviseOnboardingDraft } from "./revise-onboarding-draft";
+import { createPathOnboardingGoals } from "./create-onboarding-goals";
+import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
 
 const TITLE = "Speak Spanish";
 const SCHEDULE = { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null };
@@ -45,8 +45,7 @@ async function cardFixture({
 }
 
 async function confirmCard(cardId: string, details: GoalDraft["details"] = {}): Promise<Goal> {
-  const created = await createOnboardingGoals({
-    dailyMinutes: 15,
+  const created = await createPathOnboardingGoals({
     goals: [spanishDraft({ ...details, onboardingId: cardId })],
     timeZone: "UTC",
   });
@@ -80,8 +79,15 @@ describe("a language goal's focus from onboarding", () => {
 
     expect(forged.details).not.toHaveProperty("languageFocus");
 
-    await updateGoal({ goalId: forged.id, input: { details: { languageFocus: "conversation" } } });
-    await updateGoal({ goalId: fromCard.id, input: { details: { languageFocus: "balanced" } } });
+    await updatePathGoal({
+      goalId: forged.id,
+      input: { details: { languageFocus: "conversation" } },
+    });
+
+    await updatePathGoal({
+      goalId: fromCard.id,
+      input: { details: { languageFocus: "balanced" } },
+    });
 
     const [kept, still] = await Promise.all([
       prisma.goal.findUniqueOrThrow({ where: { id: fromCard.id } }),
@@ -96,7 +102,7 @@ describe("a language goal's focus from onboarding", () => {
     const user = await startUser();
     const card = await cardFixture({ languageFocus: "balanced", userId: user.id });
 
-    const revised = await reviseOnboardingDraft({
+    const revised = await revisePathOnboardingDraft({
       draftId: card.id,
       edit: { field: "languageFocus", goal: 0, value: "conversation" },
     });
@@ -116,7 +122,7 @@ describe("a language goal's focus from onboarding", () => {
     const card = await cardFixture({ languageFocus: "conversation", userId: user.id });
 
     await expect(
-      reviseOnboardingDraft({
+      revisePathOnboardingDraft({
         draftId: card.id,
         edit: { field: "reason", goal: 0, value: "Pass the DELE B2" },
       }),
@@ -130,7 +136,7 @@ describe("a language goal's focus from onboarding", () => {
     });
 
     await expect(
-      reviseOnboardingDraft({
+      revisePathOnboardingDraft({
         draftId: card.id,
         edit: { field: "languageFocus", goal: 0, value: "conversation" },
       }),

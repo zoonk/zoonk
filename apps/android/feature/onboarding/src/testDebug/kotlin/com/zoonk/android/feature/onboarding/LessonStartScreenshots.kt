@@ -29,7 +29,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.Onboarding
+import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.ProfileQuestionView
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -77,31 +77,6 @@ class LessonStartScreenshots {
         capture("setup-about-you-continued")
     }
 
-    /** An undated goal's time question while the plan still works out when it finishes. */
-    @Test
-    fun timeQuestionAdviceHeld() {
-        val api =
-            FakeOnboardingApi().apply {
-                setup = { setupView(listOf("schedule", "plan")) }
-                adviceGate = CompletableDeferred()
-            }
-        show(api)
-        capture("setup-time-question")
-    }
-
-    /** A dated goal's time question while the plan still works out the time it needs. */
-    @Test
-    fun datedTimeQuestionCoverHeld() {
-        val api =
-            FakeOnboardingApi().apply {
-                setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
-                coverGate = CompletableDeferred()
-                coverGateAfter = 0
-            }
-        show(api)
-        capture("setup-time-question-dated")
-    }
-
     /** The plan is still being built and lesson 1 is written. */
     @Test
     fun planWaitLessonReady() {
@@ -139,7 +114,6 @@ class LessonStartScreenshots {
         val api =
             FakeOnboardingApi().apply {
                 setup = { setupView(listOf("plan")) }
-                revealDay = { revealTodayOf() }
             }
         show(api, FakePlanApi().apply { shownPlan = learnPlanOf() })
     }
@@ -173,7 +147,8 @@ class LessonStartScreenshots {
                 """.trimIndent(),
             )
 
-        fun aboutYou(steps: List<String>): Onboarding = setupView(steps).let { it.copy(profile = it.profile.copy(questions = QUESTIONS)) }
+        fun aboutYou(steps: List<String>): PathOnboarding =
+            setupView(steps).let { it.copy(profile = it.profile.copy(questions = QUESTIONS)) }
 
         @Composable
         fun Setup(

@@ -70,9 +70,9 @@ import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
-import com.zoonk.api.models.GoalUnderstanding
-import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
+import com.zoonk.api.models.PathGoalUnderstanding
+import com.zoonk.api.models.PathOnboardingDraft
 import kotlinx.coroutines.launch
 
 @Composable
@@ -405,7 +405,7 @@ private fun ColumnScope.Draft(
 @Composable
 private fun ColumnScope.DraftContent(
     vm: StartGoalViewModel,
-    draft: OnboardingDraft,
+    draft: PathOnboardingDraft,
     rereading: Boolean,
     hasAccount: Boolean,
     upFront: GoalLimitReason?,
@@ -428,7 +428,7 @@ private fun ColumnScope.DraftContent(
     val limit = vm.draftLimit?.takeUnless { it.lifted() }
 
     when (val understanding = draft.understanding) {
-        is GoalUnderstanding.GoalUnderstandingUnknownValue -> {
+        is PathGoalUnderstanding.PathGoalUnderstandingUnknownValue -> {
             return
         }
 
@@ -450,7 +450,7 @@ private fun ColumnScope.DraftContent(
                     )
                 }
 
-                draft.status == OnboardingDraft.Status.UNDERSTANDING && draft.generationId != null -> {
+                draft.status == PathOnboardingDraft.Status.UNDERSTANDING && draft.generationId != null -> {
                     val run by vm.follower.run.collectAsStateWithLifecycle()
                     val canRetry = run.failure == GenerationFailure.Connection || vm.follower.canRestart
                     UnderstandingWait(
@@ -471,7 +471,7 @@ private fun ColumnScope.DraftContent(
                 else -> {
                     val failure =
                         if (draft.status ==
-                            OnboardingDraft.Status.FAILED
+                            PathOnboardingDraft.Status.FAILED
                         ) {
                             GenerationFailure.Generation
                         } else {
@@ -499,7 +499,7 @@ private fun ColumnScope.DraftContent(
             }
         }
 
-        is GoalUnderstanding.GoalUnderstandingGoalsValue -> {
+        is PathGoalUnderstanding.PathGoalUnderstandingGoalsValue -> {
             UnderstoodScreen(
                 goal = draft.prompt,
                 understanding = understanding.value,
@@ -522,7 +522,7 @@ private fun ColumnScope.DraftContent(
             )
         }
 
-        is GoalUnderstanding.GoalUnderstandingExplainValue -> {
+        is PathGoalUnderstanding.PathGoalUnderstandingExplainValue -> {
             ExplainGoal(
                 goal = draft.prompt,
                 question = understanding.value.question,
@@ -535,7 +535,7 @@ private fun ColumnScope.DraftContent(
             )
         }
 
-        is GoalUnderstanding.GoalUnderstandingInstrumentValue -> {
+        is PathGoalUnderstanding.PathGoalUnderstandingInstrumentValue -> {
             val instrument = understanding.value.instrument
             val title = stringResource(R.string.onboarding_musicianship_title, instrument)
             val subject = stringResource(R.string.onboarding_musicianship_subject)
@@ -554,8 +554,8 @@ private fun ColumnScope.DraftContent(
             )
         }
 
-        is GoalUnderstanding.GoalUnderstandingStatusValue -> {
-            if (understanding.value.status == com.zoonk.api.models.GoalUnderstandingStatus.Status.UNSAFE) {
+        is PathGoalUnderstanding.PathGoalUnderstandingStatusValue -> {
+            if (understanding.value.status == com.zoonk.api.models.PathGoalUnderstandingStatus.Status.UNSAFE) {
                 DeclinedGoal(draft.prompt, back)
             } else {
                 UnclearGoal(draft.prompt, back)
@@ -650,5 +650,5 @@ private const val MAX_QUESTION_LENGTH = 500
 /** "How it works" describes making a plan, so it isn't beside the goals-at-once gate or an explanation offer. */
 internal fun showsHowItWorks(
     upFront: GoalLimitReason?,
-    draft: OnboardingDraft?,
-): Boolean = upFront != GoalLimitReason.ActiveGoals && draft?.understanding !is GoalUnderstanding.GoalUnderstandingExplainValue
+    draft: PathOnboardingDraft?,
+): Boolean = upFront != GoalLimitReason.ActiveGoals && draft?.understanding !is PathGoalUnderstanding.PathGoalUnderstandingExplainValue

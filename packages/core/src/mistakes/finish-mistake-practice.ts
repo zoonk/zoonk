@@ -8,15 +8,12 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { celebrateProgress } from "../milestones/celebrate-progress";
 import { assembleStory, withLiveAwards } from "../sessions/_utils/completion-story";
 import { type MissionMomentView } from "../sessions/completion-contract";
-import {
-  type StudyCompletionQueue,
-  studyCompletionQueueSchema,
-} from "../sessions/completion-queue-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
 import { finishStudyBlockFor } from "../sessions/finish-study-block";
-import { loadMissionMomentFacts } from "../sessions/missions/mission-moment";
+import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
+import { type GoalNext } from "../sets/set-contract";
 import { getSession } from "../users/get-session";
 import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
@@ -28,6 +25,7 @@ import {
   loadRecordedBlockPractice,
   practiceRunCutoff,
 } from "./_utils/practice-runs";
+import { loadPracticeUpNext } from "./_utils/practice-up-next";
 import { resolveHeldAnswers } from "./_utils/resolve-held-answers";
 import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settle-practice-run";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
@@ -37,10 +35,11 @@ import { getPracticeTimeZone } from "./mistake-availability";
 type MistakePracticeSummary = ProgressCelebration & {
   brainPower: number;
   correct: number;
+  /** What comes next in the run's goal, or the learner's open goal, once the run has ended; absent before, and with no active goal. */
+  goalNext?: GoalNext;
   hasMorePractice: boolean;
   /** The missions the run completed, for the end of its screen; null when it completed none. */
   missionMoment: MissionMomentView | null;
-  queue: StudyCompletionQueue | null;
   seconds: number;
   story: CompletionStory;
   total: number;
@@ -184,32 +183,26 @@ async function loadCompletionScope({ heldScope, input, sweep, userId }: Practice
 }
 
 async function buildPracticeStory({
-  missionFacts,
+  missionMoment,
   scope,
   settled,
   userId,
 }: {
-  missionFacts: Awaited<ReturnType<typeof loadMissionMomentFacts>>;
+  missionMoment: Awaited<ReturnType<typeof loadMissionMoment>>;
   scope: Extract<Awaited<ReturnType<typeof loadCompletionScope>>, { status: "ready" }>;
   settled: Awaited<ReturnType<typeof settlePracticeRun>>;
   userId: string;
 }): Promise<CompletionStory> {
   const { answers } = scope;
   const { completedAt, runId, storyProgress } = settled;
-  const missionMoment = missionFacts?.moment ?? null;
   const completionId = runId ?? scope.practiceId;
   const opening = getPracticeStoryOpening({ answers, completionId, settled });
 
   const earnedStory = await assembleStory(prisma, {
-    bonusReward: missionFacts?.fullMealReward,
     completionId,
     facts: { glasses: getPracticeGlasses(answers), opening },
     missions: missionMoment
-      ? {
-          bonus: { amount: missionMoment.fullMeal.bonus, paid: missionMoment.fullMeal.paid },
-          completed: missionMoment.completed,
-          offered: missionMoment.missions,
-        }
+      ? { completed: missionMoment.completed, offered: missionMoment.missions }
       : undefined,
     progress: storyProgress,
     userId,
@@ -314,20 +307,17 @@ export async function settleMistakePractice(
     });
   }
 
-  const [hasMorePractice, missionFacts] = await Promise.all([
+  const [hasMorePractice, missionMoment, upNext] = await Promise.all([
     hasPracticeRemaining({ goal, input, timeZone, userId }),
-    source ? loadMissionMomentFacts({ source, timeZone, userId }) : null,
+    source ? loadMissionMoment({ source, timeZone, userId }) : null,
+    loadPracticeUpNext({ ended: input.ended, goal, known: completion?.goalNext, timeZone, userId }),
   ]);
 
   const story =
-    completion?.story ?? (await buildPracticeStory({ missionFacts, scope, settled, userId }));
-
-  const queue = completion ? studyCompletionQueueSchema.parse(completion) : null;
-
-  const missionMoment = missionFacts?.moment ?? null;
+    completion?.story ?? (await buildPracticeStory({ missionMoment, scope, settled, userId }));
 
   return {
-    result: { ...result, ...celebration, hasMorePractice, missionMoment, queue, story },
+    result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, story },
     status: "ready",
   };
 }

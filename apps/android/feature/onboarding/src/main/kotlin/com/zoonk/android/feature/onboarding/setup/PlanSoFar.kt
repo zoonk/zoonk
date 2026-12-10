@@ -30,11 +30,10 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.Goal
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
+import com.zoonk.api.models.PathGoal
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -52,13 +51,13 @@ internal data class PlanFact(
 )
 
 @Composable
-internal fun planFacts(goal: Goal): List<PlanFact> {
+internal fun planFacts(goal: PathGoal): List<PlanFact> {
     val locale = currentLocale()
     val details = goal.details
-    val dateLabel = stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_exam_date else R.string.onboarding_row_deadline)
+    val dateLabel = stringResource(R.string.onboarding_row_exam_date)
     val today = LocalDate.now(goalZone(goal.timezone))
     val date =
-        goal.targetDate?.toJavaLocalDate()?.let { day ->
+        goal.examDate?.takeIf { goal.kind == PathGoal.Kind.EXAM }?.toJavaLocalDate()?.let { day ->
             val days =
                 ChronoUnit.DAYS
                     .between(today, day)
@@ -71,8 +70,8 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
             )
         } ?: PlanFact(
             dateLabel,
-            stringResource(if (goal.kind == Goal.Kind.EXAM) R.string.onboarding_row_to_be_confirmed else R.string.plan_end_none_set),
-        ).takeIf { details.answered("targetDate") }
+            stringResource(R.string.onboarding_row_to_be_confirmed),
+        ).takeIf { goal.kind == PathGoal.Kind.EXAM && details.answered("targetDate") }
     val resources = LocalResources.current
     val rows = remember(resources, locale, today) { UnderstoodRows(resources, locale, is24Hour = false, today = today) }
     val facts = goal.facts()
@@ -84,19 +83,11 @@ internal fun planFacts(goal: Goal): List<PlanFact> {
         listOfNotNull(
             levelFact(goal),
             audienceFact(goal),
-            if (details.answered("schedule")) {
-                PlanFact(
-                    stringResource(R.string.onboarding_time_a_day),
-                    formatMinutes(goal.dailyMinutes.toInt(), locale),
-                )
-            } else {
-                null
-            },
         )
 }
 
 @Composable
-private fun audienceFact(goal: Goal): PlanFact? =
+private fun audienceFact(goal: PathGoal): PlanFact? =
     if (goal.audience?.built?.value == "practitioner") {
         PlanFact(stringResource(R.string.onboarding_row_lessons), stringResource(R.string.catalog_for_professionals))
     } else {
@@ -104,8 +95,8 @@ private fun audienceFact(goal: Goal): PlanFact? =
     }
 
 @Composable
-private fun levelFact(goal: Goal): PlanFact? {
-    if (goal.kind != Goal.Kind.LANGUAGE) {
+private fun levelFact(goal: PathGoal): PlanFact? {
+    if (goal.kind != PathGoal.Kind.LANGUAGE) {
         return setupLevel(goal.details)?.let { PlanFact(stringResource(R.string.onboarding_row_level), it) }
     }
 
@@ -143,7 +134,7 @@ private val OWN_LEVELS =
     )
 
 @Composable
-internal fun PlanSoFar(goal: Goal) {
+internal fun PlanSoFar(goal: PathGoal) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.onboarding_plan_so_far))
         planFacts(goal).forEachIndexed { index, fact ->

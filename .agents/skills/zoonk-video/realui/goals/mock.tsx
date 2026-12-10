@@ -205,7 +205,6 @@ function mockView(lang: Lang, state: "running" | "finished"): Mock {
     blockId: "mock",
     brainPower: running ? 0 : 120,
     breakUntil: null,
-    canMove: false,
     ceremony: null,
     certificates: [],
     checklist: [],
@@ -260,6 +259,7 @@ function mockView(lang: Lang, state: "running" | "finished"): Mock {
     timeZone: "America/Sao_Paulo",
     trueFalseLabels: "trueFalse",
     verdict: null,
+    week: null,
   };
 }
 

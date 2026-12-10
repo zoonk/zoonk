@@ -26,7 +26,6 @@ import {
 import { ExamFormatList, useExamFormatRow } from "./exam-format-section";
 import { ExamHero } from "./exam-hero";
 import { ExamMapSection } from "./exam-map-section";
-import { ExamMomentCard } from "./exam-moment-card";
 import { ExamResultSection } from "./exam-result-section";
 import { ExamScoringList, useExamScoringRow } from "./exam-scoring-section";
 import { ExamSubjects } from "./exam-subjects";
@@ -67,33 +66,13 @@ function isLastDays(stage: ExamView["stage"]): boolean {
   return stage === "dayBefore" || stage === "examDay" || stage === "afterExam";
 }
 
-/** The day before and on the day, the page is what to bring; the final stretch says what's left. */
+/** The day before and on the day, the page is what to bring. */
 function ExamMoment() {
   const { exam } = useExamScreen();
 
-  if (exam.stage === "dayBefore" || exam.stage === "examDay") {
-    return <ExamChecklist items={exam.checklist} tools={exam.tools} />;
-  }
-
-  if (exam.stage !== "finalStretch") {
-    return null;
-  }
-
-  return (
-    <ExamMomentCard
-      moment={{
-        checklist: [],
-        day: null,
-        examName: exam.examName,
-        mocksTaken: exam.mocks.length,
-        prepared: exam.prepared,
-        resultReported: true,
-        sessionsDone: exam.sessionsDone,
-        stage: exam.stage,
-        tools: exam.tools,
-      }}
-    />
-  );
+  return exam.stage === "dayBefore" || exam.stage === "examDay" ? (
+    <ExamChecklist items={exam.checklist} tools={exam.tools} />
+  ) : null;
 }
 
 function MocksRow({ entry }: { entry: boolean }) {

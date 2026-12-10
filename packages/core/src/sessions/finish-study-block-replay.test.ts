@@ -12,11 +12,12 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import { trackServerEvent } from "../analytics/server";
-import * as sessionState from "./_utils/capture-snapshot";
 import { answerStudyQuestion } from "./answer-study-question";
-import { type BlockPayload, toBlockPayload } from "./block-payload";
+import { type BlockPayload, readBlockPayload, toBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlockStory } from "./get-study-block-story";
+import { settleOwedSessionDay } from "./settle-owed-session-day";
+import { doneBeat } from "./story-facts";
 
 const NOTHING = { energy: null, level: null };
 
@@ -41,12 +42,7 @@ async function setup(
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
   const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
-  const session = await studySessionFixture({
-    missions,
-    startedAt: new Date(),
-    status: "active",
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ missions, startedAt: new Date(), userId: user.id });
 
   const [block] = await Promise.all([
     studySessionBlockFixture({
@@ -115,7 +111,7 @@ describe("finishing a block that already finished", () => {
     const first = await day.finish();
 
     expect(first).toMatchObject({
-      completion: { brainPower: expect.any(Number), sessionCompleted: false },
+      completion: { brainPower: expect.any(Number) },
       status: "ready",
     });
 
@@ -201,11 +197,7 @@ describe("finishing a block that already finished", () => {
 
     const now = new Date();
 
-    const session = await studySessionFixture({
-      startedAt: now,
-      status: "active",
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ startedAt: now, userId: user.id });
 
     const block = await studySessionBlockFixture({
       estimatedMinutes: 6,
@@ -270,6 +262,7 @@ describe("finishing a block that already finished", () => {
               outcome: "lost",
               seconds: 360,
             }),
+            expect.objectContaining({ kind: "week" }),
             expect.objectContaining({ color: "yellow", kind: "level" }),
             expect.objectContaining({ kind: "milestone", milestoneKind: "belt" }),
           ],
@@ -296,35 +289,8 @@ describe("finishing a block that already finished", () => {
     await expect(
       finishStudyBlock({ blockId: day.block.id, input, sessionId: day.session.id }),
     ).resolves.toMatchObject({
-      completion: { story: { beats: [{ brainPower: 2, correct: 1, kind: "done" }] } },
-      status: "ready",
-    });
-  });
-
-  it("keeps the missions it completed when the session's end failed after they settled", async () => {
-    const day = await setup(null, { last: true, missions: PRACTICE_MISSION });
-
-    const failedEnd = vi
-      .spyOn(sessionState, "measureSessionState")
-      .mockRejectedValueOnce(new Error("Session end interrupted"));
-
-    try {
-      await expect(day.finish()).rejects.toThrow("Session end interrupted");
-    } finally {
-      failedEnd.mockRestore();
-    }
-
-    await expect(day.finish()).resolves.toMatchObject({
       completion: {
-        completedMissions: ["practice"],
-        fullMeal: { bonus: 50, paid: true },
-        sessionCompleted: true,
-        story: {
-          beats: [
-            expect.objectContaining({ kind: "done" }),
-            expect.objectContaining({ bonus: { amount: 50, paid: true }, kind: "missions" }),
-          ],
-        },
+        story: { beats: [{ brainPower: 2, correct: 1, kind: "done" }, { kind: "week" }] },
       },
       status: "ready",
     });
@@ -333,7 +299,7 @@ describe("finishing a block that already finished", () => {
   it("says the belt level and the tenth of Energy it reached, with its ceremony until it's shown", async () => {
     const day = await setup(null, { missions: PRACTICE_MISSION });
 
-    const progress = { currentEnergy: 79.9, lastActiveAt: new Date(), totalBrainPower: 2490n };
+    const progress = { currentEnergy: 79.9, lastActiveAt: new Date(), totalBrainPower: 2499n };
 
     await prisma.userProgress.upsert({
       create: { ...progress, userId: day.user.id },
@@ -363,5 +329,59 @@ describe("finishing a block that already finished", () => {
     await expect(day.finish()).resolves.toMatchObject({
       completion: { ceremony: null, reached: NOTHING },
     });
+  });
+});
+
+describe(settleOwedSessionDay, () => {
+  it("recovers the saved story and a previous release's paid milestone once", async () => {
+    const user = await userFixture();
+
+    const session = await studySessionFixture({
+      startSnapshot: { fullMealReward: { after: 2500, before: 2499 } },
+      userId: user.id,
+    });
+
+    const block = await studySessionBlockFixture({
+      completedAt: new Date(),
+      kind: "practice",
+      sessionId: session.id,
+      status: "completed",
+    });
+
+    const opening = doneBeat({
+      brainPower: 1,
+      completionId: block.id,
+      correct: 1,
+      taskKind: "practice",
+      total: 1,
+    });
+
+    await prisma.studySessionBlock.update({
+      data: {
+        payload: toBlockPayload({
+          storyFacts: {
+            brainPower: { after: 2499, before: 2498 },
+            energy: { after: 0, before: 0 },
+            opening,
+          },
+        }),
+      },
+      where: { id: block.id },
+    });
+
+    const owed = { blockId: block.id, sessionId: session.id, timeZone: "UTC", userId: user.id };
+    await settleOwedSessionDay(owed);
+    await settleOwedSessionDay(owed);
+
+    const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
+    expect(readBlockPayload(saved).story).toMatchObject({
+      beats: [opening],
+      completionId: block.id,
+    });
+
+    await expect(
+      prisma.milestone.count({ where: { key: "yellow", kind: "belt", userId: user.id } }),
+    ).resolves.toBe(1);
   });
 });

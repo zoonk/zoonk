@@ -1,17 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { type Route } from "@playwright/test";
+import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { daysAfterLearnerToday, goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
-import { ANSWERED, createMappedGoal, mapGoalSkills } from "./onboarding-fixtures";
+import { ANSWERED, createMappedGoal, mapGoalSkills, planReveal } from "./onboarding-fixtures";
 
-const BEFORE_ABOUT_YOU = ["purpose", "targetDate", "level", "buddy"];
+const BEFORE_ABOUT_YOU = ["purpose", "level", "buddy"];
 
 async function createGoalAtAboutYou(userId: string) {
   const goal = await goalFixture({
-    dailyMinutes: 30,
     details: { answered: BEFORE_ABOUT_YOU, level: "none" },
     planRevealedAt: null,
     prompt: `learn algebra ${randomUUID()}`,
@@ -150,14 +149,13 @@ test("Finish later waits for both answers and resumes after them", async ({
     { outcome: "declined", question: "studies" },
   ]);
 
-  await page.getByRole("link", { exact: true, name: "Continue" }).click();
+  await page.goto(`/start/${goal.id}`);
 
-  await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
   await expect(page.getByRole("heading", { name: "What do you like to watch?" })).toBeVisible();
   await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeEnabled();
 });
 
-test("skipping the role opens the date question while the declined answer saves", async ({
+test("skipping the role opens the next question while the declined answer saves", async ({
   noProgressUser,
   userWithoutProgress: page,
 }) => {
@@ -184,9 +182,7 @@ test("skipping the role opens the date question while the declined answer saves"
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
     await held.promise;
 
-    await expect(
-      page.getByRole("heading", { name: "Is there a date you're aiming for?" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
   } finally {
     release.resolve(null);
   }
@@ -203,39 +199,35 @@ test("skipping the role opens the date question while the declined answer saves"
   expect(saved.details).not.toHaveProperty("targetPosition");
 });
 
-test("Continue on the date question goes on without a date when it's empty or today", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
+async function openExamDateQuestion(page: Page, userId: string) {
   const goal = await goalFixture({
-    dailyMinutes: 30,
-    details: { answered: ["purpose", "level", "buddy"], level: "none" },
+    details: { answered: ["level", "buddy"], classTest: true, level: "none" },
+    kind: "exam",
     planRevealedAt: null,
-    prompt: `learn algebra ${randomUUID()}`,
+    prompt: `pass my algebra test ${randomUUID()}`,
     timezone: "UTC",
-    title: "Learn algebra",
-    userId: noProgressUser.id,
+    title: "Algebra test",
+    userId,
   });
 
   await mapGoalSkills({ goalId: goal.id });
   await page.goto(`/start/${goal.id}`);
 
-  await expect(
-    page.getByRole("heading", { name: "Is there a date you're aiming for?" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "When is your exam?" })).toBeVisible();
 
-  const continueButton = page.getByRole("button", { exact: true, name: "Continue" });
+  return goal;
+}
 
-  await expect(continueButton).toBeEnabled();
+test("a school exam goes on without a date from I don't know yet, and isn't asked again", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await openExamDateQuestion(page, noProgressUser.id);
+  const nextQuestion = page.getByRole("heading", { name: "What do you do now?" });
 
-  // A phone's date picker fills in today when the field is tapped.
-  await page.getByLabel("Date", { exact: true }).fill(new Date().toISOString().slice(0, 10));
+  await page.getByRole("button", { exact: true, name: "I don't know yet" }).click();
 
-  await expect(page.getByText("Pick a date after today.")).toBeHidden();
-
-  await continueButton.click();
-
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(nextQuestion).toBeVisible();
 
   await expect
     .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
@@ -243,9 +235,46 @@ test("Continue on the date question goes on without a date when it's empty or to
       details: { answered: expect.arrayContaining(["targetDate"]) },
       targetDate: null,
     });
+
+  await page.reload();
+
+  await expect(nextQuestion).toBeVisible();
 });
 
-test("closing setup waits for the save and stays on failure so it can be retried", async ({
+test("a school exam keeps the date picked, and today's counts as none", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await openExamDateQuestion(page, noProgressUser.id);
+  const date = page.getByLabel("Date", { exact: true });
+  const readGoal = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+  // A phone's date picker fills in today when the field is tapped.
+  await date.fill(new Date().toISOString().slice(0, 10));
+
+  await expect(page.getByText("Pick a date after today.")).toBeHidden();
+
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+
+  await expect
+    .poll(readGoal)
+    .toMatchObject({
+      details: { answered: expect.arrayContaining(["targetDate"]) },
+      targetDate: null,
+    });
+
+  const examDay = daysAfterLearnerToday({ days: 30, timeZone: "UTC" }).toISOString().slice(0, 10);
+
+  await page.getByRole("button", { exact: true, name: "Back" }).click();
+  await date.fill(examDay);
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect.poll(readGoal).toMatchObject({ targetDate: new Date(`${examDay}T00:00:00.000Z`) });
+});
+
+test("Finish later waits for the last save and stays on failure so it can be retried", async ({
   noProgressUser,
   userWithoutProgress: page,
 }) => {
@@ -253,7 +282,10 @@ test("closing setup waits for the save and stays on failure so it can be retried
 
   await prisma.goal.update({
     data: {
-      details: { answered: ANSWERED.filter((step) => step !== "schedule"), subject: "algebra" },
+      details: {
+        answered: ANSWERED.filter((step) => step !== "learningSupport"),
+        subject: "algebra",
+      },
     },
     where: { id: goal.id },
   });
@@ -273,18 +305,20 @@ test("closing setup waits for the save and stays on failure so it can be retried
   });
 
   await page.goto(`/start/${goal.id}`);
-  const leave = page.getByRole("button", { exact: true, name: "Leave" });
+  const more = page.getByRole("button", { exact: true, name: "More" });
   const setupURL = new RegExp(`/start/${goal.id}$`, "u");
 
   try {
-    await page.getByLabel("Time a day", { exact: true }).selectOption("45");
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await expect(page.getByRole("heading", { name: "What helps you learn?" })).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
     await expect.poll(() => held).toBe(true);
 
-    await leave.click();
+    await more.click();
+    await page.getByRole("menuitem", { name: "Finish later" }).click();
 
-    await expect(leave).toHaveAttribute("aria-busy", "true");
+    await expect(more).toHaveAttribute("aria-busy", "true");
     await expect(page).toHaveURL(setupURL);
   } finally {
     fail.resolve(null);
@@ -298,15 +332,17 @@ test("closing setup waits for the save and stays on failure so it can be retried
 
   await page.getByRole("button", { exact: true, name: "Try again" }).click();
 
-  await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+  // A course with no questions written yet is passed by: the test is offered later, from the Plan.
+  await expect(planReveal(page)).toBeVisible();
 
-  await leave.click();
+  await more.click();
+  await page.getByRole("menuitem", { name: "Finish later" }).click();
 
   await expect(page).toHaveURL(/\/today$/u);
 
-  await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-    dailyMinutes: 45,
-  });
+  await expect(readQuestions(noProgressUser.id)).resolves.toStrictEqual([
+    { outcome: "declined", question: "learningSupport" },
+  ]);
 });
 
 test("an answer that doesn't reach the server says so where the learner is, and Try again sends it", async ({

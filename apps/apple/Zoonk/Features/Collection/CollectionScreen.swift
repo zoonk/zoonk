@@ -38,6 +38,7 @@ struct CollectionScreen: View {
 
 private struct CollectionContent: View {
   @Environment(BuddyStore.self) private var store
+  @Environment(TodayStore.self) private var today
   @Environment(AppRouter.self) private var router
 
   let collection: BuddyCollection
@@ -50,7 +51,7 @@ private struct CollectionContent: View {
   /// Says a pair didn't go on, while the learner is on the page.
   @State private var wearing = VisitRequest<Bool>()
   /// Says a pair's start didn't open, while the learner is on the page.
-  @State private var opening = VisitRequest<Bool>()
+  @State private var opening = VisitRequest<CollectionOpening>()
 
   private var worn: GlassesPair {
     BuddyGlasses(rawValue: collection.worn.rawValue).map(GlassesPair.init) ?? .round
@@ -132,7 +133,7 @@ private struct CollectionContent: View {
         }
       }
 
-      if opening.outcome == false {
+      if opening.outcome == .failed {
         Section {
           FailureLine(
             message: LocalizedStringResource(
@@ -184,13 +185,24 @@ private struct CollectionContent: View {
   /// The feature that earns a pair, by its normal door: the next row's and its sheet's start.
   private func open(_ opens: CollectionOpens) {
     switch opens {
-    case .CollectionOpensBlock(let block):
-      opening.run { [router] in
-        if case .failed = await router.open(blockID: block.blockId) {
-          return false
-        }
+    case .CollectionOpensStop(let stop):
+      let request = StopRequest(goalID: stop.goalId, setID: stop.setId, stopKey: stop.stopKey)
 
-        return nil
+      opening.run { [today] in
+        switch await today.start(request) {
+        case .done(let destination): .opened(destination)
+        case .failed: .failed
+        case .obsolete: nil
+        }
+      } then: { [router] outcome in
+        guard case .opened(let destination) = outcome else { return }
+
+        // What changed since the page was read shows on Today, as a tap there would.
+        if case .changed = destination {
+          router.showRoot(of: .today)
+        } else {
+          router.openStudy(destination)
+        }
       }
     case .CollectionOpensCall(let call):
       router.open(.languageUnit(chapterId: call.chapterId))
@@ -212,6 +224,12 @@ private struct CollectionContent: View {
       break
     }
   }
+}
+
+/// How a pair's start, a stop of the goal's set, ended for the visit that asked.
+private enum CollectionOpening: Equatable {
+  case opened(StudyDestination)
+  case failed
 }
 
 private struct PreviewedPair: Identifiable {

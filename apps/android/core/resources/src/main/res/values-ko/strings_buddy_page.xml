@@ -16,7 +16,6 @@
   "buddy_page_remembers": "d09e1f99e35e8870b6fffedc2514aeabbf111b96249bed6e127002c01b23e6bf",
   "buddy_page_show_more": "f8813f437298e9b35ea0b8c3b3a8988337d1fab3d55d78e79962706b0febef4e",
   "buddy_page_suggest_focus": "9d452253f96ff22e60d9d910db0a640879142be4f3b30c131eac4bb7519567cd",
-  "buddy_page_suggest_lighter": "d7ad2b0e50fc6a23acafe95d1d764eff4baa69f20df75123fa18ac7775a5847b",
   "buddy_page_suggest_mistake": "1524cb677ce30dbc16f3c9f173869df26f16cc144c9d6ad48268558f1522e9f0",
   "buddy_page_suggest_plan_today": "a6e49ae436c53f2a5e7f4999f612d170078a6764d333ef3dabe96e9c1a5c8ea4",
   "buddy_page_weekly_summary": "c6d5740979a9d4fc9c287d5b6a02544c3d939d087e89b55e761ef4db64786216"
@@ -34,7 +33,6 @@
     <string name="buddy_page_goal_greeting">안녕하세요! 저는 AI 공부 짝꿍 %1$s(이)라고 해요. 배우고 싶은 걸 알려 주시면 계획을 세워 드릴게요.</string>
     <string name="buddy_page_placeholder">무엇이든 물어보세요</string>
     <string name="buddy_page_suggest_plan_today">오늘 계획에는 뭐가 있나요?</string>
-    <string name="buddy_page_suggest_lighter">이번 주에는 공부를 덜 하고 싶어요</string>
     <string name="buddy_page_suggest_mistake">가장 최근에 틀린 부분을 설명해 주세요</string>
     <string name="buddy_page_suggest_focus">무엇에 먼저 집중하면 좋을까요?</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->

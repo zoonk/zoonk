@@ -20,24 +20,20 @@ import { type LessonQuestionThreadPage } from "../questions/use-lesson-question-
 const FIRST_POLL_MS = 1200;
 
 const PROPOSED_CHANGE: PlanChangeView = {
-  behind: null,
   canApply: true,
   canUndo: false,
   createdAt: "2026-10-06T12:00:00.000Z",
-  days: null,
   effect: null,
   examDocument: "notice",
   id: "01a11014-0000-7000-8000-000000000001",
   kind: "edited",
-  lessonsSkipped: 0,
+  lessonsKnown: 0,
   officialDate: null,
-  operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [6] }],
+  operations: [{ areas: ["Redação"], kind: "skipAreas" }],
   quote: "quote",
   reason: "Saturdays are off.",
-  seen: false,
   source: "planEdit",
   status: "proposed",
-  todaySession: null,
 };
 
 const OFFERED_CALL: TutorToolOffer = {
@@ -219,7 +215,7 @@ describe("the buddy's conversation", () => {
     second.part(LESSON_QUESTION_PLAN_CHANGE_PART, {
       ...PROPOSED_CHANGE,
       id: "01a11014-0000-7000-8000-000000000003",
-      operations: [{ kind: "setWeekdayMinutes", minutes: 0, weekdays: [0] }],
+      operations: [{ areas: ["Essay"], kind: "skipAreas" }],
       reason: "Sundays are off.",
     });
 

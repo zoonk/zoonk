@@ -1,22 +1,21 @@
 import { prisma } from "@zoonk/db";
-import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { type DifficultyBias } from "../plans/planner/plan-state";
-import { getTodayStudySession } from "./_test-utils/open-today";
+import { type DifficultyBias } from "../plans/path/plan-state";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
+import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { readBlockPayload } from "./block-payload";
 
 const DIFFICULTIES = { easy: -1, hard: 1, medium: 0 } as const;
 
-async function practiceDay(difficultyBias: DifficultyBias, targetDate: Date | null = null) {
+async function practiceDay(difficultyBias: DifficultyBias) {
   const user = await userFixture();
 
   const { goal, plan, planItems, skills } = await sessionGoalFixture({
@@ -37,8 +36,6 @@ async function practiceDay(difficultyBias: DifficultyBias, targetDate: Date | nu
   await Promise.all([
     prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
     prisma.plan.update({ data: { settings: { difficultyBias } }, where: { id: plan.id } }),
-    layOutPlanFixture(plan.id),
-    prisma.goal.update({ data: { targetDate }, where: { id: plan.goalId } }),
     dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
   ]);
 
@@ -48,12 +45,7 @@ async function practiceDay(difficultyBias: DifficultyBias, targetDate: Date | nu
 }
 
 async function getPracticeItemIds(goalId: string): Promise<string[]> {
-  const today = await getTodayStudySession({ goalId });
-  const sessionId = today.status === "ready" ? today.session.id : "";
-
-  const block = await prisma.studySessionBlock.findFirstOrThrow({
-    where: { kind: "practice", sessionId },
-  });
+  const block = await setPracticeFixture(goalId);
 
   return readBlockPayload(block).itemIds;
 }
@@ -78,9 +70,8 @@ describe("practice steered by Too easy and Too hard", () => {
     ]);
   });
 
-  it("goes past the minimum on the practice days left before a date, harder questions first", async () => {
-    const inAMonth = new Date(SESSION_NOW.getTime() + 30 * 24 * 60 * 60 * 1000);
-    const { goal, ids } = await practiceDay("standard", inAMonth);
+  it("asks the hardest questions first after Too easy", async () => {
+    const { goal, ids } = await practiceDay("harder");
 
     await expect(getPracticeItemIds(goal.id)).resolves.toStrictEqual([
       ids.hard,

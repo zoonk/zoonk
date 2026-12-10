@@ -22,7 +22,7 @@ Before you write a string, a component or a brief, write the screen's sketch: a 
 
 4. **What it leaves out,** and where each of those goes instead.
 
-A day's end that has to tell the learner how much of today is done, what they earned and what comes next is the day's meter with one more part filled, the number earned as a readout, and the next block as the bar's action. It needs no sentence.
+A finished set that has to tell the learner what they did, what they earned and what comes next is the set's line of stops filled in and running on to the next set's first stop, the lessons done and Brain Power earned as readouts, and Continue as the bar's action. It needs no sentence.
 
 ## Words belong to something
 

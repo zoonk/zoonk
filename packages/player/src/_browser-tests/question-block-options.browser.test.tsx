@@ -22,7 +22,6 @@ function missed(
       hyperdrive: { level: 0, streak: 0 },
       isCorrect: false,
       mistakeFixed: false,
-      pauseSuggested: false,
       reinforcementLessons: null,
       savedToNotebook: true,
       transcript: null,

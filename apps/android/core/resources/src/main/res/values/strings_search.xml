@@ -18,10 +18,9 @@
     <string name="search_group_help">Help</string>
     <string name="search_group_ask">Ask</string>
 
-    <string name="search_continue">Continue today\'s session</string>
     <string name="search_take_mock">Take a mock exam</string>
-    <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
-    <string name="search_take_mock_detail">Full, half or one subject</string>
+    <!-- Under "Take a mock exam": the sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject. -->
+    <string name="search_take_mock_detail">whole exam or one part</string>
     <string name="search_practice_mistakes">Practice your mistakes</string>
     <string name="search_ask_buddy">Ask %1$s…</string>
     <string name="search_start_new_goal">Start a new goal</string>
@@ -29,7 +28,7 @@
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
     <string name="search_collection_keywords">badges, trophy, medal</string>
     <string name="search_mistakes_notebook">Mistakes notebook</string>
-    <string name="search_logbook">Logbook</string>
+    <string name="search_logbook">Weekly summary</string>
     <string name="search_switch_goal">Switch to %1$s</string>
     <string name="search_mock_exam">Mock exam %1$s</string>
     <string name="search_home">Home page</string>

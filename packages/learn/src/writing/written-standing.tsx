@@ -2,7 +2,7 @@
 
 import { type WrittenProjection } from "@zoonk/core/exams/scoring/written-points-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, TriangleAlertIcon, XIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatScore } from "../essay/essay-labels";
 import { getMinimumPoints } from "./minimum-points";
@@ -10,10 +10,9 @@ import { getMinimumPoints } from "./minimum-points";
 type Part = Pick<WrittenProjection["parts"][number], "max" | "minimum" | "range" | "standing">;
 
 /**
- * A written part's estimate against its own minimum. Each verdict is "likely": it comes from how
- * closely graders' marks match the board's, never a promise, so it never says by how much; the
- * estimate beside it shows the gap. Without one, an estimate beside a minimum would read as a
- * pass, so the line says it can't tell.
+ * A written part's estimate beside its own minimum. Reaching it is only ever "likely": the estimate
+ * comes from how closely graders' marks match the board's. An estimate that doesn't surely reach it
+ * gets the minimum alone, and one that can't be judged says so, since it would read as a pass.
  */
 export function WrittenStandingLine({ className, part }: { className?: string; part: Part }) {
   const t = useExtracted();
@@ -37,20 +36,10 @@ export function WrittenStandingLine({ className, part }: { className?: string; p
     );
   }
 
-  if (standing === "below") {
+  if (standing === "below" || standing === "overlaps") {
     return (
-      <p className={cn(line, "text-destructive-text")}>
-        <XIcon aria-hidden="true" className="size-3.5 shrink-0" />
-        {t("Likely below the {minimum} points needed", { minimum: points })}
-      </p>
-    );
-  }
-
-  if (standing === "overlaps") {
-    return (
-      <p className={cn(line, "text-warning-text")}>
-        <TriangleAlertIcon aria-hidden="true" className="size-3.5 shrink-0" />
-        {t("Could be either side of the {minimum} points needed", { minimum: points })}
+      <p className={cn(line, "text-muted-foreground")}>
+        {t("Minimum: {minimum}", { minimum: points })}
       </p>
     );
   }

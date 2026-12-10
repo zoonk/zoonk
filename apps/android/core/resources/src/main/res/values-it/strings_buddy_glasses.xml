@@ -5,14 +5,14 @@
   "buddy_glasses_aviator": "53fe85cf026151d174c21ee840a58a17984a34bf7ce9dc7cd24e6addb909f19e",
   "buddy_glasses_cat_eye": "069bcefffbfbbe507392fe34827f738dbabd6bac10e65775d78845ed5c232d2d",
   "buddy_glasses_diamond": "bba2491306e7023f594ca0d3927e5d60128087273c7051c11e19f76287408f57",
-  "buddy_glasses_earn_aviator": "6f3d5bb751e9fb4957768b6cc61c019985453d8d47cca75162d905e84e32d97d",
-  "buddy_glasses_earn_cat_eye": "fea95e327ef479789a155eb06ce876094eb5cd78eab3841764ecc82f39dcbbea",
   "buddy_glasses_earn_diamond": "f7a7422abd1ac839140f2457eb0a1d07f26263a67b9a6728fb289121cce7f397",
   "buddy_glasses_earn_flip_up": "187d5288e346e90f67273c43046d39caf648cc73436cd38faba44c31ae3a0dff",
   "buddy_glasses_earn_goggles": "4a6c64069996bae3a73ee863c778f8d2bbede4110ce839a5ff6603e20e72d3b6",
   "buddy_glasses_earn_half_moon": "3ad0b1c4253809676472d617504847a14adc97da5cae2b56582bd2440db1fdc6",
   "buddy_glasses_earn_heart": "57b0b5fa628b3019b40a6e6139633b63e511e3615f435e1419f994303b493ec6",
   "buddy_glasses_earn_hexagon": "524e89a7a138b6ba475d3a42d983337581da3408e2041da53f39fe3375092afc",
+  "buddy_glasses_earn_aviator": "ff44a0aec89634d4fef556fbc9093856755ec7fe47f76bd7d1c0315fa6fa8535",
+  "buddy_glasses_earn_cat_eye": "d75f9944846e32d4585c8a2f6f1a0b9a8d51121b70693597ad2236a856f8fd8f",
   "buddy_glasses_earn_monocle": "fca1fb4c6193758cfc5e9b5c579cf2a116388a1e48e27fda2c3c60c79a7b54f6",
   "buddy_glasses_earn_retro": "f5a6887eaa05f6c73ebfa78288818759ba724ac13248ced0fe7f2b533294917d",
   "buddy_glasses_earn_round": "adb790535859f025ea2595caf3a7aa6ea883274f7c9516d5e83354b89394e9cc",
@@ -79,8 +79,8 @@
     <string name="buddy_glasses_worn_flip_up">Occhiali ribaltabili</string>
     <string name="buddy_glasses_earn_round">Inclusi con il tuo socio</string>
     <string name="buddy_glasses_earn_star">Vinci la tua prima sfida</string>
-    <string name="buddy_glasses_earn_aviator">Completa uno scontro settimanale con il Briccone</string>
-    <string name="buddy_glasses_earn_cat_eye">Completa tutte le missioni del giorno in 7 giorni diversi</string>
+    <string name="buddy_glasses_earn_aviator">Completa la tua prima sfida contro il Briccone</string>
+    <string name="buddy_glasses_earn_cat_eye">Studia in 7 giorni diversi</string>
     <string name="buddy_glasses_earn_retro">Completa 50 ripassi</string>
     <string name="buddy_glasses_earn_monocle">Vinci l’ultima sfida del tuo piano</string>
     <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->

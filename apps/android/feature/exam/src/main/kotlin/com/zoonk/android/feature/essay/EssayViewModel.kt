@@ -9,10 +9,11 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.feature.player.SessionMover
-import com.zoonk.android.feature.player.SessionSteps
+import com.zoonk.android.data.Visit
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.Essay
 import com.zoonk.api.models.SaveWritingDraft
+import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.WritingDraft
 import com.zoonk.api.models.WritingResultOutput
 import kotlinx.coroutines.CoroutineScope
@@ -105,7 +106,8 @@ class EssayViewModel(
     private val sessionId: UUID,
     private val store: EssayStore,
     private val kept: DraftHandle<KeptWriting>?,
-    steps: SessionSteps,
+    /** Where the saved block's result leads: its story, then what's next. */
+    private val after: (StudyBlockCompletion) -> AppRoute,
     /** The app's: a save on leaving outlives this screen. */
     private val scope: CoroutineScope,
     networkAvailable: Flow<Unit> = emptyFlow(),
@@ -116,7 +118,11 @@ class EssayViewModel(
 
     val essay get() = store.essays[blockId]
 
-    internal val mover = SessionMover(steps, viewModelScope)
+    internal val visit = Visit()
+
+    /** The way on from the finished task, while its visit lasts. */
+    internal val leaving = visit.outcome<AppRoute>()
+    private var wayOn: AppRoute? = null
 
     private var keptText: KeptWriting? = null
     private var replacingKept: Job? = null
@@ -292,11 +298,14 @@ class EssayViewModel(
 
     /** Every answer still being graded is recorded first, so the block counts it. */
     fun finish() {
-        if (mutableUi.value.finishing || mover.move.busy) return
+        if (mutableUi.value.finishing || leaving.value != null) return
+        val started = visit.number
         mutableUi.update { it.copy(finishing = true) }
         viewModelScope.launch {
             sending.values.toList().awaitAll()
-            val finished = mutableUi.value.finished || store.finish(sessionId, blockId) is MutationResult.Done
+            if (wayOn == null) wayOn = (store.finish(sessionId, blockId) as? MutationResult.Done)?.let { after(it.value) }
+            val next = wayOn
+            val finished = next != null
             if (finished) replaceKept(null).join()
             mutableUi.update {
                 it.copy(
@@ -306,7 +315,7 @@ class EssayViewModel(
                     unsent = if (finished) null else it.unsent,
                 )
             }
-            if (finished) mover.continueSession(sessionId)
+            if (next != null) leaving.send(started, next)
         }
     }
 

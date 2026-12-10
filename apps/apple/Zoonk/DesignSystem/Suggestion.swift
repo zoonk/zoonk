@@ -9,7 +9,11 @@ struct SuggestionMark: View {
     /// In the done mark's place on a line whose save failed.
     case alert
     case symbol(String)
+    /// Main's `NoticeCardLeading` tile: the symbol in the warning color on a muted square.
+    case tile(String)
   }
+
+  @ScaledMetric(relativeTo: .body) private var tileSize = 32.0
 
   let kind: Kind
 
@@ -27,6 +31,14 @@ struct SuggestionMark: View {
     case .symbol(let name):
       Image(systemName: name)
         .foregroundStyle(.mutedForeground)
+    case .tile(let name):
+      Image(systemName: name)
+        .typeStyle(.note)
+        .foregroundStyle(.warning)
+        .frame(width: tileSize, height: tileSize)
+        .background(Color.muted, in: .rect(cornerRadius: 8))
+        // Its top meets the title's first line, as main's tile starts on the title's edge.
+        .alignmentGuide(.firstTextBaseline) { $0[.top] + tileSize * 0.45 }
     }
   }
 }
@@ -554,6 +566,23 @@ extension EnvironmentValues {
 
 /// Main's `SuggestionSaveError`: an answer or its Undo didn't save. It sits with the buttons that
 /// made it, in the sheet when they're there, and VoiceOver hears it as it appears.
+/// An Undo the plan refused because it moved on since the change: no retry would help.
+struct UndoRefusedLine: View {
+  static let message = LocalizedStringResource(
+    "Your plan changed after this, so it can't be undone. Adjust it again instead.",
+    table: "Plan",
+    comment:
+      "In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own."
+  )
+
+  var body: some View {
+    Text(Self.message)
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+      .announcesStatus(String(localized: Self.message))
+  }
+}
+
 struct SuggestionSaveError: View {
   static let message = LocalizedStringResource(
     "That didn't save. Try again.", table: "Plan",

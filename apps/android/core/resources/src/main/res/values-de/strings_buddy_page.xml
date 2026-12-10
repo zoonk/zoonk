@@ -16,7 +16,6 @@
   "buddy_page_remembers": "1a3a50148b621ea0cd9ba98a4273d0f43437c8d9ad317085931770cd8857b36e",
   "buddy_page_show_more": "9e2d1cabf98c07bed7852e14f7e3b826458fa07566946a607a1e5f81b845bd05",
   "buddy_page_suggest_focus": "4c82896edb1a31b160dd6838e78bbbb4081b95d6b1ba25698b0a120629bc8c5d",
-  "buddy_page_suggest_lighter": "cf307e1cbed3a0a1e62df72d9f59b088f0d32b340ce62a0d7c8edda150b46a19",
   "buddy_page_suggest_mistake": "e666c51c5b448be7ef49a73ecb20740826b5dc518a88374d686e0d9f3272603e",
   "buddy_page_suggest_plan_today": "705d9265e98e4e65d8982e9cc80f18b923ab7a01e41939da42ef516c0ed6a94e",
   "buddy_page_weekly_summary": "09d398fccbfb4788f6fd25688bf2e3bd0daf534ea8645bccfa55765b8ae0f4f9"
@@ -34,7 +33,6 @@
     <string name="buddy_page_goal_greeting">Hallo! Ich bin %1$s, dein KI-Lernbuddy. Sag mir, was du lernen möchtest, und ich erstelle deinen Plan.</string>
     <string name="buddy_page_placeholder">Frag, was du möchtest</string>
     <string name="buddy_page_suggest_plan_today">Was steht heute in meinem Plan?</string>
-    <string name="buddy_page_suggest_lighter">Ich möchte diese Woche weniger lernen</string>
     <string name="buddy_page_suggest_mistake">Erklär mir meinen letzten Fehler</string>
     <string name="buddy_page_suggest_focus">Worauf sollte ich mich zuerst konzentrieren?</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->

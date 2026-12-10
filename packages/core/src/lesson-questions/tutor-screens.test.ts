@@ -11,9 +11,8 @@ import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
 import { scheduledMockSetup } from "../exams/mocks/_test-utils/scheduled-mock";
-import { startMock } from "../exams/mocks/start-mock";
+import { startMock } from "../exams/mocks/_test-utils/start-mock-block";
 import { submitMockSection } from "../exams/mocks/submit-mock-section";
-import { getTodayStudySession } from "../sessions/_test-utils/open-today";
 import { SESSION_NOW, sessionGoalFixture } from "../sessions/_test-utils/session-goal";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
@@ -169,8 +168,6 @@ describe("the tutor beyond lessons", () => {
 
       mockSession(user.id);
 
-      await getTodayStudySession({ goalId: goal.id });
-
       const target = buddyTarget(goal.id);
 
       const question = await askCreated({
@@ -188,7 +185,7 @@ describe("the tutor beyond lessons", () => {
         },
         goal: { title: goal.title },
         scope: { kind: "plan" },
-        today: { date: "2026-09-30", source: "session" },
+        today: { date: "2026-09-30" },
       });
 
       const reasons = "today" in snapshot ? snapshot.today?.items.map((item) => item.reason) : [];

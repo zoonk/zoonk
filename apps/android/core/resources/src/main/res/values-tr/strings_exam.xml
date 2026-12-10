@@ -32,8 +32,6 @@
   "exam_day_time": "d837a667cc6cd56abdfbdbc25ab6846eaa5eb32ba5301a4081858e10d5bcbb2b",
   "exam_days": "3674b507e88e844fe86b1583296c4d91320de761c8e49c63ec3dee97e74d8140",
   "exam_did_you_pass": "c9d0fe38805066376220275d602ddbaaeb0b73196ec94e91f6c033374aa9d3e2",
-  "exam_final_stretch": "8bf8c79f484166e213957d14370f369fceb789836644f2b3ebaebd6963a68021",
-  "exam_final_stretch_detail": "e63f4691a0ab17830e348b81a4fb5133e1eade851591de8aad5012275198468e",
   "exam_format_day": "601b2b9df2522f75ec55cfc26512306b59cb1392f91bb1514ed8b7ffa52d1d02",
   "exam_format_days": "5a38159c3e208279e0a2c09b17aa7282574bfbb53dadecf61040aa2899e24cab",
   "exam_format_one_day": "760415b759a530eef091cceea1a70a2bae355f6dbf268737f05eb3ff697c501c",
@@ -43,7 +41,6 @@
   "exam_map_title": "4df81e659568dd86cd26abbb248201c417d047d8b537352df89224e8363152c9",
   "exam_mock_continue_label": "f56a5f6bcc1dec69fd01246d4daf7f275c3ca1d46f478874064442d994944bef",
   "exam_mocks": "42f9aeafa0972c49589556e2fe3773f48c2a09af80ab2a052061582ba87a3ab7",
-  "exam_mocks_planned": "5470f9fe4ef2440f17c60b9147a743c99ff470357529a5394938fe71759e9cdd",
   "exam_mocks_right_answers": "9bb6c9e6da34cffa15b11418124c26d691285cf68da802b92d81465dcae929a4",
   "exam_mocks_score": "442033572d9c3292912cd2dbcb92cb23f0d7179c698a3c194e577cb9bbe99b17",
   "exam_mocks_taken": "c80788738efd55d2be983d8931a74e251fdbf7f64edeed93efebf5dbd7bd41b2",
@@ -56,7 +53,6 @@
   "exam_passed_no": "abee8d8ca9c4024c14f3b92d205d84bda36e80552a199ba619d283af5ab5109f",
   "exam_passed_unknown": "dd12a69e6edf3735c4f58d67ff522acbd059403c1fbb8ed9d7d0bc8c625849cf",
   "exam_passed_yes": "20f7e197845dc8b713393983ddaf5a479adf44afbbd6dea468801003a1b79f22",
-  "exam_prepared": "1c99133751dfb3e1dbb1fe1cd5911447f2d788cf9e297f49efac3f06a632aaf9",
   "exam_questions": "95aaa24f97f67770bd7c1dd04083144aa2ef0eb4d8aef8f58dec188c41914918",
   "exam_result_detail": "f0b102e13a676ae588db0096fc9b6a4255a57e4495e0837afedbe72f7e3d0307",
   "exam_result_saved": "a13c8395d7c6e7bfb0de277a9da0e0a3625cca7bd4c279ac0e381c3fd6c0ad26",
@@ -90,12 +86,11 @@
   "exam_use_date": "3e57f7109fe63876358d7d1f7bc5af119497b1a21a1f61c0b0188e89f2ff4f66",
   "exam_use_this_date": "2ddbf588a4c3e9fe2c79cb67eceb26d44be6b81fb662f5fc9178420316fac9b6",
   "exam_work_days": "5d4ed22c227c1b03b65738e9860af66ba49bb35fb80d723bf01b94613cabb57c",
-  "exam_work_days_and_mocks": "9dfb1e23690f81fd6e4c2166233dc31650647cdc448c7822ccdbd7b7686ca974"
+  "exam_work_days_and_mocks": "9dfb1e23690f81fd6e4c2166233dc31650647cdc448c7822ccdbd7b7686ca974",
+  "exam_work_mocks": "1477a55026334371da80ce8ef0e7c317b3a807adb257f12c4600a0c613f3d989"
 }
 -->
 <resources>
-    <string name="exam_final_stretch">Son düzlük</string>
-    <string name="exam_final_stretch_detail">Bundan sonra tekrar ve deneme sınavları var.</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
     <string name="exam_tomorrow">%1$s yarın</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
@@ -105,6 +100,11 @@
     <plurals name="exam_work_days">
         <item quantity="one">%d gün çalıştın.</item>
         <item quantity="other">%d gün çalıştın.</item>
+    </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="one">%d deneme sınavı tamamlandı.</item>
+        <item quantity="other">%d deneme sınavı tamamlandı.</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">%1$s çalıştın ve %2$s tamamladın.</string>
@@ -116,7 +116,6 @@
         <item quantity="one">%d deneme sınavı</item>
         <item quantity="other">%d deneme sınavı</item>
     </plurals>
-    <string name="exam_prepared">Buna hazırlandın.</string>
     <!-- %1$s is the exam's date, %2$s the time it starts. -->
     <string name="exam_day_time">%1$s · %2$s</string>
     <string name="exam_checklist_title">Sınav günü için</string>
@@ -231,10 +230,6 @@
     <string name="exam_mocks_right_answers">Doğru cevaplar</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Puan</string>
-    <plurals name="exam_mocks_planned">
-        <item quantity="one">Sınavdan önce planlanan %d deneme sınavı daha var</item>
-        <item quantity="other">Sınavdan önce planlanan %d deneme sınavı daha var</item>
-    </plurals>
     <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
     <plurals name="exam_mock_continue_label">
         <item quantity="one">%1$s sınavına devam: %3$d sorudan %2$d cevaplandı</item>

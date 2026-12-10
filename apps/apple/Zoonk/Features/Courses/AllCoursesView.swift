@@ -53,9 +53,9 @@ struct AllCoursesView: View {
     Locale.current.language.languageCode?.identifier == "pt"
       ? LocalizedStringResource("get ready for the ENEM in November", table: "Courses")
       : LocalizedStringResource(
-        "become a data analyst by June", table: "Courses",
+        "become a data analyst", table: "Courses",
         comment:
-          "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados até junho”."
+          "An example goal a learner might type, short enough to fit on one line beside a button. In Brazilian Portuguese: “virar analista de dados”."
       )
   }
 

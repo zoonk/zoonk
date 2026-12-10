@@ -32,8 +32,6 @@
   "exam_day_time": "77bbabd8e840288d13e3e1c5a060bb997a5d5975ddf67a5dd67fca43a2ca6caf",
   "exam_days": "c8d186a3f4f5b66304bd919072dc848d5601bd361c05e08e1e4aee450599ae18",
   "exam_did_you_pass": "87f9c7fcc2b418481dd1cd20021637db3bf96f7ddb228554f1cd8e0cad18ac37",
-  "exam_final_stretch": "6db8a4aa51a4b2ed08ab0526efdbe440b4b944795f150dcdb81be4db824cdd63",
-  "exam_final_stretch_detail": "393009a392875bc956eabb38fe007eeecd770b5c0eb55962e90809cfdb175724",
   "exam_format_day": "8327ae9359266af08689ec5f2682c52eade04e7303f12d1d6493c58074a551a7",
   "exam_format_days": "863fca541206548f9817b464fde4ea109032997aba462c743f748782f71268bd",
   "exam_format_one_day": "57913ce075937c8cff821d7b6291229adc08c9c52dd390fcb214c5bdb2d571eb",
@@ -43,7 +41,6 @@
   "exam_map_title": "960089e1b41439e61e3a3d881fa0d8e8d12983d0743d7034fd61b3ab9cbd7e28",
   "exam_mock_continue_label": "c0882b945d496bc6db25b30d4629b24e42ac0af89008a18c2ae8a2068ead6cc3",
   "exam_mocks": "18b257f5146d3e193ea653126f5fe480f7eb8972cabe9d42b216f34b77e793aa",
-  "exam_mocks_planned": "4d41bfffb33249f2024d26967c397822faceae9930ba238671be1a8deb76993b",
   "exam_mocks_right_answers": "11224b499e3ad754b6fa1912ad424168b47b91f12567872e880f097b5b296df7",
   "exam_mocks_score": "71e97e137000b4eca736096bb2afe3be12aa676dc0b29bd4a613fdae567eebe9",
   "exam_mocks_taken": "119d28421efe49f09bd402154e35d9484b56725585c98308007aedb4eea87b5e",
@@ -56,7 +53,6 @@
   "exam_passed_no": "56674f316a3506879c808195055ca3a39c80744c9b0b7108f6959b0d4628d5b8",
   "exam_passed_unknown": "d9fcf140418181bf4972fe16eeffe2b4ffeb33236ae93b9cfb17267e1a78a973",
   "exam_passed_yes": "a0bff7e6b9ee62af70cbc32434f8228481e279fc7ee0070087e0db51e454070c",
-  "exam_prepared": "2637b8e6618e4f02f125cabd078dd51f1e0124aba8dd7d3c30148549ab2f4192",
   "exam_questions": "3e2fce222130940b3ea50a953dbffbfdc4c342f1e3de8152636c6b4a0ec52e91",
   "exam_result_detail": "a38fcdcd8c8421b5afaa092f0b48862d1d61c349c389b6dbf070aa4dbc94e114",
   "exam_result_saved": "039f6c989229900ecca27d2dad815e9757536e74df9f12b799b77ed00a63c463",
@@ -90,12 +86,11 @@
   "exam_use_date": "5aad2e01379edfc8d4e1863b48d45d1e8977fa1e8e724b75b4125e9d61befb19",
   "exam_use_this_date": "95691190379acb3e8b5cbe09cedefd2e8e5b600e84100113448f73e3b067cdf7",
   "exam_work_days": "69662c0037f95e49e658c777c6bc9133370eddfb88b41c2645b59df1e31dbca2",
-  "exam_work_days_and_mocks": "c8053edefa6886642be2c81e96c2dea3c6c7bc2f9dbae696ab1e751b14bea010"
+  "exam_work_days_and_mocks": "c8053edefa6886642be2c81e96c2dea3c6c7bc2f9dbae696ab1e751b14bea010",
+  "exam_work_mocks": "899577ff253fe8d792d975c5a6fe8eb97d57e4227ad2a931eced742c2600fa5e"
 }
 -->
 <resources>
-    <string name="exam_final_stretch">試験まであと少し</string>
-    <string name="exam_final_stretch_detail">これからは復習と模試に取り組みます。</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
     <string name="exam_tomorrow">%1$sは明日です</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
@@ -105,6 +100,10 @@
     <plurals name="exam_work_days">
         <item quantity="other">%d日間の学習を終えました。</item>
     </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="other">%d回の模試を終えました</item>
+    </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">%1$sの学習と%2$sを終えました。</string>
     <plurals name="exam_days">
@@ -113,7 +112,6 @@
     <plurals name="exam_mocks">
         <item quantity="other">%d回の模試</item>
     </plurals>
-    <string name="exam_prepared">この日のために準備してきました。</string>
     <!-- %1$s is the exam's date, %2$s the time it starts. -->
     <string name="exam_day_time">%1$s・%2$s</string>
     <string name="exam_checklist_title">試験当日の準備</string>
@@ -224,9 +222,6 @@
     <string name="exam_mocks_right_answers">正解率</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">スコア</string>
-    <plurals name="exam_mocks_planned">
-        <item quantity="other">試験までに予定されている模試があと%d回</item>
-    </plurals>
     <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
     <plurals name="exam_mock_continue_label">
         <item quantity="other">%1$sを続ける：%3$d問中%2$d問回答済み</item>

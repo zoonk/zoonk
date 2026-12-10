@@ -23,7 +23,6 @@
   "goalcontent_from_material": "d50e45eb188b5d39afa3862dc59bddabf3acf37e04a03c1a22c439048651ec12",
   "goalcontent_known": "921636b98c7fc20bae5fde1f376c06af9d986a1c95614991b295f74a104f3a09",
   "goalcontent_known_before": "cc3f08ce946895ade9ed071517ebfb0456bf7d1fdf9e4e5bb2ddf01c5bb9b41d",
-  "goalcontent_left_out_why": "01a8ac1d806df035f4f398c49099e36bdf394a294c16dd5cadf49f8f65e9e076",
   "goalcontent_lessons_known_skipped": "c3fe5dde998f93fe34e5e3eef98ed86726836fdbeff39d6f3d889f5ef8d47fd5",
   "goalcontent_lessons_skipped": "9ad9217400289bd436d688ee08835410e8af3e328f995ca817fea64f736b838d",
   "goalcontent_material_covers": "7f77678c257d1114a94fca793ce9a11c098709999ec2574bdef76d302093f96e",
@@ -35,7 +34,6 @@
   "goalcontent_more_chapters": "d36f3eefa885482c9e5488d10d497f6090f150fd09728774d1df604f0642b07a",
   "goalcontent_new": "f452a2f84d6ef09ba6af2c08c73a57b8259245fe1a7ed3418f887dce3b7e9d56",
   "goalcontent_next_chapter": "5a8e91b76f2afcf154edb3f5900a5bddc859b2bc8a621955d98aeadc9eb57860",
-  "goalcontent_next_date": "e7e591dce51f426ae09b82ffbfe684806632c782b99ef8bb56662f621ce4b616",
   "goalcontent_next_unit": "bf8a939d4a0e78bca6fb9a32f759823ac1a2c802887a068df04284a9c745681b",
   "goalcontent_not_in_guide": "db87de53afcb68453df8f27807378e758f5dfa8bd7dfea912d4d430728158f00",
   "goalcontent_not_in_notice": "0026f2785c571593598f163119b18a80c63529d5206a3dc98f6203418dedba2f",
@@ -180,8 +178,6 @@
     <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Fragen</string>
     <string name="goalcontent_chapters">Kapitel</string>
-    <!-- The next day the plan studies a subject. -->
-    <string name="goalcontent_next_date">Nächster Termin</string>
     <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
     <string name="goalcontent_known_before">Übersprungen</string>
     <plurals name="goalcontent_lessons_skipped">
@@ -201,8 +197,6 @@
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">Das sind die Inhalte</string>
     <string name="goalcontent_adjust_plan">Plan anpassen</string>
-    <!-- Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan. -->
-    <string name="goalcontent_left_out_why">Dafür reicht die Zeit bis zu deinem Zieldatum nicht.</string>
     <string name="goalcontent_add_back">Wieder hinzufügen</string>
     <string name="goalcontent_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <plurals name="goalcontent_chapters_done">

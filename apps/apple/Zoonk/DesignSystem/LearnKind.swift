@@ -11,6 +11,7 @@ enum LearnKind {
   case mock
   case practice
   case review
+  case test
 
   var color: Color {
     switch self {
@@ -18,7 +19,7 @@ enum LearnKind {
       .mutedForeground
     case .mistakes, .practice, .review:
       Color(.kindReview)
-    case .challenge, .mock:
+    case .challenge, .mock, .test:
       Color(.kindMock)
     case .conversation, .essay:
       Color(.kindConversation)
@@ -49,6 +50,8 @@ enum LearnKind {
       String(localized: "Call", table: "Session", comment: "A kind of study step")
     case .mindMap:
       String(localized: "Mind maps", table: "Session", comment: "A kind of study step")
+    case .test:
+      String(localized: "Test on every topic", table: "Session", comment: "A kind of study step")
     }
   }
 
@@ -63,6 +66,7 @@ enum LearnKind {
     case .mock: "timer"
     case .practice: "dumbbell"
     case .review: "arrow.counterclockwise"
+    case .test: "checklist"
     }
   }
 }

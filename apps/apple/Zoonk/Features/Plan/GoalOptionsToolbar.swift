@@ -10,7 +10,7 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
   @Environment(PlanStore.self) private var store
   @State private var changes = GoalChanges()
   @State private var isArchiving = false
-  @State private var name = ""
+  @State private var renaming: TextEditing?
 
   let goal: LearnerGoal
   var inPageHeader = false
@@ -24,52 +24,10 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
         \.resumeGoal,
         ResumeGoal(isBusy: changes.isSaving, failure: changes.resumeFailure, action: resume)
       )
-      .confirmationDialog(
-        Text("Resume this goal?", tableName: "Plan"),
-        isPresented: Bindable(changes).confirmsResume, titleVisibility: .visible
-      ) {
-        Button {
-          set(.active)
-        } label: {
-          Text("Resume", tableName: "Plan", comment: "Confirms resuming the paused goal")
-        }
-      } message: {
-        Text(
-          "Your plan picks up from today, starting with the lessons planned for the days you paused.",
-          tableName: "Plan", comment: "Explains how resuming the paused goal changes its plan")
-      }
       .archiveGoalConfirmation(isPresented: $isArchiving) {
         set(.archived)
       }
-      .alert(
-        Text(
-          "Rename goal", tableName: "Plan", comment: "Title of the dialog that renames the goal"),
-        isPresented: Bindable(changes).isRenaming
-      ) {
-        TextField(text: $name) {
-          Text("Name", tableName: "Plan", comment: "[item-name] Field holding the goal's name")
-        }
-        .fitsAlertText($name, limit: goalNameLimit)
-
-        Button(role: .cancel) {}
-
-        Button(role: .confirm) {
-          rename()
-        } label: {
-          Text("Save", tableName: "Plan", comment: "Saves the goal's new name")
-        }
-        .disabled(trimmedName.isEmpty)
-      } message: {
-        if changes.renameFailed {
-          Text(
-            "Check your connection and try again.", tableName: "Plan",
-            comment: "Explains a failed save")
-        } else {
-          Text(
-            "Choose a name you recognize. Your study plan stays the same.", tableName: "Plan",
-            comment: "Explains that renaming a goal changes only its name")
-        }
-      }
+      .editTextSheet($renaming)
       .alert(
         Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
         isPresented: hasFailed, presenting: changes.failure
@@ -116,8 +74,18 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
   private var statusItems: some View {
     if goal.kind != .explain {
       Button {
-        name = goal.displayName
-        changes.startRenaming()
+        renaming = TextEditing(
+          title: Text(
+            "Rename goal", tableName: "Plan", comment: "Title of the dialog that renames the goal"),
+          label: Text(
+            "Name", tableName: "Plan", comment: "[item-name] Field holding the goal's name"),
+          limit: goalNameLimit, value: goal.displayName
+        ) { [store, goal] name in
+          switch await store.rename(goalId: goal.id, displayName: name) {
+          case .done(true), .obsolete: true
+          case .done(false), .failed: false
+          }
+        }
       } label: {
         Label {
           Text("Rename goal", tableName: "Plan", comment: "Opens the dialog that renames the goal")
@@ -163,26 +131,12 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
     }
   }
 
-  private var trimmedName: String {
-    name.trimmingCharacters(in: .whitespacesAndNewlines)
-  }
-
   private var hasFailed: Binding<Bool> {
     Binding(get: { changes.failure != nil }, set: { if !$0 { changes.failure = nil } })
   }
 
   private func resume() {
-    changes.resume(goalId: goal.id, store: store, router: router)
-  }
-
-  private func rename() {
-    let displayName = trimmedName
-
-    guard !displayName.isEmpty else {
-      return
-    }
-
-    changes.rename(displayName, goalId: goal.id, store: store)
+    changes.set(.active, goalId: goal.id, store: store, router: router)
   }
 
   private func set(_ status: GoalStatusChange) {
@@ -190,7 +144,7 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
   }
 }
 
-/// The Plan's changes to the goal itself (rename, pause, resume, archive): the visit's, not its
+/// The Plan's changes to the goal's status (pause, resume, archive): the visit's, not its
 /// bar's or menu's. The Plan calls `leave()` as it closes: a change still out saves and shows
 /// nothing, and a failure said before is gone on the next visit.
 @MainActor
@@ -201,64 +155,11 @@ final class GoalChanges {
   var failure: GoalStatusOutcome?
   /// Said over the paused page's bar, where its Resume is.
   private(set) var resumeFailure: GoalStatusOutcome?
-  /// Resuming changes the plan, so it asks first.
-  var confirmsResume = false
-  var isRenaming = false
-  private(set) var renameFailed = false
   @ObservationIgnored private let tasks = ScreenTasks()
-
-  /// Resuming asks first only when it changes the plan (the pause left lessons behind).
-  func resume(goalId: String, store: PlanStore, router: AppRouter) {
-    resumeFailure = nil
-    isSaving = true
-
-    tasks.run {
-      let preview = store.resumeChangesPlan(goalId: goalId)
-      await preview.load()
-
-      guard !Task.isCancelled else {
-        return
-      }
-
-      if preview.value == true {
-        self.isSaving = false
-        self.confirmsResume = true
-      } else {
-        await self.change(.active, goalId: goalId, store: store, router: router)
-      }
-    }
-  }
 
   func set(_ status: GoalStatusChange, goalId: String, store: PlanStore, router: AppRouter) {
     tasks.run {
       await self.change(status, goalId: goalId, store: store, router: router)
-    }
-  }
-
-  func startRenaming() {
-    renameFailed = false
-    isRenaming = true
-  }
-
-  func rename(_ displayName: String, goalId: String, store: PlanStore) {
-    isSaving = true
-
-    tasks.run {
-      let result = await store.rename(goalId: goalId, displayName: displayName)
-
-      guard !Task.isCancelled else {
-        return
-      }
-
-      self.isSaving = false
-
-      switch result {
-      case .done(true), .obsolete:
-        break
-      case .done(false), .failed:
-        self.renameFailed = true
-        self.isRenaming = true
-      }
     }
   }
 
@@ -267,8 +168,6 @@ final class GoalChanges {
     isSaving = false
     failure = nil
     resumeFailure = nil
-    confirmsResume = false
-    renameFailed = false
   }
 
   private func change(

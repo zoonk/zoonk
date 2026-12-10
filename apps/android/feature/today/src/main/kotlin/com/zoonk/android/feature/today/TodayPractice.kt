@@ -42,11 +42,13 @@ internal fun TodayPractice(
     isLanguage: Boolean,
     completedLessons: Boolean,
     savedLessons: Boolean = false,
+    mockIsNext: Boolean = false,
     navigate: (AppRoute) -> Unit,
 ) {
     val mistakes by store.mistakes[goalId].collectShown()
+    // A mock that is the next stop already sits above as the page's tile, so the row would offer it twice.
     val mocks =
-        if (isExam) {
+        if (isExam && !mockIsNext) {
             mocks.options[goalId]
                 .collectShown()
                 .value.value

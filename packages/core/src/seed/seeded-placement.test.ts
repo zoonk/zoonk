@@ -15,7 +15,7 @@ import { startLanguageLevelTest } from "../language/level-test/start-language-le
 import { loadGoalSkillIds } from "../learner/_utils/goal-skill-graph";
 import { loadPlacementItems } from "../learner/placement/_utils/placement-bank-items";
 import { pickPlacementItemSkills } from "../lookahead/placement-item-skills";
-import { seedPersonaCopy } from "./seed";
+import { seedPathPersonaCopy } from "./seed";
 
 function listMissing(picks: Awaited<ReturnType<typeof pickPlacementItemSkills>>) {
   return picks.skills.map(
@@ -25,7 +25,7 @@ function listMissing(picks: Awaited<ReturnType<typeof pickPlacementItemSkills>>)
 }
 
 async function copyAtPlacement(persona: SeedPersonaName) {
-  return seedPersonaCopy({
+  return seedPathPersonaCopy({
     copyKey: crypto.randomUUID().slice(0, 8),
     email: `placement-${crypto.randomUUID()}@zoonk.test`,
     persona,

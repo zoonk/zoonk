@@ -200,66 +200,89 @@ msgctxt "m-X1D0"
 msgid "Back to Zoonk"
 msgstr "Wróć do serwisu Zoonk"
 
+#. A language goal's conversation call, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "yDrTAE"
-msgid "{minutes, plural, one {# minute} other {# minutes}} of exam prep on your plan today."
-msgstr "W planie na dziś: {minutes, plural, one {# minuta} many {# minut} other {# minuty}} przygotowań do egzaminu."
+msgctxt "f-GKc4"
+msgid "Call"
+msgstr "Rozmowa"
+
+#. A writing task, named in a reminder.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "GoReDj"
+msgid "Writing"
+msgstr "Pisanie"
+
+#. A lesson, named in a reminder.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr "Lekcja"
+
+#. A practice exam in the real exam's format, named in a reminder.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "Egzamin próbny"
+
+#. [noun] A few questions on the lessons just studied, named in a reminder.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "KV-O0y"
+msgid "Practice"
+msgstr "Ćwiczenia"
+
+#. [noun] Questions on what the learner studied before, named in a reminder.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "Powtórka"
+
+#. A test with questions on every topic, named in a reminder.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "jpMe3K"
+msgid "Test on every topic"
+msgstr "Test z każdego tematu"
+
+#. A short game against the Trickster, a character, named in a reminder.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "2yz8Wb"
+msgid "The Trickster"
+msgstr "Spryciarz"
+
+#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "BXH8fE"
+msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {{goal} is in # days.}} Your next step of prep is ready."
+msgstr "{days, plural, =0 {{goal} jest dziś.} one {{goal} już jutro.} few {{goal} za # dni.} many {{goal} za # dni.} other {{goal} za # dnia.}} Kolejny krok przygotowań już czeka."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "Kc3Giq"
-msgid "Today's exam prep: {minutes, plural, one {# minute} other {# minutes}}."
-msgstr "Na dziś: {minutes, plural, one {# minuta} many {# minut} other {# minuty}} przygotowań do egzaminu."
+msgctxt "yeX19f"
+msgid "It picks up where you left off in your {goal} plan."
+msgstr "Plan {goal} możesz kontynuować od miejsca, w którym skończono."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "QGJAH7"
-msgid "{minutes, plural, one {# minute} other {# minutes}} today moves your exam prep forward."
-msgstr "Dziś {minutes, plural, one {# minuta} many {# minut} other {# minuty}} nauki to krok naprzód w przygotowaniach do egzaminu."
+msgctxt "-tRdY4"
+msgid "You've started it. Your {goal} plan is right where you left it."
+msgstr "Już zaczynasz. W planie {goal} możesz wrócić do miejsca, w którym skończono."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "dN9j0T"
-msgid "{minutes, plural, one {# minute} other {# minutes}} on your plan today."
-msgstr "W planie na dziś: {minutes, plural, one {# minuta} many {# minut} other {# minuty}} nauki."
+msgctxt "YWH7h9"
+msgid "Carry on in your {goal} plan whenever you like."
+msgstr "Możesz kontynuować plan {goal}, kiedy tylko chcesz."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "CHd8Js"
-msgid "Today's plan has {minutes, plural, one {# minute} other {# minutes}} for it."
-msgstr "Na ten cel masz dziś w planie {minutes, plural, one {# minutę} many {# minut} other {# minuty}} nauki."
+msgctxt "eqgodj"
+msgid "Pick up where you left off: {next}"
+msgstr "Wróć do miejsca, w którym skończono: {next}"
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "T3CRm8"
-msgid "{minutes, plural, one {# minute} other {# minutes}} to study today."
-msgstr "Dziś {minutes, plural, one {# minuta} many {# minut} other {# minuty}} na naukę."
+msgctxt "yqRIOX"
+msgid "Back to it: {next}"
+msgstr "Wracamy do tego: {next}"
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "jfc4ic"
-msgid "{left, plural, one {# minute} other {# minutes}} left today. You've already done {done, plural, one {# minute} other {# minutes}}."
-msgstr "Na dziś {left, plural, one {została # minuta} few {zostały # minuty} many {zostało # minut} other {zostało # minuty}} nauki. Za tobą już {done, plural, one {# minuta} many {# minut} other {# minuty}} nauki."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "ox2un2"
-msgid "You've done {done, plural, one {# minute} other {# minutes}} today. {left, plural, one {# minute} other {# minutes}} to go."
-msgstr "Dziś masz już za sobą {done, plural, one {# minutę} many {# minut} other {# minuty}} nauki. Jeszcze {left, plural, one {# minuta} many {# minut} other {# minuty}} nauki przed tobą."
-
-#. A study reminder's body under a title naming one goal. “it” is that goal, not the whole day: other goals may still be left, so never say the day or today's study is done.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "fD5xFe"
-msgid "{left, plural, one {# more minute} other {# more minutes}} to finish it today."
-msgstr "Poświęć jeszcze {left, plural, one {# minutę} many {# minut} other {# minuty}}, by zrealizować dziś ten cel."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "doiP8l"
-msgid "{minutes, plural, one {# minute} other {# minutes}} today, then {others, plural, one {# more goal} other {# more goals}}."
-msgstr "Dziś {minutes, plural, one {# minuta} many {# minut} other {# minuty}} nauki, a potem jeszcze {others, plural, one {# cel} few {# cele} many {# celów} other {# celu}}."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "dBVV88"
-msgid "Start with {minutes, plural, one {# minute} other {# minutes}}. {others, plural, one {# other goal is} other {# other goals are}} on today's plan too."
-msgstr "Na początek poświęć {minutes, plural, one {# minutę} many {# minut} other {# minuty}} na naukę. W planie na dziś masz też {others, plural, one {# inny cel} few {# inne cele} many {# innych celów} other {# innego celu}}."
-
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "EUWgvZ"
-msgid "{minutes, plural, one {# minute} other {# minutes}} for this one, and {others, plural, one {# more goal} other {# more goals}} after it."
-msgstr "Na ten cel: {minutes, plural, one {# minuta} many {# minut} other {# minuty}} nauki, a potem jeszcze {others, plural, one {# cel} few {# cele} many {# celów} other {# celu}}."
+msgctxt "kHGBEX"
+msgid "Ready to continue: {next}"
+msgstr "Możesz kontynuować: {next}"
 
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "wdqkFx"
@@ -276,40 +299,52 @@ msgctxt "TMLja4"
 msgid "You get this because you turned on study reminders in Zoonk."
 msgstr "Otrzymujesz tę wiadomość, bo masz włączone przypomnienia o nauce w Zoonku."
 
+#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "7gq6C7"
-msgid "Next up: {goal}"
-msgstr "Następny cel: {goal}"
+msgctxt "wCiR23"
+msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {{goal} is in # days.}} This step takes about {minutes, plural, one {# minute} other {# minutes}}."
+msgstr "{days, plural, =0 {{goal} jest dziś.} one {{goal} już jutro.} few {{goal} za # dni.} many {{goal} za # dni.} other {{goal} za # dnia.}} Ten krok zajmie około {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}."
+
+#. A study reminder in the last days before the learner's exam. {goal} is the exam's short name, such as “ENEM”.
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "9Le-rb"
+msgid "{days, plural, =0 {{goal} is today.} one {{goal} is tomorrow.} other {# days to {goal}.}} About {minutes, plural, one {# minute} other {# minutes}} of prep, ready when you are."
+msgstr "{days, plural, =0 {{goal} jest dziś.} one {{goal} już jutro.} few {{goal} za # dni.} many {{goal} za # dni.} other {{goal} za # dnia.}} Przygotowania zajmą około {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}. Możesz zacząć, kiedy chcesz."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "A3jTYj"
-msgid "Today's study: {goal}"
-msgstr "Dzisiejsza nauka: {goal}"
+msgctxt "Wr-bsI"
+msgid "About {minutes, plural, one {# minute} other {# minutes}} in your {goal} plan."
+msgstr "Około {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}} w planie {goal}."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "s-800F"
-msgid "Time to study: {goal}"
-msgstr "Czas na naukę: {goal}"
+msgctxt "zPRNPD"
+msgid "{minutes, plural, one {# minute} other {# minutes}} is all it takes to move your {goal} plan forward."
+msgstr "{minutes, plural, one {# minuta wystarczy} few {# minuty wystarczą} many {# minut wystarczy} other {# minuty wystarczą}}, by posunąć plan {goal} naprzód."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "R9vV3q"
-msgid "Ready when you are: {goal}"
-msgstr "Zacznij, kiedy chcesz: {goal}"
+msgctxt "OQoIlG"
+msgid "The next step in your {goal} plan, about {minutes, plural, one {# minute} other {# minutes}}."
+msgstr "Kolejny krok w planie {goal} zajmie około {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "I0h01A"
-msgid "Still on today: {goal}"
-msgstr "Nadal w planie na dziś: {goal}"
+msgctxt "jAIq7s"
+msgid "The next step in your {goal} plan."
+msgstr "Kolejny krok w planie {goal}."
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "FdTl5c"
-msgid "Your study time: {goal}"
-msgstr "Twój czas na naukę: {goal}"
+msgctxt "RMnAKZ"
+msgid "Next up: {next}"
+msgstr "Następna lekcja: {next}"
 
 #: src/lib/reminders/reminder-copy.ts
-msgctxt "CdHWeN"
-msgid "On your plan today: {goal}"
-msgstr "Dziś w twoim planie: {goal}"
+msgctxt "yYVLVP"
+msgid "Ready when you are: {next}"
+msgstr "Możesz zaczynać: {next}"
+
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "16k5_n"
+msgid "Your next step: {next}"
+msgstr "Twój kolejny krok: {next}"
 
 #: src/lib/tutor-confirmation.ts
 msgctxt "Sd1Qq1"

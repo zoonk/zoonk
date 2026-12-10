@@ -168,7 +168,7 @@ export const placementPaths = {
     },
     patch: {
       description:
-        "The learner's own switches on an exam goal's Focus test. `sessionQuestions`: `skippedToday` (\"Not today\", on a session question marked `placement`) and `paused` take today's unanswered test questions out of the day's session, until the learner's next day or until `on`; read the study block again afterwards, and a block left with no questions is gone from the day. `suggestion: dismissed` stops Today's suggestion of the test. 404 for a goal that isn't an exam.",
+        "The learner's own switch on an exam goal's Focus test: `suggestion: dismissed` stops Today's suggestion of the test. 404 for a goal that isn't an exam.",
       operationId: "updateGoalFocusTest",
       requestBody: {
         content: { "application/json": { schema: focusTestControlsInputSchema } },

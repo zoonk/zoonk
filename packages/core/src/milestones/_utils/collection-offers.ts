@@ -1,6 +1,6 @@
 import "server-only";
 import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
-import { type BuddyGlasses, type Goal, type StudySessionBlock, type UsageKind } from "@zoonk/db";
+import { type BuddyGlasses, type Goal, type UsageKind } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { evaluateUsage } from "../../entitlements/_utils/evaluate-usage";
 import { getUsageCounts } from "../../entitlements/_utils/usage-counts";
@@ -12,21 +12,18 @@ import { readGoalSpeakingFormat } from "../../language/exam-speaking/_utils/exam
 import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "../../language/pronunciation/pronunciation-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
-import { readExtraWritingLimit } from "../../learner/facts/extra-writing";
 import { readPracticeMistakes } from "../../learner/facts/practice-mistakes";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
-import { readTodayPlanSession } from "../../learner/facts/today-plan-session";
 import { readUsageTotals } from "../../learner/facts/usage-totals";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { listGoalMindMaps } from "../../mind-maps/list-goal-mind-maps";
 import { hasMindMapsPage } from "../../mind-maps/mind-map-contract";
 import { listReadyMistakes } from "../../mistakes/mistake-availability";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
-import { readBlockPayload } from "../../sessions/block-payload";
-import { getStoredBlockWait } from "../../sessions/block-wait";
-import { getDayMissions } from "../../sessions/missions/get-day-missions";
+import { listStopsLeft } from "../../sessions/missions/pick-goal-missions";
+import { loadGoalNext } from "../../sets/_utils/load-goal-next";
+import { type GoalNext, type GoalStop } from "../../sets/set-contract";
 import { type CollectionOpens } from "../collection-contract";
 
 type Offer = { opens?: CollectionOpens; actionable?: boolean };
@@ -44,8 +41,26 @@ type GoalScope = {
 
 const SECONDS_PER_MINUTE = 60;
 
-function blockOffer(block: StudySessionBlock | undefined): Offer {
-  return block ? { actionable: true, opens: { blockId: block.id, kind: "block" } } : {};
+type OpenSet = Extract<GoalNext, { status: "set" }>;
+
+/** A stop's own start, as Today's row starts it; one that opens later is offered with no door. */
+function stopOffer({
+  goalId,
+  next,
+  stop,
+}: {
+  goalId: string;
+  next: OpenSet;
+  stop: GoalStop | undefined;
+}): Offer {
+  if (!stop || stop.status === "later") {
+    return {};
+  }
+
+  return {
+    actionable: stop.hold === null,
+    opens: { goalId, kind: "stop", setId: next.set.id, stopKey: stop.key },
+  };
 }
 
 async function loadLanguageOffers(
@@ -137,104 +152,40 @@ async function loadExamHeartOffer(
   };
 }
 
-async function loadWritingOffer(
-  { goal, now, owned, timeZone, userId }: GoalScope,
-  blocks: readonly StudySessionBlock[],
-): Promise<Offer | undefined> {
-  if (owned.includes("halfMoon")) {
+async function loadEssayOffer({ goal, owned }: GoalScope): Promise<Offer | undefined> {
+  if (goal.kind !== "exam" || owned.includes("halfMoon")) {
     return;
   }
 
-  const writing = blocks.find(
-    (block) => block.kind === "produce" && readBlockPayload(block).writing,
-  );
-
-  if (!writing) {
-    const structure = await loadExamStructure(goal);
-    return structure?.formats.some(({ kind }) => kind === "essay") ? {} : undefined;
-  }
-
-  const payload = readBlockPayload(writing);
-
-  if (payload.extra && !payload.writing?.admissionId) {
-    const localDate = getDateInTimeZone({ date: now, timeZone });
-    const limit = await readExtraWritingLimit(userId, toIsoDate(localDate));
-
-    if (limit) {
-      return { opens: { blockId: writing.id, kind: "block" } };
-    }
-  }
-
-  return blockOffer(writing);
+  const structure = await loadExamStructure(goal);
+  return structure?.formats.some(({ kind }) => kind === "essay") ? {} : undefined;
 }
 
-async function loadDayOffers(scope: GoalScope, canUse: CanUse): Promise<Offers> {
-  const { goal, now, owned, timeZone, userId } = scope;
-  const session = await readTodayPlanSession(userId, goal.id, timeZone);
-  const blocks = session?.blocks ?? [];
+/** The pairs the open set's stops earn, each opening its stop as Today's row does. */
+async function loadSetOffers(scope: GoalScope): Promise<Offers> {
+  const { goal, now, owned } = scope;
+  const [next, essay] = await Promise.all([loadGoalNext({ goal, now }), loadEssayOffer(scope)]);
 
-  const startable = blocks.filter(
-    (block) =>
-      (block.status === "pending" || block.status === "active") &&
-      !getStoredBlockWait({ block, blocks }),
-  );
+  if (next?.status !== "set") {
+    return { halfMoon: essay };
+  }
 
-  const [missions, writing] = await Promise.all([
-    session && !session.fullMealAt && !owned.includes("catEye")
-      ? getDayMissions({ session, through: now, timeZone })
-      : [],
-    goal.kind === "exam" ? loadWritingOffer(scope, startable) : undefined,
-  ]);
-
-  const reviews = startable.find(
-    (block) =>
-      block.kind === "review" &&
-      readBlockPayload(block).capsules.some(({ itemIds }) => itemIds.length > 0),
-  );
-
-  const checkpoints = startable.map((block) => ({
-    block,
-    checkpoint: readBlockPayload(block).checkpoint,
-  }));
-
-  const findCheckpoint = (kind: "boss" | "finalBoss" | "weekly") =>
-    checkpoints.find(
-      ({ checkpoint }) =>
-        checkpoint?.kind === kind &&
-        !checkpoint.mock &&
-        (kind !== "weekly" || checkpoint.weeklyActivity === "trickster"),
-    )?.block;
-
-  const availableMissions = missions.filter(({ status }) => status === "todo");
-  const canAdvanceMeal = availableMissions.some(({ opens, waitReason }) => opens && !waitReason);
-
-  const hasAllowanceForMeal = availableMissions.every(({ opens }) => {
-    if (!opens) {
-      return false;
-    }
-
-    if (opens.kind === "buddy") {
-      return canUse("tutorMessage");
-    }
-
-    if (opens.kind === "call") {
-      return canUse("conversation", 1, SECONDS_PER_MINUTE);
-    }
-
-    if (opens.kind === "pronunciation") {
-      return canUse("assist");
-    }
-
-    return opens.kind !== "mockChooser" || getExamPrepAccess(scope.tier).includesMockExams;
-  });
+  const left = listStopsLeft(next);
+  const offer = (stop: GoalStop | undefined) => stopOffer({ goalId: goal.id, next, stop });
+  const big = left.find((stop) => stop.kind === "trickster" && stop.big);
+  const writing = left.find((stop) => stop.kind === "essay");
+  const upNext = left.find((stop) => stop.key === next.nextKey);
 
   return {
-    aviator: blockOffer(findCheckpoint("weekly")),
-    catEye: canAdvanceMeal ? { actionable: hasAllowanceForMeal, opens: { kind: "today" } } : {},
-    halfMoon: writing,
-    monocle: blockOffer(findCheckpoint("finalBoss")),
-    retro: blockOffer(reviews),
-    star: blockOffer(findCheckpoint("boss")),
+    aviator: offer(left.find((stop) => stop.kind === "trickster" && !stop.big)),
+    catEye:
+      upNext && !owned.includes("catEye")
+        ? { actionable: upNext.hold === null, opens: { kind: "today" } }
+        : {},
+    halfMoon: essay && writing ? offer(writing) : essay,
+    monocle: next.following ? {} : offer(big),
+    retro: offer(left.find((stop) => stop.kind === "review")),
+    star: offer(big),
   };
 }
 
@@ -318,7 +269,7 @@ export async function loadCollectionOffers({
   const scope = { goal, now, owned, tier, timeZone: getAnswerTimeZone({ goal }), userId };
 
   const [day, language, examHeart, flipUp, goggles, hexagon] = await Promise.all([
-    loadDayOffers(scope, canUse),
+    loadSetOffers(scope),
     loadLanguageOffers(scope, canUse),
     loadExamHeartOffer(scope, canUse),
     loadMistakeOffer(scope),

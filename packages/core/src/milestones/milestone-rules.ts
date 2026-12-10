@@ -7,8 +7,8 @@ export type MilestoneCounts = {
   bigChallenges: number;
   bossesWon: number;
   capsulesOpened: number;
+  daysStudied: number;
   finalBossesWon: number;
-  fullMeals: number;
 };
 
 type EarnedGlasses = Exclude<BuddyGlasses, "round">;
@@ -17,14 +17,14 @@ export const GLASSES_TARGETS = {
   bigChallenges: 1,
   bossesWon: 1,
   capsulesOpened: 50,
+  daysStudied: 7,
   finalBossesWon: 1,
-  fullMeals: 7,
 } as const satisfies Readonly<Record<keyof MilestoneCounts, number>>;
 
 const GLASSES_RULES: readonly { glasses: EarnedGlasses; metric: keyof MilestoneCounts }[] = [
   { glasses: "star", metric: "bossesWon" },
   { glasses: "aviator", metric: "bigChallenges" },
-  { glasses: "catEye", metric: "fullMeals" },
+  { glasses: "catEye", metric: "daysStudied" },
   { glasses: "retro", metric: "capsulesOpened" },
   { glasses: "monocle", metric: "finalBossesWon" },
 ];

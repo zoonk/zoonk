@@ -11,7 +11,6 @@ import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getAlphabetIdentityKey } from "../../library/language/alphabet/alphabet-identity";
-import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
 import { getSession } from "../../users/get-session";
 import { type LearnerReadingScript, type ReadingScriptInput } from "./reading-script-contract";
 
@@ -48,8 +47,6 @@ async function releaseAlphabetBlocks(
     data: { status: "skipped" },
     where: { id: { in: blocks.map((block) => block.id) }, status: "pending" },
   });
-
-  await oweStartedDaySettlements(tx, blocks);
 }
 
 /** One script per language, whichever country's goal (`sr-ME`) saves it. */

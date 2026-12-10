@@ -12,11 +12,7 @@ import {
 import { noSittingSchema, noticeDaySchema } from "@zoonk/core/exams/notice-date-schemas";
 import { examResultScaleSchema } from "@zoonk/core/exams/results/exam-result-contract";
 import { writtenProjectionSchema } from "@zoonk/core/exams/scoring/written-points-contract";
-import {
-  DAY_BEFORE_PLANS,
-  type ExamMomentView,
-  type ExamView,
-} from "@zoonk/core/exams/view/exam-view-contract";
+import { type ExamMomentView, type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { speakingMockExamSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { speakingPaperViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
@@ -44,13 +40,6 @@ const examDayChecklistSchema = z
   .meta({
     description:
       "Rehearsing the real exam day: keys ticked off on the device (a class test gets materials and sleep)",
-  });
-
-const dayBeforeSchema = z
-  .enum(DAY_BEFORE_PLANS)
-  .meta({
-    description:
-      "What the day before the test holds: light (a short review), mock (a class test's short mock), review (a full review of every topic in the test's format, the weakest first, in place of a short mock the learner's plan doesn't include), learn or learnAndMock (a test tomorrow: the topics that come up most, with or without the mock)",
   });
 
 const examFormatDaySchema = z
@@ -81,17 +70,14 @@ export const examMomentSchema = z
   .object({
     checklist: examDayChecklistSchema,
     day: examDaySchema.nullable(),
-    dayBefore: dayBeforeSchema,
     examName: z.string(),
     mocksTaken: z.number().int().min(0),
-    prepared: z
-      .boolean()
-      .meta({
-        description:
-          "The learner did what their plan asked before today (a session, no lessons left from earlier days, most study days finished)",
-      }),
     resultReported: z.boolean(),
-    sessionsDone: z.number().int().min(0),
+    sessionsDone: z
+      .number()
+      .int()
+      .min(0)
+      .meta({ description: "Days the learner studied this goal" }),
     stage: z.enum(EXAM_STAGES).exclude(["preparing"]),
     timeZone: z.string().nullable(),
     tools: z
@@ -123,7 +109,6 @@ export const examViewResponseSchema = z
         description:
           "The last published cut-off of the learner's target (a course at an institution, a position) for the general list, with its source: a past figure, not a forecast. Null when none was found",
       }),
-    dayBefore: dayBeforeSchema,
     days: z.array(examDaySchema),
     daysEstimated: z
       .boolean()
@@ -158,7 +143,6 @@ export const examViewResponseSchema = z
       }),
     nextMock: z
       .object({
-        date: logicalDateSchema.nullable(),
         fullLength: z
           .boolean()
           .meta({ description: "The whole exam day; otherwise a short mock, half of it" }),
@@ -180,26 +164,11 @@ export const examViewResponseSchema = z
         description:
           "What it takes to pass, in the learner's language; null when the notice gives no passing marks or `scoring.noticeScale.passScore` gives the passing score",
       }),
-    prepared: z
-      .boolean()
-      .meta({
-        description:
-          "The learner did what their plan asked before today (a session, no lessons left from earlier days, most study days finished)",
-      }),
     progress: examMockProgressSchema
       .nullable()
       .meta({
         description:
           "How the learner's mocks went over time: each one's score (the latest twenty, oldest first), each subject's trend, what got better and what still needs work. Null before the first finished mock, and null when mocks need Plus and the learner's plan doesn't include them (`mocksRequirePlus`)",
-      }),
-    remainingPlannedMocks: z
-      .int()
-      .nonnegative()
-      .nullable()
-      .optional()
-      .meta({
-        description:
-          "Future mocks held in the saved plan before the exam, beyond mocks already open or next. Null without a saved plan or mock access.",
       }),
     result: examResultResponseSchema.nullable(),
     runningMocks: z
@@ -246,7 +215,11 @@ export const examViewResponseSchema = z
           "The mocks the learner started and hasn't finished: the one taken any time first (GET /v1/goals/{goalId}/mocks `running` continues it), then the plan's weekly one, which can run beside it, each with what's answered, the time left and its own sitting. Empty when none is running; one whose time ran out while the learner was away isn't",
       }),
     scoring: examScoringSchema,
-    sessionsDone: z.number().int().min(0),
+    sessionsDone: z
+      .number()
+      .int()
+      .min(0)
+      .meta({ description: "Days the learner studied this goal" }),
     speaking: speakingPaperViewSchema
       .nullable()
       .meta({

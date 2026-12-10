@@ -80,7 +80,6 @@ struct ExamView: Hashable, Decodable, Sendable {
   }
 
   struct NextMock: Hashable, Decodable, Sendable {
-    var date: String?
     var fullLength: Bool
     var planItemId: String
     var questions: Int
@@ -183,10 +182,7 @@ struct ExamView: Hashable, Decodable, Sendable {
   var noSitting: NoSitting?
   var noticeDay: NoticeDay?
   var passMarks: PassMarks?
-  var prepared: Bool
   var progress: Progress?
-  /// The mocks the plan still holds before the exam, after the next one.
-  var remainingPlannedMocks: Int?
   var result: Result?
   var runningMocks: [RunningMock]
   var scoring: Scoring

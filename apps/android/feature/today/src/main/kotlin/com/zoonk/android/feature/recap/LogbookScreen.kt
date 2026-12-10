@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -44,6 +43,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.today.StudiedDay
 import com.zoonk.android.feature.today.WeekDayRing
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -309,11 +309,10 @@ private fun WeekRings(recap: WeeklyRecap) {
     val description = pluralStringResource(R.plurals.recap_days_studied, studied, studied)
     val today = LocalDate.now().toKotlinLocalDate()
 
-    // Core's day states for the goal, drawn as Today draws its week.
     WeekDaysRow(Modifier.clearAndSetSemantics { contentDescription = description }) {
         recap.days.forEach { day ->
-            WeekDayCell(weekdayNames(locale).narrow.getValue(day.date.toJavaLocalDate().dayOfWeek), today = day.isToday) {
-                WeekDayRing(day, today)
+            WeekDayCell(weekdayNames(locale).narrow.getValue(day.date.toJavaLocalDate().dayOfWeek), today = day.date == today) {
+                WeekDayRing(StudiedDay(day.date, day.studied), today)
             }
         }
     }

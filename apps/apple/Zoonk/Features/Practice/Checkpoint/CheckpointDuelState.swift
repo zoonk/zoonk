@@ -131,7 +131,7 @@ struct CheckpointDuelState: Equatable {
     }
 
     if let moment, !isDuel, moment.story == nil {
-      return moment.storyBeats
+      return moment.storyBeats(taskKind: .checkpoint)
     }
 
     let result = completion?.checkpoint
@@ -139,8 +139,7 @@ struct CheckpointDuelState: Equatable {
     let total = result?.total ?? checkpoint.result?.total ?? questionCount
     let won = passed(checkpoint)
     let brainPower =
-      moment?.ownBrainPower ?? completion?.brainPower
-      ?? (won ? checkpoint.reward.brainPower : 0)
+      completion?.brainPower ?? (won ? checkpoint.reward.brainPower : 0)
     let id = "checkpoint:\(checkpoint.sessionId)"
 
     let reopensWithoutPrize = completion == nil && won && !checkpoint.reward.badge

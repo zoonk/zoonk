@@ -1,12 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { settleFocusTestAfterSession } from "../learner/placement/_utils/settle-focus-test";
-import { rebalancePlanAfterSession } from "../preparation/rebalance-plan";
 
-/**
- * Internal workflow bridge for a session's owed plan work. Settle the test
- * before rebalancing so their focus proposals cannot race.
- */
 export async function settleSessionPlan(session: {
   goalId: string;
   rebalance?: boolean;
@@ -23,8 +18,4 @@ export async function settleSessionPlan(session: {
   }
 
   await settleFocusTestAfterSession(session);
-
-  if (session.rebalance !== false) {
-    await rebalancePlanAfterSession(session);
-  }
 }

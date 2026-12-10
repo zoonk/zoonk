@@ -117,7 +117,7 @@ import com.zoonk.api.models.LanguageUnit
 import com.zoonk.api.models.LanguageUnitLessonsInner
 import com.zoonk.api.models.LanguageUnitMistakesInner
 import com.zoonk.api.models.LanguageUnitPattern
-import com.zoonk.api.models.PlanPhaseChaptersInner
+import com.zoonk.api.models.PathChapter
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -165,7 +165,7 @@ private fun UnitEntry(
             ?.phases
             .orEmpty()
             .flatMap { it.chapters }
-            .any { it.chapterId == chapterId && it.state == PlanPhaseChaptersInner.State.CURRENT }
+            .any { it.chapterId == chapterId && it.state == PathChapter.State.CURRENT }
 
     UnitFrame(
         navigator = navigator,
@@ -581,12 +581,7 @@ private fun LanguageUnitLessonsInner.listed() =
         minutes = minutes.toInt(),
         done = done,
         next = state == LanguageUnitLessonsInner.State.NEXT,
-        plan =
-            when (plan) {
-                LanguageUnitLessonsInner.Plan.SET_ASIDE -> LessonPlan.SetAside
-                LanguageUnitLessonsInner.Plan.NOT_PLANNED -> LessonPlan.NotPlanned
-                else -> LessonPlan.Planned
-            },
+        plan = if (plan == LanguageUnitLessonsInner.Plan.NOT_PLANNED) LessonPlan.NotPlanned else LessonPlan.Planned,
     )
 
 private fun SnapshotStateList<String>.show(

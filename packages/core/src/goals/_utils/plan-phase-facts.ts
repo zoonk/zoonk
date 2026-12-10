@@ -1,7 +1,7 @@
 import "server-only";
 import { type CourseLevel, type GoalKind, prisma, sql } from "@zoonk/db";
-import { LEARN_KINDS, PHASE_WORK_KINDS } from "../../plans/planner/plan-item-rules";
-import { parsePlanPhases } from "../../plans/planner/plan-state";
+import { LEARN_KINDS, PHASE_WORK_KINDS } from "../../plans/path/plan-item-rules";
+import { parsePlanPhases } from "../../plans/path/plan-state";
 
 export type PlanPhaseFacts = {
   firstTodoPhase: number | null;
@@ -75,7 +75,7 @@ export async function loadPlanPhaseFacts(
               )
             )
           )
-        ORDER BY i.scheduled_for ASC NULLS LAST, i.position ASC
+        ORDER BY i.position ASC
         LIMIT 1
     ) next ON true
     WHERE ${where}`;

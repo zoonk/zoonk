@@ -35,9 +35,13 @@ import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.characters.shieldCracks
 import com.zoonk.android.ui.components.AnswerMark
 import com.zoonk.android.ui.components.AnswerMarks
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageReadout
 import com.zoonk.android.ui.components.StageReadouts
+import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
 import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.components.stageIsShort
@@ -46,10 +50,11 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkMotion
 
+/** [onOpen] fights again; null once the rematch was won. */
 @Immutable
-data class DuelRematch(
-    val passed: Boolean,
+class DuelRematch(
     val title: String,
+    val onOpen: (() -> Unit)? = null,
 )
 
 @Composable
@@ -80,50 +85,59 @@ internal fun ColumnScope.DuelShowdown(
         }
     }
 
-    StageTitle(stringResource(if (beat.won) R.string.checkpoint_beat else R.string.checkpoint_not_this_time))
+    StageTitle(
+        when {
+            beat.won -> stringResource(R.string.checkpoint_beat)
+            beat.correct > 0 -> pluralStringResource(R.plurals.checkpoint_lost_right, beat.correct, beat.correct)
+            else -> stringResource(R.string.checkpoint_not_this_time)
+        },
+    )
 
-    StageReadouts(listOf(beat.brainPower > 0, true, beat.badge, rematch != null).count { it }) {
-        if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
-        StageReadout(
+    // A loss draws only what was earned: the right answers are its title, and what it takes to win one plain line.
+    if (!beat.won) StageText(pluralStringResource(R.plurals.checkpoint_right_to_win, beat.passMark, beat.passMark))
+
+    val readouts = listOf(beat.brainPower > 0, beat.won, beat.badge, rematch != null).count { it }
+    if (readouts > 0) {
+        StageReadouts(readouts) {
+            if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
             if (beat.won) {
-                pluralStringResource(R.plurals.checkpoint_right_of, beat.correct, beat.correct, beat.answered)
-            } else {
-                val misses = beat.answered - beat.correct
-                stringResource(
-                    R.string.checkpoint_lost_answers,
-                    pluralStringResource(R.plurals.checkpoint_lost_right, beat.correct, beat.correct),
-                    pluralStringResource(R.plurals.checkpoint_lost_misses, misses, misses),
-                )
-            },
-        ) {
-            // A finished task's marks, right ones first: a duel has no order to show.
-            AnswerMarks(
-                List(beat.answered) {
-                    if (it <
-                        beat.correct
-                    ) {
-                        AnswerMark.Right
-                    } else {
-                        AnswerMark.Wrong
-                    }
-                },
-                delayMillis = ZoonkMotion.BEAT_MILLIS,
-            )
-        }
-        if (beat.badge) ChallengeWins(beat.wins, arrives)
-        rematch?.let { rematch ->
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                StageIcon(
-                    if (rematch.passed) R.drawable.ic_check else R.drawable.ic_replay,
-                    MaterialTheme.colorScheme.onSurfaceVariant,
-                    16.dp,
-                )
-                Text(rematch.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                StageReadout(pluralStringResource(R.plurals.checkpoint_right_of, beat.correct, beat.correct, beat.answered)) {
+                    // Right ones first, since a duel has no order to show.
+                    AnswerMarks(
+                        List(beat.answered) {
+                            if (it <
+                                beat.correct
+                            ) {
+                                AnswerMark.Right
+                            } else {
+                                AnswerMark.Wrong
+                            }
+                        },
+                        delayMillis = ZoonkMotion.BEAT_MILLIS,
+                    )
+                }
             }
+            if (beat.badge) ChallengeWins(beat.wins, arrives)
+            rematch?.let { Rematch(it) }
+        }
+    }
+}
+
+@Composable
+private fun Rematch(rematch: DuelRematch) {
+    val fight = rematch.onOpen
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (fight != null) {
+            OutlinedButton(onClick = fight, size = ButtonSize.Small, leadingIcon = { ButtonIcon(R.drawable.ic_replay) }) {
+                Text(rematch.title)
+            }
+        } else {
+            StageIcon(R.drawable.ic_check, MaterialTheme.colorScheme.onSurfaceVariant, 16.dp)
+            Text(rematch.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

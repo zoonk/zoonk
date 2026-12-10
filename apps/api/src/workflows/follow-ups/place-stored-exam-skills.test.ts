@@ -2,7 +2,7 @@ import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { EGE_PHYSICS } from "@zoonk/core/seed/ege-physics-exam";
-import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -141,13 +141,7 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
   ]);
 
   const item = (name: string, chapterId: string, position: number) =>
-    planItemFixture({
-      chapterId,
-      planId: plan.id,
-      position,
-      scheduledFor: new Date("2027-01-10T00:00:00.000Z"),
-      skillId: id(name),
-    });
+    planItemFixture({ chapterId, planId: plan.id, position, skillId: id(name) });
 
   await Promise.all([
     item("Work with graphs and units", measurement.id, 0),
@@ -164,7 +158,7 @@ async function existingLearner({ edges, written = false }: { edges: boolean; wri
 }
 
 async function readPlan(goalId: string) {
-  const result = await getSyllabusView({ goalId });
+  const result = await getPathSyllabusView({ goalId });
   const syllabus = result.status === "ready" ? result.syllabus : null;
 
   return {

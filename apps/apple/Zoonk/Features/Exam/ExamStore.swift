@@ -166,12 +166,12 @@ final class ExamStore {
 
   /// The run writing a preparing mock's paper, which its wait asks for until it starts. Nil when it
   /// can't be read, which the wait reads as a run still starting.
-  func mockWriting(goalId: String, planItemId: String? = nil) async -> MockWriting? {
+  func mockWriting(goalId: String) async -> MockWriting? {
     guard let token = cache.session.authenticatedSession?.bearerToken else {
       return nil
     }
 
-    return try? await api.mockWriting(token: token, goalId: goalId, planItemId: planItemId)
+    return try? await api.mockWriting(token: token, goalId: goalId)
   }
 
   /// Only from a learner's tap.

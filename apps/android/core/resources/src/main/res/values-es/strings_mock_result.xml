@@ -5,12 +5,6 @@
   "mock_result_about_title": "182de12f2f66e6356d2bf77553f261c7a57bf6e01abfbdfe8043508261d18025",
   "mock_result_after": "285ee957d35c7d952ef88d7b276946456269c452901475d0092d9817cb9053a5",
   "mock_result_answers": "b14cd5ec044608a64c954d664a7ae8bb661c705741c0e0c85f267176be4de724",
-  "mock_result_below_minimum": "3e07a51a64df5b2b67df205309f910bc05453708c1b52a0d327fbbe16f747382",
-  "mock_result_below_minimum_named": "63e9b5c2392eb2fd84d14cc1c14135905da1a08f6ecd6a00adf14b386df275f2",
-  "mock_result_below_minimum_percent": "63b54082d621223ddfcc637870540aa5e076558e0d371335f365c823e96c8494",
-  "mock_result_below_minimum_points": "4861fe29511ec868f3b983775db415c6f3d33e307cc5cb0dd781a12cb442eff4",
-  "mock_result_below_minimum_points_decimal": "fc7a318b425dbd2841714e6802530585b0a2747a452114fd5bdec43db400d734",
-  "mock_result_below_percent": "5f30a9c1e43893f57ae44fb02ed3c88b84ad5e3c6bb4a9bdcdd6359dee2370dd",
   "mock_result_blank": "0aae2c9bcb167e97448f8f411c1d9f6591753f9ed599bde6460e9eca5f2f97e0",
   "mock_result_blank_gain": "146cd6315015fc43d48ee324d5512834766d449cf4aff708c39ebb524b21fa75",
   "mock_result_blank_wrong": "5936c771264379a6e64e8565d88fb0198e3fe12ef22135c186881b4352be8d64",
@@ -24,7 +18,6 @@
   "mock_result_count_right": "704992f0a95287a5d6490eb8eaf2e752f0c5563e3863c580e01d209f47a0e15b",
   "mock_result_count_wrong": "9b1601adf5f21699741eb2d62fe24080cb19f50de3b9e7ca15d4f8f9866bb55c",
   "mock_result_details": "1cc3765141e782bc2fa1adeef24911644e19c866c776e2546e82e2eceaab78d9",
-  "mock_result_down": "95f159fa868428e37aa42e0d0e147d662bfdcc4d15c6bc1f65b2b3e80542dcc4",
   "mock_result_down_from": "6fbb796da65a2b34e8ca98c84a6bc1fe03a66168ab1becd00d0fc6da63efe344",
   "mock_result_easy_missed": "d6fa081129a80603a073d48e6d3f81021f7954318546101ca00182c82f437eb1",
   "mock_result_easy_questions": "1c98edb8c55f70c37103cba0dd77bf66e89cb14c6ad498fd7f2601db078aacb1",
@@ -48,9 +41,6 @@
   "mock_result_left_out_speaking": "3e826943891b1765706c3e4a2fae1b64cbdd366b83ee0b088807eb93fc01fe25",
   "mock_result_left_out_written_in_full": "d431c41b447ace55a08cfd1a6430e4cc42861cd993d38838b7ee28d752218b9c",
   "mock_result_more_topics": "e982185382dc795640512c6513279ff7de56b2ba5f32f9f197693dfe2fdffdbd",
-  "mock_result_needs_percent": "c2c3be39d802e95020c36cb7b8b4048300a65d350920f3c53b6377e1186bbeed",
-  "mock_result_needs_points": "6ec9bd826fd8af119fd16e6d146a7065b42a4f2ac618069d5cef15fecd2f1f61",
-  "mock_result_needs_points_decimal": "f49a21b2b757a4321cb241870f003e1ad9a2350caecad6a34f621dd618fe5867",
   "mock_result_net_score": "b128bf1cf6722420e1131689f78ebb683d92dbfb725bc4b3275ee48f8a8b94a0",
   "mock_result_no_estimate": "4a3e83e670ab71ee70616c58a5423752fbc39f01f74f46a77a0a56853034d9bb",
   "mock_result_not_done": "58966514abc957e8f81986bdd89694e2d180156c5f28237375c17ce82d56b06f",
@@ -75,9 +65,6 @@
   "mock_result_range": "dcbe6f27be1483a8d3f5c8d62f24d4a185d966f1d1fcd4f1c88144eb0c4c166c",
   "mock_result_range_estimated": "3d66390f263b5152fe374a28b5bca44c430f36307e0ccbc4afd676de2c99dbf4",
   "mock_result_raw_points": "388ea7583755fbde9b7d3be4edb5c7a93fc93d2e907cceb42cfd86f0e13b043b",
-  "mock_result_reached_percent": "585edd57522f7dd371755bcee18dbe057db36a0bfcff31f00c97b38108a7e78b",
-  "mock_result_reached_points": "12b35a443287f874b1a31f1fc3e442137769baef7049958e7e1b2e52fabbb61b",
-  "mock_result_reached_points_decimal": "2ff6d40d580ebfcc32b902ad3a4f53b5b7bb4944b1ac08900a1f647f14c3a7de",
   "mock_result_relative": "69b33d53fd29b44af1ba87f445ece66de734b8f70d233c2b0ea537eef7c22dc2",
   "mock_result_repeats": "a8bbc254fd00985d7c1448b65913240c9f5ea23e79f710803209e7b248d83132",
   "mock_result_review": "ac539d70be2ff04b39ee10ae1af60524411f1ef05c646ca306efad3b32d4761a",
@@ -89,8 +76,6 @@
   "mock_result_scale_score": "1a9985a119c146ed95dc9cbf89b8b8bb8e384239d567960e4896c9eb380e94fd",
   "mock_result_scale_score_named": "4dec400f7aea61a3038d2ea70cfe5ba82ced580c7fa01e928b489888c55a8c33",
   "mock_result_see_feedback": "6eea99d8d6dffba4231a09cfb285db2ecc1e72d102503f4d60a80dae1c29fa75",
-  "mock_result_short_points": "592b1e1bdedf5c8485442223ab9c302a038f03b8c0259ccbfb23fef9daf692f3",
-  "mock_result_short_points_decimal": "036d356db3814e5e57723685ebbd7aeb7d60f8b2678a525c19ac42dc854df2ba",
   "mock_result_shows_points": "e54f2cb8cdc0e1a2dc3b5c943eab0279eaa6a5e293fc1b99a258b6708bcc556a",
   "mock_result_shows_raw_points": "a00ef91088bac896dbad393d96a5ab33a8f75d5e1ce7b24be81785b4b6255aa2",
   "mock_result_shows_right": "1e1666a625df2a8941d30fd93e21779aaf6123b6efb6c7bdc11067e50cf086a1",
@@ -137,8 +122,6 @@
     <!-- How prepared the learner is for the exam, like "18% prepared": the share large, the word small after it. -->
     <string name="mock_result_prepared">%1$s de preparación</string>
     <string name="mock_result_up">+%1$s respecto al simulacro anterior</string>
-    <!-- %1$s is the drop with its minus sign, such as "−12". -->
-    <string name="mock_result_down">%1$s respecto al simulacro anterior</string>
     <string name="mock_result_every_minimum">Alcanzaste todos los puntajes mínimos en este simulacro.</string>
     <!-- %1$s is the subject the learner did best in, %2$s the one they did worst in. -->
     <string name="mock_result_strongest">Tu punto más fuerte: %1$s. Refuerza: %2$s.</string>
@@ -226,51 +209,7 @@
     <string name="mock_result_tests_together">Pruebas objetivas en conjunto</string>
     <!-- A qualifying test: it only has to reach its minimum, and its points aren't added to the exam's total. -->
     <string name="mock_result_qualifying">No cuenta para el total</string>
-    <!-- Under a test that missed its minimum. %1$s is its score as a percent of its points, such as "38%"; %2$s is the percent it needs, such as "40%". -->
-    <string name="mock_result_below_percent">Con %1$s, por debajo del mínimo de %2$s</string>
-    <!-- Under a test that missed its minimum. %1$s is how many points it's short, possibly a decimal; %2$s is the points it needs. -->
-    <plurals name="mock_result_short_points">
-        <item quantity="one">Le falta %1$s punto para alcanzar el mínimo de %2$s</item>
-        <item quantity="many">Le faltan %1$s puntos para alcanzar el mínimo de %2$s</item>
-        <item quantity="other">Le faltan %1$s puntos para alcanzar el mínimo de %2$s</item>
-    </plurals>
-    <!-- Under a test that missed its minimum, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is how many points it's short, with decimals; %2$s is the points it needs. -->
-    <string name="mock_result_short_points_decimal">Faltan %1$s puntos para llegar a los %2$s necesarios</string>
-    <!-- Under a test that reached its minimum. %1$s is the percent of its points it needs, such as "40%". -->
-    <string name="mock_result_reached_percent">Alcanzó el mínimo de %1$s</string>
-    <!-- Under a test that reached its minimum. %1$s is the points it needs, possibly a decimal. -->
-    <plurals name="mock_result_reached_points">
-        <item quantity="one">Alcanzó el mínimo de %1$s punto</item>
-        <item quantity="many">Alcanzó el mínimo de %1$s puntos</item>
-        <item quantity="other">Alcanzó el mínimo de %1$s puntos</item>
-    </plurals>
-    <!-- Under a test that reached its minimum, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the points it needs, with decimals. -->
-    <string name="mock_result_reached_points_decimal">Alcanzó los %1$s puntos necesarios</string>
-    <!-- Under a test whose minimum this mock can't judge. %1$s is the percent of its points it needs, such as "40%". -->
-    <string name="mock_result_needs_percent">Necesita el %1$s de sus puntos</string>
     <string name="mock_result_written_no_estimate">Aún no hay una estimación del puntaje</string>
-    <!-- Under a test whose minimum this mock can't judge. %1$s is the points it needs, possibly a decimal. -->
-    <plurals name="mock_result_needs_points">
-        <item quantity="one">Necesita %1$s punto</item>
-        <item quantity="many">Necesita %1$s puntos</item>
-        <item quantity="other">Necesita %1$s puntos</item>
-    </plurals>
-    <!-- Under a test whose minimum this mock can't judge, in the form a language gives decimal numbers (Polish "1,5 punktu"). %1$s is the points it needs, with decimals. -->
-    <string name="mock_result_needs_points_decimal">Necesita %1$s puntos</string>
-    <!-- The result's headline when the objective tests together missed the least they need. -->
-    <string name="mock_result_below_minimum">Por debajo del puntaje mínimo del examen</string>
-    <!-- The result's headline when one test missed the least it needs. %1$s is the test, such as "P1". -->
-    <string name="mock_result_below_minimum_named">Por debajo del puntaje mínimo en %1$s</string>
-    <!-- Under mock_result_below_minimum. %1$s is the score as a percent of the points, such as "38%"; %2$s is the percent needed, such as "40%". -->
-    <string name="mock_result_below_minimum_percent">Obtuviste %1$s. El puntaje mínimo es %2$s.</string>
-    <!-- Under mock_result_below_minimum. %1$s is how many points are missing, possibly a decimal; %2$s is the points needed. -->
-    <plurals name="mock_result_below_minimum_points">
-        <item quantity="one">Te faltó %1$s punto para alcanzar el puntaje mínimo de %2$s.</item>
-        <item quantity="many">Te faltaron %1$s puntos para alcanzar el puntaje mínimo de %2$s.</item>
-        <item quantity="other">Te faltaron %1$s puntos para alcanzar el puntaje mínimo de %2$s.</item>
-    </plurals>
-    <!-- mock_result_below_minimum_points in the form a language gives decimal numbers (Polish "1,5 punktu"). -->
-    <string name="mock_result_below_minimum_points_decimal">Te faltaron %1$s puntos para alcanzar el mínimo de %2$s.</string>
     <!-- A part of the exam's mock, projected onto the whole exam. %1$s is the projected points; %2$s the exam's most points. -->
     <string name="mock_result_projected_total">Aproximadamente %1$s de %2$s puntos en el examen completo.</string>
     <!-- A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%". -->

@@ -9,8 +9,6 @@ struct CheckpointScreen: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(SettingsStore.self) private var settings
   @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(StudySessionStore.self) private var sessions
-  @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
   @State private var load: PracticeLoad<CheckpointLoad> = .loading
   @State private var call = CallRead.none
@@ -19,7 +17,6 @@ struct CheckpointScreen: View {
   @State private var shownAt = Date.now
   @State private var showsReview = false
   @State private var showsSaveReport = false
-  @State private var stopping = VisitRequest<MutationResult<Void>>()
 
   private enum CallRead {
     case none
@@ -49,7 +46,6 @@ struct CheckpointScreen: View {
     }
     .task(id: session.authenticatedSession) { await read() }
     .task { await settings.preferences.load() }
-    .onDisappear { stopping.leave() }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "checkpoint", reportType: .saveFailure), isReport: true)
@@ -93,10 +89,7 @@ struct CheckpointScreen: View {
                   .questionOptions(
                     nil,
                     skip: state.verdicts.isEmpty && !state.isPending
-                      ? .task(.block(blockId), sessionID: sessionId) : nil,
-                    stop: state.isDuel ? stopAction : nil
-                  )
-                  .disabled(stopping.isRunning)
+                      ? .task(blockID: blockId) : nil)
               }
             }
           }
@@ -132,30 +125,6 @@ struct CheckpointScreen: View {
     }
 
     return checkpoint.mock ? .mock : .here
-  }
-
-  private var stopAction: (() -> Void)? {
-    guard let sessionId else { return nil }
-
-    return {
-      guard state?.isPending == false, !stopping.isRunning else { return }
-
-      stopping.run {
-        await sessions.stop(sessionID: sessionId, in: router.playback)
-      } then: { result in
-        guard case .done = result else { return }
-        if !router.tasks.contains(.session) { router.dismissTask() }
-        router.open(.session)
-      }
-    }
-  }
-
-  private var stopFailure: BarNote? {
-    guard case .failed = stopping.outcome else { return nil }
-    return BarNote(
-      LocalizedStringResource(
-        "We couldn't stop for today. Try again.", table: "Session",
-        comment: "Stopping for today failed"))
   }
 
   @ViewBuilder
@@ -196,7 +165,6 @@ struct CheckpointScreen: View {
 
     return PracticeTaskLayout(
       segments: state.isDuel ? nil : state.segments, index: state.verdicts.count,
-      note: stopFailure,
       band: feedback.map { band($0, state: state) }
     ) {
       if let asked {
@@ -423,8 +391,6 @@ private struct DuelOver: View {
 /// A fight's story opens on the Trickster's own screen, a set of questions with no fight on its
 /// Done; what the questions earned follows, one screen each.
 struct CheckpointResultView: View {
-  @Environment(StudySessionStore.self) private var sessions
-
   let load: CheckpointLoad
   let state: CheckpointDuelState
   @Binding var showsReview: Bool
@@ -456,13 +422,13 @@ struct CheckpointResultView: View {
         plainResult(moment: moment)
       } else {
         // A result read back later is still and silent, and opens on its last screen.
-        Story(
-          beats: state.resultBeats(for: checkpoint, moment: moment),
-          goalID: moment?.goalId, rematch: state.passed(checkpoint) ? nil : rematch,
-          live: state.completion != nil,
-          end: upNext(for: moment),
-          secondAction: { beat in review(beat) },
-          onDone: close)
+        SessionStory(
+          story: ToldStory(
+            id: checkpoint.sessionId, beats: state.resultBeats(for: checkpoint, moment: moment),
+            goalID: moment?.goalId, next: moment?.goalNext, held: moment?.held?.helpLimit,
+            testOutChapterID: moment?.testOutOffer?.chapterId),
+          rematch: state.passed(checkpoint) ? nil : rematch, live: state.completion != nil,
+          secondAction: { beat in review(beat) }, onLeave: close)
       }
     }
     .sheet(isPresented: $showsReview) {
@@ -514,19 +480,6 @@ struct CheckpointResultView: View {
     }
   }
 
-  private func upNext(for moment: BlockMoment?) -> ((StoryEnd) -> AnyView)? {
-    guard state.isDuel, let moment, SessionStoryContinuation.hasUpNextAfterDuel(moment) else {
-      return nil
-    }
-
-    return { end in
-      let day = sessions.session(id: moment.sessionId)
-      return AnyView(
-        SessionStoryUpNext(session: day, moment: moment, end: end, onLeave: close)
-          .loads(day, refreshable: false))
-    }
-  }
-
   /// "See answers" beside the fight's own screen, once there are answers to read.
   private func review(_ beat: StoryBeat) -> AnyView? {
     guard let answers = fresh?.answers, !answers.isEmpty else { return nil }
@@ -546,37 +499,15 @@ struct CheckpointResultView: View {
         "Continue", table: "Practice"), action: action)
   }
 
-  /// When a lost fight can be had again. One just lost has no saved answer yet: the week's comes
-  /// back the same week, a phase's the next day. The short lessons on what was missed come first.
+  /// A phase's lost fight can be fought again from its own page; a set's short one isn't played
+  /// twice.
   private var rematch: DuelRematch? {
-    let lessons = state.reinforcementLessons
-    let weekly = checkpoint.kind == .weekly
-    let retry = state.completion == nil ? checkpoint.retry : weekly ? .open : .tomorrow
-
-    switch retry {
-    case .passed:
-      return DuelRematch(
-        passed: true,
-        title: String(
-          localized: "You won the rematch", table: "Practice",
-          comment: "A lost Trickster duel was won on a later try."))
-    case .tomorrow:
-      return DuelRematch(
-        passed: false,
-        title: lessons == 0
-          ? String(
-            localized: "Rematch tomorrow", table: "Practice",
-            comment: "When a lost Trickster duel comes back.")
-          : String(
-            localized: "Rematch tomorrow, after \(lessons) short lessons", table: "Practice",
-            locale: .appLanguage,
-            comment: "A lost Trickster duel comes back tomorrow, after short lessons."))
-    case .open:
-      return DuelRematch(
-        passed: false, title: CheckpointCopy.rematchOpen(weekly: weekly, lessons: lessons))
-    case .unrecognized, nil:
-      return nil
+    if checkpoint.retry == .passed {
+      return .won
     }
+
+    return checkpoint.kind == .weekly
+      ? nil : checkpoint.planItemId.map { .open(planItemID: $0) }
   }
 }
 
@@ -760,7 +691,7 @@ enum CheckpointCopy {
   static func title(_ checkpoint: Components.Schemas.Checkpoint) -> LocalizedStringResource {
     if checkpoint.mock {
       return LocalizedStringResource(
-        "Mock exam", table: "Practice", comment: "Title of a weekly mock exam block.")
+        "Mock exam", table: "Practice", comment: "Title of a mock exam block.")
     }
 
     return checkpoint.isDuel
@@ -768,37 +699,5 @@ enum CheckpointCopy {
         "The Trickster", table: "Practice", comment: "Title of a Trickster duel.")
       : LocalizedStringResource(
         "Challenge", table: "Practice", comment: "Names a challenge's screen until it loads")
-  }
-
-  /// A lost fight that can be had again now: the week's this week, a phase's the next session.
-  static func rematchOpen(weekly: Bool, lessons: Int) -> String {
-    switch (weekly, lessons == 0) {
-    case (true, true):
-      String(
-        localized: "Rematch this week", table: "Practice",
-        comment: "A lost weekly Trickster fight can be fought again this week.")
-    case (true, false):
-      String(
-        localized: "Rematch this week, after \(lessons) short lessons", table: "Practice",
-        locale: .appLanguage,
-        comment: "A lost weekly Trickster fight comes back this week, after short lessons.")
-    case (false, true):
-      String(
-        localized: "Rematch next time you study", table: "Practice")
-    case (false, false):
-      String(
-        localized: "Rematch next time you study, after \(lessons) short lessons",
-        table: "Practice", locale: .appLanguage,
-        comment: "A lost Trickster duel is back for the next session, after short lessons.")
-    }
-  }
-
-  static func rematchTomorrow(lessons: Int) -> LocalizedStringResource {
-    lessons == 0
-      ? LocalizedStringResource(
-        "Rematch tomorrow.", table: "Practice", comment: "A lost Trickster duel comes back.")
-      : LocalizedStringResource(
-        "Rematch tomorrow, after \(lessons) short lessons.", table: "Practice",
-        locale: .appLanguage, comment: "A lost Trickster duel comes back after short lessons.")
   }
 }

@@ -143,21 +143,6 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func startStudyBlock(token: String, sessionId: String, blockId: String) async throws {
-    try await perform(token) { client in
-      switch try await client.createStudyBlockStart(
-        path: .init(sessionId: sessionId, blockId: blockId), body: .json(.init(timeZone: timeZone)))
-      {
-      case .ok: return
-      case .accepted: throw PracticeAPIError.preparing
-      case .unauthorized: throw APIError.unauthorized
-      case .conflict(let response):
-        throw PracticeAPIError.conflict(code: try? response.body.json.error.code)
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
   func answerStudy(
     token: String, sessionId: String, blockId: String, itemId: String, answer: PracticeAnswer,
     durationMs: Int
@@ -218,18 +203,6 @@ struct PracticeAPI: Sendable {
         throw PracticeAPIError.conflict(code: try? response.body.json.error.code)
       case .unprocessableContent(let response):
         throw PracticeAPIError.invalid(code: try? response.body.json.error.code)
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func stopSession(token: String, sessionId: String) async throws {
-    try await perform(token) { client in
-      switch try await client.createStudySessionStop(
-        path: .init(sessionId: sessionId), body: .json(.init(timeZone: timeZone)))
-      {
-      case .ok: return
-      case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
     }
@@ -560,73 +533,6 @@ struct PracticeAPI: Sendable {
           throw PracticeAPIError.needsExamChoice(groups)
         }
         throw PracticeAPIError.conflict(code: problem.error.code)
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func mockScheduleDates(token: String, itemId: String) async throws -> [String] {
-    try await perform(token) { client in
-      switch try await client.getMockScheduleDates(
-        path: .init(planItemId: itemId), query: .init(timeZone: timeZone))
-      {
-      case .ok(let response): return try response.body.json.dates
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func changeMockSchedule(token: String, itemId: String, date: String?) async throws -> String {
-    try await clients.perform(token: token, sendingNull: ["date"]) { client in
-      switch try await client.changeMockSchedule(
-        path: .init(planItemId: itemId), body: .json(.init(timeZone: timeZone, date: date)))
-      {
-      case .ok(let response): return try response.body.json.changeId
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func undoMockSchedule(token: String, itemId: String, changeId: String) async throws {
-    try await perform(token) { client in
-      switch try await client.undoMockSchedule(
-        path: .init(planItemId: itemId, changeId: changeId), query: .init(timeZone: timeZone))
-      {
-      case .noContent: return
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func moveChallenge(token: String, planItemId: String) async throws
-    -> Components.Schemas.ChallengeMove
-  {
-    try await perform(token) { client in
-      switch try await client.moveChallenge(
-        path: .init(planItemId: planItemId), body: .json(.init(timeZone: timeZone)))
-      {
-      case .ok(let response): return try response.body.json
-      case .unprocessableContent(let response):
-        // Why the plan refused the move: moveBeforeNextMonday, mockCollision, badMove, ...
-        throw PracticeAPIError.invalid(code: try? response.body.json.error.details.reason)
-      case .unauthorized: throw APIError.unauthorized
-      default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func undoChallengeMove(token: String, planItemId: String, changeId: String) async throws
-    -> Components.Schemas.ChallengeMoveUndo
-  {
-    try await perform(token) { client in
-      switch try await client.undoChallengeMove(
-        path: .init(planItemId: planItemId, changeId: changeId), query: .init(timeZone: timeZone))
-      {
-      case .ok(let response): return try response.body.json
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }

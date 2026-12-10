@@ -8,33 +8,33 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.VisitOutcome
+import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.api.models.Buddy
 import kotlinx.coroutines.launch
-import java.util.UUID
 
-/** The collection's writes: wearing a pair, opening a pair's block, and reading earlier wins. */
+/** The collection's writes: wearing a pair, starting a pair's stop, and reading earlier wins. */
 class CollectionViewModel internal constructor(
     private val store: CollectionStore,
-    private val openMission: suspend (UUID) -> MutationResult<AppRoute?>,
+    private val startStop: suspend (StopRef) -> MutationResult<AppRoute?>,
 ) : ViewModel() {
     private val visit = Visit()
 
     /** A pair the learner wore on this visit didn't save; the page says so once. */
     val wearFailed = visit.outcome<Unit>()
 
-    /** A pair's sheet while it shows: its start opens the block or says it couldn't, and closing it ends it. */
+    /** A pair's sheet while it shows: its start opens the stop or says it couldn't, and closing it ends it. */
     val pairSheet = visit.opening()
 
-    /** Where the open sheet's start leads, once the block opened. */
+    /** Where the open sheet's start leads, once the stop opened. */
     val opened = pairSheet.outcome<AppRoute>()
 
     private val openFailure = pairSheet.outcome<Unit>()
 
     val openFailed get() = openFailure.value != null
 
-    /** Where the next row's start leads, once its block opened. */
+    /** Where the next row's start leads, once its stop opened. */
     val nextOpened = visit.outcome<AppRoute>()
 
     private val nextOpenFailure = visit.outcome<Unit>()
@@ -57,14 +57,14 @@ class CollectionViewModel internal constructor(
     }
 
     /** The open sheet's start. */
-    fun openBlock(blockId: UUID) = open(blockId, pairSheet.number, opened, openFailure)
+    fun openStop(stop: StopRef) = open(stop, pairSheet.number, opened, openFailure)
 
     /** The next row's start, the same door as its sheet's. */
-    fun openNextBlock(blockId: UUID) = open(blockId, visit.number, nextOpened, nextOpenFailure)
+    fun openNextStop(stop: StopRef) = open(stop, visit.number, nextOpened, nextOpenFailure)
 
-    /** One at a time, so two opens never race; a block that's done or gone meanwhile reads as one that didn't open. */
+    /** One at a time, so two opens never race; a stop that changed meanwhile leads to Today. */
     private fun open(
-        blockId: UUID,
+        stop: StopRef,
         started: Int,
         onOpened: VisitOutcome<AppRoute>,
         onFailed: VisitOutcome<Unit>,
@@ -74,7 +74,7 @@ class CollectionViewModel internal constructor(
         onFailed.clear()
         viewModelScope.launch {
             try {
-                when (val result = openMission(blockId)) {
+                when (val result = startStop(stop)) {
                     is MutationResult.Done -> {
                         val route = result.value
                         if (route == null) {

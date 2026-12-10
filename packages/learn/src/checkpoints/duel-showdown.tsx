@@ -2,6 +2,7 @@
 
 import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { TROPHY_TIERS, getTrophy } from "@zoonk/core/milestones/milestone-rules";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -13,10 +14,12 @@ import { type AnswerMark, AnswerMarks, StageBrainPower } from "../_components/st
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useChallengeWinsLabel } from "../collection/collection-labels";
+import { LearnLink } from "../learn-link";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 
-export type DuelRematch = { passed: boolean; title: string };
+/** `href` opens the fight again; null once the rematch was won. */
+export type DuelRematch = { href: string | null; title: string };
 
 export type DuelShowdownFacts = {
   answered: number;
@@ -33,27 +36,6 @@ export type DuelShowdownFacts = {
 
 const BUDDY_CLASS =
   "[--buddy-height:--spacing(24)] lg:[--buddy-height:--spacing(28)] [@media(height<36em)]:[--buddy-height:--spacing(14)]";
-
-/** The duel's answers as a task's end draws them, right ones first: it has no order to show. */
-function DuelAnswers({
-  arrives,
-  facts,
-  label,
-}: {
-  arrives: boolean;
-  facts: DuelShowdownFacts;
-  label: string;
-}) {
-  const marks = Array.from({ length: facts.answered }, (_, index): AnswerMark =>
-    index < facts.correct ? "right" : "wrong",
-  );
-
-  return (
-    <Readout label={label} size="stage">
-      <AnswerMarks arrives={arrives} delayMs={BEAT_MS} marks={marks} />
-    </Readout>
-  );
-}
 
 /** A win that reaches a new rim, which lands as this readout's beat. */
 function reachesRim(wins: number): boolean {
@@ -83,19 +65,31 @@ function ChallengeWins({ arrives, wins }: { arrives: boolean; wins: number | und
 }
 
 function Rematch({ rematch }: { rematch: DuelRematch }) {
-  return (
-    <p
-      className="text-muted-foreground flex basis-full items-center justify-center gap-1.5 text-sm lg:text-base"
-      data-slot="duel-rematch"
-    >
-      {rematch.passed ? (
+  if (!rematch.href) {
+    return (
+      <p
+        className="text-muted-foreground flex basis-full items-center justify-center gap-1.5 text-sm lg:text-base"
+        data-slot="duel-rematch"
+      >
         <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
-      ) : (
-        <RotateCcwIcon aria-hidden="true" className="size-4 shrink-0" />
-      )}
-      {rematch.title}
-    </p>
+        {rematch.title}
+      </p>
+    );
+  }
+
+  return (
+    <span className="flex basis-full justify-center" data-slot="duel-rematch">
+      <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={rematch.href}>
+        <RotateCcwIcon aria-hidden="true" data-icon="inline-start" />
+        {rematch.title}
+      </LearnLink>
+    </span>
   );
+}
+
+/** The duel's answers as a task's end draws them, right ones first: it has no order to show. */
+function getAnswerMarks({ answered, correct }: DuelShowdownFacts): AnswerMark[] {
+  return Array.from({ length: answered }, (_, index) => (index < correct ? "right" : "wrong"));
 }
 
 function Won({
@@ -131,14 +125,15 @@ function Won({
 
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <DuelAnswers
-          arrives={arrives}
-          facts={facts}
+        <Readout
           label={t(
             "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}",
             { correct: facts.correct, total: String(facts.answered) },
           )}
-        />
+          size="stage"
+        >
+          <AnswerMarks arrives={arrives} delayMs={BEAT_MS} marks={getAnswerMarks(facts)} />
+        </Readout>
         {facts.badge && <ChallengeWins arrives={arrives} wins={facts.wins} />}
       </StageReadouts>
     </>
@@ -159,21 +154,27 @@ function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }
         />
       </StageObject>
 
-      <StageTitle>{t("Not this time")}</StageTitle>
+      <StageTitle>
+        {facts.correct > 0
+          ? t({
+              description:
+                "The title after a quiz duel the learner didn't win: what they got right, said as something earned.",
+              message: "{count, plural, one {# right answer} other {# right answers}}",
+              values: { count: facts.correct },
+            })
+          : t("Not this time")}
+      </StageTitle>
 
       <StageReadouts>
         {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <DuelAnswers
-          arrives={arrives}
-          facts={facts}
-          label={t({
-            description:
-              "Under a lost quiz duel's answer marks: the right answers and the misses, in the words the duel's start used for its rule (\"4 right to win, 2 misses lose\").",
-            message:
-              "{correct, plural, one {# right} other {# right}}, {misses, plural, one {# miss} other {# misses}}",
-            values: { correct: facts.correct, misses: facts.answered - facts.correct },
+        <p
+          className="text-muted-foreground basis-full text-sm lg:text-base"
+          data-slot="duel-pass-mark"
+        >
+          {t("{count, plural, one {# right to win} other {# right to win}}", {
+            count: facts.passMark,
           })}
-        />
+        </p>
         {facts.rematch && <Rematch rematch={facts.rematch} />}
       </StageReadouts>
     </>

@@ -43,11 +43,8 @@ data class ListedLesson(
     val goalConnection: String? = null,
 )
 
-/**
- * Where the learner's plan has a lesson: [Planned] and [SetAside] count in it, a set-aside one without a day, so Today
- * won't bring it; [NotPlanned] is one the plan leaves out, which the learner can still study.
- */
-enum class LessonPlan { Planned, SetAside, NotPlanned }
+/** Where the learner's plan has a lesson: [NotPlanned] is one the plan leaves out, which the learner can still study. */
+enum class LessonPlan { Planned, NotPlanned }
 
 /** Main's `getPlanLessons`: the lessons the plan counts, which the list's "done of total" and the meter describe; all of them when it counts none. */
 fun List<ListedLesson>.planLessons(): List<ListedLesson> = filter { it.plan != LessonPlan.NotPlanned }.ifEmpty { this }
@@ -133,9 +130,7 @@ private fun LessonRow(
             else -> MarkStatus.Todo to stringResource(R.string.lessons_coming_up)
         }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val anytime = if (lesson.plan == LessonPlan.SetAside && !lesson.done) stringResource(R.string.lessons_anytime) else null
     val minutes = if (lesson.minutes > 0) formatMinutes(lesson.minutes, locale) else null
-    val trailing = listOfNotNull(anytime, minutes).joinToString(" · ").ifEmpty { null }
 
     ListRow(
         headline = { Text(lesson.title, color = if (lesson.done) muted else Color.Unspecified) },
@@ -144,7 +139,7 @@ private fun LessonRow(
         indent = indent,
         leading = { StatusMark(status, contentDescription = label) },
         supporting = lesson.goalConnection?.takeUnless(::isBlankWords)?.let { { ListRowSentence(it) } },
-        meta = trailing?.let { { Text(it) } },
+        meta = minutes?.let { { Text(it) } },
     )
 }
 

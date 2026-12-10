@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { readWritingExtraLimit } from "../../exams/essays/writing-admission";
-import { fromIsoDate } from "../../plans/planner/plan-calendar";
+import { fromIsoDate } from "../../plans/path/plan-date";
 
 export async function readExtraWritingLimit(userId: string, date: string) {
   "use cache: private";

@@ -8,13 +8,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
-import { getOnboarding } from "../view-models/onboarding/get-onboarding";
+import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeOwnLevel } from "./change-own-level";
-import { createGoalPlan } from "./create-goal-plan";
-import { DAILY_TIME_CHOICES } from "./daily-minutes";
-import { getPlanLink } from "./get-plan-link";
-import { startGoalFromPlanLink } from "./start-goal-from-plan-link";
+import { createGoalPath } from "./create-goal-plan";
+import { getPathLink } from "./get-plan-link";
+import { startGoalFromPathLink } from "./start-goal-from-plan-link";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -56,7 +55,7 @@ async function setup(subjectIsDiscipline = false) {
     ],
   };
 
-  await createGoalPlan({ goalId: goal.id, graph });
+  await createGoalPath({ goalId: goal.id, graph });
 
   return { course, goal, library, owner, plan, secret };
 }
@@ -75,17 +74,15 @@ describe("plan links", () => {
     const { plan, secret } = await setup();
     mockSession(null);
 
-    const link = await getPlanLink(plan.id);
+    const link = await getPathLink(plan.id);
 
-    expect(link).toStrictEqual({
-      dailyTimes: DAILY_TIME_CHOICES,
+    expect(link).toMatchObject({
       outline: {
         goalKind: "learn",
-        hours: 0.4,
         language: "en",
         phases: [
-          { hours: 0.3, milestone: "Can do Basics", name: "Basics" },
-          { hours: 0.1, milestone: "Can do Advanced", name: "Advanced" },
+          { milestone: "Can do Basics", name: "Basics" },
+          { milestone: "Can do Advanced", name: "Advanced" },
         ],
         skillCount: 2,
         subject: { description: "How markets set prices", title: "How the stock market works" },
@@ -105,12 +102,12 @@ describe("plan links", () => {
     const { goal, owner, plan } = await setup();
     mockSession(owner.id);
 
-    await expect(getPlanLink(plan.id)).resolves.toMatchObject({
+    await expect(getPathLink(plan.id)).resolves.toMatchObject({
       owner: { goalId: goal.id },
       status: "ready",
     });
 
-    await expect(getPlanLink("not-a-plan")).resolves.toStrictEqual({ status: "notFound" });
+    await expect(getPathLink("not-a-plan")).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("starts the visitor's own discipline goal from the plan's public structure", async () => {
@@ -118,15 +115,12 @@ describe("plan links", () => {
     const visitor = await userFixture();
     mockSession(visitor.id);
 
-    const result = await startGoalFromPlanLink({
-      input: { dailyMinutes: 20, timeZone: "UTC" },
-      planId: plan.id,
-    });
+    const result = await startGoalFromPathLink({ input: { timeZone: "UTC" }, planId: plan.id });
 
     expect(result).toMatchObject({
       goal: {
         audience: { built: "general", choice: null },
-        dailyMinutes: 20,
+
         isActive: true,
         kind: "learn",
         primaryCourseId: course.id,
@@ -156,7 +150,7 @@ describe("plan links", () => {
       userId: visitor.id,
     });
 
-    const questions = await getOnboarding({ goalId });
+    const questions = await getPathOnboarding({ goalId });
 
     expect(questions.status === "ready" && questions.onboarding.steps).not.toContain("schedule");
   });
@@ -182,7 +176,7 @@ describe("plan links", () => {
 
     await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         phases: [{ milestone: null, name: "Trading Costs" }],
@@ -202,10 +196,7 @@ describe("plan links", () => {
 
     mockSession(visitor.id);
 
-    const result = await startGoalFromPlanLink({
-      input: { dailyMinutes: 20, timeZone: "UTC" },
-      planId: plan.id,
-    });
+    const result = await startGoalFromPathLink({ input: { timeZone: "UTC" }, planId: plan.id });
 
     expect(result).toMatchObject({
       goal: { audience: { built: "practitioner", choice: null, rebuild: "none", switching: null } },
@@ -256,27 +247,11 @@ describe("plan links", () => {
     mockSession(visitor.id);
 
     await expect(
-      startGoalFromPlanLink({ input: { dailyMinutes: 20, title: "Markets" }, planId: plan.id }),
+      startGoalFromPathLink({ input: { title: "Markets" }, planId: plan.id }),
     ).resolves.toMatchObject({
       goal: { audience: { built: "general", choice: null } },
       status: "created",
     });
-  });
-
-  it("asks the time a day of a start that didn't choose one", async () => {
-    const { plan } = await setup();
-    const visitor = await userFixture();
-    mockSession(visitor.id);
-
-    const result = await startGoalFromPlanLink({ input: { timeZone: "UTC" }, planId: plan.id });
-
-    expect(result).toMatchObject({ goal: { audience: null, dailyMinutes: 15 }, status: "created" });
-
-    const questions = await getOnboarding({
-      goalId: result.status === "created" ? result.goal.id : "",
-    });
-
-    expect(questions.status === "ready" && questions.onboarding.steps).toContain("schedule");
   });
 
   it("keeps an exam read from the owner's private material to the owner", async () => {
@@ -303,21 +278,21 @@ describe("plan links", () => {
     const visitor = await userFixture();
     mockSession(visitor.id);
 
-    const link = await getPlanLink(plan.id);
+    const link = await getPathLink(plan.id);
 
     // The link shows the curriculum's phases, never the owner's calendar stretches before the exam.
     expect(link).toMatchObject({ outline: { goalKind: "exam", subject: null } });
 
     expect(link.status === "ready" && link.outline.phases).toStrictEqual([
-      { hours: 0.3, milestone: "Can do Basics", name: "Basics" },
-      { hours: 0.1, milestone: "Can do Advanced", name: "Advanced" },
+      { lessons: 2, milestone: "Can do Basics", name: "Basics" },
+      { lessons: 1, milestone: "Can do Advanced", name: "Advanced" },
     ]);
 
     expect(JSON.stringify(link)).not.toContain("Acme");
 
     await expect(
-      startGoalFromPlanLink({
-        input: { dailyMinutes: 20, timeZone: "UTC", title: "Certification" },
+      startGoalFromPathLink({
+        input: { timeZone: "UTC", title: "Certification" },
         planId: plan.id,
       }),
     ).resolves.toMatchObject({
@@ -331,22 +306,23 @@ describe("plan links", () => {
 
     mockSession(null);
 
-    await expect(
-      startGoalFromPlanLink({ input: { dailyMinutes: 20 }, planId: plan.id }),
-    ).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(startGoalFromPathLink({ input: {}, planId: plan.id })).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
 
     await prisma.goal.update({ data: { primaryCourseId: null }, where: { id: goal.id } });
     const visitor = await userFixture();
     mockSession(visitor.id);
 
-    await expect(
-      startGoalFromPlanLink({ input: { dailyMinutes: 20 }, planId: plan.id }),
-    ).resolves.toStrictEqual({ status: "titleRequired" });
+    await expect(startGoalFromPathLink({ input: {}, planId: plan.id })).resolves.toStrictEqual({
+      status: "titleRequired",
+    });
 
     mockSession(owner.id);
 
-    await expect(
-      startGoalFromPlanLink({ input: { dailyMinutes: 20 }, planId: plan.id }),
-    ).resolves.toMatchObject({ goal: { id: goal.id }, status: "owner" });
+    await expect(startGoalFromPathLink({ input: {}, planId: plan.id })).resolves.toMatchObject({
+      goal: { id: goal.id },
+      status: "owner",
+    });
   });
 });

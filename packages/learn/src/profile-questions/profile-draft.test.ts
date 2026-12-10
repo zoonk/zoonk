@@ -327,6 +327,6 @@ describe(withPrecheckedSupports, () => {
     expect(
       withPrecheckedSupports({ conditions: ["adhd"], draft: draft({ picks: ["noSoundEffects"] }) })
         .picks,
-    ).toStrictEqual(["noSoundEffects", "stepByStep", "shortAnswers", "shorterDays"]);
+    ).toStrictEqual(["noSoundEffects", "stepByStep", "shortAnswers"]);
   });
 });

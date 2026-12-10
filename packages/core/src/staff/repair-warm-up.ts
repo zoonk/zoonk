@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { canShowFirstLessonWarmUp, readReadyWarmUpId } from "../library/warm-ups/claim-warm-up";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { getGoalRepairActor } from "./_utils/goal-repair-actor";
 
 export type WarmUpRepairResult = {

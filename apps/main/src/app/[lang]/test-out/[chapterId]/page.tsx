@@ -13,7 +13,7 @@ import {
 } from "@/lib/test-out/test-out-params";
 import { getChapterTestOut } from "@zoonk/core/learner/test-out/get-chapter-test-out";
 import { getRecordedTestOut } from "@zoonk/core/learner/test-out/get-recorded-test-out";
-import { getGoalPlan } from "@zoonk/core/plans/get-goal-plan";
+import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function loadPlanChapter({ chapterId, goalId }: { chapterId: string; goalId: string }) {
-  const result = await getGoalPlan(goalId);
+  const result = await getGoalPath(goalId);
 
   if (result.status !== "ready") {
     return null;

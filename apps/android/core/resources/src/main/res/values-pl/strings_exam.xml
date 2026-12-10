@@ -32,8 +32,6 @@
   "exam_day_time": "aaa0bce1a42dc7e34048d186384eb7823abb303c07e641038dcc3e60d77d81e4",
   "exam_days": "4982296402af964bba976436d1f398219981602d2bef21121bfcf61754db6838",
   "exam_did_you_pass": "8a2013b13213f7e555cfc0579eedf59a814919a3299c1d903669c88c7e3ac9d0",
-  "exam_final_stretch": "13c19a3eaa2a7f9dfbe10cbe4def7dfbc54d1b617eaa4a451502792d07a2b1b3",
-  "exam_final_stretch_detail": "27aa47c750477dc795d9f50783191dcea05d4d9a6a2f8f3abc0221b117a2462a",
   "exam_format_day": "daf05f5924a7c2c5a5611a1fbe41db8b6c4fa9c13db2766fb323e6e156c683c4",
   "exam_format_days": "43807786863aae9305a713a1ce4a2e45b8fa0460f24e42fc4ae531a105767d6c",
   "exam_format_one_day": "3ca275975290a2eb6b815b07527c76b0626fab602e102e21b05c394c8e09ad99",
@@ -43,7 +41,6 @@
   "exam_map_title": "dcd182bc4331a1b7563e668c70bd93de2c40fbc4af786328c22f1ef0284bce6f",
   "exam_mock_continue_label": "140c80702fb54166872c30e2551dbac7ab9236f2f0fa96e877d94e643221a797",
   "exam_mocks": "00a6ba6ae4016f01272eada573403154f7fe210e0943377518c3d2fdcd592682",
-  "exam_mocks_planned": "50a70fb9bca064f6f502dec8863eeb0b7beabcfcaa12cac2d2617d4dfd3b87de",
   "exam_mocks_right_answers": "bde7f1300230ce106f7ea696314bb97b4e192f10e8e2cba3decf1d1e02c9ad28",
   "exam_mocks_score": "893a16cb60f81fed0045402e364c2c6ecb7d90ada5f71a01fe6c241b60701ae4",
   "exam_mocks_taken": "66ccd83381bfd0731f3f99edd52e0241a1e538282194109321148ec910a78511",
@@ -56,7 +53,6 @@
   "exam_passed_no": "ab6c517be1c68dcbd634cd2aaaf4a8d0c2505a86d996cb6e7c9c7f71941d8bdf",
   "exam_passed_unknown": "8317b4ff819e4280b0e7e670d13350277a833e71eda53cfb1fe408cd7c75e5cd",
   "exam_passed_yes": "b5637f3cc5af2b801a107a5fa3bbb4adeb4abfc84c88fd546f02ef93fe8f9a38",
-  "exam_prepared": "ffb4cc5b86c0d1455a1ada8ded158eeb6dfbb81f6c9fd1255904b0e9aa687186",
   "exam_questions": "dd79c0cd24dd13cba6e92565d887137b9dd46e1995f24680ec300db23fd25d26",
   "exam_result_detail": "9833825ec1408ef8551afd5e58c44610bd623eb2689657a969061146451748c3",
   "exam_result_saved": "fcc331a37b5a50f259f3a162b9e1ceba7374c069ed997893fdfc8575a5c2a102",
@@ -90,12 +86,11 @@
   "exam_use_date": "8b2f110262d80eb43c2b68c7385c65a54f5f3acadb21b2e2382eba5337d886bc",
   "exam_use_this_date": "7b8c44d0f8b07586bc13ac6f4f52a081f5f8925160a124301a3b3040115f0929",
   "exam_work_days": "a4de4d4026692cdadc25bed5cea464b4a3cb3982e737dcea77c7380a66ba9122",
-  "exam_work_days_and_mocks": "fc85e422bd9d86e3eca5bd50c0da3923af9ae128518ec166874166a5e13d78c7"
+  "exam_work_days_and_mocks": "fc85e422bd9d86e3eca5bd50c0da3923af9ae128518ec166874166a5e13d78c7",
+  "exam_work_mocks": "e8ba867b57dedaf80b953d8b44d7c59fb15f0dc76b022bcf7c3e2644ee5c77df"
 }
 -->
 <resources>
-    <string name="exam_final_stretch">Ostatnia prosta</string>
-    <string name="exam_final_stretch_detail">Od teraz powtórki i egzaminy próbne.</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
     <string name="exam_tomorrow">%1$s jest jutro</string>
     <!-- %1$s is the exam's name, such as ENEM. -->
@@ -107,6 +102,13 @@
         <item quantity="few">%d dni nauki za tobą.</item>
         <item quantity="many">%d dni nauki za tobą.</item>
         <item quantity="other">%d dni nauki za tobą.</item>
+    </plurals>
+    <!-- What the learner did before the exam, when it was only mock exams. -->
+    <plurals name="exam_work_mocks">
+        <item quantity="one">Masz za sobą %d egzamin próbny.</item>
+        <item quantity="few">Masz za sobą %d egzaminy próbne.</item>
+        <item quantity="many">Masz za sobą %d egzaminów próbnych.</item>
+        <item quantity="other">Masz za sobą %d egzaminu próbnego.</item>
     </plurals>
     <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
     <string name="exam_work_days_and_mocks">Za tobą %1$s nauki i %2$s.</string>
@@ -122,7 +124,6 @@
         <item quantity="many">%d egzaminów próbnych</item>
         <item quantity="other">%d egzaminu próbnego</item>
     </plurals>
-    <string name="exam_prepared">Masz za sobą przygotowania.</string>
     <!-- %1$s is the exam's date, %2$s the time it starts. -->
     <string name="exam_day_time">%1$s · %2$s</string>
     <string name="exam_checklist_title">Na dzień egzaminu</string>
@@ -245,12 +246,6 @@
     <string name="exam_mocks_right_answers">Poprawne odpowiedzi</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Wynik</string>
-    <plurals name="exam_mocks_planned">
-        <item quantity="one">Przed egzaminem zaplanowano jeszcze %d egzamin próbny</item>
-        <item quantity="few">Przed egzaminem zaplanowano jeszcze %d egzaminy próbne</item>
-        <item quantity="many">Przed egzaminem zaplanowano jeszcze %d egzaminów próbnych</item>
-        <item quantity="other">Przed egzaminem zaplanowano jeszcze %d egzaminu próbnego</item>
-    </plurals>
     <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
     <plurals name="exam_mock_continue_label">
         <item quantity="one">Kontynuuj %1$s: udzielono odpowiedzi na %2$d z %3$d pytań</item>

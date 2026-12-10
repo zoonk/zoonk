@@ -2,6 +2,7 @@ import { AuthGatePage } from "@/components/auth-gate";
 import { getBuddyStatus } from "@zoonk/core/milestones/get-buddy-status";
 import { listCurrentUserMilestoneWins } from "@zoonk/core/milestones/list-milestone-wins";
 import { listCurrentUserMilestones } from "@zoonk/core/milestones/list-milestones";
+import { getSession } from "@zoonk/core/users/get-session";
 import { toLearnBuddy } from "@zoonk/learn/buddies/buddy-status-view";
 import { CollectionBar } from "@zoonk/learn/collection/collection-screen";
 import { CollectionSkeleton } from "@zoonk/learn/collection/collection-skeleton";
@@ -18,13 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function CollectionContent() {
-  const [status, list, wins] = await Promise.all([
+  const [status, list, wins, session] = await Promise.all([
     getBuddyStatus({}),
     listCurrentUserMilestones(),
     listCurrentUserMilestoneWins(),
+    getSession(),
   ]);
 
-  if (status.status !== "ready" || list.status !== "ready") {
+  if (status.status !== "ready" || list.status !== "ready" || !session) {
     const t = await getExtracted();
 
     return (
@@ -51,6 +53,7 @@ async function CollectionContent() {
         worn: milestones.worn,
       }}
       firstWins={wins.status === "ready" ? wins.page : NO_WINS}
+      learner={session.user.id}
     />
   );
 }

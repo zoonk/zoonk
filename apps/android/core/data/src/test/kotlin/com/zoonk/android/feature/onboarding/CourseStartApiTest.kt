@@ -49,7 +49,7 @@ class CourseStartApiTest {
                 api.startCourse(
                     ana,
                     courseId,
-                    courseStartBody(chapterId = null, dailyMinutes = null, level = level, language = "pt", timeZone = "UTC"),
+                    courseStartBody(chapterId = null, level = level, language = "pt", timeZone = "UTC"),
                 )
             }
         val request = server.takeRequest(5, TimeUnit.SECONDS)!!

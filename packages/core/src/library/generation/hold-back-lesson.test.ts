@@ -8,7 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as refresh from "../../plans/refresh-goal-plan";
+import * as refresh from "../../plans/refresh-goal-path";
 import { runOwedSettlements } from "../../sessions/_test-utils/owed-settlements";
 import { holdBackLessonDraft } from "./hold-back-lesson";
 import { canRedraftLesson, getLessonGenerationState } from "./lesson-generation-state";
@@ -27,13 +27,7 @@ async function dayWithPrivateLesson({ startedAt }: { startedAt: Date | null }) {
   const goal = await goalFixture({ timezone: "UTC", userId: user.id });
   const plan = await planFixture({ goalId: goal.id });
 
-  // Queuing a block makes a day active before anyone starts it.
-  const session = await studySessionFixture({
-    goalId: goal.id,
-    startedAt,
-    status: "active",
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ goalId: goal.id, startedAt, userId: user.id });
 
   await Promise.all([
     planItemFixture({ lessonId: lesson.id, planId: plan.id }),
@@ -106,7 +100,7 @@ describe(holdBackLessonDraft, () => {
     let active = 0;
     let peak = 0;
 
-    const renew = vi.spyOn(refresh, "refreshGoalPlan").mockImplementation(async () => {
+    const renew = vi.spyOn(refresh, "refreshGoalPath").mockImplementation(async () => {
       active += 1;
       peak = Math.max(peak, active);
 
@@ -115,7 +109,7 @@ describe(holdBackLessonDraft, () => {
       });
 
       active -= 1;
-      return { plan: null, status: "unchanged" };
+      return { status: "unchanged" };
     });
 
     await holdBackLessonDraft({
@@ -170,16 +164,39 @@ describe(holdBackLessonDraft, () => {
     });
   });
 
-  it("completes a started day whose last open lesson it sets aside", async () => {
-    const { session, setAside, user } = await dayWithPrivateLesson({ startedAt: new Date() });
+  it("names the lesson a plan moves on without in the change it records", async () => {
+    const user = await userFixture();
+    const workflowRunId = randomUUID();
 
-    await expect(setAside()).resolves.toStrictEqual({ setAside: true });
+    const lesson = await libraryLessonFixture({
+      contentRunId: workflowRunId,
+      contentStatus: "running",
+      ownerId: user.id,
+    });
 
-    await runOwedSettlements(user.id);
+    const goal = await goalFixture({ userId: user.id });
+    const plan = await planFixture({ goalId: goal.id });
+
+    await planItemFixture({
+      lessonId: lesson.id,
+      planId: plan.id,
+      titleSnapshot: "Share dilution",
+    });
 
     await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toMatchObject({ endedAt: expect.any(Date), status: "completed" });
+      holdBackLessonDraft({
+        lessonId: lesson.id,
+        model: "test/fixture",
+        problems: [{ problem: "The answer is incorrect.", screen: 0 }],
+        workflowRunId,
+      }),
+    ).resolves.toStrictEqual({ setAside: true });
+
+    await expect(
+      prisma.planChange.findFirstOrThrow({ where: { kind: "coverageChanged", planId: plan.id } }),
+    ).resolves.toMatchObject({
+      payload: { pathEffect: { lessonsAdded: 0, lessonsRemoved: 1, topics: ["Share dilution"] } },
+    });
   });
 
   it("leaves open a day with queued work that nobody started", async () => {
@@ -191,6 +208,6 @@ describe(holdBackLessonDraft, () => {
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toMatchObject({ endedAt: null, status: "active" });
+    ).resolves.toMatchObject({ startedAt: null });
   });
 });

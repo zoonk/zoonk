@@ -3,6 +3,7 @@ package com.zoonk.android.feature.collection
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.format.currentLocale
@@ -10,7 +11,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.ChallengeWin
 import com.zoonk.api.models.CollectionGlasses
 import com.zoonk.api.models.CollectionOpens
-import java.util.UUID
 
 internal val CollectionGlasses.pair: BuddyGlasses get() = BuddyGlasses.of(glasses.value)
 
@@ -67,21 +67,21 @@ internal fun winKindName(kind: ChallengeWin.Kind?): String =
         ChallengeWin.Kind.BOSS, ChallengeWin.Kind.UNKNOWN_DEFAULT_OPEN_API, null -> stringResource(R.string.collection_kind_boss)
     }
 
-/** Where a pair's feature opens, as main's collection links it: a page, or one of today's blocks. */
+/** Where a pair's feature opens, as main's collection links it: a page, or a stop of the goal's set. */
 internal sealed interface PairDoor {
     data class Page(
         val route: AppRoute,
     ) : PairDoor
 
-    data class Block(
-        val blockId: UUID,
+    data class Stop(
+        val stop: StopRef,
     ) : PairDoor
 }
 
 internal val CollectionGlasses.door: PairDoor?
     get() =
         when (val to = opens) {
-            is CollectionOpens.CollectionOpensBlockValue -> PairDoor.Block(to.value.blockId)
+            is CollectionOpens.CollectionOpensStopValue -> PairDoor.Stop(StopRef(to.value.goalId, to.value.setId, to.value.stopKey))
             is CollectionOpens.CollectionOpensCallValue -> PairDoor.Page(AppRoute.LanguageUnit(to.value.chapterId.toString()))
             is CollectionOpens.CollectionOpensBuddyValue -> PairDoor.Page(AppRoute.Buddy())
             is CollectionOpens.CollectionOpensExamSpeakingValue -> PairDoor.Page(AppRoute.Exam(speaking = true))

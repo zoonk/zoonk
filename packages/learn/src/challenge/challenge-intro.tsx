@@ -26,7 +26,7 @@ function QuestionsIntro() {
 
   return (
     <StepCard>
-      <IntroHeading detail={t("Questions on what you studied this week.")} title={name} />
+      <IntroHeading detail={t("Questions on what you studied.")} title={name} />
 
       <TaskMeta
         facts={[

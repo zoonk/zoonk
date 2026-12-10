@@ -42,8 +42,6 @@ const OWNERS: Record<string, string> = {
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: cadenceChange, restoring":
     "The subject page, which holds its PaneSplit; the notice and the writing cadence drawn in a pane only borrow them.",
-  "Features/MindMaps/MindMapReader.swift: finishing":
-    "The mind-map reader is its own task screen with no split; closing it is leaving the review.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
@@ -63,10 +61,14 @@ const OWNERS: Record<string, string> = {
     "A sheet of the Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/AdjustPlanSheet.swift: audience, editor, scriptSave":
     "The Adjust plan sheet, presented above the Plan's split.",
+  "Features/Plan/ExamDateSheet.swift: editor":
+    "The exam date's own sheet, presented above the Plan's split or Adjust plan: closing it is leaving.",
   "Features/Plan/GoalOptionsToolbar.swift: changes": "The Plan's options, applied above its split.",
   "Features/Plan/GoalOptionsToolbar.swift: saving": "The Plan's bar, outside its split.",
   "Features/Plan/PlanBasesView.swift: saving":
     "In the Adjust plan sheet, presented above the Plan's split.",
+  "Features/Plan/PlanFocusSheet.swift: editor":
+    "Where to focus's own sheet, presented above Adjust plan: closing it is leaving.",
   "Features/Plan/PlanScreen.swift: alphabetSkip, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
     "The Plan, which holds its PaneSplit.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
@@ -80,32 +82,20 @@ const OWNERS: Record<string, string> = {
     "Playback of the spoken words, not a request.",
   "Features/Practice/Challenge/ChallengeScreen.swift: action":
     "The challenge's action, owned above its layout.",
-  "Features/Practice/Challenge/MockScheduleSheet.swift: request":
-    "The mock schedule sheet owns the request from opening to dismissal.",
-  "Features/Practice/Challenge/MockScheduleSheet.swift: request #2":
-    "Today shows the undo for this change; leaving its notice ends the request feedback.",
-  "Features/Practice/Checkpoint/CheckpointScreen.swift: stopping":
-    "The checkpoint's screen, above the duel's stage; closing it is leaving the duel.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":
     "Mistake practice is a task with no split; closing it is leaving the run.",
   "Features/Practice/Mistakes/MistakesScreen.swift: lesson":
     "The notebook owns lesson navigation above both lists and their panes.",
-  "Features/Practice/QuestionBlock/QuestionBlockScreen.swift: stopping":
-    "The question block, above the question's split.",
   "Features/Reminders/RemindersView.swift: emailSave, pushSetup, timeSave":
     "Reminders, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Saving/SaveControls.swift: visit":
     "A screen's save visit (lessonSaveVisit, mindMapSaveVisit), attached where each screen holds its split or has none; the write itself goes on in Saves.",
-  "Features/Search/SearchScreen.swift: goalSwitch": "Search, which holds its PaneSplit.",
-  "Features/Session/SessionScreen.swift: opening":
-    "The story after a block, which has no split: it leaves as the story closes.",
+  "Features/Search/SearchScreen.swift: continuing, goalSwitch":
+    "Search, which holds its PaneSplit.",
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
-  "Features/Session/SessionScreen.swift: starting, stopping":
-    "The next stop, above the split NextStopWait draws.",
-  "Features/Session/SessionSummaryView.swift: action, visit":
-    "The session's summary owns the visit and its study actions, above its PaneSplit.",
-  "Features/Session/Story/Story.swift: wearing":
-    "The story owns the glasses choice above the beat's layout.",
+  "Features/Session/Story/Story.swift: keepingGoing, reminding, wearing":
+    "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",
+  "Features/Session/UpNextScreen.swift: starting": "Up next, above the split NextStopWait draws.",
   "Features/Settings/MemoryView.swift: changes":
     "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":
@@ -114,8 +104,8 @@ const OWNERS: Record<string, string> = {
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
-  "Features/Today/TodayDayView.swift: examChoice, focusTestDismissal, insightAnswer, rebuildRetry, suggestedGoalAnswer, tapTask, uploadDismissal, uploadDraft":
-    "Today's day, which holds its PaneSplit: the notices and their requests sit in its panes.",
+  "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, insightAnswer, rebuildRetry, suggestedGoalAnswer, tapTask, uploadDismissal, uploadDraft":
+    "An active goal's Today, which holds its PaneBeside: the notices and their requests sit in its panes.",
   "Features/Today/TodayScreen.swift: answer": "Today with no goal has no split.",
   "Features/Today/TodayScreen.swift: materialDraft":
     "Today with no goal, which holds its PaneBeside, above the goal box's pane and rows.",
@@ -152,8 +142,6 @@ const OWNERS: Record<string, string> = {
 const LOOSE_ROUTES: Record<string, string> = {
   "App/ZoonkApp.swift: router.openStudyReminder":
     "A study reminder the learner tapped, opened from the app's root, which never leaves.",
-  "Navigation/FeatureHooks.swift: router.open":
-    "A mission with a block never reaches the hooks: Zu's page opens it through BuddyMissionTap.",
   "Navigation/ShellToolbar.swift: router.popToRoots":
     "The top bar's goal menu: the shell never leaves, and a switch changes every tab's goal.",
 };

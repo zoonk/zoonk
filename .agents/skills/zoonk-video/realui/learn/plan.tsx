@@ -1,17 +1,8 @@
 // Plan tab views (plan-career, plan-learn, tools): the real JourneyScreen / SubjectScreen with view models built from story.ts.
 import { countSkillStates } from "@repo/packages/core/src/learner/mastery-state.ts";
-import {
-  type PlanView,
-  type PlanPhaseView,
-  type PlanChapterView,
-  type PlanDayView,
-} from "@repo/packages/core/src/plans/plan-view-contract.ts";
+import { type PlanPathView } from "@repo/packages/core/src/plans/plan-path-view-contract.ts";
 import { getPreparationStage } from "@repo/packages/core/src/preparation/preparation-math.ts";
 import { measurePreparation } from "@repo/packages/core/src/preparation/section-preparation.ts";
-import {
-  type SyllabusView,
-  type SyllabusSubject,
-} from "@repo/packages/core/src/view-models/syllabus/syllabus-contract.ts";
 import {
   JourneyScreen,
   type JourneyLinks,
@@ -29,9 +20,12 @@ import {
 import { namesModules } from "@repo/packages/learn/src/syllabus/names-modules.ts";
 import { SubjectScreen } from "@repo/packages/learn/src/syllabus/subject-screen.tsx";
 import { toSyllabusSection } from "@repo/packages/learn/src/syllabus/syllabus-section-view.ts";
+import {
+  type SyllabusSubject,
+  type SyllabusView,
+} from "@repo/packages/learn/src/syllabus/syllabus-types.ts";
 import { AskTutorEntry, AskTutorScope } from "@repo/packages/player/src/questions/ask-tutor.tsx";
-import { useEffect, useMemo, type ReactNode } from "react";
-import { daysLeft } from "../story";
+import { type ComponentProps, useEffect, useMemo, type ReactNode } from "react";
 import { ADAPTERS, CAREER_GOAL_ID, LEARN_GOAL_ID, S, TabShell, ZU, type ViewProps } from "./common";
 
 declare global {
@@ -42,261 +36,145 @@ declare global {
 }
 
 const TODAY = "2026-11-03";
-const WEEK_START = "2026-11-02";
 
-function addDays(iso: string, days: number): string {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
+type PathPhase = PlanPathView["phases"][number];
+type PathChapter = PathPhase["chapters"][number];
 
 function slug(text: string): string {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
 
-/** Mon..Sun; weekdays study `minutes`, the weekend rests. Monday is before the plan started. */
-function buildWeek({
-  minutes,
-  weekends,
-}: {
-  minutes: number;
-  weekends: boolean;
-}): PlanView["week"] {
-  const days: PlanDayView[] = Array.from({ length: 7 }, (_, offset) => {
-    const date = addDays(WEEK_START, offset);
-    const weekend = offset >= 5;
-    const studies = date >= TODAY && (weekends || !weekend);
-    const isToday = date === TODAY;
-    return {
-      date,
-      items: [],
-      minutes: studies ? minutes : 0,
-      mockFunding: null,
-      state: isToday ? "today" : studies ? "upcoming" : "rest",
-      study: {
-        completed: 0,
-        date,
-        goalMinutes: studies ? minutes : 0,
-        hitGoal: false,
-        isToday,
-        kind: studies ? "study" : date < TODAY ? "beforeStart" : "rest",
-        minutes: 0,
-        studied: false,
-        total: 0,
-      },
-    };
-  });
-
-  return { days, endDate: addDays(WEEK_START, 6), startDate: WEEK_START };
+function uuid(seed: string): string {
+  let hash = 0;
+  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return `5b0e8a52-6f0b-4a8e-9a43-${hash.toString(16).padStart(12, "0").slice(-12)}`;
 }
 
-function chapter(input: Partial<PlanChapterView> & { title: string }): PlanChapterView {
+/** The current chapter draws its lessons as cells: done, then the next, then the rest. */
+export function cells(done: number, total: number): PathChapter["cells"] {
+  return Array.from({ length: total }, (_, index) =>
+    index < done ? "done" : index === done ? "next" : "todo",
+  );
+}
+
+export function chapter(input: Partial<PathChapter> & { title: string }): PathChapter {
   return {
-    chapterId: `ch-${slug(input.title)}`,
+    cells: null,
+    chapterId: uuid(`chapter-${input.title}`),
     deeper: false,
     far: false,
     lessonsDone: 0,
     lessonsTotal: 0,
-    nextDate: null,
-    plannedLessons: null,
     skillId: null,
     skills: [],
     state: "upcoming",
     testedOut: false,
+    unitCall: null,
     writing: false,
     ...input,
   };
 }
 
-function phase(input: Partial<PlanPhaseView> & { index: number; name: string }): PlanPhaseView {
+export function phase(
+  input: Partial<PathPhase> & { index: number; name: string | null },
+): PathPhase {
   return {
-    challengeLeftOut: false,
-    leftOut: [],
-    chapterCount: 1,
     chapters: [],
-    checkpoint: null,
-    endDate: null,
-    hours: 10,
+    checkpoint: { locked: false, planItemId: null, startable: false, state: "upcoming" },
     kind: "learn",
+    lessonShare: 0,
     lessonsDone: 0,
     lessonsTotal: 0,
     milestone: null,
-    mocks: { count: 0, nextDate: null },
-    notPlannedReason: null,
-    short: null,
-    startDate: null,
     state: "upcoming",
     ...input,
   };
 }
 
-function basePlan(input: {
+export function pathPlan(input: {
   goalId: string;
-  phases: PlanPhaseView[];
-  targetDate: string | null;
-  minutes: number;
-  weekends: boolean;
-  endDate: string | null;
-  feasibility: PlanView["feasibility"];
-  tools?: PlanView["tools"];
-  totalHours: number;
-}): PlanView {
-  const weekdayMinutes = [0, 1, 2, 3, 4, 5, 6].map((day) =>
-    input.weekends || (day >= 1 && day <= 5) ? input.minutes : 0,
-  );
+  phases: PathPhase[];
+  tools?: PlanPathView["tools"];
+}): PlanPathView {
+  const total = input.phases.reduce((sum, item) => sum + item.lessonsTotal, 0);
+  const studied = input.phases.reduce((sum, item) => sum + item.lessonsDone, 0);
 
   return {
     access: { mocksRequirePlus: false },
     areas: [],
-    languageAim: null,
     bases: null,
+    challengesLeft: 0,
     changes: [],
     course: null,
-    currentPhase: 0,
-    estimate: {
-      endDate: input.endDate,
-      fullCourseEndDate: null,
-      pace: { factor: 1, source: "typical" },
-      remainingHours: input.totalHours,
-      totalHours: input.totalHours,
-    },
-    numbers: null,
+    currentPhase: input.phases.find((item) => item.state === "current")?.index ?? null,
     examChoices: [],
+    examDate: null,
     examDocument: "notice",
     focusTest: null,
-    feasibility: input.feasibility,
-    end: null,
     goalId: input.goalId,
+    keepsStudying: false,
+    languageAim: null,
+    next: null,
     notice: null,
+    numbers: { known: 0, studied, total },
     ownLevel: null,
-    fitOffer: null,
-    fundedMocks: [],
-    phases: input.phases,
-    planId: `plan-${input.goalId}`,
+    pendingRedos: [],
+    phases: input.phases.map((item) => ({ ...item, lessonShare: item.lessonsTotal / total })),
+    planId: uuid(`plan-${input.goalId}`),
     ready: true,
-    shortPlan: null,
-    suggestedTime: null,
-    schedule: {
-      dailyMinutes: input.minutes,
-      dailyTimes: [15, 30, 45, 60, 90, 120],
-      fullCourse: false,
-      lightWeeks: [],
-      mocks: null,
-      studyDays: weekdayMinutes.filter((m) => m > 0).length,
-      noticeDay: null,
-      noSitting: null,
-      nextSitting: null,
-      targetDate: input.targetDate,
-      targetDateEstimated: false,
-      targetDateNamedMonth: false,
-      weekdayMinutes,
-      shape: {
-        canDiffer: true,
-        weekdayDays: [1, 2, 3, 4, 5],
-        weekdays: input.minutes,
-        weekend: input.weekends ? null : null,
-        weekendDays: [0, 6],
-      },
-    },
-    status: { kind: "onTrack" },
+    state: null,
     steering: {
       difficultyBias: "standard",
-      lessonsStudied: 0,
+      lessonsStudied: studied,
       practiceBias: "balanced",
       skippedActivities: [],
     },
     tools: input.tools ?? [],
-    week: buildWeek({ minutes: input.minutes, weekends: input.weekends }),
-    weekTime: {
-      studiedMinutes: 0,
-      targetMinutes: input.minutes * weekdayMinutes.filter((m) => m > 0).length,
-    },
     writtenPractice: null,
   };
 }
 
-// ---------- Career goal (dated, modules) ----------
+// ---------- Career goal (modules) ----------
 
-/** Lessons each in-plan module teaches at 1 hr a day, and how many weekdays it takes. */
-const CAREER_LESSONS = [8, 14, 18, 12, 12, 0, 9, 7];
+/** Lessons each module teaches. */
+const CAREER_LESSONS = [8, 14, 18, 12, 12, 10, 9, 7];
 
-export function careerPlan(lang: "en" | "pt", tools?: PlanView["tools"]) {
+export function careerPlan(lang: "en" | "pt", tools?: PlanPathView["tools"]): PlanPathView {
   const career = S(lang).career;
-  let start = TODAY;
-  let index = 0;
 
   const phases = career.modules.map((module, position) => {
     const lessons = CAREER_LESSONS[position] ?? 8;
-
-    if (!module.inPlan) {
-      return phase({
-        chapterCount: 0,
-        chapters: [],
-        hours: 0,
-        index: position,
-        name: module.name,
-        state: "leftOut",
-      });
-    }
-
-    // Spread the in-plan modules over the 181 days to the date, by lessons.
-    const days = Math.round((lessons / 80) * 181);
-    const startDate = start;
-    const endDate = position === career.modules.length - 1 ? career.date : addDays(start, days - 1);
-    start = addDays(endDate, 1);
-    const current = index === 0;
-    index += 1;
+    const current = position === 0;
 
     return phase({
       chapters: [
         chapter({
+          cells: current ? cells(0, lessons) : null,
           lessonsTotal: lessons,
-          nextDate: current ? TODAY : startDate,
           state: current ? "current" : "upcoming",
           title: module.name,
         }),
       ],
-      endDate,
-      hours: lessons,
       index: position,
       lessonsTotal: lessons,
       name: module.name,
-      startDate,
       state: current ? "current" : "upcoming",
     });
   });
 
-  return basePlan({
-    endDate: career.date,
-    feasibility: {
-      coreFits: true,
-      coveredShare: career.coverage,
-      deadline: career.date,
-      deepensMostAsked: false,
-      fits: false,
-      measure: "goal",
-      timeCovers: false,
-    },
-    goalId: CAREER_GOAL_ID,
-    minutes: career.minutesPerDay,
-    phases,
-    targetDate: career.date,
-    tools,
-    totalHours: 210,
-    weekends: false,
-  });
+  return pathPlan({ goalId: CAREER_GOAL_ID, phases, tools });
 }
 
 export function careerSyllabus(lang: "en" | "pt"): SyllabusView {
   const career = S(lang).career;
 
   const subjects: SyllabusSubject[] = career.modules.map((module, position) => {
-    const lessons = module.inPlan ? (CAREER_LESSONS[position] ?? 8) : 0;
+    const lessons = CAREER_LESSONS[position] ?? 8;
 
     return {
       areas: [module.name],
@@ -313,8 +191,7 @@ export function careerSyllabus(lang: "en" | "pt"): SyllabusView {
       mastery: null,
       matrix: [],
       name: module.name,
-      nextDate: module.inPlan ? (position === 0 ? TODAY : null) : null,
-      notPlannedReason: module.inPlan ? null : "time",
+      notPlannedReason: null,
       preparation: null,
       questions: null,
       share: null,
@@ -349,69 +226,55 @@ export function careerSyllabus(lang: "en" | "pt"): SyllabusView {
   };
 }
 
-// ---------- Learn goal (no date, one course path) ----------
+// ---------- Learn goal (one course path) ----------
 
-function learnPlan(lang: "en" | "pt") {
+function learnPlan(lang: "en" | "pt"): PlanPathView {
   const learn = S(lang).learn;
-  const dates = [
-    ["2026-10-06", "2026-10-20"],
-    ["2026-10-21", "2026-11-10"],
-    ["2026-11-11", "2026-12-04"],
-    ["2026-12-05", "2027-06-18"],
-  ];
 
   const phases = learn.chapters.map(([title, counts], position) => {
     const [done, total] = counts.split("/").map((part) => Number(part.trim())) as [number, number];
     const state = done >= total ? "done" : position === 1 ? "current" : "upcoming";
-    const [startDate, endDate] = dates[position] ?? [null, null];
 
     return phase({
+      checkpoint: {
+        locked: false,
+        planItemId: null,
+        startable: false,
+        state: state === "done" ? "done" : "upcoming",
+      },
       chapters: [
         chapter({
+          cells: state === "current" ? cells(done, total) : null,
           lessonsDone: done,
           lessonsTotal: total,
-          nextDate: state === "current" ? TODAY : state === "upcoming" ? startDate : null,
           state,
           title,
         }),
       ],
-      endDate,
-      hours: total,
       index: position,
       lessonsDone: done,
       lessonsTotal: total,
       name: title,
-      startDate,
       state,
     });
   });
 
-  return basePlan({
-    endDate: "2027-06-18",
-    feasibility: null,
-    goalId: LEARN_GOAL_ID,
-    minutes: 30,
-    phases,
-    targetDate: null,
-    totalHours: 40,
-    weekends: true,
-  });
+  return pathPlan({ goalId: LEARN_GOAL_ID, phases });
 }
 
 // ---------- Screen wiring ----------
 
-export const ACTIONS = {
+export const ACTIONS: ComponentProps<typeof JourneyScreen>["actions"] = {
   adviseOnBases: async () => null,
   change: async () => null,
   chooseExamOption: async () => null,
-  chooseTools: async () => true as const,
-  decide: async () => true,
-  findTimeToCover: async () => null,
+  chooseTools: async () => true,
+  decide: async () => null,
   preview: async () => null,
-  readPlanAgain: () => {},
 };
 
 const LINKS: JourneyLinks = {
+  call: ({ blockId }) => `/call/${blockId}`,
   challenge: (id) => `/challenge/${id}`,
   chapter: (id) => `/content/chapters/${id}`,
   completedLessons: null,
@@ -419,7 +282,6 @@ const LINKS: JourneyLinks = {
   exam: null,
   focusTest: "/focus-test",
   levelTest: "/level-test",
-  logbook: "/logbook",
   mindMaps: null,
   mocks: null,
   placementTest: "/placement-test",
@@ -433,15 +295,7 @@ type Preparation = Extract<JourneyStanding, { kind: "preparation" }>["preparatio
  * A goal's preparation as core measures it with no skill evidence yet, at the story's value when it
  * has one; the stage is core's for that value.
  */
-export function preparationAt({
-  goalId,
-  value,
-  weekGain = 0,
-}: {
-  goalId: string;
-  value?: number;
-  weekGain?: number;
-}): Preparation {
+export function preparationAt({ goalId, value }: { goalId: string; value?: number }): Preparation {
   const measured = measurePreparation({
     answers: [],
     asOf: new Date(`${TODAY}T12:00:00Z`),
@@ -457,10 +311,8 @@ export function preparationAt({
     goalId,
     skills: countSkillStates([]),
     stage: getPreparationStage({ components: measured.components, value: at }),
-    status: null,
     value: at,
     weakestAreaId: null,
-    weekGain,
   };
 }
 
@@ -475,7 +327,7 @@ function standingFor(
     kind: "preparation",
     lessons,
     preparation: preparationAt({ goalId }),
-    stillNeeded: { areas: [], left: 0, minutes: 0, rule: "solid" },
+    stillNeeded: { areas: [], left: 0, rule: "solid" },
     topics,
   };
 }
@@ -544,7 +396,8 @@ function PushedShell({ children }: { children: ReactNode }) {
 
 function CareerModulePage({ lang }: { lang: "en" | "pt" }) {
   const syllabus = careerSyllabus(lang);
-  const subject = syllabus.subjects.find((s) => s.notPlannedReason !== null)!;
+  // The module the film opens: one the learner hasn't reached, with what it covers.
+  const subject = syllabus.subjects.find((item) => item.covers.length > 0)!;
   const target = useMemo(
     () => ({ goalId: CAREER_GOAL_ID, kind: "subject" as const, subjectKey: subject.key }),
     [subject.key],
@@ -570,7 +423,6 @@ function CareerModulePage({ lang }: { lang: "en" | "pt" }) {
           actions={{ restore: async () => true, setWrittenCadence: async () => true }}
           ask={<AskTutorEntry size="task" />}
           hrefs={{
-            adjust: "/plan",
             back: "/plan",
             chapter: (id) => `/content/chapters/${id}`,
             essay: (id) => `/essay/${id}`,
@@ -588,27 +440,21 @@ function CareerPlan({
   q,
   openAdjust = false,
   tools,
-}: ViewProps & { openAdjust?: boolean; tools?: PlanView["tools"] }) {
+}: ViewProps & { openAdjust?: boolean; tools?: PlanPathView["tools"] }) {
   const career = S(lang).career;
   const syllabus = careerSyllabus(lang);
   useScrollParam(q);
 
   return (
     <TabShell
-      goal={{
-        dailyMinutes: career.minutesPerDay,
-        id: CAREER_GOAL_ID,
-        kind: "learn",
-        daysLeft: daysLeft(career.date),
-        displayName: career.title,
-      }}
+      goal={{ daysLeft: null, displayName: career.title, id: CAREER_GOAL_ID, kind: "learn" }}
       tab="journey"
     >
       <JourneyScreen
         actions={ACTIONS}
-        end={{ certificates: null, next: null }}
-        goal={{ displayName: career.title, kind: "learn" }}
-        goalStatus={{ onSetStatus: async () => "saved", resume: false, status: "active" }}
+        end={{ certificates: null, startNextLevel: async () => true }}
+        goal={{ displayName: career.title, kind: "learn", timeZone: "America/Sao_Paulo" }}
+        goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
         links={LINKS}
         openAdjust={openAdjust}
         plan={careerPlan(lang, tools)}
@@ -639,20 +485,14 @@ function PlanLearnView({ lang, q, state }: ViewProps) {
 
   return (
     <TabShell
-      goal={{
-        dailyMinutes: 30,
-        id: LEARN_GOAL_ID,
-        kind: "learn",
-        daysLeft: null,
-        displayName: learn.title,
-      }}
+      goal={{ daysLeft: null, displayName: learn.title, id: LEARN_GOAL_ID, kind: "learn" }}
       tab="journey"
     >
       <JourneyScreen
         actions={ACTIONS}
-        end={{ certificates: null, next: null }}
-        goal={{ displayName: learn.title, kind: "learn" }}
-        goalStatus={{ onSetStatus: async () => "saved", resume: false, status: "active" }}
+        end={{ certificates: null, startNextLevel: async () => true }}
+        goal={{ displayName: learn.title, kind: "learn", timeZone: "America/Sao_Paulo" }}
+        goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
         links={LINKS}
         openAdjust={state === "adjust"}
         plan={learnPlan(lang)}
@@ -712,7 +552,7 @@ function ToolsView(props: ViewProps) {
 
   // `state=chosen`: after the learner answered: the spreadsheet they have, SQL set up on Windows.
   const chosen = state === "chosen";
-  const tools: PlanView["tools"] = career.tools.map((name, index) => ({
+  const tools: PlanPathView["tools"] = career.tools.map((name, index) => ({
     choice: chosen && index === 0 ? "have" : chosen && index === 1 ? "setup" : null,
     essential: index < 2,
     later: index === career.tools.length - 1,

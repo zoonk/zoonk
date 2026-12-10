@@ -23,11 +23,10 @@ import {
   MOCK_QUESTIONS,
   createBreakExamGoal,
   createExamGoal,
-  createReorderExamGoal,
   examEdition,
   isoDayFromToday,
+  startFullMock,
 } from "./helpers/exams";
-import { openStudyDay } from "./helpers/open-study-day";
 import { readBody } from "./helpers/response";
 
 const REPORT = { maxScore: 12, passed: true, scale: "points", score: 10 } as const;
@@ -144,26 +143,13 @@ test.describe("Exams API", () => {
       createBearerLearner({ baseURL, prefix: "exam-other" }),
     ]);
 
-    const { blueprintId, goal } = await createExamGoal(userId);
+    const { blueprintId, goal } = await createExamGoal(userId, 4 * MOCK_QUESTIONS);
+    const started = await startFullMock(api, goal.id);
+    const path = `/v1/mocks/${started.id}`;
 
-    const today = await openStudyDay({ api, goalId: goal.id });
-
-    const block = today.blocks.find((candidate) => candidate.checkpoint?.mock);
-    const path = `/v1/mocks/${block?.id}`;
-
-    const intro = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
-
-    expect(intro).toMatchObject({ current: null, number: 1, scoring: "net", status: "ready" });
-
-    const [hidden, start] = await Promise.all([
-      other.api.get(path),
-      api.post(`/v1/study-sessions/${today.id}/blocks/${block?.id}/starts`, {
-        data: { timeZone: "UTC" },
-      }),
-    ]);
+    const hidden = await other.api.get(path);
 
     expect(hidden.status()).toBe(404);
-    expect(start.status()).toBe(200);
 
     const running = await readBody({
       response: await api.get(path),
@@ -172,7 +158,7 @@ test.describe("Exams API", () => {
 
     const questions = running.current?.questions ?? [];
 
-    expect(questions).toHaveLength(MOCK_QUESTIONS);
+    expect(questions).toHaveLength(2 * MOCK_QUESTIONS);
     expect(JSON.stringify(running.current)).not.toContain("isCorrect");
 
     await questions.reduce(async (previous, question, index) => {
@@ -204,7 +190,7 @@ test.describe("Exams API", () => {
 
     expect(finished).toMatchObject({
       result: {
-        net: { blank: 1, net: MOCK_QUESTIONS - 1, right: MOCK_QUESTIONS - 1, wrong: 0 },
+        net: { blank: 1, net: questions.length - 1, right: questions.length - 1, wrong: 0 },
         scoring: "net",
       },
       review: [
@@ -248,47 +234,16 @@ test.describe("Exams API", () => {
     expect(otherExam.status()).toBe(404);
   });
 
-  test("finishes a running mock early, counting unanswered questions as blank, and says the mission it completed", async () => {
+  test("finishes a running mock early, counting unanswered questions as blank, and keeps the result on retry", async () => {
     const [{ api, userId }, other] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "mock-finish" }),
       createBearerLearner({ baseURL, prefix: "mock-finish-other" }),
     ]);
 
-    const { goal } = await createExamGoal(userId);
-
-    const today = await openStudyDay({ api, goalId: goal.id });
-
-    const mock = today.blocks.find((block) => block.checkpoint?.mock);
-    const path = `/v1/mocks/${mock?.id}`;
+    const { goal } = await createExamGoal(userId, 4 * MOCK_QUESTIONS);
+    const started = await startFullMock(api, goal.id);
+    const path = `/v1/mocks/${started.id}`;
     const inUtc = { data: { timeZone: "UTC" } };
-
-    await prisma.studySession.update({
-      data: {
-        missions: {
-          picks: [
-            {
-              anchor: { blockKind: "checkpoint", planItemId: mock?.planItemId },
-              kind: "mock",
-              total: 1,
-            },
-          ],
-          version: 1,
-        },
-      },
-      where: { id: today.id },
-    });
-
-    const notStarted = await api.post(`${path}/finishes`, inUtc);
-
-    expect(notStarted.status()).toBe(409);
-    await expect(notStarted.json()).resolves.toMatchObject({ error: { code: "MOCK_NOT_RUNNING" } });
-
-    const started = await api.post(
-      `/v1/study-sessions/${today.id}/blocks/${mock?.id}/starts`,
-      inUtc,
-    );
-
-    expect(started.status()).toBe(200);
 
     const running = await readBody({
       response: await api.get(path),
@@ -343,18 +298,12 @@ test.describe("Exams API", () => {
     expect(finished).toStrictEqual({ status: "finished" });
 
     const view = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
-    const blank = MOCK_QUESTIONS - 2;
+    const blank = (running.current?.questions.length ?? 0) - 2;
 
     expect(view).toMatchObject({
       current: null,
       result: { net: { blank, net: 0, right: 1, wrong: 1 }, scoring: "net" },
       status: "finished",
-    });
-
-    expect(view.missionMoment).toMatchObject({
-      completed: ["mock"],
-      fullMeal: { bonus: 50, paid: true },
-      missions: [{ kind: "mock", status: "done" }],
     });
 
     const retried = await api.post(`${path}/finishes`, inUtc);
@@ -363,7 +312,7 @@ test.describe("Exams API", () => {
 
     await expect(
       readBody({ response: await api.get(path), schema: mockViewResponseSchema }),
-    ).resolves.toMatchObject({ missionMoment: view.missionMoment });
+    ).resolves.toMatchObject({ result: view.result });
 
     await expect(
       readBody({
@@ -381,34 +330,28 @@ test.describe("Exams API", () => {
       createBearerLearner({ baseURL, prefix: "anytime-mock-other" }),
     ]);
 
-    const { goal } = await createExamGoal(userId, 2 * MOCK_QUESTIONS);
+    const { goal } = await createExamGoal(userId, 4 * MOCK_QUESTIONS);
     const mocksPath = `/v1/goals/${goal.id}/mocks`;
     const half = { area: null, day: null, kind: "half" } as const;
 
     await readBody({ response: await api.get(mocksPath), schema: mockOptionsResponseSchema });
 
-    const [hidden, full] = await Promise.all([
+    const [hidden, unavailable, chooser] = await Promise.all([
       other.api.get(mocksPath),
+      api.post(mocksPath, { data: { shape: half } }),
       api
-        .post(mocksPath, { data: { shape: { ...half, kind: "full" } } })
-        .then((response) => readBody({ response, schema: anytimeMockResponseSchema })),
+        .get(mocksPath)
+        .then((response) => readBody({ response, schema: mockOptionsResponseSchema })),
     ]);
 
     expect(hidden.status()).toBe(404);
-    expect(full).toStrictEqual({ id: null, status: "preparing" });
+    expect(unavailable.status()).toBe(422);
+    expect(chooser.options.some((option) => option.kind === "half")).toBe(false);
 
-    const chooser = await readBody({
-      response: await api.get(mocksPath),
-      schema: mockOptionsResponseSchema,
-    });
-
-    expect(chooser.requested).toStrictEqual({
-      shape: { ...half, kind: "full" },
-      status: "preparing",
-    });
+    const full = { ...half, kind: "full" } as const;
 
     const started = await readBody({
-      response: await api.post(mocksPath, { data: { shape: half } }),
+      response: await api.post(mocksPath, { data: { shape: full } }),
       schema: anytimeMockResponseSchema,
       status: 201,
     });
@@ -423,7 +366,7 @@ test.describe("Exams API", () => {
     expect(running).toMatchObject({
       purpose: "practice",
       sessionId: null,
-      shape: half,
+      shape: full,
       status: "running",
     });
 
@@ -469,53 +412,6 @@ test.describe("Exams API", () => {
     expect(focus.status()).toBe(400);
 
     await Promise.all([api.dispose(), other.api.dispose()]);
-  });
-
-  test("moves the topic a finished mock missed earlier in the plan and names it in the result", async () => {
-    const { api, userId } = await createBearerLearner({ baseURL, prefix: "mock-reorder" });
-    const { goal, missed } = await createReorderExamGoal(userId);
-
-    const started = await readBody({
-      response: await api.post(`/v1/goals/${goal.id}/mocks`, {
-        data: { shape: { area: null, day: null, kind: "half" } },
-      }),
-      schema: anytimeMockResponseSchema,
-      status: 201,
-    });
-
-    const path = `/v1/mocks/${started.id}`;
-
-    const running = await readBody({
-      response: await api.get(path),
-      schema: mockViewResponseSchema,
-    });
-
-    await (running.current?.questions ?? []).reduce(async (previous, question) => {
-      await previous;
-
-      await api.put(`${path}/answers`, {
-        data: {
-          answer: tapOption(question.options, { right: false }),
-          durationMs: 5000,
-          flagged: false,
-          itemId: question.itemId,
-        },
-      });
-    }, Promise.resolve());
-
-    const finished = await readBody({
-      response: await api.post(`${path}/finishes`, { data: { timeZone: "UTC" } }),
-      schema: mockStepResponseSchema,
-    });
-
-    expect(finished).toStrictEqual({ status: "finished" });
-
-    const view = await readBody({ response: await api.get(path), schema: mockViewResponseSchema });
-
-    expect(view.result?.movedTopics).toStrictEqual([missed.name]);
-    expect(view.adapt).toBeNull();
-
-    await api.dispose();
   });
 
   test("keeps the notice's break between sections, with each section's tools, and ends it early on request", async () => {
@@ -645,7 +541,7 @@ test.describe("Exams API", () => {
 
     await prisma.subscription.deleteMany({ where: { referenceId: userId } });
 
-    const shape = { area: null, day: null, kind: "half" } as const;
+    const shape = { area: null, day: null, kind: "full" } as const;
     const placement = { length: "short", purpose: "placement" } as const;
 
     const [options, start, placementStart] = await Promise.all([

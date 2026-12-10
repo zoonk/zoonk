@@ -6,13 +6,16 @@ import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { recordLearningEvent } from "../../stats/record-learning-event";
 import { readBlockPayload } from "../block-payload";
-import { getBlockMinutes } from "../daily-goal";
 import { type FinishStudyBlockResult } from "../finish-study-block";
-import { oweDaySettlement } from "../settle-owed-session-day";
+import { oweBlockCompletion } from "../settle-owed-session-day";
 import { doneBeat } from "../story-facts";
-import { pausedBlockTiming, readFocusedBlockSeconds } from "./block-timing";
+import {
+  getCreditedBlockMinutes,
+  pausedBlockTiming,
+  readFocusedBlockSeconds,
+} from "./block-timing";
 import { finishEmptyBlock, finishNeutralMoment } from "./finish-empty-block";
-import { completePlanItem, isPlanItemFinished } from "./plan-items";
+import { completePlanItem } from "./plan-items";
 import { type ProgressLock, applySessionProgress } from "./session-progress";
 import { type StudySessionRow } from "./study-session-access";
 
@@ -32,7 +35,7 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
   const payload = readBlockPayload(block);
   const timing = pausedBlockTiming({ block, now: lock.completedAt });
 
-  const minutes = getBlockMinutes({
+  const minutes = getCreditedBlockMinutes({
     completedAt: lock.completedAt,
     estimatedMinutes: block.estimatedMinutes ?? 0,
     startedAt: new Date(lock.completedAt.getTime() - timing.elapsedMs),
@@ -64,10 +67,9 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
 
   const { planItemId } = payload;
 
-  const planItem =
-    planItemId && (await isPlanItemFinished(tx, { block, planItemId }))
-      ? await completePlanItem(tx, { now: lock.completedAt, planItemId, userId })
-      : null;
+  const planItem = planItemId
+    ? await completePlanItem(tx, { now: lock.completedAt, planItemId, userId })
+    : null;
 
   const storyFacts = {
     brainPower: { after: 0, before: 0 },
@@ -89,7 +91,7 @@ async function recordMapReview(tx: TransactionClient, input: MapFinish, lock: Pr
     WHERE id = ${block.id}::uuid
   `;
 
-  await oweDaySettlement(tx, { block, rewardMissions: false, timeZone, userId });
+  await oweBlockCompletion(tx, { block, rewardMissions: false, timeZone, userId });
 }
 
 export async function finishMapReview({

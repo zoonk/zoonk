@@ -20,11 +20,8 @@ struct WrittenCadenceChoice: View {
         }
       }
     ) {
-      Text(
-        "Every week (recommended)", tableName: "Plan",
-        comment: "Written practice cadence, the one that improves writing the most"
-      )
-      .tag("weekly")
+      Text(verbatim: WrittenCadence.recommended)
+        .tag("weekly")
       Self.label("biweekly").tag("biweekly")
 
       if practice.finalWeeksFrom != nil {
@@ -47,30 +44,50 @@ struct WrittenCadenceChoice: View {
   }
 
   static func label(_ cadence: String) -> Text {
-    switch cadence {
-    case "biweekly":
-      Text("Every other week", tableName: "Plan", comment: "Written practice cadence")
-    case "finalWeeks":
-      Text("Only the final weeks", tableName: "Plan", comment: "Written practice cadence")
-    default:
-      Text("Every week", tableName: "Plan", comment: "Written practice cadence")
-    }
+    Text(verbatim: (WrittenCadence(rawValue: cadence) ?? .weekly).label)
   }
 
   /// What the plan says once a pick saved.
   static func changed(_ cadence: String) -> String {
-    switch cadence {
-    case "biweekly":
+    (WrittenCadence(rawValue: cadence) ?? .weekly).changed
+  }
+}
+
+/// How often the exam's written parts are practiced, as the API names it.
+enum WrittenCadence: String, CaseIterable {
+  case weekly
+  case biweekly
+  case finalWeeks
+
+  static let recommended = String(
+    localized: "Every week (recommended)", table: "Plan",
+    comment: "Written practice cadence, the one that improves writing the most")
+
+  var label: String {
+    switch self {
+    case .weekly:
+      String(localized: "Every week", table: "Plan", comment: "Written practice cadence")
+    case .biweekly:
+      String(localized: "Every other week", table: "Plan", comment: "Written practice cadence")
+    case .finalWeeks:
+      String(localized: "Only the final weeks", table: "Plan", comment: "Written practice cadence")
+    }
+  }
+
+  /// What the editor says once the cadence is saved.
+  var changed: String {
+    switch self {
+    case .weekly:
+      String(
+        localized: "Writing practice every week from now on.", table: "Plan",
+        comment: "Says the written practice cadence changed")
+    case .biweekly:
       String(
         localized: "Writing practice every other week from now on.", table: "Plan",
         comment: "Says the written practice cadence changed")
-    case "finalWeeks":
+    case .finalWeeks:
       String(
         localized: "Writing practice only in the final weeks from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
-    default:
-      String(
-        localized: "Writing practice every week from now on.", table: "Plan",
         comment: "Says the written practice cadence changed")
     }
   }

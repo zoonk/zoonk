@@ -7,7 +7,6 @@ let buddyStatusUITestJSON = """
     "buddy": { "glasses": "round", "kind": "zu", "name": null, "picked": false },
     "collection": { "pairs": 1, "wins": 0 },
     "energy": { "current": 64, "state": "awake", "studiedToday": false },
-    "firstSteps": null,
     "nextStage": { "belt": "orange", "brainPowerToGo": 340, "stage": "young" },
     "stage": "baby",
     "thisWeek": { "fixes": 0, "newIdeas": 0, "reviews": 0 },

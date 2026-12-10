@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "missions_after_lessons": "62c71482ab6ff7df5a372c06faf42aea79178c51fb3c224d6311df95ceb1a345",
   "missions_ask_buddy": "00fb162bd616725801cc01c351444d5816715252abe44bffcfd7a7ce8a69f4c1",
   "missions_brain_power": "853cad5c7d2338220469f05582646cb68c5ed56dfc69fb0d63ea49a16b7bff7d",
   "missions_brain_power_short": "32c29c9040c70d2e8deca3dc5d9d69c7955e9ce0f609205f969f7d5e9883e9ce",
   "missions_call": "71fa26cb7147f4245907f67c63ad3a0e0edee0bd7ea2df5cf82dff80a554b395",
   "missions_challenge": "5a96b1780f666f63e06ec7a004d0c09956517e5da6ca49c4164dd4770a5de4fb",
-  "missions_conversation": "e1b132fcfc58a22474d08c6529badd9ad090adf4faccc9a8681930cdbd1507d5",
-  "missions_done": "f9832ad2206afa69675c744dedfb1ed895c48ac04b57d3d6c649cf17cd0c115d",
+  "missions_done_of": "9a6ca2c17450682b0f9c811c02ff10276930046ebbbd483875f007a9b2a501d1",
   "missions_essay": "791b3732c7a5e874a1662a1987b9b2c6dc98146a3b25985992b5aa6225bd579f",
   "missions_finish_chapter": "52f208dcc7d634cc1745c74d20772c0b2e74477efda81b01647c09285000b677",
   "missions_finish_chapter_named": "c206a50ce7190e54fada67329992e8ff2ecd59732921d18a3517513a925286df",
@@ -34,7 +32,8 @@
 }
 -->
 <resources>
-    <string name="missions_done">Missioni completate</string>
+    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
+    <string name="missions_done_of">%1$s su %2$s</string>
     <string name="missions_brain_power">Potenza Mentale</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">PM</string>
@@ -48,7 +47,6 @@
     <string name="missions_finish_chapter">Completa il capitolo</string>
     <string name="missions_rematch">Sfida di nuovo il Briccone</string>
     <string name="missions_challenge">Batti il Briccone</string>
-    <string name="missions_conversation">Fai la conversazione</string>
     <string name="missions_mock">Fai la simulazione</string>
     <string name="missions_essay">Esercitati a scrivere</string>
     <!-- [action] A verb: a mission to practice. -->
@@ -59,7 +57,6 @@
     <string name="missions_ask_buddy">Chiedi qualcosa a %1$s</string>
     <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">Esercitati su %1$s</string>
-    <string name="missions_after_lessons">Dopo le lezioni di oggi</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Vai al ripasso di oggi</string>
     <string name="missions_open_new_lesson">Vai alla nuova lezione di oggi</string>

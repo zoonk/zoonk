@@ -193,7 +193,6 @@ extension BuddyStatus {
     buddy: .init(glasses: .round, kind: .zu, name: nil, picked: false),
     collection: .init(pairs: 1, wins: 0),
     energy: .init(current: 72, state: .awake, studiedToday: true),
-    firstSteps: nil,
     nextStage: nil,
     stage: .baby,
     thisWeek: .init(fixes: 0, newIdeas: 0, reviews: 0),

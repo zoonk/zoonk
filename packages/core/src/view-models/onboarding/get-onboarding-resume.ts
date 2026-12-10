@@ -3,13 +3,17 @@ import { type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { io } from "next/cache";
 import { loadUnpickedChoices } from "../../exams/choices/load-exam-choices";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
 import { type LearningProfileView } from "../../profile/learning-profile-contract";
 import { getSession } from "../../users/get-session";
 import { type ResumeDraft, findResumeDraft } from "./_utils/resume-draft";
 import { type OnboardingResumeView } from "./onboarding-contract";
-import { getOnboardingSteps, hasOnboardingQuestions, isPlanRevealOwed } from "./onboarding-steps";
+import {
+  getPathOnboardingSteps,
+  hasOnboardingQuestions,
+  isPlanRevealOwed,
+} from "./onboarding-steps";
 
 export type OnboardingResumeResult =
   | { resume: OnboardingResumeView | null; status: "ready" }
@@ -54,7 +58,7 @@ async function isInOnboarding({
 
   const onboardingId = readOnboardingId(goal);
 
-  const steps = getOnboardingSteps({
+  const steps = getPathOnboardingSteps({
     goal: {
       ...(await loadUnpickedChoices(goal)),
       details: readDetails(goal),

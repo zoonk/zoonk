@@ -5,7 +5,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -107,7 +106,8 @@ class TutorRefusedQuestionTest {
                 { _, _ -> MutationResult.Done(Unit) },
                 { true },
             ) { _, _, _ -> MutationResult.Obsolete }
-        val vm = TutorViewModel(TutorScope.Plan("goal", "conversation"), store, SavedStateHandle(), clock) { MutationResult.Obsolete }
+        val vm =
+            TutorViewModel(TutorScope.Plan("goal", "conversation"), store, SavedStateHandle(), clock) { _, _ -> MutationResult.Obsolete }
         val routes = TutorRoutes(createAccount = {}, signIn = {}, subscribe = {}, open = {}, startCall = callStarter { CallStart.Failed })
 
         compose.setContent {

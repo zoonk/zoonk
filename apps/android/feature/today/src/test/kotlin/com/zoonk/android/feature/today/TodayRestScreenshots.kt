@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.today
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -21,7 +20,6 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
@@ -29,15 +27,15 @@ import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.learnGoalOf
 import com.zoonk.android.feature.onboarding.learnPlanOf
-import com.zoonk.android.feature.onboarding.revealTodayOf
 import com.zoonk.android.feature.onboarding.setup.RevealDoors
 import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
 import com.zoonk.android.feature.onboarding.setup.rememberReveal
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.session.FakeStudyApi
-import com.zoonk.android.feature.session.StudyOpener
+import com.zoonk.android.feature.session.FakeGoalStopApi
+import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
@@ -50,7 +48,6 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.SuggestedGoal
-import com.zoonk.api.models.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -104,7 +101,7 @@ class TodayRestScreenshots {
 
     @Test
     fun finished() =
-        render("today-finished-phone") {
+        render("today-goal-finished-phone") {
             TodayAtRest(
                 padding = PaddingValues(),
                 icon = R.drawable.ic_flag,
@@ -125,13 +122,16 @@ class TodayRestScreenshots {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         val plans = PlanStore(FakePlanApi().apply { shownPlan = learnPlanOf() }, cache)
-        val store = OnboardingStore(FakeOnboardingApi().apply { revealDay = { revealTodayOf() } }, cache, session) { SignInResult.SignedIn }
+        val store = OnboardingStore(FakeOnboardingApi(), cache, session) { SignInResult.SignedIn }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val stops =
+            GoalStopStore(FakeGoalStopApi(), cache, TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" })) { "UTC" }
         render(name) {
             val navigator = rememberAppNavigator()
             TodayPlanReveal(
                 plans,
-                store,
-                rememberReveal(store, RevealDoors(), navigator),
+                stops,
+                rememberReveal(store, RevealDoors(stops = stops), navigator),
                 isGuest = false,
                 navigator,
                 learnGoalOf(),
@@ -165,20 +165,15 @@ class TodayRestScreenshots {
             )
         val store =
             TodayStore(
-                FakeTodayApi(listOf(decodeFixture<Today>("today"))),
+                FakeTodayApi(listOf(todayResponse("mid-set"))),
                 cache,
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
                 timeZone = { "UTC" },
             )
         val viewModel =
-            TodayViewModel(
-                StudyOpener(FakeStudyApi(), { _, _ -> error("Not used") }, cache, timeZone = { "UTC" }),
-                store,
-                PlanStore(FakePlanApi(), cache),
-                unusedFocusTests(cache),
-            )
+            todayViewModel(cache, store)
         val suggestion = decodeFixture<SuggestedGoal>("suggested-goal", "title" to "Spanish for travel")
-        render("today-suggested-goal-phone") { WelcomeBack(suggestion, viewModel, PaddingValues()) }
+        render("today-suggested-goal-phone") { SuggestedGoalToday(suggestion, viewModel, PaddingValues()) }
     }
 
     @Test
@@ -265,8 +260,6 @@ class TodayRestScreenshots {
                 courseChapterId = null,
                 courseId = null,
                 courseLevel = null,
-                dailyMinutes = 5,
-                daysLeft = null,
                 id = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d01"),
                 isActive = false,
                 isSettingUp = false,
@@ -283,8 +276,7 @@ class TodayRestScreenshots {
                 languageCountry = null,
                 suggested = emptyList(),
                 status = LearnerSummaryGoal.Status.ACTIVE,
-                targetDate = null,
-                targetDateEstimated = false,
+                examDate = null,
                 targetLanguage = null,
                 targetRegion = null,
                 title = "How does inflation work?",

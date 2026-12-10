@@ -3,7 +3,7 @@
 {
   "mock_chooser_all_tests": "a2cedf39fb250f033629b9888af1dce8590e23af4a9981538ed6e0def8d1d456",
   "mock_chooser_an_essay": "1cf47f1c859c9eb18ebbf5ba4e8ab17bb0621cf2864d73a3220111441945a458",
-  "mock_chooser_bar_title": "ca2e83f9a89ccf2d63252acceb5b99dda281c3bc77aa0af7e704bfa5735b135d",
+  "mock_chooser_bar_title": "99affab255d0dc3cffe0a4502dc910125cd5aca9209418e96e33a3fe33aeb933",
   "mock_chooser_both_tests": "4fd54f5eb8ccc8622aeba2bcf8f7aa717fc122fb7ad1bab322f63af4a16c3c5f",
   "mock_chooser_day": "414d4ed8946eedc770577df6019599df16926538cc8d84b34bbf5339cf1208d1",
   "mock_chooser_day_without": "d91b765600b597743c422db7061830992d28740492c538d507fe5b6168bc8248",
@@ -13,11 +13,8 @@
   "mock_chooser_failed": "9b9476f15a9b05dd3e786993e4bb3d40401b85f68636bc5601a82a622b673713",
   "mock_chooser_full_exam": "a9aa2b8cf1cd1af9a394d0e15050c0a782c0e2fe12225f1df56412627fe6330e",
   "mock_chooser_full_exam_without": "5a9d8a6aec0fd37d8f8dd0c5a0824b3baec343ee20d01c800c1487bad0446d9e",
-  "mock_chooser_half_day": "d61556de889f685329911913cfb08e4570b8c1d7a0229640267817051a18217b",
-  "mock_chooser_half_exam": "176a8644bc7c172d42763c0b68265014396af57debe88775d7bf9ed75dc1a388",
   "mock_chooser_last_mock": "5f93d093cd1b8418c611f269cdba232daa381a29bbb1bbd39121bf6f66d9e9b8",
   "mock_chooser_line": "6a88dd51570842b24e448e25f711d0dd60a9983e6f99ec7507d52a1c4f91dee7",
-  "mock_chooser_objective_only": "9679a3b03e806d3ad14845b6b6376bc566c9048e57ac4db36041326350c137e9",
   "mock_chooser_one_subject": "3d8c1764fb2465009277fbb2a852901709764481ab66061a4125e2d18804601c",
   "mock_chooser_start": "d8ea5868138ea2bf2fc4d361e2f99400494fa030b534cf38048b3438a62c9f25",
   "mock_chooser_the_exam": "03f44920bc0dc8e93a6314a8ff53302b04766023fa6ad331a690f12ad49a43e9",
@@ -25,7 +22,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mock_chooser_bar_title">追加の模試</string>
+    <string name="mock_chooser_bar_title">模試</string>
     <string name="mock_chooser_title">模試を受ける</string>
     <string name="mock_chooser_line">本番と同じ制限時間です。結果は最後に表示されます。</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -37,7 +34,6 @@
     <plurals name="mock_chooser_exam_tests">
         <item quantity="other">試験には%d回のテストがあります</item>
     </plurals>
-    <string name="mock_chooser_objective_only">短い選択式の問題のみ</string>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">両方のテスト</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
@@ -46,10 +42,7 @@
     </plurals>
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">%1$d日目</string>
-    <!-- An option for half of one exam day, on an exam held over several days. -->
-    <string name="mock_chooser_half_day">%1$d日目の半分</string>
     <string name="mock_chooser_full_exam">試験全体</string>
-    <string name="mock_chooser_half_exam">試験の半分</string>
     <!-- An exam day's option that leaves out tests the learner hasn't picked an option for yet. %1$d is the day's number; %2$s lists the tests, such as "Foreign language". -->
     <string name="mock_chooser_day_without">%1$d日目（%2$sを除く）</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->

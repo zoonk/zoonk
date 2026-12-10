@@ -71,7 +71,6 @@ export function ExamSubject({ lang, q }: { lang: Lang; q: URLSearchParams }) {
       <SubjectScreen
         actions={actions<Props["actions"]>({})}
         hrefs={{
-          adjust: "/plan",
           back: "/plan",
           chapter: (id: string) => `/content/chapters/${id}`,
           essay: (id) => `/essay/${id}`,

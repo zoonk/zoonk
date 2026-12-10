@@ -5,7 +5,6 @@ type UnavailableReason =
   | "alreadySet"
   /** The goal's language doesn't list that country. */
   | "countryNotOffered"
-  | "everythingFits"
   | "noMistakes"
   /** Includes tests lacking both source material and enough bank questions. */
   | "noMock"

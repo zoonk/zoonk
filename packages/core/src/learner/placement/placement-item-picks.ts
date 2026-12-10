@@ -1,5 +1,5 @@
-import { getFoundationSkillIds, getSkillArea } from "../../plans/planner/graph-areas";
-import { type PlanGraph, type PlanGraphSkill } from "../../plans/planner/plan-state";
+import { getFoundationSkillIds, getSkillArea } from "../../plans/path/graph-areas";
+import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
 import { DEFAULT_START_POSITION, type OwnLevel } from "./placement-steps";
 
 const SKILLS_PER_GROUP = 3;

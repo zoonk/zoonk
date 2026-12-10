@@ -1,10 +1,10 @@
 import { type StudySessionBlock } from "@zoonk/db";
+import { type ExamDayChecklistItem } from "../exams/mocks/mock-contract";
 import { type TrueFalseLabels } from "../library/exams/true-false-labels";
 import { type BlockCheckpoint } from "../sessions/block-payload";
 import { isTricksterDuel } from "../sessions/brain-power";
 import { type StudyBlockQuestion } from "../sessions/study-block-question";
 import { type CheckpointReward } from "./checkpoint-reward";
-import { type ExamDayChecklistItem } from "./weekly-challenge-rules";
 
 export type CheckpointQuestion = StudyBlockQuestion;
 

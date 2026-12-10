@@ -8,15 +8,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** How a day's ring track reads: today, a missed study day (dashed), a rest day (fainter) or any other. */
-enum class GoalRingTrack { Default, Missed, Rest, Today }
+enum class GoalRingTrack { Default, Today }
 
 /**
  * A day's share of its goal as a ring (main's `GoalRing`), filled in the progress color from the
@@ -38,19 +36,12 @@ fun GoalRing(
     val trackColor =
         when (track) {
             GoalRingTrack.Default -> onSurface.copy(alpha = 0.1f)
-            GoalRingTrack.Missed, GoalRingTrack.Today -> onSurface.copy(alpha = 0.25f)
-            GoalRingTrack.Rest -> onSurface.copy(alpha = 0.06f)
+            GoalRingTrack.Today -> onSurface.copy(alpha = 0.25f)
         }
 
     Box(modifier.size(size).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val stroke = this.size.minDimension / if (key) KEY_STROKE_SHARE else RING_STROKE_SHARE
-            val dash = stroke
-            val trackStroke =
-                Stroke(
-                    width = stroke,
-                    pathEffect = if (track == GoalRingTrack.Missed) PathEffect.dashPathEffect(floatArrayOf(dash, dash * 1.1f)) else null,
-                )
             val inset = stroke / 2
             val arcSize =
                 androidx.compose.ui.geometry
@@ -66,7 +57,7 @@ fun GoalRing(
                 useCenter = false,
                 topLeft = topLeft,
                 size = arcSize,
-                style = trackStroke,
+                style = Stroke(width = stroke),
             )
             if (share > 0f) {
                 drawArc(

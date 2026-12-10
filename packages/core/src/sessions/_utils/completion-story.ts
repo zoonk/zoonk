@@ -4,75 +4,30 @@ import {
   CERTIFICATE_FACTS_INCLUDE,
   toOwnedCertificateFacts,
 } from "../../certificates/_utils/certificate-facts";
-import { type OwnedCertificateFacts } from "../../certificates/certificate-contract";
+import { loadNextLevelOffer } from "../../goals/next-level-offer";
 import { countChallengeWins } from "../../milestones/_utils/challenge-wins";
-import { type BrainPowerReward } from "../../milestones/milestone-reward";
-import {
-  type MilestoneAward,
-  getCrossedMilestones,
-  getTrapHunterBadge,
-  pickCeremony,
-} from "../../milestones/milestone-rules";
+import { getTrapHunterBadge, pickCeremony } from "../../milestones/milestone-rules";
+import { type NextLevelOffer } from "../../sets/set-contract";
 import { readBlockPayload } from "../block-payload";
 import { type CompletionStory, type StoryBeat } from "../completion-story-contract";
 import { type Mission } from "../missions";
 import { type MissionKind } from "../missions/catalog";
 import { getReached } from "../reached";
 import { type StoryFacts } from "../story-facts";
-import { readFullMealReward } from "./session-snapshot";
+import {
+  certificateBeat,
+  getEarnedMilestoneKeys,
+  getLiveCertificate,
+  getLiveMilestone,
+  loadEarnedAwards,
+  milestoneBeat,
+} from "./story-awards";
+import { getSetBeats, inStoryOrder } from "./story-beats";
+import { findLiveWeek, loadStudiedDay } from "./week-beat";
 
-const AWARD_AND_CHAPTER = ["milestone", "certificate", "chapter"] as const;
+const LIVE_KINDS: ReadonlySet<StoryBeat["kind"]> = new Set(["certificate", "milestone", "week"]);
 
-type MilestoneBeat = Extract<StoryBeat, { kind: "milestone" }>;
-type CertificateBeat = Extract<StoryBeat, { kind: "certificate" }>;
-
-type MissionFacts = {
-  bonus: { amount: number; paid: boolean };
-  completed: MissionKind[];
-  offered: Mission[];
-};
-
-function milestoneBeat({ id, key, kind }: Milestone): MilestoneBeat | null {
-  return kind === "badge"
-    ? null
-    : { id: `milestone:${id}`, key, kind: "milestone", milestoneId: id, milestoneKind: kind };
-}
-
-function certificateBeat(certificate: OwnedCertificateFacts): CertificateBeat {
-  const { code } = certificate;
-  return { certificate, code, id: `certificate:${code}`, kind: "certificate" };
-}
-
-function loadEarnedAwards(
-  tx: TransactionClient,
-  { awards, codes, userId }: { awards: MilestoneAward[]; codes?: string[]; userId: string },
-) {
-  return Promise.all([
-    awards.length > 0
-      ? tx.milestone.findMany({
-          orderBy: [{ earnedAt: "desc" }, { id: "asc" }],
-          where: { OR: awards, userId },
-        })
-      : [],
-    codes && codes.length > 0
-      ? tx.certificate.findMany({
-          include: CERTIFICATE_FACTS_INCLUDE,
-          orderBy: [{ createdAt: "asc" }, { code: "asc" }],
-          where: { code: { in: codes }, userId },
-        })
-      : [],
-  ]);
-}
-
-function getEarnedMilestoneKeys(
-  rewards: BrainPowerReward[],
-  glasses: string[] = [],
-): MilestoneAward[] {
-  return [
-    ...rewards.flatMap((reward) => getCrossedMilestones(reward)),
-    ...glasses.map((key) => ({ key, kind: "glasses" as const })),
-  ];
-}
+type MissionFacts = { completed: MissionKind[]; offered: Mission[] };
 
 async function resolveStoryOpening(
   tx: TransactionClient,
@@ -89,32 +44,41 @@ async function resolveStoryOpening(
   return { ...opening, badgeId: receipt.id, wins: await countChallengeWins(userId, tx, receipt) };
 }
 
+/**
+ * Call after the finish's ledger row is written. `offer` is where the goal in `facts.finishedGoalId`
+ * goes on (`loadNextLevelOffer`): the caller loads it before it opens `tx`.
+ */
 export async function assembleStory(
   tx: TransactionClient,
   {
-    bonusReward,
     completionId,
     facts,
     missions,
+    offer,
     planItemId,
     progress,
     userId,
   }: {
-    bonusReward?: BrainPowerReward | null;
     completionId: string;
-    facts: Pick<StoryFacts, "certificateCodes" | "chapter" | "glasses" | "opening">;
+    facts: Pick<
+      StoryFacts,
+      "certificateCodes" | "chapter" | "eventId" | "finishedSet" | "glasses" | "opening"
+    >;
     missions?: MissionFacts;
+    offer?: NextLevelOffer | null;
     planItemId?: string | null;
     progress: readonly Pick<StoryFacts, "brainPower" | "energy">[];
     userId: string;
   },
 ): Promise<CompletionStory> {
-  const rewards = [
-    ...progress.map(({ brainPower }) => brainPower),
-    ...(bonusReward ? [bonusReward] : []),
-  ];
+  const { glasses, week } = await loadStudiedDay(tx, {
+    activityId: facts.eventId ?? completionId,
+    completionId,
+    userId,
+  });
 
-  const crossed = getEarnedMilestoneKeys(rewards, facts.glasses);
+  const rewards = progress.map(({ brainPower }) => brainPower);
+  const crossed = getEarnedMilestoneKeys(rewards, [...(facts.glasses ?? []), ...glasses]);
 
   const badge =
     planItemId &&
@@ -142,44 +106,42 @@ export async function assembleStory(
   const opening = await resolveStoryOpening(tx, { opening: facts.opening, receipt, userId });
 
   const earned = milestones.filter(({ kind }) => kind !== "badge");
-
   const collectionGlasses = earned.find(
     ({ key, kind }) => kind === "glasses" && ["halfMoon", "flipUp"].includes(key),
   );
 
   const milestone =
     collectionGlasses ?? pickCeremony(earned.map((row) => ({ ...row, shownAt: null })));
-
-  const award = milestone && milestoneBeat(milestone);
   const certificate = certificates[0];
 
-  const beats: StoryBeat[] = [opening];
-
-  if (level) {
-    beats.push({ ...level, id: `level:${completionId}`, kind: "level" });
-  }
-
-  if (energy > 0) {
-    beats.push({ id: `energy:${completionId}`, kind: "energy", reached: energy });
-  }
-
-  if (missions && (missions.completed.length > 0 || missions.bonus.paid)) {
-    beats.push({ ...missions, id: `missions:${completionId}`, kind: "missions" });
-  }
-
-  if (award) {
-    beats.push(award);
-  }
-
-  if (certificate) {
-    beats.push(certificateBeat(toOwnedCertificateFacts(certificate)));
-  }
-
-  if (facts.chapter) {
-    beats.push(facts.chapter);
-  }
+  const beats = inStoryOrder([
+    opening,
+    week,
+    level && { ...level, id: `level:${completionId}`, kind: "level" },
+    energy > 0 ? { id: `energy:${completionId}`, kind: "energy", reached: energy } : null,
+    missions && missions.completed.length > 0
+      ? { ...missions, id: `missions:${completionId}`, kind: "missions" }
+      : null,
+    milestone && milestoneBeat(milestone),
+    certificate && certificateBeat(toOwnedCertificateFacts(certificate)),
+    facts.chapter,
+    ...getSetBeats({ completionId, finishedSet: facts.finishedSet, offer }),
+  ]);
 
   return { beats, completionId, version: 1 };
+}
+
+async function loadBlockOffer({ blockId, userId }: { blockId: string; userId: string }) {
+  const block = await prisma.studySessionBlock.findFirstOrThrow({
+    select: { id: true, payload: true },
+    where: { id: blockId, session: { userId } },
+  });
+
+  const { story, storyFacts } = readBlockPayload(block);
+
+  return !story && storyFacts?.finishedGoalId
+    ? loadNextLevelOffer(storyFacts.finishedGoalId)
+    : null;
 }
 
 export async function keepBlockStory({
@@ -189,16 +151,13 @@ export async function keepBlockStory({
   blockId: string;
   userId: string;
 }): Promise<{ completedAt: Date | null; story?: CompletionStory }> {
+  const offer = await loadBlockOffer({ blockId, userId });
+
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${blockId}::uuid FOR UPDATE`;
 
     const block = await tx.studySessionBlock.findFirstOrThrow({
-      select: {
-        completedAt: true,
-        id: true,
-        payload: true,
-        session: { select: { startSnapshot: true } },
-      },
+      select: { completedAt: true, id: true, payload: true },
       where: { id: blockId, session: { userId } },
     });
 
@@ -209,15 +168,10 @@ export async function keepBlockStory({
     }
 
     const stored = await assembleStory(tx, {
-      bonusReward: missionResult?.fullMealPaid
-        ? readFullMealReward(block.session.startSnapshot)
-        : null,
       completionId: blockId,
-      facts: {
-        ...storyFacts,
-        glasses: [...(storyFacts.glasses ?? []), ...(missionResult?.glasses ?? [])],
-      },
+      facts: storyFacts,
       missions: missionResult?.story,
+      offer,
       planItemId,
       progress: storyFacts.progress ?? [storyFacts],
       userId,
@@ -233,6 +187,7 @@ export async function keepBlockStory({
   });
 }
 
+/** A saved story with what changes after it was earned: awards not shown yet, and the reminder ask. */
 export async function withLiveAwards({
   completedAt,
   story,
@@ -245,7 +200,7 @@ export async function withLiveAwards({
   const earnedMilestone = story.beats.find((beat) => beat.kind === "milestone");
   const earnedCertificate = story.beats.find((beat) => beat.kind === "certificate");
 
-  const [milestones, certificate] = await Promise.all([
+  const [milestones, certificate, week] = await Promise.all([
     prisma.milestone.findMany({
       where: {
         ...(earnedMilestone
@@ -268,38 +223,21 @@ export async function withLiveAwards({
         userId,
       },
     }),
+    findLiveWeek({ completedAt, story, userId }),
   ]);
 
-  const unshownMilestone = pickCeremony(milestones);
-  const carriedMilestone = !earnedMilestone && unshownMilestone && milestoneBeat(unshownMilestone);
-  const currentCertificate = certificate ? toOwnedCertificateFacts(certificate) : null;
-  const beats = story.beats.filter((beat) => !AWARD_AND_CHAPTER.some((kind) => beat.kind === kind));
+  const saved = story.beats.filter((beat) => !LIVE_KINDS.has(beat.kind));
 
-  if (earnedMilestone) {
-    beats.push({ ...earnedMilestone, shownAt: milestones[0]?.shownAt?.toISOString() ?? null });
-  } else if (carriedMilestone) {
-    beats.push({ ...carriedMilestone, carried: true, shownAt: null });
-  }
-
-  if (earnedCertificate) {
-    const saved = earnedCertificate.certificate;
-
-    const facts = currentCertificate
-      ? {
-          ...saved,
-          courseId: currentCertificate.courseId,
-          locked: currentCertificate.locked,
-          recipientName: currentCertificate.recipientName,
-          shownAt: currentCertificate.shownAt,
-        }
-      : saved;
-
-    beats.push({ ...earnedCertificate, certificate: facts, shownAt: facts.shownAt });
-  } else if (currentCertificate) {
-    beats.push({ ...certificateBeat(currentCertificate), carried: true, shownAt: null });
-  }
-
-  beats.push(...story.beats.filter((beat) => beat.kind === "chapter"));
-
-  return { ...story, beats };
+  return {
+    ...story,
+    beats: inStoryOrder([
+      ...saved,
+      week,
+      getLiveMilestone({ earned: earnedMilestone, milestones }),
+      getLiveCertificate({
+        current: certificate ? toOwnedCertificateFacts(certificate) : null,
+        earned: earnedCertificate,
+      }),
+    ]),
+  };
 }

@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
-import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDuration
@@ -29,7 +28,7 @@ internal fun examTests(options: List<MockOption>): Int {
     return if (offersEachTest) options.firstOrNull { it.kind == MockOption.Kind.FULL }?.sections?.size ?: 0 else 0
 }
 
-/** "Day 1", "Half of day 2", "The full exam", "Half the exam", a subject, or one test of several as the notice names it. */
+/** "Day 1", "The full exam", a subject, or one test of several as the notice names it. */
 @Composable
 internal fun mockOptionName(
     option: MockOption,
@@ -56,9 +55,6 @@ internal fun mockOptionName(
     if (option.kind == MockOption.Kind.AREA) {
         return option.areas.firstOrNull() ?: option.area ?: stringResource(R.string.mock_chooser_one_subject)
     }
-    if (option.kind == MockOption.Kind.HALF) {
-        return if (severalDays) stringResource(R.string.mock_chooser_half_day, day) else stringResource(R.string.mock_chooser_half_exam)
-    }
 
     val unpicked = option.leftOut.filter { it.part == MockLeftOut.Part.CHOICE }.mapNotNull { it.name }
     if (unpicked.isNotEmpty()) {
@@ -81,7 +77,6 @@ internal fun mockOptionDetail(
     // The notice's own words for each session are labels, so they're listed apart, not set in a sentence.
     val sessions =
         option.sections
-            ?.takeIf { option.kind != MockOption.Kind.HALF }
             ?.mapNotNull { it.session }
             ?.takeIf { it.isNotEmpty() }
             ?.factsLine()

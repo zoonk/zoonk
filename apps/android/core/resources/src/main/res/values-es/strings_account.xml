@@ -51,14 +51,10 @@
   "account_username_required": "9bd504a04b3ac9b775a126cf3dc069877259ad05039dd7cd658abc6302a4ae3e",
   "account_username_rules": "e87988c7156bf7e4e92672877e7fb7c015b353b8c02eb94a36cc6ad0b2002d37",
   "account_username_taken": "c9396008475a27be2e961af8ac200061c5fc33e769e37e4e44707d508ca7a42f",
-  "account_welcome_description": "8d1678f3b46ca5c827f7ae53ea7bcf630cc10c7cfc082fd667e7c8ccf738e80f",
-  "account_welcome_note": "013027e5b7c96fd12c6a4b1f50e723678ee8014d721aa29e5798814a902a719e",
-  "account_welcome_title": "4d94d41ff96634c8abf02a1c40655719ae74324091d03c4887e0616b2ebb1944"
+  "account_welcome_note": "013027e5b7c96fd12c6a4b1f50e723678ee8014d721aa29e5798814a902a719e"
 }
 -->
 <resources>
-    <string name="account_welcome_title">Ten claro qué estudiar cada día hasta el gran día.</string>
-    <string name="account_welcome_description">Dile a Zoonk tu objetivo y la fecha. Tu plan se adapta a tu horario y se ajusta si un día no estudias.</string>
     <string name="account_welcome_note">Empieza gratis, sin necesidad de una cuenta.</string>
     <string name="account_terms">Términos de servicio</string>
     <string name="account_privacy">Política de privacidad</string>

@@ -8,11 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  cleanupTestCalls,
-  connectTestCall,
-  reserveTestCall,
-} from "../../_test-utils/connect-test-call";
+import { cleanupTestCalls, connectTestCall } from "../../_test-utils/connect-test-call";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getChallenge } from "../../checkpoints/get-challenge";
@@ -130,38 +126,6 @@ describe("language checkpoint calls", () => {
 
   afterEach(cleanupTestCalls);
 
-  it("refuses a saved waiting call before claiming usage or minting a provider token", async () => {
-    const { block, user } = await reachedCheckpointFixture({ speaking: 1 });
-    const call = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
-
-    if (call.status !== "ready") {
-      throw new Error("Expected the saved checkpoint call");
-    }
-
-    const shifted = await prisma.studySessionBlock.update({
-      data: { position: 1 },
-      where: { id: block.id },
-    });
-
-    await studySessionBlockFixture({ position: 0, sessionId: block.sessionId });
-
-    await expect(reserveTestCall(call.conversationId)).resolves.toStrictEqual({
-      reason: "lessons",
-      status: "earlierFirst",
-    });
-
-    expect(createLiveCallSession).not.toHaveBeenCalled();
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toStrictEqual(shifted);
-
-    await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
-    ).resolves.toMatchObject({ startedAt: null });
-  });
-
   it("hands focus from the current question block to a call opened through its read-only screen", async () => {
     freezeClock();
     const { block } = await reachedCheckpointFixture({ speaking: 1 });
@@ -247,82 +211,6 @@ describe("language checkpoint calls", () => {
     expect(generateConversationScenario).not.toHaveBeenCalled();
   });
 
-  it.each(["lessons"] as const)(
-    "refuses a waiting call before scenario generation or session opening (%s)",
-    async (reason) => {
-      const { block, renting, session, user } = await waitingCheckpointFixture({ reason });
-      const waiting = { reason, status: "earlierFirst" };
-
-      await expect(
-        startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
-      ).resolves.toStrictEqual(waiting);
-
-      await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual(waiting);
-
-      expect(generateConversationScenario).not.toHaveBeenCalled();
-
-      await expect(
-        prisma.languageConversation.count({ where: { studyBlockId: block.id } }),
-      ).resolves.toBe(0);
-
-      await expect(
-        prisma.conversationScenario.count({ where: { chapterId: renting.id, level: "B1" } }),
-      ).resolves.toBe(0);
-
-      await expect(
-        prisma.learningEvent.count({ where: { kind: "session", userId: user.id } }),
-      ).resolves.toBe(0);
-
-      await expect(
-        prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-      ).resolves.toStrictEqual(session);
-
-      await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      ).resolves.toStrictEqual(block);
-    },
-  );
-
-  it("checks earlier work even when a checkpoint's call was already created", async () => {
-    const { block } = await reachedCheckpointFixture({ speaking: 1 });
-    const opened = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
-
-    expect(opened.status).toBe("ready");
-
-    const conversation = await prisma.languageConversation.findUniqueOrThrow({
-      where: { studyBlockId: block.id },
-    });
-
-    const shifted = await prisma.studySessionBlock.update({
-      data: { position: 1 },
-      where: { id: block.id },
-    });
-
-    await studySessionBlockFixture({ position: 0, sessionId: block.sessionId });
-    const session = await prisma.studySession.findUniqueOrThrow({ where: { id: block.sessionId } });
-    const waiting = { reason: "lessons", status: "earlierFirst" };
-
-    await expect(
-      startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
-    ).resolves.toStrictEqual(waiting);
-
-    await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual(waiting);
-
-    expect(generateConversationScenario).not.toHaveBeenCalled();
-
-    await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { studyBlockId: block.id } }),
-    ).resolves.toStrictEqual(conversation);
-
-    await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
-    ).resolves.toStrictEqual(session);
-
-    await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    ).resolves.toStrictEqual(shifted);
-  });
-
   it("leaves the block as it was while its call is written, then starts it once written", async () => {
     const { block, earlier, user } = await waitingCheckpointFixture({ reason: "lessons" });
 
@@ -386,7 +274,7 @@ describe("language checkpoint calls", () => {
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: block.sessionId } }),
-    ).resolves.toMatchObject({ startSnapshot: null, startedAt: null, status: "planned" });
+    ).resolves.toMatchObject({ startSnapshot: null, startedAt: null });
 
     const started = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
 

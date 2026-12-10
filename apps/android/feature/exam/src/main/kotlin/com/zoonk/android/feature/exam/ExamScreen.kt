@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -243,17 +242,13 @@ private fun ExamPage(
 }
 
 /** The page's sections after its hero, in main's order. */
-private enum class ExamSection { NoticeDay, Checklist, Moment, Result, Mocks, Map, Speaking }
+private enum class ExamSection { NoticeDay, Checklist, Result, Mocks, Map, Speaking }
 
 private fun examSections(exam: ExamView): List<ExamSection> =
     buildList {
         if (exam.noticeDay != null || exam.noSitting != null) add(ExamSection.NoticeDay)
-        // The day before and on the day, the page is what to bring; the final stretch says what's left.
-        if (exam.stage == ExamView.Stage.DAY_BEFORE || exam.stage == ExamView.Stage.EXAM_DAY) {
-            add(ExamSection.Checklist)
-        } else if (exam.stage == ExamView.Stage.FINAL_STRETCH) {
-            add(ExamSection.Moment)
-        }
+        // The day before and on the day, the page is what to bring.
+        if (exam.stage == ExamView.Stage.DAY_BEFORE || exam.stage == ExamView.Stage.EXAM_DAY) add(ExamSection.Checklist)
         if (exam.takesResult) add(ExamSection.Result)
         if (!exam.isLastDays && exam.hasMockColumns) add(ExamSection.Mocks)
         if (exam.format.isEmpty() && exam.map?.subjects?.isNotEmpty() == true) add(ExamSection.Map)
@@ -277,12 +272,6 @@ private fun LazyListScope.examSections(
 
             ExamSection.Checklist -> {
                 item(key = "moment", contentType = "checklist") { ExamChecklist(exam.moment.checklist, exam.moment.tools) }
-            }
-
-            ExamSection.Moment -> {
-                item(key = "moment", contentType = "moment") {
-                    ExamMomentCard(exam.moment, onOpen = null, titleStyle = MaterialTheme.typography.titleMedium)
-                }
             }
 
             ExamSection.Result -> {

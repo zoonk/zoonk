@@ -2,9 +2,10 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
+import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { parsePlanGraph } from "../plans/planner/plan-state";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { updateLearningProfile } from "../profile/update-learning-profile";
 import { writeRevealedAudienceProposal } from "./_utils/goal-audience-proposal";
 import { findActiveGoalId } from "./_utils/goal-view";
@@ -39,6 +40,13 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
         }
 
         await tx.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goalId } });
+
+        // Every onboarding answer is in by the reveal: what they say about the learner is remembered.
+        await oweFollowUps({
+          db: tx,
+          followUps: [{ input: { goalId }, kind: "rememberOnboarding" }],
+          userId: owned.userId,
+        });
 
         if (
           !goal.audienceChoice &&

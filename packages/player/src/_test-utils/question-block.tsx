@@ -59,7 +59,6 @@ const BLOCK: Detail["block"] = {
   checkpoint: null,
   estimatedBrainPower: 10,
   estimatedMinutes: 4,
-  extra: false,
   fullReview: false,
   goalConnection: null,
   id: "block",
@@ -71,23 +70,19 @@ const BLOCK: Detail["block"] = {
   netScored: false,
   oftenTested: false,
   opensInPlayer: false,
+  patternId: null,
   planItemId: null,
   planItemKey: null,
   position: 0,
-  practiceNumber: null,
-  preparing: false,
   questions: 1,
   refresh: false,
   reinforcement: false,
+  returning: null,
   screen: "session",
-  skip: "offer",
-  skipRevision: null,
   status: "active",
   subject: null,
   title: null,
   topics: [],
-  waitReason: null,
-  weakest: false,
 };
 
 /** A session's practice block that asks one question. Unless `onAnswer` says, its check never comes back, so the screen stays on the question it sent. */
@@ -104,13 +99,7 @@ export function openQuestionBlock({
 
   renderLearnScreen(
     <QuestionBlock
-      actions={{
-        answer,
-        continueSession: vi.fn(),
-        finish: vi.fn(),
-        refresh: vi.fn(),
-        stop: vi.fn(),
-      }}
+      actions={{ answer, continueSession: vi.fn(), finish: vi.fn(), refresh: vi.fn() }}
       detail={{
         block: { ...BLOCK, ...block },
         hints: true,
@@ -150,7 +139,7 @@ export function openSayItBlock({
 
   renderLearnScreen(
     <DeviceQuestionBlock
-      actions={{ answer, continueSession: vi.fn(), finish, refresh: vi.fn(), stop: vi.fn() }}
+      actions={{ answer, continueSession: vi.fn(), finish, refresh: vi.fn() }}
       detail={{
         block: { ...BLOCK, questions: questions.length },
         hints: true,

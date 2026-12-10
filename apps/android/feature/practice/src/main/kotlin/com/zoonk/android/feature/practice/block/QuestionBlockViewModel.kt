@@ -16,11 +16,8 @@ import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
-import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.player.DayChoices
-import com.zoonk.android.feature.player.SessionMover
-import com.zoonk.android.feature.player.SessionSteps
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
@@ -41,10 +38,8 @@ import com.zoonk.android.feature.practice.Submission
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.AnsweredMark
-import com.zoonk.android.feature.questions.NotToday
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.api.models.CheckpointQuestionsInner
-import com.zoonk.api.models.FocusTestControlsInput
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.SayItListeningInput
 import com.zoonk.api.models.StudyAnswerFeedback
@@ -124,14 +119,12 @@ internal sealed interface MapReviewFinish {
 class QuestionBlockViewModel(
     private val key: BlockKey,
     private val store: QuestionBlockStore,
-    steps: SessionSteps,
-    private val focusTests: FocusTestStore,
     choices: TodayChoices,
     private val sessions: SessionSource,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel(),
     RunControls {
-    /** The block's visit: "Not today" that didn't save says so only on it. */
+    /** The block's visit: a finish that didn't save says so only on it. */
     val visit = Visit()
 
     private val run = MutableStateFlow<QuestionRun?>(null)
@@ -150,8 +143,6 @@ class QuestionBlockViewModel(
     internal val mapReviewFinish = visit.outcome<MapReviewFinish>()
 
     internal val sessionId get() = key.sessionId
-
-    internal val sessionMover = SessionMover(steps, viewModelScope)
 
     private var shownAt = now()
     private val shownRead = MutableStateFlow<BlockQuestions?>(null)
@@ -217,7 +208,6 @@ class QuestionBlockViewModel(
         shownRead.value = read
         if (run.value != null) return
         start(read)
-        if (read.questions.any { it.placement }) viewModelScope.launch { examGoal = focusTests.examGoal(key.sessionId) }
     }
 
     private fun start(read: BlockQuestions) {
@@ -270,7 +260,7 @@ class QuestionBlockViewModel(
 
     override fun next(questions: List<Question>) {
         if (run.value?.phase == RunPhase.AlreadyAnswered) return reread()
-        if (run.value?.phase !is RunPhase.Checked || sessionMover.move.busy) return
+        if (run.value?.phase !is RunPhase.Checked) return
         shownAt = now()
         run.update { it?.next(questions) }
         val read = shownRead.value
@@ -438,7 +428,7 @@ class QuestionBlockViewModel(
 
     /** Continue after the say-it's verdict: the block finishes, as after its last question. */
     fun sayItDone() {
-        if (saying.value?.answered != true || sessionMover.move.busy) return
+        if (saying.value?.answered != true) return
         saying.value = null
         shownRead.update { it?.copy(sayItAnswered = true) }
         run.update { it?.finishing() }
@@ -528,39 +518,6 @@ class QuestionBlockViewModel(
             start(read)
         }
     }
-
-    /** Only an exam's placement questions are its Focus test's, which "Not today" can skip. */
-    private var examGoal by mutableStateOf<UUID?>(null)
-    private var skipping = false
-    private val skipFailure = visit.outcome<Unit>()
-
-    override val notToday get() = examGoal?.let { NotToday(skipFailure.value != null) { skipTestQuestions(it) } }
-
-    /** Today's test questions leave the session; the block read again goes on without them, or closes once it has none. */
-    private fun skipTestQuestions(goalId: UUID) {
-        if (skipping) return
-        skipping = true
-        skipFailure.clear()
-        val started = visit.number
-        viewModelScope.launch {
-            when (focusTests.setSessionQuestions(goalId, FocusTestControlsInput.SessionQuestions.SKIPPED_TODAY)) {
-                is MutationResult.Done -> {
-                    reread()
-                }
-
-                is MutationResult.Failed -> {
-                    skipFailure.send(started, Unit)
-                }
-
-                MutationResult.Obsolete -> {}
-            }
-            skipping = false
-        }
-    }
-
-    fun continueSession() = sessionMover.continueSession(key.sessionId)
-
-    fun stopSession() = sessionMover.stop(key.sessionId)
 
     private companion object {
         const val ALREADY_ANSWERED = "ALREADY_ANSWERED"

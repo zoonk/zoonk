@@ -1,20 +1,12 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type ExamAreaColor } from "../../../exams/exam-area-colors";
 import { loadPlanChangeView } from "../../../plans/_utils/owned-plan";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
-import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type FocusRow, type FocusTestView } from "../focus-test-contract";
 import { type SubjectProgress } from "../focus-test-progress";
-import { getSessionQuestions } from "../focus-test-rules";
 import { type SittingOffer, getOffer, isSittingOver } from "../focus-test-sitting";
-import {
-  type FocusTestSummaryRecord,
-  isFocusTestStarted,
-  wantsPlacementQuestions,
-} from "../focus-test-state";
+import { type FocusTestSummaryRecord, wantsPlacementQuestions } from "../focus-test-state";
 import {
   type FocusPlan,
   listFocusRows,
@@ -22,7 +14,6 @@ import {
   toFocusTestView,
 } from "../focus-test-view";
 import { type PlacementEvidence, getPlacementBeliefs } from "../placement-beliefs";
-import { getGoalDay } from "../placement-day";
 import { loadFocusOwnership, loadFocusProposalFacts } from "./focus-proposal-facts";
 import { type TestTurn } from "./focus-test-setup";
 
@@ -56,8 +47,6 @@ type FocusTestRead = {
     waiting: boolean;
   };
   plan: GoalPlan;
-  today: Date | null;
-  timeZone?: string;
   tx: TransactionClient;
 };
 
@@ -66,8 +55,6 @@ async function loadTurnFocusTest({
   evidence,
   found,
   plan,
-  today,
-  timeZone: requestedTimeZone,
   turn,
   tx,
 }: FocusTestRead & { turn: TestTurn }): Promise<FocusTestLoad> {
@@ -75,8 +62,6 @@ async function loadTurnFocusTest({
   const { goal, record } = setup;
   const dated = goal.targetDate !== null;
   const settled = found.openSubjects === 0;
-  const timeZone = getAnswerTimeZone({ goal, timeZone: requestedTimeZone });
-  const day = today ?? getDateInTimeZone({ date: new Date(), timeZone });
 
   const ownership = await loadFocusOwnership({
     focusAreas: setup.plan.focusAreas,
@@ -147,16 +132,6 @@ async function loadTurnFocusTest({
       plan: focusPlan,
       progress,
       rows,
-      sessionQuestions: getSessionQuestions({
-        complete: settled,
-        goalDay: getGoalDay({ createdAt: goal.createdAt, localDate: day, timeZone }),
-        paused: Boolean(record?.pausedAt),
-        skippedToday: record?.skippedOn === toIsoDate(day),
-        started: isFocusTestStarted(goal),
-        unaskedSubjects: progress.subjects.some(
-          (subject) => subject.part === null && subject.asked === 0,
-        ),
-      }),
     }),
   };
 }

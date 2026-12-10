@@ -7,17 +7,17 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
 /**
- * How the host opens a feature: a page by its address, or one of today's blocks, which resolves to
- * false when it couldn't open. Opening never starts AI work.
+ * How the host opens a feature: a page by its address, or a stop of the goal's set, started as
+ * Today starts it, which resolves to false when it couldn't open. Opening never starts AI work.
  */
 export type CollectionLinks = {
-  hrefOf: (opens: Exclude<CollectionOpens, { kind: "block" }>) => string;
-  openBlock: (blockId: string) => Promise<boolean>;
+  hrefOf: (opens: Exclude<CollectionOpens, { kind: "stop" }>) => string;
+  openStop: (stop: Omit<Extract<CollectionOpens, { kind: "stop" }>, "kind">) => Promise<boolean>;
 };
 
 type CollectionOpen = { href: string } | { open: () => void; pending: boolean };
 
-/** The feature's own door: its page, or today's block opened the way its row opens it. */
+/** The feature's own door: its page, or the set's stop opened the way Today's row opens it. */
 export function useCollectionOpen({
   links,
   opens,
@@ -32,14 +32,16 @@ export function useCollectionOpen({
     return null;
   }
 
-  if (opens.kind !== "block") {
+  if (opens.kind !== "stop") {
     return { href: links.hrefOf(opens) };
   }
+
+  const { goalId, setId, stopKey } = opens;
 
   return {
     open: () => {
       startTransition(async () => {
-        const { data: opened } = await safeAsync(() => links.openBlock(opens.blockId));
+        const { data: opened } = await safeAsync(() => links.openStop({ goalId, setId, stopKey }));
 
         if (!opened) {
           showErrorToast(t("We couldn't open this step. Try again."));

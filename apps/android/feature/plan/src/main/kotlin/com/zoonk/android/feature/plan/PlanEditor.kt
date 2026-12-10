@@ -24,6 +24,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +40,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -60,6 +62,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.window.core.layout.WindowSizeClass
@@ -73,7 +76,9 @@ import com.zoonk.android.ui.components.FullScreenDialog
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
@@ -85,20 +90,21 @@ import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ExamChoice
+import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBase
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanBase
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanChangePreview
-import com.zoonk.api.models.PlanChangeResult
 import com.zoonk.api.models.PlanTool
 import com.zoonk.api.models.ReadingScript
-import kotlinx.datetime.toJavaLocalDate
 import java.io.Serializable
 import java.util.UUID
 
 /**
- * What the editor's parts save through, what each asked for while it saves, and which failed; the
- * search for the time that covers everything, and the sheets the editor opens.
+ * What the editor's parts save through, what each asked for while it saves, and which failed, and
+ * the sheets the editor opens.
  */
 @Immutable
 internal data class PlanEdits(
@@ -116,18 +122,16 @@ internal data class PlanEdits(
     val setAudience: (String) -> Unit = {},
     val retryAudienceRebuild: () -> Unit = {},
     val retryCountryRebuild: () -> Unit = {},
-    val timeToCover: TimeToCoverState = TimeToCoverState.Idle,
-    val findTimeToCover: (Plan, TimeAsker?) -> Unit = { _, _ -> },
     val chooseFocus: () -> Unit = {},
-    val studyEverything: () -> Unit = {},
     val chooseExamOption: (group: String, subjects: List<String>, PlanAsker?) -> Unit = { _, _, _ -> },
     val chooseTools: (ToolAnswer, PlanAsker?) -> Unit = { _, _ -> },
     val setupLessons: ContentWritingWait? = null,
-    val preview: suspend (List<PlanOp>) -> PlanChangePreview? = { null },
+    val preview: suspend (List<PlanOp>) -> PathPlanChangePreview? = { null },
     val basesAdvice: BasesAdviceAsk? = null,
     val askBasesAdvice: (Plan) -> Unit = {},
-    val sheetAnswers: Map<UUID, PlanChangeResult?> = emptyMap(),
-    /** What the saves and searches asked from here lead to, which the screen acts on. */
+    val sheetAnswers: Map<UUID, PathChangeResult?> = emptyMap(),
+    val sheetRefusals: Set<UUID> = emptySet(),
+    /** What the saves asked from here lead to, which the screen acts on. */
     val outcomes: PlanOutcomes = PlanOutcomes(),
 ) {
     fun isPending(part: PlanPart) = part in pending
@@ -135,17 +139,20 @@ internal data class PlanEdits(
     fun hasFailed(part: PlanPart) = part in failed
 
     /** What a sheet [opening]'s save answered; null until it did, or when it didn't save. */
-    fun sheetAnswer(opening: UUID): PlanChangeResult? = sheetAnswers[opening]
+    fun sheetAnswer(opening: UUID): PathChangeResult? = sheetAnswers[opening]
 
     /** The change [opening]'s save applied, with its Undo, while it's this editor opening's. */
     fun sheetApplied(opening: UUID): EditorChange? =
-        sheetAnswer(opening)?.takeIf { it.status == PlanChangeResult.Status.APPLIED }?.change?.let { changes[it.id] }
+        sheetAnswer(opening)?.takeIf { it.status == PathChangeResult.Status.APPLIED }?.change?.let { changes[it.id] }
 
     /**
      * Whether [opening]'s save was kept with no change to show: a plan not built yet keeps it for when it is,
      * and removing a focus that moves no lesson saves only the focus.
      */
-    fun sheetKept(opening: UUID) = sheetAnswer(opening)?.let { it.status == PlanChangeResult.Status.APPLIED && it.change == null } == true
+    fun sheetKept(opening: UUID) = sheetAnswer(opening)?.let { it.status == PathChangeResult.Status.APPLIED && it.change == null } == true
+
+    /** Whether the plan refused [opening]'s save because it changed while the sheet was open; the plan shown is the new one. */
+    fun sheetRefused(opening: UUID) = opening in sheetRefusals
 
     /** Whether [opening]'s save didn't, and [part] hasn't saved again since. */
     fun sheetFailed(
@@ -164,7 +171,6 @@ internal data class PlanEdits(
 @Stable
 internal class EditorDrafts(
     datePicking: Boolean = false,
-    weekendOn: Boolean? = null,
     bases: BasesDraft? = null,
     tool: ToolDraft? = null,
     picking: PlanPicker? = null,
@@ -181,9 +187,6 @@ internal class EditorDrafts(
 
     var audienceAsked by mutableStateOf(audienceAsked)
 
-    /** Null follows the plan: on while its weekend has its own time. */
-    var weekendOn by mutableStateOf(weekendOn)
-
     /** The prerequisites' sheet while it's open. */
     var bases by mutableStateOf(bases)
 
@@ -193,16 +196,15 @@ internal class EditorDrafts(
     companion object {
         val Saver =
             listSaver<EditorDrafts, Any?>(
-                save = { listOf(it.datePicking, it.weekendOn, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked) },
+                save = { listOf(it.datePicking, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked) },
                 restore = {
                     EditorDrafts(
                         it[0] as Boolean,
-                        it[1] as Boolean?,
-                        it[2] as BasesDraft?,
-                        it[3] as ToolDraft?,
-                        it[4] as PlanPicker?,
-                        it[5] as CountryAsked?,
-                        it.getOrNull(6) as AudienceAsked?,
+                        it[1] as BasesDraft?,
+                        it[2] as ToolDraft?,
+                        it[3] as PlanPicker?,
+                        it[4] as CountryAsked?,
+                        it[5] as AudienceAsked?,
                     )
                 },
             )
@@ -225,7 +227,7 @@ internal data class AudienceAsked(
 
 /** The choices not saved yet, by skill; [opening] tells this opening's save from an earlier one's. */
 internal data class BasesDraft(
-    val choices: Map<UUID, PlanBase.Choice> = emptyMap(),
+    val choices: Map<UUID, PathBase.Choice> = emptyMap(),
     val opening: UUID = UUID.randomUUID(),
 ) : Serializable
 
@@ -253,7 +255,7 @@ internal fun PlanEditor(
     val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val drafts = rememberSaveable(saver = EditorDrafts.Saver) { EditorDrafts() }
 
-    // The editor is Move date's asker, and each picker its own inside it: closing one drops what it's owed.
+    // Each picker is its own asker inside the editor: closing one drops what it's owed.
     VisitOf(edits.outcomes.editor)
     if (drafts.picking == PlanPicker.Variety) VisitOf(edits.outcomes.varietyPicker)
     if (drafts.picking == PlanPicker.Country) VisitOf(edits.outcomes.countryPicker)
@@ -321,15 +323,7 @@ internal fun ColumnScope.PlanEditorBody(
     ) {
         PlanAimChoices(page, edits)
         PlanLanguageFocus(page, edits)
-        PlanScheduleSection(
-            page,
-            edits,
-            drafts,
-            modifier = Modifier.section(PlanSection.Time),
-            daysModifier = Modifier.section(PlanSection.Days),
-            dateModifier = Modifier.section(PlanSection.Date),
-        )
-        PlanExamChoices(page, edits, Modifier.section(PlanSection.Choices))
+        PlanExamSettings(page, edits, drafts) { Modifier.section(it) }
         PlanBases(page, edits, drafts)
         page.variety?.let { variety ->
             VarietyRow(
@@ -364,7 +358,6 @@ internal fun ColumnScope.PlanEditorBody(
         CountryFacts(page, Modifier.bleed(LIST_ITEM_INSET))
         page.audience?.let { audience -> PlanAudienceChoice(audience, edits, drafts, Modifier.section(PlanSection.Audience)) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
-        PlanWrittenPractice(page, edits)
         PlanTools(page, edits, drafts)
     }
     edits.latest?.let {
@@ -448,16 +441,8 @@ private fun LatestChange(
             )
             return@Column
         }
-        PlanChangeSummary(
-            change = latest.change,
-            targetDate =
-                page.plan.schedule.targetDate
-                    ?.toJavaLocalDate(),
-            fullCourse = page.plan.schedule.fullCourse,
-            icon = R.drawable.ic_tune,
-            dateKind = page.dateKind,
-        )
-        if (latest.change.canUndo) {
+        PlanChangeSummary(change = latest.change, icon = R.drawable.ic_tune)
+        if (latest.canUndo) {
             TextButton(edge = com.zoonk.android.ui.components.ButtonEdge.Start, busy = latest.undoing, onClick = {
                 onUndo(latest.change)
             }, leadingIcon = { ButtonIcon(R.drawable.ic_undo) }) {
@@ -465,7 +450,19 @@ private fun LatestChange(
             }
         }
         if (latest.undoFailed) SaveFailedText()
+        if (latest.undoRefused) UndoRefusedText()
     }
+}
+
+/** An undo the plan refused, said as the fact it is, never as a failed connection. */
+@Composable
+internal fun UndoRefusedText(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.plan_undo_refused),
+        modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
@@ -541,5 +538,132 @@ internal fun ChoiceRow(
         supporting = supporting,
         meta = trailing?.let { { Text(it) } },
         trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk(), enabled = enabled) },
+    )
+}
+
+/** Main's `hasPlanChoices`: a plan with nothing to adjust has no editor, and the Plan no "Adjust plan". */
+internal fun hasPlanChoices(page: PlanEditorState): Boolean =
+    page.isExam ||
+        page.kind == LearnerSummaryGoal.Kind.LANGUAGE ||
+        page.plan.tools.isNotEmpty() ||
+        !page.plan.bases
+            ?.items
+            .isNullOrEmpty() ||
+        page.audience != null ||
+        page.contentCountry?.editable == true
+
+/**
+ * Main's `PlanExam`: an exam's own settings as one list of rows, each opening its own sheet or options: the exam's day,
+ * where to focus, its choices of one, when to practice writing and whether the plan goes on after the exam. Then each
+ * choice of several as its own section, its options in sight. [section] marks a row as the place Adjust plan opens on.
+ */
+@Composable
+private fun PlanExamSettings(
+    page: PlanEditorState,
+    edits: PlanEdits,
+    drafts: EditorDrafts,
+    section: (PlanSection) -> Modifier,
+) {
+    if (!page.isExam) return
+    val (several, ofOne) = page.plan.examChoices.partition { it.take > 1 }
+    val firstChoice =
+        page.plan.examChoices
+            .firstOrNull()
+            ?.group
+    val choiceModifier = { choice: ExamChoice -> if (choice.group == firstChoice) section(PlanSection.Choices) else Modifier }
+    val rows =
+        buildList<@Composable () -> Unit> {
+            if (page.plan.examDate != null) add { PlanExamDate(page, edits, drafts, section(PlanSection.Date)) }
+            if (canChooseFocus(page.plan)) add { FocusRow(page, edits) }
+            ofOne.forEach { choice -> add { key(choice.group) { ExamChoiceRow(choice, edits, choiceModifier(choice)) } } }
+            if (page.plan.writtenPractice != null) add { PlanWrittenPractice(page, edits) }
+            add { KeepStudyingRow(page, edits, Modifier) }
+        }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) ListDivider()
+                row()
+            }
+        }
+        if (edits.hasFailed(PlanPart.ExamChoices) && several.isEmpty()) SaveFailedText()
+        if (edits.hasFailed(PlanPart.Writing)) SaveFailedText()
+    }
+    several.forEach { choice -> key(choice.group) { ExamChoiceSection(choice, edits, choiceModifier(choice)) } }
+    if (edits.hasFailed(PlanPart.ExamChoices) && several.isNotEmpty()) SaveFailedText()
+}
+
+/** Main's `FocusRow`: the subjects the plan puts first, which open their own sheet. */
+@Composable
+private fun FocusRow(
+    page: PlanEditorState,
+    edits: PlanEdits,
+) {
+    val focused = focusChoices(page.plan.areas).filter { it.area.focused }.map { it.area.name }
+
+    ListRow(
+        headline = { Text(stringResource(R.string.plan_where_to_focus)) },
+        onClick = edits.chooseFocus,
+        busy = edits.isPending(PlanPart.Focus),
+        leading = { MarkIcon(R.drawable.ic_my_location) },
+        meta = {
+            Text(
+                if (focused.isEmpty()) stringResource(R.string.plan_exam_choice_not_set) else joinList(focused),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+    )
+}
+
+/** An exam's day, which opens the date's sheet; its sheet stays open when turning the phone swaps the editor's frame. */
+@Composable
+private fun PlanExamDate(
+    page: PlanEditorState,
+    edits: PlanEdits,
+    drafts: EditorDrafts,
+    modifier: Modifier,
+) {
+    val examDate = page.plan.examDate?.takeIf { page.isExam } ?: return
+    ExamDateRow(examDate, busy = edits.isPending(PlanPart.Date), onOpen = { drafts.datePicking = true }, modifier = modifier)
+    if (drafts.datePicking) {
+        ExamDateSheet(
+            examDate,
+            onPick = { date ->
+                drafts.datePicking = false
+                edits.change(PlanPart.Date, listOf(PlanOp.TargetDate(date)), null)
+            },
+            onDismiss = { drafts.datePicking = false },
+        )
+    }
+}
+
+/** Main's `KeepStudyingRow`: an exam's plan can go on after the exam. */
+@Composable
+private fun KeepStudyingRow(
+    page: PlanEditorState,
+    edits: PlanEdits,
+    modifier: Modifier,
+) {
+    if (!page.isExam) return
+    val on =
+        edits
+            .asked(PlanPart.FullCourse)
+            .filterIsInstance<PlanOp.FullCourse>()
+            .firstOrNull()
+            ?.fullCourse ?: (page.plan.keepsStudying == true)
+    ListRow(
+        headline = { Text(stringResource(R.string.plan_full_course_switch)) },
+        leading = { MarkIcon(R.drawable.ic_footprint) },
+        trailing = { Switch(checked = on, onCheckedChange = null) },
+        modifier =
+            modifier.toggleable(
+                value = on,
+                role = Role.Switch,
+                enabled = !edits.isPending(PlanPart.FullCourse),
+                onValueChange = { edits.change(PlanPart.FullCourse, keepStudying(it), null) },
+            ),
     )
 }

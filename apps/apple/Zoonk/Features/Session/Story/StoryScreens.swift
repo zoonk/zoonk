@@ -17,19 +17,15 @@ private struct StoryBuddy: View {
   @Environment(\.verticalSizeClass) private var height
 
   let look: BuddyLook
-  var expression: BuddyExpression = .happy
   var reaction: ActReaction<BuddyAct>?
-  /// Main's smaller buddy over the day's mission discs.
-  var isSmall = false
 
   var body: some View {
-    BuddyFigure(look: look, height: figureHeight, expression: expression, reaction: reaction)
+    BuddyFigure(look: look, height: figureHeight, expression: .happy, reaction: reaction)
   }
 
   private var figureHeight: CGFloat {
-    if height == .compact { return isSmall ? 80 : 112 }
-    if width == .regular { return isSmall ? 208 : 288 }
-    return isSmall ? 160 : 220
+    if height == .compact { return 112 }
+    return width == .regular ? 288 : 220
   }
 }
 
@@ -59,6 +55,8 @@ struct StoryBeatScreen: View {
   let arrives: Bool
   /// A glasses screen's choice, once made.
   var worn: Bool?
+  /// The week's ask about a reminder, until it's answered.
+  var ask: Binding<ReminderAsk>?
 
   var body: some View {
     switch beat {
@@ -76,13 +74,19 @@ struct StoryBeatScreen: View {
     case .energy(let energy):
       StoryEnergyScreen(energy: energy, arrives: arrives)
     case .missions(let missions):
-      StoryMissionsScreen(missions: missions, facts: facts, arrives: arrives)
+      StoryMissionsScreen(missions: missions, facts: facts)
     case .milestone(let milestone):
       StoryMilestoneScreen(beat: milestone, facts: facts, arrives: arrives, worn: worn)
     case .certificate(let certificate):
       StoryCertificateScreen(facts: certificate.certificate)
     case .chapter(let chapter):
       StoryChapterScreen(chapter: chapter, goalID: facts.goalID)
+    case .week(let beat):
+      StoryWeekScreen(week: beat.week, ask: ask)
+    case .setDone(let beat):
+      StorySetDoneScreen(beat: beat, arrives: arrives)
+    case .nextLevel(let beat):
+      NextLevelStage(offer: beat.offer, arrives: arrives)
     }
   }
 }
@@ -94,16 +98,9 @@ private struct StoryDoneScreen: View {
   let facts: StoryFacts
   let arrives: Bool
 
-  /// A hard run gets the kind face: the buddy never cheers at a result the learner didn't enjoy.
-  private var face: BuddyExpression {
-    done.total > 0 && Double(done.correct) / Double(done.total) < 0.5 ? .kind : .happy
-  }
-
   var body: some View {
     Stage(title: title) {
-      StoryBuddy(
-        look: facts.buddy, expression: face,
-        reaction: arrives && face == .happy ? ActReaction(act: .cheer) : nil)
+      StoryBuddy(look: facts.buddy, reaction: arrives ? ActReaction(act: .cheer) : nil)
     } readouts: {
       StageReadouts {
         if done.brainPower > 0 {
@@ -320,81 +317,31 @@ private struct StoryEnergyScreen: View {
 private struct StoryMissionsScreen: View {
   let missions: StoryBeat.Missions
   let facts: StoryFacts
-  let arrives: Bool
 
   var body: some View {
-    if missions.isEveryMissionDone {
-      everyMissionDone
-    } else {
-      Stage(title: title) {
-        FlowLayout(spacing: 12, alignment: .center, rowAlignment: .center, rowSpacing: 12) {
-          MissionDiscs(missions: missions, facts: facts, size: discSize)
+    let names = missions.justDone.map { $0.name(buddy: facts.buddyName) }
 
-          if missions.bonus.amount > 0 {
-            Image(systemName: "chevron.right")
-              .font(.system(size: 17, weight: .semibold))
-              .foregroundStyle(Color.brain.opacity(0.6))
-
-            Text(missions.bonus.amount, format: .number.sign(strategy: .always()))
-              .typeStyle(.readout)
-              .foregroundStyle(.brainText)
-              .padding(.horizontal, 12)
-              .frame(height: discSize)
-              .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                  .strokeBorder(Color.brain.opacity(0.4), lineWidth: 2)
-              }
-          }
-        }
-      } readouts: {
-        Text(missions.justDone.map { $0.name(buddy: facts.buddyName) }.formatted(.list(type: .and)))
-          .typeStyle(.reading)
-          .foregroundStyle(.mutedForeground)
-          .multilineTextAlignment(.center)
-      }
-    }
-  }
-
-  private var discSize: CGFloat { missions.offered.count > 3 ? 44 : 64 }
-
-  private var title: LocalizedStringResource {
-    missions.completed.count == 1
-      ? LocalizedStringResource(
-        "Mission done", table: "Session",
-        comment: "A story screen's title: the task just finished one mission.")
-      : LocalizedStringResource("\(missions.completed.count) missions done", table: "Session")
-  }
-
-  private var everyMissionDone: some View {
-    Stage(
-      title: LocalizedStringResource(
-        "Today's missions done", table: "Session",
-        comment: "A story screen's title: the task finished the day's last mission.")
-    ) {
-      VStack(spacing: 16) {
-        StoryBuddy(
-          look: studied, expression: .cheer,
-          reaction: arrives ? ActReaction(act: .cheer, delay: .beat) : nil, isSmall: true)
-        MissionDiscs(missions: missions, facts: facts, size: 44)
-      }
-      .overlay { StoryBurst() }
+    Stage(title: names.count == 1 ? names[0] : severalDone) {
+      MissionDiscs(
+        missions: missions, facts: facts, size: missions.offered.count > 3 ? 44 : 64)
     } readouts: {
-      StageReadouts {
-        StageReadout(
-          label: Text("Brain Power", tableName: "Session", comment: "Beside the day's bonus")
-        ) {
-          EarnedNumber(value: missions.bonus.amount, delay: .beat * 2)
-            .stageReadoutStyle()
-            .foregroundStyle(.brainText)
-        }
-      }
+      Text(names.count == 1 ? oneDone : names.formatted(.list(type: .and)))
+        .stageLabel()
+        .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center)
     }
   }
 
-  private var studied: BuddyLook {
-    var look = facts.buddy
-    look.studiedToday = true
-    return look
+  private var oneDone: String {
+    String(
+      localized: "Mission done", table: "Session",
+      comment: "Under the name of the mission the task just finished.")
+  }
+
+  private var severalDone: String {
+    String(
+      localized: "\(missions.completed.count) missions done", table: "Session",
+      locale: .appLanguage)
   }
 }
 
@@ -658,5 +605,90 @@ private struct ChapterLine: View {
       .fill(.success)
       .frame(minWidth: 8, maxWidth: .infinity)
       .frame(height: 2)
+  }
+}
+
+// MARK: - Week
+
+private struct StoryWeekScreen: View {
+  let week: StudiedWeek
+  let ask: Binding<ReminderAsk>?
+
+  var body: some View {
+    Stage(title: title) {
+      StageWeek(week: week, remindsTomorrow: ask != nil)
+    } readouts: {
+      if let ask {
+        ReminderAskTime(ask: ask)
+      }
+    }
+  }
+
+  private var title: LocalizedStringResource {
+    ask == nil
+      ? week.title
+      : LocalizedStringResource(
+        "Same time tomorrow?", table: "Session",
+        comment:
+          "Title of the offer of a daily study reminder, after the learner's first lesson. Under it, the time of day they just studied."
+      )
+  }
+}
+
+// MARK: - Finished set
+
+/// The set's stops as a line of checks running on to the next one's first stop, then only what it
+/// earned.
+private struct StorySetDoneScreen: View {
+  let beat: StoryBeat.SetDone
+  let arrives: Bool
+
+  var body: some View {
+    Stage(title: beat.title ?? beat.stops.last?.kind.name ?? "") {
+      StopsLine(
+        stops: beat.stops.map { StopsLine.Stop($0.status.lineMark, kind: $0.kind.learnKind) }
+          + [beat.nextKind].compactMap { $0.map { StopsLine.Stop(.later, kind: $0.learnKind) } },
+        size: .large, runsOn: beat.nextKind != nil, label: Text(verbatim: ""), arrives: arrives
+      )
+      .frame(maxWidth: 480)
+      .padding(.bottom, 16)
+    } readouts: {
+      if beat.lessonsDone > 0 || beat.brainPower > 0 {
+        StageReadouts {
+          if beat.lessonsDone > 0 {
+            lessons
+          }
+
+          if beat.brainPower > 0 {
+            StageBrainPower(points: beat.brainPower)
+          }
+        }
+      }
+    }
+  }
+
+  private var lessons: some View {
+    let line = AttributedString(
+      localized: "**\(beat.lessonsDone)** lessons done", table: "Session",
+      comment:
+        "What the learner just finished: the number in bold is drawn large, with the words small under it, like “3 lessons done”."
+    )
+
+    return StageReadout(label: Text(verbatim: line.aroundStrong.joined(separator: " "))) {
+      Text(beat.lessonsDone, format: .number)
+        .stageReadoutStyle()
+        .foregroundStyle(Color(.foreground))
+    }
+    .accessibilityLabel(Text(verbatim: String(line.characters)))
+  }
+}
+
+extension StoryBeat.SetDone.Stop.Status {
+  fileprivate var lineMark: StopsLine.Stop.Mark {
+    switch self {
+    case .done: .done
+    case .known: .known
+    case .skipped: .skipped
+    }
   }
 }

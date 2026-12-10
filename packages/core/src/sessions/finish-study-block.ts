@@ -8,7 +8,6 @@ import {
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
-import { findReminderOffer } from "../reminders/_utils/reminder-offer";
 import { getSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
 import { readFocusedBlockSeconds } from "./_utils/block-timing";
@@ -169,7 +168,7 @@ async function finishQuestionBlock(
   ]);
 
   const completion = await completeBlockMoment({
-    blockId: owned.block.id,
+    block: owned.block,
     brainPowerBefore: settlement.brainPowerBefore,
     energy: settlement.energy,
     payload,
@@ -180,7 +179,6 @@ async function finishQuestionBlock(
       correct: settlement.correct,
       finishedChapter: null,
       netScore,
-      reminderOffer: null,
       testOutOffer: null,
       topHyperdrive: settlement.topHyperdrive,
       total: settlement.total,
@@ -241,20 +239,16 @@ export async function finishLessonBlock({
     trackBlockCompleted({ block: owned.block, seconds: finish.seconds, session: owned.session });
   }
 
-  const [testOutOffer, finishedChapter, reminderOffer] = await Promise.all([
+  const [testOutOffer, finishedChapter] = await Promise.all([
     lessonId && goalId ? findTestOutOffer({ goalId, lessonId, userId: owned.userId }) : null,
     // Read again: marking the block done may have finished the chapter after `finish` was read.
     prisma.learningEvent
       .findUniqueOrThrow({ select: { contentIds: true }, where: { id: finish.id } })
       .then((event) => readFinishedChapter(event.contentIds)),
-    findReminderOffer({
-      goalStudyTime: owned.session.goal?.studyTime ?? null,
-      userId: owned.userId,
-    }),
   ]);
 
   const completion = await completeBlockMoment({
-    blockId: owned.block.id,
+    block: owned.block,
     brainPowerBefore: Number(progress?.totalBrainPower ?? 0) - finish.brainPower,
     energy,
     payload: readBlockPayload(owned.block),
@@ -265,7 +259,6 @@ export async function finishLessonBlock({
       correct: finish.correctAnswers,
       finishedChapter,
       netScore: null,
-      reminderOffer,
       testOutOffer,
       topHyperdrive: 0,
       total: finish.correctAnswers + finish.incorrectAnswers,

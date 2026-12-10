@@ -20,7 +20,6 @@
   "language_estimates_rose": "ab17d43cc9f0ac10834c8bbe83da009cf61f16ece8da889e080a9453e8729726",
   "language_level_down": "2908d2056be2f85860b9218ff6cb6de2b780aa5b5eae133d12f66de79bf2342b",
   "language_level_goal": "9e261aadab0e4439091c1b7dfc4f65ede67a2719dd4b5e6c5c4680628cdde4c7",
-  "language_level_goal_by": "54dee1f07358d1568d5a26111bbff237f36ff7c8d3d7c8475f28f0d6228f0186",
   "language_level_toward_goal": "eb31ddfb72db83757e2d5b8af0d15218ac602a48641df5faefcc8b714f7dd299",
   "language_level_up": "00d6956f3e1e21d5be17413c393dd7d907b7b72824731a4c9844b5412da3468d",
   "language_levels_move": "c961bdc961b541685cb943982fe033ee30884f99da5a1ccc81118813825daffa",
@@ -78,8 +77,6 @@
     <string name="language_skill_writing">Yazma</string>
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">Tahmini beceri seviyeleri</string>
-    <!-- The level the learner aims for and when: "Goal B2 by June 2027". %1$s is a CEFR level, %2$s a month and year. -->
-    <string name="language_level_goal_by">Hedef %1$s, %2$s tarihine kadar</string>
     <!-- The level the learner aims for: "Goal B2". -->
     <string name="language_level_goal">Hedef %1$s</string>
     <!-- What TalkBack says for a skill's row. %1$s is a CEFR level, such as "B1". -->

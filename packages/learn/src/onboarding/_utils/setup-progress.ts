@@ -1,19 +1,20 @@
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
-import { type OnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { QUESTIONS_THAT_ADD_QUESTIONS } from "@zoonk/core/view-models/onboarding/questions-that-add-questions";
 
 type ProgressInput = {
-  current: OnboardingStep;
-  history: readonly OnboardingStep[];
-  view: { steps: readonly OnboardingStep[] };
+  current: PathOnboardingStep;
+  history: readonly PathOnboardingStep[];
+  view: { steps: readonly PathOnboardingStep[] };
 };
 
-function isSetupQuestion(step: OnboardingStep): boolean {
-  return step !== "plan" && step !== "placement";
+/** A test is a task of its own, so it has no dash; the plan the questions lead to is the last one. */
+function hasDash(step: PathOnboardingStep): boolean {
+  return step !== "placement";
 }
 
 /** Every profile screen shares one dot, so the bar keeps its scale. */
-function toDot(step: OnboardingStep): string {
+function toDot(step: PathOnboardingStep): string {
   return isProfileQuestion(step) ? "profile" : step;
 }
 
@@ -37,7 +38,7 @@ function getPlace<Step extends string>({
 
 /**
  * No dashes until the count of questions left is known: an answer still to come could add one, and
- * dashes would promise an end that moves.
+ * dashes would promise an end that moves. None for a plan that no question led to either.
  */
 export function getSetupProgress({
   current,
@@ -48,15 +49,17 @@ export function getSetupProgress({
     QUESTIONS_THAT_ADD_QUESTIONS.includes(step),
   );
 
-  if (!isSetupQuestion(current) || !countKnown) {
+  if (!hasDash(current) || !countKnown) {
     return null;
   }
 
-  return getPlace({
-    ahead: view.steps.filter((step) => isSetupQuestion(step)).map((step) => toDot(step)),
-    behind: history.filter((step) => isSetupQuestion(step)).map((step) => toDot(step)),
+  const place = getPlace({
+    ahead: view.steps.filter((step) => hasDash(step)).map((step) => toDot(step)),
+    behind: history.filter((step) => hasDash(step)).map((step) => toDot(step)),
     current: toDot(current),
   });
+
+  return place.total > 1 ? place : null;
 }
 
 /** Counts only this run's profile screens, so a learner with memory off sees "1 of 2". */

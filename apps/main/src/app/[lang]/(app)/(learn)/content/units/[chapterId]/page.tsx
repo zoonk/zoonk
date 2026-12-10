@@ -3,7 +3,7 @@ import { NotFoundPage } from "@/components/errors/not-found-page";
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { getLanguageUnitView } from "@zoonk/core/view-models/language/get-language-unit-view";
-import { getPlanTabView } from "@zoonk/core/view-models/plan/get-plan-view";
+import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -25,7 +25,7 @@ async function UnitBody({ params }: Props) {
   const [result, tutor, plan] = await Promise.all([
     getLanguageUnitView({ chapterId }),
     getTutorViewer(),
-    getPlanTabView(),
+    getPlanTabPathView(),
   ]);
 
   if (result.status === "unauthorized") {

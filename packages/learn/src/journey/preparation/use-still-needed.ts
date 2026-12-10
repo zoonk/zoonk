@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { useExtracted } from "next-intl";
 import { type LearnKind } from "../../_components/kind-tile";
 import { type Preparation } from "./use-preparation-parts";
@@ -15,7 +15,7 @@ export type StillNeededItem = {
   label: string;
 };
 
-function useSkillsItem(stillNeeded: ProgressView["stillNeeded"]): StillNeededItem {
+function useSkillsItem(stillNeeded: PathProgressView["stillNeeded"]): StillNeededItem {
   const t = useExtracted();
 
   return {
@@ -86,7 +86,7 @@ export function useStillNeeded({
 }: {
   forExam: boolean;
   preparation: Preparation;
-  stillNeeded: ProgressView["stillNeeded"];
+  stillNeeded: PathProgressView["stillNeeded"];
 }): StillNeededItem[] {
   const items = [
     useSkillsItem(stillNeeded),

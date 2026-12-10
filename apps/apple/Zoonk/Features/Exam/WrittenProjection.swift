@@ -57,24 +57,10 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
   var objectiveMax: Double?
   var parts: [WrittenPartPoints]
 
-  /// What the sheet leads with in place of a total: a part below its minimum, or one not measured.
-  enum Headline: Equatable {
-    case below(WrittenPartPoints)
-    case unmeasured(WrittenPartPoints)
-  }
-
-  /// A part graded by level has no points to wait for, and one with an estimate says on its own row
-  /// whether it reaches its minimum, so the headline names only a part with no estimate yet.
-  var headline: Headline? {
-    if let below = parts.first(where: { $0.standing == .below }) {
-      return .below(below)
-    }
-
-    if let unmeasured = parts.first(where: { $0.shownScale == .points && $0.range == nil }) {
-      return .unmeasured(unmeasured)
-    }
-
-    return nil
+  /// A part in points not measured yet, which the sheet names under its total. A part graded by
+  /// level has no points to wait for.
+  var unmeasured: WrittenPartPoints? {
+    parts.first { $0.shownScale == .points && $0.range == nil }
   }
 
   /// Writing is what moves a part not measured yet, or one below its minimum.
@@ -84,8 +70,8 @@ struct WrittenProjection: Hashable, Decodable, Sendable {
 }
 
 /// The exam's projected score: the objective test and each written part on its own scale, a total
-/// once every part is measured, the part still missing or below its own minimum otherwise. Never 0,
-/// never the objective's percent copied (main's `WrittenProjectionScore`).
+/// once every part is measured, the part still missing otherwise. Never 0, never the objective's
+/// percent copied (main's `WrittenProjectionScore`).
 struct WrittenProjectionSections: View {
   let projection: WrittenProjection
   let goalId: String
@@ -97,34 +83,13 @@ struct WrittenProjectionSections: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
 
-        switch projection.headline {
-        case .below(let part):
-          // A part's name comes from the notice, so it opens a sentence rather than sitting inside one.
-          Text(
-            "Likely below the minimum to pass", tableName: "Plan"
-          )
-          .typeStyle(.stepHeading)
-          if let minimum = part.minimum {
-            Group {
-              if let points = part.minimumPoints {
-                Text(
-                  "\(part.name) needs \(WritingLabels.points(points)) points, whatever your other scores.",
-                  tableName: "Plan")
-              } else {
-                Text(
-                  "\(part.name) needs \(WritingLabels.share(minimum.value / 100)) of its points, whatever your other scores.",
-                  tableName: "Plan")
-              }
-            }
+        if let combined = projection.combined, let max = projection.max {
+          PointsReadout(range: combined, max: max, decimals: 0)
+        }
+
+        if let missing = projection.unmeasured {
+          unmeasured(missing)
             .foregroundStyle(.mutedForeground)
-          }
-        case .unmeasured(let part):
-          unmeasured(part)
-            .foregroundStyle(.mutedForeground)
-        case nil:
-          if let combined = projection.combined, let max = projection.max {
-            PointsReadout(range: combined, max: max, decimals: 0)
-          }
         }
       }
       .padding(.vertical, 4)
@@ -160,11 +125,8 @@ struct WrittenProjectionSections: View {
               }
             }
           }
-          // The headline already says this part is likely below its minimum.
-          if projection.headline != .below(part) {
-            WrittenStandingLine(part: part)
-              .typeStyle(.note)
-          }
+          WrittenStandingLine(part: part)
+            .typeStyle(.note)
         }
       }
     } footer: {
@@ -282,10 +244,10 @@ private struct ScoreRow<Detail: View>: View {
 }
 
 /// A written part's estimate against its own minimum, as main's `WrittenStandingLine` says it.
-/// Each verdict is "likely": it comes from how closely graders' marks match the board's, never a
-/// promise, so it never says by how much; the estimate beside it shows the gap. Without one, an
-/// estimate beside a minimum would read as a pass, so the line says it can't tell. Its type comes
-/// from where it sits, so in a mock's "By test" it reads like the objective tests' lines beside it.
+/// Main's `WrittenStandingLine`: reaching the minimum is only ever "likely", since the estimate comes
+/// from how closely graders' marks match the board's. An estimate that doesn't surely reach it gets
+/// the minimum alone, and one that can't be judged says so, since it would read as a pass. Its type
+/// comes from where it sits, so in a mock's "By test" it reads like the objective tests' lines.
 struct WrittenStandingLine: View {
   let part: WrittenPartPoints
 
@@ -299,14 +261,13 @@ struct WrittenStandingLine: View {
           Text("Likely above the \(points) points needed", tableName: "Plan"),
           mark: Image(systemName: "checkmark"),
           style: .mutedForeground)
-      case .below:
-        line(
-          Text("Likely below the \(points) points needed", tableName: "Plan"),
-          mark: Image(systemName: "xmark"), style: .destructiveText)
-      case .overlaps:
-        line(
-          Text("Could be either side of the \(points) points needed", tableName: "Plan"),
-          mark: Image(systemName: "exclamationmark.triangle"), style: .warningText)
+      case .below, .overlaps:
+        Text(
+          "Minimum: \(points)", tableName: "Plan",
+          comment:
+            "Beside a written part's estimate: the least points it asks for to pass, like \"40\""
+        )
+        .foregroundStyle(.mutedForeground)
       case .unmeasured:
         Text("Can't say yet whether this reaches the \(points) points needed", tableName: "Plan")
           .foregroundStyle(.mutedForeground)

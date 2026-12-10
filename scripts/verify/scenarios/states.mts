@@ -1,4 +1,10 @@
-import { type Anchor, PHONE_AND_LAPTOP, type Scenario, type Step } from "./shape.mts";
+import {
+  type Anchor,
+  PHONE_AND_LAPTOP,
+  PINNED_ACTION,
+  type Scenario,
+  type Step,
+} from "./shape.mts";
 
 /** A try's taps: enough to cover its beat. */
 const TRY_TAPS = 30;
@@ -66,23 +72,18 @@ export const STATE_SCENARIOS: Scenario[] = [
     proof: "Saved lessons",
     screen: "/saved-lessons",
   }),
-  // The plan's reveal, onboarding's last step: from Today the learner opens it, skips the questions
-  // about them, and sees that their plan is ready.
   {
-    anchors: [],
-    evidence: ["[data-slot=reveal-plan]"],
-    from: "/today",
+    anchors: [PINNED_ACTION],
+    evidence: [
+      "[data-slot=first-set] [data-slot=stop-row][aria-current=step]",
+      '[data-slot=bottom-bar] :text-is("Start")',
+    ],
     id: "onboarding.reveal",
     prerequisites: { persona: { name: "maya" }, state: "reveal" },
     proof: "Your plan is ready",
-    reach: [
-      { click: "See plan" },
-      { click: "More" },
-      { click: "Skip the rest of the questions about you" },
-    ],
-    screen: "/start/[goal]",
+    reach: [],
+    screen: "/today",
     sizes: PHONE_AND_LAPTOP,
-    writes: true,
   },
   // The state after an activity's own action, once the lesson's Check can be pressed: one filled
   // action on the page (the code runner after a run, the rhythm tapper after a try), and a

@@ -1,27 +1,24 @@
 import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { noticeSubjects } from "../library/curriculum/prune-notice-skills";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
-import { listGoalChangeNotices } from "../library/sources/source-change-notices";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
-import { readPlanScreen } from "./_test-utils/ahead-plan";
 import { followNoticeReading, noticeWaitFixture } from "./_test-utils/notice-landing";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { readPlanScreen } from "./_test-utils/read-plan-screen";
 import { seenQuote } from "./_test-utils/seen-quote";
-import { loadTodayPlanChange } from "./_utils/today-plan-change";
-import { acknowledgeTodayPlanChange } from "./acknowledge-today-plan-change";
 import { applyNoticeGraph } from "./apply-notice-graph";
-import { createGoalPlan } from "./create-goal-plan";
-import { decidePlanChange } from "./decide-plan-change";
+import { createGoalPath } from "./create-goal-plan";
+import { decidePathChange } from "./decide-plan-change";
 import { proposeNoticeChange, repairNoticePlan } from "./notice-plan-change";
 import { claimNoticeLanding, isNoticeLandingExpiredError } from "./notice-wait";
+import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
 import { NOTICE_SOURCE } from "./plan-change-contract";
-import { type PlanGraph, parsePlanGraph } from "./planner/plan-state";
 
 /** A Monday in 2020, before the learning events other tests write. */
 const NOW = new Date("2020-09-28T12:00:00Z");
@@ -73,7 +70,7 @@ async function plannedExam({
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: graph ?? library.graph });
+  await createGoalPath({ goalId: goal.id, graph: graph ?? library.graph });
 
   return { blueprint, goal, library, user };
 }
@@ -99,7 +96,7 @@ async function plannedOfficialExam() {
   });
 
   mockSession(user.id);
-  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   return { blueprint, goal };
 }
@@ -152,10 +149,10 @@ async function decide({
   goalId: string;
   status: "applied" | "declined";
 }) {
-  return decidePlanChange({
+  return decidePathChange({
     changeId,
+    decision: { quote: await seenQuote(changeId), status, timeZone: "UTC" },
     goalId,
-    input: { quote: await seenQuote(changeId), status, timeZone: "UTC" },
   });
 }
 
@@ -258,7 +255,7 @@ describe(proposeNoticeChange, () => {
       where: { id: blueprint.id },
     });
 
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-01");
 
@@ -385,7 +382,7 @@ describe(proposeNoticeChange, () => {
     vi.setSystemTime(new Date(NOW.getTime() + WAIT_RAN_OUT_MS));
 
     await expect(
-      createGoalPlan({ followNotice: true, goalId: goal.id, graph: library.graph }),
+      createGoalPath({ followNotice: true, goalId: goal.id, graph: library.graph }),
     ).rejects.toSatisfy(isNoticeLandingExpiredError);
 
     await expect(
@@ -411,7 +408,7 @@ describe(proposeNoticeChange, () => {
     });
 
     mockSession(user.id);
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-01");
 
@@ -469,7 +466,7 @@ describe(proposeNoticeChange, () => {
     });
 
     mockSession(user.id);
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     await expect(findProposals(goal.id)).resolves.toHaveLength(0);
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-01");
@@ -599,7 +596,10 @@ describe(proposeNoticeChange, () => {
     await expect(
       prisma.planChange.findMany({ where: { kind: "noticeChanged", planId: before.id } }),
     ).resolves.toMatchObject([
-      { payload: { effect: { noticeRemoved: ["English"] } }, status: "applied" },
+      {
+        payload: { pathEffect: { topics: expect.arrayContaining(["English"]) } },
+        status: "applied",
+      },
     ]);
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-20");
@@ -612,24 +612,6 @@ describe(proposeNoticeChange, () => {
         },
       },
     ]);
-
-    const notice = await loadTodayPlanChange({ goal, now: NOW, timeZone: "UTC" });
-
-    expect(notice).toMatchObject({
-      canApply: false,
-      canUndo: false,
-      effect: { noticeRemoved: ["English"] },
-      kind: "noticeChanged",
-    });
-
-    await expect(
-      acknowledgeTodayPlanChange({ changeId: notice?.id ?? "", kind: "stored" }),
-    ).resolves.toMatchObject({ status: "acknowledged" });
-
-    await expect(loadTodayPlanChange({ goal, now: NOW, timeZone: "UTC" })).resolves.toMatchObject({
-      operations: [{ kind: "setNoticeDate" }],
-      status: "proposed",
-    });
   });
 
   it("repairs a stored plan without using a plan-only addition as a notice root", async () => {
@@ -678,7 +660,7 @@ describe(proposeNoticeChange, () => {
       where: { id: blueprint.id },
     });
 
-    await createGoalPlan({ goalId: goal.id, graph });
+    await createGoalPath({ goalId: goal.id, graph });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
 
@@ -747,7 +729,7 @@ describe(proposeNoticeChange, () => {
       where: { id: blueprint.id },
     });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         ...library.graph,
@@ -807,7 +789,7 @@ describe(proposeNoticeChange, () => {
         select: { payload: true },
         where: { kind: "noticeChanged", planId: plan.id },
       }),
-    ).resolves.toMatchObject([{ payload: { effect: { noticeRemoved: [taxes.name] } } }]);
+    ).resolves.toMatchObject([{ payload: { pathEffect: { topics: [taxes.name] } } }]);
   });
 
   it("repairs a plan from the shared graph as it stands: drops a removal, keeps one a later fix put back, adds its extra", async () => {
@@ -846,7 +828,7 @@ describe(proposeNoticeChange, () => {
       where: { id: blueprint.id },
     });
 
-    await createGoalPlan({
+    await createGoalPath({
       goalId: goal.id,
       graph: {
         ...library.graph,
@@ -975,12 +957,8 @@ describe(proposeNoticeChange, () => {
       status: "proposed",
     });
 
-    const [today, screen] = await Promise.all([
-      loadTodayPlanChange({ goal, now: NOW }),
-      readPlanScreen(),
-    ]);
+    const screen = await readPlanScreen();
 
-    expect.soft(today).toBeNull();
     expect(screen?.changes).toBeDefined();
     expect.soft(screen?.changes).not.toContainEqual(expect.objectContaining({ id: legacy.id }));
 
@@ -1007,47 +985,6 @@ describe(proposeNoticeChange, () => {
         },
       },
     ]);
-
-    await expect(loadTodayPlanChange({ goal, now: NOW })).resolves.toMatchObject({
-      effect: { noticeRemoved: ["Logic"] },
-      kind: "noticeChanged",
-      status: "applied",
-    });
-  });
-
-  it("says the notice's change once on Today: the news a change carries isn't shown again", async () => {
-    const { blueprint, goal } = await plannedExam({
-      days: ["2020-11-08"],
-      targetDate: "2020-12-20",
-      year: 2020,
-    });
-
-    const source = await sourceFixture({ language: "en" });
-
-    const notice = await prisma.sourceChangeNotice.create({
-      data: {
-        contentHash: "new",
-        examBlueprintId: blueprint.id,
-        language: "en",
-        message: "The notice is out: the exam is on November 8, 2020.",
-        model: "test",
-        previousHash: "old",
-        promptVersion: "test",
-        runId: "test",
-        sourceId: source.id,
-      },
-    });
-
-    await proposeNoticeChange({ goalId: goal.id, noticeId: notice.id });
-
-    const [proposal] = await findProposals(goal.id);
-
-    expect(proposal?.reason).toBe("The notice is out: the exam is on November 8, 2020.");
-
-    await expect(listGoalChangeNotices({ goalId: goal.id })).resolves.toStrictEqual({
-      notices: [],
-      status: "ready",
-    });
   });
 
   it("marks replacement of obsolete waiting notices once, with no planning-input bump", async () => {

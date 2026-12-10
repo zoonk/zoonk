@@ -16,7 +16,8 @@ import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
 import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
 import { loadLearnerBlueprint } from "./learner-exam";
 import { inLanguage, lockExamLanguagePlans } from "./lock-exam-language";
-import { settleStoredAreas, storedSkills } from "./settle-stored-areas";
+import { renameSettingNames } from "./rename-stored-names";
+import { listSettledAreaNames, settleStoredAreas, storedSkills } from "./settle-stored-areas";
 
 type Target = Extract<FollowUp, { kind: "placeExamSkills" }>["input"];
 
@@ -153,8 +154,25 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
         });
       }
 
+      const { settings } = await tx.plan.findUniqueOrThrow({
+        select: { settings: true },
+        where: { id: target.id },
+      });
+
+      const renamed = renameSettingNames(
+        settings,
+        listSettledAreaNames({ after: updated, before: graph }),
+      );
+
       // A new version retires the Undo of the change before, whose snapshot keeps the old groups.
-      await tx.plan.update({ ...change, data: { ...change.data, version: { increment: 1 } } });
+      await tx.plan.update({
+        ...change,
+        data: {
+          ...change.data,
+          settings: z.record(z.string(), z.json()).parse(renamed),
+          version: { increment: 1 },
+        },
+      });
     } else {
       await tx.examSkillGraph.update(change);
     }

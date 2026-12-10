@@ -1,9 +1,9 @@
 import { researchResultSchema } from "@/workflows/research/research-result";
 import {
-  MAX_PASTED_TEXT_LENGTH,
   reusePolicySchema,
   sourceReadStatusSchema,
 } from "@zoonk/core/library/sources/source-contract";
+import { MAX_LINK_LENGTH, MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { LearnerSourceOrigin, LibraryVisibility, SourceKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -14,7 +14,6 @@ import { generationResourceSchema } from "./workflows";
 const MAX_TITLE_LENGTH = 200;
 const MAX_FILE_NAME_LENGTH = 1000;
 const MAX_RESEARCH_UPLOADS = 5;
-const MAX_LINK_LENGTH = 2000;
 
 const languageSchema = z
   .string()

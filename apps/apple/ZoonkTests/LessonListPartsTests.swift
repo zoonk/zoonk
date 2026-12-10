@@ -7,14 +7,14 @@ final class LessonListPartsTests: XCTestCase {
     XCTAssertTrue(
       [lesson("a", .planned, .done), lesson("b", .notPlanned, .upcoming)].everyLessonDone)
     XCTAssertFalse(
-      [lesson("a", .planned, .done), lesson("b", .setAside, .upcoming)].everyLessonDone)
+      [lesson("a", .planned, .done), lesson("b", .planned, .upcoming)].everyLessonDone)
     XCTAssertFalse([GoalChapter.Lesson]().everyLessonDone)
   }
 
   /// The contract's lesson keeps what its skill settles in a narrow goal's question.
   func testALessonKeepsWhatItSettlesInTheLearnersQuestion() throws {
     let wire = try JSONDecoder().decode(
-      Components.Schemas.ChapterLesson.self,
+      Components.Schemas.PathChapterLesson.self,
       from: Data(
         #"""
         {"goalConnection": "It tells iron deficiency apart in heart failure.",

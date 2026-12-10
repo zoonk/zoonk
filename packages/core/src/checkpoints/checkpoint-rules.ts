@@ -1,7 +1,7 @@
 import { type PlanItemKind, type PlanItemStatus } from "@zoonk/db";
 import { interleave } from "@zoonk/utils/interleave";
 import { listCoreLessonItems } from "../plans/_utils/core-lessons";
-import { LEARN_KINDS } from "../plans/planner/plan-item-rules";
+import { LEARN_KINDS } from "../plans/path/plan-item-rules";
 
 export const CHECKPOINT_QUESTIONS = 10;
 
@@ -68,7 +68,7 @@ export function selectCheckpointItems({
     .map((candidate) => candidate.id);
 }
 
-export type BossPlanItem = {
+type BossPlanItem = {
   id: string | null;
   key?: string;
   chapterId: string | null;
@@ -77,12 +77,11 @@ export type BossPlanItem = {
   lessons?: number | null;
   phase: number;
   position: number;
-  scheduledFor: Date | null;
   skillId: string | null;
   status?: PlanItemStatus;
 };
 
-type BossItem = Pick<BossPlanItem, "phase" | "position" | "scheduledFor">;
+type BossItem = Pick<BossPlanItem, "phase" | "position">;
 
 type BossPlan = {
   /** plannedLessons sizes the core when available; lessons is the graph's fallback estimate. */
@@ -91,13 +90,11 @@ type BossPlan = {
   items: readonly BossPlanItem[];
   /** Requires plan order, with excluded areas removed. */
   skills: readonly { id: string }[];
-  targetDate: Date | null;
-  phases?: readonly { kind?: string; endDate?: string | null }[];
 };
 
 type CoreLessons = ReadonlyMap<string, readonly BossPlanItem[]>;
 
-export function isBossTeachingItem(item: Pick<BossPlanItem, "kind" | "status">): boolean {
+function isBossTeachingItem(item: Pick<BossPlanItem, "kind" | "status">): boolean {
   return LEARN_KINDS.has(item.kind) && item.status !== "skipped" && item.status !== "testedOut";
 }
 
@@ -158,49 +155,19 @@ function pickBossSkillIds({
   ]);
 }
 
-/** Challenges before the goal's date must ignore teaching scheduled after it when sizing each skill's core. */
-function createCoreFor<Item extends BossPlanItem>({
-  graphSkills,
-  items: planItems,
-  targetDate,
-  phases,
-}: Pick<BossPlan, "graphSkills" | "targetDate" | "phases"> & { items: readonly Item[] }) {
-  const items = planItems.toSorted((a, b) => a.position - b.position);
-  const byDate = (date: Date | null) => targetDate !== null && date !== null && date <= targetDate;
-  const core = listCoreLessonItems({ graphSkills, items });
-
-  const coreByDate = listCoreLessonItems({
-    graphSkills,
-    items: items.filter((item) => !item.scheduledFor || byDate(item.scheduledFor)),
-  });
-
-  return (checkpoint: BossItem) => {
-    const phase = phases?.[checkpoint.phase];
-
-    const beforeExam =
-      targetDate !== null && phase?.kind
-        ? phase.kind !== "afterExam" && phase.kind !== "learn"
-        : byDate(checkpoint.scheduledFor);
-
-    return beforeExam ? coreByDate : core;
-  };
-}
-
 export function getBossSkillIds({ boss, ...plan }: BossPlan & { boss: BossItem }): string[] {
-  const coreFor = createCoreFor(plan);
+  const core = listCoreLessonItems(plan);
 
   const asked = plan.items
     .filter((item) => item.kind === "boss" && item.position < boss.position)
     .toSorted((a, b) => a.position - b.position)
     .reduce<ReadonlySet<string>>(
       (seen, earlier) =>
-        seen.union(
-          new Set(pickBossSkillIds({ asked: seen, boss: earlier, core: coreFor(earlier), plan })),
-        ),
+        seen.union(new Set(pickBossSkillIds({ asked: seen, boss: earlier, core, plan }))),
       new Set(),
     );
 
-  return pickBossSkillIds({ asked, boss, core: coreFor(boss), plan });
+  return pickBossSkillIds({ asked, boss, core, plan });
 }
 
 /** Write questionsPerSkill for each skillId until it holds target; skip skills already at target. */

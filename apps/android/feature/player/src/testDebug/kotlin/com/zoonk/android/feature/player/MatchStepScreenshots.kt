@@ -173,7 +173,6 @@ class MatchStepScreenshots {
                 lessonId = LESSON_ID,
                 studySessionId = null,
                 firstAnswer = null,
-                opening = null,
                 tapped = false,
                 store = LessonPlayerStore(api, cache),
                 cache = cache,

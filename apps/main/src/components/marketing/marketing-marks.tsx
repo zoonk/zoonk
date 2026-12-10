@@ -26,6 +26,7 @@ const KIND_TILE: Readonly<Record<LearnKind, string>> = {
   mock: "bg-kind-mock/15",
   practice: "bg-kind-review/15",
   review: "bg-kind-review/15",
+  test: "bg-kind-mock/15",
 };
 
 const MARK_CLASS = "size-4 shrink-0";

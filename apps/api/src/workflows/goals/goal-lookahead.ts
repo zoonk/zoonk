@@ -1,17 +1,15 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { type GoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import {
   createGoalGenerationManifestStep,
-  pickPlanStartToWriteStep,
-  pickSpeculativeLessonsStep,
-  readGoalLookaheadStep,
-  readPlanOpeningStep,
   readPlanOpeningTokenStep,
 } from "./steps/goal-lookahead-steps";
 
@@ -19,40 +17,26 @@ const OUTLINE_POLL = "5s";
 const MAX_OUTLINE_POLLS = 48;
 const FOLLOW_POLLS = 60;
 
-type PlanOpening = (string | null)[];
-
 type Followed = { openingToken: string | null | undefined; started: string[] };
 
-function hasFirstLesson(opening: PlanOpening): boolean {
-  return typeof opening[0] === "string";
-}
+async function waitForOpening(input: { goalId: string; userId: string }) {
+  const { preparation } = await repeatUntil<{ preparation: GoalPreparation; token: string | null }>(
+    {
+      done: ({ preparation: ready }) =>
+        ready.plannedLessonIds.length > 0 || ready.standInSkillIds.length === 0,
+      run: async (previous) => {
+        const token = await readPlanOpeningTokenStep(input.goalId);
 
-/** A Library chapter can land before the band the learner reaches first, so one real lesson isn't enough. */
-function isOpeningOutlined(opening: PlanOpening): boolean {
-  return opening.length > 0 && opening.every((lessonId) => lessonId !== null);
-}
-
-async function waitForOpening({
-  done,
-  goalId,
-}: {
-  done: (opening: PlanOpening) => boolean;
-  goalId: string;
-}): Promise<PlanOpening> {
-  const result = await repeatUntil<{ opening: PlanOpening; token: string | null }>({
-    done: ({ opening }) => done(opening),
-    run: async (previous) => {
-      const token = await readPlanOpeningTokenStep(goalId);
-
-      return previous?.token === token
-        ? previous
-        : { opening: await readPlanOpeningStep(goalId), token };
+        return previous?.token === token
+          ? previous
+          : { preparation: await listGoalPreparationStep(input), token };
+      },
+      times: MAX_OUTLINE_POLLS,
+      wait: () => sleep(OUTLINE_POLL),
     },
-    times: MAX_OUTLINE_POLLS,
-    wait: () => sleep(OUTLINE_POLL),
-  });
+  );
 
-  return result.opening;
+  return preparation;
 }
 
 type LessonWriter = { analytics: ContentAnalytics; forExam: boolean };
@@ -103,44 +87,24 @@ export async function startLikelyLessons({
   context: { analytics: ContentAnalytics };
   inputs: GoalCurriculumInputs;
 }): Promise<string[]> {
-  const goalId = inputs.goal.id;
+  const { id: goalId, userId } = inputs.goal;
   const writer = toWriter({ context, inputs });
-  const ownLevel = inputs.graphPrompt.ownLevel ?? null;
+  const preparation = await waitForOpening({ goalId, userId });
+  const [first] = preparation.plannedLessonIds;
 
-  const { speculativeLessons: count } = await readGoalLookaheadStep(goalId);
-  const pick = () => pickSpeculativeLessonsStep({ count, goalId, ownLevel });
-
-  await waitForOpening({ done: hasFirstLesson, goalId });
-  const [firstGuess = []] = await pick();
-
-  const first = await writeLessons({
+  const opening = await writeLessons({
     goalId,
-    lessonIds: firstGuess.slice(0, 1),
+    lessonIds: first && preparation.lessonIds.includes(first) ? [first] : [],
     wait: "learner",
     writer,
   });
 
-  const left = count - first.length;
+  const [current, following] = await Promise.all([
+    writeLessons({ goalId, lessonIds: preparation.lessonIds.filter((id) => id !== first), writer }),
+    writeLessons({ goalId, lessonIds: preparation.laterLessonIds, wait: "later", writer }),
+  ]);
 
-  if (left <= 0) {
-    return first;
-  }
-
-  await waitForOpening({ done: isOpeningOutlined, goalId });
-  const guesses = await pick();
-
-  const unstarted = guesses.map((guess) => guess.filter((lessonId) => !first.includes(lessonId)));
-
-  const leads = unstarted.slice(1).flatMap((guess) => guess.slice(0, 1));
-  const rest = unstarted.flat().filter((lessonId) => !leads.includes(lessonId));
-
-  const started = await writeLessons({
-    goalId,
-    lessonIds: [...leads, ...rest].slice(0, left),
-    writer,
-  });
-
-  return [...first, ...started];
+  return [...opening, ...current, ...following];
 }
 
 export async function followPlanStart({
@@ -167,9 +131,14 @@ export async function followPlanStart({
         return previous;
       }
 
-      const first = await pickPlanStartToWriteStep(inputs.goal.id);
+      const { lessonIds, plannedLessonIds } = await listGoalPreparationStep({
+        goalId: inputs.goal.id,
+        userId: inputs.goal.userId,
+      });
 
-      if (!first || previous.started.includes(first)) {
+      const [first] = plannedLessonIds;
+
+      if (!first || !lessonIds.includes(first) || previous.started.includes(first)) {
         return { openingToken, started: previous.started };
       }
 

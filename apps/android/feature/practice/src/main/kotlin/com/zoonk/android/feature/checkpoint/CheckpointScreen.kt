@@ -1,19 +1,16 @@
 package com.zoonk.android.feature.checkpoint
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -31,19 +28,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -59,13 +50,9 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
-import com.zoonk.android.feature.player.SessionMove
-import com.zoonk.android.feature.player.SessionMoveEffects
-import com.zoonk.android.feature.player.SessionMoveFailure
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.practice.ListeningSet
@@ -93,22 +80,19 @@ import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
-import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.MeterSize
-import com.zoonk.android.feature.story.MomentBuddy
 import com.zoonk.android.feature.story.ShieldPlates
 import com.zoonk.android.feature.story.ShieldRings
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.feature.story.StoryTask
-import com.zoonk.android.feature.story.queue
 import com.zoonk.android.feature.story.storyBeats
+import com.zoonk.android.feature.story.storyNext
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
-import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.characters.TricksterAct
 import com.zoonk.android.ui.characters.TricksterActorState
 import com.zoonk.android.ui.characters.TricksterArt
@@ -118,8 +102,6 @@ import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.ModalBottomSheet
@@ -139,7 +121,6 @@ import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -170,12 +151,11 @@ fun CheckpointScreen(
     val viewModel =
         viewModel(
             key = "checkpoint:$blockId:${runAccount(app)}",
-        ) { CheckpointViewModel(blockId, app.checkpoints, sessionId, app.studyOpener) }
+        ) { CheckpointViewModel(blockId, app.checkpoints) }
     val duel by viewModel.duel.collectAsStateWithLifecycle()
     val closed by viewModel.closed.collectAsStateWithLifecycle()
 
     LaunchedEffect(closed) { if (closed) navigator.closeTask() }
-    SessionMoveEffects(viewModel.sessionMover, navigator::leaveTaskFor)
     BackHandler(onBack = viewModel::close)
 
     when (val shown = duel) {
@@ -293,7 +273,7 @@ internal fun DuelPlayWithMenu(
 ) {
     val checkpoint = duel.read.checkpoint
     val canSkip = duel.state.verdicts.isEmpty() && !duel.state.pending
-    val skip = studyBlockSkip(app, navigator, checkpoint.sessionId, select = { it.id == checkpoint.blockId }, canSkip = canSkip)
+    val skip = studyBlockSkip(app, navigator, canSkip = canSkip) { it.blockId == checkpoint.blockId }
     CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
         DuelPlay(duel, viewModel, app)
     }
@@ -598,9 +578,8 @@ private fun DuelEndStory(
     navigator: AppNavigator,
 ) {
     val completion = duel.state.completion
-    val move = viewModel.sessionMover?.move ?: SessionMove()
-    val won = outcome.passed
-    val rematch = if (won) null else duelRematch(duel)
+    val next = remember(completion) { completion?.storyNext }
+    val rematch = if (outcome.passed) null else duelRematch(duel) { navigator.leaveTaskFor(AppRoute.Challenge(it.toString())) }
     val answers = completion?.checkpoint?.answers.orEmpty()
     var reviewing by rememberSaveable { mutableStateOf(false) }
     val beats = remember(duel.read, duel.state.verdicts, completion, outcome) { duel.endBeats(outcome) }
@@ -610,10 +589,8 @@ private fun DuelEndStory(
         live = completion != null,
         onClose = viewModel::close,
         navigate = navigator::open,
-        queue = completion?.queue,
-        onDone = viewModel::continueOn,
-        doneBusy = move.busy,
-        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        next = next,
+        onDone = { if (next == null) viewModel.close() else navigator.leaveTaskFor(next.route) },
         secondAction = { beat ->
             if ((beat is StoryBeat.DuelOutcome || beat is StoryBeat.Done) && answers.isNotEmpty()) {
                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
@@ -673,7 +650,8 @@ private fun PlainResult(
     navigator: AppNavigator,
 ) {
     val completion = duel.state.completion
-    val move = viewModel.sessionMover?.move ?: SessionMove()
+    val next = remember(completion) { completion?.storyNext }
+    val goOn = { if (next == null) viewModel.close() else navigator.leaveTaskFor(next.route) }
     val earned = remember(completion) { completion?.storyBeats(StoryTask.Checkpoint).orEmpty().filterNot { it is StoryBeat.Done } }
 
     Story(
@@ -681,12 +659,10 @@ private fun PlainResult(
         live = completion != null,
         onClose = viewModel::close,
         navigate = navigator::open,
-        queue = completion?.queue,
-        onDone = viewModel::continueOn,
-        doneBusy = move.busy,
-        doneNote = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
+        next = next,
+        onDone = goOn,
         openingSound = SoundCue.Done,
-        opening = { page -> PlainResultPage(duel, viewModel, app, page) },
+        opening = { page -> PlainResultPage(duel, viewModel, app, page, goOn) },
     )
 }
 
@@ -697,6 +673,7 @@ private fun PlainResultPage(
     viewModel: CheckpointViewModel,
     app: AppContainer,
     page: StoryOpening,
+    onDone: () -> Unit,
 ) {
     ResultScreen {
         val outcome = duel.outcome()
@@ -722,7 +699,7 @@ private fun PlainResultPage(
                                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
                             }
                             Button(
-                                onClick = { page.next?.invoke(1) ?: viewModel.continueOn() },
+                                onClick = { page.next?.invoke(1) ?: onDone() },
                                 modifier = width,
                                 busy = page.doneBusy,
                             ) {

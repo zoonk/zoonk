@@ -47,6 +47,8 @@ export type {
   StaffJobItemStatus,
   StaffJobKind,
   Goal,
+  GoalSet,
+  GoalSetStop,
   GoalSource,
   InstrumentWaitlistEntry,
   Item,
@@ -150,10 +152,7 @@ export {
   SourceKind,
   StepKind,
   StepVariantKind,
-  StudyBlockKind,
   StudyBlockStatus,
-  StudyFreshStart,
-  StudySessionStatus,
   SuggestedGoalStatus,
 } from "./generated/prisma/client";
 

@@ -1,5 +1,4 @@
 import {
-  completedLanguageConversationSchema,
   languageConversationCompletionInputSchema,
   languageConversationObjectiveCheckInputSchema,
   languageConversationObjectiveCheckSchema,
@@ -13,6 +12,7 @@ import { languageConversationConnectInputSchema } from "@zoonk/core/language/con
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { contentWritingResponse } from "../schemas/content-writing";
 import {
+  callCompletionResponseSchema,
   languageConversationConnectionPathParamsSchema,
   languageConversationCreatedSchema,
   languageConversationPathParamsSchema,
@@ -111,7 +111,7 @@ export const languageConversationPaths = {
       },
       requestParams: { path: languageConversationPathParamsSchema },
       responses: {
-        "200": jsonResponse(completedLanguageConversationSchema, "The finished conversation"),
+        "200": jsonResponse(callCompletionResponseSchema, "The finished conversation"),
         "409": connectionConflictResponse,
         "503": callUnavailableResponse,
         ...readErrors,

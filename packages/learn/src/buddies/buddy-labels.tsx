@@ -107,9 +107,9 @@ export function BuddyGlassesHowToEarn({
     case "star":
       return t("Win your first challenge");
     case "aviator":
-      return t("Finish a weekly Trickster fight");
+      return t("Finish your first Trickster fight");
     case "catEye":
-      return t("Finish every mission on 7 different days");
+      return t("Study on 7 different days");
     case "retro":
       return t("Finish 50 reviews");
     case "monocle":

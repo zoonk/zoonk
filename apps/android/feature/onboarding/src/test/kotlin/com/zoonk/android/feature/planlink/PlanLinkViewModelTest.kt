@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.planlink
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
@@ -12,7 +11,7 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.api.models.Goal
+import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PlanLinkStartInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -53,14 +52,14 @@ class PlanLinkViewModelTest {
                         session: AuthenticatedSession,
                         planId: String,
                         input: PlanLinkStartInput,
-                    ): Goal {
+                    ): PathGoal {
                         gate.await()
                         return fake.createFromPlanLink(session, planId, input)
                     }
                 }
             val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
             val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
-            body(PlanLinkViewModel(store, SavedStateHandle()).also { models.put("plan-link", it) })
+            body(PlanLinkViewModel(store).also { models.put("plan-link", it) })
         } finally {
             models.clear()
             Dispatchers.resetMain()

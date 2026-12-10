@@ -221,13 +221,16 @@ extension TypeStyle {
 extension View {
   /// Steps a text's size down, to no less than the default, until the widest of `words` fits its
   /// line, so a large text size never breaks a word in two. Without words, as for a `Text` built
-  /// elsewhere, it wraps as text does.
+  /// elsewhere, it wraps as text does. `balanced` breaks a wrapping title where its lines come out
+  /// about even, as a page title does.
   func wholeWords(
-    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading,
+    _ words: String?, in style: TypeStyle, alignment: Alignment = .leading, balanced: Bool = false,
     trailingWidth: @escaping (UIFont) -> CGFloat = { _ in 0 }
   ) -> some View {
     modifier(
-      WholeWords(words: words, style: style, alignment: alignment, trailingWidth: trailingWidth))
+      WholeWords(
+        words: words, style: style, alignment: alignment, balanced: balanced,
+        trailingWidth: trailingWidth))
   }
 }
 
@@ -235,6 +238,7 @@ private struct WholeWords: ViewModifier {
   let words: String?
   let style: TypeStyle
   let alignment: Alignment
+  let balanced: Bool
   let trailingWidth: (UIFont) -> CGFloat
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -243,10 +247,20 @@ private struct WholeWords: ViewModifier {
 
   func body(content: Content) -> some View {
     if let words {
-      content
-        .dynamicTypeSize(size(words))
-        .frame(maxWidth: .infinity, alignment: alignment)
-        .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+      let size = size(words)
+
+      Group {
+        if balanced {
+          content.balancedLines(
+            atLeast: style.widestWordWidth(
+              words, at: size, legibility: legibility, trailingWidth: trailingWidth))
+        } else {
+          content
+        }
+      }
+      .dynamicTypeSize(size)
+      .frame(maxWidth: .infinity, alignment: alignment)
+      .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     } else {
       content
     }

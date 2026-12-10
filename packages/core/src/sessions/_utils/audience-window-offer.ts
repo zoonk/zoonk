@@ -4,7 +4,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findAudienceGoal } from "../../goals/_utils/goal-audience-evidence";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { getBuiltAudience, writeAudienceProposal } from "../../plans/_utils/audience-change";
-import { toIsoDate } from "../../plans/planner/plan-calendar";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { type ClosedLivingPlanWindow } from "./living-plan-window";
 
 const DEEPER_SCREENS = 2;

@@ -19,15 +19,11 @@ WITH boss_wins AS (
     row_number() OVER (PARTITION BY user_id ORDER BY COALESCE(ended_at, started_at), id) AS position
   FROM learning_events
   WHERE kind = 'review' AND lesson_kind = 'capsule'
-), meal_days AS (
-  SELECT user_id, local_date, min(full_meal_at) AS full_meal_at
-  FROM study_sessions
-  WHERE full_meal_at IS NOT NULL
-  GROUP BY user_id, local_date
-), numbered_meals AS (
-  SELECT user_id, full_meal_at,
-    row_number() OVER (PARTITION BY user_id ORDER BY full_meal_at, local_date) AS position
-  FROM meal_days
+), numbered_study_days AS (
+  SELECT user_id, date,
+    row_number() OVER (PARTITION BY user_id ORDER BY date) AS position
+  FROM daily_progress
+  WHERE lessons_completed > 0
 ), proofs AS (
   SELECT user_id, 'star' AS key, min(ended_at) AS earned_at FROM boss_wins GROUP BY user_id
   UNION ALL
@@ -40,7 +36,7 @@ WITH boss_wins AS (
     OR (lesson_kind = 'weeklyChallenge' AND content_ids ->> 'conversationId' IS NULL)
   ) GROUP BY user_id
   UNION ALL
-  SELECT user_id, 'catEye', full_meal_at FROM numbered_meals WHERE position = 7
+  SELECT user_id, 'catEye', date::timestamp FROM numbered_study_days WHERE position = 7
   UNION ALL
   SELECT user_id, 'retro', earned_at FROM numbered_capsules WHERE position = 50
   UNION ALL

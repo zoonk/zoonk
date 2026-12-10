@@ -5,10 +5,6 @@ struct QuestionBlockScreen: View {
   let sessionId: String
   let blockId: String
   var onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)?
-  var onStop: (() async -> Bool)?
-  /// `onGone` leaves a block it emptied.
-  var skipTestQuestions: SkipTestQuestionsAction?
-  var onGone: (() -> Void)?
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
@@ -18,17 +14,11 @@ struct QuestionBlockScreen: View {
 
   init(
     sessionId: String, blockId: String,
-    onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)? = nil,
-    onStop: (() async -> Bool)? = nil,
-    skipTestQuestions: SkipTestQuestionsAction? = nil,
-    onGone: (() -> Void)? = nil
+    onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)? = nil
   ) {
     self.sessionId = sessionId
     self.blockId = blockId
     self.onFinished = onFinished
-    self.onStop = onStop
-    self.skipTestQuestions = skipTestQuestions
-    self.onGone = onGone
   }
 
   var body: some View {
@@ -41,10 +31,9 @@ struct QuestionBlockScreen: View {
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let run):
           QuestionBlockView(
-            run: run, sessionId: sessionId, onFinished: onFinished, onStop: onStop,
+            run: run, sessionId: sessionId, onFinished: onFinished,
             onRefresh: { Task { await read() } }
           )
-          .environment(\.skipTestQuestionsToday, skipsToday)
         }
       }
       .taskClose {
@@ -60,68 +49,19 @@ struct QuestionBlockScreen: View {
 
   private var title: String {
     guard case .loaded(let run) = load else {
-      return String(
-        localized: "Today's session", table: "Practice",
-        comment: "Names a block of today's session until the block loads")
+      return ""
     }
 
     return run.detail.block.displayTitle
   }
 
-  /// After it, the block as the day now has it: one left with no questions is skipped, so gone from the day.
-  private var skipsToday: SkipTestQuestionsAction? {
-    guard let skipTestQuestions else {
-      return nil
-    }
-
-    return SkipTestQuestionsAction(goalID: skipTestQuestions.goalID) {
-      guard await skipTestQuestions() else {
-        return false
-      }
-
-      await read()
-
-      switch load {
-      case .failed(.notFound):
-        onGone?()
-      case .loaded(let run) where run.detail.block.status == .skipped:
-        onGone?()
-      default:
-        break
-      }
-
-      return true
-    }
-  }
-
-  /// Reads the block; a block not started yet starts first, since the learner's tap opened it.
+  /// Reads the block already opened by the learner’s tap.
   private func read() async {
     guard let identity = session.authenticatedSession else { return }
 
     do {
-      var detail = try await practice.api.studyBlock(
+      let detail = try await practice.api.studyBlock(
         token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
-
-      if detail.block.status == .pending {
-        let (sessionId, blockId) = (sessionId, blockId)
-        switch await practice.write(
-          .answered,
-          { identity in
-            try await practice.api.startStudyBlock(
-              token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
-          })
-        {
-        case .done: break
-        case .refused, .failed:
-          load = .failed(.unavailable)
-          return
-        case .obsolete: return
-        }
-
-        detail = try await practice.api.studyBlock(
-          token: identity.bearerToken, sessionId: sessionId, blockId: blockId)
-      }
-
       guard session.authenticatedSession == identity else { return }
 
       load = .loaded(
@@ -144,16 +84,12 @@ struct QuestionBlockView: View {
   @Bindable var run: QuestionBlockRun
   let sessionId: String
   var onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)?
-  var onStop: (() async -> Bool)?
   var onRefresh: () -> Void
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
   @Environment(\.dismiss) private var dismiss
-  private var stopFailed: Bool { stopping.outcome ?? false }
-  private var isStopping: Bool { stopping.isRunning }
-  @State private var stopping = VisitRequest<Bool>()
   @State private var showsSaveReport = false
   @FocusState private var focus: PracticeFocus?
   @AccessibilityFocusState private var voiceOverFocus: PracticeFocus?
@@ -185,12 +121,6 @@ struct QuestionBlockView: View {
         PracticeTaskLayout(
           isSpread: run.drillStage != .idea || run.drill?.lesson == nil,
           segments: run.state.segments, index: run.state.index,
-          note: stopFailed
-            ? BarNote(
-              LocalizedStringResource(
-                "We couldn't stop the session. Try again.", table: "Practice",
-                comment: "Stopping the session failed."))
-            : nil,
           band: band(phase)
         ) {
           stimulus(phase: phase)
@@ -203,7 +133,7 @@ struct QuestionBlockView: View {
         .environment(\.answerArrives, true)
         .answerSounds(
           answer: run.draft,
-          verdict: checked(phase).flatMap { $0.question.placement ? nil : $0.verdict.sound })
+          verdict: checked(phase).flatMap(\.verdict.sound))
       }
     }
     .onChange(of: phase) { _, phase in
@@ -218,19 +148,13 @@ struct QuestionBlockView: View {
       followPress(to: phase)
     }
     .announcesStatus(announcement(phase))
-    .questionOptions(
-      reportTarget(phase), skip: skipSource(phase),
-      stop: isStopping || phase == .finishing ? nil : { stopping.run { await stop() } }
-    )
+    .questionOptions(reportTarget(phase), skip: skipSource(phase))
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "question-block", reportType: .saveFailure), isReport: true
     )
     .onChange(of: run.needsRefresh) { _, needsRefresh in
       if needsRefresh { onRefresh() }
-    }
-    .onDisappear {
-      stopping.leave()
     }
     .sheet(isPresented: $isExplaining) {
       if let checked = checked(phase), case .feedback(let answer, let feedback) = phase {
@@ -248,7 +172,7 @@ struct QuestionBlockView: View {
   private func skipSource(_ phase: QuestionBlockPhase) -> StudySkipSource? {
     if case .finished = phase { return nil }
     let blockID = run.detail.block.id
-    return .task(.block(blockID), sessionID: sessionId)
+    return .task(blockID: blockID)
   }
 
   /// Main's `BlockMenu`: the question in view.
@@ -434,7 +358,7 @@ struct QuestionBlockView: View {
         )
         .practiceFocus(.notSure)
       } else if let question,
-        question.placement || question.format == .typed || question.checksEachPair
+        question.format == .typed || question.checksEachPair
           || (run.detail.isNetScored(question) && question.format != .trueFalse)
       {
         QuestionDontKnowButton(
@@ -526,29 +450,6 @@ struct QuestionBlockView: View {
       "Finish", table: "Practice",
       comment: "[finish-button] Finishes a block opened with every answer in.")
   }
-
-  private func stop() async -> Bool? {
-    var outcome: Bool = false
-
-    if let onStop {
-      return !(await onStop())
-    }
-
-    let sessionId = sessionId
-    let result = await practice.write(
-      .finished, onPurpose: true,
-      { identity in
-        try await practice.api.stopSession(token: identity.bearerToken, sessionId: sessionId)
-      })
-    guard !Task.isCancelled else { return nil }
-    switch result {
-    case .done: dismiss()
-    case .refused, .failed: outcome = true
-    case .obsolete: break
-    }
-
-    return outcome
-  }
 }
 
 extension NetTally {
@@ -629,6 +530,6 @@ private struct BlockFinishedView: View {
     let moment = try? StudyJSON.recode(completion, as: BlockMoment.self)
 
     Story(
-      beats: moment?.storyBeats ?? [], goalID: moment?.goalId, live: true, onDone: close)
+      beats: moment?.storyBeats() ?? [], goalID: moment?.goalId, live: true, onDone: close)
   }
 }

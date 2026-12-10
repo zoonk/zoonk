@@ -102,7 +102,7 @@ fun rememberTutor(
                     ->
                     app.onboarding.sendAttempt(AnalyticsEvent.GoalTyped(hasAttachment = false), app.analytics, goal, language)
                 },
-                openMission = app.studyOpener::openMission,
+                openMission = app.goalStops::startBlock,
             )
         }
     SideEffect {

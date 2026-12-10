@@ -1,4 +1,4 @@
-import { onboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { describe, expect, it } from "vitest";
 import { readEditLimit, toDraftEdit } from "./understood-edits";
 import { type EditableField } from "./use-understood-rows";
@@ -15,7 +15,7 @@ const TEXT_FIELDS: EditableField[] = [
 
 function saves(field: EditableField, length: number): boolean {
   const edit = toDraftEdit({ field, goal: 0, value: "a".repeat(length) });
-  return onboardingDraftEditSchema.safeParse(edit).success;
+  return pathOnboardingDraftEditSchema.safeParse(edit).success;
 }
 
 describe(readEditLimit, () => {

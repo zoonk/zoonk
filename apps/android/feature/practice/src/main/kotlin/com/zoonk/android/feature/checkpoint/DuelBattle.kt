@@ -41,6 +41,7 @@ import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.VerdictWord
 import com.zoonk.android.ui.components.isShortForText
 import com.zoonk.api.models.Checkpoint
+import java.util.UUID
 
 /**
  * Main's `useDuelCount`: his shield's [plates] (the pass mark), the misses that lose the duel ([chances]), and how many of
@@ -188,47 +189,18 @@ internal fun DuelOver(
     }
 }
 
+/** A phase's lost duel can be fought again from its own page; a set's short one isn't played twice. */
 @Composable
-internal fun duelRematch(duel: Duel): DuelRematch? {
+internal fun duelRematch(
+    duel: Duel,
+    onOpen: (planItemId: UUID) -> Unit,
+): DuelRematch? {
     val checkpoint = duel.read.checkpoint
-    val weekly = checkpoint.kind == Checkpoint.Kind.WEEKLY
-    val lessons = duel.state.reinforcementLessons
-    // One just lost has no saved answer yet: the week's fight comes back the same week, a phase's the next day.
-    val retry =
-        when {
-            duel.state.completion != null -> if (weekly) Checkpoint.Retry.OPEN else Checkpoint.Retry.TOMORROW
-            else -> checkpoint.retry
-        }
-
-    @Composable
-    fun after(
-        plain: Int,
-        withLessons: Int,
-    ) = if (lessons == 0) stringResource(plain) else pluralStringResource(withLessons, lessons, lessons)
-
-    return when (retry) {
-        Checkpoint.Retry.PASSED -> {
-            DuelRematch(true, stringResource(R.string.checkpoint_rematch_won))
-        }
-
-        Checkpoint.Retry.TOMORROW -> {
-            DuelRematch(false, after(R.string.checkpoint_rematch_tomorrow, R.plurals.checkpoint_rematch_tomorrow_after))
-        }
-
-        Checkpoint.Retry.OPEN -> {
-            DuelRematch(
-                false,
-                if (weekly) {
-                    after(R.string.checkpoint_rematch_week, R.plurals.checkpoint_rematch_week_after)
-                } else {
-                    after(R.string.checkpoint_rematch_next, R.plurals.checkpoint_rematch_next_after)
-                },
-            )
-        }
-
-        else -> {
-            null
-        }
+    val planItemId = checkpoint.planItemId
+    return when {
+        checkpoint.retry == Checkpoint.Retry.PASSED -> DuelRematch(stringResource(R.string.checkpoint_rematch_won))
+        planItemId == null || checkpoint.kind == Checkpoint.Kind.WEEKLY -> null
+        else -> DuelRematch(stringResource(R.string.session_block_rematch)) { onOpen(planItemId) }
     }
 }
 

@@ -28,27 +28,23 @@ final class PlanPathRowTests: XCTestCase {
     XCTAssertEqual(opened, .exam())
   }
 
-  func testChapterWithoutADestinationUsesNormalInkUnlessItsLessonsAreBeingWritten() throws {
-    let context = try context()
-    let ready = PlanChapterRow(context: context, chapter: chapter(writing: false))
-    let writing = PlanChapterRow(context: context, chapter: chapter(writing: true))
-
-    XCTAssertEqual(ready.titleColor, Color(.foreground))
-    XCTAssertEqual(writing.titleColor, .mutedForeground)
+  func testChapterNotOutlinedYetIsAPlainStopLikeAnyChapterToCome() {
+    XCTAssertTrue(PlanChapterMark.isPlain(chapter(writing: true), status: .todo))
+    XCTAssertTrue(PlanChapterMark.isPlain(chapter(writing: false), status: .todo))
   }
 
   private func context() throws -> PlanContext {
     PlanContext(
       goal: LearnerGoal(
-        dailyMinutes: 20, id: "goal", kind: .exam, language: "en", status: .active,
+        id: "goal", kind: .exam, language: "en", status: .active,
         targetDate: nil, displayName: "ENEM", title: "ENEM"),
       plan: try goalPlanFixture(), adjust: { _ in }, show: { _ in })
   }
 
   private func chapter(writing: Bool) -> PlanChapter {
     PlanChapter(
-      chapterId: nil, deeper: false, far: false, lessonsDone: 0, lessonsTotal: 1,
-      nextDate: nil, skillId: "reading", skills: [], state: .upcoming, testedOut: false,
-      title: "Reading", writing: writing)
+      cells: nil, chapterId: nil, deeper: false, far: false, lessonsDone: 0, lessonsTotal: 1,
+      skillId: "reading", skills: [], state: .upcoming, testedOut: false, title: "Reading",
+      writing: writing)
   }
 }

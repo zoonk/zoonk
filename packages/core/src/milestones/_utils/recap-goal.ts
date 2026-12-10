@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isPhaseFinished } from "../../plans/_utils/phase-states";
-import { parsePlanPhases } from "../../plans/planner/plan-state";
+import { parsePlanPhases } from "../../plans/path/plan-state";
 
 /** A phase finishes only when all work is completed, not set aside. */
 export async function loadPhasesFinished({
@@ -29,10 +29,7 @@ export async function loadPhasesFinished({
     const items = plan.items.filter((item) => item.phase === phase);
     const lastDone = Math.max(...items.map((item) => item.completedAt?.getTime() ?? 0));
 
-    const finished =
-      !names[phase]?.challengeLeftOut &&
-      items.every((item) => item.status !== "todo") &&
-      isPhaseFinished(items);
+    const finished = items.every((item) => item.status !== "todo") && isPhaseFinished(items);
 
     return finished && lastDone >= from.getTime() && lastDone < to.getTime()
       ? [{ name: names[phase]?.name ?? "", phase }]

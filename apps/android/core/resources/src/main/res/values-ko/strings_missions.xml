@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "missions_after_lessons": "b33e388b65daa7463185a8bb1ada8b7953ae4e740a3957374b4295edbc3cd715",
   "missions_ask_buddy": "ce5d79053d44d310d3234911fd52f3337b966e81838a0a0727317dec5c105b09",
   "missions_brain_power": "a52d954584632cefadbaf2ff28fb99e9b7088bcc6d821c32ed9b1b962be0afad",
   "missions_brain_power_short": "5f0c8a3063526fb3fc96ee898154785e268f72b3ec1494964a9324e459828ef0",
   "missions_call": "c1b68cc43fc8e09d7b6c7a0714b21b37356cae201e9280e8287902481e769869",
   "missions_challenge": "f567cdccda0c4af1f1891fd94c7b452f5b44459ab0aedcc3bef40656ef6ec6a0",
-  "missions_conversation": "c7a13542898e5c437b8944224b59cc090d2ae4aaf8ac71dbd66a64ce9ad2da20",
-  "missions_done": "5e08635321be81bcf62d029b61d235024b1089eac0bed896574bb8204a2d04f6",
+  "missions_done_of": "ae50530281d6f2a1bcf8a7439db59a00773b43d2765636a4625ab2f3cabc2a0e",
   "missions_essay": "c6198ada9a3acd5559e41f3458d71c0ff6d3c58f265f21d82ad20d8cb2e87ac7",
   "missions_finish_chapter": "ae5da4753d86e7f75195f067c6c9a2d0c70033b37d1c7d612f7751a8e4d21f85",
   "missions_finish_chapter_named": "b896b6f890fbfe11f58854a35ac66679ccc25aa28acc36d999539458aeb881f2",
@@ -34,7 +32,8 @@
 }
 -->
 <resources>
-    <string name="missions_done">미션 완료</string>
+    <!-- Ends the row "Missions": how many of today's are done, as in "1 of 3". -->
+    <string name="missions_done_of">%1$s/%2$s</string>
     <string name="missions_brain_power">두뇌력</string>
     <!-- Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives. -->
     <string name="missions_brain_power_short">두뇌력</string>
@@ -48,7 +47,6 @@
     <string name="missions_finish_chapter">챕터 끝내기</string>
     <string name="missions_rematch">트릭스터와 재대결하기</string>
     <string name="missions_challenge">트릭스터 이기기</string>
-    <string name="missions_conversation">대화하기</string>
     <string name="missions_mock">모의고사 보기</string>
     <string name="missions_essay">글쓰기 연습하기</string>
     <!-- [action] A verb: a mission to practice. -->
@@ -59,7 +57,6 @@
     <string name="missions_ask_buddy">%1$s에게 물어보기</string>
     <!-- [mission] %1$s is a skill area's title. -->
     <string name="missions_practice_area">%1$s 연습하기</string>
-    <string name="missions_after_lessons">오늘 레슨을 마친 뒤</string>
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">오늘의 복습으로 이동</string>
     <string name="missions_open_new_lesson">오늘의 새 레슨으로 이동</string>

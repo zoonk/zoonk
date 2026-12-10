@@ -9,7 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -85,9 +85,9 @@ class SearchSwitchWindowTest {
             scenario.onActivity { it.compose() }
             rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
             rule.onNodeWithContentDescription(appString(R.string.search_open)).performClick()
-            val switch = appString(R.string.search_switch_goal, "Learn French")
-            rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(switch))
-            rule.onNodeWithText(switch).performClick()
+            val switchRow = hasText(appString(R.string.search_switch_goal, "Learn French"))
+            rule.onNode(hasScrollToNodeAction()).performScrollToNode(switchRow)
+            rule.onNode(switchRow).performClick()
             rule.waitForIdle()
             assertEquals(listOf(other), asked)
             val visit = switching.visit.number

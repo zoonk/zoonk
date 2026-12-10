@@ -9,7 +9,14 @@ import { ArrowUpIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { GoalRing } from "../_components/goal-ring";
 import { KindMark, type LearnKind } from "../_components/kind-tile";
-import { ListRowChevronSpace } from "../_components/list-group";
+import {
+  CURRENT_ROW_CLASS,
+  ListRow,
+  ListRowChevronSpace,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+} from "../_components/list-group";
 import { PageSectionTitle } from "../_components/page";
 import { StepDetail, StepHeader, StepRow, StepRows, StepTitle } from "../_components/step-card";
 import {
@@ -19,18 +26,14 @@ import {
   WeekDayLetterSkeleton,
   WeekDayRing,
 } from "../_components/week-row";
-import { useMomentDays } from "../_utils/iso-date";
 import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
 import { useChallengeWinsLabel } from "../collection/collection-labels";
 import { LearnLink } from "../learn-link";
-import { getRowClass } from "../today/today-block-row";
-import { ROW_MARK_CLASS } from "../today/today-row-mark";
 import { useLogbook } from "./logbook-context";
 
 export function WeekRings() {
   const t = useExtracted();
-  const { today } = useMomentDays();
   const { recap } = useLogbook();
   const studied = recap.days.filter((day) => day.studied).length;
 
@@ -46,7 +49,7 @@ export function WeekRings() {
     >
       {recap.days.map((day) => (
         <span className={WEEK_DAY_CLASS} key={day.date.toISOString()}>
-          <WeekDayRing day={day} localDate={new Date(`${today}T00:00:00Z`)} />
+          <WeekDayRing isToday={day.isToday} studied={day.studied} />
           <WeekDayLetter date={day.date} isToday={day.isToday} />
         </span>
       ))}
@@ -301,14 +304,16 @@ export function WeekUpNext() {
   return (
     <section aria-labelledby="week-up-next" className="flex w-full flex-col gap-2">
       <PageSectionTitle id="week-up-next">{t("Up next")}</PageSectionTitle>
-      <p className={getRowClass({ isNext: true })}>
-        <span className={ROW_MARK_CLASS}>
+      <ListRow className={CURRENT_ROW_CLASS}>
+        <ListRowLeading>
           <KindMark kind="lesson" />
-        </span>
-        <span className="min-w-0 flex-1 text-base font-semibold text-balance">
-          {nextFocus.title}
-        </span>
-      </p>
+        </ListRowLeading>
+        <ListRowContent>
+          <ListRowTitle className="text-base font-semibold text-balance">
+            {nextFocus.title}
+          </ListRowTitle>
+        </ListRowContent>
+      </ListRow>
     </section>
   );
 }

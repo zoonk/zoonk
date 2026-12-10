@@ -27,7 +27,7 @@
   "search_language": "3a9104a17d017e2b9c89394119acc959f03c6bad8f242d5ee598c38f51d5fe6d",
   "search_log_in": "5f2c956b029eb784e0a64e2f0424db7c72d16e580508c21e1ad34546d8ba2526",
   "search_log_out": "7cafac042cae3c9127a8002a25ffc068900d6a5a726f8b64b48aefddf52e87dc",
-  "search_logbook": "a5cd6a3a102faa4b181be40f2f6583e74b1f9a28e376e483b7e0f7bcfcc18b5d",
+  "search_logbook": "84f281becf8221a0c44138a3f7f8e5da6e585bd4d4c9466a9ce7af80c4d8a0b6",
   "search_memory": "9970f62e86e6ded9c2ce10b376ca109ca03536b8c5b3de041781097483029717",
   "search_mistakes_notebook": "4e3e946372cf6019819a1d6a0d8530864a281f48605e14d40def3a13c40a4d0b",
   "search_mock_exam": "22b7d5f321102ffa7a5596a8ee45ca79b775af0ce29618d43fda4679e934eb46",
@@ -46,7 +46,7 @@
   "search_subscription": "9d96266a26443aa5a43d4628744d6057971799a4f4825bc9d06d2bb2a4a9a34e",
   "search_switch_goal": "59007bdf9a0ca457a1ec941143c361c6cad09c419da99708cd3a67ec2dd02328",
   "search_take_mock": "f7673d888354c73b0e636c7a4829bf6ad88af744b124c68d3cefa5d0542d3d88",
-  "search_take_mock_detail": "6ced61ac1065f318ebf636ec9eae72f96fd4986cbf99ffdd3d62d84b78b0490b"
+  "search_take_mock_detail": "1b4513c8de879eb5652faa84808d58e8712bad8644a4b370fe77cf7709e9ec52"
 }
 -->
 <resources>
@@ -66,10 +66,9 @@
     <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Hilfe</string>
     <string name="search_group_ask">Frage stellen</string>
-    <string name="search_continue">Heutige Lerneinheit fortsetzen</string>
     <string name="search_take_mock">Probeprüfung machen</string>
-    <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
-    <string name="search_take_mock_detail">Ganzer oder halber Prüfungstag oder ein Fach</string>
+    <!-- Under "Take a mock exam": the sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject. -->
+    <string name="search_take_mock_detail">die ganze Prüfung oder ein Teil davon</string>
     <string name="search_practice_mistakes">Deine Fehler üben</string>
     <string name="search_ask_buddy">Frag %1$s…</string>
     <string name="search_start_new_goal">Neues Ziel starten</string>
@@ -77,7 +76,7 @@
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
     <string name="search_collection_keywords">Abzeichen, Trophäe, Medaille</string>
     <string name="search_mistakes_notebook">Fehlerheft</string>
-    <string name="search_logbook">Logbuch</string>
+    <string name="search_logbook">Wochenrückblick</string>
     <string name="search_switch_goal">Zu %1$s wechseln</string>
     <string name="search_mock_exam">Probeprüfung %1$s</string>
     <string name="search_home">Startseite</string>

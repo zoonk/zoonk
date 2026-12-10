@@ -24,12 +24,8 @@ async function createLibraryLessonStart(
     return NextResponse.json(outcome.run, { status: CREATED });
   }
 
-  if (outcome.status === "opened") {
-    return NextResponse.json(outcome);
-  }
-
   if (outcome.status === "retryable") {
-    return NextResponse.json(outcome, { status: 503 });
+    return errors.internal();
   }
 
   if (outcome.status === "notFound") {

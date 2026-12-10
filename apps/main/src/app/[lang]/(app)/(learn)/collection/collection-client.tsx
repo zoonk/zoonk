@@ -3,7 +3,7 @@
 import { wearBuddyGlassesAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { useRouter } from "@/i18n/navigation";
 import { getFromBrowser } from "@/lib/api/browser-api";
-import { useOpenMissionBlock } from "@/lib/session/use-mission-links";
+import { useOpenStop } from "@/lib/session/use-stop-taps";
 import {
   type CollectionOpens,
   type MilestoneWinsPage,
@@ -17,7 +17,7 @@ import {
 } from "@zoonk/learn/collection/collection-screen";
 import { safeAsync } from "@zoonk/utils/error";
 
-function hrefOf(opens: Exclude<CollectionOpens, { kind: "block" }>): string {
+function hrefOf(opens: Exclude<CollectionOpens, { kind: "stop" }>): string {
   switch (opens.kind) {
     case "buddy":
       return "/buddy";
@@ -60,27 +60,17 @@ export function CollectionClient({
   buddy,
   collection,
   firstWins,
+  learner,
 }: {
   buddy: LearnBuddy;
   collection: CollectionView;
   firstWins: MilestoneWinsPage;
+  /** The learner the page was drawn for, so a door tapped for someone who left does nothing. */
+  learner: string;
 }) {
   const router = useRouter();
-  const openMissionBlock = useOpenMissionBlock();
-
-  const links: CollectionLinks = {
-    hrefOf,
-    openBlock: async (blockId) => {
-      const opened = await openMissionBlock(blockId);
-
-      if (opened === "changed") {
-        router.refresh();
-        return true;
-      }
-
-      return opened;
-    },
-  };
+  const openStop = useOpenStop(learner);
+  const links: CollectionLinks = { hrefOf, openStop };
 
   return (
     <CollectionScreen

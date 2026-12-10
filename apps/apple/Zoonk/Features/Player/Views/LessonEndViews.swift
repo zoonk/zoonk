@@ -12,7 +12,6 @@ struct LessonEndSlot {
 struct LessonCompletionView: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.lessonPlayerRoutes) private var routes
-  @Environment(StudySessionStore.self) private var sessions
   @State private var showsSaveReport = false
   let completion: LessonPlayerState.Completion
   let correct: Int
@@ -99,21 +98,11 @@ struct LessonCompletionView: View {
   }
 
   private func sessionStory(_ summary: LessonCompletionSummary, moment: BlockMoment) -> some View {
-    let day = sessions.session(id: moment.sessionId)
-    return SessionStory(
-      moment: moment, session: day, sessionID: moment.sessionId,
-      lesson: .init(beats: beats(summary), soundsEnabled: soundsEnabled),
+    SessionStory(
+      story: ToldStory(moment, beats: beats(summary), soundsEnabled: soundsEnabled),
       testedOut: completion.testedOut,
       offer: summary.placementOffer.map { _ in { AnyView(levelCheckOffer) } },
-      onLeave: showSession
-    )
-    .loads(day, refreshable: false)
-  }
-
-  private func showSession() {
-    router.playback.closeStory()
-    router.dismissTask()
-    router.open(.session)
+      onLeave: router.dismissTask)
   }
 
   private func handOff(_ moment: BlockMoment, beats: [StoryBeat]) {
@@ -121,7 +110,7 @@ struct LessonCompletionView: View {
     instant.disablesAnimations = true
 
     withTransaction(instant) {
-      router.playback.finish(lesson: moment, beats: beats, soundsEnabled: soundsEnabled)
+      router.playback.tell(ToldStory(moment, beats: beats, soundsEnabled: soundsEnabled))
       router.dismissTask()
     }
   }
@@ -153,7 +142,7 @@ struct LessonCompletionView: View {
   }
 
   private var hasLeads: Bool {
-    block?.testChapterID != nil
+    block?.testOutOffer != nil
       || (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
       || planReveal != nil || guestEnding != nil
   }
@@ -328,8 +317,8 @@ struct LessonCompletionView: View {
   /// The chapter test's line, the one thing about what's next the end shows: Continue opens it.
   @ViewBuilder
   private var testOut: some View {
-    if let block, let chapterID = block.testChapterID {
-      TestOutLine(isNextChapter: block.testOutOffer == nil) {
+    if let chapterID = block?.testOutOffer?.chapterId {
+      TestOutLine {
         router.dismissTask()
         router.open(.testOut(chapterId: chapterID))
       }
@@ -777,7 +766,7 @@ private struct LessonGuestEndingView: View {
                   Text(course.title)
                     .typeStyle(.body.weight(.semibold))
                   Text(
-                    "\(course.chapterCount) chapters\u{00A0}· about \(studyDuration(minutes: max(1, (course.minutes + 30) / 60) * 60)) at your pace",
+                    "\(course.chapterCount) chapters\u{00A0}· about \(studyDuration(minutes: max(1, (course.minutes + 30) / 60) * 60))",
                     tableName: "Player", comment: "A course's size at the end of a guest's lesson"
                   )
                   .typeStyle(.note)

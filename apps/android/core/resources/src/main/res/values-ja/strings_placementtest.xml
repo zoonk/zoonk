@@ -87,7 +87,7 @@
     <!-- On a level test's result when listening wasn't tested, such as after the learner said they can't listen now. -->
     <string name="placementtest_take_again_later">学習計画から、後でテストをもう一度受けられます。</string>
     <string name="placementtest_not_tested">未受験</string>
-    <!-- The name of a course's placement test, on the card that offers it. -->
+    <!-- [placement-test] The name of a course's placement test, on the card that offers it. -->
     <string name="placementtest_test">レベル診断テスト</string>
     <!-- Over the name of the chapter a course's placement test starts the learner in. -->
     <string name="placementtest_you_start_here">ここからスタート</string>

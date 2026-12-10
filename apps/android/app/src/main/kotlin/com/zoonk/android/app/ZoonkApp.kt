@@ -55,13 +55,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -505,14 +503,11 @@ private fun AppNavigationSuite(
                 ) {
                     AppTab.entries.forEach { tab ->
                         val isSelected = tab == navigator.selectedTab && shownPlace == null
-                        // Main counts the day's activities left in its sidebar only; a bar would show it as an alert.
-                        val badge = if (tab == AppTab.Today) summary?.today?.blocksLeft else null
-
                         DrawerItem(
                             label = tab.title(summary),
                             icon = { TabIcon(tab, isSelected, summary) },
                             selected = isSelected,
-                            badge = badge,
+                            badge = null,
                             modifier = Modifier.missionsState(tab, missions),
                         ) { navigator.select(tab) }
                     }

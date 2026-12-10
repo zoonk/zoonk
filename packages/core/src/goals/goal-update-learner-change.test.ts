@@ -4,7 +4,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { updateGoal } from "./update-goal";
+import { updatePathGoal } from "./update-goal";
 
 async function setup() {
   const user = await userFixture();
@@ -29,9 +29,9 @@ describe("goal metadata plan marks", () => {
   it("marks visible metadata once without invalidating plan inputs, and rolls back a replay", async () => {
     const fixture = await setup();
     const before = await versions(fixture);
-    const input = { studyTime: "07:30", title: "Understand gravity" };
+    const input = { title: "Understand gravity" };
 
-    await expect(updateGoal({ goalId: fixture.goal.id, input })).resolves.toMatchObject({
+    await expect(updatePathGoal({ goalId: fixture.goal.id, input })).resolves.toMatchObject({
       goal: input,
       status: "updated",
     });
@@ -40,7 +40,7 @@ describe("goal metadata plan marks", () => {
 
     await expect(versions(fixture)).resolves.toStrictEqual(expected);
 
-    await updateGoal({ goalId: fixture.goal.id, input });
+    await updatePathGoal({ goalId: fixture.goal.id, input });
 
     await expect(versions(fixture)).resolves.toStrictEqual(expected);
   });
@@ -50,7 +50,7 @@ describe("goal metadata plan marks", () => {
     const before = await versions(fixture);
 
     await expect(
-      updateGoal({ goalId: fixture.goal.id, input: { details: { placementDeclined: true } } }),
+      updatePathGoal({ goalId: fixture.goal.id, input: { details: { placementDeclined: true } } }),
     ).resolves.toMatchObject({ status: "updated" });
 
     await expect(versions(fixture)).resolves.toStrictEqual({
@@ -65,7 +65,7 @@ describe("goal metadata plan marks", () => {
 
     const results = await Promise.all(
       Array.from({ length: 3 }, () =>
-        updateGoal({ goalId: fixture.goal.id, input: { status: "completed" } }),
+        updatePathGoal({ goalId: fixture.goal.id, input: { status: "completed" } }),
       ),
     );
 
@@ -87,7 +87,7 @@ describe("goal metadata plan marks", () => {
     mockSession(stranger.id);
 
     await expect(
-      updateGoal({ goalId: fixture.goal.id, input: { title: "Someone else's change" } }),
+      updatePathGoal({ goalId: fixture.goal.id, input: { title: "Someone else's change" } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(versions(fixture)).resolves.toStrictEqual(before);

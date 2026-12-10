@@ -2,8 +2,8 @@ import { prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
-import { changeGoalPlan } from "../../plans/change-goal-plan";
-import { decidePlanChange } from "../../plans/decide-plan-change";
+import { changeGoalPath } from "../../plans/change-goal-plan";
+import { decidePathChange } from "../../plans/decide-plan-change";
 import * as proposals from "../../plans/propose-plan-change";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";
@@ -17,11 +17,7 @@ async function overlappingFocus() {
   const areas = ["Português", "Ética"];
 
   await expect(
-    changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ areas, kind: "focusAreas" }] },
-      trackAnalytics: false,
-    }),
+    changeGoalPath({ goalId: goal.id, input: { operations: [{ areas, kind: "focusAreas" }] } }),
   ).resolves.toMatchObject({ status: "applied" });
 
   const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
@@ -75,9 +71,9 @@ describe("proposal admission for the full suggested focus", () => {
       await answerOne(goal.id);
       const paused = Promise.withResolvers<null>();
       const resume = Promise.withResolvers<null>();
-      const original = proposals.proposePlanChange;
+      const original = proposals.proposePathChange;
 
-      const spy = vi.spyOn(proposals, "proposePlanChange").mockImplementationOnce(async (input) => {
+      const spy = vi.spyOn(proposals, "proposePathChange").mockImplementationOnce(async (input) => {
         paused.resolve(null);
         await resume.promise;
         return original(input);
@@ -94,10 +90,10 @@ describe("proposal admission for the full suggested focus", () => {
         }
 
         if (status === "declined") {
-          const decision = await decidePlanChange({
+          const decision = await decidePathChange({
             changeId: fast.completion.focusTest!.checkpoint!.focus!.proposal!.id,
+            decision: { status },
             goalId: goal.id,
-            input: { status },
           });
 
           if (decision.status !== "updated") {
@@ -129,7 +125,9 @@ describe("proposal admission for the full suggested focus", () => {
 
     await answerOne(goal.id);
 
-    await expect(finishGoalPlacement({ goalId: goal.id, input: {} })).resolves.toMatchObject({
+    const result = await finishGoalPlacement({ goalId: goal.id, input: {} });
+
+    expect(result).toMatchObject({
       completion: { focusTest: { checkpoint: { focus: { state: "proposed" } } } },
       status: "ready",
     });
@@ -140,5 +138,24 @@ describe("proposal admission for the full suggested focus", () => {
       placement: { focusTest: { checkpoint: { focus: { state: "proposed" } } } },
       status: "ready",
     });
+
+    const proposal =
+      result.status === "ready" && result.completion.focusTest?.checkpoint?.focus?.proposal;
+
+    if (!proposal) {
+      throw new Error("Expected a focus proposal");
+    }
+
+    await expect(
+      decidePathChange({
+        changeId: proposal.id,
+        decision: { quote: proposal.quote, status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
+
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+    expect(readFocusTestRecord(saved)?.focus).toStrictEqual(["Direito", "Português"]);
   });
 });

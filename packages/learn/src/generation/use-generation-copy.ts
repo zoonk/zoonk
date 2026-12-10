@@ -77,10 +77,10 @@ function useCurriculumCopy(): KindCopy<"curriculum"> {
     phases: {
       ...goal,
       plan: {
-        label: t("Fitting the plan into your days"),
+        label: t("Putting your lessons in order"),
         lines: [
           t("Finding lessons for your goal…"),
-          t("Spreading the skills over your days…"),
+          t("Ordering the skills so each builds on the last…"),
           t("Saving your plan…"),
         ],
       },

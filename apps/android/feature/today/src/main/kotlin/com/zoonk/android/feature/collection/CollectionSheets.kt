@@ -94,8 +94,8 @@ internal fun PairSheet(
                         Button(
                             onClick = {
                                 when (door) {
-                                    is PairDoor.Block -> {
-                                        vm.openBlock(door.blockId)
+                                    is PairDoor.Stop -> {
+                                        vm.openStop(door.stop)
                                     }
 
                                     is PairDoor.Page -> {

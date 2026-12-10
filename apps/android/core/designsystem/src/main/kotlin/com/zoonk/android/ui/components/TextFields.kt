@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.then
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -89,7 +90,8 @@ import kotlinx.coroutines.flow.drop
  * `BasicTextField` and Material's decoration and container, so IME, autofill, selection, supporting
  * text and TalkBack behave as Material's; the label is part of the field, so TalkBack reads it as the
  * field's label and a tap on it focuses the field. Material's own fields are reported by the
- * `MaterialTextField` lint check outside this file.
+ * `MaterialTextField` lint check outside this file. [maxLength] caps the words as `fitTo` does and, near the cap,
+ * shows how many characters are left inside the field's box, at its end ([CharactersLeftBeside]).
  */
 
 @Composable
@@ -107,6 +109,7 @@ fun OutlinedTextField(
     suffix: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
+    maxLength: Int? = null,
     inputTransformation: InputTransformation? = null,
     outputTransformation: OutputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
@@ -123,6 +126,16 @@ fun OutlinedTextField(
 ) {
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val fitted =
+        remember(inputTransformation, maxLength) {
+            val fit = maxLength?.let { InputTransformation.fitTo(it) }
+            when {
+                fit == null -> inputTransformation
+                inputTransformation == null -> fit
+                else -> inputTransformation.then(fit)
+            }
+        }
+    val left = rememberCharactersLeft(state, maxLength)
     val textColor =
         textStyle.color.takeOrElse {
             when {
@@ -132,6 +145,7 @@ fun OutlinedTextField(
                 else -> colors.unfocusedTextColor
             }
         }
+    val padding = contentPadding.besideMarks(leadingIcon != null, trailingIcon != null, LocalLayoutDirection.current)
     val materialDecorator =
         OutlinedTextFieldDefaults.decorator(
             state = state,
@@ -144,7 +158,7 @@ fun OutlinedTextField(
             suffix = suffix,
             isError = isError,
             colors = colors,
-            contentPadding = contentPadding.besideMarks(leadingIcon != null, trailingIcon != null, LocalLayoutDirection.current),
+            contentPadding = padding,
             container = {},
         )
     val iconColor =
@@ -164,14 +178,14 @@ fun OutlinedTextField(
     CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
         BasicTextField(
             state = state,
-            modifier = modifier.fieldSemantics(label, isError).ringInView(),
+            modifier = modifier.fieldSemantics(label, isError).charactersLeftSemantics(left).ringInView(),
             enabled = enabled,
             readOnly = readOnly,
             textStyle = textStyle.merge(TextStyle(color = textColor)),
             cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
             interactionSource = interaction,
             lineLimits = lineLimits,
-            inputTransformation = inputTransformation,
+            inputTransformation = fitted,
             outputTransformation = outputTransformation,
             keyboardOptions = keyboardOptions,
             onKeyboardAction = onKeyboardAction,
@@ -208,7 +222,15 @@ fun OutlinedTextField(
                         leading = leadingIcon?.let { { CompositionLocalProvider(LocalContentColor provides iconColor, it) } },
                         trailing = trailingIcon?.let { { CompositionLocalProvider(LocalContentColor provides trailingIconColor, it) } },
                         endAction = endAction,
-                    ) { with(materialDecorator) { Decoration(inner) } }
+                    ) {
+                        if (maxLength == null) {
+                            with(materialDecorator) { Decoration(inner) }
+                        } else {
+                            CharactersLeftBeside(left, lineLimits == TextFieldLineLimits.SingleLine, textStyle, padding) {
+                                with(materialDecorator) { Decoration(inner) }
+                            }
+                        }
+                    }
                 }
             },
         )

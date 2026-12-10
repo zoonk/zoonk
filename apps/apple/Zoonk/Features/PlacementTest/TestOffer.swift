@@ -253,7 +253,8 @@ enum TestCopy {
     testCard(
       label: String(
         localized: "Test", table: "Onboarding",
-        comment: "The name of a course's placement test, on the card that offers it."),
+        comment:
+          "[placement-test] The name of a course's placement test, on the card that offers it."),
       questions: offer?.questions, minutes: offer?.estimatedMinutes)
   }
 }

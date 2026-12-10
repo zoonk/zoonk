@@ -8,7 +8,7 @@ import {
   joinCourseEditionFamily,
   readCourseEditionPair,
 } from "../../courses/_utils/course-edition-family";
-import { parsePlanGraph } from "../../plans/planner/plan-state";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { getContentCountryScope } from "../content-country";
 import { getSinglePlanCourseId } from "./goal-plan-graph";
 

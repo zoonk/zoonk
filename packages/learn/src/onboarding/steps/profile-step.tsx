@@ -1,10 +1,7 @@
 "use client";
 
 import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-question-contract";
-import {
-  type OnboardingAnswerInput,
-  type OnboardingView,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { getString } from "@zoonk/utils/json";
 import { useState } from "react";
 import { useExclusiveLabels } from "../../profile-questions/profile-body-parts";
@@ -24,6 +21,7 @@ import {
 } from "../../profile-questions/profile-question-copy";
 import { type FlowState } from "../_utils/answered-step";
 import { getProfileProgress } from "../_utils/setup-progress";
+import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
 function initialDraft({
@@ -63,7 +61,7 @@ function ProfileStep({
 }: {
   jobPrefill: string | null;
   memoryEnabled: boolean;
-  onAnswer: (input: OnboardingAnswerInput) => Promise<boolean>;
+  onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   /** The picks stay on the device, only to check rows on the supports screen that follows. */
   onConditions: (picks: string[]) => void;
   pending: boolean;
@@ -146,10 +144,10 @@ export function ProfileStepScreen({
   step,
   view,
 }: ProfileStepState & {
-  onAnswer: (input: OnboardingAnswerInput) => Promise<boolean>;
+  onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   pending: boolean;
   step: ProfileQuestionView["id"];
-  view: OnboardingView;
+  view: PathOnboardingView;
 }) {
   const question = view.profile.questions.find((item) => item.id === step);
 

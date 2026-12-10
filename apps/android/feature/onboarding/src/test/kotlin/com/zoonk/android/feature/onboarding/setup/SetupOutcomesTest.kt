@@ -16,12 +16,8 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.completionOf
 import com.zoonk.android.feature.placementtest.PlacementTestViewModel
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanOp
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.PlacementCompletion
 import kotlinx.coroutines.CompletableDeferred
@@ -108,65 +104,6 @@ class SetupOutcomesTest {
         }
 
     private fun setup(store: OnboardingStore) = GoalSetupViewModel(store, null, SavedStateHandle(), GOAL_ID).kept()
-
-    private fun aimPlans(cache: AppCache) = PlanStore(FakePlanApi().apply { gates[PlanOp.Aim("B1")] = gate }, cache)
-
-    @Test
-    fun anAimFailureAfterItsSheetClosedSaysNothing() =
-        check { store, cache ->
-            val vm = setup(store)
-            val api =
-                FakePlanApi().apply {
-                    gates[PlanOp.Aim("B1")] = gate
-                    changeFailure = ApiException(ApiError.Network)
-                }
-            vm.changeAim(PlanStore(api, cache), "B1")
-            runCurrent()
-            vm.aimSheet.end()
-            gate.complete(Unit)
-            runCurrent()
-            assertFalse(vm.saveFailed)
-        }
-
-    @Test
-    fun anAimSavedAfterTheSetupWasLeftClosesNothingOnReturn() =
-        check { store, cache ->
-            val vm = setup(store)
-            vm.changeAim(aimPlans(cache), "B1")
-            runCurrent()
-            vm.visit.end()
-            gate.complete(Unit)
-            runCurrent()
-
-            assertNull(vm.aimSaved.value)
-        }
-
-    @Test
-    fun anAimFromAnEarlierSheetOpeningClosesNothingInTheNext() =
-        check { store, cache ->
-            val vm = setup(store)
-            vm.changeAim(aimPlans(cache), "B1")
-            runCurrent()
-            // The learner closed the sheet while it saved, then opened it again.
-            vm.aimSheet.end()
-            gate.complete(Unit)
-            runCurrent()
-
-            assertNull(vm.aimSaved.value)
-        }
-
-    @Test
-    fun anAimSavedWhileTheSetupIsRecreatedClosesItsSheetOnce() =
-        check { store, cache ->
-            val vm = setup(store)
-            var closes = 0
-            vm.changeAim(aimPlans(cache), "B1")
-            gate.complete(Unit)
-            runCurrent()
-            repeat(2) { vm.aimSaved.act { closes++ } }
-
-            assertEquals(1, closes)
-        }
 
     @Test
     fun aStartOverThatLandsAfterTheSetupWasLeftOpensNothingOnReturn() =

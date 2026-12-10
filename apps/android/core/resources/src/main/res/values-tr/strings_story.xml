@@ -3,6 +3,7 @@
 {
   "story_answers_right": "cdbccf9b687cb79264b9348e0e21f93e4c7a65db64fa40818e02ac46522c413a",
   "story_certificate_kind": "8a065489d3b496168a0ffdcc2018d05e94abe952f72cf930f051380008c440ae",
+  "story_days_this_week": "55ce1580b282127f6da37edd1e2b6766bd651dee40cadc68313f949b6dec84ca",
   "story_kind_call": "f6c3d38ff16cc93b9853878231656e9bc33d455eaeff119fa6c0fe4eaf47f0de",
   "story_kind_challenge": "6b5fbccf0ad608ede85be373795d73bb782c51d3113bb0b07cf6a5fe6888b39b",
   "story_kind_lesson": "7fde7895c241b42e2f5577ccf745f3a1753286ee1dc3d9f208159849e7ea8bfd",
@@ -12,12 +13,20 @@
   "story_kind_practice": "5758aaf962849c9de079c1b9671c2df370d595315c58d3ea4c28b81e27793e64",
   "story_kind_review": "b02eff51395bf347bd6dc8f65551472f2a6207d1a80e652c2be7f952954f65d7",
   "story_kind_writing": "aa76c8e60669534c4f4f8a4f051a4ed2fb06f0578217b0b17120ca2fb591b54c",
+  "story_lessons_done": "80310057953b6a09977d31b8f031f694645e4205b3d908998aa2aa91236b6047",
   "story_level_brain_power": "9d784329be56c846e47dc1126a2b75d52243cdb2c25fb2a477317648d18f9527",
   "story_mission_done": "4081759079d380e2310ec55426da7b70c897be911df7765e4af219b51fcc7628",
-  "story_missions_all_done": "ed8de85e955964ad99abe8b1b23f735dfcc1b6a182ec2fb7acab1b3ea3d567d6",
   "story_missions_done": "3f43608714b3153de44bdfdfec7f4d0ae52787a530ebd15737760ad10135194e",
   "story_mistakes_fixed": "305d0664a4e793c8feaa0df3a3d0d3a01e39a7c90f9a544f2030aa423fd40830",
+  "story_next_level": "43277cea051749b6c216ace11ac48da2962d074ca69263ddc0793724c7571c46",
+  "story_next_level_aim": "9a05a1b2225304329b7d52e5a2260c9cf55b6a6ca72aa0cf4873f891becd769d",
+  "story_next_level_keep_going": "5cc16ce8b847b82207b80841c18d8583df693cc0b0fdb4988bc21f38599ad841",
+  "story_next_level_line": "48ccb8d68dc718bcbbc9f94298b9218b0078eef0079e937791396d9c76f9263d",
+  "story_next_level_related": "eab2b6871d5497132a20a2ee139814397536ac7ffdb1c33af387a7e2092f9292",
   "story_practice_complete": "886fdaadc3d9de1e613786aef3be33bd509ca1fe87af3072c8cc6d79914ccee4",
+  "story_reminder_day": "9809a44915fd44acf1255030900e6c042d39f1c296e5401d90f50c31b610ada6",
+  "story_reminder_push": "ae95633cfc6ab6ba62ec80df54572c923c43627b0c29caf88ae53c0edc08e830",
+  "story_reminder_title": "bd5238f8fbce3485eb4fa5dbbfdc46ebd5c8325f7a758680f0191b50d71b6a51",
   "story_review_complete": "0d6286c7a4450d75d3051d78f51eb240a866e9d63742e564ae3eb6b226cfd61e",
   "story_score": "faadac6d96bf4a21e50ebc30d96f1ac643088dc4a0323fa5c221379d87da9429",
   "story_time": "10b418e66dd30903e142c68e379f160d92a8d3bb4cf96693a81bb3e5418c56f2",
@@ -25,7 +34,7 @@
   "story_writing_complete": "c3831863f636805848485f67284578cbdf7c6c21310b47b3a80127769aa64399"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="story_review_complete">Tekrar tamamlandı</string>
     <string name="story_practice_complete">Alıştırma tamamlandı</string>
     <string name="story_writing_complete">Yazma tamamlandı</string>
@@ -45,7 +54,6 @@
         <item quantity="one">%d hata düzeltildi</item>
         <item quantity="other">%d hata düzeltildi</item>
     </plurals>
-    <string name="story_missions_all_done">Bugünkü görevler tamamlandı</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">Görev tamamlandı</string>
     <!-- A screen's title when a task finished more than one of today's missions. -->
@@ -69,4 +77,29 @@
     <string name="story_kind_writing">Yazma</string>
     <string name="story_kind_call">Sohbet</string>
     <string name="story_kind_mind_maps">Zihin haritaları</string>
+    <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
+    <plurals name="story_days_this_week">
+        <item quantity="one">Bu hafta %1$d gün</item>
+        <item quantity="other">Bu hafta %1$d gün</item>
+    </plurals>
+    <!-- A story screen's title after the learner's first lesson, over a time of day: it offers a daily reminder at that time. -->
+    <string name="story_reminder_title">Yarın da aynı saatte?</string>
+    <!-- Under a time of day: what "Remind me" turns on, a notification on this phone every day. -->
+    <string name="story_reminder_push">Günlük bildirim hatırlatması</string>
+    <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
+    <string name="story_reminder_day">hatırlatma</string>
+    <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
+    <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
+        <item quantity="one">ders tamamlandı</item>
+        <item quantity="other">ders tamamlandı</item>
+    </plurals>
+    <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
+    <string name="story_next_level">Sonraki seviye</string>
+    <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
+    <string name="story_next_level_aim">Hedefin: %1$s</string>
+    <string name="story_next_level_line">Kaldığın yerden başlar.</string>
+    <!-- A title over courses related to a subject the learner just finished. -->
+    <string name="story_next_level_related">İlgili kurslar</string>
+    <!-- Goes on with the finished subject at its next level. -->
+    <string name="story_next_level_keep_going">Devam et</string>
 </resources>

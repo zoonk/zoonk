@@ -15,7 +15,7 @@
 
     private var unit: LanguageUnit? {
       let plans = [
-        "planned", "planned", "setAside", "notPlanned", "notPlanned", "notPlanned", "notPlanned",
+        "planned", "planned", "planned", "notPlanned", "notPlanned", "notPlanned", "notPlanned",
         "notPlanned", "notPlanned", "notPlanned",
       ]
       let titles = [

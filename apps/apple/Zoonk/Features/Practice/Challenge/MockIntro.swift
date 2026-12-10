@@ -1,47 +1,22 @@
 import SwiftUI
 
-/// Main's `MockIntro`: a scheduled mock's day as a leaf beside how far off it is, its title, its
-/// size drawn as a bar with what it covers, a way to change its date, and the rule to keep in mind
-/// once it can start.
+/// Main's `MockIntro`: a mock's title, its size drawn as a bar with what it covers, and the rule to
+/// keep in mind once it can start.
 struct MockIntro: View {
-  @Environment(AppRouter.self) private var router
   @Environment(\.stacksContent) private var isStacked
   @State private var showsParts = false
 
   let challenge: Components.Schemas.Challenge
   let title: String
-  var isBusy = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 32) {
-      when
-
       Text(title)
         .typeStyle(.pageTitle)
         .accessibilityAddTraits(.isHeader)
         .heroTitle()
 
-      VStack(spacing: 0) {
-        shapeRow
-
-        if isMovable {
-          Divider()
-
-          Button {
-            router.present(.mockSchedule(planItemId: challenge.planItemId, today: challenge.today))
-          } label: {
-            ListRow(
-              Text("Change date", tableName: "Practice", comment: "Opens a mock's date sheet")
-            ) {
-              RowSymbol("calendar.badge.clock")
-            }
-            .padding(.vertical, 12)
-            .contentShape(.rect)
-          }
-          .buttonStyle(.plain)
-          .disabled(isBusy)
-        }
-      }
+      shapeRow
 
       rule
     }
@@ -49,60 +24,8 @@ struct MockIntro: View {
 
   private var isOpen: Bool { challenge.status == .ready || challenge.status == .started }
 
-  private var isMovable: Bool {
-    challenge.access != .plusRequired && challenge.date != nil
-      && [.ready, .upcoming, .waiting].contains(challenge.status)
-  }
-
   private var askedWritten: [Components.Schemas.MockWrittenPart] {
     challenge.written.filter(\.asked)
-  }
-
-  @ViewBuilder
-  private var when: some View {
-    if let date = challenge.date, challenge.status != .done {
-      let days = max(0, PlanDate.days(from: challenge.today, to: date))
-      let time = challenge.startTime.flatMap(clockTime)
-
-      HStack(spacing: 24) {
-        DateLeaf(isoDate: date, size: .page, soon: days <= 1)
-
-        VStack(alignment: .leading, spacing: 8) {
-          if days <= 1 {
-            Group {
-              if days == 1 {
-                Text("Tomorrow", tableName: "Practice", comment: "A mock exam's day is tomorrow")
-              } else {
-                Text("Today", tableName: "Practice", comment: "A mock exam's day is today")
-              }
-            }
-            .typeStyle(.momentReadout)
-            .foregroundStyle(Color(.foreground))
-          } else {
-            BigQuantity(
-              String(
-                localized: "\(days) days", table: "Practice", locale: .appLanguage,
-                comment: "How far off a mock exam is, large, as in “26 days”."),
-              style: .momentReadout)
-          }
-
-          if let time {
-            Group {
-              if isOpen {
-                Text(verbatim: time)
-              } else {
-                Text(
-                  "Opens \(time)", tableName: "Practice",
-                  comment: "When a scheduled mock exam opens, as in “Opens 1:30 PM”.")
-              }
-            }
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
-          }
-        }
-      }
-      .accessibilityElement(children: .combine)
-    }
   }
 
   @ViewBuilder
@@ -282,9 +205,5 @@ struct MockIntro: View {
       localized:
         "A wrong answer costs \(share) of a right one, so leave a question blank when you're less than \(breakEven) sure.",
       table: "Practice", comment: "The arguments are percentages, like “25%”.")
-  }
-
-  private func clockTime(_ text: String) -> String? {
-    examTimeOfDay(text)
   }
 }

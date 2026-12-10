@@ -35,7 +35,7 @@ export type LearnerBlueprint<Row> = Row & {
 
 export type LearnerExamBlueprint = LearnerBlueprint<ExamBlueprint>;
 
-type Wording = "read" | "store";
+export type Wording = "read" | "store";
 
 function parseColumns(row: Partial<TextColumns>) {
   return {

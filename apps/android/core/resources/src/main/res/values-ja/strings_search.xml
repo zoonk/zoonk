@@ -27,7 +27,7 @@
   "search_language": "13f7e85a95f7df12ecf84fe6426aea9ee914077e42aebf19454c224935f89e87",
   "search_log_in": "2f0fc532849d6c63a7ff5c1d44976eb57aed0f74b3b08e764f6c025a236ac4c3",
   "search_log_out": "908ceeb8bd9e11042576acb97b020eb596dd5efb2929372dcd978bf19623bd78",
-  "search_logbook": "e88ec10de4d82bd675055c5c581956b34a8f81af9dbabe1b1842c8c391434e00",
+  "search_logbook": "2112b202bcb28bf349a682e3cfee8eaa7ca482861a36f6d9c69951437cce4daa",
   "search_memory": "2513e0c3cad85e09632d8b9366ca03c8aabe8f55bba4889724e1dc850b06c868",
   "search_mistakes_notebook": "52055d967d4872834f1b558f01d95b8c3b9ab573fc701f9fcd63e76938380ab6",
   "search_mock_exam": "5a6dec66e67ca5c709c62b95c0c4e66ddb92b9c067e6a15354dbbec1f48e7ca6",
@@ -46,7 +46,7 @@
   "search_subscription": "fce8d821e83268b11453dcdb1b4cfa290a5320fcbd283bf7b6f7c5ea135ad253",
   "search_switch_goal": "7ab8fa6ac4fd9e8d61cadbd1e1832b063cdfa762dda53752a1565091a9809a91",
   "search_take_mock": "42d0710d1426514e4b566a4a5acd3f389c8b126d177529d393b2aea43358cd67",
-  "search_take_mock_detail": "31cab762eb519db745f9e897a013680833377153a7551a538a57bc28bf8d60da"
+  "search_take_mock_detail": "07b908b83042d616399ba1ab07d57772b1cd9b4dc20bfb55ecccf26cb99eb49f"
 }
 -->
 <resources>
@@ -66,10 +66,9 @@
     <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">ヘルプ</string>
     <string name="search_group_ask">質問する</string>
-    <string name="search_continue">今日の学習を続ける</string>
     <string name="search_take_mock">模試を受ける</string>
-    <!-- Under "Take a mock exam": the learner can take a full exam day, half an exam day or one subject. -->
-    <string name="search_take_mock_detail">1日分・半日分・1科目</string>
+    <!-- Under "Take a mock exam": the sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject. -->
+    <string name="search_take_mock_detail">模試全体または一部</string>
     <string name="search_practice_mistakes">間違えた問題を練習する</string>
     <string name="search_ask_buddy">%1$sに聞く…</string>
     <string name="search_start_new_goal">新しい目標を始める</string>
@@ -77,7 +76,7 @@
     <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
     <string name="search_collection_keywords">バッジ、トロフィー、メダル</string>
     <string name="search_mistakes_notebook">間違いノート</string>
-    <string name="search_logbook">学習記録</string>
+    <string name="search_logbook">週間まとめ</string>
     <string name="search_switch_goal">%1$sに切り替える</string>
     <string name="search_mock_exam">模試%1$s</string>
     <string name="search_home">ホーム</string>

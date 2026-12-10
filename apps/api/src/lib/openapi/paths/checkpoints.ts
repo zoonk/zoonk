@@ -7,23 +7,11 @@ import { z } from "zod";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import {
   challengeGenerationSchema,
-  challengeMoveResponseSchema,
   challengeStartResponseSchema,
-  challengeUndoResponseSchema,
 } from "../schemas/challenge-actions";
-import {
-  challengeResponseSchema,
-  checkpointMoveResponseSchema,
-  checkpointResponseSchema,
-} from "../schemas/checkpoints";
+import { challengeResponseSchema, checkpointResponseSchema } from "../schemas/checkpoints";
 import { preparingMockResponseSchema } from "../schemas/mocks";
-import {
-  challengeMovePathParamsSchema,
-  challengePathParamsSchema,
-  checkpointMovePathParamsSchema,
-  checkpointPathParamsSchema,
-} from "../schemas/paths";
-import { PLAN_CHANGED_WHILE_SAVING, planChangeInvalidResponse } from "../schemas/plan-errors";
+import { challengePathParamsSchema, checkpointPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
   forbiddenResponse,
@@ -35,14 +23,12 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
-import { mockSchedulePaths } from "./mock-schedule";
 
 export const checkpointPaths = {
-  ...mockSchedulePaths,
   "/challenges/{planItemId}": {
     get: {
       description:
-        "A plan's phase boss or the week's Big Challenge (an exam's mock), by its plan item, before its day and on it: when it is, what it asks (questions, minutes, a mock's sections and start time), what it's worth, whether it can move to Monday, and where it stands today. On its day, start it to open its block of today's session.",
+        "Returns a challenge by its plan item, with what it tests, what it earns and whether it is ready. Finish the phase’s lessons to open its challenge. A lost fight can be replayed immediately.",
       operationId: "getChallenge",
       requestParams: { path: challengePathParamsSchema, query: studySessionTimeZoneInputSchema },
       responses: {
@@ -91,63 +77,10 @@ export const checkpointPaths = {
       tags: ["Study sessions"],
     },
   },
-  "/challenges/{planItemId}/moves": {
-    post: {
-      description:
-        "\"Move to Monday\" from the challenge itself, before its day or on it: the week's Big Challenge that hasn't started moves to the next Monday through the plan (a past day can't move). The plan change can be undone. A dated plan item is a new one once it moves, so the response names it.",
-      operationId: "moveChallenge",
-      requestBody: {
-        content: { "application/json": { schema: studySessionTimeZoneInputSchema } },
-        required: true,
-      },
-      requestParams: { path: challengePathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: challengeMoveResponseSchema } },
-          description: "Where it moved",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `It isn't a weekly challenge, it started, or its day is past. ${PLAN_CHANGED_WHILE_SAVING}`,
-        },
-        "422": planChangeInvalidResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Move a challenge to Monday",
-      tags: ["Study sessions"],
-    },
-  },
-  "/challenges/{planItemId}/moves/{changeId}": {
-    delete: {
-      description:
-        "Undoes a move, from the challenge on its new day, while the plan is as the move left it: the challenge goes back to its day and, when that's today, back into today's session. The response names its plan item there.",
-      operationId: "undoChallengeMove",
-      requestParams: {
-        path: challengeMovePathParamsSchema,
-        query: studySessionTimeZoneInputSchema,
-      },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: challengeUndoResponseSchema } },
-          description: "The challenge is back on its day",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": { ...conflictResponse, description: "The plan changed since the move" },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Undo moving a challenge",
-      tags: ["Study sessions"],
-    },
-  },
   "/challenges/{planItemId}/starts": {
     post: {
       description:
-        "Starts a challenge on its day: today's session is planned if it isn't yet, and the challenge's block starts (a mock's sections are fixed and its clock starts). Phase challenges, including language calls, wait for earlier lessons in the same session to be completed or skipped. Weekly challenges and mocks can open in any order. The response says where it's played: a checkpoint (`/checkpoints/{blockId}`) or a mock (`/mocks/{blockId}`).",
+        "Starts or resumes a challenge after the phase’s lessons are complete. A lost fight can start again immediately. The response names the block where the challenge is played.",
       operationId: "startChallenge",
       requestBody: {
         content: { "application/json": { schema: studyBlockStartInputSchema } },
@@ -173,7 +106,7 @@ export const checkpointPaths = {
         "404": notFoundResponse,
         "409": {
           ...conflictResponse,
-          description: `It isn't in today's session, it's already finished, a phase challenge waits for earlier work (error code ${studySessionErrorCodes.earlierFirst}, with details.reason \`lessons\` or \`challenge\`; complete or skip that work, then start again), or the bank holds too few questions for it (error code ${studySessionErrorCodes.questionsNeeded}: POST /challenges/{planItemId}/generations writes them; follow the run until it ends, whether every call succeeded or not, then start it again with \`afterWriting\`). A written test requiring an exam choice answers \`EXAM_CHOICE_REQUIRED\` with \`details.choiceGroups\`.`,
+          description: `The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code ${studySessionErrorCodes.questionsNeeded}). A written test can require an exam choice (EXAM_CHOICE_REQUIRED with details.choiceGroups).`,
         },
       },
       security: AUTHENTICATED_SECURITY,
@@ -184,7 +117,7 @@ export const checkpointPaths = {
   "/checkpoints/{blockId}": {
     get: {
       description:
-        "A checkpoint of the learner's session (the phase boss, the final boss or the weekly Big Challenge), by its block ID: its questions without hints or answers, the pass mark, a mock's time and checklist, what it's worth and, once finished, how it went. Play it through the study session's block endpoints.",
+        "Returns the checkpoint questions, pass mark, and result when available. A lost fight on a path can be replayed immediately.",
       operationId: "getCheckpoint",
       requestParams: { path: checkpointPathParamsSchema },
       responses: {
@@ -204,7 +137,7 @@ export const checkpointPaths = {
   "/checkpoints/{blockId}/language-call": {
     get: {
       description:
-        "Where a language goal's checkpoint call stands as its screen opens, read without making or writing anything: the call already made (finished or not), its intro (title, character, situation and goals, and whether today's study time already refuses Start), the unit's call not written yet, earlier work of the session first, Plus required, or `notLanguage` for a checkpoint of another goal. The learner's Start (`POST /v1/language-conversations` with `kind: \"checkpoint\"`) makes the call.",
+        "Returns a language checkpoint’s call, introduction, or writing status. Starting a call is a separate request.",
       operationId: "getLanguageCheckpointCall",
       requestParams: { path: checkpointPathParamsSchema },
       responses: {
@@ -219,56 +152,6 @@ export const checkpointPaths = {
       security: AUTHENTICATED_SECURITY,
       summary: "Get a language checkpoint's call",
       tags: ["Language"],
-    },
-  },
-  "/checkpoints/{blockId}/moves": {
-    post: {
-      description:
-        "\"Move to Monday\": the week's Big Challenge (a mock or a mixed challenge) that hasn't started moves to the next Monday through the plan, and today's block steps aside. The plan change can be undone.",
-      operationId: "moveWeeklyChallenge",
-      requestBody: {
-        content: { "application/json": { schema: studySessionTimeZoneInputSchema } },
-        required: true,
-      },
-      requestParams: { path: checkpointPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: checkpointMoveResponseSchema } },
-          description: "Where it moved",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `It already started, or isn't a weekly challenge. ${PLAN_CHANGED_WHILE_SAVING}`,
-        },
-        "422": planChangeInvalidResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Move the weekly challenge to Monday",
-      tags: ["Study sessions"],
-    },
-  },
-  "/checkpoints/{blockId}/moves/{changeId}": {
-    delete: {
-      description:
-        "Undoes a move while the plan is as the move left it: the challenge goes back to its day and, on that day, back into the session.",
-      operationId: "undoWeeklyChallengeMove",
-      requestParams: {
-        path: checkpointMovePathParamsSchema,
-        query: studySessionTimeZoneInputSchema,
-      },
-      responses: {
-        "204": { description: "The challenge is back on its day" },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": { ...conflictResponse, description: "The plan changed since the move" },
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Undo moving the weekly challenge",
-      tags: ["Study sessions"],
     },
   },
 };

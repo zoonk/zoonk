@@ -13,7 +13,7 @@ import {
 } from "../../../sessions/_utils/session-progress";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { type CheckpointKind, getAnswersEnergyDelta } from "../../../sessions/brain-power";
-import { oweDaySettlement } from "../../../sessions/settle-owed-session-day";
+import { oweBlockCompletion } from "../../../sessions/settle-owed-session-day";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
 import { recordLearningEvent } from "../../../stats/record-learning-event";
 import { type SkillEvidence, addSkillEvidence } from "../../levels/record-language-evidence";
@@ -235,8 +235,9 @@ export async function settleConversation(
       userId,
     });
 
-    if (block) {
-      const finished = await tx.studySessionBlock.updateMany({
+    const finished =
+      block &&
+      (await tx.studySessionBlock.updateMany({
         data: {
           brainPower,
           completedAt: lock.completedAt,
@@ -253,13 +254,7 @@ export async function settleConversation(
           status: "completed",
         },
         where: { id: block.id, status: { in: ["active", "pending"] } },
-      });
-
-      if (finished.count > 0) {
-        const source = { id: row.id, kind: "conversation" };
-        await oweDaySettlement(tx, { block, source, timeZone, userId });
-      }
-    }
+      }));
 
     await finishConversationPlanItem(tx, {
       completedAt: lock.completedAt,
@@ -270,6 +265,12 @@ export async function settleConversation(
     });
 
     await settleFulfilledUnitCall(tx, { now: lock.completedAt, payload, row, userId });
+
+    // After the plan items: the set this block closes reads them to decide what's left.
+    if (block && finished && finished.count > 0) {
+      const source = { id: row.id, kind: "conversation" };
+      await oweBlockCompletion(tx, { block, source, timeZone, userId });
+    }
 
     if (input.speakingEvidence) {
       await addSkillEvidence(tx, input.speakingEvidence);

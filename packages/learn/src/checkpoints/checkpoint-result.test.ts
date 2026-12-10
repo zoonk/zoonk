@@ -2,7 +2,7 @@ import { type CompletionStory } from "@zoonk/core/sessions/completion-story-cont
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
 import { type StoryBeat } from "../session/story/story-beats";
-import { getDuelResultBeats, getEarnedBrainPower } from "./checkpoint-result";
+import { getDuelResultBeats } from "./checkpoint-result";
 
 const DONE: StoryBeat = {
   brainPower: 10,
@@ -119,13 +119,5 @@ describe(getDuelResultBeats, () => {
     expect(
       getDuelResultBeats({ blockId: "block", completion: null, facts: { ...LOST, brainPower: 0 } }),
     ).toStrictEqual([{ ...showdown, brainPower: 0 }]);
-  });
-});
-
-describe(getEarnedBrainPower, () => {
-  const completion = { brainPower: 50, fullMeal: { bonus: 20, paid: true } };
-
-  it("leaves out the missions' bonus the duel paid", () => {
-    expect(getEarnedBrainPower({ completion, savedBrainPower: 30, won: true })).toBe(30);
   });
 });

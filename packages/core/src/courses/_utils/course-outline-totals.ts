@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { ALPHABET_IDENTITY_PREFIX } from "../../library/language/alphabet/alphabet-identity";
-import { LANGUAGE_LESSON_TIME_FACTOR } from "../../plans/planner/plan-pace";
+import { LANGUAGE_LESSON_TIME_FACTOR } from "../../library/lessons/lesson-minutes";
 
 type CourseOutlineTotals = { estimatedMinutes: number; lessonCount: number };
 

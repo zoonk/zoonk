@@ -31,6 +31,7 @@ export function summaryOf(userId: string, activeGoalId: string | null = null): L
     },
     level: null,
     missions: null,
+    next: null,
     nextChangeAt: now + MS_PER_DAY,
     places: {
       certificates: false,
@@ -44,7 +45,6 @@ export function summaryOf(userId: string, activeGoalId: string | null = null): L
     readAt: now,
     tier: "free",
     timeZone: null,
-    today: null,
     waitingGoals: [],
   };
 }

@@ -18,7 +18,6 @@ const OAB_EXAM = {
 } satisfies NonNullable<PlanScopeContext["exam"]>;
 
 const SOFIA_PLAN = {
-  catchUp: null,
   challenges: [],
   course: {
     description: null,
@@ -32,11 +31,9 @@ const SOFIA_PLAN = {
     targetLanguage: null,
     title: "Estatuto da Advocacia",
   },
-  estimate: { endDate: "2027-01-09", remainingHours: 190 },
   exam: OAB_EXAM,
   goal: {
     cutoff: null,
-    dailyMinutes: 120,
     kind: "exam",
     target: "Jurídico da Petrobras",
     targetDate: "2027-01-10",
@@ -51,25 +48,10 @@ const SOFIA_PLAN = {
       skill: "Honorários",
     },
   ],
-  next: [
-    {
-      date: "2026-11-03",
-      items: [{ kind: "lesson", title: "Justiça do Trabalho na prática" }],
-      moreItems: 0,
-    },
-  ],
   phase: null,
   privateContent: false,
   scope: { kind: "plan" },
   setup: null,
-  status: {
-    challenges: null,
-    days: 3,
-    extraMinutesPerDay: 20,
-    kind: "behind",
-    lessons: null,
-    options: [],
-  },
   today: {
     date: "2026-10-14",
     items: [
@@ -82,7 +64,6 @@ const SOFIA_PLAN = {
         title: "Honorários contratuais",
       },
     ],
-    source: "plan",
   },
   version: 1,
 } satisfies PlanScopeContext;

@@ -6,11 +6,6 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase">Phase %1$s challenge</string>
     <string name="checkpoint_phase_plain">Phase challenge</string>
-    <string name="checkpoint_retry_tomorrow">Rematch tomorrow.</string>
-    <plurals name="checkpoint_retry_after_lessons">
-        <item quantity="one">Rematch tomorrow, after %d short lesson.</item>
-        <item quantity="other">Rematch tomorrow, after %d short lessons.</item>
-    </plurals>
     <string name="checkpoint_every_answered">Every question is answered.</string>
     <string name="checkpoint_shield">The Trickster\'s shield</string>
     <!-- The shield's plates broken so far (%1$d), out of all of them (%2$d). -->
@@ -74,32 +69,10 @@
         <item quantity="one">%1$d of %2$d right</item>
         <item quantity="other">%1$d of %2$d right</item>
     </plurals>
-    <!-- The first part of checkpoint_lost_answers: how many answers were right in a lost quiz duel. -->
+    <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
     <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d right</item>
-        <item quantity="other">%d right</item>
+        <item quantity="one">%d right answer</item>
+        <item quantity="other">%d right answers</item>
     </plurals>
-    <!-- The second part of checkpoint_lost_answers: how many answers were wrong in a lost quiz duel. -->
-    <plurals name="checkpoint_lost_misses">
-        <item quantity="one">%d miss</item>
-        <item quantity="other">%d misses</item>
-    </plurals>
-    <!-- Under a lost quiz duel's answer marks, in the words the duel's start used for its rule: %1$s is checkpoint_lost_right, like "1 right"; %2$s is checkpoint_lost_misses, like "2 misses". -->
-    <string name="checkpoint_lost_answers">%1$s, %2$s</string>
     <string name="checkpoint_rematch_won">You won the rematch</string>
-    <string name="checkpoint_rematch_tomorrow">Rematch tomorrow</string>
-    <plurals name="checkpoint_rematch_tomorrow_after">
-        <item quantity="one">Rematch tomorrow, after %d short lesson</item>
-        <item quantity="other">Rematch tomorrow, after %d short lessons</item>
-    </plurals>
-    <string name="checkpoint_rematch_week">Rematch this week</string>
-    <plurals name="checkpoint_rematch_week_after">
-        <item quantity="one">Rematch this week, after %d short lesson</item>
-        <item quantity="other">Rematch this week, after %d short lessons</item>
-    </plurals>
-    <string name="checkpoint_rematch_next">Rematch next time you study</string>
-    <plurals name="checkpoint_rematch_next_after">
-        <item quantity="one">Rematch next time you study, after %d short lesson</item>
-        <item quantity="other">Rematch next time you study, after %d short lessons</item>
-    </plurals>
 </resources>

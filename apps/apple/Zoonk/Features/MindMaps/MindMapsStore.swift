@@ -120,14 +120,6 @@ final class MindMapsStore {
     return map
   }
 
-  func knownLessonMaps(goalId: String, chapterIds: Set<String>) -> [String: LoadState<
-    ChapterLessonMaps
-  >] {
-    chapterIds.reduce(into: [:]) { known, chapterId in
-      known[chapterId] = lessons["\(goalId):\(chapterId)"]?.state
-    }
-  }
-
   func lessonMaps(goalId: String, chapterId: String) -> Resource<ChapterLessonMaps> {
     let key = "\(goalId):\(chapterId)"
 
@@ -152,20 +144,20 @@ final class MindMapsStore {
   }
 
   /// Where this learner last was in the goal's tab, on this device.
-  func position(goalId: String, source: MindMapDeckSource) -> MindMapPosition? {
+  func position(goalId: String, tab: GoalMindMaps.Tab) -> MindMapPosition? {
     guard let userId = cache.session.account?.user.id else {
       return nil
     }
 
-    return positions.position(userId: userId, goalId: goalId, source: source)
+    return positions.position(userId: userId, goalId: goalId, tab: tab)
   }
 
-  func remember(_ position: MindMapPosition?, goalId: String, source: MindMapDeckSource) {
+  func remember(_ position: MindMapPosition, goalId: String, tab: GoalMindMaps.Tab) {
     guard let userId = cache.session.account?.user.id else {
       return
     }
 
-    positions.save(position, userId: userId, goalId: goalId, source: source)
+    positions.save(position, userId: userId, goalId: goalId, tab: tab)
   }
 
   /// Starts every chapter map one tap can start; what it couldn't start shows in the list read

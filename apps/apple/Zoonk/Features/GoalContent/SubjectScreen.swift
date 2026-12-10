@@ -106,7 +106,6 @@ private struct SubjectContent: View {
   // Above the panes, so a fold or a resize that rebuilds them keeps what the learner opened.
   @State private var showsAllChapters = false
   @State private var showsDoneChapters = false
-  @State private var showsLeftOut = false
   @State private var openTopics: Set<SyllabusSubject.Topic.ID> = []
   @State private var showsTopics = false
   @State private var showsAllMatrix = false
@@ -442,18 +441,7 @@ private struct SubjectContent: View {
         SectionTitle(
           Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"))
       }
-      .sectionSpacing(subject.leftOutTopics.isEmpty ? listSectionGap : 0)
-
-      // Main's fold sits flush under the chapter list, divided like its rows though outside it:
-      // it isn't a chapter.
-      if !subject.leftOutTopics.isEmpty {
-        Section {
-          LeftOutTopicsRows(names: subject.leftOutTopics, isUnfolded: $showsLeftOut)
-        } footer: {
-          LeftOutWhy()
-        }
-        .sectionSeparator(.visible, edges: .top)
-      }
+      .sectionSpacing(listSectionGap)
     }
   }
 
@@ -556,10 +544,6 @@ private struct SubjectChapterRow: View {
         .foregroundStyle(isQuiet ? .mutedForeground : Color(.foreground))
     ) {
       mark
-    } trailing: {
-      if chapter.state != .done, let nextDate = chapter.nextDate {
-        Text(PlanDate.text(nextDate, today: PlanDate.today()))
-      }
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel { label in
@@ -606,8 +590,7 @@ private struct SubjectChapterRow: View {
     }
 
     if chapter.writing {
-      return writingLine(
-        far: chapter.far, lessons: chapter.plannedLessons, start: nil, today: PlanDate.today())
+      return writingLine(far: chapter.far, lessons: chapter.plannedLessons)
     }
 
     if isStarted {
@@ -637,7 +620,6 @@ struct FarTopic: Identifiable, Hashable {
   let skillId: String
   let title: String
   let lessons: Int?
-  let start: String?
 
   var id: String { skillId }
 
@@ -649,7 +631,6 @@ struct FarTopic: Identifiable, Hashable {
     self.skillId = skillId
     title = chapter.title
     lessons = chapter.plannedLessons
-    start = chapter.nextDate
   }
 }
 
@@ -680,7 +661,7 @@ private struct FarTopicSheets: ViewModifier {
       .sheet(item: $topic, onDismiss: doThen) { topic in
         FarTopicSheet(
           goal: goal, skillId: topic.skillId, title: topic.title,
-          line: farTopicLine(lessons: topic.lessons, start: topic.start, today: PlanDate.today())
+          line: farTopicLine(lessons: topic.lessons)
         )
         .environment(
           \.planSheetOpen,
@@ -779,20 +760,12 @@ private struct SubjectDetails: View {
 
   var body: some View {
     let questions = subject.questions ?? 0
-    let nextDate = subject.nextDate
 
-    if questions > 0 || nextDate != nil || subject.lessonsKnown > 0 {
+    if questions > 0 || subject.lessonsKnown > 0 {
       Section {
         if questions > 0 {
           row(questionsLabel) {
             Text(questions, format: .number)
-              .typeStyle(.data)
-          }
-        }
-
-        if let nextDate {
-          row(Text("Next date", tableName: "Plan")) {
-            Text(PlanDate.text(nextDate, today: PlanDate.today()))
               .typeStyle(.data)
           }
         }
@@ -1213,9 +1186,7 @@ private struct TopicGroupRow: View {
         .accessibilityHidden(true)
     } trailing: {
       if chapter.chapterId == nil,
-        let line = writingLine(
-          far: chapter.far, lessons: chapter.plannedLessons, start: chapter.nextDate,
-          today: PlanDate.today())
+        let line = writingLine(far: chapter.far, lessons: chapter.plannedLessons)
       {
         line
           .typeStyle(.meta)
@@ -1247,33 +1218,6 @@ private struct ChildTopicRow: View {
     .padding(.leading, indent * Double(min(max(child.depth - 1, 0), 2)))
     .accessibilityElement(children: .combine)
     .accessibilityValue(mark?.words ?? Text(verbatim: ""))
-  }
-}
-
-/// Main's `LeftOutWhy`: why the fold above leaves topics out, and the way to fit them in.
-private struct LeftOutWhy: View {
-  @Environment(AppRouter.self) private var router
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text(
-        "They don't fit before your date.", tableName: "Plan",
-        comment:
-          "Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan."
-      )
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-
-      Button {
-        router.showRoot(of: .plan)
-      } label: {
-        Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
-      }
-      .buttonStyle(.outline)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .listRowSeparator(.hidden)
-    .layoutSectionText()
   }
 }
 

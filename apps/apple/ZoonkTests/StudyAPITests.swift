@@ -19,18 +19,10 @@ final class StudyAPITests: XCTestCase {
       return XCTFail("Expected a Done beat")
     }
     XCTAssertEqual(done.mistakesFixed, 1)
-    XCTAssertNil(practice.queue)
-
-    let dayData = try JSONSerialization.data(
-      withJSONObject: XCTUnwrap(objects["day-mistake-practice"]))
-    let dayPractice = try JSONDecoder().decode(
-      Components.Schemas.MistakePracticeCompletion.self, from: dayData)
-    XCTAssertEqual(dayPractice.queue?.value1.localDate, "2026-09-30")
 
     let blockData = try JSONSerialization.data(withJSONObject: XCTUnwrap(objects["certificate"]))
     let block = try JSONDecoder().decode(
       Components.Schemas.StudyBlockCompletion.self, from: blockData)
-    XCTAssertEqual(block.localDate, "2026-09-30")
     guard case .StudyStoryBeatCertificate(let beat)? = block.story?.value1.beats.last else {
       return XCTFail("Expected a certificate beat")
     }
@@ -91,92 +83,6 @@ final class StudyAPITests: XCTestCase {
       ["640", "640", nil, nil])
   }
 
-  /// A narrow goal's lesson, told on its own as Up next does, says what it settles in the learner's
-  /// question instead of what it teaches; a rematch's lesson and a lesson that's back still say
-  /// why they're there.
-  func testANarrowGoalsLessonSaysWhatItSettlesInTheLearnersQuestion() throws {
-    let base = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: Data(Self.block.utf8)) as? [String: Any]
-    ).merging(["id": "01a182f3-64b4-7b61-82d2-47d32878c252", "practiceNumber": NSNull()]) { $1 }
-    let settles = "Owning a share is what gives you a vote, which your question turns on."
-    let cases: [([String: Any], String?)] = [
-      (["goalConnection": settles], settles),
-      (["goalConnection": NSNull()], base["canDo"] as? String),
-      (["goalConnection": settles, "reinforcement": true], "Short lesson before the rematch"),
-      (["goalConnection": settles, "returning": "again"], "Once more: this one's been tricky"),
-    ]
-
-    for (changes, line) in cases {
-      let wire = try JSONDecoder().decode(
-        Components.Schemas.StudyBlock.self,
-        from: JSONSerialization.data(withJSONObject: base.merging(changes) { $1 }))
-      let block: StudyBlock = try StudyJSON.recode(wire)
-
-      XCTAssertEqual(block.detail, line)
-    }
-  }
-
-  /// A reason a newer server gives for a lesson being back keeps the lesson's own row, without a
-  /// line this version can't say.
-  func testAnUnknownReturningReasonKeepsAnOrdinaryLessonRow() throws {
-    let base = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: Data(Self.block.utf8)) as? [String: Any])
-    let wire = try JSONDecoder().decode(
-      Components.Schemas.StudyBlock.self,
-      from: JSONSerialization.data(
-        withJSONObject: base.merging([
-          "id": "01a182f3-64b4-7b61-82d2-47d32878c252", "practiceNumber": NSNull(),
-          "returning": "lastChance",
-        ]) { $1 })
-    )
-    let block: StudyBlock = try StudyJSON.recode(wire)
-    let plain = try JSONDecoder().decode(StudyBlock.self, from: Data(Self.block.utf8))
-
-    XCTAssertNil(block.returning)
-    XCTAssertEqual(block.displayTitle, plain.displayTitle)
-    XCTAssertEqual(block.remedialLine, plain.remedialLine)
-    XCTAssertEqual(block.detail, plain.detail)
-  }
-
-  /// Opening a preview row names the same remedial work core showed, and leaves out what it isn't.
-  func testOpeningARemedialRowEchoesWhatItIs() async throws {
-    let base = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: Data(Self.block.utf8)) as? [String: Any])
-    let rows: [[String: Any]] = [
-      [:],
-      ["returning": "anotherWay"],
-      ["kind": "practice", "screen": "mistakesPractice"],
-      ["kind": "practice", "screen": "pattern", "patternId": "p1"],
-    ]
-    var refs: [NSDictionary] = []
-
-    for row in rows {
-      let transport = StudyRecordingTransport()
-      let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
-      let block = try JSONDecoder().decode(
-        StudyBlock.self,
-        from: JSONSerialization.data(withJSONObject: base.merging(row) { $1 }))
-
-      _ = try? await api.openDay(
-        token: "token", goalID: "56adb511-8f30-426f-b358-fb4a556aaeb1", shownDate: "2026-10-28",
-        timeZone: "America/Sao_Paulo", target: .ref(DayBlockRef(block)))
-
-      let sent = try XCTUnwrap(transport.sent.value.first)
-      let target = try XCTUnwrap(sent.json["target"] as? NSDictionary)
-      refs.append(try XCTUnwrap(target["ref"] as? NSDictionary))
-    }
-
-    let flags = try refs.map { try XCTUnwrap($0["flags"] as? NSDictionary) }
-    XCTAssertNil(flags[0]["mistakesPractice"])
-    XCTAssertNil(flags[0]["returning"])
-    XCTAssertNil(refs[0]["patternId"])
-    XCTAssertEqual(flags[1]["returning"] as? String, "anotherWay")
-    XCTAssertEqual(flags[2]["mistakesPractice"] as? Bool, true)
-    XCTAssertEqual(refs[3]["patternId"] as? String, "p1")
-  }
-
-  /// A mock's run names only its mock, so it works after the learner switched goals, and its finish
-  /// names the run's scope and formats so the answer says whether more is left to practice.
   func testAMockRunNamesOnlyItsMock() async throws {
     let transport = StudyRecordingTransport()
     let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
@@ -304,66 +210,60 @@ final class StudyAPITests: XCTestCase {
       .leavingOut(ActivityRendererRegistry.app.isUnplayable)
   }
 
-  /// Core reads the shown block's missing values as `null` and refuses a body that leaves them out.
-  func testOpeningADaySendsTheShownBlocksNullsWithTheBodysOwnLength() async throws {
-    let transport = StudyRecordingTransport()
-    let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
-    let block = try JSONDecoder().decode(StudyBlock.self, from: Data(Self.block.utf8))
+  func testAStartSaysWhyItsStopIsntOpen() async throws {
+    let limit =
+      #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"","details":{"limit":{"period":"day","tier":"free"}}}}"#
+    let answers: [(HTTPResponse.Status, String, StopStart)] = [
+      (
+        .accepted, #"{"generationId":"r1","kind":"questions","status":"preparing"}"#,
+        .waiting(.writing(.questions, run: "r1"))
+      ),
+      (
+        .accepted, #"{"generationId":null,"kind":"mock","status":"preparing"}"#,
+        .waiting(.writing(.mock, run: nil))
+      ),
+      (402, limit, .waiting(.refused(.limitReached(tier: .free, period: .day)))),
+      (402, #"{"error":{"code":"PLUS_REQUIRED","message":""}}"#, .plusRequired),
+      (
+        .forbidden, #"{"error":{"code":"SIGN_UP_REQUIRED","message":""}}"#,
+        .waiting(.refused(.limitReached(tier: .guest, period: .day)))
+      ),
+      (.conflict, #"{"error":{"code":"EXAM_CHOICE_REQUIRED","message":""}}"#, .needsChoice),
+      (.conflict, #"{"error":{"code":"LESSON_SET_ASIDE","message":""}}"#, .waiting(.setAside)),
+    ]
 
-    _ = try? await api.openDay(
-      token: "token", goalID: "56adb511-8f30-426f-b358-fb4a556aaeb1", shownDate: "2026-10-28",
-      timeZone: "America/Sao_Paulo", target: .next(DayBlockRef(block)))
+    for (status, body, expected) in answers {
+      let api = StudyAPI(
+        clients: APIClientFactory(
+          baseURL: Self.baseURL, transport: StudyRecordingTransport(responses: [(status, body)])))
+      let start = try await api.startStop(
+        token: "token", request: Self.stop, afterWriting: false)
 
-    let sent = try XCTUnwrap(transport.sent.value.first)
-    XCTAssertEqual(sent.contentLength, sent.body.count, "A server would wait for missing bytes")
-    let target = try XCTUnwrap(sent.json["target"] as? NSDictionary)
-    let shown = try XCTUnwrap(target["shown"] as? NSDictionary)
-    XCTAssertEqual(shown["areaId"] as? NSNull, NSNull())
-    XCTAssertEqual(shown["checkpoint"] as? NSNull, NSNull())
-    XCTAssertEqual(shown["lessonId"] as? String, "bf2cf2eb-ea8d-8423-8d56-c97287bf412e")
-    let flags = try XCTUnwrap(shown["flags"] as? NSDictionary)
-    XCTAssertNil(
-      flags["mockPreparationReview"], "core refuses a null for a flag it reads as absent")
+      XCTAssertEqual(start, expected, body)
+    }
   }
 
-  func testAPlanThatChangedWhileTheDayOpenedIsAskedOnceMore() async throws {
-    let transport = StudyRecordingTransport(responses: [
-      (.conflict, #"{"error":{"code":"STUDY_DAY_RETRYABLE","message":"Try again."}}"#),
-      (.ok, #"{"blockId":"b1","kind":"lesson","lessonId":"l1","sessionId":"s1"}"#),
-    ])
-    let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
-
-    let opening = try await api.openBlock(
-      token: "token", target: .next(.init(expectedBlockId: "b1", kind: .next, sessionId: "s1")),
-      timeZone: "America/Sao_Paulo")
-
-    XCTAssertEqual(
-      opening,
-      .StudyBlockOpeningLesson(.init(blockId: "b1", kind: .lesson, lessonId: "l1", sessionId: "s1"))
-    )
-    XCTAssertEqual(transport.sent.value.count, 2, "once more, in a request of its own")
-    let target = try XCTUnwrap(transport.sent.value.first?.json["target"] as? NSDictionary)
-    XCTAssertEqual(target["kind"] as? String, "next")
-    XCTAssertEqual(target["expectedBlockId"] as? String, "b1")
-  }
-
-  func testASecondLostRaceFailsTheOpening() async throws {
-    let retryable = #"{"error":{"code":"STUDY_DAY_RETRYABLE","message":"Try again."}}"#
-    let transport = StudyRecordingTransport(responses: [
-      (.conflict, retryable), (.conflict, retryable),
-    ])
-    let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
-
-    do {
-      _ = try await api.openBlock(
-        token: "token", target: .block(.init(blockId: "b1", kind: .block)), timeZone: "UTC")
-      XCTFail("a second lost race is a failure")
-    } catch {
-      XCTAssertEqual(error as? APIError, .unavailable)
+  func testAFinishedBlockSaysWhatComesNextWithoutTheOldDaysFields() throws {
+    var finished = try XCTUnwrap(
+      (JSONSerialization.jsonObject(with: SetFixtures.data("completion-stories"))
+        as? [String: Any])?["set-done"] as? [String: Any])
+    finished["goalNext"] = try XCTUnwrap(
+      (JSONSerialization.jsonObject(with: SetFixtures.data("goal-next")) as? [String: Any])?[
+        "first-set"])
+    for field in ["fullMeal", "sessionBar", "dayProgress", "blocks", "minutes", "next"] {
+      finished[field] = nil
     }
 
-    XCTAssertEqual(transport.sent.value.count, 2)
+    let moment = try JSONDecoder().decode(
+      BlockMoment.self, from: JSONSerialization.data(withJSONObject: finished))
+
+    XCTAssertEqual(moment.goalNext, try SetFixtures.next("first-set"))
+    XCTAssertTrue(ToldStory(moment).beats.contains { $0.screen == "setDone" })
   }
+
+  private static let stop = StopRequest(
+    goalID: "56adb511-8f30-426f-b358-fb4a556aaeb1",
+    setID: "289775ed-1f10-4589-9c4d-e429b219deaa", stopKey: "lesson:l1")
 
   private static func formValue(_ name: String, in body: Data) -> String? {
     let part = String(decoding: body, as: UTF8.self)
@@ -373,10 +273,6 @@ final class StudyAPITests: XCTestCase {
   }
 
   private static let baseURL = URL(string: "https://api.zoonk.test")!
-
-  private static let block = #"""
-    {"answered": 0, "areaId": null, "brainPower": 0, "canDo": "You'll explain what you really own when you buy a share, and what you don't.", "areas": [], "topics": [], "canTestOut": true, "capsules": [], "chapterId": "01a14c5e-bbc7-7f60-a0d7-9f3ed9dc83c1", "checkpoint": null, "estimatedBrainPower": 24, "estimatedMinutes": 5, "extra": false, "fullReview": false, "kind": "learn", "lessonId": "bf2cf2eb-ea8d-8423-8d56-c97287bf412e", "mistakesOnly": false, "netScored": false, "opensInPlayer":false,"oftenTested": false, "planItemId": "01a182f3-64b4-7b61-82d2-47d32878c251", "planItemKey": "lesson:bf2cf2eb-ea8d-8423-8d56-c97287bf412e", "position": 0, "preparing": false, "questions": 0, "refresh": false, "reinforcement": false, "screen": "session", "status": "pending", "subject": "Shares and companies", "title": "What you own when you buy a share", "waitReason": null, "weakest": false}
-    """#
 }
 
 private struct StudyRecordingTransport: ClientTransport {

@@ -22,7 +22,7 @@ export async function getSolutionNames(locale?: string): Promise<Record<Solution
       name: t({ description: "A page for people changing careers.", message: "Career change" }),
     },
     "exam-prep": {
-      line: t("A plan for each day until exam day"),
+      line: t("Everything on the exam, what counts most first"),
       name: t({ description: "A page for people studying for an exam.", message: "Exam prep" }),
     },
     "grow-your-business": {
@@ -75,7 +75,7 @@ export async function getMarketingHeroes(
     },
     challenges: {
       pain: t("I study all week and can't tell if it stuck."),
-      promise: t("A challenge every week, against a rival."),
+      promise: t("Challenges along the way, against a rival."),
     },
     "conversation-practice": {
       pain: t("I freeze when I have to speak."),
@@ -83,7 +83,7 @@ export async function getMarketingHeroes(
     },
     "exam-prep": {
       pain: t("So much to study. Where do I start?"),
-      promise: t("Exam prep, one planned day at a time."),
+      promise: t("Exam prep, a few lessons at a time."),
     },
     "grow-your-business": {
       pain: t("I need customers, and I'm guessing at how to get them."),
@@ -95,7 +95,7 @@ export async function getMarketingHeroes(
     },
     "learn-anything": {
       pain: t("I've always wanted to learn this. I never get past week one."),
-      promise: t("Learn any subject, a few minutes a day."),
+      promise: t("Learn any subject, a few minutes at a time."),
     },
     "mind-maps": {
       pain: t("I can't see how it all fits together."),
@@ -135,7 +135,7 @@ export async function getMarketingHeroes(
     },
     "study-plan": {
       pain: t("I make a study plan on Sunday. By Wednesday it's dead."),
-      promise: t("A study plan that moves when your week does."),
+      promise: t("A study plan that goes at your pace."),
     },
     "study-reminders": {
       pain: t("I mean to study. Then the day is over."),
@@ -172,10 +172,10 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
   return {
     certificates: { line: t("One for each course or level you finish"), name: t("Certificates") },
     challenges: {
-      line: t("A rival to beat every week"),
+      line: t("A rival to beat along the way"),
       name: t({
         description:
-          "A page about the Trickster, a rival the learner fights every week, and the bigger fight at the end of each part of a plan.",
+          "A page about the Trickster, a rival the learner fights every few topics, and the bigger fight at the end of each part of a plan.",
         message: "Challenges",
       }),
     },
@@ -220,7 +220,10 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       line: t("What you learned returns before you forget it"),
       name: t("Spaced review"),
     },
-    "study-plan": { line: t("Fits your time, moves when you miss a day"), name: t("Study plan") },
+    "study-plan": {
+      line: t("A few lessons at a time, as often as you like"),
+      name: t("Study plan"),
+    },
     "study-reminders": { line: t("An email at the time you pick"), name: t("Study reminders") },
     "writing-feedback": {
       line: t("Your essay scored by the exam's own criteria"),

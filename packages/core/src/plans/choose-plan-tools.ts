@@ -4,23 +4,23 @@ import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { getToolKey } from "../library/chapters/chapter-tools";
 import { type SetupLesson, findSetupLesson } from "../library/tools/find-or-create-setup-lesson";
 import { type SetupLessonWriting } from "../library/tools/setup-lesson-contract";
-import { applyChangeNow } from "./_utils/apply-plan-change";
-import { findOwnedPlan, loadPlanChangeView } from "./_utils/owned-plan";
+import { findOwnedPlan } from "./_utils/owned-plan";
 import { findCurrentPhase } from "./_utils/phase-states";
 import { type PlanContext } from "./_utils/plan-context";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { type PlanTool, findToolAnchorSkill, loadPlanTools } from "./_utils/plan-tools";
+import { applyPathEdit } from "./path/edit-path";
+import { type PlanOperationError } from "./path/plan-operations";
+import { type PlanGraph } from "./path/plan-state";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanOperation } from "./plan-contract";
+import { type PathChangeView } from "./plan-path-view-contract";
 import { type PlanToolChoiceInput } from "./plan-tool-choice-contract";
-import { type PlanChangeView } from "./plan-view-contract";
-import { type PlanOperationError } from "./planner/plan-operations";
-import { type PlanGraph } from "./planner/plan-state";
 
 export type PlanToolChoiceResult =
-  | { change: PlanChangeView | null; status: "applied" }
+  | { change: PathChangeView | null; status: "applied" }
   | { status: "preparing"; writing: SetupLessonWriting }
-  | { error: PlanOperationError | "unknownTool"; status: "invalid" }
+  | { error: PlanOperationError | "unknownTool" | "retiredOperation"; status: "invalid" }
   | { status: "notFound" | "unauthorized" };
 
 /** For logs and admin only; the apps word a tool choice from its operation. */
@@ -163,19 +163,17 @@ export async function choosePlanTools({
       return { status: "preparing" as const, writing };
     }
 
-    const result = await applyChangeNow({
+    const result = await applyPathEdit({
       context,
-      followToday: true,
       operations: await toOperations({ chosen, graph: context.state.graph, input }),
       reason: TOOLS_CHANGE_NOTE,
-      source: "learner",
     });
 
     if (result.status === "invalid") {
       return result;
     }
 
-    const change = result.status === "saved" ? null : await loadPlanChangeView(result.changeId);
+    const change = result.status === "applied" ? result.change : null;
 
     trackPlanEdited({ changeKind: "setTools", goalId, userId: goal.userId });
 

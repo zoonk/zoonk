@@ -1,5 +1,4 @@
 import { unshownCertificatesSchema } from "@zoonk/core/certificates/certificate-contract";
-import { EXAM_DAY_CHECKLIST } from "@zoonk/core/checkpoints/weekly-challenge-rules";
 import {
   writingPromptSchema,
   writingResultSchema,
@@ -7,6 +6,7 @@ import {
 import { examAreaColorKeySchema } from "@zoonk/core/exams/exam-area-colors";
 import { examDocumentSchema } from "@zoonk/core/exams/exam-document";
 import { mockAnswerSchema } from "@zoonk/core/exams/mocks/mock-answer-contract";
+import { MOCK_CHECKLIST } from "@zoonk/core/exams/mocks/mock-checklist";
 import {
   MOCK_PURPOSES,
   MOCK_SCORINGS,
@@ -42,6 +42,7 @@ import {
   mockVerdictSchema,
 } from "./mock-parts";
 import { logicalDateSchema } from "./study-sessions";
+import { studyWeekBeatSchema } from "./study-week-beat";
 
 const mockResultViewSchema = mockResultSchema
   .extend({
@@ -119,7 +120,6 @@ export const mockViewResponseSchema = z
         description:
           "On the break the notice gives between two sections: when the next one's clock starts on its own. `current` is null meanwhile; POST /v1/mocks/{blockId}/break-ends starts it earlier",
       }),
-    canMove: z.boolean().meta({ description: '"Move to Monday" is possible before it starts' }),
     ceremony: milestoneSchema
       .nullable()
       .meta({
@@ -127,7 +127,7 @@ export const mockViewResponseSchema = z
           "Once it's over, the one milestone the learner hasn't been shown yet (a belt it crossed, new glasses), until POST /me/milestones/{milestoneId}/views marks it shown; null before it's over and once it's been shown",
       }),
     certificates: unshownCertificatesSchema,
-    checklist: z.array(z.enum(EXAM_DAY_CHECKLIST)),
+    checklist: z.array(z.enum(MOCK_CHECKLIST)),
     current: z
       .object({
         changedItemIds: z
@@ -286,6 +286,7 @@ export const mockViewResponseSchema = z
     timeZone: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,
     verdict: mockVerdictSchema,
+    week: studyWeekBeatSchema.nullable().optional(),
   })
   .meta({ id: "MockExam" });
 

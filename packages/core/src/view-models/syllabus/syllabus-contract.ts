@@ -5,13 +5,11 @@ import { examQuestionsSourceSchema } from "../../library/exams/blueprint-past-co
 import { passMarksSchema } from "../../library/exams/pass-marks";
 import { sharedExamsSchema } from "../../plans/shared-exams-contract";
 import { writtenPracticeSchema } from "../../plans/written-practice-contract";
-import { syllabusSubjectSchema } from "./syllabus-subject-contract";
-
-export { notPlannedReasonSchema } from "./syllabus-subject-contract";
+import { pathSyllabusSubjectSchema, syllabusSubjectSchema } from "./syllabus-subject-contract";
 
 const countSchema = z.int().min(0);
 
-export const syllabusViewSchema = z
+const syllabusViewSchema = z
   .object({
     courseWeights: z
       .object({
@@ -102,3 +100,9 @@ export type SyllabusSubject = SyllabusView["subjects"][number];
 export type SyllabusTopic = SyllabusSubject["topics"][number];
 export type SyllabusChapter = SyllabusSubject["chapters"][number];
 export type NotPlannedReason = NonNullable<SyllabusTopic["notPlannedReason"]>;
+
+export const pathSyllabusViewSchema = syllabusViewSchema
+  .extend({ subjects: z.array(pathSyllabusSubjectSchema) })
+  .meta({ id: "PathSyllabus" });
+
+export type PathSyllabusView = z.infer<typeof pathSyllabusViewSchema>;

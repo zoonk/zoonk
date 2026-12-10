@@ -2,11 +2,8 @@ import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type Goal, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
-import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
-import { getOutlinedUntil } from "../../../plans/_utils/stand-in-lessons";
 import { buildSyllabus } from "../../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../../view-models/syllabus/_utils/load-syllabus";
 import { type SyllabusInput } from "../../../view-models/syllabus/_utils/syllabus-input";
@@ -34,8 +31,7 @@ async function loadSyllabus(goal: Goal) {
     return null;
   }
 
-  const today = getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) });
-  return { input, syllabus: buildSyllabus({ ...input, outlinedUntil: getOutlinedUntil(today) }) };
+  return { input, syllabus: buildSyllabus(input) };
 }
 
 function getSubjectNames(subject: SyllabusSubject): string[] {
@@ -67,7 +63,6 @@ function toTopic({
     frequency: planned?.frequency ?? null,
     heading,
     name,
-    nextDate: planned?.nextDate ?? null,
     notPlannedReason: planned?.notPlannedReason ?? null,
     status: planned?.status ?? null,
   };
@@ -212,7 +207,11 @@ export async function lookUpSubjectProgress({
     return { areas: syllabus.subjects.map((subject) => subject.name), status: "notFound", what };
   }
 
-  const members = new Map(plan.skills.map((skill) => [skill.id, skill.memberSkillIds]));
+  const members = new Map(
+    plan.skills.flatMap((skill) =>
+      [skill.id, ...skill.memberSkillIds].map((id) => [id, skill.memberSkillIds] as const),
+    ),
+  );
 
   const bySubject = picked.map((subject) => ({
     skillIds: getSubjectSkillIds({ input, members, subject }),
@@ -249,7 +248,6 @@ export async function lookUpSubjectProgress({
       lessonsTotal: subject.lessonsTotal,
       moreChapters: more,
       name: subject.name,
-      nextDate: subject.nextDate,
       openMistakes: mistakes
         .filter((group) => group.skillId && ids.has(group.skillId))
         .reduce((sum, group) => sum + group._count.id, 0),

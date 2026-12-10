@@ -3,7 +3,7 @@ import { type Server, createServer } from "node:http";
 import { type AddressInfo } from "node:net";
 import { type fetch } from "undici";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { publicAgent, publicLookup } from "./public-url";
+import { publicAgentFor, publicLookup } from "./public-url";
 
 const { fetch: realFetch } = await vi.importActual<{ fetch: typeof fetch }>("undici");
 
@@ -86,9 +86,9 @@ describe("fetching through the public agent", () => {
   it("makes fetch refuse a name that resolves to a private address, without connecting", async () => {
     const { port } = server.address() as AddressInfo;
 
-    const failure = await realFetch(`http://localhost:${port}/`, { dispatcher: publicAgent }).catch(
-      (error: unknown) => error,
-    );
+    const failure = await realFetch(`http://localhost:${port}/`, {
+      dispatcher: publicAgentFor(`http://localhost:${port}/`),
+    }).catch((error: unknown) => error);
 
     expect(failure).toMatchObject({
       cause: { message: expect.stringContaining("Refusing to connect to localhost") },

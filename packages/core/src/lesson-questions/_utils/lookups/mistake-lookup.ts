@@ -4,9 +4,9 @@ import { type Goal, prisma } from "@zoonk/db";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
-import { getSkillArea } from "../../../plans/planner/graph-areas";
-import { toIsoDate } from "../../../plans/planner/plan-calendar";
-import { parsePlanGraph } from "../../../plans/planner/plan-state";
+import { getSkillArea } from "../../../plans/path/graph-areas";
+import { toIsoDate } from "../../../plans/path/plan-date";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { matchesArea, matchesQuery } from "./lookup-text";
 
 const MAX_MISTAKES = 8;
@@ -42,7 +42,11 @@ async function loadSkillIds({ area, goal }: { area: string | null; goal: Goal })
   ]);
 
   return getMistakeSkillIds(
-    areaSkillIds ? plan.skills.filter((skill) => areaSkillIds.has(skill.id)) : plan.skills,
+    areaSkillIds
+      ? plan.skills.filter((skill) =>
+          [skill.id, ...skill.memberSkillIds].some((id) => areaSkillIds.has(id)),
+        )
+      : plan.skills,
   );
 }
 

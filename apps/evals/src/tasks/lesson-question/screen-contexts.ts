@@ -81,7 +81,6 @@ export const COMPOUND_INTEREST_CHAPTER = {
 } satisfies ChapterScopeContext;
 
 export const QUANTUM_PLAN = {
-  catchUp: null,
   challenges: [],
   course: {
     description: "Quantum physics from the math it needs to entanglement and quantum computing.",
@@ -110,11 +109,9 @@ export const QUANTUM_PLAN = {
     targetLanguage: null,
     title: "Quantum physics from scratch",
   },
-  estimate: { endDate: "2027-03-14", remainingHours: 62 },
   exam: null,
   goal: {
     cutoff: null,
-    dailyMinutes: 20,
     kind: "learn",
     target: null,
     targetDate: null,
@@ -122,18 +119,6 @@ export const QUANTUM_PLAN = {
   },
   language: "en",
   mistakes: [],
-  next: [
-    {
-      date: "2026-09-28",
-      items: [{ kind: "lesson", title: "Computing in scientific notation" }],
-      moreItems: 0,
-    },
-    {
-      date: "2026-09-29",
-      items: [{ kind: "review", title: "Review: scientific notation" }],
-      moreItems: 0,
-    },
-  ],
   phase: {
     chapters: [
       { lessonsDone: 3, lessonsTotal: 3, state: "done", title: "Fractions and ratios" },
@@ -147,21 +132,12 @@ export const QUANTUM_PLAN = {
     ],
     chaptersDone: 0,
     chaptersLater: 0,
-    endDate: "2026-10-25",
     index: 0,
     kind: "foundations",
     name: "Math you'll need",
   },
   scope: { kind: "plan" },
   setup: null,
-  status: {
-    challenges: null,
-    days: 2,
-    extraMinutesPerDay: 10,
-    kind: "behind",
-    lessons: null,
-    options: [],
-  },
   today: {
     date: "2026-09-27",
     items: [
@@ -190,38 +166,17 @@ export const QUANTUM_PLAN = {
         title: "Fractions and ratios",
       },
     ],
-    source: "session",
   },
   version: 1,
 } satisfies PlanScopeContext;
 
 export const ENEM_PLAN = {
-  catchUp: null,
   challenges: [],
   course: null,
-  estimate: { endDate: "2026-11-08", remainingHours: 41 },
   exam: null,
-  goal: {
-    cutoff: null,
-    dailyMinutes: 60,
-    kind: "exam",
-    target: null,
-    targetDate: "2026-11-08",
-    title: "ENEM 2026",
-  },
+  goal: { cutoff: null, kind: "exam", target: null, targetDate: "2026-11-08", title: "ENEM 2026" },
   language: "pt",
   mistakes: [],
-  next: [
-    {
-      date: "2026-09-28",
-      items: [
-        { kind: "lesson", title: "Funções do 1º grau" },
-        { kind: "review", title: "Revisão: porcentagem" },
-      ],
-      moreItems: 0,
-    },
-    { date: "2026-09-29", items: [{ kind: "lesson", title: "Leitura de gráficos" }], moreItems: 0 },
-  ],
   phase: {
     chapters: [
       { lessonsDone: 4, lessonsTotal: 4, state: "done", title: "Porcentagem e razão" },
@@ -229,21 +184,12 @@ export const ENEM_PLAN = {
     ],
     chaptersDone: 0,
     chaptersLater: 0,
-    endDate: "2026-10-11",
     index: 1,
     kind: "core",
     name: "Matemática que mais cai",
   },
   scope: { kind: "plan" },
   setup: null,
-  status: {
-    challenges: null,
-    days: null,
-    extraMinutesPerDay: null,
-    kind: "onTrack",
-    lessons: null,
-    options: [],
-  },
   today: {
     date: "2026-09-27",
     items: [
@@ -264,13 +210,11 @@ export const ENEM_PLAN = {
         title: "Simulado da semana",
       },
     ],
-    source: "session",
   },
   version: 1,
 } satisfies PlanScopeContext;
 
 export const ACCOUNTING_PLAN = {
-  catchUp: null,
   challenges: [],
   course: {
     description: "Contabilidade do zero para quem tem ou quer abrir um pequeno negócio.",
@@ -289,11 +233,9 @@ export const ACCOUNTING_PLAN = {
     targetLanguage: null,
     title: "Contabilidade",
   },
-  estimate: { endDate: "2026-12-06", remainingHours: 18 },
   exam: null,
   goal: {
     cutoff: null,
-    dailyMinutes: 15,
     kind: "learn",
     target: null,
     targetDate: null,
@@ -301,13 +243,6 @@ export const ACCOUNTING_PLAN = {
   },
   language: "pt",
   mistakes: [],
-  next: [
-    {
-      date: "2026-09-28",
-      items: [{ kind: "lesson", title: "Competência na prática" }],
-      moreItems: 0,
-    },
-  ],
   phase: {
     chapters: [
       { lessonsDone: 3, lessonsTotal: 3, state: "done", title: "Para que serve a contabilidade" },
@@ -320,21 +255,12 @@ export const ACCOUNTING_PLAN = {
     ],
     chaptersDone: 0,
     chaptersLater: 0,
-    endDate: "2026-10-18",
     index: 0,
     kind: "foundations",
     name: "O básico",
   },
   scope: { kind: "plan" },
   setup: null,
-  status: {
-    challenges: null,
-    days: null,
-    extraMinutesPerDay: null,
-    kind: "onTrack",
-    lessons: null,
-    options: [],
-  },
   today: {
     date: "2026-09-27",
     items: [
@@ -347,7 +273,6 @@ export const ACCOUNTING_PLAN = {
         title: "Caixa ou competência?",
       },
     ],
-    source: "session",
   },
   version: 1,
 } satisfies PlanScopeContext;

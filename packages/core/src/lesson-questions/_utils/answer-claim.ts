@@ -50,11 +50,7 @@ async function readAnswerInputs({
   const contextSnapshot = parseLessonQuestionContextSnapshot(question.contextSnapshot);
 
   const [tutor, audience] = await Promise.all([
-    getTutorNeeds({
-      client: transaction,
-      task: contextSnapshot.scope.kind === "plan" ? "goal" : "lesson",
-      userId,
-    }),
+    getTutorNeeds({ client: transaction, userId }),
     decideTutorAudience({ question, transaction }),
   ]);
 

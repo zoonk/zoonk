@@ -5,9 +5,10 @@ enum DuelArtSize {
   static let object: CGFloat = 176
 }
 
-struct DuelRematch: Equatable {
-  let passed: Bool
-  let title: String
+/// What became of a lost fight: won on a later try, or free to fight again from its own page.
+enum DuelRematch: Equatable {
+  case won
+  case open(planItemID: String)
 }
 
 struct DuelShowdownFacts: Equatable {
@@ -31,6 +32,7 @@ struct DuelShowdown: View {
   let arrives: Bool
   let soundsEnabled: Bool
 
+  @Environment(AppRouter.self) private var router
   @Environment(\.celebrates) private var celebrates
   @Environment(\.scenePhase) private var scenePhase
   @State private var played = false
@@ -46,8 +48,7 @@ struct DuelShowdown: View {
       title: won
         ? LocalizedStringResource(
           "You beat the Trickster!", table: "Practice", comment: "A won Trickster duel.")
-        : LocalizedStringResource(
-          "Not this time", table: "Practice")
+        : lostTitle
     ) {
       HStack(alignment: .bottom, spacing: 4) {
         if won {
@@ -78,9 +79,22 @@ struct DuelShowdown: View {
           StageBrainPower(points: facts.brainPower)
         }
 
-        StageReadout(label: Text(answersLabel)) {
-          AnswerMarks(marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong })
-            .accessibilityHidden(true)
+        if won {
+          StageReadout(label: Text(DuelCopy.rightOf(facts.correct, total: facts.answered))) {
+            AnswerMarks(marks: (0..<facts.answered).map { $0 < facts.correct ? .right : .wrong })
+              .accessibilityHidden(true)
+          }
+        } else if facts.correct > 0 {
+          StageReadout(
+            label: Text(
+              "Right answers", tableName: "Practice",
+              comment:
+                "[raw-count] Under the checks of the right answers in a quiz duel the learner didn't win."
+            )
+          ) {
+            AnswerMarks(marks: Array(repeating: .right, count: facts.correct))
+              .accessibilityHidden(true)
+          }
         }
 
         if won, facts.badge {
@@ -88,15 +102,46 @@ struct DuelShowdown: View {
         }
       }
 
-      if !won, let rematch = facts.rematch {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-          Image(systemName: rematch.passed ? "checkmark" : "arrow.counterclockwise")
-            .accessibilityHidden(true)
-          Text(rematch.title)
-            .multilineTextAlignment(.center)
-        }
+      if !won {
+        Text(
+          "\(facts.passMark) right to win", tableName: "Practice",
+          comment: "Under a quiz duel the learner didn't win: how many right answers win it."
+        )
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center)
+      }
+
+      if !won, let rematch = facts.rematch {
+        switch rematch {
+        case .won:
+          HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "checkmark")
+              .accessibilityHidden(true)
+            Text(
+              "You won the rematch", tableName: "Practice",
+              comment: "A lost Trickster duel was won on a later try."
+            )
+            .multilineTextAlignment(.center)
+          }
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+        case .open(let planItemID):
+          Button {
+            router.open(.challenge(planItemId: planItemID))
+          } label: {
+            Label {
+              Text(
+                "Rematch", tableName: "Today",
+                comment:
+                  "A second go at the Trickster, the character a phase's challenge is against")
+            } icon: {
+              Image(systemName: "arrow.counterclockwise")
+            }
+          }
+          .buttonStyle(.outline)
+          .controlSize(.small)
+        }
       }
     }
     .task(id: scenePhase == .active) {
@@ -114,14 +159,15 @@ struct DuelShowdown: View {
     }
   }
 
-  private var answersLabel: LocalizedStringResource {
-    facts.outcome == .won
-      ? DuelCopy.rightOf(facts.correct, total: facts.answered)
-      : LocalizedStringResource(
-        "\(facts.correct) right, \(facts.answered - facts.correct) misses", table: "Practice",
+  /// What the learner got right, said as something earned.
+  private var lostTitle: LocalizedStringResource {
+    facts.correct > 0
+      ? LocalizedStringResource(
+        "\(facts.correct) right answers", table: "Practice",
         comment:
-          "Under a lost quiz duel's answer marks: the right answers and the misses, in the words the duel's start used for its rule (\"4 right to win, 2 misses lose\")."
+          "The title after a quiz duel the learner didn't win: what they got right, said as something earned."
       )
+      : LocalizedStringResource("Not this time", table: "Practice")
   }
 }
 

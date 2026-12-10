@@ -1,12 +1,13 @@
-import { completedLanguageConversationSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { callCompletionResponseSchema } from "../src/lib/openapi/schemas/language";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
-test("a completed call's HTTP retry returns its mission moment and pays the bonus once", async () => {
+test("a completed call's HTTP retry returns the same mission moment and studied week", async () => {
   const learner = await createBearerLearner({
     baseURL: process.env.E2E_BASE_URL ?? "",
     prefix: "call-mission",
@@ -43,17 +44,28 @@ test("a completed call's HTTP retry returns its mission moment and pays the bonu
       }),
     ]);
 
-    const connection = await prisma.liveCallConnection.create({
-      data: {
-        conversationId: call.id,
-        costMicros: 0,
-        deadlineAt: new Date(),
-        endedAt: new Date(),
-        heldSeconds: 0,
-        state: "ended",
+    const [connection] = await Promise.all([
+      prisma.liveCallConnection.create({
+        data: {
+          conversationId: call.id,
+          costMicros: 0,
+          deadlineAt: new Date(),
+          endedAt: new Date(),
+          heldSeconds: 0,
+          state: "ended",
+          userId: learner.userId,
+        },
+      }),
+      learningEventFixture({
+        brainPower: 0,
+        contentIds: { conversationId: call.id },
+        endedAt: call.endedAt ?? new Date(),
+        goalId: goal.id,
+        kind: "conversation",
+        seconds: 30,
         userId: learner.userId,
-      },
-    });
+      }),
+    ]);
 
     const path = `/v1/language-conversations/${call.id}/completions`;
 
@@ -67,31 +79,31 @@ test("a completed call's HTTP retry returns its mission moment and pays the bonu
 
     const first = await readBody({
       response: await learner.api.post(path, { data }),
-      schema: completedLanguageConversationSchema,
+      schema: callCompletionResponseSchema,
       status: 200,
     });
 
     expect(first.missionMoment).toMatchObject({
       completed: ["call"],
-      fullMeal: { bonus: 50, paid: true },
       missions: [{ kind: "call", status: "done" }],
     });
 
     const replay = await readBody({
       response: await learner.api.post(path, { data }),
-      schema: completedLanguageConversationSchema,
+      schema: callCompletionResponseSchema,
       status: 200,
     });
 
+    expect(first.week).toMatchObject({ kind: "week" });
     expect(replay).toStrictEqual(first);
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: day.id } }),
-    ).resolves.toMatchObject({ fullMealAt: expect.any(Date) });
+    ).resolves.toMatchObject({ missions: { picks: [{ done: 1, kind: "call", total: 1 }] } });
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: learner.userId } }),
-    ).resolves.toMatchObject({ totalBrainPower: 50n });
+    ).resolves.toMatchObject({ totalBrainPower: 0n });
   } finally {
     await learner.api.dispose();
   }

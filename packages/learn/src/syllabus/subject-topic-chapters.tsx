@@ -1,6 +1,5 @@
 "use client";
 
-import { type SyllabusChapter } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
@@ -9,6 +8,7 @@ import { LearnLink } from "../learn-link";
 import { FarTopicSheet } from "../topic-outline/far-topic-sheet";
 import { useTopicOutlineActions } from "../topic-outline/topic-outline-actions";
 import { useWritingLine } from "../topic-outline/use-far-topic-line";
+import { type SyllabusChapter } from "./syllabus-types";
 
 /** A chapter under its topic ends like the topic's own row: its words, then the chevron's slot. */
 const TOPIC_CHAPTER_ROW_CLASS = "text-muted-foreground flex min-h-11 items-center gap-3 text-sm";
@@ -38,11 +38,7 @@ function TopicChapterLink({
   if (!chapterHref || !chapter.chapterId) {
     const words = chapter.chapterId
       ? null
-      : writingLine({
-          far: chapter.far,
-          lessons: chapter.plannedLessons,
-          nextDate: chapter.nextDate,
-        });
+      : writingLine({ far: chapter.far, lessons: chapter.plannedLessons });
 
     const line = words && <span className="shrink-0 text-xs">{words}</span>;
 
@@ -52,7 +48,6 @@ function TopicChapterLink({
           actions={outlineActions}
           chapterHref={chapterHref}
           lessons={chapter.plannedLessons}
-          nextDate={chapter.nextDate}
           skillId={chapter.skillId}
           title={chapter.title}
           trigger={<button className={cn(TOPIC_CHAPTER_CLASS, "text-left")} type="button" />}

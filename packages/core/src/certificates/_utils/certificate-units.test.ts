@@ -5,7 +5,7 @@ import { type CountedLesson, type UnwrittenLessons } from "../../plans/_utils/ha
 import { type CertifiableItem, type LevelChapter, listCertificateUnits } from "./certificate-units";
 
 const COURSE = "course";
-const GOAL = { id: "goal", kind: "learn", targetDate: null } as const;
+const GOAL = { id: "goal", kind: "learn" } as const;
 const PLAN_CREATED_AT = new Date("2026-10-01T12:00:00Z");
 const BEFORE = new Date("2026-09-01T12:00:00Z");
 const AFTER = new Date("2026-10-15T12:00:00Z");
@@ -67,8 +67,6 @@ function units({
   taught = [],
   levelCourseId = COURSE,
   missing = [],
-  phases = [{}, {}],
-  studiesPastTarget = false,
 }: {
   chapters?: LevelChapter[];
   /** Graph skills the plan holds no item of. */
@@ -80,8 +78,6 @@ function units({
   taught?: CountedLesson[];
   levelCourseId?: string | null;
   missing?: UnwrittenLessons[];
-  phases?: { challengeLeftOut?: boolean }[];
-  studiesPastTarget?: boolean;
 } = {}) {
   const taughtIds = new Set(taught.map((entry) => entry.lessonId));
 
@@ -112,7 +108,6 @@ function units({
     items,
     levelChapters: chapters,
     levelCourseId,
-    phases,
     planCreatedAt: PLAN_CREATED_AT,
     scope: {
       graphSkillIds: skillIds,
@@ -121,7 +116,6 @@ function units({
       unwritten: missing,
     },
     skillLevels,
-    studiesPastTarget,
   });
 }
 
@@ -154,10 +148,6 @@ describe(listCertificateUnits, () => {
     );
 
     expect(finished(units({ items: challengeLeft }))).toStrictEqual([]);
-
-    expect(finished(units({ phases: [{ challengeLeftOut: true }, {}] }))).toStrictEqual([
-      "course:beginner",
-    ]);
   });
 
   it("certifies nothing tested out without one lesson studied", () => {
@@ -285,7 +275,7 @@ describe(listCertificateUnits, () => {
       item("boss", { status: "todo" }),
     ];
 
-    expect(finished(units({ items, phases: [{}] }))).toStrictEqual([]);
+    expect(finished(units({ items }))).toStrictEqual([]);
   });
 
   it("counts other courses' lessons toward the plan certificate only", () => {
@@ -334,23 +324,6 @@ describe(listCertificateUnits, () => {
       "course:overview",
       "course:beginner",
     ]);
-  });
-
-  it("needs a lesson set aside by the goal's date, unless the plan has no deadline", () => {
-    const items = TWO_LEVELS.items.map((entry) =>
-      entry.chapterId === "b2" ? { ...entry, status: "skipped" as const } : entry,
-    );
-
-    const dated = { ...GOAL, targetDate: new Date("2026-12-01T00:00:00Z") };
-
-    expect(finished(units({ goal: dated, items }))).toStrictEqual(["course:overview"]);
-
-    expect(finished(units({ goal: dated, items, studiesPastTarget: true }))).toStrictEqual([
-      "course:overview",
-      "course:beginner",
-    ]);
-
-    expect(finished(units({ items }))).toStrictEqual(["course:overview", "course:beginner"]);
   });
 
   it("has no units for language and explain goals", () => {

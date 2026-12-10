@@ -12,9 +12,6 @@ import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { getSession } from "../../users/get-session";
 import { type PlanChangeView } from "../plan-view-contract";
-import { parsePlanGraph } from "../planner/plan-state";
-import { foldChangeAreas } from "./fold-part-areas";
-import { loadGraphPartAreas } from "./part-areas";
 import { changeGoalSelect, toPlanChangeView } from "./plan-change-view";
 import { type PlanContext, loadPlanContext } from "./plan-context";
 import { loadPlanAtToken } from "./plan-token";
@@ -97,12 +94,7 @@ export async function loadPlanChangeView(
     where: { id: changeId },
   });
 
-  const { goal, graph, version } = change.plan;
+  const { goal, version } = change.plan;
 
-  const partAreas = await loadGraphPartAreas({ goal, graph: parsePlanGraph(graph), tx });
-
-  return foldChangeAreas({
-    change: toPlanChangeView({ change, goal, planVersion: version }),
-    partAreas,
-  });
+  return toPlanChangeView({ change, goal, planVersion: version });
 }

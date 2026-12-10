@@ -8,14 +8,11 @@
   "warm_up_first_lesson_writing": "193a4cb43c77e2866bc9cdc5d391aa50e187e25a7b9160fd329e8a924f60c103",
   "warm_up_guess_hint": "fb79efca7262c23c579870177affcb1d99368bc2663f4160e02825e9e864a303",
   "warm_up_next": "bf2d83e99c5e4a014213e11a209b4b62021f456725fab29dc09750f2266ee52e",
-  "warm_up_one_last_question": "5854b234ad0861d35d04a9129de6df077a040318ced77bf868577bf9c330a0e3",
   "warm_up_plan_ready": "d5d103ee65a8d8f781fa913cb8b8911bdc8ce4e499612093ef4343fd0ac4b114",
-  "warm_up_plan_ready_one_question": "83702bce136e3f1bf2e46286242c778cce236b331db331a6f9a3232892619f9d",
   "warm_up_plan_ready_whenever": "3f41b727071dc937f1b8f5357c15a6fd5c15f6f7e25900d6b912951f49089a38",
   "warm_up_plan_waiting": "a133e885665a4074c5d3e02e13d7db1a1f6cb778715198bdd1693fa8e71ac7c5",
   "warm_up_play_quiz": "2e61ebc6b87d5c44de650cba5bc319b84dd369f77aa9491424d7b188b69f1d13",
   "warm_up_ready_to_start": "7fd3311e465d1ddf2f69dd02e1f44fe11b16c089253980fd48c2269c3c3783ab",
-  "warm_up_then_see_plan": "5e103f0d9e30b9f8c835cecdfd102d7565abe111efa1ad2874f7b01d45a71705",
   "warm_up_title": "2ef92b98045f5622fe16b61c37691b008a6b9f2e6c6170ad465a9e4201c64eb8",
   "warm_up_title_ready": "08937e6f806b421e8304c59277836a37077b260c15bc8858f5301ac670cbfc11"
 }
@@ -31,12 +28,6 @@
     <!-- Under a warm-up question: a guess never counts -->
     <string name="warm_up_guess_hint">재미로 풀어 보세요. 학습 결과에는 반영되지 않아요.</string>
     <string name="warm_up_plan_ready">계획이 준비됐어요</string>
-    <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
-    <string name="warm_up_plan_ready_one_question">마지막 질문에 답하면 계획을 볼 수 있어요.</string>
-    <!-- Title once the plan is built but the daily study time question still comes before it shows. -->
-    <string name="warm_up_one_last_question">마지막 질문 하나</string>
-    <!-- Under "One last question": the plan shows right after the time question. -->
-    <string name="warm_up_then_see_plan">그러면 계획을 볼 수 있어요.</string>
     <!-- Under "Your plan is ready" on the step that shows the plan. -->
     <string name="warm_up_plan_ready_whenever">준비되면 언제든 확인해 보세요.</string>
     <!-- Title of the wait for a short level test's questions once they're ready and the learner is still guessing. -->

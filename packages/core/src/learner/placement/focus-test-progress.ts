@@ -127,7 +127,7 @@ export function getAreaOrder(subjects: readonly SubjectProgress[], firstSitting 
 }
 
 /** The plan areas of the subjects quick questions can check that have no test answer yet. */
-export function listUnaskedAreas({
+function listUnaskedAreas({
   areaOf,
   subjects,
   testSkills,

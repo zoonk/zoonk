@@ -1,6 +1,6 @@
-import { type SyllabusSubject } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { describe, expect, it } from "vitest";
 import { type SubjectGroup, groupSubjects } from "./group-subjects";
+import { type SyllabusSubject } from "./syllabus-types";
 
 function subject(
   key: string,
@@ -14,14 +14,12 @@ function subject(
     group: null,
     imageUrl: null,
     key,
-    leftOut: [],
     lessonsDone: 0,
     lessonsKnown: 0,
     lessonsTotal: 1,
     mastery: null,
     matrix: [],
     name: key,
-    nextDate: null,
     notPlannedReason: null,
     preparation: null,
     questions: null,

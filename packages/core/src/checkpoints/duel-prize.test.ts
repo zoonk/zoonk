@@ -55,7 +55,6 @@ async function openedDuels(kind: CheckpointKind) {
       },
       kind: weekly ? "checkpoint" : "boss",
       planId: plan.id,
-      scheduledFor: SESSION_TODAY,
     }),
     Promise.all(
       Array.from({ length: WEEKLY_TRICKSTER_QUESTIONS }, () =>
@@ -69,7 +68,6 @@ async function openedDuels(kind: CheckpointKind) {
       goalId: goal.id,
       localDate,
       startedAt,
-      status: "active",
       userId: user.id,
     });
 
@@ -151,74 +149,74 @@ describe("a Trickster prize with open fights on two days", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it.each([
-    { kind: "weekly", prize: BRAIN_POWER_BONUS.weeklyChallenge },
-    { kind: "boss", prize: BRAIN_POWER_BONUS.phaseBoss },
-  ] as const)("only pays the $kind win prize once", async ({ kind, prize }) => {
-    const { item, newer, older, user } = await openedDuels(kind);
-    const first = await win(newer);
+  it.each([{ kind: "boss", prize: BRAIN_POWER_BONUS.phaseBoss }] as const)(
+    "only pays the $kind win prize once",
+    async ({ kind, prize }) => {
+      const { item, newer, older, user } = await openedDuels(kind);
+      const first = await win(newer);
 
-    await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
-      status: "done",
-    });
+      await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
+        status: "done",
+      });
 
-    vi.setSystemTime(new Date(TOMORROW_NOW.getTime() + 60_000));
-    const second = await win(older);
+      vi.setSystemTime(new Date(TOMORROW_NOW.getTime() + 60_000));
+      const second = await win(older);
 
-    await prisma.milestone.create({
-      data: {
-        earnedAt: new Date(),
-        key: `trapHunter:${crypto.randomUUID()}`,
-        kind: "badge",
-        userId: user.id,
-      },
-    });
-
-    await expect(getStudyBlockStory(newer)).resolves.toMatchObject({
-      status: "ready",
-      story: {
-        beats: expect.arrayContaining([expect.objectContaining({ kind: "duelOutcome", wins: 1 })]),
-      },
-    });
-
-    const events = await prisma.learningEvent.findMany({
-      orderBy: { endedAt: "asc" },
-      select: { brainPower: true },
-      where: { kind: "checkpoint", userId: user.id },
-    });
-
-    expect(events).toHaveLength(2);
-
-    expect(first.story?.beats[0]).toMatchObject({
-      badgeId: expect.any(String),
-      brainPower: events[0]?.brainPower,
-      kind: "duelOutcome",
-      outcome: "won",
-      wins: 1,
-    });
-
-    expect(events[0]?.brainPower).toBeGreaterThan(prize);
-    expect(events[1]?.brainPower).toBeGreaterThan(0);
-    expect(events[1]?.brainPower).toBeLessThan(prize);
-
-    expect(second.story?.beats[0]).toMatchObject({
-      brainPower: events[1]?.brainPower,
-      kind: "done",
-      taskKind: "checkpoint",
-    });
-
-    await expect(getCheckpoint(older.blockId)).resolves.toMatchObject({
-      checkpoint: {
-        result: { passed: true },
-        retry: null,
-        reward: {
-          badge: false,
-          brainPower: events[1]?.brainPower,
-          glasses: null,
-          phaseComplete: false,
+      await prisma.milestone.create({
+        data: {
+          earnedAt: new Date(),
+          key: `trapHunter:${crypto.randomUUID()}`,
+          kind: "badge",
+          userId: user.id,
         },
-      },
-      status: "ready",
-    });
-  });
+      });
+
+      await expect(getStudyBlockStory(newer)).resolves.toMatchObject({
+        status: "ready",
+        story: {
+          beats: expect.arrayContaining([expect.objectContaining({ kind: "duelOutcome", wins: 1 })]),
+        },
+      });
+
+      const events = await prisma.learningEvent.findMany({
+        orderBy: { endedAt: "asc" },
+        select: { brainPower: true },
+        where: { kind: "checkpoint", userId: user.id },
+      });
+
+      expect(events).toHaveLength(2);
+
+      expect(first.story?.beats[0]).toMatchObject({
+        badgeId: expect.any(String),
+        brainPower: events[0]?.brainPower,
+        kind: "duelOutcome",
+        outcome: "won",
+        wins: 1,
+      });
+
+      expect(events[0]?.brainPower).toBeGreaterThan(prize);
+      expect(events[1]?.brainPower).toBeGreaterThan(0);
+      expect(events[1]?.brainPower).toBeLessThan(prize);
+
+      expect(second.story?.beats[0]).toMatchObject({
+        brainPower: events[1]?.brainPower,
+        kind: "done",
+        taskKind: "checkpoint",
+      });
+
+      await expect(getCheckpoint(older.blockId)).resolves.toMatchObject({
+        checkpoint: {
+          result: { passed: true },
+          retry: null,
+          reward: {
+            badge: false,
+            brainPower: events[1]?.brainPower,
+            glasses: null,
+            phaseComplete: false,
+          },
+        },
+        status: "ready",
+      });
+    },
+  );
 });

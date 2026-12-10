@@ -479,61 +479,61 @@
         }
       }
     },
-    "Continue today's session" : {
-      "comment" : "Search action that continues the day's session",
+    "Couldn't open your next step. Try again." : {
+      "comment" : "Continue from search couldn't start the goal's next step",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heutige Lerneinheit fortsetzen"
+            "value" : "Dein nächster Schritt konnte nicht geöffnet werden. Versuch es noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuar la sesión de hoy"
+            "value" : "No pudimos abrir tu siguiente paso. Inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuer la séance du jour"
+            "value" : "Impossible d’ouvrir ta prochaine étape. Réessaie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continua la sessione di oggi"
+            "value" : "Non siamo riusciti ad aprire il passaggio successivo. Riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の学習を続ける"
+            "value" : "次のステップを開けませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘의 학습 이어가기"
+            "value" : "다음 단계를 열지 못했어요. 다시 시도해 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontynuuj dzisiejszą naukę"
+            "value" : "Nie udało się przejść do kolejnego kroku. Spróbuj ponownie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuar a sessão de hoje"
+            "value" : "Não foi possível abrir seu próximo passo. Tente de novo."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugünkü çalışmaya devam et"
+            "value" : "Sıradaki adımını açamadık. Tekrar dene."
           }
         }
       }

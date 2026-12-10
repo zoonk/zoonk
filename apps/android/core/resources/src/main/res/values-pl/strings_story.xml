@@ -3,6 +3,7 @@
 {
   "story_answers_right": "4897226109d2639d58a691e45673ed158968c4e23431510ce4733ef531fb5f68",
   "story_certificate_kind": "628b465f3d4b2b0d3ed247c03e4cd51e8b338deeb7d2e594ee7eae718a22e000",
+  "story_days_this_week": "e827ba255d3887656544b586a22c0a88abab4cfa56b1857c6c56c44da43f26c4",
   "story_kind_call": "738391f55e61da60d81da4af0fedb74653be0437f8d8f325909d9a336c862ab6",
   "story_kind_challenge": "de1dbe881a3d4aaf62ed62b7fe52d3abb3c0d079938c9cd10b23f7b041c81250",
   "story_kind_lesson": "dad298749c24681b2153607c8511b1dee3c3becb128d628eb619dff9c7954314",
@@ -12,12 +13,20 @@
   "story_kind_practice": "641dde2f715e4d2ddc37988b4f37a649c195e672f777fa38e8d4d35ee398ed4a",
   "story_kind_review": "00a7e39a32b6c37e27e95967e105d969770538a773a4fd4be06ae480907fa753",
   "story_kind_writing": "a1a7b8ecc2c724dce361f9eb3c19ebc2e1e00559d6bbdb6cf994b0951b9a2dee",
+  "story_lessons_done": "9910fcd57b7056338bd7d6cc4a1c05192b33af0bb2512f2ffa1c5743d127f3b3",
   "story_level_brain_power": "98e1e65ab3e228e8f462ad1df2102fd206aa5434277afbac8b46e76a290a1bc8",
   "story_mission_done": "9f23d355b070f490d6ae3728c1af42d4bb39a32e1571d737e800b7ce2f33cec0",
-  "story_missions_all_done": "7861e39726a1a750835cfa8c1e1be7b53fb506bd9f1cb67ddc21ba5dd9f5690f",
   "story_missions_done": "25ef8b5c3ccf483bee0370e5c5cc9efd6e282863a79d2c482228d641081bdeb6",
   "story_mistakes_fixed": "35f59b78627a0b5a1bef7cf3104af3b85781055577d4dc658b5407200fc865be",
+  "story_next_level": "bfc95c1b70a8fcc1581366497b9f0a48aff05064e65d13c5cb44ec83a5721b9d",
+  "story_next_level_aim": "9d1c84735d7b99a897280fd99556824f804b9159cc6e92afd41014610cda7d07",
+  "story_next_level_keep_going": "d63569d6ce8337b0321fb5fe2ae95940315f6c67d5f438f1224102cc8c5b2934",
+  "story_next_level_line": "36a473351f73aacb6073c86ff386bf95ebb710630af2c3063bb8bb62cce7293c",
+  "story_next_level_related": "679b44782ec6d98b88d30ef0538749235e2ec5208d65792ae3ec32074473190e",
   "story_practice_complete": "0a468d63eadba5aff2ebb5b26819aa6b9cb1fd411dd9e4922ab8f44cf2efe3e3",
+  "story_reminder_day": "d655670e8ca1aa3fca7fa5f8f3a5afdc3f376d47c69e4c06da12c94e32bed80e",
+  "story_reminder_push": "4bcfbf50ed879584cbbe5494bd6b076fa92f246994e4e9e4101d2ef85de79959",
+  "story_reminder_title": "bcd733aca28e691410ee73e680f13a2b16c040c05f35e04e879833d76f576ab6",
   "story_review_complete": "76ca6947651ae285f90e6df12d021ae4041b1f29080c85d9c2d456ef65c7412c",
   "story_score": "bfe54c2c0efd687cad794b7b9a89060dbbdf6660433699f77864a9a15ddcd516",
   "story_time": "2a2398d9ff2b2b5d47a478d8fe048b29a24a5e18ec8661e17f4a5a3bfd52dc1b",
@@ -25,7 +34,7 @@
   "story_writing_complete": "ee6ba791c3df01dce6664d8a38e83888da453cd0e7f6b16598cd46dbe43a3f73"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="story_review_complete">Powtórka ukończona</string>
     <string name="story_practice_complete">Ćwiczenie ukończone</string>
     <string name="story_writing_complete">Pisanie ukończone</string>
@@ -49,7 +58,6 @@
         <item quantity="many">%d poprawionych błędów</item>
         <item quantity="other">%d poprawionego błędu</item>
     </plurals>
-    <string name="story_missions_all_done">Dzisiejsze misje ukończone</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">Misja ukończona</string>
     <!-- A screen's title when a task finished more than one of today's missions. -->
@@ -75,4 +83,33 @@
     <string name="story_kind_writing">Pisanie</string>
     <string name="story_kind_call">Rozmowa</string>
     <string name="story_kind_mind_maps">Mapy myśli</string>
+    <!-- The days of this week the learner studied, beside the week's seven rings and as a story screen's title. -->
+    <plurals name="story_days_this_week">
+        <item quantity="one">%1$d dzień w tym tygodniu</item>
+        <item quantity="few">%1$d dni w tym tygodniu</item>
+        <item quantity="many">%1$d dni w tym tygodniu</item>
+        <item quantity="other">%1$d dnia w tym tygodniu</item>
+    </plurals>
+    <!-- A story screen's title after the learner's first lesson, over a time of day: it offers a daily reminder at that time. -->
+    <string name="story_reminder_title">Jutro o tej samej porze?</string>
+    <!-- Under a time of day: what "Remind me" turns on, a notification on this phone every day. -->
+    <string name="story_reminder_push">Codzienne przypomnienie push</string>
+    <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
+    <string name="story_reminder_day">przypomnienie</string>
+    <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
+    <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
+        <item quantity="one">ukończona lekcja</item>
+        <item quantity="few">ukończone lekcje</item>
+        <item quantity="many">ukończonych lekcji</item>
+        <item quantity="other">ukończonej lekcji</item>
+    </plurals>
+    <!-- A small chip over the title of an offer to go on with a finished subject at a harder level. -->
+    <string name="story_next_level">Następny poziom</string>
+    <!-- Offers a learner who finished a language plan the next level up. %1$s is a language level, such as "B2". -->
+    <string name="story_next_level_aim">Cel: %1$s</string>
+    <string name="story_next_level_line">Zaczyna się tam, gdzie skończyłeś.</string>
+    <!-- A title over courses related to a subject the learner just finished. -->
+    <string name="story_next_level_related">Powiązane kursy</string>
+    <!-- Goes on with the finished subject at its next level. -->
+    <string name="story_next_level_keep_going">Kontynuuj</string>
 </resources>

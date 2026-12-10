@@ -51,10 +51,11 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
-import com.zoonk.api.models.ChapterLesson
-import com.zoonk.api.models.GoalChapter
-import com.zoonk.api.models.Syllabus
-import com.zoonk.api.models.SyllabusSubject
+import com.zoonk.api.models.PathChapterLesson
+import com.zoonk.api.models.PathGoalChapter
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.PathSyllabusSubject
+import com.zoonk.api.models.PathSyllabusTopic
 import com.zoonk.api.models.WritingAvailabilityOpen
 import com.zoonk.api.models.WritingTask
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
@@ -217,7 +218,7 @@ class GoalContentScreenshots {
                 override suspend fun chapter(
                     session: AuthenticatedSession,
                     key: ChapterKey,
-                ): GoalChapter = throw ApiException(ApiError.NotFound)
+                ): PathGoalChapter = throw ApiException(ApiError.NotFound)
 
                 override suspend fun practiceArea(
                     session: AuthenticatedSession,
@@ -245,19 +246,15 @@ class GoalContentScreenshots {
             SubjectPage(syllabus, syllabus.subjects.first { it.key == key }, SubjectWrites(), NO_ACTIONS, TODAY, menu, ask)
         }
 
-        /** A subject left out for time, as core sends one: no lessons in the plan, so no chapters and no next date. */
-        fun leftOutForTime(subject: SyllabusSubject): SyllabusSubject =
-            subject.copy(notPlannedReason = "time", chapters = emptyList(), lessonsDone = 0, lessonsTotal = 0, nextDate = null)
-
         /** The Python plan with its Data module out for [reason], as core sends a module the plan doesn't teach: its skills, no lessons. */
-        fun modulesWithDataOut(reason: String): Syllabus {
+        fun modulesWithDataOut(reason: PathSyllabusSubject.NotPlannedReason): PathSyllabus {
             val syllabus = modulesSyllabus()
             val skills = listOf("Lists and tuples", "Dictionaries and sets", "Reading and writing CSV files", "Cleaning messy data")
             return syllabus.copy(
                 subjects =
                     syllabus.subjects.map {
                         if (it.key == "data") {
-                            it.copy(notPlannedReason = reason, chapters = emptyList(), covers = skills, lessonsTotal = 0, nextDate = null)
+                            it.copy(notPlannedReason = reason, chapters = emptyList(), covers = skills, lessonsTotal = 0)
                         } else {
                             it
                         }
@@ -266,7 +263,7 @@ class GoalContentScreenshots {
         }
 
         @Composable
-        fun ModuleOut(reason: String) {
+        fun ModuleOut(reason: PathSyllabusSubject.NotPlannedReason) {
             val syllabus = modulesWithDataOut(reason)
             val (menu, ask) = tools(TutorScope.Subject(GOAL, "data", module = true))
             SubjectPage(syllabus, syllabus.subjects.first { it.key == "data" }, SubjectWrites(), NO_ACTIONS, TODAY, menu, ask)
@@ -323,7 +320,7 @@ class GoalContentScreenshots {
         @Composable
         fun Chapter(
             done: Boolean = false,
-            base: GoalChapter = goalChapter(),
+            base: PathGoalChapter = goalChapter(),
         ) {
             val (menu, ask) = tools(TutorScope.Chapter(chapterId(3)))
             val context = LocalContext.current
@@ -335,7 +332,7 @@ class GoalContentScreenshots {
                     base.let {
                         if (done) {
                             it.copy(
-                                lessons = it.lessons.map { lesson -> lesson.copy(state = ChapterLesson.State.DONE) },
+                                lessons = it.lessons.map { lesson -> lesson.copy(state = PathChapterLesson.State.DONE) },
                                 nextChapterId = UUID.fromString(chapterId(4)),
                             )
                         } else {
@@ -371,41 +368,39 @@ class GoalContentScreenshots {
             listOf(
                 "calls-known-phase" to {
                     val syllabus = examSyllabus()
-                    PlanSyllabusSection(syllabus.copy(subjects = listOf(syllabus.subjects.first().copy(notPlannedReason = "known"))), {})
+                    val known = syllabus.subjects.first().copy(notPlannedReason = PathSyllabusSubject.NotPlannedReason.KNOWN)
+                    PlanSyllabusSection(syllabus.copy(subjects = listOf(known)), {})
                 },
                 "calls-topic-reasons" to {
                     val syllabus = examSyllabus()
                     val subject = syllabus.subjects.first { it.topics.isNotEmpty() }
                     val topics =
-                        listOf("pastBasics", "skippedBase", "skipped", "time", "missing", "known").map { reason ->
-                            subject.topics.first().copy(
-                                name = reason,
-                                status = com.zoonk.api.models.SyllabusTopic.Status.NOT_PLANNED,
-                                notPlannedReason = reason,
-                                chapters = emptyList(),
-                            )
-                        }
+                        PathSyllabusTopic.NotPlannedReason.entries
+                            .filterNot { it == PathSyllabusTopic.NotPlannedReason.UNKNOWN_DEFAULT_OPEN_API }
+                            .map { reason ->
+                                subject.topics.first().copy(
+                                    name = reason.value,
+                                    status = PathSyllabusTopic.Status.NOT_PLANNED,
+                                    notPlannedReason = reason,
+                                    chapters = emptyList(),
+                                )
+                            }
                     SubjectPage(syllabus, subject.copy(topics = topics), SubjectWrites(), NO_ACTIONS, TODAY, {}, {})
                 },
                 "subject-exam" to { Subject("natural-sciences") },
                 "subject-skipped" to { Subject("spanish") },
-                "subject-left-out-for-time" to {
-                    val syllabus = examSyllabus()
-                    val subject = leftOutForTime(syllabus.subjects.first())
-                    SubjectPage(syllabus, subject, SubjectWrites(), NO_ACTIONS, TODAY, {}, {})
-                },
                 "subject-written" to { Subject("essay") },
-                "subject-written-left-out-for-time" to {
-                    val syllabus = examSyllabus()
-                    val essay = leftOutForTime(syllabus.subjects.first { it.key == "essay" })
-                    val (menu, ask) = tools(TutorScope.Subject(GOAL, "essay", module = false))
-                    SubjectPage(syllabus, essay, SubjectWrites(), NO_ACTIONS, TODAY, menu, ask)
-                },
-                "subject-module-taken-out" to { ModuleOut("skipped") },
-                "subject-module-left-out-for-time" to { ModuleOut("time") },
+                "subject-module-taken-out" to { ModuleOut(PathSyllabusSubject.NotPlannedReason.SKIPPED) },
                 "plan-section-module-taken-out" to
-                    { PlanSyllabusSection(modulesWithDataOut("skipped"), {}, Modifier.padding(vertical = 16.dp)) },
-                "reveal-module-taken-out" to { RevealStructure(plan(), modulesWithDataOut("skipped"), Modifier.padding(16.dp)) },
+                    {
+                        PlanSyllabusSection(
+                            modulesWithDataOut(PathSyllabusSubject.NotPlannedReason.SKIPPED),
+                            {},
+                            Modifier.padding(vertical = 16.dp),
+                        )
+                    },
+                "reveal-module-taken-out" to
+                    { RevealStructure(plan(), modulesWithDataOut(PathSyllabusSubject.NotPlannedReason.SKIPPED), Modifier.padding(16.dp)) },
                 "subject-module-partly-left-out" to {
                     val syllabus = modulesWithTopicsLeftOut()
                     val (menu, ask) = tools(TutorScope.Subject(GOAL, "data", module = true))

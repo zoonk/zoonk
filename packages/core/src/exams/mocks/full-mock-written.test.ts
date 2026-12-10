@@ -13,7 +13,10 @@ import { loadWritingEvidence } from "../../learner/written-evidence";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
-import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
+import { readSetId } from "../../sets/_test-utils/play-stop";
+import { finishedSets } from "../../sets/_test-utils/set-goal";
+import { startStop } from "../../sets/start-stop";
+import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import {
   calibrationFixture,
   rowCalibrationFixture,
@@ -23,11 +26,9 @@ import { readEssayContent } from "../essays/_utils/essay-content";
 import { type WritingCalibration } from "../essays/_utils/writing-calibration";
 import { getWritingAttempt } from "../essays/get-writing-attempt";
 import { WRITING_MAX_CHARACTERS_PER_LINE } from "../essays/writing-lines";
-import { loadGoalWrittenProjection } from "../estimates/load-goal-written-projection";
 import { loadWrittenProjection } from "../estimates/written-projection";
 import { loadExamHistory } from "../view/_utils/exam-history";
 import { CGU, CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
-import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { gradeMockEssays } from "./grade-mock-essays";
@@ -36,7 +37,6 @@ import { type MockShape, mockConditionsSchema } from "./mock-contract";
 import { listMockPrepWrites } from "./prepare-mock-questions";
 import { saveMockAnswer } from "./save-mock-answer";
 import { startAnytimeMock } from "./start-anytime-mock";
-import { startMock } from "./start-mock";
 import { submitMockSection } from "./submit-mock-section";
 
 // Stub the model provider to keep mock grading off the network.
@@ -53,7 +53,6 @@ vi.mock(import("../essays/_utils/writing-calibration"), async (importOriginal) =
 
 const FULL = { area: null, day: null, kind: "full" } as const;
 const WRITTEN = { area: null, day: null, kind: "written" } as const;
-const HALF = { area: null, day: null, kind: "half" } as const;
 const UTC = { timeZone: "UTC" };
 const SESSION_LENGTH_MS = 210 * 60_000;
 
@@ -72,13 +71,7 @@ const EVIDENCE = {
 
 const PART_MINIMUM = { max: 100, minimum: { unit: "points", value: 50 } } as const;
 
-async function setup({
-  objectiveCount = 0,
-  plus = true,
-  shortOnly = false,
-  structure = CGU,
-  writtenTestScheduled = false,
-} = {}) {
+async function setup({ objectiveCount = 0, plus = true, shortOnly = false, structure = CGU } = {}) {
   const [user, blueprint, control, writing] = await Promise.all([
     userFixture(),
     examBlueprintFixture({ structure }),
@@ -92,8 +85,6 @@ async function setup({
     timezone: "UTC",
     userId: user.id,
   });
-
-  const date = SESSION_TODAY.toISOString().slice(0, 10);
 
   const plan = await planFixture({
     goalId: goal.id,
@@ -118,13 +109,6 @@ async function setup({
         },
       ],
     },
-    ...(writtenTestScheduled && {
-      settings: {
-        writingSchedule: [
-          { date, minutes: 210, tasks: [], test: { day: null, title: "Written test" } },
-        ],
-      },
-    }),
   });
 
   const tasks = new Map(listWrittenTasks({ structure }).map((task) => [task.key, task]));
@@ -187,6 +171,22 @@ async function setup({
   mockSession(user.id);
 
   return { blueprint, goal, long, objective, prompt, short, user, writing };
+}
+
+/** The notice with only its written test, so a full mock is the essays alone. */
+function writtenOnly(): ExamStructure {
+  const structure = structuredClone(CGU);
+
+  if (!structure.mock) {
+    throw new Error("Expected an exam notice");
+  }
+
+  structure.mock.sections = structure.mock.sections.filter(({ kind }) => kind === "written");
+  structure.mock.timeLimitMinutes = 210;
+  structure.mock.totalQuestions = null;
+  structure.subjects = structure.subjects.filter(({ name }) => name === "Writing");
+
+  return structure;
 }
 
 function useExtraWriting(userId: string) {
@@ -316,7 +316,6 @@ describe("written mock sittings", () => {
           { kind: "objective", minutes: 300, questions: 170 },
           { kind: "written", minutes: 210, sections: [{ questions: 2 }] },
           { kind: "full", minutes: 510, sections: [{ questions: 170 }, { questions: 2 }] },
-          { kind: "half", minutes: 150, objectiveOnly: true, questions: 85 },
         ],
       },
     });
@@ -406,7 +405,7 @@ describe("written mock sittings", () => {
 
     const availability = { choiceGroups: ["Specialty"], status: "needsChoice" };
 
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
       syllabus: {
         writtenPractice: {
           subjects: [
@@ -625,7 +624,7 @@ describe("written mock sittings", () => {
       ],
     });
 
-    await expect(getSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
       status: "ready",
       syllabus: {
         writtenPractice: {
@@ -667,7 +666,7 @@ describe("written mock sittings", () => {
     async function readHistory() {
       const [syllabus, detail, projection, samples, finished, history, evidence] =
         await Promise.all([
-          getSyllabusView({ goalId: goal.id }),
+          getPathSyllabusView({ goalId: goal.id }),
           getWritingAttempt(attempt.id),
           loadWrittenProjection({
             goalId: goal.id,
@@ -680,7 +679,7 @@ describe("written mock sittings", () => {
             userId: user.id,
           }),
           view(id),
-          loadExamHistory({ goalId: goal.id, today: new Date() }),
+          loadExamHistory({ goalId: goal.id }),
           loadWritingEvidence({
             examBlueprintId: blueprint.id,
             skillIds: new Set([writing.id]),
@@ -870,18 +869,7 @@ describe("written mock sittings", () => {
   });
 
   it("sits an exam with only a written test as a full mock", async () => {
-    const structure = structuredClone(CGU);
-
-    if (!structure.mock) {
-      throw new Error("Expected an exam notice");
-    }
-
-    structure.mock.sections = structure.mock.sections.filter(({ kind }) => kind === "written");
-    structure.mock.timeLimitMinutes = 210;
-    structure.mock.totalQuestions = null;
-    structure.subjects = structure.subjects.filter(({ name }) => name === "Writing");
-
-    const { goal, short } = await setup({ structure });
+    const { goal, short } = await setup({ structure: writtenOnly() });
     const id = await start(goal.id, FULL);
 
     await expect(view(id)).resolves.toMatchObject({
@@ -975,7 +963,7 @@ describe("written mock sittings", () => {
       const [mock, projection, syllabus] = await Promise.all([
         view(id),
         loadWrittenProjection({ goalId: goal.id, objective: null, structure, userId: user.id }),
-        getSyllabusView({ goalId: goal.id }),
+        getPathSyllabusView({ goalId: goal.id }),
       ]);
 
       return {
@@ -1073,46 +1061,31 @@ describe("written mock sittings", () => {
     });
   });
 
-  it("keeps short results out of the goal's written projection and preserves the objective answer cap", async () => {
-    const { blueprint, goal, objective, user } = await setup({ objectiveCount: 85 });
-    const id = await start(goal.id, HALF);
-    const sitting = await view(id);
-    const itemId = sitting.current?.questions[0]?.itemId ?? objective[0]?.id ?? "";
+  it("admits a mock stop's essays after the day's extra writing is used", async () => {
+    const { goal, user } = await setup({ structure: writtenOnly() });
+
+    await finishedSets({ count: 5, goalId: goal.id });
+    await useExtraWriting(user.id);
 
     await expect(
-      saveMockAnswer({
-        blockId: id,
-        input: {
-          answer: { selectedIndex: 0 },
-          durationMs: SESSION_LENGTH_MS,
-          flagged: false,
-          itemId,
-        },
+      startStop({
+        goalId: goal.id,
+        setId: await readSetId(goal.id),
+        stopKey: "mock",
+        timeZone: "UTC",
       }),
-    ).resolves.toStrictEqual({ status: "invalidItem" });
+    ).resolves.toMatchObject({ opening: { kind: "mock" }, status: "started" });
 
-    await finishMock({ blockId: id, input: UTC });
+    const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });
+    const { writingAdmissionId } = mockConditionsSchema.parse(mock.conditions);
 
-    const projection = await loadGoalWrittenProjection({
-      blueprint,
-      examPart: false,
-      goal,
-      structure: CGU,
-      userId: user.id,
-    });
-
-    expect(projection).toMatchObject({
-      combined: null,
-      objective: null,
-      parts: [{ standing: "unmeasured" }],
-    });
+    await expect(
+      prisma.writingAdmission.findUniqueOrThrow({ where: { id: writingAdmissionId ?? "" } }),
+    ).resolves.toMatchObject({ extra: false });
   });
 
-  it("refuses extra writing before start but admits a scheduled written test despite the extra limit", async () => {
-    const { goal, prompt, short, user } = await setup({
-      shortOnly: true,
-      writtenTestScheduled: true,
-    });
+  it("refuses extra writing before start", async () => {
+    const { goal, user } = await setup({ shortOnly: true });
 
     await useExtraWriting(user.id);
 
@@ -1129,99 +1102,5 @@ describe("written mock sittings", () => {
     await expect(
       prisma.followUp.count({ where: { kind: "prepareMockSupply", userId: user.id } }),
     ).resolves.toBe(0);
-
-    const session = await prisma.studySession.create({
-      data: {
-        goalId: goal.id,
-        localDate: SESSION_TODAY,
-        missions: [],
-        plannedMinutes: 210,
-        userId: user.id,
-      },
-    });
-
-    const block = await prisma.studySessionBlock.create({
-      data: {
-        estimatedMinutes: 210,
-        kind: "checkpoint",
-        payload: {
-          checkpoint: {
-            kind: "weekly",
-            mock: true,
-            mockIdentity: { day: null, fullLength: false },
-            passMark: 0,
-            phase: null,
-            timeLimitMinutes: 210,
-            written: true,
-          },
-        },
-        position: 0,
-        sessionId: session.id,
-      },
-    });
-
-    const paper = SESSION_TODAY.toISOString();
-
-    await expect(startMock({ blockId: block.id, input: UTC })).resolves.toStrictEqual({
-      status: "preparing",
-    });
-
-    await expect(prisma.mockExam.count({ where: { blockId: block.id } })).resolves.toBe(0);
-
-    await expect(
-      prisma.writingAdmission.count({ where: { extra: false, userId: user.id } }),
-    ).resolves.toBe(0);
-
-    await expect(
-      prisma.followUp.findFirst({ where: { key: goal.id, kind: "prepareMockSupply" } }),
-    ).resolves.toMatchObject({ input: { later: false, paper } });
-
-    await expect(
-      listMockPrepWrites({ goalId: goal.id, only: paper, priority: paper }),
-    ).resolves.toMatchObject({
-      papers: [
-        {
-          key: paper,
-          writes: [],
-          writing: [
-            { count: 1, goalId: goal.id, taskKey: "long", unit: "answer", userId: user.id },
-          ],
-        },
-      ],
-    });
-
-    const long = await prompt("long");
-
-    const { overlaps, result } = await observeDatabaseQueries(() =>
-      startMock({ blockId: block.id, input: UTC }),
-    );
-
-    expect(result).toStrictEqual({ status: "ready" });
-    expect(overlaps).toStrictEqual([]);
-
-    await expect(view(block.id)).resolves.toMatchObject({
-      minutes: 210,
-      questions: 0,
-      shape: WRITTEN,
-    });
-
-    await expect(
-      prisma.writingAdmission.findMany({ where: { extra: false, userId: user.id } }),
-    ).resolves.toMatchObject([{ itemIds: [short.id, long.id] }]);
-
-    await expect(
-      prisma.mockExam.findUnique({ where: { blockId: block.id } }),
-    ).resolves.toMatchObject({
-      conditions: {
-        writtenParts: [
-          {
-            tasks: [
-              { itemIds: [short.id], key: "short" },
-              { itemIds: [long.id], key: "long" },
-            ],
-          },
-        ],
-      },
-    });
   });
 });

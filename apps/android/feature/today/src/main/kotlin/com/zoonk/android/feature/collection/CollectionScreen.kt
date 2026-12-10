@@ -44,8 +44,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.buddy.look
+import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -98,7 +100,17 @@ fun CollectionScreen(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val vm = viewModel { CollectionViewModel(app.collection, app.studyOpener::openMission) }
+    val vm =
+        viewModel {
+            CollectionViewModel(app.collection) { stop ->
+                when (val started = app.goalStops.start(stop)) {
+                    // A stop that changed meanwhile leads to Today, which draws what's next.
+                    is MutationResult.Done -> MutationResult.Done((started.value as? StopStart.Open)?.route ?: AppRoute.Today)
+                    is MutationResult.Failed -> started
+                    MutationResult.Obsolete -> MutationResult.Obsolete
+                }
+            }
+        }
     val collection by app.collection.collection.collectShown()
     val status by app.buddy.status.collectShown()
     val scope = rememberCoroutineScope()
@@ -207,7 +219,7 @@ private fun NextRow(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = {
                 when (door) {
-                    is PairDoor.Block -> vm.openNextBlock(door.blockId)
+                    is PairDoor.Stop -> vm.openNextStop(door.stop)
                     is PairDoor.Page -> onOpen(door.route)
                 }
             },

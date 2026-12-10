@@ -24,26 +24,24 @@
   "citation_slide": "ccf23d4b9d32c136d0fcd467ce3e63a99f0aa0143cc28c39afb2a0ccaa093989",
   "citation_sources_chip": "f3d2d408cda2c140e03fd97f260380df023481028131635a3bce35890584d23e",
   "close_sheet": "898abd7647e888b9017a67db1cd4d6c2f92bcd7f5938e7d2b935bd2c2c2b9b89",
-  "daily_time_less": "6deb92a2dd1fab86cbf5ac918158cba3853d3810f613acd44116c718eea68453",
-  "daily_time_more": "7a25e657a8761428b18404899e01fa27a1121f7ab07de0e20a96ca0edd2c61cc",
-  "daily_time_suggested": "9284cf40fb4d3545096ff9385c792fd7cdc524a61b219e064e102e035e420a71",
   "diff_line_spoken": "08ff92cf1c881e1ca729470a0829333fa8064c3e3340cb8cc68a11e08859ee2e",
   "disclosure_collapsed": "71b91aeb787f670e1a9bd3a2ef423982349b5792382159f59d8e8330c9a446bd",
   "disclosure_expanded": "8dbb60f6d622c2ffd27d07e7ac571ce6fff1a33fde06adb34d9472e32fdf5a08",
   "exam_choice_left_out": "51ee9b7d5f55acd41993345ae765d0f949b8b1411987d4d75aad2ec1f057534c",
   "exam_choice_left_out_several": "726637134c5f96310f05eedad413e96a07fbdbb60c04e50c82da77471f334c89",
   "exam_choice_pick_up_to": "693d325247b44b8b070993e0ef9e04b4a23ca0bdddc79cb36cf812f0d46a381f",
+  "field_characters_left": "0ae7d6f5e36ba4d0fe2ec85c1a4326b4735911aa46419e9278bacc4696072f77",
+  "field_no_characters_left": "2efb9dbbbd214d1bd1ae941f78ff66526c5fd289b4e96061bed33bb6c4ab12fc",
   "gate_build_plan": "213a6aac116dc01a1430a4b4677720d2f76de9e094f4ad231a53f3b18e345f0f",
   "gate_log_in": "1c71d46eaf237666a02992594fcf206f0995899f0f72eff412c4c5535e8b2162",
   "gate_session_ended_description": "0bbc2de5edb86886ddb1ca0748a39a70874ea4a7a0c22105a921a52d20f00f1b",
   "gate_session_ended_title": "0cd3f8bd9ab22ecfaa38d38916c4bbecbbd7de9c94a28808fb56f69c81af527e",
   "gate_sign_in_title": "4ca888b444cd9da5a1f709c2f470c6bd2b83aaeeec1a869636196c29f4f82051",
   "gate_start_goal": "20b247de7823581a68e56db0b661fc39023700266087154c66a1d675a2e06373",
-  "gate_start_goal_description": "6bd3f4c273f68418e67c145915fc2bc6817e3c9857d8b71d3e356821f92d04cf",
+  "gate_start_goal_description": "ae65634976a3f6f49638034426c0f22cfa450f88bdf014b7e39e1295c7541f8c",
   "gate_start_goal_title": "9098152f6ae7e967f28d4a2a604f9a275911f44659dc162bd591b97fce3ceacd",
   "goal_with_variety": "6ee698ff66d1896d082e76a3dbab3d9dfd38c50259e8ac40a42ae091d39f3103",
   "lesson_summaries_title": "2de26e8f6392c2ee5c38a7ff4f2b9dc097f0cf9de8739357158a8f4fce78efe9",
-  "lessons_anytime": "30dbff96a3dd9d976f7efc0e9b646a0300e86424db21e01a86633f4b36844d2a",
   "lessons_coming_up": "235a2ec2866bf2f9acc446c5c1b4b95399713a4e4656acc904388fc692997d3e",
   "lessons_done": "ed45acafd4346d70be118aa7c46a954e5298fecaf0d667ed830d83b7dda7e5a3",
   "lessons_in_your_plan": "b43d7b26e721428f1cd895bfb7c6c3ae4a1e9169bf0a274c6ccc5be8b099aca2",
@@ -87,9 +85,7 @@
   "verdict_saved": "c70e60cced3a0e0913ef4792da948d68990725ea08d90839e5eca70577018d68",
   "verdict_saved_said": "1fcfc1dab6fd92381529499ca39d98cc80f2b861312fe50870542d51f880d3cd",
   "verdict_streak": "8fbb3fd0fc6c06d454ad4711d673446582947e2a937fd81a52ab1a28fb475485",
-  "web_page_unavailable": "7c4d75c731c0849ec88c59e9103a52474d2c95f774610ce218f0d8170fdeb41a",
-  "weekend_time_differs": "83090315fe8b4e2a6020fe327122858e22e6992d22520fd5fc74b1f169ce3923",
-  "weekend_time_label": "3785634844a8d05c609a564929df470d6a28a10851bc40fbe2577230b6a259eb"
+  "web_page_unavailable": "7c4d75c731c0849ec88c59e9103a52474d2c95f774610ce218f0d8170fdeb41a"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -117,7 +113,7 @@
     <string name="gate_log_in">Giriş yap</string>
     <string name="gate_build_plan">Planımı oluştur</string>
     <string name="gate_start_goal_title">Bir hedefle başla</string>
-    <string name="gate_start_goal_description">Ne öğrenmek istediğini anlat, hedefine ulaşana kadar her gün ne çalışacağını planlayalım.</string>
+    <string name="gate_start_goal_description">Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım.</string>
     <string name="gate_start_goal">Yeni hedef</string>
     <!-- Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)". -->
     <string name="goal_with_variety">%1$s, %2$s</string>
@@ -148,9 +144,6 @@
     <string name="suggestion_other_options">Diğer seçenekleri gör</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">En fazla %1$d tane seç.</string>
-    <!-- A switch to study a different amount of time a day on weekends. -->
-    <string name="weekend_time_differs">Hafta sonları farklı çalışma süresi</string>
-    <string name="weekend_time_label">Hafta sonu çalışma süresi</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
     <string name="exam_choice_left_out">Planında yer alması için birini seç.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
@@ -160,8 +153,6 @@
     <!-- TalkBack reads one line of a before-and-after list: which side it's on, then its words, such as "Now: Plan ends June 3" or "Better: Un café, por favor". -->
     <string name="diff_line_spoken">%1$s: %2$s</string>
     <string name="lessons_in_your_plan">Planında</string>
-    <!-- On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it -->
-    <string name="lessons_anytime">İstediğin zaman</string>
     <!-- [list-number] A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
@@ -180,9 +171,6 @@
     <string name="web_page_unavailable">Bu sayfayı açabilecek bir uygulama yok.</string>
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Paneli kapat</string>
-    <string name="daily_time_suggested">%1$s (önerilen)</string>
-    <string name="daily_time_less">Süreyi azalt</string>
-    <string name="daily_time_more">Süreyi artır</string>
     <!-- {date} is a month and year, like "May 2026". -->
     <string name="citation_sources_chip">Kaynaklar · Son kontrol: %1$s</string>
     <!-- {date} is a full date, like "May 5, 2026". -->
@@ -213,4 +201,11 @@ Title of the panel that explains a checked answer in full. -->
         <item quantity="one">Üst üste %d doğru</item>
         <item quantity="other">Üst üste %d doğru</item>
     </plurals>
+    <!-- What TalkBack reads with a text field near its length limit: how many more characters the learner can type. -->
+    <plurals name="field_characters_left">
+        <item quantity="one">%d karakter daha yazabilirsin</item>
+        <item quantity="other">Yazabileceğin karakter sayısı: %d</item>
+    </plurals>
+    <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
+    <string name="field_no_characters_left">Karakter kalmadı</string>
 </resources>

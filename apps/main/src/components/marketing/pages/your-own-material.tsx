@@ -3,8 +3,8 @@ import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MistakeNotebook } from "../scenes/exam-scenes";
+import { MaterialScene, SchoolPlan } from "../scenes/material-scenes";
 import { MatrixMindMap } from "../scenes/mind-map-scenes";
-import { MaterialScene, SchoolPlan } from "../scenes/plan-scenes";
 
 export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
@@ -16,9 +16,9 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
       {
         art: <SchoolPlan />,
         body: t(
-          "Tell us the date, and the plan fits what your material covers into the days before it.",
+          "A short test finds what you need most. Then your plan follows your material, a few short lessons at a time.",
         ),
-        fix: t("Sized to the days you have."),
+        fix: t("Start on it today."),
         link: { label: t("How school and college plans work"), slug: "school-and-college" },
         pain: t("The exam is in two weeks."),
       },
