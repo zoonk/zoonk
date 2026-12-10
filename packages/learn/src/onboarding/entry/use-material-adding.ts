@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useSpendAllowance } from "../../_components/allowance-context";
 import {
   type AttachOutcome,
@@ -78,7 +78,13 @@ export function useMaterialAdding({
   const pending = useRef(new Map<string, Promise<StartAttachment | null>>());
   // Taken out of the box, a chip's own id or the source it became, until that source lands again.
   const removed = useRef(new Set<string>());
+  // The box as last drawn, so material added while a send waits goes with it too.
+  const shown = useRef(items);
   const spend = useSpendAllowance();
+
+  useEffect(() => {
+    shown.current = items;
+  });
 
   const settle = async ({
     item,
@@ -169,16 +175,35 @@ export function useMaterialAdding({
 
   /**
    * The material as sent: what's still on its way is waited for and held material is added now,
-   * with `typed` words as text of their own where words are the material. What the learner took out
-   * of the box while it waited goes neither way. Null when any of the rest couldn't be added, so
-   * nothing goes without it.
+   * with `typed` words as text of their own where words are the material. Material added while it
+   * waits is waited for too, and what the learner took out goes neither way. Null when any of the
+   * rest couldn't be added, so nothing goes without it.
    */
   const prepare = async (typed?: string): Promise<StartAttachment[] | null> => {
     setFailure(null);
-    const sent = [...items, ...(typed ? [toHeldText(typed)] : [])];
-    const added = await Promise.all(sent.map((item) => ready(item)));
-    const kept = added.filter((_, index) => !removed.current.has(sent[index]?.id ?? ""));
-    return kept.every((item) => item !== null) ? kept : null;
+    const prepared = new Map<string, StartAttachment | null>();
+    let waiting: readonly StartAttachment[] = items;
+
+    while (waiting.length > 0) {
+      const batch = waiting;
+      // oxlint-disable-next-line no-await-in-loop -- Each round waits for what was added during the last.
+      const added = await Promise.all(batch.map((item) => ready(item)));
+      batch.forEach((item, index) => prepared.set(item.id, added[index] ?? null));
+      waiting = shown.current.filter((item) => !prepared.has(item.id));
+    }
+
+    const kept = [...prepared]
+      .filter(([id, item]) => !removed.current.has(id) && !removed.current.has(item?.id ?? ""))
+      .map(([, item]) => item);
+
+    const words = typed ? await ready(toHeldText(typed)) : undefined;
+    const sent = [...kept, ...(words === undefined ? [] : [words])];
+
+    if (!sent.every((item) => item !== null)) {
+      return null;
+    }
+
+    return sent.filter((item, index) => sent.findIndex((other) => other.id === item.id) === index);
   };
 
   const forget = (id: string) => {

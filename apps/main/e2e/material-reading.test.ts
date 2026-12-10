@@ -184,6 +184,27 @@ test.describe("Material that's read after it's added", () => {
     expect(draft.sourceIds).toEqual([upload.sourceId]);
   });
 
+  test("material added while the goal waits for the rest goes with the goal too", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
+    const goalBox = page.getByRole("textbox", { name: "I want to" });
+
+    await pasteInto(goalBox, LONG_NOTES.replace("Interphase", "Meiosis"));
+    finishAdding();
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const [draft, uploads] = await Promise.all([
+      prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } }),
+      prisma.learnerSource.findMany({ where: { origin: "upload", userId: user.id } }),
+    ]);
+
+    expect(draft.sourceIds.toSorted()).toEqual(uploads.map((upload) => upload.sourceId).toSorted());
+    expect(draft.sourceIds).toHaveLength(2);
+  });
+
   test("material taken out of the box while the goal waits for it doesn't go with the goal", async ({
     userWithoutProgress: page,
   }) => {
