@@ -214,8 +214,8 @@ private val MindMapAsked.Refused.subject: LimitSubject
 @Composable
 internal fun MindMapLine(
     text: String,
-    error: Boolean = false,
     modifier: Modifier = Modifier,
+    error: Boolean = false,
 ) {
     Text(
         text,
