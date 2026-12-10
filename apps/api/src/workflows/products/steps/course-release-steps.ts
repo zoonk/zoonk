@@ -24,10 +24,9 @@ import {
 import {
   findWhatsNewChapter,
   loadWhatsNewOutline,
-  offerWhatsNew,
   saveWhatsNewChapter,
   saveWhatsNewSkills,
-} from "@zoonk/core/library/products/release-offers";
+} from "@zoonk/core/library/products/whats-new-chapter";
 
 type Behind = Extract<CourseReleaseState, { status: "behind" }>;
 
@@ -170,14 +169,7 @@ export async function saveWhatsNewChapterStep(
 
 export async function findWhatsNewChapterStep(
   input: Parameters<typeof findWhatsNewChapter>[0],
-): Promise<Awaited<ReturnType<typeof findWhatsNewChapter>>> {
+): Promise<boolean> {
   "use step";
   return findWhatsNewChapter(input);
-}
-
-export async function offerWhatsNewStep(
-  input: Parameters<typeof offerWhatsNew>[0],
-): Promise<string | null> {
-  "use step";
-  return offerWhatsNew(input);
 }
