@@ -7,6 +7,7 @@ import {
   errors,
   httpStatus,
   quietServerError,
+  serverErrorCausedBy,
   slowDownError,
 } from "./api-errors";
 import { signUpRequiredError, usageDecisionError } from "./lesson-player-errors";
@@ -83,7 +84,10 @@ export function conversationRefusalError(
     return studySessionError(result);
   }
 
-  return languageError(result.status, notFoundMessage);
+  return serverErrorCausedBy(
+    languageError(result.status, notFoundMessage),
+    "error" in result ? result.error : undefined,
+  );
 }
 
 export function invalidAudioError() {

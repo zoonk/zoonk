@@ -1,3 +1,4 @@
+import { serverErrorCausedBy } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { conversationReviewRuns } from "@/lib/conversation-review-runs";
 import { languageError } from "@/lib/language-errors";
@@ -23,7 +24,10 @@ async function completeConversation(
   });
 
   if (result.status !== "completed") {
-    return languageError(result.status, "Conversation not found");
+    return serverErrorCausedBy(
+      languageError(result.status, "Conversation not found"),
+      "error" in result ? result.error : undefined,
+    );
   }
 
   return NextResponse.json({

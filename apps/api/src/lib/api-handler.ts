@@ -2,7 +2,13 @@ import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { isInputRangeError } from "@zoonk/core/plans/target-date-range";
 import { reportFailure } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
-import { errors, httpStatus, isQuietServerError, quietServerError } from "./api-errors";
+import {
+  errors,
+  getServerErrorCause,
+  httpStatus,
+  isQuietServerError,
+  quietServerError,
+} from "./api-errors";
 import { planChangedWhileSaving, targetDateOutOfRange } from "./plan-errors";
 import { InvalidRequestError } from "./request-input";
 
@@ -99,7 +105,10 @@ async function answerFailure<TArguments extends unknown[]>(
   }
 }
 
-/** Reports what a route threw, and any 5xx it answered that isn't marked `quietServerError`. */
+/**
+ * Reports what a route threw, and any 5xx it answered that isn't marked `quietServerError`, with the
+ * error it was `serverErrorCausedBy`.
+ */
 export function withApiErrorBoundary<TArguments extends unknown[]>(
   handler: ProductRouteHandler<TArguments>,
 ) {
@@ -110,6 +119,7 @@ export function withApiErrorBoundary<TArguments extends unknown[]>(
       const route = await describeRoute(args);
 
       reportFailure("API request answered with a server error", {
+        error: getServerErrorCause(response),
         key: route && [route, response.status].join(" "),
       });
     }

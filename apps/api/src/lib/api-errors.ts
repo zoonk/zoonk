@@ -35,6 +35,21 @@ export function isQuietServerError(response: Response): boolean {
   return quietServerErrors.has(response);
 }
 
+const serverErrorCauses = new WeakMap<Response, Error>();
+
+/** A 5xx answered for a failure the route caught: the boundary reports it with this error's stack. */
+export function serverErrorCausedBy<T extends Response>(response: T, error?: Error): T {
+  if (error) {
+    serverErrorCauses.set(response, error);
+  }
+
+  return response;
+}
+
+export function getServerErrorCause(response: Response): Error | undefined {
+  return serverErrorCauses.get(response);
+}
+
 function errorResponse(code: string, message: string, status: number, details?: unknown) {
   return NextResponse.json({ error: { code, details, message } }, { status });
 }

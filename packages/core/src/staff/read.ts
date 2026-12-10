@@ -140,7 +140,7 @@ export async function staffRead<T extends object, Input extends object>(
   }
 
   if (actorError || !actor || actor.status !== "ready") {
-    const result = toActorFailure(actor);
+    const result = toActorFailure(actor, actorError);
     logCall({ actor: actor ?? undefined, call, result, rows: 0, started });
     return result;
   }
@@ -155,9 +155,12 @@ export async function staffRead<T extends object, Input extends object>(
   return result;
 }
 
-function toActorFailure(actor: Awaited<ReturnType<typeof getStaffActor>> | null): ReadFailure {
+function toActorFailure(
+  actor: Awaited<ReturnType<typeof getStaffActor>> | null,
+  error: Error | null,
+): ReadFailure {
   if (!actor) {
-    return { status: "error" };
+    return error ? { error, status: "error" } : { status: "error" };
   }
 
   return { status: actor.status === "unauthorized" ? "unauthorized" : "forbidden" };
