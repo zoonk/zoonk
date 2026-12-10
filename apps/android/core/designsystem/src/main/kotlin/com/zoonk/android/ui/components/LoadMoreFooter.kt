@@ -46,7 +46,7 @@ fun LoadMoreFooter(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    OutlinedButton(onClick = onRetry) {
+                    OutlinedButton(onClick = onRetry, modifier = Modifier.loadFailed()) {
                         Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, Modifier.size(18.dp * glyphScale()))
                         Spacer(Modifier.size(8.dp))
                         Text(stringResource(R.string.load_failed_try_again))

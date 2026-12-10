@@ -14,7 +14,8 @@ const fallbackModel = "baseten/elephant-1";
 /**
  * On Jev's 63 cases (8 Nov 2026, scenes' and questions' pictures included), this kept 40 of 42
  * pictures that teach and caught 19 of 21 decorative ones; 0.3 caught 2 fewer and 0.4 dropped one
- * more that teaches.
+ * more that teaches. Scored at this cutoff on 63 cases × 3 runs (9 Dec 2026), Jev got 176 of 189
+ * right, Gemini Decision 1 174 and Mammoth 164: at even odds Mammoth had looked best.
  */
 const TEACHES_AT = 0.35;
 
@@ -28,6 +29,7 @@ export const pictureNeedClassifier = {
     instructions,
     type: "boolean",
   } as const,
+  threshold: TEACHES_AT,
   toInput: ({
     lesson,
     picture,

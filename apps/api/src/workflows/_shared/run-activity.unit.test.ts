@@ -122,6 +122,16 @@ describe("run activity", () => {
     await expect(settleRunActivity("run-1")).resolves.toBe("alive");
   });
 
+  it("allows a step's scheduled retry before counting quiet time", async () => {
+    mockLastRunEvent("run-1", {
+      createdAt: new Date(Date.now() - 31 * MS_PER_MINUTE),
+      eventData: { retryAfter: new Date(Date.now() + 14 * MS_PER_MINUTE) },
+      eventType: "step_retrying",
+    });
+
+    await expect(readClientRunStatus("run-1")).resolves.toBe("running");
+  });
+
   it("waits the whole stall time outside a dev server", async () => {
     vi.stubEnv("NODE_ENV", "production");
     serverStartedAgo(MS_PER_MINUTE);

@@ -149,14 +149,16 @@ class FocusTestScreenshots(
     fun failedOpen() =
         shoot(
             "failed-open",
-            FakeOnboardingApi().apply {
-                placementGate =
-                    CompletableDeferred<Unit>().apply {
-                        completeExceptionally(
-                            IOException("offline"),
-                        )
-                    }
-            },
+            showsFailure = true,
+            api =
+                FakeOnboardingApi().apply {
+                    placementGate =
+                        CompletableDeferred<Unit>().apply {
+                            completeExceptionally(
+                                IOException("offline"),
+                            )
+                        }
+                },
         )
 
     @Test
@@ -261,6 +263,7 @@ class FocusTestScreenshots(
         api: FakeOnboardingApi,
         onPlan: Boolean = false,
         asked: Boolean = false,
+        showsFailure: Boolean = false,
         steps: () -> Unit = {},
     ) {
         compose.setContent {
@@ -287,17 +290,20 @@ class FocusTestScreenshots(
         }
         compose.waitForIdle()
         steps()
-        write(name)
+        write(name, showsFailure)
     }
 
-    private fun write(name: String) {
+    private fun write(
+        name: String,
+        showsFailure: Boolean = false,
+    ) {
         compose.waitForIdle()
         // An open sheet draws in its own window over the page's.
         val bitmap =
             compose
                 .onAllNodes(isRoot())
                 .onLast()
-                .captureRender()
+                .captureRender(showsFailure = showsFailure)
                 .asAndroidBitmap()
         val file = File(folder, "$name-$theme.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)

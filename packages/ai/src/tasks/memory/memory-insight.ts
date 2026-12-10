@@ -13,7 +13,10 @@ import taskPrompt from "./memory-insight.prompt.md";
 
 const systemPrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 
-/** One short call per active learner per day, so the cheapest capable model. */
+/**
+ * One short call per active learner per day, so the cheapest capable model. On 15 cases × 2 runs
+ * (9 Dec 2026), Luna labeled 29 of 30 right at $0.20 per 1k and Haiku 5.5 30 at $0.32.
+ */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 

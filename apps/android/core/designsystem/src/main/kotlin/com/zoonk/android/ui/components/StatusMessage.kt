@@ -130,7 +130,7 @@ fun LoadFailedMessage(
         icon = R.drawable.ic_warning,
         title = stringResource(R.string.load_failed_title),
         description = stringResource(R.string.load_failed_description),
-        modifier = modifier,
+        modifier = modifier.loadFailed(),
         fillsPage = inBar,
     ) {
         LoadFailureRetry(onRetry, inBar)
