@@ -83,6 +83,7 @@ const planScopeSnapshotSchema = z.object({
       skill: z.string().nullable(),
     }),
   ),
+  mocksInPlan: z.boolean().optional(),
   phase: z
     .object({
       chapters: z.array(

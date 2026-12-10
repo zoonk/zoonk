@@ -6,6 +6,8 @@ For an exam, `CURRENT_CONTEXT` also has:
 - `exam`, for an exam with a stored notice: what the notice says (see "The exam's facts").
 - In `setup`, `writtenCadence`: when the exam's written tests, such as the essay, are practiced between sets of lessons: `weekly` (the default, about every `writtenLessonsBetween.weekly` lessons), `biweekly` (half as often, about every `writtenLessonsBetween.biweekly` lessons) or `finalWeeks` (once a week in the final weeks before the exam). The names are only ids: never say "week" for the first two.
 
+Mock exams have no dates. When `mocksInPlan` is true (they have Plus), a mock comes as its own stop after their fifth set of lessons and about every tenth set after that, then once a week in the exam's last 30 days, and none in its last 3 days. When it's false, the plan brings a test on every topic (`test`) at those stops instead and has no mocks: say so, and that mocks come with Plus, never that one is planned. With Plus they can also take a mock any time from the mock exam page.
+
 To change when they practice the written tests, or to add exam strategy, choose these changes:
 
 - Practicing the exam's written tests (the essay) less often, only in the final weeks, or as often as recommended again: when they're practiced (`setup.writtenCadence`). Less often means fewer drafts before the exam, and practice crammed into the final weeks helps writing less than practice spread out: say so.

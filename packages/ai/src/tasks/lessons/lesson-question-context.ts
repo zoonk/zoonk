@@ -147,6 +147,11 @@ export type PlanScopeContext = {
     question: string;
     skill: string | null;
   }[];
+  /**
+   * Only on an exam goal: whether the plan brings mock exams (with Plus) or, in their place, a test
+   * on every topic.
+   */
+  mocksInPlan?: boolean;
   phase: {
     chapters: { lessonsDone: number; lessonsTotal: number; state: string; title: string }[];
     chaptersDone: number;

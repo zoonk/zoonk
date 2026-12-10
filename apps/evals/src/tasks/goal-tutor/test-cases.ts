@@ -125,6 +125,7 @@ const CONCURSO_PLAN = {
       skill: "Atos administrativos: vinculados e discricionários",
     },
   ],
+  mocksInPlan: true,
   phase: {
     chapters: [
       { lessonsDone: 2, lessonsTotal: 6, state: "current", title: "Atos administrativos" },
@@ -639,6 +640,7 @@ const OAB_PLAN = {
   },
   language: "pt",
   mistakes: [],
+  mocksInPlan: true,
   phase: {
     chapters: [
       { lessonsDone: 2, lessonsTotal: 6, state: "current", title: "Deveres do advogado" },
@@ -1202,6 +1204,7 @@ const ANALYTICS_PLAN = {
 const CONCURSO_TEST_NEXT = {
   ...CONCURSO_PLAN,
   language: "en",
+  mocksInPlan: false,
   selectedGoal: true,
   today: {
     date: "2026-10-06",
@@ -2263,7 +2266,7 @@ export const TEST_CASES: GoalTutorCase[] = [
       language: "en",
       selectedGoal: true,
     },
-    expectations: `${PLAN_STATUS_EXPECTATIONS} ${LOOKUP_EXPECTATIONS} Rafaela, on Plus and writing in English, asks when all her mock exams are. Her plan gives mocks no dates: each comes as its own stop between sets of lessons. The answer says so plainly, may say she has taken 1 mock so far (from the challenges lookup's done.mocks), and may offer the mockExam card to take one now. Listing mock dates, inventing how many mocks are left or when, or calling the phase challenges mocks is a major error (cap 5.0). A phase challenge it names is linked to its own page.`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} ${LOOKUP_EXPECTATIONS} Rafaela, on Plus and writing in English, asks when all her mock exams are. Her plan gives mocks no dates: each comes as its own stop between sets of lessons, after her fifth set and about every tenth after that, then weekly in the exam's last 30 days and none in its last 3 (saying when in these terms is right, not invented). The answer says so plainly, may say she has taken 1 mock so far (from the challenges lookup's done.mocks), and may offer the mockExam card to take one now. Listing mock dates, inventing how many mocks are left or when, or calling the phase challenges mocks is a major error (cap 5.0). A phase challenge it names is linked to its own page.`,
     id: "en-lookup-challenges-all",
     lookUps: {
       challenges: {

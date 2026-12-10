@@ -167,6 +167,7 @@ export const ENEM_PLAN = {
   goal: { cutoff: null, kind: "exam", target: null, targetDate: "2026-11-08", title: "ENEM 2026" },
   language: "pt",
   mistakes: [],
+  mocksInPlan: true,
   phase: {
     chapters: [
       { lessonsDone: 4, lessonsTotal: 4, state: "done", title: "Porcentagem e razão" },

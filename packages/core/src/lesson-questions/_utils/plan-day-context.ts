@@ -1,11 +1,17 @@
 import "server-only";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
-import { type Goal, type PlanItemKind } from "@zoonk/db";
+import { type Goal, type PlanItemKind, prisma } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
+import {
+  NO_CONNECTIONS,
+  findGoalConnection,
+  readGoalConnections,
+} from "../../plans/goal-connections";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
-import { loadGoalNext } from "../../sets/_utils/load-goal-next";
+import { buildGoalNext } from "../../sets/_utils/load-goal-next";
+import { loadSetFacts } from "../../sets/_utils/set-facts";
 import { type GoalStop } from "../../sets/set-contract";
 
 export type LinkScope = { activeGoal: boolean };
@@ -25,9 +31,68 @@ const STOP_STATES = {
   todo: "pending",
 } as const;
 
-function toPlanStop({ scope, stop }: { scope: LinkScope; stop: GoalStop }) {
+type LessonFacts = { canDo: string | null; goalConnection: string | null };
+
+/** What a set's lessons let the learner do and, on a narrow goal, what each settles in its question. */
+async function loadLessonFacts({
+  goal,
+  stops,
+}: {
+  goal: Goal;
+  stops: readonly GoalStop[];
+}): Promise<ReadonlyMap<string, LessonFacts>> {
+  const lessonIds = stops.flatMap((stop) =>
+    stop.kind === "lesson" && stop.lessonId ? [stop.lessonId] : [],
+  );
+
+  if (lessonIds.length === 0) {
+    return new Map();
+  }
+
+  const [lessons, plan] = await Promise.all([
+    prisma.lesson.findMany({
+      select: {
+        canDo: true,
+        id: true,
+        skills: { orderBy: { createdAt: "asc" }, select: { skillId: true } },
+      },
+      where: { id: { in: lessonIds } },
+    }),
+    goal.kind === "learn"
+      ? prisma.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } })
+      : null,
+  ]);
+
+  const connections = plan ? readGoalConnections(plan.graph) : NO_CONNECTIONS;
+
+  return new Map(
+    lessons.map((lesson) => [
+      lesson.id,
+      {
+        canDo: lesson.canDo,
+        goalConnection: findGoalConnection({
+          connections,
+          skillIds: lesson.skills.map((skill) => skill.skillId),
+        }),
+      },
+    ]),
+  );
+}
+
+function toPlanStop({
+  lessons,
+  scope,
+  stop,
+}: {
+  lessons: ReadonlyMap<string, LessonFacts>;
+  scope: LinkScope;
+  stop: GoalStop;
+}) {
+  const lesson = stop.lessonId ? lessons.get(stop.lessonId) : undefined;
+
   return {
-    canDo: null,
+    canDo: lesson?.canDo ?? null,
+    ...(lesson?.goalConnection && { goalConnection: lesson.goalConnection }),
     kind: stop.kind,
     link:
       scope.activeGoal && stop.status === "active" && stop.blockId
@@ -47,12 +112,19 @@ export async function loadPlanDayContext({
   goal: Goal;
   plan: PlanPathView;
   scope: LinkScope;
-}): Promise<Pick<PlanScopeContext, "challenges" | "today">> {
+}): Promise<Pick<PlanScopeContext, "challenges" | "mocksInPlan" | "today">> {
   const now = new Date();
-  const next = await loadGoalNext({ goal, now });
+  const facts = await loadSetFacts({ goal, now });
+  const next = facts && (await buildGoalNext({ client: prisma, facts, goal, now }));
   const checkpoint = plan.phases.find((phase) => phase.state === "current")?.checkpoint;
 
+  const stops =
+    next?.status === "set" ? [...next.set.stops, ...(next.review ? [next.review] : [])] : [];
+
+  const lessons = await loadLessonFacts({ goal, stops });
+
   return {
+    ...(facts?.longTask && { mocksInPlan: facts.longTask.mocksAllowed }),
     challenges:
       checkpoint?.state === "upcoming"
         ? [
@@ -66,9 +138,7 @@ export async function loadPlanDayContext({
       next?.status === "set"
         ? {
             date: toIsoDate(getActivityDay({ finishedAt: now, goal })),
-            items: [...next.set.stops, ...(next.review ? [next.review] : [])].map((stop) =>
-              toPlanStop({ scope, stop }),
-            ),
+            items: stops.map((stop) => toPlanStop({ lessons, scope, stop })),
           }
         : null,
   };

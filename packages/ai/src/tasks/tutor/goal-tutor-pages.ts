@@ -64,7 +64,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   courses:
     "the app's catalog of ready courses, by category. For browsing courses or finding one to start.",
   energy: "their Energy now and over the past 12 months. For questions about their Energy.",
-  exam: "about their exam, for an exam goal: its days, the next mock exam, what's on it, how it's scored, their mocks so far and their results. For what their exam is like.",
+  exam: "about their exam, for an exam goal: its days, what's on it, how it's scored, their mocks so far and their results. For what their exam is like.",
   level: "their belt, level and Brain Power. For questions about their level, belt or Brain Power.",
   logbook:
     "their week in review: what they did this week next to the last, their biggest step forward and what comes next. For what they did this week.",
