@@ -445,17 +445,29 @@ final class MaterialComposerTests: XCTestCase {
     let window = try show(WordsHost(state: state))
     try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: window).isEmpty }
     let field = try XCTUnwrap(requestViews(PastingTextView.self, in: window).first)
-    XCTAssertTrue(field.isEditable)
-    field.becomeFirstResponder()
+    XCTAssertTrue(field.becomeFirstResponder())
+    XCTAssertTrue(state.isFocused)
 
     state.isReadOnly = true
-    try await waitForTestCondition { !field.isEditable }
+    try await waitForTestCondition { field.isReadOnly }
+    let all = try XCTUnwrap(
+      field.textRange(from: field.beginningOfDocument, to: field.endOfDocument))
+    field.insertText("!")
+    field.deleteBackward()
+    field.setMarkedText("abc", selectedRange: NSRange(location: 3, length: 0))
+    field.setAttributedMarkedText(
+      NSAttributedString(string: "abc"), selectedRange: NSRange(location: 3, length: 0))
+    field.replace(all, withText: "Draw")
+    field.replace(all, withAttributedText: NSAttributedString(string: "Draw"))
 
     XCTAssertTrue(field.isSelectable, "still read")
     XCTAssertTrue(field.isFirstResponder, "still focused")
+    XCTAssertFalse(state.focusLost, "never lost its focus on the way")
     XCTAssertFalse(
       field.canPerformAction(#selector(UIResponderStandardEditActions.paste(_:)), withSender: nil))
+    XCTAssertNil(field.undoManager, "keeps the undo history for after the wait")
     XCTAssertEqual(state.words, "Pass biology")
+    XCTAssertEqual(field.text, "Pass biology")
   }
 
   /// Today's ask takes the material itself in its words, so typing goes on past the goal's limit
@@ -568,15 +580,18 @@ final class MaterialComposerTests: XCTestCase {
 private final class WordsState {
   var words = "Pass biology"
   var isReadOnly = false
+  var isFocused = false {
+    didSet { focusLost = focusLost || (oldValue && !isFocused) }
+  }
+  private(set) var focusLost = false
 }
 
 private struct WordsHost: View {
   @Bindable var state: WordsState
-  @State private var isFocused = false
 
   var body: some View {
     MaterialWords(
-      text: $state.words, isFocused: $isFocused, prompt: Text(verbatim: ""),
+      text: $state.words, isFocused: $state.isFocused, prompt: Text(verbatim: ""),
       label: Text(verbatim: "I want to"), isReadOnly: state.isReadOnly, paste: { _ in true },
       onSubmit: {})
   }
