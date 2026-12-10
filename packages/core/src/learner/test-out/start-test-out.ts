@@ -8,8 +8,9 @@ import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage } from "../../entitlements/contract";
-import { findOwnedGoal } from "../_utils/owned-goal";
+import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
+import { nextLevelTestOut } from "./_utils/level-topics";
 import { pickScopeQuestions } from "./_utils/scope-questions";
 import { readQuestionRefs } from "./_utils/test-out-view";
 import { type TestOutScope } from "./test-out-contract";
@@ -41,7 +42,7 @@ function scopeWhere(scope: TestOutScope) {
 /**
  * The learner's tap on a test-out: goes on with their open sitting for this scope, or opens one with
  * its questions picked. When questions must be written first it says what, after claiming the AI
- * help a chapter's writing costs; the run writing them fills the sitting.
+ * help the writing costs; the run writing them fills the sitting.
  */
 export async function startTestOut({
   goalId,
@@ -72,6 +73,26 @@ export async function startTestOut({
       return unchanged({ status: "ready" as const, testOutId: current.id });
     }
 
+    if (!current && "level" in scope) {
+      const latest = await tx.goal.findUnique({ where: { id: goalId, userId } });
+
+      if (latest?.kind !== "language" || !latest.targetLanguage) {
+        return unchanged({ status: "notFound" as const });
+      }
+
+      const offered = await nextLevelTestOut({
+        goal: latest,
+        goalId,
+        timeZone: getAnswerTimeZone({ goal: latest }),
+        tx,
+        userId,
+      });
+
+      if (offered !== scope.level) {
+        return unchanged({ status: "nothingToSkip" as const });
+      }
+    }
+
     const picked = await pickScopeQuestions({ goal, scope, tx, userId });
 
     if (picked.status !== "ready") {
@@ -84,7 +105,7 @@ export async function startTestOut({
       current ??
       (await tx.testOut.create({ data: { ...data, ...scopeWhere(scope), goalId, userId } }));
 
-    if (picked.write && "chapterId" in scope) {
+    if (picked.write) {
       const viewer = await getEntitlementViewerFor(userId, tx);
 
       if (!viewer) {
@@ -107,10 +128,6 @@ export async function startTestOut({
       }
 
       return { recorded, status: "write" as const, testOutId: sitting.id, write: picked.write };
-    }
-
-    if (picked.write) {
-      return { recorded: false, status: "write", testOutId: sitting.id, write: picked.write };
     }
 
     if (current) {

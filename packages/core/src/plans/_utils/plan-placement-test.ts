@@ -24,8 +24,8 @@ async function readLanguageRow(
 
   const [nextTestOutLevel, levelResult] = await Promise.all([
     nextLevelTestOut({
+      goal,
       goalId: goal.id,
-      levels: summary.eligibleTestOutLevels,
       now,
       timeZone: context.timeZone,
       userId: goal.userId,

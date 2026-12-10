@@ -291,7 +291,7 @@ async function writeTapQuestions({ setId, skillId }: { setId?: string; skillId: 
   );
 }
 
-async function levelGoal() {
+async function levelGoal(level = "C1") {
   const fixture = await languageGoalFixture();
   const [reading, listening, untested] = fixture.skills;
 
@@ -299,13 +299,16 @@ async function levelGoal() {
     throw new Error("Expected three topics");
   }
 
-  await prisma.skill.updateMany({
-    data: { cefrLevel: "C2" },
-    where: { id: { in: [reading.id, listening.id, untested.id] } },
-  });
+  const [goal] = await Promise.all([
+    prisma.goal.update({ data: { details: { level } }, where: { id: fixture.goal.id } }),
+    prisma.skill.updateMany({
+      data: { cefrLevel: "C2" },
+      where: { id: { in: [reading.id, listening.id, untested.id] } },
+    }),
+  ]);
 
   mockSession(fixture.user.id);
-  return { ...fixture, listening, reading };
+  return { ...fixture, goal, listening, reading };
 }
 
 const levelAnswer: NonNullable<Parameters<typeof takeTestOut>[0]["answer"]> = (question) => {
@@ -385,7 +388,28 @@ describe("a language level's test-out", () => {
     });
   });
 
-  it("writes a level's missing questions and recording without counting AI help", async () => {
+  it("only starts a level that the learner is offered", async () => {
+    const { goal, user } = await levelGoal("A2");
+
+    await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toStrictEqual({
+      status: "nothingToSkip",
+    });
+
+    await prisma.goal.update({
+      data: {
+        details: { level: "C1", levelTest: { attempt: { attemptId: crypto.randomUUID() } } },
+      },
+      where: { id: goal.id },
+    });
+
+    await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toStrictEqual({
+      status: "nothingToSkip",
+    });
+
+    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+  });
+
+  it("claims AI help for a level's missing questions and recording", async () => {
     const { goal, user } = await levelGoal();
 
     await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toMatchObject({
@@ -393,7 +417,9 @@ describe("a language level's test-out", () => {
       write: { listening: true },
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+    ).resolves.toBe(1);
   });
 
   it("keeps offering a level its learner left open, even after today's misses", async () => {

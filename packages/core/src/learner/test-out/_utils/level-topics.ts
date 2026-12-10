@@ -1,7 +1,8 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
+import { readLevelTestSummary } from "../../../language/level-test/read-level-test-summary";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { getItemAudienceFilter, getPublicMaterialFilters } from "../../../library/items/item-field";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
@@ -90,7 +91,7 @@ export async function listLevelTopicIds({
 }
 
 /** The first of these levels with a topic a test-out could still skip. */
-export async function availableLevelTestOut({
+async function availableLevelTestOut({
   levels,
   ...input
 }: LevelAvailability & { levels: readonly TestOutLevel[] }): Promise<TestOutLevel | null> {
@@ -103,21 +104,22 @@ export async function availableLevelTestOut({
 }
 
 /** A level whose test-out the learner left open comes first, whatever happened since it started. */
-export async function nextLevelTestOut(
-  input: LevelAvailability & { levels: readonly TestOutLevel[] },
-): Promise<TestOutLevel | null> {
+export async function nextLevelTestOut({
+  goal,
+  ...input
+}: LevelAvailability & { goal: Pick<Goal, "details"> }): Promise<TestOutLevel | null> {
   const open = await (input.tx ?? prisma).testOut.findFirst({
     orderBy: { createdAt: "desc" },
     select: { level: true },
-    where: {
-      NOT: { questions: { equals: [] } },
-      finishedAt: null,
-      goalId: input.goalId,
-      level: { not: null },
-    },
+    where: { finishedAt: null, goalId: input.goalId, level: { not: null }, userId: input.userId },
   });
 
-  return levelTestOutLevelSchema.safeParse(open?.level).data ?? availableLevelTestOut(input);
+  const summary = readLevelTestSummary(goal);
+
+  return (
+    levelTestOutLevelSchema.safeParse(open?.level).data ??
+    availableLevelTestOut({ ...input, levels: summary.eligibleTestOutLevels })
+  );
 }
 
 const BANK_INCLUDE = ITEM_SET_INCLUDE;

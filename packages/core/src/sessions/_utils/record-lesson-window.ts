@@ -11,7 +11,7 @@ import { levelTestOutLevelSchema } from "../../language/level-test/level-test-co
 import { recordLanguageLessonWindow } from "../../language/levels/record-language-evidence";
 import { getStepLanguageSkill } from "../../language/levels/skill-level-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { availableLevelTestOut } from "../../learner/test-out/_utils/level-topics";
+import { nextLevelTestOut } from "../../learner/test-out/_utils/level-topics";
 import { getRunStudySessionId } from "../../lesson-player/_utils/lesson-runs";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type ClosedLivingPlanWindow, recordLivingPlanAnswers } from "./living-plan-window";
@@ -23,7 +23,7 @@ async function selectPlacementOffer({
   userId,
   window,
 }: {
-  goal: Pick<Goal, "id" | "timezone">;
+  goal: Pick<Goal, "details" | "id" | "timezone">;
   now: Date;
   tx: TransactionClient;
   userId: string;
@@ -37,16 +37,18 @@ async function selectPlacementOffer({
 
   const candidate = levelTestOutLevelSchema.safeParse(window.levelTestOut).data;
 
-  const level = await availableLevelTestOut({
-    goalId,
-    levels: candidate ? [candidate] : [],
-    now,
-    timeZone: getAnswerTimeZone({ goal }),
-    tx,
-    userId,
-  });
+  const level = candidate
+    ? await nextLevelTestOut({
+        goal,
+        goalId,
+        now,
+        timeZone: getAnswerTimeZone({ goal }),
+        tx,
+        userId,
+      })
+    : null;
 
-  if (level) {
+  if (level && level === candidate) {
     return { goalId, kind: "levelTestOut", level } as const;
   }
 

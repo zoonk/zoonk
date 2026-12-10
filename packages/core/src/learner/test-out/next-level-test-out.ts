@@ -1,5 +1,4 @@
 import "server-only";
-import { readLevelTestSummary } from "../../language/level-test/read-level-test-summary";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { nextLevelTestOut } from "./_utils/level-topics";
 
@@ -13,10 +12,5 @@ export async function getNextLevelTestOut(goalId: string) {
 
   const { goal, userId } = owned;
 
-  return nextLevelTestOut({
-    goalId,
-    levels: readLevelTestSummary(goal).eligibleTestOutLevels,
-    timeZone: getAnswerTimeZone({ goal }),
-    userId,
-  });
+  return nextLevelTestOut({ goal, goalId, timeZone: getAnswerTimeZone({ goal }), userId });
 }

@@ -53,7 +53,7 @@ export function readLevelTestSummary(goal: Pick<Goal, "details">) {
   );
 
   const eligibleTestOutLevels =
-    current === null
+    current === null || (progress.attempt && !progress.attempt.result)
       ? []
       : levelTestOutLevelSchema.options.filter((level) => {
           const index = CEFR_LEVELS.indexOf(level);
