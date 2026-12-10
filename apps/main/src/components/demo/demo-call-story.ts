@@ -51,7 +51,8 @@ export async function getCallStory({
               message: "Mexico City",
             }),
       role: t({
-        description: "The role of a character in an example practice call on a public page.",
+        description:
+          "The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.",
         message: "Landlord",
       }),
     },
@@ -68,7 +69,8 @@ export async function getCallStory({
       {
         description: "",
         label: t({
-          description: "A goal of an example practice call on a public page.",
+          description:
+            "A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).",
           message: "Ask how much the rent is",
         }),
         met: true,
@@ -76,7 +78,8 @@ export async function getCallStory({
       {
         description: "",
         label: t({
-          description: "A goal of an example practice call on a public page.",
+          description:
+            "A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).",
           message: "Ask what the rent includes",
         }),
         met: true,
@@ -84,7 +87,8 @@ export async function getCallStory({
       {
         description: "",
         label: t({
-          description: "A goal of an example practice call on a public page.",
+          description:
+            "A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).",
           message: "Agree on a day to move in",
         }),
         met: false,

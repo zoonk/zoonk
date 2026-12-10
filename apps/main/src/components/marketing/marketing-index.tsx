@@ -127,7 +127,7 @@ async function SolutionCard({
         </span>
       </HueScope>
 
-      <span className="flex items-center gap-3 px-1">
+      <span className="flex items-center gap-3">
         <MarketingMark size="sm" slug={slug} />
         <Link
           className="long-words focus-visible:after:ring-ring/50 text-lg font-semibold tracking-[-0.01em] outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:ring-[3px]"
@@ -137,10 +137,10 @@ async function SolutionCard({
           {name}
         </Link>
       </span>
-      <span className="text-muted-foreground text-reading -mt-1 px-1">{line}</span>
+      <span className="text-muted-foreground text-reading -mt-1">{line}</span>
 
       <TryChip
-        className="relative z-10 me-auto"
+        className="relative z-10 me-auto mt-auto"
         formId={GOAL_FORM_ID}
         label={t({
           description: "Before an example goal on a chip that writes it into the goal box.",
@@ -234,7 +234,7 @@ export async function FeaturesIndexPage() {
             <h2 className="text-headline" id={`group-${group.id}`}>
               {groups[group.id]}
             </h2>
-            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-12 lg:gap-x-6">
+            <ul className="mt-6 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-6">
               {group.slugs.toSorted(byCardSize).map((slug, index, sorted) => {
                 const large = LARGE_FEATURES.has(slug);
                 const compacts = sorted.filter((item) => !LARGE_FEATURES.has(item));
@@ -244,8 +244,8 @@ export async function FeaturesIndexPage() {
                 return (
                   <FeatureCard
                     className={cn(
-                      large || pair ? "col-span-2 lg:col-span-6" : "lg:col-span-4",
-                      lastOdd && "max-lg:col-span-2",
+                      large || pair ? "sm:col-span-2 lg:col-span-6" : "lg:col-span-4",
+                      lastOdd && "sm:max-lg:col-span-2",
                     )}
                     key={slug}
                     size={large || pair ? "large" : "compact"}

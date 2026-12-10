@@ -2,6 +2,7 @@ import { getAppLocale } from "@/i18n/locale";
 import { getStill } from "@/lib/public/examples/stills";
 import { getHueAttributes } from "@/lib/public/marketing-hues";
 import { type MarketingSlug } from "@/lib/public/marketing-pages";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -92,9 +93,11 @@ async function MarketingCaption({
   );
 }
 
-/** The example's action at the end of the caption: a soft pill, quieter than the goal box's button. */
-export const CAPTION_ACTION_CLASS =
-  "bg-muted hover:bg-muted/70 text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-base font-medium outline-none transition-colors focus-visible:ring-[3px] [&_svg]:size-4";
+/** The example's action at the end of the caption: a soft button, quieter than the goal box's. */
+export const CAPTION_ACTION_CLASS = cn(
+  buttonVariants({ size: "lg", variant: "secondary" }),
+  "keep-touch-size",
+);
 
 /**
  * A real screen of the product on the page's stage, and the line under it. `caption` says what
@@ -155,7 +158,7 @@ const SHORT_SCREEN = 1.5;
 /**
  * Phone screens on a stage, anchored to its top. A phone shows the first; a laptop shows them side
  * by side, or one larger, so the stage is filled with the product rather than its color. A tall
- * screen runs off the stage's bottom edge; a short one shows whole, as a card.
+ * screen runs off the stage's bottom edge; a short one shows whole, as a card in the stage's middle.
  */
 export async function PhoneScreens({
   priority = false,
@@ -172,8 +175,16 @@ export async function PhoneScreens({
     return still ? still.height / still.width < SHORT_SCREEN : false;
   };
 
+  const allShort = screens.every((item) => isShort(item.screen));
+
+  // A short card is centered on the stage with even room, instead of over an empty band.
   return (
-    <div className="flex w-full min-w-0 items-start justify-center gap-5 lg:gap-6">
+    <div
+      className={cn(
+        "flex w-full min-w-0 justify-center gap-5 lg:gap-6",
+        allShort ? "items-center pb-6 sm:pb-10" : "items-start",
+      )}
+    >
       {screens.map((item, index) => (
         <ProductFrame
           className={cn(

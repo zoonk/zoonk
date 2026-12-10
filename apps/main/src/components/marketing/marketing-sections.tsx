@@ -48,7 +48,7 @@ export function FeatureBeat({
     <section
       className={cn(
         PUBLIC_CONTAINER_CLASS,
-        "grid gap-8 py-16 lg:grid-cols-12 lg:items-center lg:gap-16 lg:py-24",
+        "grid gap-8 py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-24",
       )}
     >
       <div className="min-w-0 lg:col-span-5">
@@ -69,7 +69,7 @@ export function SolutionBeat({ beat, slug }: { beat: MarketingBeat; slug: Market
     <section
       className={cn(
         PUBLIC_CONTAINER_CLASS,
-        "grid gap-8 py-16 lg:grid-cols-12 lg:items-center lg:gap-16 lg:py-24",
+        "grid gap-8 py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-24",
       )}
     >
       <div className="min-w-0 lg:col-span-5">
@@ -98,7 +98,7 @@ export async function SeeAlso({ slugs }: { slugs: readonly FeatureSlug[] }) {
       <h2 className="text-headline" id="see-also-title">
         {t({ description: "Heading above cards linking to other features.", message: "See also" })}
       </h2>
-      <ul className="mt-8 grid grid-cols-3 gap-x-3 gap-y-8 sm:gap-x-4 lg:gap-x-6">
+      <ul className="mt-8 grid gap-x-4 gap-y-8 sm:grid-cols-3 lg:gap-x-6">
         {slugs.map((slug) => (
           <FeatureCard key={slug} slug={slug} />
         ))}

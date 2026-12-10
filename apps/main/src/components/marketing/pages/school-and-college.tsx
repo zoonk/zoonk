@@ -38,7 +38,7 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
           message: "Class notes, read",
         }),
         feature: "your-own-material",
-        headline: t("Can it follow my own class?"),
+        headline: t("Can the plan follow my own class?"),
       },
       {
         art: <ExampleMindMap id="percent" />,

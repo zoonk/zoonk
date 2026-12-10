@@ -32,7 +32,7 @@ const WITHOUT_POPOVER = "supports-[selector(:popover-open)]:hidden";
 
 const TRIGGER_CLASS = cn(
   buttonVariants({ size: "bar", variant: "ghost" }),
-  "text-muted-foreground hover:text-foreground data-current:bg-muted data-current:text-foreground gap-1 px-3",
+  "text-muted-foreground hover:text-foreground data-current:text-foreground gap-1 px-3",
   "[&:has(+[popover]:popover-open)]:bg-muted [&:has(+[popover]:popover-open)]:text-foreground [&:has(+[popover]:popover-open)_[data-slot=menu-chevron]]:rotate-180",
 );
 
@@ -91,7 +91,7 @@ async function MenuHead({ menuId, title }: { menuId: string; title: string }) {
   const t = await getExtracted("marketing");
 
   return (
-    <div className="flex items-center justify-between gap-4 px-4 pt-5 pb-2 sm:hidden">
+    <div className="bg-popover sticky top-0 z-10 flex items-center justify-between gap-4 px-4 pt-5 pb-2 sm:hidden">
       <p className="text-section">{title}</p>
       <button
         aria-label={t("Close")}
@@ -258,7 +258,9 @@ async function SiteMenu({ current, pageKey }: { current?: MarketingSlug; pageKey
       key={pageKey}
       popover="auto"
     >
-      <MenuHead menuId={SITE_MENU_ID} title={t("Solutions")} />
+      {/* Its title stays pinned over both lists, so it names the sheet, not its first list. */}
+      <MenuHead menuId={SITE_MENU_ID} title={t("Menu")} />
+      <h2 className="text-section px-4 pt-2 pb-1">{t("Solutions")}</h2>
       <SolutionRows current={current} />
       <h2 className="text-section px-4 pt-6 pb-1">{t("Features")}</h2>
       <FeatureColumns current={current} />

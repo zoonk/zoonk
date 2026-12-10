@@ -24,7 +24,7 @@ function MapThumbnail({ url }: { url: string | null }) {
   return (
     <Image
       alt=""
-      className="bg-background ring-border size-8 shrink-0 rounded-full object-cover ring-1"
+      className="bg-background ring-border size-8 shrink-0 rounded-sm object-cover ring-1"
       height={32}
       // In the hero, beside the box: on screen from the first frame.
       loading="eager"

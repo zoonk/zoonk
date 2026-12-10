@@ -67,7 +67,7 @@ export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
         description:
           "An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.",
         message:
-          "Good idea. I can give percentages more room in your plan, with more practice on them. Tap Apply if you'd like that.",
+          "Good idea. I can give percentages more room in your plan, with more practice on them.",
       }),
       planChange: {
         canApply: true,

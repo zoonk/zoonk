@@ -44,7 +44,9 @@ export async function ExampleMindMap({
           title: outline.title,
         },
       })}
-      className="h-auto w-full rounded-t-xl"
+      // Whole and in its own shape: as tall as the stage leaves room for, with the stage's thin
+      // inset under it too, never stretched to the stage's width.
+      className="h-auto max-h-[calc(100%-var(--spacing)*3)] w-auto max-w-full self-start rounded-xl object-contain sm:max-h-[calc(100%-var(--spacing)*4)]"
       height={picture.height}
       fetchPriority={priority ? "high" : undefined}
       loading={priority ? "eager" : undefined}

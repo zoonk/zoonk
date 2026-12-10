@@ -83,7 +83,9 @@ async function CardPicture({
         crop="detail"
         screen={screen}
         sizes={
-          size === "large" ? "(min-width: 64rem) 20rem, 60vw" : "(min-width: 64rem) 14rem, 35vw"
+          size === "large"
+            ? "(min-width: 64rem) 20rem, 60vw"
+            : "(min-width: 64rem) 14rem, (min-width: 40rem) 35vw, 60vw"
         }
       />
     ) : null;
@@ -93,7 +95,8 @@ async function CardPicture({
       className={cn(
         "bg-stage contrast-more:ring-border relative flex items-center justify-center overflow-hidden rounded-2xl contrast-more:ring-1 contrast-more:ring-inset",
         size === "large" && "aspect-16/10",
-        size === "compact" && (wideOnPhone ? "aspect-16/10 lg:aspect-4/3" : "aspect-4/3"),
+        size === "compact" &&
+          (wideOnPhone ? "aspect-16/10 lg:aspect-4/3" : "aspect-16/10 sm:aspect-4/3"),
       )}
     >
       {still ? (
@@ -123,7 +126,7 @@ export async function FeatureCard({
   className?: string;
   size?: "compact" | "large";
   slug: FeatureSlug;
-  /** A compact card alone on a phone's last row, which takes the row's whole width. */
+  /** A compact card alone on a two-up row's end, which takes the row's whole width. */
   wideOnPhone?: boolean;
 }) {
   const page = await getMarketingName(slug);
@@ -144,7 +147,7 @@ export async function FeatureCard({
             wideOnPhone={wideOnPhone}
           />
         </HueScope>
-        <span className="flex flex-col gap-0.5 px-1">
+        <span className="flex flex-col gap-0.5">
           <span
             className={cn(
               "long-words font-semibold tracking-[-0.01em] group-hover/card:underline",
@@ -153,9 +156,7 @@ export async function FeatureCard({
           >
             {page.name}
           </span>
-          <span className="text-muted-foreground text-compact line-clamp-2 min-h-[2lh]">
-            {page.line}
-          </span>
+          <span className="text-muted-foreground text-compact min-h-[2lh]">{page.line}</span>
         </span>
       </Link>
     </li>

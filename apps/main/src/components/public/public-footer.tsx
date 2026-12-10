@@ -27,8 +27,9 @@ const COPYRIGHT_YEAR = String(new Date().getFullYear());
 
 const GROUP_TITLE_CLASS = "text-foreground flex min-h-9 items-end pb-1 text-sm font-medium";
 
+/** A link that wraps keeps its first line where a one-line neighbor's sits, so rows across columns share lines. */
 const LIST_LINK_CLASS =
-  "hover:text-foreground focus-visible:ring-ring/50 hit-area relative inline-flex min-h-9 items-center rounded-md outline-none focus-visible:ring-[3px]";
+  "hover:text-foreground focus-visible:ring-ring/50 hit-area relative inline-flex min-h-9 items-start rounded-md py-2 leading-5 outline-none focus-visible:ring-[3px]";
 
 export async function FooterLine({
   centered = false,

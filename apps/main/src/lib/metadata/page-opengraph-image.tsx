@@ -1,7 +1,7 @@
 import "server-only";
+import { getMarketingHeroes } from "@/components/marketing/marketing-heroes";
 import {
   getFeatureNames,
-  getMarketingHeroes,
   getMarketingIndexTitles,
   getSolutionNames,
 } from "@/components/marketing/marketing-names";

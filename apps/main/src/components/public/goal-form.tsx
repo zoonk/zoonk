@@ -95,7 +95,9 @@ function GoalExampleRow({
  * Without scripts it's a plain GET form that only fills onboarding's box: reading a goal always
  * starts from a tap. On a phone the button has its own row from the start, and from `sm` it sits
  * beside the words when the example fits there on one line, so what the visitor types or picks
- * never moves what's under it.
+ * never moves what's under it. `stacked` keeps it on its own row at every size, so sibling pages
+ * whose examples differ in length draw one field. The button is pressable at rest: pressed with
+ * nothing typed, it puts the cursor in the box.
  */
 export function GoalForm({
   action,
@@ -104,7 +106,7 @@ export function GoalForm({
   examples,
   id,
   note,
-  noteClassName,
+  stacked = false,
 }: {
   action: string;
   /** Words already in the box after "I want to", for the visitor to send or change. */
@@ -113,7 +115,7 @@ export function GoalForm({
   examples?: GoalFormExample[];
   id: string;
   note?: ReactNode;
-  noteClassName?: string;
+  stacked?: boolean;
 }) {
   const t = useExtracted("publicGoal");
   const router = useRouter();
@@ -121,7 +123,6 @@ export function GoalForm({
   const exampleId = useId();
   const lineId = useId();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
-  const [hasGoal, setHasGoal] = useState(Boolean(defaultValue?.trim()));
   const mounted = useIsMounted();
   const send = useSendGoal();
   const [sending, startSending] = useTransition();
@@ -149,7 +150,6 @@ export function GoalForm({
     }
 
     fillGoalField(field, choice.words);
-    setHasGoal(true);
     setPicked(choice.id);
   };
 
@@ -165,18 +165,29 @@ export function GoalForm({
         )}
         id={id}
         method="get"
+        // With scripts an empty press focuses the box instead of the browser's own warning.
+        noValidate={mounted}
         onSubmit={(event) => {
           event.preventDefault();
           const goal = fieldRef.current?.value.trim() ?? "";
 
-          if (goal && !sending) {
+          if (!goal) {
+            fieldRef.current?.focus();
+            return;
+          }
+
+          if (!sending) {
             reset.done();
-            setHasGoal(false);
             startSending(() => send(goal));
           }
         }}
       >
-        <div className="flex min-w-0 flex-auto flex-wrap items-start gap-x-2">
+        <div
+          className={cn(
+            "flex min-w-0 flex-auto flex-wrap items-start gap-x-2",
+            stacked && "basis-full",
+          )}
+        >
           <GoalFieldLabel htmlFor={fieldId}>{t("I want to")}</GoalFieldLabel>
 
           <div className="group/goal grid min-w-0 grow basis-3/5">
@@ -208,7 +219,6 @@ export function GoalForm({
               }}
               onInput={(event) => {
                 const words = event.currentTarget.value;
-                setHasGoal(Boolean(words.trim()));
 
                 setPicked((current) =>
                   examples?.find((item) => item.id === current)?.words === words ? current : null,
@@ -227,18 +237,17 @@ export function GoalForm({
           busy={sending}
           className="w-full sm:w-auto sm:self-end"
           data-action-name="build-plan"
-          disabled={mounted && !hasGoal}
         >
           {t("Build my plan")}
         </GoalFieldSubmit>
       </GoalField>
 
       {note && (
+        // Centered under the phone's full-width button, then on the column's start edge.
         <p
           className={cn(
-            "text-muted-foreground text-compact",
+            "text-muted-foreground text-compact text-center sm:text-start",
             examples?.length ? "-mt-2" : "-mt-1",
-            noteClassName,
           )}
           id={lineId}
         >

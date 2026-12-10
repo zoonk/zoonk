@@ -56,7 +56,7 @@ export async function getMockStory(): Promise<DemoMockStory> {
 
   const language = t({
     description:
-      "[exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language.",
+      "[exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).",
     id: "exampleMockPartLanguage",
     message: "Language",
   });

@@ -3,7 +3,7 @@
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { getTutorCards } from "@zoonk/learn/conversation/tutor-cards";
-import { useTutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
+import { useTutorConversationContent } from "@zoonk/learn/conversation/tutor-conversation-content";
 import { type MemoryActions, MemoryScreen } from "@zoonk/learn/memory/memory-screen";
 import { PreviewLink } from "@zoonk/player/preview/preview-link";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
@@ -25,7 +25,7 @@ const ASKED_AT = "2026-11-18T18:30:00.000Z";
 const nothing = () => Promise.resolve(null);
 
 /** Nothing here changes anything: a card's buttons do nothing. */
-const CARDS = getTutorCards({
+const CARD_ACTIONS: Parameters<typeof getTutorCards>[0] = {
   decide: nothing,
   tools: {
     getGoalContentCountry: () => null,
@@ -49,14 +49,19 @@ const CARDS = getTutorCards({
     startConversation: () => Promise.resolve(false),
     startTestOut: () => Promise.resolve({ status: "failed" as const }),
   },
-});
+};
 
 /**
  * The buddy's conversation with answers already given, as a learner with an account sees it on
  * their buddy page: their own box at the end, never a visitor's sign-up ask. Only the stills open it.
  */
 export function DemoTutor({ tutor }: { tutor: DemoTutorStory }) {
-  const identity = useTutorIdentity(DEMO_BUDDY);
+  // The buddy page's own words for its box, so the scene shows what a learner sees there.
+  const content = useTutorConversationContent({
+    ...CARD_ACTIONS,
+    buddy: DEMO_BUDDY,
+    situation: { hasMistake: false, hasToday: false },
+  });
 
   const thread = useMemo(
     () => ({
@@ -80,13 +85,13 @@ export function DemoTutor({ tutor }: { tutor: DemoTutorStory }) {
   return (
     <div className="pt-2" data-still-detail="article">
       <TutorConversation
-        {...CARDS}
-        composerLabel={identity.name}
+        {...getTutorCards(CARD_ACTIONS)}
+        composerLabel={content.composerLabel}
         conversationId={CONVERSATION_ID}
         goalId={GOAL_ID}
         greeting={tutor.greeting}
-        identity={identity}
-        placeholder={identity.name}
+        identity={content.identity}
+        placeholder={content.placeholder}
         suggestions={[]}
         thread={thread}
         tutor={{

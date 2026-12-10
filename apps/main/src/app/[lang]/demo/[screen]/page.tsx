@@ -106,8 +106,9 @@ export default async function Demo({ params }: Props) {
 
   const { origin } = DEMO_SCREENS[screen];
 
-  const [t, locale, story, page] = await Promise.all([
+  const [t, tApp, locale, story, page] = await Promise.all([
     getExtracted("marketing"),
+    getExtracted(),
     getAppLocale(),
     getDemoStory(screen),
     getMarketingName(origin),
@@ -122,11 +123,6 @@ export default async function Demo({ params }: Props) {
       message: "An example certificate",
     }),
     lesson: story.kind === "lesson" ? story.lesson.title : undefined,
-    memory: t({
-      description:
-        "The title of a page showing what the study buddy remembers about an example learner, read by screen readers.",
-      message: "What your buddy remembers",
-    }),
     mockReview: page.name,
     reminders: page.name,
     tutor: t({
@@ -152,6 +148,7 @@ export default async function Demo({ params }: Props) {
       })}
       fullScreen={FULL_SCREEN.has(story.kind)}
       heading={headings[story.kind]}
+      title={story.kind === "memory" ? tApp("Memory") : undefined}
     >
       {ON_DEVICE.has(story.kind) ? (
         <OnDevice>

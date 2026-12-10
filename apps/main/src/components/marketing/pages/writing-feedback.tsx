@@ -28,7 +28,12 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
   ]);
 
   const exam = getExampleExam({ firstGoal: goals["exam-prep"], locale, part: "essay" });
-  const cards = writing.cards.filter((card) => isCriterion(card.id));
+  // The hero already shows the next step's comment, so this section opens on another criterion's.
+  const focus = writing.grade.nextStep?.criterionId;
+
+  const cards = writing.cards
+    .filter((card) => isCriterion(card.id))
+    .toSorted((first, second) => Number(first.id === focus) - Number(second.id === focus));
 
   const criterionAlt = (name: string) =>
     t({

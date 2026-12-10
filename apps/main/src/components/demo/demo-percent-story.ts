@@ -8,6 +8,11 @@ import { type DemoLessonStory, type DemoStep, toCheckSteps } from "./demo-exam-l
 /** The months a chart of a shop's sales runs over. */
 const SALES_MONTHS = ["2026-03-01", "2026-04-01", "2026-05-01"];
 
+/** A negative written with the minus sign a subtraction uses, never a hyphen. */
+function minus(text: string): string {
+  return text.replace("-", "\u2212");
+}
+
 /** A worked example and a chart on the same lesson as the question to try: percent change. */
 export async function getPercentScreens(): Promise<{ chart: DemoStep; worked: DemoStep }> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
@@ -105,7 +110,7 @@ export async function getPercentScreens(): Promise<{ chart: DemoStep; worked: De
               values: {
                 after: number.format(price.after),
                 before: number.format(price.before),
-                change: number.format(change),
+                change: minus(number.format(change)),
               },
             }),
           },
@@ -115,8 +120,8 @@ export async function getPercentScreens(): Promise<{ chart: DemoStep; worked: De
               message: "Divide by where it started: {change} ÷ {before} = {share}.",
               values: {
                 before: number.format(price.before),
-                change: number.format(change),
-                share: number.format(share),
+                change: minus(number.format(change)),
+                share: minus(number.format(share)),
               },
             }),
           },
@@ -124,7 +129,7 @@ export async function getPercentScreens(): Promise<{ chart: DemoStep; worked: De
             text: t({
               description: "A step of a worked example in a short lesson on a public page.",
               message: "Write it as a percent: {percent}.",
-              values: { percent: percent.format(share) },
+              values: { percent: minus(percent.format(share)) },
             }),
           },
         ],

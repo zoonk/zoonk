@@ -4,15 +4,22 @@ import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-con
 import { MistakesNotebook } from "@zoonk/learn/mistakes/mistakes-notebook";
 import { UnderstoodScreen } from "@zoonk/learn/onboarding/understood/understood-screen";
 import { RemindersScreen } from "@zoonk/learn/reminders/reminders-screen";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { type DemoNotebookStory, type DemoUnderstoodStory } from "./demo-study-story";
 
 const unsaved = () => Promise.resolve(false);
 
-/** When the reminder goes out and where: the learner's reminders screen. */
+/**
+ * When the reminder goes out and where: the learner's reminders screen, on the viewer's own clock,
+ * so it names no other time zone.
+ */
 export function DemoReminders({ reminder }: { reminder: StudyReminderView }) {
+  const timeZone = useBrowserValue(getLocalTimeZone, () => reminder.timeZone);
+
   return (
     <div className="pt-2 pb-8" data-still-detail>
-      <RemindersScreen reminder={reminder} save={unsaved} signUpHref="/start" />
+      <RemindersScreen reminder={{ ...reminder, timeZone }} save={unsaved} signUpHref="/start" />
     </div>
   );
 }
@@ -51,10 +58,16 @@ export function DemoUnderstood({ understood }: { understood: DemoUnderstoodStory
   );
 }
 
-/** The mistakes notebook on what the learner fixed. */
+/**
+ * The mistakes notebook on what the learner fixed, in a page's column with the frame's gutter, as
+ * the app's frame holds it.
+ */
 export function DemoNotebook({ notebook }: { notebook: DemoNotebookStory }) {
   return (
-    <div className="px-4" data-still-detail="[data-slot=mistakes-tally]">
+    <div
+      className="mx-auto w-full max-w-4xl px-4 sm:px-5"
+      data-still-detail="[data-slot=mistakes-tally]"
+    >
       <MistakesNotebook
         filters={{ nextOffset: null, status: "fixed" }}
         hrefs={{ lesson: "#", notebook: "#", pattern: "#", practice: "#" }}

@@ -7,7 +7,7 @@ import { getExtracted } from "next-intl/server";
 
 const NAV_LINK_CLASS = cn(
   buttonVariants({ size: "bar", variant: "ghost" }),
-  "text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground px-3",
+  "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground px-3",
 );
 
 export async function PricingBarLink({

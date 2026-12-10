@@ -3,8 +3,10 @@ import { getAppLocale } from "@/i18n/locale";
 import { type CurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-mistakes";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { getExampleLearnerName } from "./demo-certificate-story";
+import { TOWN } from "./demo-exam-lesson";
 
 export type DemoNotebookStory = Extract<CurrentUserMistakes, { status: "ready" }>;
 
@@ -102,7 +104,8 @@ export async function getUnderstoodStory(sample: SampleFile): Promise<DemoUnders
 
 /** The same learner's notebook, on what they fixed: the questions they got right on a later try. */
 export async function getNotebookStory(): Promise<DemoNotebookStory> {
-  const t = await getExtracted("marketing");
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const number = new Intl.NumberFormat(getFormattingLocale(locale));
   const at = new Date("2026-11-18T18:30:00.000Z");
 
   const skill = {
@@ -137,9 +140,12 @@ export async function getNotebookStory(): Promise<DemoNotebookStory> {
     mistakes: [
       fixed(
         1,
+        // The lesson's own question, in the same words wherever it shows.
         t({
-          description: "An example exam question that a learner later got right, on a public page.",
-          message: "A town grows from 40,000 to 50,000 people. By what percent did it grow?",
+          description:
+            "An example exam question on a public page, in a short lesson a visitor can try.",
+          message: "A town grows from {from} to {to} people. By what percent did it grow?",
+          values: { from: number.format(TOWN.before), to: number.format(TOWN.after) },
         }),
       ),
       fixed(

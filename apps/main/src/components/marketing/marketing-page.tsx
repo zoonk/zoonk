@@ -24,8 +24,9 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { getSentenceSpace } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
+import { getMarketingHeroes } from "./marketing-heroes";
 import { MarketingMark } from "./marketing-marks";
-import { getMarketingHeroes, getMarketingName, getToolNames } from "./marketing-names";
+import { getMarketingName, getToolNames } from "./marketing-names";
 import {
   ExploreFeatures,
   FeatureBeat,
@@ -62,15 +63,7 @@ export type MarketingPageContent = MarketingScene & {
 
 export const GOAL_FORM_ID = "goal";
 
-export async function StartSentence({
-  example,
-  id,
-  noteClassName,
-}: {
-  example: string;
-  id: string;
-  noteClassName?: string;
-}) {
+export async function StartSentence({ example, id }: { example: string; id: string }) {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
 
   return (
@@ -79,7 +72,7 @@ export async function StartSentence({
       example={example}
       id={id}
       note={t("Start free, no account needed.")}
-      noteClassName={noteClassName}
+      stacked
     />
   );
 }
@@ -113,7 +106,7 @@ export async function LastCall({ example }: { example: string }) {
           {t("What's your goal?")}
         </h2>
         <div className="max-w-column mt-9 w-full">
-          <StartSentence example={example} id="goal-again" noteClassName="text-center" />
+          <StartSentence example={example} id="goal-again" />
         </div>
       </div>
     </section>
@@ -165,7 +158,7 @@ export async function MarketingPage({
         <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:pt-6">
           <PageName slug={slug} />
           <h1 className="text-display long-words mt-3 text-balance lg:mt-5">
-            {heroes[slug].promise}
+            {heroes[slug].question ?? heroes[slug].promise}
           </h1>
         </div>
 

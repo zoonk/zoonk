@@ -360,6 +360,7 @@ msgstr "Su di te"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/memory/page.tsx
+#: src/app/[lang]/demo/[screen]/page.tsx
 msgctxt "dVx3yz"
 msgid "Memory"
 msgstr "Memoria"
@@ -2133,12 +2134,6 @@ msgctxt "marketing.SKaj3y"
 msgid "An example certificate"
 msgstr "Un esempio di certificato"
 
-#. The title of a page showing what the study buddy remembers about an example learner, read by screen readers.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.Phqiqy"
-msgid "What your buddy remembers"
-msgstr "Cosa ricorda il tuo socio"
-
 #. The title of a page showing an example conversation with the study buddy, read by screen readers.
 #: src/app/[lang]/demo/[screen]/page.tsx
 msgctxt "marketing.DyqSch"
@@ -2816,25 +2811,25 @@ msgctxt "marketing.SiOybn"
 msgid "Mexico City"
 msgstr "Città del Messico"
 
-#. The role of a character in an example practice call on a public page.
+#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "Proprietario di casa"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.7h9deJ"
 msgid "Ask how much the rent is"
 msgstr "Chiedere quanto costa l’affitto"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.BvqpxD"
 msgid "Ask what the rent includes"
 msgstr "Chiedi cosa include l’affitto"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.uoPfwm"
 msgid "Agree on a day to move in"
@@ -3108,6 +3103,7 @@ msgstr "Questa è la variazione nel numero di abitanti. Una percentuale la confr
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
 #: src/components/demo/demo-practice-story.ts
+#: src/components/demo/demo-study-story.ts
 msgctxt "marketing.1gYFZs"
 msgid "A town grows from {from} to {to} people. By what percent did it grow?"
 msgstr "La popolazione di una città passa da {from} a {to} abitanti. Di quale percentuale è cresciuta?"
@@ -3198,6 +3194,12 @@ msgctxt "marketing.xa5hcU"
 msgid "Every order now has its customer's name next to it."
 msgstr "Ora accanto a ogni ordine c’è il nome del cliente."
 
+#. The heading of one screen in an example SQL lesson on a public page: joining two tables on the column they share.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.huCliO"
+msgid "Join on the column they share"
+msgstr "Unisci usando la colonna in comune"
+
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-lesson-stories.ts
 #: src/components/demo/demo-plan-story.ts
@@ -3229,12 +3231,11 @@ msgctxt "marketing.O00KW_"
 msgid "Most first customers came from people who already knew the owner. Start where people already trust you."
 msgstr "La maggior parte dei primi clienti è arrivata da persone che già conoscevano il titolare. Inizia da chi si fida già di te."
 
-#. A lesson's title in an example study plan on a public page.
+#. The heading of one screen in an example business lesson on a public page, over a bar chart of where a new business's first customers came from.
 #: src/components/demo/demo-lesson-stories.ts
-#: src/components/demo/demo-plan-story.ts
-msgctxt "marketing.Y0m09j"
-msgid "Where they already look"
-msgstr "Dove cercano già i tuoi clienti"
+msgctxt "marketing.F2nj1v"
+msgid "Where first customers come from"
+msgstr "Da dove arrivano i primi clienti"
 
 #. The label of a chart's axis, where customers came from, in a lesson on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3253,6 +3254,13 @@ msgstr "Primi clienti"
 msgctxt "marketing.y6shql"
 msgid "How the first 23 customers found the business"
 msgstr "Come i primi 23 clienti hanno conosciuto l’attività"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-plan-story.ts
+msgctxt "marketing.Y0m09j"
+msgid "Where they already look"
+msgstr "Dove cercano già i tuoi clienti"
 
 #. Why an answer is right, in an example lesson about light on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3309,7 +3317,7 @@ msgctxt "marketing.33AQNC"
 msgid "Mock exam 2"
 msgstr "Simulazione d’esame 2"
 
-#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language.
+#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).
 #: src/components/demo/demo-mock.ts
 msgctxt "marketing.exampleMockPartLanguage"
 msgid "Language"
@@ -3974,12 +3982,6 @@ msgstr "Percentuali"
 
 #. An example exam question that a learner later got right, on a public page.
 #: src/components/demo/demo-study-story.ts
-msgctxt "marketing.gq1i-Y"
-msgid "A town grows from 40,000 to 50,000 people. By what percent did it grow?"
-msgstr "La popolazione di una città cresce da 40.000 a 50.000 abitanti. Di quale percentuale è aumentata?"
-
-#. An example exam question that a learner later got right, on a public page.
-#: src/components/demo/demo-study-story.ts
 msgctxt "marketing.B5IqsF"
 msgid "A price goes up 10%, then down 10%. Where does it end?"
 msgstr "Un prezzo aumenta del 10%, poi diminuisce del 10%. A quanto arriva?"
@@ -4016,9 +4018,9 @@ msgstr "Preparo torte a casa. Come trovo i miei primi clienti?"
 
 #. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
 #: src/components/demo/demo-tutor-story.ts
-msgctxt "marketing.eLaeVx"
-msgid "Good idea. I can give percentages more room in your plan, with more practice on them. Tap Apply if you'd like that."
-msgstr "Bella idea. Posso dare più spazio alle percentuali nel tuo piano e aggiungere esercizi per far pratica. Tocca Applica se ti va."
+msgctxt "marketing.SCYf6W"
+msgid "Good idea. I can give percentages more room in your plan, with more practice on them."
+msgstr "Ottima idea. Posso dare più spazio alle percentuali nel tuo piano, con più esercizi per allenarti."
 
 #. An example question a learner asks the study buddy, on a public page.
 #: src/components/demo/demo-tutor-story.ts
@@ -4205,6 +4207,151 @@ msgctxt "marketing.0i9cX-"
 msgid "A hand-drawn mind map of {title}: {ideas}."
 msgstr "Mappa mentale disegnata a mano di {title}: {ideas}."
 
+#. The Career change page's headline, as a visitor changing careers would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.OWvbBp"
+msgid "Career change: what do I need to learn?"
+msgstr "Cambio carriera: cosa devo imparare?"
+
+#. The Career change page's headline, under the page's name, as a visitor changing careers would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.yai9Lj"
+msgid "What do I need to learn?"
+msgstr "Cosa devo imparare?"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.L3HTxE"
+msgid "Certificates for each course and level you finish."
+msgstr "Certificati per ogni corso e livello che completi."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.4pLdTQ"
+msgid "Challenges along the way, against a rival."
+msgstr "Sfide contro un rivale lungo il percorso."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.ALkj8m"
+msgid "Conversation practice, out loud, before the real one."
+msgstr "Allenati a conversare ad alta voce prima di farlo davvero."
+
+#. The Exam prep page's headline, as a visitor studying for an exam would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.o2mCCf"
+msgid "Exam prep: where do I even start?"
+msgstr "Preparazione agli esami: da dove comincio?"
+
+#. The Exam prep page's headline, under the page's name, as a visitor studying for an exam would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.-dNxQg"
+msgid "Where do I even start?"
+msgstr "Da dove comincio?"
+
+#. The Grow your business page's headline, as a business owner would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.0AO6c0"
+msgid "Grow your business: what should I learn first?"
+msgstr "Far crescere la mia attività: cosa dovrei imparare per prima cosa?"
+
+#. The Grow your business page's headline, under the page's name, as a business owner would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.wvF5Ex"
+msgid "What should I learn first?"
+msgstr "Cosa dovrei imparare per prima cosa?"
+
+#. The Language learning page's headline, as a visitor learning a language would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.q7TSts"
+msgid "Language learning: when will I actually speak?"
+msgstr "Imparare una lingua: quando riuscirò a parlarla davvero?"
+
+#. The Language learning page's headline, under the page's name, as a visitor learning a language would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.zsTgVX"
+msgid "When will I actually speak?"
+msgstr "Quando riuscirò finalmente a parlare?"
+
+#. The page's headline for learning any subject, as a curious visitor would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.amnVpB"
+msgid "Learn any subject: where do I begin?"
+msgstr "Imparare qualsiasi materia: da dove comincio?"
+
+#. The headline of the page for learning any subject, under the page's name, as a curious visitor would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.WFAi8m"
+msgid "Where do I begin?"
+msgstr "Da dove comincio?"
+
+#. The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.BAI84G"
+msgid "Make a mind map of any topic."
+msgstr "Crea una mappa mentale su qualsiasi argomento."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.KkekIS"
+msgid "Review each mistake until it's fixed."
+msgstr "Ripassa ogni errore finché non è corretto."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.s-e5GB"
+msgid "Mock exams timed like the real one."
+msgstr "Simulazioni con gli stessi tempi dell’esame vero."
+
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.N7w7bS"
+msgid "A personal tutor for the question you're on."
+msgstr "Un tutor personale per l’esercizio che stai svolgendo."
+
+#. The School and college page's headline, as a student would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.TkxW1q"
+msgid "School and college: how do I keep up?"
+msgstr "Scuola e università: come faccio a stare al passo?"
+
+#. The School and college page's headline, under the page's name, as a student would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.X3o3IC"
+msgid "How do I keep up?"
+msgstr "Come faccio a stare al passo?"
+
+#. The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.eUgAT9"
+msgid "Any question, explained in a short lesson."
+msgstr "Una lezione veloce per spiegare qualsiasi domanda."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.NXoix6"
+msgid "Skip what you know with a short test."
+msgstr "Salta ciò che sai già con un breve test."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.RbqTgC"
+msgid "Spaced review, right before you'd forget."
+msgstr "Ripasso dilazionato, proprio prima che tu dimentichi."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.CKbR_B"
+msgid "A study plan, a few lessons at a time."
+msgstr "Un piano di studio, poche lezioni alla volta."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.d7vuv2"
+msgid "Study reminders at the time you pick."
+msgstr "Promemoria per studiare all’orario che scegli."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.j_eqHw"
+msgid "Writing feedback by your exam's own criteria."
+msgstr "Commenti sul tema secondo i criteri specifici del tuo esame."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.2UV3ZI"
+msgid "A study plan from your own material."
+msgstr "Un piano di studio basato sul tuo materiale."
+
 #: src/components/marketing/marketing-index.tsx
 msgctxt "marketing.ihH9Lx"
 msgid "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons, a few at a time."
@@ -4344,115 +4491,6 @@ msgstr "Un piano basato sul materiale delle tue lezioni"
 msgctxt "marketing.AEVnV_"
 msgid "School and college"
 msgstr "Scuola e università"
-
-#. The Career change page's headline, as a visitor changing careers would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.OWvbBp"
-msgid "Career change: what do I need to learn?"
-msgstr "Cambio carriera: cosa devo imparare?"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.L3HTxE"
-msgid "Certificates for each course and level you finish."
-msgstr "Certificati per ogni corso e livello che completi."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.4pLdTQ"
-msgid "Challenges along the way, against a rival."
-msgstr "Sfide contro un rivale lungo il percorso."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.ALkj8m"
-msgid "Conversation practice, out loud, before the real one."
-msgstr "Allenati a conversare ad alta voce prima di farlo davvero."
-
-#. The Exam prep page's headline, as a visitor studying for an exam would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.o2mCCf"
-msgid "Exam prep: where do I even start?"
-msgstr "Preparazione agli esami: da dove comincio?"
-
-#. The Grow your business page's headline, as a business owner would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.0AO6c0"
-msgid "Grow your business: what should I learn first?"
-msgstr "Far crescere la mia attività: cosa dovrei imparare per prima cosa?"
-
-#. The Language learning page's headline, as a visitor learning a language would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.q7TSts"
-msgid "Language learning: when will I actually speak?"
-msgstr "Imparare una lingua: quando riuscirò a parlarla davvero?"
-
-#. The page's headline for learning any subject, as a curious visitor would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.amnVpB"
-msgid "Learn any subject: where do I begin?"
-msgstr "Imparare qualsiasi materia: da dove comincio?"
-
-#. The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.BAI84G"
-msgid "Make a mind map of any topic."
-msgstr "Crea una mappa mentale su qualsiasi argomento."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.KkekIS"
-msgid "Review each mistake until it's fixed."
-msgstr "Ripassa ogni errore finché non è corretto."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.s-e5GB"
-msgid "Mock exams timed like the real one."
-msgstr "Simulazioni con gli stessi tempi dell’esame vero."
-
-#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.N7w7bS"
-msgid "A personal tutor for the question you're on."
-msgstr "Un tutor personale per l’esercizio che stai svolgendo."
-
-#. The School and college page's headline, as a student would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.TkxW1q"
-msgid "School and college: how do I keep up?"
-msgstr "Scuola e università: come faccio a stare al passo?"
-
-#. The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.eUgAT9"
-msgid "Any question, explained in a short lesson."
-msgstr "Una lezione veloce per spiegare qualsiasi domanda."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.NXoix6"
-msgid "Skip what you know with a short test."
-msgstr "Salta ciò che sai già con un breve test."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.RbqTgC"
-msgid "Spaced review, right before you'd forget."
-msgstr "Ripasso dilazionato, proprio prima che tu dimentichi."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.CKbR_B"
-msgid "A study plan, a few lessons at a time."
-msgstr "Un piano di studio, poche lezioni alla volta."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.d7vuv2"
-msgid "Study reminders at the time you pick."
-msgstr "Promemoria per studiare all’orario che scegli."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.j_eqHw"
-msgid "Writing feedback by your exam's own criteria."
-msgstr "Commenti sul tema secondo i criteri specifici del tuo esame."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.2UV3ZI"
-msgid "A study plan from your own material."
-msgstr "Un piano di studio basato sul tuo materiale."
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.DCFJPI"
@@ -4879,9 +4917,9 @@ msgid "A won challenge: the Trickster beaten, the Brain Power earned and a win a
 msgstr "Una sfida vinta: il Briccone sconfitto, la Potenza Mentale guadagnata e una vittoria aggiunta."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.MWLIk-"
-msgid "Beat the Trickster and earn Brain Power and a win. Lose, and keep what you earned."
-msgstr "Sconfiggi il Briccone e guadagna Potenza Mentale e una vittoria. Se perdi, tieni ciò che hai guadagnato."
+msgctxt "marketing.-HlY4f"
+msgid "Beat the rival to earn points and a win. Lose, and keep what you earned."
+msgstr "Batti l’avversario per guadagnare punti e vincere. Se perdi, tieni quello che hai guadagnato."
 
 #. What an example shows: the screen after winning a challenge.
 #: src/components/marketing/pages/challenges.tsx
@@ -5676,9 +5714,9 @@ msgid "Class notes, read"
 msgstr "Appunti della lezione letti"
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing.R_zfPD"
-msgid "Can it follow my own class?"
-msgstr "Posso basare il piano sul mio corso?"
+msgctxt "marketing.F8cY2D"
+msgid "Can the plan follow my own class?"
+msgstr "Il piano può seguire il programma della mia classe?"
 
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.aa91-m"
@@ -5776,11 +5814,11 @@ msgctxt "marketing.RbY1tz"
 msgid "Questions to answer, examples worked out step by step, and charts to read."
 msgstr "Domande a cui rispondere, esempi svolti passo dopo passo e grafici da leggere."
 
-#. What an example shows: three screens of one short lesson.
+#. What an example shows: screens from inside one short lesson (three side by side on a computer, one on a phone).
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3UTEEz"
-msgid "Three screens of one lesson"
-msgstr "Tre schermate di una lezione"
+msgctxt "marketing.z6W-eK"
+msgid "Inside one lesson"
+msgstr "Dentro una lezione"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.BfD_2M"
