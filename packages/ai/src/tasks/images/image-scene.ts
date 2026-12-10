@@ -4,8 +4,9 @@ import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
-import { type ImageScene, imageSceneSchema, normalizeImageScene } from "./image-scene-schema";
-import systemPrompt from "./image-scene.prompt.md";
+import { selectPromptVariants } from "../_utils/prompt-variants";
+import { type ImageScene, imageSceneAnswerSchema, normalizeImageScene } from "./image-scene-schema";
+import promptTemplate from "./image-scene.prompt.md";
 
 /**
  * The scene decides whether the picture teaches, and costs little next to the image itself. On 18
@@ -37,15 +38,20 @@ export type ImageSceneParams = ImageSceneInput & {
 };
 
 function buildUserPrompt(input: ImageSceneInput): string {
-  return `
-    LANGUAGE: ${getLanguageName({ targetLanguage: input.language, userLanguage: "en" })}
-    TEXT_ALLOWED: ${input.textAllowed ? "yes" : "no"}
-    REQUEST: ${input.request}
-    ALT: ${input.alt || "none"}
-    SCREEN_TEXT: ${input.screenText || "none"}
-    CONTEXT: ${input.context || "none"}
-    FINDINGS: ${input.findings?.length ? input.findings.join("; ") : "none"}
-  `;
+  const lines = [
+    input.textAllowed &&
+      `LANGUAGE: ${getLanguageName({ targetLanguage: input.language, userLanguage: "en" })}`,
+    `REQUEST: ${input.request}`,
+    `ALT: ${input.alt || "none"}`,
+    `SCREEN_TEXT: ${input.screenText || "none"}`,
+    `CONTEXT: ${input.context || "none"}`,
+    `FINDINGS: ${input.findings?.length ? input.findings.join("; ") : "none"}`,
+  ];
+
+  return `\n${lines
+    .filter(Boolean)
+    .map((line) => `    ${line}`)
+    .join("\n")}\n  `;
 }
 
 /** Code enforces the scene's limits, so the style never depends on the model obeying. */
@@ -56,6 +62,11 @@ export async function generateImageScene({
   useFallback = true,
   ...input
 }: ImageSceneParams) {
+  const systemPrompt = selectPromptVariants({
+    template: promptTemplate,
+    variants: { text: input.textAllowed },
+  });
+
   const userPrompt = buildUserPrompt(input);
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
 
@@ -65,7 +76,7 @@ export async function generateImageScene({
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: imageSceneSchema }),
+        output: Output.object({ schema: imageSceneAnswerSchema(input.textAllowed) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -75,10 +86,7 @@ export async function generateImageScene({
     task: "image-scene",
   });
 
-  const data: ImageScene = normalizeImageScene({
-    scene: result.output,
-    textAllowed: input.textAllowed,
-  });
+  const data: ImageScene = normalizeImageScene(result.output);
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

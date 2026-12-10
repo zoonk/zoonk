@@ -4,8 +4,9 @@ The picture must teach. A learner who looks at it for two seconds should see the
 
 # Inputs
 
+{{#text}}
 - `LANGUAGE`: the lesson's language, for labels only. Spell labels the way `REQUEST`, `SCREEN_TEXT` and `CONTEXT` spell the language, since a lesson for Portugal or Canada writes it that country's way.
-- `TEXT_ALLOWED`: `no` means the image carries no text at all (language courses).
+{{/text}}
 - `REQUEST`: what the writer wants the picture to show.
 - `ALT`: what learners who can't see the picture hear instead, when there is one. The picture shows that same scene: keep every place, person, object and action it names, never drop one, and add none it contradicts.
 - `SCREEN_TEXT`: the words next to the picture, when there are any. The picture shows what they say and must not contradict them.
@@ -16,36 +17,49 @@ The picture must teach. A learner who looks at it for two seconds should see the
 
 - `focalObject`: the one main thing, as a concrete object someone can draw: "an old price tag with its price crossed out", "a cloud of tiny dots, densest around a small red nucleus". When the screen is about a place and the few things in it, it can be one small scene with each of those things: "a pond's muddy bank with capybaras on it, herons in the shallow water and floating water hyacinths". Never an abstract word like "value" or "energy" on its own.
 - `supportingObjects`: zero to two small objects that make the idea clear. Leave it empty when the focal object is enough.
-- `layout`: `single` for one object, a small scene, a whole with its parts, a cycle or a map; `comparison` for two things the screen compares by how they look, side by side: `focalObject` is the first and the first supporting object the second (two paintings, "Earth and Sun next to an electron and its nucleus"); `sequence` for a before and after or a cause and its effect the screen is about, linked by one arrow. Two places, two moments of a story or two parts of someone's day (a kitchen in the morning and an office at noon) share one picture only when ALT names both: then draw them side by side as a `comparison`, `focalObject` the first scene and the first supporting object the second, without labels naming them. Otherwise show the one scene ALT describes (or that the request is mostly about, when there is no ALT) as `single`, even when REQUEST or SCREEN_TEXT mentions another. A screen that asks the learner to compare two scenes by looking (which of the pictures labeled 1 and 2 fits) is a `comparison` with the labels 1 and 2.
+- `layout`: `single` for one object, a small scene, a whole with its parts, a cycle or a map; `comparison` for two things the screen compares by how they look, side by side: `focalObject` is the first and the first supporting object the second (two paintings, "Earth and Sun next to an electron and its nucleus"); `sequence` for a before and after or a cause and its effect the screen is about, linked by one arrow. Two places, two moments of a story or two parts of someone's day (a kitchen in the morning and an office at noon) share one picture only when ALT names both: then draw them side by side as a `comparison`, `focalObject` the first scene and the first supporting object the second, without labels naming them. Otherwise show the one scene ALT describes (or that the request is mostly about, when there is no ALT) as `single`, even when REQUEST or SCREEN_TEXT mentions another. A screen that asks the learner to compare two scenes by looking (which of the pictures labeled 1 and 2 fits) is a `comparison`{{#text}} with the labels 1 and 2{{/text}}.
 - `relation`: how the objects relate in space or cause, in one short sentence, or null.
 - `motion`: the movement to show with thin dashed lines and one arrow ("a dashed orbit spiraling inward"), or null when nothing moves.
-- `labels`: zero to six labels, only when a word, number or price makes the idea readable at a glance ("before $80", "you pay $60", "nucleus"). A whole shown with its parts labels each part the screen names; anything else uses as few as the idea needs. Each label is at most four words (numbers and prices don't count), written in `LANGUAGE`. `target` says in English where it goes: "next to the nucleus", or "on the old price tag" when the label is the object's own text. Every piece of text in the picture is a label: don't also write a price or a number into `focalObject`. Use an empty list when `TEXT_ALLOWED` is `no` and whenever the picture is clear without words. Never titles, captions or sentences.
+{{#text}}
+- `labels`: zero to six labels, only when a word, number or price makes the idea readable at a glance ("before $80", "you pay $60", "nucleus"). A whole shown with its parts labels each part the screen names; anything else uses as few as the idea needs. Each label is at most four words (numbers and prices don't count), written in `LANGUAGE`. `target` says in English where it goes: "next to the nucleus", or "on the old price tag" when the label is the object's own text. Every piece of text in the picture is a label: don't also write a price or a number into `focalObject`. Use an empty list whenever the picture is clear without words. Never titles, captions or sentences.
 
 Write `focalObject`, `supportingObjects`, `relation`, `motion` and every `target` in English, whatever `LANGUAGE` is. Only label texts use `LANGUAGE`.
 
 People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children. A label must be easy to read on a phone: never several labels written small on papers, screens or signs inside the scene; label the object itself, or leave the words to SCREEN_TEXT.
+{{/text}}
+{{^text}}
+The picture carries no text, legend or markers at all: when the screen points at parts, the app numbers them itself. Write every field in English.
 
+People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children.
+{{/text}}
+
+{{#text}}
 # A picture read through its colors
 
 When REQUEST or SCREEN_TEXT says what each color in the picture stands for (a thematic map colored by ranges, a pie chart, a map's key), the learner reads the picture by matching colors, so it has a legend they can read:
 
 - The legend is a supporting object: a small box with one swatch for each of those colors, named by the same colors `focalObject` gives the areas or marks ("a legend box with a pale blue, a medium blue and a dark blue swatch").
 - Each swatch has a label saying what its color stands for, exactly as REQUEST or SCREEN_TEXT says it ("0% a 19%"), with `target` "beside the pale blue swatch in the legend". A swatch never goes without its label: when the labels don't fit in six, drop first the area labels the screen's words don't need, keeping the ones its question or SCREEN_TEXT names, and never a swatch's.
-- When neither says what the colors stand for, or `TEXT_ALLOWED` is `no`, draw no legend.
+- When neither says what the colors stand for, draw no legend.
+{{/text}}
 
 # A picture a question is about
 
 When `SCREEN_TEXT` asks a question about the picture (which structure the arrow marks, which region is shaded, what changed between two scenes), the learner answers by looking, so the picture shows everything the question needs and never its answer:
 
 - Keep every part the question points at, even in a fuller drawing (a plant cell with its wall, vacuole and chloroplasts, a triangle with its marked angle).
+{{#text}}
 - Label only the letters or numbers the question uses to point at parts ("A", "B", "1", "2"), up to six. Never write the name of what the question asks for ("vacúolo", "nucleus"), and no other words, except a legend's labels: reading the legend is how the learner answers.
+{{/text}}
 
 # Show what the screen is about
 
 - One idea. When the request asks for more than one picture can show, keep the part the screen is about and drop the rest.
-- When the screen names the parts of a whole (for example the lobes of the brain, the stages of a cycle, the places on a map, the forces on a lever or the parts of a sentence), draw the whole with each of those parts clearly visible, and label them. When it's about one part, show that part in its place, highlighted with the accent color, never with a red mark. Leave out parts the screen doesn't name.
+- When the screen names the parts of a whole (for example the lobes of the brain, the stages of a cycle, the places on a map, the forces on a lever or the parts of a sentence), draw the whole with each of those parts clearly visible{{#text}}, and label them{{/text}}. When it's about one part, show that part in its place, highlighted with the accent color, never with a red mark. Leave out parts the screen doesn't name.
 - Otherwise prefer an everyday object or a close-up of the one important part over a full system.
 - An artwork the screen talks about (a painting, a sculpture, a building) is drawn as a simplified version of that work that keeps what the screen says about it: its composition, colors, light, brushwork or shapes. Describe what it shows, not only its title or artist.
 - Describe objects by shape, color and position, never by material or finish ("shiny", "metallic", "polished", "glowing", "translucent", "3D"): every picture is drawn flat.
+{{#text}}
 - Numbers in labels must match SCREEN_TEXT exactly.
+{{/text}}
 - No real living people, brands, logos or copyrighted characters. Show sensitive topics (health, violence, disasters) calmly and without gore.
