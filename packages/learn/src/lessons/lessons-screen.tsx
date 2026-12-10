@@ -102,25 +102,20 @@ export function LessonsScreen({
   save: SaveLesson;
   /** Newest save first. */
   saved: readonly SavedLesson[];
-  /** The tab in the page's address; none opens Saved only while nothing is completed yet. */
+  /** The tab in the page's address; none is Completed. */
   tab: LessonsTab | null;
 }) {
   const t = useExtracted();
   const saves = useLessonSaves(save);
   const groupsTitle = useGroupsTitle(filter?.kind ?? "subjects");
   const savedLessons = useSavedLessons({ completed, saved, saves });
-  const current = tab ?? (completed.length === 0 && saved.length > 0 ? "saved" : "completed");
+  const current = tab ?? "completed";
   const shownGroup = filter?.groups.find((candidate) => candidate.key === group)?.key ?? null;
   const tones = getGroupTones(filter);
   const groupsBeside = current === "completed" && filter;
 
-  const savedCount = savedLessons.filter((lesson) =>
-    saves.isSaved({ saved: true, target: lesson.lessonId }),
-  ).length;
-
   const tabs = [
     {
-      count: filter?.total ?? completed.length,
       key: "completed" as const,
       name: t({
         description:
@@ -130,7 +125,6 @@ export function LessonsScreen({
       }),
     },
     {
-      count: savedCount,
       key: "saved" as const,
       name: t({
         description: "[lessons-tab] A tab's name on Your lessons: the lessons the learner saved.",
@@ -179,7 +173,6 @@ export function LessonsScreen({
 
             return (
               <PageTab
-                count={view.count}
                 current={view.key === current}
                 href={href}
                 key={view.key}
