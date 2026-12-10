@@ -309,6 +309,7 @@ private struct PublicMapSaveButton: View {
       } icon: {
         Image(systemName: own == nil ? "bookmark" : "bookmark.fill")
       }
+      .frame(maxWidth: .infinity)
     }
     .accessibilityAddTraits(own == nil ? [] : .isSelected)
     .alert(
