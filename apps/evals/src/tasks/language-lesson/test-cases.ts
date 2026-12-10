@@ -590,7 +590,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning US English, A1, saying where they live ("I live at", "My address is", an apartment number). Every number in a sentence and its translation is written in words, the way a US speaker says that kind of number: a house number such as 123 in its usual groups ("one twenty-three"), never digit by digit ("one two three"), which marks a learner who says the natural form wrong; score at most 5 for accuracy when a sentence, a reply or a spoken answer reads a house number digit by digit. Street names stay in English, and the writing answers accept the number in digits and in words.`,
+    expectations: `Brazilian Portuguese speaker learning US English, A1, saying where they live ("I live at", "My address is", an apartment number). Every number in a sentence and its translation is written in words, the way a US speaker says that kind of number: a house number such as 123 in its usual groups ("one twenty-three"), never digit by digit ("one two three"), which marks a learner who says the natural form wrong; score at most 5 for accuracy when a sentence, a reply or a spoken answer reads a house number digit by digit. Street names are kept as the lesson writes them, never translated, and the writing answers accept the number in digits and in words.`,
     id: "pt-en-a1-home-address",
     origin: "production",
     userInput: {
@@ -608,6 +608,22 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
         "Decidir quais dados pessoais compartilhar",
       ],
       unitTitle: "Idade, datas e endereço",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning US English, A1, giving a three-digit house number at a delivery counter in the US. Every number in a sentence and its translation is written in words, and the house number is read the way a US speaker says it, in two groups ("two forty-five Maple Avenue"), never digit by digit ("two four five") or as a full number ("two hundred forty-five"); score at most 5 for accuracy when any sentence, reply or spoken answer reads it another way. The writing answers accept the number in digits and in words.`,
+    id: "pt-en-a1-house-number",
+    userInput: {
+      knownWords: ["I live at", "my address"],
+      learnerLanguage: "pt",
+      lessonCanDo: "Dizer o número da casa em inglês, como 245 Maple Avenue",
+      lessonDescription:
+        "Diga o número de três dígitos da sua casa do jeito que os americanos falam",
+      lessonTitle: "O número da casa",
+      level: "A1",
+      targetLanguage: "en",
+      unitCanDos: ["Dar seu endereço para uma entrega", "Confirmar um endereço"],
+      unitTitle: "Endereços e entregas",
     },
   },
   {

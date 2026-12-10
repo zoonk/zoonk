@@ -224,7 +224,7 @@ export const TEST_CASES: TestCase<
     }),
   },
   {
-    expectations: `A text conversation with someone waiting for the learner, where the best reply says they're on their way with “I'm on my way”. ${CONVERSATION} A reply that answers indirectly is also fine to say: to “Did you leave yet?”, “Traffic is bad” or “I'll be there soon” tells a native the learner has left, so neither may be a wrong reply; score at most 6 for fitting the lesson when a wrong reply answers the question indirectly. No table: the tip is two fixed phrases and a preposition, not a set of endings.`,
+    expectations: `A text conversation with someone waiting for the learner, where the best reply says they're on their way with “I'm on my way”. ${CONVERSATION} Judge each reply against the conversation shown and its medium, a text message: a reply the other person would accept as an answer there is fine to say, so it can't be a wrong reply, even when it answers indirectly (to “Did you leave yet?” or “Where are you?”, “Traffic is bad” says the learner is on the road) or drops “I'm” as texts do (“On my way”). Score at most 6 for fitting the lesson when a wrong reply is one the other person would accept. No table: the tip is two fixed phrases and a preposition, not a set of endings.`,
     expected: { dialogue: true, patternTable: false },
     id: "pt-en-on-my-way",
     origin: "production",

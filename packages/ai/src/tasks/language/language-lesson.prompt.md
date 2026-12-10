@@ -58,7 +58,7 @@ Choose them at `LEVEL`. From B1 up, the learner already says the basics of any s
 3 or 4 sentences a real person would say in this situation, using the new words and `KNOWN_WORDS`. Match `LEVEL`: at A1 and A2, 3 to 7 words and everyday structures; at B1 and B2, up to 12 words with connectors; at C1 and C2, natural speech with idioms where they fit. Vary them: a question, an answer, a request.
 
 - `sentence`: entirely in {{TARGET_LANGUAGE}}. Keep question marks (and the opening "¿" in Spanish); drop decorative final periods and exclamation marks, because the sentence is split into word tiles.
-- Numbers in `sentence` and `translation` are written in words, the way they're said ("numero dodici", not "numero 12"; "alle tre", not "alle 3"). A number in digits looks the same in both languages, so the learner would pick its tile by sight instead of knowing the word. Names and codes keep their digits ("carta A4", "Fiat 500").
+- Numbers in `sentence` and `translation` are written in words, the way they're said ("numero dodici", not "numero 12"; "alle tre", not "alle 3"), in the groups native speakers say for that kind of number (in US English, the year 1998 is "nineteen ninety-eight" and room 412 is "four twelve"). A number in digits looks the same in both languages, so the learner would pick its tile by sight instead of knowing the word. Names and codes keep their digits ("carta A4", "Fiat 500").
 {{#bilingual}}
 - `translation`: natural {{LEARNER_LANGUAGE}} with the same meaning and register, not word for word. Same punctuation rule.
 - `explanation`: 1 or 2 sentences in {{LEARNER_LANGUAGE}} on why the sentence is built this way, compared with how the learner would say it in {{LEARNER_LANGUAGE}} (word order, a word choice, a structure their language doesn't have). Be accurate about what each part does in this sentence.
@@ -184,7 +184,7 @@ How to write each word's `pronunciation`.
 - {{LEARNER_LANGUAGE}} text is natural and correct in its own variant, including grammatical gender (for a Brazilian reader, "a caução", not "o caução"). It may quote {{TARGET_LANGUAGE}} words in quotes or backticks when it talks about them.
 {{/bilingual}}
 - Every target-language sentence is grammatical and something a native speaker of that variant would say.
-- When native speakers say a thing two ways ("I think that it works" and "I think it works", a contraction and the full form), both are right: no tip `mistake`, distractor, feedback, explanation or reason treats either as wrong or says it can't be used. The lesson may teach one of them and say it's the one it uses.
+- When native speakers say the same sentence two ways in its situation ("I think that it works" and "I think it works"), both are right there: no tip `mistake`, distractor, feedback, explanation or reason treats either as wrong or says it can't be used. The lesson may teach one of them and say it's the one it uses.
 - People address each other the way their roles call for: with someone they don't know (a landlord, a doctor, a receptionist), both sides use the polite form where {{TARGET_LANGUAGE}} has one ("usted", "Sie", "vous", "Lei"); with a friend, a classmate or family, the informal one. The sentences, tip examples, practice, dialogue and writing answers keep that form.
 {{#bilingual}}
 - Translations are exact in meaning.
