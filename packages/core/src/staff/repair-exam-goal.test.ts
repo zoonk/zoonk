@@ -9,6 +9,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
@@ -75,6 +76,16 @@ async function choiceGoal(settings: object = {}) {
     settings,
     userId: user.id,
   });
+}
+
+/** Whether another connection waits on the plans table the test's transaction locked. */
+async function readingPlans(): Promise<boolean> {
+  const [waiting] = await prisma.$queryRaw<{ count: bigint }[]>`
+    SELECT count(*) FROM pg_stat_activity
+    WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%"plans"%'
+  `;
+
+  return (waiting?.count ?? 0n) > 0n;
 }
 
 const FAMILY = "ЕГЭ";
@@ -428,6 +439,40 @@ describe(repairExamGoal, () => {
     await expect(
       prisma.followUp.findMany({ select: { revision: true }, where: { key: goal.id } }),
     ).resolves.toStrictEqual([{ revision: 0 }, { revision: 0 }, { revision: 0 }]);
+  });
+
+  it("reads a paper another repair saves mid-read as already applied", async () => {
+    await signInCli();
+
+    const { goal, plan } = await familyGoal();
+
+    let repair: Promise<unknown> = Promise.resolve();
+
+    // Another repair commits after this one reads the goal and before it reads the plan.
+    await prisma.$transaction(async (tx) => {
+      await tx.goal.update({
+        data: { details: { answered: [], examName: PAPER } },
+        where: { id: goal.id },
+      });
+
+      await tx.plan.update({
+        data: { settings: { noticeDate: null, startDate: "2026-09-01" } },
+        where: { id: plan.id },
+      });
+
+      await tx.$executeRaw`LOCK TABLE plans IN ACCESS EXCLUSIVE MODE`;
+
+      repair = asAnotherRequest(() =>
+        repairExamGoal({ answer: { paper: PAPER }, apply: true, goalId: goal.id }),
+      );
+
+      await vi.waitFor(() => expect(asAnotherRequest(readingPlans)).resolves.toBe(true));
+    });
+
+    await expect(repair).resolves.toMatchObject({
+      after: { examName: PAPER },
+      status: "unchanged",
+    });
   });
 
   it("refuses a paper unless the learner named exactly one subject", async () => {

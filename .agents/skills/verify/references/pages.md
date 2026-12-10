@@ -12,7 +12,7 @@
 | Another checkout's server  | `pnpm verify:pages --checkout <its path> --email <persona>@zoonk.test /today`  |
 | Fixing one failure         | Add `--viewports phone,laptop --schemes light --failures`                      |
 
-- Save a run before you change a page and pass its folder as `--baseline` afterwards. To measure the base in this checkout, check it out on a temporary branch whose last path segment matches this branch's (`measure-base/<segment>`): Portless names the URLs after it, and a detached HEAD serves under another checkout's names.
+- To compare with the base, `pnpm pr:prove --measure <paths> --email <persona>@zoonk.test` builds and measures the base in a checkout of its own, then this branch with the base's run as its `--baseline`; `--pages="--throttle --nav"` passes both runs more flags ([capturing screens](../../zoonk-commit/references/capture.md)).
 - `--throttle` is what "instant on slower devices" means; use it on production builds. A throttled phone hydrates seconds after its first paint, so a bug that needs a fast hydration (a script and React racing for one element) shows only without it: run `--nav` once unthrottled too.
 - For a change to loads, links or prefetching, run `--nav --no-prefetch` and `--nav --early` once each: they're the bad days a prefetched walk never shows. A tap before hydration reloads the whole page.
 - Run `--press` on every page a change touches before a PR ([presses](presses.md)).

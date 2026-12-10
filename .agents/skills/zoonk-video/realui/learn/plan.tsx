@@ -141,8 +141,11 @@ export function pathPlan(input: {
 
 // ---------- Career goal (modules) ----------
 
-/** Lessons each module teaches. */
-const CAREER_LESSONS = [8, 14, 18, 12, 12, 10, 9, 7];
+/** Lessons each module teaches; the first is the three lessons of Today's first set. */
+const CAREER_LESSONS = [3, 14, 18, 12, 12, 10, 9, 7];
+
+/** Every lesson of the career plan. */
+export const careerLessonTotal = () => CAREER_LESSONS.reduce((sum, lessons) => sum + lessons, 0);
 
 export function careerPlan(lang: "en" | "pt", tools?: PlanPathView["tools"]): PlanPathView {
   const career = S(lang).career;
@@ -457,6 +460,7 @@ function CareerPlan({
         goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
         links={LINKS}
         openAdjust={openAdjust}
+        outliningNext={false}
         plan={careerPlan(lang, tools)}
         refresh={() => {}}
         shareHref="/plan-link/plan"
@@ -495,6 +499,7 @@ function PlanLearnView({ lang, q, state }: ViewProps) {
         goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
         links={LINKS}
         openAdjust={state === "adjust"}
+        outliningNext={false}
         plan={learnPlan(lang)}
         refresh={() => {}}
         shareHref="/plan-link/plan"
