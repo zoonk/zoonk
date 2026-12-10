@@ -1,26 +1,11 @@
 import "server-only";
 import { setTimeout as wait } from "node:timers/promises";
 import { prisma } from "@zoonk/db";
+import { releaseWorkClaim, takeWorkClaim } from "./work-claim";
 
 /** Longer than any submission takes: an older claim was left by a crash. */
 const CLAIM_TTL_MS = 300_000;
 const CLAIM_POLL_MS = 500;
-
-/** The claim's time is its owner's: releasing it never drops a claim taken over after a crash. */
-async function takeClaim({ key, userId }: { key: string; userId: string }) {
-  const now = new Date();
-
-  await prisma.testSubmissionClaim.deleteMany({
-    where: { createdAt: { lt: new Date(now.getTime() - CLAIM_TTL_MS) }, key },
-  });
-
-  const { count } = await prisma.testSubmissionClaim.createMany({
-    data: [{ createdAt: now, key, userId }],
-    skipDuplicates: true,
-  });
-
-  return count > 0 ? now : null;
-}
 
 /**
  * Runs `submit` while holding the request's claim, a row rather than a lock held open: its domain
@@ -45,7 +30,7 @@ export async function withTestSubmissionClaim<Result>({
     return replayed;
   }
 
-  const claimedAt = await takeClaim({ key, userId });
+  const claimedAt = await takeWorkClaim(prisma, { key, ttlMs: CLAIM_TTL_MS, userId });
 
   if (!claimedAt) {
     await wait(CLAIM_POLL_MS);
@@ -55,6 +40,6 @@ export async function withTestSubmissionClaim<Result>({
   try {
     return await submit();
   } finally {
-    await prisma.testSubmissionClaim.deleteMany({ where: { createdAt: claimedAt, key } });
+    await releaseWorkClaim(prisma, { claimedAt, key });
   }
 }

@@ -50,7 +50,6 @@ const NOT_FIXED: Record<string, string> = {
   DataTable:
     "Observations are rebuilt from official cells. Fixes can correct the source or the visual that used it.",
   DeviceCode: SIGN_IN,
-  EssayGradeClaim: ONE_LEARNERS,
   EvaluationRun: BOOKKEEPING,
   ExamResult: ONE_LEARNERS,
   Feedback: ONE_LEARNERS,
@@ -132,7 +131,6 @@ const NOT_FIXED: Record<string, string> = {
   StudySummaryVisit: ONE_LEARNERS,
   Subscription: SIGN_IN,
   SuggestedGoal: ONE_LEARNERS,
-  TestSubmissionClaim: ONE_LEARNERS,
   UsageRecord: SIGN_IN,
   User: SIGN_IN,
   UserLearningProfile: ONE_LEARNERS,
@@ -140,6 +138,7 @@ const NOT_FIXED: Record<string, string> = {
   Verification: SIGN_IN,
   "Word: text other lessons' tiles find it by, beyond its case":
     "Tiles look the row up by their text.",
+  WorkClaim: ONE_LEARNERS,
   WritingAdmission: ONE_LEARNERS,
   WritingPromptSpend: BOOKKEEPING,
 };

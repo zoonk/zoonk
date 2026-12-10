@@ -1,11 +1,11 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type UsageDecision } from "../../entitlements/contract";
 import { ANSWER_GRADE_CLAIM_TTL_MS } from "../../learner/_utils/answer-grade-rules";
+import { takeWorkClaim } from "../../learner/_utils/work-claim";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../block-payload";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
@@ -27,7 +27,6 @@ export async function claimSayItGrade({
 }) {
   const { userId } = found;
   const key = `say-it:${found.block.id}`;
-  const createdAt = new Date();
   const viewer = await getEntitlementViewerFor(userId);
 
   if (!viewer) {
@@ -63,12 +62,10 @@ export async function claimSayItGrade({
       return unchanged({ status: "answered" as const });
     }
 
-    const existing = await tx.testSubmissionClaim.findUnique({ where: { key } });
+    // Taken before the charge; a refused charge rolls it back with the rest of this write.
+    const createdAt = await takeWorkClaim(tx, { key, ttlMs: ANSWER_GRADE_CLAIM_TTL_MS, userId });
 
-    if (
-      existing &&
-      existing.createdAt.getTime() > createdAt.getTime() - ANSWER_GRADE_CLAIM_TTL_MS
-    ) {
+    if (!createdAt) {
       return unchanged({ retryAfterSeconds: 1, status: "slowDown" as const });
     }
 
@@ -83,12 +80,6 @@ export async function claimSayItGrade({
       return unchanged(usage.decision);
     }
 
-    await tx.testSubmissionClaim.upsert({
-      create: { createdAt, key, userId },
-      update: { createdAt },
-      where: { key },
-    });
-
     return { charged: usage.recorded, createdAt, key, status: "claimed" as const };
   });
 
@@ -97,16 +88,4 @@ export async function claimSayItGrade({
   }
 
   return claim;
-}
-
-export async function releaseSayItGrade({
-  createdAt,
-  key,
-  userId,
-}: {
-  createdAt: Date;
-  key: string;
-  userId: string;
-}) {
-  await prisma.testSubmissionClaim.deleteMany({ where: { createdAt, key, userId } });
 }
