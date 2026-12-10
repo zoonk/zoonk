@@ -143,9 +143,7 @@ export const levelTestProgressSchema = z.object({
   attemptId: uuidSchema().optional(),
   counted: z.int().min(0).default(0),
   firstBand: z.int().min(0).max(MAX_CEFR_SCORE).optional(),
-  placement: z
-    .object({ placed: z.boolean(), unannounced: z.array(uuidSchema()).optional() })
-    .optional(),
+  placement: z.object({ placed: z.boolean() }).optional(),
   /** The test's row in `anonymous_level_tests`, made on its first answer. */
   recordId: uuidSchema().optional(),
   result: levelTestResultSchema.optional(),
