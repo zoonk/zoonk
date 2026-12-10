@@ -4,7 +4,7 @@ import { tipStepSentence } from "@zoonk/core/library/language/_utils/grammar-tip
 import { type GrammarTip } from "@zoonk/core/library/steps/contract/step-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { NumberedLine } from "../../_components/numbered-line";
+import { NumberedLine, listNumber } from "../../_components/numbered-line";
 import { getChangedWords } from "../../_utils/changed-words";
 import { LessonRichText } from "../../rich-text/lesson-rich-text";
 import { ChangedLine } from "../changed-line";
@@ -100,7 +100,7 @@ function TipStepLines({
             aria-hidden="true"
             className={cn(
               "text-muted-foreground",
-              size === "row" ? "text-xs" : "text-sm md:text-base",
+              size === "row" ? "mt-0.5 text-xs" : "text-sm md:text-base",
             )}
             lang={`${language}-Latn`}
           >
@@ -115,12 +115,12 @@ function TipStepLines({
 
 export function GrammarTipSteps({ size = "lesson", tip }: { size?: TipSize; tip: GrammarTip }) {
   return (
-    <ol className="divided-rows flex w-full flex-col">
+    <ol className={cn("flex w-full flex-col", size === "row" ? "gap-3" : "divided-rows")}>
       {tip.steps.map((step, index) => (
         <NumberedLine
-          className={cn("border-border", size === "row" ? "py-2" : "py-3")}
+          className={size === "row" ? undefined : "border-border py-3"}
           key={step.text}
-          number={index + 1}
+          number={listNumber(index, tip.steps.length)}
           size={size}
         >
           <TipStepLines language={tip.language} size={size} step={step} />

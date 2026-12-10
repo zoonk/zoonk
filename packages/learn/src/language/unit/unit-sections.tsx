@@ -59,9 +59,9 @@ export function UnitGrammarTips({
   tips: LanguageUnitView["grammarTips"];
 }) {
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className="flex flex-col gap-6">
       {tips.map((tip) => (
-        <li className="flex flex-col gap-1" key={tip.title}>
+        <li className="flex flex-col gap-2" key={tip.title}>
           <h3 className="text-sm font-semibold">{tip.title}</h3>
           {tip.tip ? (
             <GrammarTipSteps size="row" tip={tip.tip} />

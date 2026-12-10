@@ -1,5 +1,5 @@
 import { LessonRichText } from "../rich-text/lesson-rich-text";
-import { NumberedLine } from "./numbered-line";
+import { NumberedLine, listNumber } from "./numbered-line";
 
 export function LessonSummaryIdeas({ ideas }: { ideas: string[] }) {
   return (
@@ -8,7 +8,11 @@ export function LessonSummaryIdeas({ ideas }: { ideas: string[] }) {
         const key = `idea-${index}`;
 
         return (
-          <NumberedLine className="border-border py-3" key={key} number={index + 1}>
+          <NumberedLine
+            className="border-border py-3"
+            key={key}
+            number={listNumber(index, ideas.length)}
+          >
             <span>
               <LessonRichText text={idea} />
             </span>
