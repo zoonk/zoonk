@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
@@ -57,6 +57,6 @@ export async function saveDayBeforeActivity({
   });
 
   if (error) {
-    logError("[saveDayBeforeActivity] Could not save today's day:", error);
+    reportFailure("Could not save the day before an activity", { error });
   }
 }

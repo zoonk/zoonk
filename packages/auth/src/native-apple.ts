@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { reportFailure } from "@zoonk/utils/logger";
 import { reportAuthEvent } from "./auth-events";
 import { getAppleClient } from "./native-apple-client";
 import { type NativeAppleCredentials } from "./native-apple-contract";
@@ -101,6 +102,7 @@ async function throwAfterSessionCleanup({
   error: unknown;
   responseSessionToken?: string;
 }): Promise<never> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Every cleanup failure is thrown below with the original error.
   const cleanupResults = await Promise.allSettled([
     deleteAttemptSessions({ changes, responseSessionToken }),
     revokeAppleToken({
@@ -156,6 +158,7 @@ async function exchangeVerifiedAuthorization(
     }
 
     return { ...originalIdentity, authorization, clientIdentifier };
+    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterAppleRevocation rethrows once Apple's token is revoked.
   } catch (error) {
     return throwAfterAppleRevocation({
       authorization,
@@ -197,13 +200,15 @@ async function createVerifiedSession({
     });
   }
 
-  const account = await getExactAppleAccount(verifiedAuthorization).catch((error: unknown) =>
-    throwAfterSessionCleanup({
-      ...verifiedAuthorization,
-      changes,
-      error,
-      responseSessionToken: response.token,
-    }),
+  const account = await getExactAppleAccount(verifiedAuthorization).catch(
+    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterSessionCleanup rethrows once the attempt's session is gone.
+    (error: unknown) =>
+      throwAfterSessionCleanup({
+        ...verifiedAuthorization,
+        changes,
+        error,
+        responseSessionToken: response.token,
+      }),
   );
 
   if (!account || account.userId !== response.user.id) {
@@ -226,8 +231,9 @@ async function requireExpectedAppleAccount({
   expectedUserId: string;
   verifiedAuthorization: VerifiedAppleAuthorization;
 }) {
-  const account = await getExactAppleAccount(verifiedAuthorization).catch((error: unknown) =>
-    throwAfterAppleRevocation({ ...verifiedAuthorization, error }),
+  const account = await getExactAppleAccount(verifiedAuthorization).catch(
+    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterAppleRevocation rethrows once Apple's token is revoked.
+    (error: unknown) => throwAfterAppleRevocation({ ...verifiedAuthorization, error }),
   );
 
   if (!account || account.userId !== expectedUserId) {
@@ -261,6 +267,7 @@ async function persistAppleAuthorization({
       },
       where: { id: accountId },
     });
+    // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterSessionCleanup rethrows once the attempt's session is gone.
   } catch (error) {
     return throwAfterSessionCleanup({
       ...verifiedAuthorization,
@@ -342,7 +349,8 @@ export async function reauthorizeAppleForAccountDeletion({
     });
 
     return { appleAuthorizationRevoked: true, sessionToken: session.token } as const;
-  } catch {
+  } catch (error) {
+    reportFailure("Revoking a deleted account's Apple sign-in failed", { error });
     return { appleAuthorizationRevoked: false, sessionToken: session.token } as const;
   }
 }

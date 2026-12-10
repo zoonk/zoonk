@@ -1,5 +1,5 @@
 import { type Item } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { formatMathAnswer, getUnitPosition } from "@zoonk/utils/math-answer";
 import { hashSeed, seededRandom } from "@zoonk/utils/seeded-random";
 import { z } from "zod";
@@ -29,7 +29,12 @@ export function parseMathItem(item: BankItem): MathItem | null {
       ? { ...parsed, id: item.id, language: item.language, skillId: item.skillId }
       : null;
   } catch (error) {
-    logError(`Item ${item.id} has content that doesn't match its format.`, error);
+    reportFailure("Item content doesn't match its format", {
+      error,
+      key: item.format,
+      tags: { "item.id": item.id },
+    });
+
     return null;
   }
 }

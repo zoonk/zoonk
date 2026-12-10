@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { oweAskedLessons } from "../../follow-ups/owe-asked-lessons";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 
@@ -73,7 +73,7 @@ export async function replanGoalsWaitingOnSkills(
   }
 
   failed.forEach(({ goalId, reason }) => {
-    logError(`Could not re-plan goal ${goalId} with the lessons it waited for.`, reason);
+    logWarning(`Could not re-plan goal ${goalId} with the lessons it waited for.`, reason);
   });
 
   const failedGoalIds = failed.map(({ goalId }) => goalId);

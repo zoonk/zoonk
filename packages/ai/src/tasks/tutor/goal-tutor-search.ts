@@ -1,7 +1,7 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { collectJsonStrings } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { decideBoolean } from "../../evaluate/decisions";
 import { evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
@@ -158,7 +158,7 @@ export async function decideFirstStep(
   const { data, error } = await safeAsync(() => Promise.race([decide(input), waitForDeadline()]));
 
   if (error) {
-    logError("[Goal Tutor First Step Error]", error);
+    logWarning("[Goal Tutor First Step Error]", error);
     return UNDECIDED;
   }
 

@@ -62,6 +62,7 @@ function isRunning(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A missing process is the answer: only EPERM means it still runs.
   } catch (error) {
     return getErrorCode(error) === "EPERM";
   }

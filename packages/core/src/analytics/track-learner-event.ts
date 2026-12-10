@@ -86,6 +86,7 @@ function toSharedProperties({
 
 /** A web request carries the browser's choice, which may not have reached the account yet. */
 async function readRequestUsageDataCookie(): Promise<boolean | null> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Outside a request (a workflow, a sweep) there are no cookies, and the account's choice decides.
   const { data: cookieStore } = await safeAsync(() => cookies());
   return parseUsageDataCookie(cookieStore?.get(USAGE_DATA_COOKIE)?.value);
 }

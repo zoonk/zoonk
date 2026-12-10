@@ -3,7 +3,7 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { type MemoryCategory, type MemoryFact, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { markMemoryFactsUsed } from "./_utils/mark-facts-used";
 import { isMemoryEnabled } from "./_utils/memory-access";
 import { currentFactsWhere } from "./_utils/memory-fact-view";
@@ -129,7 +129,7 @@ export async function findMemoryForTask(request: MemoryTaskRequest): Promise<Mem
   const selected = await safeAsync(() => selectRelevantFacts(lookup.search));
 
   if (selected.error) {
-    logError("Memory relevance failed; using the most recent facts instead.", selected.error);
+    logWarning("Memory relevance failed; using the most recent facts instead.", selected.error);
     return lookup.search.candidates.slice(0, FACT_LIMIT);
   }
 

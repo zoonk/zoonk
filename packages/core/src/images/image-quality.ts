@@ -1,5 +1,4 @@
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
 import sharp from "sharp";
 
 const NEAR_SOLID_CHANNEL_RANGE_MAX = 8;
@@ -22,7 +21,6 @@ export async function isNearSolidImage({ image }: { image: Buffer }): Promise<Sa
   const { data, error } = await safeAsync(() => sharp(image).stats());
 
   if (error) {
-    logError("Error inspecting generated image quality:", error);
     return { data: null, error };
   }
 

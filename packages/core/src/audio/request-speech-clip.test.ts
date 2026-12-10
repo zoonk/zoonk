@@ -5,15 +5,12 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { logError } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../_test-utils/guest-out-of-help";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { requestSpeechClip } from "./request-speech-clip";
 import { getSpeechClipKey } from "./speech-clip-key";
-
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn(), logInfo: vi.fn() }));
 
 const VOICED = {
   audio: new Uint8Array([1, 2, 3]),
@@ -283,7 +280,7 @@ describe(requestSpeechClip, () => {
 
     await expect(
       requestSpeechClip({ language: "it", personal: true, text }),
-    ).resolves.toStrictEqual({ status: "failed" });
+    ).resolves.toStrictEqual({ error: expect.any(Error), status: "failed" });
 
     expect(put).not.toHaveBeenCalled();
 
@@ -358,6 +355,7 @@ describe(requestSpeechClip, () => {
     });
 
     await expect(requestSpeechClip({ language: "it", text })).resolves.toStrictEqual({
+      error: expect.objectContaining({ message: "All TTS providers failed" }),
       status: "failed",
     });
 
@@ -366,7 +364,7 @@ describe(requestSpeechClip, () => {
     ).resolves.toBe(0);
   });
 
-  it("logs no learner words when every voice fails", async () => {
+  it("gives back the error of a clip no voice could say, without the learner's words", async () => {
     await signIn();
     const text = uniqueSentence();
 
@@ -375,14 +373,10 @@ describe(requestSpeechClip, () => {
       error: Object.assign(new Error("Bad Request"), { requestBodyValues: { input: text } }),
     });
 
-    await requestSpeechClip({ language: "it", text });
+    const result = await requestSpeechClip({ language: "it", text });
+    const error = result.status === "failed" ? result.error : null;
 
-    const logged = vi
-      .mocked(logError)
-      .mock.calls.map((args) => format(...args))
-      .join("\n");
-
-    expect(logged).toContain("Bad Request");
-    expect(logged).not.toContain(text);
+    expect(error?.message).toBe("Bad Request");
+    expect(format(error)).not.toContain(text);
   });
 });

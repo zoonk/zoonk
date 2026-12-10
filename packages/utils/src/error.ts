@@ -16,3 +16,12 @@ export async function safeAsync<T>(fn: () => Promise<T>): Promise<SafeReturn<T>>
     return { data: null, error: toError(error) };
   }
 }
+
+/**
+ * An AI provider's error keeps the request, the model's text or the response on fields of its own,
+ * and any of them can hold a learner's words. The copy keeps what a report needs: kind, message and
+ * stack.
+ */
+export function withoutPayload(error: Error): Error {
+  return Object.assign(new Error(error.message), { name: error.name, stack: error.stack });
+}

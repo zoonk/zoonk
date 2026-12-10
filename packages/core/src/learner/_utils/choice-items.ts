@@ -1,5 +1,5 @@
 import { type Item, type ItemFormat, type MediaAsset } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type ParsedItemContent, parseItemContent } from "../../library/items/item-content";
 import { type ItemImage, toItemImage } from "../../library/items/item-image";
 import { type ItemSetView } from "../../library/items/item-set-view";
@@ -55,7 +55,12 @@ export function parseChoiceItem(item: BankItem): ChoiceItem | null {
         }
       : null;
   } catch (error) {
-    logError(`Item ${item.id} has content that doesn't match its format.`, error);
+    reportFailure("Item content doesn't match its format", {
+      error,
+      key: item.format,
+      tags: { "item.id": item.id },
+    });
+
     return null;
   }
 }

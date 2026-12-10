@@ -1,5 +1,5 @@
 import { type Item } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { parseItemContent } from "../../library/items/item-content";
 import { type MatchAnswer, type QuestionAnswer } from "../contract";
 import { getShownOrder } from "./shown-order";
@@ -24,7 +24,12 @@ export function parseMatchItem(item: BankItem): MatchItem | null {
       ? { ...parsed, id: item.id, language: item.language, skillId: item.skillId }
       : null;
   } catch (error) {
-    logError(`Item ${item.id} has content that doesn't match its format.`, error);
+    reportFailure("Item content doesn't match its format", {
+      error,
+      key: item.format,
+      tags: { "item.id": item.id },
+    });
+
     return null;
   }
 }

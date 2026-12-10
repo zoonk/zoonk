@@ -32,6 +32,7 @@ function holdUnhandledRejection(event: PromiseRejectionEvent) {
 }
 
 function startWhenBackOnline() {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
   void loadSdk().catch(() => null);
 }
 
@@ -59,6 +60,7 @@ function hold(report: Report) {
   }
 
   held.push(report);
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
   void loadSdk().catch(() => null);
 }
 
@@ -75,6 +77,7 @@ export function startSentryAfterPageLoad() {
 
   void afterPageLoad()
     .then(loadSdk)
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
     .catch(() => null);
 }
 

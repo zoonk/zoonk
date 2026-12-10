@@ -95,7 +95,7 @@ export async function refreshPlansWithoutLesson(planIds: readonly string[]): Pro
   const failures: Error[] = [];
 
   for (let offset = 0; offset < plans.length; offset += PLAN_REFRESH_BATCH_SIZE) {
-    // oxlint-disable-next-line no-await-in-loop -- Bound planning work while every affected plan settles before retry.
+    // oxlint-disable-next-line no-await-in-loop, zoonk/no-silent-catch -- Bound planning work while every affected plan settles before retry; the first rejection is thrown below.
     const results = await Promise.allSettled(
       plans
         .slice(offset, offset + PLAN_REFRESH_BATCH_SIZE)

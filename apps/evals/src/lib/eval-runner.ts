@@ -1,6 +1,6 @@
 import path from "node:path";
 import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { hashJson } from "./comparisons/identity";
 import { readOptionalText, writeBytes } from "./comparisons/storage";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
@@ -206,9 +206,7 @@ export async function runEval(
       return [result.value];
     }
 
-    logError(
-      `Error scoring output: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`,
-    );
+    reportFailure("Scoring an eval output failed", { error: result.reason });
 
     return [];
   });

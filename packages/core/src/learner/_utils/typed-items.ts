@@ -1,7 +1,7 @@
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type Item } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { type ParsedItemContent, parseItemContent } from "../../library/items/item-content";
 import { type ItemImage, toItemImage } from "../../library/items/item-image";
 import { toLearnerVisual } from "../../library/quality/learner-visual";
@@ -44,7 +44,12 @@ export function parseTypedItem(item: BankItem): TypedItem | null {
         }
       : null;
   } catch (error) {
-    logError(`Item ${item.id} has content that doesn't match its format.`, error);
+    reportFailure("Item content doesn't match its format", {
+      error,
+      key: item.format,
+      tags: { "item.id": item.id },
+    });
+
     return null;
   }
 }

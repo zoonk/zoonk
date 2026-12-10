@@ -1,5 +1,6 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { fetchDocument, toSourceUrl } from "./fetch-document";
 import { type ParsedDocument, hashDocument, parseDocument } from "./parse-document";
 import { isSourceUploadContentType } from "./source-contract";
@@ -85,9 +86,10 @@ async function readLinkedPage(value: string): Promise<ReadContent> {
     return { status: "unsupported" };
   }
 
-  const { data: fetched } = await safeAsync(() => fetchDocument(url));
+  const { data: fetched, error: fetchError } = await safeAsync(() => fetchDocument(url));
 
-  if (!fetched) {
+  if (fetchError) {
+    logWarning("A learner's link couldn't be fetched", fetchError.name);
     return { status: "notFound" };
   }
 
@@ -97,9 +99,13 @@ async function readLinkedPage(value: string): Promise<ReadContent> {
     return { status: "unsupported" };
   }
 
-  const { data: parsed } = await safeAsync(() =>
+  const { data: parsed, error } = await safeAsync(() =>
     parseDocument({ bytes: fetched.bytes, charset: fetched.charset, contentType }),
   );
+
+  if (error) {
+    logWarning("A learner's linked page couldn't be parsed", error.name);
+  }
 
   if (!parsed?.text) {
     return { status: "unsupported" };
@@ -132,9 +138,14 @@ async function readUploadedFile(pathname: string): Promise<ReadContent> {
     return { status: "unsupported" };
   }
 
-  const { data: parsed } = await safeAsync(() =>
+  const { data: parsed, error } = await safeAsync(() =>
     parseDocument({ bytes: blob.bytes, contentType: blob.contentType, forUpload: true }),
   );
+
+  if (error) {
+    logWarning("A learner's upload couldn't be parsed", { contentType: blob.contentType, error });
+    return { status: "unsupported" };
+  }
 
   if (!parsed) {
     return { status: "unsupported" };

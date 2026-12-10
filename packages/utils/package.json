@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./_test-utils/failure-reports": "./src/_test-utils/failure-reports.ts",
     "./after-first-input": "./src/after-first-input.ts",
     "./after-page-load": "./src/after-page-load.ts",
     "./aggregation": "./src/aggregation.ts",

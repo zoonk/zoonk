@@ -1,4 +1,4 @@
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { prisma } from "../index";
 import { writeSeedLibrary } from "./seed/index";
 
@@ -8,7 +8,7 @@ writeSeedLibrary(prisma)
     process.exit(0);
   })
   .catch(async (error: unknown) => {
-    logError(error);
+    reportFailure("Seeding the local Library failed", { error });
     await prisma.$disconnect();
     process.exit(1);
   });

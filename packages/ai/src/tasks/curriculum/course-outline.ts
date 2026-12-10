@@ -317,6 +317,7 @@ export async function streamCourseOutline<T>({
     return found ? saveEarlyChapter({ ...found, provenance }) : null;
   };
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Both rejections are thrown below, once the early chapter's save settles.
   const [outline, early] = await Promise.allSettled([
     finishOutline().finally(() => earlyChapter.resolve(null)),
     saveEarly(),

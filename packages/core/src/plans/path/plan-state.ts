@@ -1,6 +1,6 @@
 import { CourseLevel } from "@zoonk/db/enums";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { examChoicePickSchema } from "../../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-activities";
@@ -236,7 +236,10 @@ function parseKeepingValid<T>({
     return parsed.data;
   }
 
-  logError(`Saved plan ${name} has invalid values; only the valid ones are read.`, parsed.error);
+  reportFailure("Saved plan has invalid values; only the valid ones are read", {
+    error: parsed.error,
+    key: name,
+  });
 
   const pruned = withoutInvalidEntries({ issues: parsed.error.issues, value });
   const retried = schema.safeParse(pruned);

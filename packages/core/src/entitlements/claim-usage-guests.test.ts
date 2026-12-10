@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { captureMessage } from "@sentry/nextjs";
 import { prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -7,6 +6,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { boundaries } from "../_test-utils/test-boundaries";
 import { claimUsageForViewer } from "./_utils/claim-usage-for-viewer";
 import { claimUsage } from "./claim-usage";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getEstimatedCostMicros } from "./limits";
@@ -276,6 +276,9 @@ describe("guest usage", () => {
     await claimUsage({ kind: "assist", targetId: randomUUID() });
     await claimUsage({ kind: "assist", targetId: randomUUID() });
 
-    expect(captureMessage).toHaveBeenCalledOnce();
+    expect(boundaries["@sentry/nextjs"].captureMessage).toHaveBeenCalledExactlyOnceWith(
+      "Guests passed the alert line of today's AI budget",
+      expect.objectContaining({ level: "warning" }),
+    );
   });
 });

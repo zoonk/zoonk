@@ -1,7 +1,7 @@
 import "server-only";
 import { type Course } from "@zoonk/db";
 import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { cacheLife, cacheTag, io } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
@@ -77,7 +77,7 @@ async function withoutFailure(
   } catch (error) {
     // Next's own signals (a prerender's interrupted request) must keep propagating.
     unstable_rethrow(error);
-    logError("Course path example failed", { courseId, error });
+    reportFailure("Course path example failed", { error, tags: { "course.id": courseId } });
     return { chapterAreas: null, exam: null };
   }
 }

@@ -1,0 +1,122 @@
+import { randomUUID } from "node:crypto";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { betterAuth } from "better-auth/minimal";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { BETTER_AUTH_BASE_PATH } from "../config";
+import { createEmailOTPPlugin } from "../email-otp-plugin";
+import { toCookieHeaders } from "../guests/_test-utils/guest-auth";
+import { baseAuthConfig, baseAuthPlugins } from "../server";
+import { sendVerificationOTP } from "./otp";
+
+/** Email delivery requires Next's request context; codes and their storage stay real. */
+vi.mock("./otp", () => ({ sendVerificationOTP: vi.fn() }));
+
+const BASE_URL = "http://localhost:3000";
+const GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
+
+const auth = betterAuth({
+  ...baseAuthConfig,
+  baseURL: BASE_URL,
+  plugins: [...baseAuthPlugins, createEmailOTPPlugin({ storeOTP: "encrypted" })],
+  rateLimit: { enabled: false },
+  secret: "failure-reports-test-secret-with-enough-entropy",
+  socialProviders: {
+    google: { clientId: "google-client-id", clientSecret: "google-client-secret" },
+  },
+});
+
+function authUrl(path: string) {
+  return `${BASE_URL}${BETTER_AUTH_BASE_PATH}${path}`;
+}
+
+/** Google answers the code exchange with `answer`; every other request goes out as usual. */
+function mockGoogleToken(answer: Response) {
+  const realFetch = globalThis.fetch;
+
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) =>
+    new Request(input, init).url.startsWith(GOOGLE_TOKEN_ENDPOINT)
+      ? answer
+      : realFetch(input, init),
+  );
+}
+
+/** Starts a browser's Google sign-in, then lands on its callback with `query`. */
+async function returnFromGoogle(query: Record<string, string>) {
+  const { headers, response } = await auth.api.signInSocial({
+    body: { callbackURL: "/", provider: "google" },
+    returnHeaders: true,
+  });
+
+  const state = new URL(response.url ?? "").searchParams.get("state") ?? "";
+  const callback = new URL(authUrl("/callback/google"));
+  callback.search = new URLSearchParams({ ...query, state }).toString();
+
+  return auth.handler(new Request(callback, { headers: toCookieHeaders(headers) }));
+}
+
+describe("auth failure reports", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("reports a Google sign-in whose code exchange failed, though it answers with a redirect", async () => {
+    mockGoogleToken(new Response("Service unavailable", { status: 503 }));
+    const reports = recordFailureReports();
+
+    const response = await returnFromGoogle({ code: "learner-code" });
+
+    expect(response.headers.get("location")).toContain("error=invalid_code");
+
+    expect(reports).toStrictEqual([
+      expect.objectContaining({ key: "invalid_code", operation: "Social sign-in failed" }),
+    ]);
+  });
+
+  it("reports nothing when the learner denies Google's consent", async () => {
+    const reports = recordFailureReports();
+
+    const response = await returnFromGoogle({ error: "access_denied" });
+
+    expect(response.headers.get("location")).toContain("error=access_denied");
+    expect(reports).toStrictEqual([]);
+  });
+
+  it("reports nothing for a wrong sign-in code", async () => {
+    const email = `failure-reports-${randomUUID()}@zoonk.test`;
+    await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+    const sent = vi.mocked(sendVerificationOTP).mock.calls.at(-1)?.[0].otp;
+    const reports = recordFailureReports();
+
+    const response = await auth.handler(
+      new Request(authUrl("/sign-in/email-otp"), {
+        body: JSON.stringify({ email, otp: sent === "000000" ? "111111" : "000000" }),
+        headers: { "content-type": "application/json", origin: BASE_URL },
+        method: "POST",
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(reports).toStrictEqual([]);
+  });
+
+  it("reports a request that crashes, under no code but its stack", async () => {
+    const reports = recordFailureReports();
+    const crash = new Error("The database went away");
+
+    vi.spyOn(auth.options.hooks ?? {}, "before").mockRejectedValueOnce(crash);
+
+    const response = await auth.handler(
+      new Request(authUrl("/sign-in/email-otp"), {
+        body: JSON.stringify({ email: "crash@zoonk.test", otp: "000000" }),
+        headers: { "content-type": "application/json", origin: BASE_URL },
+        method: "POST",
+      }),
+    );
+
+    expect(response.status).toBe(500);
+
+    expect(reports).toStrictEqual([
+      expect.objectContaining({ error: crash, key: undefined, operation: "Auth request failed" }),
+    ]);
+  });
+});

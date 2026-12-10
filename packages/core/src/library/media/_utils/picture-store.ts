@@ -1,4 +1,4 @@
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 
 let missingStoreLogged = false;
@@ -11,7 +11,7 @@ export function canStorePicture(ownerId: string | null): boolean {
   if (!missingStoreLogged) {
     missingStoreLogged = true;
 
-    logError(
+    reportFailure(
       "Private course pictures are off: the private Blob store isn't configured. Set PRIVATE_BLOB_STORE_ID. Their screens show the picture's description instead.",
     );
   }

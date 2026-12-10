@@ -94,6 +94,7 @@ export function getWritingTaskBasis({ grading, lines, points }: Basis): string {
 function readTaskBasis(saved: string): unknown {
   try {
     return JSON.parse(saved);
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A basis saved in an older form doesn't match, so the task is graded fresh.
   } catch {
     return null;
   }

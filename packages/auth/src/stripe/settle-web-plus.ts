@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { ACTIVE_SUBSCRIPTION_STATUSES, getActiveSubscriptionQuery } from "../active-subscription";
 import { stripeClient } from "./client";
 import { type EndedWebPlus, sendWebPlusEndedEmail } from "./duplicate-plus-emails";
@@ -102,7 +102,10 @@ async function endWebPlus({
   const { error } = await safeAsync(() => saveSubscription(stopped));
 
   if (error) {
-    logError("Saving website Plus ended beside store Plus failed", { error, subscriptionId });
+    logWarning("Saving website Plus ended beside store Plus failed; its webhook saves it", {
+      error,
+      subscriptionId,
+    });
   }
 
   const notice: EndedWebPlus = {
@@ -116,7 +119,10 @@ async function endWebPlus({
   const { error: emailError } = await safeAsync(() => sendWebPlusEndedEmail(notice));
 
   if (emailError) {
-    logError("Plus email failed", { error: emailError, subscriptionId });
+    reportFailure("Website Plus ended email failed", {
+      error: emailError,
+      tags: { "stripe.subscription": subscriptionId },
+    });
   }
 
   return notice;
@@ -150,6 +156,7 @@ export async function endWebPlusBesideStorePlus({
   const billed = await listBilledWebPlus(customerIds);
 
   // Each one finishes before a failure is thrown, so ending one never cuts another short.
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first rejection is thrown below, after every other one settles.
   const results = await Promise.allSettled(
     billed.map((subscriptionId) => endWebPlus({ keptStore, learner, subscriptionId })),
   );

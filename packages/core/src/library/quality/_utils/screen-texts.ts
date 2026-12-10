@@ -46,6 +46,7 @@ function parseObject(content: string): JsonObject | null {
   try {
     const parsed: unknown = JSON.parse(content);
     return isJsonObject(parsed) ? parsed : null;
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A screen whose content isn't JSON has no object fields to map.
   } catch {
     return null;
   }
