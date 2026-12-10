@@ -175,6 +175,7 @@
     "vitest/valid-title": "off",
 
     "zoonk/buddy-in-ask": "error",
+    "zoonk/disable-reason": "error",
     "zoonk/focus-visible-outline-style": "error",
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-get-extracted-in-promise": "error",

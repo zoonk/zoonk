@@ -93,7 +93,8 @@
     "./usage-data": "./src/usage-data.ts",
     "./user-blobs": "./src/user-blobs.ts",
     "./uuid": "./src/uuid.ts",
-    "./uuid-schema": "./src/uuid-schema.ts"
+    "./uuid-schema": "./src/uuid-schema.ts",
+    "./waves": "./src/waves.ts"
   },
   "scripts": {
     "test": "vitest run",

@@ -143,11 +143,10 @@ describe("a set's fight", () => {
     expect(next.set.stops.at(-1)).toMatchObject({ big: false, kind: "trickster", questions: 5 });
 
     for (const [index, stopKey] of keys.entries()) {
-      // One lesson at a time, as a learner plays them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
       await startedStop({ goalId: goal.id, setId: next.set.id, stopKey });
 
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
       await playLesson({
         lessonId: pick(lessons, index).id,
         steps: pick(pick(chapters, 0).rows, index).steps,
@@ -689,10 +688,9 @@ describe("a language unit's call", () => {
     ]);
 
     for (const lesson of lessons.slice(0, 2)) {
-      // One skip at a time, as a learner taps them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       const setId = await readSetId(goal.id);
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await skipStop({
         goalId: goal.id,
         setId,
@@ -732,10 +730,9 @@ describe("a set the learner skipped whole", () => {
     const keys = lessons.slice(0, 3).map((lesson) => `lesson:${lesson.id}`);
 
     for (const stopKey of [...keys, "practice"]) {
-      // One skip at a time, as a learner taps them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       const setId = await readSetId(goal.id);
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await skipStop({ goalId: goal.id, setId, stopKey, timeZone: SET_ZONE });
     }
 
@@ -751,7 +748,7 @@ describe("a set the learner skipped whole", () => {
     const setId = await readSetId(goal.id);
 
     for (const stopKey of keys) {
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await skipStop({ goalId: goal.id, setId, stopKey, timeZone: SET_ZONE });
     }
 

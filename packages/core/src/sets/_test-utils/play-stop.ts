@@ -111,8 +111,7 @@ export async function playBlock({
       throw new Error(`Block ${blockId} asks a question that doesn't exist`);
     }
 
-    // One answer at a time, as a learner gives them.
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- One answer at a time, as a learner gives them.
     await answerStudyQuestion({
       blockId,
       input: {

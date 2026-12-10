@@ -24,6 +24,20 @@ type Fixture = {
 const FIXTURES: Fixture[] = [
   {
     bad: [
+      "// oxlint-disable-next-line no-console",
+      "/* eslint-disable no-await-in-loop */",
+      "console.log(1); // oxlint-disable-line no-console --",
+    ],
+    good: [
+      "// oxlint-disable-next-line no-console -- This script prints.",
+      "/* eslint-disable no-await-in-loop -- Each answer decides the next question. */",
+      "/* eslint-enable no-await-in-loop */",
+      "// A comment that only mentions oxlint-disable.",
+    ],
+    rule: "disable-reason",
+  },
+  {
+    bad: [
       'import { readBlueprintContent as read } from "./save-exam-blueprint";',
       'import { examStructureSchema } from "./blueprint-contract";',
       'import { examEditionSchema } from "./blueprint-edition-contract";',

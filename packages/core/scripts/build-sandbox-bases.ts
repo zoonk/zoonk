@@ -1,4 +1,5 @@
-import { chunk } from "@zoonk/utils/chunk";
+import { safeAsync } from "@zoonk/utils/error";
+import { inWaves } from "@zoonk/utils/waves";
 import { buildSandboxBase } from "../src/library/activities/programs/build-sandbox-base";
 import { SANDBOX_LANGUAGE_IDS } from "../src/library/activities/programs/program-languages";
 import { sandboxLanguageSchema } from "../src/library/activities/programs/sandbox-contract";
@@ -22,18 +23,11 @@ if ([teamId, projectId, token].some(Boolean) && !(teamId && projectId && token))
 
 const options = teamId && projectId && token ? { projectId, teamId, token } : undefined;
 
-const failures: unknown[] = [];
+const builds = await inWaves(selected, MAX_CONCURRENT_BUILDS, (language) =>
+  safeAsync(() => buildSandboxBase({ language, options })),
+);
 
-for (const batch of chunk(selected, MAX_CONCURRENT_BUILDS)) {
-  // oxlint-disable-next-line no-await-in-loop -- wait for this batch before starting more VMs
-  const builds = await Promise.allSettled(
-    batch.map((language) => buildSandboxBase({ language, options })),
-  );
-
-  failures.push(
-    ...builds.flatMap((build) => (build.status === "rejected" ? [build.reason as unknown] : [])),
-  );
-}
+const failures = builds.flatMap((build) => build.error ?? []);
 
 if (failures.length > 0) {
   throw new AggregateError(failures, "Some sandbox bases failed to build");
