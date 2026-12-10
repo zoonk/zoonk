@@ -400,6 +400,22 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_attach_failed)).assertDoesNotExist()
     }
 
+    @Test
+    fun materialAloneTakenOutWhileTheGoalWaitsForItSendsNothing() {
+        api.attachGate = CompletableDeferred()
+        show()
+        addFile()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.runOnUiThread { vm().run { removeAttached(composer.chips.single().key) } }
+        rule.waitForIdle()
+        api.attachGate?.complete(Unit)
+        rule.waitForIdle()
+
+        assertTrue(api.understandCalls.isEmpty())
+        assertEquals(null, vm().heldGoal)
+    }
+
     private fun vm() = ViewModelProvider(requireNotNull(owner))[StartGoalViewModel::class.java]
 
     /** A file picked from the paperclip's menu, which is registered as it's added. */

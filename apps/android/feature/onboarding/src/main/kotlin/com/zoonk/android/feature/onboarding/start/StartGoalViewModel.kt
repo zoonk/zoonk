@@ -348,7 +348,8 @@ class StartGoalViewModel(
 
     /**
      * Words go with the material and say what it's for; material alone asks what the learner wants from it first. Words
-     * sent while material is being added wait for it.
+     * sent while material is being added wait for it. With neither, as when everything a send waited for was taken out,
+     * nothing goes.
      */
     fun submit(
         typed: String,
@@ -359,6 +360,7 @@ class StartGoalViewModel(
             return
         }
         heldGoal = null
+        if (composer.chips.isEmpty() && typed.isBlank()) return
         when {
             composer.chips.isEmpty() -> send(typed, language)
             typed.isBlank() -> update { it.copy(screen = StartScreen.Intent) }
