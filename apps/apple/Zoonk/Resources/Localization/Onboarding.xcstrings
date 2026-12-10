@@ -60,6 +60,65 @@
         }
       }
     },
+    "**Create a free account** to add a PDF, a photo of your notes or any text to your goal." : {
+      "comment" : "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Kostenloses Konto erstellen**, um ein PDF, ein Foto deiner Notizen oder einen beliebigen Text zu deinem Ziel hinzuzufügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crear una cuenta gratis** para agregar un PDF, una foto de tus apuntes o cualquier texto a tu objetivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crée un compte gratuit** pour ajouter un PDF, une photo de tes notes ou n’importe quel texte à ton objectif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crea un account gratuito** per aggiungere un PDF, una foto dei tuoi appunti o qualsiasi testo al tuo obiettivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標にPDFやノートの写真、テキストを追加するには、**無料アカウントを作成**"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표에 PDF, 필기 사진 또는 텍스트를 추가하려면 **무료 계정 만들기**"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Utwórz bezpłatne konto**, aby dodać PDF, zdjęcie notatek lub dowolny tekst do swojego celu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Crie uma conta grátis** para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefine PDF, notlarının fotoğrafını ya da herhangi bir metni eklemek için **ücretsiz bir hesap oluştur**."
+          }
+        }
+      }
+    },
     "%@ (suggested)" : {
       "comment" : "The time a day the plan suggests, among the times to pick",
       "localizations" : {
@@ -827,6 +886,65 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld is the most for one goal. Remove one to add another." : {
+      "comment" : "Under the goal box when it holds as much material as a goal can use, so the paperclip is off. {count} is that limit, like 5; it counts files, photos, links and texts together.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ist das Maximum für ein Ziel. Entferne einen Eintrag, um einen weiteren hinzuzufügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld es el máximo por objetivo. Quita uno para agregar otro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peux ajouter au maximum %lld éléments à un objectif. Supprime-en un pour en ajouter un autre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per ogni obiettivo puoi aggiungere al massimo %lld elementi. Rimuovine uno per aggiungerne un altro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加できるのは、1つの目標につき最大%lld件です。別のものを追加するには、1つ削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표 하나에 추가할 수 있는 최대 개수는 %lld개예요. 하나를 삭제하면 다른 항목을 추가할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksymalnie %lld materiałów na jeden cel. Usuń jeden, aby dodać kolejny."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O limite por objetivo é %lld. Remova um item para adicionar outro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir hedefe en fazla %lld materyal ekleyebilirsin. Bir tane daha eklemek için birini kaldır."
           }
         }
       }
@@ -27177,12 +27295,6 @@
           }
         }
       }
-    },
-    "%lld is the most for one goal. Remove one to add another." : {
-      "comment" : "Under the goal box when it holds as much material as a goal can use, so the paperclip is off. {count} is that limit, like 5; it counts files, photos, links and texts together."
-    },
-    "**Create a free account** to add a PDF, a photo of your notes or any text to your goal." : {
-      "comment" : "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
     }
   },
   "version" : "1.0"

@@ -138,9 +138,9 @@
   "onboarding_material_goal_exam": "296ed7f736de51cb75b8e2867f180ffbac19f5b3fc5357969d650211521d0d26",
   "onboarding_material_goal_understand": "ac13e9b51effa9cd8d2e0ddb8c799414a7536d5d2e02e2bcb001e6e4a3593248",
   "onboarding_material_gone_state": "15292942c3062ed01924c56b6f1405a3134753cc11d4d6fc12c97e98a86e9e17",
-  "onboarding_material_limit": "0844943f864f245f62c13f5a9cac5e6f8cfcfdbd99bca607b1ba572696590643",
+  "onboarding_material_limit": "70cef85231f3f3e69c799dff98ff2662a119edb55d65f853a3f57e7d2b520480",
   "onboarding_material_reading_state": "d47ee85faefedde36a79e8f27a90f0c0e470fa3b911f8bbaae722cb2009cff30",
-  "onboarding_material_sign_up": "9c06170e80a61ecf04cc53fc6fc1988ba69115b4ddd3c1c5ff76da63cd7b5e35",
+  "onboarding_material_sign_up": "f72be2d02a8936bc961117714f679b4df3dbf8fa0c05a09f1df7d825f2046f46",
   "onboarding_material_unread_one": "d25b9f161684a3bf59c9e339c5a57acfa787e7d3ca314d9ae07cb30d9a111d7c",
   "onboarding_material_unread_some": "dfc087ecd69a40f7b9ac8f6e632e79fb01f695775863a567765fc51867f8e33c",
   "onboarding_material_unreadable_one": "a517387f230e7642e69552a32ec75d38a11e72b259eba95ebceddc09a886710a",
@@ -492,7 +492,8 @@
     <string name="onboarding_musicianship_title">Formação musical para %1$s</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">formação musical</string>
-    <string name="onboarding_material_sign_up">Crie uma conta grátis para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo.</string>
+    <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up">%1$s para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Adicionar arquivo ou foto</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->
@@ -531,8 +532,8 @@
     <string name="onboarding_material_gone_state">Não dá mais para ler</string>
     <!-- Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read. -->
     <string name="onboarding_material_reading_state">Sendo lido</string>
-    <!-- Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5. -->
-    <string name="onboarding_material_limit">Você pode anexar no máximo %1$s arquivos a um objetivo. Remova um para adicionar outro.</string>
+    <!-- Under the goal box when the learner has added as much material as a goal can use (files, photos, links and texts), so the paperclip is off. %1$s is that limit, like 5. -->
+    <string name="onboarding_material_limit">O limite por objetivo é %1$s. Remova um item para adicionar outro.</string>
     <string name="onboarding_intent_title">O que você quer fazer?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">Me preparar para uma prova</string>

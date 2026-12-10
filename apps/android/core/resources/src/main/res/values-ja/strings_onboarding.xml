@@ -138,9 +138,9 @@
   "onboarding_material_goal_exam": "3ef455ff654e973b505ce6a01f35069019def15a6d04d280fbbb108e539c94c7",
   "onboarding_material_goal_understand": "7d51644357f858fd423a8cfcadb3c082edae0b006fe61477b9a20e4fa88626d7",
   "onboarding_material_gone_state": "f5d37aea2c53c9e0670e460823e1f542d90c3e36aa949273626ef6619fd881d5",
-  "onboarding_material_limit": "a824e05bbdc3465313b798d52eaf138c9bd266292d08c85b64ddef12db0158cf",
+  "onboarding_material_limit": "5d30f59ee6df8537fd58f3a74b830bafaa7d2ee80d427bc5813d91aa660ce59d",
   "onboarding_material_reading_state": "37e5ea1990a8adede71d59be26e0c1fda257156024c3e27ed024fb63bba005e0",
-  "onboarding_material_sign_up": "3bc9455af533f5483b540b01a098ba080b1f3f6f92f255cc5d60dd85b30bc748",
+  "onboarding_material_sign_up": "d0cffe54035726986c425151537f47f161df08a4ccb5f1a08991a16bde11248d",
   "onboarding_material_unread_one": "a1db888e175f774b4bff431e91da4650ae2a7852b47e137e3c3982e27da93589",
   "onboarding_material_unread_some": "afe299042d8df093790e670eea78c1bd9005291ea3858d338b4ba412f443eb4d",
   "onboarding_material_unreadable_one": "f6a5517fd476ea6a2bae0ce51dca8503bcfb846d28f5b56e015a473e6a564c1a",
@@ -488,7 +488,8 @@
     <string name="onboarding_musicianship_title">%1$sのための音楽の基礎</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">音楽の基礎</string>
-    <string name="onboarding_material_sign_up">無料アカウントを作成すると、目標にPDFやノートの写真、テキストを追加できます。</string>
+    <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up">目標にPDFやノートの写真、テキストを追加するには、%1$s。</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">ファイルまたは写真を追加</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->
@@ -527,8 +528,8 @@
     <string name="onboarding_material_gone_state">もう読み取れません</string>
     <!-- Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read. -->
     <string name="onboarding_material_reading_state">読み取り中</string>
-    <!-- Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5. -->
-    <string name="onboarding_material_limit">1つの目標に添付できる資料は最大%1$s件です。1件削除すると、別の資料を追加できます。</string>
+    <!-- Under the goal box when the learner has added as much material as a goal can use (files, photos, links and texts), so the paperclip is off. %1$s is that limit, like 5. -->
+    <string name="onboarding_material_limit">追加できるのは、1つの目標につき最大%1$s件です。別のものを追加するには、1つ削除してください。</string>
     <string name="onboarding_intent_title">何をしたいですか？</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">試験対策をする</string>

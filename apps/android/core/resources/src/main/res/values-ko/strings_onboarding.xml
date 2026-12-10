@@ -138,9 +138,9 @@
   "onboarding_material_goal_exam": "d1de9ea4f7007ece2dcbd119af0bef11184344c2b807ea2ba36203e9325933cf",
   "onboarding_material_goal_understand": "d32bcb9ab2a44f4484ff0d1a42fd9a9ea13576e3641f8d3538148d90112c2404",
   "onboarding_material_gone_state": "3cd8411acb308bbfb7fb5cc8661674416f6006743726e9fb0aec49164e3fdcb4",
-  "onboarding_material_limit": "1cd93f414b0c1d1fe379557402075fce3e4586594d2d4cfc96e103c9cbcb1e87",
+  "onboarding_material_limit": "cec6f33f753e6a79c166b1bb70d9e39add6e1f9cde65efcaf05d93368314291c",
   "onboarding_material_reading_state": "84bebe040b276384662b9d7b8149b89a4eab5ede9e9b7a901eb66bbb33b0d795",
-  "onboarding_material_sign_up": "caeed310d2126af31045f833dc674b66f27383a52184af018651cb5e9c38003d",
+  "onboarding_material_sign_up": "008375711b19af971e42b54b653ac6af06cc032d7fe79084b7fb6d2384bb8210",
   "onboarding_material_unread_one": "ba4fc34c41e6ab5607f2b5155fb1adffece709aa9813f0e89d334d13b0912c63",
   "onboarding_material_unread_some": "2ee6822d760d774811c4ce0c7857d251e51875ef29fa2355c6c1459aed7cd70a",
   "onboarding_material_unreadable_one": "e68fcff90ec7278655a3f8e31aeb989dbceb7f5d487904f1c22e79bc9c5bf614",
@@ -488,7 +488,8 @@
     <string name="onboarding_musicianship_title">%1$s 연주를 위한 음악 기초</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">음악 기초</string>
-    <string name="onboarding_material_sign_up">목표에 PDF, 노트 사진, 텍스트를 추가하려면 무료 계정 만들기를 선택하세요.</string>
+    <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up">목표에 PDF, 필기 사진 또는 텍스트를 추가하려면 %1$s을(를) 이용하세요.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">파일 또는 사진 추가</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->
@@ -527,8 +528,8 @@
     <string name="onboarding_material_gone_state">더 이상 읽을 수 없음</string>
     <!-- Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read. -->
     <string name="onboarding_material_reading_state">읽는 중</string>
-    <!-- Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5. -->
-    <string name="onboarding_material_limit">목표 하나에는 파일을 최대 %1$s개까지 첨부할 수 있어요. 파일 하나를 삭제하면 다른 파일을 추가할 수 있어요.</string>
+    <!-- Under the goal box when the learner has added as much material as a goal can use (files, photos, links and texts), so the paperclip is off. %1$s is that limit, like 5. -->
+    <string name="onboarding_material_limit">목표 하나에 추가할 수 있는 최대 개수는 %1$s개예요. 하나를 삭제하면 다른 항목을 추가할 수 있어요.</string>
     <string name="onboarding_intent_title">무엇을 하고 싶으세요?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">시험을 준비하고 싶어요</string>

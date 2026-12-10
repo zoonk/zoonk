@@ -138,9 +138,9 @@
   "onboarding_material_goal_exam": "501d3019f8b61ef1604af510e94a772bd37bd6d30e470c4b9cd3d4906e736923",
   "onboarding_material_goal_understand": "484d8aefa13e0d8a4c7d3932bd5996f1de4dbdc83f2f6c6a0183e3c9da8cb8dd",
   "onboarding_material_gone_state": "19eb517c4011ac262d220ca9fea11151f977d0c742fe731915d9f0e496c5bb78",
-  "onboarding_material_limit": "5a8876dc5f108a6442750386d9d3576cf764fd3e7934668908316c0bb03901c3",
+  "onboarding_material_limit": "b51c29c447d5c82e69a400d2c706885ca9b303a8d2271fd7ad84722ee981748a",
   "onboarding_material_reading_state": "ea3160eef930fb22edf0fe21df0571d2689e15cea12aa26a49c17569cc1b4746",
-  "onboarding_material_sign_up": "6bc83d88b3e9c1225644c4ffbf0283a3883b8fc61de5204e34318a969a90fef5",
+  "onboarding_material_sign_up": "67ad3144bd1bdd3dc471df2afc6a00097cf705cfad0204ad359e36873b1eb4f9",
   "onboarding_material_unread_one": "cd14412cc6928b5f4ad1e2b1927395f8ddd79ea6f234cbf6a59ea69441b732e7",
   "onboarding_material_unread_some": "17042d4b69d76f26940290daf6ec0a69aa96361b4e137fdeca3478504b0b903d",
   "onboarding_material_unreadable_one": "9dcb87dd867c4a825b3e81b5f932e39348bb53f6deaa011b1675f39c5e122b07",
@@ -490,7 +490,8 @@
     <string name="onboarding_musicianship_title">Musikalische Grundlagen für %1$s</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
     <string name="onboarding_musicianship_subject">musikalische Grundlagen</string>
-    <string name="onboarding_material_sign_up">Erstelle ein kostenloses Konto, um deinem Ziel ein PDF, ein Foto deiner Notizen oder einen beliebigen Text hinzuzufügen.</string>
+    <!-- Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”. -->
+    <string name="onboarding_material_sign_up">%1$s, um eine PDF, ein Foto deiner Notizen oder einen beliebigen Text zu deinem Ziel hinzuzufügen.</string>
     <!-- The goal box's paperclip, for screen readers. -->
     <string name="onboarding_attach_material">Datei oder Foto hinzufügen</string>
     <!-- The goal box's paperclip menu: the three ways to add material. -->
@@ -529,8 +530,8 @@
     <string name="onboarding_material_gone_state">Nicht mehr verfügbar</string>
     <!-- Read by screen readers after the name of an attached file, like a photo of notes, while it's still being read. -->
     <string name="onboarding_material_reading_state">Wird gelesen</string>
-    <!-- Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5. -->
-    <string name="onboarding_material_limit">Für ein Ziel sind höchstens %1$s Dateien möglich. Entferne eine, um eine weitere hinzuzufügen.</string>
+    <!-- Under the goal box when the learner has added as much material as a goal can use (files, photos, links and texts), so the paperclip is off. %1$s is that limit, like 5. -->
+    <string name="onboarding_material_limit">%1$s ist das Maximum für ein Ziel. Entferne einen Eintrag, um einen weiteren hinzuzufügen.</string>
     <string name="onboarding_intent_title">Was möchtest du tun?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">Mich auf eine Prüfung vorbereiten</string>
