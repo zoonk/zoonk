@@ -21,12 +21,15 @@ export async function studySessionFixture(
 /** A completed block keeps the day it was finished on in its goal's zone, as core saves it. */
 async function getFinishedOn({
   completedAt,
+  createdAt,
   finishedOn,
   sessionId,
   status,
 }: Pick<StudySessionBlock, "sessionId"> &
-  Partial<Pick<StudySessionBlock, "completedAt" | "finishedOn" | "status">>): Promise<Date | null> {
-  if (finishedOn !== undefined || status !== "completed" || !completedAt) {
+  Partial<
+    Pick<StudySessionBlock, "completedAt" | "createdAt" | "finishedOn" | "status">
+  >): Promise<Date | null> {
+  if (finishedOn !== undefined || status !== "completed") {
     return finishedOn ?? null;
   }
 
@@ -38,7 +41,7 @@ async function getFinishedOn({
   const zone = session.goal?.timezone;
   const timeZone = zone && isValidTimeZone(zone) ? zone : "UTC";
 
-  return getDateInTimeZone({ date: completedAt, timeZone });
+  return getDateInTimeZone({ date: completedAt ?? createdAt ?? new Date(), timeZone });
 }
 
 /**

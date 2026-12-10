@@ -51,6 +51,8 @@ describe(findUpNextItem, () => {
   it("is a lesson, never the challenge that comes first", () => {
     const challenge: UpNextCandidate = { ...lesson("challenge"), kind: "boss", lessonId: null };
 
-    expect(findUpNextItem({ items: [challenge, lesson("next")], todayBlocks: [] })?.id).toBe("next");
+    expect(findUpNextItem({ items: [challenge, lesson("next")], todayBlocks: [] })?.id).toBe(
+      "next",
+    );
   });
 });

@@ -149,11 +149,10 @@ async function assertCompleted({
     prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.block.id } }),
   ).resolves.toMatchObject({ status });
 
-  if (day.planItem) {
-    await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: day.planItem.id } }),
-    ).resolves.toMatchObject({ status: planStatus });
-  }
+  const planItem =
+    day.planItem && (await prisma.planItem.findUniqueOrThrow({ where: { id: day.planItem.id } }));
+
+  expect(planItem?.status ?? null).toBe(planStatus);
 
   await expect(
     prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.later.id } }),

@@ -68,7 +68,7 @@ model StudySessionBlock {
   startedAt        DateTime?             @map("started_at")
   completedAt      DateTime?             @map("completed_at")
   /// The learner-local date it was finished on, which can be later than its session's `localDate`.
-  /// Null until the block is completed.
+  /// Null until the block is completed; a trigger refuses a completed block without it at commit.
   finishedOn       DateTime?             @map("finished_on") @db.Date
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")

@@ -1,5 +1,4 @@
 import { prisma } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { playBlock, startedStop } from "../sets/_test-utils/play-stop";
@@ -157,5 +156,4 @@ describe("a phase's challenge on a path", () => {
 
     await expect(start(last.id)).resolves.toStrictEqual(destination);
   });
-
 });

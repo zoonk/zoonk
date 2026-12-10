@@ -41,12 +41,15 @@ function pastBlockId(scope: LearnerScope, { day, position }: { day: number; posi
   return seedId(`learner:${scope.learner.key}:session:past:${day}:block:${position}`);
 }
 
+/** A mock has no plan item, so no phase. */
 function findItemPhase(scope: LearnerScope, event: HistoryEvent): number | null {
-  const kinds = event.kind === "mock" ? ["mock"] : ["boss", "checkpoint"];
+  if (event.kind === "mock") {
+    return null;
+  }
 
   return (
     scope.learner.goal.plan.items.find(
-      (item) => kinds.includes(item.kind) && item.day === event.day,
+      (item) => (item.kind === "boss" || item.kind === "checkpoint") && item.day === event.day,
     )?.phase ?? null
   );
 }
@@ -154,6 +157,7 @@ async function writeStudyDay(
     completedAt: event.endedAt,
     createdAt: event.startedAt,
     estimatedMinutes: toBlockMinutes(event.seconds),
+    finishedOn: scopeDay(scope, day),
     id: pastBlockId(scope, { day, position }),
     position,
     sessionId,

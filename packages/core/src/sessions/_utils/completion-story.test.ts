@@ -28,6 +28,7 @@ async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
   await prisma.studySessionBlock.update({
     data: {
       completedAt,
+      finishedOn: session.localDate,
       payload: toBlockPayload({
         storyFacts: {
           brainPower: { after: 0, before: 0 },

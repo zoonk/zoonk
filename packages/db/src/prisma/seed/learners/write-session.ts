@@ -141,6 +141,7 @@ function placeBlocks(
           ? { ...block, payload: { ...block.payload, timing: { activeAt: null, elapsedMs: 0 } } }
           : block,
         completedAt: completed ? studyMoment(scope, 0, minutesBefore(turn + 1)) : null,
+        finishedOn: completed ? scopeDay(scope, 0) : null,
         id: todayBlockId(scope.learner, position),
         position,
         startedAt: studyMoment(scope, 0, minutesBefore(turn)),
