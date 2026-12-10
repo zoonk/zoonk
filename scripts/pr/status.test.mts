@@ -159,6 +159,7 @@ test("a Problem section counts only as the body's first heading, with something 
   expect(opensWithProblem(filled)).toBe(true);
   expect(opensWithProblem("## Problem\n\n### Case\n\nA nurse new to one specialty.")).toBe(true);
   expect(opensWithProblem("## Problem\n\n## What changes\n\nA check runs.")).toBe(false);
+  expect(opensWithProblem("## Problem\n\nFixes #12\n\n## Change\n\nA check runs.")).toBe(false);
   expect(opensWithProblem("## Problem\n\n<!-- to do -->\n\n## What changes")).toBe(false);
   expect(opensWithProblem("## What changes\n\nA check.\n\n## Problem\n\nLater.")).toBe(false);
   expect(opensWithProblem("Example:\n\n```md\n## Problem\n\nText\n```")).toBe(false);
@@ -169,6 +170,12 @@ test("a body with a step to run after deploy and no trigger isn't done", () => {
 
   expect(namesReleaseTrigger(body)).toBe(false);
   expect(prProgress(facts({ body })).problems).toHaveLength(1);
+});
+
+test("a step to run after deploy written in a table still needs a trigger", () => {
+  const body = `${PROBLEM}\n\n| When | Step |\n| --- | --- |\n| After deploy | Run the staff repair |`;
+
+  expect(namesReleaseTrigger(body)).toBe(false);
 });
 
 test("work after a release passes once the body names its scheduled task or a standing trigger", () => {

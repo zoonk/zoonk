@@ -27,7 +27,8 @@ const PROSE_WORDS = 400;
 
 /**
  * Whether a PR body opens with a filled `## Problem` section: its first heading is "Problem" and
- * something follows it before the next heading (zoonk-commit, "The PR description").
+ * something besides `Fixes #<n>` lines follows it before the next heading (zoonk-commit, "The PR
+ * description").
  */
 export function opensWithProblem(body: string): boolean {
   const nodes = fromMarkdown(body, {
@@ -48,7 +49,11 @@ export function opensWithProblem(body: string): boolean {
 
   const section = nodes.slice(first + 1, next === -1 ? undefined : next);
 
-  return section.some((node) => node.type !== "html" && text(node).trim() !== "");
+  return section.some(
+    (node) =>
+      node.type !== "html" &&
+      !/^(?:(?:fixes|closes|resolves)\s+#\d+\s*)*$/iu.test(text(node).trim()),
+  );
 }
 
 const WAITS_FOR_RELEASE =
@@ -56,14 +61,11 @@ const WAITS_FOR_RELEASE =
 
 const NAMES_TRIGGER = /scheduled-task:[\w-]+|standing trigger|no trigger:/iu;
 
-function prose(node: Nodes): string {
-  if (
-    node.type === "code" ||
-    node.type === "inlineCode" ||
-    node.type === "html" ||
-    node.type === "table" ||
-    node.type === "image"
-  ) {
+/** Text a person reads, without code or HTML; `read` also leaves out what they only look at. */
+function prose(node: Nodes, read = false): string {
+  const shown = read && (node.type === "table" || node.type === "image");
+
+  if (node.type === "code" || node.type === "inlineCode" || node.type === "html" || shown) {
     return "";
   }
 
@@ -71,7 +73,7 @@ function prose(node: Nodes): string {
     return node.value;
   }
 
-  return "children" in node ? node.children.map((child) => prose(child)).join(" ") : "";
+  return "children" in node ? node.children.map((child) => prose(child, read)).join(" ") : "";
 }
 
 /**
@@ -80,7 +82,7 @@ function prose(node: Nodes): string {
  */
 export function proseWords(body: string): number {
   const tree = fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
-  return prose(tree).split(/\s+/u).filter(Boolean).length;
+  return prose(tree, true).split(/\s+/u).filter(Boolean).length;
 }
 
 /**
