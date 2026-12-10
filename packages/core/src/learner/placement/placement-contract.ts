@@ -85,12 +85,7 @@ export const placementResultSchema = z
       }),
     lessonsSkipped: z.number().int().nonnegative(),
     nextLesson: z
-      .object({
-        chapter: z.string().nullable(),
-        estimatedMinutes: z.int().positive(),
-        id: uuidSchema(),
-        title: z.string(),
-      })
+      .object({ chapter: z.string().nullable(), id: uuidSchema(), title: z.string() })
       .nullable(),
   })
   .meta({ id: "PlacementResult" });

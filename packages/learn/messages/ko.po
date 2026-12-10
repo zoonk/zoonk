@@ -6969,14 +6969,16 @@ msgid "and {count, number} more"
 msgstr "외 {count, number}개"
 
 #: src/language/units/alphabet-row.tsx
-msgctxt "1Y0zuD"
-msgid "Your first lesson · {time}"
-msgstr "첫 레슨 · {time}"
+#: src/wait/first-lesson-row.tsx
+msgctxt "22HeK6"
+msgid "Your first lesson"
+msgstr "첫 레슨"
 
 #: src/language/units/alphabet-row.tsx
-msgctxt "p3fcZv"
-msgid "Practice anytime · {time}"
-msgstr "언제든 연습 가능 · {time}"
+#: src/today/today-practice.tsx
+msgctxt "8Ax9BM"
+msgid "Practice anytime"
+msgstr "언제든 연습하기"
 
 #: src/language/units/alphabet-row.tsx
 msgctxt "PvuXWm"
@@ -12022,12 +12024,6 @@ msgctxt "62a7NR"
 msgid "{correct} of {total} right"
 msgstr "정답 {correct}개 / 전체 {total}개"
 
-#. Under a duration such as "6 min": how long the task just finished took.
-#: src/session/story/story-done.tsx
-msgctxt "nTBG1b"
-msgid "time"
-msgstr "시간"
-
 #: src/session/story/story-missions.tsx
 msgctxt "Iziz3k"
 msgid "{count, plural, one {Mission done} other {# missions done}}"
@@ -12897,11 +12893,6 @@ msgctxt "FAEHQ7"
 msgid "Your next lessons"
 msgstr "다음 레슨"
 
-#: src/today/today-practice.tsx
-msgctxt "8Ax9BM"
-msgid "Practice anytime"
-msgstr "언제든 연습하기"
-
 #: src/today/today-preparing.tsx
 msgctxt "xE9m04"
 msgid "Building your {goal} plan"
@@ -12999,11 +12990,6 @@ msgstr "기준선"
 msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
-
-#: src/wait/first-lesson-row.tsx
-msgctxt "22HeK6"
-msgid "Your first lesson"
-msgstr "첫 레슨"
 
 #: src/wait/first-lesson-row.tsx
 msgctxt "zbkRbA"

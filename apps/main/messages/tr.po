@@ -4893,9 +4893,9 @@ msgid "I never know if I got it."
 msgstr "Doğru cevap verip vermediğimi hiç bilemiyorum."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3NYKvC"
-msgid "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start."
-msgstr "Planında bir seferde yaklaşık üç ders ve her birinin süresi yer alır; böylece başlamadan önce ne kadar süreceğini bilirsin."
+msgctxt "marketing.d2c9Wo"
+msgid "Your plan gives you about three lessons at a time."
+msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.I56vjT"
@@ -4933,9 +4933,9 @@ msgid "Each lesson takes a few minutes and gives you something to do on every sc
 msgstr "Her ders birkaç dakika sürer ve her ekranda yapacak bir şey sunar; cevapların da ilerledikçe kontrol edilir."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.Er-57s"
-msgid "A few minutes. Your plan shows the minutes for each one."
-msgstr "Birkaç dakika. Planında her dersin kaç dakika sürdüğü yazıyor."
+msgctxt "marketing.Sgh35E"
+msgid "A few minutes."
+msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.ONIzu8"
@@ -5227,9 +5227,9 @@ msgid "Study plan: a few lessons at a time, at your pace | Zoonk"
 msgstr "Çalışma planı: Kendi tempona göre, her seferinde birkaç ders | Zoonk"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.RoLQlH"
-msgid "Open Zoonk and your next lessons are there, with the minutes each one takes."
-msgstr "Zoonk’u aç; sonraki derslerin ve her birinin süresi karşında."
+msgctxt "marketing.IlfBlF"
+msgid "Open Zoonk and your next lessons are there."
+msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.6Q1Odj"

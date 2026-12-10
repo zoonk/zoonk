@@ -4893,9 +4893,9 @@ msgid "I never know if I got it."
 msgstr "I never know if I got it."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3NYKvC"
-msgid "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start."
-msgstr "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start."
+msgctxt "marketing.d2c9Wo"
+msgid "Your plan gives you about three lessons at a time."
+msgstr "Your plan gives you about three lessons at a time."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.I56vjT"
@@ -4933,9 +4933,9 @@ msgid "Each lesson takes a few minutes and gives you something to do on every sc
 msgstr "Each lesson takes a few minutes and gives you something to do on every screen, with each answer checked as you go."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.Er-57s"
-msgid "A few minutes. Your plan shows the minutes for each one."
-msgstr "A few minutes. Your plan shows the minutes for each one."
+msgctxt "marketing.Sgh35E"
+msgid "A few minutes."
+msgstr "A few minutes."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.ONIzu8"
@@ -5227,9 +5227,9 @@ msgid "Study plan: a few lessons at a time, at your pace | Zoonk"
 msgstr "Study plan: a few lessons at a time, at your pace | Zoonk"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.RoLQlH"
-msgid "Open Zoonk and your next lessons are there, with the minutes each one takes."
-msgstr "Open Zoonk and your next lessons are there, with the minutes each one takes."
+msgctxt "marketing.IlfBlF"
+msgid "Open Zoonk and your next lessons are there."
+msgstr "Open Zoonk and your next lessons are there."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.6Q1Odj"

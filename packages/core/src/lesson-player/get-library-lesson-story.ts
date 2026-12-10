@@ -59,7 +59,6 @@ export async function getLibraryLessonStory({
         brainPower: run.brainPower,
         completionId: run.id,
         correct: run.correctAnswers,
-        seconds: run.seconds,
         taskKind: "learn",
         total: run.correctAnswers + run.incorrectAnswers,
       }),

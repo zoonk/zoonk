@@ -2,7 +2,6 @@ import { NUMERIC_CLASS } from "@/components/public/landing-styles";
 import { ProductWindow } from "@/components/public/product-window";
 import { StepList, StepMeter } from "@/components/public/step-list";
 import { type ExampleLessons } from "@/lib/public/examples/example-set";
-import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
@@ -46,9 +45,8 @@ export async function ExampleLessonsCard({
   lessons: ExampleLessons;
   title: string;
 }) {
-  const [t, minutesText, { meter, rows }] = await Promise.all([
+  const [t, { meter, rows }] = await Promise.all([
     getExtracted("marketing"),
-    getMinutesFormatter(),
     getExampleSteps({ closing, lessons }),
   ]);
 
@@ -62,7 +60,7 @@ export async function ExampleLessonsCard({
       <div className="flex flex-col border-t px-5 pt-4 pb-3 sm:px-6 sm:pb-4">
         <p className={EXAMPLE_TITLE_CLASS}>{lessons.title}</p>
         <StepMeter className="mt-3 mb-1" steps={meter} />
-        <StepList className={EXAMPLE_ROWS_CLASS} minutesText={minutesText} steps={rows} />
+        <StepList className={EXAMPLE_ROWS_CLASS} steps={rows} />
         <FollowingLessons title={lessons.next} />
       </div>
     </ProductWindow>

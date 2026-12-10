@@ -17,7 +17,6 @@ function toDuelBeat({
     kind: "duelOutcome",
     outcome: facts.outcome,
     passMark: facts.passMark,
-    seconds: null,
     ...(facts.wins !== undefined && { wins: facts.wins }),
   };
 }
@@ -46,7 +45,6 @@ export function getDuelResultBeats({
         id: `done:${blockId}`,
         kind: "done",
         netScore: null,
-        seconds: null,
         taskKind: "checkpoint",
         total: facts.answered,
       },

@@ -276,7 +276,6 @@ async function JourneyContent() {
         alphabet && {
           link: {
             href: `/learn/${alphabet.lessonId}`,
-            minutes: alphabet.minutes,
             pending: alphabet.pending,
             title: alphabet.title,
           },

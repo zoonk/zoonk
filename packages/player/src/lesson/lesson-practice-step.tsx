@@ -271,7 +271,6 @@ export function LessonPracticeStep(props: Props) {
         challengeTeam: null,
         exampleLines: NO_EXAMPLE_LINES,
         lesson: {
-          estimatedMinutes: 0,
           id: lesson.lessonId,
           language: lesson.language,
           readingScript: null,

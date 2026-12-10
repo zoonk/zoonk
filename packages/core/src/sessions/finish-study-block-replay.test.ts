@@ -260,7 +260,6 @@ describe("finishing a block that already finished", () => {
               brainPower: 2,
               kind: "duelOutcome",
               outcome: "lost",
-              seconds: 360,
             }),
             expect.objectContaining({ kind: "week" }),
             expect.objectContaining({ color: "yellow", kind: "level" }),

@@ -323,7 +323,7 @@ describe("reading a study reminder's delivery", () => {
         daysToExam: null,
         goalId: goal.id,
         goalTitle: "Italian",
-        next: { kind: "lesson", minutes: 4, title: "What shares are 1" },
+        next: { kind: "lesson", title: "What shares are 1" },
         otherGoals: 0,
         situation: "next",
       },

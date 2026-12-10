@@ -4893,9 +4893,9 @@ msgid "I never know if I got it."
 msgstr "正解したかどうかがいつもわかりません。"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3NYKvC"
-msgid "Your plan gives you about three lessons at a time, with the minutes each one takes, so you know before you start."
-msgstr "学習計画には、一度に3レッスンほどが表示され、それぞれにかかる時間もわかるので、始める前に見通しが立ちます。"
+msgctxt "marketing.d2c9Wo"
+msgid "Your plan gives you about three lessons at a time."
+msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.I56vjT"
@@ -4933,9 +4933,9 @@ msgid "Each lesson takes a few minutes and gives you something to do on every sc
 msgstr "レッスンは数分で終わり、どの画面にも取り組む内容があります。進みながら一問ずつ答え合わせができます。"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.Er-57s"
-msgid "A few minutes. Your plan shows the minutes for each one."
-msgstr "数分です。学習計画で各レッスンにかかる時間がわかります。"
+msgctxt "marketing.Sgh35E"
+msgid "A few minutes."
+msgstr ""
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.ONIzu8"
@@ -5227,9 +5227,9 @@ msgid "Study plan: a few lessons at a time, at your pace | Zoonk"
 msgstr "学習計画：自分のペースでレッスンを少しずつ | Zoonk"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.RoLQlH"
-msgid "Open Zoonk and your next lessons are there, with the minutes each one takes."
-msgstr "Zoonkを開けば、次のレッスンがすぐにわかります。それぞれにかかる時間も表示されます。"
+msgctxt "marketing.IlfBlF"
+msgid "Open Zoonk and your next lessons are there."
+msgstr ""
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.6Q1Odj"

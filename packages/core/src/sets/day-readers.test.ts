@@ -99,11 +99,7 @@ describe("a study reminder for a goal on a path", () => {
       readStudyReminderDelivery({ channel: "email", claim, now: new Date(), userId: user.id });
 
     await expect(read()).resolves.toMatchObject({
-      message: {
-        goalId: goal.id,
-        next: { kind: "lesson", minutes: 4, title: first.title },
-        situation: "next",
-      },
+      message: { goalId: goal.id, next: { kind: "lesson", title: first.title }, situation: "next" },
     });
 
     await startedStop({ goalId: goal.id, stopKey: `lesson:${first.id}` });

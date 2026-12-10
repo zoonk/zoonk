@@ -61,12 +61,7 @@ const recordSchema = z.object({
       courseStart: z.boolean().optional(),
       lessonsSkipped: placementResultSchema.shape.lessonsSkipped.default(0),
       nextLesson: z
-        .object({
-          chapter: z.string().nullable().optional(),
-          estimatedMinutes: z.int().positive().optional(),
-          id: uuidSchema(),
-          title: z.string(),
-        })
+        .object({ chapter: z.string().nullable().optional(), id: uuidSchema(), title: z.string() })
         .nullable()
         .optional(),
     })

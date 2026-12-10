@@ -10,7 +10,6 @@ import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
 import { getSession } from "../users/get-session";
 import { completeBlockMoment } from "./_utils/block-completion";
-import { readFocusedBlockSeconds } from "./_utils/block-timing";
 import { finishEmptyBlock } from "./_utils/finish-empty-block";
 import { finishMapReview } from "./_utils/finish-map-review";
 import { finishMistakeBlock } from "./_utils/finish-mistake-block";
@@ -183,7 +182,6 @@ async function finishQuestionBlock(
       topHyperdrive: settlement.topHyperdrive,
       total: settlement.total,
     },
-    seconds: readFocusedBlockSeconds(owned.block),
     sessionId: owned.session.id,
     source: owned.source,
     timeZone: owned.timeZone,
@@ -263,7 +261,6 @@ export async function finishLessonBlock({
       topHyperdrive: 0,
       total: finish.correctAnswers + finish.incorrectAnswers,
     },
-    seconds: finish.seconds,
     sessionId: owned.session.id,
     timeZone: owned.timeZone,
     userId: owned.userId,

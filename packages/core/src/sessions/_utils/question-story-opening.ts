@@ -32,7 +32,6 @@ export async function settleQuestionStoryOpening(
     completedAt,
     correct,
     netScore,
-    seconds,
     total,
     userId,
   }: {
@@ -42,13 +41,11 @@ export async function settleQuestionStoryOpening(
     completedAt: Date;
     correct: number;
     netScore: number | null;
-    seconds: number;
     total: number;
     userId: string;
   },
 ): Promise<{ badge?: Milestone; opening: StoryFacts["opening"] }> {
-  const { planItemId, timing } = readBlockPayload(block);
-  const storySeconds = timing || block.startedAt ? seconds : null;
+  const { planItemId } = readBlockPayload(block);
 
   if (!checkpoint || !isTricksterDuel(checkpoint)) {
     return {
@@ -57,7 +54,6 @@ export async function settleQuestionStoryOpening(
         completionId: block.id,
         correct,
         netScore,
-        seconds: storySeconds,
         taskKind: block.kind,
         total,
       }),
@@ -80,7 +76,6 @@ export async function settleQuestionStoryOpening(
       kind: "duelOutcome",
       outcome: checkpoint.passed ? "won" : "lost",
       passMark: checkpoint.passMark,
-      seconds: storySeconds,
       ...(win && { wins: win.wins }),
     },
   };

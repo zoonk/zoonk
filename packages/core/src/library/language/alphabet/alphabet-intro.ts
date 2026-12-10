@@ -20,7 +20,6 @@ type IntroGoal = Pick<Goal, "details" | "kind" | "language" | "targetLanguage">;
 export type AlphabetIntro = {
   canDo: string | null;
   lessonId: string;
-  minutes: number;
   pending: boolean;
   title: string;
 };
@@ -91,7 +90,7 @@ export async function loadAlphabetIntro({
   }
 
   const lesson = await prisma.lesson.findUnique({
-    select: { canDo: true, contentStatus: true, estimatedMinutes: true, id: true, title: true },
+    select: { canDo: true, contentStatus: true, id: true, title: true },
     where: {
       languageIdentity: { identityKey: getAlphabetIdentityKey(target), language: goal.language },
     },
@@ -109,7 +108,6 @@ export async function loadAlphabetIntro({
   return {
     canDo: lesson.canDo,
     lessonId: lesson.id,
-    minutes: lesson.estimatedMinutes,
     pending: !finished && !reads && !isSkipped(goal.details),
     title: lesson.title,
   };

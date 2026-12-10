@@ -53,7 +53,7 @@ export const stopSchema = z
       .nullable()
       .meta({
         description:
-          "About how many minutes it takes; a mock's, a test's and an essay's full length. Null when unknown",
+          "The full length of a mock, a test or an essay, and a call's minutes. Null for every other stop, and when unknown",
       }),
     number: z
       .int()

@@ -30,8 +30,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 90
+          "netScore": null
         }
       ]
     }
@@ -67,8 +66,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 135
+          "netScore": null
         },
         {
           "id": "level:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a01",
@@ -112,8 +110,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 180
+          "netScore": null
         },
         {
           "id": "missions:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a02",
@@ -155,8 +152,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 225
+          "netScore": null
         },
         {
           "id": "milestone:707a332f-2ff3-441d-88e8-f010dbb2b657",
@@ -200,8 +196,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 270
+          "netScore": null
         },
         {
           "id": "certificate:STORYCERT",
@@ -263,8 +258,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 315
+          "netScore": null
         },
         {
           "id": "chapter:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a05:676a46c1-7a4e-42da-9237-783839a55fff",
@@ -314,8 +308,7 @@
           "correct": 7,
           "passMark": 7,
           "brainPower": 550,
-          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
-          "seconds": 360
+          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657"
         }
       ]
     }
@@ -359,8 +352,7 @@
           "correct": 5,
           "passMark": 7,
           "brainPower": 24,
-          "badgeId": null,
-          "seconds": 405
+          "badgeId": null
         },
         {
           "id": "level:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a07",
@@ -404,8 +396,7 @@
           "brainPower": 0,
           "correct": 0,
           "total": 0,
-          "netScore": null,
-          "seconds": null
+          "netScore": null
         }
       ]
     }
@@ -441,8 +432,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": null
+          "netScore": null
         },
         {
           "id": "milestone:707a332f-2ff3-441d-88e8-f010dbb2b657",
@@ -502,8 +492,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 200
+          "netScore": null
         }
       ]
     }
@@ -548,8 +537,7 @@
           "correct": 4,
           "passMark": 4,
           "brainPower": 320,
-          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
-          "seconds": 300
+          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657"
         },
         {
           "id": "milestone:744c56b7-16b7-47c4-a09b-83f0b892bc21",
@@ -602,8 +590,7 @@
           "correct": 2,
           "passMark": 4,
           "brainPower": 6,
-          "badgeId": null,
-          "seconds": 300
+          "badgeId": null
         },
         {
           "id": "milestone:744c56b7-16b7-47c4-a09b-83f0b892bc22",
@@ -635,7 +622,6 @@
           "kind": "done",
           "mistakesFixed": 1,
           "netScore": null,
-          "seconds": 40,
           "taskKind": "practice",
           "total": 2
         }
@@ -663,7 +649,6 @@
           "kind": "done",
           "mistakesFixed": 1,
           "netScore": null,
-          "seconds": 40,
           "taskKind": "practice",
           "total": 2
         }
@@ -703,8 +688,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 90
+          "netScore": null
         },
         {
           "kind": "week",
@@ -869,8 +853,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 90
+          "netScore": null
         },
         {
           "kind": "week",
@@ -995,8 +978,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 90
+          "netScore": null
         },
         {
           "kind": "setDone",
@@ -1121,8 +1103,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 90
+          "netScore": null
         },
         {
           "kind": "setDone",
@@ -1174,8 +1155,7 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null,
-          "seconds": 90
+          "netScore": null
         },
         {
           "kind": "setDone",

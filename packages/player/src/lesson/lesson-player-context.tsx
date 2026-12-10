@@ -92,10 +92,7 @@ type LessonPlayerConfig = {
   buddy?: LearnBuddy | null;
   challengeTeam: ChallengeTeam | null;
   exampleLines: ExampleLines;
-  lesson: Pick<
-    PlayableLibraryLesson,
-    "estimatedMinutes" | "id" | "language" | "summary" | "targetLanguage" | "title"
-  > &
+  lesson: Pick<PlayableLibraryLesson, "id" | "language" | "summary" | "targetLanguage" | "title"> &
     ReaderScriptView;
   linkComponent: PlayerLinkComponent;
   outline: boolean;

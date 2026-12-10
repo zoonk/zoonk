@@ -200,7 +200,7 @@ export function getPracticeStoryOpening({
   completionId: string;
   settled: SettledPracticeRun;
 }) {
-  const { result, runAnswers, runId } = settled;
+  const { result, runAnswers } = settled;
 
   const practiced = [
     ...new Map([...runAnswers, ...answers].map((answer) => [answer.id, answer])).values(),
@@ -211,7 +211,6 @@ export function getPracticeStoryOpening({
       brainPower: result.brainPower,
       completionId,
       correct: practiced.filter(({ isCorrect }) => isCorrect).length,
-      seconds: runId ? result.seconds : null,
       taskKind: "practice",
       total: practiced.length,
     }),

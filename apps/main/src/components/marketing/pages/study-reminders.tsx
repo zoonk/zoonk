@@ -13,7 +13,7 @@ export async function getStudyRemindersPage(): Promise<MarketingPageContent> {
     beats: [
       {
         art: <ExamLessons />,
-        body: t("Open Zoonk and your next lessons are there, with the minutes each one takes."),
+        body: t("Open Zoonk and your next lessons are there."),
         fix: t("Your next lesson is ready."),
         link: { label: t("How the study plan works"), slug: "study-plan" },
         pain: t("When I sit down, I don't know where to start."),

@@ -41,7 +41,6 @@ export async function recordLessonStoryFacts(
     brainPower: earned.outcome.brainPower,
     completionId,
     correct: earned.outcome.correctAnswers,
-    seconds: earned.outcome.seconds,
     taskKind: "learn",
     total: earned.outcome.correctAnswers + earned.outcome.incorrectAnswers,
   });

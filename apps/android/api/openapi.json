@@ -40382,11 +40382,6 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                 "description": "Open it anytime to practice the letters"
               },
-              "minutes": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "pending": {
                 "type": "boolean",
                 "description": "The learner's sessions still open with it: not finished, not skipped, and the level test didn't show they read the script"
@@ -40398,7 +40393,6 @@
             "required": [
               "canDo",
               "lessonId",
-              "minutes",
               "pending",
               "title"
             ],
@@ -44769,7 +44763,7 @@
           },
           "minutes": {
             "nullable": true,
-            "description": "About how many minutes it takes; a mock's, a test's and an essay's full length. Null when unknown",
+            "description": "The full length of a mock, a test or an essay, and a call's minutes. Null for every other stop, and when unknown",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -46345,7 +46339,7 @@
           },
           "minutes": {
             "nullable": true,
-            "description": "About how many minutes it takes; a mock's, a test's and an essay's full length. Null when unknown",
+            "description": "The full length of a mock, a test or an essay, and a call's minutes. Null for every other stop, and when unknown",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -46592,7 +46586,7 @@
           },
           "minutes": {
             "nullable": true,
-            "description": "About how many minutes it takes; a mock's, a test's and an essay's full length. Null when unknown",
+            "description": "The full length of a mock, a test or an essay, and a call's minutes. Null for every other stop, and when unknown",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -51282,12 +51276,6 @@
                 "nullable": true,
                 "type": "string"
               },
-              "estimatedMinutes": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true,
-                "maximum": 9007199254740991
-              },
               "id": {
                 "type": "string",
                 "format": "uuid",
@@ -51299,7 +51287,6 @@
             },
             "required": [
               "chapter",
-              "estimatedMinutes",
               "id",
               "title"
             ],
@@ -90286,13 +90273,6 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "seconds": {
-            "nullable": true,
-            "description": "Seconds spent on the task from its recorded timing. Null when the duration is unknown.",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
           "taskKind": {
             "type": "string",
             "enum": [
@@ -90315,7 +90295,6 @@
           "correct",
           "kind",
           "netScore",
-          "seconds",
           "taskKind",
           "total"
         ],
@@ -90367,13 +90346,6 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
-          "seconds": {
-            "nullable": true,
-            "description": "Seconds spent on the task from its recorded timing. Null when the duration is unknown.",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
           "wins": {
             "type": "integer",
             "minimum": 0,
@@ -90388,8 +90360,7 @@
           "correct",
           "kind",
           "outcome",
-          "passMark",
-          "seconds"
+          "passMark"
         ],
         "additionalProperties": false
       },

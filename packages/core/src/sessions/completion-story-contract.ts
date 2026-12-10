@@ -11,13 +11,6 @@ import { MISSION_KINDS } from "./missions/catalog";
 const count = z.int().nonnegative();
 const beat = z.object({ id: z.string() });
 
-const seconds = count
-  .nullable()
-  .meta({
-    description:
-      "Seconds spent on the task from its recorded timing. Null when the duration is unknown.",
-  });
-
 const award = beat.extend({
   carried: z.literal(true).optional(),
   shownAt: z.iso.datetime().nullable().optional(),
@@ -30,7 +23,6 @@ export const doneBeatSchema = beat.extend({
   marks: z.array(z.enum(["right", "wrong", "partial"])).optional(),
   mistakesFixed: count.optional(),
   netScore: z.int().nullable(),
-  seconds,
   taskKind: z.enum(StudyBlockKind),
   total: count,
 });
@@ -43,7 +35,6 @@ export const duelOutcomeBeatSchema = beat.extend({
   kind: z.literal("duelOutcome"),
   outcome: z.enum(["won", "lost"]),
   passMark: count,
-  seconds,
   wins: count.optional(),
 });
 

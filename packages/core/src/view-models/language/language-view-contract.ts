@@ -250,7 +250,6 @@ export const languageUnitsViewSchema = z
       .object({
         canDo: z.string().nullable(),
         lessonId: uuidSchema().meta({ description: "Open it anytime to practice the letters" }),
-        minutes: z.int().min(0),
         pending: z
           .boolean()
           .meta({

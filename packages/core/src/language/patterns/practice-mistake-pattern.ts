@@ -8,7 +8,6 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
-import { readFocusedBlockSeconds } from "../../sessions/_utils/block-timing";
 import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
 import { type ProgressChange, applySessionProgress } from "../../sessions/_utils/session-progress";
 import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
@@ -111,7 +110,6 @@ async function completePatternBlock(
         brainPower: event.brainPower,
         completionId: block.id,
         correct: event.correctAnswers,
-        seconds: readFocusedBlockSeconds(block, now),
         taskKind: block.kind,
         total: event.correctAnswers + event.incorrectAnswers,
       }),

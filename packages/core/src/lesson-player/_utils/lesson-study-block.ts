@@ -268,7 +268,6 @@ export async function withStudyBlock({
           brainPower: completion.brainPower,
           completionId: runId,
           correct: completion.correctCount,
-          seconds: completion.seconds,
           taskKind: "learn",
           total: completion.correctCount + completion.incorrectCount,
         }),

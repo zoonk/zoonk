@@ -229,7 +229,6 @@ export function LessonPlayerProvider({
       challengeTeam,
       exampleLines: exampleLines.lines,
       lesson: {
-        estimatedMinutes: lesson.estimatedMinutes,
         id: lesson.id,
         language: lesson.language,
         readingScript,
