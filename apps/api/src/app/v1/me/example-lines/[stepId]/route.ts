@@ -46,5 +46,5 @@ async function exampleLine(
   });
 }
 
-export const GET = withApiErrorBoundary(exampleLine);
-export const POST = withApiErrorBoundary(exampleLine);
+export const GET = withApiErrorBoundary("/v1/me/example-lines/[stepId]", exampleLine);
+export const POST = withApiErrorBoundary("/v1/me/example-lines/[stepId]", exampleLine);

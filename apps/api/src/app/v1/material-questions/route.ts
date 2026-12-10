@@ -30,4 +30,4 @@ async function askMaterialQuestion(request: NextRequest) {
   return usageDecisionError(result);
 }
 
-export const POST = withApiErrorBoundary(askMaterialQuestion);
+export const POST = withApiErrorBoundary("/v1/material-questions", askMaterialQuestion);

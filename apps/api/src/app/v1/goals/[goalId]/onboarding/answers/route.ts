@@ -61,4 +61,7 @@ async function createOnboardingAnswer(
   return NextResponse.json(current.onboarding);
 }
 
-export const POST = withApiErrorBoundary(createOnboardingAnswer);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/onboarding/answers",
+  createOnboardingAnswer,
+);

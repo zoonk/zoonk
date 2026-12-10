@@ -90,4 +90,4 @@ async function startCodeRun(request: Request) {
   return usageDecisionError(admission);
 }
 
-export const POST = withApiErrorBoundary(startCodeRun);
+export const POST = withApiErrorBoundary("/v1/code-runs", startCodeRun);

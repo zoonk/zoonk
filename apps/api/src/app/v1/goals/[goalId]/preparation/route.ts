@@ -18,4 +18,4 @@ async function getPreparation(
     : learnerAccessError(result.status);
 }
 
-export const GET = withApiErrorBoundary(getPreparation);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/preparation", getPreparation);

@@ -24,7 +24,9 @@ async function observeRun(runId: string) {
     return unknownWriter(error);
   }
 
-  return state.activity === "alive" ? { runId, status: state.activity } : { status: state.activity };
+  return state.activity === "alive"
+    ? { runId, status: state.activity }
+    : { status: state.activity };
 }
 
 async function observeWriter({ lessonId, runId }: { lessonId: string; runId: string | null }) {
@@ -69,4 +71,7 @@ async function getLessonReadiness(
   return NextResponse.json(result.state, { headers: { "Cache-Control": "no-store" } });
 }
 
-export const GET = withApiErrorBoundary(getLessonReadiness);
+export const GET = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/readiness",
+  getLessonReadiness,
+);

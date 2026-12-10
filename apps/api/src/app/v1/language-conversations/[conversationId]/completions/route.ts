@@ -40,4 +40,7 @@ async function completeConversation(
   });
 }
 
-export const POST = withApiErrorBoundary(completeConversation);
+export const POST = withApiErrorBoundary(
+  "/v1/language-conversations/[conversationId]/completions",
+  completeConversation,
+);

@@ -51,4 +51,4 @@ async function readMockWriting(
   });
 }
 
-export const GET = withApiErrorBoundary(readMockWriting);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/mock-writing", readMockWriting);

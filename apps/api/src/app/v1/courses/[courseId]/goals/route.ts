@@ -48,4 +48,4 @@ async function startFromCourse(
   }
 }
 
-export const POST = withApiErrorBoundary(startFromCourse);
+export const POST = withApiErrorBoundary("/v1/courses/[courseId]/goals", startFromCourse);

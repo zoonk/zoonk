@@ -50,4 +50,4 @@ async function postNextLevel(
   );
 }
 
-export const POST = withApiErrorBoundary(postNextLevel);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/next-level", postNextLevel);

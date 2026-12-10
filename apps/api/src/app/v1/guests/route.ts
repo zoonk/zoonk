@@ -39,4 +39,4 @@ async function createGuest(request: NextRequest) {
   return NextResponse.json(data, { status: 201 });
 }
 
-export const POST = withApiErrorBoundary(createGuest);
+export const POST = withApiErrorBoundary("/v1/guests", createGuest);

@@ -80,4 +80,7 @@ async function streamGenerationEvents(
   return new Response(stream, { headers: SSE_HEADERS });
 }
 
-export const GET = withApiErrorBoundary(streamGenerationEvents);
+export const GET = withApiErrorBoundary(
+  "/v1/generations/[generationId]/events",
+  streamGenerationEvents,
+);

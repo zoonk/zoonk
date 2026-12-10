@@ -66,5 +66,5 @@ async function updateProfile(request: NextRequest) {
   return createLearningProfileResponse(result.profile);
 }
 
-export const GET = withApiErrorBoundary(getProfile);
-export const PATCH = withApiErrorBoundary(updateProfile);
+export const GET = withApiErrorBoundary("/v1/me/learning-profile", getProfile);
+export const PATCH = withApiErrorBoundary("/v1/me/learning-profile", updateProfile);

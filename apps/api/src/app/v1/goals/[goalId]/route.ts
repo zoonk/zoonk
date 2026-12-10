@@ -51,5 +51,5 @@ async function editGoal(request: NextRequest, context: RouteContext<"/v1/goals/[
   return NextResponse.json({ goal: result.goal });
 }
 
-export const GET = withApiErrorBoundary(readGoal);
-export const PATCH = withApiErrorBoundary(editGoal);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]", readGoal);
+export const PATCH = withApiErrorBoundary("/v1/goals/[goalId]", editGoal);

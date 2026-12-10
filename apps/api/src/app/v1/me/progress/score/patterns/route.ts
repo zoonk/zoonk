@@ -16,4 +16,7 @@ async function getCurrentUserScorePatternsRoute() {
   });
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserScorePatternsRoute);
+export const GET = withApiErrorBoundary(
+  "/v1/me/progress/score/patterns",
+  getCurrentUserScorePatternsRoute,
+);

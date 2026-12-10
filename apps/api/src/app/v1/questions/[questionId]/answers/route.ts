@@ -181,4 +181,7 @@ async function createLessonQuestionAnswer(
   });
 }
 
-export const POST = withApiErrorBoundary(createLessonQuestionAnswer);
+export const POST = withApiErrorBoundary(
+  "/v1/questions/[questionId]/answers",
+  createLessonQuestionAnswer,
+);

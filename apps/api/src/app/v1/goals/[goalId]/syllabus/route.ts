@@ -19,4 +19,4 @@ async function getSyllabus(
     : learnerAccessError(result.status === "unauthorized" ? "unauthorized" : "notFound");
 }
 
-export const GET = withApiErrorBoundary(getSyllabus);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/syllabus", getSyllabus);

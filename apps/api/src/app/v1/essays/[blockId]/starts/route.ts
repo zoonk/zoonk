@@ -96,4 +96,4 @@ async function postStart(request: Request, context: { params: Promise<{ blockId:
   }
 }
 
-export const POST = withApiErrorBoundary(postStart);
+export const POST = withApiErrorBoundary("/v1/essays/[blockId]/starts", postStart);

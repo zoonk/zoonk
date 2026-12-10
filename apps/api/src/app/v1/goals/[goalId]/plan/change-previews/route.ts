@@ -25,4 +25,4 @@ async function createPreview(
   return result.status === "ready" ? NextResponse.json(result.preview) : accessError(result.status);
 }
 
-export const POST = withApiErrorBoundary(createPreview);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/change-previews", createPreview);

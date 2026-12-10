@@ -39,4 +39,4 @@ async function getGeneration(
   return NextResponse.json({ id: path.generationId, kind, status: run.status, unit });
 }
 
-export const GET = withApiErrorBoundary(getGeneration);
+export const GET = withApiErrorBoundary("/v1/generations/[generationId]", getGeneration);

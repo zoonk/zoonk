@@ -26,7 +26,10 @@ async function createCompletion(
   return NextResponse.json(serializeStudyBlockCompletion(result.completion));
 }
 
-export const POST = withApiErrorBoundary(createCompletion);
+export const POST = withApiErrorBoundary(
+  "/v1/study-sessions/[sessionId]/blocks/[blockId]/completions",
+  createCompletion,
+);
 
 async function readStory(
   _request: NextRequest,
@@ -38,4 +41,7 @@ async function readStory(
   return outcome.status === "ready" ? NextResponse.json(outcome.story) : studySessionError(outcome);
 }
 
-export const GET = withApiErrorBoundary(readStory);
+export const GET = withApiErrorBoundary(
+  "/v1/study-sessions/[sessionId]/blocks/[blockId]/completions",
+  readStory,
+);

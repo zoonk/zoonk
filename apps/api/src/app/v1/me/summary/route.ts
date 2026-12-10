@@ -33,4 +33,4 @@ async function getCurrentUserSummary(request: Request) {
   );
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserSummary);
+export const GET = withApiErrorBoundary("/v1/me/summary", getCurrentUserSummary);

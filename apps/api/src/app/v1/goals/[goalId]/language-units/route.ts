@@ -20,4 +20,4 @@ async function getLanguageUnits(
   return NextResponse.json(result.units);
 }
 
-export const GET = withApiErrorBoundary(getLanguageUnits);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/language-units", getLanguageUnits);

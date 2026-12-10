@@ -41,4 +41,4 @@ async function postSpeechClip(request: NextRequest) {
   return usageDecisionError(result);
 }
 
-export const POST = withApiErrorBoundary(postSpeechClip);
+export const POST = withApiErrorBoundary("/v1/speech-clips", postSpeechClip);

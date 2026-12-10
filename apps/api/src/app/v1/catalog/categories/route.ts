@@ -10,4 +10,4 @@ async function listCourseCategoryCounts(request: Request) {
   return NextResponse.json(await countCatalogCourses({ language: parsed.language }));
 }
 
-export const GET = withApiErrorBoundary(listCourseCategoryCounts);
+export const GET = withApiErrorBoundary("/v1/catalog/categories", listCourseCategoryCounts);

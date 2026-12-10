@@ -27,4 +27,7 @@ async function redeemSdp(
   );
 }
 
-export const POST = withApiErrorBoundary(redeemSdp);
+export const POST = withApiErrorBoundary(
+  "/v1/language-conversations/[conversationId]/connections/[connectionId]/sdp",
+  redeemSdp,
+);

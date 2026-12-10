@@ -68,4 +68,7 @@ async function createPronunciationAnswer(
   return NextResponse.json(result.grade);
 }
 
-export const POST = withApiErrorBoundary(createPronunciationAnswer);
+export const POST = withApiErrorBoundary(
+  "/v1/pronunciation-reviews/[reviewId]/answers",
+  createPronunciationAnswer,
+);

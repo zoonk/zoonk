@@ -34,4 +34,7 @@ async function connectConversation(
   });
 }
 
-export const POST = withApiErrorBoundary(connectConversation);
+export const POST = withApiErrorBoundary(
+  "/v1/language-conversations/[conversationId]/connections",
+  connectConversation,
+);

@@ -71,4 +71,4 @@ async function createSpokenAnswer(
   return NextResponse.json(spokenAnswerGradeSchema.parse(result.grade));
 }
 
-export const POST = withApiErrorBoundary(createSpokenAnswer);
+export const POST = withApiErrorBoundary("/v1/steps/[stepId]/spoken-answers", createSpokenAnswer);

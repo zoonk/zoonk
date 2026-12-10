@@ -24,4 +24,7 @@ async function completePronunciationRound(
   return NextResponse.json(result.result);
 }
 
-export const POST = withApiErrorBoundary(completePronunciationRound);
+export const POST = withApiErrorBoundary(
+  "/v1/pronunciation-rounds/[roundId]/completions",
+  completePronunciationRound,
+);

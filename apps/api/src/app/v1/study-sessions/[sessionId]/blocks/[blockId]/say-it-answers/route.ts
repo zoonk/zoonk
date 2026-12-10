@@ -24,4 +24,7 @@ async function createSayItAnswer(
   return NextResponse.json(result.result);
 }
 
-export const POST = withApiErrorBoundary(createSayItAnswer);
+export const POST = withApiErrorBoundary(
+  "/v1/study-sessions/[sessionId]/blocks/[blockId]/say-it-answers",
+  createSayItAnswer,
+);

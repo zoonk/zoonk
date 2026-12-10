@@ -34,4 +34,4 @@ async function createStepCheck(
   }
 }
 
-export const POST = withApiErrorBoundary(createStepCheck);
+export const POST = withApiErrorBoundary("/v1/steps/[stepId]/checks", createStepCheck);

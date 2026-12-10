@@ -47,4 +47,4 @@ async function startFromLink(
   }
 }
 
-export const POST = withApiErrorBoundary(startFromLink);
+export const POST = withApiErrorBoundary("/v1/plan-links/[planId]/goals", startFromLink);

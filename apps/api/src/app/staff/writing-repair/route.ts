@@ -104,4 +104,4 @@ async function repairWriting(request: Request) {
   });
 }
 
-export const POST = withApiErrorBoundary(repairWriting);
+export const POST = withApiErrorBoundary("/staff/writing-repair", repairWriting);

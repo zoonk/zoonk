@@ -27,6 +27,7 @@ describe(withApiErrorBoundary, () => {
     const failure = new Error("Database unavailable");
 
     const wrappedHandler = withApiErrorBoundary(
+      "/v1/goals/[goalId]/plan-changes",
       async (_request: Request, _context: { params: Promise<{ goalId: string }> }) => {
         throw failure;
       },
@@ -61,11 +62,13 @@ describe(withApiErrorBoundary, () => {
     const runId = "wrun_01KCB6T4Q9XG1V3Y5ZB7N8M2PD";
 
     const starts = withApiErrorBoundary(
+      "/v1/library/lessons/[lessonId]/starts",
       async (_request: Request, _context: { params: Promise<{ lessonId: string }> }) =>
         errors.internal(),
     );
 
     const events = withApiErrorBoundary(
+      "/v1/generations/[generationId]/events",
       async (_request: Request, _context: { params: Promise<{ generationId: string }> }) =>
         errors.serviceUnavailable(),
     );
@@ -98,10 +101,34 @@ describe(withApiErrorBoundary, () => {
     ]);
   });
 
+  it("keys a failure by the route's pattern, however the request spelled its path", async () => {
+    const sent = recordFailureReports();
+
+    const availability = withApiErrorBoundary(
+      "/v1/usernames/[username]/availability",
+      async (_request: Request, _context: { params: Promise<{ username: string }> }) => {
+        throw new Error("Database unavailable");
+      },
+    );
+
+    await Promise.all(
+      ["reviewer", "%72eviewer"].map((spelled) =>
+        availability(new Request(`http://localhost/v1/usernames/${spelled}/availability`), {
+          params: Promise.resolve({ username: "reviewer" }),
+        }),
+      ),
+    );
+
+    expect(sent.map((report) => report.key)).toStrictEqual([
+      "GET /v1/usernames/[username]/availability",
+      "GET /v1/usernames/[username]/availability",
+    ]);
+  });
+
   it("reports nothing for a deliberate 503 or an ordinary refusal", async () => {
     const sent = recordFailureReports();
 
-    const wrappedHandler = withApiErrorBoundary(async (request: Request) =>
+    const wrappedHandler = withApiErrorBoundary("/v1/goals/[goalId]", async (request: Request) =>
       request.method === "POST" ? languageError("callsPaused") : errors.notFound(),
     );
 
@@ -122,7 +149,7 @@ describe(withApiErrorBoundary, () => {
       throw interruption;
     });
 
-    const wrappedHandler = withApiErrorBoundary(async () => {
+    const wrappedHandler = withApiErrorBoundary("/v1/goals/[goalId]", async () => {
       throw interruption;
     });
 
@@ -131,7 +158,7 @@ describe(withApiErrorBoundary, () => {
   });
 
   it("answers a target date past what a plan reaches as the request's: 422 for a change, 400 for a query", async () => {
-    const wrappedHandler = withApiErrorBoundary(async (_request: Request) => {
+    const wrappedHandler = withApiErrorBoundary("/v1/goals/[goalId]", async (_request: Request) => {
       assertTargetDates({
         targets: [{ path: ["targetDate"], targetDate: "2036-10-12" }],
         today: "2026-10-14",
@@ -163,6 +190,7 @@ describe(withApiErrorBoundary, () => {
     const sent = recordFailureReports();
 
     const wrappedHandler = withApiErrorBoundary(
+      "/v1/goals/[goalId]",
       async (request: Request, context: { params: Promise<unknown> }) => {
         await readPathParams(context, z.object({ goalId: uuidSchema() }));
         await readBody(request, z.object({ minutes: z.number() }));
@@ -194,7 +222,7 @@ describe(withApiErrorBoundary, () => {
   it("answers a plan write other writes kept winning as a 409 to send again, not a server error", async () => {
     const sent = recordFailureReports();
 
-    const wrappedHandler = withApiErrorBoundary(async () => {
+    const wrappedHandler = withApiErrorBoundary("/v1/goals/[goalId]", async () => {
       throw new PlanConflictError();
     });
 
@@ -210,7 +238,7 @@ describe(withApiErrorBoundary, () => {
   });
 
   it("keeps any other ZodError a server error", async () => {
-    const wrappedHandler = withApiErrorBoundary(async () => {
+    const wrappedHandler = withApiErrorBoundary("/v1/goals/[goalId]", async () => {
       z.object({ phases: z.array(z.string()) }).parse({ phases: "stored wrong" });
       return Response.json({});
     });

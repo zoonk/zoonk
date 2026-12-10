@@ -59,5 +59,5 @@ async function updateReminder(request: NextRequest) {
   return NextResponse.json({ reminder: result.reminder });
 }
 
-export const GET = withApiErrorBoundary(getReminder);
-export const PATCH = withApiErrorBoundary(updateReminder);
+export const GET = withApiErrorBoundary("/v1/me/study-reminder", getReminder);
+export const PATCH = withApiErrorBoundary("/v1/me/study-reminder", updateReminder);

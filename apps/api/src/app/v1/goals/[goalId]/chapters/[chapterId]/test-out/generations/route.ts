@@ -54,4 +54,7 @@ async function createTestOutGeneration(
   );
 }
 
-export const POST = withApiErrorBoundary(createTestOutGeneration);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/chapters/[chapterId]/test-out/generations",
+  createTestOutGeneration,
+);

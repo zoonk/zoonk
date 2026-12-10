@@ -14,4 +14,4 @@ async function getCurrentUserScoreRoute() {
   return NextResponse.json({ score: resource.score ? serializeScore(resource.score) : null });
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserScoreRoute);
+export const GET = withApiErrorBoundary("/v1/me/progress/score", getCurrentUserScoreRoute);

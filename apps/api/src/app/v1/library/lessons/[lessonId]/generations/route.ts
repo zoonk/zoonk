@@ -38,4 +38,7 @@ async function createLessonGeneration(
   return acceptedGeneration(result.generationId);
 }
 
-export const POST = withApiErrorBoundary(createLessonGeneration);
+export const POST = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/generations",
+  createLessonGeneration,
+);

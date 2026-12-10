@@ -16,4 +16,4 @@ async function adviseOnBases(
   return result.status === "ready" ? NextResponse.json(result.advice) : accessError(result.status);
 }
 
-export const POST = withApiErrorBoundary(adviseOnBases);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/bases-advice", adviseOnBases);

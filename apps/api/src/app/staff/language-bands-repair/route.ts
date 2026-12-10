@@ -32,4 +32,4 @@ async function repairBands(request: Request) {
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(repairBands);
+export const POST = withApiErrorBoundary("/staff/language-bands-repair", repairBands);

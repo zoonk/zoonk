@@ -18,4 +18,4 @@ async function getBuddy(request: Request) {
   return NextResponse.json(buddyStatusResponseSchema.parse(result.buddy));
 }
 
-export const GET = withApiErrorBoundary(getBuddy);
+export const GET = withApiErrorBoundary("/v1/me/buddy", getBuddy);

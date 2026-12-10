@@ -44,4 +44,4 @@ async function getLibraryLessonRoute(
   );
 }
 
-export const GET = withApiErrorBoundary(getLibraryLessonRoute);
+export const GET = withApiErrorBoundary("/v1/library/lessons/[lessonId]", getLibraryLessonRoute);

@@ -8,7 +8,7 @@ describe(staffResponse, () => {
     const sent = recordFailureReports();
     const failure = new Error("Database unavailable");
 
-    const read = withApiErrorBoundary(async (_request: Request) =>
+    const read = withApiErrorBoundary("/staff/records/count", async (_request: Request) =>
       staffResponse({ error: failure, status: "error" }),
     );
 
