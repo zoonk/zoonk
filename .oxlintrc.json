@@ -206,6 +206,10 @@
   },
   "overrides": [
     {
+      "files": ["apps/api/src/app/**/route*.test.ts"],
+      "rules": { "zoonk/no-route-core-mock": "error" }
+    },
+    {
       "files": [
         "apps/*/sentry.*.config.ts",
         "apps/*/src/i18n/locale.ts",

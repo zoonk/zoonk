@@ -56,6 +56,22 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'vi.mock("@zoonk/core/users/get-session", () => ({}));',
+      'vi.doMock(import("@zoonk/core/goals/start-course-goal"));',
+      'vi.mock("../../../../../packages/core/src/users/get-session");',
+    ],
+    good: [
+      'import * as logger from "@zoonk/utils/logger";',
+      'vi.spyOn(logger, "reportFailure");',
+      'vi.mock("ai");',
+      'vi.mock("@zoonk/core-tools");',
+      "// oxlint-disable-next-line zoonk/no-route-core-mock -- Force a refusal from the capability to check the HTTP fallback.",
+      'vi.mock("@zoonk/core/users/get-session");',
+    ],
+    rule: "no-route-core-mock",
+  },
+  {
+    bad: [
       'import { readBlueprintContent as read } from "./save-exam-blueprint";',
       'import { examStructureSchema } from "./blueprint-contract";',
       'import { examEditionSchema } from "./blueprint-edition-contract";',
