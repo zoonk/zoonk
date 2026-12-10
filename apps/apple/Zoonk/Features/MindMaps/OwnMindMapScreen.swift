@@ -367,14 +367,16 @@ struct OwnMindMapScreen: View {
       FailureLine(
         message: LocalizedStringResource(
           "We couldn't share this map. Try again.", table: "MindMaps",
-          comment: "Making a private map's link failed"))
+          comment: "Making a private map's link failed")
+      )
       .listRowSeparator(.hidden)
     }
 
     if stopping.outcome == true, shareSheet == nil {
       Text(
         "The link no longer opens this map.", tableName: "MindMaps",
-        comment: "A private map's link was turned off")
+        comment: "A private map's link was turned off"
+      )
       .typeStyle(.body)
       .foregroundStyle(.mutedForeground)
       .listRowSeparator(.hidden)
@@ -389,7 +391,8 @@ struct OwnMindMapScreen: View {
       FailureLine(
         message: LocalizedStringResource(
           "We couldn't delete this map. Try again.", table: "MindMaps",
-          comment: "Deleting the learner's map failed"))
+          comment: "Deleting the learner's map failed")
+      )
       .listRowSeparator(.hidden)
     }
 
