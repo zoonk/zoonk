@@ -221,7 +221,7 @@ describe(finishMistakePractice, () => {
     });
   });
 
-  it("files a run that goes past midnight under the day it ended, as the ledger dates every activity", async () => {
+  it("keeps a run's part before midnight on its day and files what follows under the next", async () => {
     freezeClock();
     vi.setSystemTime(new Date("2026-11-10T23:59:00Z"));
 
@@ -233,9 +233,22 @@ describe(finishMistakePractice, () => {
     const second = await answer({ itemId: extra.id, mistakeId: mistake.id });
     await finishMistakePractice({ answerIds: [first, second], ended: true, timeZone: "UTC" });
 
-    await expect(loadRuns(user.id)).resolves.toMatchObject([
+    const [runs, days] = await Promise.all([
+      prisma.learningEvent.findMany({
+        orderBy: { localDate: "asc" },
+        where: { lessonKind: "mistakePractice", userId: user.id },
+      }),
+      prisma.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId: user.id } }),
+    ]);
+
+    expect(runs).toMatchObject([
+      { hour: 23, localDate: new Date("2026-11-10T00:00:00Z") },
       { hour: 0, localDate: new Date("2026-11-11T00:00:00Z"), weekday: 3 },
     ]);
+
+    expect(days.map((day) => day.brainPowerEarned)).toStrictEqual(
+      runs.map((run) => run.brainPower),
+    );
   });
 
   it("counts the run as each answer that names it is saved, and the end adds nothing twice", async () => {

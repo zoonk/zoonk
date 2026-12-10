@@ -40,7 +40,7 @@ pnpm zoonk staff count AiCall --sum costUsd --where "task eq <task>"            
 - Rows can carry large JSON columns, so pass `--fields` with only what the question needs.
 - A wrong model, field, operator or value fails with a message listing the valid ones, enum values included. Correct the command from it rather than guessing.
 - A read is one short query on the API's pooled database connection, stopped after 5 seconds, and a command waiting for an answer holds none, so a few independent reads may run at once. What costs is a wide read: keep filters narrow and limits small (20 rows by default, 100 at most, `--offset` for the next page), and narrow a query that times out, such as to one learner or a time window.
-- Never loop or parallelize a command that calls models. Drafting many lessons is one command: [draft activities](references/draft-activities.md).
+- Never loop or parallelize a command that calls models. Drafting many lessons is one command: [draft activities or grammar tips](references/draft-activities.md).
 - Every AI call is an `AiCall` row (task, model, tokens, `costUsd`, `latencyMs`, `goalId`, `traceId`). `createdAt` is when it ended, so `createdAt` minus `latencyMs` is its start, and a goal's calls in order rebuild what its learner waited for. Production runs the latest published release (`gh release list`), not `main`.
 - For what a learner saw, what Sentry timed or what the firewall stopped, see [other production signals](references/signals.md).
 
@@ -61,7 +61,7 @@ When shared Library content is wrong (a lesson, screen, question, word, sentence
 ### What a fix can change
 
 - **A lesson** (its plan, screens, words, sentences or map ideas): [fix a lesson](references/fix-a-lesson.md).
-- **The activities older lessons lack, for up to 1,000 lessons at once:** [draft activities](references/draft-activities.md).
+- **Activities and step-by-step grammar tips for up to 1,000 older lessons at once:** [draft activities or grammar tips](references/draft-activities.md).
 - **Any other model**, and a single screen's words or answer key: [fix operations](references/operations.md).
 
 ## Local development

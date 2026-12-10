@@ -2,7 +2,7 @@
 
 Read this before you send a PR body that shows screenshots or videos.
 
-Send a body with pictures once they're [read](../../zoonk-commit/references/picture-gate.md).
+Send a body with pictures once they're [read](../../zoonk-commit/references/picture-read.md).
 
 ## Upload them
 
@@ -12,4 +12,4 @@ A harness tool that opens or edits a PR without taking files can't upload pictur
 
 ## After a push
 
-A merge or a fix that doesn't change what a pictured screen shows keeps the pictures, their read and the body as they are. When the PR's own change visibly alters a pictured screen, retake that screen, have the retake [read](../../zoonk-commit/references/picture-gate.md), and send the body again.
+A merge or a fix that doesn't change what a pictured screen shows keeps the pictures, their read and the body as they are. When the PR's own change visibly alters a pictured screen, retake that screen, have the retake [read](../../zoonk-commit/references/picture-read.md), and send the body again.

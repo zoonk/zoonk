@@ -73,8 +73,6 @@ const planChangePayloadSchema = z.object({
   pathEffect: pathEffectSchema.optional(),
   planItemIds: z.array(z.string()).default([]),
   recheckedSkillIds: z.array(z.string()).default([]),
-  /** The product release a "What's new" offer is for, so a plan gets one offer per release. */
-  releaseId: z.string().nullable().default(null),
   replannedSince: z.literal(true).optional(),
   seenAt: z.iso.datetime().nullable().default(null),
   source: z.string().default("system"),
