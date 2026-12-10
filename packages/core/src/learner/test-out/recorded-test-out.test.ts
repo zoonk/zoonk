@@ -338,7 +338,7 @@ describe("a chapter test-out sent and read back", () => {
     const requestId = randomUUID();
     const first = await send({ requestId });
 
-    await prisma.testSubmissionClaim.create({
+    await prisma.workClaim.create({
       data: { key: `chapter-test-out:${user.id}`, userId: user.id },
     });
 
