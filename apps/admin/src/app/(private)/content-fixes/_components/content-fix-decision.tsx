@@ -199,15 +199,6 @@ function phoneLines({
   };
 }
 
-/**
- * The page's one decision, in the shared bottom bar: reject, then approve with a passkey (the way
- * to add one, without a passkey). Approving applies only the fixes the approver read here: the
- * challenge their passkey signs is stored on exactly `fixIds`, and it also finishes what they
- * approved before. "Finish applying" finishes the `finishing` fixes the viewer approved that didn't
- * apply, such as after a crash, with no passkey and nothing else decided: the bar's other action
- * beside an approval, its main action when nothing is left to approve. What an action couldn't do
- * shows in the bar's note.
- */
 /** The bar's one line: a failure first, then why approving waits. */
 function barNote({
   notice,
@@ -227,6 +218,15 @@ function barNote({
   return waiting;
 }
 
+/**
+ * The page's one decision, in the shared bottom bar: reject, then approve with a passkey (the way
+ * to add one, without a passkey). Approving applies only the fixes the approver read here: the
+ * challenge their passkey signs is stored on exactly `fixIds`, and it also finishes what they
+ * approved before. "Finish applying" finishes the `finishing` fixes the viewer approved that didn't
+ * apply, such as after a crash, with no passkey and nothing else decided: the bar's other action
+ * beside an approval, its main action when nothing is left to approve. What an action couldn't do
+ * shows in the bar's note.
+ */
 export function ReviewBar({
   approveLabel,
   batchId,

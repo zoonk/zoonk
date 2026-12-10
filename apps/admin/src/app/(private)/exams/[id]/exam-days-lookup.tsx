@@ -39,7 +39,7 @@ function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
   if (next.status === "ready") {
     return (
       <StateMark state="ready" tone="done">
-        Looks the days up
+        Looks up the exam days
       </StateMark>
     );
   }
@@ -47,7 +47,7 @@ function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
   if (next.status === "waiting") {
     return (
       <StateMark className="whitespace-normal" state="waiting" tone="waiting">
-        {`Skips it until ${formatDateTime(next.at)}`}
+        {`Skips the lookup until ${formatDateTime(next.at)}`}
       </StateMark>
     );
   }
@@ -58,7 +58,7 @@ function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
 
   return (
     <StateMark className="whitespace-normal" state="skipped" tone="off">
-      {`Skips it: ${SKIP_REASONS[next.reason]}`}
+      {`Skips the lookup: ${SKIP_REASONS[next.reason]}`}
     </StateMark>
   );
 }
