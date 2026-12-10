@@ -25,6 +25,7 @@
     "dev": "node scripts/dev/start.mts",
     "dev:close-device-crash-alerts": "node scripts/dev/close-device-crash-alerts.mts",
     "dev:direct": "node scripts/dev/start.mts --direct",
+    "dev:load": "node scripts/dev/load.mts",
     "dev:persona": "node scripts/dev/persona.mts",
     "dev:prune": "node scripts/dev/prune.mts",
     "dev:queue": "node scripts/dev/queue.mts",
