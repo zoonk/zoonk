@@ -3,20 +3,27 @@ import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
+import { type FinishedGeneration, type TaskProvenance } from "../../provenance/task-provenance";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
+import { type VisualFamily } from "../visuals/visual-schema";
 import taskPrompt from "./generate-items.prompt.md";
 import { withItemRules } from "./item-rules";
 import {
+  type DrawingRequest,
   GENERATED_ITEM_SCHEMAS,
   type GeneratedItem,
   type ItemFormat,
   type NumericEntry,
   type OptionSelect,
+  WRITTEN_ENTRY_SCHEMAS,
+  drawnItemSchemas,
+  isDrawnFormat,
+  splitWrittenEntries,
 } from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
 import { formatPastQuestions } from "./past-question-lines";
@@ -70,6 +77,9 @@ function describeEntry(entry: NumericEntry | null | undefined): string | null {
 
 type ItemPurpose = "practice" | "mock";
 
+/** The questions a first call asked to show with a drawing of one family, written in a second call. */
+export type ItemDrawing = { family: VisualFamily; readings: readonly string[] };
+
 export type GenerateItemsParams = {
   practitioner?: boolean;
   skill: { name: string; description: string; example?: string | null };
@@ -87,6 +97,9 @@ export type GenerateItemsParams = {
   examFormat?: ItemExamFormat | null;
   usedSituations?: readonly string[];
   data?: readonly ConfirmedDataTable[];
+  drawing?: ItemDrawing | null;
+  /** A placement question asks one typical question of the skill to tell if the learner can do it. */
+  placement?: boolean;
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -112,10 +125,23 @@ function formatWrongPenalty(params: GenerateItemsParams): string {
     : `\n    WRONG_ANSWER_COST: ${Math.round(penalty * 100)}% of a right answer's points`;
 }
 
+function formatDrawing(drawing: ItemDrawing | null | undefined): string {
+  if (!drawing) {
+    return "";
+  }
+
+  const readings = drawing.readings.map((reading) => `\n    - ${reading}`).join("");
+  return `\n    DRAWING: ${drawing.family}\n    READINGS:${readings}`;
+}
+
+function getCount({ count, drawing }: GenerateItemsParams): number {
+  return Math.min(drawing?.readings.length ?? count ?? DEFAULT_COUNT, MAX_COUNT);
+}
+
 function buildUserPrompt(params: GenerateItemsParams): string {
   const { examFormat, field, format, skill, usedSituations } = params;
   const seed = `${getSituationSeed([{ name: skill.name, usedSituations }])}:${format}`;
-  const count = Math.min(params.count ?? DEFAULT_COUNT, MAX_COUNT);
+  const count = getCount(params);
 
   const optionCount =
     format === "multipleChoice"
@@ -134,7 +160,7 @@ function buildUserPrompt(params: GenerateItemsParams): string {
 
   return `
     FORMAT: ${format}
-    COUNT: ${count}${optionCount}${select}${entryLine}${levelLine}
+    COUNT: ${count}${formatDrawing(params.drawing)}${optionCount}${select}${entryLine}${levelLine}
     LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
 ${formatItemSetting({ country: params.country, language: params.language, seed, targetLanguage: params.targetLanguage })}
     SKILL: ${skill.name}
@@ -145,7 +171,64 @@ ${formatItemSetting({ country: params.country, language: params.language, seed, 
 ${formatDataBlock(params.data)}`;
 }
 
-/** Callers run the item checks in `@zoonk/core` before storing. */
+type WrittenItems = { items: GeneratedItem[]; requests: DrawingRequest[] };
+
+type ItemsCall = {
+  call: {
+    instructions: string;
+    model: string;
+    prompt: string;
+    providerOptions: ReturnType<typeof buildProviderOptions>;
+    reasoning: Reasoning | undefined;
+  };
+  params: GenerateItemsParams;
+  run: <TGeneration extends FinishedGeneration>(
+    generate: () => Promise<TGeneration>,
+  ) => Promise<{ provenance: TaskProvenance; result: TGeneration }>;
+};
+
+/** One call: a format without drawings, a first call with requests, or a drawing's second call. */
+async function writeFormat({ call, params, run }: ItemsCall) {
+  const { data, drawing, format } = params;
+
+  if (!isDrawnFormat(format)) {
+    const schema = z.object({ items: z.array(GENERATED_ITEM_SCHEMAS[format]) });
+
+    const { provenance, result } = await run(() =>
+      generateText({ ...call, output: Output.object({ schema }) }),
+    );
+
+    const written: WrittenItems = { items: result.output.items, requests: [] };
+    return { data: written, provenance, usage: result.usage };
+  }
+
+  if (drawing) {
+    const schemas = drawnItemSchemas({ data: Boolean(data?.length), family: drawing.family });
+    const schema = z.object({ items: z.array(schemas[format]) });
+
+    const { provenance, result } = await run(() =>
+      generateText({ ...call, output: Output.object({ schema }) }),
+    );
+
+    const items: GeneratedItem[] = result.output.items.map((item) => ({ ...item, image: null }));
+    const written: WrittenItems = { items, requests: [] };
+    return { data: written, provenance, usage: result.usage };
+  }
+
+  const schema = z.object({ items: z.array(WRITTEN_ENTRY_SCHEMAS[format]) });
+
+  const { provenance, result } = await run(() =>
+    generateText({ ...call, output: Output.object({ schema }) }),
+  );
+
+  return { data: splitWrittenEntries(result.output.items), provenance, usage: result.usage };
+}
+
+/**
+ * Callers run the item checks in `@zoonk/core` before storing. A first call's `requests` are
+ * questions it asked to show with a drawing: the caller writes them with `drawing`, one call per
+ * family (`groupDrawingRequests`).
+ */
 export async function generateItems(params: GenerateItemsParams) {
   const {
     analytics,
@@ -164,7 +247,9 @@ export async function generateItems(params: GenerateItemsParams) {
   const instructions = selectPromptVariants({
     template: taskPrompt,
     variants: {
+      drawing: Boolean(params.drawing),
       mock,
+      placement: Boolean(params.placement),
       practice: !mock,
       practitioner: Boolean(params.practitioner),
       usedSituations,
@@ -178,6 +263,7 @@ export async function generateItems(params: GenerateItemsParams) {
     targetLanguage: params.targetLanguage ?? undefined,
     template: withItemRules(instructions, {
       data: Boolean(params.data?.length),
+      drawing: params.drawing?.family,
       field: Boolean(params.field),
       formats: [format],
       language: params.language,
@@ -189,26 +275,20 @@ export async function generateItems(params: GenerateItemsParams) {
     }),
   });
 
-  const schema = z.object({ items: z.array(GENERATED_ITEM_SCHEMAS[format]) });
   const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
+  const { data, provenance, usage } = await writeFormat({
+    call: { instructions: systemPrompt, model, prompt: userPrompt, providerOptions, reasoning },
+    params,
+    run: (generate) =>
+      runTaskGeneration({
+        analytics,
+        generate,
+        libraryInput: !mock,
+        systemPrompt,
+        task: "generate-items",
       }),
-    libraryInput: !mock,
-    systemPrompt,
-    task: "generate-items",
   });
 
-  const items: GeneratedItem[] = result.output.items;
-
-  return { data: { items }, provenance, systemPrompt, usage: result.usage, userPrompt };
+  return { data, provenance, systemPrompt, usage, userPrompt };
 }

@@ -9,10 +9,15 @@ import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-lan
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
-import { writtenVisualSchema } from "../visuals/visual-schema";
+import { type VisualFamily, type WrittenVisual, writtenVisualOf } from "../visuals/visual-schema";
 import { type ItemExamFormat } from "./generate-items";
-import { withItemRules, withVisualRules } from "./item-rules";
-import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "./item-schemas";
+import { visualFamilyRule, withItemRules } from "./item-rules";
+import {
+  type DrawingRequest,
+  GENERATED_ITEM_SCHEMAS,
+  type GeneratedItem,
+  drawingRequestSchema,
+} from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
 import { formatPastQuestions } from "./past-question-lines";
 import { formatUsedSituations } from "./used-situations";
@@ -31,9 +36,12 @@ const DEFAULT_OPTION_COUNT = 4;
 const MIN_QUESTIONS = 2;
 const MAX_QUESTIONS = 5;
 
-export type ItemSetFormat = "multipleChoice" | "trueFalse";
+type ItemSetFormat = "multipleChoice" | "trueFalse";
 
-const ITEM_SET_KINDS = ["text", "case", "chart"] as const;
+const PLAIN_SET_KINDS = ["text", "case"] as const;
+
+/** A set whose questions read a drawing the first call asked for, written in a second call. */
+export type ItemSetDrawing = { family: VisualFamily; reading: string };
 
 type ItemSetSkill = {
   name: string;
@@ -57,6 +65,7 @@ export type WriteItemSetParams = {
   examFormat?: ItemExamFormat | null;
   usedTitles?: readonly string[];
   data?: readonly ConfirmedDataTable[];
+  drawing?: ItemSetDrawing | null;
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -73,26 +82,59 @@ const SET_QUESTION_SCHEMAS = {
   trueFalse: GENERATED_ITEM_SCHEMAS.trueFalse.omit(SET_SHOWS),
 } as const satisfies Record<ItemSetFormat, z.ZodObject>;
 
-function buildSchema(format: ItemSetFormat) {
+function setQuestionSchema(format: ItemSetFormat) {
   return z.object({
-    kind: z.enum(ITEM_SET_KINDS),
-    title: z.string().nullable(),
-    text: z.string(),
-    visual: writtenVisualSchema.nullable(),
-    questions: z.array(
-      z.object({
-        skill: z.number().int(),
-        evidence: z.string(),
-        ...SET_QUESTION_SCHEMAS[format].shape,
-      }),
-    ),
+    skill: z.number().int(),
+    evidence: z.string(),
+    ...SET_QUESTION_SCHEMAS[format].shape,
   });
+}
+
+/**
+ * A first call writes a text or case set, or asks for a drawing; a second call writes the set
+ * around that drawing. One schema holding every kind of drawing is too large for some providers
+ * to compile.
+ */
+function buildSchema({ data, drawing, format }: WriteItemSetParams) {
+  const questions = z.array(setQuestionSchema(format));
+  const title = z.string().nullable();
+
+  if (drawing) {
+    const visual = writtenVisualOf({ data: Boolean(data?.length), family: drawing.family });
+    return z.object({ title, text: z.string(), visual, questions });
+  }
+
+  const plainSet = z.object({ kind: z.enum(PLAIN_SET_KINDS), title, text: z.string(), questions });
+  return z.object({ set: z.union([plainSet, drawingRequestSchema]) });
 }
 /* oxlint-enable eslint/sort-keys */
 
-export type WrittenItemSet = z.infer<ReturnType<typeof buildSchema>>;
+export type WrittenSetQuestion = z.infer<ReturnType<typeof setQuestionSchema>>;
 
-export type WrittenSetQuestion = WrittenItemSet["questions"][number];
+export type WrittenItemSet = {
+  kind: "text" | "case" | "chart";
+  title: string | null;
+  text: string;
+  visual: WrittenVisual | null;
+  questions: WrittenSetQuestion[];
+};
+
+/** What a call wrote: the set, or the drawing a first call asked for. */
+export type WrittenItemSetCall = { request: DrawingRequest | null; set: WrittenItemSet | null };
+
+type SetOutput = z.infer<ReturnType<typeof buildSchema>>;
+
+function readOutput(output: SetOutput): WrittenItemSetCall {
+  if ("visual" in output) {
+    return { request: null, set: { ...output, kind: "chart" } };
+  }
+
+  const { set } = output;
+
+  return "reading" in set
+    ? { request: set, set: null }
+    : { request: null, set: { ...set, visual: null } };
+}
 
 export function toSetItem(question: WrittenSetQuestion): GeneratedItem {
   const { evidence: _evidence, skill: _skill, ...item } = question;
@@ -127,9 +169,13 @@ function buildUserPrompt(params: WriteItemSetParams): string {
     ? `\n    USED_TITLES: ${params.usedTitles.join(" | ")}`
     : "";
 
+  const drawing = params.drawing
+    ? `\n    DRAWING: ${params.drawing.family}\n    READING: ${params.drawing.reading}`
+    : "";
+
   return `
     FORMAT: ${format}
-    QUESTION_COUNT: ${questionCount}${optionCount}
+    QUESTION_COUNT: ${questionCount}${optionCount}${drawing}
     LANGUAGE: ${getPromptLanguageName({ language, region: params.country })}
 ${formatItemSetting({ country: params.country, language, seed: skills.map((skill) => skill.name).join(":"), targetLanguage: params.targetLanguage })}
     EXAM: ${examFormat?.name ?? "none"}
@@ -153,12 +199,18 @@ export async function writeItemSet(params: WriteItemSetParams) {
     useFallback = true,
   } = params;
 
-  // The questions share the stimulus's chart; the prompt's own rules describe it.
+  // The questions share the stimulus's drawing; the prompt's own rules describe it.
+  const { drawing } = params;
+
   const setPrompt = selectPromptVariants({
-    template: withVisualRules(taskPrompt),
+    template: taskPrompt.replace("{{DRAWING_RULES}}\n", () =>
+      drawing ? `${visualFamilyRule(drawing.family).trim()}\n` : "",
+    ),
     variants: {
       data: Boolean(params.data?.length),
+      drawn: Boolean(drawing),
       noData: !params.data?.length,
+      plain: !drawing,
       practitioner: Boolean(params.practitioner),
       usedTitles: Boolean(params.usedTitles?.length),
     },
@@ -187,7 +239,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: buildSchema(format) }),
+        output: Output.object({ schema: buildSchema(params) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -197,7 +249,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
     task: "write-item-set",
   });
 
-  const data: WrittenItemSet = result.output;
+  const data = readOutput(result.output);
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

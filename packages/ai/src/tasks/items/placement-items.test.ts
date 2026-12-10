@@ -61,7 +61,9 @@ describe(generatePlacementItems, () => {
 
   it("writes a mock's quick questions with no tap rules, lines or list", async () => {
     vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({ skills: [{ quick: [quickItem], skill: 1 }] }),
+      createGenerateTextResult({
+        skills: [{ quick: [quickItem, { kind: "plot", reading: "A trend" }], skill: 1 }],
+      }),
     );
 
     const { data, systemPrompt, userPrompt } = await generatePlacementItems({
@@ -86,7 +88,11 @@ describe(generatePlacementItems, () => {
     expect(userPrompt).toContain("OPTION_COUNT: 5");
     expect(userPrompt).toContain("QUICK_COUNT: 2");
     expect(userPrompt).not.toMatch(/TAP_COUNT|TARGET_LANGUAGE|FIELD/u);
-    expect(data.skills).toStrictEqual([{ quick: [quickItem], taps: [] }]);
+
+    expect(data.skills).toStrictEqual([
+      { quick: [quickItem], requests: [{ kind: "plot", reading: "A trend" }], taps: [] },
+    ]);
+
     await expect(writtenSkillFields()).resolves.toStrictEqual(["skill", "quick"]);
   });
 

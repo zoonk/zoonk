@@ -11,7 +11,14 @@ import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { type ItemExamFormat } from "./generate-items";
 import { withItemRules } from "./item-rules";
-import { GENERATED_ITEM_SCHEMAS, type GeneratedItem, type ItemFormat } from "./item-schemas";
+import {
+  type DrawingRequest,
+  GENERATED_ITEM_SCHEMAS,
+  type GeneratedItem,
+  type ItemFormat,
+  WRITTEN_ENTRY_SCHEMAS,
+  splitWrittenEntries,
+} from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
 import taskPrompt from "./placement-items.prompt.md";
 import { formatUsedSituations, getSituationSeed } from "./used-situations";
@@ -65,9 +72,14 @@ export type PlacementItemsParams = {
 
 /**
  * In the order of the skills asked for; empty when the model left one out. A `multipleChoice`
- * tap question is "select all that apply".
+ * tap question is "select all that apply". `requests` are quick questions asked to show with a
+ * drawing, which the caller writes with `generateItems`.
  */
-export type PlacementSkillItems = { quick: GeneratedItem[]; taps: GeneratedItem[] };
+export type PlacementSkillItems = {
+  quick: GeneratedItem[];
+  requests: DrawingRequest[];
+  taps: GeneratedItem[];
+};
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the situation and question come before the answers. */
 const tapSchema = z.union([
@@ -89,7 +101,11 @@ const tapSchema = z.union([
 
 type WrittenTap = z.infer<typeof tapSchema>;
 
-type WrittenSkill = { skill: number; quick?: GeneratedItem[]; taps?: WrittenTap[] };
+type WrittenSkill = {
+  skill: number;
+  quick?: z.infer<(typeof WRITTEN_ENTRY_SCHEMAS)[QuickItemFormat]>[];
+  taps?: WrittenTap[];
+};
 
 function toTapItem(tap: WrittenTap): GeneratedItem {
   if (tap.format !== "selectAll") {
@@ -107,6 +123,17 @@ function toTapItem(tap: WrittenTap): GeneratedItem {
     options,
     question,
     visual: null,
+  };
+}
+
+function readSkill(written: WrittenSkill | undefined): PlacementSkillItems {
+  const { quick = [], taps = [] } = written ?? {};
+  const entries = splitWrittenEntries(quick);
+
+  return {
+    quick: entries.items,
+    requests: entries.requests,
+    taps: taps.map((tap) => toTapItem(tap)),
   };
 }
 
@@ -200,7 +227,7 @@ ${formatDataBlock(params.data)}`;
 function buildSchema({ quickFormat, skills }: PlacementItemsParams) {
   const writes = getWrites(skills);
   const skill = z.number().int();
-  const quick = z.array(GENERATED_ITEM_SCHEMAS[quickFormat]);
+  const quick = z.array(WRITTEN_ENTRY_SCHEMAS[quickFormat]);
   const taps = z.array(tapSchema);
 
   if (!writes.taps) {
@@ -252,10 +279,7 @@ export async function generatePlacementItems(params: PlacementItemsParams) {
     result.output.skills.map((entry) => [entry.skill, entry]),
   );
 
-  const items: PlacementSkillItems[] = skills.map((_, index) => ({
-    quick: written.get(index + 1)?.quick ?? [],
-    taps: (written.get(index + 1)?.taps ?? []).map((tap) => toTapItem(tap)),
-  }));
+  const items = skills.map((_, index) => readSkill(written.get(index + 1)));
 
   return { data: { skills: items }, provenance, systemPrompt, usage: result.usage, userPrompt };
 }
