@@ -969,7 +969,7 @@ describe(registerSourceUpload, () => {
 
     await expect(
       registerSourceUpload({ kind: "text", language: "pt", text: uniqueText() }),
-    ).resolves.toStrictEqual({ status: "unauthorized" });
+    ).resolves.toMatchObject({ status: "limitReached" });
 
     await expect(prisma.source.count({ where: { ownerId: guest.id } })).resolves.toBe(0);
   });

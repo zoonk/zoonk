@@ -47,8 +47,7 @@ const OWNERS: Record<string, string> = {
     "GoalSteps owns the pending dismissal and restart above the step screens that can relayout.",
   "Features/Onboarding/GoalStartScreen.swift: creation":
     "The draft's visit (DraftCreation): leaving it is the end its create waits for.",
-  "Features/Onboarding/GoalStartScreen.swift: composer, sending":
-    "The start flow has no split.",
+  "Features/Onboarding/GoalStartScreen.swift: composer, sending": "The start flow has no split.",
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanStep.swift: starting":

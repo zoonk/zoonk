@@ -24982,7 +24982,7 @@
     },
     "/uploads": {
       "post": {
-        "description": "A file or a link counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, or a link already stored, counts nothing more. Pasted text never counts, but a guest's is refused with 401. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use.",
+        "description": "A file or a link counts as one of the plan's uploads unless it already counted: a file whose upload POST /uploads/tokens signed, or a link already stored, counts nothing more. Pasted text never counts for an account; a guest's is refused like a guest's file, asking for an account. Each try of a link not stored yet counts before its page is downloaded, even when the page can't be read. A refusal is `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 asks a guest to create an account, 402 a free learner to subscribe or come back, 429 Plus to come back after it resets), or `SLOW_DOWN` (429) under fair use.",
         "operationId": "createUpload",
         "security": [
           {
@@ -67713,7 +67713,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200000,
-            "description": "Text the learner pasted, kept whole: a longer one is refused, never cut. It needs an account but takes none of the learner's uploads, and it stays private"
+            "description": "Text the learner pasted, kept whole: a longer one is refused, never cut. It takes none of an account's uploads, is refused for a guest, and stays private"
           }
         },
         "required": [

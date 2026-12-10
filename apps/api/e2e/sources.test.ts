@@ -256,8 +256,9 @@ test.describe("Sources API", () => {
     const response = await learner.api.post("/v1/uploads", { data: pasted });
     const created = await readBody({ response, schema: uploadResourceSchema, status: 201 });
 
+    // Pasted text is kept private unchecked: a publisher's copy of it is almost never found.
     expect(created).toMatchObject({
-      checkingVisibility: true,
+      checkingVisibility: false,
       source: {
         kind: "upload",
         language: "en",

@@ -138,7 +138,11 @@ async function createPrivateSource({
       omit: { extractedText: true },
     });
 
-    await oweFollowUps({ db: tx, followUps: getUploadFollowUps({ content, input, source }), userId });
+    await oweFollowUps({
+      db: tx,
+      followUps: getUploadFollowUps({ content, input, source }),
+      userId,
+    });
 
     return { created: true, source };
   });
@@ -304,11 +308,6 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
 
   const userId = session.user.id;
 
-  // Pasted text costs nothing to read or keep, so it takes no upload, but only an account keeps it.
-  if (input.kind === "text" && session.user.isAnonymous) {
-    return { status: "unauthorized" };
-  }
-
   if (input.kind === "file" && !isOwnUploadPathname({ pathname: input.pathname, userId })) {
     return { status: "invalidPathname" };
   }
@@ -337,7 +336,10 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
   const uploadId = sentId ?? getUploadClaimId(`${userId}:${read.content.hash}`);
   const sent = sentId ? null : await answerSentUpload({ input, uploadId, userId });
 
-  const claimId = input.kind === "file" ? uploadId : null;
+  // Pasted text costs nothing to read or keep, so only a guest's takes an upload: a guest has none,
+  // so it's refused as uploads are, asking for an account.
+  const claimsUpload = input.kind === "file" || (input.kind === "text" && session.user.isAnonymous);
+  const claimId = claimsUpload ? uploadId : null;
 
   return sent ?? storeUpload({ claimId, content: read.content, input, uploadId, userId });
 }
