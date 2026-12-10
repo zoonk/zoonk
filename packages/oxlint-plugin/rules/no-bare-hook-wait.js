@@ -8,12 +8,36 @@ function isCreateHookCall(node) {
   );
 }
 
+function findDefinition({ node, sourceCode }) {
+  for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
+    const definition = scope.set.get(node.name)?.defs[0];
+
+    if (definition) {
+      return definition;
+    }
+  }
+
+  return null;
+}
+
+/** `createHook(...)` itself, or a name its own scope binds to one. */
+function isHook({ node, sourceCode }) {
+  if (isCreateHookCall(node)) {
+    return true;
+  }
+
+  if (node?.type !== "Identifier") {
+    return false;
+  }
+
+  const definition = findDefinition({ node, sourceCode });
+  return definition?.type === "Variable" && isCreateHookCall(definition.node.init);
+}
+
 export default defineRule({
   createOnce(context) {
-    let hooks;
-
     function reportHookWait(node) {
-      if (node?.type === "Identifier" && hooks.has(node.name)) {
+      if (isHook({ node, sourceCode: context.sourceCode })) {
         context.report({ messageId: "bare", node });
       }
     }
@@ -23,19 +47,9 @@ export default defineRule({
         reportHookWait(node.argument);
       },
 
-      before() {
-        hooks = new Set();
-      },
-
       ForOfStatement(node) {
         if (node.await) {
           reportHookWait(node.right);
-        }
-      },
-
-      VariableDeclarator(node) {
-        if (node.id.type === "Identifier" && isCreateHookCall(node.init)) {
-          hooks.add(node.id.name);
         }
       },
     };
