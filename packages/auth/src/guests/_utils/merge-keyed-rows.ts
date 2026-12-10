@@ -220,6 +220,12 @@ async function moveLearnerMindMaps({ guestUserId, transaction, userId }: GuestLi
     ORDER BY client_key
     ON CONFLICT (user_id, client_key) DO NOTHING
   `;
+
+  // A request's run is owed under its own id, so it goes with the request instead of with the guest.
+  await transaction.$executeRaw`
+    UPDATE follow_ups SET user_id = ${userId}::uuid
+    WHERE user_id = ${guestUserId}::uuid AND kind = 'make_mind_map'
+  `;
 }
 
 async function moveSavedLessons({ guestUserId, transaction, userId }: GuestLinkContext) {

@@ -330,6 +330,42 @@ describe("standalone mind maps", () => {
     await expect(countUsage({ kind: "mindMap", userId: guest.id })).resolves.toBe(1);
   });
 
+  it("admits a guest's request for the account they sign in to while its run reads the words", async () => {
+    await asGuest();
+
+    const reading: MindMapRequestReading = {
+      ...topicReading(`My week ${randomUUID().slice(0, 8)}`),
+      scope: "personal",
+    };
+
+    readAs(reading);
+
+    const requested = await submit("my study schedule");
+    const request = await loadMindMapRequest(requested.id);
+    const account = await userFixture();
+
+    if (!request) {
+      throw new Error("The request is missing.");
+    }
+
+    await prisma.$transaction([
+      prisma.learnerMindMap.update({ data: { userId: account.id }, where: { id: request.id } }),
+      prisma.user.delete({ where: { id: request.userId } }),
+    ]);
+
+    await expect(
+      admitMindMapRequest({ request, target: { kind: "private", reading } }),
+    ).resolves.toMatchObject({ draw: true, status: "linked" });
+
+    const row = await prisma.learnerMindMap.findUniqueOrThrow({
+      include: { mindMap: true },
+      where: { id: requested.id },
+    });
+
+    expect(row.mindMap?.ownerId).toBe(account.id);
+    await expect(countUsage({ kind: "mindMap", userId: account.id })).resolves.toBe(1);
+  });
+
   it("keeps a private map, its picture and its title out of every other account's reach", async () => {
     const { mindMap, mindMapId, user } = await drawnPrivateMap();
     const map = await prisma.mindMap.findUniqueOrThrow({ where: { id: mindMapId } });
