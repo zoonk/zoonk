@@ -100,7 +100,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "placeExamSkills":
       return placeExamSkills(followUp);
     case "settleTestOutPlans":
-      return retryPlanConflicts(settleTestOutPlansStep, { ...followUp.input, userId });
+      return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":
       return retryPlanConflicts(refreshPathStep, followUp.input);
     case "catchUpMockReplan":
