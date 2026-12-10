@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-09T15:52:20.596Z",
+  "fetchedAt": "2026-12-10T18:36:05.933Z",
   "models": {
     "alibaba/qwen-3-14b": { "input": 1.2e-7, "output": 2.4e-7 },
     "alibaba/qwen-3-30b": { "input": 1.2e-7, "output": 5e-7 },
@@ -2403,7 +2403,9 @@
       "perImage": 0.0336,
       "perImageBySize": { "512": 0.0336, "1K": 0.0336, "2K": 0.0504, "4K": 0.1134 }
     },
-    "meta/muse-ember-1.1": { "input": 0, "output": 0 }
+    "meta/muse-ember-1.1": { "input": 0, "output": 0 },
+    "google/gemini-transcribe-1": { "input": 0.00000125, "output": 0.0000075 },
+    "google/gemini-transcribe-live-1": { "input": 1e-10, "output": 0, "perSecond": 0.0001067 }
   },
   "source": "https://ai-gateway.vercel.sh/v1/models"
 }

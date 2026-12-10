@@ -177,7 +177,7 @@ describe(advanceLessonActivitiesDraft, () => {
       status: "drafted",
     });
 
-    if (draft.status !== "drafted") {
+    if (draft.status !== "drafted" || !("setScreens" in draft)) {
       throw new Error("Expected a draft");
     }
 
@@ -251,7 +251,7 @@ describe(advanceLessonActivitiesDraft, () => {
 
     const draft = await draftLessonActivities({ lessonId: lesson.id });
 
-    if (draft.status !== "drafted") {
+    if (draft.status !== "drafted" || !("setScreens" in draft)) {
       throw new Error(draft.reason);
     }
 

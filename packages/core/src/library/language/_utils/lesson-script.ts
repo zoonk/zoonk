@@ -30,6 +30,24 @@ function listDialogueGroups(dialogue: LanguageLessonContent["dialogue"]): Script
   return [{ texts: [...dialogue.lines.map((line) => line.text), ...replies], tiles: replies }];
 }
 
+function tipScriptGroup(tip: LanguageLessonContent["tip"]): ScriptGroup {
+  return {
+    texts: tip.steps.flatMap(({ sentence, mistake }) =>
+      mistake ? [sentence, mistake] : [sentence],
+    ),
+  };
+}
+
+export function languageTipScriptProblem({
+  targetLanguage,
+  tip,
+}: {
+  targetLanguage: string;
+  tip: LanguageLessonContent["tip"];
+}): string | null {
+  return scriptProblem({ language: targetLanguage, ...tipScriptGroup(tip) });
+}
+
 function listScriptGroups(content: LanguageLessonContent): ScriptGroup[] {
   return [
     ...content.words.map((word) => {
@@ -44,7 +62,7 @@ function listScriptGroups(content: LanguageLessonContent): ScriptGroup[] {
       const choices = [item.answer, ...item.distractors];
       return { texts: [item.template.replace("[BLANK]", " "), ...choices], tiles: choices };
     }),
-    { texts: content.tip.examples.map((example) => example.sentence) },
+    tipScriptGroup(content.tip),
     { texts: content.writing.answers },
     ...listPatternTableGroups(content.patternTable),
     ...listDialogueGroups(content.dialogue),

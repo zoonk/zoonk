@@ -30,8 +30,16 @@ function serbianLesson(overrides: Partial<LanguageLessonContent> = {}): Language
     ],
     summary: ["Perguntar o aluguel"],
     tip: {
-      examples: [{ sentence: "Колико кошта?", translation: "Quanto custa?" }],
-      text: "",
+      steps: [
+        {
+          marks: [],
+          mistake: null,
+          romanization: null,
+          sentence: "Колико кошта?",
+          text: "",
+          translation: "Quanto custa?",
+        },
+      ],
       title: "",
     },
     words: [

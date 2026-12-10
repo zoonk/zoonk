@@ -36,12 +36,16 @@ import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.reduce
+import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
+import com.zoonk.android.feature.player.model.SummaryStepContent
+import com.zoonk.android.feature.player.model.TitledTip
+import com.zoonk.android.feature.player.model.grammarTip
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.playable
 import com.zoonk.android.navigation.AppRoute
@@ -49,6 +53,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -91,6 +96,10 @@ class LanguageStepsScreenshots {
     fun phoneDarkMoreContrast() = capture("phone-dark-more-contrast", dark = true, moreContrast = true)
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneDark() = capture("phone-dark", dark = true)
+
+    @Test
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun phoneAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
@@ -100,6 +109,35 @@ class LanguageStepsScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tablet() = capture("tablet")
+
+    private val tipWithoutSteps =
+        LessonStep(
+            "s",
+            null,
+            StepContent.Explanation(
+                ExplanationStepContent(
+                    text =
+                        "Use **quisiera** instead of **quiero** to ask for something politely, as in " +
+                            "*Quisiera un café, por favor*. It softens the request, like “I would like” in English.",
+                    title = "Querer and quisiera",
+                ),
+            ),
+        )
+
+    private val summary =
+        LessonStep(
+            "s",
+            null,
+            StepContent.Summary(
+                SummaryStepContent(
+                    listOf(
+                        "Start a polite request with “Could you”.",
+                        "Put the verb right after it, without “to”.",
+                        "End with a question mark, even when it sounds like an order.",
+                    ).map(::PlayableLibraryStepSummaryContentIdeasInner),
+                ),
+            ),
+        )
 
     private val screens: List<Pair<String, List<LessonStep>>> =
         listOf(
@@ -111,6 +149,22 @@ class LanguageStepsScreenshots {
             "listening" to listOf(listening("s", audioUrl = "https://blob.test/s.mp3")),
             "fill-blank" to listOf(fillBlank("s")),
             "match-columns" to listOf(matchColumns("s")),
+            "tip-english-with-mistake" to listOf(tipStep(grammarTip("english"))),
+            "tip-chinese" to listOf(tipStep(grammarTip("chinese"))),
+            "tip-chinese-mistake" to listOf(tipStep(grammarTip("chinese-mistake"))),
+            "tip-hebrew" to listOf(tipStep(grammarTip("hebrew"))),
+            "tip-spanish-same-language" to listOf(tipStep(grammarTip("spanish", sameLanguage = true))),
+            "tip-german-two-marks" to listOf(tipStep(grammarTip("german"))),
+            "tip-german-reorder" to listOf(tipStep(grammarTip("german-reorder"))),
+            "tip-older" to listOf(tipWithoutSteps),
+            "summary" to listOf(summary),
+        )
+
+    private fun tipStep(written: TitledTip) =
+        LessonStep(
+            "s",
+            null,
+            StepContent.Explanation(ExplanationStepContent(text = "", title = written.title, tip = written.tip)),
         )
 
     private val spokenWithListening =

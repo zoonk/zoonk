@@ -42,7 +42,13 @@ export async function loadGrammarTips(
       const content = safeParseStepContent("explanation", step.content);
 
       return content.success && content.data.title
-        ? [{ text: content.data.text, title: content.data.title }]
+        ? [
+            {
+              text: content.data.text,
+              ...(content.data.tip ? { tip: content.data.tip } : {}),
+              title: content.data.title,
+            },
+          ]
         : [];
     })
     .slice(0, MAX_GRAMMAR_TIPS);

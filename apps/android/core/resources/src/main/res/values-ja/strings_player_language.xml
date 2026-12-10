@@ -19,6 +19,8 @@
   "player_language_pronunciation_tip": "c984919ac2648e7ae4ff16c0baf210285fa6e0db6f6e97798e5641073ad2028d",
   "player_language_remove": "e8acaa5d0b8cf3247ba6d9008fa65e0968867ff83d29bda46fc47b550b8a32b7",
   "player_language_show_translation": "7a8235298a2724ab73132769d092e4fb65e0d77c03ffec9462b4d9e511cb884f",
+  "player_language_tip_correct": "da413cd17de541cb4b6b10cf8e3a5c6ac1195dd40e96256ce44acd5bdaf7658a",
+  "player_language_tip_wrong": "59dba63e52646110af714ed06e12a674ea972591e5b3ea81e8189adcfb369735",
   "player_language_translate": "45f858723b695f4bb25b862bd35e723fd2ae511231355594367f650a07cef812",
   "player_language_usage": "bedaddf0b6561946b11938cc7ae4367bbe03835bca1251628accb0196a0fc2ab",
   "player_language_vocabulary": "8f07ac1c4ead35a8b88c3f03a9976fcb1d87c5b02e099d7343d31413d55009fd",
@@ -65,4 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">空欄%1$d：%2$s。%3$s。</string>
     <string name="player_language_match_the_pairs">ペアになるものを組み合わせてください。</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">間違い</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <string name="player_language_tip_correct">正しい文</string>
 </resources>

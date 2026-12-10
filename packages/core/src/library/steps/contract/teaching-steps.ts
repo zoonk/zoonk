@@ -15,6 +15,7 @@ import {
   richTextSchema,
   stepImageRequestSchema,
 } from "./content-schemas";
+import { grammarTipSchema } from "./grammar-tip-schema";
 
 const MATH_TARGET = 300;
 
@@ -55,12 +56,17 @@ const exampleLineSlotSchema = z
   .strict()
   .refine((slot) => Boolean(slot.idea ?? slot.line), { error: "Needs a line or an idea" });
 
+/**
+ * A language lesson's tip carries its steps in `tip`, which the players draw; `text` then lists the
+ * same steps for readers that take text alone.
+ */
 export const explanationContentSchema = z
   .object({
     exampleLineSlot: exampleLineSlotSchema.optional(),
     explore: exploreActivitySchema.optional(),
     image: stepImageRequestSchema.optional(),
     text: richTextSchema,
+    tip: grammarTipSchema.optional(),
     title: promptSchema.optional(),
     visual: visualSchema,
   })
