@@ -159,6 +159,7 @@
     "./generation/use-visible-wait": "./src/generation/use-visible-wait.ts",
     "./journey/journey-planless": "./src/journey/journey-planless.tsx",
     "./journey/journey-screen": "./src/journey/journey-screen.tsx",
+    "./journey/plan-sections": "./src/journey/plan-sections.tsx",
     "./journey/preparation/study-counts": "./src/journey/preparation/study-counts.ts",
     "./journey/resume-goal-bar": "./src/journey/resume-goal-bar.tsx",
     "./language/conversation/checkpoint-call-preparing": "./src/language/conversation/checkpoint-call-preparing.tsx",

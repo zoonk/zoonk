@@ -3,6 +3,7 @@ import { hasSpeakingPaper } from "../../../language/exam-speaking/_utils/exam-sp
 import { type LearnerSummaryGoal, type LearnerSummaryPlaces } from "../learner-summary-contract";
 import { type LearnerFacts } from "./load-learner-facts";
 
+/** Mind maps is listed for every learner: anyone can make maps of their own, with or without a goal. */
 export function getPlaces({
   activeGoal,
   facts,
@@ -19,7 +20,6 @@ export function getPlaces({
       certificates: facts.hasCertificates,
       completedLessons: false,
       exam: false,
-      // Every learner can make maps of their own, with or without a goal.
       mindMaps: true,
       readyMistakes: 0,
       savedLessons: false,

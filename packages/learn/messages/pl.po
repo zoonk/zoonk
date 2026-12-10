@@ -232,6 +232,7 @@ msgstr "Przerobione"
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
 #: src/session/story/story-bar.tsx
+#: src/tools/tool-attachments.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Załóż bezpłatne konto"
@@ -9042,6 +9043,24 @@ msgctxt "4vgz15"
 msgid "Your plan and lessons will use it."
 msgstr "Wykorzystamy te materiały w twoim planie i lekcjach."
 
+#. On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "XKtTbB"
+msgid "More than one page"
+msgstr "Więcej niż jedna strona"
+
+#. On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "RIta6x"
+msgid "Too much text"
+msgstr "Za dużo tekstu"
+
+#. On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "XKprgP"
+msgid "Over 5 MB"
+msgstr "Ponad 5 MB"
+
 #. Read by screen readers after the name of an attached file that's gone, so it must be added again.
 #: src/onboarding/entry/attached-chips.tsx
 msgctxt "S2mc8R"
@@ -13129,6 +13148,12 @@ msgstr "Odpowiedz"
 msgctxt "Ie2Ije"
 msgid "Build a plan in 1 minute."
 msgstr "Ułóż plan w 1 minutę."
+
+#. After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). {count} is how many such files.
+#: src/tools/tool-attachments.tsx
+msgctxt "eqqhzy"
+msgid "{count, plural, one {to add it.} other {to add them.}}"
+msgstr "{count, plural, one {aby go dodać.} few {aby je dodać.} many {aby je dodać.} other {aby je dodać.}}"
 
 #: src/topic-outline/far-topic-sheet.tsx
 msgctxt "xYCwcS"

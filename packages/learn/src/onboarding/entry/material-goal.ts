@@ -3,7 +3,7 @@
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type AttachedSource, type SentMaterial } from "../onboarding-actions";
+import { type AttachBound, type AttachedSource, type SentMaterial } from "../onboarding-actions";
 import { type MaterialIntent } from "./material-intent";
 import { type SettledRead, settleReads } from "./use-follow-reading";
 
@@ -29,8 +29,11 @@ function toDraftMaterial(draft: DraftMaterial): SentMaterial {
   return toSentMaterial({ attached: draft.sources, intent: draft.materialIntent });
 }
 
-/** `missing` once a send was refused because it's gone; adding it again brings an unmarked one. */
-export type StartAttachment = AttachedSource & { missing?: boolean };
+/**
+ * `missing` once a send was refused because it's gone; adding it again brings an unmarked one.
+ * `overBound` is a guest's file refused whole, shown so they see why, and never sent.
+ */
+export type StartAttachment = AttachedSource & { missing?: boolean; overBound?: AttachBound };
 
 /** What the learner attached on Start and chose to do with it; editing a draft brings back its own. */
 export function useStartMaterial() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { MapMaker } from "@/components/tools/map-maker";
+import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
