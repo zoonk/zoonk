@@ -3,7 +3,6 @@ import SwiftUI
 /// A checkpoint's call before it's made, read without writing anything. Call makes the call.
 struct CheckpointCallIntro: View {
   @Environment(VoiceServices.self) private var voice
-  @Environment(AppRouter.self) private var router
   @State private var isStarting = false
   @State private var isWriting = false
   @State private var didFail = false
@@ -21,11 +20,6 @@ struct CheckpointCallIntro: View {
       .studySkipOptions(isStarting && !isWriting ? nil : .task(blockID: blockId))
       .navigationTitle(ConversationTitle.checkpoint(weekly: isWeekly))
       .onDisappear { starting?.cancel() }
-      .onChange(of: call.value, initial: true) { _, value in
-        if case .LanguageCheckpointCallEarlierFirst? = value {
-          router.showRoot(of: .today)
-        }
-      }
   }
 
   private var isWeekly: Bool {
@@ -151,7 +145,7 @@ struct CheckpointCallIntro: View {
       onStarted(conversationId, !writesFirst)
     case .done(.refused(let refusal)) where refusal.isPlusRequired:
       needsPlus = true
-    case .done(.refused(let refusal)) where Self.changes.contains(refusal.code):
+    case .done(.refused(let refusal)) where refusal.code == "BLOCK_FINISHED":
       await call.refresh()
     case .failed(.notFound):
       await call.refresh()
@@ -179,6 +173,4 @@ struct CheckpointCallIntro: View {
     case .obsolete: return .obsolete
     }
   }
-
-  private static let changes: Set<String> = ["BLOCK_FINISHED", "EARLIER_FIRST"]
 }

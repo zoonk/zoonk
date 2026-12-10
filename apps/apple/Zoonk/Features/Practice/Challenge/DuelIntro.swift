@@ -1,9 +1,9 @@
 import SwiftUI
 
 extension Components.Schemas.Challenge {
-  /// A phase's fight or the week's, as main's `useIsDuelIntro`: a call or a mock has its own intro.
+  /// A phase's fight or the week's, as main's `useIsDuelIntro`: a call has its own intro.
   var isDuelIntro: Bool {
-    !mock && call == nil && (kind != .weekly || weeklyActivity == .trickster)
+    call == nil && (kind != .weekly || weeklyActivity == .trickster)
   }
 }
 
@@ -44,13 +44,6 @@ struct DuelIntroStage: View {
   @ViewBuilder private var him: some View {
     if won {
       CharacterActor(art: TricksterArt(cracks: 2), expression: .defeated)
-    } else if challenge.status == .tried, let result = challenge.result,
-      let passMark = challenge.passMark
-    {
-      CharacterActor(
-        art: TricksterArt(
-          cracks: TricksterCharacter.cracks(right: result.correct, passMark: passMark)),
-        expression: .smug)
     } else {
       CharacterActor(
         art: TricksterArt(), expression: .sly,
@@ -62,8 +55,7 @@ struct DuelIntroStage: View {
     if let passMark = challenge.passMark, passMark > 0, let questions = challenge.questions,
       questions > 0
     {
-      let landed =
-        won ? passMark : challenge.status == .tried ? (challenge.result?.correct ?? 0) : 0
+      let landed = won ? passMark : 0
       let chances = questions - passMark + 1
       let missed = challenge.result.map { min($0.total - $0.correct, chances) } ?? 0
 

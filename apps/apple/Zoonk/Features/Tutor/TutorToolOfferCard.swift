@@ -236,10 +236,7 @@ struct TutorToolOfferCard: View {
         tile: .kind(.essay),
         title: Text(essay.subject),
         description: essayCadence(essay.cadence.rawValue),
-        action: .open(open, .subject(subjectKey: essay.subjectKey)),
-        gate: essay.access == .plusRequired
-          ? Text(
-            "Essay practice needs a subscription", tableName: "Tutor") : nil)
+        action: .open(open, .subject(subjectKey: essay.subjectKey)))
     case .TutorToolOfferMistakes(let mistakes):
       return Content(
         tile: .kind(.mistakes),

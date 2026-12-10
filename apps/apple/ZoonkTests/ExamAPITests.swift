@@ -53,16 +53,9 @@ final class ExamAPITests: XCTestCase {
     }
   }
 
-  func testScheduledMockStartDistinguishesPreparationFromRefusals() async throws {
-    let preparing = RecordingTransport(status: .accepted, answer: #"{"status":"preparing"}"#)
-    let api = PracticeAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: preparing))
-    let outcome = try await api.startChallenge(
-      token: "token", planItemId: itemId, afterWriting: false)
-    XCTAssertNil(outcome)
-    XCTAssertNil(preparing.sent.value.first?.json["afterWriting"])
-
+  func testAChallengeStartPassesItsRefusalsOn() async throws {
     let refusals: [(HTTPResponse.Status, String, PracticeAPIError)] = [
-      (.conflict, Self.choiceRequired, .needsExamChoice(["Specialty"])),
+      (.conflict, Self.questionsNeeded, .conflict(code: "QUESTIONS_NEEDED")),
       (.forbidden, Self.signUpRequired, .limit(.signUpRequired)),
     ]
 
@@ -77,6 +70,7 @@ final class ExamAPITests: XCTestCase {
         XCTAssertEqual(error as? PracticeAPIError, expected)
       }
       XCTAssertEqual(transport.sent.value.count, 1)
+      XCTAssertNil(transport.sent.value.first?.json["afterWriting"])
     }
   }
 
@@ -111,6 +105,8 @@ final class ExamAPITests: XCTestCase {
     {"error":{"code":"EXAM_CHOICE_REQUIRED","message":"Choose a specialty",
       "details":{"choiceGroups":["Specialty"]}}}
     """
+  private static let questionsNeeded =
+    #"{"error":{"code":"QUESTIONS_NEEDED","message":"Write its questions first"}}"#
   private static let signUpRequired =
     #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Create an account"}}"#
 

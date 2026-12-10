@@ -275,8 +275,8 @@ struct CheckpointScreen: View {
         return .none
       case .LanguageCheckpointCallPlusRequired:
         return .plusRequired
-      case .LanguageCheckpointCallEarlierFirst, .LanguageCheckpointCallIntro,
-        .LanguageCheckpointCallPreparing, .LanguageCheckpointCallReady:
+      case .LanguageCheckpointCallIntro, .LanguageCheckpointCallPreparing,
+        .LanguageCheckpointCallReady:
         return .call
       }
     } catch APIError.notFound {
