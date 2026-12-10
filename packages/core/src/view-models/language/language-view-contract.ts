@@ -163,7 +163,8 @@ export const languageUnitViewSchema = z
         tip: grammarTipSchema
           .optional()
           .meta({
-            description: "The tip's numbered steps, drawn in place of `text` when present.",
+            description:
+              "The tip as structured steps, present on tips written as steps; `text` holds the same steps as plain text.",
           }),
         title: z.string(),
       }),
