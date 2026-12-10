@@ -15,7 +15,14 @@ import {
   replacePictureStep,
 } from "./steps/picture-check-steps";
 
-export type PictureCheckStatus = "missing" | "passed" | "removed" | "replaced" | "skipped";
+/** `failed`: the check gave up and its failure was counted, so the daily sweep retries it or stops. */
+export type PictureCheckStatus =
+  | "failed"
+  | "missing"
+  | "passed"
+  | "removed"
+  | "replaced"
+  | "skipped";
 
 async function redrawPicture({
   analytics,
@@ -107,6 +114,6 @@ export async function checkPicture(input: {
       await reportFromWorkflow("Checking a picture ran out of tries", { error });
     }
 
-    throw error;
+    return "failed";
   }
 }

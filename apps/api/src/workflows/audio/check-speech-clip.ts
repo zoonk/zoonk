@@ -15,7 +15,14 @@ import { voiceClip } from "./voice-clip";
 /** Each of the other two speech models gets one try, so a clip is voiced at most three times. */
 const NEW_VOICINGS = 2;
 
-export type SpeechClipCheckStatus = "kept" | "missing" | "passed" | "replaced" | "skipped";
+/** `failed`: the check gave up and its failure was counted, so the daily sweep retries it or stops. */
+export type SpeechClipCheckStatus =
+  | "failed"
+  | "kept"
+  | "missing"
+  | "passed"
+  | "replaced"
+  | "skipped";
 
 /**
  * A clip that says more than its text is voiced again by the models that haven't voiced it. A new
@@ -104,6 +111,6 @@ export async function checkSpeechClip(input: {
       await reportFromWorkflow("Checking a speech clip ran out of tries", { error });
     }
 
-    throw error;
+    return "failed";
   }
 }

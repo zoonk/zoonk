@@ -1,4 +1,5 @@
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { settle } from "../_shared/workflow-report";
 import { checkSpeechClip } from "./check-speech-clip";
 
 export type SpeechClipChecksInput = { analytics?: ContentAnalytics; assetIds: string[] };
@@ -11,8 +12,8 @@ export async function speechClipChecksWorkflow({
 }: SpeechClipChecksInput): Promise<SpeechClipChecksResult> {
   "use workflow";
 
-  // oxlint-disable-next-line zoonk/no-silent-catch -- checkSpeechClip reports the try that gives up; the daily sweep retries the others.
-  const checks = await Promise.allSettled(
+  const checks = await settle(
+    "speechClipChecks",
     assetIds.map((assetId) => checkSpeechClip({ analytics, assetId })),
   );
 
