@@ -52,7 +52,10 @@ const previous = existsSync(file)
       .trim()
       .split("\n")
       .filter(Boolean)
-      .map((line) => JSON.parse(line) as { cost: number; runId: string })
+      .map(
+        (line) =>
+          JSON.parse(line) as { cost: number; draw: number; keysRevision?: string; runId: string },
+      )
   : [];
 
 const keysRevision = frozenKeys ? getKeysRevision(frozenKeys, source) : null;
@@ -72,24 +75,35 @@ const measurable = [...Map.groupBy(cohorts, ({ answer }) => answer).values()]
   )
   .flat();
 
-const planned = (measurableOnly ? measurable : cohorts).flatMap((job) => {
-  const fingerprint = createHash("sha256")
-    .update(JSON.stringify({ grader, input: job.input, writer }))
-    .digest("hex");
+function planRuns(selected: typeof cohorts) {
+  return selected.flatMap((job) => {
+    const fingerprint = createHash("sha256")
+      .update(JSON.stringify({ grader, input: job.input, writer }))
+      .digest("hex");
 
-  return Array.from({ length: CALIBRATION_REPEATS }, (_, index) => ({
-    ...job,
-    fingerprint,
-    run: index + 1,
-    runId: `${job.source}/${job.answer}/${job.draw}/${index + 1}/${fingerprint}`,
-  }));
-});
+    return Array.from({ length: CALIBRATION_REPEATS }, (_, index) => ({
+      ...job,
+      fingerprint,
+      run: index + 1,
+      runId: `${job.source}/${job.answer}/${job.draw}/${index + 1}/${fingerprint}`,
+    }));
+  });
+}
 
-const plannedIds = new Set(planned.map(({ runId }) => runId));
-const done = previous.filter(({ runId }) => plannedIds.has(runId));
+const allRunIds = new Set(planRuns(cohorts).map(({ runId }) => runId));
+
+/** Current as the report reads it: this grader's run, with today's keys when it was drawn. */
+const done = previous.filter(
+  (run) =>
+    allRunIds.has(run.runId) && (run.draw === 0 || (run.keysRevision ?? null) === keysRevision),
+);
+
 const previouslySpent = done.reduce((sum, run) => sum + run.cost, 0);
 const completed = new Set(done.map(({ runId }) => runId));
-const jobs = planned.filter(({ runId }) => !completed.has(runId));
+
+const jobs = planRuns(measurableOnly ? measurable : cohorts).filter(
+  ({ runId }) => !completed.has(runId),
+);
 
 process.stdout.write(
   `${source}: ${jobs.length} calls, forecast $${(jobs.length * forecast).toFixed(3)}, limit $${limit}\n`,
