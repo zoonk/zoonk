@@ -39,7 +39,7 @@ test.describe("Ask a question", () => {
 
     await expect(page.getByRole("list", { name: "Your material" })).toContainText(LONG_NOTES_TITLE);
 
-    await page.getByRole("button", { name: "Explain this page" }).click();
+    await page.getByRole("button", { name: "Explain it" }).click();
 
     await expect(page).toHaveURL(/\/explain\/[0-9a-f-]{36}$/u);
 
@@ -96,7 +96,7 @@ test.describe("Ask a question", () => {
     await ask(page, `how do tides work ${uniqueTag()}`);
 
     await expect(page.locator("[data-slot=ask-box] [role=alert]")).toContainText(
-      "No more quick explanations today",
+      "No more explanations today",
     );
 
     await expect(page.getByRole("link", { name: "Create a free account" })).toHaveCount(0);

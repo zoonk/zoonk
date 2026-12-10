@@ -25,7 +25,6 @@ export function ToolBox({
   example: string;
   id?: string;
   label: string;
-  /** The button's words, which can change with what's in the box ("Explain this page"). */
   submit: string;
 }) {
   return (
