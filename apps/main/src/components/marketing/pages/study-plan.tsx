@@ -86,6 +86,6 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
         message: "What your study plan works with",
       }),
     },
-    title: t("Study plan: a few lessons at a time, at your pace | Zoonk"),
+    title: t("Study plan: a few lessons at a time, as often as you like | Zoonk"),
   };
 }

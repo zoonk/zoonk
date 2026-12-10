@@ -31,7 +31,7 @@ export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
       {
         art: <TutorMemory />,
         body: t(
-          "Tell it about your exam, your job or what you find hard, and it keeps that in mind. You can see what it remembers and undo any of it.",
+          "Tell it about your job, your week or how you learn best, and your lessons, plan and answers fit it. You can see what it remembers, undo any of it or turn it off.",
         ),
         fix: t("It remembers what you tell it."),
         pain: t("I have to explain myself every time."),
@@ -71,9 +71,16 @@ export async function getPersonalTutorPage(): Promise<MarketingPageContent> {
         question: t("Is it a real person?"),
       },
       {
-        answer: t("Yes. You see what it remembers, and you can undo any of it."),
+        answer: t("Yes. You see what it remembers, undo any of it, or turn memory off."),
         id: "memory",
         question: t("Can I take back what it remembers?"),
+      },
+      {
+        answer: t(
+          "Yes. After a speaking call, ask about it from the call's result. You can also ask outside any lesson, and if you say you want to learn something new, it can start that plan for you.",
+        ),
+        id: "beyond-lessons",
+        question: t("Can I ask about more than lessons?"),
       },
     ],
     siblings: {

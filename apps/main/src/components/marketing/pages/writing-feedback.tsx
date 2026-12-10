@@ -56,7 +56,7 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "Writing feedback is part of every plan. Mock exams, where you write under the clock, come with a subscription.",
+          "Yes, with a free account, in any exam plan with a written part. Mock exams, where you write under the clock, come with a subscription.",
         ),
         id: "free",
         pricing: true,

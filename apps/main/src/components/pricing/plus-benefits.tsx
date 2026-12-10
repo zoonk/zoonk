@@ -13,7 +13,7 @@ export async function PlusBenefits({ summaryAs }: { summaryAs?: "card" | "sectio
   const texts: Record<(typeof PLUS_BENEFITS)[number], string> = {
     buddy: t("An AI study buddy whenever you're stuck"),
     calls: t("More speaking practice calls"),
-    certificates: t("A certificate for every level you finish"),
+    certificates: t("A certificate for every course and level you finish"),
     mocks: t("Mock exams, timed like the real one"),
     plan: t("Your whole study plan, with no monthly limit on lessons"),
   };

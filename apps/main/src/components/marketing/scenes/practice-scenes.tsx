@@ -149,8 +149,8 @@ export async function TutorMemory() {
   const t = await getExtracted("marketing");
 
   const notes = [
-    t("Studying for an exam in March"),
-    t("Finds word problems hard"),
+    t("Works night shifts"),
+    t("Learns best from worked examples"),
     t("Likes examples with money"),
   ];
 

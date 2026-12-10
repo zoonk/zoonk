@@ -90,6 +90,13 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
+          "Your plan works toward the day it usually falls on. If we can't tell, we ask you, and you can go on without a date.",
+        ),
+        id: "no-date",
+        question: t("What if my exam's date isn't out yet?"),
+      },
+      {
+        answer: t(
           "You write it and we score it by the exam's own criteria, with a comment on each and the language errors marked. You can rewrite it and see what changed.",
         ),
         id: "essay",

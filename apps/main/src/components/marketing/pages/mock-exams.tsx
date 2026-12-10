@@ -31,7 +31,7 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
         body: t(
           "Your plan brings one up now and then, and one a week in the last month. Start one yourself whenever you like. Each adds a bar, so you see where you're heading.",
         ),
-        fix: t("Mock exams all the way to exam day."),
+        fix: t("Mock exams until the last few days."),
         pain: t("One mock isn't enough to know."),
       },
     ],
@@ -45,7 +45,7 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
     questions: [
       {
         answer: t(
-          "Mock exams come with a subscription. You can build your plan and study free first.",
+          "Mock exams come with a subscription. Without one, your plan gives you a test on every topic at the same points.",
         ),
         id: "free",
         pricing: true,
@@ -64,6 +64,13 @@ export async function getMockExamsPage(): Promise<MarketingPageContent> {
         ),
         id: "which",
         question: t("Which exams have mock exams?"),
+      },
+      {
+        answer: t(
+          "Yes. Under the clock you see whether you're on time or should speed up, so you learn the pace before exam day.",
+        ),
+        id: "pace",
+        question: t("Will I know if I'm going too slowly?"),
       },
       {
         answer: t(

@@ -40,7 +40,9 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
       },
       {
         art: <MindMap />,
-        body: t("Every lesson has a mind map: the idea and its parts, to look back at any time."),
+        body: t(
+          "A lesson on a subject ends with a mind map: the idea and its parts, to look back at any time.",
+        ),
         fix: t("Each lesson on one page."),
         link: { label: t("How mind maps work"), slug: "mind-maps" },
         pain: t("I finish a lesson and it's a blur."),
@@ -58,6 +60,20 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
         answer: t("A few minutes. Your plan shows the minutes for each one."),
         id: "length",
         question: t("How long is a lesson?"),
+      },
+      {
+        answer: t(
+          "Answer questions, put steps in order and match pairs. Some subjects let you run code, query a table, read a map or a chart, or play notes.",
+        ),
+        id: "what-you-do",
+        question: t("What do I do in a lesson?"),
+      },
+      {
+        answer: t(
+          "Lessons start from something you already know and use an everyday example for the hard part. If you already work in the field, tell us and they're written for someone who does.",
+        ),
+        id: "level",
+        question: t("What if I'm a complete beginner?"),
       },
       {
         answer: t(

@@ -240,7 +240,9 @@ export async function FeaturesIndexPage() {
       <section className={cn(PUBLIC_CONTAINER_CLASS, "pt-8 pb-20 sm:pt-14 lg:pb-28")}>
         <h1 className={INDEX_TITLE_CLASS}>{titles.features}</h1>
         <p className="text-lead mt-5 max-w-[30em]">
-          {t("It's all built in. You say your goal, and these show up when you need them.")}
+          {t(
+            "It's all built in. You say your goal, and these show up when you need them. A few come with a subscription.",
+          )}
         </p>
 
         {FEATURE_GROUPS.map((group, groupIndex) => (

@@ -1,4 +1,5 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { CallScene, LanguageDayScene, SlipAndRule } from "../scenes/language-scenes";
@@ -6,6 +7,7 @@ import { LevelResult } from "../scenes/plan-scenes";
 
 export async function getConversationPracticePage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const limits = getFreePlanLimits();
 
   return {
     art: <CallScene />,
@@ -52,7 +54,11 @@ export async function getConversationPracticePage(): Promise<MarketingPageConten
       },
       {
         answer: t(
-          "A free account includes a couple of minutes of conversation a day. Longer conversations come with a subscription.",
+          "A free account includes {month} minutes of calls a month, up to {day} a day. More and longer calls come with a subscription.",
+          {
+            day: String(limits.callMinutesPerDay ?? 0),
+            month: String(limits.callMinutesPer30Days ?? 0),
+          },
         ),
         id: "free",
         pricing: true,

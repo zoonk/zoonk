@@ -2915,9 +2915,9 @@ msgid "Features"
 msgstr "Funktionen"
 
 #: src/components/marketing/marketing-index.tsx
-msgctxt "marketing.BIDEsL"
-msgid "It's all built in. You say your goal, and these show up when you need them."
-msgstr "Alles ist schon dabei. Du nennst dein Ziel, und die Funktionen sind da, wenn du sie brauchst."
+msgctxt "marketing.Ne2jph"
+msgid "It's all built in. You say your goal, and these show up when you need them. A few come with a subscription."
+msgstr "Alles ist schon dabei. Sag uns dein Ziel, und die passenden Funktionen erscheinen, wenn du sie brauchst. Einige gibt es nur mit einem Abo."
 
 #: src/components/marketing/marketing-menus.tsx
 msgctxt "marketing.rbrahO"
@@ -3102,9 +3102,9 @@ msgid "I can't see how it all fits together."
 msgstr "Ich sehe nicht, wie das alles zusammenhängt."
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.IwilAx"
-msgid "Mind maps of every lesson and chapter."
-msgstr "Mindmaps zu jeder Lektion und jedem Kapitel."
+msgctxt "marketing.9M70zY"
+msgid "Mind maps of your lessons and chapters."
+msgstr "Mindmaps zu deinen Lektionen und Kapiteln."
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.0mzj7t"
@@ -3184,9 +3184,9 @@ msgid "I make a study plan on Sunday. By Wednesday it's dead."
 msgstr "Am Sonntag erstelle ich einen Lernplan. Am Mittwoch ist er schon hinfällig."
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.cQhAPS"
-msgid "A study plan that goes at your pace."
-msgstr "Ein Lernplan in deinem Tempo."
+msgctxt "marketing.CKbR_B"
+msgid "A study plan, a few lessons at a time."
+msgstr "Ein Lernplan mit ein paar Lektionen auf einmal."
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.nueDWk"
@@ -3380,11 +3380,11 @@ msgctxt "marketing.-hEYay"
 msgid "Before the real thing"
 msgstr "Vor dem Ernstfall"
 
-#. A group of features used each day.
+#. A group of features a learner uses each time they study.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.1ooK0d"
-msgid "Every day"
-msgstr "Jeden Tag"
+msgctxt "marketing.BXPHSE"
+msgid "Each time you study"
+msgstr "Bei jeder Lerneinheit"
 
 #. A group of features that help you remember what you learned.
 #: src/components/marketing/marketing-names.ts
@@ -3725,9 +3725,9 @@ msgid "I win, then forget it a month later."
 msgstr "Ich gewinne und vergesse es einen Monat später wieder."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.ZgnRUZ"
-msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and ten at the end of each part of your plan. Lose, and try again. Start free."
-msgstr "In jedem Zoonk-Plan gibt es Herausforderungen: unterwegs fünf Fragen gegen einen Gegner, vier richtige zum Sieg und zehn Fragen am Ende jedes Planteils. Bei einer Niederlage kannst du es noch einmal versuchen. Kostenlos starten."
+msgctxt "marketing.nL9iys"
+msgid "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans ten at the end of each part. Lose, and try again. Start free."
+msgstr "Jeder Zoonk-Plan bietet zwischendurch Herausforderungen: fünf Fragen gegen eine andere Person, vier richtige Antworten zum Gewinnen und in den meisten Plänen zehn Fragen am Ende jedes Abschnitts. Wenn du verlierst, versuch es noch einmal. Kostenlos starten."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.xWczzj"
@@ -3765,9 +3765,9 @@ msgid "What if I lose?"
 msgstr "Was passiert, wenn ich verliere?"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.dIg1CR"
-msgid "Yes, the same challenges, on what you studied. Once your speaking reaches A2, a subscription adds a conversation when you finish a topic."
-msgstr "Ja, dieselben Herausforderungen zu den Themen, die du gelernt hast. Sobald dein Sprechen Level A2 erreicht, gibt es mit einem Abo nach jedem Thema zusätzlich ein Gespräch."
+msgctxt "marketing.uRT2Qm"
+msgid "Yes, the five-question challenges on what you studied. With a subscription, each part of your plan ends with a speaking call instead of the ten-question challenge, and a plan that leans toward speaking adds a short call after each topic."
+msgstr "Ja, die Herausforderungen mit fünf Fragen zu dem, was du gelernt hast. Mit einem Abo endet jeder Abschnitt deines Plans mit einem Gespräch statt mit der Herausforderung mit zehn Fragen. Wenn dein Plan mehr auf Sprechen ausgerichtet ist, kommt nach jedem Thema ein kurzes Gespräch dazu."
 
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.B38zB5"
@@ -3775,7 +3775,6 @@ msgid "Do language plans have challenges?"
 msgstr "Gibt es in meinem Sprachplan Herausforderungen?"
 
 #: src/components/marketing/pages/challenges.tsx
-#: src/components/marketing/pages/mind-maps.tsx
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.cOipBA"
 msgid "Yes. They're part of every plan."
@@ -3875,9 +3874,9 @@ msgstr "Welche Sprachen kann ich üben?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 #: src/components/marketing/pages/language-learning.tsx
-msgctxt "marketing.b1avz8"
-msgid "A free account includes a couple of minutes of conversation a day. Longer conversations come with a subscription."
-msgstr "Mit einem kostenlosen Konto kannst du täglich ein paar Minuten Gespräche führen. Längere Gespräche gibt es mit einem Abo."
+msgctxt "marketing.YqsALA"
+msgid "A free account includes {month} minutes of calls a month, up to {day} a day. More and longer calls come with a subscription."
+msgstr "Ein kostenloses Konto umfasst {month} Minuten Gesprächszeit pro Monat, davon bis zu {day} pro Tag. Mit einem Abo bekommst du mehr und längere Gespräche."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 #: src/components/marketing/pages/language-learning.tsx
@@ -4009,6 +4008,16 @@ msgstr "Deine nächste Lektion wartet dort, wo du aufgehört hast. Die ganze Pr�
 msgctxt "marketing.GZgc-y"
 msgid "Do I have to study every day?"
 msgstr "Muss ich jeden Tag lernen?"
+
+#: src/components/marketing/pages/exam-prep.tsx
+msgctxt "marketing._gSbSX"
+msgid "Your plan works toward the day it usually falls on. If we can't tell, we ask you, and you can go on without a date."
+msgstr "Dein Plan richtet sich nach dem Tag, auf den deine Prüfung normalerweise fällt. Wenn wir das nicht wissen, fragen wir dich. Du kannst auch ohne Termin weitermachen."
+
+#: src/components/marketing/pages/exam-prep.tsx
+msgctxt "marketing.Ouw2JI"
+msgid "What if my exam's date isn't out yet?"
+msgstr "Was ist, wenn der Prüfungstermin noch nicht feststeht?"
 
 #: src/components/marketing/pages/exam-prep.tsx
 msgctxt "marketing.MfErSn"
@@ -4218,6 +4227,26 @@ msgid "I'm not a beginner. Do I start from zero?"
 msgstr "Ich bin kein Anfänger. Muss ich ganz von vorn anfangen?"
 
 #: src/components/marketing/pages/language-learning.tsx
+msgctxt "marketing.p8PF4w"
+msgid "Choose a country, and your practice calls and the answers to your questions follow how people speak there. Serbian can be read in Cyrillic or Latin letters."
+msgstr "Wähle ein Land aus. Dann richten sich deine Übungsgespräche und die Antworten auf deine Fragen danach, wie die Menschen dort sprechen. Serbisch kannst du in kyrillischer oder lateinischer Schrift lesen."
+
+#: src/components/marketing/pages/language-learning.tsx
+msgctxt "marketing.OTapEw"
+msgid "Which Spanish, English or Portuguese will I learn?"
+msgstr "Welches Spanisch, Englisch oder Portugiesisch lerne ich?"
+
+#: src/components/marketing/pages/language-learning.tsx
+msgctxt "marketing.t4Ofs7"
+msgid "Say you said it right with one tap, and it doesn't count against you."
+msgstr "Tippe einmal, um zu sagen, dass du es richtig ausgesprochen hast. Das zählt nicht gegen dich."
+
+#: src/components/marketing/pages/language-learning.tsx
+msgctxt "marketing.J69aCG"
+msgid "What if it hears me wrong?"
+msgstr "Was ist, wenn es mich falsch versteht?"
+
+#: src/components/marketing/pages/language-learning.tsx
 msgctxt "marketing.abmgX1"
 msgid "Yes. Speaking tasks follow the formats of the Cambridge, DELE, DELF and Goethe exams, and IELTS and TOEFL speaking practice gives you an estimated band. Speaking practice for exams comes with a subscription."
 msgstr "Ja. Die Sprechaufgaben orientieren sich an den Prüfungsformaten von Cambridge, DELE, DELF und Goethe. Beim Sprechtraining für IELTS und TOEFL erhältst du einen geschätzten Bandwert. Sprechtraining für Prüfungen gibt es mit einem Abo."
@@ -4394,19 +4423,19 @@ msgid "One branch makes no sense to me."
 msgstr "Einen Zweig verstehe ich überhaupt nicht."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.NO4E4O"
-msgid "Every Zoonk lesson and chapter has a mind map: the big idea in the middle and its parts around it, on one page. Part of every study plan. Start free."
-msgstr "Zu jeder Zoonk-Lektion und jedem Kapitel gehört eine Mindmap: die Hauptidee in der Mitte, die einzelnen Teile darum herum, alles auf einer Seite. In jedem Lernplan enthalten. Kostenlos starten."
+msgctxt "marketing.rI89oF"
+msgid "Each Zoonk lesson and chapter on a subject comes with a mind map: the big idea in the middle and its parts around it, on one page. Start free."
+msgstr "Zu jeder Zoonk-Lektion und jedem Kapitel in einem Fach gehört eine Mindmap: Die Grundidee steht in der Mitte, die einzelnen Teile darum herum, alles auf einer Seite. Kostenlos starten."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.Kc2OLj"
-msgid "Each lesson and each chapter has a mind map: the big idea in the middle and its parts around it, on one page."
-msgstr "Zu jeder Lektion und jedem Kapitel gehört eine Mindmap: die Hauptidee in der Mitte, die einzelnen Teile darum herum, alles auf einer Seite."
+msgctxt "marketing.55JAW6"
+msgid "Each lesson and chapter on a subject comes with a mind map: the big idea in the middle and its parts around it, on one page."
+msgstr "Zu jeder Lektion und jedem Kapitel in einem Fach gehört eine Mindmap: Die Grundidee steht in der Mitte, die einzelnen Teile darum herum, alles auf einer Seite."
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.nhE-sQ"
-msgid "Each lesson and each chapter has one. Open it from the lesson or the chapter."
-msgstr "Zu jeder Lektion und jedem Kapitel gibt es eine Mindmap. Du kannst sie über die Lektion oder das Kapitel öffnen."
+msgctxt "marketing.8DMgR5"
+msgid "Each lesson ends with its map, and a chapter's map comes when you finish the chapter. All of them stay on your Mind maps page."
+msgstr "Am Ende jeder Lektion findest du die zugehörige Mindmap. Die Mindmap zu einem Kapitel bekommst du, wenn du das Kapitel abschließt. Alle Mindmaps bleiben auf deiner Mindmap-Seite."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.C0Fat3"
@@ -4414,9 +4443,24 @@ msgid "Where do I find a mind map?"
 msgstr "Wo finde ich eine Mindmap?"
 
 #: src/components/marketing/pages/mind-maps.tsx
+msgctxt "marketing.Iyg4kx"
+msgid "Each lesson's map is. A free account gets {day} chapter maps a day, up to {month} a month."
+msgstr "Die Mindmap zu jeder Lektion ist kostenlos. Mit einem kostenlosen Konto bekommst du {day} Kapitel-Mindmaps pro Tag, bis zu {month} pro Monat."
+
+#: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.SHYz4c"
 msgid "Are mind maps free?"
 msgstr "Kann ich Mindmaps kostenlos nutzen?"
+
+#: src/components/marketing/pages/mind-maps.tsx
+msgctxt "marketing.0nfaJI"
+msgid "No. Mind maps are for subjects like math, history or coding. Language lessons practice words and speaking instead."
+msgstr "Nein. Mindmaps gibt es zu Fächern wie Mathematik, Geschichte oder Programmieren. In Sprachlektionen übst du stattdessen Wörter und Sprechen."
+
+#: src/components/marketing/pages/mind-maps.tsx
+msgctxt "marketing.equGzP"
+msgid "Do language courses have mind maps?"
+msgstr "Gibt es in Sprachkursen Mindmaps?"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.IbT_IE"
@@ -4424,9 +4468,9 @@ msgid "What mind maps work with"
 msgstr "Womit Mindmaps funktionieren"
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.D9pkSZ"
-msgid "Mind maps of every lesson and chapter | Zoonk"
-msgstr "Mindmaps zu jeder Lektion und jedem Kapitel | Zoonk"
+msgctxt "marketing.kKvvZv"
+msgid "Mind maps of your lessons and chapters | Zoonk"
+msgstr "Mindmaps zu deinen Lektionen und Kapiteln | Zoonk"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.3x1gDp"
@@ -4570,9 +4614,9 @@ msgid "Your plan brings one up now and then, and one a week in the last month. S
 msgstr "Dein Plan setzt ab und zu eine Probeprüfung an, im letzten Monat eine pro Woche. Du kannst jederzeit selbst eine starten. Jede ergänzt einen Balken, damit du siehst, wie du vorankommst."
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.JNKuj-"
-msgid "Mock exams all the way to exam day."
-msgstr "Probeprüfungen bis zum Prüfungstag."
+msgctxt "marketing.2U5UxJ"
+msgid "Mock exams until the last few days."
+msgstr "Probeprüfungen bis wenige Tage vor dem Prüfungstermin."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.wrhlGe"
@@ -4590,9 +4634,9 @@ msgid "A full practice exam with the real exam's sections and clock. Hand it in 
 msgstr "Eine vollständige Probeprüfung mit denselben Abschnitten und Zeitvorgaben wie in der echten Prüfung. Gib sie ab und erhalte deinen geschätzten Score als Spanne für jeden Abschnitt sowie einen Vorschlag, was du als Nächstes lernen solltest."
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.zagaFJ"
-msgid "Mock exams come with a subscription. You can build your plan and study free first."
-msgstr "Probeprüfungen gibt es mit einem Abo. Deinen Plan kannst du vorher kostenlos erstellen und lernen."
+msgctxt "marketing.CQpMfh"
+msgid "Mock exams come with a subscription. Without one, your plan gives you a test on every topic at the same points."
+msgstr "Probeprüfungen gibt es mit einem Abo. Ohne Abo enthält dein Plan an denselben Stellen einen Test zu jedem Thema."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.nP0J7g"
@@ -4618,6 +4662,16 @@ msgstr "Jede Prüfung, deren offizielles Format wir kennen: Abschnitte, Anzahl d
 msgctxt "marketing.hsEAUe"
 msgid "Which exams have mock exams?"
 msgstr "Für welche Prüfungen gibt es Probeprüfungen?"
+
+#: src/components/marketing/pages/mock-exams.tsx
+msgctxt "marketing.lbEZNb"
+msgid "Yes. Under the clock you see whether you're on time or should speed up, so you learn the pace before exam day."
+msgstr "Ja. Während der Zeitmessung siehst du, ob du im Zeitplan liegst oder schneller werden solltest. So lernst du vor dem Prüfungstag das richtige Tempo."
+
+#: src/components/marketing/pages/mock-exams.tsx
+msgctxt "marketing.Aqckeb"
+msgid "Will I know if I'm going too slowly?"
+msgstr "Merke ich, wenn ich zu langsam bin?"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.j5ZLdt"
@@ -4671,9 +4725,9 @@ msgid "I don't know how this fits with the rest."
 msgstr "Ich weiß nicht, wie das zum Rest passt."
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.oPH4eM"
-msgid "Tell it about your exam, your job or what you find hard, and it keeps that in mind. You can see what it remembers and undo any of it."
-msgstr "Erzähl ihm von deiner Prüfung, deinem Beruf oder davon, was dir schwerfällt. Es behält das im Hinterkopf. Du kannst sehen, woran es sich erinnert, und alles davon rückgängig machen."
+msgctxt "marketing.wTWaZe"
+msgid "Tell it about your job, your week or how you learn best, and your lessons, plan and answers fit it. You can see what it remembers, undo any of it or turn it off."
+msgstr "Erzähl uns von deinem Beruf, deiner Woche oder davon, wie du am besten lernst. Dann passen deine Lektionen, dein Plan und die Antworten dazu. Du kannst sehen, was sich das Gedächtnis merkt, einzelne Einträge rückgängig machen oder es ausschalten."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.DMDVm4"
@@ -4718,14 +4772,24 @@ msgid "Is it a real person?"
 msgstr "Ist das eine echte Person?"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.KI2UFs"
-msgid "Yes. You see what it remembers, and you can undo any of it."
-msgstr "Ja. Du kannst sehen, woran es sich erinnert, und alles davon rückgängig machen."
+msgctxt "marketing.XELsWr"
+msgid "Yes. You see what it remembers, undo any of it, or turn memory off."
+msgstr "Ja. Du kannst sehen, was sich das Gedächtnis merkt, einzelne Einträge rückgängig machen oder das Gedächtnis ausschalten."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "Kann ich rückgängig machen, woran es sich erinnert?"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.wqEHii"
+msgid "Yes. After a speaking call, ask about it from the call's result. You can also ask outside any lesson, and if you say you want to learn something new, it can start that plan for you."
+msgstr "Ja. Nach einem Gespräch kannst du über dessen Ergebnis Fragen dazu stellen. Du kannst auch außerhalb einer Lektion fragen. Wenn du sagst, dass du etwas Neues lernen möchtest, kann es dafür einen Plan erstellen."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.d5VfrT"
+msgid "Can I ask about more than lessons?"
+msgstr "Kann ich auch zu anderen Themen als Lektionen Fragen stellen?"
 
 #. Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -4808,7 +4872,6 @@ msgid "Upload your slides, notes or syllabus. We build a plan from them and teac
 msgstr "Lade deine Folien, Notizen oder den Lehrplan hoch. Wir erstellen daraus einen Plan und bringen dir die Prüfungsinhalte in ein paar kurzen Lektionen auf einmal bei."
 
 #: src/components/marketing/pages/school-and-college.tsx
-#: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.OQH807"
 msgid "PDF, Word and PowerPoint files, text files, photos, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal."
 msgstr "PDF-, Word- und PowerPoint-Dateien, Textdateien, Fotos, eingefügter Text oder ein Link zu einer Seite. Jede Datei darf bis zu 20 MB groß sein, pro Ziel sind bis zu 5 Dateien möglich."
@@ -4885,9 +4948,9 @@ msgid "I can't fit a course into my day."
 msgstr "Ich bekomme keinen Kurs in meinem Alltag unter."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.PcSLgH"
-msgid "Every lesson has a mind map: the idea and its parts, to look back at any time."
-msgstr "Zu jeder Lektion gehört eine Mindmap mit dem Hauptgedanken und seinen einzelnen Teilen, die du jederzeit wieder ansehen kannst."
+msgctxt "marketing.vMM2IR"
+msgid "A lesson on a subject ends with a mind map: the idea and its parts, to look back at any time."
+msgstr "Eine Lektion zu einem Fach endet mit einer Mindmap: Sie zeigt die Idee und ihre Bestandteile, damit du jederzeit darauf zurückblicken kannst."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.HNy0rl"
@@ -4918,6 +4981,26 @@ msgstr "Ein paar Minuten. In deinem Plan siehst du, wie viele Minuten jede Lekti
 msgctxt "marketing.ONIzu8"
 msgid "How long is a lesson?"
 msgstr "Wie lange dauert meine Lektion?"
+
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.60TgU1"
+msgid "Answer questions, put steps in order and match pairs. Some subjects let you run code, query a table, read a map or a chart, or play notes."
+msgstr "Beantworte Fragen, bringe Schritte in die richtige Reihenfolge und ordne Paare zu. In manchen Fächern kannst du Code ausführen, eine Tabelle abfragen, eine Karte oder ein Diagramm lesen oder Noten spielen."
+
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.kyceVk"
+msgid "What do I do in a lesson?"
+msgstr "Was mache ich in einer Lektion?"
+
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.b0polD"
+msgid "Lessons start from something you already know and use an everyday example for the hard part. If you already work in the field, tell us and they're written for someone who does."
+msgstr "Lektionen knüpfen an etwas an, das du schon kennst, und erklären Schwieriges mit einem Beispiel aus dem Alltag. Wenn du schon in dem Bereich arbeitest, sag uns Bescheid. Dann werden die Lektionen für jemanden mit deiner Erfahrung erstellt."
+
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.rjiHPA"
+msgid "What if I'm a complete beginner?"
+msgstr "Was ist, wenn ich ganz am Anfang stehe?"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.gombzJ"
@@ -5199,9 +5282,9 @@ msgid "What your study plan works with"
 msgstr "Was zu deinem Plan passt"
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.7xzdOA"
-msgid "Study plan: a few lessons at a time, at your pace | Zoonk"
-msgstr "Lernplan: ein paar Lektionen auf einmal, in deinem Tempo | Zoonk"
+msgctxt "marketing.18Zblf"
+msgid "Study plan: a few lessons at a time, as often as you like | Zoonk"
+msgstr "Lernplan: ein paar Lektionen auf einmal, so oft du möchtest | Zoonk"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.RoLQlH"
@@ -5369,9 +5452,9 @@ msgid "Is the score official?"
 msgstr "Ist die Bewertung offiziell?"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.L-bgXT"
-msgid "Writing feedback is part of every plan. Mock exams, where you write under the clock, come with a subscription."
-msgstr "Feedback zu deinen Texten ist in jedem Plan enthalten. Probeprüfungen, bei denen du unter Zeitdruck schreibst, gibt es im Abo."
+msgctxt "marketing.h2jUyS"
+msgid "Yes, with a free account, in any exam plan with a written part. Mock exams, where you write under the clock, come with a subscription."
+msgstr "Ja, mit einem kostenlosen Konto und in jedem Prüfungsplan mit einem schriftlichen Teil. Probeprüfungen, bei denen du unter Zeitdruck schreibst, gibt es mit einem Abo."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.FEYb06"
@@ -5450,6 +5533,11 @@ msgid "Upload your PDF, slides, photos of your notes or a link. We build a plan 
 msgstr "Lade dein PDF, deine Folien, Fotos deiner Notizen oder einen Link hoch. Wir erstellen daraus einen Plan und vermitteln den Inhalt."
 
 #: src/components/marketing/pages/your-own-material.tsx
+msgctxt "marketing.46Glo1"
+msgid "PDF, Word and PowerPoint files, text files, photos, scanned PDFs, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal."
+msgstr "PDF-, Word- und PowerPoint-Dateien, Textdateien, Fotos, eingescannte PDFs, eingefügter Text oder ein Link zu einer Seite. Jede Datei darf bis zu 20 MB groß sein. Pro Ziel kannst du bis zu 5 Dateien hinzufügen."
+
+#: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.DiL-a_"
 msgid "Yes. If we can't find an exam's official documents, upload its syllabus or guide and the plan follows it."
 msgstr "Ja. Wenn wir die offiziellen Unterlagen einer Prüfung nicht finden, kannst du den Lehrplan oder Leitfaden hochladen. Der Plan richtet sich danach."
@@ -5460,9 +5548,9 @@ msgid "Can I use an exam's syllabus?"
 msgstr "Kann ich den Lehrplan einer Prüfung verwenden?"
 
 #: src/components/marketing/pages/your-own-material.tsx
-msgctxt "marketing.S_vWbS"
-msgid "A free account can upload {count} files a day."
-msgstr "Mit einem kostenlosen Konto kannst du {count} Dateien pro Tag hochladen."
+msgctxt "marketing.qk4EZa"
+msgid "A free account can upload {day} files a day, up to {month} a month."
+msgstr "Mit einem kostenlosen Konto kannst du {day} Dateien pro Tag hochladen, bis zu {month} pro Monat."
 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.6PcsMr"
@@ -6246,14 +6334,14 @@ msgid "Read a value off a graph"
 msgstr "Einen Wert aus einem Diagramm ablesen"
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "marketing.zGtk6A"
-msgid "Studying for an exam in March"
-msgstr "Lernt für eine Prüfung im März"
+msgctxt "marketing.JQQQca"
+msgid "Works night shifts"
+msgstr "Arbeitet nachts in Schichten"
 
 #: src/components/marketing/scenes/practice-scenes.tsx
-msgctxt "marketing.cv9H4S"
-msgid "Finds word problems hard"
-msgstr "Findet Textaufgaben schwierig"
+msgctxt "marketing.iUa5_z"
+msgid "Learns best from worked examples"
+msgstr "Lernt am besten anhand von Beispielrechnungen"
 
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.Ilo9pT"
@@ -6401,9 +6489,9 @@ msgid "Oh. So the second change is always on the new price?"
 msgstr "Ach so. Die zweite Änderung bezieht sich also immer auf den neuen Preis?"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
-msgctxt "marketing.xrhWq7"
-msgid "Remembered: you mix up percent changes in a row"
-msgstr "Gemerkt: Du verwechselst mehrere Prozentänderungen hintereinander"
+msgctxt "marketing.4odIS2"
+msgid "Memory updated: you like examples with money"
+msgstr "Gedächtnis aktualisiert: Du magst Beispiele mit Geld"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.8xTnhZ"
@@ -6426,9 +6514,9 @@ msgid "So I check that the two inside numbers match first?"
 msgstr "Also prüfe ich zuerst, ob die beiden inneren Zahlen übereinstimmen?"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
-msgctxt "marketing.rzo_bn"
-msgid "Remembered: you check sizes after you start multiplying"
-msgstr "Gemerkt: Du prüfst die Größen erst, nachdem du mit dem Multiplizieren angefangen hast"
+msgctxt "marketing.CqS3BR"
+msgid "Memory updated: you study engineering"
+msgstr "Gedächtnis aktualisiert: Du studierst Ingenieurwesen"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
 msgctxt "marketing.c18TU6"
@@ -6451,9 +6539,9 @@ msgid "So I start with people they already trust?"
 msgstr "Also fange ich bei Leuten an, denen sie schon vertrauen?"
 
 #: src/components/marketing/scenes/tutor-chat-scenes.tsx
-msgctxt "marketing.gVN1Kk"
-msgid "Remembered: you sell to small bakeries"
-msgstr "Gemerkt: Du verkaufst an kleine Bäckereien"
+msgctxt "marketing.wCPsAq"
+msgid "Memory updated: you sell to small bakeries"
+msgstr "Gedächtnis aktualisiert: Du verkaufst an kleine Bäckereien"
 
 #. A file name a student uploads, in your language as people name files (words joined by hyphens), keeping the extension. {number} is the lecture's number, such as 07.
 #: src/components/marketing/scenes/upload-names.ts
@@ -6539,9 +6627,9 @@ msgid "More speaking practice calls"
 msgstr "Mehr Gespräche zum Üben"
 
 #: src/components/pricing/plus-benefits.tsx
-msgctxt "udRZBr"
-msgid "A certificate for every level you finish"
-msgstr "Ein Zertifikat für jedes Level, das du abschließt"
+msgctxt "72hJXM"
+msgid "A certificate for every course and level you finish"
+msgstr "Ein Zertifikat für jeden Kurs und jedes Level, das du abschließt"
 
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "CRK05Z"

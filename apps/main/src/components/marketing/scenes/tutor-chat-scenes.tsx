@@ -72,7 +72,7 @@ export async function TutorChat() {
       )}
       asked={t("Why isn't it the same price? It went up 20 and down 20.")}
       followUp={t("Oh. So the second change is always on the new price?")}
-      remembered={t("Remembered: you mix up percent changes in a row")}
+      remembered={t("Memory updated: you like examples with money")}
     />
   );
 }
@@ -88,7 +88,7 @@ export async function LinearAlgebraChat() {
       )}
       asked={t("Why not? They're the same size.")}
       followUp={t("So I check that the two inside numbers match first?")}
-      remembered={t("Remembered: you check sizes after you start multiplying")}
+      remembered={t("Memory updated: you study engineering")}
     />
   );
 }
@@ -104,7 +104,7 @@ export async function BusinessChat() {
       )}
       asked={t("I sell to small bakeries. Where would they look?")}
       followUp={t("So I start with people they already trust?")}
-      remembered={t("Remembered: you sell to small bakeries")}
+      remembered={t("Memory updated: you sell to small bakeries")}
     />
   );
 }

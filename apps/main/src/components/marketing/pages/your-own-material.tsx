@@ -49,7 +49,7 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
     questions: [
       {
         answer: t(
-          "PDF, Word and PowerPoint files, text files, photos, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal.",
+          "PDF, Word and PowerPoint files, text files, photos, scanned PDFs, pasted text or a link to a page. Each file can be up to 20 MB, with up to 5 for each goal.",
         ),
         id: "upload",
         question: t("What can I upload?"),
@@ -62,8 +62,9 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
         question: t("Can I use an exam's syllabus?"),
       },
       {
-        answer: t("A free account can upload {count} files a day.", {
-          count: String(limits.uploadsPerDay ?? 0),
+        answer: t("A free account can upload {day} files a day, up to {month} a month.", {
+          day: String(limits.uploadsPerDay ?? 0),
+          month: String(limits.uploadsPer30Days ?? 0),
         }),
         id: "free",
         pricing: true,

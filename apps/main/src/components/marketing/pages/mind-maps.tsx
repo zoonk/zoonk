@@ -1,4 +1,5 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ReviewToday } from "../scenes/day-scenes";
@@ -7,6 +8,7 @@ import { TutorChat } from "../scenes/tutor-chat-scenes";
 
 export async function getMindMapsPage(): Promise<MarketingPageContent> {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const limits = getFreePlanLimits();
 
   return {
     art: <MindMap />,
@@ -38,22 +40,38 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Every Zoonk lesson and chapter has a mind map: the big idea in the middle and its parts around it, on one page. Part of every study plan. Start free.",
+      "Each Zoonk lesson and chapter on a subject comes with a mind map: the big idea in the middle and its parts around it, on one page. Start free.",
     ),
     example: goals["exam-prep"],
     lead: t(
-      "Each lesson and each chapter has a mind map: the big idea in the middle and its parts around it, on one page.",
+      "Each lesson and chapter on a subject comes with a mind map: the big idea in the middle and its parts around it, on one page.",
     ),
     questions: [
       {
-        answer: t("Each lesson and each chapter has one. Open it from the lesson or the chapter."),
+        answer: t(
+          "Each lesson ends with its map, and a chapter's map comes when you finish the chapter. All of them stay on your Mind maps page.",
+        ),
         id: "where",
         question: t("Where do I find a mind map?"),
       },
       {
-        answer: t("Yes. They're part of every plan."),
+        answer: t(
+          "Each lesson's map is. A free account gets {day} chapter maps a day, up to {month} a month.",
+          {
+            day: String(limits.chapterMindMapsPerDay ?? 0),
+            month: String(limits.chapterMindMapsPer30Days ?? 0),
+          },
+        ),
         id: "free",
+        pricing: true,
         question: t("Are mind maps free?"),
+      },
+      {
+        answer: t(
+          "No. Mind maps are for subjects like math, history or coding. Language lessons practice words and speaking instead.",
+        ),
+        id: "languages",
+        question: t("Do language courses have mind maps?"),
       },
     ],
     siblings: {
@@ -66,6 +84,6 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
       ],
       title: t("What mind maps work with"),
     },
-    title: t("Mind maps of every lesson and chapter | Zoonk"),
+    title: t("Mind maps of your lessons and chapters | Zoonk"),
   };
 }

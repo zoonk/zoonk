@@ -40,7 +40,7 @@ export async function getChallengesPage(): Promise<MarketingPageContent> {
       },
     ],
     description: t(
-      "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and ten at the end of each part of your plan. Lose, and try again. Start free.",
+      "Every Zoonk plan has challenges along the way: five questions against a rival, four to win, and in most plans ten at the end of each part. Lose, and try again. Start free.",
     ),
     example: goals["learn-anything"],
     lead: t(
@@ -64,7 +64,7 @@ export async function getChallengesPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "Yes, the same challenges, on what you studied. Once your speaking reaches A2, a subscription adds a conversation when you finish a topic.",
+          "Yes, the five-question challenges on what you studied. With a subscription, each part of your plan ends with a speaking call instead of the ten-question challenge, and a plan that leans toward speaking adds a short call after each topic.",
         ),
         id: "language",
         pricing: true,

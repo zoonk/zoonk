@@ -1,4 +1,5 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ReviewTimeline } from "../scenes/day-scenes";
@@ -11,6 +12,8 @@ export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
     getExampleGoals(),
     getAiLessonsQuestion(),
   ]);
+
+  const limits = getFreePlanLimits();
 
   return {
     art: <LanguageDayScene />,
@@ -60,7 +63,11 @@ export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
-          "A free account includes a couple of minutes of conversation a day. Longer conversations come with a subscription.",
+          "A free account includes {month} minutes of calls a month, up to {day} a day. More and longer calls come with a subscription.",
+          {
+            day: String(limits.callMinutesPerDay ?? 0),
+            month: String(limits.callMinutesPer30Days ?? 0),
+          },
         ),
         id: "free",
         pricing: true,
@@ -72,6 +79,18 @@ export async function getLanguageLearningPage(): Promise<MarketingPageContent> {
         ),
         id: "level",
         question: t("I'm not a beginner. Do I start from zero?"),
+      },
+      {
+        answer: t(
+          "Choose a country, and your practice calls and the answers to your questions follow how people speak there. Serbian can be read in Cyrillic or Latin letters.",
+        ),
+        id: "variety",
+        question: t("Which Spanish, English or Portuguese will I learn?"),
+      },
+      {
+        answer: t("Say you said it right with one tap, and it doesn't count against you."),
+        id: "heard-wrong",
+        question: t("What if it hears me wrong?"),
       },
       {
         answer: t(

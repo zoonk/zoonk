@@ -99,7 +99,7 @@ export async function getMarketingHeroes(
     },
     "mind-maps": {
       pain: t("I can't see how it all fits together."),
-      promise: t("Mind maps of every lesson and chapter."),
+      promise: t("Mind maps of your lessons and chapters."),
     },
     "mistake-review": {
       pain: t("I keep making the same mistake."),
@@ -135,7 +135,7 @@ export async function getMarketingHeroes(
     },
     "study-plan": {
       pain: t("I make a study plan on Sunday. By Wednesday it's dead."),
-      promise: t("A study plan that goes at your pace."),
+      promise: t("A study plan, a few lessons at a time."),
     },
     "study-reminders": {
       pain: t("I mean to study. Then the day is over."),
@@ -244,7 +244,10 @@ export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, str
       description: "A group of features used to get ready for an exam or a real conversation.",
       message: "Before the real thing",
     }),
-    everyDay: t({ description: "A group of features used each day.", message: "Every day" }),
+    everyDay: t({
+      description: "A group of features a learner uses each time they study.",
+      message: "Each time you study",
+    }),
     soItSticks: t({
       description: "A group of features that help you remember what you learned.",
       message: "So it sticks",
