@@ -20,6 +20,8 @@ const strippedFields: Readonly<Record<string, readonly string[]>> = {
   Account: ["accessToken", "refreshToken", "idToken", "password"],
   AnonymousMockAnswer: ["mockKey", "learnerKey"],
   Goal: ["audienceClaimId", "audienceEvidenceHash"],
+  // A private map's share link opens it for anyone who holds the code.
+  MindMap: ["shareCode"],
   Session: ["token"],
   StudyReminder: ["pushToken"],
   // Google Play stores its purchase token in this shared provider field.
@@ -47,10 +49,12 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   GoalSetStop: ["key"],
   Item: ["sourceHash"],
   LanguageSkillGraph: ["promptKey"],
+  LearnerMindMap: ["clientKey", "inputHash"],
   Lesson: ["identityKey"],
   LessonQuestionThread: ["subjectKey"],
   MediaAsset: ["reuseKey"],
   MemoryInsight: ["inputHash"],
+  MindMap: ["identityKey"],
   Milestone: ["key"],
   Plan: ["inputsKey"],
   Product: ["releasesHash", "unreadableReleasesHash"],
