@@ -102,12 +102,14 @@ struct SubjectScreen: View {
 private struct SubjectContent: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
   // Above the panes, so a fold or a resize that rebuilds them keeps what the learner opened.
   @State private var showsAllChapters = false
   @State private var showsDoneChapters = false
   @State private var openTopics: Set<SyllabusSubject.Topic.ID> = []
   @State private var showsTopics = false
   @State private var restoring = VisitRequest<Bool>()
+  @State private var savingCadence = VisitRequest<Bool>()
   @State private var writeFailed = false
 
   let goal: LearnerGoal
@@ -121,9 +123,10 @@ private struct SubjectContent: View {
         coversSection
         chaptersSection
         moreSection
+        cadenceSection
       }
     } secondary: {
-      // As on the web, only the side pane names the questions and the next date.
+      // As on the web, only the side pane holds the written part's standing and the exam's details.
       ZoonkList {
         writtenSections
         SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
@@ -135,6 +138,7 @@ private struct SubjectContent: View {
         coversSection
         chaptersSection
         moreSection
+        cadenceSection
       }
     }
     .sheet(isPresented: $showsTopics) {
@@ -189,6 +193,7 @@ private struct SubjectContent: View {
     }
     .onDisappear {
       restoring.leave()
+      savingCadence.leave()
     }
   }
 
@@ -197,7 +202,7 @@ private struct SubjectContent: View {
   }
 
   private var writeNote: BarNote? {
-    if writeFailed {
+    if writeFailed || savingCadence.outcome == false {
       return BarNote(
         LocalizedStringResource(
           "That didn't go through. Try again in a moment.", table: "Plan"))
@@ -363,6 +368,25 @@ private struct SubjectContent: View {
               topicsCount
             }
             .disclosureChevron()
+          }
+        }
+      }
+    }
+  }
+
+  /// Main's `SubjectWrittenPractice`: when the plan practices writing, on a written part's page.
+  @ViewBuilder
+  private var cadenceSection: some View {
+    if let practice = syllabus.writtenPractice, !subject.isExtra, subject.notPlannedReason == nil,
+      subject.areas.contains(where: practice.parts.contains)
+    {
+      Section {
+        WrittenCadenceRow(practice: practice) { picked in
+          savingCadence.run { [plans, goal] in
+            switch await plans.change(goalId: goal.id, edits: [.writtenCadence(picked.rawValue)]) {
+            case .done(.invalid), .failed: false
+            case .done, .obsolete: nil
+            }
           }
         }
       }
@@ -802,11 +826,10 @@ struct SubjectTopicRow: View {
 /// Main's `NotPlannedCallout`: a notice card saying why the subject isn't in the plan, with the way
 /// back main offers for each reason.
 private struct SubjectNotPlannedNotice: View {
-  @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
 
   enum Reason: String {
-    case skipped, time, missing
+    case skipped, missing
   }
 
   let goalId: String
@@ -845,16 +868,6 @@ private struct SubjectNotPlannedNotice: View {
           }
           .buttonStyle(.outline)
           .controlSize(.small)
-        case .time:
-          Button {
-            router.showRoot(of: .plan)
-          } label: {
-            Text(timeLine)
-              .foregroundStyle(Color(.foreground))
-              .multilineTextAlignment(.leading)
-          }
-          // Borderless, so in a list row only the sentence answers a tap.
-          .buttonStyle(.borderless)
         case .missing where module:
           Text(
             "This module isn't in your plan yet.", tableName: "Plan",
@@ -882,27 +895,6 @@ private struct SubjectNotPlannedNotice: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
     .panel()
-  }
-
-  /// The reason, then "Adjust plan" in ink and underlined, as two sentences sit.
-  private var timeLine: AttributedString {
-    let reason =
-      module
-      ? String(
-        localized: "This module isn't in your plan. Other modules come first.", table: "Plan",
-        comment:
-          "Why a module isn't in the learner's plan, on a plan that isn't for an exam: their study time goes to modules that matter more first. Followed by a link to change the plan."
-      )
-      : String(
-        localized: "This subject isn't in your plan. Other subjects come first.", table: "Plan",
-        comment:
-          "Why a subject isn't in the learner's plan: their study time goes to subjects that matter more first. Followed by a link to change the plan."
-      )
-    var link = AttributedString(
-      localized: "Adjust plan", table: "Plan", comment: "Opens the plan's settings to change them")
-    link.underlineStyle = .single
-
-    return AttributedString([reason, ""].joinedSentences()) + link
   }
 
   private func restore() {

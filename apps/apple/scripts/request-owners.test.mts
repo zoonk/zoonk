@@ -39,8 +39,8 @@ const OWNERS: Record<string, string> = {
     "The chapter page, which holds its PaneSplit.",
   "Features/GoalContent/LanguageUnitScreen.swift: callSetup.start, practicing":
     "The unit page, which holds its PaneSplit.",
-  "Features/GoalContent/SubjectScreen.swift: restoring":
-    "The subject page, which holds its PaneSplit; the notice drawn in a pane only borrows it.",
+  "Features/GoalContent/SubjectScreen.swift: restoring, savingCadence":
+    "The subject page, which holds its PaneSplit; the notice and the writing row drawn in a pane only borrow them.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":

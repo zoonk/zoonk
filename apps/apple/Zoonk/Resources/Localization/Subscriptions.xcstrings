@@ -1213,64 +1213,6 @@
         }
       }
     },
-    "A plan for your goal and your date" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Plan für dein Ziel und dein Zieldatum"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un plan adaptado a tu objetivo y a tu fecha"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un plan adapté à ton objectif et à ta date"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un piano per il tuo obiettivo e la tua scadenza"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目標と期日に合わせた学習計画"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "목표와 목표일에 맞춘 계획"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan dopasowany do twojego celu i terminu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um plano para seu objetivo e sua data"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hedefine ve belirlediğin tarihe uygun bir plan"
-          }
-        }
-      }
-    },
     "Active" : {
       "comment" : "Status for an active subscription",
       "localizations" : {
@@ -10457,64 +10399,8 @@
         }
       }
     },
-    "Your whole exam plan, every day to the exam" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein vollständiger Prüfungsplan für jeden Tag bis zur Prüfung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan completo de preparación, día a día hasta el examen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan d’examen complet, pour chaque jour jusqu’à l’examen"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo piano completo, per ogni giorno fino all’esame"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "試験当日までの毎日の学習計画をまるごと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험일까지 매일 이어지는 전체 시험 준비 계획"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cały twój plan nauki, dzień po dniu aż do egzaminu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano completo de estudos, para cada dia até a prova"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınava kadar her günü kapsayan eksiksiz planın"
-          }
-        }
-      }
-    }
+    "A study plan for your goal" : {},
+    "Your whole study plan, with no monthly limit on lessons" : {}
   },
   "version" : "1.0"
 }

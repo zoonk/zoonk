@@ -4030,124 +4030,6 @@
         }
       }
     },
-    "What's in my plan for today?" : {
-      "comment" : "A question to the buddy, sent with one tap",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was steht heute in meinem Plan?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué incluye mi plan de hoy?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Que prévoit mon plan aujourd’hui ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa prevede il mio piano per oggi?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の学習計画はどうなっていますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘 계획에는 뭐가 있나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co mam w planie na dziś?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que tem no meu plano para hoje?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugünkü planımda neler var?"
-          }
-        }
-      }
-    },
-    "Why am I studying this today?" : {
-      "comment" : "A question to the buddy, sent with one tap",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warum lerne ich das heute?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Por qué estudio esto hoy?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pourquoi est-ce que j’étudie ça aujourd’hui ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perché studio questo oggi?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日これを学ぶのはなぜですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘은 왜 이걸 공부하나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dlaczego dziś się tego uczę?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por que estou estudando isso hoje?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bugün neden bu konuya çalışıyorum?"
-          }
-        }
-      }
-    },
     "Win your first challenge" : {
       "comment" : "How the star glasses are earned",
       "localizations" : {
@@ -4560,6 +4442,15 @@
           }
         }
       }
+    },
+    "Can I skip what I already know?" : {
+      "comment" : "A question to the buddy, sent with one tap"
+    },
+    "What should I study next?" : {
+      "comment" : "A question to the buddy, sent with one tap"
+    },
+    "Why am I studying this?" : {
+      "comment" : "A question to the buddy, sent with one tap"
     }
   },
   "version" : "1.0"

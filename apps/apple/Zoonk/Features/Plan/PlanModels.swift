@@ -131,6 +131,11 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   }
 
   struct WrittenPractice: Decodable, Equatable, Sendable {
+    struct LessonsBetween: Decodable, Equatable, Sendable {
+      let weekly: Int
+      let biweekly: Int
+    }
+
     /// A written part's page: where the learner stands in points, how the answers move, and each
     /// first answer.
     struct Subject: Decodable, Equatable, Sendable {
@@ -235,6 +240,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     /// The final weeks' first day; nil when the plan has no date or is all final weeks, so
     /// `finalWeeks` isn't offered.
     let finalWeeksFrom: String?
+    /// About how many lessons apart each spaced cadence puts the written tests.
+    let lessonsBetween: LessonsBetween
     let parts: [String]
     let subjects: [Subject]?
 

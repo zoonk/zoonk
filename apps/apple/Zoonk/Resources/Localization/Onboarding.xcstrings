@@ -6253,65 +6253,6 @@
         }
       }
     },
-    "Give a date and we'll plan up to it" : {
-      "comment" : "Under the exam material intent",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gib ein Datum an und wir planen bis dahin"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indica una fecha y haremos un plan hasta ese día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis une date et on préparera ton plan jusque-là"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indica una data e pianificheremo lo studio fino ad allora"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日付を指定すると、その日までの学習計画を立てます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "날짜를 알려 주시면 그날까지의 계획을 세워요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podaj datę, a zaplanujemy naukę do tego dnia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Informe uma data e a gente planeja até lá"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir tarih belirt, o güne kadarki çalışmanı planlayalım"
-          }
-        }
-      }
-    },
     "Goal" : {
       "comment" : "Row naming an understood goal",
       "localizations" : {
@@ -24327,6 +24268,18 @@
           }
         }
       }
+    },
+    "Choosing where to start…" : {
+      "comment" : "What the wait is doing on Today while a goal's plan is built"
+    },
+    "Getting your first lessons ready" : {
+      "comment" : "VoiceOver: the bar of a wait"
+    },
+    "Lessons and practice until exam day" : {
+      "comment" : "Under the exam material intent"
+    },
+    "Planning your first lessons" : {
+      "comment" : "A step of the wait on Today while a goal's plan is built"
     }
   },
   "version" : "1.0"

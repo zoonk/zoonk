@@ -214,7 +214,7 @@ extension TutorScope {
         TutorSuggestion(
           id: "today",
           label: String(
-            localized: "Why am I studying this today?", table: "Tutor")),
+            localized: "Why am I studying this?", table: "Tutor")),
         TutorSuggestion(
           id: "next",
           label: String(

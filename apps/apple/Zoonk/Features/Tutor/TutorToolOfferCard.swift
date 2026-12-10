@@ -235,7 +235,7 @@ struct TutorToolOfferCard: View {
       return Content(
         tile: .kind(.essay),
         title: Text(essay.subject),
-        description: essayCadence(essay.cadence.rawValue),
+        description: essayCadence(lessonsBetween: essay.lessonsBetween),
         action: .open(open, .subject(subjectKey: essay.subjectKey)))
     case .TutorToolOfferMistakes(let mistakes):
       return Content(
@@ -341,21 +341,19 @@ struct TutorToolOfferCard: View {
     }
   }
 
-  private func essayCadence(_ cadence: String) -> Text {
-    switch cadence {
-    case "biweekly":
-      Text(
-        "Practiced every other week in your plan, each draft graded.", tableName: "Tutor",
-        comment: "Describes how often essay practice comes in the learner's plan.")
-    case "finalWeeks":
-      Text(
+  /// About how many lessons apart the plan practices it; nil for the final weeks, which follow the
+  /// exam's date.
+  private func essayCadence(lessonsBetween: Int?) -> Text {
+    guard let lessonsBetween else {
+      return Text(
         "Practiced in the final weeks before the exam, each draft graded.", tableName: "Tutor",
-        comment: "Describes how often essay practice comes in the learner's plan.")
-    default:
-      Text(
-        "Practiced every week in your plan, each draft graded.", tableName: "Tutor",
-        comment: "Describes how often essay practice comes in the learner's plan.")
+        comment: "Describes when essay practice comes in the learner's plan.")
     }
+
+    return Text(
+      "Practiced about every \(lessonsBetween) lessons in your plan, each draft graded.",
+      tableName: "Tutor",
+      comment: "Describes how often essay practice comes in the learner's plan.")
   }
 }
 
