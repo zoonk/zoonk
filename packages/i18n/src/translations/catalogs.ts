@@ -29,7 +29,6 @@ type SeparateFileCodec = {
 /** A translation to write into one catalog. */
 export type CatalogWrite = { id: string; locale: string; translation: string };
 
-/** A catalog file's whole new content, encoded before anything is written. */
 export type CatalogFile = { path: string; content: string };
 
 export type ReadCatalog = Catalog & { encode: (writes: CatalogWrite[]) => CatalogFile[] };
