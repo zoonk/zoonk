@@ -1,5 +1,6 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 import buddyInAsk from "./rules/buddy-in-ask.js";
+import disableReason from "./rules/disable-reason.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
 import motionReducedForm from "./rules/motion-reduced-form.js";
@@ -37,6 +38,7 @@ export default eslintCompatPlugin({
   meta: { name: "zoonk" },
   rules: {
     "buddy-in-ask": buddyInAsk,
+    "disable-reason": disableReason,
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
     "motion-reduced-form": motionReducedForm,

@@ -206,8 +206,7 @@ export async function settleOpenSet(
   const changes = await loadStopChanges(tx, { now, set: open });
 
   for (const { id, ...data } of changes) {
-    // One at a time: a transaction's connection runs one query at once.
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- Each stop gets its own status and time, in turn on the transaction's one connection.
     await tx.goalSetStop.update({ data, where: { id } });
   }
 
@@ -253,8 +252,7 @@ export async function settleBlockSets(
   for (const { completedAt, id, session, status } of blocks) {
     if (status === "completed" && completedAt) {
       const finishedOn = getActivityDay({ finishedAt: completedAt, goal: session.goal, timeZone });
-      // One at a time: a transaction's connection runs one query at once.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- Each block gets its own day, in turn on the transaction's one connection.
       await tx.studySessionBlock.update({ data: { finishedOn }, where: { id } });
     }
   }
@@ -269,8 +267,7 @@ export async function settleBlockSets(
   const goalIds = [...new Set(stops.map((stop) => stop.set.goalId))];
 
   for (const goalId of goalIds) {
-    // One at a time: a transaction's connection runs one query at once.
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- Each goal's set settles in turn on the transaction's one connection.
     await settleOpenSet(tx, { goalId, now });
   }
 }
@@ -296,8 +293,7 @@ export async function settleLessonSets(
   const now = new Date();
 
   for (const goalId of new Set(stops.map((stop) => stop.set.goalId))) {
-    // One at a time: a transaction's connection runs one query at once.
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- Each goal's set settles in turn on the transaction's one connection.
     await settleOpenSet(tx, { goalId, now });
   }
 }

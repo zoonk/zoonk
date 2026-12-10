@@ -38,8 +38,7 @@ async function adoptActiveLessons(
   });
 
   for (const { blockId, id } of adopted) {
-    // One at a time: a transaction's connection runs one query at once.
-    // oxlint-disable-next-line no-await-in-loop
+    // oxlint-disable-next-line no-await-in-loop -- Each stop gets its own block, in turn on the transaction's one connection.
     await tx.goalSetStop.update({ data: { blockId }, where: { id } });
   }
 
