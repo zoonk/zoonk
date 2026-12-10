@@ -12,7 +12,7 @@ import { getSession } from "../users/get-session";
 import { claimAnswerInTransaction } from "./_utils/answer-claim";
 import { markClaimedLessonQuestionAnswerFailed } from "./_utils/failed-answer";
 import { loadLearnerNames } from "./_utils/learner-names";
-import { findQuestionPlanChange, lessonQuestionResourceOmit } from "./_utils/question-resource";
+import { lessonQuestionResourceOmit } from "./_utils/question-resource";
 import {
   type CompleteLessonQuestionAnswerInput,
   saveCompletedAnswer,
@@ -137,12 +137,7 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
     revalidateCacheTags([getAllowanceCacheTag(userId)]);
 
     return inTutorReaderScript(
-      {
-        answer: claimed.answer,
-        planChange: claimed.planChangeId ? await findQuestionPlanChange(claimed.questionId) : null,
-        questionId: claimed.questionId,
-        status: "shared" as const,
-      },
+      { answer: claimed.answer, questionId: claimed.questionId, status: "shared" as const },
       { subject: access.subject, userId },
     );
   }
@@ -238,12 +233,7 @@ export async function completeLessonQuestionAnswer(input: CompleteLessonQuestion
     userId: session.user.id,
   });
 
-  return outcome.status === "updated"
-    ? {
-        planChange: saved.switchId ? await findQuestionPlanChange(input.questionId) : null,
-        status: outcome.status,
-      }
-    : outcome;
+  return outcome;
 }
 
 /** Shared, unsaved, or another learner's answers never affect memory. */

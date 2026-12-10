@@ -535,7 +535,7 @@ describe("questions about a Library lesson", () => {
         questionId: question.id,
         revision,
       }),
-    ).resolves.toStrictEqual({ planChange: null, status: "updated" });
+    ).resolves.toStrictEqual({ status: "updated" });
 
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();
 

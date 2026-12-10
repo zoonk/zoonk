@@ -1,12 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { generateMemoryInsight } from "@zoonk/ai/tasks/memory/memory-insight";
 import {
-  type MemoryInsightSkill,
-  generateMemoryInsight,
-} from "@zoonk/ai/tasks/memory/memory-insight";
-import {
-  type MemoryInsight as InsightProposal,
-  type MemoryInsightKindName,
+  type MemoryInsight as InsightTip,
   toMemoryInsight,
 } from "@zoonk/ai/tasks/memory/memory-insight-rules";
 import { type MemoryInsight, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
@@ -19,9 +15,6 @@ import { toProvenanceData } from "../../library/_utils/library-rows";
 import { isMemoryEnabled } from "../_utils/memory-access";
 import { getMemoryForTask } from "../get-memory-for-task";
 import { type GoalActivity, hasEnoughActivity, loadGoalActivity } from "./_utils/goal-activity";
-import { type InsightPlanChange, proposeInsightGap } from "./_utils/insight-plan-change";
-import { type InsightPayload } from "./_utils/insight-view";
-import { type PrerequisiteGap } from "./_utils/prerequisite-gaps";
 
 const INSIGHT_FACT_CATEGORIES = ["goals", "routine", "learning", "preferences"] as const;
 
@@ -40,44 +33,10 @@ export type InsightDay = {
 
 export type InsightClaim = { goalId: string; id: string; setId?: string };
 
-export type WrittenInsight = {
-  gap: PrerequisiteGap | null;
-  proposal: InsightProposal | null;
-  provenance: InsightProvenance;
-};
-
-function getKinds(activity: GoalActivity): MemoryInsightKindName[] {
-  return activity.gaps.length > 0 ? ["tip", "planChange"] : ["tip"];
-}
-
-function toInsightSkill(gap: PrerequisiteGap): MemoryInsightSkill {
-  return {
-    chapter: gap.chapter?.title ?? null,
-    covers: gap.skills.map((skill) => skill.name),
-    lessons: gap.lessons,
-    name: gap.skill.name,
-    prepares: gap.beforeSkill.name,
-  };
-}
+export type WrittenInsight = { provenance: InsightProvenance; tip: InsightTip | null };
 
 function hashInput(input: unknown): string {
   return createHash("sha256").update(JSON.stringify(input)).digest("hex");
-}
-
-function toPayload({
-  gap,
-  planChange,
-  proposal,
-}: {
-  gap: PrerequisiteGap | null;
-  planChange: InsightPlanChange | null;
-  proposal: InsightProposal | null;
-}): InsightPayload {
-  if (proposal?.kind === "planChange" && planChange) {
-    return { lessonFocus: proposal.lessonFocus, skillId: gap?.skill.id, ...planChange };
-  }
-
-  return {};
 }
 
 /** Provenance marks a finished check, including one that found nothing worth saying. */
@@ -204,71 +163,21 @@ export async function writeDailyInsight({
   }
 
   const { facts, recent } = await loadCoachContext({ activity, userId });
-  const { gaps, goal, signals } = activity;
-  const kinds = getKinds(activity);
+  const { goal, signals } = activity;
 
   const { data, provenance } = await generateMemoryInsight({
     analytics: { contentScope: "personal", distinctId: userId, goalId: goal.id },
     facts,
     goal: goal.title,
-    kinds,
     language: goal.language,
     recentInsights: recent.flatMap((insight) => insight.message ?? []),
     signals: signals.text,
-    skills: gaps.map((gap) => toInsightSkill(gap)),
   });
 
-  const proposal = toMemoryInsight({ context: { kinds, skillCount: gaps.length }, output: data });
-
-  const gap = proposal?.kind === "planChange" ? (gaps[proposal.skillIndex] ?? null) : null;
-
-  return { gap, proposal, provenance: toProvenanceData(provenance) };
+  return { provenance: toProvenanceData(provenance), tip: toMemoryInsight(data) };
 }
 
-type PlanChangeAsk = {
-  claim: InsightClaim;
-  gap: PrerequisiteGap;
-  proposal: InsightProposal;
-  provenance: InsightProvenance;
-};
-
-/** A retried step finds the plan change its earlier attempt made by the model run that wrote it. */
-async function findOrProposePlanChange({
-  claim,
-  gap,
-  proposal,
-  provenance,
-}: PlanChangeAsk): Promise<InsightPlanChange | null> {
-  const made = await prisma.planChange.findFirst({
-    where: { plan: { goalId: claim.goalId }, runId: provenance.runId },
-  });
-
-  if (made) {
-    return {
-      planChangeId: made.id,
-      planChangeStatus: made.status === "applied" ? "applied" : "proposed",
-    };
-  }
-
-  return proposeInsightGap({ gap, goalId: claim.goalId, provenance, reason: proposal.message });
-}
-
-/** An insight whose plan change the planner wouldn't make says nothing, as if it had found nothing. */
-async function linkPlanChange({ claim, gap, proposal, provenance }: PlanChangeAsk): Promise<void> {
-  const planChange = await findOrProposePlanChange({ claim, gap, proposal, provenance });
-
-  await prisma.memoryInsight.update({
-    data: planChange
-      ? { payload: toPayload({ gap, planChange, proposal }) }
-      : { kind: null, message: null, payload: {} },
-    where: { id: claim.id },
-  });
-}
-
-/**
- * Ends the day's claim with what the coach wrote, or drops it when its goal is gone. The insight is
- * saved before the plan change it proposes, so the plan never changes without it.
- */
+/** Ends the day's claim with what the coach wrote, or drops it when its goal is gone. */
 export async function saveDailyInsight({
   claim,
   userId,
@@ -283,21 +192,12 @@ export async function saveDailyInsight({
     return;
   }
 
-  const { gap, proposal, provenance } = written;
+  const { provenance, tip } = written;
 
   await prisma.memoryInsight.updateMany({
-    data: {
-      ...provenance,
-      kind: proposal?.kind ?? null,
-      message: proposal?.message ?? null,
-      payload: toPayload({ gap, planChange: null, proposal }),
-    },
+    data: { ...provenance, kind: tip?.kind ?? null, message: tip?.message ?? null, payload: {} },
     where: { generatedAt: null, id: claim.id },
   });
-
-  if (proposal?.kind === "planChange" && gap) {
-    await linkPlanChange({ claim, gap, proposal, provenance });
-  }
 
   revalidateCacheTags([getMemoryCacheTag(userId)]);
 }

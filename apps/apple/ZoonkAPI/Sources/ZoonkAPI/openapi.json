@@ -17898,7 +17898,7 @@
     },
     "/me/memory/insights/current": {
       "get": {
-        "description": "The insight Today shows after a session (\"From your recent answers\"): a tip or a plan change offer, until the learner answers it. At most one a day; null when there is none.",
+        "description": "The study tip from the learner's recent answers that Today shows after a session, until the learner answers it. At most one a day; null when there is none.",
         "operationId": "getCurrentMemoryInsight",
         "security": [
           {
@@ -17971,7 +17971,7 @@
     },
     "/me/memory/insights/{insightId}": {
       "patch": {
-        "description": "Accepts or dismisses an insight. Accepting a plan change insight applies its change only when `quote` is the change's current one and today's numbers match its `effect`; otherwise the insight stays `pending` with today's.",
+        "description": "Accepts or dismisses an insight.",
         "operationId": "answerMemoryInsight",
         "security": [
           {
@@ -27172,23 +27172,13 @@
       "MemoryInsightAnswer": {
         "type": "object",
         "properties": {
-          "quote": {
-            "default": null,
-            "description": "For a plan change insight, send `planChange.quote` as the learner saw it. Accepting applies the change only when this is its current `quote`; otherwise nothing is applied and the insight stays `pending` with its current `effect` and `quote`. Other insights ignore it",
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PlanChangeQuote"
-              }
-            ]
-          },
           "status": {
             "type": "string",
             "enum": [
               "accepted",
               "dismissed"
             ],
-            "description": "accepted applies a plan change or acknowledges a tip; dismissed declines a plan change, undoes one already applied or closes a tip"
+            "description": "accepted acknowledges the tip; dismissed closes it"
           }
         },
         "required": [
@@ -36052,16 +36042,6 @@
                 "enum": [
                   "general",
                   "practitioner",
-                  "__unknown_api_value__"
-                ]
-              },
-              "cause": {
-                "description": "What an offer to switch came from: what the learner said about their work (`background`), the first lessons going hard (`hardLessons`), or asking the tutor to go deeper on several screens (`goDeeper`); absent for the learner's own choice",
-                "type": "string",
-                "enum": [
-                  "background",
-                  "goDeeper",
-                  "hardLessons",
                   "__unknown_api_value__"
                 ]
               }
@@ -51944,58 +51924,13 @@
             "type": "string",
             "enum": [
               "tip",
-              "planChange",
               "__unknown_api_value__"
             ],
-            "description": "A study tip or a plan change offer"
+            "description": "A study tip"
           },
           "message": {
             "type": "string",
             "description": "One or two sentences in the learner's language"
-          },
-          "planChange": {
-            "nullable": true,
-            "description": "The plan change behind a plan change insight",
-            "type": "object",
-            "properties": {
-              "canApply": {
-                "type": "boolean",
-                "description": "True for a proposed change that has an `effect`. Accepting the insight works the change out against today's plan: when that differs from `effect`, nothing is applied and the insight comes back still `pending`, with today's `effect`"
-              },
-              "effect": {
-                "nullable": true,
-                "description": "The lessons and topics the change adds or takes out",
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/PathEffect"
-                  }
-                ]
-              },
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "quote": {
-                "$ref": "#/components/schemas/PlanChangeQuote"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "applied",
-                  "proposed",
-                  "__unknown_api_value__"
-                ],
-                "description": "applied: its one lesson is already in the plan (accepting keeps it, dismissing undoes it). proposed: a bigger gap (a few lessons or a chapter) waits for the learner's OK"
-              }
-            },
-            "required": [
-              "canApply",
-              "effect",
-              "id",
-              "quote",
-              "status"
-            ]
           },
           "status": {
             "type": "string",
@@ -52013,7 +51948,6 @@
           "id",
           "kind",
           "message",
-          "planChange",
           "status"
         ]
       },

@@ -9,7 +9,6 @@ import {
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
-import { seenInsightQuote } from "../../plans/_test-utils/seen-quote";
 import { respondToMemoryInsight } from "./respond-to-memory-insight";
 
 describe("Today card writes", () => {
@@ -20,7 +19,7 @@ describe("Today card writes", () => {
     const insight = await memoryInsightFixture({ goalId: goal.id, userId: user.id });
 
     mockSession(user.id);
-    const answer = { input: { quote: null, status: "accepted" }, insightId: insight.id } as const;
+    const answer = { input: { status: "accepted" }, insightId: insight.id } as const;
 
     await expect(respondToMemoryInsight(answer)).resolves.toMatchObject({ status: "updated" });
 
@@ -50,7 +49,7 @@ describe("Today card writes", () => {
 
     const answer = () =>
       respondToMemoryInsight({
-        input: { quote: null, status: "dismissed" },
+        input: { status: "dismissed" },
         insightId: insight.id,
       });
 
@@ -86,10 +85,7 @@ describe("Today card writes", () => {
 
     const pid = await holder.pid;
 
-    const answer = respondToMemoryInsight({
-      input: { quote: await seenInsightQuote(insight.id), status: "accepted" },
-      insightId: insight.id,
-    });
+    const answer = respondToMemoryInsight({ input: { status: "accepted" }, insightId: insight.id });
 
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);

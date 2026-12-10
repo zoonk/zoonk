@@ -265,12 +265,10 @@ final class BuddyStore {
   }
 
   /// Saves even when the screen that asked goes away first, which then gets `.obsolete`.
-  func answer(_ insight: MemoryInsight, accepted: Bool) async -> MutationResult<MemoryInsight?> {
+  func answer(_ insight: MemoryInsight) async -> MutationResult<MemoryInsight?> {
     await saves.save { [api, cache] in
       await cache.mutate(invalidating: [.goals, .learnerModel, .memory, .userSession]) { identity in
-        try await api.answer(
-          insightId: insight.id, accepted: accepted, quote: insight.planChange?.quote,
-          token: identity.bearerToken)
+        try await api.answer(insightId: insight.id, token: identity.bearerToken)
       }
     }
   }

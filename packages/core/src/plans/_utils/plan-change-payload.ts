@@ -57,8 +57,6 @@ const storedPlanEffectSchema = z.object({
 });
 
 const planChangePayloadSchema = z.object({
-  audienceDay: z.iso.date().optional(),
-  audienceEvidence: z.string().optional(),
   deepen: deepenCardSchema.optional(),
   effect: storedPlanEffectSchema.nullable().default(null),
   fromProposal: z.boolean().default(false),

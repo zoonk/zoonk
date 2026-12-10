@@ -126,7 +126,7 @@ final class BuddyStoreTests: XCTestCase {
     api.answerFailure = APIError.unauthorized
     let store = BuddyStore(api: api, cache: AppCache(session: session))
 
-    let result = await store.answer(.fixture, accepted: true)
+    let result = await store.answer(.fixture)
 
     guard case .obsolete = result else {
       return XCTFail("Expected an obsolete result, got \(result)")
@@ -174,9 +174,7 @@ private final class BuddyAPIStub: BuddyAPIClient, @unchecked Sendable {
     }
   }
 
-  func answer(insightId: String, accepted: Bool, quote: PlanChangeQuote?, token: String)
-    async throws -> MemoryInsight?
-  {
+  func answer(insightId: String, token: String) async throws -> MemoryInsight? {
     if let answerFailure {
       throw answerFailure
     }
@@ -208,7 +206,7 @@ extension BuddyConversation {
 extension MemoryInsight {
   fileprivate static let fixture = MemoryInsight(
     createdAt: .now, goalId: nil, id: "insight", kind: .tip, message: "Review before bed.",
-    planChange: nil, status: .pending)
+    status: .pending)
 }
 
 extension CurrentAccount {

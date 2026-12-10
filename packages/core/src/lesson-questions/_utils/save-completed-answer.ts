@@ -3,7 +3,6 @@ import "server-only";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSharedAnswerKey, saveSharedAnswer } from "./shared-answers";
-import { findAudienceSwitchToShow } from "./tutor-audience";
 
 export type CompleteLessonQuestionAnswerInput = LessonQuestionAnswerCompletion & {
   questionId: string;
@@ -48,7 +47,7 @@ export function saveCompletedAnswer({
     });
 
     if (updated.count === 0) {
-      return unchanged({ count: 0, switchId: null });
+      return unchanged({ count: 0 });
     }
 
     const question = await transaction.lessonQuestion.findUniqueOrThrow({
@@ -68,18 +67,6 @@ export function saveCompletedAnswer({
       });
     }
 
-    // A change the buddy proposed in this answer stays the one under it.
-    const switchId = question.planChangeId
-      ? null
-      : await findAudienceSwitchToShow({ question, transaction });
-
-    if (switchId) {
-      await transaction.lessonQuestion.update({
-        data: { planChangeId: switchId },
-        where: { id: questionId },
-      });
-    }
-
-    return { count: updated.count, switchId };
+    return { count: updated.count };
   });
 }

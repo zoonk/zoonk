@@ -527,7 +527,6 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
 
     await expect(claimLessonQuestionAnswer({ questionId: waiting.id })).resolves.toStrictEqual({
       answer: "A simpler take.",
-      planChange: null,
       questionId: waiting.id,
       status: "shared",
     });

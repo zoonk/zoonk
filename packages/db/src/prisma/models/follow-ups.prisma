@@ -34,7 +34,6 @@ enum FollowUpKind {
   voiceContentFix            @map("voice_content_fix")
   writeSentenceOrders        @map("write_sentence_orders")
   updateLessonsShowing       @map("update_lessons_showing")
-  refreshPlanSuggestion      @map("refresh_plan_suggestion")
   catchUpMockReplan          @map("catch_up_mock_replan")
   researchGoal               @map("research_goal")
   repairExamGraphPlans       @map("repair_exam_graph_plans")

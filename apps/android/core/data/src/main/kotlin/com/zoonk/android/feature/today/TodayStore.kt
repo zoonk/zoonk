@@ -106,16 +106,10 @@ interface TodayApi {
         goalId: UUID,
     )
 
-    /**
-     * Accepting a plan change applies it and accepting a tip acknowledges it; dismissing an applied change undoes
-     * it. A plan change's [quote] is the one the learner saw: when its numbers moved, nothing applies and the
-     * insight comes back pending with today's.
-     */
+    /** Acknowledges a tip. */
     suspend fun answerInsight(
         session: AuthenticatedSession,
         insightId: UUID,
-        accepted: Boolean,
-        quote: String?,
     ): MemoryInsight
 }
 
@@ -199,12 +193,9 @@ class TodayStore(
             }
         }
 
-    suspend fun answerInsight(
-        insight: MemoryInsight,
-        accepted: Boolean,
-    ): MutationResult<MemoryInsight> =
+    suspend fun answerInsight(insight: MemoryInsight): MutationResult<MemoryInsight> =
         cache.mutate(invalidating = setOf(DataDomain.Memory, DataDomain.Goals, DataDomain.UserSession)) {
-            api.answerInsight(it, insight.id, accepted, insight.planChange?.quote)
+            api.answerInsight(it, insight.id)
         }
 
     init {

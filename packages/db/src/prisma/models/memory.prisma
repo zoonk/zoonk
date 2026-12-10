@@ -20,6 +20,7 @@ enum MemoryFactStatus {
 
 enum MemoryInsightKind {
   tip
+  /// Unused: insights no longer propose plan changes.
   planChange @map("plan_change")
 }
 

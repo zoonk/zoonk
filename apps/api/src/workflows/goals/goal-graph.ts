@@ -7,6 +7,7 @@ import {
   keepOpeningFirst,
 } from "@zoonk/core/library/curriculum/opening-graph";
 import { settleGraph } from "@zoonk/core/library/curriculum/settle-exam-graph";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { loadGoalReferences } from "./goal-content-inputs";
 import { type GoalRunContext } from "./goal-run-context";
 import { buildGoalSkillGraph } from "./goal-skill-graph";
@@ -43,15 +44,19 @@ export async function buildGraph({
     ? await checkGraphCoverageStep({ ...context, graph: built.graph, inputs, references, scope })
     : built;
 
-  // A failed check keeps the graph as built and leaves the check owed to the daily sweep.
+  // A failed check keeps the graph as built: the plan the learner sees is the one that holds.
   const listed = needsMemberCheck(inputs)
-    ? await checkGraphMembersStep({ ...context, graph: covered.graph, inputs, scope }).then(
-        (graph) => ({ graph, membersChecked: true }),
-        () => ({ graph: covered.graph, membersChecked: false }),
+    ? await checkGraphMembersStep({ ...context, graph: covered.graph, inputs, scope }).catch(
+        async (error: unknown) => {
+          await reportFromWorkflow("Member check failed", { error });
+          return covered.graph;
+        },
       )
-    : { graph: covered.graph, membersChecked: true };
+    : covered.graph;
 
-  const { graph } = outline ? await pruneNoticeGraphStep({ graph: listed.graph, outline }) : listed;
+  const { graph } = outline
+    ? await pruneNoticeGraphStep({ graph: listed, outline })
+    : { graph: listed };
 
   const merged = await mergeSkillTwinsStep({ ...context, graph, scope });
   const kept = keepOpeningFirst({ graph: merged, opening: first });
@@ -61,17 +66,11 @@ export async function buildGraph({
     ...built,
     courseIdsByKey,
     graph: outline ? settleGraph({ before: built.graph, graph: kept.graph, outline }) : kept.graph,
-    membersChecked: listed.membersChecked,
     savedSkillIds: kept.idsByKey,
   };
 }
 
-export type BuiltGraph = Omit<
-  Awaited<ReturnType<typeof buildGraph>>,
-  "membersChecked" | "savedSkillIds"
-> & {
-  /** False when the goal's list still owes its check; absent on a graph reused from elsewhere. */
-  membersChecked?: boolean;
+export type BuiltGraph = Omit<Awaited<ReturnType<typeof buildGraph>>, "savedSkillIds"> & {
   /** Skills the opening already saved. */
   savedSkillIds?: Record<string, string>;
 };

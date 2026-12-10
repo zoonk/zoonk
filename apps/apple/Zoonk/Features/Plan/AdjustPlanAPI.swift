@@ -107,7 +107,6 @@ struct PlanEffect: Decodable, Equatable, Sendable {
   struct AudienceMove: Decodable, Equatable, Sendable {
     let after: String
     let before: String
-    var cause: String?
   }
 
   var audience: AudienceMove?

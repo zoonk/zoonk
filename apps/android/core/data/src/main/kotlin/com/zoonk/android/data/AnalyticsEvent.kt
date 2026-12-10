@@ -137,7 +137,6 @@ sealed class AnalyticsEvent(
             mapOf(
                 "insight" to
                     when (kind) {
-                        MemoryInsight.Kind.PLAN_CHANGE -> "plan_change"
                         MemoryInsight.Kind.TIP -> "tip"
                         MemoryInsight.Kind.UNKNOWN_DEFAULT_OPEN_API -> "unknown"
                     },

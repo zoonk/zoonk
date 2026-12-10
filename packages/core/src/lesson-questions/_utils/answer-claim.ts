@@ -66,15 +66,8 @@ async function readAnswerInputs({
   return { audience, contextSnapshot, priorTurns, shared, sharedKey, tutor };
 }
 
-function getSharedAnswerData({
-  shared,
-  switchId,
-}: {
-  shared: TutorSharedAnswer;
-  switchId: string | null;
-}) {
+function getSharedAnswerData(shared: TutorSharedAnswer) {
   return {
-    ...(switchId && { planChangeId: switchId }),
     answer: shared.answer,
     finishReason: null,
     generatedAt: shared.generatedAt,
@@ -107,12 +100,12 @@ export async function completeFromSharedAnswer({
     return null;
   }
 
-  const { audience, shared } = await readAnswerInputs({ question, transaction, userId });
+  const { shared } = await readAnswerInputs({ question, transaction, userId });
 
   return shared
     ? transaction.lessonQuestion.update({
         ...lessonQuestionResourceQuery,
-        data: getSharedAnswerData({ shared, switchId: audience.switchId }),
+        data: getSharedAnswerData(shared),
         where: { id: question.id },
       })
     : null;
@@ -138,19 +131,17 @@ function getClaimWhere({
 /** A question charged when it was asked gets its message back, since no answer is written for it. */
 async function completeWithSharedAnswer({
   shared,
-  switchId,
   transaction,
   userId,
   where,
 }: {
   shared: TutorSharedAnswer;
-  switchId: string | null;
   transaction: TransactionClient;
   userId: string;
   where: ReturnType<typeof getClaimWhere>;
 }) {
   const completed = await transaction.lessonQuestion.updateMany({
-    data: getSharedAnswerData({ shared, switchId }),
+    data: getSharedAnswerData(shared),
     where,
   });
 
@@ -161,12 +152,7 @@ async function completeWithSharedAnswer({
   const { id: targetId } = where;
   await refundUsageInTransaction({ kind: "tutorMessage", targetId, transaction, userId });
 
-  return {
-    answer: shared.answer,
-    planChangeId: switchId,
-    questionId: targetId,
-    status: "shared" as const,
-  };
+  return { answer: shared.answer, questionId: targetId, status: "shared" as const };
 }
 
 export async function claimAnswerInTransaction({
@@ -210,13 +196,7 @@ export async function claimAnswerInTransaction({
   const claimWhere = getClaimWhere({ now, question, userId });
 
   if (shared) {
-    return completeWithSharedAnswer({
-      shared,
-      switchId: audience.switchId,
-      transaction,
-      userId,
-      where: claimWhere,
-    });
+    return completeWithSharedAnswer({ shared, transaction, userId, where: claimWhere });
   }
 
   const shareAnswer = sharedKey !== null;
