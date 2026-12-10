@@ -303,6 +303,7 @@ function auditChain({
   task: RegisteredTask;
 }): { findings: string[]; oneRunDefault: boolean } {
   const { compared, saved, scored } = evidence;
+
   const current = new Set([
     ...compared.map((entry) => entry.model),
     ...scored.map((entry) => entry.gatewayModelId),
