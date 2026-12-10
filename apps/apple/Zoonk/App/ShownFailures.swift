@@ -8,6 +8,7 @@ enum ShownFailure: String, Sendable {
   case preparationFailed = "something being prepared that failed"
   case preparationNotStarted = "something being prepared that never started"
   case page = "content that didn't load"
+  case signIn = "a sign-in that didn't go through"
 }
 
 /// The first segment of main's path for the same screen, so a failure on web and on the app lands in

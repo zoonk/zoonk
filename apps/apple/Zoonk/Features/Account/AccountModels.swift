@@ -124,14 +124,16 @@ enum AccountFailure: Equatable {
   case usernameTaken
   case validation
 
-  /// A failure on our side, not what the learner gave or an offline device.
-  var isUnexpected: Bool {
+  /// What a learner was shown when the failure is on our side, not what they gave or an offline device.
+  var shown: ShownFailure? {
     switch self {
-    case .emailCodeDelivery, .accountDeletion, .signIn:
-      true
+    case .signIn:
+      .signIn
+    case .emailCodeDelivery, .accountDeletion:
+      .change
     case .accountMismatch, .disposableEmail, .invalidCode, .invalidEmail, .network, .rateLimited,
       .usernameTaken, .validation:
-      false
+      nil
     }
   }
 }

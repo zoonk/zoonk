@@ -31,4 +31,13 @@ final class ShownFailuresTests: XCTestCase {
           route: "/plan")
       ])
   }
+
+  /// Android's `accountFailure` names: one issue per failure across both apps.
+  func testAccountFailuresOnOurSideAreReportedAsAndroidNamesThem() {
+    XCTAssertEqual(AccountFailure.signIn.shown?.rawValue, "a sign-in that didn't go through")
+    XCTAssertEqual(AccountFailure.accountDeletion.shown?.rawValue, "a change that didn't save")
+    XCTAssertEqual(AccountFailure.emailCodeDelivery.shown?.rawValue, "a change that didn't save")
+    XCTAssertNil(AccountFailure.network.shown)
+    XCTAssertNil(AccountFailure.invalidCode.shown)
+  }
 }

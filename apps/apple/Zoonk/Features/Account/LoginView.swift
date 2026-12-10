@@ -134,7 +134,7 @@ struct AccountFailureMessage: View {
     if let failure {
       FailureLine(
         message: message(for: failure), systemImage: "exclamationmark.circle",
-        reports: failure.isUnexpected ? .line : nil
+        reports: failure.shown
       )
       .typeStyle(.note)
       .multilineTextAlignment(.center)
