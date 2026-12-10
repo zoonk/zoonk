@@ -102,7 +102,8 @@ fun VisitorWelcome(
                     GoalBox(
                         state = goal,
                         onSubmit = onSend,
-                        note = stringResource(R.string.account_welcome_note),
+                        // The sign-up line takes its place: "no account needed" would contradict it.
+                        note = if (signUpAsked) null else stringResource(R.string.account_welcome_note),
                         isSubmitting = isSending,
                         onPasteMaterial = onPasteMaterial,
                         leading = { PaperclipButton(onClick = { signUpAsked = true }, enabled = !isSending) },
