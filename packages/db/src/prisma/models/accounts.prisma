@@ -66,7 +66,7 @@ model User {
   mockExams             MockExam[]
   examResults           ExamResult[]
   writingAdmissions     WritingAdmission[]
-  essayGradeClaims      EssayGradeClaim[]       @ignore
+  essayGradeClaims      EssayGradeClaim[]         @ignore
   workClaims            WorkClaim[]
   languageSkillLevels   LanguageSkillLevel[]
   learnerWords          LearnerWord[]
