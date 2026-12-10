@@ -200,6 +200,7 @@ async function buildGoal({
 
   const { curriculum, firstLesson, inputs, researchId, scope } = built;
   const prepared = prepareAheadOfLearner({ context, inputs, rebuild });
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Only waits for these to end before closing the stream: each is awaited, or reports, where it runs.
   const closed = Promise.allSettled([prepared, warmUp, firstLesson]).then(() => closeStepStream());
 
   try {

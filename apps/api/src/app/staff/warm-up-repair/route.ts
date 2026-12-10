@@ -32,4 +32,4 @@ async function repairDeck(request: Request) {
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(repairDeck);
+export const POST = withApiErrorBoundary("/staff/warm-up-repair", repairDeck);

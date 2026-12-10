@@ -21,4 +21,4 @@ async function getChapter(request: Request, context: RouteContext<"/v1/chapters/
   return NextResponse.json({ ...toChapterResource(chapter), tryLesson });
 }
 
-export const GET = withApiErrorBoundary(getChapter);
+export const GET = withApiErrorBoundary("/v1/chapters/[chapterId]", getChapter);

@@ -150,6 +150,7 @@ class StudyReminderStore(
             cache.mutate(
                 invalidating = setOf(DataDomain.StudyReminder),
                 replacing = { saved: StudyReminder? -> listOfNotNull(saved?.let(reminder::replacing)) },
+                shows = null,
             ) { session ->
                 if (api
                         .reminder(session)

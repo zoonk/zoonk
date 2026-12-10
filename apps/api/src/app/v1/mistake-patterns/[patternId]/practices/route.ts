@@ -24,4 +24,7 @@ async function practicePattern(
   return NextResponse.json(result.result);
 }
 
-export const POST = withApiErrorBoundary(practicePattern);
+export const POST = withApiErrorBoundary(
+  "/v1/mistake-patterns/[patternId]/practices",
+  practicePattern,
+);

@@ -24,4 +24,7 @@ async function getGoalMistakePattern(
   return NextResponse.json({ pattern: result.pattern });
 }
 
-export const GET = withApiErrorBoundary(getGoalMistakePattern);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/mistake-pattern",
+  getGoalMistakePattern,
+);

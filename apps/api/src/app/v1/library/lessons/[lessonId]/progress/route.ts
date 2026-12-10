@@ -14,4 +14,7 @@ async function getLibraryLessonProgress(
   return NextResponse.json({ started });
 }
 
-export const GET = withApiErrorBoundary(getLibraryLessonProgress);
+export const GET = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/progress",
+  getLibraryLessonProgress,
+);

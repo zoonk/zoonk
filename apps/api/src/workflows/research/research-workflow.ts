@@ -3,6 +3,7 @@ import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
 import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
+import { waitForAnswer } from "../_shared/wait-for-answer";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { getGoalContentToken, goalContentWorkflow } from "../goals/goal-content-workflow";
 import { type ResearchAnalytics, toResearchAnalytics } from "./_utils/research-analytics";
@@ -47,27 +48,31 @@ export function getExamCountryToken(goalId: string): string {
 
 /**
  * Another country's exam by the same name is another exam, so none is read before the learner says
- * whose. Their answer owes this research (`researchGoal`), which wakes this wait; the goal is read
- * again once the wait exists, so an answer saved just before it is never missed.
+ * whose. Their answer owes this research (`researchGoal`), which wakes this wait, or starts a new run
+ * once the wait has ended. The goal is read again once the wait exists, and again only after the
+ * wait is closed, so an answer that woke it is always read and one saved too late starts a new run.
  */
 async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | null> {
   if (!goal.awaitingCountry) {
     return goal;
   }
 
-  using answered = createHook({ token: getExamCountryToken(goal.id) });
+  {
+    using answered = createHook({ token: getExamCountryToken(goal.id) });
 
-  if (await answered.getConflict()) {
-    return null;
+    if (await answered.getConflict()) {
+      return null;
+    }
+
+    const current = await loadResearchGoalStep(goal.id);
+
+    if (current && !current.awaitingCountry) {
+      return current;
+    }
+
+    await waitForAnswer(answered);
   }
 
-  const current = await loadResearchGoalStep(goal.id);
-
-  if (current && !current.awaitingCountry) {
-    return current;
-  }
-
-  await answered;
   const latest = await loadResearchGoalStep(goal.id);
 
   return latest?.awaitingCountry ? null : latest;
@@ -105,6 +110,7 @@ async function finishExam({
   // The lookups only add to the notice and the plan, so one that fails is left to the next research.
   if (isShared) {
     await Promise.all([
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The lookups only add to the notice and the plan, and the next research or freshness check runs a failed one again.
       Promise.allSettled([
         lookUpChoiceOptionsStep({ analytics, examBlueprintId }),
         lookUpExamDays({ analytics, examBlueprintId, exceptGoalId: goal.id, weekly: false }),
@@ -118,6 +124,7 @@ async function finishExam({
 
     // The reconcile saves only onto the notice it read, so it reads the one the lookups wrote.
     if (saved) {
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep's notice repairs catch a reconcile that fails here.
       await Promise.allSettled([
         reconcileReadExamBlueprint({ analytics, exceptGoalId: null, saved, shared: true }),
       ]);

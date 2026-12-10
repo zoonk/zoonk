@@ -71,10 +71,10 @@ export async function claimGuestSpend({
   }
 
   if (crossesGuestAlert({ costMicros, spentMicros: spent.spentMicros })) {
-    captureMessage(
-      `Guests passed the alert line of today's AI budget: ${spent.spentMicros} of ${GUEST_DAILY_SPEND_BUDGET_MICROS} micros`,
-      "warning",
-    );
+    captureMessage("Guests passed the alert line of today's AI budget", {
+      extra: { budgetMicros: GUEST_DAILY_SPEND_BUDGET_MICROS, spentMicros: spent.spentMicros },
+      level: "warning",
+    });
   }
 
   return true;

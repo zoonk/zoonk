@@ -16,4 +16,4 @@ async function claimOffer(request: NextRequest) {
   return NextResponse.json({ claimed: result.claimed });
 }
 
-export const POST = withApiErrorBoundary(claimOffer);
+export const POST = withApiErrorBoundary("/v1/me/study-reminder/offer", claimOffer);

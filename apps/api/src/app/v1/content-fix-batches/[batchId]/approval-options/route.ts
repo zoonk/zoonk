@@ -34,4 +34,7 @@ async function createApprovalOptions(
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(createApprovalOptions);
+export const POST = withApiErrorBoundary(
+  "/v1/content-fix-batches/[batchId]/approval-options",
+  createApprovalOptions,
+);

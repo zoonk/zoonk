@@ -40,7 +40,7 @@ struct TodayGoalView: View {
   @State private var insightAnswers: [String: Bool] = [:]
   @State private var repricedInsights: [String: MemoryInsight] = [:]
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
-  @State private var uploadDraft = MaterialDraft()
+  @State private var uploadComposer = MaterialComposer(capacity: 1)
   @State private var suggestedGoalAnswer = SuggestedGoalAnswer()
   @State private var rereadForLessonsAt: Date?
 
@@ -122,7 +122,7 @@ struct TodayGoalView: View {
       insightAnswer.leave()
       suggestedGoalAnswer.leave()
       uploadDismissal.leave()
-      uploadDraft.leave()
+      uploadComposer.leave()
     }
   }
 
@@ -296,7 +296,9 @@ struct TodayGoalView: View {
     case .uploadRequest:
       if let request = answeredUpload?.request ?? view.uploadRequest {
         TodayUploadRequestSection(
-          request: request, answer: answeredUpload, draft: $uploadDraft,
+          request: request, answer: answeredUpload, composer: uploadComposer,
+          besideMainAction: asksAfterExam
+            || TodayActions.hasMainAction(next: view.next, isWriting: isPreparing),
           dismissal: uploadDismissal
         ) { source in
           holdShownNotice()

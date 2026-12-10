@@ -24,4 +24,7 @@ async function createAnswer(
   return NextResponse.json(result.feedback);
 }
 
-export const POST = withApiErrorBoundary(createAnswer);
+export const POST = withApiErrorBoundary(
+  "/v1/study-sessions/[sessionId]/blocks/[blockId]/answers",
+  createAnswer,
+);

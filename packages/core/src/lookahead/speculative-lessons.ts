@@ -18,6 +18,17 @@ export async function readPlanOpeningToken(goalId: string): Promise<string | nul
   return plan ? `${plan.version}:${plan.inputVersion}:${plan.sourceVersion}` : null;
 }
 
+/** The skill of the plan's first lesson still to do, the one a new learner waits on. */
+export async function readPlanFirstLessonSkill(goalId: string): Promise<string | null> {
+  const first = await prisma.planItem.findFirst({
+    orderBy: { position: "asc" },
+    select: { skillId: true },
+    where: { kind: "lesson", plan: { goalId }, status: "todo" },
+  });
+
+  return first?.skillId ?? null;
+}
+
 /** Workflow bridge: authorize goalId first; save the admitted batch as the durable step result before starting children. */
 export async function createPlanGenerationManifest({
   goalId,

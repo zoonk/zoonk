@@ -1,4 +1,5 @@
 import { GOOGLE_PLAY_PACKAGE_NAME } from "@zoonk/auth/google/service-account";
+import { reportFailure } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { verifyGooglePlayPush } from "./google-play-push";
 import {
@@ -35,7 +36,8 @@ function getNotifiedPurchaseToken(data: string) {
     }
 
     return notification.subscriptionNotification?.purchaseToken ?? null;
-  } catch {
+  } catch (error) {
+    reportFailure("A Google Play notification didn't parse, so it changes nothing", { error });
     return null;
   }
 }

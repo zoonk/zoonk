@@ -1,6 +1,6 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { prisma } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { loadMissing, owesOnlyPartNames } from "./exam-wording-input";
 
 const CLAIM_HEARTBEAT_MS = 30_000;
@@ -44,7 +44,7 @@ export async function withExamWordingClaim(
   const heartbeat = setInterval(() => {
     void prisma.examBlueprintWords
       .updateMany({ data: { updatedAt: new Date() }, where: owned })
-      .catch((error: unknown) => logError("Exam wording claim renewal failed", error));
+      .catch((error: unknown) => logWarning("Exam wording claim renewal failed", error));
   }, CLAIM_HEARTBEAT_MS);
 
   try {
@@ -69,7 +69,9 @@ export async function finishFailedExamWording(owner: string, unusable: boolean):
 
   for (const row of rows) {
     if (unusable) {
-      logError("Exam wording was refused or failed validation after its final attempt", row);
+      reportFailure("Exam wording was refused or failed validation after its final attempt", {
+        tags: { "exam.id": row.examBlueprintId, "exam.language": row.language },
+      });
     }
   }
 

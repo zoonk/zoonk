@@ -3,6 +3,7 @@ import { type WarmUpClaim } from "@zoonk/core/library/warm-ups/claim-warm-up";
 import { sleep } from "workflow";
 import { toContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { type GoalRunContext } from "./goal-run-context";
 import {
   decideGoalScopeStep,
@@ -45,8 +46,12 @@ async function writeDeck({
     const checked = await checkWarmUpStep({ analytics, id, input, workflowRunId, written });
 
     return checked ? await saveWarmUpStep({ checked, goalId, id, workflowRunId, written }) : null;
-  } catch {
-    await failWarmUpStep({ id, workflowRunId });
+  } catch (error) {
+    await Promise.all([
+      failWarmUpStep({ id, workflowRunId }),
+      reportFromWorkflow("Writing a goal's warm-up failed", { error }),
+    ]);
+
     return null;
   }
 }
@@ -60,13 +65,18 @@ export async function prepareWarmUp({
   goalId: string;
   scope: CurriculumScope;
 }): Promise<void> {
-  const warmUpId = await getDeck({ context, goalId, scope }).catch(() => null);
+  const warmUpId = await getDeck({ context, goalId, scope }).catch(async (error: unknown) => {
+    await reportFromWorkflow("Preparing a goal's warm-up failed", { error });
+    return null;
+  });
 
   // A wait shows the quiz's skeleton while the goal's deck is on its way, so every end reaches it.
   await goalProgressStep(
     warmUpId
       ? { entityId: goalId, status: "completed", step: "warmUpReady", warmUpId }
       : { entityId: goalId, status: "completed", step: "warmUpFailed" },
+  ).catch((error: unknown) =>
+    reportFromWorkflow("Telling a learner their warm-up is ready failed", { error }),
   );
 }
 

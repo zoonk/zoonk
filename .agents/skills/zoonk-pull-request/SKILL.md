@@ -7,7 +7,7 @@ description: Use when finishing a Zoonk task with its pull request, after pushin
 
 Use your harness's pull request, CI and review tools when it has them (T3 Code has all three); the `gh` commands below are the fallback.
 
-A task is done when its one pull request delivers what the user asked for, checked against their own words ([scope](../../../AGENTS.md#scope-and-completion)), and is marked ready, no check is failing or still running on its head commit, the AI reviewers have reviewed it, and every review comment is answered and resolved. Never merge it; the user reviews and merges.
+A task is done when its one pull request delivers what the user asked for, checked against their own words ([scope](../../../AGENTS.md#scope-and-completion)). This skill gets that PR ready, green and reviewed; [merging is the user's call](../../../AGENTS.md#finishing-a-task).
 
 ## 1. Open it
 
@@ -22,9 +22,9 @@ A task is done when its one pull request delivers what the user asked for, check
 CI runs on every push, AI reviewers review the PR on their own, and people may review it while you watch.
 
 - **Watch it, then end your turn.** In T3 Code, call `watch_pull_request` (until "checks") once the PR is ready and after every push to it, in follow-up turns too, and end your turn: it wakes you on failed and passed checks, new comments and conflicts, and stays on through a wake, so don't call it again then. Say you're watching only once the watch is on. Without a PR watch, [wait inside your turn](../../guides/waiting.md) on one blocking command (`gh pr checks <pr> --watch --interval 60`). Never wait with sleeps, loops, `gh event listen` (the hint `gh pr view` prints), Monitor or ScheduleWakeup.
-- **`pnpm pr:status <pr>` says when it's done; a wake doesn't.** T3's "checks passed" wake comes once the required checks that have reported pass, often before the `vitest`, `e2e-main` and `e2e-api` gates report and while E2E shards and Codex still run. On every wake, run it and handle what it lists (running work, failures, a conflict, a draft, unresolved threads); unwatch and hand back only once it says the PR is done. A T3 Code turn that ends with a ready PR unwatched while work still runs, or with a review thread unresolved once nothing runs, is held by a stop hook that says the same.
+- **`pnpm pr:status <pr>` says when checks and reviews have settled; a wake doesn't.** T3's "checks passed" wake comes once the required checks that have reported pass, often before the `vitest`, `e2e-main` and `e2e-api` gates report and while E2E shards and Codex still run. On every wake, run it and handle what it lists (running work, failures, a conflict, a draft, unresolved threads); unwatch and hand back only once it says the PR is settled. A T3 Code turn that ends with a ready PR unwatched while work still runs, or with a review thread unresolved once nothing runs, is held by a stop hook that says the same.
 - **AI reviewers** (Codex and cubic) review when the PR is opened ready or marked ready, and post findings as review threads or PR comments. cubic doesn't review later pushes. Codex may review one, depending on its settings, or when someone comments `@codex review`. `pnpm pr:status` gives Codex a few minutes after a push or request to start, then waits only while a review runs, so don't wait for a review it doesn't list.
-- **A base-branch conflict** gets the [focused conflict checks](../../guides/checks.md) and a push for CI. Keep the PR's pictures through the merge. Retake the affected pictures if the PR's resolution changes what they show ([picture gate](../zoonk-commit/references/picture-gate.md)).
+- **A base-branch conflict** gets the [focused conflict checks](../../guides/checks.md) and a push for CI. A merge keeps the PR's pictures and their reads ([picture gate](../zoonk-commit/references/picture-gate.md)).
 - **A failing check** is investigated like a local failure: fix what the change caused, and never rerun until green. When the log shows an outage before any of our code ran, such as a registry error pulling a container image, re-run the failed jobs on the head commit once. A job that ends exactly five minutes past its `timeout-minutes` with no log lost its runner, and a few unrelated Vitest timeouts inside a multi-second gap where no test file finished mean the runner froze: both are outages. While a run is still going, `gh run view --log` prints nothing; read a job's log so far with `gh api --allow-escape-sequences repos/zoonk/zoonk/actions/jobs/<job id>/logs`. A failure you can't fix within the task, such as a lasting outage or a missing secret, goes in the handoff with its evidence.
 
 ## 3. Judge every comment
@@ -42,7 +42,7 @@ Handle every open comment before pushing, so each round runs CI and Codex once. 
 
 ## 4. Hand back
 
-Each push starts CI and can start Codex again: watch and judge once more until `pnpm pr:status` says the PR is done. Mark it ready yourself: never hand back a draft, or ask whether to mark it ready. Then update the PR body when the fixes changed what a reviewer reads there ([new commits on an open PR](../zoonk-commit/references/pr-description.md#new-commits-on-an-open-pr)).
+Each push starts CI and can start Codex again: watch and judge once more until `pnpm pr:status` says the PR is settled. Then update the PR body when the fixes changed what a reviewer reads there ([new commits on an open PR](../zoonk-commit/references/pr-description.md#new-commits-on-an-open-pr)).
 
 Work that can only run once the PR is released gets its trigger now: [work that waits for a release](references/after-release.md).
 

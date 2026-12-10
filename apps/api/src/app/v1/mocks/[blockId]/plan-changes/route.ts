@@ -28,4 +28,4 @@ async function postPlanChange(
   return result.status === "unauthorized" ? errors.unauthorized() : errors.notFound();
 }
 
-export const POST = withApiErrorBoundary(postPlanChange);
+export const POST = withApiErrorBoundary("/v1/mocks/[blockId]/plan-changes", postPlanChange);

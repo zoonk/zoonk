@@ -14,4 +14,4 @@ async function getCurrentUserLevelRoute() {
   return NextResponse.json({ level: resource.level ? serializeLevel(resource.level) : null });
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserLevelRoute);
+export const GET = withApiErrorBoundary("/v1/me/progress/level", getCurrentUserLevelRoute);

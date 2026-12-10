@@ -6,7 +6,7 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { toListeningSetView } from "../listening/listening-set-view";
 import { toLearnerVisual } from "../quality/learner-visual";
 import {
@@ -163,7 +163,11 @@ export function toItemSetView({
       position: item.setPosition ?? 0,
     };
   } catch (error) {
-    logError(`Item set ${set.id} has content that doesn't match its kind.`, error);
+    reportFailure("Item set content doesn't match its kind", {
+      error,
+      tags: { "item-set.id": set.id },
+    });
+
     return null;
   }
 }

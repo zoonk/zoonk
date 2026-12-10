@@ -10,7 +10,8 @@ import { type ResearchDocument, toDocumentParts } from "./research-documents";
 /**
  * Its own read, since the blueprint reading's schema is at the most states Gemini serves. On the
  * SAT, FE and a points-split notice run three times (28 Nov 2026), Flash-Lite and Luna read every
- * share right (Haiku 5.5 too, once), at $15.44/1k and $29.42/1k.
+ * share right (Haiku 5.5 too, once), at $15.44/1k and $29.42/1k. Again at low, twice each (9 Dec
+ * 2026), both read every share right, at $20.95/1k and $29.35/1k.
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

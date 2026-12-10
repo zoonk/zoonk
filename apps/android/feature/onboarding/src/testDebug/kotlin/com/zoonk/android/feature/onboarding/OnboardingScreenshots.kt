@@ -24,8 +24,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -55,6 +59,9 @@ import com.zoonk.android.feature.catalog.CHAPTER_ONE
 import com.zoonk.android.feature.catalog.COURSE
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.FakeCatalogApi
+import com.zoonk.android.feature.onboarding.MaterialKind
+import com.zoonk.android.feature.onboarding.PastedMaterial
+import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.course.CourseStartScreen
 import com.zoonk.android.feature.onboarding.noAllowance
 import com.zoonk.android.feature.onboarding.placementAttemptOf
@@ -63,7 +70,7 @@ import com.zoonk.android.feature.onboarding.setup.LocalSetupBuddy
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
 import com.zoonk.android.feature.onboarding.setup.PlanRevealStep
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
-import com.zoonk.android.feature.onboarding.start.AttachPanel
+import com.zoonk.android.feature.onboarding.start.AttachFailure
 import com.zoonk.android.feature.onboarding.start.MaterialAnswer
 import com.zoonk.android.feature.onboarding.start.MaterialIntent
 import com.zoonk.android.feature.onboarding.start.StartGoalScreen
@@ -88,8 +95,6 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.Limit
-import com.zoonk.android.ui.components.LimitPeriod
-import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -244,6 +249,120 @@ class OnboardingScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun levelTestWaiting() = captureLevelTestWaiting("phone-screen")
+
+    /** Start's goal box with nothing in it yet. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerEmpty() {
+        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal()) } } }
+        compose.waitForIdle()
+        write("start-composer-empty-phone-screen", compose.onRoot().captureRender(scenario = "composer-empty").asAndroidBitmap())
+    }
+
+    /** The box with a pasted syllabus, a photo and a link under the words, and the one upload left under it. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerMaterial() = captureComposerMaterial("phone-screen")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun composerMaterialDarkMoreContrast() = captureComposerMaterial("phone-dark-more-contrast", dark = true, moreContrast = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun composerMaterialAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureComposerMaterial("phone-font200")
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun composerMaterialTablet() = captureComposerMaterial("tablet")
+
+    private fun captureComposerMaterial(
+        name: String,
+        dark: Boolean = false,
+        moreContrast: Boolean = false,
+    ) {
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
+                Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal(), uploadsLeft = 1) }
+            }
+        }
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.words.setTextAndPlaceCursorAtEnd("pass my bio exam on May 12")
+            vm.setAttached(COMPOSER_MATERIAL)
+        }
+        compose.waitForIdle()
+        write("start-composer-material-$name", compose.onRoot().captureRender(scenario = "composer-material").asAndroidBitmap())
+    }
+
+    /** A pasted syllabus opened from its chip: all of it, Put back while it fits, and Remove. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerTextSheet() {
+        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal()) } } }
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.words.setTextAndPlaceCursorAtEnd("pass my bio exam")
+            vm.paste(PastedMaterial.Text(SYLLABUS), hasAccount = true, canUpload = true, language = "en")
+        }
+        compose.waitForIdle()
+        write("start-composer-held-text-phone-screen", compose.onRoot().captureRender(scenario = "composer-held-text").asAndroidBitmap())
+        compose.onNode(hasText(SYLLABUS_TITLE) and hasClickAction()).tapForRender()
+        compose.waitForIdle()
+        val sheet = compose.onAllNodes(isRoot()).onLast()
+        write("start-composer-text-sheet-phone-screen", sheet.captureRender(scenario = "composer-text-sheet").asAndroidBitmap())
+    }
+
+    /** Material sent with no words: what the learner wants from it. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerIntent() = captureComposerIntent("phone-screen")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun composerIntentDark() = captureComposerIntent("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun composerIntentAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureComposerIntent("phone-font200")
+    }
+
+    private fun captureComposerIntent(
+        name: String,
+        dark: Boolean = false,
+    ) {
+        compose.setContent { ZoonkTheme(darkTheme = dark) { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal()) } } }
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.setAttached(COMPOSER_MATERIAL.take(2))
+            vm.submit("", "en")
+        }
+        compose.waitForIdle()
+        write("start-composer-intent-$name", compose.onRoot().captureRender(scenario = "composer-intent").asAndroidBitmap())
+    }
+
+    /** A guest's long paste: held in the box, with what an account adds under it. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun composerGuest() {
+        compose.setContent { ZoonkTheme { Surface { Start(FakeOnboardingApi(), AppRoute.StartGoal(), guest = true) } } }
+        compose.waitForIdle()
+        val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
+        compose.runOnUiThread {
+            vm.words.setTextAndPlaceCursorAtEnd("pass my bio exam")
+            vm.paste(PastedMaterial.Text(SYLLABUS), hasAccount = false, canUpload = true, language = "en")
+        }
+        compose.waitForIdle()
+        write("start-composer-guest-phone-screen", compose.onRoot().captureRender(scenario = "composer-guest").asAndroidBitmap())
+    }
 
     /** The card names the draft's material; back on the entry, five sources leave the paperclip off. */
     @Test
@@ -426,7 +545,6 @@ class OnboardingScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.setAttached(listOf(AttachedSource(UUID.randomUUID().toString(), "IMG_2041.jpg", status)))
-            vm.setIntent(MaterialIntent.Exam)
         }
         compose.waitForIdle()
         write("start-material-photo-$name", compose.onRoot().captureRender().asAndroidBitmap())
@@ -519,7 +637,6 @@ class OnboardingScreenshots {
                     AttachedSource(UUID.randomUUID().toString(), "IMG_2043.jpg", SourceReadStatus.UNREADABLE),
                 ),
             )
-            vm.setIntent(MaterialIntent.Exam)
         }
         compose.waitForIdle()
         write("start-material-chips-$name", compose.onRoot().captureRender().asAndroidBitmap())
@@ -539,12 +656,11 @@ class OnboardingScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.words.setTextAndPlaceCursorAtEnd("test on Friday")
-            vm.toggleAttach()
-            vm.attachText("Mitosis has four phases.", "en")
+            vm.addFile(PickedFile("Cell cycle notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en")
         }
         compose.waitForIdle()
         compose.runOnUiThread {
-            vm.submit("test on Friday", "", "en")
+            vm.submit("test on Friday", "en")
             focus.clearFocus()
         }
         compose.waitForIdle()
@@ -622,8 +738,7 @@ class OnboardingScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.setAttached(listOf(AttachedSource(UUID.randomUUID().toString(), "IMG_2041.jpg", SourceReadStatus.READING)))
-            vm.setIntent(MaterialIntent.Questions)
-            vm.submit("", "", "en")
+            vm.pick(MaterialIntent.Questions, "", "en")
         }
         compose.waitForIdle()
         compose.runOnUiThread {
@@ -646,8 +761,7 @@ class OnboardingScreenshots {
         val vm = ViewModelProvider(compose.activity)[StartGoalViewModel::class.java]
         compose.runOnUiThread {
             vm.setAttached(listOf(AttachedSource(UUID.randomUUID().toString(), "Cell cycle.pdf")))
-            vm.setIntent(MaterialIntent.Questions)
-            vm.submit("", "", "en")
+            vm.pick(MaterialIntent.Questions, "", "en")
         }
         compose.waitForIdle()
         write("start-material-questions-$name", compose.onRoot().captureRender().asAndroidBitmap())
@@ -692,9 +806,19 @@ class OnboardingScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun uploadAskOpen() {
         compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
-        compose.onNodeWithText(appString(R.string.research_notice_action)).tapForRender()
         compose.waitForIdle()
-        write("research-upload-open-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
+        write("research-upload-open-phone-screen", compose.onRoot().captureRender(scenario = "upload-ask").asAndroidBitmap())
+    }
+
+    /** The ask's box holding a pasted notice: the chip takes the words' place, and the send names the ask. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun uploadAskWithPaste() {
+        compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
+        compose.waitForIdle()
+        compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput(SYLLABUS)
+        compose.waitForIdle()
+        write("research-upload-paste-phone-screen", compose.onRoot().captureRender(scenario = "upload-ask-paste").asAndroidBitmap())
     }
 
     @Test
@@ -825,6 +949,32 @@ class OnboardingScreenshots {
     }
 
     private companion object {
+        const val SYLLABUS_TITLE = "BIO 110 — Introductory Biology"
+
+        val SYLLABUS =
+            SYLLABUS_TITLE + "\n" +
+                listOf(
+                    "Final exam: May 12. Midterm: March 20. Labs every Thursday.",
+                    "Week 1: Unit 1 — Cell structure: prokaryotic and eukaryotic cells, organelles, membranes and transport.",
+                    "Week 2: Unit 2 — Cell cycle: interphase, mitosis, cytokinesis, checkpoints and cancer.",
+                    "Week 3: Unit 3 — Meiosis and inheritance: crossing over, Mendel's laws, Punnett squares, pedigrees.",
+                    "Week 4: Unit 4 — Molecular genetics: DNA replication, transcription, translation, mutations.",
+                    "Week 5: Unit 5 — Evolution: natural selection, Hardy-Weinberg, speciation.",
+                    "Week 6: Unit 6 — Ecology: populations, communities, energy flow and nutrient cycles.",
+                    "Week 7: Unit 7 — Plant biology: structure, transport, photosynthesis and reproduction.",
+                    "Week 8: Unit 8 — Animal physiology: nervous, endocrine, immune and circulatory systems.",
+                    "Week 9: Review sessions before the final, with practice questions from every unit.",
+                    "Grading: labs 25%, midterm 30%, final 45%. Office hours Tuesdays 2 to 4 pm in Hall B, room 210.",
+                    "Textbook: OpenStax Biology 2e, free online. Bring a lab notebook to every Thursday session.",
+                ).joinToString("\n")
+
+        val COMPOSER_MATERIAL =
+            listOf(
+                AttachedSource(UPLOAD_ID, SYLLABUS_TITLE, kind = MaterialKind.Text),
+                AttachedSource(UUID.randomUUID().toString(), "IMG_2041.jpg", kind = MaterialKind.Photo),
+                AttachedSource(UUID.randomUUID().toString(), "openstax.org", kind = MaterialKind.Link),
+            )
+
         const val ATTEMPT = "0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d"
         const val WAIT_MS = 5_000L
 
@@ -1270,18 +1420,7 @@ class OnboardingScreenshots {
                 availableAt: String?,
             ) = WriteOutcome.Refused(Refusal.Limit(UsageLimit(period, resource, "free", availableAt).received(Instant.now())))
             Column(Modifier.padding(horizontal = pageMargin(), vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                AttachPanel(false, refused("upload", "rolling30Days", opens), {}, {}, {}, onCreateAccount = {}, onSubscribe = {})
-                AttachPanel(false, null, {}, {}, {}, onCreateAccount = {}, onSubscribe = {}, uploads = ShownAllowance(2, 3, null))
-                AttachPanel(
-                    false,
-                    null,
-                    {},
-                    {},
-                    {},
-                    onCreateAccount = {},
-                    onSubscribe = {},
-                    uploads = ShownAllowance(0, 3, Limit.Reached(LimitTier.Free, LimitPeriod.Day)),
-                )
+                AttachFailure(refused("upload", "rolling30Days", opens), onCreateAccount = {}, onSubscribe = {})
                 MaterialAnswer(refused("materialQuestion", "rolling30Days", opens), onCreateAccount = {}, onSubscribe = {})
                 MaterialAnswer(refused("materialQuestion", "day", null), onCreateAccount = {}, onSubscribe = {})
             }
@@ -1329,6 +1468,8 @@ class OnboardingScreenshots {
             api: FakeOnboardingApi,
             route: AppRoute.StartGoal,
             visitor: Boolean = false,
+            guest: Boolean = false,
+            uploadsLeft: Int? = null,
         ) {
             val session = remember { FakeSession(AuthenticatedSession("ana", "token-a", "local-a")) }
             val cache = remember { AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
@@ -1336,12 +1477,27 @@ class OnboardingScreenshots {
             StartGoalScreen(
                 route,
                 store,
-                remember { cache.noAllowance() },
+                remember {
+                    uploadsLeft?.let { left ->
+                        cache.resource(Audience.SignedIn) { uploadAllowance(left) }
+                    } ?: cache.noAllowance()
+                },
                 sessionKey = if (visitor) null else "local-a",
-                canAttach = !visitor,
+                canAttach = !visitor && !guest,
                 rememberAppNavigator(),
             )
         }
+
+        /** A free learner with [left] of three uploads left today. */
+        private fun uploadAllowance(left: Int): AllowanceResponse =
+            ApiJson.decodeFromString(
+                """
+                {"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,
+                  "resets":{"day":"2026-10-29T00:00:00Z"},
+                  "items":[{"kind":"upload","dailyLimit":3,"fairUseDailyLimit":null,"remaining":$left,"totalLimit":null,
+                    "usedToday":${3 - left},"usedTotal":${3 - left},"availableAt":null,"rollingLimit":null,"usedLast30Days":${3 - left}}]}
+                """.trimIndent(),
+            )
 
         @Composable
         private fun Placement(api: FakeOnboardingApi) {

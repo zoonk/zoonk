@@ -23,4 +23,4 @@ async function postEssaySubmission(
   return NextResponse.json(result.grade);
 }
 
-export const POST = withApiErrorBoundary(postEssaySubmission);
+export const POST = withApiErrorBoundary("/v1/essays/[blockId]/submissions", postEssaySubmission);

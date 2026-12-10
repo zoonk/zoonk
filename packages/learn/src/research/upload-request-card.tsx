@@ -1,8 +1,6 @@
 "use client";
 
 import { type GoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
-import { Spinner } from "@zoonk/ui/components/spinner";
-import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../_components/save-error";
@@ -13,12 +11,11 @@ import {
   SuggestionHeader,
   SuggestionResult,
   SuggestionSaveError,
-  useMainActionVariant,
 } from "../_components/suggestion";
-import { AttachControls } from "../onboarding/entry/attach-panel";
 import { useNoWordsHint } from "../onboarding/entry/attached-chips";
 import { useFollowReading } from "../onboarding/entry/use-follow-reading";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding/onboarding-actions";
+import { RequestMaterialBox } from "./request-material-box";
 
 /**
  * `alreadyRead`: research read these uploads for an earlier ask, so it needs a different one.
@@ -37,7 +34,7 @@ type UploadRequestActions = {
   dismiss: () => Promise<boolean>;
 };
 
-type CardState = "answered" | "asking" | "dismissed" | "uploading";
+type CardState = "answered" | "asking" | "dismissed";
 
 type Failure = Exclude<UploadAnswer, "answered" | "unreadable">;
 
@@ -154,11 +151,12 @@ export function UploadRequestCard({
   const t = useExtracted();
   const copy = useRequestCopy(request);
   const noWordsHint = useNoWordsHint();
-  const mainVariant = useMainActionVariant();
   const [state, setState] = useState<CardState>("asking");
   const [failure, setFailure] = useState<Failure | null>(null);
   const [unreadable, setUnreadable] = useState<Unreadable | null>(request.unreadableUpload ?? null);
   const [isPending, startTransition] = useTransition();
+  // A fresh box after an upload nothing could be read on, so it isn't sent again as is.
+  const [attempt, setAttempt] = useState(0);
   const hint = unreadable && state !== "answered" ? noWordsHint([unreadable]) : null;
 
   const dismiss = () =>
@@ -175,7 +173,7 @@ export function UploadRequestCard({
 
   const backToAsking = (source: Unreadable) => {
     setUnreadable(source);
-    setState("asking");
+    setAttempt((current) => current + 1);
   };
 
   /** Nothing to read on it: answering would only bring the ask back. */
@@ -222,38 +220,22 @@ export function UploadRequestCard({
       )}
 
       {state === "asking" && (
-        <SuggestionActions
-          main={
-            <SuggestionAction
-              disabled={isPending}
-              icon={<UploadIcon aria-hidden="true" />}
-              onClick={() => setState("uploading")}
-              variant={mainVariant}
-            >
-              {copy.action}
+        <>
+          <RequestMaterialBox
+            action={copy.action}
+            attach={actions.attach}
+            busy={isPending}
+            key={attempt}
+            language={language}
+            onSource={attached}
+          />
+
+          <SuggestionActions>
+            <SuggestionAction onClick={dismiss} busy={isPending} variant="outline">
+              {t("Not now")}
             </SuggestionAction>
-          }
-        >
-          <SuggestionAction onClick={dismiss} busy={isPending} variant="outline">
-            {t("Not now")}
-          </SuggestionAction>
-        </SuggestionActions>
-      )}
-
-      {state === "uploading" && (
-        <AttachControls
-          attach={actions.attach}
-          autoFocus
-          language={language}
-          onAttached={attached}
-        />
-      )}
-
-      {isPending && state === "uploading" && (
-        <p aria-live="polite" className="flex items-center gap-2 text-sm" role="status">
-          <Spinner className="size-4" />
-          {t("Sending it to be read…")}
-        </p>
+          </SuggestionActions>
+        </>
       )}
 
       {failure === "alreadyRead" && (

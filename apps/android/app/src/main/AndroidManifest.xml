@@ -61,7 +61,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Certificate pictures the share sheet and printing read from the app's cache. -->
+        <!-- Certificate pictures the share sheet and printing read, and photos the camera takes for material, in the app's cache. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

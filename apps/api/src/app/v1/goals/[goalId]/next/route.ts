@@ -19,4 +19,4 @@ async function readGoalNext(
     : goalNextUnavailableError(result);
 }
 
-export const GET = withApiErrorBoundary(readGoalNext);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/next", readGoalNext);

@@ -42,4 +42,7 @@ async function createAnswerExplanation(
   }
 }
 
-export const POST = withApiErrorBoundary(createAnswerExplanation);
+export const POST = withApiErrorBoundary(
+  "/v1/steps/[stepId]/answer-explanations",
+  createAnswerExplanation,
+);

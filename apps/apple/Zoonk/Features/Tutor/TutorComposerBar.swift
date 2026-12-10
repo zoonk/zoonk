@@ -42,7 +42,8 @@ struct TutorComposerBar: View {
               message: failure == .failed
                 ? String(
                   localized: "We couldn't send your last question. Try again.", table: "Tutor")
-                : failure.message
+                : failure.message,
+              reports: failure == .failed ? .line : nil
             )
             .typeStyle(.note)
             .padding(.top, 8)

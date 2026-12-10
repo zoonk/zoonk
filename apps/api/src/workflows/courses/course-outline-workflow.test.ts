@@ -1248,7 +1248,7 @@ describe(courseOutlineWorkflow, () => {
     });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: busy.goal.id } });
-    const error = vi.spyOn(logger, "logError");
+    const warning = vi.spyOn(logger, "logWarning");
     const stop = new AbortController();
     const marking = markPlanUntil({ planId: plan.id, signal: stop.signal });
 
@@ -1266,12 +1266,12 @@ describe(courseOutlineWorkflow, () => {
       await expect(writing).resolves.toMatchObject({ status: "written" });
       expect(readyBeforeRetry).toStrictEqual([true]);
 
-      expect(error).toHaveBeenCalledWith(
-        "[courseOutlineWorkflow] Goals waiting on a band couldn't take its lessons:",
+      expect(warning).toHaveBeenCalledWith(
+        "[courseOutlineWorkflow] Goals waiting on a band re-plan at their next refresh:",
         expect.objectContaining({ courseId: course.id, goalIds: [busy.goal.id] }),
       );
     } finally {
-      error.mockRestore();
+      warning.mockRestore();
     }
 
     const [storedCourse, busyItems, otherItems] = await Promise.all([

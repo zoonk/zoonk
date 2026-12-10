@@ -21,7 +21,7 @@ export async function reportExamResultAction(
   const zone = timeZoneSchema.safeParse(timeZone);
 
   if (!id.success || !body.success || !zone.success) {
-    logRefusedInput("reportExamResultAction", id.error ?? body.error ?? zone.error);
+    await logRefusedInput("reportExamResultAction", id.error ?? body.error ?? zone.error);
     return false;
   }
 

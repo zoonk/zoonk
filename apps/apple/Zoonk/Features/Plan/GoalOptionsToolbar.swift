@@ -28,15 +28,7 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
         set(.archived)
       }
       .editTextSheet($renaming)
-      .alert(
-        Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
-        isPresented: hasFailed, presenting: changes.failure
-      ) { _ in
-      } message: { _ in
-        Text(
-          "Check your connection and try again.", tableName: "Plan",
-          comment: "Explains a failed save")
-      }
+      .saveFailedAlert(isPresented: hasFailed, reports: changes.failure == .failed)
       .onDisappear { changes.leave() }
   }
 
@@ -275,7 +267,7 @@ private struct ResumeGoalBar: ViewModifier {
   private var note: BarNote? {
     switch resumeGoal.failure {
     case .limitReached:
-      BarNote(GoalError.resumeLimit)
+      BarNote(GoalError.resumeLimit, reports: nil)
     case .failed:
       BarNote(
         LocalizedStringResource(

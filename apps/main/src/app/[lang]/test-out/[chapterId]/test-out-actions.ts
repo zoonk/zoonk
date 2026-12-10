@@ -13,7 +13,7 @@ export async function submitTestOutAction(
   const parsed = chapterTestOutInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("submitTestOutAction", parsed.error);
+    await logRefusedInput("submitTestOutAction", parsed.error);
     return null;
   }
 

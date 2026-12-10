@@ -20,6 +20,15 @@
             "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/guard-command.mts\""
           }
         ]
+      },
+      {
+        "matcher": "mcp__.*delegate_task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agents/guard-delegation.mts\""
+          }
+        ]
       }
     ]
   }

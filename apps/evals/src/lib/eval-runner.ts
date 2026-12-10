@@ -1,8 +1,10 @@
 import path from "node:path";
 import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { hashJson } from "./comparisons/identity";
 import { readOptionalText, writeBytes } from "./comparisons/storage";
+import { settleWithCheckpoints } from "./concurrency";
+import { JudgmentPendingError } from "./judge";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
 import { generateScore } from "./score";
 import { getTestCaseRunIds } from "./test-case-runs";
@@ -26,7 +28,10 @@ function getResultsFilePath(taskId: string, modelId: string): string {
   return path.join(RESULTS_DIR, taskId, `${modelPath}.json`);
 }
 
-async function loadExistingScoredResults(taskId: string, modelId: string): Promise<ScoredResult[]> {
+export async function loadExistingScoredResults(
+  taskId: string,
+  modelId: string,
+): Promise<ScoredResult[]> {
   const data = await readOptionalText(getResultsFilePath(taskId, modelId));
   return data === null ? [] : (JSON.parse(data) as ScoredTaskResults).results;
 }
@@ -69,8 +74,6 @@ async function scoreOutput({
   task: RegisteredTask;
   testCase: TestCase;
 }): Promise<ScoredResult> {
-  logInfo(`Scoring output: ${output.testCaseId}`);
-
   const scoreResult: TaskScoreResult = task.score
     ? await task.score({ output: output.output, testCase } as never)
     : await generateScore({
@@ -144,86 +147,101 @@ export async function getImageRunsToReplace(task: RegisteredTask, modelOutputs: 
   );
 }
 
-export async function runEval(
+const SCORING_CONCURRENCY = 8;
+
+/**
+ * Scores the sampled runs that have an output and no current score, saving each score as it
+ * arrives so a stopped run keeps what it paid for. Returns how many still wait for the judge.
+ */
+/** The sampled runs that have an output and no score that still matches it and its case. */
+export async function outputsToScore(
   task: RegisteredTask,
   modelId: string,
-  runIds: ReadonlySet<string> = new Set(
-    getTestCaseRunIds({ runsPerTestCase: RUNS_PER_TEST_CASE, testCases: task.testCases }),
-  ),
-): Promise<TaskEvalResults> {
-  const safeModelId = modelId.replaceAll(/[\r\n]/gu, "");
-
-  logInfo(`\nStarting eval for task: ${task.name}, model: [${safeModelId}]`);
-
+  runIds: ReadonlySet<string>,
+): Promise<OutputEntry[]> {
   const modelOutputs = await loadModelOutputs(task.id, modelId);
-
-  if (modelOutputs?.outputs.length === 0 && modelOutputs.failedRuns) {
-    logInfo("No outputs to score: every run failed.");
-    return combineOutputsAndResults(task, modelId, modelOutputs, []);
-  }
-
-  if (!modelOutputs || modelOutputs.outputs.length === 0) {
-    throw new Error(`No outputs found for model ${modelId}. Generate outputs first.`);
-  }
-
-  logInfo(`Found ${modelOutputs.outputs.length} saved outputs`);
-
   const existingResults = await loadExistingScoredResults(task.id, modelId);
+  const outputs = modelOutputs?.outputs ?? [];
 
   const savedRuns = new Set(
-    matchingResults(task, modelOutputs.outputs, existingResults).map(
-      ({ result }) => result.testCase.id,
-    ),
+    matchingResults(task, outputs, existingResults).map(({ result }) => result.testCase.id),
   );
 
-  logInfo(`Found ${existingResults.length} saved evaluation records`);
-
-  const outputsToScore = modelOutputs.outputs.filter(
+  return outputs.filter(
     (output) => runIds.has(output.testCaseId) && !savedRuns.has(output.testCaseId),
   );
+}
 
-  logInfo(`Scoring ${outputsToScore.length} outputs`);
+/**
+ * Scores the sampled runs that need it, saving each score as it arrives so a stopped run keeps
+ * what it paid for. Returns how many still wait for the judge.
+ */
+export async function scoreOutputs(
+  task: RegisteredTask,
+  modelId: string,
+  runIds: ReadonlySet<string>,
+): Promise<{ waiting: number }> {
+  const toScore = await outputsToScore(task, modelId, runIds);
 
-  if (outputsToScore.length === 0) {
-    logInfo("Reusing saved evaluation records");
-    return combineOutputsAndResults(task, modelId, modelOutputs, existingResults);
+  if (toScore.length === 0) {
+    return { waiting: 0 };
   }
 
-  const results = await Promise.allSettled(
-    outputsToScore.map((output) => {
+  logInfo(
+    `\nScoring ${toScore.length} outputs for ${task.name} [${modelId.replaceAll(/[\r\n]/gu, "")}]`,
+  );
+
+  const existingResults = await loadExistingScoredResults(task.id, modelId);
+  const scored: ScoredResult[] = [];
+  let saved = 0;
+  let waiting = 0;
+
+  const save = async () => {
+    if (scored.length === saved) {
+      return;
+    }
+
+    const snapshot = [...scored];
+    const rescored = new Set(snapshot.map((result) => result.testCase.id));
+
+    await saveScoredResults(task.id, modelId, [
+      ...existingResults.filter((result) => !rescored.has(result.testCase.id)),
+      ...snapshot,
+    ]);
+
+    saved = snapshot.length;
+  };
+
+  await settleWithCheckpoints({
+    concurrency: SCORING_CONCURRENCY,
+    items: toScore,
+    run: async (output) => {
       const testCase = findTestCaseForOutput({ task, testCaseId: output.testCaseId });
 
       if (!testCase) {
-        return Promise.reject(new Error(`Test case not found for output: ${output.testCaseId}`));
+        reportFailure("Scoring an eval output failed", {
+          error: new Error("Test case not found"),
+          key: output.testCaseId,
+        });
+
+        return;
       }
 
-      return scoreOutput({ output, task, testCase });
-    }),
-  );
+      try {
+        scored.push(await scoreOutput({ output, task, testCase }));
+      } catch (error) {
+        if (error instanceof JudgmentPendingError) {
+          waiting += 1;
+          return;
+        }
 
-  const newResults: ScoredResult[] = results.flatMap((result) => {
-    if (result.status === "fulfilled") {
-      return [result.value];
-    }
-
-    logError(
-      `Error scoring output: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`,
-    );
-
-    return [];
+        reportFailure("Scoring an eval output failed", { error, key: output.testCaseId });
+      }
+    },
+    save,
   });
 
-  const rescoredRuns = new Set(newResults.map((result) => result.testCase.id));
-
-  const allScoredResults = [
-    ...existingResults.filter((result) => !rescoredRuns.has(result.testCase.id)),
-    ...newResults,
-  ];
-
-  await saveScoredResults(task.id, modelId, allScoredResults);
-  logInfo(`Saved ${allScoredResults.length} evaluation records`);
-
-  return combineOutputsAndResults(task, modelId, modelOutputs, allScoredResults);
+  return { waiting };
 }
 
 function combineOutputsAndResults(

@@ -1,45 +1,23 @@
 import { type CaptureItem, buildOf } from "./media.mts";
-import { type PictureChange } from "./picture-diff.mts";
-import { commitIncludes, sha256Text } from "./provenance.mts";
+import { sha256Text } from "./provenance.mts";
 
 /** Whether `now` draws a screen from the same code as `earlier`, whatever its pixels show. */
-export type SameCode = (earlier: CaptureItem, now: CaptureItem) => Promise<boolean>;
+export type SameCode = (earlier: CaptureItem, now: CaptureItem) => boolean;
 
 /**
- * Two builds of one app draw the same code when they're one commit with the same uncommitted changes, or when
- * `now` is a committed descendant of a committed `earlier` that no later change to what draws it
- * outdates (`outdatedBy`, measured against the checkout's head).
+ * Two builds of one app draw the same code when they're one known commit with the same uncommitted
+ * changes. A retake from a later commit is taken to show that commit's change, so it's read.
  */
-export function sameCodeSince({
-  outdatedBy,
-  repository,
-}: {
-  outdatedBy: (item: CaptureItem) => Promise<PictureChange | undefined>;
-  repository: string;
-}): SameCode {
-  return async (earlier, now) => {
-    const before = buildOf(earlier);
-    const after = buildOf(now);
+export function sameBuild(earlier: CaptureItem, now: CaptureItem): boolean {
+  const before = buildOf(earlier);
+  const after = buildOf(now);
 
-    if (before.app !== after.app || before.commit === "unknown" || after.commit === "unknown") {
-      return false;
-    }
-
-    if (before.changes || after.changes) {
-      return before.commit === after.commit && before.changes === after.changes;
-    }
-
-    if (before.commit === after.commit) {
-      return true;
-    }
-
-    const [descends, outdated] = await Promise.all([
-      commitIncludes({ ancestor: before.commit, commit: after.commit, repository }),
-      outdatedBy(earlier),
-    ]);
-
-    return descends && outdated === undefined;
-  };
+  return (
+    before.app === after.app &&
+    before.commit !== "unknown" &&
+    before.commit === after.commit &&
+    before.changes === after.changes
+  );
 }
 
 /**

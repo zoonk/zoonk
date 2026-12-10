@@ -34,5 +34,5 @@ async function unsubscribe(request: NextRequest) {
   return NextResponse.json({ emailOn: false }, { headers: PRIVATE_HEADERS });
 }
 
-export const GET = withApiErrorBoundary(openUnsubscribePage);
-export const POST = withApiErrorBoundary(unsubscribe);
+export const GET = withApiErrorBoundary("/v1/unsubscribe/study-reminders", openUnsubscribePage);
+export const POST = withApiErrorBoundary("/v1/unsubscribe/study-reminders", unsubscribe);

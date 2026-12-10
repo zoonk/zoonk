@@ -42,6 +42,22 @@ nonisolated struct TextEdit {
     after = old[oldEnd...]
   }
 
+  /// `inserted` in place of `range` of `old`, as a paste says it: what it held and what it
+  /// replaced, never a guess from the text on either side.
+  init(_ old: String, replacing range: Range<String.Index>, with inserted: String) {
+    let new = String(old[..<range.lowerBound]) + inserted + String(old[range.upperBound...])
+    let start = old[..<range.lowerBound].utf16.count
+
+    before = old[..<range.lowerBound]
+    removed = old[range]
+    self.inserted =
+      new[
+        String.Index(
+          utf16Offset: start, in: new)..<String.Index(
+            utf16Offset: start + inserted.utf16.count, in: new)]
+    after = old[range.upperBound...]
+  }
+
   func fitted(to limit: Int, digitsOnly: Bool = false) -> (text: String, caret: Int) {
     let proposed = inserted.base
     var room = limit - before.utf16.count - after.utf16.count

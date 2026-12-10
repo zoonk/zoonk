@@ -29,4 +29,4 @@ async function getOwnFileRoute(
   return toOwnFileResponse({ file, range: request.headers.get("range") });
 }
 
-export const GET = withApiErrorBoundary(getOwnFileRoute);
+export const GET = withApiErrorBoundary("/v1/files/[folder]/[ownerId]/[name]", getOwnFileRoute);

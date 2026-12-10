@@ -35,7 +35,7 @@ export function getStatsFromResults({
     throw new Error(`Model ${evalResults.modelId} not found`);
   }
 
-  const { failedRuns = [], results } = evalResults;
+  const { failedRuns = [], outputs, results } = evalResults;
   const failedCost = getFailedRunsCost({ failedRuns, prices });
 
   /**
@@ -45,25 +45,25 @@ export function getStatsFromResults({
   const runCosts =
     model.kind === "transcription" || model.kind === "speech"
       ? []
-      : results.map((result) => getRunCost({ model, prices, run: result }));
+      : outputs.map((output) => getRunCost({ model, prices, run: output }));
 
-  const latency = summarizeLatency(results.map((result) => result.duration));
-  const scored = results.length > 0;
+  const latency = summarizeLatency(outputs.map((output) => output.duration));
+  const generated = outputs.length > 0;
 
   return {
-    averageInputTokens: average(results.map((result) => result.inputTokens)),
-    averageOutputTokens: average(results.map((result) => result.outputTokens)),
+    averageInputTokens: average(outputs.map((output) => output.inputTokens)),
+    averageOutputTokens: average(outputs.map((output) => output.outputTokens)),
     classification: summarizeClassification(
       results.flatMap((result) => (result.classification ? [result.classification] : [])),
     ),
-    costPer1000Runs: scored ? estimateCostPer1000Runs({ failedCost, runCosts }) : null,
+    costPer1000Runs: generated ? estimateCostPer1000Runs({ failedCost, runCosts }) : null,
     extraCost: getCallsCost({
-      calls: [...results, ...failedRuns].flatMap((run) => run.extraCalls ?? []),
+      calls: [...outputs, ...failedRuns].flatMap((run) => run.extraCalls ?? []),
       prices,
     }),
     judgeCost: getCallsCost({ calls: results.flatMap((result) => result.judge ?? []), prices }),
-    latencyP50: scored ? latency.p50 : null,
-    latencyP95: scored ? latency.p95 : null,
+    latencyP50: generated ? latency.p50 : null,
+    latencyP95: generated ? latency.p95 : null,
     runCost: sum(runCosts) + failedCost,
   };
 }

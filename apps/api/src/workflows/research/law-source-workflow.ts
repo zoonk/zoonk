@@ -42,6 +42,7 @@ async function storeLawText({
   document: FoundSourceDocument;
   law: LawToLookUp;
 }): Promise<string | null> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A law text that won't download is skipped for the next official address.
   const [stored] = await Promise.allSettled([
     storeSource({
       analytics,
@@ -117,6 +118,7 @@ export async function lawSourceWorkflow({ law }: { law: LawToLookUp }): Promise<
 
   const { workflowRunId } = getWorkflowMetadata();
   const analytics: ResearchAnalytics = { contentScope: "shared", traceId: workflowRunId };
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A failed lookup is rethrown below once it's recorded, so the run's failure reports it.
   const [found] = await Promise.allSettled([findLawSource({ analytics, law })]);
   const sourceId = found.status === "fulfilled" ? found.value : null;
 

@@ -30,4 +30,4 @@ async function getGoalOnboarding(
   return NextResponse.json(result.onboarding);
 }
 
-export const GET = withApiErrorBoundary(getGoalOnboarding);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/onboarding", getGoalOnboarding);

@@ -20,4 +20,4 @@ async function postPlay(request: NextRequest, context: RouteContext<"/v1/mocks/[
   return NextResponse.json({ played: result.played });
 }
 
-export const POST = withApiErrorBoundary(postPlay);
+export const POST = withApiErrorBoundary("/v1/mocks/[blockId]/plays", postPlay);

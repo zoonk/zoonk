@@ -1,3 +1,5 @@
+import com.zoonk.buildlogic.fixturePath
+
 plugins {
     id("zoonk.android.library")
     alias(libs.plugins.kotlin.serialization)
@@ -43,7 +45,6 @@ val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.
 val completionStories = rootProject.file("../../packages/core/fixtures/completion-stories.json")
 
 tasks.withType<Test>().configureEach {
-    inputs.files(goalNextFixtures, completionStories)
-    systemProperty("zoonk.goalNextFixtures", goalNextFixtures.absolutePath)
-    systemProperty("zoonk.completionStories", completionStories.absolutePath)
+    fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
+    fixturePath("zoonk.completionStories", completionStories)
 }

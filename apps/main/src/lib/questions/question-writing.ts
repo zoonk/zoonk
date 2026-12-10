@@ -52,6 +52,7 @@ export async function requestQuestionWriting(
     return { status: "failed" };
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The API always answers JSON, so only a connection cut mid-body lands here: a failed request the screen offers to retry.
   const answer: unknown = await response.json().catch(() => null);
 
   if (answer === null) {

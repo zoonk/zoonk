@@ -79,6 +79,6 @@ async function deleteCurrentUserAccount(request: NextRequest) {
   return NextResponse.json(result);
 }
 
-export const DELETE = withApiErrorBoundary(deleteCurrentUserAccount);
-export const GET = withApiErrorBoundary(getCurrentUserAccount);
-export const PATCH = withApiErrorBoundary(updateCurrentUserAccount);
+export const DELETE = withApiErrorBoundary("/v1/me", deleteCurrentUserAccount);
+export const GET = withApiErrorBoundary("/v1/me", getCurrentUserAccount);
+export const PATCH = withApiErrorBoundary("/v1/me", updateCurrentUserAccount);

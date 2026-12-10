@@ -21,4 +21,4 @@ async function startStudyReminders(request: Request) {
   return NextResponse.json({ started: userIds.length }, { status: httpStatus.accepted });
 }
 
-export const POST = withApiErrorBoundary(startStudyReminders);
+export const POST = withApiErrorBoundary("/cron/study-reminders", startStudyReminders);

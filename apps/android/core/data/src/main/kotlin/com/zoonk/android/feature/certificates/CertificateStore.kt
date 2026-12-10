@@ -114,7 +114,7 @@ class CertificateStore(
      */
     suspend fun markShown(code: String): Boolean {
         closed += code
-        return cache.mutate { session -> api.markShown(session, code) } is MutationResult.Done
+        return cache.mutate(shows = null) { session -> api.markShown(session, code) } is MutationResult.Done
     }
 
     /** Every certificate of the plan's finished units, the ones it writes now included; the goal map then shows them. */

@@ -24,4 +24,4 @@ async function setSavedMindMap(
   return NextResponse.json({ kind: body.kind, saved: result.saved, targetId: body.targetId });
 }
 
-export const POST = withApiErrorBoundary(setSavedMindMap);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/mind-maps/saved", setSavedMindMap);

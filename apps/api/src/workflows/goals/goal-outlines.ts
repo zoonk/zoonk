@@ -16,6 +16,7 @@ type PlanOutline = CourseOutlineNeed & { background: boolean; waitedSkillId?: st
 
 /** Waits for every start, so the outlines that did start count, then fails like the first that didn't. */
 export async function startAll(starts: readonly Promise<unknown>[]): Promise<void> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first failed start is rethrown and fails the caller; the outlines it couldn't start stay owed with it.
   const results = await Promise.allSettled(starts);
 
   const failed = results.find(

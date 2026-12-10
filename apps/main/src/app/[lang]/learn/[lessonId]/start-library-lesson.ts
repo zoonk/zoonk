@@ -10,7 +10,7 @@ import {
 import { type LessonStartOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { getNumber, getString, isJsonObject } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 type LimitRefusal = Extract<LessonStartOutcome, { reason: "limitReached" }>;
@@ -128,10 +128,11 @@ export async function startLibraryLesson({
   );
 
   if (error || !response.ok) {
-    logError("[startLibraryLesson] Failed to start a lesson:", error ?? response.status);
+    logWarning("[startLibraryLesson] Failed to start a lesson:", error ?? response.status);
     return { reason: "failed" };
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The route always answers JSON, so only a connection cut mid-body lands here: a failed start the learner retries.
   const body: unknown = await response.json().catch(() => null);
 
   if (getString(body, "status") === "opened") {

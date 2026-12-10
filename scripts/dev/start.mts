@@ -95,8 +95,9 @@ async function buildForProduction({
       clearProductionBuildOutput(join(currentDirectory, "apps", app));
     }
 
+    // The build hashes this checkout's URLs and database, so no other machine can replay it.
     return await runDevelopmentCommand({
-      args: ["exec", "turbo", "build", ...filters],
+      args: ["exec", "turbo", "build", "--cache=local:rw", ...filters],
       environment: { ...environment, ...turn?.environment },
     });
   } finally {

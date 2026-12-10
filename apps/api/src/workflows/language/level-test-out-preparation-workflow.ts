@@ -118,6 +118,7 @@ export async function levelTestOutPreparationWorkflow({
 
   try {
     if (preparation.questions.length === 0) {
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The first failure is rethrown below, once both have ended.
       const results = await Promise.allSettled([
         preparePlacementItems({
           ...context,

@@ -17,4 +17,4 @@ async function getQuestion(_request: Request, context: RouteContext<"/v1/questio
   return NextResponse.json(result.question);
 }
 
-export const GET = withApiErrorBoundary(getQuestion);
+export const GET = withApiErrorBoundary("/v1/questions/[questionId]", getQuestion);

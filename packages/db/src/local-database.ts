@@ -78,6 +78,7 @@ export function isLocalDevelopmentDatabase(connectionString: string): boolean {
     const databaseName = decodeURIComponent(url.pathname.replace(/^\//u, ""));
 
     return LOCAL_DATABASE_HOSTS.has(url.hostname) && DEVELOPMENT_DATABASE_NAME.test(databaseName);
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A name that doesn't decode isn't a local development database.
   } catch {
     return false;
   }

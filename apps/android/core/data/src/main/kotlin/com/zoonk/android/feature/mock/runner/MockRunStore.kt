@@ -11,6 +11,7 @@ import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.Written
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.performWritten
@@ -258,7 +259,7 @@ class MockRunStore(
     suspend fun save(
         blockId: String,
         draft: MockDraft,
-    ): MutationResult<SaveOutcome> = cache.mutate { api.save(it, blockId, draft) }
+    ): MutationResult<SaveOutcome> = cache.mutate(shows = ShownFailure.AnswersNotSent) { api.save(it, blockId, draft) }
 
     suspend fun play(
         blockId: String,

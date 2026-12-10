@@ -1,5 +1,6 @@
 import { claimRunToken } from "@/workflows/_shared/run-token";
 import { start } from "workflow/api";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { auditClipStep, claimClipStep, endAuditStep, failClipStep } from "./steps/clip-audit-steps";
 
 type Lane = { jobId: string; lane: number };
@@ -33,9 +34,12 @@ async function auditBatch(input: Lane): Promise<boolean> {
         // oxlint-disable-next-line no-await-in-loop -- The reading runs in its own step.
         await auditClipStep(item, "reading");
       }
-    } catch {
+    } catch (error) {
       // oxlint-disable-next-line no-await-in-loop -- Release this lane's clip after step retries.
-      await failClipStep(item);
+      await Promise.all([
+        failClipStep(item),
+        reportFromWorkflow("Auditing a clip failed", { error }),
+      ]);
     }
   }
 

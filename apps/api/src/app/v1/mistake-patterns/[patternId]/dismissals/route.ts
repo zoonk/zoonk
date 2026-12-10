@@ -20,4 +20,7 @@ async function dismissPattern(
   return new NextResponse(null, { status: 204 });
 }
 
-export const POST = withApiErrorBoundary(dismissPattern);
+export const POST = withApiErrorBoundary(
+  "/v1/mistake-patterns/[patternId]/dismissals",
+  dismissPattern,
+);

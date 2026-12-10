@@ -47,3 +47,56 @@ export function runInOrder<T>(
     await work(item);
   }, Promise.resolve());
 }
+
+/**
+ * Saves after every item, so a stopped run keeps what it paid for. A save that fails stops new
+ * items from starting, since their results couldn't be kept, and the run fails with that error
+ * once the items in flight settle.
+ */
+export async function settleWithCheckpoints<TItem, TResult>({
+  concurrency,
+  items,
+  run,
+  save,
+}: {
+  concurrency: number;
+  items: readonly TItem[];
+  run: (item: TItem) => Promise<TResult>;
+  save: () => Promise<void>;
+}): Promise<PromiseSettledResult<TResult>[]> {
+  const failure: { error?: Error } = {};
+  let saving = Promise.resolve();
+
+  const checkpoint = () => {
+    saving = saving.then(save).catch((error: unknown) => {
+      failure.error ??=
+        error instanceof Error
+          ? error
+          : new Error("Saving the run's progress failed.", { cause: error });
+    });
+
+    return saving;
+  };
+
+  const results = await settleWithConcurrency({
+    concurrency,
+    items,
+    run: async (item) => {
+      if (failure.error) {
+        throw new Error("Not started: saving the run's progress failed.");
+      }
+
+      try {
+        return await run(item);
+      } finally {
+        await checkpoint();
+      }
+    },
+  });
+
+  if (failure.error) {
+    throw failure.error;
+  }
+
+  return results;
+}

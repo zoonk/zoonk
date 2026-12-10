@@ -11,6 +11,7 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.Written
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.performWritten
@@ -394,7 +395,13 @@ class PlanStore(
 
     /** Throws when it couldn't start, as `GenerationFollower`'s restart does. */
     suspend fun rebuild(goalId: UUID): String =
-        when (val result = cache.mutate(invalidating = setOf(DataDomain.Goals)) { api.rebuild(it, goalId) }) {
+        when (
+            val result =
+                cache.mutate(
+                    invalidating = setOf(DataDomain.Goals),
+                    shows = ShownFailure.PreparationNotStarted,
+                ) { api.rebuild(it, goalId) }
+        ) {
             is MutationResult.Done -> result.value
             is MutationResult.Failed -> throw ApiException(result.error, result.code, result.status, result.details)
             MutationResult.Obsolete -> throw ApiException(ApiError.Unauthorized)
@@ -404,7 +411,10 @@ class PlanStore(
     suspend fun setStatus(
         goalId: UUID,
         status: LearnerSummaryGoal.Status,
-    ): MutationResult<Unit> = cache.mutate(invalidating = WRITE_DOMAINS + DataDomain.LearningProfile) { api.setStatus(it, goalId, status) }
+    ): MutationResult<Unit> =
+        cache.mutate(invalidating = WRITE_DOMAINS + DataDomain.LearningProfile, explained = { it.status == TOO_MANY_REQUESTS }) {
+            api.setStatus(it, goalId, status)
+        }
 
     suspend fun rename(
         goalId: UUID,
@@ -583,7 +593,7 @@ class PlanStore(
         goalId: UUID,
         write: suspend (AuthenticatedSession) -> T,
     ): MutationResult<T> =
-        cache.mutate(invalidating = WRITE_DOMAINS) { session ->
+        cache.mutate(invalidating = WRITE_DOMAINS, explained = { it.code == PLAN_CHANGE_INVALID || it.status == CONFLICT }) { session ->
             write(session).also { writes[goalId] = (writes[goalId] ?: 0) + 1 }
         }
 
@@ -597,7 +607,7 @@ class PlanStore(
     suspend fun refreshIfChanged(goalId: UUID) {
         val resource = plan[goalId]
         val shown = resource.state.value.value
-        if (shown != null && cache.mutate { api.planChanged(it, goalId, shown.readAt) } == MutationResult.Done(false)) return
+        if (shown != null && cache.mutate(shows = null) { api.planChanged(it, goalId, shown.readAt) } == MutationResult.Done(false)) return
         resource.refresh()
     }
 
@@ -615,6 +625,15 @@ class PlanStore(
 
         /** Device clocks run a little apart from the server's: asking from a minute earlier never misses a change. */
         internal val CLOCK_MARGIN = 1.minutes
+
+        /** A change the plan shown no longer allows: the plan reads again and the editor says so. */
+        const val PLAN_CHANGE_INVALID = "PLAN_CHANGE_INVALID"
+
+        /** An undo the plan has moved past. */
+        private const val CONFLICT = 409
+
+        /** Resuming a goal over the learner's goal limit. */
+        private const val TOO_MANY_REQUESTS = 429
     }
 }
 

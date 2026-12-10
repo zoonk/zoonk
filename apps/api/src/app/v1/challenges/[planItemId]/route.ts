@@ -24,4 +24,4 @@ async function getChallengeRoute(
   return NextResponse.json(challengeResponseSchema.parse(result.challenge));
 }
 
-export const GET = withApiErrorBoundary(getChallengeRoute);
+export const GET = withApiErrorBoundary("/v1/challenges/[planItemId]", getChallengeRoute);

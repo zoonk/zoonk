@@ -574,7 +574,7 @@ struct NumericItemView: View {
       .modifier(AnswerFieldStyle(mark: mark, isFocused: isFocused))
 
       if isInvalid {
-        FailureLine(message: invalidHint)
+        FailureLine(message: invalidHint, reports: nil)
           .typeStyle(.body)
       } else if let rule {
         Text(rule)

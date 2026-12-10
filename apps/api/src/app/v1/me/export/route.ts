@@ -20,4 +20,4 @@ async function exportAccountData() {
   });
 }
 
-export const GET = withApiErrorBoundary(exportAccountData);
+export const GET = withApiErrorBoundary("/v1/me/export", exportAccountData);

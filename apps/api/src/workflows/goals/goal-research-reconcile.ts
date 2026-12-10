@@ -2,6 +2,7 @@ import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
+import { settle } from "../_shared/workflow-report";
 import { mergeAddedTwins, saveAddedSkills } from "./goal-added-skills";
 import { isBuiltBeforeResearch, loadResearchedInputs } from "./goal-content-inputs";
 import { findGoalCourses } from "./goal-courses";
@@ -21,7 +22,6 @@ import {
   applyNoticeGraphStep,
   claimNoticeLandingStep,
   endNoticeWaitStep,
-  logReconcileFailureStep,
   proposeNoticeChangeStep,
 } from "./steps/notice-steps";
 
@@ -84,6 +84,7 @@ function keepExamGraph({
 
 /** Once the step gives up, the wait runs out by itself. */
 function endNoticeWait(goalId: string): Promise<unknown> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The wait runs out by itself.
   return endNoticeWaitStep(goalId).catch(() => null);
 }
 
@@ -91,6 +92,7 @@ function endNoticeWait(goalId: string): Promise<unknown> {
  * A step that gives up counts as missed, so the reading lands as a change the learner can see.
  */
 function claimNoticeLanding(goalId: string): Promise<boolean> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Counted as missed, so the reading still lands as a change the learner sees.
   return claimNoticeLandingStep(goalId).catch(() => false);
 }
 
@@ -259,25 +261,16 @@ export async function reconcileResearch({ researchId, ...input }: ReconcileInput
   }
 
   const goalId = input.inputs.goal.id;
-  const [outcome] = await Promise.allSettled([reconcile({ ...input, researchId })]);
+  const [outcome] = await settle("researchReconcile", [reconcile({ ...input, researchId })]);
 
   await endNoticeWait(goalId);
 
   if (outcome.status === "rejected") {
-    const reason: unknown = outcome.reason;
-
-    await Promise.all([
-      logReconcileFailureStep({
-        error: reason instanceof Error ? reason.message : String(reason),
-        goalId,
-        researchId,
-      }),
-      trackGenerationFailedStep({
-        analytics: input.context.analytics,
-        contentKind: "curriculum",
-        task: "research-reconcile",
-      }),
-    ]);
+    await trackGenerationFailedStep({
+      analytics: input.context.analytics,
+      contentKind: "curriculum",
+      task: "research-reconcile",
+    });
   }
 }
 
@@ -288,7 +281,7 @@ export async function reconcileStoredPlan({
   researchId,
   scope,
 }: ReconcileInput & { researchId: string }): Promise<void> {
-  const [outcome] = await Promise.allSettled([
+  const [outcome] = await settle("researchReconcile", [
     loadResearchedInputs({ inputs, late: true, researchId }).then(async (researched) => {
       if (!researched?.goal.examBlueprintId) {
         return;

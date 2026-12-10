@@ -1,7 +1,7 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { getBaseLanguage, hasLatinLetter, isWrittenInLatin } from "@zoonk/utils/languages";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { segmentWords } from "@zoonk/utils/string";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { getIpaSimilarity } from "../language/_utils/ipa-similarity";
@@ -96,7 +96,7 @@ async function findLookAlike({
   const { data, error } = await safeAsync(() => writeWordIpa({ analytics, language, word: text }));
 
   if (error) {
-    logError("Writing a word's IPA failed; voicing it without:", error.name);
+    logWarning("Writing a word's IPA failed; voicing it without:", error.name);
     return null;
   }
 

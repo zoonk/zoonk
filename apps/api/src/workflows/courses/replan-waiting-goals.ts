@@ -1,4 +1,6 @@
+import { PLAN_REFRESHES_AT_ONCE } from "@zoonk/core/plans/plan-refresh-waves";
 import { safeAsync } from "@zoonk/utils/error";
+import { inWaves } from "@zoonk/utils/waves";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
@@ -29,28 +31,22 @@ export async function replanWaitingGoals({
       ? [initiating, ...listed.filter((id) => id !== initiating)]
       : listed;
 
-  const conflicts: string[] = [];
-  const failures: { goalId: string; reason: unknown }[] = [];
+  const replanned = await inWaves(waiting, PLAN_REFRESHES_AT_ONCE, async (goalId) => ({
+    goalId,
+    ...(await safeAsync(() => replanWaitingGoalStep(goalId))),
+  }));
 
-  for (const goalId of waiting) {
-    // oxlint-disable-next-line no-await-in-loop -- Bound the transactions started for a popular course's waiting plans.
-    const { data, error } = await safeAsync(() => replanWaitingGoalStep(goalId));
+  const conflicts = replanned.flatMap(({ data, goalId }) => (data?.conflict ? [goalId] : []));
 
-    if (error) {
-      failures.push({ goalId, reason: error });
-    } else if (data.conflict) {
-      conflicts.push(goalId);
-    }
-  }
+  // Healthy goals are planned before any conflicting one waits out its durable retries.
+  const retried = await inWaves(conflicts, PLAN_REFRESHES_AT_ONCE, async (goalId) => ({
+    goalId,
+    ...(await safeAsync(() => retryPlanConflicts(replanWaitingGoalStep, goalId))),
+  }));
 
-  for (const goalId of conflicts) {
-    // oxlint-disable-next-line no-await-in-loop -- Healthy goals have already been planned before durable conflict retries wait.
-    const { error } = await safeAsync(() => retryPlanConflicts(replanWaitingGoalStep, goalId));
-
-    if (error) {
-      failures.push({ goalId, reason: error });
-    }
-  }
+  const failures = [...replanned, ...retried].flatMap(({ error, goalId }) =>
+    error ? [{ goalId, reason: error }] : [],
+  );
 
   const [first] = failures;
 

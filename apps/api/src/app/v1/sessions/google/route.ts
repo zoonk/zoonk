@@ -26,4 +26,4 @@ async function createGoogleSessionRoute(request: NextRequest) {
   return NextResponse.json(session);
 }
 
-export const POST = withApiErrorBoundary(createGoogleSessionRoute);
+export const POST = withApiErrorBoundary("/v1/sessions/google", createGoogleSessionRoute);

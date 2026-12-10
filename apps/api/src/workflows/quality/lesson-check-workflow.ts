@@ -164,6 +164,7 @@ export async function lessonCheckWorkflow({
   // Citations are extra: the version goes without them once their step gives up, and a fix
   // doesn't wait for them before its marks and pictures start.
   const [cited, status] = await Promise.all([
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Citations are optional: the version goes without them.
     plan.cite ? citePublishedLessonStep({ ...context, plan }).catch(() => 0) : 0,
     checkAndSettle({ context, plan }),
   ]);

@@ -2,7 +2,7 @@ import { SubjectScreen } from "@repo/packages/learn/src/syllabus/subject-screen.
 import { type ComponentProps } from "react";
 import { actions } from "../learn/common";
 import { story, type Lang } from "../story";
-import { examSyllabus } from "./plan";
+import { examSyllabus, useTapOnMount } from "./plan";
 import { AppFrame } from "./shell";
 
 type Props = ComponentProps<typeof SubjectScreen>;
@@ -65,6 +65,8 @@ export function examSubject(lang: Lang, index: number): Props["subject"] {
 export function ExamSubject({ lang, q }: { lang: Lang; q: URLSearchParams }) {
   const index = Number(q.get("subject") ?? (lang === "en" ? 1 : 3));
   const subject = examSubject(lang, index);
+  // `topics=1` opens "What the exam asks", where the often-asked topics are marked.
+  useTapOnMount(q.get("topics") === "1" ? 'button[aria-haspopup="dialog"]' : null);
 
   return (
     <AppFrame goal="exam" lang={lang} tab="journey" topBar={false}>

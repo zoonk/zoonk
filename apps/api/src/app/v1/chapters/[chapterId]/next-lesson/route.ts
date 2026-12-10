@@ -12,4 +12,7 @@ async function getChapterNextLesson(
   return toNextLessonResponse(await getCatalogChapterNextLesson(parsed));
 }
 
-export const GET = withApiErrorBoundary(getChapterNextLesson);
+export const GET = withApiErrorBoundary(
+  "/v1/chapters/[chapterId]/next-lesson",
+  getChapterNextLesson,
+);

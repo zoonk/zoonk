@@ -1,8 +1,8 @@
 import "server-only";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
+import { type SafeReturn, safeAsync, toError } from "@zoonk/utils/error";
 import { type TTSVoice, getBaseLanguage } from "@zoonk/utils/languages";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { combineTaskProvenance } from "../../provenance/combine-task-provenance";
 import { type TaskProvenance } from "../../provenance/task-provenance";
@@ -125,13 +125,16 @@ export async function voiceListeningScript({
   const models = model ? [model, model] : listeningModels(language);
   const parts = splitListeningParts({ language, lines });
 
-  const result = await safeAsync(async () => {
+  return safeAsync(async () => {
     const voiced = await Promise.all(
       parts.map(async (part) => {
         const input = { analytics, language, models, part, serviceTier };
 
-        const output = await voicePartWithModels({ ...input, attempt: 1 }).catch(() =>
-          voicePartWithModels({ ...input, attempt: 2 }),
+        const output = await voicePartWithModels({ ...input, attempt: 1 }).catch(
+          (error: unknown) => {
+            logWarning("Voicing a listening part failed; trying it again", toError(error).name);
+            return voicePartWithModels({ ...input, attempt: 2 });
+          },
         );
 
         return { ...output, text: part.text, turn: part.turn };
@@ -143,10 +146,4 @@ export async function voiceListeningScript({
       provenance: combineTaskProvenance(voiced.map((part) => part.provenance)),
     };
   });
-
-  if (result.error) {
-    logError("Voicing a listening recording failed:", result.error);
-  }
-
-  return result;
 }

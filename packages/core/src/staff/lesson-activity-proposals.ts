@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { chunk } from "@zoonk/utils/chunk";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { inWaves } from "@zoonk/utils/waves";
 import { z } from "zod";
 import {
   type LessonActivitiesDraft,
@@ -27,18 +27,13 @@ const BATCH_REASON =
 const KEYS_AT_ONCE = 8;
 
 async function readCurrentKeys(lessonIds: readonly string[]) {
-  const keys = new Map<string, string | null>();
+  const read = await inWaves(
+    lessonIds,
+    KEYS_AT_ONCE,
+    async (id) => [id, await readLessonActivitiesSource(id)] as const,
+  );
 
-  for (const group of chunk([...lessonIds], KEYS_AT_ONCE)) {
-    // oxlint-disable-next-line no-await-in-loop -- One group at a time keeps the pool free.
-    const read = await Promise.all(
-      group.map(async (id) => [id, await readLessonActivitiesSource(id)] as const),
-    );
-
-    read.forEach(([id, key]) => keys.set(id, key));
-  }
-
-  return keys;
+  return new Map<string, string | null>(read);
 }
 
 type Proposal = {

@@ -30,7 +30,7 @@ export async function changePlanAction(
   const input = pathChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
-    logRefusedInput("changePlanAction", input.error);
+    await logRefusedInput("changePlanAction", input.error);
     return null;
   }
 
@@ -58,7 +58,7 @@ export async function previewPlanChangeAction(
   const input = pathChangeInputSchema.safeParse({ operations });
 
   if (!input.success) {
-    logRefusedInput("previewPlanChangeAction", input.error);
+    await logRefusedInput("previewPlanChangeAction", input.error);
     return null;
   }
 
@@ -70,7 +70,7 @@ async function answerPlanChange(goalId: string, { changeId, quote, status }: Pla
   const input = pathChangeDecisionInputSchema.safeParse({ quote: quote ?? null, status });
 
   if (!input.success) {
-    logRefusedInput("answerPlanChange", input.error);
+    await logRefusedInput("answerPlanChange", input.error);
     return null;
   }
 
@@ -117,7 +117,7 @@ export async function choosePlanToolsAction(
   const parsed = planToolChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("choosePlanToolsAction", parsed.error);
+    await logRefusedInput("choosePlanToolsAction", parsed.error);
     return false;
   }
 
@@ -136,7 +136,7 @@ export async function chooseExamOptionAction(
   const parsed = examChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("chooseExamOptionAction", parsed.error);
+    await logRefusedInput("chooseExamOptionAction", parsed.error);
     return null;
   }
 

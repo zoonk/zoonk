@@ -5,6 +5,7 @@
   "exports": {
     "./_utils/block-test-gateway-fetch": "./src/_utils/block-test-gateway-fetch.ts",
     "./_utils/no-ai-spend-gateway-fetch": "./src/_utils/no-ai-spend-gateway-fetch.ts",
+    "./direct-providers": "./src/direct-providers.ts",
     "./evaluate/classify": "./src/evaluate/classify.ts",
     "./evaluate/decisions": "./src/evaluate/decisions.ts",
     "./evaluate/evaluate-questions": "./src/evaluate/evaluate-questions.ts",
@@ -14,6 +15,7 @@
     "./gateway": "./src/gateway.ts",
     "./pricing/call-cost": "./src/pricing/call-cost.ts",
     "./pricing/gateway-prices": "./src/pricing/gateway-prices.ts",
+    "./prompt-cache": "./src/prompt-cache.ts",
     "./provenance/ai-generation-event": "./src/provenance/ai-generation-event.ts",
     "./provenance/ai-generation-sink": "./src/provenance/ai-generation-sink.ts",
     "./provenance/billed-calls": "./src/provenance/billed-calls.ts",
@@ -178,6 +180,7 @@
     "./tasks/mind-maps/mind-map-image": "./src/tasks/mind-maps/mind-map-image.ts",
     "./tasks/mind-maps/mind-map-schema": "./src/tasks/mind-maps/mind-map-schema.ts",
     "./tasks/mind-maps/mind-map-structure": "./src/tasks/mind-maps/mind-map-structure.ts",
+    "./tasks/mind-maps/mind-map-text": "./src/tasks/mind-maps/mind-map-text.ts",
     "./tasks/mistakes/mistake-cause": "./src/tasks/mistakes/mistake-cause.ts",
     "./tasks/plans/plan-edit-intent": "./src/tasks/plans/plan-edit-intent.ts",
     "./tasks/plans/topic-skill-names": "./src/tasks/plans/topic-skill-names.ts",

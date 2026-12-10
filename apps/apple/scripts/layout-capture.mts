@@ -15,6 +15,8 @@ import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
+import { isProcessRunning } from "../../../packages/utils/src/process.ts";
+import { withVerdict } from "../../../scripts/pr/alignment-report.mts";
 import { carryReads } from "../../../scripts/pr/carry.mts";
 import { type CaptureItem } from "../../../scripts/pr/media.mts";
 import { type Capture as AlignmentCapture } from "../../../scripts/verify/alignment-capture.mts";
@@ -287,8 +289,8 @@ export async function saveCapture({
       value.every((existing) => isJsonObject(existing) && typeof existing.file === "string"),
   );
 
-  alignment.captures = mergeCapture(alignment.captures, capture);
-  const alignmentText = `${JSON.stringify(alignment, null, 2)}\n`;
+  const captures = mergeCapture(alignment.captures, capture);
+  const alignmentText = `${JSON.stringify(withVerdict({ ...alignment, captures }), null, 2)}\n`;
   await mkdir(out, { recursive: true });
 
   // A save stopped before it moved its picture in left its staged copy behind, named by its process.
@@ -298,7 +300,7 @@ export async function saveCapture({
 
   const left = names.filter((name) => {
     const pid = stagedName.exec(name)?.[1];
-    return pid !== undefined && !isRunning(Number(pid));
+    return pid !== undefined && !isProcessRunning(Number(pid));
   });
 
   await Promise.all(left.map(async (name) => rm(path.join(out, name), { force: true })));
@@ -334,16 +336,6 @@ export async function saveCapture({
   await writeFile(manifestFile, manifestText);
 
   return capture;
-}
-
-function isRunning(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    // Running, but another user's.
-    return error instanceof Error && "code" in error && error.code === "EPERM";
-  }
 }
 
 /** The folder's records, typed as `pr:media` reads them: only `pr:media` writes their reads. */

@@ -30,6 +30,7 @@ async function confirmFirstCandidate(input: DataTableResearch) {
       if (read && (await checkDataTableStep({ ...input, read }))) {
         return { cells: read.prepared.cells, table: read.prepared.table };
       }
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The next candidate is tried; the first failure is rethrown below when none is confirmed.
     } catch (error) {
       failure ??= error;
     }

@@ -225,7 +225,6 @@ msgstr "Przerobione"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/language/unit/practice-conversation.tsx
-#: src/onboarding/entry/attach-panel.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
@@ -870,6 +869,7 @@ msgstr "{done, plural, =0 {Ukończono # z {total, number}} other {Ukończono # z
 #: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
+#: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
@@ -2024,7 +2024,6 @@ msgid "Name"
 msgstr "Imię i nazwisko"
 
 #: src/certificates/certificate-details.tsx
-#: src/onboarding/entry/paste-link.tsx
 msgctxt "JBWS0c"
 msgid "Link"
 msgstr "Link"
@@ -8785,86 +8784,55 @@ msgctxt "IfCNU-"
 msgid "You picked {answer}"
 msgstr "Twój wybór: {answer}"
 
-#: src/onboarding/entry/attach-panel.tsx
+#. When the learner pastes more text than one piece of material can hold (about 100 pages). Nothing was added.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "K9Exxj"
+msgid "This text is too long to add. Save it as a file and attach that instead."
+msgstr "Ten tekst jest za długi, aby go dodać. Zapisz go jako plik i załącz."
+
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "yeNv9c"
 msgid "You're adding material quickly. Try again in a few minutes."
 msgstr "Szybko dodajesz kolejne materiały. Spróbuj ponownie za kilka minut."
 
-#: src/onboarding/entry/attach-panel.tsx
+#. When a link the learner added leads to a page with nothing we can read on it. Nothing was added.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "h_nk8G"
+msgid "We couldn't read that page. Try another link or paste its text."
+msgstr "Nie udało nam się odczytać tej strony. Spróbuj innego linku albo wklej jej tekst."
+
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "DQywGf"
 msgid "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text."
 msgstr "Nie możemy odczytać tego pliku. Spróbuj przesłać plik PDF, zdjęcie, dokument Word, prezentację PowerPoint lub plik tekstowy."
 
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "zJMQ2A"
 msgid "Create an account to add your own material."
 msgstr "Załóż konto, aby dodać własne materiały."
 
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "42DiXs"
 msgid "We couldn't add that. Try again in a moment."
 msgstr "Nie udało się tego dodać. Spróbuj ponownie za chwilę."
 
-#: src/onboarding/entry/attach-panel.tsx
-#: src/onboarding/entry/goal-entry.tsx
-msgctxt "hCoRjc"
-msgid "Study your own material"
-msgstr "Ucz się z własnych materiałów"
+#. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "oXWlEB"
+msgid "<link>Create a free account</link> to send your material with your goal."
+msgstr "<link>Utwórz bezpłatne konto</link>, aby dołączyć materiały do swojego celu."
 
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "9tCzsf"
-msgid "Create a free account to add a PDF, a photo of your notes or any text to your goal."
-msgstr "Załóż bezpłatne konto, aby dodać do swojego celu plik PDF, zdjęcie notatek lub dowolny tekst."
-
-#: src/onboarding/entry/attach-panel.tsx
-#: src/onboarding/entry/attached-chips.tsx
-#: src/onboarding/entry/goal-attachments.tsx
-#: src/onboarding/understood/understood-material-row.ts
-#: src/writing/writing-text.tsx
-msgctxt "Uby0eW"
-msgid "Your text"
-msgstr "Twój tekst"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "P6wzyj"
-msgid "Paste the syllabus, your notes or a chapter"
-msgstr "Wklej program nauczania, swoje notatki lub rozdział"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "8hvuZ8"
-msgid "Add text"
-msgstr "Dodaj tekst"
+#. Under the goal box when a visitor without an account adds material. The link opens sign-up.
+#: src/onboarding/entry/attach-notices.tsx
+msgctxt "sZeMHW"
+msgid "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal."
+msgstr "<link>Załóż bezpłatne konto</link>, aby dodać PDF, zdjęcie notatek lub dowolny tekst do celu."
 
 #. Beside the cells of uploads a free learner has left, as in “2 uploads left”.
-#: src/onboarding/entry/attach-panel.tsx
+#: src/onboarding/entry/attach-notices.tsx
 msgctxt "0Bb6cl"
 msgid "{count, plural, one {# upload left} other {# uploads left}}"
 msgstr "{count, plural, one {Pozostał # plik do przesłania} few {Pozostały # pliki do przesłania} many {Pozostało # plików do przesłania} other {Pozostało # pliku do przesłania}}"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "Zc9xq9"
-msgid "Upload a file"
-msgstr "Prześlij plik"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "AtxXH5"
-msgid "Paste text"
-msgstr "Wklej tekst"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "0lBzOT"
-msgid "Paste a link"
-msgstr "Wklej link"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "8QUSZa"
-msgid "Adding your material…"
-msgstr "Dodajemy twoje materiały…"
-
-#: src/onboarding/entry/attach-panel.tsx
-msgctxt "4vgz15"
-msgid "Your plan and lessons will use it."
-msgstr "Wykorzystamy te materiały w twoim planie i lekcjach."
 
 #. Read by screen readers after the name of an attached file that's gone, so it must be added again.
 #: src/onboarding/entry/attached-chips.tsx
@@ -8883,6 +8851,15 @@ msgstr "Nie udało się niczego odczytać"
 msgctxt "3oioAz"
 msgid "Being read"
 msgstr "W trakcie odczytu"
+
+#: src/onboarding/entry/attached-chips.tsx
+#: src/onboarding/entry/goal-attachments.tsx
+#: src/onboarding/entry/pasted-text-sheet.tsx
+#: src/onboarding/understood/understood-material-row.ts
+#: src/writing/writing-text.tsx
+msgctxt "Uby0eW"
+msgid "Your text"
+msgstr "Twój tekst"
 
 #: src/onboarding/entry/attached-chips.tsx
 msgctxt "G5e8UX"
@@ -8915,15 +8892,16 @@ msgstr "Nie udało nam się odczytać pliku „{title}”. Spróbuj zrobić wyra
 
 #: src/onboarding/entry/attached-chips.tsx
 #: src/onboarding/understood/understood-material-row.ts
+#: src/research/request-material-box.tsx
 msgctxt "2d2ZJ4"
 msgid "Your material"
 msgstr "Twoje materiały"
 
-#. Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.
+#. Under the learner's material on Start (files, photos, links or pasted texts) when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5.
 #: src/onboarding/entry/attached-chips.tsx
-msgctxt "EAbhzH"
-msgid "{count, number} files is the most for one goal. Remove one to add another."
-msgstr "Do jednego celu możesz dodać maksymalnie {count, number} plików. Usuń jeden, aby dodać kolejny."
+msgctxt "uWk8g9"
+msgid "{count, number} is the most for one goal. Remove one to add another."
+msgstr "Maksymalnie {count, number} materiałów na jeden cel. Usuń jeden, aby dodać kolejny."
 
 #: src/onboarding/entry/draft-goals.ts
 msgctxt "FMaXag"
@@ -9185,15 +9163,22 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Zapytaj"
 
-#: src/onboarding/entry/paste-link.tsx
-msgctxt "IB_QxY"
-msgid "https://… an article, a class page or a PDF"
-msgstr "https://… artykuł, strona zajęć lub PDF"
+#: src/onboarding/entry/paperclip.tsx
+#: src/research/request-material-box.tsx
+msgctxt "OV01iJ"
+msgid "Add a file or a photo"
+msgstr "Dodaj plik lub zdjęcie"
 
-#: src/onboarding/entry/paste-link.tsx
-msgctxt "JnxkKM"
-msgid "Add link"
-msgstr "Dodaj link"
+#. [material] On the sheet that shows a pasted text: takes it out of the goal's material.
+#: src/onboarding/entry/pasted-text-sheet.tsx
+msgctxt "material.G_yZLu"
+msgid "Remove"
+msgstr "Usuń"
+
+#: src/onboarding/entry/pasted-text-sheet.tsx
+msgctxt "gucTwc"
+msgid "Put back in the box"
+msgstr "Przywróć do pola"
 
 #: src/onboarding/entry/understanding-wait.tsx
 msgctxt "QR4VbB"
@@ -11593,6 +11578,11 @@ msgctxt "ClZyPb"
 msgid "Paused while you're away. Studying turns them back on."
 msgstr "Wstrzymane na czas przerwy. Włączą się ponownie, gdy wrócisz do nauki."
 
+#: src/research/request-material-box.tsx
+msgctxt "k7Cv7S"
+msgid "Paste the text, or attach a file"
+msgstr "Wklej tekst lub dołącz plik"
+
 #: src/research/upload-request-card.tsx
 msgctxt "hKrdzi"
 msgid "Upload your material"
@@ -11652,11 +11642,6 @@ msgstr "{document, select, notice {Nie udało nam się znaleźć oficjalnego og�
 msgctxt "osDDWB"
 msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
 msgstr "Dziękujemy. Właśnie go czytamy, a twój plan zaktualizuje się za kilka minut."
-
-#: src/research/upload-request-card.tsx
-msgctxt "n1aLEA"
-msgid "Sending it to be read…"
-msgstr "Wysyłamy dokument do odczytania…"
 
 #: src/research/upload-request-card.tsx
 msgctxt "Ib7UhK"

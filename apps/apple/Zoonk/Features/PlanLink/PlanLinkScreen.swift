@@ -205,7 +205,12 @@ struct PlanLinkScreen: View {
 
       phasesSection(outline)
     }
-    .bottomBar(note: error.flatMap { $0.limit?.isPlusLimit == true ? nil : BarNote($0.message) }) {
+    .bottomBar(
+      note: error.flatMap {
+        $0.limit?.isPlusLimit == true
+          ? nil : BarNote($0.message, reports: $0.isFailure ? .line : nil)
+      }
+    ) {
       OpeningClock(availableAt: error?.limit?.availableAt) { now in
         if let limit = error?.limit, GoalLimitGate(limit, at: now) != nil {
           GoalLimitActions(limit: limit)
@@ -280,7 +285,7 @@ struct PlanLinkScreen: View {
           : GoalError(
             message: LocalizedStringResource(
               "That didn't work. Try again in a moment.", table: "PlanLink",
-              comment: "Starting from a shared plan failed"))
+              comment: "Starting from a shared plan failed"), isFailure: true)
       }
     }
   }

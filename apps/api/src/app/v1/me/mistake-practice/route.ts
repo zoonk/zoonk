@@ -30,4 +30,4 @@ async function getPractice(request: Request) {
   return NextResponse.json(withApiImageUrls({ practice, trueFalseLabels: result.trueFalseLabels }));
 }
 
-export const GET = withApiErrorBoundary(getPractice);
+export const GET = withApiErrorBoundary("/v1/me/mistake-practice", getPractice);

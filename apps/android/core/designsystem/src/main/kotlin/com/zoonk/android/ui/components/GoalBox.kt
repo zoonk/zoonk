@@ -1,14 +1,24 @@
 package com.zoonk.android.ui.components
 
+import android.net.Uri
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.content.MediaType
+import androidx.compose.foundation.content.ReceiveContentListener
+import androidx.compose.foundation.content.TransferableContent
+import androidx.compose.foundation.content.consume
+import androidx.compose.foundation.content.contentReceiver
+import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.then
@@ -33,10 +44,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -58,12 +71,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
+import com.zoonk.android.feature.onboarding.PASTE_AS_MATERIAL_LENGTH
+import com.zoonk.android.feature.onboarding.PastedMaterial
+import com.zoonk.android.feature.onboarding.pastedMaterial
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -72,24 +92,41 @@ import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 
-/** The same limit core applies to a typed goal. */
-const val MAX_GOAL_LENGTH = 2000
-
-private val GoalInput =
-    InputTransformation {
-        for (index in 0 until length) {
-            if (charAt(index) == '\n') replace(index, index + 1, " ")
-        }
-    }.then(InputTransformation.fitTo(MAX_GOAL_LENGTH))
+/**
+ * Main's paste rule on what a keyboard commits at once, such as its clipboard suggestion: a lone link or a long text
+ * goes to [take] instead of the words, unless it says no. A keyboard also commits each word it completes, which is
+ * typing, so a short single word past the limit stays typing and is fitted. The paste menu and Ctrl+V reach
+ * [MaterialReceiver] first, which knows they're pastes.
+ */
+private class PasteAsMaterial(
+    private val take: () -> ((PastedMaterial) -> Boolean)?,
+) : InputTransformation {
+    override fun TextFieldBuffer.transformInput() {
+        val onPaste = take() ?: return
+        if (changes.changeCount != 1) return
+        val range = changes.getRange(0)
+        val inserted = asCharSequence().subSequence(range.start, range.end).toString()
+        val material = pastedMaterial(inserted, changes.getOriginalRange(0).length, originalText.length)
+        val word = inserted.length < PASTE_AS_MATERIAL_LENGTH && inserted.trim().none(Char::isWhitespace)
+        if (material == PastedMaterial.Inline || (material is PastedMaterial.Text && word)) return
+        if (onPaste(material)) revertAllChanges()
+    }
+}
 
 /**
- * Main's goal box (the landing's and `/start`'s): "I want to …" and Build my plan in one panel.
+ * Main's goal box (the landing's and `/start`'s): "I want to …" and Build my plan in one panel. [attachments] (the
+ * material in the box) sit under the words; a paste [onPasteMaterial] takes, and pictures dropped or sent by the
+ * keyboard ([onReceiveFiles]), become material instead of words. [submitLabel] names a send that isn't Build my plan,
+ * and [showsWords] false gives the words' room to the material, for a box that holds one piece.
  * [onSubmit] gets the trimmed words; Build my plan waits for them unless [canSubmitEmpty] (material and
  * an intent are already chosen), and Enter in an empty box asks for them. [leading] holds the attach button; [placeholder] is a page's own
  * example, as the catalog's is. [hiddenLabel] makes it main's buddy box: no visible "I want to" (TalkBack reads
  * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
- * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it.
+ * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it. [wordsStyle] sets a
+ * box inside a card at the card's text size, and [submitOutlined] gives its send way to a page's own main action.
+ * [maxLength] caps the words: a goal's by default, more where the words are the material themselves.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GoalBox(
     state: TextFieldState,
@@ -103,6 +140,15 @@ fun GoalBox(
     placeholder: String? = null,
     hiddenLabel: String? = null,
     pinSubmit: (@Composable (button: @Composable () -> Unit) -> Unit)? = null,
+    attachments: (@Composable () -> Unit)? = null,
+    onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
+    onReceiveFiles: ((List<Uri>) -> Unit)? = null,
+    submitLabel: String? = null,
+    showsWords: Boolean = true,
+    buttonBeside: Boolean = hiddenLabel != null,
+    wordsStyle: TextStyle? = null,
+    submitOutlined: Boolean = false,
+    maxLength: Int = MAX_GOAL_LENGTH,
 ) {
     var askedForWords by rememberSaveable { mutableStateOf(false) }
 
@@ -129,10 +175,14 @@ fun GoalBox(
     val line = if (isAskingForWords) stringResource(R.string.goal_box_write_first) else note
     val label = hiddenLabel ?: stringResource(R.string.goal_box_label)
     val colors = MaterialTheme.colorScheme
-    val words = MaterialTheme.zoonkType.lead.copy(color = colors.onSurface, lineHeight = GOAL_LINE_HEIGHT)
+    val words = (wordsStyle ?: MaterialTheme.zoonkType.lead.copy(lineHeight = GOAL_LINE_HEIGHT)).copy(color = colors.onSurface)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val left = rememberCharactersLeft(state, MAX_GOAL_LENGTH)
+    val left = rememberCharactersLeft(state, maxLength)
+    val paste by rememberUpdatedState(onPasteMaterial.takeUnless { isSubmitting })
+    val input = remember(maxLength) { PasteAsMaterial { paste }.then(InputTransformation.fitTo(maxLength)) }
+    val files by rememberUpdatedState(onReceiveFiles.takeUnless { isSubmitting })
+    val receiver = remember(state) { MaterialReceiver(state, { paste }, { files }) }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalPanel(focused, Modifier.fillMaxWidth()) {
@@ -140,10 +190,11 @@ fun GoalBox(
                 val textField: @Composable () -> Unit = {
                     BasicTextField(
                         state = state,
-                        inputTransformation = GoalInput,
+                        inputTransformation = input,
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .contentReceiver(receiver)
                                 .focusRequester(focusRequester)
                                 .submitOnEnter(state, submit)
                                 .semantics {
@@ -176,40 +227,62 @@ fun GoalBox(
 
                 val submitButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                     // As main's, it waits for words: a button that would send nothing doesn't look ready.
-                    Button(
-                        onClick = submit,
-                        modifier = buttonModifier,
-                        enabled = isSubmitting || canSubmitEmpty || value.isNotBlank(),
-                        busy = isSubmitting,
-                        size = ButtonSize.Large,
-                    ) {
-                        Text(stringResource(R.string.goal_box_submit))
+                    val enabled = isSubmitting || canSubmitEmpty || value.isNotBlank()
+                    val text: @Composable RowScope.() -> Unit = { Text(submitLabel ?: stringResource(R.string.goal_box_submit)) }
+                    if (submitOutlined) {
+                        OutlinedButton(submit, buttonModifier, enabled, busy = isSubmitting, size = ButtonSize.Large, content = text)
+                    } else {
+                        Button(submit, buttonModifier, enabled, busy = isSubmitting, size = ButtonSize.Large, content = text)
                     }
                 }
                 val inPanel: @Composable () -> Unit = { if (pinSubmit == null) submitButton(Modifier) }
                 pinSubmit?.invoke { submitButton(Modifier.fillMaxWidth()) }
 
-                if (hiddenLabel == null) {
-                    LabelBeside(
-                        label = {
-                            Text(
-                                label,
-                                Modifier
-                                    .clearAndSetSemantics {}
-                                    .clickable(interactionSource = null, indication = null) { focusRequester.requestFocus() }
-                                    .padding(vertical = WORDS_PADDING),
-                                style = words.copy(fontWeight = FontWeight.Medium),
-                            )
-                        },
-                        modifier = Modifier,
-                        field = textField,
-                    )
+                if (!buttonBeside) {
+                    val wordsLine: (@Composable () -> Unit)? =
+                        when {
+                            !showsWords -> {
+                                null
+                            }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { leading?.invoke() }
-                        Spacer(Modifier.weight(1f))
-                        inPanel()
-                    }
+                            hiddenLabel != null -> {
+                                textField
+                            }
+
+                            else -> {
+                                {
+                                    LabelBeside(
+                                        label = {
+                                            Text(
+                                                label,
+                                                Modifier
+                                                    .clearAndSetSemantics {}
+                                                    .clickable(
+                                                        interactionSource = null,
+                                                        indication = null,
+                                                    ) { focusRequester.requestFocus() }
+                                                    .padding(vertical = WORDS_PADDING),
+                                                style = words.copy(fontWeight = FontWeight.Medium),
+                                            )
+                                        },
+                                        modifier = Modifier,
+                                        field = textField,
+                                    )
+                                }
+                            }
+                        }
+                    ControlsAtEndWhenWide(
+                        words = wordsLine,
+                        buttonUnder = pinSubmit == null,
+                        attachments = attachments?.let { { Box(Modifier.padding(top = 4.dp, bottom = 8.dp)) { it() } } },
+                        controls = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) { leading?.invoke() }
+                                Spacer(Modifier.weight(1f))
+                                inPanel()
+                            }
+                        },
+                    )
                 } else {
                     ActionBeside(
                         field = textField,
@@ -232,6 +305,39 @@ fun GoalBox(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+    }
+}
+
+/**
+ * What's pasted, dropped or sent by the keyboard before any of it reaches the words. Pictures go to [files] as material.
+ * Text pasted from the clipboard or dropped is classified whole, against the words it would replace, before the
+ * limit fits anything: a long text or a lone link goes to [paste], so a paste is never cut at the limit.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+private class MaterialReceiver(
+    private val state: TextFieldState,
+    private val paste: () -> ((PastedMaterial) -> Boolean)?,
+    private val files: () -> ((List<Uri>) -> Unit)?,
+) : ReceiveContentListener {
+    override fun onReceive(transferableContent: TransferableContent): TransferableContent? {
+        val rest = takePictures(transferableContent) ?: return null
+        val onPaste = paste() ?: return rest
+        val source = rest.source
+        if (source != TransferableContent.Source.Clipboard && source != TransferableContent.Source.DragAndDrop) return rest
+        val clip = rest.clipEntry.clipData
+        val text = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).text }.joinToString("\n").ifEmpty { return rest }
+        val replaced = if (source == TransferableContent.Source.Clipboard) state.selection.length else 0
+        val material = pastedMaterial(text, replaced, state.text.length)
+        return if (material != PastedMaterial.Inline && onPaste(material)) null else rest
+    }
+
+    private fun takePictures(content: TransferableContent): TransferableContent? {
+        val onFiles = files() ?: return content
+        if (!content.hasMediaType(MediaType.Image)) return content
+        val pictures = mutableListOf<Uri>()
+        val rest = content.consume { item -> item.uri?.also(pictures::add) != null }
+        if (pictures.isNotEmpty()) onFiles(pictures)
+        return rest
     }
 }
 
@@ -371,6 +477,69 @@ private fun LabelBeside(
     }
 }
 
+/** True while a goal box's controls sit at the end of its words' line, so they drop their start edge, as main's do. */
+val LocalControlsBesideWords = compositionLocalOf { false }
+
+/**
+ * Main's box at `@xl`: once the panel is [WIDE_BOX] wide, the controls (the paperclip, and Build my plan when it's in
+ * the panel) sit at the end of the words' line, centered on it, with the material under both; narrower, they're a row
+ * of their own under the material. One layout for both, so the words keep their field (and its focus) across a resize.
+ * A drawn button in that row ([buttonUnder]) has only the panel's room under its edge, so the words give up the air
+ * over their line and sit as far from the panel's top as the button does from its bottom.
+ */
+@Composable
+private fun ControlsAtEndWhenWide(
+    words: (@Composable () -> Unit)?,
+    buttonUnder: Boolean,
+    attachments: (@Composable () -> Unit)?,
+    controls: @Composable () -> Unit,
+) = BoxWithConstraints {
+    // The same composition either way, so crossing the width only moves the controls.
+    val wide = words != null && maxWidth >= WIDE_BOX
+    val lift = if (buttonUnder && !wide) WORDS_PADDING else 0.dp
+    CompositionLocalProvider(LocalControlsBesideWords provides wide) {
+        ControlsLayout(wide, lift, words, attachments, controls)
+    }
+}
+
+@Composable
+private fun ControlsLayout(
+    wide: Boolean,
+    lift: Dp,
+    words: (@Composable () -> Unit)?,
+    attachments: (@Composable () -> Unit)?,
+    controls: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(words ?: {}, attachments ?: {}, controls)) { (wordsParts, attachmentParts, controlParts), constraints ->
+        val width = constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        // Unbounded, the controls' row is as wide as what's in it; bounded, its spacer pushes Build my plan to the end.
+        val controlsPlaceable =
+            controlParts
+                .first()
+                .measure(if (wide) Constraints(maxHeight = constraints.maxHeight) else loose.copy(minWidth = width))
+        val beside = if (wide && controlsPlaceable.width > 0) controlsPlaceable.width + LABEL_GAP.roundToPx() else 0
+        val wordsWidth = width - beside
+        val wordsPlaceable = wordsParts.firstOrNull()?.measure(loose.copy(minWidth = wordsWidth, maxWidth = wordsWidth))
+        val attachmentsPlaceable = attachmentParts.firstOrNull()?.measure(loose.copy(maxWidth = width))
+        val rise = if (wordsPlaceable == null) 0 else lift.roundToPx()
+        val wordsHeight = (wordsPlaceable?.height ?: 0) - rise
+        val lineHeight = if (wide) maxOf(wordsHeight, controlsPlaceable.height) else wordsHeight
+        val attachmentsHeight = attachmentsPlaceable?.height ?: 0
+        val height = lineHeight + attachmentsHeight + if (wide) 0 else controlsPlaceable.height
+
+        layout(width, height) {
+            wordsPlaceable?.placeRelative(0, -rise)
+            attachmentsPlaceable?.placeRelative(0, lineHeight)
+            if (wide) {
+                controlsPlaceable.placeRelative(width - controlsPlaceable.width, (lineHeight - controlsPlaceable.height) / 2)
+            } else {
+                controlsPlaceable.placeRelative(0, lineHeight + attachmentsHeight)
+            }
+        }
+    }
+}
+
 /**
  * The buddy box's Build my plan at the end of the words' line, level with their last line, as main's; under them
  * at the end once it would take more than [ACTION_SHARE] of the line (a large font, a narrow window, a long
@@ -487,3 +656,10 @@ private val LABEL_GAP = 8.dp
 private val WORDS_END = 10.dp
 private const val INLINE_LABEL_SHARE = 0.4f
 private const val ACTION_SHARE = 0.5f
+
+/**
+ * Room inside the panel from which the controls join the words' line, as main's `@xl` does. Main's box crosses `@xl`
+ * (36rem) in its 40rem column; this app's Start column on a tablet is narrower (the pane beside takes the rest), so the
+ * switch is set by the room a tablet's box has, and a phone's box stays under it.
+ */
+private val WIDE_BOX = 480.dp

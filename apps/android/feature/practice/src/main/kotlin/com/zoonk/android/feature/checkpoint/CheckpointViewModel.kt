@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.practice.block.isStaleBlock
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.TranscriptLine
 import com.zoonk.api.models.Checkpoint
@@ -71,7 +72,7 @@ class CheckpointViewModel(
 
                 is MutationResult.Failed -> {
                     update { it.copy(pending = false, error = DuelError.Answer, saveFailures = it.saveFailures + 1) }
-                    if (result.code in STALE) reread()
+                    if (result.isStaleBlock) reread()
                 }
 
                 MutationResult.Obsolete -> {}
@@ -133,7 +134,6 @@ class CheckpointViewModel(
 
     private companion object {
         const val MAX_ANSWER_MS = 3_600_000L
-        val STALE = setOf("ALREADY_ANSWERED", "BLOCK_NOT_ACTIVE")
     }
 }
 

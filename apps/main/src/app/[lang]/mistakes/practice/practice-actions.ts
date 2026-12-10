@@ -17,7 +17,7 @@ export async function loadMistakePracticeAction(input: unknown): Promise<Practic
   const parsed = mistakePracticeInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("loadMistakePracticeAction", parsed.error);
+    await logRefusedInput("loadMistakePracticeAction", parsed.error);
     return null;
   }
 
@@ -31,7 +31,7 @@ export async function finishMistakePracticeAction(
   const parsed = mistakePracticeFinishInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("finishMistakePracticeAction", parsed.error);
+    await logRefusedInput("finishMistakePracticeAction", parsed.error);
     return null;
   }
 

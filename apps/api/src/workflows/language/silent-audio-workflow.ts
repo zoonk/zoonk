@@ -1,4 +1,5 @@
 import { type SilentAudio } from "@zoonk/core/library/language/silent-audio";
+import { settle } from "../_shared/workflow-report";
 import { voiceSilentAudio } from "./voice-silent-audio";
 
 export const SILENT_AUDIO_TOKEN = "silent-audio";
@@ -10,7 +11,10 @@ export const SILENT_AUDIO_TOKEN = "silent-audio";
 export async function silentAudioWorkflow({ items }: { items: SilentAudio[] }): Promise<number> {
   "use workflow";
 
-  const voiced = await Promise.allSettled(items.map((item) => voiceSilentAudio({ item })));
+  const voiced = await settle(
+    "silentAudio",
+    items.map((item) => voiceSilentAudio({ item })),
+  );
 
   return voiced.filter((result) => result.status === "fulfilled" && result.value === "voiced")
     .length;

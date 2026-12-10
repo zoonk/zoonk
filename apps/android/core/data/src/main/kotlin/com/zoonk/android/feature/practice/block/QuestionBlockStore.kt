@@ -7,9 +7,11 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
@@ -121,6 +123,13 @@ class LiveQuestionBlockApi(
     ) = perform { api.streamingClients(session).studySessions.createStudySayItAnswer(key.sessionId, key.blockId, input) }
 }
 
+const val ALREADY_ANSWERED = "ALREADY_ANSWERED"
+
+const val BLOCK_NOT_ACTIVE = "BLOCK_NOT_ACTIVE"
+
+/** Answered on another device, or the block isn't the open one: the screen reads it again. */
+val MutationResult.Failed.isStaleBlock: Boolean get() = code == ALREADY_ANSWERED || code == BLOCK_NOT_ACTIVE
+
 /** A session's question blocks: each block's questions by [BlockKey], and the writes that play them. */
 class QuestionBlockStore(
     private val api: QuestionBlockApi,
@@ -142,6 +151,8 @@ class QuestionBlockStore(
     ): MutationResult<StudyAnswerFeedback> =
         cache.mutate(
             invalidating = ANSWERED,
+            shows = ShownFailure.AnswersNotSent,
+            explained = { it.isStaleBlock },
             // The block keeps its own read, marked answered, so reopening it resumes past this question.
             replacing = { feedback ->
                 val block = blocks[key]
@@ -161,7 +172,12 @@ class QuestionBlockStore(
         recording: VoiceRecording,
         attemptId: UUID,
     ): MutationResult<SpokenAnswerGrade> =
-        cache.mutate(invalidating = ANSWERED, replacing = { listOfNotNull(sayItAnswered(key, it.isCorrect)) }) { session ->
+        cache.mutate(
+            invalidating = ANSWERED,
+            replacing = { listOfNotNull(sayItAnswered(key, it.isCorrect)) },
+            shows = ShownFailure.AnswersNotSent,
+            explained = { it.isStaleBlock || it.isRecordingProblem },
+        ) { session ->
             api.speakSayIt(session, key, UUID.fromString(stepId), recording, attemptId, timeZone())
         }
 
@@ -174,7 +190,12 @@ class QuestionBlockStore(
         durationMs: Long,
         reason: SayItListeningInput.Reason,
     ): MutationResult<LessonStepCheckResult> =
-        cache.mutate(invalidating = ANSWERED, replacing = { listOfNotNull(sayItAnswered(key, it.isCorrect)) }) { session ->
+        cache.mutate(
+            invalidating = ANSWERED,
+            replacing = { listOfNotNull(sayItAnswered(key, it.isCorrect)) },
+            shows = ShownFailure.AnswersNotSent,
+            explained = { it.isStaleBlock },
+        ) { session ->
             api.listenSayIt(
                 session,
                 key,

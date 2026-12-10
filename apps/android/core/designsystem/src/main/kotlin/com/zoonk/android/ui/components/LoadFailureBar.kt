@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 
@@ -33,21 +34,36 @@ fun WithStatusAction(
     val action = remember { StatusAction() }
     val bar: (@Composable () -> Unit)? =
         when {
-            !enabled -> null
-            action.retries.isNotEmpty() -> barButton(R.string.load_failed_try_again) { action.retries.toList().forEach { it() } }
-            action.goHome.isNotEmpty() -> barButton(R.string.not_found_go_home) { action.goHome.first()() }
-            else -> null
+            !enabled -> {
+                null
+            }
+
+            action.retries.isNotEmpty() -> {
+                barButton(
+                    R.string.load_failed_try_again,
+                    Modifier.loadFailed(),
+                ) { action.retries.toList().forEach { it() } }
+            }
+
+            action.goHome.isNotEmpty() -> {
+                barButton(R.string.not_found_go_home) { action.goHome.first()() }
+            }
+
+            else -> {
+                null
+            }
         }
     CompositionLocalProvider(LocalStatusAction provides action.takeIf { enabled }) { content(bar) }
 }
 
 private fun barButton(
     @StringRes label: Int,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ): @Composable () -> Unit =
     {
         TaskActions { main ->
-            Button(onClick = onClick, modifier = main) { Text(stringResource(label)) }
+            Button(onClick = onClick, modifier = main.then(modifier)) { Text(stringResource(label)) }
         }
     }
 
@@ -74,7 +90,7 @@ fun LoadFailureRetry(
     inBar: Boolean = true,
 ) {
     if (!inStatusAction(onRetry, { retries }, allowed = inBar)) {
-        OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.load_failed_try_again)) }
+        OutlinedButton(onClick = onRetry, modifier = Modifier.loadFailed()) { Text(stringResource(R.string.load_failed_try_again)) }
     }
 }
 

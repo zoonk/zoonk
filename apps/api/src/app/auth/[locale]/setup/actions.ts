@@ -5,7 +5,7 @@ import { NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
 import { suggestCurrentUsername, updateCurrentUser } from "@zoonk/core/users/current-user";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { redirect } from "next/navigation";
 import { getCallbackHref } from "../../_utils/auth-redirect";
 
@@ -32,7 +32,7 @@ export async function setupProfileAction(
   }
 
   if (error || !data) {
-    logError("Error setting up profile:", error);
+    reportFailure("Profile setup failed", { error, key: errorCode });
     return { status: "error" };
   }
 

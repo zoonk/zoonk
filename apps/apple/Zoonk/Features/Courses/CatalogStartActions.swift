@@ -165,6 +165,7 @@ private struct CatalogGoalSwitchOwner: ViewModifier {
           comment: "Continuing the plan of a goal that follows this course didn't go through"),
         isPresented: Bindable(goalSwitch).failed
       ) {}
+      .reportsShownFailure(.change, when: goalSwitch.failed)
       .onDisappear { goalSwitch.leave() }
   }
 }

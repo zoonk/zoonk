@@ -20,4 +20,7 @@ async function listChapterLessonResources(
   return NextResponse.json({ data: toChapterLessons(chapterLessons) });
 }
 
-export const GET = withApiErrorBoundary(listChapterLessonResources);
+export const GET = withApiErrorBoundary(
+  "/v1/chapters/[chapterId]/lessons",
+  listChapterLessonResources,
+);

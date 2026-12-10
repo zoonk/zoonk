@@ -158,13 +158,17 @@ async function renameResults(
     where: { examBlueprintId, goal: { OR: inLanguage(language) } },
   });
 
-  for (const result of results) {
-    const examName = names.result.get(result.examName) ?? result.examName;
+  const renamed = results.flatMap((result) => {
+    const examName = names.result.get(result.examName);
+    return examName && examName !== result.examName ? [{ examName, id: result.id }] : [];
+  });
 
-    if (examName !== result.examName) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.examResult.update({ data: { examName }, where: { id: result.id } });
-    }
+  for (const [examName, rows] of Map.groupBy(renamed, (row) => row.examName)) {
+    // oxlint-disable-next-line no-await-in-loop -- One statement per new name, in turn on the transaction's one connection.
+    await tx.examResult.updateMany({
+      data: { examName },
+      where: { id: { in: rows.map((row) => row.id) } },
+    });
   }
 }
 

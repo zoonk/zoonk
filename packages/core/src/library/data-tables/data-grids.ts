@@ -150,6 +150,7 @@ function readJsonGrids(document: DocumentBytes): DataGrid[] {
 
   try {
     return findJsonGrids(JSON.parse(text));
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A file that isn't JSON holds no JSON grids.
   } catch {
     return [];
   }

@@ -1,4 +1,4 @@
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
@@ -8,7 +8,7 @@ import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 vi.mock("./goal-tutor-web-search.prompt.md", () => ({ default: "Search these queries." }));
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
+vi.mock("@zoonk/utils/logger", () => ({ logWarning: vi.fn() }));
 
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
@@ -165,8 +165,8 @@ describe(createSearchWebTool, () => {
     );
 
     await expect(search(["ADI 1194 STF"])).resolves.toStrictEqual({ status: "unavailable" });
-    expect(logError).toHaveBeenCalledWith("[Goal Tutor Web Search Error]", { name: "Error" });
-    expect(JSON.stringify(vi.mocked(logError).mock.calls)).not.toContain("ADI");
+    expect(logWarning).toHaveBeenCalledWith("[Goal Tutor Web Search Error]", { name: "Error" });
+    expect(JSON.stringify(vi.mocked(logWarning).mock.calls)).not.toContain("ADI");
 
     vi.mocked(generateText).mockResolvedValueOnce(
       searchResult({ error: "rate_limit", message: "Too many requests" }),

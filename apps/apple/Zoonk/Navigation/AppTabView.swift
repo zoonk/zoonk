@@ -207,6 +207,7 @@ private struct TabRoot: View {
     NavigationStack(path: router.path(for: tab)) {
       tab.root
         .modifier(ShellToolbar(isShown: tab != .search))
+        .failureScreen(tab.failureScreen)
         .navigationDestination(for: AppRoute.self) { route in
           route.destination
         }
@@ -239,6 +240,7 @@ struct AppSheetView: View {
         TutorPanel(scope: scope, quote: quote)
       }
     }
+    .failureScreen(sheet.failureScreen)
     .zoonkSheet()
   }
 }

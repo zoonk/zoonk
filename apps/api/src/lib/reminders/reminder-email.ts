@@ -3,6 +3,7 @@ import { escapeHtml } from "@zoonk/utils/escape-html";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { getListUnsubscribeHeaders, getUnsubscribePageUrl } from "../study-reminder-links";
 import { type ReminderText, type ReminderWords } from "./reminder-copy";
+import { reportUndeliveredReminder } from "./report-undelivered";
 
 /** `refused`: ZeptoMail answered with an error, so nothing was sent. */
 export type EmailOutcome = "refused" | "sent" | "unknown";
@@ -80,5 +81,11 @@ export async function sendReminderEmail(email: ReminderEmail): Promise<EmailOutc
     return "sent";
   }
 
-  return error instanceof MailerError ? "refused" : "unknown";
+  if (error instanceof MailerError) {
+    reportUndeliveredReminder({ failure: "refused", provider: "zeptomail", status: error.status });
+    return "refused";
+  }
+
+  reportUndeliveredReminder({ error, failure: "errored", provider: "zeptomail" });
+  return "unknown";
 }

@@ -29,4 +29,7 @@ async function createRefreshPractice(
   );
 }
 
-export const POST = withApiErrorBoundary(createRefreshPractice);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/refresh-practice",
+  createRefreshPractice,
+);

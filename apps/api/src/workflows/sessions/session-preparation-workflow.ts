@@ -4,6 +4,7 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { preparePlacementItems, preparePlacementWeekItems } from "../goals/placement-items";
@@ -63,7 +64,7 @@ async function preparePersonalLayer({
     listLearnerVersionTargetsStep({ goalId, lessonIds }),
   ]);
 
-  await Promise.allSettled([
+  await settle("personalLayer", [
     ...fieldItems.map((target) => prepareSkillFieldItems({ ...context, target })),
     ...versions.tools.map((target) => prepareToolVersion({ ...context, target })),
     ...versions.challenges.map((target) => prepareFieldChallenge({ ...context, target })),
@@ -235,7 +236,7 @@ export async function sessionPreparationWorkflow(
   const analytics = { distinctId: userId, goalId, platform };
 
   if (decision.status === "ready") {
-    await Promise.allSettled([
+    await settle("sessionStarts", [
       decision.listening ? startListeningSets({ analytics, goalId, userId, wait: "later" }) : null,
       ...startChallengeQuestions(decision),
     ]);

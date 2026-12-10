@@ -45,5 +45,11 @@ async function submitTestOut(request: NextRequest, context: TestOutContext) {
   return NextResponse.json(result.outcome);
 }
 
-export const GET = withApiErrorBoundary(getTestOut);
-export const POST = withApiErrorBoundary(submitTestOut);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/chapters/[chapterId]/test-out",
+  getTestOut,
+);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/chapters/[chapterId]/test-out",
+  submitTestOut,
+);

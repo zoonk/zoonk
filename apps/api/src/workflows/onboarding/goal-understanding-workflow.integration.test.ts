@@ -241,6 +241,59 @@ describe(goalUnderstandingWorkflow, () => {
   });
 
   it.each([
+    { examName: undefined, intent: "exam" },
+    { examName: "ENEM", intent: null },
+  ])(
+    "stores what the learner wants from material they sent without choosing, from the reading of their words (exam named: $examName)",
+    async ({ examName, intent }) => {
+      vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
+
+      vi.mocked(understandGoal).mockResolvedValue(
+        taskResult({
+          followUps: [],
+          goals: [
+            {
+              countryDependent: false,
+              examName,
+              kind: "exam",
+              subject: "the cell cycle",
+              subjectIsDiscipline: false,
+              title: "Pass the cell cycle test",
+            },
+          ],
+          route: "goals",
+        }),
+      );
+
+      const user = await userFixture();
+      const notesText = `Interphase: G1, S and G2. ${randomUUID()}`;
+      const notes = await sourceFixture({ extractedText: notesText, kind: "upload", title: "" });
+      await learnerSourceFixture({ sourceId: notes.id, userId: user.id });
+
+      const draft = await onboardingDraftFixture({
+        prompt: "pass my bio exam on May 12",
+        sourceIds: [notes.id],
+        status: "understanding",
+        userId: user.id,
+      });
+
+      const run = await start(goalUnderstandingWorkflow, [{ draftId: draft.id }]);
+
+      await expect(run.returnValue).resolves.toMatchObject({ status: "understood" });
+
+      expect(understandGoal).toHaveBeenCalledWith(
+        expect.objectContaining({
+          material: { intent: null, overview: expect.stringContaining(notesText) },
+        }),
+      );
+
+      await expect(
+        prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      ).resolves.toMatchObject({ materialIntent: intent, status: "understood" });
+    },
+  );
+
+  it.each([
     { readState: "read", text: "Mitosis starts after interphase." },
     { readState: "read", text: "[illegible]" },
     { readState: "failed", text: null },

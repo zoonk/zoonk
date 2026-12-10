@@ -2,7 +2,7 @@ import { type BuddyExpression } from "@zoonk/ui/components/buddy";
 import { type BuddyActName } from "@zoonk/ui/components/buddy-actor";
 import { type TricksterExpression } from "@zoonk/ui/components/trickster";
 import { type TricksterActName } from "@zoonk/ui/components/trickster-actor";
-import { type BuddyKind } from "@zoonk/utils/buddy";
+import { type BuddyGlasses, type BuddyKind } from "@zoonk/utils/buddy";
 
 /**
  * The rig and acts live in `@zoonk/ui` (`BuddyActor`, `TricksterActor`), their tokens in
@@ -15,6 +15,22 @@ export const BUDDY_KINDS: readonly { kind: BuddyKind; name: string }[] = [
   { kind: "beep", name: "Beep" },
   { kind: "noodle", name: "Noodle" },
   { kind: "otto", name: "Otto" },
+];
+
+export const BUDDY_GLASSES: readonly { label: string; value: BuddyGlasses }[] = [
+  { label: "Round", value: "round" },
+  { label: "Star", value: "star" },
+  { label: "Aviator", value: "aviator" },
+  { label: "Cat-eye", value: "catEye" },
+  { label: "Retro", value: "retro" },
+  { label: "Monocle", value: "monocle" },
+  { label: "Diamond", value: "diamond" },
+  { label: "Heart", value: "heart" },
+  { label: "Shutter", value: "shutter" },
+  { label: "Half-moon", value: "halfMoon" },
+  { label: "Goggles", value: "goggles" },
+  { label: "Hexagon", value: "hexagon" },
+  { label: "Flip-up", value: "flipUp" },
 ];
 
 export const CHARACTER_RULES: readonly string[] = [
