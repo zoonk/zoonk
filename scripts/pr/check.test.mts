@@ -33,6 +33,22 @@ describe("pr:media check", () => {
     assert.deepEqual(result.problems, []);
   });
 
+  it("passes a picture gh already uploaded, so a later edit of the body's text needs no retake", async () => {
+    const markdown = [
+      "![Today](https://github.com/user-attachments/assets/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b)",
+      "![Elsewhere](https://example.com/today.png)",
+    ].join("\n\n");
+
+    const result = await checkBody({
+      markdown,
+      repository: fixture.repository,
+      root: fixture.repository,
+    });
+
+    assert.deepEqual(kinds(result), ["remote"]);
+    assert.match(result.problems[0]?.picture ?? "", /example\.com/u);
+  });
+
   it("fails a picture in the body that no manifest records", async () => {
     const { check, folder } = capture([shot({ file: "today.png" })]);
     writeFileSync(join(folder, "copied.png"), "gathered by hand");

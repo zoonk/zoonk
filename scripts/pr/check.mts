@@ -25,6 +25,8 @@ import { type CheckResult, type Problem } from "./report.mts";
 import { scanProblems } from "./scan.mts";
 import { sketchesIn } from "./sketches.mts";
 
+const UPLOADED = "https://github.com/user-attachments/";
+
 type Entry = { folder: string; item: ManifestItem };
 
 type Manifest = { alignment: JudgedAlignment; folder: string; items: ManifestItem[] };
@@ -179,6 +181,11 @@ async function pictureProblems({
   picture: string;
   sketchedScreens: ReadonlySet<string>;
 }): Promise<{ entries: Entry[]; problems: Problem[] }> {
+  // `gh` uploads a picture only after the check passed it as a local file.
+  if (picture.startsWith(UPLOADED)) {
+    return { entries: [], problems: [] };
+  }
+
   if (isRemote(picture)) {
     return { entries: [], problems: [{ kind: "remote", picture }] };
   }

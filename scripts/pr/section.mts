@@ -132,7 +132,7 @@ export async function writeSection({ out, repository }: { out: string; repositor
 
   const markdown = [
     freshProof && proofMarkdown(freshProof),
-    freshPages?.markdown,
+    freshPages && `Measured on ${shortSha(freshPages.head)}.\n\n${freshPages.markdown}`,
     media.attachments.length > 0 && media.markdown,
   ]
     .filter(Boolean)
