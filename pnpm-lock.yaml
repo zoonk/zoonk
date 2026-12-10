@@ -10145,7 +10145,7 @@ snapshots:
     dependencies:
       '@neon/config': 1.14.17
       '@vercel/nft': 1.11.20(rollup@4.70.0)(supports-color@10.2.2)
-      esbuild: 0.28.2
+      esbuild: 0.28.1
       fflate: 0.8.3
     transitivePeerDependencies:
       - encoding
@@ -11925,7 +11925,7 @@ snapshots:
   '@types/jsonwebtoken@9.0.10':
     dependencies:
       '@types/ms': 2.1.0
-      '@types/node': 26.6.11
+      '@types/node': 25.9.12
 
   '@types/jsrsasign@10.5.15': {}
 
@@ -11945,7 +11945,7 @@ snapshots:
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 25.9.12
       form-data: 4.0.6
 
   '@types/node@25.9.12':
@@ -13531,7 +13531,6 @@ snapshots:
       '@esbuild/win32-arm64': 0.28.1
       '@esbuild/win32-ia32': 0.28.1
       '@esbuild/win32-x64': 0.28.1
-    optional: true
 
   esbuild@0.28.2:
     optionalDependencies:
