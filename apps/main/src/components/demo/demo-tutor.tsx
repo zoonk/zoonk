@@ -24,7 +24,7 @@ const ASKED_AT = "2026-11-18T18:30:00.000Z";
 
 const nothing = () => Promise.resolve(null);
 
-/** Nothing here leaves the page: a visitor can't send, and a card's buttons change nothing. */
+/** Nothing here changes anything: a card's buttons do nothing. */
 const CARDS = getTutorCards({
   decide: nothing,
   tools: {
@@ -51,7 +51,10 @@ const CARDS = getTutorCards({
   },
 });
 
-/** The buddy's conversation with answers already given, as the learner sees it on their buddy page. */
+/**
+ * The buddy's conversation with answers already given, as a learner with an account sees it on
+ * their buddy page: their own box at the end, never a visitor's sign-up ask. Only the stills open it.
+ */
 export function DemoTutor({ tutor }: { tutor: DemoTutorStory }) {
   const identity = useTutorIdentity(DEMO_BUDDY);
 
@@ -88,7 +91,7 @@ export function DemoTutor({ tutor }: { tutor: DemoTutorStory }) {
         thread={thread}
         tutor={{
           buddy: DEMO_BUDDY,
-          canAsk: false,
+          canAsk: true,
           connection: { apiUrl: "", getHeaders: () => Promise.resolve({}) },
           navigation: {
             linkComponent: PreviewLink,
