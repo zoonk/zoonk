@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } f
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { isProcessRunning } from "../../packages/utils/src/process.ts";
 import { applyCommandExit, getPnpmCommand, runForegroundCommand } from "./process.mts";
 
 const HEARTBEAT_MS = 2000;
@@ -22,20 +23,11 @@ export type QueueTurn = { environment: { ZOONK_QUEUE_TICKET: string }; release: 
 
 type Ticket = { createdAt: number; name: string };
 
-function isRunning(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error instanceof Error && "code" in error && error.code === "EPERM";
-  }
-}
-
 function readLiveTicket({ name, now }: { name: string; now: number }): Ticket | undefined {
   const stats = statSync(join(directory, name), { throwIfNoEntry: false });
   const pid = Number(name.split("-")[1]);
 
-  if (!stats || now - stats.mtimeMs > ABANDONED_TICKET_MS || !isRunning(pid)) {
+  if (!stats || now - stats.mtimeMs > ABANDONED_TICKET_MS || !isProcessRunning(pid)) {
     return undefined;
   }
 
