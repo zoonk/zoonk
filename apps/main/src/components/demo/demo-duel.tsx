@@ -4,11 +4,16 @@ import {
   type CheckpointActions,
   CheckpointScreen,
 } from "@zoonk/learn/checkpoints/checkpoint-screen";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { type DemoDuelStory } from "./demo-duel-story";
 
-/** A challenge graded on the device, with nothing saved: its result and its ✕ lead back to `back`. */
+/**
+ * A challenge graded on the device, with nothing saved: its result counts the visitor's own right
+ * answers, and its result and its ✕ lead back to `back`.
+ */
 export function DemoDuel({ back, duel }: { back: string; duel: DemoDuelStory }) {
+  const verdicts = useRef(new Map<string, boolean>());
+
   const actions = useMemo<CheckpointActions>(
     () => ({
       answer: ({ answer, itemId }) => {
@@ -17,9 +22,14 @@ export function DemoDuel({ back, duel }: { back: string; duel: DemoDuelStory }) 
         const isCorrect =
           "selectedIndex" in answer && answer.selectedIndex === duel.rightIndexes[index];
 
+        verdicts.current.set(itemId, isCorrect);
+
         return Promise.resolve({ isCorrect, reinforcementLessons: null, transcript: null });
       },
-      finish: () => Promise.resolve(duel.completion),
+      finish: () => {
+        const correct = [...verdicts.current.values()].filter(Boolean).length;
+        return Promise.resolve(duel.completions[correct] ?? null);
+      },
     }),
     [duel],
   );
