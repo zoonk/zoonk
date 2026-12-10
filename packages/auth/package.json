@@ -24,6 +24,7 @@
     "./native-apple-contract": "./src/native-apple-contract.ts",
     "./native-sessions": "./src/native-sessions.ts",
     "./next": "./src/next.ts",
+    "./owed-work": "./src/owed-work.ts",
     "./passkeys/passkey-approval": "./src/passkeys/passkey-approval.ts",
     "./passkeys/passkey-approval-contract": "./src/passkeys/passkey-approval-contract.ts",
     "./passkeys/passkey-browser": "./src/passkeys/passkey-browser.ts",
