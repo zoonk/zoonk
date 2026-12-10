@@ -123,6 +123,29 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertNotNil(composer.failure)
   }
 
+  /// Leaving the box while its held text is still being added drops the send: the goal never goes
+  /// for a visit the learner left, and the text keeps what it was added as.
+  func testLeavingWhileHeldTextIsAddedSendsNothing() async throws {
+    let server = UploadServer(holdsReply: true)
+    let onboarding = makeStore(server)
+    let composer = MaterialComposer()
+
+    XCTAssertTrue(
+      paste(String(repeating: "Notes. ", count: 200), into: composer, onboarding: onboarding))
+
+    var sent = false
+    composer.send(onboarding: onboarding) { _ in sent = true }
+    try await waitForTestCondition { await !server.uploads.isEmpty }
+
+    composer.leave()
+    await server.reply()
+    try await waitForTestCondition { composer.items.first?.source != nil }
+
+    XCTAssertFalse(sent)
+    XCTAssertFalse(composer.isSending)
+    XCTAssertNil(composer.failure)
+  }
+
   /// At the most a goal holds, a long paste is refused whole: nothing goes into the words, and no
   /// sixth piece is held.
   func testALongPasteAtTheMostAGoalHoldsIsRefusedWhole() {
@@ -276,9 +299,19 @@ private actor UploadServer: ClientTransport {
 
   private let status: HTTPResponse.Status
   private(set) var uploads: [Upload] = []
+  /// Replies only once `reply()` is called.
+  private var holdsReply = false
+  private var held: CheckedContinuation<Void, Never>?
 
-  init(fails: Bool = false) {
+  init(fails: Bool = false, holdsReply: Bool = false) {
     status = fails ? .internalServerError : .created
+    self.holdsReply = holdsReply
+  }
+
+  func reply() {
+    holdsReply = false
+    held?.resume()
+    held = nil
   }
 
   init(status: HTTPResponse.Status) {
@@ -294,6 +327,10 @@ private actor UploadServer: ClientTransport {
 
     uploads.append(
       try JSONDecoder().decode(Upload.self, from: try await Data(collecting: body, upTo: .max)))
+
+    if holdsReply {
+      await withCheckedContinuation { held = $0 }
+    }
 
     if status == .unprocessableContent {
       return (
