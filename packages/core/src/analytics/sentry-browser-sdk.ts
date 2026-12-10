@@ -1,7 +1,7 @@
 import { type ErrorEvent, type EventHint, httpClientIntegration, init } from "@sentry/nextjs";
 import { getSentryPrivacyOptions } from "@zoonk/utils/sentry";
 
-export { captureException, captureMessage, captureRouterTransitionStart } from "@sentry/nextjs";
+export { captureException, captureMessage } from "@sentry/nextjs";
 
 const READ_METHODS = new Set(["GET", "HEAD"]);
 const FIREWALL_DENY_STATUS = 403;
@@ -27,18 +27,12 @@ function isFirewallStoppedWrite(event: ErrorEvent): boolean {
   return !READ_METHODS.has(method) && "x-vercel-mitigated" in headers;
 }
 
-/** Sentry's HTTP client events carry the raw URL, skipping `urlQueryParams` filtering. */
-function withoutQuery(event: ErrorEvent): ErrorEvent {
-  const url = event.request?.url;
-  return url ? { ...event, request: { ...event.request, url: url.split(/[?#]/u)[0] } } : event;
-}
-
 function keepFirewallStoppedWrites(event: ErrorEvent): ErrorEvent | null {
   if (!isHttpClientError(event)) {
     return event;
   }
 
-  return isFirewallStoppedWrite(event) ? withoutQuery(event) : null;
+  return isFirewallStoppedWrite(event) ? event : null;
 }
 
 export function startSentry() {
@@ -56,6 +50,5 @@ export function startSentry() {
         failedRequestStatusCodes: [FIREWALL_DENY_STATUS, FIREWALL_CHALLENGE_STATUS],
       }),
     ],
-    tracesSampleRate: 0.1,
   });
 }
