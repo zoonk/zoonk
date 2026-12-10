@@ -1,10 +1,8 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
-import { z } from "zod";
 import { type FollowUp } from "../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { awardMilestones } from "../milestones/award-milestones";
-import { type BrainPowerReward, brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { openFinishDay } from "../sets/_utils/day-record";
 import { settleBlockSets } from "../sets/_utils/settle-stop";
 import { getBlockMilestoneAwards } from "./_utils/block-completion";
@@ -47,22 +45,18 @@ export async function oweBlockCompletion(
   return oweFollowUps({ db: tx, followUps: [{ input, kind: "settleSessionDay" }], userId });
 }
 
-const savedRewardSchema = z.object({ fullMealReward: brainPowerRewardSchema });
-
 async function awardSavedBlockMilestones({
-  bonusReward,
   payload,
   userId,
 }: {
-  bonusReward: BrainPowerReward | null;
   payload: BlockPayload | null;
   userId: string;
 }) {
   const reward = payload?.milestoneReward;
   const facts = payload?.storyFacts;
 
-  if (reward || bonusReward || facts?.progress?.length || facts?.brainPower.after) {
-    await awardMilestones({ ...getBlockMilestoneAwards({ bonusReward, payload, reward }), userId });
+  if (reward || facts?.progress?.length || facts?.brainPower.after) {
+    await awardMilestones({ ...getBlockMilestoneAwards({ payload, reward }), userId });
   }
 }
 
@@ -75,7 +69,6 @@ export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): 
       ...(blockId && {
         blocks: { select: { id: true, payload: true, status: true }, where: { id: blockId } },
       }),
-      startSnapshot: true,
     },
     where: { id: sessionId, userId },
   });
@@ -83,10 +76,6 @@ export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): 
   if (!session) {
     return;
   }
-
-  // The previous release may have paid its bonus before recording the crossed milestones.
-  const bonusReward =
-    savedRewardSchema.safeParse(session.startSnapshot).data?.fullMealReward ?? null;
 
   const block = blockId ? session.blocks[0] : null;
   const payload = block ? readBlockPayload(block) : null;
@@ -103,7 +92,7 @@ export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): 
     });
   }
 
-  await awardSavedBlockMilestones({ bonusReward, payload, userId });
+  await awardSavedBlockMilestones({ payload, userId });
 
   if (block && payload?.storyFacts) {
     await keepBlockStory({ blockId: block.id, userId });

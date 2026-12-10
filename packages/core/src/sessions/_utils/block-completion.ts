@@ -3,7 +3,6 @@ import { type StudySessionBlock } from "@zoonk/db";
 import { loadUnshownCertificates } from "../../certificates/_utils/unshown-certificates";
 import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
-import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
 import { loadBlockGoalNext } from "../../sets/_utils/block-goal-next";
 import { openFinishDay } from "../../sets/_utils/day-record";
@@ -32,11 +31,9 @@ type BlockResult = Pick<
 type MilestoneReward = NonNullable<BlockPayload["milestoneReward"]>;
 
 export function getBlockMilestoneAwards({
-  bonusReward,
   payload,
   reward,
 }: {
-  bonusReward: BrainPowerReward | null;
   payload: BlockPayload | null;
   reward?: MilestoneReward | null;
 }): Omit<Parameters<typeof awardMilestones>[0], "userId"> {
@@ -51,10 +48,7 @@ export function getBlockMilestoneAwards({
         ? [getTrapHunterBadge(planItemId)]
         : [],
     brainPower: reward?.brainPower ?? story?.brainPower ?? null,
-    brainPowerRewards: [
-      ...(story?.progress ?? []).map(({ brainPower }) => brainPower),
-      ...(bonusReward ? [bonusReward] : []),
-    ],
+    brainPowerRewards: (story?.progress ?? []).map(({ brainPower }) => brainPower),
   };
 }
 
@@ -102,7 +96,7 @@ export async function completeBlockMoment({
   };
 
   const milestones = await awardMilestones({
-    ...getBlockMilestoneAwards({ bonusReward: null, payload, reward }),
+    ...getBlockMilestoneAwards({ payload, reward }),
     userId,
   });
 
