@@ -626,6 +626,76 @@
       "segments": [
         {
           "kind": "text",
+          "text": "Pay $5 for \""
+        },
+        {
+          "kind": "math",
+          "text": "x"
+        },
+        {
+          "kind": "text",
+          "text": "\" or (-"
+        },
+        {
+          "kind": "math",
+          "text": "y"
+        },
+        {
+          "kind": "text",
+          "text": ") or —"
+        },
+        {
+          "kind": "math",
+          "text": "z"
+        },
+        {
+          "kind": "text",
+          "text": "."
+        }
+      ],
+      "text": "Pay $5 for \"$x$\" or (-$y$) or —$z$."
+    },
+    {
+      "segments": [
+        {
+          "kind": "text",
+          "text": "the "
+        },
+        {
+          "kind": "math",
+          "text": "x"
+        },
+        {
+          "kind": "text",
+          "text": "-"
+        },
+        {
+          "kind": "math",
+          "text": "y"
+        },
+        {
+          "kind": "text",
+          "text": " plane and "
+        },
+        {
+          "kind": "math",
+          "text": "f'"
+        },
+        {
+          "kind": "text",
+          "text": "-"
+        },
+        {
+          "kind": "math",
+          "text": "g'"
+        }
+      ],
+      "text": "the $x$-$y$ plane and $f'$-$g'$"
+    },
+    {
+      "segments": [
+        {
+          "kind": "text",
           "text": "On "
         },
         {

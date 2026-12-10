@@ -53,7 +53,7 @@ private data class MathSpan(
 )
 
 private val UPPERCASE_LETTER = Regex("\\p{Lu}")
-private val OPENING_PUNCTUATION = Regex("[\\p{Ps}\\p{Pi}]")
+private val BEFORE_FORMULA = Regex("[\\p{Ps}\\p{Pi}\\p{Pd}\"'\\u2212]")
 
 // JavaScript's `\s`, spelled out: the JVM's `\s` is ASCII only, and Android's ICU regex rejects `(?U)`.
 private const val SPACE = "[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"
@@ -111,20 +111,20 @@ private tailrec fun findInlineMathClose(
         isDelimiter(text, index) &&
             !isMathWhitespaceAt(text, index - 1) &&
             !isDigitAt(text, index + 1) &&
-            !opensAfterBracket(text, index)
+            !opensFormulaAfterPunctuation(text, index)
     return if (isClose) index else null
 }
 
 /**
- * A `$` right after an opening bracket or quote that starts a formula of its own opens that
- * formula, so in "$200 ($B > 0$)" the price stays text, while "$]0, 1[$" still closes.
+ * A `$` right after a bracket, quote or dash that starts a formula of its own opens that formula,
+ * so in `$200 ($B > 0$)` and `$5 "$x$"` the price stays text, while `$]0, 1[$` still closes.
  */
-private fun opensAfterBracket(
+private fun opensFormulaAfterPunctuation(
     text: String,
     index: Int,
 ): Boolean {
     val before = text.getOrNull(index - 1) ?: return false
-    return OPENING_PUNCTUATION.matches(before.toString()) && matchInlineMathAt(text, index) != null
+    return BEFORE_FORMULA.matches(before.toString()) && matchInlineMathAt(text, index) != null
 }
 
 private fun matchInlineMathAt(

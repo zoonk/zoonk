@@ -7,7 +7,7 @@ const WHITESPACE = /\s/u;
 const DIGIT = /\d/u;
 const UPPERCASE_LETTER = /\p{Lu}/u;
 const PRICE_AFTER_SIGN = /^\s?\d/u;
-const OPENING_PUNCTUATION = /[\p{Ps}\p{Pi}]/u;
+const BEFORE_FORMULA = /[\p{Ps}\p{Pi}\p{Pd}"'−]/u;
 
 function isWhitespace(character: string | undefined): boolean {
   return character === undefined || WHITESPACE.test(character);
@@ -28,11 +28,11 @@ function isDelimiter(text: string, index: number): boolean {
 }
 
 /**
- * A `$` right after an opening bracket or quote that starts a formula of its own opens that
- * formula, so in "$200 ($B > 0$)" the price stays text, while "$]0, 1[$" still closes.
+ * A `$` right after a bracket, quote or dash that starts a formula of its own opens that formula,
+ * so in `$200 ($B > 0$)` and `$5 "$x$"` the price stays text, while `$]0, 1[$` still closes.
  */
-function opensAfterBracket(text: string, index: number): boolean {
-  return OPENING_PUNCTUATION.test(text[index - 1] ?? "") && matchInlineMathAt(text, index) !== null;
+function opensFormulaAfterPunctuation(text: string, index: number): boolean {
+  return BEFORE_FORMULA.test(text[index - 1] ?? "") && matchInlineMathAt(text, index) !== null;
 }
 
 /**
@@ -54,7 +54,7 @@ function findInlineMathClose(text: string, from: number): number | null {
     !isCurrencySign(text, index) &&
     !isWhitespace(text[index - 1]) &&
     !DIGIT.test(text[index + 1] ?? "") &&
-    !opensAfterBracket(text, index);
+    !opensFormulaAfterPunctuation(text, index);
 
   return isClose ? index : null;
 }

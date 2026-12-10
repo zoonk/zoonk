@@ -40,6 +40,8 @@ const CASES = [
   "The cost is $5; print `$HOME`.",
   "A balance of $200 ($B > 0$).",
   "A loss of $-40 means profit “$P$” drops.",
+  'Pay $5 for "$x$" or (-$y$) or —$z$.',
+  "the $x$-$y$ plane and $f'$-$g'$",
   "On $]0, 1[$, then $]2, 3[$.",
 ] as const;
 
