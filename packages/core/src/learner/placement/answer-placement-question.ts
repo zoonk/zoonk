@@ -205,11 +205,7 @@ async function recordPlacementAnswer({
     }
 
     const { events } = await persistLearnerAnswer({
-      input: {
-        ...input,
-        answer: attemptId ? { ...input.answer, placementPending: true } : input.answer,
-        focusTestId: attemptId ?? focusTestId,
-      },
+      input: { ...input, focusTestId },
       transaction: tx,
     });
 

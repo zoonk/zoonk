@@ -1135,18 +1135,6 @@ msgid "The test didn't open. Try again."
 msgstr "Test açılmadı. Tekrar dene."
 
 #: src/_components/test-out-start-link.tsx
-msgctxt "M-RtUs"
-msgid "Already know this chapter?"
-msgstr "Bu üniteyi zaten biliyor musun?"
-
-#: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "Testi çöz"
-
-#: src/_components/test-out-start-link.tsx
 #: src/questions/test-out-preparing.tsx
 msgctxt "27gMHa"
 msgid "Already know this?"
@@ -1156,6 +1144,13 @@ msgstr "Bunu zaten biliyor musun?"
 msgctxt "osZ9ZA"
 msgid "Opening the test…"
 msgstr "Testi açıyoruz…"
+
+#: src/_components/test-out-start-link.tsx
+#: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "Testi çöz"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -6510,13 +6505,6 @@ msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "Doğru hâli"
 
-#: src/language/level-test/level-test-offer.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/plan/plan-placement-test.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "Seviye tespit testi"
-
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-out-screens.tsx
@@ -6607,6 +6595,17 @@ msgstr "Henüz {level} düzeyi için yeterli soru yok."
 msgctxt "8CPaDq"
 msgid "{level} stays in your plan"
 msgstr "{level} planında kalıyor"
+
+#. The test that finds a learner's level in a language, such as "English level test".
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "cOFsvz"
+msgid "{language} level test"
+msgstr ""
+
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -6737,16 +6736,16 @@ msgid "Writing went up to {level}"
 msgstr "Yazmada {level} seviyesine yükseldin"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "Dy0WBR"
-msgid "up since the level test"
-msgstr "seviye tespit testinden bu yana yükseldi"
+msgctxt "p8_2vf"
+msgid "up since you started"
+msgstr ""
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "LPKiOF"
-msgid "down since the level test"
-msgstr "seviye tespit testinden bu yana geriledi"
+msgctxt "-OMMIa"
+msgid "down since you started"
+msgstr ""
 
-#. Two or more skills' levels rose since the level test. {skills} lists them: "Speaking and Writing".
+#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "4DuYAS"
 msgid "{skills} went up"
@@ -9588,9 +9587,9 @@ msgid "Reading the official documents"
 msgstr "Resmî belgeleri okuyoruz"
 
 #: src/onboarding/steps/placement-screens.tsx
-msgctxt "rxz4rg"
-msgid "We'll see what you know in your first few days"
-msgstr "İlk birkaç gün içinde neler bildiğini göreceğiz"
+msgctxt "XoyADp"
+msgid "Let's start with your lessons"
+msgstr ""
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -11453,9 +11452,9 @@ msgid "What a pass skips"
 msgstr "Testi geçince atlanacaklar"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "2L2enW"
-msgid "A few questions on this chapter. Do well, and your plan skips what you already know."
-msgstr "Bu üniteden birkaç soru. İyi yaparsan planın zaten bildiğin konuları atlar."
+msgctxt "sHQoQj"
+msgid "Get every question right to skip this chapter."
+msgstr ""
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11464,9 +11463,9 @@ msgid "Start the test"
 msgstr "Teste başla"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "gb32bG"
-msgid "We're writing a few questions on this chapter. The test opens here when they're ready."
-msgstr "Bu üniteyle ilgili birkaç soru hazırlıyoruz. Sorular hazır olduğunda test burada açılacak."
+msgctxt "a2gNFw"
+msgid "We're writing questions on this chapter. The test opens here when they're ready."
+msgstr ""
 
 #: src/questions/test-out-run.tsx
 msgctxt "1ovpGI"
@@ -11764,9 +11763,9 @@ msgid "A short test can skip {level} if you already know it."
 msgstr "Zaten biliyorsan kısa bir testle {level} düzeyini atlayabilirsin."
 
 #: src/session/level-check-offer.tsx
-msgctxt "gAcanw"
-msgid "A quick test can skip lessons you already know."
-msgstr "Kısa bir testle zaten bildiğin dersleri atlayabilirsin."
+msgctxt "xnA9Dx"
+msgid "A quick test of the whole course can skip lessons you already know."
+msgstr ""
 
 #: src/session/moment-header.tsx
 msgctxt "uPG65F"

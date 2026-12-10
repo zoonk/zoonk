@@ -3,14 +3,14 @@
     <!-- A chapter test-out's title. %1$s is the chapter's name. -->
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Already know this?</string>
-    <string name="testout_intro_detail">A few questions on this chapter. Do well, and your plan skips what you already know.</string>
+    <string name="testout_intro_detail">Get every question right to skip this chapter.</string>
     <string name="testout_start">Start the test</string>
 
     <string name="testout_writing">Writing your questions</string>
     <string name="testout_writing_questions">Writing questions on this chapter</string>
     <string name="testout_writing_line">Picking the skills to ask about…</string>
     <string name="testout_writing_title">Getting your test ready</string>
-    <string name="testout_writing_detail">We\'re writing a few questions on this chapter. The test opens here when they\'re ready.</string>
+    <string name="testout_writing_detail">We\'re writing questions on this chapter. The test opens here when they\'re ready.</string>
 
     <!-- A chapter test-out's rule above each question. %1$d is the share of right answers that passes, such as 80. -->
     <string name="testout_rule">%1$d%% right skips the chapter</string>

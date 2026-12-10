@@ -1135,18 +1135,6 @@ msgid "The test didn't open. Try again."
 msgstr "テストを開けませんでした。もう一度お試しください。"
 
 #: src/_components/test-out-start-link.tsx
-msgctxt "M-RtUs"
-msgid "Already know this chapter?"
-msgstr "この章の内容はもう知っていますか？"
-
-#: src/_components/test-out-start-link.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/session/level-check-offer.tsx
-msgctxt "May4OJ"
-msgid "Take the test"
-msgstr "テストを受ける"
-
-#: src/_components/test-out-start-link.tsx
 #: src/questions/test-out-preparing.tsx
 msgctxt "27gMHa"
 msgid "Already know this?"
@@ -1156,6 +1144,13 @@ msgstr "もう知っていますか？"
 msgctxt "osZ9ZA"
 msgid "Opening the test…"
 msgstr "テストを開いています…"
+
+#: src/_components/test-out-start-link.tsx
+#: src/conversation/tutor-tool-offer.tsx
+#: src/session/level-check-offer.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "テストを受ける"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -6510,13 +6505,6 @@ msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "正しい文"
 
-#: src/language/level-test/level-test-offer.tsx
-#: src/onboarding/plan-receipt.tsx
-#: src/plan/plan-placement-test.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "レベル診断テスト"
-
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-out-screens.tsx
@@ -6607,6 +6595,17 @@ msgstr "{level}の問題はまだ十分にありません。"
 msgctxt "8CPaDq"
 msgid "{level} stays in your plan"
 msgstr "{level}は学習計画に残ります"
+
+#. The test that finds a learner's level in a language, such as "English level test".
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "cOFsvz"
+msgid "{language} level test"
+msgstr ""
+
+#: src/language/level-test/use-level-test-name.ts
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -6737,16 +6736,16 @@ msgid "Writing went up to {level}"
 msgstr "ライティングのレベルが{level}に上がりました"
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "Dy0WBR"
-msgid "up since the level test"
-msgstr "レベル診断テストのときより上がっています"
+msgctxt "p8_2vf"
+msgid "up since you started"
+msgstr ""
 
 #: src/language/progress/skill-levels-card.tsx
-msgctxt "LPKiOF"
-msgid "down since the level test"
-msgstr "レベル診断テストのときより下がっています"
+msgctxt "-OMMIa"
+msgid "down since you started"
+msgstr ""
 
-#. Two or more skills' levels rose since the level test. {skills} lists them: "Speaking and Writing".
+#. Two or more skills' levels rose since the learner started. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "4DuYAS"
 msgid "{skills} went up"
@@ -9588,9 +9587,9 @@ msgid "Reading the official documents"
 msgstr "公式資料を読み込んでいます"
 
 #: src/onboarding/steps/placement-screens.tsx
-msgctxt "rxz4rg"
-msgid "We'll see what you know in your first few days"
-msgstr "最初の数日で、知っていることを確認します"
+msgctxt "XoyADp"
+msgid "Let's start with your lessons"
+msgstr ""
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -11453,9 +11452,9 @@ msgid "What a pass skips"
 msgstr "合格するとスキップできる内容"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "2L2enW"
-msgid "A few questions on this chapter. Do well, and your plan skips what you already know."
-msgstr "この章の問題にいくつか答えます。よくできると、すでに知っている内容は学習計画からスキップされます。"
+msgctxt "sHQoQj"
+msgid "Get every question right to skip this chapter."
+msgstr ""
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11464,9 +11463,9 @@ msgid "Start the test"
 msgstr "テストを始める"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "gb32bG"
-msgid "We're writing a few questions on this chapter. The test opens here when they're ready."
-msgstr "この章の問題をいくつか作成しています。準備ができたら、ここでテストを受けられます。"
+msgctxt "a2gNFw"
+msgid "We're writing questions on this chapter. The test opens here when they're ready."
+msgstr ""
 
 #: src/questions/test-out-run.tsx
 msgctxt "1ovpGI"
@@ -11764,9 +11763,9 @@ msgid "A short test can skip {level} if you already know it."
 msgstr "すでに知っていれば、短いテストで{level}をスキップできます。"
 
 #: src/session/level-check-offer.tsx
-msgctxt "gAcanw"
-msgid "A quick test can skip lessons you already know."
-msgstr "すでに知っているレッスンを、簡単なテストでスキップできます。"
+msgctxt "xnA9Dx"
+msgid "A quick test of the whole course can skip lessons you already know."
+msgstr ""
 
 #: src/session/moment-header.tsx
 msgctxt "uPG65F"

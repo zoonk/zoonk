@@ -92,13 +92,13 @@ function LevelRow({ level }: { level: LanguageSkillLevel }) {
         <span aria-hidden="true">{level.label}</span>
         {level.trend === "up" && (
           <ArrowUpIcon
-            aria-label={t("up since the level test")}
+            aria-label={t("up since you started")}
             className="text-success-text size-3.5 shrink-0"
           />
         )}
         {level.trend === "down" && (
           <ArrowDownIcon
-            aria-label={t("down since the level test")}
+            aria-label={t("down since you started")}
             className="text-muted-foreground size-3.5 shrink-0"
           />
         )}
@@ -129,7 +129,7 @@ function RiseLine({ levels }: { levels: LanguageSkillLevel[] }) {
         ? risenEstimate(only)
         : t({
             description:
-              'Two or more skills\' levels rose since the level test. {skills} lists them: "Speaking and Writing".',
+              'Two or more skills\' levels rose since the learner started. {skills} lists them: "Speaking and Writing".',
             message: "{skills} went up",
             values: { skills: format.list(rises.map((rise) => skillName(rise.skill))) },
           })}

@@ -261,7 +261,7 @@ final class PlacementTestShots: XCTestCase {
         AnyView(
           TestOffer(
             cards: [
-              TestCopy.testCard(label: "Level test", questions: 12, minutes: 6),
+              TestCopy.testCard(label: "English level test", questions: 12, minutes: 6),
               TestCopy.firstLessonCard(title: nil),
             ],
             title: Text(TestCopy.whereToStart), description: Text(TestCopy.findsSkips),
@@ -274,7 +274,7 @@ final class PlacementTestShots: XCTestCase {
         AnyView(
           TestOffer(
             cards: [
-              TestCopy.testCard(label: "Level test", questions: 12, minutes: 6),
+              TestCopy.testCard(label: "English level test", questions: 12, minutes: 6),
               TestOfferCard(
                 id: .testOut, label: "Test out of B2", line: "Skip B2 if you already know it"),
             ],

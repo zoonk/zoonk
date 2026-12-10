@@ -46,7 +46,7 @@ export const todayViewSchema = z.object({
     .nullable()
     .meta({
       description:
-        "An exam goal's Focus test, in its first week while the test hasn't started. Null otherwise",
+        "An exam goal's Focus test, until the goal's first set is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
     }),
   goal: z.object({
     displayName: z.string(),

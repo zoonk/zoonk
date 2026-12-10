@@ -30,7 +30,7 @@ type Access = GoalPreparationAccess;
 type ReadyAccess = Extract<Access, { goalId: string }>;
 
 export type PreparationDecision =
-  | { goalId: string; status: "guest"; timeZone: string }
+  | { goalId: string; status: "guest" }
   | { status: "skipped" }
   | {
       challengeQuestions: ChallengeQuestions | null;
@@ -38,7 +38,6 @@ export type PreparationDecision =
       goalId: string;
       listening: boolean;
       status: "ready";
-      timeZone: string;
     };
 
 async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions | null> {
@@ -121,7 +120,7 @@ export async function decidePreparationStep(
   const access = await readAccessStep(request);
 
   if (access.status === "guest") {
-    return { goalId: access.goalId, status: "guest", timeZone: access.timeZone };
+    return { goalId: access.goalId, status: "guest" };
   }
 
   if (access.status !== "ready") {
@@ -141,12 +140,5 @@ async function decideReadyStep(access: ReadyAccess): Promise<PreparationDecision
     hasListeningToPrepare(access),
   ]);
 
-  return {
-    challengeQuestions,
-    claimQuestions,
-    goalId: access.goalId,
-    listening,
-    status: "ready",
-    timeZone: access.timeZone,
-  };
+  return { challengeQuestions, claimQuestions, goalId: access.goalId, listening, status: "ready" };
 }

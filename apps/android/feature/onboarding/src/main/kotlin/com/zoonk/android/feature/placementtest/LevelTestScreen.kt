@@ -43,6 +43,7 @@ import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.withPoll
 import com.zoonk.android.feature.plan.lessonsSkippedLine
 import com.zoonk.android.feature.plan.levelRange
+import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ListeningStimulus
@@ -182,7 +183,7 @@ private fun ColumnScope.LevelTestPlanFlow(
                 listOfNotNull(
                     testCard(
                         TestRow.Quick,
-                        stringResource(R.string.placementtest_level_title),
+                        levelTestName(targetLanguage),
                         read?.total?.toInt(),
                         read?.estimatedMinutes?.toInt(),
                     ),

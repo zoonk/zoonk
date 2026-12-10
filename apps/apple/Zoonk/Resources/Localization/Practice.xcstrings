@@ -4719,64 +4719,6 @@
         }
       }
     },
-    "A few questions on this chapter. Do well, and your plan skips what you already know." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein paar Fragen zu diesem Kapitel. Wenn du gut abschneidest, überspringt dein Plan alles, was du schon weißt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unas cuantas preguntas sobre este capítulo. Si te va bien, tu plan se saltará lo que ya sabes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quelques questions sur ce chapitre. Si tu réussis, ton plan sautera ce que tu connais déjà."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qualche domanda su questo capitolo. Se vai bene, il tuo piano salterà ciò che sai già."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この章の問題にいくつか答えます。よくできると、すでに知っている内容は学習計画からスキップされます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 챕터에 관한 문제 몇 개를 풀어요. 잘 풀면 이미 아는 내용은 계획에서 건너뛰어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kilka pytań z tego rozdziału. Jeśli dobrze ci pójdzie, plan pominie to, co już znasz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Algumas perguntas sobre este capítulo. Se você for bem, seu plano pula o que você já sabe."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu üniteden birkaç soru. İyi yaparsan planın zaten bildiğin konuları atlar."
-          }
-        }
-      }
-    },
     "A fraction, like 2/3, or a decimal." : {
       "localizations" : {
         "de" : {
@@ -14359,64 +14301,6 @@
         }
       }
     },
-    "We're writing a few questions on this chapter. The test opens here when they're ready." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir erstellen ein paar Fragen zu diesem Kapitel. Sobald sie fertig sind, öffnet sich der Test hier."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estamos preparando unas preguntas sobre este capítulo. La prueba se abrirá aquí cuando estén listas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On prépare quelques questions sur ce chapitre. Le test s’ouvrira ici quand elles seront prêtes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo preparando alcune domande su questo capitolo. Il test si aprirà qui quando saranno pronte."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この章の問題をいくつか作成しています。準備ができたら、ここでテストを受けられます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 챕터에 관한 문제를 몇 개 만들고 있어요. 준비되면 여기서 테스트가 열려요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowujemy kilka pytań z tego rozdziału. Test otworzy się tutaj, gdy będą gotowe."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente está criando algumas perguntas sobre este capítulo. O teste vai abrir aqui quando elas estiverem prontas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu üniteyle ilgili birkaç soru hazırlıyoruz. Sorular hazır olduğunda test burada açılacak."
-          }
-        }
-      }
-    },
     "We're writing the rest of the test. It goes on here when they're ready." : {
       "comment" : "A test waits for the questions still being written.",
       "localizations" : {
@@ -16175,7 +16059,9 @@
           }
         }
       }
-    }
+    },
+    "Get every question right to skip this chapter." : {},
+    "We're writing questions on this chapter. The test opens here when they're ready." : {}
   },
   "version" : "1.0"
 }

@@ -130,7 +130,7 @@ struct PlanFact: Identifiable, Equatable {
       }
 
       return PlanFact(
-        id: "level", label: PlacementTestCopy.languageName,
+        id: "level", label: PlacementTestCopy.levelTestName(goal.targetLanguage),
         value: PlacementTestCopy.rangeFacts(ranges).joined(separator: " · "))
     }
 

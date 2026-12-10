@@ -162,16 +162,6 @@ class LessonEndScreenshots {
     @Config(qualifiers = "w800dp-h920dp-night-xhdpi", fontScale = 2f)
     fun finalSessionLessonKeepsItsOfferAtLargeText() = captureFinalOffer("final-session-level-check-expanded-dark-font200")
 
-    @Test
-    @Config(qualifiers = PHONE)
-    fun earnedTestOutAfterTheLastLesson() =
-        capture(
-            "test-out-last-lesson",
-            IN_SESSION.withTestOut(),
-            IN_SESSION_END,
-            checkTestOut = true,
-        )
-
     private fun captureFinalOffer(name: String) {
         val sessionId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c")
         val player = LessonPlayerHarness(compose) { temporary.newFolder() }
@@ -321,9 +311,9 @@ class LessonEndScreenshots {
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         compose.mainClock.advanceTimeBy(10_000)
         compose.waitForIdle()
-        if (checkTestOut || showActions || json == LEVEL_CHECK || json == PLAN_REVEAL) {
+        if (showActions || json == LEVEL_CHECK || json == PLAN_REVEAL) {
             val beats = ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), json).storyBeats(LESSON_ID, 2, 3)
-            repeat(if (checkTestOut || (showActions && !ending.guest)) beats.lastIndex else beats.size) {
+            repeat(if (showActions && !ending.guest) beats.lastIndex else beats.size) {
                 compose.onNodeWithText(appString(R.string.player_action_continue)).tapForRender()
             }
         }
@@ -331,11 +321,6 @@ class LessonEndScreenshots {
         for (screen in following) {
             compose.onNodeWithText(appString(R.string.player_action_continue)).tapForRender()
             write("story-beat-$screen-phone", compose.onRoot().captureRender().asAndroidBitmap())
-        }
-        if (checkTestOut) {
-            compose.onNodeWithText(appString(R.string.session_test_out_this_chapter)).assertIsDisplayed()
-            compose.onNodeWithText(appString(R.string.tutor_offer_take_test)).tapForRender()
-            compose.runOnIdle { assertEquals(listOf(AppRoute.TestOut(TEST_OUT_CHAPTER)), opened) }
         }
     }
 
@@ -353,13 +338,6 @@ private const val BOOK = "w852dp-h883dp-xhdpi"
 private const val PHONE = "w411dp-h891dp-xxhdpi"
 private const val TABLET = "w1280dp-h800dp-land-xhdpi"
 private const val NEXT_LESSON = "00000000-0000-4000-8000-000000000099"
-private const val TEST_OUT_CHAPTER = "00000000-0000-4000-8000-000000000098"
-
-private fun String.withTestOut(): String =
-    replace(
-        """"testOutOffer":null""",
-        """"testOutOffer":{"chapterId":"$TEST_OUT_CHAPTER","chapterTitle":"Cells","goalId":"00000000-0000-4000-8000-000000000031","lessonsLeft":4}""",
-    )
 
 private val SIGNED_IN =
     COMPLETION
@@ -388,7 +366,7 @@ private val IN_SESSION =
          "checkpoint":null,"completedMissions":["somethingNew"],"correct":2,"finishedChapter":null,"goalId":null,"held":null,"milestones":[],
          "missions":[{"done":1,"kind":"somethingNew","status":"done","total":1},{"done":0,"kind":"review","status":"todo","total":1}],
          "netScore":null,"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}},
-         "sessionId":"2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c","testOutOffer":null,"topHyperdrive":0,"total":3}
+         "sessionId":"2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5c","topHyperdrive":0,"total":3}
         """.trimIndent(),
     )
 

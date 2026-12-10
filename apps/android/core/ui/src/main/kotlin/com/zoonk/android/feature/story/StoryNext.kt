@@ -15,8 +15,6 @@ import java.util.UUID
 data class StoryNext(
     val goalId: UUID?,
     val next: GoalNextView?,
-    /** A chapter core offers to test out of, after a run of easy lessons. */
-    val testOutChapterId: UUID? = null,
     /** The lesson-start cap holding the next stop, a lesson the learner can't start yet. */
     val held: Limit.Reached? = null,
 ) {
@@ -28,4 +26,4 @@ data class StoryNext(
 }
 
 val StudyBlockCompletion.storyNext: StoryNext
-    get() = StoryNext(goalId ?: finishedChapter?.goalId, goalNext?.toView(), testOutOffer?.chapterId, held?.reached())
+    get() = StoryNext(goalId ?: finishedChapter?.goalId, goalNext?.toView(), held?.reached())

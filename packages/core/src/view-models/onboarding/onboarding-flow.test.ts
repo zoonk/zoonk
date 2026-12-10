@@ -333,7 +333,7 @@ describe("onboarding a new goal", () => {
 
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
       onboarding: {
-        placement: { mode: "offer", test: { kind: "focus", offer: { minutes: 6, questions: 6 } } },
+        placement: { mode: "offer", test: { kind: "focus", offer: { minutes: 3, questions: 6 } } },
       },
     });
 

@@ -11,7 +11,6 @@
   "placementtest_known_other": "536bd72f5a1663908979e9ba0b33f913dd699dba49ece5e18e8184e3968654b3",
   "placementtest_lessons_skipped": "fb106faccdfe59d4b7518e0b8cae529d07ef691ae03348295f1ecbdb0c5ae471",
   "placementtest_level_stays": "d4021b708731d922ff03a2acb4e10096e3f1df870b3c8db085f47a1ab3eab127",
-  "placementtest_level_title": "bddd83f9609b6d69ac015e660e0989a0fffa904e0e2c5435688ede7e2b1ee77c",
   "placementtest_listening_range": "0c7a657e2d7c66bc03ed7d4dbdb4e6bde291d078b1ffb388a1570bf6be3afcf1",
   "placementtest_no_lessons_skipped": "0a20c01979349cfbce04dd3a39cb39c5c86c9c92cfa68fb387c03b005e55299f",
   "placementtest_not_now": "c887a8dd6dbddc2ff69c491e0fc162224d8a1b6f014a45a8488b2a505863958c",
@@ -40,7 +39,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Teste o que você já sabe</string>
-    <string name="placementtest_level_title">Teste de nível</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">Nenhuma aula pulada</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -97,4 +95,5 @@
     <string name="placementtest_you_start_here">Você começa aqui</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Fazer o teste de novo</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

@@ -117,7 +117,9 @@ class LevelTestStepFlowTest {
         show()
 
         rule.onNodeWithText(appString(R.string.placementtest_where_to_start)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.placementtest_level_title)).assertIsDisplayed()
+        rule
+            .onNodeWithText(appString(R.string.placementtest_language_level_title, languageName("it", appLocale())))
+            .assertIsDisplayed()
         rule.onNodeWithText(appPlural(R.plurals.placementtest_up_to_questions, 12, 12)).assertIsDisplayed()
         assertEquals(1, api.levelTestReads)
         assertEquals(0, api.levelTestStarts)

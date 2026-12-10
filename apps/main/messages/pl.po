@@ -994,9 +994,9 @@ msgid "Quick questions that find where your study time should go"
 msgstr "Krótkie pytania, które pomogą ustalić, na co poświęcić czas nauki"
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
-msgctxt "Z05RU-"
-msgid "Level test"
-msgstr "Test poziomujący"
+msgctxt "2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/app/[lang]/(app)/(onboarding)/level-test/page.tsx
 msgctxt "Ye4GUJ"
@@ -6146,9 +6146,9 @@ msgid "Test out of a chapter"
 msgstr "Test z rozdziału"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
-msgctxt "marketing.Z05RU-"
-msgid "Level test"
-msgstr "Test poziomujący"
+msgctxt "marketing.2n6ZiC"
+msgid "Language level test"
+msgstr ""
 
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.p3xJ23"

@@ -1058,65 +1058,6 @@
         }
       }
     },
-    "A quick test can skip lessons you already know." : {
-      "comment" : "A lesson end's offer to take the quick test of what the learner knows",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit einem kurzen Test kannst du Lektionen überspringen, die du schon kennst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una prueba rápida puede saltar las lecciones que ya conoces."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un petit test peut te faire sauter les leçons que tu connais déjà."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con un breve test puoi saltare le lezioni che conosci già."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すでに知っているレッスンを、簡単なテストでスキップできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "간단한 테스트로 이미 아는 레슨을 건너뛸 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szybki test pozwoli pominąć lekcje, które już znasz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um teste rápido pode pular aulas que você já conhece."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kısa bir testle zaten bildiğin dersleri atlayabilirsin."
-          }
-        }
-      }
-    },
     "A short test can skip %@ if you already know it." : {
       "comment" : "A lesson end's offer to test out of a language level, such as B2",
       "localizations" : {
@@ -8080,64 +8021,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav gününe kadar dersler ve alıştırmalar"
-          }
-        }
-      }
-    },
-    "Level test" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leveltest"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prueba de nivel"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test de niveau"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test di livello"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レベル診断テスト"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레벨 테스트"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test poziomujący"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teste de nível"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seviye tespit testi"
           }
         }
       }
@@ -19733,65 +19616,6 @@
         }
       }
     },
-    "We'll see what you know in your first few days" : {
-      "comment" : "Title when no test could be made for a goal; nothing is wrong",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In deinen ersten Tagen sehen wir, was du schon weißt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veremos qué sabes durante tus primeros días"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On verra ce que tu sais pendant tes premiers jours"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nei primi giorni vedremo cosa sai già"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初の数日で、知っていることを確認します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "처음 며칠 동안 알고 있는 내용을 확인해 볼게요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W pierwszych dniach sprawdzimy, co już wiesz"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente vê o que você já sabe nos seus primeiros dias"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk birkaç gün içinde neler bildiğini göreceğiz"
-          }
-        }
-      }
-    },
     "We'll write you a short explanation that takes about 5 minutes to read." : {
       "comment" : "Offers a quick explanation of the learner's question, written once they tap Explain it",
       "localizations" : {
@@ -24563,6 +24387,16 @@
           }
         }
       }
+    },
+    "%@ level test" : {
+      "comment" : "The test that finds a learner's level in a language, such as \"English level test\". {language} is a language name as in a sentence, like \"English\"."
+    },
+    "A quick test of the whole course can skip lessons you already know." : {
+      "comment" : "A lesson end's offer to take the quick test of what the learner knows"
+    },
+    "Language level test" : {},
+    "Let's start with your lessons" : {
+      "comment" : "Title when no test could be made for a goal; nothing is wrong"
     }
   },
   "version" : "1.0"

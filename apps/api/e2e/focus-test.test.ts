@@ -83,7 +83,7 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
     schema: placementResponseSchema,
   });
 
-  expect(resumed.focusTest?.sitting).toMatchObject({ answered: 1, minutes: 5, questions: 6 });
+  expect(resumed.focusTest?.sitting).toMatchObject({ answered: 1, minutes: 3, questions: 6 });
 
   const completion = await readBody({
     response: await api.post(`${path}/completion`, { data: {} }),

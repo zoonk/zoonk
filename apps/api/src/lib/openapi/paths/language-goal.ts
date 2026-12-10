@@ -150,7 +150,7 @@ export const languageGoalPaths = {
     get: {
       ...common,
       description:
-        "A language goal's Progress: each skill's CEFR level with how it moved since the level test, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
+        "A language goal's Progress: each skill's CEFR level with how it moved since the learner started, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
       operationId: "getLanguageProgress",
       requestParams: { path: goalPathParamsSchema },
       responses: {

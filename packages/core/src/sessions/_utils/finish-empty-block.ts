@@ -141,7 +141,6 @@ export async function finishNeutralMoment({
       reached: { energy: null, level: null },
       sessionId: session.id,
       story,
-      testOutOffer: null,
       topHyperdrive: 0,
       total: 0,
     },

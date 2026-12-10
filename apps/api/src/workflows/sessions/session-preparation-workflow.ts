@@ -7,7 +7,7 @@ import { claimRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
 import { startMockSupply } from "../goals/mock-questions-workflow";
-import { preparePlacementItems, preparePlacementWeekItems } from "../goals/placement-items";
+import { prepareFocusTestItems, preparePlacementItems } from "../goals/placement-items";
 import {
   listLessonFieldItemTargetsStep,
   prepareSkillFieldItems,
@@ -129,12 +129,7 @@ async function writePlacementQuestions({
 
   const { workflowRunId } = getWorkflowMetadata();
 
-  await preparePlacementWeekItems({
-    analytics,
-    goalId: input.goalId,
-    timeZone: input.timeZone,
-    workflowRunId,
-  });
+  await prepareFocusTestItems({ analytics, goalId: input.goalId, workflowRunId });
 
   const { claimQuestions } = input;
 
@@ -249,7 +244,6 @@ export async function sessionPreparationWorkflow(
       goalId,
       guest: decision.status === "guest",
       lessonsAskedAt,
-      timeZone: decision.timeZone,
       userId,
     },
   });

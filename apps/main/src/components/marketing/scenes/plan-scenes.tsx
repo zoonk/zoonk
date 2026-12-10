@@ -201,7 +201,7 @@ export async function LevelResult() {
 
   return (
     <ProductWindow>
-      <SceneHead title={t("Level test")} />
+      <SceneHead title={t("Language level test")} />
       <SceneBody>
         <span className="text-readout text-5xl">
           {LEVELS[2]} <span className={QUANTITY_UNIT_CLASS}>{t("your level")}</span>
