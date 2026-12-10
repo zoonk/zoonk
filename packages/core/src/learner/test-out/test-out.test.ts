@@ -167,6 +167,12 @@ describe("a chapter's test-out", () => {
     });
 
     await expect(
+      prisma.followUp.findFirst({
+        where: { input: { equals: testOut.id, path: ["testOutId"] }, userId: user.id },
+      }),
+    ).resolves.not.toBeNull();
+
+    await expect(
       prisma.learningEvent.findMany({ where: { lessonKind: "testOut", userId: user.id } }),
     ).resolves.toMatchObject([
       { contentIds: { chapterId, testOutId: testOut.id, testOutPassed: "false" }, seconds: 104 },

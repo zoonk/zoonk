@@ -10,6 +10,7 @@ import {
   getLearnerModelCacheTag,
   getUserProgressCacheTag,
 } from "../../cache/tags";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { settleFinishedChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
 import { settleAnsweredActivity } from "../../stats/_utils/settle-answered-activity";
@@ -163,6 +164,12 @@ async function recordFinish({
     lessonKind: "testOut",
     lock,
     timeZone,
+    userId,
+  });
+
+  await oweFollowUps({
+    db: tx,
+    followUps: [{ input: { goalId, testOutId: sitting.id }, kind: "settleTestOutPlans" }],
     userId,
   });
 

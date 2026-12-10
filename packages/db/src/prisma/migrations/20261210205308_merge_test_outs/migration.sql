@@ -1,3 +1,5 @@
+ALTER TYPE "FollowUpKind" ADD VALUE 'settle_test_out_plans';
+
 -- CreateTable
 CREATE TABLE "test_outs" (
     "id" UUID NOT NULL DEFAULT uuidv7(),
