@@ -401,6 +401,7 @@ private fun ColumnScope.IntentChoice(
     store: OnboardingStore,
     language: String,
 ) {
+    VisitOf(vm.intentVisit)
     val notes = stringResource(R.string.onboarding_my_notes)
     val titles = vm.composer.chips.joinToString(", ") { it.title.ifBlank { notes } }
     val exam = stringResource(R.string.onboarding_material_goal_exam, titles)
