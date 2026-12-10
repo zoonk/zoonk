@@ -105,13 +105,15 @@ export function RequestMaterialBox({
               maxLength={MAX_PASTED_TEXT_LENGTH}
               onChange={(event) => setWords(event.target.value)}
               onPaste={(event) => {
-                const field = event.currentTarget;
+                const { selectionEnd, selectionStart, value } = event.currentTarget;
+                const pasted = event.clipboardData.getData("text/plain");
 
+                // The words here are the material, so a paste that becomes a chip takes them with it.
                 const handled = material.paste({
                   files: [...event.clipboardData.files],
-                  selectionLength: field.selectionEnd - field.selectionStart,
-                  text: event.clipboardData.getData("text/plain"),
-                  words: field.value,
+                  selectionLength: value.length,
+                  text: `${value.slice(0, selectionStart)}${pasted}${value.slice(selectionEnd)}`,
+                  words: value,
                 });
 
                 if (handled) {
