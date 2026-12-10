@@ -112,8 +112,10 @@ export function getChallengeSystemPrompt({
   practitioner,
   template,
   variant,
+  variants,
 }: Pick<ChallengeCaseParams, "data" | "field" | "practitioner" | "variant"> & {
   template: string;
+  variants?: Readonly<Record<string, boolean>>;
 }): string {
   const job = variant === "work";
 
@@ -127,6 +129,7 @@ export function getChallengeSystemPrompt({
       practitioner: Boolean(practitioner),
       whatIf: !job,
       work: job && !field,
+      ...variants,
     },
   });
 
