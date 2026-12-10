@@ -248,7 +248,7 @@ describe(prepareSkillExamFormatItems, () => {
       title: "Redemocratization",
     };
 
-    const drawn = (visual: GeneratedItem["visual"], answer: string) => ({
+    const drawn = (visual: typeof chart | typeof timeline, answer: string) => ({
       ...typed,
       acceptedAnswers: [answer],
       keyPoints: [`Reads ${answer} from the drawing.`],

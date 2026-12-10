@@ -9,31 +9,52 @@ import {
 
 type ItemWrite = { items: GeneratedItem[]; provenance: TaskProvenance };
 
+type DrawingWrites = {
+  requests: readonly DrawingRequest[];
+  writeDrawing: (drawing: ItemDrawing) => Promise<ItemWrite>;
+};
+
+function settledWrites(results: readonly PromiseSettledResult<ItemWrite>[]): ItemWrite[] {
+  return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+}
+
+function settleDrawings({ requests, writeDrawing }: DrawingWrites) {
+  return Promise.allSettled(groupDrawingRequests(requests).map((drawing) => writeDrawing(drawing)));
+}
+
 /**
  * Writes the questions a first call asked to show with a drawing, one step per family. A drawing
  * that fails is left out, so the first call's other questions still store.
  */
-export async function writeRequestedDrawings({
-  requests,
-  writeDrawing,
-}: {
-  requests: readonly DrawingRequest[];
-  writeDrawing: (drawing: ItemDrawing) => Promise<ItemWrite>;
-}): Promise<ItemWrite[]> {
-  const drawn = await Promise.allSettled(
-    groupDrawingRequests(requests).map((drawing) => writeDrawing(drawing)),
-  );
-
-  return drawn.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+export async function writeRequestedDrawings(input: DrawingWrites): Promise<ItemWrite[]> {
+  return settledWrites(await settleDrawings(input));
 }
 
-/** One provenance for the questions of several calls, so they're checked and stored together. */
-export function joinItemWrites([first, ...rest]: [ItemWrite, ...ItemWrite[]]): ItemWrite {
-  if (rest.length === 0) {
-    return first;
+/**
+ * A first call's questions with the drawn ones it asked for, under one provenance, so they're
+ * checked and stored together. When its drawings fail and it wrote nothing else, the failure is
+ * the write's, so the caller counts it as one.
+ */
+export async function writeItemsWithDrawings({
+  first,
+  writeDrawing,
+}: {
+  first: ItemWrite & { requests: readonly DrawingRequest[] };
+  writeDrawing: DrawingWrites["writeDrawing"];
+}): Promise<ItemWrite> {
+  const results = await settleDrawings({ requests: first.requests, writeDrawing });
+  const drawn = settledWrites(results);
+  const failure = results.find((result) => result.status === "rejected");
+
+  if (first.items.length === 0 && drawn.length === 0 && failure) {
+    throw failure.reason;
   }
 
-  const writes = [first, ...rest];
+  if (drawn.length === 0) {
+    return { items: first.items, provenance: first.provenance };
+  }
+
+  const writes = [first, ...drawn];
 
   return {
     items: writes.flatMap((write) => write.items),

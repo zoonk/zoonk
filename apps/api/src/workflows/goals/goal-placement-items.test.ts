@@ -376,7 +376,6 @@ describe(placementItemsWorkflow, () => {
       expect.objectContaining({
         drawing: { family: "chart", readings: [reading] },
         format: "multipleChoice",
-        placement: true,
         reasoning: "high",
       }),
     );

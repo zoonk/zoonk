@@ -13,7 +13,7 @@ import {
 } from "@zoonk/core/lookahead/exam-format-skills";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { startPictureChecks } from "../../images/start-picture-checks";
-import { joinItemWrites, writeRequestedDrawings } from "../item-drawings";
+import { writeItemsWithDrawings } from "../item-drawings";
 import { checkMockOverlapStep } from "./check-mock-overlap-step";
 import { checkItemKeysStep } from "./item-keys-step";
 
@@ -176,13 +176,11 @@ export async function prepareSkillExamFormatItems({
   const write = { analytics, mock, pick, wait, workflowRunId };
   const first = await writeExamFormatItemsStep({ ...write, count });
 
-  const drawn = await writeRequestedDrawings({
-    requests: first.requests,
+  const written = await writeItemsWithDrawings({
+    first,
     writeDrawing: (drawing) =>
       writeExamFormatItemsStep({ ...write, count: drawing.readings.length, drawing }),
   });
-
-  const written = joinItemWrites([first, ...drawn]);
 
   const { kept } = await checkItemKeysStep({
     analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),

@@ -70,6 +70,7 @@ async function addRequestedDrawings({
   written: WrittenBatch;
 }): Promise<WrittenBatch> {
   const { quickFormat, skills, ...context } = batch;
+  const batchSkillIds = skills.map((skill) => skill.id);
 
   const drawn = await Promise.all(
     written.items.map(async ({ requests }, index) => {
@@ -79,7 +80,7 @@ async function addRequestedDrawings({
         ? writeRequestedDrawings({
             requests,
             writeDrawing: (drawing) =>
-              writePlacementDrawingStep({ ...context, drawing, quickFormat, skill }),
+              writePlacementDrawingStep({ ...context, batchSkillIds, drawing, quickFormat, skill }),
           })
         : [];
     }),

@@ -13,7 +13,7 @@ import { resolveGoalField } from "@zoonk/core/library/items/goal-field";
 import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { startPictureChecks } from "../../images/start-picture-checks";
-import { joinItemWrites, writeRequestedDrawings } from "../item-drawings";
+import { writeItemsWithDrawings } from "../item-drawings";
 import { checkItemKeysStep } from "./item-keys-step";
 
 type FieldItemsWrite = {
@@ -139,12 +139,10 @@ export async function prepareSkillFieldItems(input: FieldItemsWrite): Promise<nu
   const { analytics, target, workflowRunId } = input;
   const first = await writeFieldItemsStep(input);
 
-  const drawn = await writeRequestedDrawings({
-    requests: first.requests,
+  const written = await writeItemsWithDrawings({
+    first,
     writeDrawing: (drawing) => writeFieldItemsStep({ ...input, drawing }),
   });
-
-  const written = joinItemWrites([first, ...drawn]);
 
   const { kept } = await checkItemKeysStep({
     analytics: toContentAnalytics({ analytics, scope: target.skill, workflowRunId }),

@@ -91,7 +91,8 @@ async function writeItemSetStep({
   });
 
   const written = data.set;
-  const stored = drawing ? combineTaskProvenance([drawing.asked, provenance]) : provenance;
+  // The set's run is the call that wrote it; the call that asked for its drawing adds its cost.
+  const stored = drawing ? combineTaskProvenance([provenance, drawing.asked]) : provenance;
 
   const prepared =
     written &&

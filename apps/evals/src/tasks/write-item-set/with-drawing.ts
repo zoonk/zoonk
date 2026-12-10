@@ -19,10 +19,12 @@ export async function writeItemSetWithDrawing(params: WriteItemSetParams) {
     drawing: { family: request.kind, reading: request.reading },
   });
 
+  // The first call's prompts, so a comparison matches a drawn set to its case like any other.
   return {
-    ...drawn,
     data: readSet(drawn.data.set),
+    systemPrompt: first.systemPrompt,
     usage: sumLanguageModelUsage([first.usage, drawn.usage]),
+    userPrompt: first.userPrompt,
   };
 }
 

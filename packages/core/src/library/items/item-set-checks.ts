@@ -201,7 +201,7 @@ function hasEvidence({
   }
 
   if (visual?.kind === "timeline") {
-    const labels = visual.events.flatMap(({ date, label }) => [date, label]);
+    const labels = visual.events.flatMap(({ date, detail, label }) => [date, label, detail]);
     return quotesLabel({ labels, quoted });
   }
 

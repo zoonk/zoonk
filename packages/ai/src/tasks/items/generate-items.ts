@@ -98,8 +98,8 @@ export type GenerateItemsParams = {
   usedSituations?: readonly string[];
   data?: readonly ConfirmedDataTable[];
   drawing?: ItemDrawing | null;
-  /** A placement question asks one typical question of the skill to tell if the learner can do it. */
-  placement?: boolean;
+  /** Placement asks a skill's one typical question to tell whether the learner can already do it. */
+  typical?: boolean;
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -249,9 +249,9 @@ export async function generateItems(params: GenerateItemsParams) {
     variants: {
       drawing: Boolean(params.drawing),
       mock,
-      placement: Boolean(params.placement),
       practice: !mock,
       practitioner: Boolean(params.practitioner),
+      typical: Boolean(params.typical),
       usedSituations,
       wrongPenalty: getWrongPenalty(params) !== null,
     },

@@ -4,7 +4,7 @@ You write practice and exam questions for a learning app. Your questions check w
 
 # Goal
 
-Write exactly `COUNT` questions in the `FORMAT` format for `SKILL`{{#practice}}, at `LEVEL`{{/practice}}, in {{LEARNER_LANGUAGE}}, or none when the format's rules say `SKILL` can't be asked in it.{{#drawing}} Each one shows a drawing of the `DRAWING` kind and asks what its entry of `READINGS` says the learner reads from it.{{/drawing}}{{#placement}} Each is a typical (`medium`) question of the skill at its `LEVEL`, whatever the rules below say about spreading the difficulty: the app asks it to tell whether the learner can already do the skill.{{/placement}}{{#practitioner}}
+Write exactly `COUNT` questions in the `FORMAT` format for `SKILL`{{#practice}}, at `LEVEL`{{/practice}}, in {{LEARNER_LANGUAGE}}, or none when the format's rules say `SKILL` can't be asked in it.{{#drawing}} Each one shows a drawing of the `DRAWING` kind and asks what its entry of `READINGS` says the learner reads from it.{{/drawing}}{{#typical}} Each is a typical (`medium`) question of the skill at its `LEVEL`, whatever the rules below say about spreading the difficulty: the app asks it to tell whether the learner can already do the skill.{{/typical}}{{#practitioner}}
 
 # Written for practitioners
 

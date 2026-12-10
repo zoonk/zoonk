@@ -241,23 +241,28 @@ export async function writePlacementBatchStep({
   return { items, provenance };
 }
 
-/** The quick questions a batch asked to show with a drawing, for one skill and family. */
+/**
+ * The quick questions a batch asked to show with a drawing, for one skill and family. It reads the
+ * batch's tables, which the batch's storage checks its drawings against.
+ */
 export async function writePlacementDrawingStep({
   analytics,
+  batchSkillIds,
   drawing,
   quickFormat,
   skill,
   wait = "soon",
   workflowRunId,
 }: WriteContext & {
+  batchSkillIds: string[];
   drawing: ItemDrawing;
   quickFormat: PlacementQuickFormat;
-  skill: PlacementItemPick;
+  skill: PlacementSkillBatch[number];
   wait?: CallWait;
 }): Promise<{ items: GeneratedItem[]; provenance: PlacementProvenance }> {
   "use step";
 
-  const tables = await loadSkillDataTables([skill.id]);
+  const tables = await loadSkillDataTables(batchSkillIds);
 
   const { data, provenance } = await generateItems({
     analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),
@@ -268,12 +273,12 @@ export async function writePlacementDrawingStep({
     format: quickFormat,
     language: skill.language,
     level: skill.level ?? "beginner",
-    placement: true,
     practitioner: skill.audience === "practitioner",
     reasoning: PLACEMENT_REASONING,
     serviceTier: chooseServiceTier({ wait }),
     skill: { description: skill.description, name: skill.name },
     targetLanguage: skill.targetLanguage,
+    typical: skill.quickCount === 1,
     usedSituations: skill.usedSituations,
   });
 
