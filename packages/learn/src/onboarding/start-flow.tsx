@@ -210,7 +210,7 @@ function GoalStartFlow({
   const examples = useExamplesThroughBox(goalSend.submit);
 
   const rail = showsRail({ atGoalLimit, state }) ? (
-    <StartRail hasAccount={canAttach} onPick={state.kind === "entry" ? examples.pick : undefined} />
+    <StartRail examples={state.kind === "entry" ? examples : undefined} hasAccount={canAttach} />
   ) : null;
 
   return (
@@ -225,7 +225,7 @@ function GoalStartFlow({
             error={state.error}
             fromSharedPlan={fromSharedPlan}
             material={material}
-            onSendReady={examples.onSendReady}
+            {...examples.box}
             onSubmit={goalSend.submit}
             routes={routes}
           />

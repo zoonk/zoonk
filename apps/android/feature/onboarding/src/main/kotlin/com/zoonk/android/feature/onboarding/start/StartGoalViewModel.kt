@@ -373,6 +373,15 @@ class StartGoalViewModel(
         }
     }
 
+    /** An example goes as the box shows it: written in the words, then sent as they are. */
+    fun pickExample(
+        example: String,
+        language: String,
+    ) {
+        words.setTextAndPlaceCursorAtEnd(example)
+        submit(example, language)
+    }
+
     /** Words held while material was added go once it is; if it couldn't be, nothing is sent and the box says why. */
     fun sendHeld(language: String) {
         val held = heldGoal ?: return

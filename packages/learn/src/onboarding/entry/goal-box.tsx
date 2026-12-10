@@ -160,7 +160,7 @@ export function GoalBox({
                 !event.shiftKey &&
                 event.key.toLowerCase() === "z";
 
-              if (undo && onUndo?.()) {
+              if (undo && !readOnly && onUndo?.()) {
                 event.preventDefault();
               }
             }}

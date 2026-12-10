@@ -579,6 +579,7 @@ fun GoalExamples(
     examples: List<GoalExample>,
     onPick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         SectionHeader(stringResource(R.string.goal_box_examples))
@@ -594,6 +595,7 @@ fun GoalExamples(
                     // The row's own tap, named for TalkBack.
                     modifier = Modifier.semantics { onClick(label = pickLabel, action = null) },
                     onClick = { onPick(example.label) },
+                    enabled = enabled,
                     leading = {
                         if (example.explains) {
                             MarkIcon(R.drawable.ic_bolt, tint = MaterialTheme.zoonk.energy)
