@@ -19,6 +19,7 @@ import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.pastedMaterial
 import com.zoonk.android.feature.onboarding.start.KeptChip
 import com.zoonk.android.feature.onboarding.start.MaterialComposer
 import com.zoonk.api.models.SourceReadStatus
@@ -113,7 +114,29 @@ internal class UploadRequestViewModel(
         canUpload: Boolean,
     ): Boolean {
         addedOn = visit
-        return composer.paste(material, hasAccount = true, canUpload = canUpload && composer.uploadsOpen, language = request.language)
+        return composer.paste(
+            withWords(material),
+            hasAccount = true,
+            canUpload = canUpload && composer.uploadsOpen,
+            language = request.language,
+        )
+    }
+
+    /**
+     * The box's words are the material, so a paste that becomes a chip takes them with it: the paste where it landed
+     * among them, read again as one paste in place of the words.
+     */
+    private fun withWords(material: PastedMaterial): PastedMaterial {
+        val pasted =
+            when (material) {
+                PastedMaterial.Inline -> return material
+                is PastedMaterial.Link -> material.url
+                is PastedMaterial.Text -> material.text
+            }
+        val text = words.text
+        val at = words.selection
+        val whole = "${text.subSequence(0, at.min)}$pasted${text.subSequence(at.max, text.length)}"
+        return pastedMaterial(whole, selectionLength = text.length, wordsLength = text.length)
     }
 
     fun remove(key: String) = composer.remove(key)
