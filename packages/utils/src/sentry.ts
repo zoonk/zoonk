@@ -8,11 +8,11 @@ const SENTRY_HEADER_DENYLIST = [...SENTRY_PII_FIELD_DENYLIST, "referer"];
 
 /**
  * Sentry v11 collects more by default; this keeps identifying fields filtered and user details,
- * request bodies, URL queries, database values and AI/GraphQL content off.
+ * cookies, request bodies, URL queries, database values and AI/GraphQL content off.
  */
 function getSentryDataCollection() {
   return {
-    cookies: { deny: SENTRY_PII_FIELD_DENYLIST },
+    cookies: false,
     databaseQueryData: false,
     frameContextLines: 7,
     genAI: { inputs: false, outputs: false },
@@ -28,29 +28,61 @@ function getSentryDataCollection() {
   };
 }
 
-type ExceptionEvent = { exception?: { values?: { value?: string }[] } };
+type SentEvent = {
+  exception?: { values?: { value?: string }[] };
+  request?: { url?: string };
+  tags?: Record<string, unknown>;
+};
+
+/** `sendFailureReport`'s title, read back from the tags it set, so a thrown error is titled the same. */
+function getReportTitle(tags: SentEvent["tags"]): string | undefined {
+  const operation = tags?.["failure.operation"];
+  const key = tags?.["failure.key"];
+
+  if (typeof operation !== "string") {
+    return undefined;
+  }
+
+  return typeof key === "string" ? `${operation}: ${key}` : operation;
+}
+
+/** A path can name a learner, such as a username being checked; the issue's key names the route. */
+function getRequestOrigin(url: string): string | undefined {
+  return URL.canParse(url) ? new URL(url).origin : undefined;
+}
 
 /**
  * An event keeps only the error that was thrown: Sentry would add its `cause` chain, which can carry
- * a provider's answer, as linked errors. An AI SDK or provider error is sent as its kind, model and
- * status, never its message.
+ * a provider's answer, as linked errors. An AI SDK or provider error is titled by its kind, model and
+ * status, and any other reported failure by its operation and key, never by a message that can quote
+ * the values it failed on.
  */
-function withoutErrorPayloads<Event extends ExceptionEvent>(
+function getThrownValues(event: SentEvent, original: unknown) {
+  const values = event.exception?.values ?? [];
+  const thrown = values.at(-1);
+  const title = getReportTitle(event.tags);
+  const isProvider = original instanceof Error && isProviderError(original);
+
+  if (!thrown || (values.length === 1 && !isProvider && !title)) {
+    return event.exception;
+  }
+
+  const value = isProvider ? withoutPayload(original).message : (title ?? thrown.value);
+
+  return { ...event.exception, values: [{ ...thrown, value }] };
+}
+
+function withoutLearnerData<Event extends SentEvent>(
   event: Event,
   hint: { originalException?: unknown },
 ): Event {
-  const values = event.exception?.values ?? [];
-  const thrown = values.at(-1);
-  const original = hint.originalException;
-  const isProvider = original instanceof Error && isProviderError(original);
+  const url = event.request?.url;
 
-  if (!thrown || (values.length === 1 && !isProvider)) {
-    return event;
-  }
-
-  const value = isProvider ? withoutPayload(original).message : thrown.value;
-
-  return { ...event, exception: { ...event.exception, values: [{ ...thrown, value }] } };
+  return {
+    ...event,
+    exception: getThrownValues(event, hint.originalException),
+    ...(url && { request: { ...event.request, url: getRequestOrigin(url) } }),
+  };
 }
 
 /** A console call is a breadcrumb on every event, and what was logged beside it can name a learner. */
@@ -62,7 +94,7 @@ function dropConsoleBreadcrumb<Crumb extends { category?: string }>(crumb: Crumb
 export function getSentryPrivacyOptions() {
   return {
     beforeBreadcrumb: dropConsoleBreadcrumb,
-    beforeSend: withoutErrorPayloads,
+    beforeSend: withoutLearnerData,
     dataCollection: getSentryDataCollection(),
   };
 }
@@ -76,8 +108,8 @@ type FailureSender = {
 
 /**
  * One issue per operation and key, whatever was thrown, so a newly failing action or route opens
- * its own and one failing from two places stays one. A thrown Error goes with its stack; anything
- * else is titled by its operation and key, never by the values logged with it.
+ * its own and one failing from two places stays one, titled by both. A thrown Error goes with its
+ * type and stack, never its message, which can quote the values it failed on.
  */
 export function sendFailureReport(sentry: FailureSender, report: FailureReport): void {
   const { error, key, operation } = report;

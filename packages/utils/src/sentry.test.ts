@@ -135,21 +135,26 @@ describe(getSentryPrivacyOptions, () => {
     expect(sent).toContain("sentry.test.ts");
   });
 
-  it("sends a request's path, never its query or a referring page's", async () => {
+  it("sends a request's origin, never its path, query, cookies or a referring page", async () => {
     const { client, envelopes } = startRecordingClient();
 
     getIsolationScope().setSDKProcessingMetadata({
       normalizedRequest: {
-        headers: { host: "zoonk.com", referer: `https://accounts.google.com/?user=${PRIVATE}` },
+        cookies: { ph_distinct_id: PRIVATE, tz: PRIVATE },
+        headers: {
+          cookie: `tz=${PRIVATE}`,
+          host: "zoonk.com",
+          referer: `https://accounts.google.com/?user=${PRIVATE}`,
+        },
         method: "GET",
         query_string: `code=${PRIVATE}&state=${PRIVATE}&error_description=${PRIVATE}`,
-        url: `https://zoonk.com/v1/auth/callback/google?code=${PRIVATE}&user=${PRIVATE}`,
+        url: `https://zoonk.com/v1/usernames/%6D${PRIVATE}/availability?code=${PRIVATE}`,
       },
     });
 
     sendFailureReport(
       { captureException, captureMessage },
-      { key: "invalid_code", operation: "Social sign-in failed" },
+      { key: "GET /v1/usernames/[username]/availability", operation: "API request failed" },
     );
 
     await client.flush();
@@ -158,6 +163,29 @@ describe(getSentryPrivacyOptions, () => {
 
     expect(envelopes).toHaveLength(1);
     expect(sent).not.toContain(PRIVATE);
-    expect(sent).toContain("https://zoonk.com/v1/auth/callback/google");
+    expect(sent).not.toContain("%6D");
+    expect(sent).toContain("https://zoonk.com");
+  });
+
+  it("titles a thrown error by its operation and key, keeping its type and stack", async () => {
+    const { client, envelopes } = startRecordingClient();
+
+    sendFailureReport(
+      { captureException, captureMessage },
+      {
+        error: new TypeError(`Invalid value: ${PRIVATE}`),
+        key: "GET /v1/usernames/[username]/availability",
+        operation: "API request failed",
+      },
+    );
+
+    await client.flush();
+
+    const sent = envelopes.join("\n");
+
+    expect(sent).not.toContain(PRIVATE);
+    expect(sent).toContain("API request failed: GET /v1/usernames/[username]/availability");
+    expect(sent).toContain("TypeError");
+    expect(sent).toContain("sentry.test.ts");
   });
 });
