@@ -4,7 +4,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../cache/tags";
-import { CHECKPOINT_QUESTIONS, WEEKLY_TRICKSTER_QUESTIONS } from "../checkpoints/checkpoint-rules";
+import { CHECKPOINT_QUESTIONS, SHORT_TRICKSTER_QUESTIONS } from "../checkpoints/checkpoint-rules";
 import { requestStopQuestions } from "../checkpoints/stop-questions";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { mockPaperKey, oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
@@ -149,9 +149,7 @@ async function answerQuestionsNeeded({
     platform: await getRequestPlatform(),
     skillIds,
     target:
-      checkpoint?.weeklyActivity === "trickster"
-        ? WEEKLY_TRICKSTER_QUESTIONS
-        : CHECKPOINT_QUESTIONS,
+      checkpoint?.weeklyActivity === "trickster" ? SHORT_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS,
     targetId: target.stop.planItemId ?? facts.openSet?.id ?? goal.id,
   });
 

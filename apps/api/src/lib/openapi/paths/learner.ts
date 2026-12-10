@@ -13,7 +13,7 @@ export const learnerPaths = {
   "/goals/{goalId}/preparation": {
     get: {
       description:
-        "Coverage, mastery on unseen questions, retention and recent tests (an exam's mock exams, or another goal's weekly challenges) with their evidence, the plan status, each area, and, for an exam, an estimated score range only after a mock exam. A quick explanation has no preparation (404).",
+        "Coverage, mastery on unseen questions, retention and recent tests (an exam's mock exams, or another goal's Trickster fights) with their evidence, the plan status, each area, and, for an exam, an estimated score range only after a mock exam. A quick explanation has no preparation (404).",
       operationId: "getGoalPreparation",
       requestParams: { path: goalPathParamsSchema },
       responses: {

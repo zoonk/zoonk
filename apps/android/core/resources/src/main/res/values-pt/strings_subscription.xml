@@ -24,8 +24,8 @@
   "subscription_benefit_buddy": "03e61d1a317810552170c950ff38f48bc27591d95a6f81869cd569d95c1f1d0c",
   "subscription_benefit_calls": "4dbfc706a2aa20f33f23de2519cb4024e60f1df816c3a6c962c904b8bf7a375e",
   "subscription_benefit_certificates": "f44a5ce98afaf9ae5f5d1b717af322befd9954288fe636a90897e496228b17b6",
-  "subscription_benefit_exam": "ec300c508a52dc8d6b5d7067a41025c83d33e4f9383561be8e5c875b882fd9cc",
   "subscription_benefit_mocks": "2bf1356cf63dcb82fc80c66fca336c3ae12526c818d1c9ced485267053fd69a4",
+  "subscription_benefit_plan": "2772fda17e97895d3be0929aab8b911e4adacc444023dc63a6ba4827cf49cf09",
   "subscription_benefits_summary": "65a0a2eb4ddccb10eb34d7dae4c383403b2357119a9da29387e89a2ba50fdc00",
   "subscription_billing_period": "5f25881eaba8c673834dd4c58a2dcd5a7c47f9f471a8a93feaa96e8bd309fa2b",
   "subscription_cancel_anytime": "774704a893c56cb8bca9085d2fbcde8142a1f7618281439a3517eadaf13b0e58",
@@ -45,7 +45,7 @@
   "subscription_free_calls": "0f14de9dc8866fae6af47bf05f8e61c90ddd27c9b6d864133fe9158ac67fe1ab",
   "subscription_free_goals": "39858c20f20ca77bd23e135715d10386ab598c59734a56c7c022dcba123e9d92",
   "subscription_free_lessons_a_month": "a360a92d56d275ff56931c99cb61db8fa6b5c5f5eace8ae99a4264c31fe46a73",
-  "subscription_free_plan": "e015f00da2a9e4c8eb725814aa033b760acc66642526567224da3d1ad7bb2cc0",
+  "subscription_free_plan": "3682a289c8d42463c94b242c5bbfe5d9abd04ba517d8ba53b5d71b583b133e4d",
   "subscription_free_summary": "5044708ea1eb6fcad250f7b5f12e0a1baaa1e711f560f379567f52f0ee2e0d34",
   "subscription_hide_answer": "296663cec16f65f11e37dd5154eb9aea2c89f4b37e4c40b75a4a2beaa84f767f",
   "subscription_manage_apple": "d0ce6a59a22c734051cb1581823e078f866f611c0a66df22b8be01b5e2b86ecc",
@@ -130,7 +130,7 @@
     <string name="subscription_already_plus_google">Você já tem o Plus pelo Google Play.</string>
     <string name="subscription_already_plus_website">Você já tem o Plus pelo site do Zoonk.</string>
     <string name="subscription_benefits_summary">Todos os objetivos · todas as aulas</string>
-    <string name="subscription_benefit_exam">Seu plano completo de estudos, para cada dia até a prova</string>
+    <string name="subscription_benefit_plan">Seu plano de estudos completo, sem limite mensal de aulas</string>
     <string name="subscription_benefit_mocks">Simulados com tempo marcado, como na prova de verdade</string>
     <string name="subscription_benefit_buddy">Um colega de estudos com IA para quando você precisar de ajuda</string>
     <string name="subscription_benefit_calls">Mais conversas para praticar a fala</string>
@@ -152,7 +152,7 @@
         <item quantity="many">%d aulas por mês</item>
         <item quantity="other">%d aulas por mês</item>
     </plurals>
-    <string name="subscription_free_plan">Um plano para seu objetivo e sua data</string>
+    <string name="subscription_free_plan">Um plano de estudos para seu objetivo</string>
     <plurals name="subscription_free_buddy">
         <item quantity="one">Um colega de estudos com IA: %d mensagem por dia</item>
         <item quantity="many">Um colega de estudos com IA: %d mensagens por dia</item>

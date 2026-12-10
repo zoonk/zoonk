@@ -68,7 +68,7 @@ export const writtenPracticeSchema = z
       .enum(WRITTEN_CADENCES)
       .meta({
         description:
-          "How often the written tests come up: weekly (the default: spaced practice), biweekly (half as often) or finalWeeks (only the final weeks before the exam). Change it with a setWrittenCadence plan operation",
+          "How often the written tests come up between lesson sets: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation",
       }),
     finalWeeksFrom: z.iso
       .date()
@@ -76,6 +76,12 @@ export const writtenPracticeSchema = z
       .meta({
         description:
           "The first day of the final weeks before the exam; null when the exam has no date, so finalWeeks isn't offered",
+      }),
+    lessonsBetween: z
+      .object({ biweekly: z.int().positive(), weekly: z.int().positive() })
+      .meta({
+        description:
+          "About how many lessons apart the written tests come up with each spaced cadence, as a learner counts lessons",
       }),
     parts: z
       .array(z.string())

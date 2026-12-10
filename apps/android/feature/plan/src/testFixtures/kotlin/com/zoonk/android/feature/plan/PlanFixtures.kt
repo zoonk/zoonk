@@ -100,7 +100,7 @@ fun phase(
     share: Double = 0.25,
 ) = """{"chapterCount":${chapters.size},"chapters":[${chapters.joinToString(",")}],"checkpoint":$checkpoint,"startDate":"$start",
     "endDate":"$end","hours":10,"index":$index,"kind":"learn","lessonShare":$share,"lessonsDone":$done,"lessonsTotal":$total,"mocks":$mocks,
-    "name":"$name","notPlannedReason":${if (state == "leftOut") "\"time\"" else "null"},"state":"$state"}"""
+    "name":"$name","state":"$state"}"""
 
 /** A learn goal three weeks into four phases: the second one open, its next chapter half done, a day behind. */
 internal fun learnPlan(): Plan =

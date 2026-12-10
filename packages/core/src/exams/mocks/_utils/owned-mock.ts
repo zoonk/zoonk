@@ -81,7 +81,7 @@ export async function findMockSitting(
   );
 }
 
-export async function findScheduledMock({
+export async function findPlanMock({
   id,
   userId,
 }: {
@@ -181,7 +181,7 @@ async function findAnytimeMock({
   };
 }
 
-/** Accepts a scheduled mock's block id or an anytime mock's own id; another learner's mock is not found. */
+/** Accepts a plan's mock's block id or an anytime mock's own id; another learner's mock is not found. */
 export async function findOwnedMock(id: string): Promise<OwnedMockResult> {
   const session = await getSession();
 
@@ -195,8 +195,7 @@ export async function findOwnedMock(id: string): Promise<OwnedMockResult> {
     return { status: "notFound" };
   }
 
-  const owned =
-    (await findScheduledMock({ id, userId })) ?? (await findAnytimeMock({ id, userId }));
+  const owned = (await findPlanMock({ id, userId })) ?? (await findAnytimeMock({ id, userId }));
 
   return owned ? { owned, status: "ready" } : { status: "notFound" };
 }

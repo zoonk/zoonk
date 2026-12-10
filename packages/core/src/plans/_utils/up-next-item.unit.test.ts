@@ -6,26 +6,26 @@ function lesson(id: string, status: "done" | "todo" = "todo"): UpNextCandidate {
 }
 
 describe(findUpNextItem, () => {
-  it("is the plan item of the lesson today's session opens next, though the plan teaches another first", () => {
+  it("is the plan item of the lesson the learner started, though the plan teaches another first", () => {
     const items = [lesson("first"), lesson("ahead")];
 
     const next = findUpNextItem({
+      activeBlocks: [{ lessonId: "lesson-ahead", planItemId: "ahead" }],
       items,
-      todayBlocks: [{ lessonId: "lesson-ahead", planItemId: "ahead" }],
     });
 
     expect(next?.id).toBe("ahead");
   });
 
-  it("goes on to today's next block once the first one's lesson is done elsewhere", () => {
+  it("goes on to the next started lesson once the first one is done elsewhere", () => {
     const items = [lesson("first"), lesson("studied", "done"), lesson("later")];
 
     const next = findUpNextItem({
-      items,
-      todayBlocks: [
+      activeBlocks: [
         { lessonId: "lesson-studied", planItemId: "studied" },
         { lessonId: "lesson-later", planItemId: "later" },
       ],
+      items,
     });
 
     expect(next?.id).toBe("later");
@@ -35,23 +35,23 @@ describe(findUpNextItem, () => {
     const items = [lesson("first"), lesson("ahead")];
 
     const next = findUpNextItem({
+      activeBlocks: [{ lessonId: "lesson-ahead", planItemId: null }],
       items,
-      todayBlocks: [{ lessonId: "lesson-ahead", planItemId: null }],
     });
 
     expect(next?.id).toBe("ahead");
   });
 
-  it("is the plan's next lesson before today's session is built or once its lessons are done", () => {
+  it("is the plan's next lesson before any lesson is started or once the started ones are done", () => {
     const items = [lesson("done", "done"), lesson("next"), lesson("after")];
 
-    expect(findUpNextItem({ items, todayBlocks: [] })?.id).toBe("next");
+    expect(findUpNextItem({ activeBlocks: [], items })?.id).toBe("next");
   });
 
   it("is a lesson, never the challenge that comes first", () => {
     const challenge: UpNextCandidate = { ...lesson("challenge"), kind: "boss", lessonId: null };
 
-    expect(findUpNextItem({ items: [challenge, lesson("next")], todayBlocks: [] })?.id).toBe(
+    expect(findUpNextItem({ activeBlocks: [], items: [challenge, lesson("next")] })?.id).toBe(
       "next",
     );
   });

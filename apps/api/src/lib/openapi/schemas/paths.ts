@@ -151,7 +151,7 @@ export const mockPathParamsSchema = z
   .object({
     blockId: uuidSchema().meta({
       description:
-        "The id the mock opens by: its study session block's for a mock the plan scheduled, its own for one taken any time",
+        "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time",
     }),
   })
   .meta({ id: "MockPathParams" });

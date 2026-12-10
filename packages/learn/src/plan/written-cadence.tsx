@@ -15,21 +15,20 @@ const CADENCES = ["weekly", "biweekly", "finalWeeks"] as const satisfies Written
 export function useWrittenCadenceWords() {
   const t = useExtracted();
 
-  const labels: Record<WrittenCadence, string> = {
-    biweekly: t("Every other week"),
-    finalWeeks: t("Only the final weeks"),
-    weekly: t("Every week"),
-  };
-
   const changes: Record<WrittenCadence, string> = {
-    biweekly: t("Writing practice every other week from now on."),
+    biweekly: t("Writing practice half as often as recommended from now on."),
     finalWeeks: t("Writing practice only in the final weeks from now on."),
-    weekly: t("Writing practice every week from now on."),
+    weekly: t("Writing practice as often as recommended from now on."),
   };
 
   return {
     changed: (cadence: WrittenCadence) => changes[cadence],
-    label: (cadence: WrittenCadence) => labels[cadence],
+    label: (cadence: WrittenCadence, practice: WrittenPractice) =>
+      cadence === "finalWeeks"
+        ? t("Only the final weeks")
+        : t("{count, plural, one {Every # lesson} other {Every # lessons}}", {
+            count: practice.lessonsBetween[cadence],
+          }),
   };
 }
 
@@ -63,12 +62,17 @@ export function WrittenCadenceChoice({
         }
       }}
       pending={pending}
-      shown={words.label(choice.shown)}
+      shown={words.label(choice.shown, practice)}
       value={choice.shown}
     >
       {cadences.map((cadence) => (
         <option key={cadence} value={cadence}>
-          {cadence === "weekly" ? t("Every week (recommended)") : words.label(cadence)}
+          {cadence === "weekly"
+            ? t(
+                "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}",
+                { count: practice.lessonsBetween.weekly },
+              )
+            : words.label(cadence, practice)}
         </option>
       ))}
     </SelectRow>

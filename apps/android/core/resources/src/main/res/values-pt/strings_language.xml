@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "c415422c71a9d3be179202629aa80bfe070cac3a4fdb998f9a2840a007255f76",
-  "language_alphabet_first_next_session": "8b4f11ad70c912db3ad25c81b639ccd67d53dd99947b53b23cf62d211cba13a0",
+  "language_alphabet_first_lesson": "261785129c6c46b7cdf217c3ab61d40cedf928108a7025e995b4c939bda9bfdf",
   "language_alphabet_skip": "7c416170b3c5baee17e609f03cc58be80ac44c5cb3871797ce26efa298e81af0",
   "language_alphabet_skip_failed": "b6ceec8e20e501f42174b2b493bca4a371d7171e1fa72dbdaddac2770dcc836d",
   "language_can_already": "9b72ea82187573965c1daeca76eb8c927ba93e1565647f1960cc752218b2927b",
@@ -120,7 +120,7 @@
         <item quantity="other">Repita %d palavras</item>
     </plurals>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_next_session">Primeira na sua próxima sessão · %1$s</string>
+    <string name="language_alphabet_first_lesson">Sua primeira aula · %1$s</string>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_anytime">Pratique quando quiser · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->

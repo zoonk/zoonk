@@ -149,7 +149,6 @@ internal fun SubjectContent(
                     SubjectActions(
                         back = back,
                         openChapter = { navigator.open(AppRoute.Chapter(it.toString())) },
-                        adjustPlan = { navigator.open(AppRoute.Plan()) },
                         restore = writes::restore,
                         setCadence = writes::setCadence,
                         openFarTopic = { chapter ->
@@ -175,7 +174,6 @@ internal fun SubjectContent(
 internal data class SubjectActions(
     val back: () -> Unit,
     val openChapter: (UUID) -> Unit,
-    val adjustPlan: () -> Unit,
     val restore: (List<String>) -> Unit,
     val setCadence: (WrittenPractice.Cadence) -> Unit,
     val openFarTopic: ((PathSyllabusChapter) -> Unit)? = null,

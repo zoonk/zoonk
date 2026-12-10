@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Main's `MockColumnsChart`: the exam's mocks in the order they come, each taken one a column
-/// filled to its share and opening its result, the running one with a play mark, the next one
-/// dashed and the exam's flag at the chart's end edge.
+/// filled to its share and opening its result, the running one with a play mark, and the exam's
+/// flag at the chart's end edge.
 struct MockColumns: View {
   /// Past this many columns their labels would touch, so only the newest keeps its words.
   private static let labeledColumns = 4
@@ -15,14 +15,12 @@ struct MockColumns: View {
   @ScaledMetric(relativeTo: .caption) private var labelHeight = 20.0
 
   static func has(_ exam: ExamView) -> Bool {
-    !exam.mocks.isEmpty || !exam.runningMocks.isEmpty || exam.nextMock != nil
+    !exam.mocks.isEmpty || !exam.runningMocks.isEmpty
   }
 
   var body: some View {
     let taken = exam.mocks.sorted { $0.finishedAt < $1.finishedAt }
-    let labeled =
-      taken.count + exam.runningMocks.count + (exam.nextMock == nil ? 0 : 1)
-      <= Self.labeledColumns
+    let labeled = taken.count + exam.runningMocks.count <= Self.labeledColumns
 
     HStack(alignment: .bottom, spacing: 10) {
       ForEach(taken) { mock in
@@ -32,11 +30,6 @@ struct MockColumns: View {
 
       ForEach(exam.runningMocks) { running in
         RunningColumn(running: running, metrics: metrics, open: open)
-      }
-
-      if let next = exam.nextMock {
-        NextColumn(
-          next: next, isCurrent: exam.runningMocks.isEmpty, metrics: metrics, open: open)
       }
 
       if let first = exam.days.first {
@@ -212,43 +205,6 @@ private struct RunningColumn: View {
           tableName: "Exam", comment: "A running mock's column on the exam page")
       )
       .accessibilityAddTraits(.isSelected)
-    }
-    .buttonStyle(.plain)
-  }
-}
-
-private struct NextColumn: View {
-  let next: ExamView.NextMock
-  let isCurrent: Bool
-  let metrics: ColumnMetrics
-  let open: (AppRoute) -> Void
-
-  var body: some View {
-    Button {
-      open(.challenge(planItemId: next.planItemId, sessionId: nil))
-    } label: {
-      ColumnBody(
-        top: ColumnLabel(height: metrics.label),
-        bottom: ColumnLabel(height: metrics.label),
-        metrics: metrics
-      ) {
-        RoundedRectangle(cornerRadius: 8)
-          .strokeBorder(
-            Color(.foreground).opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-      }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        Text(
-          verbatim: [
-            String(
-              localized: "Next mock exam", table: "Exam",
-              comment: "Spoken first on the next mock's column, then its size"),
-            String(
-              localized: "\(next.questions) questions", table: "Exam",
-              comment: "[assessment-count] The number of questions in an exam or a mock exam."),
-          ].joined(separator: ", "))
-      )
-      .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
     .buttonStyle(.plain)
   }

@@ -133,9 +133,7 @@ export const onboardingViewSchema = z
           "The run writing the goal's curriculum, followed live at `GET /v1/generations/{generationId}/events`; null until it starts",
       }),
     goal: pathGoalSchema,
-    goalIds: z
-      .array(uuidSchema())
-      .meta({ description: "Goals created in the same onboarding, which share the day's time" }),
+    goalIds: z.array(uuidSchema()).meta({ description: "Goals created in the same onboarding" }),
     languageAim: languageAimViewSchema
       .extend({
         reasons: z

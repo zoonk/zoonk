@@ -102,20 +102,20 @@ function buildUnitLessonRows({
   finishedLessonIds,
   lessonIds,
   savedPlan,
-  todayBlocks,
+  activeBlocks,
 }: {
   chapterId: string;
   finishedLessonIds: ReadonlySet<string>;
   lessonIds: readonly string[];
   savedPlan: SavedPlan | null;
-  todayBlocks: readonly { lessonId: string | null }[];
+  activeBlocks: readonly { lessonId: string | null }[];
 }) {
   return buildPlanLessonRows({
+    activeLessonIds: activeBlocks.flatMap((block) => block.lessonId ?? []),
     chapterId,
     finishedLessonIds,
     items: savedPlan?.items ?? [],
     lessons: lessonIds.map((id) => ({ id, skillIds: [] })),
-    sessionLessonIds: todayBlocks.flatMap((block) => block.lessonId ?? []),
   });
 }
 
@@ -162,7 +162,7 @@ export async function getLanguageUnitView({
   const plan = goal ? await loadTestOutPlan(goal.id, { goal, source: saved }) : null;
 
   const [
-    todayBlocks,
+    activeBlocks,
     level,
     grammarTips,
     words,
@@ -198,11 +198,11 @@ export async function getLanguageUnitView({
   const unitIndex = chapterIds.indexOf(chapter.id);
 
   const rows = buildUnitLessonRows({
+    activeBlocks,
     chapterId: chapter.id,
     finishedLessonIds,
     lessonIds,
     savedPlan,
-    todayBlocks,
   });
 
   const done = new Set(rows.flatMap((row) => (row.done ? [row.lessonId] : [])));

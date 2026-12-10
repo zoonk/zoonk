@@ -108,7 +108,7 @@ final class WritingResultDecodingTests: XCTestCase {
       GoalPlan.WrittenPractice.self,
       """
       {
-        "cadence":"weekly","parts":["Written test"],"subjects":[{
+        "cadence":"weekly","lessonsBetween":{"weekly":15,"biweekly":30},"parts":["Written test"],"subjects":[{
           "answers":[],"trend":[],"points":{"name":"Written test","max":100,"tasks":[]}
         }]
       }
@@ -132,7 +132,7 @@ final class WritingResultDecodingTests: XCTestCase {
       GoalPlan.WrittenPractice.self,
       """
       {
-        "cadence":"weekly","parts":["Essay"],"subjects":[{
+        "cadence":"weekly","lessonsBetween":{"weekly":15,"biweekly":30},"parts":["Essay"],"subjects":[{
           "answers":[],"trend":[],"points":{"name":"Essay","max":100,"tasks":[]}
         }]
       }
@@ -250,7 +250,7 @@ final class WritingResultDecodingTests: XCTestCase {
       GoalPlan.WrittenPractice.self,
       """
       {
-        "cadence":"weekly","parts":["Written test"],"subjects":[{
+        "cadence":"weekly","lessonsBetween":{"weekly":15,"biweekly":30},"parts":["Written test"],"subjects":[{
           "answers":[],"trend":[],"points":{"name":"Written test","max":100,"tasks":[
             {"key":"short","max":30,"name":"Short question","range":null},
             {"key":"long","max":70,"name":"Long question","range":null}

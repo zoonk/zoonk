@@ -137,15 +137,6 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "/plan",
   },
   {
-    configuration: "laptop keys pt",
-    issue: 2955,
-    maxMeasured: null,
-    piece: "page",
-    reason: "A two-line phase name on the Plan's roadmap leaves one word alone, on main too",
-    relation: "lone-word",
-    scenario: "/pt/plan",
-  },
-  {
     configuration: "phone touch pt",
     issue: 3133,
     maxMeasured: null,

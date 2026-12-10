@@ -2,7 +2,7 @@
 
 import { logRefusedInput } from "@/lib/refused-input";
 import { type ChallengeDestination } from "@zoonk/core/checkpoints/challenge-contract";
-import { type StartChallengeResult, startChallenge } from "@zoonk/core/checkpoints/start-challenge";
+import { startChallenge } from "@zoonk/core/checkpoints/start-challenge";
 import { studyBlockStartInputSchema } from "@zoonk/core/sessions/contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
@@ -14,14 +14,7 @@ export async function startChallengeAction(
   timeZone: unknown,
   afterWriting: unknown = false,
 ): Promise<
-  | ChallengeDestination
-  | Extract<StartChallengeResult, { status: "earlierFirst" | "needsChoice" }>
-  | "blockFinished"
-  | "notToday"
-  | "plusRequired"
-  | "preparing"
-  | "questionsNeeded"
-  | null
+  ChallengeDestination | "blockFinished" | "notToday" | "plusRequired" | "questionsNeeded" | null
 > {
   const id = planItemIdSchema.safeParse(planItemId);
   const input = studyBlockStartInputSchema.safeParse({ afterWriting, timeZone });
@@ -37,14 +30,9 @@ export async function startChallengeAction(
     result.status === "blockFinished" ||
     result.status === "notToday" ||
     result.status === "plusRequired" ||
-    result.status === "preparing" ||
     result.status === "questionsNeeded"
   ) {
     return result.status;
-  }
-
-  if (result.status === "needsChoice") {
-    return result;
   }
 
   return result.status === "ready" ? result.destination : null;

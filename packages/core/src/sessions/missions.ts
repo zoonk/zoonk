@@ -10,9 +10,6 @@ export type Mission = {
   opens?: MissionOpens;
   detail?: MissionDetail;
   firstStep?: boolean;
-  /** Estimated remaining minutes; absent after completion. */
-  minutes?: number;
-  waitReason?: "challenge" | "lessons";
 };
 
 export function countDoneMissions(missions: readonly Pick<Mission, "status">[]): number {

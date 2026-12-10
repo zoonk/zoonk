@@ -65,7 +65,7 @@ export function buildChapterLessons({
   finishedLessonIds,
   items,
   lessons,
-  sessionLessonIds,
+  activeLessonIds,
   studied,
 }: {
   chapterId: string;
@@ -76,15 +76,15 @@ export function buildChapterLessons({
   items: readonly ChapterItem[];
   lessons: readonly ChapterLessonRow[];
   /** The active set's lessons, in the order they open. */
-  sessionLessonIds: readonly string[];
+  activeLessonIds: readonly string[];
   studied: ReadonlySet<string>;
 }): ChapterView["lessons"] {
   const rows = buildPlanLessonRows({
+    activeLessonIds,
     chapterId,
     finishedLessonIds,
     items,
     lessons,
-    sessionLessonIds,
     studiedSkillIds: studied,
   });
 

@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -105,10 +106,15 @@ internal fun WrittenCadenceChoice(
         SelectRow(
             icon = R.drawable.ic_edit,
             label = stringResource(R.string.plan_when_to_practice_writing),
-            shown = cadenceLabel(shown),
+            shown = cadenceLabel(shown, practice),
             options = cadences,
             optionLabel = {
-                if (it == WrittenPractice.Cadence.WEEKLY) stringResource(R.string.plan_cadence_weekly_recommended) else cadenceLabel(it)
+                if (it == WrittenPractice.Cadence.WEEKLY) {
+                    val lessons = practice.lessonsBetween.weekly.toInt()
+                    pluralStringResource(R.plurals.plan_cadence_lessons_recommended, lessons, lessons)
+                } else {
+                    cadenceLabel(it, practice)
+                }
             },
             onPick = { if (it != shown) onChange(it) },
             modifier = if (inList) Modifier else Modifier.bleed(LIST_ITEM_INSET),
@@ -119,15 +125,18 @@ internal fun WrittenCadenceChoice(
 }
 
 @Composable
-private fun cadenceLabel(cadence: WrittenPractice.Cadence): String {
-    return stringResource(
+private fun cadenceLabel(
+    cadence: WrittenPractice.Cadence,
+    practice: WrittenPractice,
+): String {
+    val lessons =
         when (cadence) {
             WrittenPractice.Cadence.UNKNOWN_DEFAULT_OPEN_API -> return ""
-            WrittenPractice.Cadence.WEEKLY -> R.string.plan_cadence_weekly
-            WrittenPractice.Cadence.BIWEEKLY -> R.string.plan_cadence_biweekly
-            WrittenPractice.Cadence.FINAL_WEEKS -> R.string.plan_cadence_final_weeks
-        },
-    )
+            WrittenPractice.Cadence.FINAL_WEEKS -> return stringResource(R.string.plan_cadence_final_weeks)
+            WrittenPractice.Cadence.WEEKLY -> practice.lessonsBetween.weekly.toInt()
+            WrittenPractice.Cadence.BIWEEKLY -> practice.lessonsBetween.biweekly.toInt()
+        }
+    return pluralStringResource(R.plurals.plan_cadence_lessons, lessons, lessons)
 }
 
 /** Whether a change saving turns [activity] on or off; null while none asks about it. */

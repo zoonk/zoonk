@@ -1,6 +1,6 @@
 import "server-only";
 import { type UpcomingChallengeQuestionsRequest } from "../checkpoints/challenge-questions";
-import { CHECKPOINT_QUESTIONS, WEEKLY_TRICKSTER_QUESTIONS } from "../checkpoints/checkpoint-rules";
+import { CHECKPOINT_QUESTIONS, SHORT_TRICKSTER_QUESTIONS } from "../checkpoints/checkpoint-rules";
 import { requestStopQuestions } from "../checkpoints/stop-questions";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { getLearnerTier } from "../lookahead/learner-lookahead";
@@ -57,7 +57,7 @@ export async function requestSetQuestionsFor({
           goal,
           platform: null,
           skillIds: plan.block.payload.skillIds,
-          target: stop.kind === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS,
+          target: stop.kind === "trickster" ? SHORT_TRICKSTER_QUESTIONS : CHECKPOINT_QUESTIONS,
           targetId,
         })
       : null;

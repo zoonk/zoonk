@@ -30,7 +30,7 @@ export const essayViewResponseSchema = z
       .int()
       .min(0)
       .describe(
-        "Extra writing starts left today. A scheduled or already admitted answer can still be submitted.",
+        "Extra writing starts left today. An essay the goal's plan holds, or an answer already admitted, can still be submitted.",
       ),
     pacing: writingPacingSchema,
     question: z.string(),

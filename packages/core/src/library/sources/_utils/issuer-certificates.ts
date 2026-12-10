@@ -1,5 +1,6 @@
 import { X509Certificate } from "node:crypto";
 import { type LookupFunction } from "node:net";
+import { addAbortSignal } from "node:stream";
 import { connect } from "node:tls";
 import { Agent, type Response, fetch } from "undici";
 import { isPublicUrl, publicLookup } from "./public-url";
@@ -12,6 +13,8 @@ const HTTPS_PORT = 443;
 const WEB_URL_PATTERN = /^https?:/iu;
 const ISSUER_TIMEOUT_MS = 10_000;
 const MAX_ISSUER_BYTES = 32_768;
+/** Let's Encrypt's newer chains are missing two certificates when a server sends only its own. */
+const MAX_ISSUER_DOWNLOADS = 3;
 
 type ChainRequest = {
   headers: Record<string, string>;
@@ -31,9 +34,11 @@ export function isMissingIssuerError(error: unknown): boolean {
 /** This unverified connection must send no application data; it only discovers the issuer certificate. */
 function readServerCertificate({
   lookup,
+  signal,
   url,
 }: {
   lookup: LookupFunction;
+  signal: AbortSignal;
   url: URL;
 }): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -45,6 +50,8 @@ function readServerCertificate({
       servername: url.hostname,
       timeout: ISSUER_TIMEOUT_MS,
     });
+
+    addAbortSignal(signal, socket);
 
     socket.once("secureConnect", () => {
       const { raw } = socket.getPeerCertificate();
@@ -84,17 +91,19 @@ function parseCertificate({ bytes, url }: { bytes: Uint8Array; url: string }): X
 async function downloadCertificate({
   headers,
   lookup,
+  signal,
   url,
 }: {
   headers: Record<string, string>;
   lookup: LookupFunction;
+  signal: AbortSignal;
   url: string;
 }): Promise<X509Certificate> {
   const response = await fetch(url, {
     dispatcher: new Agent({ connect: { lookup } }),
     headers,
     redirect: "manual",
-    signal: AbortSignal.timeout(ISSUER_TIMEOUT_MS),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(ISSUER_TIMEOUT_MS)]),
   });
 
   if (!response.ok) {
@@ -107,42 +116,96 @@ async function downloadCertificate({
   return parseCertificate({ bytes, url });
 }
 
-function isIssuerOf({ issuer, leaf }: { issuer: X509Certificate; leaf: X509Certificate }): boolean {
-  return issuer.ca && leaf.checkIssued(issuer) && leaf.verify(issuer.publicKey);
+function isIssuerOf({
+  certificate,
+  issuer,
+}: {
+  certificate: X509Certificate;
+  issuer: X509Certificate;
+}): boolean {
+  return issuer.ca && certificate.checkIssued(issuer) && certificate.verify(issuer.publicKey);
 }
 
 /** The server controls the issuer URL, so downloads require public-address, redirect, size and time restrictions. */
-async function findIssuer({
+async function downloadIssuer({
+  certificate,
   headers,
   hostname,
-  leaf,
   lookup,
+  signal,
 }: {
+  certificate: X509Certificate;
   headers: Record<string, string>;
   hostname: string;
-  leaf: X509Certificate;
   lookup: LookupFunction;
+  signal: AbortSignal;
 }): Promise<X509Certificate> {
-  const url = getIssuerUrl(leaf);
+  const url = getIssuerUrl(certificate);
 
   if (!url) {
-    throw new Error(`The certificate of ${hostname} doesn't say where its issuer is published.`);
+    throw new Error(
+      `A certificate in ${hostname}'s chain doesn't say where its issuer is published.`,
+    );
   }
 
   if (!URL.canParse(url) || !isPublicUrl(new URL(url))) {
     throw new Error(`Refusing to fetch a certificate from a non-public address: ${url}`);
   }
 
-  const issuer = await downloadCertificate({ headers, lookup, url });
+  const issuer = await downloadCertificate({ headers, lookup, signal, url });
 
-  if (!isIssuerOf({ issuer, leaf })) {
-    throw new Error(`The certificate at ${url} isn't the authority that issued ${hostname}'s.`);
+  if (!isIssuerOf({ certificate, issuer })) {
+    throw new Error(`The certificate at ${url} isn't the authority that issued the one before it.`);
   }
 
   return issuer;
 }
 
-/** Adds only the missing intermediate; root trust and hostname verification remain required. */
+/**
+ * Anything in the `ca` option becomes a trust anchor, so the issuers a server names are used only once
+ * the last one is signed by a trusted root: then they add no trust that root doesn't already give.
+ */
+async function findIssuersUpToRoot({
+  certificate,
+  downloadsLeft = MAX_ISSUER_DOWNLOADS,
+  headers,
+  hostname,
+  lookup,
+  roots,
+  signal,
+}: {
+  certificate: X509Certificate;
+  downloadsLeft?: number;
+  headers: Record<string, string>;
+  hostname: string;
+  lookup: LookupFunction;
+  roots: X509Certificate[];
+  signal: AbortSignal;
+}): Promise<X509Certificate[]> {
+  const issuer = await downloadIssuer({ certificate, headers, hostname, lookup, signal });
+
+  if (roots.some((root) => isIssuerOf({ certificate: issuer, issuer: root }))) {
+    return [issuer];
+  }
+
+  if (downloadsLeft === 1 || issuer.checkIssued(issuer)) {
+    throw new Error(`The certificates ${hostname} names don't lead to a trusted root.`);
+  }
+
+  const above = await findIssuersUpToRoot({
+    certificate: issuer,
+    downloadsLeft: downloadsLeft - 1,
+    headers,
+    hostname,
+    lookup,
+    roots,
+    signal,
+  });
+
+  return [issuer, ...above];
+}
+
+/** Adds only missing intermediates that lead to a trusted root; hostname verification remains required. */
 export async function fetchCompletingChain({
   headers,
   lookup = publicLookup,
@@ -150,9 +213,19 @@ export async function fetchCompletingChain({
   url,
 }: ChainRequest): Promise<Response> {
   const target = new URL(url);
-  const leaf = new X509Certificate(await readServerCertificate({ lookup, url: target }));
-  const issuer = await findIssuer({ headers, hostname: target.hostname, leaf, lookup });
-  const ca = [...trustedRootsFor(target.hostname), issuer.toString()];
+  const trustedRoots = trustedRootsFor(target.hostname);
+  const leaf = new X509Certificate(await readServerCertificate({ lookup, signal, url: target }));
+
+  const issuers = await findIssuersUpToRoot({
+    certificate: leaf,
+    headers,
+    hostname: target.hostname,
+    lookup,
+    roots: trustedRoots.map((pem) => new X509Certificate(pem)),
+    signal,
+  });
+
+  const ca = [...trustedRoots, ...issuers.map((issuer) => issuer.toString())];
 
   return fetch(url, {
     dispatcher: new Agent({ connect: { ca, lookup } }),

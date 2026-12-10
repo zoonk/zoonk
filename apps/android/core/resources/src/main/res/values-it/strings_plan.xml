@@ -59,10 +59,9 @@
   "plan_bases_skip": "ef2e0c222470b624c9c0ca541991140fe1140e5001e6faa0139e6b4012937a89",
   "plan_building_description": "6d72fb449de9337a5c9d2b75eac451ff406174df7c418128bae366152b2ea9a0",
   "plan_building_eyebrow": "98102beaca7cf7f734c5b73ef5b2841989f834d2377f040ef3f0f9bc90c2fee5",
-  "plan_cadence_biweekly": "050f85de65cf37b7946f9b5c2188e23838ab41fb1ebad40e9b33cf1545e0e71b",
   "plan_cadence_final_weeks": "2f0a1504e488c8da4ca832c00268350ed2975c6134f4df25dae1cd3250e37df8",
-  "plan_cadence_weekly": "f4a8803da28fd47b22d1f582f06316fbe03634a5fe13fb4cf3b01a8513974095",
-  "plan_cadence_weekly_recommended": "5ad885e4a3b5d1738554697bb99c81c62c427c289a239a88c01ce48073d55849",
+  "plan_cadence_lessons": "758cc464dbb19f5a287f9b6fc28e23a32b7936abc75abfe4004b9e723e1f05e5",
+  "plan_cadence_lessons_recommended": "b8cfccfb6d4674cbac243e3a7275d79246a4019d77a3403c349669004a995bc9",
   "plan_cancel": "d3505c361b31efac0ab630c68e84df61a9a7fdc99840b0d2bd076497651fb14c",
   "plan_challenge_won": "4919493b722f9a29fe37b8a7dc48eeb22642cc6fabc962b32419261621d719a8",
   "plan_change_activities_back": "7e45aab44a26813d6ecf486d39cf7971e7b935fda2cf8a3a291e89b180bfbe88",
@@ -117,9 +116,9 @@
   "plan_change_topics_added": "dbdc88fbfeaf7b7aaad9d942cacf0079cec48e95e5b85978e611cf2b3f61ed18",
   "plan_change_undone": "40eccc51516e0e75baa7179dcb8dc67d5613aa991d9c38582adc7b4c23d36501",
   "plan_change_usual_difficulty": "a4b9ec3ab918e5d49b7a26950cb65fa7b23da201614fd4fd1c574429fbc67f78",
-  "plan_change_writing_biweekly": "fa7974cd36c769396db06fef54ddd2ade5096465ac775afa325325b298c5f490",
+  "plan_change_writing_biweekly": "e9b181205f975c184163f9bac7de50e381cc941f48694b7099015c328d1cef55",
   "plan_change_writing_final_weeks": "b77c9091cecc137c3392b49264272056c1e18fbd7e7adebf05f76446c5f206d7",
-  "plan_change_writing_weekly": "719fe0144b631a85f808c54fa12a73eb8bac81caa31f4c17993a38197fb0496b",
+  "plan_change_writing_weekly": "a707cb1cf062362aba3978d453bda8e5260695084afbb8e9435ad32b6ff2f607",
   "plan_check_failed": "a0558518a319e612e03e544c1306c9296347bea6e210fd20594e84ab94e561fc",
   "plan_checking_changes": "421a6f826f00dd71808850dbd1376cb218f010520a5fb598fa4bd1a57e1bd66e",
   "plan_choice_change": "7667eb803ff5ba985f14d5799fbc53f039a0b411869e38bd6ae54a2c0ef7957e",
@@ -221,7 +220,6 @@
   "plan_nothing_planned_until_resume": "1ad66fd19c19b73a063281b2263cbbc499e99748f55b685d98c8ad47fb2e01bb",
   "plan_options": "7c43156b903bd94b5789af13d74ebdab200dafccdeda34beb58a63b5e437ded8",
   "plan_outside_not_ready": "3d843ae3973a7a4e48dbcb032e3b133ef606b8e8ef72b4da71e792805450a3b6",
-  "plan_outside_others_first": "0d689dcc8b828b943b22afb75869a160fa3f0a8ae43ecb1951e0335e0e154193",
   "plan_outside_past_basics": "fda670859c85eaec11331cf7b0e37f6546b301ce126070fcc15708120c730dc8",
   "plan_outside_skipped": "a0e07b803569c696e471be2cd315c6e7a4e679d83bd5d3b0b1f583ae37c2bc76",
   "plan_outside_skipped_base": "0022164f585162501d2450c1016d1cdfbc57efdc13c0f4cec1cb2a78e2d67875",
@@ -569,8 +567,8 @@
     <string name="plan_change_harder">Lezioni più difficili da ora in poi.</string>
     <string name="plan_change_easier">Lezioni più facili d’ora in poi.</string>
     <string name="plan_change_usual_difficulty">D’ora in poi, le lezioni tornano alla difficoltà abituale.</string>
-    <string name="plan_change_writing_weekly">Da ora in poi, esercizi di scrittura ogni settimana.</string>
-    <string name="plan_change_writing_biweekly">Da ora in poi, esercizi di scrittura a settimane alterne.</string>
+    <string name="plan_change_writing_weekly">Da ora, esercitazioni scritte con la frequenza consigliata.</string>
+    <string name="plan_change_writing_biweekly">Da ora, esercitazioni scritte con metà della frequenza consigliata.</string>
     <string name="plan_change_writing_final_weeks">Da ora in poi, esercizi di scrittura solo nelle ultime settimane.</string>
     <string name="plan_change_extras_added">La strategia d’esame è stata aggiunta al tuo piano.</string>
     <string name="plan_change_extras_removed">La strategia d’esame non è nel tuo piano.</string>
@@ -728,10 +726,17 @@
     <string name="plan_tool_device">Il tuo dispositivo</string>
     <string name="plan_what_you_practice">Su cosa ti eserciti</string>
     <string name="plan_when_to_practice_writing">Quando esercitarsi nella scrittura</string>
-    <string name="plan_cadence_weekly">Ogni settimana</string>
-    <string name="plan_cadence_biweekly">Ogni due settimane</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="one">Ogni %d lezione</item>
+        <item quantity="many">Ogni %d lezioni</item>
+        <item quantity="other">Ogni %d lezioni</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">Solo nelle ultime settimane</string>
-    <string name="plan_cadence_weekly_recommended">Ogni settimana (consigliato)</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="one">Ogni %d lezione (consigliata)</item>
+        <item quantity="many">Ogni %d lezioni (consigliata)</item>
+        <item quantity="other">Ogni %d lezioni (consigliata)</item>
+    </plurals>
     <string name="plan_try_again">Riprova</string>
     <string name="plan_full_course_switch">Continua a studiare dopo l’esame</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -830,9 +835,6 @@
     <string name="plan_ask_remove_extras">Vuoi togliere la strategia d’esame dal tuo piano?</string>
     <string name="plan_ask_change">Vuoi modificare il tuo piano?</string>
     <string name="plan_change_official_date">La data ufficiale dell’esame è il %1$s.</string>
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time doesn't reach it. -->
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as "Not in your plan · you took this subject out". -->
-    <string name="plan_outside_others_first">Non è nel tuo piano · prima vengono altri argomenti</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Non è nel tuo piano · hai tolto questa materia</string>
     <!-- Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules". -->

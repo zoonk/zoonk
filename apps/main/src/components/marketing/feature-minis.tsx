@@ -12,8 +12,8 @@ import { TextLines, UNKNOWN, Wave } from "./scenes/drawing-kit";
 import { WrongMark, getSceneCalendar } from "./scenes/scene-kit";
 
 const REVIEW_DOTS = [{ left: 0 }, { left: 14 }, { left: 36 }, { left: 76 }];
-const WEEKLY_TO_WIN = 4;
-const WEEKLY_BROKEN = 3;
+const SHORT_FIGHT_TO_WIN = 4;
+const SHORT_FIGHT_BROKEN = 3;
 
 function Parts({ done, now = 1, total }: { done: number; now?: number; total: number }) {
   return (
@@ -198,7 +198,7 @@ export async function FeatureMini({ slug }: { slug: FeatureSlug }) {
         <span className="flex items-center gap-3">
           <TricksterArt className="size-12 sm:size-12" />
           <span className="w-24">
-            <TricksterShieldPlates broken={WEEKLY_BROKEN} segments={WEEKLY_TO_WIN} />
+            <TricksterShieldPlates broken={SHORT_FIGHT_BROKEN} segments={SHORT_FIGHT_TO_WIN} />
           </span>
         </span>
       );

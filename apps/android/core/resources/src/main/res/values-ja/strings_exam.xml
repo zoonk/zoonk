@@ -45,7 +45,6 @@
   "exam_mocks_score": "71e97e137000b4eca736096bb2afe3be12aa676dc0b29bd4a613fdae567eebe9",
   "exam_mocks_taken": "119d28421efe49f09bd402154e35d9484b56725585c98308007aedb4eea87b5e",
   "exam_mocks_title": "ff663c22a19f0ecc82ad3fefff2bcf667fabcb80dfedffd02cc210db76c042bc",
-  "exam_next_mock": "46a45ac93faf1cf002dda025ee97393df4a3622c1db1148abc35ec11f45d1348",
   "exam_no_sitting_detail_one": "913f5dd87e7a49b9172b59099d92ccb425514aef3677b3f1a0fe09acd993330b",
   "exam_no_sitting_detail_several": "e0094b1c7139c635ea4cca71dc0fa7fd8b49fac374a6fd81fb37bba4e8e9c030",
   "exam_no_sitting_title": "22b74522066562561d7377b5b3aa1e02dfc9c764ef124a38518522ab320ed424",
@@ -163,7 +162,6 @@
     <string name="exam_passed_unknown">まだわかりません</string>
     <string name="exam_save_result">結果を保存する</string>
     <string name="exam_mocks_title">模試</string>
-    <string name="exam_next_mock">次の模試</string>
     <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="other">%d問</item>

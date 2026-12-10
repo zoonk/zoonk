@@ -68,8 +68,6 @@ describe("the exam's running mock", () => {
         shape: { area: null, day: null, kind: "full" },
       },
     ]);
-
-    expect(exam.nextMock).toBeNull();
   });
 
   it("is a mock taken any time, by its own id and what it sits", async () => {
@@ -82,7 +80,7 @@ describe("the exam's running mock", () => {
     });
   });
 
-  it("lists the one the page's main action continues first, then the weekly one beside it", async () => {
+  it("lists the one the page's main action continues first, then the planned one beside it", async () => {
     const { blockId, goal } = await scheduledMockSetup();
     const { id } = await startAnytime(goal.id);
 
@@ -91,7 +89,6 @@ describe("the exam's running mock", () => {
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
     await expect(examOf(goal.id)).resolves.toMatchObject({
-      nextMock: null,
       runningMocks: [
         { id, purpose: "practice" },
         { id: blockId, purpose: "planned" },

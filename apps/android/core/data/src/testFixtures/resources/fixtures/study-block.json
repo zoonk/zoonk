@@ -32,7 +32,6 @@
   "status": "pending",
   "subject": null,
   "title": null,
-  "waitReason": null,
   "weakest": false,
   "opensInPlayer": false,
   "preparing": false

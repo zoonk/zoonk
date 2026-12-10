@@ -67,7 +67,7 @@
         <item quantity="other">Say %d words again</item>
     </plurals>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_next_session">First in your next session · %1$s</string>
+    <string name="language_alphabet_first_lesson">Your first lesson · %1$s</string>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_anytime">Practice anytime · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->

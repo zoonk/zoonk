@@ -145,7 +145,7 @@ export function planFromMockBank({
       reuse,
     };
   }
-  // The full-day planner normally excludes repeats. Fair use admits them after reserving the scheduled papers.
+  // A fresh paper leaves out questions the learner answered; fair use admits them when it falls short.
   const plan = planOptionMock({
     ...paper,
     candidates: text.map((item) => ({ ...item, answered: false })),

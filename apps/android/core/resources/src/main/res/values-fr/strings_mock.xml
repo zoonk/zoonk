@@ -15,8 +15,6 @@
   "mock_every_answered": "c4788f16535d88c9c6c67f38c38719f498b9a64b761fb908ed17f8696fb034ed",
   "mock_expired_detail": "0a0230db31ea0662565caba3391119316c8152cb237965880501dfde7e6df46b",
   "mock_expired_title": "3e807c7e777ce3eb985a4329f6670f191812af1626c7f65794a32d0875aa1765",
-  "mock_full_length": "2a7b7c7651ec082bbbeaec42a36e6b753e804f720074bf4f1f3f76ea9705efda",
-  "mock_half_length": "c95e9155671b98dfe2d302816e5537e3fa07b1e757cceed594ffba53e04a0f8e",
   "mock_hand_in": "670022846164c809624907b511352771dd1ecff3fc75eb2783b06f89837f66df",
   "mock_hand_in_final": "50af731f0df511dbb990514730cc97c2291e2694bf151c7cfcbef59d31dacd27",
   "mock_hand_in_mock_title": "8530ae90fa14116245cea1e244260bbaa8d551bfddf88c0f475e80ca6fe7b826",
@@ -93,7 +91,6 @@
   "mock_take": "ed38dba1a35fc4a114a04b251d187626653ef0cbd9779aa659a281e43f58e476",
   "mock_take_another": "c0dc1064e785896abb1291d16aa803394549b4b680ad8a4f382614d066be589b",
   "mock_take_exam": "7b0dc183140a86f1eb64ef96535f05161e11aa89453a62581e421565c25f03bc",
-  "mock_take_extra": "c1370d0364fb066fd5418cb752a9716e6c5285cb7fa3f7f63c1561bfa5e80da2",
   "mock_time_left_caption": "082a4816c38368d1f234aaabb39b0c5db8a3b9836498684c53380f06259ebef9",
   "mock_time_left_label": "075620d091fc1a4062aa8e785fd6df6929a794b6bbe43570bec06955aa4bcce1",
   "mock_time_left_question": "232e55eb6e2542e5ace330feaa4bae8e609a3e0299968027e49e33224a9d79d0",
@@ -116,10 +113,6 @@
 -->
 <resources>
     <string name="mock_title">Examen blanc %1$d</string>
-    <!-- A scheduled mock that is as long as the real exam. -->
-    <string name="mock_full_length">Format complet</string>
-    <!-- A scheduled mock that is half as long as the real exam. -->
-    <string name="mock_half_length">Demi-format</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Score net : %1$s sur %2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -138,8 +131,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Nouvel examen blanc</string>
     <string name="mock_take_exam">Passer un examen blanc</string>
-    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
-    <string name="mock_take_extra">Faire un examen blanc en plus</string>
     <string name="mock_continue">Continuer</string>
     <string name="mock_label">Examen blanc</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

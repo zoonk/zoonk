@@ -32,7 +32,7 @@ export function useTopicsTitle(): string | null {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();
 
-  if (challenge.mock || challenge.topics.length === 0) {
+  if (challenge.topics.length === 0) {
     return null;
   }
 

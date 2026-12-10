@@ -44,7 +44,7 @@ import { getExamFormat } from "./_utils/exam-format";
 import { loadExamHistory } from "./_utils/exam-history";
 import { listExamTools } from "./_utils/exam-tools";
 import { colorExamViewAreas } from "./_utils/exam-view-colors";
-import { loadRunningMocks, pickExamMocks } from "./_utils/running-mock";
+import { loadRunningMocks } from "./_utils/running-mock";
 import { type ExamView } from "./exam-view-contract";
 
 export type ExamViewResult =
@@ -242,8 +242,6 @@ export async function getExamView({
     readStudyDayCount(userId, goalId),
   ]);
 
-  const mockStops = pickExamMocks({ next: null, running });
-
   return {
     exam: {
       ...colorExamViewAreas({
@@ -267,11 +265,11 @@ export async function getExamView({
       mocks: history.mocks,
       mocksRequirePlus: !includesMockExams,
       namedMonth: calendar.namedMonth,
-      ...mockStops,
       noSitting: noticeDates.noSitting,
       noticeDay: noticeDates.day,
       passMarks: getPassMarks({ language: goal.language, structure }),
       result: result ? toExamResultView(result) : null,
+      runningMocks: running,
       scoring: {
         method: getMockScoring({ blueprint, goal, structure }),
         note: structure?.mock?.scoring.description ?? null,

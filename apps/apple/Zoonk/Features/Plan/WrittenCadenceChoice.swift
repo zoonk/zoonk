@@ -11,64 +11,65 @@ struct WrittenCadenceChoice: View {
   var body: some View {
     let shown = asked ?? practice.cadence
 
-    Picker(
+    // The parts' names come from the notice, so none is set mid-sentence in a language's own
+    // casing.
+    SettingPicker(
+      title: Text(
+        "When to practice writing", tableName: "Plan",
+        comment: "Setting: when the exam's written parts are practiced"),
+      systemImage: "pencil.line",
       selection: Binding {
         shown
       } set: { cadence in
         if cadence != shown {
           pick(cadence)
         }
-      }
+      },
+      shown: Text(verbatim: WrittenCadence(shown).label(practice))
     ) {
-      Text(verbatim: WrittenCadence.recommended)
-        .tag("weekly")
-      Self.label("biweekly").tag("biweekly")
+      Text(verbatim: WrittenCadence.recommended(practice)).tag("weekly")
+      Text(verbatim: WrittenCadence.biweekly.label(practice)).tag("biweekly")
 
       if practice.finalWeeksFrom != nil {
-        Self.label("finalWeeks").tag("finalWeeks")
+        Text(verbatim: WrittenCadence.finalWeeks.label(practice)).tag("finalWeeks")
       }
-    } label: {
-      // The parts' names come from the notice, so none is set mid-sentence in a language's own
-      // casing.
-      Label {
-        Text(
-          "When to practice writing", tableName: "Plan",
-          comment: "Setting: when the exam's written parts are practiced")
-      } icon: {
-        Image(systemName: "pencil.line")
-      }
-    } currentValueLabel: {
-      Self.label(shown)
     }
-    .layoutCellControl("picker")
-  }
-
-  static func label(_ cadence: String) -> Text {
-    Text(verbatim: (WrittenCadence(rawValue: cadence) ?? .weekly).label)
   }
 
   /// What the plan says once a pick saved.
   static func changed(_ cadence: String) -> String {
-    (WrittenCadence(rawValue: cadence) ?? .weekly).changed
+    WrittenCadence(cadence).changed
   }
 }
 
-/// How often the exam's written parts are practiced, as the API names it.
+/// How often the exam's written parts are practiced, as the API names it: the spaced ones by about
+/// how many lessons apart they come.
 enum WrittenCadence: String, CaseIterable {
   case weekly
   case biweekly
   case finalWeeks
 
-  static let recommended = String(
-    localized: "Every week (recommended)", table: "Plan",
-    comment: "Written practice cadence, the one that improves writing the most")
+  init(_ cadence: String) {
+    self = WrittenCadence(rawValue: cadence) ?? .weekly
+  }
 
-  var label: String {
+  static func recommended(_ practice: GoalPlan.WrittenPractice) -> String {
+    String(
+      localized: "Every \(practice.lessonsBetween.weekly) lessons (recommended)",
+      table: "Plan",
+      comment: "Written practice cadence, the one that improves writing the most")
+  }
+
+  func label(_ practice: GoalPlan.WrittenPractice) -> String {
     switch self {
     case .weekly:
-      String(localized: "Every week", table: "Plan", comment: "Written practice cadence")
+      String(
+        localized: "Every \(practice.lessonsBetween.weekly) lessons", table: "Plan",
+        comment: "Written practice cadence")
     case .biweekly:
-      String(localized: "Every other week", table: "Plan", comment: "Written practice cadence")
+      String(
+        localized: "Every \(practice.lessonsBetween.biweekly) lessons", table: "Plan",
+        comment: "Written practice cadence")
     case .finalWeeks:
       String(localized: "Only the final weeks", table: "Plan", comment: "Written practice cadence")
     }
@@ -79,11 +80,11 @@ enum WrittenCadence: String, CaseIterable {
     switch self {
     case .weekly:
       String(
-        localized: "Writing practice every week from now on.", table: "Plan",
+        localized: "Writing practice as often as recommended from now on.", table: "Plan",
         comment: "Says the written practice cadence changed")
     case .biweekly:
       String(
-        localized: "Writing practice every other week from now on.", table: "Plan",
+        localized: "Writing practice half as often as recommended from now on.", table: "Plan",
         comment: "Says the written practice cadence changed")
     case .finalWeeks:
       String(
