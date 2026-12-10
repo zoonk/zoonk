@@ -21,7 +21,7 @@ A hotfix follows [releases and hotfixes](../../../.github/DEPLOYMENTS.md#release
 
 ## 2. Read what changed
 
-Each commit on `main` is a squashed PR whose number ends its subject: `git log --first-parent --format='%h %s' <last release tag>..<release commit>`. Sort them by the paths they touch (`git show --name-only --format= <commit>`) rather than by the scope in their title, which can hide a web change. AI prompts are Markdown files, but they change what learners get. Read the description of every PR that might reach learners (`gh pr view <number> --json title,body`), and open its diff when the description doesn't say what changed for them.
+Each commit on `main` is a squashed PR whose number ends its subject: `git log --first-parent --format='%h %s' <last release tag>..<release commit>`. Sort them by the paths they touch (`git show --name-only --format= <commit>`) rather than by the scope in their title, which can hide a web change. AI prompts are Markdown files, but they change what learners get. Read the description of every PR that might reach learners (`gh pr view <number> --json title,body`), and open its diff when the description doesn't say what changed for them. Note PRs that make a [marketing page](../zoonk-design/references/marketing-pages.md) untrue or add what none shows; after release, one thread fixes them.
 
 With more than a few dozen PRs to read, group the ones that clearly belong together, then split the reading across subagents by product area, such as calls, lessons, Today and plans, and accounts. Give each the leave-out rules below and what the store lookups found. Each returns, per PR: what a learner notices before and after (or nothing), whether the problem existed at the last release, any numbers the PR measured, and the related PRs it saw.
 
@@ -75,7 +75,5 @@ gh release create <tag> --target <release commit's full sha> --title <tag> --not
 This creates the tag on the release commit and publishes the release. To publish a draft the user reviewed, run `gh release edit <tag> --draft=false`. Either one starts the Production Release workflow: find the run whose branch is the new tag (`gh run list --workflow production.yml --event release`; it can take a few seconds to show up) and wait for it with `gh run watch <run id> --exit-status --interval 60`, whose exit code is the result. Investigate a failure from its log. Re-run the failed jobs (`gh run rerun <run id> --failed`) only after a provider outage ([releases and hotfixes](../../../.github/DEPLOYMENTS.md#releases-and-hotfixes) says what else fails and why); never delete and republish the release to retry it.
 
 A failed run means the release didn't ship: say so in the handoff's first line, and hold anything that announces it, such as its blog post, until a release of that version deploys (the post's PR fails code quality until then).
-
-Check the [marketing pages](../zoonk-design/references/marketing-pages.md) against the notes; drift no open PR or thread fixes gets one thread from `main`.
 
 Hand back with the release link, its tag and commit, the deployment's result, the PRs you cut for length (so the user can bring one back) and the commits left for the next release.

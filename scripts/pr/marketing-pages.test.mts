@@ -34,14 +34,35 @@ test("a learner feature that says which pages it checked passes", () => {
   ).toBeNull();
 });
 
-test("an empty marketing pages section doesn't count", () => {
+test("a marketing pages section with only comments or subheadings doesn't count", () => {
   expect(
-    marketingPagesProblem({
-      body: "## Marketing pages\n\n<!-- todo -->\n\n## Judgment calls\n\n- One.",
-      changedPaths: [LESSON_FILE],
-      title: "feat(learn): show the next lesson first",
-    }),
-  ).not.toBeNull();
+    [
+      "## Marketing pages\n\n<!-- todo -->\n\n## Judgment calls\n\n- One.",
+      "## Marketing pages\n\n- <!-- which pages? -->\n\n## Judgment calls\n\n- One.",
+      "## Marketing pages\n\n### Judgment calls\n",
+    ].map((body) =>
+      marketingPagesProblem({
+        body,
+        changedPaths: [LESSON_FILE],
+        title: "feat(learn): show the next lesson first",
+      }),
+    ),
+  ).not.toContain(null);
+});
+
+test("a learner feature that updates pricing or the home page passes", () => {
+  expect(
+    [
+      "apps/main/src/components/pricing/plus-benefits.tsx",
+      "apps/main/src/app/[lang]/(home)/page.tsx",
+    ].map((path) =>
+      marketingPagesProblem({
+        body: "",
+        changedPaths: [LESSON_FILE, path],
+        title: "feat(core): add a certificate",
+      }),
+    ),
+  ).toStrictEqual([null, null]);
 });
 
 test("fixes and work learners never meet aren't held", () => {

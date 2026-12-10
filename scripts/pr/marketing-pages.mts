@@ -20,11 +20,20 @@ const NO_LEARNER_SCOPES = new Set([
   "tooling",
 ]);
 
-const MARKETING_DIRECTORY = "apps/main/src/components/marketing/";
+const MARKETING_DIRECTORIES = [
+  "apps/main/src/app/[lang]/(home)/",
+  "apps/main/src/app/[lang]/pricing/",
+  "apps/main/src/components/marketing/",
+  "apps/main/src/components/pricing/",
+];
 
 const SECTION = "marketing pages";
 
 function text(node: Nodes): string {
+  if (node.type === "html") {
+    return "";
+  }
+
   if ("value" in node) {
     return node.value;
   }
@@ -54,7 +63,7 @@ function hasFilledSection(body: string): boolean {
 
   return nodes
     .slice(start + 1, end === -1 ? undefined : end)
-    .some((node) => node.type !== "html" && text(node).trim() !== "");
+    .some((node) => node.type !== "heading" && text(node).trim() !== "");
 }
 
 /**
@@ -77,7 +86,9 @@ export function marketingPagesProblem({
   if (
     scope === undefined ||
     NO_LEARNER_SCOPES.has(scope) ||
-    changedPaths.some((path) => path.startsWith(MARKETING_DIRECTORY)) ||
+    changedPaths.some((path) =>
+      MARKETING_DIRECTORIES.some((directory) => path.startsWith(directory)),
+    ) ||
     hasFilledSection(body)
   ) {
     return null;
