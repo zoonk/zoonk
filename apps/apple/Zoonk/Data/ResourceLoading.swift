@@ -80,6 +80,12 @@ private struct ResourceLoading: ViewModifier {
         }
         await untilCancelled()
       }
+      // A screen's own retry, such as Try again, reads outside this modifier.
+      .onChange(of: failedReads) {
+        if !isCovered {
+          reportNewFailures()
+        }
+      }
       .onChange(of: scenePhase) { _, scenePhase in
         guard scenePhase == .active, !isCovered else {
           return
@@ -104,6 +110,14 @@ private struct ResourceLoading: ViewModifier {
       return
     }
 
+    reportNewFailures()
+  }
+
+  private var failedReads: Int {
+    resources.reduce(0) { $0 + $1.failedReads }
+  }
+
+  private func reportNewFailures() {
     let failed = resources.contains {
       $0.failedReads > reportedReads[ObjectIdentifier($0), default: $0.failedReads]
     }
