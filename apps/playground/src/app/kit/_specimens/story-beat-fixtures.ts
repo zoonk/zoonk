@@ -8,7 +8,6 @@ export const DONE: StoryBeat = {
   kind: "done",
   marks: ["right", "right", "right", "right", "right", "wrong", "right", "right", "wrong", "right"],
   netScore: null,
-  seconds: 372,
   taskKind: "learn",
   total: 10,
 };
@@ -144,7 +143,6 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
       kind: "duelOutcome",
       outcome: "won",
       passMark: 5,
-      seconds: 240,
     },
   ],
   "duel-wins": [
@@ -157,7 +155,6 @@ export const BEATS: Readonly<Record<string, readonly StoryBeat[]>> = {
       kind: "duelOutcome",
       outcome: "won",
       passMark: 5,
-      seconds: 240,
       wins: 5,
     },
   ],
