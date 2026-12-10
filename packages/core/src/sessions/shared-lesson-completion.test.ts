@@ -16,7 +16,6 @@ import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesso
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { toBlockPayload } from "./block-payload";
-import { startStudyBlock } from "./start-study-block";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -63,9 +62,9 @@ async function setup() {
 
   const [
     current,
-    pending,
-    futurePending,
-    pausedPending,
+    skipped,
+    futureSkipped,
+    pausedSkipped,
     active,
     reinforcement,
     replay,
@@ -82,10 +81,10 @@ async function setup() {
       lessonId: lesson.id,
       position: 0,
       sessionId: other.id,
-      status: "pending",
+      status: "skipped",
     }),
-    studySessionBlockFixture({ lessonId: lesson.id, sessionId: future.id, status: "pending" }),
-    studySessionBlockFixture({ lessonId: lesson.id, sessionId: paused.id, status: "pending" }),
+    studySessionBlockFixture({ lessonId: lesson.id, sessionId: future.id, status: "skipped" }),
+    studySessionBlockFixture({ lessonId: lesson.id, sessionId: paused.id, status: "skipped" }),
     studySessionBlockFixture({
       lessonId: lesson.id,
       payload: toBlockPayload({ timing: { activeAt: null, clock: null, elapsedMs: 0 } }),
@@ -99,31 +98,31 @@ async function setup() {
       payload: toBlockPayload({ reinforcement: true }),
       position: 2,
       sessionId: other.id,
-      status: "pending",
+      status: "skipped",
     }),
     studySessionBlockFixture({
       lessonId: lesson.id,
       payload: toBlockPayload({ extra: true }),
       position: 3,
       sessionId: other.id,
-      status: "pending",
+      status: "skipped",
     }),
-    studySessionBlockFixture({ lessonId: lesson.id, sessionId: ended.id, status: "pending" }),
-    studySessionBlockFixture({ lessonId: lesson.id, sessionId: foreign.id, status: "pending" }),
+    studySessionBlockFixture({ lessonId: lesson.id, sessionId: ended.id, status: "skipped" }),
+    studySessionBlockFixture({ lessonId: lesson.id, sessionId: foreign.id, status: "skipped" }),
   ]);
 
   return {
     active,
     current,
     foreignBlock,
-    futurePending,
+    futureSkipped,
     history,
     lesson,
     other,
-    pausedPending,
-    pending,
+    pausedSkipped,
     reinforcement,
     replay,
+    skipped,
     source,
     user,
   };
@@ -136,10 +135,10 @@ function readBlocks(blocks: readonly { id: string }[]) {
 }
 
 async function expectCarryover(fixture: Awaited<ReturnType<typeof setup>>) {
-  const ignored = [fixture.pending, fixture.futurePending, fixture.pausedPending];
+  const ignored = [fixture.skipped, fixture.futureSkipped, fixture.pausedSkipped];
 
   await expect(readBlocks(ignored)).resolves.toMatchObject(
-    ignored.map(() => ({ brainPower: 0, completedAt: null, status: "pending" })),
+    ignored.map(() => ({ brainPower: 0, completedAt: null, status: "skipped" })),
   );
 
   const kept = [
@@ -151,14 +150,10 @@ async function expectCarryover(fixture: Awaited<ReturnType<typeof setup>>) {
   ];
 
   await expect(readBlocks(kept)).resolves.toStrictEqual(kept);
-
-  await expect(
-    startStudyBlock({ blockId: fixture.pending.id, input: {}, sessionId: fixture.other.id }),
-  ).resolves.toStrictEqual({ status: "notFound" });
 }
 
 describe("shared lessons in saved days", () => {
-  it("ignores other goals' pending rows and preserves active work and replays", async () => {
+  it("ignores other goals' skipped rows and preserves active work and replays", async () => {
     const fixture = await setup();
     const archived = await goalFixture({ status: "archived", userId: fixture.user.id });
 
@@ -184,7 +179,7 @@ describe("shared lessons in saved days", () => {
 
     const lock = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${fixture.pending.id}::uuid FOR UPDATE`,
+        tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${fixture.skipped.id}::uuid FOR UPDATE`,
       userId: fixture.user.id,
     });
 

@@ -66,7 +66,7 @@ function toAskableBlock({
   payload: BlockPayload;
   questions: number;
 }): StudyBlockView {
-  if (!block.checkpoint || block.status === "pending" || questions >= block.questions) {
+  if (!block.checkpoint || questions >= block.questions) {
     return block;
   }
 

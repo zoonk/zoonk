@@ -37,7 +37,7 @@ export async function completeDrillBlock(
 
   const { count } = await tx.studySessionBlock.updateMany({
     data: { brainPower, completedAt: now, payload, startedAt, status: "completed" },
-    where: { id: block.id, status: { in: ["active", "pending"] } },
+    where: { id: block.id, status: "active" },
   });
 
   if (count > 0) {

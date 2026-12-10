@@ -88,7 +88,7 @@ async function completePatternBlock(
       kind: "practice",
       payload: { equals: patternId, path: ["patternId"] },
       session: { goalId: event.goalId, localDate: { in: [today, yesterday] }, userId },
-      status: { in: ["active", "pending"] },
+      status: "active",
     },
   });
 

@@ -7,7 +7,7 @@ enum StudyBlockKind {
 }
 
 enum StudyBlockStatus {
-  /// Legacy blocks can still be pending when an earlier essay link is reopened.
+  /// Unused: the plan no longer lays out blocks ahead of their start.
   pending
   active
   completed

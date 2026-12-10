@@ -115,16 +115,6 @@ async function settleFulfilledUnitCall(
 
   if (item) {
     await completePlanItem(tx, { now, planItemId: item.id, userId });
-
-    await tx.studySessionBlock.updateMany({
-      data: { status: "skipped" },
-      where: {
-        kind: "checkpoint",
-        payload: { equals: item.id, path: ["planItemId"] },
-        session: { goalId: row.goalId, userId },
-        status: "pending",
-      },
-    });
   }
 }
 
@@ -241,7 +231,7 @@ export async function settleConversation(
           }),
           status: "completed",
         },
-        where: { id: block.id, status: { in: ["active", "pending"] } },
+        where: { id: block.id, status: "active" },
       }));
 
     await finishConversationPlanItem(tx, {
