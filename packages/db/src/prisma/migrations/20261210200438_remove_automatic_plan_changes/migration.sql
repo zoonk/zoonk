@@ -1,21 +1,6 @@
 -- One transaction, so an interrupted run leaves nothing half done.
 BEGIN;
 
--- Plans change only when the learner asks, takes a test or their exam's official facts change, so
--- proposals the app made on its own (from the daily insight, skipped unit calls, the member check,
--- audience offers and product releases) are closed as no longer applying.
-UPDATE "plan_changes"
-SET "status" = 'replaced'
-WHERE "status" = 'proposed'
-  AND "payload"->>'source' IN ('memory', 'unitCallSkips', 'memberCheck', 'audience', 'release');
-
--- An accepted one stays in the plan's history, and undoing it no longer asks it again.
-UPDATE "plan_changes"
-SET "payload" = jsonb_set("payload", '{fromProposal}', 'false')
-WHERE "status" = 'applied'
-  AND "payload"->>'source' IN ('memory', 'unitCallSkips', 'memberCheck', 'audience', 'release')
-  AND "payload"->>'fromProposal' = 'true';
-
 -- A learner who turned down lessons for people in the field keeps that answer: the tutor read the
 -- declined offer as their lean, and now reads their choice.
 UPDATE "goals" AS "goal"
@@ -33,6 +18,21 @@ WHERE "goal"."id" = "latest"."goal_id"
   AND "latest"."payload"->'operations' @> '[{"kind": "setAudience", "audience": "practitioner"}]'
   AND "goal"."audience_choice" IS NULL
   AND "goal"."audience" IS DISTINCT FROM 'practitioner';
+
+-- Plans change only when the learner asks, takes a test or their exam's official facts change, so
+-- proposals the app made on its own (from the daily insight, skipped unit calls, the member check,
+-- audience offers and product releases) are closed as no longer applying.
+UPDATE "plan_changes"
+SET "status" = 'replaced'
+WHERE "status" = 'proposed'
+  AND "payload"->>'source' IN ('memory', 'unitCallSkips', 'memberCheck', 'audience', 'release');
+
+-- An accepted one stays in the plan's history, and undoing it no longer asks it again.
+UPDATE "plan_changes"
+SET "payload" = jsonb_set("payload", '{fromProposal}', 'false')
+WHERE "status" = 'applied'
+  AND "payload"->>'source' IN ('memory', 'unitCallSkips', 'memberCheck', 'audience', 'release')
+  AND "payload"->>'fromProposal' = 'true';
 
 -- The tutor no longer shows the app's audience offer under its answers.
 UPDATE "lesson_questions"
