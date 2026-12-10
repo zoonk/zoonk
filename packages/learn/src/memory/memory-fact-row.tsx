@@ -68,7 +68,7 @@ export function MemoryFactRow({
       {/* Off, the notes stay but go unused, so they're drawn muted. */}
       <ListRowTitle
         className={cn(
-          "text-reading min-w-0 flex-1 font-normal text-wrap",
+          "text-reading min-w-0 flex-1 font-normal text-pretty",
           !memoryEnabled && "text-muted-foreground",
         )}
       >
