@@ -156,7 +156,8 @@ struct CheckpointDuelState: Equatable {
       StoryBeat.DuelOutcome(
         id: "duel:\(id)", answered: total,
         badgeId: won && checkpoint.reward.badge ? "badge" : nil, brainPower: brainPower,
-        correct: correct, outcome: won ? "won" : "lost", passMark: passMark, wins: nil))
+        correct: correct, outcome: won ? "won" : "lost", passMark: passMark,
+        wins: checkpoint.result?.wins))
 
     return [duel] + (won ? StoryBeat.earned(from: moment?.day, id: id) : [])
   }
