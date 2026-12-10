@@ -1,6 +1,6 @@
 import { type HeldBackDraft } from "@zoonk/core/library/generation/held-back-drafts";
 import { type ImageScope } from "@zoonk/core/library/lessons/image-scope";
-import { getLessonWriteTarget } from "@zoonk/core/library/lessons/lesson-write-target";
+import { getLessonImageScope } from "@zoonk/core/library/lessons/lesson-write-target";
 import { type LessonCheckPlan } from "@zoonk/core/library/lessons/write-lesson-content";
 import { citePublishedLesson } from "@zoonk/core/library/quality/cite-published-lesson";
 import {
@@ -68,8 +68,7 @@ export async function publishFixedVersionStep(input: {
 export async function readLessonImageScopeStep(lessonId: string): Promise<ImageScope> {
   "use step";
 
-  const lesson = await getLessonWriteTarget(lessonId);
-  return lesson?.imageScope ?? null;
+  return getLessonImageScope(lessonId);
 }
 
 export async function fixPublishedDraftStep(input: Parameters<typeof fixPublishedDraft>[0]) {

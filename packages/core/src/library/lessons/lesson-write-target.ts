@@ -37,3 +37,13 @@ export async function getLessonWriteTarget(lessonId: string): Promise<LessonWrit
 
   return { imageScope: getImageScope(lesson), ownerId: lesson.ownerId, writer: getWriter(lesson) };
 }
+
+/** How a published lesson's pictures are drawn, for a quality fix that redraws them. */
+export async function getLessonImageScope(lessonId: string): Promise<ImageScope> {
+  const lesson = await prisma.lesson.findUnique({
+    select: { owner: { select: { isAnonymous: true } }, ownerId: true },
+    where: { id: lessonId },
+  });
+
+  return lesson ? getImageScope(lesson) : null;
+}
