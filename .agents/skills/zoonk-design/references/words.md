@@ -15,6 +15,7 @@ A learner gives a screen about two seconds and knows only what earlier screens s
 - **No bookkeeping.** Counts and system states ("Questions on 2 of 18 subjects", "lessons aren't written yet") appear only when they change what the learner does next.
 - **A fallback is the next step.** When we can't do the usual thing and the learner loses nothing, say what happens instead ("We'll find your level in your first days"), never what we couldn't do: that reads as an error.
 - **Examples travel.** A placeholder or an example is one a learner in any country knows, or it's written per market.
+- **Code names stay in code.** Source strings are English, and Brazilian Portuguese is the main market. Code may say `journey` and `tutor`; everything learners see, aria labels included, says Plan and buddy. The [shared](../../../../packages/i18n/.eloqnt/styleguide.md) and [English](../../../../packages/i18n/.eloqnt/styleguide.en.md) style guides and the translations' glossaries apply to every string.
 
 When a review or a walk finds that a learner wouldn't understand something, fix it in this order and stop at the first that works:
 
