@@ -14,7 +14,7 @@ import { courseSchema, graphCourseSchema, toAudienceCourses } from "./_utils/gra
 import { normalizeDraft } from "./_utils/graph-drafts";
 import { type GraphFrame, graphFrameSchema, phaseSchema } from "./_utils/graph-frame";
 import { type ExamLibrary, type LibraryCourse, formatCoursesPart } from "./_utils/library-skills";
-import { writesExamExtras } from "./_utils/skill-graph-extras";
+import { listsBlueprintTopics, writesExamExtras } from "./_utils/skill-graph-extras";
 import { type GraphFrameSection } from "./_utils/skill-graph-sections";
 import { type OnSkillNamed, finishStreamedPart } from "./_utils/streamed-skill-names";
 import { type ExamOutline, formatExamOutline, hasWrittenOptions } from "./exam-outline";
@@ -55,8 +55,18 @@ const schema = z.object({
   skills: z.array(skillSchema),
 });
 
-function goalSkillSchema({ goalKind }: Pick<SkillGraphParams, "goalKind">) {
-  return skillSchema.omit({ ...(goalKind !== "exam" && { examWeight: true }) });
+function goalSkillSchema(params: Pick<SkillGraphParams, "examBlueprint" | "goalKind">) {
+  return skillSchema.omit({
+    ...(params.goalKind !== "exam" && { examWeight: true }),
+    ...(!listsBlueprintTopics(params) && { topics: true }),
+  });
+}
+
+/** A skill the call wasn't asked topics for teaches none of a blueprint's. */
+function withTopics<TSkill extends object>(
+  skills: readonly TSkill[],
+): (TSkill & { topics: string[] })[] {
+  return skills.map((skill) => ({ topics: [], ...skill }));
 }
 
 function sectionSkillsSchema(params: SkillGraphParams) {
@@ -315,7 +325,10 @@ export async function generateWholeSkillGraph(params: SkillGraphParams) {
   const courses = toAudienceCourses({ courses: whole.output.courses, params });
 
   return {
-    ...normalizeDraft({ params, raw: { ...whole.output, courses } }),
+    ...normalizeDraft({
+      params,
+      raw: { ...whole.output, courses, skills: withTopics(whole.output.skills) },
+    }),
     provenance: whole.provenance,
     systemPrompt: whole.systemPrompt,
     usage: whole.usage,
@@ -337,7 +350,7 @@ export async function generateSkillGraphFrame(params: SkillGraphParams) {
   return { ...frame, output: { ...frame.output, courses } };
 }
 
-export function generateSkillGraphSection({
+export async function generateSkillGraphSection({
   params,
   part,
 }: {
@@ -346,7 +359,7 @@ export function generateSkillGraphSection({
 }) {
   const skill = sectionSkillsSchema(params);
 
-  return writePart({
+  const written = await writePart({
     params,
     part: { ...part, kind: "skills" },
     partSchema: z.object({
@@ -355,4 +368,6 @@ export function generateSkillGraphSection({
       ),
     }),
   });
+
+  return { ...written, output: { skills: withTopics(written.output.skills) } };
 }
