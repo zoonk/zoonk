@@ -13,4 +13,4 @@ async function getMyOnboardingResume() {
   return NextResponse.json({ resume: result.resume });
 }
 
-export const GET = withApiErrorBoundary(getMyOnboardingResume);
+export const GET = withApiErrorBoundary("/v1/me/onboarding-resume", getMyOnboardingResume);

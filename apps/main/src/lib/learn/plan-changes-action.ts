@@ -21,7 +21,7 @@ export async function hasPlanChangedAction(input: {
   const parsed = inputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("hasPlanChangedAction", parsed.error);
+    await logRefusedInput("hasPlanChangedAction", parsed.error);
     return true;
   }
 

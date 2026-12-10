@@ -14,7 +14,7 @@ const {
   decodeSpeechWavMock,
   encodeMp3Mock,
   generateSpeechWithProviderMock,
-  logErrorMock,
+  logWarningMock,
   writeWordIpaMock,
 } = vi.hoisted(() => ({
   captureAiGenerationMock: vi.fn<typeof captureAiGeneration>(),
@@ -23,7 +23,7 @@ const {
   decodeSpeechWavMock: vi.fn<typeof decodeSpeechWav>(),
   encodeMp3Mock: vi.fn<typeof encodeMp3>(),
   generateSpeechWithProviderMock: vi.fn<typeof generateSpeechWithProvider>(),
-  logErrorMock: vi.fn(),
+  logWarningMock: vi.fn(),
   writeWordIpaMock: vi.fn(),
 }));
 
@@ -50,14 +50,14 @@ vi.mock("../language/check-word-pronunciation", () => ({
 
 vi.mock("./check-clip-ending", () => ({ checkClipEnding: checkClipEndingMock }));
 
-vi.mock("@zoonk/utils/logger", () => ({ logError: logErrorMock }));
+vi.mock("@zoonk/utils/logger", () => ({ logWarning: logWarningMock }));
 
 vi.mock("../../provenance/ai-generation-sink", () => ({
   captureAiGeneration: captureAiGenerationMock,
 }));
 
 function logged() {
-  return logErrorMock.mock.calls.map((args) => format(...args)).join("\n");
+  return logWarningMock.mock.calls.map((args) => format(...args)).join("\n");
 }
 
 /** Like the AI SDK's errors, it keeps the model's answer on a property the log prints. */
@@ -314,7 +314,7 @@ describe(generateLanguageAudio, () => {
 
     await generateLanguageAudio({ language: "de", text: "Name" });
 
-    expect(logErrorMock).toHaveBeenCalledWith(
+    expect(logWarningMock).toHaveBeenCalledWith(
       "Writing a word's IPA failed; voicing it without:",
       "Error",
     );
@@ -469,7 +469,7 @@ describe(generateLanguageAudio, () => {
     const result = await generateLanguageAudio({ language: "am", text: "ሰላም ነው።" });
 
     expect(result.data).toBeNull();
-    expect(result.error?.message).toBe("Gemini unavailable");
+    expect(result.error?.message).toContain(`${FLASH_LITE}: Gemini unavailable`);
     expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE]);
   });
 
@@ -581,22 +581,36 @@ describe(generateLanguageAudio, () => {
 
     const result = await generateLanguageAudio({ language: "zh", text: passage });
 
-    expect(result.error?.message).toContain("returned oversized audio");
     expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE, MAI_VOICE]);
 
     for (const model of [FLASH, FLASH_LITE, MAI_VOICE]) {
-      expect(logged()).toContain(`${model} returned oversized audio`);
+      expect(result.error?.message).toContain(`${model} returned oversized audio`);
     }
   });
 
   it("names each model whose request failed when none voices the text", async () => {
     generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));
 
-    await generateLanguageAudio({ language: "zh", text: "你好" });
+    const result = await generateLanguageAudio({ language: "zh", text: "你好" });
 
-    expect(logged()).toContain(
+    expect(result.error?.message).toContain(
       `${FLASH}: unavailable; ${FLASH_LITE}: unavailable; ${MAI_VOICE}: unavailable`,
     );
+  });
+
+  it("names a provider's failure by its kind and status, never the text it quoted", async () => {
+    generateSpeechWithProviderMock.mockRejectedValue(
+      Object.assign(new Error("Invalid request: 你好"), {
+        name: "AI_APICallError",
+        requestBodyValues: { input: "你好" },
+        statusCode: 400,
+      }),
+    );
+
+    const result = await generateLanguageAudio({ language: "zh", text: "你好" });
+
+    expect(result.error?.message).toContain(`${FLASH}: AI_APICallError (status 400)`);
+    expect(result.error?.message).not.toContain("你好");
   });
 
   it("gives a digit a syllable's time in every script", async () => {

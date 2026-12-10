@@ -1,0 +1,178 @@
+"use client";
+
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
+import { PaperclipIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useLearnerAllowance } from "../../_components/allowance-context";
+import { findShownAllowance } from "../../_components/allowance-item";
+import { toHelpLimit } from "../../_components/comes-back-words";
+import { HelpLimitNotice } from "../../_components/help-limit-notice";
+import { type Allowance, AllowanceCells } from "../../_components/limit-row";
+import { useLearnRoutes } from "../../learn-context";
+import { LearnLink } from "../../learn-link";
+import { useMaterialFullLine } from "./attached-chips";
+import { type AttachFailure } from "./material-items";
+
+/** Every uploads limit draws what it limits, at the cap and on a refused add alike. */
+const UPLOADS_MARK = <PaperclipIcon aria-hidden="true" />;
+
+type LineFailure = Exclude<AttachFailure, { status: "limitReached" }>;
+
+function useAttachError() {
+  const t = useExtracted();
+  const fullLine = useMaterialFullLine();
+
+  return (outcome: LineFailure): string => {
+    switch (outcome.status) {
+      case "full":
+        return fullLine;
+      case "tooLong":
+        return t({
+          description:
+            "When the learner pastes more text than one piece of material can hold (about 100 pages). Nothing was added.",
+          message: "This text is too long to add. Save it as a file and attach that instead.",
+        });
+      case "slowDown":
+        return t("You're adding material quickly. Try again in a few minutes.");
+      case "unreadableLink":
+        return t({
+          description:
+            "When a link the learner added leads to a page with nothing we can read on it. Nothing was added.",
+          message: "We couldn't read that page. Try another link or paste its text.",
+        });
+      case "unsupported":
+        return t("We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.");
+      case "signInRequired":
+        return t("Create an account to add your own material.");
+      case "failed":
+        return t("We couldn't add that. Try again in a moment.");
+      default:
+        return t("We couldn't add that. Try again in a moment.");
+    }
+  };
+}
+
+/** What stopped material from going in, announced as it happens. */
+export function AttachFailureNotice({ failure }: { failure: AttachFailure | null }) {
+  const errorFor = useAttachError();
+  const routes = useLearnRoutes();
+
+  if (!failure) {
+    return null;
+  }
+
+  if (failure.status === "limitReached") {
+    return (
+      <div role="alert">
+        <HelpLimitNotice
+          kind="uploads"
+          limit={toHelpLimit(failure)}
+          linkComponent={LearnLink}
+          mark={UPLOADS_MARK}
+          routes={routes}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <p className="text-destructive-text text-sm" role="alert">
+      {errorFor(failure)}
+    </p>
+  );
+}
+
+function toSignUpLink({ href, onLeave }: { href: string; onLeave?: () => void }) {
+  return function SignUpLink(chunks: React.ReactNode) {
+    return (
+      <PendingLink
+        className="text-foreground font-medium underline underline-offset-4"
+        href={href}
+        onClick={onLeave}
+      >
+        {chunks}
+      </PendingLink>
+    );
+  };
+}
+
+/**
+ * For a guest: an account adds material, and keeps what they're holding, which `onLeave` saves for
+ * their return.
+ */
+export function SignUpPrompt({
+  holding,
+  onLeave,
+  signUpHref,
+}: {
+  holding: boolean;
+  onLeave?: () => void;
+  signUpHref: string;
+}) {
+  const t = useExtracted();
+  const link = toSignUpLink({ href: signUpHref, onLeave });
+
+  return (
+    <p className="text-muted-foreground text-sm" role="status">
+      {holding
+        ? t.rich({
+            description:
+              "Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return.",
+            message: "<link>Create a free account</link> to send your material with your goal.",
+            values: { link },
+          })
+        : t.rich({
+            description:
+              "Under the goal box when a visitor without an account adds material. The link opens sign-up.",
+            message:
+              "<link>Create a free account</link> to add a PDF, a photo of your notes or any text to your goal.",
+            values: { link },
+          })}
+    </p>
+  );
+}
+
+/** The uploads left, from three, as cells with the count beside them. */
+export function UploadsLeft({ allowance }: { allowance: Allowance }) {
+  const t = useExtracted();
+
+  return (
+    <p
+      className="text-muted-foreground flex items-center gap-3 font-mono text-xs tabular-nums"
+      data-slot="uploads-left"
+    >
+      <AllowanceCells allowance={allowance} />
+      {t({
+        description: "Beside the cells of uploads a free learner has left, as in “2 uploads left”.",
+        message: "{count, plural, one {# upload left} other {# uploads left}}",
+        values: { count: allowance.left },
+      })}
+    </p>
+  );
+}
+
+/** A free learner's uploads, once three or fewer are left, and the limit once none are. */
+export function useShownUploads() {
+  return findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
+}
+
+/** At the upload limit the paperclip leaves the box, and this takes its place under it, untapped. */
+export function UploadsLimit() {
+  const routes = useLearnRoutes();
+  const uploads = useShownUploads();
+
+  if (!uploads?.limit) {
+    return null;
+  }
+
+  return (
+    <HelpLimitNotice
+      allowance={uploads.allowance}
+      kind="uploads"
+      limit={uploads.limit}
+      linkComponent={LearnLink}
+      mark={UPLOADS_MARK}
+      routes={routes}
+    />
+  );
+}

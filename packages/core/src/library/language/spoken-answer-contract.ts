@@ -41,6 +41,7 @@ export const spokenAnswerFieldsSchema = z
       .transform((value, ctx) => {
         try {
           return JSON.parse(value) as unknown;
+          // oxlint-disable-next-line zoonk/no-silent-catch -- Text that isn't JSON is the client's invalid input, answered as a validation issue.
         } catch {
           ctx.issues.push({
             code: "custom",

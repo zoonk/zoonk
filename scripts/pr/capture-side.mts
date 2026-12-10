@@ -7,7 +7,6 @@ import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
 import { launchCaptureBrowser } from "../verify/screenshot.mts";
 import { signIn } from "../verify/sign-in.mts";
 import { SCHEMES, VIEWPORT_NAMES, pick } from "../verify/viewports.mts";
-import { readBuildInputs } from "./inputs.mts";
 import { type CaptureItem, type Side } from "./media.mts";
 import { capturePersonaWait } from "./persona-wait.mts";
 import { readCheckoutBuild } from "./provenance.mts";
@@ -85,11 +84,6 @@ export async function captureFrom({
 
   const build = await readCheckoutBuild({ app, repository: checkout });
 
-  const inputs =
-    build.current === undefined
-      ? undefined
-      : await readBuildInputs({ app, build: build.current, repository: checkout });
-
   const signedIn = email
     ? await signIn({
         app,
@@ -107,7 +101,6 @@ export async function captureFrom({
     baseUrl,
     browser,
     checkout: build,
-    inputs,
     out,
     schemes: pick(options.schemes, SCHEMES, "scheme"),
     side,

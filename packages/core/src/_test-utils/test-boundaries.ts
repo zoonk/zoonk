@@ -145,7 +145,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/warm-up/check-warm-up-cards": { checkWarmUpCards: vi.fn() },
   "@zoonk/ai/tasks/warm-up/write-warm-up-cards": { generateWarmUpCards: vi.fn() },
   "@zoonk/mailer": { sendEmail: vi.fn() },
-  "@zoonk/utils/logger": { logError: vi.fn(), logInfo: vi.fn() },
+  "@zoonk/utils/logger": { logInfo: vi.fn(), logWarning: vi.fn() },
   "posthog-node": { PostHog: vi.fn() },
   undici: { fetch: vi.fn() },
 };

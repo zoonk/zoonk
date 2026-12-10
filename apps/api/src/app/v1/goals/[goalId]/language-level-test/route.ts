@@ -22,4 +22,4 @@ async function getLevelTest(
   return NextResponse.json(result.test, { headers: { "Cache-Control": "no-store" } });
 }
 
-export const GET = withApiErrorBoundary(getLevelTest);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/language-level-test", getLevelTest);

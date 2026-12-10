@@ -18,7 +18,7 @@ export async function setMemoryEnabledAction(enabled: boolean): Promise<boolean>
   const parsed = memorySettingsUpdateSchema.safeParse({ enabled });
 
   if (!parsed.success) {
-    logRefusedInput("setMemoryEnabledAction", parsed.error);
+    await logRefusedInput("setMemoryEnabledAction", parsed.error);
     return false;
   }
 
@@ -36,7 +36,7 @@ export async function updateMemoryFactAction({
   const parsed = memoryFactUpdateSchema.safeParse({ statement });
 
   if (!parsed.success) {
-    logRefusedInput("updateMemoryFactAction", parsed.error);
+    await logRefusedInput("updateMemoryFactAction", parsed.error);
     return false;
   }
 
@@ -55,7 +55,7 @@ export async function undoMemoryChangesAction(
   const parsed = memoryUndoInputSchema.safeParse({ changes });
 
   if (!parsed.success) {
-    logRefusedInput("undoMemoryChangesAction", parsed.error);
+    await logRefusedInput("undoMemoryChangesAction", parsed.error);
     return "failed";
   }
 

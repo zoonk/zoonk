@@ -10,6 +10,7 @@ function readRunName(): string | null {
   try {
     const { workflowName } = getWorkflowMetadata();
     return parseWorkflowName(workflowName)?.shortName ?? workflowName;
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Workflow metadata throws outside a run, which is how a call made outside one is told apart.
   } catch {
     return null;
   }

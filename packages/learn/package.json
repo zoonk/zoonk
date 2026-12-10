@@ -205,6 +205,7 @@
     "./mock/mock-screen": "./src/mock/mock-screen.tsx",
     "./onboarding/choice-styles": "./src/onboarding/choice-styles.ts",
     "./onboarding/entry/attempt-clock": "./src/onboarding/entry/attempt-clock.ts",
+    "./onboarding/entry/carried-material": "./src/onboarding/entry/carried-material.ts",
     "./onboarding/entry/goal-box": "./src/onboarding/entry/goal-box.tsx",
     "./onboarding/entry/goal-field": "./src/onboarding/entry/goal-field.tsx",
     "./onboarding/entry/understanding-start": "./src/onboarding/entry/understanding-start.ts",

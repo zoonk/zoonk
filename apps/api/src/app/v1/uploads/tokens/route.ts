@@ -42,4 +42,4 @@ async function createUploadToken(request: NextRequest) {
   return NextResponse.json(presigned);
 }
 
-export const POST = withApiErrorBoundary(createUploadToken);
+export const POST = withApiErrorBoundary("/v1/uploads/tokens", createUploadToken);

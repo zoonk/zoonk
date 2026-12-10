@@ -101,6 +101,7 @@ export async function updatePathGoal({
     input.timeZone !== undefined;
 
   const saved = await savePathGoalMetadata({ goal, input: parsed.data, planInputs }).catch(
+    // oxlint-disable-next-line zoonk/no-silent-catch -- refuseOverLimit answers the goal limit and rethrows every other failure.
     refuseOverLimit,
   );
 

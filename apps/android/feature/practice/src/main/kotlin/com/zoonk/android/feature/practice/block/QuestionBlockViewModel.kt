@@ -518,11 +518,6 @@ class QuestionBlockViewModel(
             start(read)
         }
     }
-
-    private companion object {
-        const val ALREADY_ANSWERED = "ALREADY_ANSWERED"
-        const val BLOCK_NOT_ACTIVE = "BLOCK_NOT_ACTIVE"
-    }
 }
 
 /** The say-it as this app plays it, or null when its screen is one this app can't show. */

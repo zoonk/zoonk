@@ -36,6 +36,7 @@ async function startLevelTests({
   pairs: UnderstoodLanguagePair[];
   userId: string;
 }) {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A head start: the learner's level test starts its bank again when they open it.
   await Promise.allSettled(
     pairs.map((pair) => startLevelTestBank({ analytics: { distinctId: userId }, pair })),
   );
@@ -93,6 +94,7 @@ async function findStoredExamIn({
     return null;
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The next notice language is tried, and full research runs once the goal exists.
   const stored = await findStoredExamInLanguage({ language, lookup }).catch(() => null);
   return stored ?? findStoredExamIn({ languages: others, lookup });
 }
@@ -131,7 +133,9 @@ async function findExam({
   userId: string;
 }): Promise<FoundExam> {
   const found = await findStoredExamIn({ languages: lookup.noticeLanguages, lookup });
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Left out as if none were stored: research words the exam again once the goal exists.
   const stored = found && (await wordStoredExam({ found, lookup, userId }).catch(() => null));
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The date shows as to be confirmed until the goal's notice research finds it.
   const searched = await searchExamDatesStep({ lookup, stored, userId }).catch(() => []);
 
   return { lookup, searched, stored };

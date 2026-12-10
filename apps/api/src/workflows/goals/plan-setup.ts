@@ -11,7 +11,10 @@ export function setUpPlan({
 }): Promise<unknown> {
   return tasks.reduce<Promise<unknown>>(
     (previous, task) =>
-      previous.then(() => runPlanSetupTaskStep({ goalId, task }).catch(() => null)),
+      previous.then(() =>
+        // oxlint-disable-next-line zoonk/no-silent-catch -- The task stays owed and runs again with the goal's next run.
+        runPlanSetupTaskStep({ goalId, task }).catch(() => null),
+      ),
     Promise.resolve(),
   );
 }

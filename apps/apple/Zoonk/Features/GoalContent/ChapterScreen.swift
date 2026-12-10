@@ -233,6 +233,7 @@ private struct ChapterContent: View {
           }
           .disabled(practicing.isRunning)
           .announcesStatus(practiceNote)
+          .reportsShownFailure(.line, when: practiceFailed)
 
           if let practiceNote {
             Text(practiceNote)
@@ -263,7 +264,11 @@ private struct ChapterContent: View {
   }
 
   private var practiceNote: String? {
-    if case .note(let note) = practicing.outcome { note } else { nil }
+    if case .note(let note, _) = practicing.outcome { note } else { nil }
+  }
+
+  private var practiceFailed: Bool {
+    if case .note(_, isFailure: true) = practicing.outcome { true } else { false }
   }
 
   private func practice() {

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { runLearnerProgram } from "@zoonk/core/library/activities/programs/run-learner-program";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { after } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { POST as postCodeRun } from "./route";
@@ -70,7 +71,28 @@ describe("POST /v1/code-runs", () => {
     await response.body?.cancel();
     resolve(result);
 
-    expect(after).toHaveBeenCalledWith(running);
+    expect(after).toHaveBeenCalledOnce();
+    await expect(vi.mocked(after).mock.calls[0]?.[0]).resolves.toBe(result);
+  });
+
+  it("reports a run that fails after the response once, from the task that outlives it", async () => {
+    const sent = recordFailureReports();
+    const failure = new Error("Sandbox unavailable");
+
+    vi.mocked(runLearnerProgram).mockResolvedValueOnce({
+      run: () => Promise.reject(failure),
+      status: "start",
+    });
+
+    const response = await postCodeRun(request());
+
+    await expect(response.text()).rejects.toBe(failure);
+
+    await vi.mocked(after).mock.lastCall?.[0];
+
+    expect(sent).toStrictEqual([
+      { error: failure, key: undefined, operation: "Learner program run failed", tags: undefined },
+    ]);
   });
 
   it("streams a replay as a sole result frame", async () => {

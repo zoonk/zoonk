@@ -5,7 +5,6 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
-import org.gradle.api.tasks.PathSensitivity
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.process.CommandLineArgumentProvider
@@ -80,12 +79,10 @@ internal fun Project.configureAndroid(android: CommonExtension) {
                 // `-Pzoonk.locale=<code>` runs every Robolectric test under that locale (LocaleConfigConfigurer).
                 test.systemProperty("zoonk.locale", providers.gradleProperty("zoonk.locale").getOrElse(""))
                 // Core's base-map drawings, which `FixtureBaseMaps` reads as the API serves them.
-                val baseMaps = rootProject.file("../../packages/core/src/library/activities/base-maps/generated")
-                test.inputs
-                    .dir(baseMaps)
-                    .withPropertyName("baseMaps")
-                    .withPathSensitivity(PathSensitivity.RELATIVE)
-                test.systemProperty("zoonk.baseMaps", baseMaps.absolutePath)
+                test.fixturePath(
+                    "zoonk.baseMaps",
+                    rootProject.file("../../packages/core/src/library/activities/base-maps/generated"),
+                )
                 // Each picture's layout file names the build it came from, read when the tests run.
                 if (shots.isNotEmpty() && drawOnly != "true") test.jvmArgumentProviders.add(buildIdentity())
             }

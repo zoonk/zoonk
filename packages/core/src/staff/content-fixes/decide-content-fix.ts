@@ -9,7 +9,7 @@ import {
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
 import {
   collectCourseContentTags,
@@ -126,7 +126,7 @@ async function notifyApps(units: readonly FixUnit[]): Promise<boolean> {
   });
 
   if (error) {
-    logError("Applied content fixes couldn't refresh the apps' caches", error);
+    reportFailure("Applied content fixes couldn't refresh the apps' caches", { error });
   }
 
   return !error;
@@ -145,7 +145,7 @@ async function applyOne({
   const { data, error } = await safeAsync(() => applyApprovedFix({ deciderId, fixId }));
 
   if (error) {
-    logError("An approved content fix couldn't apply; resuming the batch tries it again", error);
+    logWarning("An approved content fix couldn't apply; resuming the batch tries it again", error);
   }
 
   const outcome = error ? "error" : (data?.status ?? "skipped");

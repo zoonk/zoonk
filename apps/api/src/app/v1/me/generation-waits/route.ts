@@ -19,4 +19,4 @@ async function createGenerationWait(request: NextRequest) {
   return new Response(null, { status: NO_CONTENT });
 }
 
-export const POST = withApiErrorBoundary(createGenerationWait);
+export const POST = withApiErrorBoundary("/v1/me/generation-waits", createGenerationWait);

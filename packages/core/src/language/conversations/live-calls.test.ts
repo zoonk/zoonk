@@ -402,7 +402,10 @@ describe("live calls", () => {
 
     vi.mocked(createLiveCallSession).mockRejectedValueOnce(new LiveCallCreationRefusedError(429));
 
-    await expect(offer(refused, conversation.id)).resolves.toStrictEqual({ status: "retryable" });
+    await expect(offer(refused, conversation.id)).resolves.toStrictEqual({
+      error: expect.any(LiveCallCreationRefusedError),
+      status: "retryable",
+    });
 
     advance(30);
 
@@ -880,7 +883,10 @@ describe("live calls", () => {
 
     vi.mocked(createLiveCallSession).mockRejectedValueOnce(new LiveCallCreationRefusedError(429));
 
-    await expect(offer(refused, conversation.id)).resolves.toStrictEqual({ status: "retryable" });
+    await expect(offer(refused, conversation.id)).resolves.toStrictEqual({
+      error: expect.any(LiveCallCreationRefusedError),
+      status: "retryable",
+    });
 
     await expect(connection(refused.connectionId)).resolves.toMatchObject({
       costMicros: getLiveCallCostMicros(0),
@@ -900,6 +906,7 @@ describe("live calls", () => {
     });
 
     await expect(offer(unanswered, conversation.id)).resolves.toStrictEqual({
+      error: expect.any(Error),
       status: "retryable",
     });
 
@@ -951,7 +958,7 @@ describe("live calls", () => {
 
     creation.reject(new Error("The creation request timed out"));
 
-    await expect(offered).resolves.toStrictEqual({ status: "retryable" });
+    await expect(offered).resolves.toStrictEqual({ error: expect.any(Error), status: "retryable" });
 
     await expect(connection(setup.connectionId)).resolves.toMatchObject({
       costMicros: clock,

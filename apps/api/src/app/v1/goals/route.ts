@@ -65,5 +65,5 @@ async function createGoal(request: NextRequest) {
   );
 }
 
-export const GET = withApiErrorBoundary(listGoals);
-export const POST = withApiErrorBoundary(createGoal);
+export const GET = withApiErrorBoundary("/v1/goals", listGoals);
+export const POST = withApiErrorBoundary("/v1/goals", createGoal);

@@ -3,7 +3,7 @@ import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type ClipEndingCheck, checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { type ClipReadingCheck, checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type VocabularyModel, type toClipData } from "../content-fixes/handlers/vocabulary-row";
 
 const DOWNLOAD_TIMEOUT_MS = 8000;
@@ -31,7 +31,7 @@ function uncheckedClip({
   const entry = { id, model, reason };
   const statusCode = error && "statusCode" in error ? error.statusCode : undefined;
 
-  logError("staff.audit-clips.unchecked", {
+  logWarning("staff.audit-clips.unchecked", {
     ...entry,
     errorName: error?.name,
     statusCode: typeof statusCode === "number" ? statusCode : undefined,

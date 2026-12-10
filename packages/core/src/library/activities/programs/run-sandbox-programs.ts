@@ -67,6 +67,7 @@ export async function runSandboxPrograms(jobs: IndexedSandboxJob[]) {
 
   const grouped = Map.groupBy(jobs, ({ job }) => job.kind);
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first rejection is thrown below, after every language settles.
   const results = await Promise.allSettled(
     [...grouped].map(([language, group]) => checkLanguage(language, group)),
   );

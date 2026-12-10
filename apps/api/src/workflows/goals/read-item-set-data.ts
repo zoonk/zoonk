@@ -44,6 +44,7 @@ async function nameItemSetDataStep({ analytics, target, wait, workflowRunId }: I
 }
 
 export async function readItemSetData(input: ItemSetDataRequest): Promise<ConfirmedDataTable[]> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Data only grounds the writer: without it the set is still written from the skills.
   const [named, linked] = await Promise.allSettled([
     nameItemSetDataStep(input),
     loadSkillDataStep(input.target.skills.map(({ id }) => id)),

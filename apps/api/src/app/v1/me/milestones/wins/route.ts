@@ -21,4 +21,4 @@ async function listWins(request: Request) {
   return NextResponse.json(result.page);
 }
 
-export const GET = withApiErrorBoundary(listWins);
+export const GET = withApiErrorBoundary("/v1/me/milestones/wins", listWins);

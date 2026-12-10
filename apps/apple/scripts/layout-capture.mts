@@ -16,6 +16,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { isProcessRunning } from "../../../packages/utils/src/process.ts";
+import { withVerdict } from "../../../scripts/pr/alignment-report.mts";
 import { carryReads } from "../../../scripts/pr/carry.mts";
 import { type CaptureItem } from "../../../scripts/pr/media.mts";
 import { type Capture as AlignmentCapture } from "../../../scripts/verify/alignment-capture.mts";
@@ -288,8 +289,8 @@ export async function saveCapture({
       value.every((existing) => isJsonObject(existing) && typeof existing.file === "string"),
   );
 
-  alignment.captures = mergeCapture(alignment.captures, capture);
-  const alignmentText = `${JSON.stringify(alignment, null, 2)}\n`;
+  const captures = mergeCapture(alignment.captures, capture);
+  const alignmentText = `${JSON.stringify(withVerdict({ ...alignment, captures }), null, 2)}\n`;
   await mkdir(out, { recursive: true });
 
   // A save stopped before it moved its picture in left its staged copy behind, named by its process.

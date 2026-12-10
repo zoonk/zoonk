@@ -13,4 +13,4 @@ async function getCourseNextLesson(
   return toNextLessonResponse(await getCatalogCourseNextLesson({ courseId: parsed.courseId }));
 }
 
-export const GET = withApiErrorBoundary(getCourseNextLesson);
+export const GET = withApiErrorBoundary("/v1/courses/[courseId]/next-lesson", getCourseNextLesson);

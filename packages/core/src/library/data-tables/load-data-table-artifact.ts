@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/data-tables/find-data-table";
 import { type DataTableDocument } from "@zoonk/ai/tasks/data-tables/read-data-table";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { PermanentDocumentError, fetchDocument, toSourceUrl } from "../sources/fetch-document";
 import { isOfficialSite } from "../sources/law-identity";
 import { parseFetchedWebDocument, storeWebSource } from "../sources/web-sources";
@@ -71,7 +72,11 @@ async function storeTableDocument({
   role: DataTableDocument["role"];
 }) {
   const topic = role === "artifact" ? "dataArtifact" : "data";
-  const { data: parsed } = await safeAsync(() => parseFetchedWebDocument(document, topic));
+  const { data: parsed, error } = await safeAsync(() => parseFetchedWebDocument(document, topic));
+
+  if (error) {
+    logWarning("A data table's page couldn't be parsed, so it's skipped", error.name);
+  }
 
   if (!parsed?.parsed.text) {
     return null;
@@ -109,7 +114,11 @@ export async function loadDataTableArtifact({
     return null;
   }
 
-  const { data: tables } = await safeAsync(() => readDataGrids(artifact));
+  const { data: tables, error } = await safeAsync(() => readDataGrids(artifact));
+
+  if (error) {
+    logWarning("A data table's file couldn't be read, so it's skipped", error.name);
+  }
 
   if (!tables?.length) {
     return null;

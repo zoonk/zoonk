@@ -13,7 +13,7 @@ class MilestoneViews(
 ) {
     /** So a ceremony shows once, wherever its milestone is read next. */
     suspend fun markShown(milestoneId: UUID): Boolean =
-        cache.mutate(invalidating = setOf(DataDomain.UserProgress)) { session ->
+        cache.mutate(invalidating = setOf(DataDomain.UserProgress), shows = null) { session ->
             perform { api.clients(session).milestones.createMilestoneView(milestoneId) }
         } is MutationResult.Done
 }

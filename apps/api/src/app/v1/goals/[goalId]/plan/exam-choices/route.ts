@@ -29,4 +29,4 @@ async function createExamChoice(
   return NextResponse.json({ change: result.change, status: result.status });
 }
 
-export const POST = withApiErrorBoundary(createExamChoice);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/exam-choices", createExamChoice);

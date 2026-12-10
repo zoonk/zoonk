@@ -63,4 +63,4 @@ async function repairGoal(request: Request) {
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(repairGoal);
+export const POST = withApiErrorBoundary("/staff/exam-goal-repair", repairGoal);

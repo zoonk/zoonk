@@ -4,12 +4,18 @@ import {
 } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { prisma } from "@zoonk/db";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toMemoryFactView } from "../memory/_utils/memory-fact-view";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
-import { finishTutorAnswer, rememberTutorAnswer, startTutorAnswer } from "./tutor-answer";
+import {
+  finishTutorAnswer,
+  isEndedByLearner,
+  rememberTutorAnswer,
+  startTutorAnswer,
+} from "./tutor-answer";
 import type * as LessonQuestionTask from "@zoonk/ai/tasks/lessons/lesson-question";
 
 vi.mock("@zoonk/ai/tasks/lessons/lesson-question", async (importOriginal) => ({
@@ -36,6 +42,18 @@ function mockAnswer({ finishReason = "stop", text }: { finishReason?: string; te
     },
     provenance: Promise.resolve(PROVENANCE),
     wroteWords: () => text !== "",
+  } as never);
+}
+
+/** An answer whose stream started, showing words, then ended on `reason`, as the SDK ends it. */
+function mockStoppedAnswer(reason: Error) {
+  const stopped = Promise.reject(reason);
+  stopped.catch(() => null);
+
+  vi.mocked(streamLessonQuestionAnswer).mockReturnValue({
+    generation: { finalStep: stopped, steps: stopped, stream: new ReadableStream() },
+    provenance: stopped,
+    wroteWords: () => true,
   } as never);
 }
 
@@ -108,6 +126,7 @@ describe("the tutor's answer", () => {
   it("marks a failed answer failed and gives back its message, so the learner can ask again", async () => {
     mockAnswer({ finishReason: "error", text: "" });
     const { questionId, run } = await startClaimedAnswer();
+    const reports = recordFailureReports();
 
     await expect(finishTutorAnswer({ confirmation: null, run })).rejects.toThrow(
       "AI provider returned an empty lesson question answer",
@@ -121,6 +140,33 @@ describe("the tutor's answer", () => {
     await expect(
       prisma.usageRecord.count({ where: { kind: "tutorMessage", targetId: questionId } }),
     ).resolves.toBe(0);
+
+    expect(reports).toStrictEqual([]);
+  });
+
+  it("throws a deadline's stop for its route to report, after its words started streaming", async () => {
+    mockStoppedAnswer(new DOMException("Total timeout of 90000ms exceeded", "TimeoutError"));
+    const { questionId, run } = await startClaimedAnswer();
+
+    const stopped = await finishTutorAnswer({ confirmation: null, run }).catch(
+      (error: unknown) => error,
+    );
+
+    expect(stopped).toMatchObject({ name: "TimeoutError" });
+    expect(isEndedByLearner(stopped)).toBe(false);
+    await expect(readQuestion(questionId)).resolves.toMatchObject({ status: "failed" });
+  });
+
+  it("marks a learner's cancel as theirs, so its route stays quiet", async () => {
+    mockStoppedAnswer(new DOMException("The operation was aborted.", "AbortError"));
+    const { questionId, run } = await startClaimedAnswer();
+
+    const stopped = await finishTutorAnswer({ confirmation: null, run }).catch(
+      (error: unknown) => error,
+    );
+
+    expect(isEndedByLearner(stopped)).toBe(true);
+    await expect(readQuestion(questionId)).resolves.toMatchObject({ status: "failed" });
   });
 
   it("marks an answer that stopped after a tool step failed, keeping its message", async () => {

@@ -30,4 +30,4 @@ async function createAppleSession(request: NextRequest) {
   return NextResponse.json({ token: session.token });
 }
 
-export const POST = withApiErrorBoundary(createAppleSession);
+export const POST = withApiErrorBoundary("/v1/sessions/apple", createAppleSession);

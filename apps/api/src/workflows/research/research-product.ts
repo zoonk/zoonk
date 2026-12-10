@@ -6,6 +6,7 @@ import {
 import { type GoalProductLink } from "@zoonk/core/library/products/link-goal-product";
 import { toNameKey } from "@zoonk/core/library/products/product-keys";
 import { claimRunToken, waitForRunToken } from "../_shared/run-token";
+import { reportFromWorkflow, settle } from "../_shared/workflow-report";
 import { readProductReleases, readUnreadReleasesPage } from "../products/product-releases";
 import { readReleasePage } from "./release-page";
 import { type ResearchResult } from "./research-result";
@@ -88,7 +89,7 @@ async function copyMedia({
   productId: string;
 }): Promise<void> {
   // A missing logo or picture never costs the learner their product.
-  await Promise.allSettled([
+  await settle("productMedia", [
     iconUrl ? copyBrandLogoStep({ iconUrl, organizationId }) : null,
     imageUrl ? copyProductImageStep({ imageUrl, productId }) : null,
   ]);
@@ -108,15 +109,14 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
     return null;
   }
 
-  const [inspected] = await Promise.allSettled([
-    inspectProductSitesStep({
-      brandUrl: pages.brandUrl,
-      productName: hints.name,
-      productUrl: pages.productUrl,
-    }),
-  ]);
-
-  const sites = inspected.status === "fulfilled" ? inspected.value : null;
+  const sites = await inspectProductSitesStep({
+    brandUrl: pages.brandUrl,
+    productName: hints.name,
+    productUrl: pages.productUrl,
+  }).catch(async (error: unknown) => {
+    await reportFromWorkflow("Inspecting a product's sites failed", { error });
+    return null;
+  });
 
   if (!sites) {
     return null;
@@ -198,6 +198,7 @@ async function refreshReleases({
   const sourceId = known.product.releasesSourceId;
 
   if (sourceId) {
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A releases page that no longer answers keeps the releases already saved.
     await Promise.allSettled([refreshProductReleasesStep(sourceId)]);
 
     await readUnreadReleasesPage({
@@ -313,6 +314,7 @@ export async function researchProduct({
 
   // Dating the product's releases never decides the learner's research: a reading that keeps
   // failing is left for the freshness check, which reads the product again while it's due.
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The freshness check reads the product's releases again while they're due.
   await Promise.allSettled([
     readProductReleases({
       analytics,

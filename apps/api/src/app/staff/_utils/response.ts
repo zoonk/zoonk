@@ -1,4 +1,4 @@
-import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
+import { createErrorResponse, errors, httpStatus, serverErrorCausedBy } from "@/lib/api-errors";
 import { type StaffResult } from "@zoonk/core/staff/read";
 import { NextResponse } from "next/server";
 
@@ -24,7 +24,7 @@ export function staffResponse<T extends object>(result: StaffResult<T>) {
     }
 
     case "error":
-      return errors.internal();
+      return serverErrorCausedBy(errors.internal(), result.error);
     default:
       return errors.internal();
   }

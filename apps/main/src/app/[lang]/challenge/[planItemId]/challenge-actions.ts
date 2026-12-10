@@ -20,7 +20,7 @@ export async function startChallengeAction(
   const input = studyBlockStartInputSchema.safeParse({ afterWriting, timeZone });
 
   if (!id.success || !input.success) {
-    logRefusedInput("startChallengeAction", id.error ?? input.error);
+    await logRefusedInput("startChallengeAction", id.error ?? input.error);
     return null;
   }
 

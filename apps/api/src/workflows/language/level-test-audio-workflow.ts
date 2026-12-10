@@ -1,4 +1,5 @@
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { settle } from "../_shared/workflow-report";
 import { voiceSharedClip } from "../audio/voice-shared-clip";
 import {
   type LanguagePair,
@@ -31,7 +32,8 @@ async function voiceLevelTestAudio({
 
   const passages = await listLevelTestPassagesStep(pair);
 
-  const voiced = await Promise.allSettled(
+  const voiced = await settle(
+    "levelTestPassages",
     passages.map((text) => voiceSharedClip({ analytics, language: pair.targetLanguage, text })),
   );
 

@@ -37,4 +37,4 @@ async function repairBreadth(request: Request) {
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(repairBreadth);
+export const POST = withApiErrorBoundary("/staff/goal-breadth-repair", repairBreadth);

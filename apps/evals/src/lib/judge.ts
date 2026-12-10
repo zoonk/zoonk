@@ -2,7 +2,7 @@ import path from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { directOpenAI } from "@zoonk/ai/direct-providers";
 import { OPENAI_BREAKPOINT, OPENAI_EXPLICIT_MODE } from "@zoonk/ai/prompt-cache";
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import {
   Output,
   generateText,
@@ -220,7 +220,12 @@ async function collectBatch(entry: BatchStore["batches"][number]): Promise<[stri
 
   return items.flatMap((item) => {
     if (item.type !== "text" || item.status !== "succeeded") {
-      logError(`Judgment ${item.id} ${item.status}: ${"error" in item ? item.error?.message : ""}`);
+      reportFailure("An OpenAI batch judgment got no answer", {
+        details: item.status,
+        error: "error" in item ? item.error : undefined,
+        key: item.id,
+      });
+
       return [];
     }
 
@@ -243,13 +248,15 @@ async function checkBatch(entry: BatchStore["batches"][number]) {
     return { answered: await collectBatch(entry), progress: null };
   }
 
-  logError(
-    `OpenAI batch ${entry.batch.id} ended early: ${status.error?.message ?? status.rawStatus}`,
-  );
+  reportFailure("An OpenAI judge batch ended early", {
+    details: status.rawStatus,
+    error: status.error,
+    key: entry.batch.id,
+  });
 
   // An expired or cancelled batch keeps the answers it finished, and may have none to read.
   const answered = await collectBatch(entry).catch((error: unknown) => {
-    logError(`No answers to read from ${entry.batch.id}: ${String(error)}`);
+    reportFailure("Reading an ended OpenAI judge batch failed", { error, key: entry.batch.id });
     return [];
   });
 

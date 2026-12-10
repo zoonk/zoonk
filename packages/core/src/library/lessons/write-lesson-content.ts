@@ -2,7 +2,7 @@ import "server-only";
 import { type CallReuse, type ServedSpeed, type ServiceTier } from "@zoonk/ai/provider-options";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { holdBackLessonDraft } from "../generation/hold-back-lesson";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { type LessonGateProblem, runLessonQualityGate } from "../quality/lesson-quality-gate";
@@ -177,7 +177,7 @@ export async function checkLessonContent({
       return { draft, first: checked, status: "needsFix" };
     }
 
-    logError(`[lessons] Lesson ${lessonId} held back after its fix pass:`, checked.blocking);
+    logWarning(`[lessons] Lesson ${lessonId} held back after its fix pass:`, checked.blocking);
 
     await holdBackLessonDraft({
       lessonId,

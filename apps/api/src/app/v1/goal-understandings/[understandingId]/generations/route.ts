@@ -36,4 +36,7 @@ async function createGoalUnderstandingGeneration(
   return accessError(run.status);
 }
 
-export const POST = withApiErrorBoundary(createGoalUnderstandingGeneration);
+export const POST = withApiErrorBoundary(
+  "/v1/goal-understandings/[understandingId]/generations",
+  createGoalUnderstandingGeneration,
+);

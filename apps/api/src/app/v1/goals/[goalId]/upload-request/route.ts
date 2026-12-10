@@ -34,5 +34,8 @@ async function dismissUploadRequest(_request: Request, context: Context) {
   return new NextResponse(null, { status: 204 });
 }
 
-export const GET = withApiErrorBoundary(getUploadRequest);
-export const DELETE = withApiErrorBoundary(dismissUploadRequest);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/upload-request", getUploadRequest);
+export const DELETE = withApiErrorBoundary(
+  "/v1/goals/[goalId]/upload-request",
+  dismissUploadRequest,
+);

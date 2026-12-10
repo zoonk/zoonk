@@ -111,7 +111,7 @@ describe("pr:media adopt, an Android render into a capture folder", () => {
     ]);
 
     assert.deepEqual(kinds(stale.result), [
-      "stale",
+      "other-branch",
       "unread",
       "alignment",
       "alignment",

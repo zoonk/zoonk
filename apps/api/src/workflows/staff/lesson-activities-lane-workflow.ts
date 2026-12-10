@@ -1,4 +1,5 @@
 import { type LessonActivityState } from "@zoonk/core/staff/lesson-activity-runs";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import {
   advanceLessonStep,
   claimNextLessonStep,
@@ -24,8 +25,11 @@ async function draftLesson({ jobId, lessonId }: { jobId: string; lessonId: strin
     }
 
     await finishLessonStep({ jobId, state });
-  } catch {
-    await failLessonStep({ costUsd: state.costUsd, jobId, lessonId });
+  } catch (error) {
+    await Promise.all([
+      failLessonStep({ costUsd: state.costUsd, jobId, lessonId }),
+      reportFromWorkflow("Drafting a lesson's activities failed", { error }),
+    ]);
   }
 }
 

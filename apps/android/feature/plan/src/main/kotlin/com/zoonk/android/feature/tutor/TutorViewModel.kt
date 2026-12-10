@@ -533,7 +533,10 @@ class TutorViewModel internal constructor(
             // A learner's first question earns the Diamond glasses, which the collection and the buddy count read as progress.
             val listed = setOfNotNull(DataDomain.UserProgress, DataDomain.BuddyConversations.takeIf { pending.scope is TutorScope.Plan })
             val result =
-                cache.mutate(invalidating = listed) { session ->
+                cache.mutate(
+                    invalidating = listed,
+                    explained = { it.status == CONFLICT || it.toTutorFailure(clock.instant()) != TutorFailure.Failed },
+                ) { session ->
                     api.ask(pending.scope, pending.question, pending.suggestion, pending.requestId, session) to session
                 }
             mutableState.update { it.copy(sending = null) }

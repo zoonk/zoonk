@@ -35,4 +35,7 @@ async function createLibraryLessonStart(
   return usageDecisionError(outcome);
 }
 
-export const POST = withApiErrorBoundary(createLibraryLessonStart);
+export const POST = withApiErrorBoundary(
+  "/v1/library/lessons/[lessonId]/starts",
+  createLibraryLessonStart,
+);

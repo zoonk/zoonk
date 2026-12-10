@@ -38,4 +38,7 @@ async function createGooglePlaySubscription(request: NextRequest) {
   return NextResponse.json({ currentAccount, isActive: result.isActive });
 }
 
-export const POST = withApiErrorBoundary(createGooglePlaySubscription);
+export const POST = withApiErrorBoundary(
+  "/v1/me/subscriptions/google",
+  createGooglePlaySubscription,
+);

@@ -93,7 +93,10 @@ private struct GuestGoalGate: View {
 
 private enum StartPage: Hashable {
   case draft
-  case questions
+  /// What to do with material sent with no words.
+  case intent
+  /// With the words a learner sent with their material, asked first.
+  case questions(ask: String?)
 }
 
 private enum DraftState {
@@ -117,9 +120,9 @@ private struct GoalStartFlow: View {
   @State private var sending: Task<Void, Never>?
   /// Each sending of the goal's words, which joins its events before the goal exists.
   @State private var attemptID: String?
-  @State private var material: [AttachedSource] = []
+  @State private var composer: MaterialComposer
+  /// Picked on "What do you want to do?" for the send it starts, and only that one.
   @State private var intent: MaterialIntent?
-  @State private var materialDraft = MaterialDraft()
 
   init(
     sentGoal: SentGoal?, prefill: String?, draftID: String?, needsAccount: Bool?,
@@ -129,15 +132,16 @@ private struct GoalStartFlow: View {
     accountGate = needsAccount
     _needsAccount = State(initialValue: needsAccount)
     _words = State(initialValue: sentGoal?.words ?? prefill ?? "")
-    _material = State(initialValue: sentGoal?.material ?? [])
-    _intent = State(initialValue: sentGoal?.intent)
+    _composer = State(initialValue: MaterialComposer(items: sentGoal?.material ?? []))
 
-    switch sentGoal?.start {
+    switch sentGoal?.isHeld == true ? nil : sentGoal?.start {
     case .goal(let goal):
       _draft = State(initialValue: .sending(goal))
       _path = State(initialValue: [.draft])
+    case .choose:
+      _path = State(initialValue: [.intent])
     case .questions:
-      _path = State(initialValue: [.questions])
+      _path = State(initialValue: [.questions(ask: nil)])
     case nil:
       if let draftID {
         _draft = State(initialValue: .draft(id: draftID, sentHere: false))
@@ -189,24 +193,15 @@ private struct GoalStartFlow: View {
             StepHeader(title: Text("What's your goal?", tableName: "Onboarding"))
 
             GoalEntrySections(
-              words: $words, error: error,
-              canSubmitEmpty: !material.isEmpty && intent != nil,
-              materialDraft: $materialDraft,
-              onSubmit: submit,
-              attach: {
-                GoalMaterialButton(material: $material, draft: $materialDraft)
-              },
-              attached: {
-                GoalMaterialChips(material: $material)
-              },
-              attachment: {
-                GoalMaterialSections(material: $material, intent: $intent, draft: $materialDraft)
-              })
+              words: $words, sendsFromBar: true, error: error, composer: composer,
+              onSubmit: submit)
           }
         }
         .bottomBar {
           if limitGate != nil {
             GoalLimitActions(limit: .activeGoals)
+          } else {
+            GoalEntrySubmit(words: words, composer: composer, onSubmit: submit)
           }
         }
         .onboardingColumn()
@@ -217,14 +212,18 @@ private struct GoalStartFlow: View {
             switch page {
             case .draft:
               draftPage
-            case .questions:
-              MaterialQuestionsView(sources: material)
+            case .intent:
+              MaterialIntentView(composer: composer, onPick: pick)
+            case .questions(let ask):
+              MaterialQuestionsView(
+                sources: composer.items.compactMap(\.source), firstQuestion: ask)
             }
           }
           .onboardingColumn()
           // Its steps are a plan's, so an explanation offer goes without them.
           .environment(\.onboardingAside, page == .draft && offersExplanation ? nil : .howItWorks)
-          .closesTask()
+          // Main's choice of what to do with the material has one way back: Back.
+          .closesTask(page != .intent)
           .barName(title)
         }
       }
@@ -239,7 +238,7 @@ private struct GoalStartFlow: View {
         // A page over the entry ends its visit: how adding material went is gone, and an addition
         // still out says nothing when it lands. What was typed and pasted stays.
         if previous.isEmpty, !path.isEmpty {
-          materialDraft.leave()
+          composer.leave()
         }
 
         // Back from the draft: its words and material wait in the box, and nothing still being sent
@@ -248,14 +247,24 @@ private struct GoalStartFlow: View {
           sending?.cancel()
 
           if let shown = shownDraft {
-            edit(SentGoal(draft: shown))
+            edit(SentGoal(draft: shown, keeping: composer.items))
           }
 
           draft = nil
         }
       }
+      // Words sent with material that turn out to be a question are asked about the material,
+      // once, from this send: a rewrite's words too.
+      .onChange(of: shownDraft?.materialQuestion) { _, ask in
+        guard let ask, case .draft(let id, sentHere: true) = draft else {
+          return
+        }
+
+        draft = .draft(id: id, sentHere: false)
+        path = [.questions(ask: ask)]
+      }
       .onDisappear {
-        materialDraft.leave()
+        composer.leave()
         sending?.cancel()
       }
     }
@@ -322,7 +331,9 @@ private struct GoalStartFlow: View {
     case .draft(let id, let sentHere):
       DraftView(
         card: onboarding.draft(id: id),
-        sentHere: sentHere,
+        // A question sent with material is asked about the material instead of opening an
+        // explanation by itself.
+        sentHere: sentHere && onboarding.draft(id: id).value?.materialQuestion == nil,
         onRewrite: rewrite,
         onBack: { path = [] },
         onGoal: { goalID = $0 })
@@ -332,24 +343,43 @@ private struct GoalStartFlow: View {
   }
 
   private func submit(_ typed: String) {
-    switch SentGoal(words: typed, material: material, intent: intent).start {
+    let goal = SentGoal(words: typed, material: composer.items)
+
+    switch goal.start {
+    case .choose:
+      path = [.intent]
     case .questions:
-      path = [.questions]
+      path = [.questions(ask: nil)]
+    case .goal(let words):
+      send(words)
+    }
+  }
+
+  /// One tap on "What do you want to do?" goes on with the material.
+  private func pick(_ picked: MaterialIntent) {
+    intent = picked
+
+    switch SentGoal(words: "", material: composer.items, intent: picked).start {
+    case .questions:
+      intent = nil
+      path.append(.questions(ask: nil))
     case .goal(let goal):
       send(goal)
+    case .choose:
+      break
     }
   }
 
   private func edit(_ goal: SentGoal) {
     words = goal.words
-    material = goal.material
-    intent = goal.intent
+    composer.items = goal.material
+    intent = nil
   }
 
-  /// New words on a draft go with the material it was sent with.
+  /// New words on a draft go with the material it was sent with, and say what it's for.
   private func rewrite(_ words: String) {
     if let shown = shownDraft {
-      edit(SentGoal(draft: shown))
+      edit(SentGoal(draft: shown, keeping: composer.items))
     }
 
     self.words = words
@@ -357,16 +387,18 @@ private struct GoalStartFlow: View {
   }
 
   private func send(_ goal: String) {
-    let sent = SentGoal(words: goal, material: material, intent: intent).sentMaterial
+    let sent = SentGoal(words: goal, material: composer.items, intent: intent).sentMaterial
+    intent = nil
     let attempt = UUID().uuidString.lowercased()
     attemptID = attempt
     UsageAnalytics.track(
-      .goalTyped(hasAttachment: !material.isEmpty, attemptID: attempt, submittedAt: .now))
+      .goalTyped(hasAttachment: !composer.items.isEmpty, attemptID: attempt, submittedAt: .now))
     sending?.cancel()
     error = nil
     draft = .sending(goal)
 
-    if path.isEmpty {
+    // From "What do you want to do?" too: Back from the draft goes to the box.
+    if path.isEmpty || path == [.intent] {
       path = [.draft]
     }
 
@@ -393,7 +425,7 @@ private struct GoalStartFlow: View {
         }
 
         // Back at the box with the words, the choice and the material still there to send.
-        material = material.marking(unavailable: ids)
+        composer.items = composer.items.marking(unavailable: ids)
         path = []
       } catch {
         guard !Task.isCancelled else {
@@ -571,8 +603,8 @@ private struct UnderstandingWaitView: View {
 
 extension View {
   /// The ✕ that leaves a task screen; what was answered so far is kept.
-  func closesTask() -> some View {
-    modifier(CloseTaskButton())
+  func closesTask(_ closes: Bool = true) -> some View {
+    modifier(CloseTaskButton(closes: closes))
   }
 }
 
@@ -580,7 +612,17 @@ extension View {
 private struct CloseTaskButton: ViewModifier {
   @Environment(AppRouter.self) private var router
 
+  let closes: Bool
+
   func body(content: Content) -> some View {
+    if closes {
+      closing(content)
+    } else {
+      content
+    }
+  }
+
+  private func closing(_ content: Content) -> some View {
     content.taskClose {
       Button(role: .close) {
         router.dismissTask()

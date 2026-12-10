@@ -85,6 +85,7 @@ async function getAppleFailure(response: Response): Promise<AppleAuthorizationEr
     return new AppleAuthorizationError("unavailable");
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A body that isn't JSON fails the schema next, which decides it.
   const payload = appleErrorResponseSchema.safeParse(await response.json().catch(() => null));
 
   return new AppleAuthorizationError(
@@ -123,6 +124,7 @@ export async function exchangeNativeAppleAuthorizationCode({
     throw await getAppleFailure(response);
   }
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A body that isn't JSON fails the schema next, which decides it.
   const payload = appleTokenResponseSchema.safeParse(await response.json().catch(() => null));
 
   if (!payload.success) {

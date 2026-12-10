@@ -1,97 +1,192 @@
-const SENTRY_PII_FIELD_DENYLIST = ["forwarded", "-ip", "remote-", "via", "-user"];
+import { isProviderError, withoutPayload } from "./error";
+import { type FailureReport, reportFailure } from "./logger";
 
 /**
- * Sentry v11 collects more by default; this keeps identifying fields filtered and user details,
- * request bodies, database values and AI/GraphQL content off.
+ * Headers can carry credentials, such as a cache bypass secret, and a referring page's query. The
+ * browser's firewall check reads `x-vercel-mitigated` off a failed request's response.
  */
-export function getSentryDataCollection() {
+const SENTRY_REQUEST_HEADERS = ["content-type", "host", "user-agent"];
+const SENTRY_RESPONSE_HEADERS = ["content-type", "x-vercel-mitigated"];
+
+/**
+ * Sentry v11 collects more by default; this keeps user details, cookies, most headers, request
+ * bodies, URL queries, a stack frame's local values, database values and AI/GraphQL content off.
+ */
+function getSentryDataCollection() {
   return {
-    cookies: { deny: SENTRY_PII_FIELD_DENYLIST },
+    cookies: false,
     databaseQueryData: false,
     frameContextLines: 7,
     genAI: { inputs: false, outputs: false },
     graphQL: { document: false, variables: false },
     httpBodies: [],
     httpHeaders: {
-      request: { deny: SENTRY_PII_FIELD_DENYLIST },
-      response: { deny: SENTRY_PII_FIELD_DENYLIST },
+      request: { allow: SENTRY_REQUEST_HEADERS },
+      response: { allow: SENTRY_RESPONSE_HEADERS },
     },
-    stackFrameVariables: true,
-    urlQueryParams: { deny: SENTRY_PII_FIELD_DENYLIST },
+    stackFrameVariables: false,
+    urlQueryParams: false,
     userInfo: false,
   };
 }
 
-/**
- * Node prints its own process warnings (deprecations, experimental flags) through `console.error`,
- * so the console capture would report every cold start's warning as an error. They aren't
- * failures, and the platform's runtime, not our code, raises most of them.
- */
-export const IGNORED_SERVER_ERRORS = [/^\(node:\d+\) (?:\[\w+\] )?\w*Warning: /u];
-
-/** A log without an Error has no type, and Sentry would title it by its top frame instead. */
-const LOGGED_ERROR_TYPE = "console.error";
-
-const ID_PATTERN = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
-
-type Breadcrumb = { category?: string; data?: Record<string, unknown>; message?: string };
-
-type ConsoleEvent = {
-  breadcrumbs?: Breadcrumb[];
-  exception?: { values?: { type?: string | null; value?: string }[] };
-  extra?: Record<string, unknown>;
-  logger?: string;
-  message?: string;
+type SentEvent = {
+  exception?: { values?: { value?: string }[] };
+  request?: { url?: string };
+  tags?: Record<string, unknown>;
 };
 
-function withoutIds(text: string): string {
-  return text.replaceAll(ID_PATTERN, ":id");
-}
+/** `sendFailureReport`'s title, read back from the tags it set, so a thrown error is titled the same. */
+function getReportTitle(tags: SentEvent["tags"]): string | undefined {
+  const operation = tags?.["failure.operation"];
+  const key = tags?.["failure.key"];
 
-function readLine(logged: unknown, fallback: string): string {
-  const first: unknown = Array.isArray(logged) ? logged.at(0) : undefined;
-  return typeof first === "string" ? withoutIds(first) : fallback;
-}
-
-/** Each console call is a breadcrumb on every event, so it keeps its line and drops its values. */
-function withoutLoggedValues(crumb: Breadcrumb): Breadcrumb {
-  if (crumb.category !== "console") {
-    return crumb;
+  if (typeof operation !== "string") {
+    return undefined;
   }
 
-  const { arguments: logged, ...data } = crumb.data ?? {};
-  return { ...crumb, data, message: readLine(logged, "A log") };
+  return typeof key === "string" ? `${operation}: ${key}` : operation;
+}
+
+/** A path can name a learner, such as a username being checked; the issue's key names the route. */
+function getRequestOrigin(url: string): string | undefined {
+  return URL.canParse(url) ? new URL(url).origin : undefined;
 }
 
 /**
- * What was logged reaches Sentry as its line, never the values logged beside it, which can name a
- * learner or hold their words: a log without an Error is titled by its line alone, and console
- * breadcrumbs keep only theirs. Ids in a line become `:id`, so one failure is one issue. A logged
- * Error keeps its own message, as an uncaught one does.
+ * An event keeps only the error that was thrown: Sentry would add its `cause` chain, which can carry
+ * a provider's answer, as linked errors. An AI SDK or provider error is titled by its kind, model and
+ * status, and any other reported failure by its operation and key, never by a message that can quote
+ * the values it failed on.
  */
-export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Event): Event {
-  const breadcrumbs = event.breadcrumbs?.map(withoutLoggedValues);
+function getThrownValues(event: SentEvent, original: unknown) {
+  const values = event.exception?.values ?? [];
+  const thrown = values.at(-1);
+  const title = getReportTitle(event.tags);
+  const isProvider = original instanceof Error && isProviderError(original);
 
-  if (event.logger !== "console") {
-    return breadcrumbs ? { ...event, breadcrumbs } : event;
+  if (!thrown || (values.length === 1 && !isProvider && !title)) {
+    return event.exception;
   }
 
-  const { arguments: logged, ...extra } = event.extra ?? {};
-  const line = readLine(logged, "A logged error");
-  const joined = event.message;
+  const value = isProvider ? withoutPayload(original).message : (title ?? thrown.value);
+
+  return { ...event.exception, values: [{ ...thrown, value }] };
+}
+
+function withoutLearnerData<Event extends SentEvent>(
+  event: Event,
+  hint: { originalException?: unknown },
+): Event {
+  const url = event.request?.url;
 
   return {
     ...event,
-    ...(breadcrumbs && { breadcrumbs }),
-    exception: event.exception && {
-      ...event.exception,
-      values: event.exception.values?.map((value) => ({
-        ...value,
-        type: value.type ?? LOGGED_ERROR_TYPE,
-        value: value.value === joined ? line : value.value && withoutIds(value.value),
-      })),
-    },
-    extra: { ...extra, log: line },
-    message: joined === undefined ? undefined : line,
+    exception: getThrownValues(event, hint.originalException),
+    ...(url && { request: { ...event.request, url: getRequestOrigin(url) } }),
   };
+}
+
+/**
+ * Attributes that can hold a learner's value or a credential: a request's address (`http.route`
+ * names its route without values) and a failed span's thrown message.
+ */
+const SPAN_PRIVATE_ATTRIBUTES = new Set([
+  "http.fragment",
+  "http.query",
+  "http.target",
+  "http.url",
+  "sentry.status.message",
+  "url.fragment",
+  "url.full",
+  "url.path",
+  "url.query",
+]);
+
+const URL_PATTERN = /https?:\/\/\S+/gu;
+
+function toOrigins(text: string): string {
+  return text.replaceAll(URL_PATTERN, (url) => getRequestOrigin(url) ?? "");
+}
+
+/**
+ * A provider's path can carry a credential, such as a Google Play purchase token, and a failed
+ * workflow step's status the text it failed on.
+ */
+function withoutPrivateSpanData<Span extends { attributes: Record<string, unknown>; name: string }>(
+  span: Span,
+): Span {
+  const attributes = Object.entries(span.attributes)
+    .filter(([key]) => !SPAN_PRIVATE_ATTRIBUTES.has(key))
+    .map(([key, value]): [string, unknown] => [
+      key,
+      typeof value === "string" ? toOrigins(value) : value,
+    ]);
+
+  return { ...span, attributes: Object.fromEntries(attributes), name: toOrigins(span.name) };
+}
+
+/**
+ * What every Sentry client of ours, server, edge or browser, keeps off what it sends. Breadcrumbs
+ * are off: a console line, a clicked button's label and a request's address can each name a learner
+ * or carry a credential, and every report says what failed on its own.
+ */
+export function getSentryPrivacyOptions() {
+  return {
+    beforeSend: withoutLearnerData,
+    beforeSendSpan: withoutPrivateSpanData,
+    dataCollection: getSentryDataCollection(),
+    maxBreadcrumbs: 0,
+  };
+}
+
+type CaptureContext = { fingerprint: string[]; level?: "error"; tags: Record<string, string> };
+
+type FailureSender = {
+  captureException: (error: unknown, context: CaptureContext) => unknown;
+  captureMessage: (message: string, context: CaptureContext) => unknown;
+};
+
+/**
+ * One issue per operation and key, whatever was thrown, so a newly failing action or route opens
+ * its own and one failing from two places stays one, titled by both. A thrown Error goes with its
+ * type and stack, never its message, which can quote the values it failed on.
+ */
+export function sendFailureReport(sentry: FailureSender, report: FailureReport): void {
+  const { error, key, operation } = report;
+  const scope = key ? [operation, key] : [operation];
+  const fingerprint = ["failure", ...scope];
+
+  const tags = {
+    ...report.tags,
+    "failure.operation": operation,
+    ...(key && { "failure.key": key }),
+  };
+
+  if (error instanceof Error) {
+    sentry.captureException(error, { fingerprint, tags });
+    return;
+  }
+
+  sentry.captureMessage(scope.join(": "), { fingerprint, level: "error", tags });
+}
+
+/** Next's route pattern, such as `/[lang]/c/[code]`: a file in the app, never a request's values. */
+function describeRequestRoute(method: string, routePath: string): string {
+  return `${method} ${routePath}`;
+}
+
+/**
+ * Next's `onRequestError`: one issue per method and route pattern, titled by them, so the request's
+ * own path and what was thrown stay out of the title.
+ */
+export function reportRequestError(
+  error: unknown,
+  request: { method: string },
+  context: { routePath: string },
+): void {
+  reportFailure("Request failed", {
+    error,
+    key: describeRequestRoute(request.method, context.routePath),
+  });
 }

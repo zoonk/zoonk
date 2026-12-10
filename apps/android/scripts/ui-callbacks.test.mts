@@ -54,13 +54,12 @@ const REASONS: Record<string, string> = {
   "feature/onboarding PlacementTestViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding PlanLinkViewModel.makeRoom(pause)":
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
-  "feature/onboarding StartGoalViewModel.attach(add)": "Private: the view model's own attach call.",
+  "feature/onboarding StartGoalViewModel.registerThen(then)":
+    "Private: the view model's own send or pick, run once the text held on the device is registered.",
   "feature/onboarding StartGoalViewModel.settle(explanation)":
     "Called in the same frame, before anything suspends: it builds the goal's input.",
   "feature/onboarding StartGoalViewModel.update(transform)":
     "Private: the view model's own state change.",
-  "feature/onboarding UploadRequestViewModel.send(attach)":
-    "Private: the view model's own attach call.",
   "feature/onboarding UploadRequestViewModel.update(change)":
     "Private: the view model's own state change.",
   "feature/plan FarTopicViewModel.update(transform)": "Private: the view model's own state change.",

@@ -20,4 +20,7 @@ async function getConversation(
   return NextResponse.json(result.conversation, { headers: { "Cache-Control": "no-store" } });
 }
 
-export const GET = withApiErrorBoundary(getConversation);
+export const GET = withApiErrorBoundary(
+  "/v1/language-conversations/[conversationId]",
+  getConversation,
+);

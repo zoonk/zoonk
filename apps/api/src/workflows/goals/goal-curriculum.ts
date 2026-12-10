@@ -304,6 +304,7 @@ export async function buildCurriculum({
   if (!reused && inputs.goal.kind === "language") {
     const { idsByKey } = await saved;
 
+    // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep tags the levels of skills a failed start left.
     await Promise.allSettled([
       startOnce(
         skillLevelsWorkflow,
@@ -333,6 +334,7 @@ export async function buildCurriculum({
   if (buildsBoundedPath({ ...inputs.graphPrompt, hasMaterial: inputs.hasMaterial })) {
     const generalGoal = scope.ownerId ? null : scope.generalGoal;
 
+    // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep writes the connections a failed start left owed.
     await Promise.allSettled([
       startOnce(
         goalConnectionsWorkflow,

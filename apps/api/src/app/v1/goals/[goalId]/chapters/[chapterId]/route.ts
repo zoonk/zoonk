@@ -20,4 +20,4 @@ async function getChapter(
   return NextResponse.json(result.chapter);
 }
 
-export const GET = withApiErrorBoundary(getChapter);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/chapters/[chapterId]", getChapter);

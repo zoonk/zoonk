@@ -14,7 +14,6 @@ vi.mock("@zoonk/auth/client", () => ({
 
 vi.mock("@/lib/api/browser-api", () => api);
 vi.mock("@/lib/learner/learner-store", () => ({ noteSignIn: vi.fn() }));
-vi.mock("@zoonk/utils/logger", () => ({ logError: vi.fn() }));
 
 const NO_SESSION = { data: null, error: null };
 const GUEST = { data: { token: "guest-token", user: { id: "guest-1" } }, error: null };

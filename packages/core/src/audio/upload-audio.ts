@@ -1,6 +1,5 @@
 import { put } from "@vercel/blob";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 
 export async function uploadAudio({
@@ -25,7 +24,6 @@ export async function uploadAudio({
   );
 
   if (error) {
-    logError("Error uploading audio:", error);
     return { data: null, error };
   }
 

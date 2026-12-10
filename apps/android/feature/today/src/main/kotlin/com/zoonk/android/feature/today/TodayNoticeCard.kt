@@ -22,7 +22,6 @@ import com.zoonk.android.feature.plan.ExamChoicePicks
 import com.zoonk.android.feature.plan.examChoiceQuestion
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
-import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Suggestion
@@ -40,7 +39,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.MemoryInsight
@@ -126,7 +124,7 @@ internal fun TodayNotice(
                     onSubscribe = { state.navigate(AppRoute.Subscription) },
                     modifier = modifier,
                     onAnswering = { viewModel.holdNotice(read, Today.Notice.UPLOAD_REQUEST, opens = true) },
-                    uploads = read.today.allowance.shownAllowance(AllowanceItem.Kind.UPLOAD),
+                    allowance = read.today.allowance,
                 )
             }
         }

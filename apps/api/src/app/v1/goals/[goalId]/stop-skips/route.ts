@@ -24,4 +24,4 @@ async function skipGoalStop(
   return result.status === "changed" ? NextResponse.json(result) : studySessionError(result);
 }
 
-export const POST = withApiErrorBoundary(skipGoalStop);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/stop-skips", skipGoalStop);

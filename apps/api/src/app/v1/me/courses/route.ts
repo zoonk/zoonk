@@ -35,4 +35,4 @@ async function listCurrentUserCourses(request: Request) {
   );
 }
 
-export const GET = withApiErrorBoundary(listCurrentUserCourses);
+export const GET = withApiErrorBoundary("/v1/me/courses", listCurrentUserCourses);

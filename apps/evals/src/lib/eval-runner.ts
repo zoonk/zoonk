@@ -1,6 +1,6 @@
 import path from "node:path";
 import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
-import { logError, logInfo } from "@zoonk/utils/logger";
+import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { hashJson } from "./comparisons/identity";
 import { readOptionalText, writeBytes } from "./comparisons/storage";
 import { settleWithCheckpoints } from "./concurrency";
@@ -219,7 +219,11 @@ export async function scoreOutputs(
       const testCase = findTestCaseForOutput({ task, testCaseId: output.testCaseId });
 
       if (!testCase) {
-        logError(`Test case not found for output: ${output.testCaseId}`);
+        reportFailure("Scoring an eval output failed", {
+          error: new Error("Test case not found"),
+          key: output.testCaseId,
+        });
+
         return;
       }
 
@@ -231,9 +235,7 @@ export async function scoreOutputs(
           return;
         }
 
-        logError(
-          `Error scoring ${output.testCaseId}: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        reportFailure("Scoring an eval output failed", { error, key: output.testCaseId });
       }
     },
     save,

@@ -55,4 +55,7 @@ async function createMindMapGeneration(
   return onItsWay(result);
 }
 
-export const POST = withApiErrorBoundary(createMindMapGeneration);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/chapters/[chapterId]/mind-map/generations",
+  createMindMapGeneration,
+);

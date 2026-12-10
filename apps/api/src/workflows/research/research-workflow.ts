@@ -110,6 +110,7 @@ async function finishExam({
   // The lookups only add to the notice and the plan, so one that fails is left to the next research.
   if (isShared) {
     await Promise.all([
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The lookups only add to the notice and the plan, and the next research or freshness check runs a failed one again.
       Promise.allSettled([
         lookUpChoiceOptionsStep({ analytics, examBlueprintId }),
         lookUpExamDays({ analytics, examBlueprintId, exceptGoalId: goal.id, weekly: false }),
@@ -123,6 +124,7 @@ async function finishExam({
 
     // The reconcile saves only onto the notice it read, so it reads the one the lookups wrote.
     if (saved) {
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep's notice repairs catch a reconcile that fails here.
       await Promise.allSettled([
         reconcileReadExamBlueprint({ analytics, exceptGoalId: null, saved, shared: true }),
       ]);

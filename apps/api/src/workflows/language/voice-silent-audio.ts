@@ -62,6 +62,7 @@ export async function voiceSilentRows({
   analytics?: ContentAnalytics;
   items: readonly SilentAudio[];
 }): Promise<void> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A row that fails stays silent, and the daily sweep's run voices it again and reports what still fails.
   await Promise.allSettled(
     items.map((item) => voiceSilentAudio({ ...(analytics ? { analytics } : {}), item })),
   );

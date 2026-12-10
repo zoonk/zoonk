@@ -8,7 +8,7 @@ import {
 } from "@zoonk/auth/native-apple";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { headers } from "next/headers";
 import { getSession } from "./get-session";
 
@@ -122,7 +122,10 @@ async function logAccountDeletion(userId: string) {
   const { error } = await safeAsync(() => prisma.accountDeletion.create({ data: { userId } }));
 
   if (error) {
-    logError("Couldn't log the account deletion; remove its analytics by hand:", userId, error);
+    reportFailure("Couldn't log the account deletion; remove its analytics by hand", {
+      error,
+      tags: { "user.id": userId },
+    });
   }
 }
 

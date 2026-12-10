@@ -13,6 +13,7 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.api.models.Explanation
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -101,7 +102,16 @@ class ExplainViewModel(
 
     private suspend fun writeAgain(): String {
         val session = owner
-        val result = cache.mutate { current -> if (current == session) store.api.writeAgain(current, goalId) else null }
+        val result =
+            cache.mutate(shows = ShownFailure.PreparationNotStarted) { current ->
+                if (current ==
+                    session
+                ) {
+                    store.api.writeAgain(current, goalId)
+                } else {
+                    null
+                }
+            }
         return (result as? MutationResult.Done)?.value ?: error("The explanation couldn't be written again")
     }
 }

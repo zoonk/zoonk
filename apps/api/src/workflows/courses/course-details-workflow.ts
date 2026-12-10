@@ -1,6 +1,7 @@
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { deliverCourseContent } from "../_shared/course-content-notification";
+import { settle } from "../_shared/workflow-report";
 import {
   drawCourseIconStep,
   saveCourseIconStep,
@@ -31,11 +32,11 @@ export async function courseDetailsWorkflow(
   const { workflowRunId } = getWorkflowMetadata();
   const context = { analytics: input.analytics, courseId: input.courseId, workflowRunId };
 
-  const [details] = await Promise.allSettled([
+  const [details] = await settle("courseDetails", [
     deliverCourseContent(writeCourseDetailsStep(context)),
   ]);
 
-  const [icon] = await Promise.allSettled([createIcon(context)]);
+  const [icon] = await settle("courseIcon", [createIcon(context)]);
 
   return {
     details: details.status === "fulfilled" ? details.value : "failed",
@@ -52,7 +53,7 @@ export async function courseIconWorkflow(input: CourseDetailsInput): Promise<str
 
   const { workflowRunId } = getWorkflowMetadata();
 
-  const [icon] = await Promise.allSettled([createIcon({ ...input, workflowRunId })]);
+  const [icon] = await settle("courseIcon", [createIcon({ ...input, workflowRunId })]);
 
   return icon.status === "fulfilled" ? icon.value : null;
 }

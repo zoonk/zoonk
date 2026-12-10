@@ -39,7 +39,9 @@ export type CompleteLanguageConversationResult =
         | "conversationEnded"
         | "retryable"
         | "takenOver";
-    };
+    }
+  /** `error` carries the failure it holds, for the route to report. */
+  | { error: Error; status: "retryable" };
 
 export type ConversationReviewRuns = {
   failed: (runId: string) => Promise<boolean>;
@@ -147,7 +149,7 @@ export async function completeLanguageConversation({
   const reviewed = await safeAsync(() => waitForReview({ runId, runs }));
 
   if (reviewed.error) {
-    return { status: "retryable" };
+    return { error: reviewed.error, status: "retryable" };
   }
 
   const { outcome } = reviewed.data;
