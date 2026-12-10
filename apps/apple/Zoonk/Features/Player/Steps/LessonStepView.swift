@@ -242,10 +242,8 @@ struct ExplanationStepView: View {
           GrammarTipSteps(tip: tip)
         }
       } else {
-        LessonScreenText(
-          title: content.title, titleIsHeading: true, text: content.text, marks: step.marks
-        )
-        .typeStyle(.lessonText)
+        LessonScreenText(title: content.title, text: content.text, marks: step.marks)
+          .typeStyle(.lessonText)
       }
 
       if !isPaneSplit, let visual = content.visual {
@@ -273,7 +271,7 @@ struct ExplanationStepView: View {
 
 /// The problem with its picture or chart, then its steps. On a spread the steps unfold on the
 /// learner's page, right above the button that shows the next one.
-private struct WorkedExampleStepView: View {
+struct WorkedExampleStepView: View {
   @Environment(\.isPaneSplit) private var isPaneSplit
   @Environment(\.legibilityWeight) private var legibilityWeight
 
@@ -303,33 +301,34 @@ private struct WorkedExampleStepView: View {
       Text("Worked example", tableName: "Player"),
       systemImage: "list.number")
 
+    // Main's title heads the problem as an explanation's heads its text, at the lesson's size.
     LessonScreenText(title: content.title, text: content.problem, marks: step.marks)
+      .typeStyle(.lessonText)
     StepMedia(step: step, visual: content.visual)
   }
 
   @ViewBuilder
   private var solution: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      ForEach(Array(content.steps.prefix(shown).enumerated()), id: \.offset) { index, solved in
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-          Text(index + 1, format: .number)
-            .typeStyle(.note.weight(.semibold).monospaced())
-            .foregroundStyle(.mutedForeground)
-          VStack(alignment: .leading, spacing: 4) {
-            LessonTextBlocks(solved.text)
-            if let math = solved.math {
-              Text(LessonMath.typeset(math), legibility: legibilityWeight)
-            }
-          }
-        }
-        .accessibilityElement(children: .combine)
+    NumberedRows(Array(content.steps.prefix(shown)), divided: false) { solved in
+      LessonTextBlocks(solved.text)
+      if let math = solved.math {
+        Text(LessonMath.typeset(math), legibility: legibilityWeight)
       }
     }
     .announcesStatus(newestStep)
 
     if shown >= content.steps.count {
-      LessonTextBlocks(content.result)
-        .typeStyle(.body.weight(.semibold))
+      // Main's result: its own panel under the steps.
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Result", tableName: "Player")
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+        LessonTextBlocks(content.result)
+          .typeStyle(.lessonText)
+      }
+      .padding(16)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .panel()
     }
   }
 

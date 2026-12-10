@@ -61,24 +61,29 @@ enum NumberedRowSize {
   case lesson, row
 }
 
-/// Main's `NumberedLine` in `divided-rows`: a lesson's summary, a grammar tip's steps. `lesson` is a
-/// lesson screen's body; `row` is the same line inside a page's list.
+/// Main's `NumberedLine`: a lesson's summary and a grammar tip's steps in `divided-rows`, a worked
+/// example's steps set apart by space alone (`divided: false`). `lesson` is a lesson screen's body;
+/// `row` is the same line inside a page's list.
 struct NumberedRows<Item, Row: View>: View {
   let items: [Item]
   var size = NumberedRowSize.lesson
+  var divided = true
   @ViewBuilder let row: (Item) -> Row
 
-  init(_ items: [Item], size: NumberedRowSize = .lesson, @ViewBuilder row: @escaping (Item) -> Row)
-  {
+  init(
+    _ items: [Item], size: NumberedRowSize = .lesson, divided: Bool = true,
+    @ViewBuilder row: @escaping (Item) -> Row
+  ) {
     self.items = items
     self.size = size
+    self.divided = divided
     self.row = row
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: divided ? 0 : 12) {
       ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-        if index > 0 { Divider() }
+        if divided, index > 0 { Divider() }
         HStack(alignment: .firstTextBaseline, spacing: size == .row ? 8 : 12) {
           Text(index + 1, format: .number)
             .typeStyle(size == .row ? .data : .body.monospaced())
@@ -90,7 +95,7 @@ struct NumberedRows<Item, Row: View>: View {
           .foregroundStyle(Color(.foreground))
           .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, size == .row ? 8 : 12)
+        .padding(.vertical, divided ? (size == .row ? 8 : 12) : 0)
         .accessibilityElement(children: .combine)
       }
     }

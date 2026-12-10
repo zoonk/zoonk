@@ -481,7 +481,8 @@ struct LanguageUnitContent: View {
     }
   }
 
-  /// Main's "For reference": the unit's grammar tips, its words and its lessons' summaries, folded.
+  /// Main's "For reference": the unit's grammar tips, its words and its lessons' summaries, folded
+  /// open on the edge where their rows' words start.
   @ViewBuilder
   private var reference: some View {
     let words = unit.words.flatMap { $0.count > 0 ? $0 : nil }
@@ -490,22 +491,26 @@ struct LanguageUnitContent: View {
       Section {
         if !unit.grammarTips.isEmpty {
           DisclosureGroup {
-            ForEach(unit.grammarTips, id: \.self) { tip in
-              VStack(alignment: .leading, spacing: 4) {
-                Text(tip.title)
-                  .typeStyle(.body.weight(.semibold))
-                  .accessibilityAddTraits(.isHeader)
-                if let steps = tip.tip {
-                  GrammarTipSteps(tip: steps, size: .row)
-                } else {
-                  Text(
-                    (try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text),
-                    legibility: legibilityWeight
-                  )
-                  .foregroundStyle(.mutedForeground)
+            // Main's tips: one block on the row's words' edge, set apart by space, not hairlines.
+            VStack(alignment: .leading, spacing: 16) {
+              ForEach(unit.grammarTips, id: \.self) { tip in
+                VStack(alignment: .leading, spacing: 4) {
+                  Text(tip.title)
+                    .typeStyle(.body.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                  if let steps = tip.tip {
+                    GrammarTipSteps(tip: steps, size: .row)
+                  } else {
+                    Text(
+                      (try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text),
+                      legibility: legibilityWeight
+                    )
+                    .foregroundStyle(.mutedForeground)
+                  }
                 }
               }
             }
+            .padding(.vertical, 4)
           } label: {
             ListRow(
               Text("Grammar tips", tableName: "Plan", comment: "Section of a unit's grammar tips")
@@ -515,6 +520,7 @@ struct LanguageUnitContent: View {
               Text(unit.grammarTips.count, format: .number)
             }
           }
+          .disclosureGroupStyle(.foldUnderLabel)
         }
 
         if let words {
@@ -532,6 +538,7 @@ struct LanguageUnitContent: View {
               Text(words.count, format: .number)
             }
           }
+          .disclosureGroupStyle(.foldUnderLabel)
         }
 
         if !unit.summaries.isEmpty {
@@ -545,6 +552,7 @@ struct LanguageUnitContent: View {
               referenceMark("text.book.closed")
             }
           }
+          .disclosureGroupStyle(.foldUnderLabel)
         }
       } header: {
         SectionTitle(

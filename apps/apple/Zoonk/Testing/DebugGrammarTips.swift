@@ -4,12 +4,14 @@
   /// `ZOONK_DEBUG_GALLERY=tip:pt` opens a language lesson's grammar tip as the player draws it: `pt`
   /// English for a Portuguese reader with a mistake, `es`, `zh` with pinyin, `he`, `de` with two
   /// marks, `same` with no translation (sameLanguage) and `old`, a tip written before steps.
-  /// `=summary` opens a lesson's summary, and `=unitTips` a unit with some of them as its grammar tips.
+  /// `=summary` opens a lesson's summary, `=worked` a worked example with every step shown, `=pattern`
+  /// a mistake pattern's intro with a German word-order slip, and `=unitTips` a unit with some of
+  /// the tips as its grammar tips.
   struct DebugGrammarTip: View {
     let key: String
 
     static func handles(_ section: String) -> Bool {
-      section.hasPrefix("tip:") || section == "summary" || section == "unitTips"
+      section.hasPrefix("tip:") || ["summary", "worked", "pattern", "unitTips"].contains(section)
     }
 
     var body: some View {
@@ -23,6 +25,12 @@
             VStack(alignment: .leading, spacing: 20) {
               if key == "summary" {
                 SummaryStepView(content: Self.summary)
+              } else if key == "worked" {
+                WorkedExampleStepView(
+                  step: LessonStep(id: "worked", position: 0, content: .workedExample(Self.worked)),
+                  content: Self.worked, shown: Self.worked.steps.count, part: .screen)
+              } else if key == "pattern" {
+                PatternIntroView(pattern: Self.pattern)
               } else {
                 let content = Self.explanation(key.replacingOccurrences(of: "tip:", with: ""))
                 ExplanationStepView(
@@ -63,7 +71,7 @@
       {"title":"Saying something is done with 了","text":"","tip":{"language":"zh","steps":[
         {"text":"Put 了 right after the verb","parts":[{"text":"我吃"},{"text":"了","mark":true},{"text":"饭"}],"romanization":"Wǒ chī le fàn","translation":"I ate"},
         {"text":"Ask with 了吗 at the end","parts":[{"text":"你吃饭"},{"text":"了吗","mark":true},{"text":"？"}],"romanization":"Nǐ chīfàn le ma?","translation":"Have you eaten?"},
-        {"text":"Don't put 了 before the verb","parts":[{"text":"我吃了饭"}],"romanization":"Wǒ chī le fàn","translation":"I ate","mistake":"我了吃饭"}]}}
+        {"text":"To say you didn't, use 没, without 了","parts":[{"text":"我没吃饭"}],"romanization":"Wǒ méi chī fàn","translation":"I didn't eat","mistake":"我不吃了饭"}]}}
       """,
       "he": """
       {"title":"Saying where you live","text":"","tip":{"language":"he","steps":[
@@ -89,6 +97,31 @@
       try! JSONDecoder().decode(
         ExplanationContent.self, from: Data((tips[key] ?? tips["pt"]!).utf8))
     }
+
+    static let worked = try! JSONDecoder().decode(
+      WorkedExampleContent.self,
+      from: Data(
+        """
+        {"title":"Splitting a bill","problem":"Four friends share a dinner of **R$ 180** and leave a 10% tip. How much does each pay?",
+          "steps":[{"text":"Work out the tip: 10% of R$ 180 is R$ 18."},
+            {"text":"Add it to the bill: R$ 180 + R$ 18 = R$ 198."},
+            {"text":"Split the total four ways.","math":"198 \\\\div 4 = 49.5"}],
+          "result":"Each friend pays **R$ 49,50**."}
+        """.utf8))
+
+    static let pattern = try! JSONDecoder().decode(
+      Components.Schemas.MistakePattern.self,
+      from: Data(
+        """
+        {"id":"8a6f3c1e-2b4d-4f5a-9c7e-1d2b3c4d5e6f","kind":"pattern","occurrences":3,"practiced":false,
+          "title":"The particle goes to the end",
+          "examples":[{"answer":"Ich anrufe dich morgen","correctAnswer":"Ich rufe dich morgen an","format":"translation"},
+            {"answer":"Ich aufstehe um sieben","correctAnswer":"Ich stehe um sieben auf","format":"translation"}],
+          "rule":"With a separable verb, the verb comes second and its particle goes to the very end: **rufe** … **an**.",
+          "contrast":[{"label":"anrufen + infinitive","example":"Ich will dich anrufen."},
+            {"label":"rufen … an + present","example":"Ich rufe dich an."}],
+          "drill":[{"sentence":"Ich ___ dich morgen an.","answer":"rufe","options":["rufe","anrufe"],"feedback":"","translation":""}]}
+        """.utf8))
 
     static let summary = try! JSONDecoder().decode(
       SummaryContent.self,

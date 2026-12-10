@@ -16,8 +16,8 @@ struct InlineMarks: Equatable {
   var terms: [Range<Int>] = []
   var code: [Range<Int>] = []
   /// Right-to-left text ends its phrases where the stroke starts, so its strokes leave out the
-  /// closing flick.
-  var flicks = true
+  /// closing hook.
+  var hooks = true
 
   var isEmpty: Bool { underlines.isEmpty && terms.isEmpty && code.isEmpty }
 
@@ -56,8 +56,8 @@ struct InlineMarks: Equatable {
   }
 
   /// A sentence written in pieces, each marked piece underlined as its own phrase.
-  init(underlining parts: [(text: String, isMarked: Bool)], flicks: Bool = true) {
-    self.flicks = flicks
+  init(underlining parts: [(text: String, isMarked: Bool)], hooks: Bool = true) {
+    self.hooks = hooks
     let sentence = parts.map(\.text).joined()
     var start = 0
 
@@ -127,7 +127,7 @@ struct HandMarksRenderer: TextRenderer {
       let underline = zip(layout, spans).first { $0.1 != nil }.map { line, _ in
         HandUnderline(
           widths: spans.compactMap { $0.map { $0.upperBound - $0.lowerBound } },
-          unit: line.typographicBounds.descent / 9, flicks: marks.flicks)
+          em: line.typographicBounds.descent / Self.descentPerEm, hooks: marks.hooks)
       }
       return (spans: spans, underline: underline)
     }
@@ -159,8 +159,8 @@ struct HandMarksRenderer: TextRenderer {
       for (phrase, (spans, underline)) in phrases.enumerated() {
         if let span = spans[index], let slice = slices[phrase]?.next(), let underline {
           Self.stroke(
-            slice, of: underline,
-            at: CGPoint(x: span.lowerBound, y: bounds.origin.y), isStrong: isStrong, in: &context)
+            slice, of: underline, at: CGPoint(x: span.lowerBound, y: bounds.origin.y),
+            in: &context)
         }
       }
 
@@ -212,8 +212,11 @@ struct HandMarksRenderer: TextRenderer {
     return minX...maxX
   }
 
+  /// Geist's descent, a share of its size: how the stroke finds the text's size from its lines.
+  private static let descentPerEm: CGFloat = 0.295
+
   private static func stroke(
-    _ slice: HandUnderline.Slice, of underline: HandUnderline, at origin: CGPoint, isStrong: Bool,
+    _ slice: HandUnderline.Slice, of underline: HandUnderline, at origin: CGPoint,
     in context: inout GraphicsContext
   ) {
     let place = { (points: [CGPoint]) in
@@ -222,68 +225,92 @@ struct HandMarksRenderer: TextRenderer {
       return path
     }
 
+    // The wave ends flat at the phrase's edges, so it starts where the text does; the hook's end
+    // is round, as main's.
     context.stroke(
-      place(slice.pen), with: .color(.warning),
+      place(slice.wave), with: .color(.warning),
+      style: StrokeStyle(lineWidth: underline.weight, lineCap: .butt, lineJoin: .round))
+    context.stroke(
+      place(slice.hook), with: .color(.warning),
       style: StrokeStyle(lineWidth: underline.weight, lineCap: .round, lineJoin: .round))
-    context.stroke(
-      place(slice.pass), with: .color(.warning.opacity(isStrong ? 1 : 0.65)),
-      style: StrokeStyle(lineWidth: underline.weight / 2, lineCap: .round, lineJoin: .round))
   }
 }
 
-/// Lousa's hand-drawn underline: a pen stroke and a lighter second pass along the whole phrase. Its
-/// wave keeps one length for the text's size, so a phrase that wraps gives each line its slice of the
-/// same stroke instead of the whole squiggle squeezed into each, and only the phrase's real end lifts
-/// into the closing flick, never a line break.
+/// Main's `hand-underline`: one thin pen stroke along the whole phrase, a small hook rising over its
+/// last character. Its wave keeps one length for the text's size, so a phrase that wraps gives each
+/// line its slice of the same stroke instead of the whole wave squeezed into each, and only the
+/// phrase's real end gets the hook, never a line break. Stroke and hook stay inside the phrase's
+/// width, so the hook never runs under the next character.
 struct HandUnderline: Equatable {
   /// In points: across from where the phrase starts on its line, down from the line's baseline.
   struct Slice: Equatable {
-    let pen: [CGPoint]
-    let pass: [CGPoint]
+    let wave: [CGPoint]
+    let hook: [CGPoint]
   }
 
   let slices: [Slice]
   let weight: CGFloat
 
-  /// `widths` are the phrase's widths on its lines, in order; `unit` is a ninth of the text's descent.
-  init(widths: [CGFloat], unit: CGFloat, flicks: Bool = true) {
-    let length = widths.reduce(0, +) / unit
-    let inset = min(8, length * 0.06)
-    let starts = widths.indices.map { widths[..<$0].reduce(0, +) / unit }
+  /// Main's drawing, in its units: 24 to the em, the stroke 7 units under the box's top.
+  private static let unitsPerEm: CGFloat = 24
+  private static let hookCurve: [(CGPoint, CGPoint, CGPoint)] = [
+    (CGPoint(x: 1.4, y: 7.3), CGPoint(x: 2.8, y: 7.1), CGPoint(x: 4, y: 6.1)),
+    (CGPoint(x: 5.2, y: 5.1), CGPoint(x: 5.9, y: 3.9), CGPoint(x: 5.3, y: 3.4)),
+  ]
+  /// The hook's box, which ends where the phrase does.
+  private static let hookBox: CGFloat = 7.2
 
-    slices = zip(starts, widths).map { start, width in
-      let end = start + width / unit
-      let trace = { (from: CGFloat, to: CGFloat, height: (CGFloat) -> CGFloat) -> [CGPoint] in
-        guard to > from else {
-          return []
-        }
+  /// `widths` are the phrase's widths on its lines, in order; `em` is the text's size.
+  init(widths: [CGFloat], em: CGFloat, hooks: Bool = true) {
+    let unit = em / Self.unitsPerEm
+    let length = widths.reduce(0, +)
+    let scale = hooks ? min(1, (widths.last ?? 0) * 0.5 / (Self.hookBox * unit)) : 0
+    let hookStart = length - Self.hookBox * unit * scale
+    let starts = widths.indices.map { widths[..<$0].reduce(0, +) }
+    let isLast = { (index: Int) in index == widths.count - 1 }
 
-        let count = max(Int(((to - from) / 4).rounded(.up)), 1)
-
-        return (0...count).map { step in
-          let distance = from + (to - from) * CGFloat(step) / CGFloat(count)
-          return CGPoint(x: (distance - start) * unit, y: height(distance) * unit)
-        }
+    slices = zip(starts, widths).enumerated().map { index, slice in
+      let (start, width) = slice
+      let count = max(Int((width / (em * 0.15)).rounded(.up)), 1)
+      let wave: [CGPoint] = (0...count).map { step in
+        let distance = start + width * CGFloat(step) / CGFloat(count)
+        return CGPoint(x: distance - start, y: Self.depth(at: distance, em: em))
       }
 
-      return Slice(
-        pen: trace(start, end) { Self.pen(at: $0, along: length, flicks: flicks) },
-        pass: trace(max(start, inset), min(end, length - inset), Self.pass(at:)))
+      guard hooks, isLast(index) else {
+        return Slice(wave: wave, hook: [])
+      }
+
+      let origin = CGPoint(x: hookStart - start, y: Self.depth(at: hookStart, em: em))
+      let place = { (point: CGPoint) in
+        CGPoint(
+          x: origin.x + point.x * unit * scale, y: origin.y + (point.y - 7) * unit * scale)
+      }
+      var hook = [place(.init(x: 0, y: 7))]
+      var from = CGPoint(x: 0, y: 7)
+
+      for (one, two, to) in Self.hookCurve {
+        hook += (1...8).map { step in
+          let t = CGFloat(step) / 8
+          let u = 1 - t
+          return place(
+            CGPoint(
+              x: u * u * u * from.x + 3 * u * u * t * one.x + 3 * u * t * t * two.x + t * t * t
+                * to.x,
+              y: u * u * u * from.y + 3 * u * u * t * one.y + 3 * u * t * t * two.y + t * t * t
+                * to.y))
+        }
+        from = to
+      }
+
+      return Slice(wave: wave, hook: hook)
     }
-    weight = max(1.5, unit * 4.5)
+    weight = 2.8 * unit
   }
 
-  /// How far below the baseline the pen is, in units, `distance` units along a phrase `length` long.
-  /// Its wave depends only on the distance; the phrase's length only places the closing flick.
-  static func pen(at distance: CGFloat, along length: CGFloat, flicks: Bool = true) -> CGFloat {
-    let flick = min(28, length * 0.35)
-    let lift = flicks ? max(0, distance - (length - flick)) / max(flick, 1) : 0
-
-    return 8.8 + 1.4 * sin(2 * .pi * distance / 160 + 0.6)
-      + 0.6 * sin(2 * .pi * distance / 91 + 2.1) - 3.5 * lift * lift
-  }
-
-  private static func pass(at distance: CGFloat) -> CGFloat {
-    11.4 + 0.7 * sin(2 * .pi * distance / 210 + 1.7)
+  /// How far below the baseline the pen is, `distance` along the phrase: main's gentle wave, 4.5 em
+  /// long, along the bottom of the text's descent.
+  static func depth(at distance: CGFloat, em: CGFloat) -> CGFloat {
+    em * (0.287 - 0.044 * sin(2 * .pi * distance / (em * 4.5)))
   }
 }

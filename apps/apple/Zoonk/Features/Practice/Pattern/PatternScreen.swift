@@ -302,7 +302,7 @@ struct PatternScreen: View {
 
 /// Main's `PatternIntro`: the pattern's name with how often it came up, where the learner slipped
 /// with the changed words marked, the rule and its contrast.
-private struct PatternIntroView: View {
+struct PatternIntroView: View {
   let pattern: Components.Schemas.MistakePattern
 
   var body: some View {
@@ -376,7 +376,6 @@ private struct PatternCases: View {
             isRight: false, label: youSaid)
         }
       }
-      .typeStyle(.lead)
     }
   }
 

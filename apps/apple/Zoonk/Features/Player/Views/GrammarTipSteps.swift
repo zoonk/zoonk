@@ -22,7 +22,8 @@ private struct GrammarTipStepLines: View {
   var body: some View {
     LessonRichText(step.text)
 
-    Group {
+    // Romanization reads the sentence, so it sits right under it, a size under the translation.
+    VStack(alignment: .leading, spacing: 0) {
       if let mistake = step.mistake {
         let changed = ChangedWords.of(answer: mistake, correct: step.sentence)
 
@@ -33,31 +34,31 @@ private struct GrammarTipStepLines: View {
               "Wrong", tableName: "Player",
               comment:
                 "[spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix."
-            ), language: language)
+            ), language: language, style: sentenceStyle, size: size)
           CorrectionLine(
             parts: changed.correct, isRight: true,
             label: Text(
               "Correct version", tableName: "Player",
               comment:
                 "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one."
-            ), language: language)
+            ), language: language, style: sentenceStyle, size: size)
         }
       } else {
         // Plain text from its parts, so a `$` or a `*` in the sentence stays what it is.
         Text(sentence)
+          .typeStyle(sentenceStyle.weight(.medium))
           .handMarks(
             InlineMarks(
               underlining: step.parts.map { ($0.text, $0.mark == true) },
-              flicks: Locale.Language(identifier: language).characterDirection != .rightToLeft))
+              hooks: Locale.Language(identifier: language).characterDirection != .rightToLeft))
       }
-    }
-    .typeStyle(sentenceStyle)
 
-    if let romanization = step.romanization {
-      Text(romanization)
-        .typeStyle(quietStyle)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
+      if let romanization = step.romanization {
+        Text(romanization)
+          .typeStyle(size == .row ? .meta : .body)
+          .foregroundStyle(.mutedForeground)
+          .accessibilityHidden(true)
+      }
     }
 
     if let translation = step.translation {
@@ -74,7 +75,7 @@ private struct GrammarTipStepLines: View {
   }
 
   private var sentenceStyle: TypeStyle {
-    (size == .row ? TypeStyle.body : .lessonText).weight(.medium)
+    size == .row ? .body : .lessonText
   }
 
   private var quietStyle: TypeStyle {
