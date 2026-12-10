@@ -156,15 +156,15 @@ const LOOKUP_USES: Record<GoalTutorLookUp, string> = {
   ...PLAN_LOOKUP_USES,
   ...LEARNER_LOOKUP_USES,
   lesson:
-    "a lesson of their plan by its title (`query`): what it teaches (its key ideas), whether they finished it and when it's planned. For what a lesson covers or what comes in it.",
+    "a lesson of their plan by its title (`query`): what it teaches (its key ideas), whether they finished it and whether their plan teaches it. For what a lesson covers or what comes in it.",
   mistakes:
     "their mistakes beyond the latest few in the context, newest first: the question, their answer, the right one and why they missed it. Narrow it with `area` or `query` (a subject or topic). For mistakes they made earlier or on one subject.",
   mocks:
     "the mock exams they finished: each one's result by subject (an estimated range only when its scoring gives one) and the subjects that got better or still need work. For how their mocks went.",
   noticeTopics:
-    "the exam notice's topics by subject, in the learner's language, each with whether their plan studies it and when. Give `query` with a topic's or a law's words (\"Lei 8.112\") to check whether the notice asks it, or `area` for a whole subject. For what the exam asks.",
+    "the exam notice's topics by subject, in the learner's language, each with whether their plan studies it. Give `query` with a topic's or a law's words (\"Lei 8.112\") to check whether the notice asks it, or `area` for a whole subject. For what the exam asks.",
   subjectProgress:
-    "how they're doing by subject (`area` for one): lessons done of the total (some skipped by a test they passed, `lessonsTestedOut`: never say they took those), topics studied, right answers in the last weeks, open mistakes, its chapters and when it comes next. For how they're doing in a subject.",
+    "how they're doing by subject (`area` for one): lessons done of the total (some skipped by a test they passed, `lessonsTestedOut`: never say they took those), topics studied, right answers in the last weeks, open mistakes and its chapters. For how they're doing in a subject.",
 };
 
 /** The same for every learner, so it stays in the cached start of every request. */

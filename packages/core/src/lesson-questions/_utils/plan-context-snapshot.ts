@@ -95,6 +95,7 @@ function toSetup(plan: PlanPathView): NonNullable<PlanScopeContext["setup"]> {
     ownLevel: plan.ownLevel,
     practiceBias: plan.steering.practiceBias,
     writtenCadence: plan.writtenPractice?.cadence ?? null,
+    ...(plan.writtenPractice && { writtenLessonsBetween: plan.writtenPractice.lessonsBetween }),
   };
 }
 

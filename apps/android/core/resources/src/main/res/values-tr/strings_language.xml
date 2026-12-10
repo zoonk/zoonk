@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "5b496e12e8fe369032360d756f8699048b512ccdc38b2d8aeb9e03ea97c1eec9",
-  "language_alphabet_first_next_session": "74116305934c8a108ebb9fa5b7f231a4c634ea8b5502ce3ad982ce8a7d5c1c7d",
+  "language_alphabet_first_lesson": "c87f23885f948dbb27bb77103fe527142b1ff4b151a4fe6a6556e5279a6769ac",
   "language_alphabet_skip": "c80ec36c323f4232c9dbaef8590e9f8513e48f070153640d045c32a5d234d1ce",
   "language_alphabet_skip_failed": "fffd59cf12dde40e22cfb9941a4dab9bc3f4d205612136766d391f5c625b3da4",
   "language_can_already": "3da8bff22819b07e6f0bb389f519edcab605148ebc78f2d2b561787afada168d",
@@ -118,7 +118,7 @@
         <item quantity="other">%d kelimeyi tekrar söyle</item>
     </plurals>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_next_session">Sonraki çalışmanda ilk sırada · %1$s</string>
+    <string name="language_alphabet_first_lesson">İlk dersin · %1$s</string>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_anytime">İstediğin zaman pratik yap · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->

@@ -28,7 +28,7 @@ type SavedItem = Pick<
   | "titleSnapshot"
 >;
 
-/** Weekly challenges were placed on days, so a saved one isn't on the path. */
+/** A saved checkpoint that isn't a unit's call is an older plan's weekly challenge, which has no place on the path. */
 function getPathKind({ facts, kind }: Pick<SavedItem, "facts" | "kind">): PlanItemKind | null {
   return kind === "checkpoint" && !readUnitCallFact(facts) ? null : kind;
 }

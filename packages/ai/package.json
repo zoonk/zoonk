@@ -221,6 +221,7 @@
     "./tasks/research/translate-exam-words": "./src/tasks/research/translate-exam-words.ts",
     "./tasks/research/upload-visibility": "./src/tasks/research/upload-visibility.ts",
     "./tasks/tutor/goal-tutor": "./src/tasks/tutor/goal-tutor.ts",
+    "./tasks/tutor/goal-tutor-app-names": "./src/tasks/tutor/goal-tutor-app-names.ts",
     "./tasks/tutor/goal-tutor-cards": "./src/tasks/tutor/goal-tutor-cards.ts",
     "./tasks/tutor/goal-tutor-lookup": "./src/tasks/tutor/goal-tutor-lookup.ts",
     "./tasks/tutor/goal-tutor-lookup-learner": "./src/tasks/tutor/goal-tutor-lookup-learner.ts",

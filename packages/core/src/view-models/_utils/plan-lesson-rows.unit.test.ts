@@ -21,18 +21,18 @@ const PLANNED = [
 function rows({
   finished = [],
   items = PLANNED,
-  session = [],
+  started = [],
 }: {
   finished?: string[];
   items?: Parameters<typeof buildPlanLessonRows>[0]["items"];
-  session?: string[];
+  started?: string[];
 }) {
   return buildPlanLessonRows({
+    activeLessonIds: started,
     chapterId: CHAPTER,
     finishedLessonIds: new Set(finished),
     items,
     lessons: LESSONS,
-    sessionLessonIds: session,
   }).map((row) => [row.lessonId, row.plan, row.state]);
 }
 
@@ -49,7 +49,7 @@ describe(buildPlanLessonRows, () => {
   });
 
   it("marks a lesson the plan leaves out done once the learner finished it, and still never next", () => {
-    expect(rows({ finished: ["mudancas"], session: ["febre"] })).toStrictEqual([
+    expect(rows({ finished: ["mudancas"], started: ["febre"] })).toStrictEqual([
       ["localizacao", "planned", "done"],
       ["intensidade", "planned", "done"],
       ["frequencia", "planned", "done"],

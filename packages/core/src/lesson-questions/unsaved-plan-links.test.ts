@@ -69,7 +69,7 @@ describe("Buddy reads selected items that the next POST has not saved yet", () =
     expect(read.result.challenges.every((challenge) => challenge.link === null)).toBe(true);
 
     expect(read.result.today?.items).toContainEqual(
-      expect.objectContaining({ kind: "learn", title: expect.any(String) }),
+      expect.objectContaining({ kind: "lesson", title: expect.any(String) }),
     );
   });
 });

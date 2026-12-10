@@ -7,7 +7,7 @@ export const CHECKPOINT_QUESTIONS = 10;
 
 export const MIN_CHECKPOINT_QUESTIONS = 5;
 
-export const WEEKLY_TRICKSTER_QUESTIONS = 5;
+export const SHORT_TRICKSTER_QUESTIONS = 5;
 
 export const PASS_SHARE = 0.7;
 

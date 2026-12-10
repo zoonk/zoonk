@@ -277,7 +277,7 @@ export const TEST_CASES: PlanEditTestCase[] = [
     ),
   }),
   editCase({
-    changes: [{ date: "2026-10-05", kind: "addTopics", topics: ["Inglês"] }],
+    changes: [{ kind: "addTopics", topics: ["Inglês"] }],
     id: "pt-language-add-topic-next-week",
     userInput: interviewInput("a partir da semana que vem quero aulas sobre SQL no meu plano"),
   }),
@@ -298,11 +298,35 @@ export const TEST_CASES: PlanEditTestCase[] = [
     }),
   }),
   editCase({
-    changes: [{ cadence: "weekly", kind: "setWrittenCadence" }],
-    id: "en-essay-every-week-again",
+    changes: [{ cadence: "biweekly", kind: "setWrittenCadence" }],
+    id: "pt-redacao-menos-redacoes",
+    userInput: examInput({
+      language: "pt",
+      request: "a redação tá vindo seguido demais, quero fazer menos redações",
+    }),
+  }),
+  editCase({
+    changes: [{ cadence: "biweekly", kind: "setWrittenCadence" }],
+    id: "en-essay-less-often",
     userInput: examInput({
       language: "en",
-      request: "actually I want to practice the essay every week again",
+      request: "an essay every 15 lessons is a lot for me, can it come less often?",
+    }),
+  }),
+  editCase({
+    changes: [{ cadence: "weekly", kind: "setWrittenCadence" }],
+    id: "en-essay-more-often-again",
+    userInput: examInput({
+      language: "en",
+      request: "I changed my mind, I want the essay to come more often again, like it did before",
+    }),
+  }),
+  editCase({
+    changes: [{ cadence: "weekly", kind: "setWrittenCadence" }],
+    id: "pt-redacao-mais-vezes-de-novo",
+    userInput: examInput({
+      language: "pt",
+      request: "quero voltar a treinar redação com mais frequência, como era antes",
     }),
   }),
   editCase({

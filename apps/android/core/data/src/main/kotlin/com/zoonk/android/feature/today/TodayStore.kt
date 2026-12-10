@@ -111,9 +111,9 @@ interface TodayApi {
     )
 
     /**
-     * Accepting a plan change or a schedule idea applies it; dismissing an applied one undoes it. A plan
-     * change's [quote] is the one the learner saw: when its numbers moved, nothing applies and the insight
-     * comes back pending with today's.
+     * Accepting a plan change applies it and accepting a tip acknowledges it; dismissing an applied change undoes
+     * it. A plan change's [quote] is the one the learner saw: when its numbers moved, nothing applies and the
+     * insight comes back pending with today's.
      */
     suspend fun answerInsight(
         session: AuthenticatedSession,

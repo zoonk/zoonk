@@ -239,7 +239,7 @@ export const planEditKindClassifier = {
     setPracticeBias: "More practice or more explanation.",
     setTargetDate: "A new date for the exam.",
     setWrittenCadence:
-      "How often to practice the exam's written tests (an essay): every week, every other week or only near the exam.",
+      "How often to practice the exam's written tests (an essay): as often as recommended, half as often or only near the exam.",
     skipActivities: "Leave a kind of language practice (words, listening, writing, speaking) out.",
     skipAreas: "Leave some areas out of the plan.",
   } satisfies Record<(typeof PLAN_EDIT_KINDS)[number] | "none", string>,

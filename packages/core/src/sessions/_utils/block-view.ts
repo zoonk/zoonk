@@ -1,9 +1,6 @@
 import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
 import { type z } from "zod";
-import {
-  WEEKLY_TRICKSTER_QUESTIONS,
-  getPlannedQuestions,
-} from "../../checkpoints/checkpoint-rules";
+import { SHORT_TRICKSTER_QUESTIONS, getPlannedQuestions } from "../../checkpoints/checkpoint-rules";
 import { getWritingAttemptId } from "../../exams/essays/_utils/writing-attempt-id";
 import { type indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
 import {
@@ -94,7 +91,7 @@ function getBlockQuestions(
   return checkpoint && !checkpoint.mock && checkpoint.passMark > 0 && block.startedAt === null
     ? getPlannedQuestions(
         items,
-        checkpoint.weeklyActivity === "trickster" ? WEEKLY_TRICKSTER_QUESTIONS : undefined,
+        checkpoint.weeklyActivity === "trickster" ? SHORT_TRICKSTER_QUESTIONS : undefined,
       )
     : items;
 }

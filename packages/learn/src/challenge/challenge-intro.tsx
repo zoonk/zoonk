@@ -6,7 +6,6 @@ import { StepCard } from "../_components/step-card";
 import { TaskAsideContent } from "../_components/task-layout";
 import { TaskMeta } from "../_components/task-meta";
 import { useChallengeName } from "../checkpoints/checkpoint-labels";
-import { MockIntro } from "../mock/mock-intro";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { CallIntro, WonCallIntro } from "./challenge-call-intro";
 import { useChallengeScreen } from "./challenge-context";
@@ -15,7 +14,7 @@ import { ChallengeTopics, useTopicsTitle } from "./challenge-topics";
 
 export function useIsDuelIntro(): boolean {
   const { challenge } = useChallengeScreen();
-  return !challenge.mock && !challenge.call && isTricksterDuel(challenge);
+  return !challenge.call && isTricksterDuel(challenge);
 }
 
 function QuestionsIntro() {
@@ -58,10 +57,6 @@ export function useChallengeIntroAside(): TaskFrameAside | null {
 
 export function ChallengeIntro() {
   const { challenge } = useChallengeScreen();
-
-  if (challenge.mock) {
-    return <MockIntro />;
-  }
 
   if (challenge.call) {
     return challenge.status === "done" ? <WonCallIntro /> : <CallIntro call={challenge.call} />;

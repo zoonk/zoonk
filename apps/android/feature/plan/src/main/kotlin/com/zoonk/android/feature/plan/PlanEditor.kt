@@ -577,7 +577,6 @@ private fun PlanExamSettings(
             if (canChooseFocus(page.plan)) add { FocusRow(page, edits) }
             ofOne.forEach { choice -> add { key(choice.group) { ExamChoiceRow(choice, edits, choiceModifier(choice)) } } }
             if (page.plan.writtenPractice != null) add { PlanWrittenPractice(page, edits) }
-            add { KeepStudyingRow(page, edits, Modifier) }
         }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -586,6 +585,8 @@ private fun PlanExamSettings(
                 if (index > 0) ListDivider()
                 row()
             }
+            // Main's `SettingRow`: a switch has an outline of its own, so no hairline goes over it.
+            KeepStudyingRow(page, edits, Modifier)
         }
         if (edits.hasFailed(PlanPart.ExamChoices) && several.isEmpty()) SaveFailedText()
         if (edits.hasFailed(PlanPart.Writing)) SaveFailedText()

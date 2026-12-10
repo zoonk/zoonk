@@ -81,10 +81,8 @@
   "tutor_offer_country_applied": "5528570f2385cdcd1828c2533f725034080ae3b0df9d2559690c229f6d74f906",
   "tutor_offer_country_new_plan": "a97fbfdb21423e28d9e1c990aef0c318aa2b6ec8158bb5501f648ca6b3eccc99",
   "tutor_offer_country_title": "5055ebc5bf011e3c233409156225b1b2e0491b0b34d17179484ee07a18eb268b",
-  "tutor_offer_essay_biweekly": "b8d056a90d00114cc9d9563f64120128147d12e0f0c5a1c8602f23323741735e",
   "tutor_offer_essay_final_weeks": "c73b0e614bbc677c91cddf1b19c1a40cbc8c342ff3770d13f4916e9caecbe67d",
-  "tutor_offer_essay_gate": "14a7c6b578b50833f97c62b0105599de1b22feb8e315fae5a256c8d055ac3f08",
-  "tutor_offer_essay_weekly": "b0ac1418301cb66f6fdf41f4186ca5adef693ac40d6853d7ac5590d0248a78f1",
+  "tutor_offer_essay_lessons": "d9ca2b41df48d448e23d70afc4a17ba247983b2818fd243eab46e219a9584649",
   "tutor_offer_goal": "86d9b5fc1e1b42347f13bee15f79edc40f17e3e5bdcc26504adf6ef7bd71fe47",
   "tutor_offer_goal_gate": "3d738763167869c1499b0e47b912a7d7d62f3dd31a117dac5c1dc0b1d1b147dc",
   "tutor_offer_home_country_description": "d2ee4d61299cc9b95cc72267a12cc4801c9a646f479f768be7e1db843468af02",
@@ -98,8 +96,8 @@
   "tutor_offer_mistakes": "0307d21ef863ec6430c08dec70b0986b6334bdf1d9889741a8b3de6475864c2d",
   "tutor_offer_mistakes_open": "de6b5dc16b5817b069a0009ffcbe4efa17f89321babae6332048f9e6090df997",
   "tutor_offer_mock": "289207f11996d88de2f6c36315c47f899501c3b284f2e16fdb5908959f6a5a49",
-  "tutor_offer_mock_by_subject": "7d46b4a773e9e4acdccd35a14b5358fd8750d2f7681e0167999a5319ed54a352",
-  "tutor_offer_mock_description": "76d73fa3a00af807f112c19235058fce4e69c9a527f616ca450cacf68c63fb72",
+  "tutor_offer_mock_by_subject": "cc9041a5603ef100741d4990030cb9ceccc80a68c549b83551831278d48d7ff2",
+  "tutor_offer_mock_description": "1ef363be13f12135bbcdc450b17bf39082681b93e1051806a6332581a6a38248",
   "tutor_offer_mock_gate": "d670b2373874678fd8a1342cc21c2c5174480c96edf28b6d4375f2a00b0a1f05",
   "tutor_offer_open": "5ca46ef0a06138f1ea5b8e1c21f61ad184db71ede97987d74b9b43ca6ca6a125",
   "tutor_offer_plus": "e0fef3edd9c23ebaed4b44a709ae562e7524473dc0dc85586b6b63bffd43e22a",
@@ -270,17 +268,17 @@
     <string name="tutor_offer_call_with">Uma conversa curta em voz alta com %1$s, %2$s.</string>
     <string name="tutor_offer_call">Uma conversa curta em voz alta, no seu nível.</string>
     <string name="tutor_offer_mock">Fazer um simulado</string>
-    <string name="tutor_offer_mock_description">Quando você quiser: um dia inteiro de prova ou meio dia</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
-    <string name="tutor_offer_mock_by_subject">Quando quiser: um dia inteiro de prova, meio dia ou uma matéria</string>
+    <string name="tutor_offer_mock_description">A prova completa</string>
+    <string name="tutor_offer_mock_by_subject">A prova inteira ou uma matéria</string>
     <string name="tutor_offer_mock_gate">Para fazer simulados, é preciso assinar</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">Prática toda semana no seu plano, com correção de cada rascunho.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">Prática a cada duas semanas no seu plano, com correção de cada rascunho.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Praticado a cada %d aulas do seu plano, com correção de cada rascunho.</item>
+        <item quantity="many">Praticado a cada %d aulas do seu plano, com correção de cada rascunho.</item>
+        <item quantity="other">Praticado a cada %d aulas do seu plano, com correção de cada rascunho.</item>
+    </plurals>
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Prática nas últimas semanas antes da prova, com correção de cada rascunho.</string>
-    <string name="tutor_offer_essay_gate">Para praticar redação, é preciso assinar</string>
     <string name="tutor_offer_mistakes">Caderno de erros</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="one">%d erro para corrigir, com prática para revisar.</item>

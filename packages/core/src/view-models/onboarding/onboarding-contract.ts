@@ -189,7 +189,6 @@ export type OnboardingView = {
   /** Follow via GET /v1/generations/{id}/events; null until the run starts. */
   generationId: string | null;
   goal: GoalView;
-  /** Goals created in the same onboarding, which share the day's time. */
   goalIds: string[];
   languageAim: OnboardingLanguageAim | null;
   /** Searched again after all questions; null before then or when no public course fits. */

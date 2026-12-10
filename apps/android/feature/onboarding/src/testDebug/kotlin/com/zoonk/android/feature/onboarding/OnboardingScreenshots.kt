@@ -873,6 +873,15 @@ class OnboardingScreenshots {
                         )
                     }
                 },
+                "first-lesson" to {
+                    Column(Modifier.padding(24.dp)) {
+                        GenerationWait(
+                            kind = GenerationKind.FirstLesson,
+                            run = GenerationRun(status = GenerationRun.Status.Following, steps = mapOf("createPlan" to StepState.Started)),
+                            onRetry = null,
+                        )
+                    }
+                },
                 "connection-lost" to {
                     Column(Modifier.padding(24.dp)) {
                         GenerationWait(

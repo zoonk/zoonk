@@ -19,16 +19,10 @@ const PHASE: Challenge = {
   access: "open",
   blockId: "block",
   call: null,
-  estimatedMinutes: 9,
-  fullLength: false,
   goalId: "goal",
   kind: "boss",
-  leftOut: [],
   locked: false,
   minutes: 9,
-  mock: false,
-  netScored: false,
-  number: 1,
   passMark: DUEL_SIZES.phase.passMark,
   phase: { index: 0, name: "Foundations" },
   planItemId: "item",
@@ -43,12 +37,9 @@ const PHASE: Challenge = {
     glasses: null,
     phaseComplete: true,
   },
-  sections: [],
   status: "ready",
   title: "Foundations",
   topics: TOPICS,
-  written: [],
-  wrongPenalty: 0,
 };
 
 const WEEKLY: Challenge = {
@@ -70,12 +61,6 @@ const STATES: Readonly<Record<string, Challenge>> = {
   listening: { ...PHASE, recordings: 3 },
   phase: PHASE,
   rematch: { ...PHASE, rematch: true, result: { correct: 5, passed: false, total: 9 } },
-  tried: {
-    ...PHASE,
-    reinforcementLessons: 2,
-    result: { correct: 5, passed: false, total: 9 },
-    status: "tried",
-  },
   upcoming: { ...PHASE, blockId: null, status: "upcoming" },
   weekly: WEEKLY,
   "weekly-rematch": { ...WEEKLY, rematch: true, result: { correct: 2, passed: false, total: 4 } },
@@ -84,13 +69,7 @@ const STATES: Readonly<Record<string, Challenge>> = {
 
 const HREFS = { exit: "/kit", open: "/kit?piece=duel&state=won" };
 
-const ACTIONS: ScreenProps["actions"] = {
-  mockWriting: {
-    read: async () => ({ generationId: null, namespace: null, status: "none" }),
-    written: () => null,
-  },
-  start: async () => "failed",
-};
+const ACTIONS: ScreenProps["actions"] = { start: async () => "failed" };
 
 export function DuelIntroSpecimen({ state }: { state: string }) {
   const challenge = STATES[state] ?? PHASE;

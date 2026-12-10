@@ -166,7 +166,7 @@ test.describe("Checkpoints API", () => {
       schema: challengeStartResponseSchema,
     });
 
-    expect(started).toMatchObject({ blockId: expect.any(String), kind: "checkpoint" });
+    expect(started).toMatchObject({ blockId: expect.any(String) });
 
     const running = await readBody({
       response: await api.get(`${path}?timeZone=UTC`),
@@ -288,7 +288,7 @@ test.describe("Checkpoints API", () => {
       schema: challengeStartResponseSchema,
     });
 
-    expect(started).toMatchObject({ blockId: expect.any(String), kind: "checkpoint" });
+    expect(started).toMatchObject({ blockId: expect.any(String) });
 
     await expect(
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: started.blockId } }),

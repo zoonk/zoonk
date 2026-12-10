@@ -3,7 +3,7 @@ import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { showMockChoice } from "../exams/mocks/_utils/mock-items";
 import { getAskedItemIds } from "../exams/mocks/_utils/mock-sections";
-import { findScheduledMock } from "../exams/mocks/_utils/owned-mock";
+import { findPlanMock } from "../exams/mocks/_utils/owned-mock";
 import { parseChoiceItem } from "../learner/_utils/choice-items";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { SEEDED_MOCK_RUN_ID } from "./persona-run-id";
@@ -106,7 +106,7 @@ export async function answerSeededMock({
   blockId: string;
   userId: string;
 }): Promise<void> {
-  const owned = await findScheduledMock({ id: blockId, userId });
+  const owned = await findPlanMock({ id: blockId, userId });
   const mock = owned?.mock;
 
   if (mock?.status !== "active") {

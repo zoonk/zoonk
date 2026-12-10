@@ -289,7 +289,7 @@ struct GoalMaterialSections: View {
                 localized: "Prepare for an exam", table: "Onboarding",
                 comment: "Material intent: the learner wants to prepare for an exam on it"),
               detail: Text(
-                "Give a date and we'll plan up to it", tableName: "Onboarding",
+                "Lessons and practice until exam day", tableName: "Onboarding",
                 comment: "Under the exam material intent")),
             .init(
               value: .understand,

@@ -43,7 +43,7 @@
     <string name="subscription_already_plus_google">You already have Plus through Google Play.</string>
     <string name="subscription_already_plus_website">You already have Plus through the Zoonk website.</string>
     <string name="subscription_benefits_summary">Every goal · every lesson</string>
-    <string name="subscription_benefit_exam">Your whole exam plan, every day to the exam</string>
+    <string name="subscription_benefit_plan">Your whole study plan, with no monthly limit on lessons</string>
     <string name="subscription_benefit_mocks">Mock exams, timed like the real one</string>
     <string name="subscription_benefit_buddy">An AI study buddy whenever you\'re stuck</string>
     <string name="subscription_benefit_calls">More speaking practice calls</string>
@@ -63,7 +63,7 @@
         <item quantity="one">%d lesson a month</item>
         <item quantity="other">%d lessons a month</item>
     </plurals>
-    <string name="subscription_free_plan">A plan for your goal and your date</string>
+    <string name="subscription_free_plan">A study plan for your goal</string>
     <plurals name="subscription_free_buddy">
         <item quantity="one">An AI study buddy: %d message a day</item>
         <item quantity="other">An AI study buddy: %d messages a day</item>

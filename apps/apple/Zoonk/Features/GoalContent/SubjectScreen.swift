@@ -131,7 +131,7 @@ private struct SubjectContent: View {
         matrixSection
       }
     } secondary: {
-      // As on the web, only the side pane names the questions and the next date.
+      // As on the web, only the side pane holds the written part's standing and the exam's details.
       ZoonkList {
         writtenSections
         SubjectDetails(subject: subject, edition: syllabus.questionsSource?.edition)
@@ -1224,11 +1224,10 @@ private struct ChildTopicRow: View {
 /// Main's `NotPlannedCallout`: a notice card saying why the subject isn't in the plan, with the way
 /// back main offers for each reason.
 private struct SubjectNotPlannedNotice: View {
-  @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
 
   enum Reason: String {
-    case skipped, time, missing
+    case skipped, missing
   }
 
   let goalId: String
@@ -1267,16 +1266,6 @@ private struct SubjectNotPlannedNotice: View {
           }
           .buttonStyle(.outline)
           .controlSize(.small)
-        case .time:
-          Button {
-            router.showRoot(of: .plan)
-          } label: {
-            Text(timeLine)
-              .foregroundStyle(Color(.foreground))
-              .multilineTextAlignment(.leading)
-          }
-          // Borderless, so in a list row only the sentence answers a tap.
-          .buttonStyle(.borderless)
         case .missing where module:
           Text(
             "This module isn't in your plan yet.", tableName: "Plan",
@@ -1304,27 +1293,6 @@ private struct SubjectNotPlannedNotice: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
     .panel()
-  }
-
-  /// The reason, then "Adjust plan" in ink and underlined, as two sentences sit.
-  private var timeLine: AttributedString {
-    let reason =
-      module
-      ? String(
-        localized: "This module isn't in your plan. Other modules come first.", table: "Plan",
-        comment:
-          "Why a module isn't in the learner's plan, on a plan that isn't for an exam: their study time goes to modules that matter more first. Followed by a link to change the plan."
-      )
-      : String(
-        localized: "This subject isn't in your plan. Other subjects come first.", table: "Plan",
-        comment:
-          "Why a subject isn't in the learner's plan: their study time goes to subjects that matter more first. Followed by a link to change the plan."
-      )
-    var link = AttributedString(
-      localized: "Adjust plan", table: "Plan", comment: "Opens the plan's settings to change them")
-    link.underlineStyle = .single
-
-    return AttributedString([reason, ""].joinedSentences()) + link
   }
 
   private func restore() {

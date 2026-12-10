@@ -26,24 +26,9 @@ const missionDetailSchema = z
     areaTitle: z.string().optional(),
     chapterTitle: z.string().optional(),
     count: countSchema.optional(),
-    minutes: z.number().min(0).optional(),
     rematch: z.boolean().optional(),
-    title: z
-      .string()
-      .optional()
-      .meta({
-        description:
-          "For a mission done in the day's blocks: the queue title of its next block still to do, read with the mission, so a chapter's mission names the lesson it still asks.",
-      }),
   })
   .meta({ id: "StudyMissionDetail" });
-
-const missionWaitReasonSchema = z
-  .enum(["challenge", "lessons"])
-  .meta({
-    description:
-      "Why the block this mission or first step opens can't start yet: a phase challenge waits for the day's lessons before it, or for the challenge before it. Absent once it can start.",
-  });
 
 export const missionSchema = z
   .object({
@@ -51,18 +36,9 @@ export const missionSchema = z
     done: countSchema,
     firstStep: z.boolean().optional(),
     kind: z.enum(MISSION_KINDS),
-    minutes: z
-      .number()
-      .min(0)
-      .optional()
-      .meta({
-        description:
-          "About how many minutes a mission still to do asks: the planned minutes of its unfinished blocks (a waiting challenge's included), or an estimate for work outside the day's blocks. Absent once done.",
-      }),
     opens: missionOpensSchema.optional(),
     status: z.enum(["todo", "done"]),
     total: countSchema,
-    waitReason: missionWaitReasonSchema.optional(),
   })
   .meta({
     description:
@@ -74,9 +50,10 @@ const [, ...opensOutsideBlocks] = missionOpensSchema.options;
 
 /** A mission done in a goal's path names its stop, which has no block until it starts. */
 export const goalMissionSchema = missionSchema
-  .omit({ minutes: true, waitReason: true })
   .extend({
-    detail: missionDetailSchema.omit({ minutes: true }).optional(),
+    detail: missionDetailSchema
+      .extend({ title: z.string().optional().meta({ description: "The title of its stop" }) })
+      .optional(),
     opens: z
       .discriminatedUnion("kind", [
         z.object({

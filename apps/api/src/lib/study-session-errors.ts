@@ -6,7 +6,6 @@ export const studySessionErrorCodes = {
   alreadyAnswered: "ALREADY_ANSWERED",
   blockFinished: "BLOCK_FINISHED",
   blockNotActive: "BLOCK_NOT_ACTIVE",
-  earlierFirst: "EARLIER_FIRST",
   goalNotActive: "GOAL_NOT_ACTIVE",
   invalidItem: "INVALID_ITEM",
   lessonNotFinished: "LESSON_NOT_FINISHED",
@@ -19,7 +18,6 @@ export const studySessionErrorCodes = {
 } as const;
 
 type StudySessionRefusal =
-  | { reason: "challenge" | "lessons"; status: "earlierFirst" }
   | { refusal: Exclude<UsageDecision, { status: "allowed" }>; status: "lessonRefused" }
   | {
       status:
@@ -83,18 +81,6 @@ export function studySessionError(refusal: StudySessionRefusal) {
 
   if (refusal.status === "notFound") {
     return errors.notFound();
-  }
-
-  if (refusal.status === "earlierFirst") {
-    return createErrorResponse({
-      code: studySessionErrorCodes.earlierFirst,
-      details: { reason: refusal.reason },
-      message:
-        refusal.reason === "lessons"
-          ? "Finish the earlier lessons first"
-          : "Finish the earlier challenge first",
-      status: httpStatus.conflict,
-    });
   }
 
   const { message, status } = REFUSALS[refusal.status];

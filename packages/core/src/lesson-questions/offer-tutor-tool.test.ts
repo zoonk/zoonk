@@ -670,4 +670,41 @@ describe("every feature the buddy can suggest", () => {
       },
     ]);
   });
+
+  it("keeps an essay card saved with its old lock and says how many lessons apart it comes", async () => {
+    const { goal } = await learnSetup();
+    const asked = await askBuddy(goal.id, "Can I practice the essay?");
+
+    await prisma.lessonQuestion.update({
+      data: {
+        toolOffer: {
+          access: "plusRequired",
+          cadence: "biweekly",
+          goalId: goal.id,
+          kind: "essay",
+          subject: "Redação",
+          subjectKey: "redacao",
+        },
+      },
+      where: { id: asked.questionId },
+    });
+
+    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+
+    const thread = await getLessonQuestionThread({
+      contextKind: "plan",
+      target: buddyTarget(goal.id),
+    });
+
+    expect(thread.status === "ready" ? thread.thread?.questions[0]?.toolOffer : null).toStrictEqual(
+      {
+        cadence: "biweekly",
+        goalId: goal.id,
+        kind: "essay",
+        lessonsBetween: 30,
+        subject: "Redação",
+        subjectKey: "redacao",
+      },
+    );
+  });
 });
