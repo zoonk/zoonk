@@ -167,10 +167,9 @@ export function MapMaker({
         })}
       />
 
-      <ToolAttachmentsSlot box={box} part="notices" standalone={standalone} />
-
       <ToolNoteSlot
         note={note}
+        notices={<ToolAttachmentsSlot box={box} part="notices" standalone={standalone} />}
         refused={refusal && <RefusalLine refusal={refusal} standalone={standalone} />}
       />
     </div>

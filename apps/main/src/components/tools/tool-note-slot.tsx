@@ -1,17 +1,31 @@
 import { type ReactNode } from "react";
 
 /**
- * The line under a free tool's box: the page's note until a send is refused, then what refused it.
- * On a page with a note it holds a row's height from the first frame, so the examples under it
- * never move when a refusal takes the note's place.
+ * The lines under a free tool's box: what it says about the material, then the page's note until a
+ * send is refused, and what refused it in the note's place. On a page with a note it holds a row's
+ * height from the first frame, so the examples under it never move when a line comes.
  */
-export function ToolNoteSlot({ note, refused }: { note?: ReactNode; refused: ReactNode }) {
+export function ToolNoteSlot({
+  note,
+  notices,
+  refused,
+}: {
+  note?: ReactNode;
+  notices: ReactNode;
+  refused: ReactNode;
+}) {
   if (!note) {
-    return refused;
+    return (
+      <>
+        {notices}
+        {refused}
+      </>
+    );
   }
 
   return (
-    <div className="flex min-h-11 flex-col justify-center" data-slot="tool-note">
+    <div className="flex min-h-11 flex-col justify-center gap-3" data-slot="tool-note">
+      {notices}
       {refused ?? note}
     </div>
   );

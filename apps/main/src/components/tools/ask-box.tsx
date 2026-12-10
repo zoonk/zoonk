@@ -144,9 +144,11 @@ export function AskBox({ id, note }: { id?: string; note?: ReactNode }) {
         submit={t({ description: "The Ask a question box's button.", message: "Explain it" })}
       />
 
-      <ToolAttachmentsSlot box={box} part="notices" standalone />
-
-      <ToolNoteSlot note={note} refused={refusal && <Refused refusal={refusal} />} />
+      <ToolNoteSlot
+        note={note}
+        notices={<ToolAttachmentsSlot box={box} part="notices" standalone />}
+        refused={refusal && <Refused refusal={refusal} />}
+      />
     </div>
   );
 }
