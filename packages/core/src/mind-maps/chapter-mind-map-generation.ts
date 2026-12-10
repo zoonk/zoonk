@@ -128,7 +128,7 @@ export async function writeChapterMindMapStructure({
   }
 
   const { data, provenance } = await generateMindMapStructure({
-    analytics: toDrawingContext({ analytics, ownerId: map.chapter.ownerId }),
+    analytics: toDrawingContext({ analytics, libraryOnly: !map.chapter.ownerId }),
     chapter: source,
   });
 
@@ -150,12 +150,12 @@ function chapterRows(chapterId: string): DrawingRows {
     find: async () => {
       const map = await findMindMap(chapterId);
 
-      return (
-        map && {
-          ...map,
-          ownerId: map.chapter.visibility === "private" ? map.chapter.ownerId : null,
-        }
-      );
+      if (!map) {
+        return null;
+      }
+
+      const ownerId = map.chapter.visibility === "private" ? map.chapter.ownerId : null;
+      return { ...map, libraryOnly: ownerId === null, ownerId };
     },
     label: `Chapter ${chapterId}`,
     update: ({ data, where }) =>

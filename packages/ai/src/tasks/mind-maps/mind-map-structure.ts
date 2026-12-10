@@ -88,9 +88,8 @@ function buildUserPrompt(source: MindMapSource): string {
 
     return [
       `LANGUAGE: ${getPromptLanguageName({ language })}`,
-      `TOPIC: ${title}`,
-      `SCOPE: ${scope}`,
-    ].join("\n");
+      formatUntrustedInput({ SCOPE: scope, TOPIC: title }),
+    ].join("\n\n");
   }
 
   const { language, request, text } = source.material;
@@ -147,8 +146,9 @@ export async function generateMindMapStructure({
         prompt: userPrompt,
         providerOptions,
       }),
-    // Only a chapter's lessons or a topic's title are library input; material is a learner's own.
-    libraryInput: !("material" in source),
+    // A topic's title and scope were read from a learner's words, so only a chapter's lessons are
+    // library input.
+    libraryInput: "chapter" in source,
     systemPrompt,
     task: "mind-map-structure",
   });

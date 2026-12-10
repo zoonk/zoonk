@@ -19,6 +19,11 @@ export type DrawingRow = {
   language: string;
   /** Who a private map's picture belongs to; null for shared maps. */
   ownerId: string | null;
+  /**
+   * Written from the library alone (a public chapter's lessons), so its prompts may reach any
+   * provider. A standalone map's text was read from someone's words, so it never is.
+   */
+  libraryOnly: boolean;
   redrawOwedAt: Date | null;
   runId: string | null;
   structure: unknown;
@@ -48,13 +53,13 @@ export type DrawingRows = {
 
 export function toDrawingContext({
   analytics,
-  ownerId,
+  libraryOnly,
 }: {
   analytics: MindMapAnalytics;
-  ownerId: string | null;
+  libraryOnly: boolean;
 }): AiGenerationContext {
   return {
-    contentScope: ownerId ? "personal" : "shared",
+    contentScope: libraryOnly ? "shared" : "personal",
     distinctId: analytics.distinctId,
     goalId: analytics.goalId,
     traceId: analytics.runId,
@@ -94,7 +99,7 @@ export async function drawMap({
   }
 
   const { data, provenance } = await generateMindMapImage({
-    analytics: toDrawingContext({ analytics, ownerId: map.ownerId }),
+    analytics: toDrawingContext({ analytics, libraryOnly: map.libraryOnly }),
     corrections,
     language: map.language,
     structure: structure.data,
@@ -167,7 +172,7 @@ export async function checkMapImage({
   const image = await readStoredFile({ url: map.imageUrl });
 
   const { data } = await checkMindMapImage({
-    analytics: toDrawingContext({ analytics, ownerId: map.ownerId }),
+    analytics: toDrawingContext({ analytics, libraryOnly: map.libraryOnly }),
     image,
     language: map.language,
     structure: structure.data,
