@@ -5481,9 +5481,7 @@ msgctxt "1TOMnj"
 msgid "Listening"
 msgstr "Hören"
 
-#. A step while a mind map is made: what the learner asked is being read.
 #: src/language/_utils/use-skill-name.ts
-#: src/mind-maps/own-map-parts.tsx
 msgctxt "MOK_yK"
 msgid "Reading"
 msgstr "Lesen"
@@ -5497,10 +5495,8 @@ msgctxt "ONqlu6"
 msgid "Speaking"
 msgstr "Sprechen"
 
-#. A step while a mind map is made: its ideas are being written.
 #: src/language/_utils/use-skill-name.ts
 #: src/language/unit/unit-mistakes.tsx
-#: src/mind-maps/own-map-parts.tsx
 #: src/plan/plan-activities.tsx
 msgctxt "GoReDj"
 msgid "Writing"
@@ -7541,11 +7537,23 @@ msgctxt "3HzddH"
 msgid "Download as PNG"
 msgstr "Als PNG herunterladen"
 
-#. A step while a mind map is made: its picture is being drawn.
+#. A step under a progress bar while a mind map is made: its picture is being drawn. Not a school subject or a language skill.
 #: src/mind-maps/own-map-parts.tsx
 msgctxt "jPQp7Q"
 msgid "Drawing"
 msgstr "Wird gezeichnet"
+
+#. A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill.
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "A4sMcW"
+msgid "Understanding"
+msgstr "Verstehen"
+
+#. A step under a progress bar while a mind map is made: its outline of ideas is being written. Not a school subject or a language skill.
+#: src/mind-maps/own-map-parts.tsx
+msgctxt "eZN5Fj"
+msgid "Outlining"
+msgstr "Gliederung"
 
 #: src/mind-maps/own-map-parts.tsx
 msgctxt "1KxA3D"

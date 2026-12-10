@@ -21,23 +21,26 @@ function currentStep(map: OwnMindMapView): Step {
   return map.outline ? "drawing" : "writing";
 }
 
-/** Where the map is: reading what was asked, writing its outline, drawing its picture. */
+/** Where the map is: understanding what was asked, outlining its ideas, drawing its picture. */
 export function MapProgress({ map }: { map: OwnMindMapView }) {
   const t = useExtracted();
   const current = STEPS.indexOf(currentStep(map));
 
   const labels: Record<Step, string> = {
     drawing: t({
-      description: "A step while a mind map is made: its picture is being drawn.",
+      description:
+        "A step under a progress bar while a mind map is made: its picture is being drawn. Not a school subject or a language skill.",
       message: "Drawing",
     }),
     reading: t({
-      description: "A step while a mind map is made: what the learner asked is being read.",
-      message: "Reading",
+      description:
+        "A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill.",
+      message: "Understanding",
     }),
     writing: t({
-      description: "A step while a mind map is made: its ideas are being written.",
-      message: "Writing",
+      description:
+        "A step under a progress bar while a mind map is made: its outline of ideas is being written. Not a school subject or a language skill.",
+      message: "Outlining",
     }),
   };
 
