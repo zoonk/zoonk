@@ -65,6 +65,7 @@ Skills (`.agents/skills/<name>/SKILL.md`) hold procedures; your harness lists th
 
 When you're:
 
+- **Finding where something lives, or which package may import which:** [Architecture map](.agents/guides/architecture.md)
 - **Writing TypeScript or JavaScript:** [TypeScript](.agents/guides/typescript.md)
 - **Building or changing React or Next.js UI:** [Web UI](.agents/guides/web.md), which routes to rendering, links, the frame, actions and localization
 - **Deciding or judging how a screen looks, reads or moves:** [zoonk-design](.agents/skills/zoonk-design/SKILL.md), [zoonk-motion](.agents/skills/zoonk-motion/SKILL.md)

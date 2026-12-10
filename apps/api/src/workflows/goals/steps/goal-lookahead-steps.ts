@@ -5,9 +5,9 @@ import { listPlanOutlineNeeds } from "@zoonk/core/lookahead/plan-outline-needs";
 import {
   type PlanGenerationManifest,
   createPlanGenerationManifest,
+  readPlanFirstLessonSkill,
   readPlanOpeningToken,
 } from "@zoonk/core/lookahead/speculative-lessons";
-import { prisma } from "@zoonk/db";
 import { catchPlanConflict } from "../../_shared/plan-conflict-outcome";
 import { type PlanStepOutcome } from "../../_shared/plan-conflict-retry";
 
@@ -20,13 +20,7 @@ export async function readPlanOpeningTokenStep(goalId: string): Promise<string |
 export async function readPlanFirstSkillStep(goalId: string): Promise<string | null> {
   "use step";
 
-  const first = await prisma.planItem.findFirst({
-    orderBy: { position: "asc" },
-    select: { skillId: true },
-    where: { kind: "lesson", plan: { goalId }, status: "todo" },
-  });
-
-  return first?.skillId ?? null;
+  return readPlanFirstLessonSkill(goalId);
 }
 
 export async function createGoalGenerationManifestStep(input: {

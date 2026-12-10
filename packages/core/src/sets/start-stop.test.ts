@@ -228,12 +228,11 @@ describe("finishing a stop", () => {
     const opened: (string | null)[] = [];
 
     for (const [index, lesson] of lessons.slice(0, 3).entries()) {
-      // One lesson at a time, as a learner plays them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
       const { next } = await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
 
       opened.push(next.set.id);
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
       await playLesson({ lessonId: lesson.id, steps: rows[index]?.steps ?? [] });
     }
 
@@ -277,8 +276,7 @@ describe("a finish whose next lessons are still being prepared", () => {
     let blockId = "";
 
     for (const [index, lesson] of lessons.slice(0, 3).entries()) {
-      // One lesson at a time, as a learner plays them.
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
       const { next, opening } = await startedStop({
         goalId: goal.id,
         setId,
@@ -287,7 +285,7 @@ describe("a finish whose next lessons are still being prepared", () => {
 
       setId = next.set.id;
       blockId = opening.kind === "lesson" ? opening.blockId : "";
-      // oxlint-disable-next-line no-await-in-loop
+      // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
       await playLesson({ lessonId: lesson.id, steps: rows[index]?.steps ?? [] });
     }
 

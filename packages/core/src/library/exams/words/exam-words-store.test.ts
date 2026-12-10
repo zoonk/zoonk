@@ -308,6 +308,38 @@ describe(addExamWords, () => {
     ).resolves.toMatchObject({ payload: { areas: ["Algebra"], title: "Part 1" } });
   });
 
+  it("leaves a subject's thread under its old key when the learner has one under the new key", async () => {
+    const { id: examBlueprintId } = await examBlueprintFixture(EGE_ROW);
+    const { id: userId } = await userFixture();
+    const goal = await goalFixture({ examBlueprintId, kind: "exam", language: "en", userId });
+
+    const thread = (subject: string) =>
+      prisma.lessonQuestionThread.create({
+        data: { kind: "subject", subjectGoalId: goal.id, subjectKey: toKey(subject), userId },
+      });
+
+    const [kept, already, renamed] = await Promise.all([
+      thread("Алгебра"),
+      thread("Algebra"),
+      thread("Геометрия"),
+    ]);
+
+    await addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS });
+
+    await expect(
+      prisma.lessonQuestionThread.findMany({
+        select: { id: true, subjectKey: true },
+        where: { id: { in: [kept.id, already.id, renamed.id] } },
+      }),
+    ).resolves.toStrictEqual(
+      expect.arrayContaining([
+        { id: kept.id, subjectKey: toKey("Алгебра") },
+        { id: already.id, subjectKey: toKey("Algebra") },
+        { id: renamed.id, subjectKey: toKey("Geometry") },
+      ]),
+    );
+  });
+
   it("only changes the plans in the language of a stored name and leaves captions out of plan writes", async () => {
     const { id: examBlueprintId } = await examBlueprintFixture(EGE_ROW);
     const { id: userId } = await userFixture();
