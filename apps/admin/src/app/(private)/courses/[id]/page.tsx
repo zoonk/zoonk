@@ -6,7 +6,6 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { getCourse } from "@/data/courses/get-course";
-import { formatCount } from "@/lib/format";
 import { languagePairName } from "@/lib/language-filter";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -52,7 +51,6 @@ async function CourseContent({ params }: Pick<PageProps<"/courses/[id]">, "param
           languagePairName(course),
           course.isPublished ? "Published" : "Hidden from learners",
           course.visibility === "private" && "Private",
-          formatCount(course.userCount, "learner"),
         ]}
         parents={COURSE_PARENTS}
         title={course.title}
