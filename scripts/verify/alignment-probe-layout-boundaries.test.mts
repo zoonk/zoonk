@@ -88,6 +88,22 @@ describe("alignment across layout boundaries", () => {
     assert.equal(hits("cut")[0]?.measured, 13);
   });
 
+  it("lets a marketing stage crop its product screen, but not words on the stage", () => {
+    document.body.innerHTML = `
+      <div data-slot="marketing-stage" style="overflow:hidden" data-box="0,0,390,300">
+        <div data-slot="product-frame" style="overflow:hidden;background-color:rgb(255, 255, 255)" data-box="24,24,342,700">
+          <img data-box="24,24,342,700">
+        </div>
+      </div>`;
+
+    assert.deepEqual(hits("cut"), []);
+
+    const stage = document.querySelector("[data-slot=marketing-stage]");
+    assert.ok(stage);
+    stage.insertAdjacentHTML("beforeend", '<p data-box="24,290,200,24">Caption</p>');
+    assert.equal(hits("cut").length, 1);
+  });
+
   it("ignores an absolute descendant with a viewport containing block, but not a local one", () => {
     document.body.innerHTML = `<div style="overflow-y:hidden" data-box="16,0,200,100"><span style="position:absolute" data-box="16,700,100,44"><button data-box="16,700,100,44">Continue</button></span></div>`;
     assert.deepEqual(hits("cut"), []);

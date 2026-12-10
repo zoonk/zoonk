@@ -1904,6 +1904,15 @@ export function readAlignment({
     const box = child.getBoundingClientRect();
     const outer = clip.getBoundingClientRect();
 
+    // A public page's stage shows a screen of the product anchored to its top and cut at its
+    // bottom edge on purpose; words on the stage itself still count.
+    if (
+      clip.matches("[data-slot=marketing-stage]") &&
+      (child.closest("[data-slot=product-frame]") || child.matches("img"))
+    ) {
+      return true;
+    }
+
     // FactSegments hangs only the separator before a fact, never the fact's words.
     if (style.position === "absolute" && child.textContent?.trim() === "·") {
       return box.right <= outer.left && box.top >= outer.top && box.bottom <= outer.bottom;
