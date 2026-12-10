@@ -205,8 +205,7 @@ export async function loadEvidence({
         !attempt.fromLesson &&
         attempt.mockExamId === null &&
         !("practiceMistakeId" in answerData) &&
-        answerData.courseSearch !== true &&
-        answerData.placementPending !== true
+        answerData.courseSearch !== true
       ) {
         confirmationAnswers.push(answer);
 

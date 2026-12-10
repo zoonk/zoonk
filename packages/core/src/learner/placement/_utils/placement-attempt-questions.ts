@@ -1,6 +1,4 @@
-import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { courseSearch } from "../course-search";
-import { listKnownSkillIds } from "../placement-known";
 import { getTestMinutes } from "../test-minutes";
 import { type PlacementAttempt } from "./placement-attempt-record";
 import { type loadEvidence, toPlacementEvidence } from "./placement-evidence";
@@ -8,11 +6,9 @@ import { type loadEvidence, toPlacementEvidence } from "./placement-evidence";
 export function readAttemptQuestions({
   attempt,
   attempts,
-  plan = { items: [], skills: [] },
 }: {
   attempt: PlacementAttempt;
   attempts: Awaited<ReturnType<typeof loadEvidence>>["attempts"];
-  plan?: GoalPlan;
 }) {
   const given = attempts.filter(
     (answer) => answer.focusTestId === attempt.id && answer.itemId !== null,
@@ -41,14 +37,6 @@ export function readAttemptQuestions({
   const complete = !itemId && !waiting;
   const questions = search?.questions ?? Math.max(1, given.length);
 
-  const legacyKnown = search
-    ? []
-    : listKnownSkillIds({
-        answers: evidence,
-        evidence,
-        skillIds: plan.skills.map((skill) => skill.id),
-      });
-
   const settled = search ? "found" : "material_exhausted";
   const finished = given.length >= questions ? "question_cap" : settled;
   const end = complete ? finished : "stopped";
@@ -61,7 +49,6 @@ export function readAttemptQuestions({
     end,
     estimatedMinutes: getTestMinutes(questions),
     itemId,
-    knownSkillIds: legacyKnown,
     partAnswers: given.map((answer) => answer.skillId),
     questions,
     startedPastSkillIds,

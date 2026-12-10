@@ -145,8 +145,6 @@ export async function loadPlacementWithSummary({
     return loadAttemptState({
       attempt,
       attempts,
-      goalId,
-      plan: attempt.search ? undefined : (goalPlan ?? (await loadPlacementPlan(goalId, tx))),
       trueFalseLabels: exam.trueFalseLabels,
       tx,
     });
