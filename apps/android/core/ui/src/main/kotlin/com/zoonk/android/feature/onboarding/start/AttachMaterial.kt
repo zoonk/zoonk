@@ -50,9 +50,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -68,6 +70,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.onboarding.AttachedSource
+import com.zoonk.android.feature.onboarding.OverBoundMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
@@ -80,6 +83,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -122,7 +126,7 @@ private fun AttachFailure(
             when (refusal) {
                 Refusal.SlowDown -> R.string.onboarding_attach_slow_down
                 Refusal.Unsupported -> R.string.onboarding_attach_unsupported
-                Refusal.SignUpRequired -> R.string.onboarding_attach_sign_in
+                Refusal.SignUpRequired, is Refusal.GuestBound -> R.string.onboarding_attach_sign_in
                 Refusal.AlreadyRead -> R.string.onboarding_attach_already_read
                 else -> R.string.onboarding_attach_failed
             },
@@ -324,12 +328,13 @@ private fun PasteField(
 fun MaterialButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
+    contentDescription: String = stringResource(R.string.onboarding_study_material),
 ) {
     IconButton(onClick = onClick, enabled = enabled) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
             Icon(
                 painterResource(R.drawable.ic_attach_file),
-                contentDescription = stringResource(R.string.onboarding_study_material),
+                contentDescription = contentDescription,
                 modifier = Modifier.glyphInk(R.drawable.ic_attach_file).size(24.dp),
             )
         }
@@ -378,8 +383,8 @@ fun followedReads(
 
 /**
  * Removing material takes its own button, never a tap on its name. Material still being read shows a spinner; material
- * with nothing readable in it, or that can't be read anymore ([gone]), is marked, and a [limitReached] says why no more
- * can be added.
+ * with nothing readable in it, or that can't be read anymore ([gone]), is marked, a guest's material past their bounds
+ * ([overBound]) says what it's past, and a [limitReached] says why no more can be added.
  */
 @Composable
 fun AttachedChips(
@@ -387,6 +392,7 @@ fun AttachedChips(
     gone: Set<String>,
     limitReached: Int?,
     onRemove: (String) -> Unit,
+    overBound: List<OverBoundMaterial> = emptyList(),
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -399,6 +405,14 @@ fun AttachedChips(
                         else -> ChipStatus.Read
                     }
                 AttachedChip(item, status, onRemove)
+            }
+            overBound.forEach { refused ->
+                AttachedChip(
+                    AttachedSource(refused.id, refused.title),
+                    ChipStatus.OverBound,
+                    onRemove,
+                    reason = overBoundReason(refused.bound),
+                )
             }
         }
         if (limitReached != null) {
@@ -455,19 +469,31 @@ private fun MaterialNote(text: String) {
 @Composable
 private fun materialTitle(item: AttachedSource) = item.title.ifBlank { stringResource(R.string.onboarding_your_text) }
 
-private enum class ChipStatus { Read, Reading, Unreadable, Gone }
+private enum class ChipStatus { Read, Reading, Unreadable, Gone, OverBound }
+
+/** What a guest's refused material is past, in a few words on its chip. */
+@Composable
+private fun overBoundReason(bound: String): String =
+    stringResource(
+        when (bound) {
+            "pages" -> R.string.onboarding_over_bound_pages
+            "size" -> R.string.onboarding_over_bound_size
+            else -> R.string.onboarding_over_bound_characters
+        },
+    )
 
 @Composable
 private fun AttachedChip(
     item: AttachedSource,
     status: ChipStatus,
     onRemove: (String) -> Unit,
+    reason: String? = null,
 ) {
     val title = materialTitle(item)
-    val unreadable = status == ChipStatus.Unreadable || status == ChipStatus.Gone
+    val unreadable = status != ChipStatus.Read && status != ChipStatus.Reading
     val state =
         when (status) {
-            ChipStatus.Read -> null
+            ChipStatus.Read, ChipStatus.OverBound -> null
             ChipStatus.Reading -> stringResource(R.string.onboarding_material_reading_state)
             ChipStatus.Unreadable -> stringResource(R.string.onboarding_material_unreadable_state)
             ChipStatus.Gone -> stringResource(R.string.onboarding_material_gone_state)
@@ -505,6 +531,10 @@ private fun AttachedChip(
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
+            reason?.let {
+                Text(FACT_SEPARATOR.trim(), Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium)
+                Text(it, maxLines = 1, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+            }
             // Main's 28dp ✕ keeps the chip at main's height; a tap anywhere in the 48dp target around it still removes.
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
                 IconButton(onClick = { onRemove(item.id) }, modifier = Modifier.size(icon + 12.dp)) {

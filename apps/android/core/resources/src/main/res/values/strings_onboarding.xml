@@ -166,6 +166,12 @@
     <string name="onboarding_attach_slow_down">You\'re adding material quickly. Try again in a few minutes.</string>
     <string name="onboarding_attach_unsupported">We can\'t read this file. Try a PDF, a photo, Word, PowerPoint or text.</string>
     <string name="onboarding_attach_sign_in">Create an account to add your own material.</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
+    <string name="onboarding_over_bound_pages">More than one page</string>
+    <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
+    <string name="onboarding_over_bound_characters">Too much text</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
+    <string name="onboarding_over_bound_size">Over 5 MB</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">We already read this document. Upload a different one.</string>
     <string name="onboarding_attach_failed">We couldn\'t add that. Try again in a moment.</string>

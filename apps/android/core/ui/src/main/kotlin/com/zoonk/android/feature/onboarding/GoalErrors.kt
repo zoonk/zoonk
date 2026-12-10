@@ -91,7 +91,7 @@ fun GoalError.lifted(): Boolean =
 
 fun Refusal.goalLimitReason(): GoalLimitReason =
     when (this) {
-        Refusal.SignUpRequired -> {
+        Refusal.SignUpRequired, is Refusal.GuestBound -> {
             GoalLimitReason.SignUpRequired
         }
 
@@ -147,7 +147,7 @@ fun WriteOutcome<*>.startError(): GoalError =
                     }
                 }
 
-                Refusal.SignUpRequired -> {
+                Refusal.SignUpRequired, is Refusal.GuestBound -> {
                     GoalError.Limit(GoalLimitReason.SignUpRequired)
                 }
 

@@ -136,6 +136,9 @@
   "onboarding_musicianship_subject": "6b9409fd22eb22de0aa42a22d3fe40bfa9b38b2ef38f4d5ff03e15dcc258fb9c",
   "onboarding_musicianship_title": "8bb81eaad34d8e5a709cda9d41c01ba252a28c6947e86d5fe7bea9c9525e3b3a",
   "onboarding_my_notes": "0128eb36ca322e42c0717bad088d9bda10044602301c0f01d3d4163f248c9fa9",
+  "onboarding_over_bound_characters": "2200258cf84c43b95341fdf7b39224b453b5d368a09c49bd40bda28961dbc219",
+  "onboarding_over_bound_pages": "fb863e99505bae6d79fa286ba38e525b6804d19f7c0378c2293e7f10ee8a1e34",
+  "onboarding_over_bound_size": "ed7ff773c83b3a998b7fc01a77f1d9b9d6665f9daf7ef2485a536c945a628ebd",
   "onboarding_paste_link": "7e1e86738aaae36ff8bf166d052164935d0d8fe13fae658227ee8ffac24a8800",
   "onboarding_paste_link_placeholder": "d0e080fbfb142dce3f5804acdfaa04532728af13721d28c3553a3a3b720540f4",
   "onboarding_paste_text": "29b6cc2fa7af0d594849f9b6251ca7e3f4733e5d69d303da115018e3d09405f3",
@@ -476,6 +479,12 @@
     <string name="onboarding_attach_slow_down">Szybko dodajesz kolejne materiały. Spróbuj ponownie za kilka minut.</string>
     <string name="onboarding_attach_unsupported">Nie możemy odczytać tego pliku. Spróbuj przesłać plik PDF, zdjęcie, dokument Word, prezentację PowerPoint lub plik tekstowy.</string>
     <string name="onboarding_attach_sign_in">Załóż konto, aby dodać własne materiały.</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
+    <string name="onboarding_over_bound_pages">Więcej niż jedna strona</string>
+    <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
+    <string name="onboarding_over_bound_characters">Za dużo tekstu</string>
+    <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
+    <string name="onboarding_over_bound_size">Ponad 5 MB</string>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">Ten dokument już przeczytaliśmy. Prześlij inny.</string>
     <string name="onboarding_attach_failed">Nie udało się tego dodać. Spróbuj ponownie za chwilę.</string>

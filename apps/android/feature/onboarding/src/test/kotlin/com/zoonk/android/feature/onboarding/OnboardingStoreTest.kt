@@ -306,4 +306,48 @@ class OnboardingStoreTest {
 
             assertEquals(SourceReadStatus.READING, shownStatus())
         }
+
+    @Test
+    fun guestFileOverTheirSizeIsRefusedBeforeItUploads() =
+        runTest {
+            val session = FakeSession(ana)
+            val api = FakeOnboardingApi()
+            val store =
+                OnboardingStore(
+                    api,
+                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
+                    session,
+                ) { SignInResult.SignedIn }
+            val big = PickedFile("lecture.pdf", "application/pdf", GUEST_MAX_UPLOAD_BYTES + 1) { "abc".byteInputStream() }
+
+            val guest = store.attachFile(big, "en", guest = true)
+            val account = store.attachFile(big, "en")
+
+            assertEquals(WriteOutcome.Refused(Refusal.GuestBound("size")), guest)
+            assertTrue(account is WriteOutcome.Done)
+            assertEquals(1, api.uploadedPathnames.size)
+        }
+
+    @Test
+    fun guestMaterialPastTheirBoundsSaysWhichBound() =
+        runTest {
+            val session = FakeSession(ana)
+            val api =
+                FakeOnboardingApi().apply {
+                    attachFailure = ApiException(ApiError.Unavailable, "SIGN_UP_REQUIRED", 403, buildJsonObject { put("bound", "pages") })
+                }
+            val store =
+                OnboardingStore(
+                    api,
+                    AppCache(session, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
+                    session,
+                ) { SignInResult.SignedIn }
+
+            val pages = store.attachText("Chapter 1…", "en")
+            api.attachFailure = ApiException(ApiError.Unavailable, "SIGN_UP_REQUIRED", 403)
+            val account = store.attachText("Chapter 1…", "en")
+
+            assertEquals(WriteOutcome.Refused(Refusal.GuestBound("pages")), pages)
+            assertEquals(WriteOutcome.Refused(Refusal.SignUpRequired), account)
+        }
 }
