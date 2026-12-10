@@ -170,17 +170,7 @@ internal fun TeachingText(
                 marksTerms = marksTerms,
             )
         }
-    val heading =
-        @Composable { modifier: Modifier ->
-            if (title != null) {
-                RichInlineText(
-                    title,
-                    modifier.semantics { heading() },
-                    // At least the size of the reading text it heads, set apart by weight.
-                    style = MaterialTheme.zoonkType.lessonText.copy(fontWeight = FontWeight.SemiBold),
-                )
-            }
-        }
+    val heading = @Composable { modifier: Modifier -> if (title != null) TeachingTitle(title, modifier) }
 
     if (example == null) {
         IconCorner(icon, title != null, heading) { body(text, 0) }
@@ -193,6 +183,19 @@ internal fun TeachingText(
         ExampleBox(icon, Modifier.padding(vertical = 4.dp)) { body(example.example, 1) }
         if (example.after.isNotEmpty()) body(example.after, 2)
     }
+}
+
+/** A teaching screen's title: at least the size of the reading text it heads, set apart by weight. */
+@Composable
+internal fun TeachingTitle(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    RichInlineText(
+        title,
+        modifier.semantics { heading() },
+        style = MaterialTheme.zoonkType.lessonText.copy(fontWeight = FontWeight.SemiBold),
+    )
 }
 
 /** The text before the example, the example's sentences and the text after them; null when the text doesn't show [example] word for word. */

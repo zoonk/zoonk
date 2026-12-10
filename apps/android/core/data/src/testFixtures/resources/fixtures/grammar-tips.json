@@ -1,0 +1,103 @@
+{
+  "spanish": {
+    "title": "Background and events in a story",
+    "language": "es",
+    "steps": [
+      {
+        "text": "For a scene in progress, the imperfect",
+        "parts": [{ "text": "Esperaba", "mark": true }, { "text": " el Metrobús" }],
+        "translation": "I was waiting for the Metrobús"
+      },
+      {
+        "text": "For what happened, the preterite",
+        "parts": [{ "text": "Empezó", "mark": true }, { "text": " a llover" }],
+        "translation": "It started to rain"
+      }
+    ]
+  },
+  "english": {
+    "title": "Pedir algo com educação",
+    "language": "en",
+    "steps": [
+      {
+        "text": "Comece o pedido com “Could you”",
+        "parts": [{ "text": "Could you", "mark": true }, { "text": " repeat the question?" }],
+        "translation": "Você poderia repetir a pergunta?"
+      },
+      {
+        "text": "Depois, o verbo sem mudar nada",
+        "parts": [{ "text": "Could you " }, { "text": "speak", "mark": true }, { "text": " more slowly?" }],
+        "translation": "Você poderia falar mais devagar?"
+      },
+      {
+        "text": "Não coloque “to” antes do verbo",
+        "parts": [{ "text": "Could you help me?" }],
+        "translation": "Você poderia me ajudar?",
+        "mistake": "Could you to help me?"
+      }
+    ]
+  },
+  "chinese": {
+    "title": "Saying something is done with 了",
+    "language": "zh",
+    "steps": [
+      {
+        "text": "Put 了 right after the verb",
+        "parts": [{ "text": "我吃" }, { "text": "了", "mark": true }, { "text": "饭" }],
+        "romanization": "Wǒ chī le fàn",
+        "translation": "I ate"
+      },
+      {
+        "text": "Ask with 了吗 at the end",
+        "parts": [{ "text": "你吃饭" }, { "text": "了吗", "mark": true }, { "text": "？" }],
+        "romanization": "Nǐ chīfàn le ma?",
+        "translation": "Have you eaten?"
+      }
+    ]
+  },
+  "hebrew": {
+    "title": "Saying where you live",
+    "language": "he",
+    "steps": [
+      {
+        "text": "Use “גר” for a man",
+        "parts": [{ "text": "אני " }, { "text": "גר", "mark": true }, { "text": " בתל אביב" }],
+        "translation": "I live in Tel Aviv"
+      },
+      {
+        "text": "Use “גרה” for a woman",
+        "parts": [{ "text": "אני " }, { "text": "גרה", "mark": true }, { "text": " בחיפה" }],
+        "translation": "I live in Haifa"
+      }
+    ]
+  },
+  "german": {
+    "title": "Verbos que se separam",
+    "language": "de",
+    "steps": [
+      {
+        "text": "Não esqueça a partícula no fim",
+        "parts": [
+          { "text": "Ich " },
+          { "text": "rufe", "mark": true },
+          { "text": " dich morgen " },
+          { "text": "an", "mark": true }
+        ],
+        "translation": "Eu te ligo amanhã"
+      }
+    ]
+  },
+  "chinese-mistake": {
+    "title": "Saying something is done with 了",
+    "language": "zh",
+    "steps": [
+      {
+        "text": "Put 了 right after the verb",
+        "parts": [{ "text": "我吃了饭" }],
+        "romanization": "Wǒ chī le fàn",
+        "translation": "I ate",
+        "mistake": "我了吃饭"
+      }
+    ]
+  }
+}

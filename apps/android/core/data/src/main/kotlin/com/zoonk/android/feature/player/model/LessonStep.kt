@@ -10,6 +10,8 @@ import com.zoonk.api.models.ActivityCheckNumeric
 import com.zoonk.api.models.ActivityData
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityRoundedAnswer
+import com.zoonk.api.models.LanguageUnitGrammarTipsInnerTipStepsInner
+import com.zoonk.api.models.LanguageUnitGrammarTipsInnerTipStepsInnerPartsInner
 import com.zoonk.api.models.LessonExercise
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
@@ -31,6 +33,7 @@ import com.zoonk.api.models.PlayableLibraryStepCheckContent
 import com.zoonk.api.models.PlayableLibraryStepCheckContentBasis
 import com.zoonk.api.models.PlayableLibraryStepCheckContentOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepExplanationContent
+import com.zoonk.api.models.PlayableLibraryStepExplanationContentTip
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuessOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentText
@@ -63,6 +66,11 @@ typealias ChallengePanel = PlayableLibraryStepChallengeContentNodesInnerChoicesI
 typealias CheckStepContent = PlayableLibraryStepCheckContent
 typealias CheckOption = PlayableLibraryStepCheckContentOptionsInner
 typealias ExplanationStepContent = PlayableLibraryStepExplanationContent
+
+/** A grammar tip's numbered steps, on an explanation screen and in a language unit's tips: each step's sentence in [GrammarTip.language]. */
+typealias GrammarTip = PlayableLibraryStepExplanationContentTip
+typealias GrammarTipStep = LanguageUnitGrammarTipsInnerTipStepsInner
+typealias GrammarTipPart = LanguageUnitGrammarTipsInnerTipStepsInnerPartsInner
 typealias GuessHook = PlayableLibraryStepHookContentGuess
 typealias GuessOption = PlayableLibraryStepHookContentGuessOptionsInner
 typealias TextHook = PlayableLibraryStepHookContentText

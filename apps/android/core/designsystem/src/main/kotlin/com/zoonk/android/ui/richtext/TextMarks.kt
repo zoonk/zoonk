@@ -247,14 +247,16 @@ private fun DrawScope.drawHighlight(
  * as points on each line the phrase covers. The stroke runs along the whole phrase and its waves
  * keep their length at the text's size, so a phrase that wraps gives each line its slice of the
  * same stroke, never a whole squiggle squeezed into a short word. The pen lifts with a small curl
- * only where the phrase ends, never at a line break.
+ * only where the phrase ends, never at a line break, and only in left-to-right text.
  */
 internal fun underlineStroke(
     spans: List<LineSpan>,
     em: Float,
 ): List<List<Offset>> {
     val length = spans.sumOf { (it.right - it.left).toDouble() }.toFloat()
-    val curl = minOf(em * CURL_LENGTH, length / 3, spans.lastOrNull()?.let { it.right - it.left } ?: 0f)
+    // The curl turns the way left-to-right text runs; right-to-left text keeps the stroke alone.
+    val last = spans.lastOrNull()
+    val curl = if (last == null || last.rtl) 0f else minOf(em * CURL_LENGTH, length / 3, last.right - last.left)
     val step = em / 6
     val starts = spans.runningFold(0f) { start, span -> start + span.right - span.left }
 

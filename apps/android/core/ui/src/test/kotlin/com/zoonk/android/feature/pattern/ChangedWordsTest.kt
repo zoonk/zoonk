@@ -19,4 +19,20 @@ class ChangedWordsTest {
             changedWords("Eu comi dois pão", "Eu comi dois pães"),
         )
     }
+
+    @Test
+    fun comparesByCharacterWhenNeitherSentenceHasASpace() {
+        assertEquals(
+            ChangedWords("我吃", "", "饭") to ChangedWords("我吃", "了", "饭"),
+            changedWords("我吃饭", "我吃了饭"),
+        )
+    }
+
+    @Test
+    fun keepsComparingByWordWhenOneSentenceHasASpace() {
+        assertEquals(
+            ChangedWords("", "我吃饭", "") to ChangedWords("", "我 吃了饭", ""),
+            changedWords("我吃饭", "我 吃了饭"),
+        )
+    }
 }

@@ -36,12 +36,15 @@ import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.reduce
+import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
+import com.zoonk.android.feature.player.model.TitledTip
+import com.zoonk.android.feature.player.model.grammarTip
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.playable
 import com.zoonk.android.navigation.AppRoute
@@ -111,6 +114,19 @@ class LanguageStepsScreenshots {
             "listening" to listOf(listening("s", audioUrl = "https://blob.test/s.mp3")),
             "fill-blank" to listOf(fillBlank("s")),
             "match-columns" to listOf(matchColumns("s")),
+            "tip-english-with-mistake" to listOf(tipStep(grammarTip("english"))),
+            "tip-chinese" to listOf(tipStep(grammarTip("chinese"))),
+            "tip-chinese-mistake" to listOf(tipStep(grammarTip("chinese-mistake"))),
+            "tip-hebrew" to listOf(tipStep(grammarTip("hebrew"))),
+            "tip-spanish-same-language" to listOf(tipStep(grammarTip("spanish", sameLanguage = true))),
+            "tip-german-two-marks" to listOf(tipStep(grammarTip("german"))),
+        )
+
+    private fun tipStep(written: TitledTip) =
+        LessonStep(
+            "s",
+            null,
+            StepContent.Explanation(ExplanationStepContent(text = "", title = written.title, tip = written.tip)),
         )
 
     private val spokenWithListening =

@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -27,7 +28,9 @@ import com.zoonk.android.feature.player.engine.recapMark
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
+import com.zoonk.android.feature.player.steps.GrammarTipSteps
 import com.zoonk.android.feature.player.steps.LessonStepVisual
+import com.zoonk.android.feature.player.steps.TipScale
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.isProgramOutputLanguage
@@ -37,11 +40,11 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.isBlankWords
+import com.zoonk.android.ui.components.monoNumber
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.readWholeCodeFence
-import com.zoonk.android.ui.theme.withTabularFigures
 
 internal fun LessonPlayerState.screenRecap(): LessonStep? = recap()?.takeIf { explanationsAfter().isEmpty() }
 
@@ -105,7 +108,12 @@ private fun RecapBody(
 
     when (val content = recap.content) {
         is StepContent.Explanation -> {
-            RichText(text = content.content.text, mark = mark, style = style)
+            val tip = content.content.tip
+            if (tip != null) {
+                GrammarTipSteps(tip.language, tip.steps, scale = TipScale.Row)
+            } else {
+                RichText(text = content.content.text, mark = mark, style = style)
+            }
             LessonStepVisual(content.content.visual)
         }
 
@@ -133,8 +141,9 @@ private fun WorkedExampleRecap(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = count(index + 1),
+                    modifier = Modifier.clearAndSetSemantics {},
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = style.withTabularFigures(),
+                    style = MaterialTheme.typography.bodySmall.monoNumber(),
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     RichText(text = line.text, mark = mark, style = style)
