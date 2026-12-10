@@ -239,6 +239,23 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.words, "", "the chip holds them now")
   }
 
+  /// Where the words are the material, a short paste is judged on its own and goes in the words,
+  /// however long the notes typed around it are.
+  func testAShortPasteIntoLongTypedNotesStaysInTheWords() {
+    let composer = MaterialComposer(capacity: 1)
+    composer.words = String(repeating: "Cell cycle. ", count: 85)
+    let words = composer.words
+
+    XCTAssertFalse(
+      composer.paste(
+        TextEdit(words, replacing: words.endIndex..<words.endIndex, with: "Mitosis and meiosis."),
+        limit: PastedMaterial.maxTextLength, isGuest: false, atUploadsLimit: false,
+        wordsAreMaterial: true, onboarding: makeStore(UploadServer())))
+
+    XCTAssertEqual(composer.items, [])
+    XCTAssertEqual(composer.words, words)
+  }
+
   /// A link the API can't read says its page couldn't be read, not that it's a file of the wrong
   /// kind, and the line goes once a chip is removed.
   func testAnUnreadableLinkSaysItsPageAndRemovingAChipClearsIt() async throws {
