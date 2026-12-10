@@ -17,7 +17,7 @@ import {
   type MarketingSlug,
   getMarketingHref,
   isSolutionSlug,
-  isToolSlug,
+  isToolPage,
 } from "@/lib/public/marketing-pages";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/public/structured-data";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -84,9 +84,9 @@ export async function StartSentence({
   );
 }
 
-async function PageName({ slug, tool }: { slug: MarketingSlug; tool: boolean }) {
+async function PageName({ slug }: { slug: MarketingSlug }) {
   const [page, tools] = await Promise.all([getMarketingName(slug), getToolNames()]);
-  const name = tool && isToolSlug(slug) ? tools[slug] : page.name;
+  const name = isToolPage(slug) ? tools[slug] : page.name;
 
   return (
     <Link
@@ -157,11 +157,13 @@ export async function MarketingPage({
       <section
         className={cn(
           PUBLIC_CONTAINER_CLASS,
-          "grid grid-cols-1 pt-2 pb-16 sm:pt-6 lg:grid-cols-12 lg:items-start lg:gap-x-12 lg:pt-10 lg:pb-24",
+          // The scene beside spans both rows; its extra height goes to the second, so the title's
+          // row stays its own height and the box under it never moves when it grows or a line shows.
+          "grid grid-cols-1 pt-2 pb-16 sm:pt-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 lg:pt-10 lg:pb-24",
         )}
       >
         <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:pt-6">
-          <PageName slug={slug} tool={Boolean(content.tool)} />
+          <PageName slug={slug} />
           <h1 className="text-display long-words mt-3 text-balance lg:mt-5">
             {heroes[slug].promise}
           </h1>
