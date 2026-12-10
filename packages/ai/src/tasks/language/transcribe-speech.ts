@@ -43,9 +43,10 @@ const defaultModel: TranscriptionModelId = "openai/gpt-transcribe";
  * text is never graded. On synthetic clips (27 Nov 2026) Gemini 3.5 Transcribe and gpt-transcribe
  * both wrote "" for all 27 silent, noisy or coughing WebM and AAC clips, but gpt-transcribe also
  * wrote "" for real one-syllable words ("vin" 5 of 5, "pão" 4 of 5, "un" 2 of 2) that Gemini heard.
- * Gemini Transcribe 1, its successor at about 40% less per call, heard every one-word clip and no
- * words in silence (10 Dec 2026, 3 runs), and grading 171 real recordings with it matched grading
- * with 3.5 within run-to-run noise (15 of 220 right readings marked wrong against 13).
+ * Gemini Transcribe 1, its successor at about 40% less per call, heard every one-word clip and, like
+ * 3.5, wrote no words for any of 20 silent, humming, noisy, coughing or clicking WebM and AAC clips
+ * (10 Dec 2026, 4 languages, 3 runs). Grading 171 real recordings with it matched grading with 3.5
+ * within run-to-run noise (15 of 220 right readings marked wrong against 13).
  */
 export const NO_SPEECH_CHECK_MODEL: TranscriptionModelId = "google/gemini-transcribe-1";
 
