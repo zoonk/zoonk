@@ -1,4 +1,5 @@
 import "server-only";
+import { isSameLanguage } from "@zoonk/utils/languages";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -6,6 +7,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { normalizeMistakePattern } from "./mistake-pattern-rules";
 import promptTemplate from "./mistake-pattern.prompt.md";
 
@@ -20,25 +22,36 @@ const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 const MIN_DRILL_OPTIONS = 2;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the verdict and the mistakes that show it come before the rule and the drill. */
+const drillQuestionSchema = z.object({
+  sentence: z.string(),
+  answer: z.string(),
+  translation: z.string(),
+  options: z.array(z.string()).min(MIN_DRILL_OPTIONS),
+  feedback: z.string(),
+});
+
 const schema = z.object({
   kind: z.enum(["pattern", "typos", "none"]),
   mistakeNumbers: z.array(z.number().int()),
   title: z.string(),
   rule: z.string(),
   contrast: z.array(z.object({ label: z.string(), example: z.string() })),
-  drill: z.array(
-    z.object({
-      sentence: z.string(),
-      answer: z.string(),
-      translation: z.string(),
-      options: z.array(z.string()).min(MIN_DRILL_OPTIONS),
-      feedback: z.string(),
-    }),
-  ),
+  drill: z.array(drillQuestionSchema),
 });
 /* oxlint-enable eslint/sort-keys */
 
+/** A learner reading the language they learn has no translation to read under a drill sentence. */
+const sameLanguageSchema = schema.extend({
+  drill: z.array(drillQuestionSchema.omit({ translation: true })),
+});
+
 export type FindMistakePatternSchema = z.infer<typeof schema>;
+
+type DrillQuestion = FindMistakePatternSchema["drill"][number];
+
+type WrittenMistakePattern = Omit<FindMistakePatternSchema, "drill"> & {
+  drill: (Omit<DrillQuestion, "translation"> & { translation?: string })[];
+};
 
 type LanguageMistake = { question: string; answer: string; correctAnswer: string; format: string };
 
@@ -68,7 +81,17 @@ function buildUserPrompt(params: FindMistakePatternParams): string {
 
 export async function findMistakePattern(params: FindMistakePatternParams) {
   const { analytics, model = defaultModel, reasoning, useFallback = true } = params;
-  const systemPrompt = fillPromptLanguages({ ...params, template: promptTemplate });
+  const sameLanguage = isSameLanguage(params);
+  const output: z.ZodType<WrittenMistakePattern> = sameLanguage ? sameLanguageSchema : schema;
+
+  const systemPrompt = fillPromptLanguages({
+    ...params,
+    template: selectPromptVariants({
+      template: promptTemplate,
+      variants: { bilingual: !sameLanguage, sameLanguage },
+    }),
+  });
+
   const userPrompt = buildUserPrompt(params);
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
 
@@ -78,7 +101,7 @@ export async function findMistakePattern(params: FindMistakePatternParams) {
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema }),
+        output: Output.object({ schema: output }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -87,10 +110,18 @@ export async function findMistakePattern(params: FindMistakePatternParams) {
     task: "mistake-pattern",
   });
 
+  const pattern = result.output;
+
   const data = normalizeMistakePattern({
     mistakeCount: params.mistakes.length,
-    pattern: result.output,
-    sameLanguage: params.learnerLanguage === params.targetLanguage,
+    pattern: {
+      ...pattern,
+      drill: pattern.drill.map((question) => ({
+        ...question,
+        translation: question.translation ?? "",
+      })),
+    },
+    sameLanguage,
   });
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
