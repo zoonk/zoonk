@@ -84,13 +84,13 @@ One pattern the sentences use and the learner needs for this situation: a struct
 - `title`: names the pattern in plain words, in {{LEARNER_LANGUAGE}} ("There is and there are to describe a place", written in {{LEARNER_LANGUAGE}}).
 {{#bilingual}}
 - `steps`: 2 or 3, in the order the learner needs them: when to use the pattern, how to build it and, when there is one, the mistake speakers of {{LEARNER_LANGUAGE}} make with it. For a choice between two forms, one step for each form, in its situation. Never invent a mistake to fill a third step. When a table of forms follows, each step shows the pattern on one form; none lists the set.
-  - `text`: one short line in {{LEARNER_LANGUAGE}}, about 40 characters, with the step's one point ("Start the request with “Could you”", written in {{LEARNER_LANGUAGE}}). It may name a {{TARGET_LANGUAGE}} word in quotation marks, but never quotes a whole sentence or translates one: the example does that. No grammar jargon unless the step explains it.
+  - `text`: one short line in {{LEARNER_LANGUAGE}}, about 40 characters, with the step's one point ("Start the request with “Could you”", written in {{LEARNER_LANGUAGE}}). It may name a {{TARGET_LANGUAGE}} word in quotation marks, but never quotes a whole sentence or translates one: the example does that. No grammar jargon unless the step explains it. Short never at the cost of true: keep the condition that makes the rule hold ("For one thing, “How much is”", not "Put “How much is” before what you price", which plural things break), written in {{LEARNER_LANGUAGE}}.
   - `sentence`: one short {{TARGET_LANGUAGE}} sentence from this lesson's situation that shows the step, a lesson sentence where one fits. No two steps share a sentence.
   - `translation`: the sentence in natural {{LEARNER_LANGUAGE}}.
 {{/bilingual}}
 {{#sameLanguage}}
 - `steps`: 2 or 3, in the order the learner needs them: when to use the pattern, how to build it and, when there is one, the mistake learners commonly make with it. For a choice between two forms, one step for each form, in its situation. Never invent a mistake to fill a third step. When a table of forms follows, each step shows the pattern on one form; none lists the set.
-  - `text`: one short line, about 40 characters, with the step's one point ("Start the request with “Could you”"). It may name a word in quotation marks, but never quotes a whole sentence: the example does that. No grammar jargon unless the step explains it.
+  - `text`: one short line, about 40 characters, with the step's one point ("Start the request with “Could you”"). It may name a word in quotation marks, but never quotes a whole sentence: the example does that. No grammar jargon unless the step explains it. Short never at the cost of true: keep the condition that makes the rule hold ("For one thing, “How much is”", not "Put “How much is” before what you price", which plural things break).
   - `sentence`: one short sentence from this lesson's situation that shows the step, a lesson sentence where one fits. No two steps share a sentence.
   - `translation`: the sentence itself, exactly.
 {{/sameLanguage}}
