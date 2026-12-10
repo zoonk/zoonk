@@ -249,7 +249,7 @@ internal fun TodayViewModel.noticeEvent(read: TodayRead.Day): AnalyticsEvent? {
     }
 }
 
-/** The Focus test in a short plan's first week, once: "Not now" stops the suggestion for this goal. */
+/** The Focus test before the goal's first set is finished: "Not now" stops the suggestion for this goal. */
 @Composable
 private fun FocusTestNotice(
     test: TodayFocusTest,

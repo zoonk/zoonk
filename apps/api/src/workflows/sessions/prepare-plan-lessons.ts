@@ -19,7 +19,6 @@ export type PlanLessonPreparationInput = {
   goalId: string;
   guest: boolean;
   lessonsAskedAt: number | null;
-  timeZone: string;
   userId: string;
 };
 

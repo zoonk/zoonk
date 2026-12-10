@@ -121,7 +121,7 @@ private actor DeferredStartServer: ClientTransport {
       : #"{"checkpoint":null,"offer":{"minutes":6,"questions":6},"sitting":null,"subjects":[],"suggestsFocus":true}"#
 
     return #"""
-      {"answered":0,"areas":[],"complete":false,"dayBudgetSpent":0,"dayBudgetUsed":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":\#(opened),"trueFalseLabels":"trueFalse","result":null,
+      {"answered":0,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],"phases":[],"started":\#(opened),"trueFalseLabels":"trueFalse","result":null,
        "status":"\#(status)","next":\#(opened ? next : "null"),
        "attempt":\#(opened && test == .course ? attempt : "null"),
        "focusTest":\#(test == .focus ? focusTest : "null")}

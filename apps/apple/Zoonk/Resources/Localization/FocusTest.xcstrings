@@ -692,7 +692,7 @@
       }
     },
     "Find what to study most" : {
-      "comment" : "What the Focus test does, for an exam with a date and more than one subject",
+      "comment" : "What the Focus test does, for an exam with more than one subject",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2473,7 +2473,7 @@
       }
     },
     "This test shows what you already know, so your plan can skip it." : {
-      "comment" : "What the Focus test is and why, for an exam without a date or with one subject",
+      "comment" : "What the Focus test is and why, for an exam with one subject",
       "localizations" : {
         "de" : {
           "stringUnit" : {

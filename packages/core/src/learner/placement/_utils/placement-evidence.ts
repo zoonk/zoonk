@@ -2,7 +2,7 @@ import "server-only";
 import { type ItemFormat, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
-import { MAX_PACED_ANSWER_MS, UNKNOWN_STREAK } from "../focus-test-rules";
+import { UNKNOWN_STREAK } from "../focus-test-rules";
 import { type PlacementEvidence } from "../placement-beliefs";
 import {
   COVERAGE_ANSWER_FILTER,
@@ -75,8 +75,7 @@ export function toPlacementEvidence(attempt: AttemptRow): PlacementEvidence | nu
 
 export type TestSkillAnswers = {
   answered: number;
-  paceAnswers: number;
-  paceDurationMs: number;
+  dontKnow: number;
   right: number;
   sittingAnswers: number;
   skillId: string;
@@ -96,9 +95,7 @@ async function loadTestSkills({
   return tx.$queryRaw<TestSkillAnswers[]>`
     SELECT skill_id AS "skillId", COUNT(*)::int AS answered,
       COUNT(*) FILTER (WHERE is_correct)::int AS right,
-      COUNT(*) FILTER (WHERE NOT (answer @> '{"dontKnow":true}'::jsonb))::int AS "paceAnswers",
-      COALESCE(SUM(LEAST(duration_ms, ${MAX_PACED_ANSWER_MS}))
-        FILTER (WHERE NOT (answer @> '{"dontKnow":true}'::jsonb)), 0)::float8 AS "paceDurationMs",
+      COUNT(*) FILTER (WHERE answer @> '{"dontKnow":true}'::jsonb)::int AS "dontKnow",
       COUNT(*) FILTER (WHERE ${SITTING_ANSWER_SQL} AND focus_test_id = ${sittingId}::uuid)::int AS "sittingAnswers"
     FROM attempts
     WHERE user_id = ${userId}::uuid AND skill_id = ANY(${skillIds}::uuid[])

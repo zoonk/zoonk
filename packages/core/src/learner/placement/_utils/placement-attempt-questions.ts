@@ -1,7 +1,7 @@
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { courseSearch } from "../course-search";
-import { getCourseMinutes } from "../placement-budget";
 import { listKnownSkillIds } from "../placement-known";
+import { getTestMinutes } from "../test-minutes";
 import { type PlacementAttempt } from "./placement-attempt-record";
 import { type loadEvidence, toPlacementEvidence } from "./placement-evidence";
 
@@ -59,7 +59,7 @@ export function readAttemptQuestions({
     complete,
     durationMs: given.reduce((sum, a) => sum + a.durationMs, 0),
     end,
-    estimatedMinutes: getCourseMinutes(questions),
+    estimatedMinutes: getTestMinutes(questions),
     itemId,
     knownSkillIds: legacyKnown,
     partAnswers: given.map((answer) => answer.skillId),

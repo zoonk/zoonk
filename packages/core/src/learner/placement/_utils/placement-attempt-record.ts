@@ -3,7 +3,6 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { COURSE_QUESTION_LIMIT } from "../course-search";
-import { getCourseMinutes } from "../placement-budget";
 import {
   type coursePlacementOfferSchema,
   type placementAttemptViewSchema,
@@ -11,6 +10,7 @@ import {
   placementLengthSchema,
   placementResultSchema,
 } from "../placement-contract";
+import { getTestMinutes } from "../test-minutes";
 
 export type PlacementAttemptView = z.infer<typeof placementAttemptViewSchema>;
 export type PlacementResult = z.infer<typeof placementResultSchema>;
@@ -84,7 +84,7 @@ export function getCourseOffer(topics: number): z.infer<typeof coursePlacementOf
   }
 
   const questions = Math.min(COURSE_QUESTION_LIMIT, topics * 2);
-  return { estimatedMinutes: getCourseMinutes(questions), questions };
+  return { estimatedMinutes: getTestMinutes(questions), questions };
 }
 
 /** A topic is still ahead while one of its lessons is to do, or before it has any. */

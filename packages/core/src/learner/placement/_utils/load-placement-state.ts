@@ -18,12 +18,11 @@ import {
   getUndecidedSkills,
   isPlacementSettled,
 } from "../placement-steps";
-import { countOpenSubjects, getTestStart, startTestTurn } from "./focus-test-setup";
+import { countOpenSubjects, getTestStart, isAskable, startTestTurn } from "./focus-test-setup";
 import { loadFocusTest } from "./load-focus-test";
 import { loadAttemptState, readIdleCourse } from "./load-placement-attempt-state";
 import { findNextQuestion } from "./next-placement-skill";
 import { countPlacementAnswers } from "./placement-answers";
-import { getAskingBudget } from "./placement-asking-budget";
 import { type PlacementAttemptView, type PlacementResult } from "./placement-attempt-record";
 import { loadPlacementItems } from "./placement-bank-items";
 import { loadCourseAnswers, loadEvidence, loadSeenPlacementItems } from "./placement-evidence";
@@ -40,10 +39,6 @@ export type PlacementState = {
   areas: (AreaStart & { colorKey: ExamAreaColorKey | null })[];
   /** False while the plan has no skills. */
   complete: boolean;
-  /** Fraction from 0 to 1; placement can settle before it reaches one. */
-  dayBudgetSpent: number;
-  /** Unfinished placement continues in first-week sessions after today's budget is used. */
-  dayBudgetUsed: boolean;
   /** An exam goal's placement is its Focus test; null for other goals. */
   focusTest: FocusTestView | null;
   knownSkillIds: string[];
@@ -218,7 +213,7 @@ async function loadLegacyPlacement({
     ? startTestTurn({ setup: exam.test, sittingOutcomes, skills, testSkills })
     : null;
 
-  const budget = getAskingBudget(turn);
+  const askable = isAskable(turn);
 
   const { questionStatuses, statuses } = readStatuses({
     answeredOnly,
@@ -255,7 +250,7 @@ async function loadLegacyPlacement({
     waitsForExam: build.waitsForExam,
   });
 
-  const next = budget.open ? await loadQuestion(found.item?.id, tx) : null;
+  const next = askable ? await loadQuestion(found.item?.id, tx) : null;
 
   const firstQuestionReady =
     checkReadiness && (await checkFirstFocusQuestion({ itemId: found.item?.id, tx }));
@@ -287,8 +282,6 @@ async function loadLegacyPlacement({
       })),
       attempt: null,
       complete,
-      dayBudgetSpent: budget.spent,
-      dayBudgetUsed: budget.used,
       focusTest: focusTest?.view ?? null,
       knownSkillIds: listKnownSkillIds({ answers: confirmationAnswers, evidence, skillIds }),
       needsItems: undecided
@@ -301,10 +294,10 @@ async function loadLegacyPlacement({
       status: getStatus({
         buildFailed: build.failed,
         complete: settled,
-        dayBudgetUsed: !budget.open,
         hasEvidence: evidence.length > 0,
         hasNext: next !== null,
         hasSkills: skills.length > 0 && !build.waitsForExam,
+        sittingClosed: !askable,
         tested: Boolean(turn),
         waitsForQuestions: found.waiting,
       }),

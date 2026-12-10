@@ -14,6 +14,7 @@ import {
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { readFirstSetFinished } from "../../learner/facts/first-set-finished";
 import { readGoalMissions, readGoalNext } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
@@ -159,18 +160,17 @@ async function readAdmittedToday({
 
   const today = getActivityDay({ finishedAt: now, goal, timeZone });
 
-  const [missions, week, progress, lessonStatus, notices] = await Promise.all([
+  const [missions, week, progress, lessonStatus, notices, firstSetFinished] = await Promise.all([
     readGoalMissions(userId, id, zone),
     readLearnerWeek(userId, toIsoDate(today)),
     loadProgress({ now, owned, timeZone: zone, today }),
     loadLessonStatus(next),
     loadNotices({ goal, today }),
+    kind === "exam" ? readFirstSetFinished(userId, id) : true,
   ]);
 
   const { practice, ...shown } = notices;
-
-  // The test is offered in an exam goal's first week, until it's started or dismissed.
-  const focusTest = readTodayFocusTest({ goal, localDate: today, timeZone: zone });
+  const focusTest = readTodayFocusTest({ firstSetFinished, goal });
 
   return {
     status: "ready",

@@ -467,7 +467,7 @@ class PlacementTestViewModelTest {
             ApiJson.decodeFromString(
                 Placement.serializer(),
                 """
-                {"answered":0,"areas":[],"complete":false,"dayBudgetSpent":0.2,"dayBudgetUsed":false,"knownSkillIds":[],"needsItems":[],
+                {"answered":0,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],
                  "next":${next ?: "null"},"phases":[],"started":true,"status":"$status","trueFalseLabels":"trueFalse","focusTest":null,
                  "attempt":${attempt ?: "null"},"result":${result ?: "null"}}
                 """.trimIndent(),
