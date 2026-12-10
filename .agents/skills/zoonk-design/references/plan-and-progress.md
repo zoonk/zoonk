@@ -1,6 +1,6 @@
 # Plan and progress
 
-What a goal's number measures, what each plan state is called, what an exam's date does, how the path is served and when a challenge comes. Core decides each one and a screen only shows it, so read this before changing a screen that shows a goal's number, its state, an exam's date or a challenge. The pages that show them are in [app patterns](app-patterns.md#structure-and-progress).
+What a goal's number measures, what each plan state is called, what an exam's date does, how the path is served and when a challenge comes. Core decides each one and a screen only shows it, so read this before changing a screen that shows a goal's number, its state, an exam's date or a challenge. The pages that show them are the [Plan and Today](app-pages.md#tab-root-and-section-hub) and [a subject's page](app-pages.md#detail-page); how they draw it is [on screen](#on-screen), below.
 
 ## One measure per goal
 
@@ -19,3 +19,11 @@ A percentage beside a goal or one of its subjects always means the goal's measur
 - **The day's Review** (core's `daily-review.ts`) is offered once per goal and learner-local day, after that day's first finished lesson and never before the goal's first: the goal's mistakes from before today, then the plan's claims no answer has confirmed yet, then the most-forgotten due skills, ten questions at most with every group whole. What doesn't fit waits, and skipping it leaves nothing owed.
 - **Challenges take a set's closing practice.** Every third set ends with the Trickster's short fight instead of its practice (core's `closing-stop.ts`); a phase's last set ends with the phase's own event instead: the Trickster's bigger fight, or a call for a language goal. A phase whose lessons a test found known has no challenge (nothing is won or earned), nor does a phase with no lessons. Rows name a challenge by what the learner does in it ("The Trickster", "Mock exam", "Call"; never "Phase challenge" beside it) and its state, never a date, "Today" or "Next time". It explains itself once, on its intro, and a loss offers the "Rematch" on its result, where it happens.
 - **A long task is its own stop between sets:** a mock exam, an essay, or a free learner's "Test on every topic". Each shows its real length before Start, and Skip never blocks the next set. A mock comes up after the fifth finished set and about every tenth after it, once a calendar week in the exam's last 30 days and never in its last 3 (core's `getDueLongTask`); every mock is the whole real paper with its real clock, and "Mock exams" on the Plan starts one at any time.
+
+## On screen
+
+- Every goal shows its structure in the learner's terms, each part with its progress: an exam's subjects and topics in its official guide's own words and order (grouped as the guide groups them), a course's chapters, a language's levels and units.
+- The plan reads against that structure as one meter of its phases (`PhasesMeter`), each part sized by its lessons and filled as far as it's done, its details on demand; it never replaces the structure with a long list of chapters. A phase named like one of its chapters goes by its place ("Phase 2") while it's open.
+- The details behind a number (preparation, progress, level) open in a sheet: its parts at a glance, the estimate only when there's evidence for it, and at most two things still to do.
+- One date rule: `Jan 24` this year, `Jan 24, 2028` in any other year, so the same day a year ahead never reads as today. An estimated date has no tilde (a screen reader still hears "About …"). An exam's day is a `DateLeaf`.
+- On Today only the next stop carries its subject's chip; no sentence lists the set's subjects.

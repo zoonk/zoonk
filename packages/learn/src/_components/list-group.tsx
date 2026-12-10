@@ -14,6 +14,12 @@ const LIST_GROUP_CLASS = "divided-rows flex flex-col";
  */
 const LIST_GROUP_PANEL_CLASS = cn(SURFACE_CLASS, LIST_GROUP_CLASS, "overflow-clip");
 
+/**
+ * The app's one list: flat rows with a hairline between them, as wide as the column. The current
+ * row (`aria-current`, or `CURRENT_ROW_CLASS`), the hover and the focus draw on a fill a little past
+ * the column's edges, and a highlighted row drops the hairlines touching it (`divided-rows`), so its
+ * fill reads as one shape. `panel` is only for a self-contained list, such as one inside a sheet.
+ */
 export function ListGroup({
   as: Group = "div",
   className,
