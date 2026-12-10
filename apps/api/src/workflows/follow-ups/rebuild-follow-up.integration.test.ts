@@ -18,7 +18,7 @@ import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type Run, getRun } from "workflow/api";
+import { getRun } from "workflow/api";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { createSetUpGoalPlan } from "../../../../../packages/core/src/plans/_test-utils/set-up-plan";
 import { POST as retryGoal } from "../../app/v1/goals/[goalId]/generations/route";
@@ -26,6 +26,7 @@ import { stopStalledRun } from "../_shared/run-activity";
 import { startOnce } from "../_shared/run-token";
 import { heldInitialCurriculum } from "../_test-utils/held-initial-curriculum";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { getGoalContentToken } from "../goals/goal-content-workflow";
 import { getGoalRebuildAsk } from "../goals/goal-rebuild-ask";
 import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
@@ -188,24 +189,6 @@ async function retry(goalId: string) {
   return getRun(result.generationId);
 }
 
-async function drive(run: Run<unknown>) {
-  for (let index = 0; index < 400; index += 1) {
-    const status = await run.status;
-
-    if (status !== "pending" && status !== "running") {
-      return;
-    }
-
-    const id = await waitForSleep(run, { timeout: 1000 }).catch(() => null);
-
-    if (id) {
-      await run.wakeUp({ correlationIds: [id] });
-    }
-  }
-
-  throw new Error("The rebuild did not finish");
-}
-
 describe("a learner's owed rebuild", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -364,7 +347,7 @@ describe("a learner's owed rebuild", () => {
       );
 
       const retried = await retry(goal.id);
-      await drive(retried);
+      await wakeUntilEnded(retried);
 
       await expect(retried.returnValue).resolves.toMatchObject({ status: "built" });
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
@@ -399,7 +382,7 @@ describe("a learner's owed rebuild", () => {
       expect(before.placementPreparedAt).toBeNull();
 
       const first = await retry(goal.id);
-      await drive(first);
+      await wakeUntilEnded(first);
 
       await expect(first.returnValue).resolves.toMatchObject({ status: "prepared" });
 
@@ -410,7 +393,7 @@ describe("a learner's owed rebuild", () => {
       }, WAIT);
 
       const second = await retry(goal.id);
-      await drive(second);
+      await wakeUntilEnded(second);
 
       await expect(second.returnValue).resolves.toMatchObject({ status: "ready" });
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
@@ -458,7 +441,7 @@ describe("a learner's owed rebuild", () => {
 
       vi.mocked(requestGoalPlacement).mockReset();
       const retried = await retry(goal.id);
-      await drive(retried);
+      await wakeUntilEnded(retried);
 
       await expect(retried.returnValue).resolves.toMatchObject({ status: "prepared" });
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
@@ -502,7 +485,7 @@ describe("a learner's owed rebuild", () => {
       await waitForSleep(second);
       await held.wakeUp({ correlationIds: [hold] });
       await held.returnValue;
-      await Promise.all([drive(first), drive(second)]);
+      await Promise.all([wakeUntilEnded(first), wakeUntilEnded(second)]);
 
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });

@@ -1,4 +1,3 @@
-import { waitForSleep } from "@workflow/vitest";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
@@ -9,11 +8,12 @@ import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { type FailureReport } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
-import { type Run, getRun, start } from "workflow/api";
+import { getRun, start } from "workflow/api";
 import { registerFailedRunReports } from "../_shared/report-failed-runs";
 import { startOnce } from "../_shared/run-token";
 import { readStreamToEnd } from "../_test-utils/read-run-stream";
 import { serveStoredFiles } from "../_test-utils/stored-files";
+import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { getLevelTestBankToken, levelTestBankWorkflow } from "./level-test-bank-workflow";
 
 vi.mock("@zoonk/ai/tasks/audio/voice-clip-with-model", async (importOriginal) => ({
@@ -85,26 +85,6 @@ function recordReports(): FailureReport[] {
   });
 
   return sent;
-}
-
-/** Wakes each poll's sleep at once, so a run that waits out its polls ends within the test. */
-async function wakeUntilEnded(run: Run<unknown>): Promise<void> {
-  const ended = run.returnValue.then(
-    () => null,
-    () => null,
-  );
-
-  const sleepId = await Promise.race([
-    waitForSleep(run, { timeout: 2000 }).catch(() => null),
-    ended,
-  ]);
-
-  if (sleepId === null) {
-    return;
-  }
-
-  await run.wakeUp({ correlationIds: [sleepId] });
-  return wakeUntilEnded(run);
 }
 
 describe(levelTestBankWorkflow, () => {
