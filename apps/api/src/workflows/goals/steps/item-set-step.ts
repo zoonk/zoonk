@@ -1,7 +1,10 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import { combineTaskProvenance } from "@zoonk/ai/provenance/combine-task-provenance";
+import { type TaskProvenance } from "@zoonk/ai/provenance/task-provenance";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
+import { type DrawingRequest } from "@zoonk/ai/tasks/items/item-schemas";
+import { type ItemSetDrawing, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { pickMockSetTargets } from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import {
   type ItemSetToStore,
@@ -30,15 +33,7 @@ export async function pickMockSetTargetsStep(input: Parameters<typeof pickMockSe
   return pickMockSetTargets(input);
 }
 
-async function writeItemSetStep({
-  analytics,
-  first,
-  goalId,
-  tables,
-  target,
-  count,
-  wait,
-}: {
+type SetWrite = {
   analytics: AiGenerationContext;
   count: number;
   wait: CallWait;
@@ -46,7 +41,29 @@ async function writeItemSetStep({
   goalId?: string;
   tables: ConfirmedDataTable[];
   target: ItemSetTarget;
-}): Promise<ItemSetToStore<WrittenSetItem> | null> {
+};
+
+/** A drawn set's second call, which keeps the cost of the first call that asked for it. */
+type SetDrawing = ItemSetDrawing & { asked: TaskProvenance };
+
+/**
+ * A first call returns a text or case set, or the drawing it asked for; with `drawing`, the set
+ * written around that drawing.
+ */
+async function writeItemSetStep({
+  analytics,
+  drawing,
+  first,
+  goalId,
+  tables,
+  target,
+  count,
+  wait,
+}: SetWrite & { drawing?: SetDrawing }): Promise<{
+  prepared: ItemSetToStore<WrittenSetItem> | null;
+  provenance: TaskProvenance;
+  request: DrawingRequest | null;
+}> {
   "use step";
 
   const { format, skills, usedTitles } = target;
@@ -55,6 +72,7 @@ async function writeItemSetStep({
     analytics,
     country: first.country,
     data: tables,
+    drawing: drawing && { family: drawing.family, reading: drawing.reading },
     examFormat: first.exam,
     format,
     language: first.language,
@@ -72,17 +90,43 @@ async function writeItemSetStep({
     usedTitles,
   });
 
-  return prepareWrittenItemSet({
-    examBlueprintId: first.exam?.blueprintId ?? null,
-    format,
-    language: first.language,
-    optionCount: format === "multipleChoice" ? (first.exam?.optionCount ?? null) : null,
-    optionLanguage: first.targetLanguage,
-    provenance,
-    skillIds: skills.map((skill) => skill.id),
-    tables,
-    written: data,
+  const written = data.set;
+  // The set's run is the call that wrote it; the call that asked for its drawing adds its cost.
+  const stored = drawing ? combineTaskProvenance([provenance, drawing.asked]) : provenance;
+
+  const prepared =
+    written &&
+    prepareWrittenItemSet({
+      examBlueprintId: first.exam?.blueprintId ?? null,
+      format,
+      language: first.language,
+      optionCount: format === "multipleChoice" ? (first.exam?.optionCount ?? null) : null,
+      optionLanguage: first.targetLanguage,
+      provenance: stored,
+      skillIds: skills.map((skill) => skill.id),
+      tables,
+      written,
+    });
+
+  return { prepared, provenance, request: data.request };
+}
+
+/** A set whose first call asked for a drawing is written again around it. */
+async function writeSet(write: SetWrite): Promise<ItemSetToStore<WrittenSetItem> | null> {
+  const asked = await writeItemSetStep(write);
+
+  if (!asked.request) {
+    return asked.prepared;
+  }
+
+  const { kind, reading } = asked.request;
+
+  const drawn = await writeItemSetStep({
+    ...write,
+    drawing: { asked: asked.provenance, family: kind, reading },
   });
+
+  return drawn.prepared;
 }
 
 export async function prepareItemSet({
@@ -102,7 +146,7 @@ export async function prepareItemSet({
   const count = goalId ? target.skills.length : QUESTIONS_PER_SET[target.format];
   const tables = await readItemSetData({ analytics, target, wait, workflowRunId });
 
-  const written = await writeItemSetStep({
+  const written = await writeSet({
     analytics: context,
     count,
     first,

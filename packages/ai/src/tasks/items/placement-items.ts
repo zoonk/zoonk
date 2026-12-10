@@ -11,7 +11,15 @@ import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { type ItemExamFormat } from "./generate-items";
 import { withItemRules } from "./item-rules";
-import { GENERATED_ITEM_SCHEMAS, type GeneratedItem, type ItemFormat } from "./item-schemas";
+import {
+  type DrawingRequest,
+  GENERATED_ITEM_SCHEMAS,
+  type GeneratedItem,
+  type ItemFormat,
+  UNDRAWN_ITEM_SCHEMAS,
+  drawingRequestsSchema,
+  readFirstCall,
+} from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
 import taskPrompt from "./placement-items.prompt.md";
 import { formatUsedSituations, getSituationSeed } from "./used-situations";
@@ -21,10 +29,11 @@ import { formatUsedSituations, getSituationSeed } from "./used-situations";
  * 10 cases (8 Nov 2026), Terra at high reasoning scored 8.86 (EN 9.38, PT 8.73) at $25.52/1k
  * against Luna's 8.34, but still keyed one energy bill wrong. On 17 cases × 2 runs (9 Dec 2026),
  * Terra scored 8.38 with 14 of 210 keys flagged at $26/1k. Opus 5.5, the old fallback, answered
- * only 8 of 34: Anthropic refused the rest as too large to compile. Match-pair and order items skip
- * the key solve, so their keys reach learners as written: Gemini 3.8 Flash at high had 26 of 65
- * such keys flagged, Gemini 4 Neon 6 of 31 and Terra 5 of 46. Right keys come first here, so Neon
- * ($337/1k, 137 s p50) is the route off OpenAI.
+ * only 8 of 34: Anthropic refused the rest as too large to compile, which writing each drawing in a
+ * call of its own fixed (10 Dec 2026); no Claude model has run placement since. Match-pair and
+ * order items skip the key solve, so their keys reach learners as written: Gemini 3.8 Flash at
+ * high had 26 of 65 such keys flagged, Gemini 4 Neon 6 of 31 and Terra 5 of 46. Right keys come
+ * first here, so Neon ($337/1k, 137 s p50) is the route off OpenAI.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "high";
@@ -70,9 +79,14 @@ export type PlacementItemsParams = {
 
 /**
  * In the order of the skills asked for; empty when the model left one out. A `multipleChoice`
- * tap question is "select all that apply".
+ * tap question is "select all that apply". `requests` are quick questions asked to show with a
+ * drawing, which the caller writes with `generateItems`.
  */
-export type PlacementSkillItems = { quick: GeneratedItem[]; taps: GeneratedItem[] };
+export type PlacementSkillItems = {
+  quick: GeneratedItem[];
+  requests: DrawingRequest[];
+  taps: GeneratedItem[];
+};
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the situation and question come before the answers. */
 const tapSchema = z.union([
@@ -94,7 +108,12 @@ const tapSchema = z.union([
 
 type WrittenTap = z.infer<typeof tapSchema>;
 
-type WrittenSkill = { skill: number; quick?: GeneratedItem[]; taps?: WrittenTap[] };
+type WrittenSkill = {
+  skill: number;
+  drawings?: DrawingRequest[];
+  quick?: z.infer<(typeof UNDRAWN_ITEM_SCHEMAS)[QuickItemFormat]>[];
+  taps?: WrittenTap[];
+};
 
 function toTapItem(tap: WrittenTap): GeneratedItem {
   if (tap.format !== "selectAll") {
@@ -112,6 +131,17 @@ function toTapItem(tap: WrittenTap): GeneratedItem {
     options,
     question,
     visual: null,
+  };
+}
+
+function readSkill(written: WrittenSkill | undefined): PlacementSkillItems {
+  const { drawings = [], quick = [], taps = [] } = written ?? {};
+  const entries = readFirstCall({ drawings, items: quick });
+
+  return {
+    quick: entries.items,
+    requests: entries.requests,
+    taps: taps.map((tap) => toTapItem(tap)),
   };
 }
 
@@ -205,15 +235,18 @@ ${formatDataBlock(params.data)}`;
 function buildSchema({ quickFormat, skills }: PlacementItemsParams) {
   const writes = getWrites(skills);
   const skill = z.number().int();
-  const quick = z.array(GENERATED_ITEM_SCHEMAS[quickFormat]);
+  const quick = z.array(UNDRAWN_ITEM_SCHEMAS[quickFormat]);
+  const drawings = drawingRequestsSchema;
   const taps = z.array(tapSchema);
 
   if (!writes.taps) {
-    return z.object({ skills: z.array(z.object({ skill, quick })) });
+    return z.object({ skills: z.array(z.object({ skill, drawings, quick })) });
   }
 
   return z.object({
-    skills: z.array(writes.quick ? z.object({ skill, quick, taps }) : z.object({ skill, taps })),
+    skills: z.array(
+      writes.quick ? z.object({ skill, drawings, quick, taps }) : z.object({ skill, taps }),
+    ),
   });
 }
 /* oxlint-enable eslint/sort-keys */
@@ -257,10 +290,7 @@ export async function generatePlacementItems(params: PlacementItemsParams) {
     result.output.skills.map((entry) => [entry.skill, entry]),
   );
 
-  const items: PlacementSkillItems[] = skills.map((_, index) => ({
-    quick: written.get(index + 1)?.quick ?? [],
-    taps: (written.get(index + 1)?.taps ?? []).map((tap) => toTapItem(tap)),
-  }));
+  const items = skills.map((_, index) => readSkill(written.get(index + 1)));
 
   return { data: { skills: items }, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

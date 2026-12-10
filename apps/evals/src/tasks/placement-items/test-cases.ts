@@ -460,6 +460,30 @@ const CASES: TestCase<unknown, CaseInput>[] = [
       tapCount: 3,
     },
   },
+  {
+    expectations: `Placement questions in Brazilian Portuguese for two ENEM skills about reading charts and graphs, two ENEM-style multiple-choice questions per skill (short support text, a command, 5 options). Each question shows the drawing its skill reads: the bar and line chart skill's questions show a \`visual\` of kind \`chart\`, and the scatterplot skill's questions show a \`visual\` of kind \`plot\` whose trend the learner uses. A question that gives the data only as a table, asks about a chart it doesn't show, or describes a chart in words ("o gráfico mostra que…") fails, since it doesn't show whether the learner can read one. Every key follows from the numbers shown, and the numbers in the options and reasons match them exactly.`,
+    id: "pt-enem-placement-chart-reading",
+    userInput: {
+      ...EXAM_COUNTS,
+      examFormat: ENEM,
+      language: "pt",
+      quickFormat: "multipleChoice",
+      skills: [
+        {
+          description:
+            "Ler gráficos de barras e de linhas para comparar valores e identificar a maior variação.",
+          level: "intermediate",
+          name: "Leitura de gráficos de barras e de linhas",
+        },
+        {
+          description:
+            "Interpretar gráficos de dispersão de duas grandezas medidas e estimar valores pela tendência.",
+          level: "intermediate",
+          name: "Gráficos de dispersão",
+        },
+      ],
+    },
+  },
 ];
 
 export const TEST_CASES: TestCase<unknown, PlacementItemsInput>[] = CASES.map(

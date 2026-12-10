@@ -40,6 +40,7 @@ function writeTapQuestions() {
     taskResult({
       skills: params.skills.map((skill) => ({
         quick: [],
+        requests: [],
         taps: Array.from({ length: skill.tapCount }, (_, index) => ({
           difficulty: "medium" as const,
           format: "order" as const,
@@ -172,6 +173,7 @@ async function nurseWithWrittenLessons() {
           visual: null,
         },
       ],
+      requests: [],
     }),
   );
 

@@ -1,0 +1,1 @@
+- A chart's or plot's made-up numbers belong to a clearly invented case (people and towns from the question's setting, a made-up shop or class) and name no real survey, agency or census anywhere in the question, not even in a line such as "Source: …".
