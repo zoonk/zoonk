@@ -138,8 +138,14 @@ struct AppTabView: View {
       ? learner.summary.value?.next.map { Text(verbatim: $0.kind.learnKind.name) } : nil
   }
 
+  /// The Study and Statistics places are a learner's own pages, so someone logged out gets none,
+  /// as on main.
   private var isStudyShown: Bool {
-    tabBarPlacement?.listsStudyPlaces == true
+    if case .signedOut = session.state {
+      return false
+    }
+
+    return tabBarPlacement?.listsStudyPlaces == true
   }
 
   private var studyTabs: [AppTab] {

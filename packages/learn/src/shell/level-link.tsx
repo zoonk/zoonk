@@ -78,6 +78,7 @@ export function LearnLevelLink({
           message: "{belt}, Level {level}",
           values: { belt, level: levelNumber },
         })}
+        {`, ${t("Statistics")}`}
       </span>
     </Link>
   );

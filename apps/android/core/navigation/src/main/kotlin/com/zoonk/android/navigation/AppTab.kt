@@ -37,12 +37,13 @@ enum class StudyPlace(
         }
 }
 
-/** The drawer's Statistics group, in main's order. Every number covers all of the learner's goals, so it never changes with the goal. */
-enum class StatsPlace(
+/** Main's stats section: its pages, in its nav's order. The drawer's Statistics group lists them after the overview, as main's sidebar does. */
+enum class StatsPage(
     val route: AppRoute,
     @param:StringRes val label: Int,
     val icon: PlaceIcon,
 ) {
+    Overview(AppRoute.Statistics, R.string.stats_overview, PlaceIcon.Statistics),
     Level(AppRoute.StatsLevel, R.string.stats_level, PlaceIcon.Level),
     Energy(AppRoute.StatsEnergy, R.string.stats_energy, PlaceIcon.Energy),
     Activity(AppRoute.StatsActivity, R.string.stats_activity, PlaceIcon.Activity),

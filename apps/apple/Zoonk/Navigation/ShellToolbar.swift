@@ -155,7 +155,9 @@ private struct LevelButton: View {
         tableName: "Progress",
         comment:
           "Accessible label of the chip that opens Statistics. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation."
-      ))
+      )
+    )
+    .accessibilityHint(Text(AppTab.statistics.title))
   }
 }
 

@@ -110,7 +110,7 @@ import com.zoonk.android.navigation.AppSection
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.PlaceIcon
-import com.zoonk.android.navigation.StatsPlace
+import com.zoonk.android.navigation.StatsPage
 import com.zoonk.android.navigation.StudyPlace
 import com.zoonk.android.navigation.appEntries
 import com.zoonk.android.navigation.gatedEntries
@@ -171,6 +171,8 @@ fun ZoonkApp(
     }
 
     val signedIn = access.value == LearnerAccess.SignedIn || access.value == LearnerAccess.NoGoal || access.value == LearnerAccess.Learner
+    // As main's sidebar: the Study and Statistics places are a learner's own pages, so a visitor's drawer has none.
+    val listsLearnerPlaces = access.value != LearnerAccess.Visitor && access.value != LearnerAccess.SessionEnded
 
     val snackbars = rememberWindowSnackbars(app)
 
@@ -206,6 +208,7 @@ fun ZoonkApp(
                 entryProvider,
                 sendFeedback::open,
                 summary = summary.value.takeIf { signedIn },
+                listsLearnerPlaces = listsLearnerPlaces,
                 snackbarHostState = snackbars,
             )
         }
@@ -261,6 +264,7 @@ fun AppShell(
     onSendFeedback: () -> Unit,
     modifier: Modifier = Modifier,
     summary: LearnerSummary? = null,
+    listsLearnerPlaces: Boolean = true,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val snackbarAnchors = remember { SnackbarAnchors() }
@@ -277,7 +281,7 @@ fun AppShell(
     ) {
         Surface(modifier = modifier) {
             NavigationSuiteScaffoldLayout(
-                navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, onSendFeedback) },
+                navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback) },
                 navigationSuiteType = navigationSuiteType,
             ) {
                 var contentBottom by remember { mutableFloatStateOf(0f) }
@@ -457,6 +461,7 @@ private fun AppNavigationSuite(
     navigator: AppNavigator,
     navigationSuiteType: NavigationSuiteType,
     summary: LearnerSummary?,
+    listsLearnerPlaces: Boolean,
     onSendFeedback: () -> Unit,
 ) {
     val route = navigator.currentRoute
@@ -497,7 +502,7 @@ private fun AppNavigationSuite(
 
         NavigationSuiteType.NavigationDrawer -> {
             val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
-            val isShowingStats = route.section == AppSection.Statistics
+            val isShowingOwnPage = shownPlace != null || route.isOutsideTabs
 
             PermanentDrawerSheet {
                 Column(
@@ -509,7 +514,7 @@ private fun AppNavigationSuite(
                             .padding(vertical = 12.dp),
                 ) {
                     AppTab.entries.forEach { tab ->
-                        val isSelected = tab == navigator.selectedTab && shownPlace == null && !isShowingStats
+                        val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
                         DrawerItem(
                             label = tab.title(summary),
                             icon = { TabIcon(tab, isSelected, summary) },
@@ -519,26 +524,7 @@ private fun AppNavigationSuite(
                         ) { navigator.select(tab) }
                     }
 
-                    DrawerHeading(stringResource(R.string.navigation_study))
-
-                    StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
-                        val isSelected = place == shownPlace
-                        val badge = if (place == StudyPlace.Mistakes) summary?.places?.readyMistakes else null
-
-                        DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, badge) {
-                            navigator.open(place.route)
-                        }
-                    }
-
-                    DrawerHeading(stringResource(R.string.navigation_statistics))
-
-                    StatsPlace.entries.forEach { place ->
-                        val isSelected = place.route == route
-
-                        DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, null) {
-                            navigator.open(place.route)
-                        }
-                    }
+                    if (listsLearnerPlaces) DrawerLearnerPlaces(navigator, summary, shownPlace)
                 }
 
                 DrawerAction(
@@ -551,6 +537,35 @@ private fun AppNavigationSuite(
         }
 
         else -> {}
+    }
+}
+
+/** Main's sidebar's Study and Statistics groups. */
+@Composable
+private fun DrawerLearnerPlaces(
+    navigator: AppNavigator,
+    summary: LearnerSummary?,
+    shownPlace: StudyPlace?,
+) {
+    DrawerHeading(stringResource(R.string.navigation_study))
+
+    StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
+        val isSelected = place == shownPlace
+        val badge = if (place == StudyPlace.Mistakes) summary?.places?.readyMistakes else null
+
+        DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, badge) {
+            navigator.open(place.route)
+        }
+    }
+
+    DrawerHeading(stringResource(R.string.navigation_statistics))
+
+    StatsPage.entries.drop(1).forEach { page ->
+        val isSelected = page.route == navigator.currentRoute
+
+        DrawerItem(stringResource(page.label), { NavigationIcon(page.icon.drawable(isSelected)) }, isSelected, null) {
+            navigator.open(page.route)
+        }
     }
 }
 
@@ -645,6 +660,15 @@ private fun AppTab.title(summary: LearnerSummary?): String {
     val buddy = summary?.buddy
     return buddyName(buddy?.kind?.let { BuddyKind.of(it.value) } ?: BuddyKind.Zu, buddy?.name)
 }
+
+/** Pages main's sidebar marks no tab for: the statistics, and the collection and certificates its menus open. */
+private val AppRoute.isOutsideTabs: Boolean
+    get() =
+        section == AppSection.Statistics ||
+            this == AppRoute.Collection ||
+            this == AppRoute.Certificates ||
+            this is AppRoute.Certificate ||
+            this is AppRoute.ClaimedCertificates
 
 /**
  * Mock exam, Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them. Saved lessons stays
