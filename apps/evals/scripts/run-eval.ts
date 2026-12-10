@@ -25,7 +25,13 @@ import {
   formatPercent,
   formatSeconds,
 } from "@/lib/format";
-import { type JudgeMode, loadBatchAnswers, setJudgeMode, settleJudgeBatches } from "@/lib/judge";
+import {
+  type JudgeMode,
+  forgetUsedAnswers,
+  loadBatchAnswers,
+  setJudgeMode,
+  settleJudgeBatches,
+} from "@/lib/judge";
 import { meetsLatencyBudget } from "@/lib/latency";
 import {
   type ModelConfig,
@@ -50,7 +56,6 @@ import { countScoredModels } from "@/lib/task-results";
 import { getTestCaseRunIds } from "@/lib/test-case-runs";
 import {
   type EvalResult,
-  type ModelCall,
   type RegisteredTask,
   type TaskEvalResults,
   type TestCase,
@@ -220,28 +225,38 @@ function getRunIds(testCases: TestCase[], runsPerTestCase: number): Set<string> 
   return new Set(getTestCaseRunIds({ runsPerTestCase, testCases }));
 }
 
+/**
+ * Every model's sampled runs go before the first one is generated, so a run that's stopped and
+ * started again without `--fresh` regenerates them all instead of keeping a later model's old ones.
+ */
+async function clearRuns({
+  modelIds,
+  runIds,
+  task,
+}: {
+  modelIds: string[];
+  runIds: Set<string>;
+  task: RegisteredTask;
+}) {
+  await Promise.all(
+    modelIds.flatMap((modelId) => [
+      removeModelOutputRuns({ modelId, runIds, taskId: task.id }),
+      removeModelResultRuns({ modelId, runIds, taskId: task.id }),
+    ]),
+  );
+}
+
 async function generate({
-  fresh,
   model,
   prices,
-  runIds,
   runs,
   task,
 }: {
-  fresh: boolean;
   model: ModelConfig;
   prices: GatewayPrices;
-  runIds: Set<string>;
   runs: number;
   task: RegisteredTask;
 }): Promise<number> {
-  if (fresh) {
-    await Promise.all([
-      removeModelOutputRuns({ modelId: model.id, runIds, taskId: task.id }),
-      removeModelResultRuns({ modelId: model.id, runIds, taskId: task.id }),
-    ]);
-  }
-
   const { calls } = await meterWork(async () => {
     const generated = await generateOutputs(task, model.id, { runsPerTestCase: runs });
 
@@ -254,28 +269,31 @@ async function generate({
 }
 
 /**
- * Scores every model's new outputs. A batch judge needs two passes: the first asks for the
- * judgments, the second reads them once the batch has answered.
+ * Scores every model's new outputs and returns what each model's scoring paid live. A batch judge
+ * needs two passes: the first asks for the judgments, the second reads them once the batch has
+ * answered. The batch is paid once for the whole task, so it's reported on its own line.
  */
 async function scoreTask({
   judging,
   modelIds,
+  prices,
   runIds,
   task,
 }: {
   judging: JudgeMode;
   modelIds: string[];
+  prices: GatewayPrices;
   runIds: Set<string>;
   task: RegisteredTask;
-}): Promise<Map<string, ModelCall[]>> {
-  const judged = new Map<string, ModelCall[]>(modelIds.map((modelId) => [modelId, []]));
+}): Promise<Map<string, number>> {
+  const spent = new Map<string, number>();
 
   const pass = () =>
     modelIds.reduce(async (previous, modelId) => {
       const waiting = await previous;
-      const scored = await scoreOutputs(task, modelId, runIds);
-      judged.get(modelId)?.push(...scored.judged);
-      return waiting + scored.waiting;
+      const { calls, result } = await meterWork(() => scoreOutputs(task, modelId, runIds));
+      spent.set(modelId, (spent.get(modelId) ?? 0) + getCallsCost({ calls, prices }));
+      return waiting + result.waiting;
     }, Promise.resolve(0));
 
   if (judging === "batch") {
@@ -284,8 +302,20 @@ async function scoreTask({
 
   let waiting = await pass();
 
-  if (waiting > 0 && judging === "batch" && (await settleJudgeBatches(task.id)) > 0) {
-    waiting = await pass();
+  if (waiting > 0 && judging === "batch") {
+    const { calls, result: answered } = await meterWork(() => settleJudgeBatches(task.id));
+
+    process.stdout.write(
+      `${task.id}: the judge's batch cost ${formatDollars(getCallsCost({ calls, prices }))}.\n`,
+    );
+
+    if (answered > 0) {
+      waiting = await pass();
+    }
+  }
+
+  if (judging === "batch") {
+    await forgetUsedAnswers(task.id);
   }
 
   if (waiting > 0) {
@@ -296,7 +326,7 @@ async function scoreTask({
     );
   }
 
-  return judged;
+  return spent;
 }
 
 type ModelRun = { evalResults: TaskEvalResults; modelId: string; spent: number | null };
@@ -421,14 +451,18 @@ async function runTask({
 }): Promise<ReportRow[]> {
   const generationSpent = new Map<string, number>();
 
+  if (!saved && fresh) {
+    await clearRuns({ modelIds, runIds, task });
+  }
+
   if (!saved) {
     await runInOrder(modelIds, async (modelId) => {
       const model = getModelById(modelId) ?? fail(`Unknown model: ${modelId}`);
-      generationSpent.set(modelId, await generate({ fresh, model, prices, runIds, runs, task }));
+      generationSpent.set(modelId, await generate({ model, prices, runs, task }));
     });
   }
 
-  const judged = saved ? null : await scoreTask({ judging, modelIds, runIds, task });
+  const scoringSpent = saved ? null : await scoreTask({ judging, modelIds, prices, runIds, task });
 
   const models: ModelRun[] = await Promise.all(
     modelIds.map(async (modelId) => ({
@@ -439,9 +473,8 @@ async function runTask({
         taskId: task.id,
       },
       modelId,
-      spent: judged
-        ? (generationSpent.get(modelId) ?? 0) +
-          getCallsCost({ calls: judged.get(modelId) ?? [], prices })
+      spent: scoringSpent
+        ? (generationSpent.get(modelId) ?? 0) + (scoringSpent.get(modelId) ?? 0)
         : null,
     })),
   );
@@ -543,6 +576,7 @@ async function checkForecast({
         ),
         prices,
         runIds: plan.runIds,
+        runs: args.runs,
         task: plan.task,
       }),
       taskId: plan.task.id,

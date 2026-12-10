@@ -3,13 +3,12 @@ import { RUNS_PER_TEST_CASE, getTaskById } from "@/tasks";
 import { logError, logInfo } from "@zoonk/utils/logger";
 import { hashJson } from "./comparisons/identity";
 import { readOptionalText, writeBytes } from "./comparisons/storage";
-import { settleWithConcurrency } from "./concurrency";
+import { settleWithCheckpoints } from "./concurrency";
 import { JudgmentPendingError } from "./judge";
 import { findTestCaseForOutput, loadModelOutputs } from "./output-loader";
 import { generateScore } from "./score";
 import { getTestCaseRunIds } from "./test-case-runs";
 import {
-  type ModelCall,
   type ModelOutputs,
   type OutputEntry,
   type RegisteredTask,
@@ -154,55 +153,68 @@ const SCORING_CONCURRENCY = 8;
  * Scores the sampled runs that have an output and no current score, saving each score as it
  * arrives so a stopped run keeps what it paid for. Returns how many still wait for the judge.
  */
+/** The sampled runs that have an output and no score that still matches it and its case. */
+export async function outputsToScore(
+  task: RegisteredTask,
+  modelId: string,
+  runIds: ReadonlySet<string>,
+): Promise<OutputEntry[]> {
+  const modelOutputs = await loadModelOutputs(task.id, modelId);
+  const existingResults = await loadExistingScoredResults(task.id, modelId);
+  const outputs = modelOutputs?.outputs ?? [];
+
+  const savedRuns = new Set(
+    matchingResults(task, outputs, existingResults).map(({ result }) => result.testCase.id),
+  );
+
+  return outputs.filter(
+    (output) => runIds.has(output.testCaseId) && !savedRuns.has(output.testCaseId),
+  );
+}
+
+/**
+ * Scores the sampled runs that need it, saving each score as it arrives so a stopped run keeps
+ * what it paid for. Returns how many still wait for the judge.
+ */
 export async function scoreOutputs(
   task: RegisteredTask,
   modelId: string,
-  runIds: ReadonlySet<string> = new Set(
-    getTestCaseRunIds({ runsPerTestCase: RUNS_PER_TEST_CASE, testCases: task.testCases }),
-  ),
-): Promise<{ judged: ModelCall[]; waiting: number }> {
-  const safeModelId = modelId.replaceAll(/[\r\n]/gu, "");
-  const modelOutputs = await loadModelOutputs(task.id, modelId);
+  runIds: ReadonlySet<string>,
+): Promise<{ waiting: number }> {
+  const toScore = await outputsToScore(task, modelId, runIds);
 
-  if (!modelOutputs || modelOutputs.outputs.length === 0) {
-    logInfo(`No outputs to score for [${safeModelId}].`);
-    return { judged: [], waiting: 0 };
+  if (toScore.length === 0) {
+    return { waiting: 0 };
   }
+
+  logInfo(
+    `\nScoring ${toScore.length} outputs for ${task.name} [${modelId.replaceAll(/[\r\n]/gu, "")}]`,
+  );
 
   const existingResults = await loadExistingScoredResults(task.id, modelId);
-
-  const savedRuns = new Set(
-    matchingResults(task, modelOutputs.outputs, existingResults).map(
-      ({ result }) => result.testCase.id,
-    ),
-  );
-
-  const outputsToScore = modelOutputs.outputs.filter(
-    (output) => runIds.has(output.testCaseId) && !savedRuns.has(output.testCaseId),
-  );
-
-  if (outputsToScore.length === 0) {
-    return { judged: [], waiting: 0 };
-  }
-
-  logInfo(`\nScoring ${outputsToScore.length} outputs for ${task.name} [${safeModelId}]`);
-
-  let results = existingResults;
-  let saving = Promise.resolve();
+  const scored: ScoredResult[] = [];
+  let saved = 0;
   let waiting = 0;
-  const judged: ModelCall[] = [];
 
-  const save = (scored: ScoredResult) => {
-    judged.push(...(scored.judge ? [scored.judge] : []));
-    results = [...results.filter((result) => result.testCase.id !== scored.testCase.id), scored];
-    const snapshot = results;
-    saving = saving.then(() => saveScoredResults(task.id, modelId, snapshot));
-    return saving;
+  const save = async () => {
+    if (scored.length === saved) {
+      return;
+    }
+
+    const snapshot = [...scored];
+    const rescored = new Set(snapshot.map((result) => result.testCase.id));
+
+    await saveScoredResults(task.id, modelId, [
+      ...existingResults.filter((result) => !rescored.has(result.testCase.id)),
+      ...snapshot,
+    ]);
+
+    saved = snapshot.length;
   };
 
-  await settleWithConcurrency({
+  await settleWithCheckpoints({
     concurrency: SCORING_CONCURRENCY,
-    items: outputsToScore,
+    items: toScore,
     run: async (output) => {
       const testCase = findTestCaseForOutput({ task, testCaseId: output.testCaseId });
 
@@ -212,7 +224,7 @@ export async function scoreOutputs(
       }
 
       try {
-        await save(await scoreOutput({ output, task, testCase }));
+        scored.push(await scoreOutput({ output, task, testCase }));
       } catch (error) {
         if (error instanceof JudgmentPendingError) {
           waiting += 1;
@@ -224,10 +236,10 @@ export async function scoreOutputs(
         );
       }
     },
+    save,
   });
 
-  await saving;
-  return { judged, waiting };
+  return { waiting };
 }
 
 function combineOutputsAndResults(

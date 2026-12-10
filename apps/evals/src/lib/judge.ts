@@ -64,9 +64,17 @@ type BatchStore = z.infer<typeof batchStoreSchema>;
 let mode: JudgeMode = "off";
 let answers = new Map<string, Answer>();
 const pending = new Map<string, JudgeRequest>();
+const used = new Set<string>();
 
 export function setJudgeMode(next: JudgeMode): void {
   mode = next;
+}
+
+/** Every paid scoring call, whatever model makes it, runs only when the run asked for scores. */
+export function assertJudging(): void {
+  if (mode === "off") {
+    throw new JudgmentPendingError("Judging is off: pass --score to judge.");
+  }
 }
 
 /** A batch outlives the process that started it, so a rerun collects it instead of paying again. */
@@ -88,6 +96,23 @@ export async function loadBatchAnswers(taskId: string): Promise<void> {
   const store = await loadBatchStore(taskId);
   answers = new Map(Object.entries(store.answers));
   pending.clear();
+  used.clear();
+}
+
+/**
+ * An answer is kept only until a pass reads it: a used answer is saved as a score, and one that
+ * couldn't become a score is asked for again on the next run instead of failing forever.
+ */
+export async function forgetUsedAnswers(taskId: string): Promise<void> {
+  if (used.size === 0) {
+    return;
+  }
+
+  const store = await loadBatchStore(taskId);
+
+  const kept = Object.fromEntries(Object.entries(store.answers).filter(([key]) => !used.has(key)));
+
+  await saveBatchStore(taskId, { ...store, answers: kept });
 }
 
 function requestKey({ instructions, prompt, schema }: JudgeRequest): string {
@@ -106,17 +131,12 @@ function batchAnswer<T>(key: string, schema: z.ZodType<T>): { judge: JudgeRun; o
     return null;
   }
 
-  try {
-    const output = schema.parse(JSON.parse(answer.text));
+  used.add(key);
 
-    return {
-      judge: { modelId: SCORING_JUDGE_MODEL_ID, serviceTier: "batch", usage: answer.usage },
-      output,
-    };
-  } catch (error) {
-    answers.delete(key);
-    throw error;
-  }
+  return {
+    judge: { modelId: SCORING_JUDGE_MODEL_ID, serviceTier: "batch", usage: answer.usage },
+    output: schema.parse(JSON.parse(answer.text)),
+  };
 }
 
 export async function judge<T>(request: {
@@ -137,10 +157,7 @@ export async function judge<T>(request: {
     return { judge: { modelId: SCORING_JUDGE_MODEL_ID, usage: toTokenUsage(usage) }, output };
   }
 
-  if (mode === "off") {
-    throw new JudgmentPendingError("Judging is off: pass --score to judge.");
-  }
-
+  assertJudging();
   const key = requestKey(request);
   const answered = batchAnswer(key, schema);
 
@@ -183,19 +200,17 @@ async function startJudgeBatch(group: [string, JudgeRequest][]) {
   };
 }
 
+/** Each accepted batch is saved before the next is sent, so a failed send never orphans one. */
 async function startPendingBatches(taskId: string, store: BatchStore): Promise<BatchStore> {
   const queued = new Set(store.batches.flatMap((entry) => entry.keys));
   const unsent = [...pending].filter(([key]) => !answers.has(key) && !queued.has(key));
 
-  if (unsent.length === 0) {
-    return store;
-  }
-
-  const started = await Promise.all(groupBySchema(unsent).map((group) => startJudgeBatch(group)));
-  const next = { ...store, batches: [...store.batches, ...started] };
-
-  await saveBatchStore(taskId, next);
-  return next;
+  return groupBySchema(unsent).reduce(async (previous, group) => {
+    const current = await previous;
+    const next = { ...current, batches: [...current.batches, await startJudgeBatch(group)] };
+    await saveBatchStore(taskId, next);
+    return next;
+  }, Promise.resolve(store));
 }
 
 async function collectBatch(entry: BatchStore["batches"][number]): Promise<[string, Answer][]> {
@@ -224,11 +239,18 @@ async function checkBatch(entry: BatchStore["batches"][number]) {
   }
 
   if (status.status === "failed") {
-    logError(`OpenAI batch ${entry.batch.id} failed: ${status.error?.message ?? status.rawStatus}`);
-    return { answered: [], progress: null };
+    logError(
+      `OpenAI batch ${entry.batch.id} ended early: ${status.error?.message ?? status.rawStatus}`,
+    );
   }
 
-  return { answered: await collectBatch(entry), progress: null };
+  // An expired or cancelled batch still has the answers it finished, so they're read either way.
+  const answered = await collectBatch(entry).catch((error: unknown) => {
+    logError(`No answers to read from ${entry.batch.id}: ${String(error)}`);
+    return [];
+  });
+
+  return { answered, progress: null };
 }
 
 async function waitForBatches(taskId: string, store: BatchStore): Promise<BatchStore> {

@@ -7,7 +7,7 @@ import { logError, logInfo } from "@zoonk/utils/logger";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { generationSourceHash } from "./comparisons/generation-source";
 import { hash, hashJson } from "./comparisons/identity";
-import { settleWithConcurrency } from "./concurrency";
+import { settleWithCheckpoints } from "./concurrency";
 import { getFailedRunsCost } from "./cost";
 import { getImageRunsToReplace } from "./eval-runner";
 import {
@@ -145,7 +145,7 @@ async function generateOutputForTestCase({
   };
 }
 
-type TestCaseRun = { testCase: TestCase; runNumber: number; replacing: boolean };
+export type TestCaseRun = { testCase: TestCase; runNumber: number; replacing: boolean };
 
 function collectTestCaseRuns({
   existingEntries,
@@ -241,6 +241,29 @@ export async function generateOutputs(
   return task.output === "image" ? withImageGeneration(task.id, modelId, generate) : generate();
 }
 
+/** The runs a generation would make: ones with no saved output, and saved images to redo. */
+export async function runsToGenerate(
+  task: RegisteredTask,
+  modelId: string,
+  runsPerTestCase: number,
+): Promise<{ existingOutputs: ModelOutputs | null; runs: TestCaseRun[] }> {
+  const existingOutputs = await loadModelOutputs(task.id, modelId);
+
+  const replaceRuns =
+    task.output === "image" && existingOutputs
+      ? await getImageRunsToReplace(task, existingOutputs)
+      : new Set<string>();
+
+  const runs = collectTestCaseRuns({
+    existingEntries: existingOutputs?.outputs ?? [],
+    replaceRuns,
+    runsPerTestCase,
+    testCases: task.testCases,
+  });
+
+  return { existingOutputs, runs };
+}
+
 async function generateModelOutputs({
   model,
   runsPerTestCase,
@@ -259,23 +282,13 @@ async function generateModelOutputs({
     `Total test cases: ${task.testCases.length} (${task.testCases.length * runsPerTestCase} runs)`,
   );
 
-  const existingOutputs = await loadModelOutputs(task.id, modelId);
-  const existingEntries = existingOutputs?.outputs ?? [];
-
-  const replaceRuns =
-    task.output === "image" && existingOutputs
-      ? await getImageRunsToReplace(task, existingOutputs)
-      : new Set<string>();
-
-  logInfo(`Found ${existingEntries.length} existing outputs`);
-
-  const runsToExecute = collectTestCaseRuns({
-    existingEntries,
-    replaceRuns,
+  const { existingOutputs, runs: runsToExecute } = await runsToGenerate(
+    task,
+    modelId,
     runsPerTestCase,
-    testCases: task.testCases,
-  });
+  );
 
+  const existingEntries = existingOutputs?.outputs ?? [];
   const replacing = runsToExecute.filter((run) => run.replacing).length;
 
   if (replacing > 0) {
@@ -292,48 +305,46 @@ async function generateModelOutputs({
   const failed: FailedAttempt[] = [];
   const sourceHash = await generationSourceHash(task.id);
   const newOutputs: OutputEntry[] = [];
-  let saving = Promise.resolve();
 
   const save = () => {
     const writtenRuns = new Set(newOutputs.map((entry) => entry.testCaseId));
 
-    const snapshot = createModelOutputs({
-      failed: [...failed],
-      failedRuns: existingOutputs?.failedRuns,
+    return saveModelOutputs(
+      task.id,
       modelId,
-      outputs: [
-        ...existingEntries.filter((entry) => !writtenRuns.has(entry.testCaseId)),
-        ...newOutputs,
-      ],
-      taskId: task.id,
-    });
-
-    saving = saving.then(() => saveModelOutputs(task.id, modelId, snapshot));
-    return saving;
+      createModelOutputs({
+        failed: [...failed],
+        failedRuns: existingOutputs?.failedRuns,
+        modelId,
+        outputs: [
+          ...existingEntries.filter((entry) => !writtenRuns.has(entry.testCaseId)),
+          ...newOutputs,
+        ],
+        taskId: task.id,
+      }),
+    );
   };
 
-  const results = await settleWithConcurrency({
+  const results = await settleWithCheckpoints({
     concurrency: GENERATION_CONCURRENCY,
     items: runsToExecute,
     run: async ({ testCase, runNumber }) => {
-      try {
-        const output = await generateOutputForTestCase({
-          failed,
-          model,
-          runNumber,
-          sourceHash,
-          task,
-          testCase,
-        });
+      const output = await generateOutputForTestCase({
+        failed,
+        model,
+        runNumber,
+        sourceHash,
+        task,
+        testCase,
+      });
 
-        newOutputs.push(output);
-        return output;
-      } finally {
-        await save();
-      }
+      newOutputs.push(output);
+      return output;
     },
+    save,
   });
 
+  // Calls a failed run started can end after it failed, so the last save comes after them all.
   await save();
   const generated = extractSuccessfulOutputs(results);
   logInfo(`Saved ${generated.length} new outputs`);

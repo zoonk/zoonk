@@ -1,11 +1,14 @@
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
-import { getCallCost, getRunCost } from "./cost";
-import { loadExistingScoredResults } from "./eval-runner";
+import { plural } from "./comparisons/words";
+import { getCallCost, getCallsCost, getRunCost } from "./cost";
+import { loadExistingScoredResults, outputsToScore } from "./eval-runner";
 import { formatDollars } from "./format";
 import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
 import { average } from "./math";
 import { type ModelConfig } from "./models";
+import { runsToGenerate } from "./output-generator";
 import { getAllOutputsForTask } from "./output-loader";
+import { getTestCaseRunId } from "./test-case-runs";
 import { type JudgeRun, type OutputEntry, type RegisteredTask } from "./types";
 
 type Price = { basis: string; usd: number } | null;
@@ -27,8 +30,10 @@ function tryPrice(price: () => number): number | null {
 }
 
 /**
- * A model's own saved runs on the task price its next ones. A model new to the task is priced at
- * its rates on the tokens the task's other models spent, which is only a rough guide.
+ * A model's own saved runs on the task price its next ones, with the calls the eval made around
+ * them. A text model new to the task is priced at its rates on the tokens the task's other models
+ * spent, a rough guide; anything else new to the task has no price to go on. A run that measured
+ * $0 billed in units no output recorded (seconds of audio, say), so its price is unknown too.
  */
 function priceRun({
   model,
@@ -42,14 +47,22 @@ function priceRun({
   const own = outputs.get(model.id) ?? [];
 
   if (own.length > 0) {
-    const usd = tryPrice(() => average(own.map((run) => getRunCost({ model, prices, run }))));
+    const usd = tryPrice(() =>
+      average(
+        own.map(
+          (run) =>
+            getRunCost({ model, prices, run }) +
+            getCallsCost({ calls: run.extraCalls ?? [], prices }),
+        ),
+      ),
+    );
 
-    return usd === null ? null : { basis: `measured on ${own.length} runs`, usd };
+    return usd ? { basis: `measured on ${own.length} runs`, usd } : null;
   }
 
   const others = [...outputs.values()].flat();
 
-  if (others.length === 0) {
+  if (model.kind !== "generation" || others.length === 0) {
     return null;
   }
 
@@ -64,48 +77,50 @@ function priceRun({
     }),
   );
 
-  return usd === null ? null : { basis: "estimated from other models' tokens", usd };
+  return usd ? { basis: "estimated from other models' tokens", usd } : null;
 }
 
-/** Only the scoring judge runs through OpenAI's batch; a task's own judge keeps its live price. */
+/**
+ * Priced from the task's past paid scoring calls. A score saved without one came from a free code
+ * check, which says nothing about what the next paid call costs. Only the scoring judge runs
+ * through OpenAI's batch; a task's own judge keeps its live price.
+ */
 function priceJudgment({
   judges,
   mode,
   prices,
 }: {
-  judges: (JudgeRun | undefined)[];
+  judges: JudgeRun[];
   mode: JudgeMode;
   prices: GatewayPrices;
 }): Price {
-  if (judges.length === 0) {
-    return null;
-  }
-
   const usd = tryPrice(() =>
     average(
       judges.map((judge) =>
-        judge
-          ? getCallCost({
-              modelId: judge.modelId,
-              prices,
-              serviceTier:
-                mode === "batch" && judge.modelId === SCORING_JUDGE_MODEL_ID ? "batch" : undefined,
-              usage: judge.usage,
-            })
-          : 0,
+        getCallCost({
+          modelId: judge.modelId,
+          prices,
+          serviceTier:
+            mode === "batch" && judge.modelId === SCORING_JUDGE_MODEL_ID ? "batch" : undefined,
+          usage: judge.usage,
+        }),
       ),
     ),
   );
 
-  return usd === null ? null : { basis: `measured on ${judges.length} scores`, usd };
+  return judges.length > 0 && usd !== null
+    ? { basis: `measured on ${judges.length} paid scores`, usd }
+    : null;
 }
 
+/** Counts the work with the same checks the run uses to decide what to generate and score. */
 export async function forecastTask({
   fresh,
   judging,
   models,
   prices,
   runIds,
+  runs,
   task,
 }: {
   fresh: boolean;
@@ -113,6 +128,7 @@ export async function forecastTask({
   models: ModelConfig[];
   prices: GatewayPrices;
   runIds: ReadonlySet<string>;
+  runs: number;
   task: RegisteredTask;
 }): Promise<ModelForecast[]> {
   const saved = await getAllOutputsForTask(task.id);
@@ -125,34 +141,35 @@ export async function forecastTask({
     [...saved.keys()].map((modelId) => loadExistingScoredResults(task.id, modelId)),
   );
 
-  const results = savedResults.flat();
-
   const judgment =
     judging === "off"
       ? null
-      : priceJudgment({ judges: results.map((result) => result.judge), mode: judging, prices });
+      : priceJudgment({
+          judges: savedResults.flat().flatMap((result) => (result.judge ? [result.judge] : [])),
+          mode: judging,
+          prices,
+        });
 
   return Promise.all(
     models.map(async (model) => {
-      const own = outputs.get(model.id) ?? [];
-      const savedRuns = new Set(own.map((run) => run.testCaseId));
+      const planned = fresh ? null : await runsToGenerate(task, model.id, runs);
+      const toScore = fresh ? [] : await outputsToScore(task, model.id, runIds);
 
-      const ownResults = await loadExistingScoredResults(task.id, model.id);
-      const scoredRuns = new Set(ownResults.map((result) => result.testCase.id));
-      const runs = [...runIds];
-      const generate = fresh ? runs.length : runs.filter((id) => !savedRuns.has(id)).length;
+      const generated = planned
+        ? planned.runs.map(({ runNumber, testCase }) =>
+            getTestCaseRunId({ runNumber, testCaseId: testCase.id }),
+          )
+        : [...runIds];
 
-      const unscoredSaved = fresh
-        ? 0
-        : runs.filter((id) => savedRuns.has(id) && !scoredRuns.has(id)).length;
+      const judged = new Set([...generated, ...toScore.map((output) => output.testCaseId)]);
 
       return {
-        generate,
-        judge: judging === "off" ? 0 : generate + unscoredSaved,
+        generate: generated.length,
+        judge: judging === "off" ? 0 : judged.size,
         judgment,
         modelId: model.id,
         run:
-          generate === 0
+          generated.length === 0
             ? { basis: "nothing to generate", usd: 0 }
             : priceRun({ model, outputs, prices }),
       };
@@ -180,10 +197,10 @@ function describe(count: number, noun: string, price: Price): string {
   }
 
   if (!price) {
-    return `${count} ${noun}s at an unknown price`;
+    return `${plural(count, noun)} at an unknown price`;
   }
 
-  return `${count} ${noun}s × ${formatDollars(price.usd)} (${price.basis}) = ${formatDollars(count * price.usd)}`;
+  return `${plural(count, noun)} × ${formatDollars(price.usd)} (${price.basis}) = ${formatDollars(count * price.usd)}`;
 }
 
 export function formatForecast(taskId: string, forecasts: ModelForecast[]): string {
