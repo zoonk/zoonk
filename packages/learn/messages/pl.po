@@ -2750,12 +2750,6 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "Blok!"
 
-#. A badge for catching the Trickster's traps.
-#: src/checkpoints/duel-showdown.tsx
-msgctxt "DhzEc-"
-msgid "Trap hunter badge"
-msgstr "Odznaka za wykrywanie pułapek"
-
 #. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
 msgctxt "KM8RgK"

@@ -2750,12 +2750,6 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "막힘"
 
-#. A badge for catching the Trickster's traps.
-#: src/checkpoints/duel-showdown.tsx
-msgctxt "DhzEc-"
-msgid "Trap hunter badge"
-msgstr "함정 사냥꾼 배지"
-
 #. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
 msgctxt "KM8RgK"

@@ -8407,7 +8407,7 @@
       }
     },
     "In progress" : {
-      "comment" : "Spoken on a phase the learner started that isn't where they are on the path",
+      "comment" : "A topic the learner has started\nSpoken on a phase the learner started that isn't where they are on the path",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25108,124 +25108,6 @@
         }
       }
     },
-    "Starts %@" : {
-      "comment" : "When a topic not ready yet starts: its day, like 'May 5'",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beginnt am %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empieza el %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commence le %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizio: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@に開始"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 시작"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Początek: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começa em %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ tarihinde başlar"
-          }
-        }
-      }
-    },
-    "Starts in %@" : {
-      "comment" : "When a topic not ready yet starts: its month, like 'January'",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beginnt im %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empieza en %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commence en %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizio: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@に開始"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@에 시작"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Początek: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começa em %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ayında başlar"
-          }
-        }
-      }
-    },
     "Starts where you finished." : {
       "comment" : "Under the offer of a plan's next level: it goes on from the plan just finished.",
       "localizations" : {
@@ -29199,7 +29081,7 @@
       }
     },
     "When to practice writing" : {
-      "comment" : "Setting: how often the exam's written parts are practiced",
+      "comment" : "Setting: how often the exam's written parts are practiced\nSetting: when the exam's written parts are practiced",
       "localizations" : {
         "de" : {
           "stringUnit" : {

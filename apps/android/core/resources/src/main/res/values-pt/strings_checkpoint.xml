@@ -15,22 +15,15 @@
   "checkpoint_misses_value": "9383e8e478196c311a96af60e6c9a0e64238fadd765c225d7330585fc2112150",
   "checkpoint_more_and_he_wins": "02ee433c798f2e29344f72133596d95fb71e9a86088fc32a9bd2316915144a29",
   "checkpoint_more_to_win": "55bf71523531255e353e13ccb355de0ed9b3aacd2c1e23b3092642095bc28b42",
-  "checkpoint_next_phase": "2417d1414ad8177de406443edf63f88658238949895f25d5299981b88037fbe3",
   "checkpoint_no_questions_left": "dfd3185db6d8225ae0d2641c2895867c8e9bafe7b4edeb8853fd8aa95feada0e",
   "checkpoint_not_this_time": "efcb23a9f729eaa669052aaef6916c4336ced6ce59405bd020bc1e43429c4d9d",
   "checkpoint_phase": "20c002cea6389e887cbc0c12e5db3e993980db4e7d2428e78f838eee9950759b",
-  "checkpoint_phase_complete": "b0f127466e1c297b9b173cc6366024e8647c320a519244f5a084a4d5be637e29",
-  "checkpoint_phase_complete_plain": "24b02cdf60c6ff06942dc04c917e89da75af30db867420f82a6e4b0b3ebf4aed",
-  "checkpoint_phase_name": "ab48950e35598392ce55ac1944e8099e7e9d39545078a8780c6a6681f893cee3",
   "checkpoint_phase_plain": "d8b9a43be9ff9bce3f7e326be0bcb6980ef2c4cec123455a33e68d3b0ee947bb",
   "checkpoint_prize": "9880e69ed9e57645a4a9687823726d7ea90c0acb9a984460c41e835d6926557d",
   "checkpoint_questions_left": "1d477a45b59ecca6b60532dc59702c0e575910bac967e446892f753ac70758f4",
   "checkpoint_rematch_won": "cb479cee23363eb3908761fa4f943a2a0d3242a2131f599b35a3fc8e6414733b",
   "checkpoint_removed_detail": "ee0fcc35cf157ad6e50115ac91b96171cfc5e79aedc10825f66598efc9904577",
   "checkpoint_removed_title": "d75b825848fd9876c82a5bb03ee5de076f0b4c7b19f26141295d05b2e0982e23",
-  "checkpoint_retry_after_lessons": "bf36e435b09462f4a726d6ab90c6ffad80ec977ab22e3e147e708f6226ec2980",
-  "checkpoint_retry_tomorrow": "edf6d5b61f9d64795a57f04f7fccbdc47151b39bc22f5462284d1d4b28b76f26",
-  "checkpoint_rewards": "284e88905170e98451fa4bca5cc6ff191d702b0a9a32a3b32fb4e44ef6a283bb",
   "checkpoint_right_of": "aacaf4a9906d0adce7585ca5d184f14dc7aec8010f2ef97e1cbca863696e6a57",
   "checkpoint_right_to_win": "7c78200d030e22e1d012cd133ba25fb6bfb0dbf52947e056ec89b3145dacf604",
   "checkpoint_shield": "7e57f3d8c621a1306b09e40a9cc2734b0175062318f69c62d7eba01b5f790765",
@@ -80,14 +73,6 @@
     <string name="checkpoint_weekly_done">Desafio concluído</string>
     <string name="checkpoint_beat">Você venceu o Pegadinha!</string>
     <string name="checkpoint_not_this_time">Não foi dessa vez</string>
-    <string name="checkpoint_rewards">Recompensas</string>
-    <!-- %1$s is the phase's number. -->
-    <string name="checkpoint_phase_complete">Fase %1$s concluída</string>
-    <string name="checkpoint_phase_complete_plain">Fase concluída</string>
-    <string name="checkpoint_badge">Insígnia de caça a pegadinhas</string>
-    <string name="checkpoint_next_phase">Próxima fase</string>
-    <!-- A phase without a name, by its number. -->
-    <string name="checkpoint_phase_name">Fase %1$d</string>
     <string name="checkpoint_answers">As respostas</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Ver respostas</string>
