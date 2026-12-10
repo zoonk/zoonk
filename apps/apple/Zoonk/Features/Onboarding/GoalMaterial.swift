@@ -873,6 +873,7 @@ struct MaterialBoxNotes: View {
         }
       }
       .announcesStatus(composer.fullLine.map { String(localized: $0) })
+      .layoutSectionText()
     }
   }
 
@@ -1040,6 +1041,7 @@ struct MaterialIntentView: View {
 
       Section {
         MaterialChips(composer: composer, removable: false)
+          .layoutBlock(.graphic)
       }
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
