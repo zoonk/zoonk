@@ -112,7 +112,7 @@ function Screen({ actions, served }: { actions: MindMapLibraryActions; served: G
   );
 }
 
-const notMade = () => page.getByRole("region", { name: "No map yet" });
+const notMade = () => page.getByRole("region", { name: "Chapters without a map" });
 const usedUp = () => notMade().getByText("You've used your mind maps");
 const createAll = () => notMade().getByRole("button", { name: "Create all" });
 
