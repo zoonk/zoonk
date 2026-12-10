@@ -108,10 +108,10 @@ jobs:
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ steps.robolectric.outputs.version }}
-      # The renders skip without a pictures folder, so CI gives them a throwaway one: a render that throws or
-      # draws a load failure fails here, though nobody looks at the pictures.
+      # The renders skip without a pictures folder, so CI names one and draws them without writing there:
+      # a render that throws or draws a load failure fails here.
       - name: Run Gradle
-        run: make -C apps/android test GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Pzoonk.testShard=${{ matrix.shard }}/${{ strategy.job-total }} -Pzoonk.shots=$RUNNER_TEMP/renders"
+        run: make -C apps/android test GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Pzoonk.testShard=${{ matrix.shard }}/${{ strategy.job-total }} -Pzoonk.shots=$RUNNER_TEMP/renders -Pzoonk.drawOnly=true"
       - name: Upload task profiles
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
