@@ -25,6 +25,8 @@ const MAX_REUSABLE_TEST_SIMULATORS = 3;
 /** As for Android emulators: long enough for any pause in someone's work. */
 const IDLE_SIMULATOR_MS = 2 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
+// Every process's full command line passes Node's 1 MB default on a busy machine.
+const PS_OUTPUT_BYTES = 100 * 1024 ** 2;
 
 type RunningProcess = { command: string; elapsedMs: number };
 
@@ -96,10 +98,21 @@ function shutDownSimulator({
   report(`Shut down ${subject}.`);
 }
 
+/**
+ * Nothing when `ps` fails: a list cut short could hold a simulator's boot but not the app someone
+ * is using on it, and make it look idle.
+ */
 function listRunningProcesses(): RunningProcess[] {
-  const result = spawnSync("ps", ["-axo", "etime=,command="], { encoding: "utf8" });
+  const result = spawnSync("ps", ["-axo", "etime=,command="], {
+    encoding: "utf8",
+    maxBuffer: PS_OUTPUT_BYTES,
+  });
 
-  return (result.stdout ?? "").split("\n").flatMap((line) => {
+  if (result.status !== 0 || result.error) {
+    return [];
+  }
+
+  return result.stdout.split("\n").flatMap((line) => {
     const [elapsed = "", ...command] = line.trim().split(/\s+/u);
     const elapsedMs = parseElapsedMs(elapsed);
 
