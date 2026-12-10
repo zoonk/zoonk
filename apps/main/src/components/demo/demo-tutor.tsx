@@ -1,0 +1,118 @@
+"use client";
+
+import { type MemoryView } from "@zoonk/core/memory/memory-contract";
+import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { getTutorCards } from "@zoonk/learn/conversation/tutor-cards";
+import { useTutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
+import { type MemoryActions, MemoryScreen } from "@zoonk/learn/memory/memory-screen";
+import { PreviewLink } from "@zoonk/player/preview/preview-link";
+import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
+import { useMemo } from "react";
+import { type DemoTutorStory } from "./demo-tutor-story";
+
+const DEMO_BUDDY: LearnBuddy = {
+  beltColor: "white",
+  energy: null,
+  glasses: "round",
+  kind: "zu",
+  name: null,
+};
+
+const CONVERSATION_ID = "00000000-0000-4000-8000-0000000000c1";
+const GOAL_ID = "00000000-0000-4000-8000-0000000000c2";
+const ASKED_AT = "2026-11-18T18:30:00.000Z";
+
+const nothing = () => Promise.resolve(null);
+
+/** Nothing here leaves the page: a visitor can't send, and a card's buttons change nothing. */
+const CARDS = getTutorCards({
+  decide: nothing,
+  tools: {
+    getGoalContentCountry: () => null,
+    getGoalRegion: () => null,
+    getHomeCountry: () => null,
+    hrefs: {
+      chooseFocus: "#",
+      chooseMock: "#",
+      course: () => "#",
+      logbook: "#",
+      memory: "#",
+      mistakes: "#",
+      pronunciation: "#",
+      stats: "#",
+      subject: () => "#",
+    },
+    sendGoal: () => null,
+    setGoalContentCountry: () => Promise.resolve(false),
+    setGoalRegion: () => Promise.resolve(false),
+    setHomeCountry: () => Promise.resolve(false),
+    startConversation: () => Promise.resolve(false),
+    startTestOut: () => Promise.resolve({ status: "failed" as const }),
+  },
+});
+
+/** The buddy's conversation with answers already given, as the learner sees it on their buddy page. */
+export function DemoTutor({ tutor }: { tutor: DemoTutorStory }) {
+  const identity = useTutorIdentity(DEMO_BUDDY);
+
+  const thread = useMemo(
+    () => ({
+      hasMore: false,
+      nextCursor: null,
+      questions: tutor.turns.map((turn, index) => ({
+        answer: turn.answer,
+        context: { conversationId: CONVERSATION_ID, kind: "plan" as const },
+        createdAt: ASKED_AT,
+        id: `00000000-0000-4000-8000-0000000000d${index}`,
+        planChange: turn.planChange,
+        question: turn.question,
+        status: "completed" as const,
+        toolOffer: null,
+        updatedAt: ASKED_AT,
+      })),
+    }),
+    [tutor],
+  );
+
+  return (
+    <div className="pt-2" data-still-detail="article">
+      <TutorConversation
+        {...CARDS}
+        composerLabel={identity.name}
+        conversationId={CONVERSATION_ID}
+        goalId={GOAL_ID}
+        greeting={tutor.greeting}
+        identity={identity}
+        placeholder={identity.name}
+        suggestions={[]}
+        thread={thread}
+        tutor={{
+          buddy: DEMO_BUDDY,
+          canAsk: false,
+          connection: { apiUrl: "", getHeaders: () => Promise.resolve({}) },
+          navigation: {
+            linkComponent: PreviewLink,
+            loginHref: "/start",
+            subscriptionHref: "/pricing",
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+const MEMORY_ACTIONS: MemoryActions = {
+  deleteFact: nothing,
+  setEnabled: () => Promise.resolve(false),
+  undo: () => Promise.resolve("failed"),
+  updateFact: () => Promise.resolve(false),
+};
+
+/** What the buddy remembers, as the learner's memory page lists it. */
+export function DemoMemory({ memory }: { memory: MemoryView }) {
+  return (
+    <div className="pt-2 pb-8" data-still-detail>
+      <MemoryScreen actions={MEMORY_ACTIONS} memory={memory} />
+    </div>
+  );
+}

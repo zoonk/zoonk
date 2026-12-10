@@ -21,6 +21,7 @@
     "./preview/preview-catalog": "./src/preview/preview-catalog.ts",
     "./preview/preview-lesson": "./src/preview/preview-lesson.ts",
     "./preview/preview-link": "./src/preview/preview-link.tsx",
+    "./preview/preview-steps": "./src/preview/preview-steps.ts",
     "./questions/ask-call-tutor-button": "./src/questions/ask-call-tutor-button.tsx",
     "./questions/ask-tutor": "./src/questions/ask-tutor.tsx",
     "./questions/call-tutor-drawer": "./src/questions/call-tutor-drawer.tsx",

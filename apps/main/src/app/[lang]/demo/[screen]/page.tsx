@@ -1,7 +1,13 @@
-import { DemoHost } from "@/components/demo/demo-host";
+import { DemoCall } from "@/components/demo/demo-call";
+import { DemoCertificatePage } from "@/components/demo/demo-certificate";
+import { DemoDuel } from "@/components/demo/demo-duel";
+import { DemoHost, OnDevice } from "@/components/demo/demo-host";
 import { DemoLesson } from "@/components/demo/demo-lesson";
 import { DemoMockResult, DemoPlan } from "@/components/demo/demo-screens";
 import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
+import { DemoNotebook, DemoReminders, DemoUnderstood } from "@/components/demo/demo-study";
+import { DemoMemory, DemoTutor } from "@/components/demo/demo-tutor";
+import { DemoCriterion, DemoWritingResult } from "@/components/demo/demo-writing";
 import { getMarketingName } from "@/components/marketing/marketing-names";
 import { getAppLocale } from "@/i18n/locale";
 import { DEMO_SCREENS, DEMO_SCREEN_IDS, isDemoScreen } from "@/lib/public/demo-screens";
@@ -33,18 +39,47 @@ function DemoContent({
   language: string;
   story: DemoStory;
 }) {
-  if (story.kind === "lesson") {
-    return (
-      <DemoLesson answered={story.answered} back={back} language={language} lesson={story.lesson} />
-    );
+  switch (story.kind) {
+    case "call":
+      return <DemoCall back={back} call={story.call} />;
+    case "certificate":
+      return <DemoCertificatePage facts={story.facts} />;
+    case "criterion":
+      return <DemoCriterion card={story.card} />;
+    case "duel":
+      return <DemoDuel back={back} duel={story.duel} />;
+    case "lesson":
+      return (
+        <DemoLesson
+          answered={story.answered}
+          back={back}
+          language={language}
+          lesson={story.lesson}
+        />
+      );
+    case "memory":
+      return <DemoMemory memory={story.memory} />;
+    case "mock":
+      return <DemoMockResult mock={story.mock} />;
+    case "notebook":
+      return <DemoNotebook notebook={story.notebook} />;
+    case "plan":
+      return <DemoPlan today={story.today} />;
+    case "reminders":
+      return <DemoReminders reminder={story.reminder} />;
+    case "tutor":
+      return <DemoTutor tutor={story.tutor} />;
+    case "understood":
+      return <DemoUnderstood understood={story.understood} />;
+    case "writing":
+      return <DemoWritingResult writing={story.writing} />;
+    default:
+      return null;
   }
-
-  return story.kind === "mock" ? (
-    <DemoMockResult mock={story.mock} />
-  ) : (
-    <DemoPlan today={story.today} />
-  );
 }
+
+/** Screens that bring their own bar and ✕, as the product draws them. */
+const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set(["call", "duel", "lesson", "notebook"]);
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;
@@ -64,6 +99,30 @@ export default async function Demo({ params }: Props) {
 
   const back = getMarketingHref(origin);
 
+  // A screen drawn on the device has no title in the prerender, so the page gets one out of sight.
+  const headings: Partial<Record<DemoStory["kind"], string>> = {
+    certificate: t({
+      description: "The title of a page showing an example certificate, read by screen readers.",
+      message: "An example certificate",
+    }),
+    lesson: story.kind === "lesson" ? story.lesson.title : undefined,
+    memory: t({
+      description:
+        "The title of a page showing what the study buddy remembers about an example learner, read by screen readers.",
+      message: "What your buddy remembers",
+    }),
+    tutor: t({
+      description:
+        "The title of a page showing an example conversation with the study buddy, read by screen readers.",
+      message: "A conversation with your buddy",
+    }),
+    understood: t({
+      description:
+        "The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.",
+      message: "What we understood from your file",
+    }),
+  };
+
   return (
     <DemoHost
       back={back}
@@ -73,10 +132,16 @@ export default async function Demo({ params }: Props) {
         message: "Back to {page}",
         values: { page: page.name },
       })}
-      fullScreen={story.kind === "lesson"}
-      heading={story.kind === "lesson" ? story.lesson.title : undefined}
+      fullScreen={FULL_SCREEN.has(story.kind)}
+      heading={headings[story.kind]}
     >
-      <DemoContent back={back} language={locale} story={story} />
+      {story.kind in headings && story.kind !== "lesson" ? (
+        <OnDevice>
+          <DemoContent back={back} language={locale} story={story} />
+        </OnDevice>
+      ) : (
+        <DemoContent back={back} language={locale} story={story} />
+      )}
     </DemoHost>
   );
 }

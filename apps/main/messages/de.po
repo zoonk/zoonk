@@ -2101,6 +2101,30 @@ msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "Gespräch"
 
+#. The title of a page showing an example certificate, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.SKaj3y"
+msgid "An example certificate"
+msgstr "Beispielzertifikat"
+
+#. The title of a page showing what the study buddy remembers about an example learner, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.Phqiqy"
+msgid "What your buddy remembers"
+msgstr "Was sich dein Buddy merkt"
+
+#. The title of a page showing an example conversation with the study buddy, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.DyqSch"
+msgid "A conversation with your buddy"
+msgstr "Ein Chat mit deinem Buddy"
+
+#. The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.RDdQQf"
+msgid "What we understood from your file"
+msgstr "Was wir aus deiner Datei herausgelesen haben"
+
 #. Read aloud for the ✕ that leaves an example of the app and goes back to the page {page}.
 #: src/app/[lang]/demo/[screen]/page.tsx
 msgctxt "marketing.KeiV4d"
@@ -2738,6 +2762,215 @@ msgctxt "iHnKCj"
 msgid "Try a lesson · free · {time}"
 msgstr "Probier eine Lektion aus · kostenlos · {time}"
 
+#. The role of a character in an example practice call on a public page.
+#. A character's role in a practice call.
+#: src/components/demo/demo-call-story.ts
+#: src/components/marketing/scenes/language-scenes.tsx
+msgctxt "marketing.B3hjRR"
+msgid "Landlord"
+msgstr "Vermieter"
+
+#. A goal of an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.7h9deJ"
+msgid "Ask how much the rent is"
+msgstr "Nach der Miethöhe fragen"
+
+#. A goal of an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+#: src/components/marketing/scenes/language-scenes.tsx
+msgctxt "marketing.BvqpxD"
+msgid "Ask what the rent includes"
+msgstr "Frag, was in der Miete enthalten ist"
+
+#. A goal of an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.uoPfwm"
+msgid "Agree on a day to move in"
+msgstr "Einen Einzugstag vereinbaren"
+
+#. Encouragement after an example practice call on a public page, from the app to the learner.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.ndMiKz"
+msgid "You kept the conversation going and asked clear questions."
+msgstr "Du hast das Gespräch am Laufen gehalten und klare Fragen gestellt."
+
+#. Why a phrasing is better, after an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.Q_KuRT"
+msgid "A full question sounds more natural, and “please” is polite with a stranger."
+msgstr "Eine vollständige Frage klingt natürlicher, und „bitte“ ist höflich, wenn du mit einer fremden Person sprichst."
+
+#. The situation of an example practice call on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.JB8eUX"
+msgid "You're visiting a flat to rent. Ask about it and agree on a day to move in."
+msgstr "Du besichtigst eine Mietwohnung. Frag nach allem, was du wissen möchtest, und vereinbare einen Einzugstag."
+
+#. The title of an example practice call on a public page.
+#. A topic for learning English before moving to London.
+#: src/components/demo/demo-call-story.ts
+#: src/components/marketing/language-lessons.ts
+msgctxt "marketing.NMkS59"
+msgid "Renting a flat"
+msgstr "Eine Wohnung mieten"
+
+#. A tip after an example IELTS speaking practice on a public page, about the learner's spoken English.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.BITH2L"
+msgid "Link your ideas with “because” and “so” to give longer answers."
+msgstr "Verbinde deine Gedanken mit „because“ und „so“, um längere Antworten zu geben."
+
+#. The role of a character in an example speaking exam practice on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.PDE8eO"
+msgid "Examiner"
+msgstr "Prüfende Person"
+
+#. The situation of an example speaking exam practice on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.6QBlKe"
+msgid "Part 1 of the IELTS speaking test: short questions about you and your daily life."
+msgstr "Teil 1 des IELTS-Sprechtests: kurze Fragen über dich und deinen Alltag."
+
+#. The title of an example speaking exam practice on a public page.
+#: src/components/demo/demo-call-story.ts
+msgctxt "marketing.psNjPC"
+msgid "IELTS speaking, part 1"
+msgstr "IELTS-Sprechen, Teil 1"
+
+#. An example learner's full name on a certificate on a public page: a common first and last name in your country, not a famous person.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.mrbQP1"
+msgid "Sam Rivera"
+msgstr "Lena Schneider"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.rppMQ6"
+msgid "Order food and ask about the menu"
+msgstr "Essen bestellen und nach der Speisekarte fragen"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.P7JrT6"
+msgid "Talk about your plans for the weekend"
+msgstr "Über deine Pläne fürs Wochenende sprechen"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.L0r-T1"
+msgid "Follow a conversation about everyday topics"
+msgstr "Gesprächen über Alltagsthemen folgen"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.7RHa5R"
+msgid "Write a short message to a friend"
+msgstr "Eine kurze Nachricht an eine befreundete Person schreiben"
+
+#. The title of an example course on a certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.kmg9j5"
+msgid "Data analysis with SQL"
+msgstr "Datenanalyse mit SQL"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.DXF23m"
+msgid "Filtering rows"
+msgstr "Zeilen filtern"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.y33eHl"
+msgid "Joining tables"
+msgstr "Tabellen verknüpfen"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing.U4C774"
+msgid "Grouping and totals"
+msgstr "Gruppieren und Summen berechnen"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/components/demo/demo-certificate-story.ts
+msgctxt "marketing._zpiLt"
+msgid "Cleaning messy data"
+msgstr "Unübersichtliche Daten bereinigen"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.b1Wxj3"
+msgid "It spreads out like a wave"
+msgstr "Es breitet sich wellenförmig aus"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.JPOlXy"
+msgid "It always travels in a straight line"
+msgstr "Es bewegt sich immer geradlinig"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.5lNW-o"
+msgid "It can't pass through two slits"
+msgstr "Es kann nicht durch zwei Spalte gehen"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.iQaAhz"
+msgid "What did the double-slit experiment show about light?"
+msgstr "Was hat das Doppelspaltexperiment über Licht gezeigt?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.0gOBUq"
+msgid "A kind of electron"
+msgstr "Eine Art Elektron"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.8ow5RI"
+msgid "A packet of light's energy"
+msgstr "Ein Energiepaket des Lichts"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.J8iOXR"
+msgid "A wave of sound"
+msgstr "Eine Schallwelle"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.942R33"
+msgid "What is a photon?"
+msgstr "Was ist ein Photon?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.6kPeIi"
+msgid "The electron splits in two"
+msgstr "Das Elektron teilt sich in zwei Teile"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.lmWUNp"
+msgid "Nothing changes"
+msgstr "Nichts verändert sich"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.Y7LiVs"
+msgid "The wave pattern disappears"
+msgstr "Das Wellenmuster verschwindet"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/components/demo/demo-duel-story.ts
+msgctxt "marketing.qkrfJ4"
+msgid "What happens when you watch which slit each electron goes through?"
+msgstr "Was passiert, wenn man beobachtet, durch welchen Spalt jedes Elektron geht?"
+
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.RTKcnT"
@@ -2829,10 +3062,32 @@ msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "Ein Preis steigt um {up} und fällt dann um {down}. Wo liegt er am Ende?"
 
 #. An example lesson's title on a public page.
+#. A topic of an example exam's study plan, on a public page.
 #: src/components/demo/demo-exam-lesson.ts
+#: src/components/demo/demo-study-story.ts
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Prozentuale Änderung"
+
+#. The title of an example practice exam's result.
+#: src/components/demo/demo-mock.ts
+msgctxt "marketing.33AQNC"
+msgid "Mock exam 2"
+msgstr "Probeprüfung 2"
+
+#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language.
+#: src/components/demo/demo-mock.ts
+msgctxt "marketing.exampleMockPartLanguage"
+msgid "Language"
+msgstr "Sprache"
+
+#. A part of an example exam's practice result on a public page: math questions.
+#. What an example mind map is about: a math topic.
+#: src/components/demo/demo-mock.ts
+#: src/components/marketing/pages/mind-maps.tsx
+msgctxt "marketing.dPgwrL"
+msgid "Math"
+msgstr "Mathematik"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-stories.ts
@@ -2966,11 +3221,252 @@ msgctxt "marketing.Q3GAeu"
 msgid "When there's no solution"
 msgstr "Wenn es keine Lösung gibt"
 
-#. The title of an example practice exam's result.
-#: src/components/demo/demo-stories.ts
-msgctxt "marketing.33AQNC"
-msgid "Mock exam 2"
-msgstr "Probeprüfung 2"
+#. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.Z5ayrt"
+msgid "Cell biology - chapter 4.pdf"
+msgstr "Zellbiologie – Kapitel 4.pdf"
+
+#. What an example learner wants, written after “I want to”, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.jkRYc-"
+msgid "pass my biology test on cells"
+msgstr "meinen Biologietest zu Zellen bestehen"
+
+#. The title of an example study plan built from a document, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.WLHedw"
+msgid "Cell biology: chapter 4"
+msgstr "Zellbiologie: Kapitel 4"
+
+#. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.6E832c"
+msgid "Marketing 101 syllabus.pdf"
+msgstr "Marketing 101 – Kursplan.pdf"
+
+#. What an example learner wants, written after “I want to”, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.qPdTkz"
+msgid "keep up with my marketing course"
+msgstr "bei meinem Marketingkurs mitkommen"
+
+#. The title of an example study plan built from a document, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.5ttSdw"
+msgid "Marketing 101"
+msgstr "Marketing 101"
+
+#. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.QTK1ln"
+msgid "Linear algebra class notes.pdf"
+msgstr "Mitschriften zur Linearen Algebra.pdf"
+
+#. What an example learner wants, written after “I want to”, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.1naJRR"
+msgid "understand my linear algebra class"
+msgstr "meinen Lineare-Algebra-Kurs verstehen"
+
+#. The title of an example study plan built from a document, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.X5XXVF"
+msgid "Linear algebra"
+msgstr "Lineare Algebra"
+
+#. An example exam question that a learner later got right, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.gq1i-Y"
+msgid "A town grows from 40,000 to 50,000 people. By what percent did it grow?"
+msgstr "Eine Stadt wächst von 40.000 auf 50.000 Einwohner. Um wie viel Prozent ist sie gewachsen?"
+
+#. An example exam question that a learner later got right, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.B5IqsF"
+msgid "A price goes up 10%, then down 10%. Where does it end?"
+msgstr "Ein Preis steigt um 10 % und sinkt dann um 10 %. Wo landet er?"
+
+#. An example exam question that a learner later got right, on a public page.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.K6MS1P"
+msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
+msgstr "Eine Jacke kostet nach einem Rabatt von 20 % noch 80. Was hat sie vorher gekostet?"
+
+#. The study buddy's greeting at the top of an example conversation on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.ZqhqeV"
+msgid "Hi! Ask me anything about what you're studying."
+msgstr "Hallo! Frag mich alles zu dem, was du gerade lernst."
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.3VfIJ7"
+msgid "Sure. A class has {start} students and {added} more join. The change is {added}, and it started at {start}: {added} ÷ {start} = {share}. The class grew **{percent}**."
+msgstr "Genau. Eine Klasse hat {start} Schüler und {added} weitere kommen dazu. Die Veränderung beträgt {added}, und am Anfang waren es {start}: {added} ÷ {start} = {share}. Die Klasse ist um **{percent}** gewachsen."
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.BamHgK"
+msgid "Can you give me another example?"
+msgstr "Kannst du mir noch ein Beispiel geben?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.eLaeVx"
+msgid "Good idea. I can give percentages more room in your plan, with more practice on them. Tap Apply if you'd like that."
+msgstr "Gute Idee. Ich kann Prozentrechnung in deinem Plan mehr Platz geben und mehr dazu üben lassen. Tippe auf „Anwenden“, wenn du das möchtest."
+
+#. A subject of an example study plan that the study buddy offers to focus on, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.uWZ77n"
+msgid "Percentages"
+msgstr "Prozentrechnung"
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.orkV56"
+msgid "I keep mixing up percentages. Can I practice them more?"
+msgstr "Ich verwechsle prozentuale Veränderungen immer wieder. Kann ich sie öfter üben?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.XXaOgN"
+msgid "Because a percent change compares the change with **where it started**. The town grew by {grown} people from {start}, so {grown} ÷ {start} = {share}, which is {percent}."
+msgstr "Denn bei einer prozentualen Veränderung wird die Veränderung mit dem **Ausgangswert** verglichen. Die Stadt ist ausgehend von {start} um {grown} Einwohner gewachsen. Also gilt: {grown} ÷ {start} = {share}, das sind {percent}."
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.9KzKm-"
+msgid "Why do we divide by where it started?"
+msgstr "Warum teilen wir durch den Ausgangswert?"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.gYOj5P"
+msgid "Wants to study a little every evening after work"
+msgstr "Möchte jeden Abend nach der Arbeit ein bisschen lernen"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.cuOrdG"
+msgid "Understands faster with a worked example first"
+msgstr "Versteht es schneller, wenn zuerst ein Beispiel vorgerechnet wird"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.qFJHg4"
+msgid "Mixes up percent change and percentage points"
+msgstr "Verwechselt prozentuale Veränderungen und Prozentpunkte"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.5Psvu-"
+msgid "Likes examples about money and shopping"
+msgstr "Mag Beispiele rund ums Geld und Einkaufen"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.Gb0Yh-"
+msgid "Answers the question"
+msgstr "Beantwortet die Frage"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.DyEiVO"
+msgid "Arguments and evidence"
+msgstr "Argumente und Belege"
+
+#. [writing-criterion] A criterion an example essay is graded on, on a public page: how well the language is used.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.exampleEssayCriterionLanguage"
+msgid "Language"
+msgstr "Sprachgebrauch"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/components/demo/demo-writing-story.ts
+#: src/components/marketing/scenes/proof-scenes.tsx
+msgctxt "marketing.rihWTl"
+msgid "Structure"
+msgstr "Aufbau"
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.RZh9GW"
+msgid "Cities should close their centers to cars. Streets without traffic are safer and quieter, and people walk and stay longer."
+msgstr "Städte sollten ihre Innenstädte für Autos sperren. Straßen ohne Verkehr sind sicherer und ruhiger. Außerdem gehen die Menschen dort zu Fuß und halten sich länger auf."
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.hNYA53"
+msgid "Some shop owners are afraid of losing customers, but this is not really a problem."
+msgstr "Einige Ladenbesitzer haben Angst, Kundschaft zu verlieren. Das ist aber kein wirkliches Problem."
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.MRpHq8"
+msgid "To make the change fair, buses should run more often, and people who need a car to get around should still be able to drive in."
+msgstr "Damit die Änderung fair ist, sollten Busse häufiger fahren. Menschen, die auf ein Auto angewiesen sind, sollten trotzdem noch in die Innenstadt fahren dürfen."
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.t3RFvZ"
+msgid "Name a city that closed its center to cars, and say what happened to its shops."
+msgstr "Nenne eine Stadt, die ihre Innenstadt für Autos gesperrt hat, und beschreibe, was mit den Geschäften dort passiert ist."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.vsQHV8"
+msgid "This answers the strongest objection with an opinion. Give a reason or a fact that shows it."
+msgstr "Du beantwortest den stärksten Einwand mit einer Meinung. Nenne einen Grund oder einen Fakt, der sie belegt."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.uJrxkQ"
+msgid "Back up your answer to the objection"
+msgstr "Die Antwort auf den Einwand begründen"
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.fGmZcL"
+msgid "Start with “Closing the center brings three changes:” and name them."
+msgstr "Beginne mit „Die Sperrung der Innenstadt bringt drei Veränderungen:“ und nenne sie."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.KYpkXL"
+msgid "Your opening states the thesis. Say how the essay will argue it, too."
+msgstr "In deiner Einleitung steht die These. Erkläre auch, wie der Aufsatz sie begründet."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.91mBl5"
+msgid "Say where the essay is going"
+msgstr "Den roten Faden des Aufsatzes aufzeigen"
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.BBWXiM"
+msgid "Swap “people who need a car to get around” for “residents with reduced mobility”."
+msgstr "Ersetze „Menschen, die auf ein Auto angewiesen sind“ durch „Menschen mit eingeschränkter Mobilität“."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.PuDzk9"
+msgid "Clear and correct. A more precise word in places would read more formally."
+msgstr "Klar und richtig. An einigen Stellen würde ein präziseres Wort formeller wirken."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.4Gjj29"
+msgid "Choose the precise word"
+msgstr "Das treffende Wort wählen"
+
+#. The question of an example essay on a public page about writing feedback.
+#: src/components/demo/demo-writing-story.ts
+msgctxt "marketing.Oi8piL"
+msgid "Should cities close their centers to cars?"
+msgstr "Sollten Städte ihre Innenstädte für Autos sperren?"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
@@ -3058,12 +3554,6 @@ msgstr "Eine handgezeichnete Mindmap zu {title}: {ideas}."
 msgctxt "marketing.FSpxya"
 msgid "Your first day at work"
 msgstr "Dein erster Arbeitstag"
-
-#. A topic for learning English before moving to London.
-#: src/components/marketing/language-lessons.ts
-msgctxt "marketing.NMkS59"
-msgid "Renting a flat"
-msgstr "Eine Wohnung mieten"
 
 #: src/components/marketing/language-lessons.ts
 msgctxt "marketing.dcFbHI"
@@ -4079,12 +4569,6 @@ msgctxt "marketing.JmlSKI"
 msgid "A chapter's mind map joins its lessons, so you see how they connect."
 msgstr "Die Mindmap eines Kapitels verbindet seine Lektionen und zeigt dir, wie sie zusammenhängen."
 
-#. What an example mind map is about: a math topic.
-#: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.dPgwrL"
-msgid "Math"
-msgstr "Mathematik"
-
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.nuG70K"
 msgid "A map for each chapter too."
@@ -4938,21 +5422,10 @@ msgctxt "marketing.9mLaI9"
 msgid "deposit"
 msgstr "Kaution"
 
-#. A character's role in a practice call.
-#: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "marketing.B3hjRR"
-msgid "Landlord"
-msgstr "Vermieter"
-
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.XjBB-G"
 msgid "Say when you can move in"
 msgstr "Sag, wann du einziehen kannst"
-
-#: src/components/marketing/scenes/language-scenes.tsx
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "Frag, was in der Miete enthalten ist"
 
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.2pGfyd"
@@ -5418,11 +5891,6 @@ msgstr "These"
 msgctxt "marketing.nc7Brw"
 msgid "Arguments"
 msgstr "Argumente"
-
-#: src/components/marketing/scenes/proof-scenes.tsx
-msgctxt "marketing.rihWTl"
-msgid "Structure"
-msgstr "Aufbau"
 
 #. [speaking-criterion] The use-of-language criterion for an essay, and the heading over its language corrections.
 #: src/components/marketing/scenes/proof-scenes.tsx

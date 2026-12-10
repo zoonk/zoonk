@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
 import { PreviewLink } from "@zoonk/player/preview/preview-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { XIcon } from "lucide-react";
 import { type ReactNode } from "react";
@@ -63,4 +64,10 @@ export function DemoHost({
       </div>
     </LearnProvider>
   );
+}
+
+/** A screen that writes dates relative to today, which a prerender can't know, draws on the device. */
+export function OnDevice({ children }: { children: ReactNode }) {
+  const mounted = useIsMounted();
+  return mounted ? children : null;
 }

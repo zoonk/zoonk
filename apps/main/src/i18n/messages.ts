@@ -29,7 +29,7 @@ async function loadAllMessages(locale: string): Promise<Messages> {
 const CLIENT_NAMESPACES = {
   device: ["deviceLogin"],
   goal: ["publicGoal", "goalField"],
-  marketing: ["publicGoal", "goalField", "tricksterShield"],
+  marketing: ["publicGoal", "goalField", "tricksterShield", "certificateDrawing"],
   notFound: ["publicFrame"],
   pricing: ["pricing"],
   shell: ["shell", "publicFrame", "feedback"],
