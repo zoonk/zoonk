@@ -111,6 +111,13 @@ const GRAMMAR_TIPS = [
           translation: "I ate",
         },
         {
+          mistake: "我吃饭了",
+          romanization: "Wǒ chī le fàn",
+          sentence: "我吃了饭",
+          text: "Not at the end for a finished meal",
+          translation: "I ate",
+        },
+        {
           marks: ["了吗"],
           romanization: "Nǐ chīfàn le ma?",
           sentence: "你吃饭了吗？",
@@ -185,6 +192,28 @@ const GRAMMAR_TIPS = [
           sentence: "Ich weiß, dass du mich morgen anrufst",
           text: "No fim da frase, o verbo fica junto",
           translation: "Eu sei que você vai me ligar amanhã",
+        },
+      ],
+      title: "Verbos com partícula",
+    }),
+  },
+  {
+    id: "de-mistake",
+    label: "grammar tip: German, a word-order mistake",
+    tip: writtenTip({
+      language: "de",
+      steps: [
+        {
+          marks: ["rufe", "an"],
+          sentence: "Ich rufe dich morgen an",
+          text: "O verbo vem em segundo, a partícula no fim",
+          translation: "Eu te ligo amanhã",
+        },
+        {
+          mistake: "Ich anrufe dich morgen",
+          sentence: "Ich rufe dich morgen an",
+          text: "Não deixe a partícula colada no verbo",
+          translation: "Eu te ligo amanhã",
         },
       ],
       title: "Verbos com partícula",
