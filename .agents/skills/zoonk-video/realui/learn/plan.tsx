@@ -280,15 +280,14 @@ const LINKS: JourneyLinks = {
   call: ({ blockId }) => `/call/${blockId}`,
   challenge: (id) => `/challenge/${id}`,
   chapter: (id) => `/content/chapters/${id}`,
-  completedLessons: null,
   course: () => "/courses",
   exam: null,
   focusTest: "/focus-test",
+  lessons: null,
   levelTest: "/level-test",
   mindMaps: null,
   mocks: null,
   placementTest: "/placement-test",
-  savedLessons: null,
   subject: (key) => `/plan/${key}`,
 };
 

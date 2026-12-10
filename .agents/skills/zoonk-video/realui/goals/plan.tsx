@@ -152,15 +152,14 @@ export function ExamPlan({ lang }: { lang: Lang }) {
           call: ({ blockId }) => `/call/${blockId}`,
           challenge: (id: string) => `/challenge/${id}`,
           chapter: (id: string) => `/content/chapters/${id}`,
-          completedLessons: null,
           course: () => "/course",
           exam: "/exam",
           focusTest: "/focus-test",
+          lessons: null,
           levelTest: "/level-test",
           mindMaps: null,
           mocks: "/mock/new",
           placementTest: "/placement-test",
-          savedLessons: null,
           subject: (key: string) => `/plan/${key}`,
         }}
         plan={plan}
