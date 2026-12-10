@@ -8,6 +8,7 @@
  * pnpm --filter evals exec tsx --conditions=react-server --env-file-if-exists=.env \
  *   --import ../../scripts/dev/register-core-imports.mts scripts/draw-marketing-mind-maps.ts [locale...]
  */
+import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
@@ -103,6 +104,7 @@ async function main() {
   );
 
   await writeFile(PICTURES, `${JSON.stringify(sorted, null, 2)}\n`);
+  execFileSync("pnpm", ["exec", "oxfmt", PICTURES], { stdio: "inherit" });
 }
 
 await main();

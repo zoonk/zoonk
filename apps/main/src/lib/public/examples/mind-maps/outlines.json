@@ -4,24 +4,76 @@
       "title": "How small is an atom?",
       "centralIdea": "Atoms are far too small to see, yet they make up the ink we read.",
       "branches": [
-        { "title": "Tiny building blocks", "explanation": "An atom is a tiny building block of matter.", "points": ["Ink is made of atoms.", "Like tiles that make up a floor."], "drawing": "a small grid of floor tiles" },
-        { "title": "Counting across", "explanation": "About 2 million atoms line up across a printed period.", "points": ["Counts one line across, not all atoms.", "Wider marks hold more atoms."], "drawing": "a wooden ruler" },
-        { "title": "Imagined zoom", "explanation": "Enlarge an atom until it is a grain of sand.", "points": ["The period becomes as wide as a town.", "Same zoom for both, to compare."], "drawing": "a magnifying glass" },
-        { "title": "Visible specks", "explanation": "Even a speck you can see holds many atoms.", "points": ["Atoms alone are too small to see.", "A period is about 0.2 mm wide."], "drawing": "a small speck of dust" }
+        {
+          "title": "Tiny building blocks",
+          "explanation": "An atom is a tiny building block of matter.",
+          "points": ["Ink is made of atoms.", "Like tiles that make up a floor."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "Counting across",
+          "explanation": "About 2 million atoms line up across a printed period.",
+          "points": ["Counts one line across, not all atoms.", "Wider marks hold more atoms."],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "Imagined zoom",
+          "explanation": "Enlarge an atom until it is a grain of sand.",
+          "points": ["The period becomes as wide as a town.", "Same zoom for both, to compare."],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "Visible specks",
+          "explanation": "Even a speck you can see holds many atoms.",
+          "points": ["Atoms alone are too small to see.", "A period is about 0.2 mm wide."],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "Atom and printed period", "columns": [ { "name": "Atom", "points": ["Too small to see", "A grain of sand at zoom"] }, { "name": "Printed period", "points": ["About 0.2 mm wide", "A town at zoom"] } ] },
+      "comparison": {
+        "title": "Atom and printed period",
+        "columns": [
+          { "name": "Atom", "points": ["Too small to see", "A grain of sand at zoom"] },
+          { "name": "Printed period", "points": ["About 0.2 mm wide", "A town at zoom"] }
+        ]
+      },
       "summary": "Atoms are tiny building blocks, millions across a single dot."
     },
     "percent": {
       "title": "Percent change",
       "centralIdea": "A percent change compares the change with where you started.",
       "branches": [
-        { "title": "Find the change", "explanation": "Subtract the old value from the new one.", "points": ["40 to 50 is a change of 10."], "drawing": "two stacks of coins, one taller" },
-        { "title": "Divide by the start", "explanation": "Compare the change with the old value.", "points": ["10 ÷ 40 = 0.25", "0.25 = 25%"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "Up or down", "explanation": "A rise is positive and a drop is negative.", "points": ["50 to 40 is −20%"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "Changes in a row multiply", "explanation": "Apply each change to the new value.", "points": ["+10% then −10% leaves 99%"], "drawing": "two linked chain rings" }
+        {
+          "title": "Find the change",
+          "explanation": "Subtract the old value from the new one.",
+          "points": ["40 to 50 is a change of 10."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "Divide by the start",
+          "explanation": "Compare the change with the old value.",
+          "points": ["10 ÷ 40 = 0.25", "0.25 = 25%"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "Up or down",
+          "explanation": "A rise is positive and a drop is negative.",
+          "points": ["50 to 40 is −20%"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "Changes in a row multiply",
+          "explanation": "Apply each change to the new value.",
+          "points": ["+10% then −10% leaves 99%"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "Increase and decrease", "columns": [ { "name": "Increase", "points": ["New is bigger", "× 1.1 for +10%"] }, { "name": "Decrease", "points": ["New is smaller", "× 0.9 for −10%"] } ] },
+      "comparison": {
+        "title": "Increase and decrease",
+        "columns": [
+          { "name": "Increase", "points": ["New is bigger", "× 1.1 for +10%"] },
+          { "name": "Decrease", "points": ["New is smaller", "× 0.9 for −10%"] }
+        ]
+      },
       "summary": "The change divided by the starting value, times 100."
     }
   },
@@ -30,24 +82,82 @@
       "title": "Quão pequeno é um átomo?",
       "centralIdea": "Átomos são pequenos demais para ver, mas formam a tinta que lemos.",
       "branches": [
-        { "title": "Peças minúsculas", "explanation": "Um átomo é uma peça minúscula da matéria.", "points": ["A tinta é feita de átomos.", "Como lajotas que formam um piso."], "drawing": "a small grid of floor tiles" },
-        { "title": "Contando na largura", "explanation": "Cerca de 2 milhões de átomos cabem na largura de um ponto final.", "points": ["Conta uma fila, não todos os átomos.", "Marcas mais largas têm mais átomos."], "drawing": "a wooden ruler" },
-        { "title": "Zoom imaginário", "explanation": "Aumente um átomo até virar um grão de areia.", "points": ["O ponto fica largo como uma cidade.", "O mesmo zoom para os dois, para comparar."], "drawing": "a magnifying glass" },
-        { "title": "Grãos visíveis", "explanation": "Até um grão que você vê tem muitos átomos.", "points": ["Um átomo sozinho é pequeno demais para ver.", "Um ponto tem cerca de 0,2 mm."], "drawing": "a small speck of dust" }
+        {
+          "title": "Peças minúsculas",
+          "explanation": "Um átomo é uma peça minúscula da matéria.",
+          "points": ["A tinta é feita de átomos.", "Como lajotas que formam um piso."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "Contando na largura",
+          "explanation": "Cerca de 2 milhões de átomos cabem na largura de um ponto final.",
+          "points": ["Conta uma fila, não todos os átomos.", "Marcas mais largas têm mais átomos."],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "Zoom imaginário",
+          "explanation": "Aumente um átomo até virar um grão de areia.",
+          "points": [
+            "O ponto fica largo como uma cidade.",
+            "O mesmo zoom para os dois, para comparar."
+          ],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "Grãos visíveis",
+          "explanation": "Até um grão que você vê tem muitos átomos.",
+          "points": [
+            "Um átomo sozinho é pequeno demais para ver.",
+            "Um ponto tem cerca de 0,2 mm."
+          ],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "Átomo e ponto impresso", "columns": [ { "name": "Átomo", "points": ["Pequeno demais para ver", "Um grão de areia no zoom"] }, { "name": "Ponto impresso", "points": ["Cerca de 0,2 mm", "Uma cidade no zoom"] } ] },
+      "comparison": {
+        "title": "Átomo e ponto impresso",
+        "columns": [
+          { "name": "Átomo", "points": ["Pequeno demais para ver", "Um grão de areia no zoom"] },
+          { "name": "Ponto impresso", "points": ["Cerca de 0,2 mm", "Uma cidade no zoom"] }
+        ]
+      },
       "summary": "Átomos são peças minúsculas, milhões na largura de um ponto."
     },
     "percent": {
       "title": "Variação percentual",
       "centralIdea": "A variação percentual compara a mudança com o valor inicial.",
       "branches": [
-        { "title": "Ache a mudança", "explanation": "Subtraia o valor antigo do novo.", "points": ["De 40 para 50, a mudança é 10."], "drawing": "two stacks of coins, one taller" },
-        { "title": "Divida pelo início", "explanation": "Compare a mudança com o valor antigo.", "points": ["10 ÷ 40 = 0,25", "0,25 = 25%"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "Subiu ou caiu", "explanation": "Um aumento é positivo e uma queda é negativa.", "points": ["De 50 para 40 é −20%"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "Mudanças seguidas se multiplicam", "explanation": "Aplique cada mudança ao novo valor.", "points": ["+10% e depois −10% deixa 99%"], "drawing": "two linked chain rings" }
+        {
+          "title": "Ache a mudança",
+          "explanation": "Subtraia o valor antigo do novo.",
+          "points": ["De 40 para 50, a mudança é 10."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "Divida pelo início",
+          "explanation": "Compare a mudança com o valor antigo.",
+          "points": ["10 ÷ 40 = 0,25", "0,25 = 25%"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "Subiu ou caiu",
+          "explanation": "Um aumento é positivo e uma queda é negativa.",
+          "points": ["De 50 para 40 é −20%"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "Mudanças seguidas se multiplicam",
+          "explanation": "Aplique cada mudança ao novo valor.",
+          "points": ["+10% e depois −10% deixa 99%"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "Aumento e queda", "columns": [ { "name": "Aumento", "points": ["O novo é maior", "× 1,1 para +10%"] }, { "name": "Queda", "points": ["O novo é menor", "× 0,9 para −10%"] } ] },
+      "comparison": {
+        "title": "Aumento e queda",
+        "columns": [
+          { "name": "Aumento", "points": ["O novo é maior", "× 1,1 para +10%"] },
+          { "name": "Queda", "points": ["O novo é menor", "× 0,9 para −10%"] }
+        ]
+      },
       "summary": "A mudança dividida pelo valor inicial, vezes 100."
     }
   },
@@ -56,24 +166,88 @@
       "title": "¿Qué tan pequeño es un átomo?",
       "centralIdea": "Los átomos son demasiado pequeños para verlos, pero forman la tinta que leemos.",
       "branches": [
-        { "title": "Piezas diminutas", "explanation": "Un átomo es una pieza diminuta de la materia.", "points": ["La tinta está hecha de átomos.", "Como baldosas que forman un piso."], "drawing": "a small grid of floor tiles" },
-        { "title": "Contar a lo ancho", "explanation": "Unos 2 millones de átomos caben a lo ancho de un punto impreso.", "points": ["Cuenta una fila, no todos los átomos.", "Las marcas más anchas tienen más átomos."], "drawing": "a wooden ruler" },
-        { "title": "Zoom imaginario", "explanation": "Agranda un átomo hasta que sea un grano de arena.", "points": ["El punto queda tan ancho como un pueblo.", "El mismo zoom para ambos, para comparar."], "drawing": "a magnifying glass" },
-        { "title": "Motas visibles", "explanation": "Hasta una mota que ves tiene muchos átomos.", "points": ["Un átomo solo es demasiado pequeño para verlo.", "Un punto mide unos 0,2 mm."], "drawing": "a small speck of dust" }
+        {
+          "title": "Piezas diminutas",
+          "explanation": "Un átomo es una pieza diminuta de la materia.",
+          "points": ["La tinta está hecha de átomos.", "Como baldosas que forman un piso."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "Contar a lo ancho",
+          "explanation": "Unos 2 millones de átomos caben a lo ancho de un punto impreso.",
+          "points": [
+            "Cuenta una fila, no todos los átomos.",
+            "Las marcas más anchas tienen más átomos."
+          ],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "Zoom imaginario",
+          "explanation": "Agranda un átomo hasta que sea un grano de arena.",
+          "points": [
+            "El punto queda tan ancho como un pueblo.",
+            "El mismo zoom para ambos, para comparar."
+          ],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "Motas visibles",
+          "explanation": "Hasta una mota que ves tiene muchos átomos.",
+          "points": [
+            "Un átomo solo es demasiado pequeño para verlo.",
+            "Un punto mide unos 0,2 mm."
+          ],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "Átomo y punto impreso", "columns": [ { "name": "Átomo", "points": ["Demasiado pequeño para verlo", "Un grano de arena con zoom"] }, { "name": "Punto impreso", "points": ["Unos 0,2 mm", "Un pueblo con zoom"] } ] },
+      "comparison": {
+        "title": "Átomo y punto impreso",
+        "columns": [
+          {
+            "name": "Átomo",
+            "points": ["Demasiado pequeño para verlo", "Un grano de arena con zoom"]
+          },
+          { "name": "Punto impreso", "points": ["Unos 0,2 mm", "Un pueblo con zoom"] }
+        ]
+      },
       "summary": "Los átomos son piezas diminutas, millones a lo ancho de un punto."
     },
     "percent": {
       "title": "Cambio porcentual",
       "centralIdea": "Un cambio porcentual compara el cambio con el valor inicial.",
       "branches": [
-        { "title": "Halla el cambio", "explanation": "Resta el valor anterior al nuevo.", "points": ["De 40 a 50, el cambio es 10."], "drawing": "two stacks of coins, one taller" },
-        { "title": "Divide por el inicio", "explanation": "Compara el cambio con el valor anterior.", "points": ["10 ÷ 40 = 0,25", "0,25 = 25%"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "Sube o baja", "explanation": "Una subida es positiva y una bajada es negativa.", "points": ["De 50 a 40 es −20%"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "Los cambios seguidos se multiplican", "explanation": "Aplica cada cambio al nuevo valor.", "points": ["+10% y luego −10% deja 99%"], "drawing": "two linked chain rings" }
+        {
+          "title": "Halla el cambio",
+          "explanation": "Resta el valor anterior al nuevo.",
+          "points": ["De 40 a 50, el cambio es 10."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "Divide por el inicio",
+          "explanation": "Compara el cambio con el valor anterior.",
+          "points": ["10 ÷ 40 = 0,25", "0,25 = 25%"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "Sube o baja",
+          "explanation": "Una subida es positiva y una bajada es negativa.",
+          "points": ["De 50 a 40 es −20%"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "Los cambios seguidos se multiplican",
+          "explanation": "Aplica cada cambio al nuevo valor.",
+          "points": ["+10% y luego −10% deja 99%"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "Subida y bajada", "columns": [ { "name": "Subida", "points": ["El nuevo es mayor", "× 1,1 para +10%"] }, { "name": "Bajada", "points": ["El nuevo es menor", "× 0,9 para −10%"] } ] },
+      "comparison": {
+        "title": "Subida y bajada",
+        "columns": [
+          { "name": "Subida", "points": ["El nuevo es mayor", "× 1,1 para +10%"] },
+          { "name": "Bajada", "points": ["El nuevo es menor", "× 0,9 para −10%"] }
+        ]
+      },
       "summary": "El cambio dividido por el valor inicial, por 100."
     }
   },
@@ -82,24 +256,85 @@
       "title": "Quelle est la taille d'un atome ?",
       "centralIdea": "Les atomes sont bien trop petits pour être vus, mais ils forment l'encre que nous lisons.",
       "branches": [
-        { "title": "Briques minuscules", "explanation": "Un atome est une brique minuscule de la matière.", "points": ["L'encre est faite d'atomes.", "Comme les carreaux d'un sol."], "drawing": "a small grid of floor tiles" },
-        { "title": "Compter en largeur", "explanation": "Environ 2 millions d'atomes tiennent dans la largeur d'un point.", "points": ["On compte une ligne, pas tous les atomes.", "Une marque plus large en contient plus."], "drawing": "a wooden ruler" },
-        { "title": "Zoom imaginaire", "explanation": "Agrandis un atome jusqu'à la taille d'un grain de sable.", "points": ["Le point devient large comme une ville.", "Le même zoom pour les deux, pour comparer."], "drawing": "a magnifying glass" },
-        { "title": "Grains visibles", "explanation": "Même un grain visible contient beaucoup d'atomes.", "points": ["Un atome seul est trop petit pour être vu.", "Un point mesure environ 0,2 mm."], "drawing": "a small speck of dust" }
+        {
+          "title": "Briques minuscules",
+          "explanation": "Un atome est une brique minuscule de la matière.",
+          "points": ["L'encre est faite d'atomes.", "Comme les carreaux d'un sol."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "Compter en largeur",
+          "explanation": "Environ 2 millions d'atomes tiennent dans la largeur d'un point.",
+          "points": [
+            "On compte une ligne, pas tous les atomes.",
+            "Une marque plus large en contient plus."
+          ],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "Zoom imaginaire",
+          "explanation": "Agrandis un atome jusqu'à la taille d'un grain de sable.",
+          "points": [
+            "Le point devient large comme une ville.",
+            "Le même zoom pour les deux, pour comparer."
+          ],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "Grains visibles",
+          "explanation": "Même un grain visible contient beaucoup d'atomes.",
+          "points": [
+            "Un atome seul est trop petit pour être vu.",
+            "Un point mesure environ 0,2 mm."
+          ],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "Atome et point imprimé", "columns": [ { "name": "Atome", "points": ["Trop petit pour être vu", "Un grain de sable au zoom"] }, { "name": "Point imprimé", "points": ["Environ 0,2 mm", "Une ville au zoom"] } ] },
+      "comparison": {
+        "title": "Atome et point imprimé",
+        "columns": [
+          { "name": "Atome", "points": ["Trop petit pour être vu", "Un grain de sable au zoom"] },
+          { "name": "Point imprimé", "points": ["Environ 0,2 mm", "Une ville au zoom"] }
+        ]
+      },
       "summary": "Les atomes sont des briques minuscules, des millions dans un seul point."
     },
     "percent": {
       "title": "Variation en pourcentage",
       "centralIdea": "Une variation en pourcentage compare le changement à la valeur de départ.",
       "branches": [
-        { "title": "Trouve le changement", "explanation": "Soustrais l'ancienne valeur de la nouvelle.", "points": ["De 40 à 50, le changement est de 10."], "drawing": "two stacks of coins, one taller" },
-        { "title": "Divise par le départ", "explanation": "Compare le changement à l'ancienne valeur.", "points": ["10 ÷ 40 = 0,25", "0,25 = 25 %"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "Hausse ou baisse", "explanation": "Une hausse est positive, une baisse est négative.", "points": ["De 50 à 40, c'est −20 %"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "Les variations successives se multiplient", "explanation": "Applique chaque variation à la nouvelle valeur.", "points": ["+10 % puis −10 % donne 99 %"], "drawing": "two linked chain rings" }
+        {
+          "title": "Trouve le changement",
+          "explanation": "Soustrais l'ancienne valeur de la nouvelle.",
+          "points": ["De 40 à 50, le changement est de 10."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "Divise par le départ",
+          "explanation": "Compare le changement à l'ancienne valeur.",
+          "points": ["10 ÷ 40 = 0,25", "0,25 = 25 %"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "Hausse ou baisse",
+          "explanation": "Une hausse est positive, une baisse est négative.",
+          "points": ["De 50 à 40, c'est −20 %"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "Les variations successives se multiplient",
+          "explanation": "Applique chaque variation à la nouvelle valeur.",
+          "points": ["+10 % puis −10 % donne 99 %"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "Hausse et baisse", "columns": [ { "name": "Hausse", "points": ["La nouvelle est plus grande", "× 1,1 pour +10 %"] }, { "name": "Baisse", "points": ["La nouvelle est plus petite", "× 0,9 pour −10 %"] } ] },
+      "comparison": {
+        "title": "Hausse et baisse",
+        "columns": [
+          { "name": "Hausse", "points": ["La nouvelle est plus grande", "× 1,1 pour +10 %"] },
+          { "name": "Baisse", "points": ["La nouvelle est plus petite", "× 0,9 pour −10 %"] }
+        ]
+      },
       "summary": "Le changement divisé par la valeur de départ, fois 100."
     }
   },
@@ -108,24 +343,85 @@
       "title": "Wie klein ist ein Atom?",
       "centralIdea": "Atome sind viel zu klein zum Sehen, doch aus ihnen besteht die Tinte, die wir lesen.",
       "branches": [
-        { "title": "Winzige Bausteine", "explanation": "Ein Atom ist ein winziger Baustein der Materie.", "points": ["Tinte besteht aus Atomen.", "Wie Fliesen, die einen Boden bilden."], "drawing": "a small grid of floor tiles" },
-        { "title": "Quer gezählt", "explanation": "Etwa 2 Millionen Atome passen quer über einen gedruckten Punkt.", "points": ["Gezählt wird eine Reihe, nicht alle Atome.", "Breitere Zeichen fassen mehr Atome."], "drawing": "a wooden ruler" },
-        { "title": "Gedachter Zoom", "explanation": "Vergrößere ein Atom, bis es ein Sandkorn ist.", "points": ["Der Punkt wird so breit wie eine Stadt.", "Gleicher Zoom für beide, zum Vergleich."], "drawing": "a magnifying glass" },
-        { "title": "Sichtbare Körnchen", "explanation": "Selbst ein sichtbares Körnchen enthält viele Atome.", "points": ["Ein einzelnes Atom ist zu klein zum Sehen.", "Ein Punkt ist etwa 0,2 mm breit."], "drawing": "a small speck of dust" }
+        {
+          "title": "Winzige Bausteine",
+          "explanation": "Ein Atom ist ein winziger Baustein der Materie.",
+          "points": ["Tinte besteht aus Atomen.", "Wie Fliesen, die einen Boden bilden."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "Quer gezählt",
+          "explanation": "Etwa 2 Millionen Atome passen quer über einen gedruckten Punkt.",
+          "points": [
+            "Gezählt wird eine Reihe, nicht alle Atome.",
+            "Breitere Zeichen fassen mehr Atome."
+          ],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "Gedachter Zoom",
+          "explanation": "Vergrößere ein Atom, bis es ein Sandkorn ist.",
+          "points": [
+            "Der Punkt wird so breit wie eine Stadt.",
+            "Gleicher Zoom für beide, zum Vergleich."
+          ],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "Sichtbare Körnchen",
+          "explanation": "Selbst ein sichtbares Körnchen enthält viele Atome.",
+          "points": [
+            "Ein einzelnes Atom ist zu klein zum Sehen.",
+            "Ein Punkt ist etwa 0,2 mm breit."
+          ],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "Atom und gedruckter Punkt", "columns": [ { "name": "Atom", "points": ["Zu klein zum Sehen", "Ein Sandkorn im Zoom"] }, { "name": "Gedruckter Punkt", "points": ["Etwa 0,2 mm breit", "Eine Stadt im Zoom"] } ] },
+      "comparison": {
+        "title": "Atom und gedruckter Punkt",
+        "columns": [
+          { "name": "Atom", "points": ["Zu klein zum Sehen", "Ein Sandkorn im Zoom"] },
+          { "name": "Gedruckter Punkt", "points": ["Etwa 0,2 mm breit", "Eine Stadt im Zoom"] }
+        ]
+      },
       "summary": "Atome sind winzige Bausteine, Millionen quer über einen Punkt."
     },
     "percent": {
       "title": "Prozentuale Änderung",
       "centralIdea": "Eine prozentuale Änderung vergleicht die Änderung mit dem Startwert.",
       "branches": [
-        { "title": "Änderung finden", "explanation": "Ziehe den alten Wert vom neuen ab.", "points": ["Von 40 auf 50 ist eine Änderung von 10."], "drawing": "two stacks of coins, one taller" },
-        { "title": "Durch den Start teilen", "explanation": "Vergleiche die Änderung mit dem alten Wert.", "points": ["10 ÷ 40 = 0,25", "0,25 = 25 %"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "Rauf oder runter", "explanation": "Ein Anstieg ist positiv, ein Rückgang negativ.", "points": ["Von 50 auf 40 sind −20 %"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "Änderungen hintereinander multiplizieren sich", "explanation": "Wende jede Änderung auf den neuen Wert an.", "points": ["+10 % und dann −10 % ergibt 99 %"], "drawing": "two linked chain rings" }
+        {
+          "title": "Änderung finden",
+          "explanation": "Ziehe den alten Wert vom neuen ab.",
+          "points": ["Von 40 auf 50 ist eine Änderung von 10."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "Durch den Start teilen",
+          "explanation": "Vergleiche die Änderung mit dem alten Wert.",
+          "points": ["10 ÷ 40 = 0,25", "0,25 = 25 %"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "Rauf oder runter",
+          "explanation": "Ein Anstieg ist positiv, ein Rückgang negativ.",
+          "points": ["Von 50 auf 40 sind −20 %"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "Änderungen hintereinander multiplizieren sich",
+          "explanation": "Wende jede Änderung auf den neuen Wert an.",
+          "points": ["+10 % und dann −10 % ergibt 99 %"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "Anstieg und Rückgang", "columns": [ { "name": "Anstieg", "points": ["Neu ist größer", "× 1,1 für +10 %"] }, { "name": "Rückgang", "points": ["Neu ist kleiner", "× 0,9 für −10 %"] } ] },
+      "comparison": {
+        "title": "Anstieg und Rückgang",
+        "columns": [
+          { "name": "Anstieg", "points": ["Neu ist größer", "× 1,1 für +10 %"] },
+          { "name": "Rückgang", "points": ["Neu ist kleiner", "× 0,9 für −10 %"] }
+        ]
+      },
       "summary": "Die Änderung geteilt durch den Startwert, mal 100."
     }
   },
@@ -134,24 +430,85 @@
       "title": "Quanto è piccolo un atomo?",
       "centralIdea": "Gli atomi sono troppo piccoli per vederli, eppure formano l'inchiostro che leggiamo.",
       "branches": [
-        { "title": "Mattoncini minuscoli", "explanation": "Un atomo è un mattoncino minuscolo della materia.", "points": ["L'inchiostro è fatto di atomi.", "Come le piastrelle di un pavimento."], "drawing": "a small grid of floor tiles" },
-        { "title": "Contare in larghezza", "explanation": "Circa 2 milioni di atomi stanno nella larghezza di un punto stampato.", "points": ["Conta una fila, non tutti gli atomi.", "I segni più larghi hanno più atomi."], "drawing": "a wooden ruler" },
-        { "title": "Zoom immaginario", "explanation": "Ingrandisci un atomo finché è un granello di sabbia.", "points": ["Il punto diventa largo come una città.", "Lo stesso zoom per entrambi, per confrontare."], "drawing": "a magnifying glass" },
-        { "title": "Granelli visibili", "explanation": "Anche un granello che vedi contiene molti atomi.", "points": ["Un atomo da solo è troppo piccolo per vederlo.", "Un punto è largo circa 0,2 mm."], "drawing": "a small speck of dust" }
+        {
+          "title": "Mattoncini minuscoli",
+          "explanation": "Un atomo è un mattoncino minuscolo della materia.",
+          "points": ["L'inchiostro è fatto di atomi.", "Come le piastrelle di un pavimento."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "Contare in larghezza",
+          "explanation": "Circa 2 milioni di atomi stanno nella larghezza di un punto stampato.",
+          "points": ["Conta una fila, non tutti gli atomi.", "I segni più larghi hanno più atomi."],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "Zoom immaginario",
+          "explanation": "Ingrandisci un atomo finché è un granello di sabbia.",
+          "points": [
+            "Il punto diventa largo come una città.",
+            "Lo stesso zoom per entrambi, per confrontare."
+          ],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "Granelli visibili",
+          "explanation": "Anche un granello che vedi contiene molti atomi.",
+          "points": [
+            "Un atomo da solo è troppo piccolo per vederlo.",
+            "Un punto è largo circa 0,2 mm."
+          ],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "Atomo e punto stampato", "columns": [ { "name": "Atomo", "points": ["Troppo piccolo per vederlo", "Un granello di sabbia allo zoom"] }, { "name": "Punto stampato", "points": ["Circa 0,2 mm", "Una città allo zoom"] } ] },
+      "comparison": {
+        "title": "Atomo e punto stampato",
+        "columns": [
+          {
+            "name": "Atomo",
+            "points": ["Troppo piccolo per vederlo", "Un granello di sabbia allo zoom"]
+          },
+          { "name": "Punto stampato", "points": ["Circa 0,2 mm", "Una città allo zoom"] }
+        ]
+      },
       "summary": "Gli atomi sono mattoncini minuscoli, milioni in un solo punto."
     },
     "percent": {
       "title": "Variazione percentuale",
       "centralIdea": "Una variazione percentuale confronta il cambiamento con il valore iniziale.",
       "branches": [
-        { "title": "Trova il cambiamento", "explanation": "Sottrai il valore vecchio da quello nuovo.", "points": ["Da 40 a 50 il cambiamento è 10."], "drawing": "two stacks of coins, one taller" },
-        { "title": "Dividi per l'inizio", "explanation": "Confronta il cambiamento con il valore vecchio.", "points": ["10 ÷ 40 = 0,25", "0,25 = 25%"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "Su o giù", "explanation": "Un aumento è positivo, un calo è negativo.", "points": ["Da 50 a 40 è −20%"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "Le variazioni di seguito si moltiplicano", "explanation": "Applica ogni variazione al nuovo valore.", "points": ["+10% e poi −10% dà 99%"], "drawing": "two linked chain rings" }
+        {
+          "title": "Trova il cambiamento",
+          "explanation": "Sottrai il valore vecchio da quello nuovo.",
+          "points": ["Da 40 a 50 il cambiamento è 10."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "Dividi per l'inizio",
+          "explanation": "Confronta il cambiamento con il valore vecchio.",
+          "points": ["10 ÷ 40 = 0,25", "0,25 = 25%"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "Su o giù",
+          "explanation": "Un aumento è positivo, un calo è negativo.",
+          "points": ["Da 50 a 40 è −20%"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "Le variazioni di seguito si moltiplicano",
+          "explanation": "Applica ogni variazione al nuovo valore.",
+          "points": ["+10% e poi −10% dà 99%"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "Aumento e calo", "columns": [ { "name": "Aumento", "points": ["Il nuovo è maggiore", "× 1,1 per +10%"] }, { "name": "Calo", "points": ["Il nuovo è minore", "× 0,9 per −10%"] } ] },
+      "comparison": {
+        "title": "Aumento e calo",
+        "columns": [
+          { "name": "Aumento", "points": ["Il nuovo è maggiore", "× 1,1 per +10%"] },
+          { "name": "Calo", "points": ["Il nuovo è minore", "× 0,9 per −10%"] }
+        ]
+      },
       "summary": "Il cambiamento diviso per il valore iniziale, per 100."
     }
   },
@@ -160,24 +517,79 @@
       "title": "Jak mały jest atom?",
       "centralIdea": "Atomy są o wiele za małe, by je zobaczyć, a jednak tworzą tusz, który czytamy.",
       "branches": [
-        { "title": "Maleńkie cegiełki", "explanation": "Atom to maleńka cegiełka materii.", "points": ["Tusz składa się z atomów.", "Jak płytki tworzące podłogę."], "drawing": "a small grid of floor tiles" },
-        { "title": "Liczenie wszerz", "explanation": "Około 2 milionów atomów mieści się wszerz kropki.", "points": ["Liczymy jeden rząd, nie wszystkie atomy.", "Szersze znaki mają więcej atomów."], "drawing": "a wooden ruler" },
-        { "title": "Wyobrażony zoom", "explanation": "Powiększ atom do rozmiaru ziarnka piasku.", "points": ["Kropka staje się szeroka jak miasto.", "Ten sam zoom dla obu, by porównać."], "drawing": "a magnifying glass" },
-        { "title": "Widoczne drobinki", "explanation": "Nawet widoczna drobinka ma wiele atomów.", "points": ["Sam atom jest za mały, by go zobaczyć.", "Kropka ma około 0,2 mm."], "drawing": "a small speck of dust" }
+        {
+          "title": "Maleńkie cegiełki",
+          "explanation": "Atom to maleńka cegiełka materii.",
+          "points": ["Tusz składa się z atomów.", "Jak płytki tworzące podłogę."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "Liczenie wszerz",
+          "explanation": "Około 2 milionów atomów mieści się wszerz kropki.",
+          "points": [
+            "Liczymy jeden rząd, nie wszystkie atomy.",
+            "Szersze znaki mają więcej atomów."
+          ],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "Wyobrażony zoom",
+          "explanation": "Powiększ atom do rozmiaru ziarnka piasku.",
+          "points": ["Kropka staje się szeroka jak miasto.", "Ten sam zoom dla obu, by porównać."],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "Widoczne drobinki",
+          "explanation": "Nawet widoczna drobinka ma wiele atomów.",
+          "points": ["Sam atom jest za mały, by go zobaczyć.", "Kropka ma około 0,2 mm."],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "Atom i drukowana kropka", "columns": [ { "name": "Atom", "points": ["Za mały, by go zobaczyć", "Ziarnko piasku w zoomie"] }, { "name": "Drukowana kropka", "points": ["Około 0,2 mm", "Miasto w zoomie"] } ] },
+      "comparison": {
+        "title": "Atom i drukowana kropka",
+        "columns": [
+          { "name": "Atom", "points": ["Za mały, by go zobaczyć", "Ziarnko piasku w zoomie"] },
+          { "name": "Drukowana kropka", "points": ["Około 0,2 mm", "Miasto w zoomie"] }
+        ]
+      },
       "summary": "Atomy to maleńkie cegiełki, miliony wszerz jednej kropki."
     },
     "percent": {
       "title": "Zmiana procentowa",
       "centralIdea": "Zmiana procentowa porównuje zmianę z wartością początkową.",
       "branches": [
-        { "title": "Znajdź zmianę", "explanation": "Odejmij starą wartość od nowej.", "points": ["Z 40 do 50 to zmiana o 10."], "drawing": "two stacks of coins, one taller" },
-        { "title": "Podziel przez początek", "explanation": "Porównaj zmianę ze starą wartością.", "points": ["10 ÷ 40 = 0,25", "0,25 = 25%"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "W górę czy w dół", "explanation": "Wzrost jest dodatni, a spadek ujemny.", "points": ["Z 50 do 40 to −20%"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "Kolejne zmiany się mnożą", "explanation": "Każdą zmianę licz od nowej wartości.", "points": ["+10%, a potem −10% daje 99%"], "drawing": "two linked chain rings" }
+        {
+          "title": "Znajdź zmianę",
+          "explanation": "Odejmij starą wartość od nowej.",
+          "points": ["Z 40 do 50 to zmiana o 10."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "Podziel przez początek",
+          "explanation": "Porównaj zmianę ze starą wartością.",
+          "points": ["10 ÷ 40 = 0,25", "0,25 = 25%"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "W górę czy w dół",
+          "explanation": "Wzrost jest dodatni, a spadek ujemny.",
+          "points": ["Z 50 do 40 to −20%"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "Kolejne zmiany się mnożą",
+          "explanation": "Każdą zmianę licz od nowej wartości.",
+          "points": ["+10%, a potem −10% daje 99%"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "Wzrost i spadek", "columns": [ { "name": "Wzrost", "points": ["Nowa jest większa", "× 1,1 dla +10%"] }, { "name": "Spadek", "points": ["Nowa jest mniejsza", "× 0,9 dla −10%"] } ] },
+      "comparison": {
+        "title": "Wzrost i spadek",
+        "columns": [
+          { "name": "Wzrost", "points": ["Nowa jest większa", "× 1,1 dla +10%"] },
+          { "name": "Spadek", "points": ["Nowa jest mniejsza", "× 0,9 dla −10%"] }
+        ]
+      },
       "summary": "Zmiana podzielona przez wartość początkową, razy 100."
     }
   },
@@ -186,24 +598,85 @@
       "title": "Bir atom ne kadar küçük?",
       "centralIdea": "Atomlar görülemeyecek kadar küçüktür ama okuduğumuz mürekkebi oluştururlar.",
       "branches": [
-        { "title": "Minik yapı taşları", "explanation": "Atom, maddenin minik bir yapı taşıdır.", "points": ["Mürekkep atomlardan oluşur.", "Bir zemini oluşturan fayanslar gibi."], "drawing": "a small grid of floor tiles" },
-        { "title": "Enine saymak", "explanation": "Basılı bir noktanın enine yaklaşık 2 milyon atom sığar.", "points": ["Tek bir sıra sayılır, tüm atomlar değil.", "Daha geniş işaretlerde daha çok atom var."], "drawing": "a wooden ruler" },
-        { "title": "Hayali yakınlaştırma", "explanation": "Bir atomu kum tanesi olana kadar büyüt.", "points": ["Nokta bir kasaba kadar genişler.", "Karşılaştırmak için ikisine aynı büyütme."], "drawing": "a magnifying glass" },
-        { "title": "Görünen zerreler", "explanation": "Gördüğün bir zerrede bile çok sayıda atom var.", "points": ["Tek bir atom görülemeyecek kadar küçük.", "Bir nokta yaklaşık 0,2 mm genişliğinde."], "drawing": "a small speck of dust" }
+        {
+          "title": "Minik yapı taşları",
+          "explanation": "Atom, maddenin minik bir yapı taşıdır.",
+          "points": ["Mürekkep atomlardan oluşur.", "Bir zemini oluşturan fayanslar gibi."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "Enine saymak",
+          "explanation": "Basılı bir noktanın enine yaklaşık 2 milyon atom sığar.",
+          "points": [
+            "Tek bir sıra sayılır, tüm atomlar değil.",
+            "Daha geniş işaretlerde daha çok atom var."
+          ],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "Hayali yakınlaştırma",
+          "explanation": "Bir atomu kum tanesi olana kadar büyüt.",
+          "points": [
+            "Nokta bir kasaba kadar genişler.",
+            "Karşılaştırmak için ikisine aynı büyütme."
+          ],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "Görünen zerreler",
+          "explanation": "Gördüğün bir zerrede bile çok sayıda atom var.",
+          "points": [
+            "Tek bir atom görülemeyecek kadar küçük.",
+            "Bir nokta yaklaşık 0,2 mm genişliğinde."
+          ],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "Atom ve basılı nokta", "columns": [ { "name": "Atom", "points": ["Görülemeyecek kadar küçük", "Büyütünce bir kum tanesi"] }, { "name": "Basılı nokta", "points": ["Yaklaşık 0,2 mm", "Büyütünce bir kasaba"] } ] },
+      "comparison": {
+        "title": "Atom ve basılı nokta",
+        "columns": [
+          { "name": "Atom", "points": ["Görülemeyecek kadar küçük", "Büyütünce bir kum tanesi"] },
+          { "name": "Basılı nokta", "points": ["Yaklaşık 0,2 mm", "Büyütünce bir kasaba"] }
+        ]
+      },
       "summary": "Atomlar minik yapı taşlarıdır, tek bir noktanın enine milyonlarcası sığar."
     },
     "percent": {
       "title": "Yüzde değişim",
       "centralIdea": "Yüzde değişim, değişimi başlangıç değeriyle karşılaştırır.",
       "branches": [
-        { "title": "Değişimi bul", "explanation": "Eski değeri yeni değerden çıkar.", "points": ["40'tan 50'ye değişim 10'dur."], "drawing": "two stacks of coins, one taller" },
-        { "title": "Başlangıca böl", "explanation": "Değişimi eski değerle karşılaştır.", "points": ["10 ÷ 40 = 0,25", "0,25 = %25"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "Artış mı, düşüş mü", "explanation": "Artış pozitif, düşüş negatiftir.", "points": ["50'den 40'a %−20'dir"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "Art arda değişimler çarpılır", "explanation": "Her değişimi yeni değere uygula.", "points": ["%+10 sonra %−10, %99 bırakır"], "drawing": "two linked chain rings" }
+        {
+          "title": "Değişimi bul",
+          "explanation": "Eski değeri yeni değerden çıkar.",
+          "points": ["40'tan 50'ye değişim 10'dur."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "Başlangıca böl",
+          "explanation": "Değişimi eski değerle karşılaştır.",
+          "points": ["10 ÷ 40 = 0,25", "0,25 = %25"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "Artış mı, düşüş mü",
+          "explanation": "Artış pozitif, düşüş negatiftir.",
+          "points": ["50'den 40'a %−20'dir"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "Art arda değişimler çarpılır",
+          "explanation": "Her değişimi yeni değere uygula.",
+          "points": ["%+10 sonra %−10, %99 bırakır"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "Artış ve düşüş", "columns": [ { "name": "Artış", "points": ["Yeni değer büyük", "%+10 için × 1,1"] }, { "name": "Düşüş", "points": ["Yeni değer küçük", "%−10 için × 0,9"] } ] },
+      "comparison": {
+        "title": "Artış ve düşüş",
+        "columns": [
+          { "name": "Artış", "points": ["Yeni değer büyük", "%+10 için × 1,1"] },
+          { "name": "Düşüş", "points": ["Yeni değer küçük", "%−10 için × 0,9"] }
+        ]
+      },
       "summary": "Değişim, başlangıç değerine bölünüp 100 ile çarpılır."
     }
   },
@@ -212,24 +685,76 @@
       "title": "原子はどれくらい小さい？",
       "centralIdea": "原子は小さすぎて見えないけれど、私たちが読むインクも原子でできている。",
       "branches": [
-        { "title": "小さな部品", "explanation": "原子は物質をつくる小さな部品。", "points": ["インクも原子でできている。", "床をつくるタイルのよう。"], "drawing": "a small grid of floor tiles" },
-        { "title": "横に数える", "explanation": "印刷された点の幅に、原子が約200万個並ぶ。", "points": ["数えるのは横一列だけ。", "幅の広い印ほど原子が多い。"], "drawing": "a wooden ruler" },
-        { "title": "想像のズーム", "explanation": "原子を砂粒の大きさまで拡大する。", "points": ["点は町ほどの幅になる。", "比べるため、両方を同じ倍率に。"], "drawing": "a magnifying glass" },
-        { "title": "見える粒", "explanation": "目に見える粒にも、原子がたくさんある。", "points": ["原子ひとつは小さすぎて見えない。", "点の幅は約0.2 mm。"], "drawing": "a small speck of dust" }
+        {
+          "title": "小さな部品",
+          "explanation": "原子は物質をつくる小さな部品。",
+          "points": ["インクも原子でできている。", "床をつくるタイルのよう。"],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "横に数える",
+          "explanation": "印刷された点の幅に、原子が約200万個並ぶ。",
+          "points": ["数えるのは横一列だけ。", "幅の広い印ほど原子が多い。"],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "想像のズーム",
+          "explanation": "原子を砂粒の大きさまで拡大する。",
+          "points": ["点は町ほどの幅になる。", "比べるため、両方を同じ倍率に。"],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "見える粒",
+          "explanation": "目に見える粒にも、原子がたくさんある。",
+          "points": ["原子ひとつは小さすぎて見えない。", "点の幅は約0.2 mm。"],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "原子と印刷された点", "columns": [ { "name": "原子", "points": ["小さすぎて見えない", "拡大すると砂粒"] }, { "name": "印刷された点", "points": ["幅は約0.2 mm", "拡大すると町"] } ] },
+      "comparison": {
+        "title": "原子と印刷された点",
+        "columns": [
+          { "name": "原子", "points": ["小さすぎて見えない", "拡大すると砂粒"] },
+          { "name": "印刷された点", "points": ["幅は約0.2 mm", "拡大すると町"] }
+        ]
+      },
       "summary": "原子は小さな部品で、点ひとつの幅に何百万個も並ぶ。"
     },
     "percent": {
       "title": "変化率",
       "centralIdea": "変化率は、変化した量をもとの値と比べたもの。",
       "branches": [
-        { "title": "変化を求める", "explanation": "新しい値から古い値を引く。", "points": ["40から50なら変化は10。"], "drawing": "two stacks of coins, one taller" },
-        { "title": "もとの値で割る", "explanation": "変化を古い値と比べる。", "points": ["10 ÷ 40 = 0.25", "0.25 = 25%"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "増えたか減ったか", "explanation": "増加はプラス、減少はマイナス。", "points": ["50から40なら−20%"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "続けて変わるとかけ算になる", "explanation": "変化はそれぞれ新しい値にかける。", "points": ["+10%のあと−10%で99%"], "drawing": "two linked chain rings" }
+        {
+          "title": "変化を求める",
+          "explanation": "新しい値から古い値を引く。",
+          "points": ["40から50なら変化は10。"],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "もとの値で割る",
+          "explanation": "変化を古い値と比べる。",
+          "points": ["10 ÷ 40 = 0.25", "0.25 = 25%"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "増えたか減ったか",
+          "explanation": "増加はプラス、減少はマイナス。",
+          "points": ["50から40なら−20%"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "続けて変わるとかけ算になる",
+          "explanation": "変化はそれぞれ新しい値にかける。",
+          "points": ["+10%のあと−10%で99%"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "増加と減少", "columns": [ { "name": "増加", "points": ["新しい値が大きい", "+10%なら× 1.1"] }, { "name": "減少", "points": ["新しい値が小さい", "−10%なら× 0.9"] } ] },
+      "comparison": {
+        "title": "増加と減少",
+        "columns": [
+          { "name": "増加", "points": ["新しい値が大きい", "+10%なら× 1.1"] },
+          { "name": "減少", "points": ["新しい値が小さい", "−10%なら× 0.9"] }
+        ]
+      },
       "summary": "変化をもとの値で割って、100をかける。"
     }
   },
@@ -238,24 +763,76 @@
       "title": "원자는 얼마나 작을까?",
       "centralIdea": "원자는 너무 작아서 보이지 않지만, 우리가 읽는 잉크를 이룬다.",
       "branches": [
-        { "title": "아주 작은 조각", "explanation": "원자는 물질을 이루는 아주 작은 조각이다.", "points": ["잉크도 원자로 되어 있다.", "바닥을 이루는 타일과 같다."], "drawing": "a small grid of floor tiles" },
-        { "title": "가로로 세기", "explanation": "인쇄된 마침표 너비에 원자 약 200만 개가 늘어선다.", "points": ["한 줄만 센 것이다.", "더 넓은 표시에는 원자가 더 많다."], "drawing": "a wooden ruler" },
-        { "title": "상상 속 확대", "explanation": "원자를 모래알만큼 키워 본다.", "points": ["마침표는 마을만큼 넓어진다.", "비교하려고 둘 다 같은 배율로."], "drawing": "a magnifying glass" },
-        { "title": "보이는 티끌", "explanation": "눈에 보이는 티끌에도 원자가 아주 많다.", "points": ["원자 하나는 너무 작아 보이지 않는다.", "마침표의 너비는 약 0.2 mm."], "drawing": "a small speck of dust" }
+        {
+          "title": "아주 작은 조각",
+          "explanation": "원자는 물질을 이루는 아주 작은 조각이다.",
+          "points": ["잉크도 원자로 되어 있다.", "바닥을 이루는 타일과 같다."],
+          "drawing": "a small grid of floor tiles"
+        },
+        {
+          "title": "가로로 세기",
+          "explanation": "인쇄된 마침표 너비에 원자 약 200만 개가 늘어선다.",
+          "points": ["한 줄만 센 것이다.", "더 넓은 표시에는 원자가 더 많다."],
+          "drawing": "a wooden ruler"
+        },
+        {
+          "title": "상상 속 확대",
+          "explanation": "원자를 모래알만큼 키워 본다.",
+          "points": ["마침표는 마을만큼 넓어진다.", "비교하려고 둘 다 같은 배율로."],
+          "drawing": "a magnifying glass"
+        },
+        {
+          "title": "보이는 티끌",
+          "explanation": "눈에 보이는 티끌에도 원자가 아주 많다.",
+          "points": ["원자 하나는 너무 작아 보이지 않는다.", "마침표의 너비는 약 0.2 mm."],
+          "drawing": "a small speck of dust"
+        }
       ],
-      "comparison": { "title": "원자와 인쇄된 마침표", "columns": [ { "name": "원자", "points": ["너무 작아 보이지 않음", "확대하면 모래알"] }, { "name": "인쇄된 마침표", "points": ["너비 약 0.2 mm", "확대하면 마을"] } ] },
+      "comparison": {
+        "title": "원자와 인쇄된 마침표",
+        "columns": [
+          { "name": "원자", "points": ["너무 작아 보이지 않음", "확대하면 모래알"] },
+          { "name": "인쇄된 마침표", "points": ["너비 약 0.2 mm", "확대하면 마을"] }
+        ]
+      },
       "summary": "원자는 아주 작은 조각으로, 점 하나의 너비에 수백만 개가 있다."
     },
     "percent": {
       "title": "변화율",
       "centralIdea": "변화율은 변화량을 처음 값과 비교한 것이다.",
       "branches": [
-        { "title": "변화량 구하기", "explanation": "새 값에서 이전 값을 뺀다.", "points": ["40에서 50이면 변화량은 10."], "drawing": "two stacks of coins, one taller" },
-        { "title": "처음 값으로 나누기", "explanation": "변화량을 이전 값과 비교한다.", "points": ["10 ÷ 40 = 0.25", "0.25 = 25%"], "drawing": "a pie cut in four with one slice shaded" },
-        { "title": "늘었나 줄었나", "explanation": "증가는 양수, 감소는 음수다.", "points": ["50에서 40이면 −20%"], "drawing": "one arrow pointing up and one pointing down" },
-        { "title": "연이은 변화는 곱해진다", "explanation": "각 변화를 새 값에 적용한다.", "points": ["+10% 후 −10%면 99%"], "drawing": "two linked chain rings" }
+        {
+          "title": "변화량 구하기",
+          "explanation": "새 값에서 이전 값을 뺀다.",
+          "points": ["40에서 50이면 변화량은 10."],
+          "drawing": "two stacks of coins, one taller"
+        },
+        {
+          "title": "처음 값으로 나누기",
+          "explanation": "변화량을 이전 값과 비교한다.",
+          "points": ["10 ÷ 40 = 0.25", "0.25 = 25%"],
+          "drawing": "a pie cut in four with one slice shaded"
+        },
+        {
+          "title": "늘었나 줄었나",
+          "explanation": "증가는 양수, 감소는 음수다.",
+          "points": ["50에서 40이면 −20%"],
+          "drawing": "one arrow pointing up and one pointing down"
+        },
+        {
+          "title": "연이은 변화는 곱해진다",
+          "explanation": "각 변화를 새 값에 적용한다.",
+          "points": ["+10% 후 −10%면 99%"],
+          "drawing": "two linked chain rings"
+        }
       ],
-      "comparison": { "title": "증가와 감소", "columns": [ { "name": "증가", "points": ["새 값이 더 큼", "+10%는 × 1.1"] }, { "name": "감소", "points": ["새 값이 더 작음", "−10%는 × 0.9"] } ] },
+      "comparison": {
+        "title": "증가와 감소",
+        "columns": [
+          { "name": "증가", "points": ["새 값이 더 큼", "+10%는 × 1.1"] },
+          { "name": "감소", "points": ["새 값이 더 작음", "−10%는 × 0.9"] }
+        ]
+      },
       "summary": "변화량을 처음 값으로 나누고 100을 곱한다."
     }
   }
