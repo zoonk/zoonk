@@ -124,6 +124,7 @@ private class PasteAsMaterial(
  * the hidden label), and Build my plan beside the words while it fits. Enter sends, as main's box does. [pinSubmit] takes
  * Build my plan out of the panel and hands it, full width, to the page's bar, as `/start` pins it. [wordsStyle] sets a
  * box inside a card at the card's text size, and [submitOutlined] gives its send way to a page's own main action.
+ * [maxLength] caps the words: a goal's by default, more where the words are the material themselves.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -147,6 +148,7 @@ fun GoalBox(
     buttonBeside: Boolean = hiddenLabel != null,
     wordsStyle: TextStyle? = null,
     submitOutlined: Boolean = false,
+    maxLength: Int = MAX_GOAL_LENGTH,
 ) {
     var askedForWords by rememberSaveable { mutableStateOf(false) }
 
@@ -176,9 +178,9 @@ fun GoalBox(
     val words = (wordsStyle ?: MaterialTheme.zoonkType.lead.copy(lineHeight = GOAL_LINE_HEIGHT)).copy(color = colors.onSurface)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val left = rememberCharactersLeft(state, MAX_GOAL_LENGTH)
+    val left = rememberCharactersLeft(state, maxLength)
     val paste by rememberUpdatedState(onPasteMaterial.takeUnless { isSubmitting })
-    val input = remember { PasteAsMaterial { paste }.then(InputTransformation.fitTo(MAX_GOAL_LENGTH)) }
+    val input = remember(maxLength) { PasteAsMaterial { paste }.then(InputTransformation.fitTo(maxLength)) }
     val files by rememberUpdatedState(onReceiveFiles.takeUnless { isSubmitting })
     val receiver = remember(state) { MaterialReceiver(state, { paste }, { files }) }
 

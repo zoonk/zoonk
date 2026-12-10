@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
+import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.AttachButton
 import com.zoonk.android.feature.onboarding.start.AttachFailure
@@ -165,6 +166,7 @@ private fun UploadBox(
                 }
             },
         onPasteMaterial = { vm.paste(visit, request, it, canUpload) },
+        maxLength = MAX_PASTED_TEXT_LENGTH,
     )
     if (vm.addedOn == visit || composer.chips.isNotEmpty()) {
         ComposerNotes(composer, uploads, hasAccount = true, signUpAsked = false, onCreateAccount, onSubscribe)

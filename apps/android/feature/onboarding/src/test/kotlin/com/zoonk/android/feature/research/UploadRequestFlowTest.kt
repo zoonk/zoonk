@@ -142,6 +142,23 @@ class UploadRequestFlowTest {
     }
 
     @Test
+    fun notesTypedPastTheGoalsLimitAreKeptAndSentWhole() {
+        val typed = List(240) { "mitosis$it " }
+        val notes = typed.joinToString("")
+        show()
+
+        typed.forEach { rule.onNode(hasSetTextAction()).performTextInput(it) }
+
+        assert(notes.length > 2000)
+        rule.onNode(hasSetTextAction()).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(notes)))
+        rule.onNodeWithText(appString(R.string.research_notice_action)).performClick()
+        rule.waitForIdle()
+
+        val text = (api.attachRequests.single() as CreateUploadRequest.CreateUploadRequestTextValue).value.text
+        assertEquals(notes.trim(), text)
+    }
+
+    @Test
     fun anAnswerThatDidntSaveKeepsTheAskAndSaysSo() {
         api.researchFailure = ApiException(ApiError.Unavailable)
         show()
