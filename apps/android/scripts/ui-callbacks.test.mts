@@ -66,7 +66,6 @@ const REASONS: Record<string, string> = {
     "Private: the view model's own state change.",
   "feature/plan FarTopicViewModel.update(transform)": "Private: the view model's own state change.",
   "feature/plan MemoryViewModel.save(write)": "Private: the view model's own write.",
-  "feature/plan MindMapMakerViewModel.attach(add)": "Private: the view model's own attach call.",
   "feature/plan PlanViewModel.save(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.saveGoal(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.update(transform)": "Private: the view model's own state change.",

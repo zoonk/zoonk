@@ -47,12 +47,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -82,6 +84,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.statusLink
+import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -224,11 +227,11 @@ data class ShownChip(
     val status: ChipStatus,
 )
 
-enum class ChipStatus { Read, Reading, Unreadable, Gone }
+enum class ChipStatus { Read, Reading, Unreadable, Gone, OverBound }
 
 /** [chips] as the learner sees them now, each one still being read followed until its reading ends. */
 @Composable
-internal fun followedChips(
+fun followedChips(
     sources: KeyedResources<String, Source>,
     chips: List<MaterialChip>,
     gone: Set<String> = emptySet(),
@@ -240,6 +243,7 @@ internal fun followedChips(
             chip,
             when {
                 chip.adding -> ChipStatus.Reading
+                chip.overBound != null -> ChipStatus.OverBound
                 chip.key in gone -> ChipStatus.Gone
                 read == SourceReadStatus.UNREADABLE -> ChipStatus.Unreadable
                 read == SourceReadStatus.READING -> ChipStatus.Reading
@@ -253,7 +257,7 @@ internal fun followedChips(
  * name. Without [onRemove] the chips are a quiet line of what goes with the goal.
  */
 @Composable
-internal fun MaterialChips(
+fun MaterialChips(
     chips: List<ShownChip>,
     modifier: Modifier = Modifier,
     onRemove: ((String) -> Unit)? = null,
@@ -272,10 +276,10 @@ private fun MaterialChipView(
 ) {
     val chip = shown.chip
     val title = chipTitle(chip)
-    val unreadable = shown.status == ChipStatus.Unreadable || shown.status == ChipStatus.Gone
+    val unreadable = shown.status != ChipStatus.Read && shown.status != ChipStatus.Reading
     val state =
         when (shown.status) {
-            ChipStatus.Read -> null
+            ChipStatus.Read, ChipStatus.OverBound -> null
             ChipStatus.Reading -> stringResource(R.string.onboarding_material_reading_state)
             ChipStatus.Unreadable -> stringResource(R.string.onboarding_material_unreadable_state)
             ChipStatus.Gone -> stringResource(R.string.onboarding_material_gone_state)
@@ -317,6 +321,10 @@ private fun MaterialChipView(
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
+            chip.overBound?.let { bound ->
+                Text(FACT_SEPARATOR.trim(), Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium)
+                Text(overBoundReason(bound), maxLines = 1, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+            }
             onRemove?.let { remove ->
                 // Main's 28dp ✕ keeps the chip at main's height; a tap anywhere in the 48dp target around it still removes.
                 CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
@@ -369,6 +377,17 @@ private fun ChipMark(
     }
 }
 
+/** What a guest's material refused whole is past, in a few words on its chip. */
+@Composable
+private fun overBoundReason(bound: String): String =
+    stringResource(
+        when (bound) {
+            "pages" -> R.string.onboarding_over_bound_pages
+            "size" -> R.string.onboarding_over_bound_size
+            else -> R.string.onboarding_over_bound_characters
+        },
+    )
+
 /** A paste is a notepad with lines: main's `NotepadText`, Apple's `note.text`. */
 private val MaterialKind.mark
     get() =
@@ -381,14 +400,14 @@ private val MaterialKind.mark
 
 /** A chip's name: a file's, a link's title (its host until the page is read), a paste's first line, or "Your text". */
 @Composable
-internal fun chipTitle(chip: MaterialChip) = chip.title.ifBlank { stringResource(R.string.onboarding_your_text) }
+fun chipTitle(chip: MaterialChip) = chip.title.ifBlank { stringResource(R.string.onboarding_your_text) }
 
 /**
  * Pasted text, opened from its chip: all of it, to read. It goes back into the box only while the words and it fit
  * there ([canPutBack]); otherwise it can only leave.
  */
 @Composable
-internal fun HeldTextSheet(
+fun HeldTextSheet(
     text: String,
     canPutBack: Boolean,
     onPutBack: () -> Unit,
@@ -420,7 +439,7 @@ internal fun HeldTextSheet(
  * in the box when it speaks, so it never takes a line of its own under the box.
  */
 @Composable
-internal fun ComposerAnnouncements(composer: MaterialComposer) {
+fun ComposerAnnouncements(composer: MaterialComposer) {
     composer.added?.let { added ->
         key(added.key) { ActivityAnnouncement(stringResource(R.string.onboarding_material_added, chipTitle(added))) }
     }
@@ -435,26 +454,28 @@ internal fun ComposerAnnouncements(composer: MaterialComposer) {
 
 /**
  * What shows under a box that holds material: the uploads left once a file or link is in it, the one line that says
- * why the last add didn't work, a refusal, and what a learner without an account does to add material. With none of
- * them it draws nothing, so the space under the box stays the same.
+ * why the last add didn't work, a refusal, an account for a guest's material past their bounds, and what a learner
+ * whose box can't take material ([canAttach] false: a guest's goal box) does to add it. With none of them it draws
+ * nothing, so the space under the box stays the same.
  */
 @Composable
-internal fun ComposerNotes(
+fun ComposerNotes(
     composer: MaterialComposer,
     uploads: ShownAllowance?,
-    hasAccount: Boolean,
+    canAttach: Boolean,
     signUpAsked: Boolean,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
 ) {
-    val capped = uploads?.limit?.takeIf { hasAccount }
-    val signUp = !hasAccount && (signUpAsked || composer.chips.isNotEmpty())
-    val left = uploads?.takeIf { hasAccount && capped == null && composer.hasUpload }
+    val capped = uploads?.limit?.takeIf { canAttach }
+    val signUp = !canAttach && (signUpAsked || composer.chips.isNotEmpty())
+    val left = uploads?.takeIf { canAttach && capped == null && composer.hasUpload }
+    val overBound = composer.overBound
     // A box that holds one piece says so by giving its words' room to it: no count to read.
     val full = composer.isFull && composer.capacity > 1
     val tooLong = composer.note?.takeIf { it.refusal == ComposerRefusal.TooLong }
     val failure = composer.failure
-    if (!signUp && capped == null && left == null && !full && tooLong == null && failure == null) return
+    if (!signUp && capped == null && left == null && !full && tooLong == null && failure == null && overBound == 0) return
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (signUp) SignUpPrompt(holding = composer.chips.isNotEmpty(), onCreateAccount = onCreateAccount)
@@ -483,12 +504,33 @@ internal fun ComposerNotes(
         failure?.let {
             Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { AttachFailure(it, onCreateAccount, onSubscribe) }
         }
+        if (overBound > 0) OverBoundNote(overBound, onCreateAccount)
     }
+}
+
+/** Under a guest's material refused whole: an account adds it, and the words they typed stay. */
+@Composable
+private fun OverBoundNote(
+    count: Int,
+    onCreateAccount: () -> Unit,
+) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    val link = stringResource(R.string.onboarding_create_account)
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = ink)) { append(statusLink(link, onCreateAccount)) }
+            append(" ")
+            append(pluralStringResource(R.plurals.onboarding_to_add_material, count))
+        },
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /** A refused or failed attempt: a cap is the shared dated notice (its day, Subscribe); anything else is a line. */
 @Composable
-internal fun AttachFailure(
+fun AttachFailure(
     failure: WriteOutcome<*>,
     onCreateAccount: () -> Unit,
     onSubscribe: () -> Unit,
@@ -519,7 +561,7 @@ internal fun AttachFailure(
  * if it fails. One that landed counts until a new [read] of the allowance does.
  */
 @Composable
-internal fun MaterialComposer.shownUploads(read: AllowanceResponse?): ShownAllowance? {
+fun MaterialComposer.shownUploads(read: AllowanceResponse?): ShownAllowance? {
     val counted = remember(read) { landedUploads }
     return read.shownAllowance(AllowanceItem.Kind.UPLOAD, spent = addingUploads + landedUploads - counted)
 }
@@ -567,7 +609,7 @@ fun SignUpPrompt(
     )
 }
 
-internal fun ContentResolver.picked(uri: Uri): PickedFile {
+fun ContentResolver.picked(uri: Uri): PickedFile {
     var name = uri.lastPathSegment ?: "file"
     var size: Long? = null
     query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->

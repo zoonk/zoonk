@@ -111,10 +111,11 @@ fun MindMapsScreen(
     val summary by app.learnerSummary.summary.collectShown()
     val own by app.ownMindMaps.list.collectShown()
     val maker = rememberMindMapMaker(app)
+    val allowance by app.subscriptions.allowance.collectShown()
     var newMap by rememberSaveable { mutableStateOf(false) }
     val guest = host.tier() == LimitTier.Guest
     val makerBox: @Composable (Modifier) -> Unit = { modifier ->
-        MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest = guest, onMade = { newMap = false })
+        MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value, onMade = { newMap = false })
     }
     val yours =
         own.value?.let { listed ->

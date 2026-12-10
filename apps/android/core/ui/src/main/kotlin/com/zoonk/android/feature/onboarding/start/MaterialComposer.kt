@@ -27,7 +27,9 @@ import java.util.UUID
 
 /**
  * One piece of material in a goal box. Files, photos and an account's links are registered as they're added ([source]
- * once they are); pasted text, and a guest's link, stay on the device ([text], [url]) until the goal is sent.
+ * once they are); pasted text, and a guest's link, stay on the device ([text], [url]) until the goal is sent. A guest's
+ * material past what a guest can add ([overBound]: `pages`, `characters` or `size`) stays as a chip that says so, and is
+ * never sent.
  */
 @Immutable
 data class MaterialChip(
@@ -39,9 +41,10 @@ data class MaterialChip(
     val url: String? = null,
     val preview: String? = null,
     val adding: Boolean = false,
+    val overBound: String? = null,
 ) {
     /** Still only on this device: sent with the goal, registered first. */
-    val held get() = source == null && !adding
+    val held get() = source == null && !adding && overBound == null
 }
 
 /**
@@ -54,6 +57,7 @@ data class KeptChip(
     val kind: MaterialKind,
     val title: String,
     val source: AttachedSource? = null,
+    val overBound: String? = null,
 )
 
 /** Why the last paste or picture wasn't added: a text past what one piece holds, or one piece past a goal's. */
@@ -87,7 +91,7 @@ class MaterialComposer(
     private val heldTexts = store.heldTexts
 
     /** Keys of the held chips whose text or address [heldTexts] keeps. */
-    private val onDevice = restored.filter { it.source == null }.mapTo(mutableSetOf()) { it.key }
+    private val onDevice = restored.filter { it.source == null && it.overBound == null }.mapTo(mutableSetOf()) { it.key }
 
     init {
         onDevice.forEach { key ->
@@ -126,6 +130,12 @@ class MaterialComposer(
     val isFull get() = chips.size >= capacity
 
     val sourceIds get() = chips.mapNotNull { it.source?.id }
+
+    /** Material that goes when the box is sent: anything but a guest's material past their bounds. */
+    val hasSendable get() = chips.any { it.overBound == null }
+
+    /** A guest's material past their bounds, which an account would add. */
+    val overBound get() = chips.count { it.overBound != null }
 
     /** A file, photo or link: what counts against uploads. */
     val hasUpload get() = chips.any { it.counts }
@@ -193,11 +203,15 @@ class MaterialComposer(
             }
         }
 
-    /** A picked or pasted file. Its chip shows while it's added, and leaves if it can't be. */
+    /**
+     * A picked or pasted file. Its chip shows while it's added, and leaves if it can't be; a [guest]'s file over their size
+     * is caught before it's sent, and one past their bounds stays, saying so.
+     */
     fun addFile(
         file: PickedFile,
         language: String,
         preview: String? = null,
+        guest: Boolean = false,
     ) {
         if (isFull) {
             refuse(ComposerRefusal.Full)
@@ -205,7 +219,7 @@ class MaterialComposer(
         }
         val photo = file.mimeType?.startsWith("image/") == true
         add(MaterialChip(newKey(), if (photo) MaterialKind.Photo else MaterialKind.File, file.name, preview = preview, adding = true)) {
-            store.attachFile(file, language)
+            store.attachFile(file, language, guest = guest)
         }
     }
 
@@ -249,6 +263,7 @@ class MaterialComposer(
                     else -> continue
                 }
             if (outcome.tookUpload && chip.counts) landedUploads++
+            val bound = outcome.guestBound
             when {
                 outcome == WriteOutcome.Obsolete -> {
                     return false
@@ -256,6 +271,10 @@ class MaterialComposer(
 
                 chips.none { it.key == chip.key } -> {
                     continue
+                }
+
+                bound != null -> {
+                    markOverBound(chip.key, bound)
                 }
 
                 outcome is WriteOutcome.Done -> {
@@ -335,15 +354,26 @@ class MaterialComposer(
                 }
 
                 else -> {
-                    set(chips.filterNot { it.key == chip.key })
-                    failed.send(started, outcome)
+                    val bound = outcome.guestBound
+                    if (bound != null) {
+                        markOverBound(chip.key, bound)
+                    } else {
+                        set(chips.filterNot { it.key == chip.key })
+                        failed.send(started, outcome)
+                    }
                 }
             }
         }
     }
 
+    /** A guest's material past their bounds stays, marked with what it's past; only its chip is kept, never its text. */
+    private fun markOverBound(
+        key: String,
+        bound: String,
+    ) = set(chips.map { if (it.key == key) it.copy(adding = false, overBound = bound) else it })
+
     private fun set(next: List<MaterialChip>) {
-        val staying = next.filter { it.source == null }.map { it.key }.toSet()
+        val staying = next.filter { it.held || it.adding }.map { it.key }.toSet()
         onDevice.filterNot { it in staying }.forEach(heldTexts::forget)
         onDevice.retainAll(staying)
         chips = next
@@ -356,6 +386,7 @@ class MaterialComposer(
     private fun MaterialChip.kept() =
         when {
             source != null -> KeptChip(key, kind, title, source)
+            overBound != null -> KeptChip(key, kind, title, overBound = overBound)
             key in onDevice -> KeptChip(key, kind, title)
             else -> null
         }
@@ -363,22 +394,45 @@ class MaterialComposer(
     private fun newKey() = UUID.randomUUID().toString()
 }
 
+/** What a guest's material is past, when the API refused it whole for that. */
+private val WriteOutcome<*>.guestBound get() = ((this as? WriteOutcome.Refused)?.refusal as? Refusal.GuestBound)?.bound
+
 /**
  * The server counts a link before it reads it and a file once its upload is signed, so a file or link that fails after
- * that still took an upload. A refusal took none, and neither did a request another session made obsolete.
+ * that still took an upload. A refusal took none, and neither did a request another session made obsolete, nor a guest's
+ * file too big to send.
  */
 private val WriteOutcome<*>.tookUpload
     get() =
         when (this) {
-            is WriteOutcome.Refused -> refusal !is Refusal.Limit && refusal != Refusal.SignUpRequired && refusal != Refusal.SlowDown
-            WriteOutcome.Obsolete -> false
-            else -> true
+            is WriteOutcome.Refused -> {
+                refusal !is Refusal.Limit &&
+                    refusal != Refusal.SignUpRequired &&
+                    refusal != Refusal.SlowDown &&
+                    guestBound != SIZE_BOUND
+            }
+
+            WriteOutcome.Obsolete -> {
+                false
+            }
+
+            else -> {
+                true
+            }
         }
 
-/** Pasted text takes none of the learner's uploads; a file, photo or link takes one. */
-private val MaterialChip.counts get() = kind != MaterialKind.Text
+/** Pasted text takes none of the learner's uploads; a file, photo or link takes one, unless a guest's was refused whole. */
+private val MaterialChip.counts get() = kind != MaterialKind.Text && overBound == null
 
-private fun chipOf(kept: KeptChip) = MaterialChip(kept.key, kept.kind, kept.title, source = kept.source, adding = kept.source == null)
+private fun chipOf(kept: KeptChip) =
+    MaterialChip(
+        kept.key,
+        kept.kind,
+        kept.title,
+        source = kept.source,
+        adding = kept.source == null && kept.overBound == null,
+        overBound = kept.overBound,
+    )
 
 private fun chipOf(source: AttachedSource) =
     MaterialChip(
@@ -387,6 +441,8 @@ private fun chipOf(source: AttachedSource) =
         title = source.title,
         source = source,
     )
+
+private const val SIZE_BOUND = "size"
 
 /** Core's `MAX_GOAL_SOURCES`: a goal is sent with this many at most. */
 const val MAX_GOAL_SOURCES = 5

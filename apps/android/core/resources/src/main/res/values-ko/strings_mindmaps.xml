@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mindmaps_add_material": "1d93c338f7d246897c2a3e87457db887d72c78dc3950e9467b553131d5a16b44",
   "mindmaps_alt": "3600de1f1280d3e9fb172b32e70f58a1027276783906a90c7f850e883546c16e",
   "mindmaps_alt_chapter": "32bf5ea3f402c4e5173bb3a9e1ca713416277067a8a25b7538b2db96eb6339f0",
   "mindmaps_alt_sentence": "b3c0115c00ba8e9f7c6e2f687dd38e34292418ec4c9ba936ec06da4408f6325c",
@@ -108,7 +107,6 @@
   "mindmaps_tab_saved": "36f89c49f7e3a33b365f3b9884428622dad8d42f78b3c5981d0d1c9eee7aa694",
   "mindmaps_tab_spoken": "69a2c1f7cfa6fc633cb84db16ab2339962c9b50497d0e85762259676405f6a53",
   "mindmaps_tab_yours": "28df8a2450bd8749a1b89216d6135232451bc4137ce985abfa488b4781907455",
-  "mindmaps_to_add_material": "90886cf7dd7753e294759441b6c60e2fb9aa7970266996630f8325863f461e8e",
   "mindmaps_to_keep_it": "9d6bffff1066eaa5ed7659656ddf3c5a909be23b2213f16746969f35ea0ada0c",
   "mindmaps_to_make_more": "8628217d3c668ba3b9211a689b92b8fbe6e8be3f26da3eb869450e748af6aaa2",
   "mindmaps_to_make_more_now": "a708b2f39baae0506d545a8c550a774478829bf3349ead31782c9e5d89169b0d",
@@ -303,12 +301,6 @@
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">지금은 새 마인드맵을 더 만들 수 없어요.</string>
     <string name="mindmaps_start_failed">마인드맵을 시작하지 못했어요. 다시 시도해 보세요.</string>
-    <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
-    <string name="mindmaps_add_material">파일 또는 사진 추가</string>
-    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="other">추가하려면.</item>
-    </plurals>
     <string name="mindmaps_refused_title">이 주제로는 마인드맵을 만들 수 없어요</string>
     <string name="mindmaps_refused_line">다른 주제를 시도해 보세요.</string>
     <string name="mindmaps_own_failed_title">이 마인드맵을 만들지 못했어요</string>

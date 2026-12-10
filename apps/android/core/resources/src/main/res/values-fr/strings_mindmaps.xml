@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mindmaps_add_material": "daa841571dbb9518306efc6a08fc1f5c0798194071f1f059b56791801f87dce1",
   "mindmaps_alt": "bb773e06053dce41c994e297f6a5c0c8d27d05a72b9746c081dcd09c08d97c47",
   "mindmaps_alt_chapter": "b0d837f5f74ffbe174d21b5142a180532b1d90bfcdc14fa7ac2589a0d9335ab8",
   "mindmaps_alt_sentence": "ccca543019c9508d84e76a63322c35eeed4fa7d6ebdc69e8e026c6135ad1b133",
@@ -108,7 +107,6 @@
   "mindmaps_tab_saved": "a58001e893d0003e779df957d048eae233b0a97a328b998054ff2eb525e9a98f",
   "mindmaps_tab_spoken": "e99e09e55ddebbf5578b905bb66d1d61013f0e663ef2f5cc29132cabceee29d8",
   "mindmaps_tab_yours": "c6bee95473cd65b0d0ec611bbed7d05d18c7109fd09da7ff458c88f4a3d8dfd8",
-  "mindmaps_to_add_material": "d6069553686301d9f880df7496940e7518b82548086eca5193ada75cc392bbbc",
   "mindmaps_to_keep_it": "4fa71ad33559b7070612e3d215f2679aba1c4e1647f4b56155d7f41ead422e59",
   "mindmaps_to_make_more": "4f606397b558c1045b6d6ffa3a54f97240451a2b02f9239c9dcdb50dbe533f44",
   "mindmaps_to_make_more_now": "ce9cccddf33bf0c1bb0d79b97c7a0c1f84598952e13454a4744e4204eef53d9c",
@@ -321,14 +319,6 @@
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">Tu ne peux plus créer de cartes mentales pour le moment.</string>
     <string name="mindmaps_start_failed">Impossible de créer ta carte mentale. Réessaie.</string>
-    <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
-    <string name="mindmaps_add_material">Ajouter un fichier ou une photo</string>
-    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="one">pour l’ajouter.</item>
-        <item quantity="many">pour les ajouter.</item>
-        <item quantity="other">pour les ajouter.</item>
-    </plurals>
     <string name="mindmaps_refused_title">Impossible de créer une carte mentale sur ce sujet</string>
     <string name="mindmaps_refused_line">Essaie un autre sujet.</string>
     <string name="mindmaps_own_failed_title">Impossible de créer cette carte mentale</string>

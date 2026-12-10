@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mindmaps_add_material": "3e780f12ff2aeff5f156bd4339bdf5e24e56a6dd22acc6c6961ddbdd27edc83d",
   "mindmaps_alt": "d0e8c44f3835858ba7a4277e609260fb4a6db5c3d833ec9bf3e1733b2c260993",
   "mindmaps_alt_chapter": "efb3ea461cbe640e34042e21e349a98b79ac894a10719d7b9e4ba64960b20fe6",
   "mindmaps_alt_sentence": "621b4f34b62d7f3f2e0c6c45d0f0ed0374c364fd1a54f1bf4687187f29e79717",
@@ -108,7 +107,6 @@
   "mindmaps_tab_saved": "8d6580ad70155b831e1190fd6158db15ad0207e046daffbb7acd40c598611ddc",
   "mindmaps_tab_spoken": "009dddeaaf10d3c20de03389bd29603a8ee1836302c0c99fc1dd950ca9dbf1bc",
   "mindmaps_tab_yours": "e9ef87426b2f7e2ef700f1a7fe3c7d704648fcaf03710c0d81aa167d901de2df",
-  "mindmaps_to_add_material": "b24500b5585643b4141d4cc960cbcddeea4dbcf31c1613be8d35bf0b19c75a28",
   "mindmaps_to_keep_it": "9552df06ce4861c4b601a865684b02ad692140257cd49425240615daf02d9668",
   "mindmaps_to_make_more": "b8a3eb142c00a1aa09bdc65d2635392ae3205b8f22f8a00ddd9382f74322b3de",
   "mindmaps_to_make_more_now": "59d75849908345ca80c5fc61c351ce386e9ec0fb3aef5954b6a3ec4d4fbeba1c",
@@ -312,13 +310,6 @@
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">Şimdilik yeni zihin haritası oluşturamazsın.</string>
     <string name="mindmaps_start_failed">Haritanı oluşturamadık. Tekrar dene.</string>
-    <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
-    <string name="mindmaps_add_material">Dosya veya fotoğraf ekle</string>
-    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="one">dosyayı eklemek için.</item>
-        <item quantity="other">dosyaları eklemek için.</item>
-    </plurals>
     <string name="mindmaps_refused_title">Bununla ilgili bir harita oluşturamıyoruz</string>
     <string name="mindmaps_refused_line">Başka bir konu dene.</string>
     <string name="mindmaps_own_failed_title">Bu haritayı oluşturamadık</string>

@@ -34,6 +34,7 @@ import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.unfoldBook
@@ -144,13 +145,13 @@ class OwnMindMapScreenshots {
         )
     }
 
-    /** A guest's box holding their words and pasted text past what a guest can add, refused whole by the API. */
+    /** A guest's box holding their words and a file past what a guest can add, refused whole by the API. */
     private val guestMaker by lazy {
         val session = FakeSession(SESSION)
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         val api =
             FakeOnboardingApi().apply {
-                attachFailure = ApiException(ApiError.Unavailable, "SIGN_UP_REQUIRED", 403, buildJsonObject { put("bound", "characters") })
+                attachFailure = ApiException(ApiError.Unavailable, "SIGN_UP_REQUIRED", 403, buildJsonObject { put("bound", "pages") })
             }
         MindMapMakerViewModel(
             OwnMindMapStore(NoOwnMindMapApi, cache),
@@ -158,7 +159,7 @@ class OwnMindMapScreenshots {
             SavedStateHandle(),
         ).apply {
             words.edit { replace(0, length, "the water cycle") }
-            attachText("Evaporation, condensation and precipitation…", "en")
+            addFile(PickedFile("Water cycle notes.pdf", "application/pdf", 3) { "abc".byteInputStream() }, "en", null, guest = true)
         }
     }
 

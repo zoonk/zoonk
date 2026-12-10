@@ -13,10 +13,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -30,11 +34,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.KeyedResources
-import com.zoonk.android.feature.onboarding.start.AttachControls
-import com.zoonk.android.feature.onboarding.start.AttachedChips
-import com.zoonk.android.feature.onboarding.start.MaterialButton
+import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
+import com.zoonk.android.feature.onboarding.start.AttachButton
+import com.zoonk.android.feature.onboarding.start.ComposerAnnouncements
+import com.zoonk.android.feature.onboarding.start.ComposerNotes
+import com.zoonk.android.feature.onboarding.start.HeldTextSheet
+import com.zoonk.android.feature.onboarding.start.MaterialChips
 import com.zoonk.android.feature.onboarding.start.UnreadableNote
-import com.zoonk.android.feature.onboarding.start.followedReads
+import com.zoonk.android.feature.onboarding.start.followedChips
+import com.zoonk.android.feature.onboarding.start.picked
+import com.zoonk.android.feature.onboarding.start.shownUploads
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -45,6 +54,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.OwnMindMap
 import com.zoonk.api.models.Source
 import java.util.UUID
@@ -129,8 +139,10 @@ internal fun rememberMindMapMaker(app: AppContainer): MindMapMakerViewModel {
 }
 
 /**
- * The maker's box: "A mind map of" and Make my map, the paperclip that adds a file, a photo, text or a link, and what
- * the last ask said when it made no map. The map it asks for opens at its address once the API answers.
+ * The maker's box, on the goal box's composer: "A mind map of" and Make my map, the paperclip that adds a file or a
+ * photo (taken now or from the library), a paste or a picture dropped in, and what the last ask said when it made no
+ * map. A guest adds material too; what's past their bounds stays as a chip that says so. The map it asks for opens at
+ * its address once the API answers.
  */
 @Composable
 internal fun MindMapMaker(
@@ -139,9 +151,17 @@ internal fun MindMapMaker(
     navigate: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
     guest: Boolean = false,
+    allowance: AllowanceResponse? = null,
     onMade: () -> Unit = {},
 ) {
     val language = currentLocale().language
+    val composer = maker.composer
+    val resolver = LocalContext.current.contentResolver
+    val uploads = composer.shownUploads(allowance)
+    // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
+    val canUpload = uploads?.limit == null && composer.uploadsOpen
+    var openText by rememberSaveable { mutableStateOf<String?>(null) }
+    val toAccount = { navigate(AppRoute.Login) }
     VisitOf(maker.visit)
     ActOn(maker.made) {
         onMade()
@@ -149,17 +169,38 @@ internal fun MindMapMaker(
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val shown = followedChips(sources, composer.chips, maker.gone)
         GoalBox(
             state = maker.words,
             onSubmit = { maker.make(language) },
-            canSubmitEmpty = maker.attached.isNotEmpty(),
+            canSubmitEmpty = composer.hasSendable,
             isSubmitting = maker.isAsking || maker.held != null,
             leading =
-                if (maker.materialFull) {
-                    null
+                if (canUpload) {
+                    {
+                        AttachButton(
+                            onFile = { file, preview -> maker.addFile(file, language, preview, guest) },
+                            enabled = !composer.isFull,
+                        )
+                    }
                 } else {
-                    { MaterialButton(onClick = maker::toggleAttach, contentDescription = stringResource(R.string.mindmaps_add_material)) }
+                    null
                 },
+            attachments =
+                if (shown.isNotEmpty()) {
+                    {
+                        Box {
+                            MaterialChips(shown, onRemove = maker::remove, onOpen = { openText = it })
+                            ComposerAnnouncements(composer)
+                        }
+                    }
+                } else {
+                    null
+                },
+            onPasteMaterial = { maker.paste(it, canUpload, language) },
+            onReceiveFiles = { uris ->
+                maker.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canUpload, language, guest)
+            },
             placeholder = stringResource(R.string.mindmaps_maker_placeholder),
             label = stringResource(R.string.mindmaps_maker_label),
             submitLabel = stringResource(R.string.mindmaps_make),
@@ -167,33 +208,40 @@ internal fun MindMapMaker(
 
         maker.held?.let { held ->
             // Sent once the material on its way is added, so the map is made from it too.
-            if (!maker.isAttaching) LaunchedEffect(held) { maker.make(language) }
+            if (!composer.isAdding) LaunchedEffect(held) { maker.sendHeld(language) }
         }
 
-        val shown = followedReads(sources, maker.attached)
-        if (shown.isNotEmpty() || maker.overBound.isNotEmpty()) {
-            AttachedChips(shown, maker.gone, limitReached = null, onRemove = maker::remove, overBound = maker.overBound)
-        }
-        UnreadableNote(shown, maker.gone)
-        if (maker.overBound.isNotEmpty()) {
-            AccountLine(
-                pluralStringResource(R.plurals.mindmaps_to_add_material, maker.overBound.size),
-                onCreateAccount = { navigate(AppRoute.Login) },
-            )
-        }
-        if (maker.isAttachOpen) {
-            AttachControls(
-                pending = maker.isAttaching,
-                failure = maker.attachFailure,
-                onFile = { maker.attachFile(it, language, guest) },
-                onText = { maker.attachText(it, language) },
-                onLink = { maker.attachLink(it, language) },
-                onCreateAccount = { navigate(AppRoute.Login) },
-                onSubscribe = { navigate(AppRoute.Subscription) },
-            )
-        }
-
+        ComposerNotes(
+            composer,
+            uploads,
+            canAttach = true,
+            signUpAsked = false,
+            toAccount,
+            onSubscribe = { navigate(AppRoute.Subscription) },
+        )
+        UnreadableNote(shown)
         Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { MakerRefusal(maker.refusal, navigate) }
+    }
+
+    val open = openText?.let { key -> composer.chips.find { it.key == key && it.text != null } }
+    if (openText != null && open == null) LaunchedEffect(openText) { openText = null }
+    open?.let { chip ->
+        val text = requireNotNull(chip.text)
+        val current = maker.words.text.trimEnd()
+        val fits = (if (current.isBlank()) 0 else current.length + 1) + text.length <= MAX_GOAL_LENGTH
+        HeldTextSheet(
+            text = text,
+            canPutBack = fits && !maker.isAsking && maker.held == null,
+            onPutBack = {
+                openText = null
+                maker.putBack(chip.key)
+            },
+            onRemove = {
+                openText = null
+                maker.remove(chip.key)
+            },
+            onDismiss = { openText = null },
+        )
     }
 }
 

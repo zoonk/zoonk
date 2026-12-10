@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "onboarding_add_link": "639e33c8a0d443c379d16d37a05121fdf1983ffc2d2f19b68729d113ab2d7901",
-  "onboarding_add_text": "db747e8c393ac64fe836b116ee2660f84aee75dea1d21493e7e3f9159bc04c24",
-  "onboarding_adding_material": "5c5c6702b90c3e02b5af74e84daed0b0a204cc908f567071f4d970197a0649b3",
   "onboarding_admission_placeholder": "75afbcb18e9dce12afc579c826e717059229f644d82317cbff2920fd5286fad0",
   "onboarding_admission_title": "92a0fcb7720c0af5cce006fee27090144423dd963587e1c0a2698eb574caf29f",
   "onboarding_aim_change": "8146e604d16a766277aa5091b21e0e67d5fd8ca87052aec6c3b3ebdbdc18b0d5",
@@ -122,7 +119,6 @@
   "onboarding_limit_guest": "609a5efc12907487641bda0aa43648aa7d5a9990cc40d670983b83c6691fc49c",
   "onboarding_limit_sign_up_required": "7a9e8d014c9eccbc139be7847a4019fc8d6e191e44430b8a9a798490bbcb68bb",
   "onboarding_limit_slow_down": "ff8e6e2fd6460e4961207bf545e44a27e56ffa5b7148990548c8eb4ebcf90079",
-  "onboarding_link": "dc89554a4985acb3370e82071ac37936f03eb30706aafec2d6bea3f2d4e0c436",
   "onboarding_looks_right": "fdd4b3d16c64d6571a53ef6fca4ab6d870762dfb881d8b057c00a522d167a80c",
   "onboarding_material_added": "369f3851a423babd0947c575e84d5ace2470010db91c8f1ce5e495c27787cb97",
   "onboarding_material_goal_exam": "d1de9ea4f7007ece2dcbd119af0bef11184344c2b807ea2ba36203e9325933cf",
@@ -146,10 +142,6 @@
   "onboarding_over_bound_characters": "4be42a97ca78c5d4e7b0bc1a721e5d5adf908aa80bbafe46896dc6e95b35ae86",
   "onboarding_over_bound_pages": "4e2dc0ffe999b4b4fd187f41bec81a6b6d0e250fb51214174158a10d0b3b2060",
   "onboarding_over_bound_size": "36ac6a73852a881d1281ac14a2903e7ce7316ff9b3a1802b048b6bfb994306a6",
-  "onboarding_paste_link": "a82a6c177b3a19828cbbfccdc876e7ffada69db28a97eb5768ee7f8402e077bc",
-  "onboarding_paste_link_placeholder": "a1ed384fdf20c3d2ba7386da4022352e1dd3d45076d279fa453304bccab395e3",
-  "onboarding_paste_text": "063721472f8721a770e1dcb119ea7a1f66768ec7ca9a47ed889589818017e031",
-  "onboarding_paste_text_placeholder": "e516abfa35af5370a416811c0b2278eeb403af102f90081f683b97c9d2a1e2a2",
   "onboarding_paste_too_long": "b3ce95e46cd61058d15477acd7dd314de6a79b395ba964da76500be1cd0b0d0f",
   "onboarding_placement_answer_failed": "0debd6987dff3330df1a5046deb39041f57bc81bc920e684c1d585e170addfbb",
   "onboarding_placement_confirm": "1392b79f35e9e3bc0cea84aba38951a8a35b9481685ef6adb3d470ca7ecf7be5",
@@ -291,12 +283,12 @@
   "onboarding_start_over_description": "942dfe59dba0267e294e6c04e03186cc32b91b424322004d9054d09858893c54",
   "onboarding_start_over_title": "2e5657b6494ddfc470d9ab19f6c104eb6ed1486aecb90521ede270dc12677a20",
   "onboarding_start_title": "bfc604a778edbf2042484b6978102af8bb48ef1152d9ceb9fc679df2ade26f00",
-  "onboarding_study_material": "eb3295262c00852ba35340e530d4ac683bcf23fda26e8c7df17516c9491798d8",
   "onboarding_subjects_description": "4d7dee7ebe9da7dfc71b5c2c9556378e4a38fb778f4830fe459d2af8c7b61464",
   "onboarding_subjects_label": "648c31ee2e6e42f77a38d949ba7555bdd8ef40bf275d296cdded0b2fbaf79f98",
   "onboarding_subjects_title": "aa87d7116ac91ad8fe4be8afcdf13d1c55426653118bb54242aca8cebb9f39a6",
   "onboarding_target_label": "a315606475a97e740383a983027a9a1c109e3ed9d733f20cd6f849be46638e96",
   "onboarding_test_question_progress": "801208243115122eccf483a6e82984afedfe6e18a05e5715e57e991a685c008b",
+  "onboarding_to_add_material": "c17df435c4f820271b6aeb2096a288729db5f30ddb9dd2f8e644d0a67dabfdcc",
   "onboarding_try_another_goal": "ea602afd566b2d4091ab17524a56dd21374576fe24c3fe9a972ebf85a8d2b077",
   "onboarding_unclear_description": "e2b51c64304dda1a114618a83260b16caf4eb06015ce666c1cbc9a5ce66c043a",
   "onboarding_unclear_title": "05691f444828a2b7ed566956a4f84c87bc7ae1705d7ba36b64f83dff1d9b4372",
@@ -307,7 +299,6 @@
   "onboarding_understood_locked_line_one": "f168f1ec8acbebe19730bdf7a5b574fcd21e0a35efc14403b22f60d8d54aa588",
   "onboarding_understood_locked_title": "8a60b122a6f14458901201bcc8d45fb83a27d0b3e0c765a7382c0c0383cd7bc5",
   "onboarding_understood_title": "f2f260898ea1595626189b7b79bbad96dff1b9beaeaedaedc56b6d267688d5b2",
-  "onboarding_upload_file": "d2d52367d480fbb119d1abcd9e2199c560bd75085940a316d3fa597eca0eaf09",
   "onboarding_uploads_left": "50e9449df7112973b8957c963de95b0be69c59a6c6b24e8e815dcf6e287cfa51",
   "onboarding_use_this_date": "42dddefc6e67978d86445e36ccf770d26ff4643d0d070ab6a921501261eba9a2",
   "onboarding_variety_description": "7d93302ca246e89657d6a67106ac376881f98f42f52b8d436a4aff0c7e4d59ab",
@@ -493,23 +484,16 @@
     <!-- When a link the learner added leads to a page with nothing we can read on it. Nothing was added. -->
     <string name="onboarding_attach_unreadable_link">페이지를 읽을 수 없어요. 다른 링크를 사용하거나 페이지의 텍스트를 붙여넣어 보세요.</string>
     <string name="onboarding_attach_sign_in">내 자료를 추가하려면 계정을 만드세요.</string>
-    <!-- The paperclip beside the goal box. -->
-    <string name="onboarding_study_material">내 자료로 공부하기</string>
-    <string name="onboarding_upload_file">파일 올리기</string>
-    <string name="onboarding_paste_text">텍스트 붙여 넣기</string>
-    <string name="onboarding_paste_link">링크 붙여 넣기</string>
-    <string name="onboarding_paste_text_placeholder">강의 계획서, 필기한 내용이나 챕터 내용을 붙여 넣으세요</string>
-    <string name="onboarding_add_text">텍스트 추가</string>
-    <string name="onboarding_link">링크</string>
-    <string name="onboarding_paste_link_placeholder">https://… 글, 수업 페이지 또는 PDF</string>
-    <string name="onboarding_add_link">링크 추가</string>
-    <string name="onboarding_adding_material">자료를 추가하고 있어요…</string>
     <!-- On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add. -->
     <string name="onboarding_over_bound_pages">한 페이지 초과</string>
     <!-- On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add. -->
     <string name="onboarding_over_bound_characters">텍스트가 너무 많음</string>
     <!-- On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add. -->
     <string name="onboarding_over_bound_size">5MB 초과</string>
+    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
+    <plurals name="onboarding_to_add_material" tools:ignore="ImpliedQuantity">
+        <item quantity="other">추가하려면.</item>
+    </plurals>
     <!-- The learner sent again a document research already read for an earlier ask. -->
     <string name="onboarding_attach_already_read">이 문서는 이미 읽었어요. 다른 문서를 올려 주세요.</string>
     <string name="onboarding_attach_failed">자료를 추가하지 못했어요. 잠시 후에 다시 시도해 보세요.</string>

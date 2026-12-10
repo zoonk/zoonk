@@ -72,6 +72,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
@@ -137,6 +138,7 @@ fun OwnMindMapScreen(
             OwnMindMapViewModel(app.ownMindMaps, app.mindMaps, host.session, id, { app.sessions.current }, files::openOutputStream)
         }
     val maker = rememberMindMapMaker(app)
+    val allowance by app.subscriptions.allowance.collectShown()
     val sender = viewModel(key = "own-mind-map-goal-$id") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val goalWords = rememberTextFieldState()
     val context = LocalContext.current
@@ -197,7 +199,7 @@ fun OwnMindMapScreen(
                                 }
                             },
                         ),
-                    maker = { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest = guest) },
+                    maker = { modifier -> MindMapMaker(maker, app.onboarding.sources, navigator::open, modifier, guest, allowance.value) },
                     prefill = maker::prefill,
                     understand = { title ->
                         UnderstandBox(title, goalWords, sender, navigator)

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mindmaps_add_material": "eb22ad53d076ac422b6b9ced3513dc455d8c6f73134cde61cc72894c09846f11",
   "mindmaps_alt": "0a17df55dc3bf0257514fa2c3afa4326ae6043932854c32331c048a3b3b124aa",
   "mindmaps_alt_chapter": "df8fac2ca25d3eaf319a6de7491e5d3b1c8a6c6327ebbcc25f27c7a5e3d6e0f9",
   "mindmaps_alt_sentence": "439dfcd179134086ecf7225b5676a4f980ca0b1b814a1fd8f96bfe28ddbac2f3",
@@ -108,7 +107,6 @@
   "mindmaps_tab_saved": "518bea0b77688f5449178f16dc087c46649266801142f2d2792929ea6fadc8b3",
   "mindmaps_tab_spoken": "2074e7697e1a05d387609731d3ef080021a0e35a2e6e22555ef49f1a2ee2a8d1",
   "mindmaps_tab_yours": "6373cfa156af744cbea22ca57b301a33636fbabd3b840be1dcf8dd7da5d83276",
-  "mindmaps_to_add_material": "fdcc129659e45e6dac55bf117353e5d42f676c05803ceb26c5fe50d814cb33fa",
   "mindmaps_to_keep_it": "179fd21baae0e7ad5d2636dfb32b92d61f62278d0bd2a042444def2c82f1a5cc",
   "mindmaps_to_make_more": "394a8b9214526dbfe27fc17eb44f64d5bb9b879d01afcbb58f7b9454a5c3226e",
   "mindmaps_to_make_more_now": "15f3266b13e94f6b08fdf8bd666e9d0686c35ec215abac237c4d307c9b86717f",
@@ -303,12 +301,6 @@
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">現在、新しいマインドマップはこれ以上作成できません。</string>
     <string name="mindmaps_start_failed">マインドマップを作成できませんでした。もう一度お試しください。</string>
-    <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
-    <string name="mindmaps_add_material">ファイルまたは写真を追加</string>
-    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="other">追加できます。</item>
-    </plurals>
     <string name="mindmaps_refused_title">その内容ではマインドマップを作成できません</string>
     <string name="mindmaps_refused_line">別のトピックをお試しください。</string>
     <string name="mindmaps_own_failed_title">このマインドマップを作成できませんでした</string>

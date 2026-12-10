@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mindmaps_add_material": "e03147f13091fa35bca14c177787fe16af9680946a5f2dd96690d0f6fd8d49e8",
   "mindmaps_alt": "084e40e16ec2d1ecb04751769b8acddcb09b9992c4892fb89c9aedbfea61a26a",
   "mindmaps_alt_chapter": "d70d70c51a75bb3032a8cd1f0dd951a731addba878f4fa9e43d514e485088441",
   "mindmaps_alt_sentence": "fbeed92c8a0cc83e3184cf9e7be23c1d26383698d01121512449bcd22eb586d8",
@@ -108,7 +107,6 @@
   "mindmaps_tab_saved": "e95c14f632516b49e38fd452d14466de452001b1bb17f950b5aab5e7e5d762d9",
   "mindmaps_tab_spoken": "2428ec10f9b9652102d0b729c54d7c845801ae9f977bd7d2558198124dbd23ea",
   "mindmaps_tab_yours": "e66dbbccd17c12b45d2e6f22f0e411fc6d16a6bb25917b925ca1546b63368f32",
-  "mindmaps_to_add_material": "71ff4965b45a3d96bf74aaeb8b989f58e774c3b395e2287df4808807ea273302",
   "mindmaps_to_keep_it": "f70eefd562449cd7a981b8513d8592cab0f2027e666c8a099f04aa3b211a45e5",
   "mindmaps_to_make_more": "5a761e8df9e289f630165d99f9d328fc08cf201819da10d541b68989807c086d",
   "mindmaps_to_make_more_now": "e86d90448ebeca9cd2a793ae937a1129715a92ddbaa431d0ce4aa36928e5d3f4",
@@ -321,14 +319,6 @@
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">Per ora non puoi creare altre mappe mentali.</string>
     <string name="mindmaps_start_failed">Non siamo riusciti a creare la tua mappa. Riprova.</string>
-    <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
-    <string name="mindmaps_add_material">Aggiungi un file o una foto</string>
-    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="one">per aggiungerlo.</item>
-        <item quantity="many">per aggiungerli.</item>
-        <item quantity="other">per aggiungerli.</item>
-    </plurals>
     <string name="mindmaps_refused_title">Non possiamo creare una mappa su questo argomento</string>
     <string name="mindmaps_refused_line">Prova un altro argomento.</string>
     <string name="mindmaps_own_failed_title">Non siamo riusciti a creare questa mappa</string>

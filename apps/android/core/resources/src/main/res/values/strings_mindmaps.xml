@@ -184,13 +184,6 @@
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">No more new mind maps for now.</string>
     <string name="mindmaps_start_failed">We couldn\'t start your map. Try again.</string>
-    <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
-    <string name="mindmaps_add_material">Add a file or a photo</string>
-    <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
-        <item quantity="one">to add it.</item>
-        <item quantity="other">to add them.</item>
-    </plurals>
     <string name="mindmaps_refused_title">We can\'t make a map of that</string>
     <string name="mindmaps_refused_line">Try another topic.</string>
     <string name="mindmaps_own_failed_title">We couldn\'t make this map</string>

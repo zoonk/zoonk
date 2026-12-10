@@ -140,17 +140,6 @@ data class AttachedSource(
 
 private fun Source.attached() = AttachedSource(id.toString(), title, readStatus)
 
-/**
- * A guest's material the API refused whole ([Refusal.GuestBound]): it stays beside the box as a chip that says why, and
- * is never sent. [title] names what was picked, empty for pasted text.
- */
-@Serializable
-data class OverBoundMaterial(
-    val id: String,
-    val title: String,
-    val bound: String,
-)
-
 /** The biggest file a guest can add, as the API's upload token allows it. */
 const val GUEST_MAX_UPLOAD_BYTES = 5L * 1024 * 1024
 
