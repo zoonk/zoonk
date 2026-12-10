@@ -61,7 +61,7 @@ export function GoalEntry({
 
   return (
     <OnboardingColumn
-      bar={!section && <GoalEntrySubmit busy={sending} disabled={goal.disabled} form={formId} />}
+      bar={!section && <GoalEntrySubmit busy={sending} form={formId} />}
       className={cn(section && "gap-4")}
     >
       {section ? (
@@ -89,7 +89,7 @@ export function GoalEntry({
           readOnly={sending}
         >
           {material?.paperclip}
-          {section && <GoalEntrySubmit busy={sending} disabled={goal.disabled} />}
+          {section && <GoalEntrySubmit busy={sending} />}
         </GoalBox>
 
         {material?.notices}

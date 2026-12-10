@@ -181,7 +181,6 @@ function AttachableGoalEntry({
 
   const goal = useGoalFieldAction({
     canSendEmpty: attached.length > 0,
-    defaultValue: heldWords ?? defaultGoal,
     onSend: send,
   });
 

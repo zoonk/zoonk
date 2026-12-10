@@ -1,11 +1,10 @@
 "use client";
 
 import { useCharactersLeft } from "@zoonk/ui/components/characters-left";
-import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { EnterButton } from "../../_components/enter-button";
 
 /** A line as tall as the button beside it, so one line of words and the button share a center. */
@@ -27,16 +26,12 @@ const GOAL_FIELD = "goal";
  */
 export function useGoalFieldAction({
   canSendEmpty = false,
-  defaultValue = "",
   onSend,
 }: {
   canSendEmpty?: boolean;
-  defaultValue?: string;
   onSend: (goal: string) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  const mounted = useIsMounted();
-  const [hasWords, setHasWords] = useState(Boolean(defaultValue.trim()));
 
   const send = (words: string) => {
     const goal = words.trim();
@@ -69,13 +64,9 @@ export function useGoalFieldAction({
     ref.current?.focus();
   };
 
-  const onInput = (event: React.InputEvent<HTMLTextAreaElement>) =>
-    setHasWords(Boolean(event.currentTarget.value.trim()));
-
   return {
     action,
-    disabled: mounted && !hasWords && !canSendEmpty,
-    field: { name: GOAL_FIELD, onInput, ref },
+    field: { name: GOAL_FIELD, ref },
     fill,
     replace,
     send,

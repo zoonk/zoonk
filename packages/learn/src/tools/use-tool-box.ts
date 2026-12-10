@@ -87,7 +87,6 @@ export function useToolBox({
 
   const field = useGoalFieldAction({
     canSendEmpty: hasMaterial,
-    defaultValue: shownWords,
     onSend: send,
   });
 
