@@ -1,18 +1,25 @@
 import { expect, test } from "vitest";
 import { type PrFacts } from "./pr-facts.mts";
-import { namesReleaseTrigger, opensWithOutcome, prProgress, reviewGrowthNote } from "./status.mts";
+import {
+  namesReleaseTrigger,
+  opensWithProblem,
+  prProgress,
+  proseWords,
+  reviewGrowthNote,
+} from "./status.mts";
+
+const PROBLEM = "## Problem\n\nA learner loses their place.";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
     baseRef: "main",
     blogPosts: [],
     blogPreview: { status: "missing", url: null },
-    body: "",
+    body: PROBLEM,
     checks: [
       { name: "code-quality", outcome: "passed", workflow: "Code Quality" },
       { name: "vitest", outcome: "passed", workflow: "Vitest" },
     ],
-    closesIssues: false,
     conflicts: false,
     headRef: "cw/plan-order",
     headSha: "abc",
@@ -115,18 +122,29 @@ test("cubic counts only while its check on the head commit runs", () => {
   expect(prProgress(facts()).running).toStrictEqual([]);
 });
 
-test("a PR that closes an issue isn't done until its body opens with the outcome on the issue's case", () => {
-  const changes = "## What changes\n\nA check runs.";
-  const outcome = "## Outcome\n\nTheir first lessons start where what they know ends.";
+test("a PR isn't done until its body opens with the problem it solves", () => {
+  const changes = "## Change\n\nA check runs.";
+  const problem = "## Problem\n\nA nurse's first lessons repeat what she already knows.";
 
-  expect(prProgress(facts({ body: changes, closesIssues: true })).problems).toHaveLength(1);
+  expect(prProgress(facts({ body: changes })).problems).toHaveLength(1);
 
   expect(
-    prProgress(facts({ body: `Fixes #12\n\n${outcome}\n\n${changes}`, closesIssues: true }))
-      .problems,
+    prProgress(facts({ body: `${problem}\n\nFixes #12\n\n${changes}` })).problems,
   ).toStrictEqual([]);
+});
 
-  expect(prProgress(facts({ body: changes })).problems).toStrictEqual([]);
+test("a body whose prose runs past a minute's read isn't done, and pictures and tables don't count", () => {
+  const sentence = "The plan keeps every lesson the learner already finished in its place. ";
+  const panel = `<details open>\n<summary>Today</summary>\n\n| | Before | After |\n| --- | --- | --- |\n| phone | ${"word ".repeat(300)} | ![After](a.png) |\n\n</details>`;
+  const long = `## Problem\n\n${sentence.repeat(34)}`;
+  const short = `## Problem\n\n${sentence.repeat(30)}\n\n${panel}\n\n\`\`\`ts\n${"code ".repeat(200)}\n\`\`\``;
+
+  expect(proseWords(short)).toBe(361);
+  expect(prProgress(facts({ body: short })).problems).toStrictEqual([]);
+
+  expect(prProgress(facts({ body: long })).problems).toStrictEqual([
+    expect.stringContaining("prose runs 409 words"),
+  ]);
 });
 
 test("a title with no scope isn't done, and the problem says what to write", () => {
@@ -135,20 +153,19 @@ test("a title with no scope isn't done, and the problem says what to write", () 
   ]);
 });
 
-test("an Outcome section counts only as the body's first heading, with something in it", () => {
-  const filled = "Fixes #3\n\n## Outcome\n\nThe chart shows the census figures.";
+test("a Problem section counts only as the body's first heading, with something in it", () => {
+  const filled = "Fixes #3\n\n## Problem\n\nThe chart shows the census figures.";
 
-  expect(opensWithOutcome(filled)).toBe(true);
-  expect(opensWithOutcome("## Outcome\n\n### Case\n\nA nurse new to one specialty.")).toBe(true);
-  expect(opensWithOutcome("## Outcome\n\n## What changes\n\nA check runs.")).toBe(false);
-  expect(opensWithOutcome("## Outcome\n\n<!-- to do -->\n\n## What changes")).toBe(false);
-  expect(opensWithOutcome("## What changes\n\nA check.\n\n## Outcome\n\nLater.")).toBe(false);
-  expect(opensWithOutcome("Example:\n\n```md\n## Outcome\n\nText\n```")).toBe(false);
+  expect(opensWithProblem(filled)).toBe(true);
+  expect(opensWithProblem("## Problem\n\n### Case\n\nA nurse new to one specialty.")).toBe(true);
+  expect(opensWithProblem("## Problem\n\n## What changes\n\nA check runs.")).toBe(false);
+  expect(opensWithProblem("## Problem\n\n<!-- to do -->\n\n## What changes")).toBe(false);
+  expect(opensWithProblem("## What changes\n\nA check.\n\n## Problem\n\nLater.")).toBe(false);
+  expect(opensWithProblem("Example:\n\n```md\n## Problem\n\nText\n```")).toBe(false);
 });
 
 test("a body with a step to run after deploy and no trigger isn't done", () => {
-  const body =
-    "## Release\n\n- **Right after deploy, run `pnpm zoonk staff word-exams`.** It translates exams for existing learners.";
+  const body = `${PROBLEM}\n\n## Release\n\n- **Right after deploy, run \`pnpm zoonk staff word-exams\`.** It translates exams for existing learners.`;
 
   expect(namesReleaseTrigger(body)).toBe(false);
   expect(prProgress(facts({ body })).problems).toHaveLength(1);
@@ -202,7 +219,8 @@ test("a PR that adds or edits a blog post isn't done without a fresh Vercel blog
   const postLink = `${origin}/2026/zoonk-2-8`;
 
   expect(
-    prProgress(facts({ blogPosts: ["/2026/zoonk-2-8"], body: "Adds the 2.8 post." })).problems,
+    prProgress(facts({ blogPosts: ["/2026/zoonk-2-8"], body: `${PROBLEM}\n\nAdds the 2.8 post.` }))
+      .problems,
   ).toStrictEqual([expect.stringContaining("`pnpm preview`")]);
 
   expect(
@@ -210,7 +228,9 @@ test("a PR that adds or edits a blog post isn't done without a fresh Vercel blog
       facts({
         blogPosts: ["/2026/zoonk-2-8"],
         blogPreview: { status: "passed", url: origin },
-        body: `Blog home only: ${origin}`,
+        body: `${PROBLEM}
+
+Blog home only: ${origin}`,
       }),
     ).problems,
   ).toStrictEqual([expect.stringMatching(/zoonk-2-8.*`pnpm preview`/u)]);
@@ -220,7 +240,9 @@ test("a PR that adds or edits a blog post isn't done without a fresh Vercel blog
       facts({
         blogPosts: ["/2026/zoonk-2-8"],
         blogPreview: { status: "passed", url: origin },
-        body: `- Post: ${postLink}/`,
+        body: `${PROBLEM}
+
+- Post: ${postLink}/`,
       }),
     ),
   ).toStrictEqual({ failed: [], problems: [], running: [] });
@@ -230,7 +252,9 @@ test("a PR that adds or edits a blog post isn't done without a fresh Vercel blog
       facts({
         blogPosts: ["/2026/zoonk-2-8"],
         blogPreview: { status: "passed", url: null },
-        body: `- Post: ${postLink}`,
+        body: `${PROBLEM}
+
+- Post: ${postLink}`,
       }),
     ).problems,
   ).toStrictEqual([expect.stringMatching(/couldn't be read.*`pnpm preview`/u)]);
@@ -240,7 +264,9 @@ test("a PR that adds or edits a blog post isn't done without a fresh Vercel blog
       facts({
         blogPosts: ["/2026/zoonk-2-8", "/2026/zoonk-2-7"],
         blogPreview: { status: "passed", url: origin },
-        body: `- Post: ${postLink}`,
+        body: `${PROBLEM}
+
+- Post: ${postLink}`,
       }),
     ).problems,
   ).toStrictEqual([expect.stringContaining(`${origin}/2026/zoonk-2-7`)]);
@@ -255,7 +281,9 @@ test("stale, running and failed blog previews are reported with the right next s
       facts({
         blogPosts: ["/2026/zoonk-2-8"],
         blogPreview: { status: "missing", url: null },
-        body: `- Post: ${oldLink}`,
+        body: `${PROBLEM}
+
+- Post: ${oldLink}`,
       }),
     ).problems,
   ).toStrictEqual([expect.stringMatching(/earlier commit.*`pnpm preview`/u)]);
@@ -265,7 +293,9 @@ test("stale, running and failed blog previews are reported with the right next s
       facts({
         blogPosts: ["/2026/zoonk-2-8"],
         blogPreview: { status: "passed", url: newOrigin },
-        body: `- Post: ${oldLink}`,
+        body: `${PROBLEM}
+
+- Post: ${oldLink}`,
       }),
     ).problems,
   ).toStrictEqual([expect.stringMatching(/new222.*`pnpm preview`/u)]);
@@ -275,7 +305,7 @@ test("stale, running and failed blog previews are reported with the right next s
       facts({
         blogPosts: ["/2026/zoonk-2-8"],
         blogPreview: { status: "running", url: null },
-        body: "Adds the 2.8 post.",
+        body: `${PROBLEM}\n\nAdds the 2.8 post.`,
         runningWorkflows: ["PR Preview"],
       }),
     ),
@@ -286,7 +316,9 @@ test("stale, running and failed blog previews are reported with the right next s
       facts({
         blogPosts: ["/2026/zoonk-2-8"],
         blogPreview: { status: "failed", url: null },
-        body: `- Post: ${oldLink}`,
+        body: `${PROBLEM}
+
+- Post: ${oldLink}`,
       }),
     ).problems,
   ).toStrictEqual([expect.stringMatching(/didn't succeed.*`pnpm preview`/u)]);

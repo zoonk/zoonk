@@ -1,18 +1,47 @@
 # The PR description
 
-Describe the concrete problem and resulting behavior for a reviewer who has not seen the conversation. A PR that fixes an issue opens with its **Outcome** section ([addressing an issue](../../zoonk-address-issue/references/outcome.md#check-it-on-the-case)). Keep it brief; include a trigger or before/after example when useful. Rewrite the title and body around the final implementation if the scope changes. Omit conversational history and lists of review findings (a picture read's or a code review's), fixed or not; one you left on purpose that the user might overrule goes under **Judgment calls**.
+A reviewer who hasn't seen the conversation reads the body, then the diff. So the body says what the diff can't show: the problem, how the change solves it and the proof that it does. Say each thing once, in the words a learner would use, and leave the rest to the diff. `pnpm pr:status` holds a body whose prose runs over 400 words (pictures, tables, code and comments left out), since a long body hides the line that matters.
 
-For each piece the PR adds or redraws (a component, a part of a screen, a rule), name where the product already does the same thing, or write "none found" with what you searched ([find the piece](../../zoonk-design/SKILL.md#find-the-piece-before-you-build-one)). Reviewers compare the two.
+```md
+## Problem
 
-List under **Judgment calls** every call you made instead of asking (what you chose, in a line, and why) and every departure from a rule (the screen or code, the rule, what shipped instead and why), so the user can keep or overrule each one ([make the call](../../../../AGENTS.md#scope-and-completion), [when a rule looks wrong](../../../guides/exceptions.md)).
+The learner who hits it and what went wrong for them, in a sentence or two.
 
-Leave out a section on how the change was checked (the tests, walks, reviews and commands you ran): verify and CI hold the branch to them, and they go in your handoff, not the body.
+Fixes #123
+
+## Change
+
+How the change solves it, in a few sentences.
+
+## Proof
+
+What shows it works, on `main` and on this branch.
+
+## Judgment calls
+
+- **What you chose instead of asking:** why, in a line.
+
+## Not in this change
+
+- The part of the request this PR doesn't deliver, and what only the user can give to finish it.
+
+Written by <model> in <harness>, reviewed by <model> in <harness>.
+```
+
+- **Problem:** the concrete case: who, where, what they saw or couldn't do, and the trigger when it isn't obvious. A PR that fixes an issue states the issue's case here ([naming the outcome](../../zoonk-address-issue/references/outcome.md)), one short case per issue when it fixes several, each with its `Fixes #<n>` line. A security fix says what a learner was exposed to, never how to reach it ([security advisories](../../zoonk-github-issues/references/security-advisory.md)). A feature names what the learner couldn't do before. `pnpm pr:status` holds a PR until its body opens with this section, filled.
+- **Change:** the mechanism and the one decision a reviewer needs to follow the diff, never a list of files, platforms or every string that changed. Name the piece the product already has for the same job, and whether you reused, extended or replaced it, or say none exists ([find the piece](../../zoonk-design/SKILL.md#find-the-piece-before-you-build-one)). When the approach isn't the one the issue suggested, say why in a sentence.
+- **Proof:** the before and after, measured the same way on both sides ([show the change](#show-the-change)): pictures for what a learner sees, numbers for something faster or cheaper, and for a bug the test or run that fails on `main` and passes here. Say in a line what the branch produced on the problem's case. Leave out the checks you ran (CI shows them) and the tests you added (the diff shows them).
+- **Judgment calls:** each call you made instead of asking, and each departure from a rule (the rule, what shipped instead), one line each, so the user can keep or overrule it ([make the call](../../../../AGENTS.md#scope-and-completion), [when a rule looks wrong](../../../guides/exceptions.md)). A choice the code makes obvious, or one nobody would overrule, isn't one.
+- **Not in this change:** only a part of the request that [only the user can unblock](../../../../AGENTS.md#scope-and-completion). Leave out the section, like Judgment calls, when it has nothing in it.
+- **The last line** names the model and harness that wrote the change and the ones that reviewed it ([cross-model review](../../../guides/cross-model-review.md)).
+
+Leave out the story of how the change was made: conversation, review rounds, findings fixed or declined, lanes, agents and the commands you ran. They go in your handoff, except a step a rule asks for that you skipped, which is a judgment call. Rewrite the title and body around the final change when its scope moves.
 
 For multiline bodies, use a structured tool argument or write the exact text to a temporary file and pass `gh ... --body-file <path>`.
 
 ## Show the change
 
-A reviewer sees what the change did without running it, from evidence of both sides measured the same way: numbers for something faster or lighter, screenshots for anything a learner sees, a video for something that moves or takes several steps, a preview link for a blog post. Capture the before side first, before you edit.
+A reviewer sees what the change did without running it, from evidence of both sides measured the same way: numbers for something faster or lighter, screenshots for anything a learner sees, a video for something that moves or takes several steps, a preview link for a blog post. Capture the before side first, before you edit. The pictures go under **Proof**; each panel's summary says what changed on that screen, so the prose doesn't repeat it.
 
 - [Show the change](show-the-change.md): what each kind of change shows, how to report numbers, and how few pictures make it clear.
 - [Capturing screens](capture.md): `pnpm pr:capture`, steps for a screen behind taps, videos, and the native apps.
