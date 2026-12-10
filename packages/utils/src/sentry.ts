@@ -1,3 +1,4 @@
+import { isProviderError, withoutPayload } from "./error";
 import { type FailureReport } from "./logger";
 
 const SENTRY_PII_FIELD_DENYLIST = ["forwarded", "-ip", "remote-", "via", "-user"];
@@ -6,7 +7,7 @@ const SENTRY_PII_FIELD_DENYLIST = ["forwarded", "-ip", "remote-", "via", "-user"
  * Sentry v11 collects more by default; this keeps identifying fields filtered and user details,
  * request bodies, database values and AI/GraphQL content off.
  */
-export function getSentryDataCollection() {
+function getSentryDataCollection() {
   return {
     cookies: { deny: SENTRY_PII_FIELD_DENYLIST },
     databaseQueryData: false,
@@ -21,6 +22,47 @@ export function getSentryDataCollection() {
     stackFrameVariables: true,
     urlQueryParams: { deny: SENTRY_PII_FIELD_DENYLIST },
     userInfo: false,
+  };
+}
+
+type ExceptionEvent = { exception?: { values?: { value?: string }[] } };
+
+/**
+ * An event keeps only the error that was thrown: Sentry would add its `cause` chain, which can carry
+ * a provider's answer, as linked errors. An AI SDK or provider error is sent as its kind, model and
+ * status, never its message.
+ */
+export function withoutErrorPayloads<Event extends ExceptionEvent>(
+  event: Event,
+  hint: { originalException?: unknown },
+): Event {
+  const values = event.exception?.values ?? [];
+  const thrown = values.at(-1);
+  const original = hint.originalException;
+  const isProvider = original instanceof Error && isProviderError(original);
+
+  if (!thrown || (values.length === 1 && !isProvider)) {
+    return event;
+  }
+
+  const value = isProvider ? withoutPayload(original).message : thrown.value;
+
+  return { ...event, exception: { ...event.exception, values: [{ ...thrown, value }] } };
+}
+
+/** A console call is a breadcrumb on every event, and what was logged beside it can name a learner. */
+export function dropConsoleBreadcrumb<Crumb extends { category?: string }>(
+  crumb: Crumb,
+): Crumb | null {
+  return crumb.category === "console" ? null : crumb;
+}
+
+/** What every Sentry client of ours, server, edge or browser, keeps off the events it sends. */
+export function getSentryPrivacyOptions() {
+  return {
+    beforeBreadcrumb: dropConsoleBreadcrumb,
+    beforeSend: withoutErrorPayloads,
+    dataCollection: getSentryDataCollection(),
   };
 }
 
@@ -53,11 +95,4 @@ export function sendFailureReport(sentry: FailureSender, report: FailureReport):
   }
 
   sentry.captureMessage(scope.join(": "), { fingerprint, level: "error", tags });
-}
-
-/** A console call is a breadcrumb on every event, and what was logged beside it can name a learner. */
-export function dropConsoleBreadcrumb<Crumb extends { category?: string }>(
-  crumb: Crumb,
-): Crumb | null {
-  return crumb.category === "console" ? null : crumb;
 }

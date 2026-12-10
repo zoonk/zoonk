@@ -1,5 +1,15 @@
-import { describe, expect, it } from "vitest";
-import { sendFailureReport } from "./sentry";
+import {
+  captureException,
+  captureMessage,
+  createStackParser,
+  createTransport,
+  getCurrentScope,
+  linkedErrorsIntegration,
+  setCurrentClient,
+} from "@sentry/core";
+import { ServerRuntimeClient, nodeStackLineParser } from "@sentry/core/server";
+import { afterEach, describe, expect, it } from "vitest";
+import { getSentryPrivacyOptions, sendFailureReport } from "./sentry";
 
 type Sent = { context: { fingerprint: string[] }; kind: string; title: string };
 
@@ -57,5 +67,68 @@ describe(sendFailureReport, () => {
     expect(new Set(sent.map(({ context }) => context.fingerprint.join("|")))).toStrictEqual(
       new Set(["failure|Failed to respond|lessonStart"]),
     );
+  });
+});
+
+const PRIVATE = "learner-private-7c1e";
+const DSN = "https://public@sentry.invalid/1";
+
+/** A Sentry client set up as ours are, whose transport keeps each envelope it would send. */
+function startRecordingClient(): { client: ServerRuntimeClient; envelopes: string[] } {
+  const envelopes: string[] = [];
+
+  const client = new ServerRuntimeClient({
+    ...getSentryPrivacyOptions(),
+    dsn: DSN,
+    integrations: [linkedErrorsIntegration()],
+    stackParser: createStackParser(nodeStackLineParser()),
+    transport: (options) =>
+      createTransport(options, async ({ body }) => {
+        envelopes.push(typeof body === "string" ? body : new TextDecoder().decode(body));
+        return { statusCode: 200 };
+      }),
+  });
+
+  setCurrentClient(client);
+  client.init();
+  return { client, envelopes };
+}
+
+function providerError(): Error {
+  return Object.assign(new Error(`Invalid output: ${PRIVATE}`), {
+    cause: new Error(`Type validation failed: ${PRIVATE}`),
+    name: "AI_NoObjectGeneratedError",
+    requestBodyValues: { prompt: PRIVATE },
+    response: { body: PRIVATE, modelId: "google/gemini-3-flash" },
+    responseBody: PRIVATE,
+    statusCode: 422,
+    text: PRIVATE,
+  });
+}
+
+describe(getSentryPrivacyOptions, () => {
+  afterEach(() => {
+    getCurrentScope().setClient(undefined);
+  });
+
+  it("sends a provider's error as its kind, model and status, and no cause, whichever way it's reported", async () => {
+    const { client, envelopes } = startRecordingClient();
+    const ownError = new Error("Reading an upload failed", { cause: providerError() });
+
+    sendFailureReport(
+      { captureException, captureMessage },
+      { error: providerError(), key: "readUpload", operation: "Reading an upload failed" },
+    );
+
+    captureException(ownError);
+    await client.flush();
+
+    const sent = envelopes.join("\n");
+
+    expect(envelopes).toHaveLength(2);
+    expect(sent).not.toContain(PRIVATE);
+    expect(sent).toContain("AI_NoObjectGeneratedError from google/gemini-3-flash (status 422)");
+    expect(sent).toContain("Reading an upload failed");
+    expect(sent).toContain("sentry.test.ts");
   });
 });

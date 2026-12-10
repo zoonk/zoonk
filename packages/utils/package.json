@@ -111,6 +111,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@sentry/core": "catalog:",
     "@types/mdast": "4.0.4",
     "@types/negotiator": "0.6.5",
     "@zoonk/tsconfig": "workspace:*",

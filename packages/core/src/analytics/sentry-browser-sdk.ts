@@ -1,5 +1,5 @@
-import { type ErrorEvent, httpClientIntegration, init } from "@sentry/nextjs";
-import { dropConsoleBreadcrumb, getSentryDataCollection } from "@zoonk/utils/sentry";
+import { type ErrorEvent, type EventHint, httpClientIntegration, init } from "@sentry/nextjs";
+import { getSentryPrivacyOptions } from "@zoonk/utils/sentry";
 
 export { captureException, captureMessage, captureRouterTransitionStart } from "@sentry/nextjs";
 
@@ -42,10 +42,14 @@ function keepFirewallStoppedWrites(event: ErrorEvent): ErrorEvent | null {
 }
 
 export function startSentry() {
+  const privacy = getSentryPrivacyOptions();
+
   init({
-    beforeBreadcrumb: dropConsoleBreadcrumb,
-    beforeSend: keepFirewallStoppedWrites,
-    dataCollection: getSentryDataCollection(),
+    ...privacy,
+    beforeSend: (event: ErrorEvent, hint: EventHint) => {
+      const kept = keepFirewallStoppedWrites(event);
+      return kept && privacy.beforeSend(kept, hint);
+    },
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     integrations: [
       httpClientIntegration({

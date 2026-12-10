@@ -17,11 +17,68 @@ export async function safeAsync<T>(fn: () => Promise<T>): Promise<SafeReturn<T>>
   }
 }
 
+const PROVIDER_ERROR_NAME = /^(?:AI_|Gateway)/u;
+const PAYLOAD_FIELDS = ["payload", "request", "requestBodyValues", "response", "responseBody"];
+const STACK_FRAME = /^\s+at /mu;
+
+function readField(error: Error, field: string): unknown {
+  return Object.hasOwn(error, field) ? Reflect.get(error, field) : undefined;
+}
+
+function readStatus(error: Error): number | undefined {
+  const status = readField(error, "statusCode") ?? readField(error, "status");
+  return typeof status === "number" ? status : undefined;
+}
+
+function readModel(error: Error): string | undefined {
+  const response = readField(error, "response");
+  const responseModel: unknown = response instanceof Object && Reflect.get(response, "modelId");
+  const model = readField(error, "modelId") ?? responseModel;
+
+  return typeof model === "string" ? model : undefined;
+}
+
 /**
- * An AI provider's error keeps the request, the model's text or the response on fields of its own,
- * and any of them can hold a learner's words. The copy keeps what a report needs: kind, message and
- * stack.
+ * An AI SDK or provider error: its message, cause and fields can quote the request or the model's
+ * answer, and so a learner's words.
+ */
+export function isProviderError(error: Error): boolean {
+  return (
+    PROVIDER_ERROR_NAME.test(error.name) ||
+    PAYLOAD_FIELDS.some((field) => Object.hasOwn(error, field))
+  );
+}
+
+function describeProviderError(error: Error): string {
+  const model = readModel(error);
+  const status = readStatus(error);
+
+  return [error.name, model && `from ${model}`, status && `(status ${status})`]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function withHeader(stack: string | undefined, header: string): string | undefined {
+  const frames = stack?.search(STACK_FRAME) ?? -1;
+  return frames === -1 ? header : `${header}\n${stack?.slice(frames)}`;
+}
+
+/**
+ * The copy of an error a report may carry: never its cause or its own fields. An AI SDK or provider
+ * error also loses its message, which can quote the request or the model's answer, for its kind,
+ * model and status; our own errors keep their message and stack.
  */
 export function withoutPayload(error: Error): Error {
-  return Object.assign(new Error(error.message), { name: error.name, stack: error.stack });
+  if (!isProviderError(error)) {
+    return Object.assign(new Error(error.message), { name: error.name, stack: error.stack });
+  }
+
+  const message = describeProviderError(error);
+
+  return Object.assign(new Error(message), {
+    modelId: readModel(error),
+    name: error.name,
+    stack: withHeader(error.stack, `${error.name}: ${message}`),
+    statusCode: readStatus(error),
+  });
 }

@@ -33,6 +33,7 @@ catalog:
   "@next/playwright": 16.5.0
   "@next/third-parties": 16.5.0
   "@playwright/test": 1.65.2
+  "@sentry/core": 11.23.0
   "@sentry/nextjs": 11.23.0
   "@tailwindcss/cli": 4.3.5
   "@tailwindcss/turbopack": 4.3.5

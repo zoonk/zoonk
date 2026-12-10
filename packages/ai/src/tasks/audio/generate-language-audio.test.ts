@@ -598,6 +598,21 @@ describe(generateLanguageAudio, () => {
     );
   });
 
+  it("names a provider's failure by its kind and status, never the text it quoted", async () => {
+    generateSpeechWithProviderMock.mockRejectedValue(
+      Object.assign(new Error("Invalid request: 你好"), {
+        name: "AI_APICallError",
+        requestBodyValues: { input: "你好" },
+        statusCode: 400,
+      }),
+    );
+
+    const result = await generateLanguageAudio({ language: "zh", text: "你好" });
+
+    expect(result.error?.message).toContain(`${FLASH}: AI_APICallError (status 400)`);
+    expect(result.error?.message).not.toContain("你好");
+  });
+
   it("gives a digit a syllable's time in every script", async () => {
     await generateLanguageAudio({ language: "en", text: "1".repeat(60) });
     await generateLanguageAudio({ language: "hi", text: "१".repeat(60) });
