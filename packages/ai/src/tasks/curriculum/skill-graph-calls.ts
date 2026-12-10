@@ -39,7 +39,7 @@ export const skillSchema = z.object({
   course: z.string(),
   description: z.string(),
   estimatedLessons: z.number(),
-  examWeight: z.number().nullable(),
+  examWeight: z.number(),
   key: z.string(),
   level: z.enum(COURSE_LEVELS),
   name: z.string(),
@@ -55,14 +55,13 @@ const schema = z.object({
   skills: z.array(skillSchema),
 });
 
-const boundedSchema = schema.extend({
-  skills: z.array(skillSchema.extend({ supporting: z.boolean() })),
-});
-
-const examSkillSchema = skillSchema.extend({ extra: z.boolean() });
+function goalSkillSchema({ goalKind }: Pick<SkillGraphParams, "goalKind">) {
+  return skillSchema.omit({ ...(goalKind !== "exam" && { examWeight: true }) });
+}
 
 function sectionSkillsSchema(params: SkillGraphParams) {
-  const skills = writesExamExtras(params) ? examSkillSchema : skillSchema;
+  const goalSkill = goalSkillSchema(params);
+  const skills = writesExamExtras(params) ? goalSkill.extend({ extra: z.boolean() }) : goalSkill;
 
   return hasWrittenOptions(params.examBlueprint)
     ? skills.extend({ subject: z.string().nullable() })
@@ -297,7 +296,10 @@ function wholeSchema(params: SkillGraphParams) {
   const courses = z.array(graphCourseSchema(params));
 
   if (buildsBoundedPath(params)) {
-    return boundedSchema.extend({ courses });
+    return schema.extend({
+      courses,
+      skills: z.array(goalSkillSchema(params).extend({ supporting: z.boolean() })),
+    });
   }
 
   return schema.extend({ courses, skills: z.array(sectionSkillsSchema(params)) });

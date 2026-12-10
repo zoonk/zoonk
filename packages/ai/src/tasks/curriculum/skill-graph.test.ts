@@ -110,6 +110,19 @@ async function sentCourseFields(): Promise<string[]> {
   return Object.keys(courses.items?.properties ?? {});
 }
 
+/** The type the graph's answer schema gives each skill's exam weight, when it asks for one. */
+async function sentExamWeight(): Promise<unknown> {
+  const call = vi.mocked(streamText).mock.calls.at(-1)?.[0];
+  const format = await call?.output?.responseFormat;
+  const schema = format?.type === "json" ? format.schema : undefined;
+
+  const skills = (schema?.properties?.skills ?? {}) as {
+    items?: { properties?: { examWeight?: unknown } };
+  };
+
+  return skills.items?.properties?.examWeight;
+}
+
 function sentPrompts() {
   return vi
     .mocked(streamText)
@@ -260,6 +273,7 @@ describe(generateSkillGraph, () => {
 
     expect(streamText).toHaveBeenCalledOnce();
     expect(data.skills).toHaveLength(1);
+    await expect(sentExamWeight()).resolves.toBeUndefined();
   });
 
   it("writes a practitioner's courses for their field unless the graph marks one outside it", async () => {
@@ -572,6 +586,7 @@ describe(generateSkillGraph, () => {
     expect(sent?.prompt).not.toContain("PURPOSE");
     expect(sent?.prompt).not.toContain("LESSON_BUDGET");
     expect(provenance.promptVersion).toBe(SKILL_GRAPH_PROMPT_VERSION);
+    await expect(sentExamWeight()).resolves.toStrictEqual({ type: "number" });
   });
 
   it("shows an exam graph written whole the courses other exams use, since it names its courses too", async () => {
