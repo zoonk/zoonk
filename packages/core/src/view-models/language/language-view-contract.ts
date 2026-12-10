@@ -5,7 +5,7 @@ import { USAGE_PERIODS } from "../../entitlements/contract";
 import { speakingMockExamSchema } from "../../language/conversations/conversation-contract";
 import { speakingPaperViewSchema } from "../../language/exam-speaking/speaking-contract";
 import { LANGUAGE_SKILLS } from "../../language/levels/skill-level-rules";
-import { grammarTipSchema } from "../../library/steps/contract/teaching-steps";
+import { grammarTipSchema } from "../../library/steps/contract/grammar-tip-schema";
 
 const logicalDateSchema = z.iso.date();
 

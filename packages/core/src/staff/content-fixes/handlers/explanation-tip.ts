@@ -11,7 +11,10 @@ import {
   scriptProblem,
   toStoredRomanization,
 } from "../../../library/language/_utils/romanization";
-import { type GrammarTip, grammarTipSchema } from "../../../library/steps/contract/teaching-steps";
+import {
+  type GrammarTip,
+  grammarTipSchema,
+} from "../../../library/steps/contract/grammar-tip-schema";
 import { type Json, toJson } from "../_utils/resolved-change";
 
 /** A language whose romanization core converts from the sentence (Serbian) takes that, never the sent one. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { grammarTipText } from "../../../library/language/_utils/grammar-tip";
-import { type GrammarTip } from "../../../library/steps/contract/teaching-steps";
+import { type GrammarTip } from "../../../library/steps/contract/grammar-tip-schema";
 import { checkScreenContentChange } from "../screen-content-rules";
 import { prepareScreenContent } from "./screen-content";
 

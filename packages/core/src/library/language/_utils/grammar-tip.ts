@@ -1,6 +1,6 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
-import { type GrammarTip } from "../../steps/contract/teaching-steps";
+import { type GrammarTip } from "../../steps/contract/grammar-tip-schema";
 
 type WrittenTip = LanguageLessonContent["tip"];
 type Range = { end: number; start: number };

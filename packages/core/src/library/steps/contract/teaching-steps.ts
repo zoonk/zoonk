@@ -15,6 +15,7 @@ import {
   richTextSchema,
   stepImageRequestSchema,
 } from "./content-schemas";
+import { grammarTipSchema } from "./grammar-tip-schema";
 
 const MATH_TARGET = 300;
 
@@ -54,28 +55,6 @@ const exampleLineSlotSchema = z
   .object({ idea: explanationSchema.optional(), line: explanationSchema.optional() })
   .strict()
   .refine((slot) => Boolean(slot.idea ?? slot.line), { error: "Needs a line or an idea" });
-
-/**
- * The sentence comes in `parts`, the pattern's marked, so every player draws the same underline
- * without searching for it.
- */
-const grammarTipStepSchema = z
-  .object({
-    mistake: z.string().min(1).optional(),
-    parts: z
-      .array(z.object({ mark: z.literal(true).optional(), text: z.string().min(1) }).strict())
-      .min(1),
-    romanization: z.string().min(1).optional(),
-    text: explanationSchema,
-    translation: z.string().min(1).optional(),
-  })
-  .strict();
-
-export const grammarTipSchema = z
-  .object({ language: languageCodeSchema, steps: z.array(grammarTipStepSchema).min(1) })
-  .strict();
-
-export type GrammarTip = z.infer<typeof grammarTipSchema>;
 
 /**
  * A language lesson's tip carries its steps in `tip`, which the players draw; `text` then lists the
