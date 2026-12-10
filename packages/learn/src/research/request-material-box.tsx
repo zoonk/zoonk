@@ -3,6 +3,7 @@
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -42,6 +43,7 @@ export function RequestMaterialBox({
   const capped = Boolean(uploads?.limit);
   const [items, setItems] = useState<StartAttachment[]>([]);
   const [words, setWords] = useState("");
+  const kept = useKeptTyping({ value: words });
   const [sending, setSending] = useState(false);
   const typed = words.trim();
   // Beside a page's own main action, as on Today, the card's answer gives way to it.
@@ -118,6 +120,7 @@ export function RequestMaterialBox({
               }}
               placeholder={t("Paste the text, or attach a file")}
               value={words}
+              {...kept}
             />
           </>
         )}

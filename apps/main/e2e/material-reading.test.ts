@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { type SourceReadState } from "@zoonk/db/enums";
+import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
@@ -281,6 +282,26 @@ async function attachAs(page: Page, source: { id: string; readStatus: string }) 
 }
 
 test.describe("Today's upload request with material that's read after it's added", () => {
+  test("keeps notes typed before the page's code arrives and sends them", async ({ browser }) => {
+    await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
+      await prisma.goal.update({
+        data: { researchUploadReason: "noOfficialSource" },
+        where: { id: user.goalId },
+      });
+
+      const notes = await addUpload({ readState: "read", userId: user.id });
+      const answers = await attachAs(page, { id: notes.id, readStatus: "readable" });
+      const release = await holdScripts(page);
+
+      await page.goto("/today", { waitUntil: "domcontentloaded" });
+      await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
+      await release();
+      await page.getByRole("button", { name: "Upload a document" }).click();
+
+      await expect.poll(() => answers.length).toBe(1);
+    });
+  });
+
   test("doesn't answer with an upload that has nothing to read", async ({ browser }) => {
     await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
       await prisma.goal.update({
