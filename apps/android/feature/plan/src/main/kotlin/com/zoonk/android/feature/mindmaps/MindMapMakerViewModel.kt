@@ -67,6 +67,9 @@ class MindMapMakerViewModel(
     var isAsking by mutableStateOf(false)
         private set
 
+    /** An ask whose answer never came: sending the same words and material again keeps its key, so it makes one map. */
+    private var unanswered: MapAsk? = null
+
     /** Words sent while material was still being added: they go once it's added, with it. */
     var held by mutableStateOf<String?>(null)
         private set
@@ -117,7 +120,8 @@ class MindMapMakerViewModel(
     }
 
     /**
-     * One ask at a time, with a new key each time: the same tap sent twice makes one map. Words sent while material is
+     * One ask at a time, with a new key for each new ask: the same tap sent twice makes one map, and so does sending the
+     * same box again after an answer that never came. Words sent while material is
      * being added wait for it; text held on the device is registered first, and when a piece can't be, nothing is sent
      * and the box says why.
      */
@@ -139,8 +143,13 @@ class MindMapMakerViewModel(
                 isAsking = false
                 return@launch
             }
-            val asked = maps.request(UUID.randomUUID(), language, typed.ifEmpty { null }, sourceIds.map(UUID::fromString))
+            val ask =
+                unanswered?.takeIf { it.words == typed && it.sourceIds == sourceIds }
+                    ?: MapAsk(UUID.randomUUID(), typed, sourceIds)
+            unanswered = ask
+            val asked = maps.request(ask.key, language, typed.ifEmpty { null }, sourceIds.map(UUID::fromString))
             isAsking = false
+            if (asked != MindMapAsked.Unreachable) unanswered = null
             when (asked) {
                 is MindMapAsked.Made -> {
                     words.clearText()
@@ -175,6 +184,12 @@ class MindMapMakerViewModel(
 
     override fun onCleared() = composer.close()
 }
+
+private data class MapAsk(
+    val key: UUID,
+    val words: String,
+    val sourceIds: List<String>,
+)
 
 /** A map the box asked for, for its screen to open; a class of its own so two asks for one map each open it. */
 class MadeMap(

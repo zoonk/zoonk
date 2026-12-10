@@ -162,7 +162,7 @@ class OwnMindMapStore(
     val shared: KeyedResources<String, SharedMindMap> =
         cache.keyed(Audience.Everyone) { session, code -> api.shared(session, code) }
 
-    /** [clientKey] is new for each submit, so a tap sent twice makes one map. */
+    /** [clientKey] is new for each new ask and kept when one is sent again unanswered, so it makes one map. */
     suspend fun request(
         clientKey: UUID,
         language: String,

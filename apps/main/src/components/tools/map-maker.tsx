@@ -9,10 +9,21 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
 
 type Refusal = Exclude<MakeMindMapOutcome, { status: "made" | "materialUnavailable" }>;
+
+type Ask = { clientKey: string; sourceIds: string[]; words: string };
+
+function isSameAsk(ask: Ask | null, { sourceIds, words }: Omit<Ask, "clientKey">): ask is Ask {
+  return (
+    ask !== null &&
+    ask.words === words &&
+    ask.sourceIds.length === sourceIds.length &&
+    ask.sourceIds.every((id, index) => id === sourceIds[index])
+  );
+}
 
 const LINK_CLASS = "text-foreground font-medium underline underline-offset-4";
 
@@ -80,6 +91,8 @@ export function MapMaker({
   const locale = useAppLocale();
   const router = useRouter();
   const [refusal, setRefusal] = useState<Refusal | null>(null);
+  // An ask whose answer never came keeps its key, so sending the same box again makes one map.
+  const unanswered = useRef<Ask | null>(null);
 
   const box = useToolBox({
     attach: TOOL_ATTACH_ACTIONS,
@@ -88,17 +101,28 @@ export function MapMaker({
     onFailed: () => setRefusal({ status: "failed" }),
     onSend: async ({ sourceIds, words }) => {
       setRefusal(null);
+      const sent = { sourceIds, words };
+
+      const ask = isSameAsk(unanswered.current, sent)
+        ? unanswered.current
+        : { ...sent, clientKey: crypto.randomUUID() };
+
+      unanswered.current = ask;
       const guest = await ensureGuestSession().catch(() => null);
 
       const outcome: MakeMindMapOutcome =
         guest?.status === "ready"
           ? await makeMindMapAction({
-              clientKey: crypto.randomUUID(),
+              clientKey: ask.clientKey,
               language: locale,
               sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
               words: words || undefined,
             }).catch((): MakeMindMapOutcome => ({ status: "failed" }))
           : { status: "failed" };
+
+      if (outcome.status !== "failed") {
+        unanswered.current = null;
+      }
 
       if (outcome.status === "made") {
         router.push(`/mind-maps/${outcome.id}`);
