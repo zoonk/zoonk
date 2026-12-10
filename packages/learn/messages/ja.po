@@ -7920,17 +7920,17 @@ msgctxt "DWCSOn"
 msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
 msgstr "{count, plural, =0 {練習できる問題は#問です} other {練習できる問題は#問です}}"
 
-#. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
-#: src/mistakes/mistakes-tally.tsx
-msgctxt "yod7QT"
-msgid "{count, number} to fix"
-msgstr "未克服 {count, number}件"
-
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
 #: src/mistakes/mistakes-tally.tsx
 msgctxt "YVZ2Ms"
 msgid "{count, number} fixed"
 msgstr "克服済み {count, number}件"
+
+#. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
+#: src/mistakes/mistakes-tally.tsx
+msgctxt "yod7QT"
+msgid "{count, number} to fix"
+msgstr "未克服 {count, number}件"
 
 #: src/mistakes/practice-done.tsx
 msgctxt "qSu8Tu"

@@ -168,10 +168,19 @@ private struct MistakeDots: View {
 }
 
 /// Main's `MistakesTally`: how many are left to fix, large, the fixed ones beside it, and a cell a
-/// mistake, the fixed ones first; past 24 the cells become one meter.
+/// mistake, the fixed ones first; past 24 the cells become one meter. Once none are left, the fixed
+/// ones lead.
 private struct MistakesTally: View {
   let fixed: Int
   let open: Int
+
+  private var fixedCount: String {
+    String(
+      localized: "\(fixed) fixed", table: "Practice",
+      comment:
+        "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”."
+    )
+  }
 
   var body: some View {
     let total = fixed + open
@@ -179,22 +188,20 @@ private struct MistakesTally: View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .lastTextBaseline, spacing: 12) {
         BigQuantity(
-          String(
-            localized: "\(open) to fix", table: "Practice",
-            comment:
-              "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”."
-          ))
+          open == 0
+            ? fixedCount
+            : String(
+              localized: "\(open) to fix", table: "Practice",
+              comment:
+                "The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”."
+            ))
 
         Spacer(minLength: 0)
 
-        if fixed > 0 {
-          Text(
-            "\(fixed) fixed", tableName: "Practice",
-            comment:
-              "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”."
-          )
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
+        if open > 0 && fixed > 0 {
+          Text(fixedCount)
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
         }
       }
       .accessibilityElement(children: .combine)
