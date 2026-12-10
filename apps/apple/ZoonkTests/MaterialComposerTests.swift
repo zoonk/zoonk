@@ -383,6 +383,24 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(sent.ids, [])
   }
 
+  /// A guest at their uploads limit is shown the shared notice, whose way on is an account; an
+  /// account's daily limit stays one line.
+  func testAGuestsUploadsLimitIsTheNoticeWithTheWayToAnAccount() {
+    func failure(tier: String) -> MaterialFailure {
+      MaterialFailure(
+        OnboardingError.limit(OnboardingLimit(period: "day", resource: "upload", tier: tier))
+      ) { MaterialComposer.message(for: $0) }
+    }
+
+    guard case .notice = failure(tier: "guest") else {
+      return XCTFail("A guest's limit isn't the notice")
+    }
+
+    guard case .line = failure(tier: "free") else {
+      return XCTFail("An account's daily limit isn't one line")
+    }
+  }
+
   /// A guest's pasted text the server finds past their bounds becomes a chip that says so and
   /// sends nothing; the next send goes without it.
   func testAGuestsHeldTextPastTheirBoundsStopsTheSendOnce() async throws {

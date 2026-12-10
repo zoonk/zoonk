@@ -46,9 +46,12 @@ struct MaterialBox<Send: View>: View {
         // the same role, so their first lines still share a baseline.
         AccessibilityStack(alignment: .top, spacing: 8) {
           if let lead {
+            // On one line, as main's, so a longer lead ("Um mapa mental sobre") doesn't wrap
+            // beside the words; they take the room left.
             lead
               .typeStyle(.lead.weight(.medium))
               .foregroundStyle(Color(.foreground))
+              .layoutPriority(1)
               .accessibilityHidden(true)
               .onTapGesture { isFocused = true }
           }
@@ -926,7 +929,7 @@ struct MaterialBoxNotes: View {
           MaterialFailureView(failure: failure, kind: .uploads)
         }
 
-        if let unread = MaterialUnread.message(composer.items.compactMap(\.source)) {
+        if let unread = MaterialUnread.message(composer.items) {
           FailureLine(message: unread, reports: nil)
         }
       }
@@ -938,7 +941,7 @@ struct MaterialBoxNotes: View {
   private var hasNotes: Bool {
     showsSignUp || overBound > 0 || shownUploads != nil || composer.fullLine != nil
       || composer.failure != nil
-      || MaterialUnread.message(composer.items.compactMap(\.source)) != nil
+      || MaterialUnread.message(composer.items) != nil
   }
 
   private var showsSignUp: Bool {
@@ -1069,10 +1072,10 @@ private struct UploadsLeft: View {
 }
 
 /// Why attached material won't be read: material a goal found gone, to add again, and files with
-/// nothing to read on them, in one line as main's.
+/// nothing to read on them, in one line as main's, each named as its chip is.
 enum MaterialUnread {
-  static func message(_ sources: [AttachedSource]) -> AttributedString? {
-    let lines = [unavailableLine(sources), unreadableLine(sources)].compactMap { $0 }.map {
+  static func message(_ items: [BoxMaterial]) -> AttributedString? {
+    let lines = [unavailableLine(items), unreadableLine(items)].compactMap { $0 }.map {
       AttributedString(localized: $0)
     }
 
@@ -1080,8 +1083,8 @@ enum MaterialUnread {
   }
 
   /// Names the one file a goal found gone; several are said together.
-  private static func unavailableLine(_ sources: [AttachedSource]) -> LocalizedStringResource? {
-    let unavailable = sources.filter(\.isUnavailable)
+  private static func unavailableLine(_ items: [BoxMaterial]) -> LocalizedStringResource? {
+    let unavailable = items.filter { $0.source?.isUnavailable == true }
 
     guard let first = unavailable.first else {
       return nil
@@ -1089,7 +1092,7 @@ enum MaterialUnread {
 
     return unavailable.count == 1
       ? LocalizedStringResource(
-        "We can't read “\(first.shownTitle)” anymore. Remove it and add it again.",
+        "We can't read “\(first.title)” anymore. Remove it and add it again.",
         table: "Onboarding",
         comment:
           "Under the learner's attached material when one item sent with their goal can't be read anymore. {title} is its name, like \"Cell cycle.pdf\"."
@@ -1104,15 +1107,17 @@ enum MaterialUnread {
 
   /// Names the one file with nothing to read on it; several are said together, and their red chips
   /// show which.
-  private static func unreadableLine(_ sources: [AttachedSource]) -> LocalizedStringResource? {
-    let unreadable = sources.filter { $0.readStatus == .unreadable && !$0.isUnavailable }
+  private static func unreadableLine(_ items: [BoxMaterial]) -> LocalizedStringResource? {
+    let unreadable = items.filter {
+      $0.source?.readStatus == .unreadable && $0.source?.isUnavailable == false
+    }
 
     guard let first = unreadable.first else {
       return nil
     }
 
     return unreadable.count == 1
-      ? .unreadableMaterial(title: first.shownTitle)
+      ? .unreadableMaterial(title: first.title)
       : LocalizedStringResource(
         "We couldn't read these files. Try sharper photos or paste the text.",
         table: "Onboarding",
@@ -1203,15 +1208,18 @@ extension [BoxMaterial] {
   }
 }
 
-/// Why material couldn't be added or asked about. A monthly cap is the shared notice, which follows
-/// its day while the screen is open; anything else is one line.
+/// Why material couldn't be added or asked about. A monthly cap, and any of a guest's, is the shared
+/// notice, which follows its day while the screen is open and shows a guest the way to an account;
+/// anything else is one line.
 enum MaterialFailure: Equatable {
   case notice(HelpLimit)
   /// `isFailure`: failed on our side, rather than a limit or the material the line explains.
   case line(LocalizedStringResource, isFailure: Bool)
 
   init(_ error: Error, line: (Error) -> LocalizedStringResource) {
-    if case .limit(let limit) = error as? OnboardingError, limit.help.isMonthly {
+    if case .limit(let limit) = error as? OnboardingError,
+      limit.help.isMonthly || limit.tier == LearnerTier.guest.rawValue
+    {
       self = .notice(limit.help)
     } else {
       self = .line(line(error), isFailure: (error as? OnboardingError)?.isAnswer != true)
