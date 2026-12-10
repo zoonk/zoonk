@@ -101,18 +101,33 @@ async function readChains(taskId: string): Promise<Chain[]> {
   return chains.flat();
 }
 
-/** Models a saved blind comparison generated for the task. */
-async function readCompared(taskId: string): Promise<string[]> {
-  const ids = await listComparisons(taskId);
+/**
+ * Models a saved blind comparison generated for the task, counted only while every case it froze
+ * still has the same input and expectations: a comparison on changed cases is stale evidence.
+ */
+async function readCompared(task: RegisteredTask): Promise<string[]> {
+  const ids = await listComparisons(task.id);
+  const current = new Map(task.testCases.map((testCase) => [testCase.id, testCase]));
 
   const models = await Promise.all(
     ids.map(async (id) => {
       const manifest = await readOptional(
-        path.join(directory(taskId, id), "manifest.json"),
+        path.join(directory(task.id, id), "manifest.json"),
         manifestSchema,
       );
 
-      const variants = manifest ? [manifest.variants.challenger, manifest.variants.incumbent] : [];
+      const fresh = manifest?.cases.every((frozen) => {
+        const testCase = current.get(frozen.id);
+
+        return (
+          testCase !== undefined &&
+          hashJson(frozen.input) === hashJson(testCase.userInput) &&
+          frozen.expectations.trim() === (testCase.expectations ?? "").trim()
+        );
+      });
+
+      const variants =
+        manifest && fresh ? [manifest.variants.challenger, manifest.variants.incumbent] : [];
 
       return variants.flatMap((variant) =>
         variant ? [variant.model.split(/[:@]/u)[0] ?? variant.model] : [],
@@ -130,7 +145,7 @@ async function readEvidence(task: RegisteredTask): Promise<Evidence> {
 
   const [outputs, compared] = await Promise.all([
     getAllOutputsForTask(task.id),
-    readCompared(task.id),
+    readCompared(task),
   ]);
 
   const models = [...outputs.keys()].flatMap((modelId) => {
