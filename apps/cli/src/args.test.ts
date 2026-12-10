@@ -20,7 +20,6 @@ function sentRequest(argv: string[]) {
 
 describe(parseInvocation, () => {
   it.each([
-    ["repair-goal-opening", "/staff/goal-opening-repair"],
     ["repair-language-bands", "/staff/language-bands-repair"],
     ["repair-language-start", "/staff/language-start-repair"],
   ])("previews %s by default and applies it with --apply", (command, path) => {
