@@ -269,7 +269,9 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.items.map(\.id), [notes.id], "the link's chip leaves")
     XCTAssertEqual(
       composer.failure,
-      .line(MaterialComposer.message(for: OnboardingError.unsupported, adding: .link)))
+      .line(
+        MaterialComposer.message(for: OnboardingError.unsupported, adding: .link),
+        isFailure: false))
     XCTAssertNotEqual(
       MaterialComposer.message(for: OnboardingError.unsupported, adding: .link).key,
       MaterialComposer.message(for: OnboardingError.unsupported, adding: .file).key)
