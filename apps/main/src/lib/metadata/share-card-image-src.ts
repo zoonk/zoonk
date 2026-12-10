@@ -68,9 +68,10 @@ async function getFirstRenderableImageSrc(sources: CatalogImageSource[]): Promis
 
 /** `next/og` renders PNG data URLs reliably, but the catalog art is stored as WebP. */
 async function getPngDataUrl({ image }: { image: Buffer }): Promise<string | null> {
-  const { data } = await optimizeImage({ format: "png", image, quality: 92 });
+  const { data, error } = await optimizeImage({ format: "png", image, quality: 92 });
 
-  if (!data) {
+  if (error) {
+    logWarning("Share card image couldn't be converted; drawing the next source instead:", error);
     return null;
   }
 
