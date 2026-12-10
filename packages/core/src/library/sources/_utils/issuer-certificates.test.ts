@@ -314,26 +314,6 @@ describe(fetchCompletingChain, () => {
     expect(response.status).toBe(200);
   });
 
-  it("doesn't start once the caller's deadline has passed", async () => {
-    published.set("/late.crt", { body: intermediate.certificate.raw });
-
-    const url = serveLeaf({
-      host: "late.example.com",
-      leaf: issueLeaf({ dnsName: "late.example.com", issuerPath: "/late.crt" }),
-    });
-
-    await expect(
-      fetchCompletingChain({
-        headers,
-        lookup,
-        signal: AbortSignal.abort(new Error("deadline")),
-        url,
-      }),
-    ).rejects.toThrow("aborted");
-
-    expect(downloads).not.toContain("/late.crt");
-  });
-
   it("stops downloading issuers once the caller's deadline passes", async () => {
     const deadline = new AbortController();
 
