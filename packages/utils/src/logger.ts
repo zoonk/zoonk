@@ -53,16 +53,6 @@ export function logWarning(...args: unknown[]): void {
   }
 }
 
-/**
- * @deprecated Being replaced by `reportFailure` and `logWarning`; removed once no caller is left.
- */
-export function logError(...args: unknown[]): void {
-  if (!isTestEnvironment() && !args.some((arg) => isBlockedTestCall(arg))) {
-    // oxlint-disable-next-line no-console -- The shared logger: the one place app code writes to the console.
-    console.error(...args);
-  }
-}
-
 export function logInfo(...args: unknown[]): void {
   if (!isTestEnvironment()) {
     // oxlint-disable-next-line no-console -- The shared logger: the one place app code writes to the console.
