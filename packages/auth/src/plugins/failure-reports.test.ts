@@ -41,9 +41,9 @@ function mockGoogleToken(answer: Response) {
 }
 
 /** Starts a browser's Google sign-in, then lands on its callback with `query`. */
-async function returnFromGoogle(query: Record<string, string>) {
+async function returnFromGoogle(query: Record<string, string>, callbackURL = "/") {
   const { headers, response } = await auth.api.signInSocial({
-    body: { callbackURL: "/", provider: "google" },
+    body: { callbackURL, provider: "google" },
     returnHeaders: true,
   });
 
@@ -108,6 +108,23 @@ describe("auth failure reports", () => {
     expect(reports).toStrictEqual([
       expect.objectContaining({ key: "invalid_code", operation: "Social sign-in failed" }),
     ]);
+  });
+
+  it("reports nothing for a sign-in that worked and returns where an error code already was", async () => {
+    const email = `failure-reports-${randomUUID()}@zoonk.test`;
+    const claims = { email, email_verified: true, name: "Ada", sub: randomUUID() };
+    const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
+
+    mockGoogleToken(
+      Response.json({ access_token: "token", expires_in: 3600, id_token: `e30.${payload}.` }),
+    );
+
+    const reports = recordFailureReports();
+
+    const response = await returnFromGoogle({ code: "learner-code" }, "/?error=server_error");
+
+    expect(response.headers.get("location")).toBe("/?error=server_error");
+    expect(reports).toStrictEqual([]);
   });
 
   it("reports a provider's posted failure once, when the sign-in ends, not when it's passed on", async () => {
