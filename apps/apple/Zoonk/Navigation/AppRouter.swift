@@ -5,6 +5,8 @@ enum AppSheet: Hashable, Identifiable {
   case account(AccountPage? = nil)
   case feedback(screen: String)
   case makeRoom(LearnerWaitingGoal)
+  /// The box that makes a mind map, from the Mind maps page's "New map".
+  case mindMapMaker
   case signIn
   case subscription
   /// Over the screen, above its panes, so a resize never takes it away.

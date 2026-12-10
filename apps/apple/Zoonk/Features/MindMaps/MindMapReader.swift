@@ -19,7 +19,7 @@ struct MindMapReader: View {
   @State private var pageWidth: CGFloat?
   @State private var zoomed: ZoomedMap?
   /// Kept from map to map, so a learner who reads the text keeps reading it.
-  @State private var shown = ChapterMapPage.Shown.map
+  @State private var shown = MindMapPage.Shown.map
 
   var body: some View {
     let list = store.list(goalId: goalId)
@@ -167,7 +167,10 @@ struct MindMapReader: View {
     switch card {
     case .chapter(let chapterId):
       if let map = maps.chapter(chapterId) {
-        ChapterMapPage(map: map, shown: $shown) { image in
+        MindMapPage(
+          content: MindMapContent(title: map.title, outline: map.outline, image: map.image),
+          shown: $shown
+        ) { image in
           zoomed = ZoomedMap(
             url: image,
             target: SaveTarget(
@@ -355,31 +358,30 @@ struct MindMapReader: View {
   }
 }
 
-/// A chapter's map: its picture or its text, one at a time, as main's study screen. The picture is
-/// as big as the page shows it whole; the text reads as one column. Tapping the picture zooms it.
-private struct ChapterMapPage: View {
+/// A map's picture or its text, one at a time, as main's study screen, whichever map it is: a
+/// chapter's, the learner's own or one opened from a link. The picture is as big as the page shows
+/// it whole; the text reads as one column. Tapping the picture zooms it.
+struct MindMapPage: View {
   enum Shown: Hashable {
     case map
     case text
   }
 
-  let map: ChapterMindMap
+  let content: MindMapContent
   @Binding var shown: Shown
   let zoom: (URL) -> Void
 
   var body: some View {
-    let url = map.image.flatMap { URL(string: $0.url) }
+    let url = content.picture?.url
+    let outline = content.outline
 
-    if let outline = map.outline, let url {
+    if let outline, let url {
       ScrollView {
         switch shown {
         case .map:
           VStack(spacing: 12) {
             picture(url)
-              // Whole on the page, under the switch and above the bar, with room for the line.
-              .containerRelativeFrame([.horizontal, .vertical]) { length, axis in
-                length - (axis == .vertical ? 64 : 32)
-              }
+              .wholeOnPage()
 
             Text(
               "Tap the map to zoom in", tableName: "MindMaps"
@@ -412,7 +414,7 @@ private struct ChapterMapPage: View {
         .padding(.vertical, 8)
       }
       .lonePage()
-    } else if let outline = map.outline {
+    } else if let outline {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           Text(
@@ -438,27 +440,36 @@ private struct ChapterMapPage: View {
     Button {
       zoom(url)
     } label: {
-      AsyncImage(url: url) { image in
-        image.resizable().scaledToFit()
-      } placeholder: {
-        Color.muted
-      }
-      .aspectRatio(
-        CGFloat(map.image?.width ?? 1) / CGFloat(max(1, map.image?.height ?? 1)), contentMode: .fit
-      )
-      .clipShape(.rect(cornerRadius: Radius.lg, style: .continuous))
-      .overlay(
-        RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.border))
+      MindMapPicture(url: url)
+        .aspectRatio(content.picture?.aspectRatio ?? 1, contentMode: .fit)
+        .clipShape(.rect(cornerRadius: Radius.lg, style: .continuous))
+        .overlay(
+          RoundedRectangle(cornerRadius: Radius.lg, style: .continuous).strokeBorder(.border))
     }
     .buttonStyle(.plain)
     .accessibilityLabel(
       Text(
-        "Mind map of \(map.title)", tableName: "MindMaps")
+        "Mind map of \(content.title)", tableName: "MindMaps")
     )
     .accessibilityHint(
       Text(
         "Opens the picture to zoom in.", tableName: "MindMaps",
         comment: "What tapping a map's picture in the reader does"))
+  }
+}
+
+extension MindMapContent.Picture {
+  var aspectRatio: CGFloat {
+    CGFloat(width) / CGFloat(max(1, height))
+  }
+}
+
+extension View {
+  /// Whole on the page, under the switch over it and above its bar, with room for a line under it.
+  func wholeOnPage() -> some View {
+    containerRelativeFrame([.horizontal, .vertical]) { length, axis in
+      length - (axis == .vertical ? 64 : 32)
+    }
   }
 }
 

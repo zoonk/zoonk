@@ -97,3 +97,23 @@ struct PlanMoreSection: View {
     }
   }
 }
+
+/// Under the empty Plan, on a phone, which lists the study places nowhere else: the way to Mind maps,
+/// which every learner has, with or without a plan.
+struct PlanNoGoalMoreSection: View {
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(\.tabBarPlacement) private var tabBarPlacement
+
+  var body: some View {
+    if tabBarPlacement?.listsStudyPlaces != true, learner.summary.value?.places.mindMaps == true {
+      PageSection {
+        PlanStudyPlaceRows()
+      } header: {
+        SectionTitle(
+          Text(
+            "More", tableName: "Plan",
+            comment: "[other-options] Section of other places the Plan leads to"))
+      }
+    }
+  }
+}

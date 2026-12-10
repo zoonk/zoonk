@@ -360,6 +360,73 @@ final class MaterialComposerTests: XCTestCase {
     }
   }
 
+  /// A guest's file past their bounds stays as a chip that says which, with no line under the
+  /// box, and the words go without it. One too big to send was never counted.
+  func testAGuestsFilePastTheirBoundsStaysAsItsChipAndIsNeverSent() async throws {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer(guestsAttach: true)
+    let sent = SentSources()
+
+    composer.add(BoxMaterial(kind: .file, value: "", isAdding: true)) {
+      throw OnboardingError.guestMaterialBound(.size, title: "Lecture.pdf")
+    }
+    try await waitForTestCondition { !composer.isAdding }
+
+    XCTAssertEqual(composer.items.map(\.overBound), [.size])
+    XCTAssertEqual(composer.items.map(\.title), ["Lecture.pdf"])
+    XCTAssertNil(composer.failure)
+    XCTAssertEqual(composer.spentUploads, 0)
+
+    composer.send(words: "Cells", onboarding: onboarding) { sent.ids = $0.map(\.id) }
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertEqual(sent.ids, [])
+  }
+
+  /// A guest at their uploads limit is shown the shared notice, whose way on is an account; an
+  /// account's daily limit stays one line.
+  func testAGuestsUploadsLimitIsTheNoticeWithTheWayToAnAccount() {
+    func failure(tier: String) -> MaterialFailure {
+      MaterialFailure(
+        OnboardingError.limit(OnboardingLimit(period: "day", resource: "upload", tier: tier))
+      ) { MaterialComposer.message(for: $0) }
+    }
+
+    guard case .notice = failure(tier: "guest") else {
+      return XCTFail("A guest's limit isn't the notice")
+    }
+
+    guard case .line = failure(tier: "free") else {
+      return XCTFail("An account's daily limit isn't one line")
+    }
+  }
+
+  /// A guest's pasted text the server finds past their bounds becomes a chip that says so and
+  /// sends nothing; the next send goes without it.
+  func testAGuestsHeldTextPastTheirBoundsStopsTheSendOnce() async throws {
+    let server = UploadServer(status: .forbidden)
+    let onboarding = makeStore(server)
+    let composer = MaterialComposer(guestsAttach: true)
+    let sent = SentSources()
+
+    XCTAssertTrue(
+      paste(String(repeating: "Notes. ", count: 200), into: composer, onboarding: onboarding))
+
+    composer.send(words: "Cells", onboarding: onboarding) { sent.ids = $0.map(\.id) }
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertNil(sent.ids, "the first send stops on the refused chip")
+    XCTAssertEqual(composer.items.map(\.overBound), [.characters])
+    XCTAssertNil(composer.failure)
+
+    composer.send(words: "Cells", onboarding: onboarding) { sent.ids = $0.map(\.id) }
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertEqual(sent.ids, [])
+    let uploads = await server.uploads
+    XCTAssertEqual(uploads.count, 1, "the refused text isn't sent again")
+  }
+
   /// A file removed while the send waits on it says nothing when it fails: the send goes with
   /// the file that replaced it, and the refused upload is given back.
   func testAFileRemovedMidSendThatFailsNeitherBlocksTheSendNorSaysWhy() async throws {
@@ -667,6 +734,15 @@ private actor UploadServer: ClientTransport {
 
     if holdsReply {
       await withCheckedContinuation { held = $0 }
+    }
+
+    if status == .forbidden {
+      return (
+        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
+        HTTPBody(
+          #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Too much text","details":{"bound":"characters"}}}"#
+        )
+      )
     }
 
     if status == .unprocessableContent {

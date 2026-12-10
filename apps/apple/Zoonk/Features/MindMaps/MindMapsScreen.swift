@@ -1,39 +1,115 @@
 import SwiftUI
 
-/// Main's Mind maps page: Study over the Chapters, Lessons and Saved tabs, each a short index of the
-/// maps that open, then on Chapters the ones not made yet. Opened from a subject, it starts at that
-/// subject's maps in the tab it opens, unfolded.
+/// Main's Mind maps page: the learner's own maps under Yours, with "New map", for every learner;
+/// for a goal with chapters, Study over the Chapters, Lessons and Saved tabs too, each a short index
+/// of the maps that open, then on Chapters the ones not made yet. Opened from a subject, it starts at
+/// that subject's maps in the tab it opens, unfolded.
 struct MindMapsScreen: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
   var subjectKey: String?
 
   var body: some View {
-    if let goal = learner.summary.value?.shownGoal {
+    if let summary = learner.summary.value {
+      let goal = summary.shownGoal.flatMap { $0.hasChapterMindMaps ? $0 : nil }
+
       MindMapsPage(goal: goal, subjectKey: subjectKey)
-        .id(goal.id)
+        .id(goal?.id)
     }
   }
 }
 
-/// One goal's maps: switching goals starts the page over, its tab and kept rows included.
+extension LearnerGoal {
+  /// Core's `hasChapterMindMaps`: only learn and exam goals' chapters have maps.
+  var hasChapterMindMaps: Bool {
+    kind == .learn || kind == .exam
+  }
+}
+
+/// Which maps the page lists: the learner's own, or one of a goal's tabs.
+private enum MindMapsTab: Hashable {
+  case yours
+  case goal(GoalMindMaps.Tab)
+}
+
+/// One goal's maps beside the learner's own: switching goals starts the page over, its tab and kept
+/// rows included. The box that makes a map is kept here, above the panes, so a resize keeps it.
 private struct MindMapsPage: View {
   @Environment(AppRouter.self) private var router
   @Environment(MindMapsStore.self) private var store
+  @Environment(OwnMindMapsStore.self) private var own
 
-  let goal: LearnerGoal
+  let goal: LearnerGoal?
   let subjectKey: String?
 
-  @State private var tab: GoalMindMaps.Tab?
+  @State private var tab: MindMapsTab?
   @State private var keptSaves = KeptRows<SavedMindMap>()
+  @State private var maker = MindMapMaker()
 
   var body: some View {
+    Group {
+      if let goal {
+        goalPage(goal)
+      } else {
+        ownPage
+      }
+    }
+    .barTitleAfterHero(
+      String(localized: "Mind maps", table: "MindMaps", comment: "Title of the mind maps page")
+    )
+    // Each map of theirs on its way shows where it stands.
+    .task(id: own.list.value?.mindMaps.contains { $0.status.isOnItsWay } == true) {
+      await own.followList()
+    }
+    .onDisappear { maker.leave() }
+  }
+
+  private var title: LocalizedStringResource {
+    LocalizedStringResource("Mind maps", table: "MindMaps", comment: "Title of the mind maps page")
+  }
+
+  /// A learner without chapter maps: their own maps alone, no tabs.
+  private var ownPage: some View {
+    let list = own.list
+
+    return Group {
+      switch list.state {
+      case .loaded, .empty:
+        ownMaps(list.value?.mindMaps ?? [])
+      case .failed:
+        MindMapUnreachable {
+          Task { await list.refresh() }
+        }
+      case .idle, .loading:
+        ProgressView()
+      }
+    }
+    .loads(list)
+  }
+
+  private func ownMaps(_ maps: [OwnMindMap]) -> some View {
+    ZoonkList {
+      Section {
+        PageHeader(title)
+      }
+
+      OwnMapsTab(maps: maps, maker: maker)
+    }
+    .lonePage()
+    .bottomBar {
+      if !maps.isEmpty {
+        newMapButton
+      }
+    }
+  }
+
+  private func goalPage(_ goal: LearnerGoal) -> some View {
     let list = store.list(goalId: goal.id)
     let stop = store.shownStop(goalId: goal.id)
 
     // The offer's stop holds until a read lifts it; its day, by this device's clock, only says
     // when to read the offer again, whichever tab is shown and with no chapter listed.
-    OpeningClock(availableAt: stop?.availableAt) { now in
+    return OpeningClock(availableAt: stop?.availableAt) { now in
       let isOver = stop?.isOver(at: now) ?? false
 
       content(list: list, goal: goal)
@@ -43,10 +119,7 @@ private struct MindMapsPage: View {
           }
         }
     }
-    .barTitleAfterHero(
-      String(localized: "Mind maps", table: "MindMaps", comment: "Title of the mind maps page")
-    )
-    .loads(list)
+    .loads(list, own.list)
     .mindMapSaveVisit()
     .forgetsKeptRows($keptSaves)
     // One follower for every map on its way, each at its own pace.
@@ -55,15 +128,15 @@ private struct MindMapsPage: View {
     }
   }
 
-  private var title: LocalizedStringResource {
-    LocalizedStringResource("Mind maps", table: "MindMaps", comment: "Title of the mind maps page")
-  }
-
   @ViewBuilder
   private func content(list: Resource<GoalMindMaps>, goal: LearnerGoal) -> some View {
-    switch list.state {
-    case .loaded(let maps):
-      let shown = tab ?? maps.firstTab
+    let ownList = own.list
+
+    switch (list.state, ownList.state) {
+    case (.loaded(let maps), .loaded), (.loaded(let maps), .empty):
+      let ownMaps = ownList.value?.mindMaps ?? []
+      // The learner's own maps lead once they have any; until then the server's pick.
+      let shown = tab ?? (ownMaps.isEmpty ? .goal(maps.firstTab) : .yours)
       let notMade = maps.notMade
 
       // Main's right column: beside the maps on every tab where there's room, so the page keeps
@@ -79,9 +152,15 @@ private struct MindMapsPage: View {
               PageHeader(title)
 
               Picker(selection: $tab) {
+                Text(
+                  "Yours \(ownMaps.count)", tableName: "MindMaps",
+                  comment: "Tab of the mind maps the learner made or saved, with how many"
+                )
+                .tag(Optional(MindMapsTab.yours))
+
                 ForEach(GoalMindMaps.Tab.allCases, id: \.self) { tab in
                   tabTitle(tab, maps: maps)
-                    .tag(Optional(tab))
+                    .tag(Optional(MindMapsTab.goal(tab)))
                 }
               } label: {
                 Text("Maps", tableName: "MindMaps", comment: "Picks which maps the page lists")
@@ -92,12 +171,14 @@ private struct MindMapsPage: View {
             }
 
             switch shown {
-            case .chapters:
+            case .yours:
+              OwnMapsTab(maps: ownMaps, maker: maker)
+            case .goal(.chapters):
               MindMapChaptersTab(
                 goalId: goal.id, maps: maps, subjectKey: subjectKey, listsNotMade: !isBeside)
-            case .lessons:
+            case .goal(.lessons):
               MindMapLessonsTab(goalId: goal.id, maps: maps, subjectKey: subjectKey)
-            case .saved:
+            case .goal(.saved):
               MindMapSavedTab(goalId: goal.id, maps: maps, kept: $keptSaves)
             }
           }
@@ -112,44 +193,54 @@ private struct MindMapsPage: View {
           }
         }
         .lonePage(!isBeside)
-        // Study opens what the tab counts, where this device last was in it. The bar is the maps'
-        // own, as main's, so it ends where their column ends, not under the list beside them.
+        // Study opens what the tab counts, where this device last was in it; on Yours, "New map".
+        // The bar is the maps' own, as main's, so it ends where their column ends, not under the
+        // list beside them.
         .bottomBar {
-          if count(shown, maps: maps) > 0 {
-            Button {
-              router.open(.mindMapStudy(goalId: goal.id, tab: shown))
-            } label: {
-              Text(
-                "Study maps", tableName: "MindMaps",
-                comment:
-                  "Button on the Mind maps page that starts studying its maps.")
+          switch shown {
+          case .yours:
+            if !ownMaps.isEmpty {
+              newMapButton
             }
-            .buttonStyle(.mainAction)
-            .keyboardShortcut(.defaultAction)
+          case .goal(let goalTab):
+            if count(goalTab, maps: maps) > 0 {
+              Button {
+                router.open(.mindMapStudy(goalId: goal.id, tab: goalTab))
+              } label: {
+                Text(
+                  "Study maps", tableName: "MindMaps",
+                  comment:
+                    "Button on the Mind maps page that starts studying its maps.")
+              }
+              .buttonStyle(.mainAction)
+              .keyboardShortcut(.defaultAction)
+            }
           }
         }
       }
-    case .empty:
-      StateMessage {
-        Label {
-          Text(
-            "No mind maps yet", tableName: "MindMaps", comment: "Title when no chapter has a map")
-        } icon: {
-          Image(systemName: LearnKind.mindMap.systemImage)
-        }
-      } description: {
-        Text(
-          "Your plan's chapters show here once they're ready, each with its mind map.",
-          tableName: "MindMaps", comment: "Why the mind maps page has no chapters yet")
-      }
-      .lonePage()
-    case .failed:
+    // No chapter has a map yet, nor anything saved: the learner's own maps alone.
+    case (.empty, .loaded), (.empty, .empty):
+      ownMaps(ownList.value?.mindMaps ?? [])
+    case (.failed, _), (_, .failed):
       MindMapUnreachable {
-        Task { await list.refresh() }
+        Task {
+          await list.refresh()
+          await ownList.refresh()
+        }
       }
-    case .idle, .loading:
+    default:
       ProgressView()
     }
+  }
+
+  private var newMapButton: some View {
+    Button {
+      router.present(.mindMapMaker)
+    } label: {
+      Text("New map", tableName: "MindMaps", comment: "Opens the box that makes a mind map")
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut("n", modifiers: .command)
   }
 
   /// Each tab with what Study opens on it.
@@ -182,6 +273,65 @@ private struct MindMapsPage: View {
     case .saved:
       maps.saved.count { $0.available && store.saves.isSaved($0.key, server: true) }
     }
+  }
+}
+
+/// The learner's own maps, newest first, each with its picture and a lock when it's theirs alone;
+/// with none yet, the box that makes one.
+private struct OwnMapsTab: View {
+  @Environment(AppRouter.self) private var router
+
+  let maps: [OwnMindMap]
+  let maker: MindMapMaker
+
+  var body: some View {
+    if maps.isEmpty {
+      MindMapMakerBox(maker: maker) { id in
+        router.open(.ownMindMap(id: id))
+      }
+    } else {
+      Section {
+        ForEach(maps) { map in
+          Button {
+            router.open(.ownMindMap(id: map.id))
+          } label: {
+            OwnMindMapRow(map: map)
+          }
+        }
+      }
+    }
+  }
+}
+
+/// A map of the learner's: its picture once drawn, a quiet square while it's on its way, its title,
+/// and a lock after it when only they can see it.
+struct OwnMindMapRow: View {
+  let map: OwnMindMap
+
+  var body: some View {
+    ListRow(
+      map.lockedTitle,
+      description: map.status.isOnItsWay
+        ? Text(
+          "Being made", tableName: "MindMaps",
+          comment: "Under a mind map in the learner's list while it's still being made.")
+        : nil
+    ) {
+      if let thumbnail = map.image?.thumbnailUrl.flatMap(URL.init(string:)) {
+        MindMapSlot(picture: thumbnail)
+      } else {
+        MindMapSlot(.filled) {
+          if map.isPrivate {
+            Image(systemName: "lock.fill")
+              .imageScale(.small)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
+    } trailing: {
+      EmptyView()
+    }
+    .disclosureChevron()
   }
 }
 

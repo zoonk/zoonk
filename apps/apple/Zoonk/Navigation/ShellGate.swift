@@ -95,7 +95,7 @@ struct ShellGate<Content: View>: View {
   }
 
   /// An open book faces the box with the goal's examples, as Today's first goal does; the box keeps
-  /// what's typed in it as they come and go.
+  /// what's typed in it as they come and go. Under it, the Plan's "More" with what needs no goal.
   private var goalBox: some View {
     PaneBeside(atHingeOnly: true, paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
@@ -113,6 +113,9 @@ struct ShellGate<Content: View>: View {
         }
 
         GoalStartEntry(part: .box, goal: $goal)
+
+        // Only the Plan starts a goal here; on a phone it leads to Mind maps too, as main's does.
+        PlanNoGoalMoreSection()
       }
     }
   }

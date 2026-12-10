@@ -30,6 +30,10 @@ enum OnboardingError: Error, Equatable, Sendable {
   case goalLimit(OnboardingLimit)
   /// A guest once the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`).
   case signUpRequired
+  /// A guest's file past what they can add without an account, one page, a short text or 5 MB
+  /// (`SIGN_UP_REQUIRED` with `details.bound`). It's refused whole, never cut; `title` names the
+  /// file once the app knows it.
+  case guestMaterialBound(GuestMaterialBound, title: String? = nil)
   /// Too many new goals at once (`SLOW_DOWN`).
   case slowDown
   case unsupported
@@ -60,6 +64,25 @@ enum OnboardingError: Error, Equatable, Sendable {
 }
 
 typealias SourceReadStatus = Components.Schemas.SourceReadStatus
+
+/// Main's `AttachBound`: what a guest's refused file is past.
+enum GuestMaterialBound: String, Equatable, Sendable {
+  case pages
+  case characters
+  case size
+
+  /// Core's `GUEST_MAX_UPLOAD_BYTES`: a guest's bigger file is refused before it's sent.
+  static let maxUploadBytes = 5 * 1024 * 1024
+
+  /// A guest's file past 5 MB is refused here, as main's is, before it's sent.
+  nonisolated static func checkSize(of file: URL, isGuest: Bool) throws {
+    let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+
+    if isGuest, size > maxUploadBytes {
+      throw OnboardingError.guestMaterialBound(.size, title: file.lastPathComponent)
+    }
+  }
+}
 
 struct AttachedSource: Decodable, Equatable, Identifiable, Sendable {
   let id: String
@@ -840,7 +863,7 @@ struct OnboardingAPI: Sendable {
   static func error(_ payload: Components.Schemas._Error) -> OnboardingError {
     switch payload.error.code {
     case "SIGN_UP_REQUIRED":
-      return .signUpRequired
+      return bound(payload.error.details).map { .guestMaterialBound($0) } ?? .signUpRequired
     case "SLOW_DOWN":
       return .slowDown
     case "USAGE_LIMIT_REACHED":
@@ -855,6 +878,17 @@ struct OnboardingAPI: Sendable {
     default:
       return .failed(.unavailable)
     }
+  }
+
+  /// A bound this build doesn't know reads as too much text, so the file still shows refused.
+  private static func bound(_ details: OpenAPIValueContainer?) -> GuestMaterialBound? {
+    let details = details?.value as? [String: (any Sendable)?]
+
+    guard let bound = details?["bound"] ?? nil else {
+      return nil
+    }
+
+    return (bound as? String).flatMap(GuestMaterialBound.init(rawValue:)) ?? .characters
   }
 
   private static func sourceIDs(from details: OpenAPIValueContainer?) -> [String]? {

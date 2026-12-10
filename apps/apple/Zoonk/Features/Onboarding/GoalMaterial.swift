@@ -46,9 +46,12 @@ struct MaterialBox<Send: View>: View {
         // the same role, so their first lines still share a baseline.
         AccessibilityStack(alignment: .top, spacing: 8) {
           if let lead {
+            // On one line, as main's, so a longer lead ("Um mapa mental sobre") doesn't wrap
+            // beside the words; they take the room left.
             lead
               .typeStyle(.lead.weight(.medium))
               .foregroundStyle(Color(.foreground))
+              .layoutPriority(1)
               .accessibilityHidden(true)
               .onTapGesture { isFocused = true }
           }
@@ -91,8 +94,8 @@ struct MaterialBox<Send: View>: View {
       }
 
       return MaterialDrop.take(
-        providers, into: composer, language: language, canAttach: learner.canAttachMaterial,
-        atLimit: atUploadsLimit, onboarding: onboarding)
+        providers, into: composer, language: language, canAttach: canAttach,
+        isGuest: !learner.canAttachMaterial, atLimit: atUploadsLimit, onboarding: onboarding)
     }
     .onChange(of: showsWords) { _, shows in
       // The words gave way to a chip: nothing in the box is typed in.
@@ -148,6 +151,11 @@ struct MaterialBox<Send: View>: View {
     !(learner.canAttachMaterial && atUploadsLimit) && (composer.capacity > 1 || composer.hasRoom)
   }
 
+  /// An account adds material; a guest only in a box that takes theirs, as a free tool's.
+  private var canAttach: Bool {
+    learner.canAttachMaterial || composer?.guestsAttach == true
+  }
+
   private var atUploadsLimit: Bool {
     settings.allowance.value?.shownUploads(spent: composer?.spentUploads ?? 0)?.limit != nil
   }
@@ -159,7 +167,7 @@ struct MaterialBox<Send: View>: View {
 
     // A box with room for one is an answer to an ask, whose words are the material.
     return composer.paste(
-      edit, limit: limit, isGuest: !learner.canAttachMaterial, atUploadsLimit: atUploadsLimit,
+      edit, limit: limit, isGuest: !canAttach, atUploadsLimit: atUploadsLimit,
       language: language, wordsAreMaterial: composer.capacity == 1, onboarding: onboarding)
   }
 
@@ -169,10 +177,10 @@ struct MaterialBox<Send: View>: View {
       return nil
     }
 
-    return { [onboarding, learner, language, atUploadsLimit] providers in
+    return { [onboarding, canAttach, learner, language, atUploadsLimit] providers in
       MaterialDrop.take(
-        providers, into: composer, language: language, canAttach: learner.canAttachMaterial,
-        atLimit: atUploadsLimit, onboarding: onboarding)
+        providers, into: composer, language: language, canAttach: canAttach,
+        isGuest: !learner.canAttachMaterial, atLimit: atUploadsLimit, onboarding: onboarding)
     }
   }
 
@@ -317,8 +325,40 @@ private struct MaterialChip: View {
       Text(item.title)
         .lineLimit(1)
         .accessibilityValue(status ?? Text(verbatim: ""), isEnabled: status != nil)
+
+      if let bound = item.overBound {
+        Text(verbatim: "·")
+          .accessibilityHidden(true)
+        Self.boundWords(bound)
+          .fontWeight(.medium)
+          .fixedSize()
+      }
     }
     .contentShape(.rect)
+  }
+
+  /// Main's few words on a guest's material refused whole: what it's past.
+  private static func boundWords(_ bound: GuestMaterialBound) -> Text {
+    switch bound {
+    case .pages:
+      Text(
+        "More than one page", tableName: "Onboarding",
+        comment:
+          "On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add."
+      )
+    case .characters:
+      Text(
+        "Too much text", tableName: "Onboarding",
+        comment:
+          "On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add."
+      )
+    case .size:
+      Text(
+        "Over 5 MB", tableName: "Onboarding",
+        comment:
+          "On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add."
+      )
+    }
   }
 
   @ViewBuilder private var mark: some View {
@@ -353,12 +393,17 @@ private struct MaterialChip: View {
     item.isAdding || (item.source?.readStatus == .reading && item.source?.isUnavailable == false)
   }
 
-  /// Gone or with nothing to read on it, it takes main's soft error look.
+  /// Gone, refused or with nothing to read on it, it takes main's soft error look.
   private var isAlert: Bool {
-    item.source.map { $0.isUnavailable || $0.readStatus == .unreadable } ?? false
+    item.overBound != nil
+      || (item.source.map { $0.isUnavailable || $0.readStatus == .unreadable } ?? false)
   }
 
   private var status: Text? {
+    if item.overBound != nil {
+      return nil
+    }
+
     if item.source?.isUnavailable == true {
       return Text(
         "Can't be read anymore", tableName: "Onboarding",
@@ -406,7 +451,7 @@ private struct MaterialPaperclip: View {
 
   var body: some View {
     Group {
-      if learner.canAttachMaterial {
+      if learner.canAttachMaterial || composer.guestsAttach {
         Menu {
           if UIImagePickerController.isSourceTypeAvailable(.camera) {
             Button {
@@ -509,6 +554,8 @@ private struct MaterialPaperclip: View {
   }
 
   private func addFile(_ file: URL, scoped: Bool) {
+    let isGuest = !learner.canAttachMaterial
+
     composer.add(BoxMaterial(kind: .file, value: file.lastPathComponent, isAdding: true)) {
       [onboarding, language] in
       let isScoped = scoped && file.startAccessingSecurityScopedResource()
@@ -518,6 +565,7 @@ private struct MaterialPaperclip: View {
         }
       }
 
+      try GuestMaterialBound.checkSize(of: file, isGuest: isGuest)
       return try await onboarding.attachFile(file, language: language)
     }
   }
@@ -551,7 +599,7 @@ private struct Paperclip: View {
 }
 
 /// A photo from the library, the camera or a drop, as the uploads route reads one.
-private struct PickedImage: Transferable {
+struct PickedImage: Transferable {
   /// The library's own name for it, without its extension, where it gives one.
   var name = ""
   let image: UIImage
@@ -570,7 +618,7 @@ private struct PickedImage: Transferable {
   }
 }
 
-private enum MaterialPhoto {
+enum MaterialPhoto {
   /// The long side a photo is sent at: past it a page reads no better, and the upload takes longer.
   nonisolated static let longSide: CGFloat = 2_048
 
@@ -658,7 +706,7 @@ private enum MaterialDrop {
   @MainActor
   static func take(
     _ providers: [NSItemProvider], into composer: MaterialComposer,
-    language: String?, canAttach: Bool, atLimit: Bool,
+    language: String?, canAttach: Bool, isGuest: Bool, atLimit: Bool,
     onboarding: OnboardingStore
   ) -> Bool {
     guard canAttach else {
@@ -683,6 +731,7 @@ private enum MaterialDrop {
           let file = try await dropped.copy(as: type)
           // Named as it was copied, so the chip keeps that name once added.
           composer.items.update(item.id) { $0.value = file.lastPathComponent }
+          try GuestMaterialBound.checkSize(of: file, isGuest: isGuest)
           return try await onboarding.attachFile(file, language: language)
         }
       } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
@@ -854,6 +903,10 @@ struct MaterialBoxNotes: View {
           signUp
         }
 
+        if overBound > 0 {
+          overBoundNote
+        }
+
         if let uploads = shownUploads {
           if let limit = uploads.limit {
             VStack(alignment: .leading, spacing: 4) {
@@ -876,7 +929,7 @@ struct MaterialBoxNotes: View {
           MaterialFailureView(failure: failure, kind: .uploads)
         }
 
-        if let unread = MaterialUnread.message(composer.items.compactMap(\.source)) {
+        if let unread = MaterialUnread.message(composer.items) {
           FailureLine(message: unread, reports: nil)
         }
       }
@@ -886,17 +939,24 @@ struct MaterialBoxNotes: View {
   }
 
   private var hasNotes: Bool {
-    showsSignUp || shownUploads != nil || composer.fullLine != nil || composer.failure != nil
-      || MaterialUnread.message(composer.items.compactMap(\.source)) != nil
+    showsSignUp || overBound > 0 || shownUploads != nil || composer.fullLine != nil
+      || composer.failure != nil
+      || MaterialUnread.message(composer.items) != nil
   }
 
   private var showsSignUp: Bool {
     Self.showsSignUp(composer, learner: learner)
   }
 
-  /// A guest who reached for the paperclip, or holds material.
+  /// A guest who reached for the paperclip, or holds material, in a box that doesn't take theirs.
   static func showsSignUp(_ composer: MaterialComposer, learner: LearnerSummaryStore) -> Bool {
-    !learner.canAttachMaterial && (composer.showsSignUp || !composer.items.isEmpty)
+    !learner.canAttachMaterial && !composer.guestsAttach
+      && (composer.showsSignUp || !composer.items.isEmpty)
+  }
+
+  /// A guest's material refused whole: an account takes it, and the words they typed stay.
+  private var overBound: Int {
+    composer.items.count { $0.overBound != nil }
   }
 
   /// From three left once a file or a link is in the box, and their limit at none.
@@ -925,7 +985,7 @@ struct MaterialBoxNotes: View {
       router.present(.signIn)
     } label: {
       Text(
-        Self.signUpLine(holding: !composer.items.isEmpty), strong: .medium,
+        Self.linked(Self.signUpLine(holding: !composer.items.isEmpty)), strong: .medium,
         legibility: legibility
       )
       .typeStyle(.body)
@@ -935,10 +995,36 @@ struct MaterialBoxNotes: View {
     .buttonStyle(.plain)
   }
 
+  /// Main's two sentences under a guest's material past their bounds, as one file or several:
+  /// the link, then what an account does with it.
+  private var overBoundNote: some View {
+    SentenceWithAction(
+      AttributedString(
+        localized: overBound == 1
+          ? LocalizedStringResource(
+            "to add it.", table: "Onboarding",
+            comment:
+              "After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big)."
+          )
+          : LocalizedStringResource(
+            "to add them.", table: "Onboarding",
+            comment:
+              "After the link “Create a free account”, under files a visitor without one attached that are past what a visitor can add (more than one page, too much text or too big)."
+          )),
+      action: String(
+        localized: "Create a free account", table: "Onboarding",
+        comment: "Opens sign-up from under a visitor's material"),
+      strong: .medium, leads: true
+    ) {
+      router.present(.signIn)
+    }
+    .typeStyle(.body)
+    .foregroundStyle(.mutedForeground)
+  }
+
   /// Holding material, an account sends it with their goal; reaching for the paperclip, it adds it.
   private static func signUpLine(holding: Bool) -> AttributedString {
-    var line =
-      holding
+    holding
       ? AttributedString(
         localized: "**Create a free account** to send your material with your goal.",
         table: "Onboarding",
@@ -952,6 +1038,11 @@ struct MaterialBoxNotes: View {
         comment:
           "Under the goal box when a visitor without an account adds material. The link opens sign-up. Keep the ** around the words that open it."
       )
+  }
+
+  /// The bold words read as main's link.
+  private static func linked(_ line: AttributedString) -> AttributedString {
+    var line = line
 
     for run in line.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
       line[run.range].foregroundColor = Color(.foreground)
@@ -981,10 +1072,10 @@ private struct UploadsLeft: View {
 }
 
 /// Why attached material won't be read: material a goal found gone, to add again, and files with
-/// nothing to read on them, in one line as main's.
+/// nothing to read on them, in one line as main's, each named as its chip is.
 enum MaterialUnread {
-  static func message(_ sources: [AttachedSource]) -> AttributedString? {
-    let lines = [unavailableLine(sources), unreadableLine(sources)].compactMap { $0 }.map {
+  static func message(_ items: [BoxMaterial]) -> AttributedString? {
+    let lines = [unavailableLine(items), unreadableLine(items)].compactMap { $0 }.map {
       AttributedString(localized: $0)
     }
 
@@ -992,8 +1083,8 @@ enum MaterialUnread {
   }
 
   /// Names the one file a goal found gone; several are said together.
-  private static func unavailableLine(_ sources: [AttachedSource]) -> LocalizedStringResource? {
-    let unavailable = sources.filter(\.isUnavailable)
+  private static func unavailableLine(_ items: [BoxMaterial]) -> LocalizedStringResource? {
+    let unavailable = items.filter { $0.source?.isUnavailable == true }
 
     guard let first = unavailable.first else {
       return nil
@@ -1001,7 +1092,7 @@ enum MaterialUnread {
 
     return unavailable.count == 1
       ? LocalizedStringResource(
-        "We can't read “\(first.shownTitle)” anymore. Remove it and add it again.",
+        "We can't read “\(first.title)” anymore. Remove it and add it again.",
         table: "Onboarding",
         comment:
           "Under the learner's attached material when one item sent with their goal can't be read anymore. {title} is its name, like \"Cell cycle.pdf\"."
@@ -1016,15 +1107,17 @@ enum MaterialUnread {
 
   /// Names the one file with nothing to read on it; several are said together, and their red chips
   /// show which.
-  private static func unreadableLine(_ sources: [AttachedSource]) -> LocalizedStringResource? {
-    let unreadable = sources.filter { $0.readStatus == .unreadable && !$0.isUnavailable }
+  private static func unreadableLine(_ items: [BoxMaterial]) -> LocalizedStringResource? {
+    let unreadable = items.filter {
+      $0.source?.readStatus == .unreadable && $0.source?.isUnavailable == false
+    }
 
     guard let first = unreadable.first else {
       return nil
     }
 
     return unreadable.count == 1
-      ? .unreadableMaterial(title: first.shownTitle)
+      ? .unreadableMaterial(title: first.title)
       : LocalizedStringResource(
         "We couldn't read these files. Try sharper photos or paste the text.",
         table: "Onboarding",
@@ -1115,15 +1208,18 @@ extension [BoxMaterial] {
   }
 }
 
-/// Why material couldn't be added or asked about. A monthly cap is the shared notice, which follows
-/// its day while the screen is open; anything else is one line.
+/// Why material couldn't be added or asked about. A monthly cap, and any of a guest's, is the shared
+/// notice, which follows its day while the screen is open and shows a guest the way to an account;
+/// anything else is one line.
 enum MaterialFailure: Equatable {
   case notice(HelpLimit)
   /// `isFailure`: failed on our side, rather than a limit or the material the line explains.
   case line(LocalizedStringResource, isFailure: Bool)
 
   init(_ error: Error, line: (Error) -> LocalizedStringResource) {
-    if case .limit(let limit) = error as? OnboardingError, limit.help.isMonthly {
+    if case .limit(let limit) = error as? OnboardingError,
+      limit.help.isMonthly || limit.tier == LearnerTier.guest.rawValue
+    {
       self = .notice(limit.help)
     } else {
       self = .line(line(error), isFailure: (error as? OnboardingError)?.isAnswer != true)

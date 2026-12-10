@@ -17,6 +17,7 @@ struct AppDependencies {
   let learnerSummaryStore: LearnerSummaryStore
   let lessonPlayer: LessonPlayerDependencies
   let mindMapsStore: MindMapsStore
+  let ownMindMapsStore: OwnMindMapsStore
   let onboardingStore: OnboardingStore
   let planStore: PlanStore
   let practiceStore: PracticeStore
@@ -104,6 +105,7 @@ struct AppDependencies {
     goalContentStore = GoalContentStore(api: GoalContentAPI(clients: clients), cache: cache)
     self.imageLoader = imageLoader
     mindMapsStore = MindMapsStore(api: MindMapsAPI(clients: clients), cache: cache)
+    ownMindMapsStore = OwnMindMapsStore(api: OwnMindMapsAPI(clients: clients), cache: cache)
     onboardingStore = OnboardingStore(clients: clients, cache: cache, session: session)
     planStore = PlanStore(api: PlanAPI(clients: clients), cache: cache)
     practiceStore = PracticeStore(api: PracticeAPI(clients: clients), cache: cache)
@@ -140,6 +142,7 @@ extension View {
       .environment(dependencies.goalContentStore)
       .environment(dependencies.learnerSummaryStore)
       .environment(dependencies.mindMapsStore)
+      .environment(dependencies.ownMindMapsStore)
       .environment(dependencies.planStore)
       .environment(dependencies.onboardingStore)
       .environment(dependencies.practiceStore)
