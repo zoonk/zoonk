@@ -69,6 +69,7 @@ const NOT_FIXED: Record<string, string> = {
   LawLookup: "A cached search result; the Source it found is fixable.",
   LearnerCondition: ONE_LEARNERS,
   LearnerLanguage: ONE_LEARNERS,
+  LearnerMindMap: ONE_LEARNERS,
   LearnerSkill: ONE_LEARNERS,
   LearnerSource: ONE_LEARNERS,
   LearnerWord: ONE_LEARNERS,
@@ -145,7 +146,10 @@ const NOT_FIXED: Record<string, string> = {
 };
 
 /** Shared rows learners see that no fix reaches yet. */
-const NO_FIX_PATH_YET: Record<string, string> = {};
+const NO_FIX_PATH_YET: Record<string, string> = {
+  MindMap:
+    "A public topic map's outline is shared content, but a new outline needs a redraw that standalone maps don't owe yet; a private map is one learner's.",
+};
 
 const ITEM_SET = "ItemSet replace";
 const STEP_SET = "Step set";
