@@ -107,6 +107,31 @@ describe(parseInvocation, () => {
     });
   });
 
+  it("sends every language's example mind maps with their picture's path, previewing by default", () => {
+    const sent = sentRequest(["staff", "seed-example-maps"]);
+
+    expect(sent).toMatchObject({
+      body: {
+        apply: false,
+        maps: expect.arrayContaining([
+          {
+            key: "atom",
+            language: "en",
+            picture: { height: 1024, path: "/marketing/mind-maps/en-atom.webp", width: 1024 },
+            structure: expect.objectContaining({ title: expect.any(String) }),
+          },
+          expect.objectContaining({ key: "percent", language: "ko" }),
+        ]),
+      },
+      method: "POST",
+      path: "/staff/mind-map-examples",
+    });
+
+    expect(sentRequest(["staff", "seed-example-maps", "--apply"])).toMatchObject({
+      body: { apply: true },
+    });
+  });
+
   it("refuses an exam goal repair that names no answer or two", () => {
     expect(() => parseInvocation(["staff", "repair-exam-goal", "goal-1"])).toThrow(
       "one of --country, --choice or --paper",

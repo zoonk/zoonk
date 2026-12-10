@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 import { type AuditClipsCommand, auditClipsCommand } from "./audit-clips.ts";
 import { describeParseError, usageError } from "./errors.ts";
 import { EXAM_GOAL_ANSWERS, examGoalRepairCommand } from "./exam-goal-repair.ts";
+import { exampleMindMapsCommand } from "./example-mind-maps.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { goalBreadthRepairCommand } from "./goal-breadth-repair.ts";
 import { commandUsage } from "./help.ts";
@@ -87,6 +88,7 @@ const COMMANDS = new Map<string, CommandSpec>([
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
   ["staff repair-language-start", goalRepair("/staff/language-start-repair")],
   ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],
+  ["staff seed-example-maps", { arguments: 0, build: exampleMindMapsCommand, options: ["apply"] }],
   [
     "staff audit-clips",
     { arguments: 1, build: auditClipsCommand, options: ["out", "voiced-before"] },
