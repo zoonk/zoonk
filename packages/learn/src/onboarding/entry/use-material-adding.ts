@@ -15,6 +15,14 @@ function takesUpload(item: StartAttachment): boolean {
   return item.kind !== "text";
 }
 
+/**
+ * A refusal took none of the learner's uploads. A link is counted before it's read and a file when its
+ * upload was signed, so any other failure stays counted, as the server counts it.
+ */
+function isRefusal(outcome: AttachOutcome): boolean {
+  return ["limitReached", "signInRequired", "slowDown"].includes(outcome.status);
+}
+
 /** An address read as a title: what a page with no title of its own is named by. */
 function isAddress(title: string): boolean {
   return !/\s/u.test(title) && /^[\w-]+(?:\.[\w-]+)+(?:\/|$)/u.test(title);
@@ -91,8 +99,7 @@ export function useMaterialAdding({
     pending.current.delete(item.id);
 
     if (outcome.status !== "attached") {
-      // Counted when it started; it didn't happen, so it's given back.
-      if (takesUpload(item)) {
+      if (takesUpload(item) && isRefusal(outcome)) {
         spend("upload", -1);
       }
 
