@@ -226,6 +226,7 @@ final class MaterialComposer {
         let source = try await read()
         self?.added(item.id, source)
       } catch is CancellationError {
+        self?.adding[item.id] = nil
         self?.items.removeAll { $0.id == item.id }
       } catch {
         self?.failed(item, error, visit: visit)
@@ -246,7 +247,7 @@ final class MaterialComposer {
   }
 
   /// Sends once every piece is added: a file still being added is waited for, held text is added
-  /// now, and the words go only once all of it is in. A failure says why and sends nothing, and so
+  /// now, material added meanwhile too, and the words go only once all of it is in. A failure says why and sends nothing, and so
   /// does a send left with no material and no words. `wordsAreMaterial` sends typed words as text,
   /// for an answer to an ask.
   func send(
@@ -267,19 +268,26 @@ final class MaterialComposer {
         return
       }
 
-      for task in Array(adding.values) {
-        await task.value
-      }
-
-      guard visit == self.visit, failure == nil else {
-        isSending = false
-        return
-      }
-
       var attaching: BoxMaterial.Kind?
 
       do {
-        for item in items where item.isHeld && holds(item.id) {
+        // Material added while the send waits goes with it too, so the wait goes round until
+        // nothing is left being added or held.
+        while true {
+          if let task = adding.values.first {
+            await task.value
+            continue
+          }
+
+          guard visit == self.visit, failure == nil else {
+            isSending = false
+            return
+          }
+
+          guard let item = items.first(where: \.isHeld) else {
+            break
+          }
+
           attaching = item.kind
 
           do {
