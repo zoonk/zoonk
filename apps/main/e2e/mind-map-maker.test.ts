@@ -165,4 +165,72 @@ test.describe("Mind map maker", () => {
       }),
     ).resolves.toEqual({ sourceIds: [], words });
   });
+
+  test("sent again after its answer was lost, the same box makes one map", async ({ page }) => {
+    const words = `Glaciers ${uniqueTag()}`;
+    let lost = false;
+
+    // The first ask reaches the server and makes the map, but its answer never comes back.
+    await page.route("**/features/mind-maps", async (route) => {
+      const request = route.request();
+
+      if (lost || request.method() !== "POST" || !request.postData()?.includes(words)) {
+        await route.fallback();
+        return;
+      }
+
+      lost = true;
+      await route.fetch();
+      await route.abort();
+    });
+
+    await page.goto("/features/mind-maps");
+    const box = page.getByRole("textbox", { name: "A mind map of" });
+    await expectHydrated(box);
+    await box.fill(words);
+    await page.getByRole("button", { name: "Make my map" }).click();
+
+    await expect(page.getByText("We couldn't start your map. Try again.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Make my map" }).click();
+
+    await expect(page).toHaveURL(MAP_PAGE);
+    await expect(prisma.learnerMindMap.count({ where: { words } })).resolves.toBe(1);
+  });
+
+  test("a public map saved by a visitor shows as saved when they come back, and a second press removes it", async ({
+    page,
+  }) => {
+    const map = await createPublicMap(`Tides ${uniqueTag()}`);
+    const save = page.getByRole("button", { exact: true, name: "Save" });
+    const saved = page.getByRole("button", { exact: true, name: "Saved" });
+
+    await page.goto(`/map/${map.slug}`);
+    await expectHydrated(save);
+    await save.click();
+
+    await expect(page.getByText("Saved to your mind maps.")).toBeVisible();
+    await expect(prisma.learnerMindMap.count({ where: { mindMapId: map.id } })).resolves.toBe(1);
+
+    await page.reload();
+
+    await expect(saved).toHaveAttribute("aria-pressed", "true");
+
+    await saved.click();
+
+    await expect(save).toHaveAttribute("aria-pressed", "false");
+
+    await expect
+      .poll(() =>
+        prisma.learnerMindMap.count({
+          where: { mindMapId: map.id, status: { in: ["reading", "linked"] } },
+        }),
+      )
+      .toBe(0);
+
+    await page.reload();
+
+    await expect(save).toBeEnabled();
+    await expect(save).toHaveAttribute("aria-pressed", "false");
+  });
 });
