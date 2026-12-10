@@ -76,6 +76,22 @@ const GRAMMAR_TIPS = [
     }),
   },
   {
+    id: "one-step",
+    label: "grammar tip: one step, a two-letter mark",
+    tip: writtenTip({
+      language: "en",
+      steps: [
+        {
+          marks: ["Is"],
+          sentence: "Is the station far?",
+          text: "Comece a pergunta com “Is”",
+          translation: "A estação é longe?",
+        },
+      ],
+      title: "Perguntar com sim ou não",
+    }),
+  },
+  {
     id: "es",
     label: "grammar tip: Spanish",
     tip: writtenTip({
@@ -136,12 +152,14 @@ const GRAMMAR_TIPS = [
       steps: [
         {
           marks: ["גר"],
+          romanization: "Ani gar be-Tel Aviv",
           sentence: "אני גר בתל אביב",
           text: "Use “גר” for a man",
           translation: "I live in Tel Aviv",
         },
         {
           marks: ["גרה"],
+          romanization: "Ani gara be-Haifa",
           sentence: "אני גרה בחיפה",
           text: "Use “גרה” for a woman",
           translation: "I live in Haifa",
