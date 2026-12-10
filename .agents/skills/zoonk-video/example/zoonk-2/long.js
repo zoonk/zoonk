@@ -56,8 +56,8 @@ __build((Z) => {
     );
   const T = {
     en: {
-      build: [293, 323],
-      dontKnow: [96, 680],
+      build: [195, 756],
+      dontKnow: [84, 756],
       mean: [129, 202],
       check: [195, 756],
       review: [8, 184, 124, 26],
@@ -65,8 +65,8 @@ __build((Z) => {
       chip: [120, 600],
     },
     pt: {
-      build: [286, 347],
-      dontKnow: [88, 680],
+      build: [195, 756],
+      dontKnow: [75, 756],
       mean: [90, 202],
       check: [195, 756],
       review: [8, 184, 158, 26],
@@ -83,7 +83,7 @@ __build((Z) => {
     box.style.cssText =
       "left:240px;width:1440px;top:385px;min-height:240px;border:3px solid var(--ink);box-shadow:0 0 0 7px oklch(0 0 0 / 8%), 0 40px 80px -30px rgb(0 0 0/18%);border-radius:40px;padding:38px 46px;background:#fff";
     box.innerHTML = `<div style="display:flex;gap:22px;font-size:66px;letter-spacing:-0.03em;line-height:1.2"><b style="font-weight:560;white-space:nowrap">${C.iWantTo}</b><span class="gt" style="font-weight:420"></span></div>
-      <div class="row" style="justify-content:space-between;margin-top:26px"><span style="color:var(--muted-fg)">${icon("paperclip", 36, 1.8)}</span><div class="btn" style="height:72px;padding:0 34px;font-size:28px;border-radius:20px">${C.build}</div></div>`;
+      <div class="row" style="margin-top:26px"><span style="color:var(--muted-fg)">${icon("paperclip", 36, 1.8)}</span></div>`;
     const el = box.querySelector(".gt");
     const r = Z.rand(11);
     const plan = [
@@ -212,22 +212,25 @@ __build((Z) => {
       { at: d0, el: t0d, trans: "push" },
       { at: d0 + 1.3, el: t1d, trans: "fade" },
       { at: d0 + 2.3, el: t2d, trans: "fade" },
-      { at: d0 + 3.3, el: t3d, trans: "fade" },
+      { at: d0 + 3.3, el: t3d, trans: "push" },
       { at: e0, el: back, trans: "push" },
     ]);
     focusIn(p, a0, REST);
     cam(p, a0 + 0.5, 280, 1.9, 1.0);
+    // "Build my plan" sits in the bottom bar, so the camera pulls back to it before the tap.
+    cam(p, a0 + 3.2, 520, 1.45, 0.6);
     K.tapAt(s, T.build[0], T.build[1], a0 + 3.95);
     cam(p, b0, 300, 1.7, 0.55);
     cam(p, b0 + 1.5, 270, 1.9, 0.55);
-    cam(p, b0 + 2.4, 520, 1.9, 0.7);
+    cam(p, b0 + 2.4, 450, 1.15, 0.7);
     K.tapAt(s, T.dontKnow[0], T.dontKnow[1], b0 + 3.15);
     cam(p, c0, 330, 1.9, 0.55);
-    cam(p, c0 + 1.3, 450, 2.4, 1.2);
+    cam(p, c0 + 1.3, 430, 2.2, 1.2);
     cam(p, d0, 300, 1.8, 0.55);
-    [d0 + 1.3, d0 + 2.3, d0 + 3.3].forEach((x) => Z.sfx("check", x));
+    // Two lessons check off; the third finishes the set and the next one opens.
+    [d0 + 1.3, d0 + 2.3].forEach((x) => Z.sfx("check", x));
     cam(p, e0, 250, 1.9, 0.55);
-    cam(p, e0 + 2.6, 560, 1.9, 1.0);
+    cam(p, e0 + 2.6, 430, 1.9, 1.0);
     focusOut(p, e1);
   }
 
@@ -274,7 +277,7 @@ __build((Z) => {
       { at: d0, el: mist, trans: "push" },
     ]);
     focusIn(p, a0 + 0.15, [330, 1.7]);
-    cam(p, a0 + 2.4, 480, 1.8, 0.55);
+    cam(p, a0 + 2.4, 610, 1.7, 0.55);
     cam(p, b0, 230, 1.85, 0.55);
     Z.sfx("chime", b0 + 2.5);
     cam(p, c0, pt ? 250 : 230, 1.85, 0.55);

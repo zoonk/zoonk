@@ -37,7 +37,7 @@
     "evals:remove": "./apps/evals/scripts/remove-test-cases.sh",
     "format": "oxfmt --check && (pnpm --filter @zoonk/db exec prisma format --check || { echo 'Prisma schema format check failed. Run pnpm format:fix.' >&2; exit 1; })",
     "format:fix": "oxfmt . && pnpm --filter @zoonk/db exec prisma format",
-    "i18n": "turbo i18n --concurrency=1",
+    "i18n": "pnpm --filter @zoonk/i18n i18n:extract-all && turbo i18n --concurrency=1 --continue",
     "i18n:align": "node packages/i18n/src/translations/align.ts",
     "i18n:extract": "turbo i18n:extract",
     "i18n:lint": "turbo i18n:lint",
