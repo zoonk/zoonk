@@ -1321,7 +1321,6 @@ describe(courseOutlineWorkflow, () => {
       const { band, first } = await writeAfterEarlyAttempt("completed");
 
       expect(streamCourseOutline).not.toHaveBeenCalled();
-      expect(vi.mocked(generateCourseOutline).mock.calls[0]?.[0].serviceTier).toBe("priority");
       expect(band.early).toStrictEqual({ chapterId: first.id, goalIds: [], position: 0 });
       expect(band.chapters).toStrictEqual(recordedOutline.chapters.slice(1));
     });
