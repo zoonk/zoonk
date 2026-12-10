@@ -689,7 +689,7 @@ struct TodayExamMomentSection: View {
           } actions: {
             Button {
               isOpen = false
-              router.open(.exam)
+              router.open(.exam())
             } label: {
               openLabel
             }

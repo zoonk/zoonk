@@ -113,6 +113,7 @@ msgid "Still checking. This is taking longer than usual."
 msgstr "答え合わせを続けています。いつもより時間がかかっています。"
 
 #: src/_components/checklist.tsx
+#: src/collection/glasses-preview-sheet.tsx
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
@@ -269,6 +270,7 @@ msgstr "{days, plural, other {あと約#日}}"
 #: src/ceremonies/use-ceremony-copy.ts
 #: src/challenge/challenge-footer.tsx
 #: src/checkpoints/checkpoint-result-view.tsx
+#: src/collection/collection-labels.tsx
 #: src/exam/mock-columns.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/journey/journey-planless.tsx
@@ -959,6 +961,7 @@ msgid "Step {current, number} of {total, number}"
 msgstr "ステップ{current, number}（全{total, number}ステップ）"
 
 #: src/_components/step-open-failed.tsx
+#: src/collection/collection-open.ts
 #: src/session/next-stop-bar.tsx
 msgctxt "xpHtfD"
 msgid "We couldn't open this step. Try again."
@@ -1461,7 +1464,8 @@ msgstr "効果音"
 
 #: src/appearance/buddy-settings.tsx
 #: src/buddies/buddy-glasses-picker.tsx
-#: src/buddies/buddy-glasses-sheet.tsx
+#: src/collection/collection-screen.tsx
+#: src/collection/collection-skeleton.tsx
 msgctxt "T9w4Km"
 msgid "Glasses"
 msgstr "メガネ"
@@ -1541,23 +1545,6 @@ msgctxt "1udzha"
 msgid "Conversations"
 msgstr "チャット"
 
-#. {target} is 7, so a noun that counts it stays plural in every form.
-#: src/buddies/buddy-glasses-picker.tsx
-msgctxt "JZBlWy"
-msgid "{current, plural, =0 {# of {target} days with every mission done} one {# of {target} days with every mission done} other {# of {target} days with every mission done}}"
-msgstr "{current, plural, =0 {ミッションをすべて終えた日はまだ#日（目標{target}日）} other {ミッションをすべて終えた日は#日（目標{target}日）}}"
-
-#: src/buddies/buddy-glasses-picker.tsx
-msgctxt "0YvqkI"
-msgid "{current} of {target} reviews"
-msgstr "復習を{current}回完了（目標{target}回）"
-
-#. The learner's buddy wears the glasses.
-#: src/buddies/buddy-glasses-sheet.tsx
-msgctxt "lw-2jH"
-msgid "Pick a pair you've earned."
-msgstr "獲得したメガネから選んでください。"
-
 #: src/buddies/buddy-goal-start.tsx
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "3GLH-d"
@@ -1575,6 +1562,26 @@ msgstr "こんにちは！わたしは{name}です。学習の相棒としてお
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "学習計画を作る"
+
+#: src/buddies/buddy-header.tsx
+#: src/buddies/buddy-menu.tsx
+#: src/collection/collection-screen.tsx
+#: src/collection/collection-skeleton.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "コレクション"
+
+#. How many pairs of glasses the buddy owns, read out on the collection's button.
+#: src/buddies/buddy-header.tsx
+msgctxt "L2Iv9q"
+msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
+msgstr "{count, plural, other {メガネ#個}}"
+
+#. How many challenges the learner has won, read out on the collection's button.
+#: src/buddies/buddy-header.tsx
+msgctxt "D1qh8f"
+msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
+msgstr "{count, plural, other {チャレンジに#回勝利}}"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -1627,6 +1634,44 @@ msgid "Monocle"
 msgstr "片眼鏡"
 
 #: src/buddies/buddy-labels.tsx
+msgctxt "WJ8H5S"
+msgid "Diamond"
+msgstr "ダイヤモンド"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "C3qtpy"
+msgid "Heart"
+msgstr "ハート"
+
+#. Glasses with horizontal slats across the lenses (shutter shades).
+#: src/buddies/buddy-labels.tsx
+msgctxt "SWbbIe"
+msgid "Shutter"
+msgstr "シャッターサングラス"
+
+#. Reading glasses with low half-circle lenses.
+#: src/buddies/buddy-labels.tsx
+msgctxt "zPIay5"
+msgid "Half-moon"
+msgstr "半月型"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "D60Ho_"
+msgid "Goggles"
+msgstr "ゴーグル"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "UzR_eX"
+msgid "Hexagon"
+msgstr "六角形"
+
+#. Glasses with tinted lenses that flip up above the clear ones.
+#: src/buddies/buddy-labels.tsx
+msgctxt "zGALfN"
+msgid "Flip-up"
+msgstr "跳ね上げ式"
+
+#: src/buddies/buddy-labels.tsx
 msgctxt "V55xlZ"
 msgid "Round"
 msgstr "丸型"
@@ -1656,6 +1701,41 @@ msgctxt "erG0QJ"
 msgid "Win your plan's last challenge"
 msgstr "学習計画の最後のチャレンジに勝つ"
 
+#: src/buddies/buddy-labels.tsx
+msgctxt "gfAkrN"
+msgid "Ask {buddy} your first question"
+msgstr "{buddy}に最初の質問をする"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "FZKSvL"
+msgid "Finish your first call"
+msgstr "初めての会話を終える"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "cTzWXc"
+msgid "Finish your first pronunciation practice"
+msgstr "初めての発音練習を終える"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "YElBF0"
+msgid "Finish your first writing task"
+msgstr "初めてのライティングタスクを終える"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "3KWeKu"
+msgid "Finish your first mock exam"
+msgstr "初めての模試を終える"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "7C6R3q"
+msgid "Save your first mind map"
+msgstr "初めてのマインドマップを保存する"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "6pP43j"
+msgid "Get a past mistake right on a later day"
+msgstr "後日、以前間違えた問題に正解する"
+
 #. How the learner gets the round glasses: every buddy has them.
 #: src/buddies/buddy-labels.tsx
 msgctxt "QRnLkX"
@@ -1666,12 +1746,6 @@ msgstr "相棒と一緒に手に入ります"
 msgctxt "wjFAMp"
 msgid "Change {buddy}"
 msgstr "{buddy}を変える"
-
-#. Names the glasses the learner has collected for their study buddy, as a row and a menu item that opens them; {buddy} is the buddy's name. A name, not an action.
-#: src/buddies/buddy-menu.tsx
-msgctxt "86EPQq"
-msgid "{buddy}'s glasses"
-msgstr "{buddy}のメガネ"
 
 #: src/buddies/buddy-menu.tsx
 msgctxt "16z6WC"
@@ -1771,6 +1845,76 @@ msgstr "学習計画の最後のチャレンジに勝ったごほうびです。
 msgctxt "9I_V3n"
 msgid "A monocle!"
 msgstr "片眼鏡！"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "T1UqRC"
+msgid "For asking your first question."
+msgstr "初めて質問したため。"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "fmdwRm"
+msgid "Diamond glasses!"
+msgstr "ダイヤモンドのメガネ！"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "MUXjun"
+msgid "For finishing your first call."
+msgstr "初めての会話を終えたため。"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "FFnegM"
+msgid "Heart glasses!"
+msgstr "ハートのメガネ！"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "rFn-35"
+msgid "For finishing your first pronunciation practice."
+msgstr "初めての発音練習を終えたため。"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "q_VJCl"
+msgid "Shutter glasses!"
+msgstr "シャッターサングラス！"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "Jki65z"
+msgid "For finishing your first writing task."
+msgstr "初めてのライティングタスクを終えたため。"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "a3hByt"
+msgid "Half-moon glasses!"
+msgstr "半月型のメガネ！"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "DECo21"
+msgid "For finishing your first mock exam."
+msgstr "初めての模試を終えたため。"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "SgRefO"
+msgid "Goggles!"
+msgstr "ゴーグル！"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "oOrDei"
+msgid "For saving your first mind map."
+msgstr "初めてのマインドマップを保存したため。"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "Oj8J9e"
+msgid "Hexagon glasses!"
+msgstr "六角形のメガネ！"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "-haRjU"
+msgid "For getting a past mistake right on a later day."
+msgstr "後日、以前間違えた問題に正解したため。"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "r8cITF"
+msgid "Flip-up glasses!"
+msgstr "跳ね上げ式メガネ！"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "vwv1rM"
@@ -2394,6 +2538,7 @@ msgid "You beat the Trickster!"
 msgstr "トリックスターに勝ちました！"
 
 #: src/challenge/duel-intro.tsx
+#: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
 msgid "Beat the Trickster"
 msgstr "トリックスターに勝つ"
@@ -2483,6 +2628,7 @@ msgid "You hadn't answered any yet, so this challenge isn't scored. Nothing is l
 msgstr "まだどの問題にも答えていなかったため、このチャレンジは採点されません。これまでの成果は失われません。"
 
 #: src/checkpoints/checkpoint-labels.tsx
+#: src/collection/collection-labels.tsx
 #: src/journey/journey-phase-events.tsx
 #: src/session/use-block-copy.ts
 msgctxt "2yz8Wb"
@@ -2490,6 +2636,7 @@ msgid "The Trickster"
 msgstr "トリックスター"
 
 #: src/checkpoints/checkpoint-labels.tsx
+#: src/collection/collection-labels.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "チャレンジ"
@@ -2602,12 +2749,6 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "防御！"
 
-#. A badge for catching the Trickster's traps.
-#: src/checkpoints/duel-showdown.tsx
-msgctxt "DhzEc-"
-msgid "Trap hunter badge"
-msgstr "ひっかけハンターのバッジ"
-
 #. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
 msgctxt "KM8RgK"
@@ -2682,6 +2823,102 @@ msgstr "{number}行目：{code}"
 msgctxt "W3ZnQw"
 msgid "Indented {indent}: {code}"
 msgstr "インデント{indent}：{code}"
+
+#: src/collection/collection-labels.tsx
+msgctxt "pffWht"
+msgid "Start the challenge"
+msgstr "チャレンジを始める"
+
+#: src/collection/collection-labels.tsx
+msgctxt "UQBWiX"
+msgid "Do today's missions"
+msgstr "今日のミッションに取り組む"
+
+#. [action] Opens today's review, where the learner reviews what they studied.
+#: src/collection/collection-labels.tsx
+msgctxt "collection.R-J5ox"
+msgid "Review"
+msgstr "復習"
+
+#: src/collection/collection-labels.tsx
+msgctxt "jtZkWA"
+msgid "Start the last challenge"
+msgstr "最後のチャレンジを始める"
+
+#: src/collection/collection-labels.tsx
+msgctxt "yXLlvV"
+msgid "Ask {buddy} a question"
+msgstr "{buddy}に質問する"
+
+#: src/collection/collection-labels.tsx
+msgctxt "7WrHh9"
+msgid "Start a call"
+msgstr "会話を始める"
+
+#: src/collection/collection-labels.tsx
+msgctxt "YahrnI"
+msgid "Practice pronunciation"
+msgstr "発音を練習する"
+
+#. A mission to practice an essay.
+#: src/collection/collection-labels.tsx
+msgctxt "udesEE"
+msgid "Practice writing"
+msgstr "小論文を書く練習をする"
+
+#: src/collection/collection-labels.tsx
+#: src/conversation/tutor-tool-offer.tsx
+#: src/mock/mock-entry.tsx
+msgctxt "g5EneG"
+msgid "Take a mock exam"
+msgstr "模試を受ける"
+
+#: src/collection/collection-labels.tsx
+msgctxt "NX4YIx"
+msgid "Open mind maps"
+msgstr "マインドマップを開く"
+
+#: src/collection/collection-labels.tsx
+#: src/mistakes/mistake-practice-run.tsx
+#: src/session/use-block-copy.ts
+msgctxt "HGnX5e"
+msgid "Practice mistakes"
+msgstr "間違えたところの練習"
+
+#. The plan's last and biggest challenge, a fight with the Trickster.
+#: src/collection/collection-labels.tsx
+msgctxt "d3ByTU"
+msgid "Last challenge"
+msgstr "最後のチャレンジ"
+
+#. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
+#: src/collection/collection-screen.tsx
+msgctxt "auxq83"
+msgid "Preview {name}"
+msgstr "「{name}を試着」"
+
+#. A medal of the Challenge wins trophy not reached yet, with the wins it needs.
+#: src/collection/trophy-sheet.tsx
+msgctxt "Gjj99_"
+msgid "{count, plural, one {# win} other {# wins}}"
+msgstr "{count, plural, other {#勝}}"
+
+#: src/collection/trophy-sheet.tsx
+msgctxt "IAR2ut"
+msgid "Couldn't load more wins. Try again."
+msgstr "勝利をさらに読み込めませんでした。もう一度お試しください。"
+
+#. A button under the list of challenge wins that loads older wins.
+#: src/collection/trophy-sheet.tsx
+msgctxt "Gazg_1"
+msgid "Show earlier wins"
+msgstr "過去の勝利を表示"
+
+#. The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count.
+#: src/collection/use-challenge-wins-label.ts
+msgctxt "IYHV78"
+msgid "Challenge wins"
+msgstr "チャレンジ勝利数"
 
 #: src/completed-lessons/completed-lessons-row.tsx
 #: src/completed-lessons/completed-lessons-screen.tsx
@@ -3096,12 +3333,6 @@ msgstr "{name}さん（{role}）と声に出して短い会話をします。"
 msgctxt "xb1ONa"
 msgid "A short call out loud, at your level."
 msgstr "レベルに合った短い会話を声に出して練習します。"
-
-#: src/conversation/tutor-tool-offer.tsx
-#: src/mock/mock-entry.tsx
-msgctxt "g5EneG"
-msgid "Take a mock exam"
-msgstr "模試を受ける"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/plan/plan-exam-choices.tsx
@@ -7490,12 +7721,6 @@ msgstr "練習内容はまだ保存されていません"
 msgctxt "Q3nyx6"
 msgid "Already fixed"
 msgstr "すでに克服済み"
-
-#: src/mistakes/mistake-practice-run.tsx
-#: src/session/use-block-copy.ts
-msgctxt "HGnX5e"
-msgid "Practice mistakes"
-msgstr "間違えたところの練習"
 
 #: src/mistakes/mistake-practice-run.tsx
 #: src/session/question-block/block-aside.tsx
@@ -12967,12 +13192,6 @@ msgstr "完了した復習"
 msgctxt "mioNGq"
 msgid "Mistakes fixed"
 msgstr "克服した間違い"
-
-#. A badge for catching the Trickster's traps.
-#: src/week/logbook-sections.tsx
-msgctxt "_-ONf9"
-msgid "{count, plural, one {Trap hunter badge} other {Trap hunter badges}}"
-msgstr "{count, plural, other {ひっかけハンターバッジ}}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "YZYqtB"

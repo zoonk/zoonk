@@ -37,6 +37,8 @@
   "exam_format_one_day": "3ca275975290a2eb6b815b07527c76b0626fab602e102e21b05c394c8e09ad99",
   "exam_format_two_days": "3cc5d4a9474eeea26511162f255de63c69adf78944f3e92e3ce6c963cab1b6df",
   "exam_how_did_it_go": "57c90acd84b0ce91aed9611a1cd54fd3311b2f12e396ffd58633ae9660033471",
+  "exam_map_from_past_exams": "678bdde63d1c5d7c243569ec3a952777610e865ef59dab033435a753abfb5b0b",
+  "exam_map_title": "dcd182bc4331a1b7563e668c70bd93de2c40fbc4af786328c22f1ef0284bce6f",
   "exam_mock_continue_label": "140c80702fb54166872c30e2551dbac7ab9236f2f0fa96e877d94e643221a797",
   "exam_mocks": "00a6ba6ae4016f01272eada573403154f7fe210e0943377518c3d2fdcd592682",
   "exam_mocks_right_answers": "bde7f1300230ce106f7ea696314bb97b4e192f10e8e2cba3decf1d1e02c9ad28",
@@ -80,6 +82,7 @@
   "exam_today": "2f7125c459db11714c963e139bb34134d8ac42761d5fce43d9eafa1475717fed",
   "exam_tomorrow": "1d7ee5053d6d07e407cabdc63c1a1f67ca8af05eac3ab7e37e4bc118cb0ee911",
   "exam_tools_title": "1b5323b0bac799451550bd41871378b8f1ba25c3124cbacfc4b0c816841cf8aa",
+  "exam_topic_times": "7c9980df357bc167ae20be070e147f47e74aeaac218dac8fd457d83cf8acb4b2",
   "exam_use_date": "8b2f110262d80eb43c2b68c7385c65a54f5f3acadb21b2e2382eba5337d886bc",
   "exam_use_this_date": "7b8c44d0f8b07586bc13ac6f4f52a081f5f8925160a124301a3b3040115f0929",
   "exam_work_days": "a4de4d4026692cdadc25bed5cea464b4a3cb3982e737dcea77c7380a66ba9122",
@@ -181,6 +184,17 @@
         <item quantity="other">%d pytania</item>
     </plurals>
     <string name="exam_by_subject">Według przedmiotów</string>
+    <!-- Title over an exam's subjects and their topics, on the exam page. -->
+    <string name="exam_map_title">Co będzie na egzaminie</string>
+    <!-- How many times past exams asked a topic. -->
+    <plurals name="exam_topic_times">
+        <item quantity="one">%d raz</item>
+        <item quantity="few">%d razy</item>
+        <item quantity="many">%d razy</item>
+        <item quantity="other">%d razy</item>
+    </plurals>
+    <!-- Under a subject's topics: their counts and "Asked a lot" marks come from past exams. -->
+    <string name="exam_map_from_past_exams">Z poprzednich egzaminów</string>
     <string name="exam_format_one_day">Dzień egzaminu</string>
     <string name="exam_format_two_days">Dwa dni</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->

@@ -20,6 +20,23 @@ import {
 
 export const CAPSULE_LEDGER_KIND = "capsule";
 
+export function trackAwardedMilestones(userId: string, milestones: readonly Milestone[]): void {
+  if (milestones.length > 0) {
+    after(() =>
+      trackLearnerEvents({
+        events: milestones.map((milestone) => ({
+          name: "Milestone Earned" as const,
+          properties: {
+            key: milestone.key,
+            milestone: milestone.kind === "buddyStage" ? "buddy_stage" : milestone.kind,
+          },
+        })),
+        userId,
+      }),
+    );
+  }
+}
+
 /** Counts saturate at glasses targets and are not exact lifetime totals. */
 export async function loadMilestoneCounts(
   userId: string,
@@ -125,27 +142,18 @@ export async function awardMilestones({
     await markLearnerChanged(tx, { userId });
 
     const rows = await tx.milestone.createManyAndReturn({
-      data: missing.map((award) => ({ ...award, userId })),
+      data: missing.map((award) => ({
+        ...award,
+        ...(award.kind === "badge" && { earnedAt: new Date() }),
+        userId,
+      })),
       skipDuplicates: true,
     });
 
     return rows;
   });
 
-  if (inserted.length > 0) {
-    after(() =>
-      trackLearnerEvents({
-        events: inserted.map((milestone) => ({
-          name: "Milestone Earned" as const,
-          properties: {
-            key: milestone.key,
-            milestone: milestone.kind === "buddyStage" ? "buddy_stage" : milestone.kind,
-          },
-        })),
-        userId,
-      }),
-    );
-  }
+  trackAwardedMilestones(userId, inserted);
 
   return prisma.milestone.findMany({
     orderBy: { earnedAt: "asc" },

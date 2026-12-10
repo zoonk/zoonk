@@ -35,6 +35,18 @@ final class ExamStore {
     return exam
   }
 
+  /// The server refused a speaking task for a subscription: that's the paper's access now, even if
+  /// the read after it fails.
+  func speakingRefused(goalId: String) async {
+    let exam = exam(goalId: goalId)
+    exam.update { view in
+      var locked = view
+      locked.speaking = view.speaking?.locked()
+      return locked
+    }
+    await exam.refresh()
+  }
+
   func mockOptions(goalId: String) -> Resource<MockOptions> {
     if let list = options[goalId] {
       return list

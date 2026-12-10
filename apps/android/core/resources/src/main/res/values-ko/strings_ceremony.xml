@@ -8,12 +8,26 @@
   "ceremony_glasses_aviator_detail": "e24cb7f513d324389d84aed47b767d403b3b18ac48f75159c0a9cd385aa680c9",
   "ceremony_glasses_cat_eye": "c9b58e9f19662e182a2dff5732f6beea3e12742873d95af74e76575edcf99e82",
   "ceremony_glasses_cat_eye_detail": "f1175816254239363b7fa993bb3aca430f2f382580e68e63cc08dcf78e7d03c1",
+  "ceremony_glasses_diamond": "fbcffb7c49e40cd5db056c98c7dd9f02a6d3d02d11dfcef5c46aa1cdf519e163",
+  "ceremony_glasses_diamond_detail": "91a0d4dad62f8f151ead1d00e0c6520862d7b9ec43517ecdf417077f958e251f",
+  "ceremony_glasses_flip_up": "14aba3cf3fc183aef9e16c9f6d3fb3201cf52622bb0204e90a18346bfdb0e687",
+  "ceremony_glasses_flip_up_detail": "abd5c234f39cbc76e329c6de08ae188300ce003d3881d46d1928e3ba86cf3b7c",
+  "ceremony_glasses_goggles": "f803b079ddfbb4c53cc346b670953331bf3b8616b1835d576397b2c60efbd61b",
+  "ceremony_glasses_goggles_detail": "3f934f3b008f0d0db8cce043b1883b7dd4b3d6a5131dbaf78740e823c250f817",
+  "ceremony_glasses_half_moon": "44a83152c8deca4ba66c405c25acca2b78feaa40f26185b8aa6650e36c6b9891",
+  "ceremony_glasses_half_moon_detail": "2944919ba0c98f62d866d1cd5e48542b34187879d81bd414e0b822e56af684cc",
+  "ceremony_glasses_heart": "54c795a65cfb50199c5a7e3bf88fcdde8a12e464fdee11194caa59fd6cdb95e2",
+  "ceremony_glasses_heart_detail": "1e2b0ef4f321ef13bf234a9d83dff827f21934db3629eb375d0694e068d2ddce",
+  "ceremony_glasses_hexagon": "21415a9c3ad44f802e0f297362368af899b36faad3a03f0b1667e72e558cdd7f",
+  "ceremony_glasses_hexagon_detail": "1014b6e71796cf50ec6d7c3edddc852751e428eccd96e58a420f50c3fd1eb699",
   "ceremony_glasses_monocle": "bba9d880855c12207deeab3748a49e4f8eda58d2e96b7882467a7b23e14ddbd2",
   "ceremony_glasses_monocle_detail": "72b20e7d857b74a241780f62f1dcb52da51c8e43df5b25800451851e201370a5",
   "ceremony_glasses_new": "32da88657fe739c8ae29b930f26867bc29f478d35284d8c9393d03d5199f871a",
   "ceremony_glasses_new_detail": "9434b1498227447c9ecd56548e29c1a6e7edddfda2f8d41c90c9a660ae767813",
   "ceremony_glasses_retro": "9c493966a0b9c1beac2e9aa3c8a4a8970160a8cd402b5bb40d704a193828c314",
   "ceremony_glasses_retro_detail": "fd996a1782e28949870c108e2cd2bcd83c76893ea76c2b0c8d60b04b4fabe977",
+  "ceremony_glasses_shutter": "992380e26a11025522e24f43b64db844349b2715e0d9e0c03e8f01023bc9b89d",
+  "ceremony_glasses_shutter_detail": "35a74587afc9a2292c2c0d19280675690f87bc3c59a5cc6d1aedee731b6c2486",
   "ceremony_glasses_star": "235adac9f5b036e97baeac431991a765eb4dd565386c892867e94ecd6e603707",
   "ceremony_glasses_star_detail": "a559ab1abca0ae0150eec3375ee7990acee78bec73c8aa9d77b293e0fbe459db",
   "ceremony_grew_up": "723b7ba328811e60db9f8cc344637cbe2c641c833175adc606708921701553c5",
@@ -48,6 +62,20 @@
     <string name="ceremony_glasses_retro_detail">복습을 50번 마쳐서 받았어요.</string>
     <string name="ceremony_glasses_monocle">외알안경!</string>
     <string name="ceremony_glasses_monocle_detail">계획의 마지막 챌린지에서 이겨서 받았어요.</string>
+    <string name="ceremony_glasses_diamond">다이아몬드 안경!</string>
+    <string name="ceremony_glasses_diamond_detail">처음 질문한 기념이에요.</string>
+    <string name="ceremony_glasses_heart">하트 안경!</string>
+    <string name="ceremony_glasses_heart_detail">첫 대화를 마친 기념이에요.</string>
+    <string name="ceremony_glasses_shutter">셔터 셰이드 안경!</string>
+    <string name="ceremony_glasses_shutter_detail">첫 발음 연습을 마친 기념이에요.</string>
+    <string name="ceremony_glasses_half_moon">반달형 안경!</string>
+    <string name="ceremony_glasses_half_moon_detail">첫 글쓰기 과제를 마친 기념이에요.</string>
+    <string name="ceremony_glasses_goggles">고글!</string>
+    <string name="ceremony_glasses_goggles_detail">첫 모의고사를 마친 기념이에요.</string>
+    <string name="ceremony_glasses_hexagon">육각형 안경!</string>
+    <string name="ceremony_glasses_hexagon_detail">첫 마인드맵을 저장한 기념이에요.</string>
+    <string name="ceremony_glasses_flip_up">플립업 안경!</string>
+    <string name="ceremony_glasses_flip_up_detail">전에 틀린 문제를 다른 날에 맞힌 기념이에요.</string>
     <string name="ceremony_glasses_new">새 안경!</string>
     <string name="ceremony_glasses_new_detail">짝꿍과 함께 받는 안경이에요.</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->

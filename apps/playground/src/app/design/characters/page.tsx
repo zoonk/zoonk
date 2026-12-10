@@ -11,6 +11,8 @@ import {
   TRICKSTER_EXPRESSIONS,
 } from "@/design-system/characters";
 import { Buddy } from "@zoonk/ui/components/buddy";
+import { BuddyGlassesArt } from "@zoonk/ui/components/buddy-glasses-art";
+import { ChallengeMedal, type MedalTier } from "@zoonk/ui/components/challenge-medal";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
@@ -23,7 +25,7 @@ import {
   renderCode,
 } from "../_components/doc";
 import { ActsTable } from "./_components/acts-table";
-import { BuddyStage } from "./_components/buddy-stage";
+import { BuddyStage, GLASSES } from "./_components/buddy-stage";
 import { SPECIMEN_ENERGY, SizeSpecimen } from "./_components/size-specimen";
 import { TricksterStage } from "./_components/trickster-stage";
 
@@ -102,6 +104,49 @@ function EnergyGrid() {
               </Cell>
             ))}
           </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const MEDAL_TIERS: readonly MedalTier[] = ["bronze", "silver", "gold"];
+
+const MEDAL_SIZES = ["size-4", "size-5", "size-11", "size-24"] as const;
+
+function GlassesGrid() {
+  return (
+    <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      {GLASSES.map((pair) => (
+        <Cell key={pair.value} label={pair.label}>
+          <div className="flex w-full flex-col gap-2">
+            <div className="bg-muted flex aspect-square items-center justify-center rounded-xl">
+              <BuddyGlassesArt className="w-3/4" glasses={pair.value} />
+            </div>
+            <div className="text-muted-foreground flex aspect-square items-center justify-center rounded-xl border border-dashed">
+              <BuddyGlassesArt className="w-3/4" glasses={pair.value} tone="outline" />
+            </div>
+          </div>
+        </Cell>
+      ))}
+    </div>
+  );
+}
+
+function MedalGrid() {
+  return (
+    <div className="flex flex-col gap-4">
+      {(["color", "outline"] as const).map((tone) => (
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-4" key={tone}>
+          {MEDAL_TIERS.map((tier) => (
+            <Cell key={tier} label={tone === "color" ? tier : `${tier}, not yet`}>
+              <div className="text-muted-foreground flex items-end gap-3">
+                {MEDAL_SIZES.map((size) => (
+                  <ChallengeMedal className={size} key={size} tier={tier} tone={tone} />
+                ))}
+              </div>
+            </Cell>
+          ))}
         </div>
       ))}
     </div>
@@ -214,6 +259,14 @@ export default function CharactersPage() {
       >
         <SizeSpecimen />
         <DocRules rules={CHARACTER_SIZE_RULES} />
+      </DocSection>
+
+      <DocSection
+        intro="Each pair alone, as the collection shows it: earned in its colors, still to earn as the same frame in the text color. The Challenge wins medal tells its tier by its rim first (bronze plain, silver two rings, gold scalloped), at 16, 20, 44 and 96px."
+        title="Glasses and the medal"
+      >
+        <GlassesGrid />
+        <MedalGrid />
       </DocSection>
 
       <DocSection

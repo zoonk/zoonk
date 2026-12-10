@@ -173,7 +173,7 @@ class AppNavigatorTest {
     fun popToRootsDropsEveryPageAndTask() {
         navigator.open(AppRoute.Mistakes)
         navigator.select(AppTab.Plan)
-        navigator.open(AppRoute.Exam)
+        navigator.open(AppRoute.Exam())
         navigator.open(AppRoute.Mock("block-1"))
         navigator.popToRoots()
 

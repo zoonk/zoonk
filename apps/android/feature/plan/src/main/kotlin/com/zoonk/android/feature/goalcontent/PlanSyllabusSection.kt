@@ -21,6 +21,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -203,8 +204,16 @@ private fun QuestionsSourceNote(
     modifier: Modifier = Modifier,
 ) {
     val source = syllabus.questionsSource ?: return
-    val publisher = sourceHost(source.url)
-    val edition = source.edition
+    SectionNote(questionsSource(source.edition, source.url), modifier)
+}
+
+/** Main's `QuestionsSourceText`: where an exam's questions per subject were counted, its site a link. */
+@Composable
+fun questionsSource(
+    edition: String?,
+    url: String,
+): AnnotatedString {
+    val publisher = sourceHost(url)
     val sentence =
         if (edition != null) {
             stringResource(R.string.goalcontent_questions_source_edition, edition, publisher)
@@ -212,7 +221,7 @@ private fun QuestionsSourceNote(
             stringResource(R.string.goalcontent_questions_source_latest, publisher)
         }
 
-    SectionNote(annotate(sentence, publisher to LinkTarget(source.url)), modifier)
+    return annotate(sentence, publisher to LinkTarget(url))
 }
 
 /** How the learner's course weighs the exam's parts, which the plan's time follows. */

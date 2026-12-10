@@ -20,7 +20,11 @@ type AnswerRow = Pick<
 type WritingTask = ReturnType<typeof writingTaskSchema.parse>;
 
 export type SessionAnswer = AnswerRow &
-  ScoredAnswer & { isBlockAnswer: boolean; writingTask?: WritingTask | null };
+  ScoredAnswer & {
+    earnedFlipUp?: boolean;
+    isBlockAnswer: boolean;
+    writingTask?: WritingTask | null;
+  };
 
 const SAVED_WRITING_ITEM = sql`CASE WHEN jsonb_typeof(answer -> 'writing') = 'object'
   THEN answer ->> 'itemId' END`;
@@ -30,6 +34,7 @@ const ANSWER_COLUMNS = sql`id, answered_at AS "answeredAt", duration_ms AS "dura
   skill_id AS "skillId", step_id AS "stepId"`;
 
 type SessionAnswerRow = AnswerRow & {
+  earnedFlipUp: boolean;
   isBlockAnswer: boolean;
   writingTask: unknown;
   writingVersion: string | null;
@@ -62,7 +67,8 @@ export async function loadSessionAnswers({
   userId: string;
 }): Promise<SessionAnswer[]> {
   const rows = await db.$queryRaw<SessionAnswerRow[]>`
-    SELECT ${ANSWER_COLUMNS}, NOT from_lesson AS "isBlockAnswer", answer -> 'writingTask' AS "writingTask",
+    SELECT ${ANSWER_COLUMNS}, COALESCE(answer ->> 'earnedGlasses' = 'flipUp', false) AS "earnedFlipUp",
+           NOT from_lesson AS "isBlockAnswer", answer -> 'writingTask' AS "writingTask",
            CASE WHEN ${SAVED_WRITING_ITEM} IS NOT NULL
              THEN answer #>> '{conditions,version}' END AS "writingVersion"
     FROM attempts

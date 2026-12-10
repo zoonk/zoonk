@@ -1,12 +1,12 @@
 #if DEBUG
   import SwiftUI
 
-  /// `ZOONK_DEBUG_CHARACTERS=story` opens a task's story instead, every screen it can earn: a
-  /// level, Energy, the missions, a milestone (a new one each round), the certificates the local
-  /// API serves for the codes in `ZOONK_DEBUG_CERTIFICATES` (comma-separated), a chapter, a finished
-  /// set, the next level (each offer in turn) and Up next. `=week` starts at the week's rings with the
-  /// reminder's ask, `=setDone` and `=nextLevel` at theirs, `=upNext` at Up next. Also a launch
-  /// argument (`-ZOONK_DEBUG_CHARACTERS story`).
+  /// `ZOONK_DEBUG_CHARACTERS=story` opens a task's story instead, every screen it can earn: a won
+  /// duel (a new rim at 5 and 25 wins), a level, Energy, the missions, a milestone (a new one each
+  /// round), the certificates the local API serves for the codes in `ZOONK_DEBUG_CERTIFICATES`
+  /// (comma-separated), a chapter, a finished set, the next level (each offer in turn) and Up next.
+  /// `=week` starts at the week's rings with the reminder's ask, `=setDone` and `=nextLevel` at
+  /// theirs, `=upNext` at Up next. Also a launch argument (`-ZOONK_DEBUG_CHARACTERS story`).
   struct DebugCharacterGallery: ViewModifier {
     private let mode = debugLaunchValue("ZOONK_DEBUG_CHARACTERS")
 
@@ -184,7 +184,10 @@
       Milestone(id: "debug-stage", key: "adult", kind: "buddyStage"),
       Milestone(id: "debug-glasses", key: "aviator", kind: "glasses"),
       Milestone(id: "debug-black-belt", key: "black", kind: "belt"),
+      Milestone(id: "debug-new-glasses", key: "heart", kind: "glasses"),
     ]
+    /// The challenges won once each round's duel counted.
+    private let wins = [5, 1, 25, 8]
 
     private let codes =
       (debugLaunchValue("ZOONK_DEBUG_CERTIFICATES") ?? "")
@@ -219,11 +222,15 @@
         total: 9, netScore: nil,
         seconds: 360, taskKind: .learn)
 
+      let duel = StoryBeat.DuelOutcome(
+        id: "debug-duel-\(round)", answered: 5, badgeId: "debug-badge", brainPower: 40, correct: 4,
+        outcome: "won", passMark: 4, wins: wins[round % wins.count])
+
       let earned = StoryBeat.earned(
         from: day, chapter: ("debug-chapter", "Why prices move"), id: "debug-\(round)"
       ).map(Self.coreLevel)
       let beats =
-        [.done(done), DebugGoalNext.week(asks: round == 0)] + earned
+        [.duelOutcome(duel), .done(done), DebugGoalNext.week(asks: round == 0)] + earned
         + [
           DebugGoalNext.setDone(skips: !round.isMultiple(of: 2)),
           DebugGoalNext.nextLevel(round: round),

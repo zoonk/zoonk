@@ -10,7 +10,6 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
-import com.zoonk.android.data.VisitOutcome
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.tutor.BuddyConversationList
 import com.zoonk.android.feature.tutor.TutorStore
@@ -140,50 +139,27 @@ class BuddyViewModel internal constructor(
     /** An answer that comes back after the learner left the page, or moved to another goal, belongs to no sheet. */
     private val visit = Visit()
 
-    /** The glasses sheet while it shows: a pick that didn't save says so on it, and closing it ends it. */
-    val glassesSheet = visit.opening()
-
     /** The name editor while it shows: its save closes it or says it didn't, and closing it ends it. */
     val editor = visit.opening()
 
     /** The editor's change saved, so it closes. */
     val editorSaved = editor.outcome<Unit>()
 
-    private val glassesFailure = glassesSheet.outcome<Unit>()
-
     private val editorFailure = editor.outcome<Unit>()
-
-    /** The glasses picked in the open sheet didn't save: the buddy is shown as it was. */
-    val glassesSaveFailed get() = glassesFailure.value != null
 
     /** The open editor's change didn't save. */
     val editorSaveFailed get() = editorFailure.value != null
 
-    fun saveGlasses(
-        kind: BuddyKind,
-        glasses: BuddyGlasses,
-        name: String?,
-    ) = save(glassesSheet, saved = null, glassesFailure, kind, glasses, name)
-
+    /** The editor's save: its success and its failure go to the editor that asked, while it's still open. */
     fun saveEdit(
-        kind: BuddyKind,
-        glasses: BuddyGlasses,
-        name: String?,
-    ) = save(editor, editorSaved, editorFailure, kind, glasses, name)
-
-    /** [asker]'s save: its success and its failure go to the opening that asked, while it's still open. */
-    private fun save(
-        asker: Visit,
-        saved: VisitOutcome<Unit>?,
-        failure: VisitOutcome<Unit>,
         kind: BuddyKind,
         glasses: BuddyGlasses,
         name: String?,
     ) {
         if (isSaving) return
         isSaving = true
-        failure.clear()
-        val started = asker.number
+        editorFailure.clear()
+        val started = editor.number
         viewModelScope.launch {
             val done =
                 profile.setBuddy(
@@ -192,7 +168,7 @@ class BuddyViewModel internal constructor(
                     name?.trim()?.ifEmpty { null },
                 )
             isSaving = false
-            (if (done) saved else failure)?.send(started, Unit)
+            (if (done) editorSaved else editorFailure).send(started, Unit)
         }
     }
 

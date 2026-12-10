@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,14 +39,18 @@ import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.ChallengeMedal
+import com.zoonk.android.ui.characters.MedalTier
 import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.EnergyBattery
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.BuddyStatus
+import com.zoonk.api.models.BuddyStatusCollection
 
 internal fun BuddyStatus.look(): BuddyLook =
     BuddyLook(
@@ -147,6 +152,58 @@ internal fun BuddyNameButton(
             Modifier.size(18.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/**
+ * Main's `BuddyCollectionDoor`: the pairs the learner owns and, once there's one, the challenges won
+ * beside the medal of their tier, as one quiet button that opens the collection.
+ */
+@Composable
+internal fun BuddyCollectionDoor(
+    collection: BuddyStatusCollection,
+    onOpen: () -> Unit,
+) {
+    val locale = currentLocale()
+    val tier = MedalTier.reachedBy(collection.wins)
+    val count = MaterialTheme.zoonkType.data.withTabularFigures()
+    val pairs = formatNumber(collection.pairs.toDouble(), locale)
+    val wins = formatNumber(collection.wins.toDouble(), locale)
+    val label =
+        listOfNotNull(
+            stringResource(R.string.collection_title),
+            pluralStringResource(R.plurals.collection_pairs_said, collection.pairs.toInt(), pairs),
+            tier?.let { pluralStringResource(R.plurals.collection_wins_said, collection.wins.toInt(), wins) },
+        ).joinToString(", ")
+
+    Row(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .padding(PaddingValues(horizontal = 6.dp))
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+            },
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painterResource(R.drawable.ic_eyeglasses),
+                contentDescription = null,
+                Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(pairs, color = MaterialTheme.colorScheme.onSurfaceVariant, style = count)
+        }
+        if (tier != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                ChallengeMedal(tier, Modifier.size(16.dp))
+                Text(wins, color = MaterialTheme.colorScheme.onSurfaceVariant, style = count)
+            }
+        }
     }
 }
 

@@ -116,6 +116,4 @@ private fun TodayClosed(size: Dp) {
     }
 }
 
-private const val SETTLE_FROM = 0.6f
-private const val SETTLE_MILLIS = 650
 private const val HALO_ALPHA = 0.18f

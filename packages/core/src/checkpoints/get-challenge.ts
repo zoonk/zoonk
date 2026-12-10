@@ -1,6 +1,6 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import "server-only";
-import { loadMilestoneCounts } from "../milestones/award-milestones";
+import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { parsePlanPhases } from "../plans/path/plan-state";
 import { readBlockPayload } from "../sessions/block-payload";
 import { type CheckpointKind, type WeeklyActivity, isTricksterDuel } from "../sessions/brain-power";
@@ -123,9 +123,9 @@ export async function getChallenge({
 
   const isCall = isChallengeCall(challenge);
 
-  const [size, counts, recordings, topics, call] = await Promise.all([
+  const [size, glasses, recordings, topics, call] = await Promise.all([
     loadChallengeSize({ block: questionBlock, call: isCall, challenge }),
-    loadMilestoneCounts(userId),
+    listAvailableGlasses(userId),
     loadRecordings({ block: questionBlock, challenge }),
     loadChallengeTopics({ block: questionBlock, call: isCall, challenge }),
     loadChallengeCall({
@@ -165,7 +165,7 @@ export async function getChallenge({
       result: lastResult
         ? { correct: lastResult.correct, passed: lastResult.passed, total: lastResult.total }
         : null,
-      reward: getCheckpointReward({ counts, kind, mock: false, weeklyActivity }),
+      reward: getCheckpointReward({ kind, mock: false, owned: glasses, weeklyActivity }),
       sections: size.sections,
       status,
       title: item.titleSnapshot,

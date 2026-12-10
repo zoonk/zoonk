@@ -7,18 +7,43 @@
     <string name="buddy_glasses_cat_eye">Cat-eye</string>
     <string name="buddy_glasses_retro">Retro</string>
     <string name="buddy_glasses_monocle">Monocle</string>
+    <string name="buddy_glasses_diamond">Diamond</string>
+    <string name="buddy_glasses_heart">Heart</string>
+    <!-- Glasses with horizontal slats across the lenses (shutter shades). -->
+    <string name="buddy_glasses_shutter">Shutter</string>
+    <!-- Reading glasses with low half-circle lenses. -->
+    <string name="buddy_glasses_half_moon">Half-moon</string>
+    <string name="buddy_glasses_goggles">Goggles</string>
+    <string name="buddy_glasses_hexagon">Hexagon</string>
+    <!-- Glasses with tinted lenses that flip up above the clear ones. -->
+    <string name="buddy_glasses_flip_up">Flip-up</string>
     <string name="buddy_glasses_worn_round">Round glasses</string>
     <string name="buddy_glasses_worn_star">Star glasses</string>
     <string name="buddy_glasses_worn_aviator">Aviator glasses</string>
     <string name="buddy_glasses_worn_cat_eye">Cat-eye glasses</string>
     <string name="buddy_glasses_worn_retro">Retro glasses</string>
     <string name="buddy_glasses_worn_monocle">A monocle</string>
+    <string name="buddy_glasses_worn_diamond">Diamond glasses</string>
+    <string name="buddy_glasses_worn_heart">Heart glasses</string>
+    <string name="buddy_glasses_worn_shutter">Shutter glasses</string>
+    <string name="buddy_glasses_worn_half_moon">Half-moon glasses</string>
+    <string name="buddy_glasses_worn_goggles">Goggles</string>
+    <string name="buddy_glasses_worn_hexagon">Hexagon glasses</string>
+    <string name="buddy_glasses_worn_flip_up">Flip-up glasses</string>
     <string name="buddy_glasses_earn_round">Comes with your buddy</string>
     <string name="buddy_glasses_earn_star">Win your first challenge</string>
     <string name="buddy_glasses_earn_aviator">Finish your first Trickster fight</string>
     <string name="buddy_glasses_earn_cat_eye">Study on 7 different days</string>
     <string name="buddy_glasses_earn_retro">Finish 50 reviews</string>
     <string name="buddy_glasses_earn_monocle">Win your plan\'s last challenge</string>
+    <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
+    <string name="buddy_glasses_earn_diamond">Ask %1$s your first question</string>
+    <string name="buddy_glasses_earn_heart">Finish your first call</string>
+    <string name="buddy_glasses_earn_shutter">Finish your first pronunciation practice</string>
+    <string name="buddy_glasses_earn_half_moon">Finish your first writing task</string>
+    <string name="buddy_glasses_earn_goggles">Finish your first mock exam</string>
+    <string name="buddy_glasses_earn_hexagon">Save your first mind map</string>
+    <string name="buddy_glasses_earn_flip_up">Get a past mistake right on a later day</string>
     <string name="buddy_stage_baby">Baby</string>
     <string name="buddy_stage_young">Young</string>
     <string name="buddy_stage_adult">Adult</string>

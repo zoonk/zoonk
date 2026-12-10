@@ -208,7 +208,7 @@ class MindMapStore(
         target: MindMapTarget,
         saved: Boolean,
     ): MutationResult<SavedMindMapState> {
-        val result = cache.mutate(invalidating = setOf(DataDomain.SavedMindMaps)) { api.save(it, goalId, target, saved) }
+        val result = cache.mutate(invalidating = SAVED) { api.save(it, goalId, target, saved) }
         if (result is MutationResult.Done) showSaved(goalId, target, result.value.saved)
         return result
     }
@@ -426,6 +426,9 @@ class MindMapStore(
         // Subscribing lifts the free lesson limit that writing a map's lessons counts against.
         val DOMAINS = setOf(DataDomain.Goals, DataDomain.UserProgress, DataDomain.UserSubscription, DataDomain.SavedMindMaps)
         const val UNPROCESSABLE = 422
+
+        /** The learner's first saved map earns the Hexagon glasses, which the collection and the buddy count read as progress. */
+        val SAVED = setOf(DataDomain.SavedMindMaps, DataDomain.UserProgress)
     }
 }
 

@@ -18,7 +18,7 @@ struct PlanToolbar: ViewModifier {
     Section {
       if context.goal.kind == .exam {
         Button {
-          router.open(.exam)
+          router.open(.exam())
         } label: {
           Label {
             Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")

@@ -6,7 +6,8 @@ enum AppRoute: Hashable, Identifiable {
   case languageUnit(chapterId: String)
   /// `subjectKey` opens it at that subject's maps.
   case mindMaps(subjectKey: String? = nil)
-  case exam
+  /// `speaking` opens it at its Speaking section.
+  case exam(speaking: Bool = false)
   case mockChooser
   case mistakes
   case completedLessons
@@ -21,6 +22,8 @@ enum AppRoute: Hashable, Identifiable {
 
   case session
   case logbook
+  /// The buddy's glasses and Challenge wins, pushed over the buddy.
+  case collection
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
   /// course or chapter), where main asks its first question. `stop`: a set's stop the lesson opens,
   /// started with its run, so the lesson opens before its block exists.
@@ -79,7 +82,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .completedLessons, .savedLessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course:
+      .catalog, .course, .collection:
       .push
     default:
       .task
@@ -93,7 +96,7 @@ enum AppRoute: Hashable, Identifiable {
     case .subject, .mindMaps, .exam, .mockChooser, .mistakes, .completedLessons, .savedLessons,
       .speaking:
       .goal
-    case .chapter, .languageUnit, .statistics, .certificates, .certificate:
+    case .chapter, .languageUnit, .statistics, .certificates, .certificate, .collection:
       .account
     default:
       .none

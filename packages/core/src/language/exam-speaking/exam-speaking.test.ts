@@ -5,6 +5,7 @@ import { drawExamSpeakingPhoto } from "@zoonk/ai/tasks/language/exam-speaking-ph
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import sharp from "sharp";
@@ -20,6 +21,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
 import { mockConditionsSchema } from "../../exams/mocks/mock-contract";
 import { listSpeakingPaperTasks, saveSpeakingPaper } from "../../exams/mocks/mock-speaking-paper";
+import { listCurrentUserMilestones } from "../../milestones/list-milestones";
 import { startWrittenCall, writeTestCall } from "../conversations/_test-utils/write-test-call";
 import { completeLanguageConversation } from "../conversations/complete-language-conversation";
 import { getLanguageConversation } from "../conversations/get-language-conversation";
@@ -288,6 +290,17 @@ describe("exam speaking tasks", () => {
 
   it("comes with Plus: the free plan writes nothing and is told so", async () => {
     const { goal, user } = await deleLearner({ plus: false });
+    await milestoneFixture({ key: "diamond", kind: "glasses", userId: user.id });
+
+    await expect(listCurrentUserMilestones()).resolves.toMatchObject({
+      milestones: {
+        glasses: expect.arrayContaining([
+          { glasses: "heart", opens: { kind: "examSpeaking" }, owned: false },
+        ]),
+        next: null,
+      },
+      status: "ready",
+    });
 
     await expect(
       startLanguageConversation({ goalId: goal.id, kind: "examSpeaking", task: "t1" }),
@@ -368,6 +381,18 @@ describe("exam speaking tasks", () => {
 
   it("grades a finished task on the exam's criteria for that task, with no objective check", async () => {
     const { goal, user } = await deleLearner();
+    await milestoneFixture({ key: "diamond", kind: "glasses", userId: user.id });
+
+    await expect(listCurrentUserMilestones()).resolves.toMatchObject({
+      milestones: {
+        glasses: expect.arrayContaining([
+          { glasses: "heart", opens: { kind: "examSpeaking" }, owned: false },
+        ]),
+        next: "heart",
+      },
+      status: "ready",
+    });
+
     const conversationId = await startTask({ goalId: goal.id, task: "t3" });
     await connect(conversationId);
 
@@ -377,7 +402,14 @@ describe("exam speaking tasks", () => {
       runs: reviewRunsInline,
     });
 
-    expect(completed.status).toBe("completed");
+    expect(completed).toMatchObject({ ceremony: { key: "heart" }, status: "completed" });
+
+    await expect(
+      prisma.milestone.findMany({
+        select: { key: true },
+        where: { key: { in: ["goggles", "heart"] }, kind: "glasses", userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ key: "heart" }]);
 
     expect(scoreSpeaking).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -37,6 +37,8 @@
   "exam_format_one_day": "d06cbd296299bf7fdf298845ba2de24d6e962ab167d39d240c63e4c86686675b",
   "exam_format_two_days": "cf2916e23876ea00498ce5a9e9aab15ed6c132d0cf40ca8d3ab8612c40fdf2b2",
   "exam_how_did_it_go": "f6f3f18cdeb0d892158feefe0e9a0040a1d5ac81f2ff8a1e2b3b1372c4eaac16",
+  "exam_map_from_past_exams": "e0fc33a169aca827aa7094244aa60eafd5337a664ace26fbd779059b800633c8",
+  "exam_map_title": "4428e17a20d90e94ddb6880f4b8395aa4c3bba6348776e8a6af209d9bc3ff946",
   "exam_mock_continue_label": "66543e1f695d42f7b32e85ce7c5306dc7126b76ecfa43c2e222b472fba817a3e",
   "exam_mocks": "f6daddd9ec1cdf4a7ead6b204ab24ce6afc56fb93c1a2c1fccfbe2e01986c8c8",
   "exam_mocks_right_answers": "94cd1619cd740ed35e39264f04263647b076cfc8faa9cbc1af5d6ab2a6bbe609",
@@ -80,6 +82,7 @@
   "exam_today": "a0db7f444771471a7a0d57a006e7cf1eeca5bdd74da2af4092aa0960262d33f6",
   "exam_tomorrow": "bca54dbd1bf397c42460fbb2936aff0c174ea5c3a85e9c3861d713da74fec0ce",
   "exam_tools_title": "9fa7b73b9510683b40d4fcae346a55d7303b8681697aa690dafbbbfebcc5dcd6",
+  "exam_topic_times": "769ebc6a03c7f810fc68cc5c3b4fd3acf0e445068c00256712f79468dd1f8e07",
   "exam_use_date": "c656cea93b50b91e9fc19051558bd42b921d98540f5f26448f972b9091eb805a",
   "exam_use_this_date": "28531b3b0d21d42bf6028ba68c2482f9cde83e5ccdc6b0c4e2a999885a0841f3",
   "exam_work_days": "585f159298d4f3b8408e1deded0482988fa9676b5bcff1b21c936f5768f2faac",
@@ -166,6 +169,14 @@
         <item quantity="other">문제 %d개</item>
     </plurals>
     <string name="exam_by_subject">과목별</string>
+    <!-- Title over an exam's subjects and their topics, on the exam page. -->
+    <string name="exam_map_title">시험 과목</string>
+    <!-- How many times past exams asked a topic. -->
+    <plurals name="exam_topic_times">
+        <item quantity="other">%d회</item>
+    </plurals>
+    <!-- Under a subject's topics: their counts and "Asked a lot" marks come from past exams. -->
+    <string name="exam_map_from_past_exams">기출문제 기준</string>
     <string name="exam_format_one_day">시험 당일</string>
     <string name="exam_format_two_days">이틀간의 시험</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->

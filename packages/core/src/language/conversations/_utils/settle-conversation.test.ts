@@ -232,9 +232,10 @@ describe("conversation settlement during queue changes", () => {
 
       expect(event.contentIds).toStrictEqual(
         change === "delete"
-          ? { conversationId: row.id }
+          ? { conversationId: row.id, glasses: "heart" }
           : {
               conversationId: row.id,
+              glasses: "heart",
               planItemId: currentItem.id,
               studySessionBlockId: block.id,
               studySessionId: currentSession.id,

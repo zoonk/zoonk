@@ -165,7 +165,7 @@ private fun ExamMomentNotice(
         SuggestionActions {
             SuggestionMainAction(action, {
                 close()
-                state.navigate(AppRoute.Exam)
+                state.navigate(AppRoute.Exam())
             })
         }
     }

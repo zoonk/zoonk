@@ -80,7 +80,8 @@ struct BuddyArt: CharacterArt {
             CGAffineTransform(
               translationX: 0, y: face == .sleepy ? BuddyExpression.sleepyEyesOffset : 0)
           ) {
-            BuddyGlassesArt(glasses: look.glasses).draw($0)
+            BuddyGlassesArt(glasses: look.glasses, chain: crop == .face ? .none : .hanging)
+              .draw($0)
           }
         }
       }

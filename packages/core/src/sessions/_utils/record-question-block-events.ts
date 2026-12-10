@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { loadMilestoneCounts } from "../../milestones/award-milestones";
+import { grantGlasses } from "../../milestones/grant-glasses";
 import { getEarnedGlasses } from "../../milestones/milestone-rules";
 import { recordLearningEvent } from "../../stats/record-learning-event";
 import { getBlockEvents } from "./block-events";
@@ -50,9 +51,20 @@ export async function recordQuestionBlockEvents(
     ),
   );
 
-  return tracksGlasses
+  const counted = tracksGlasses
     ? getEarnedGlasses(await loadMilestoneCounts(userId, tx))
         .filter((award) => !earlierGlasses.some(({ key }) => key === award.key))
         .map(({ key }) => key)
     : [];
+
+  const writing =
+    block.kind === "produce" && session.goal?.kind === "exam"
+      ? await grantGlasses(tx, { glasses: "halfMoon", userId })
+      : null;
+
+  return [
+    ...counted,
+    ...(writing ? [writing] : []),
+    ...(own.some((answer) => answer.earnedFlipUp) ? ["flipUp"] : []),
+  ];
 }

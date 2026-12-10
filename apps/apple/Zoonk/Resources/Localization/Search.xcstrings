@@ -243,6 +243,65 @@
         }
       }
     },
+    "badges, trophy, medal" : {
+      "comment" : "Words people type to find the Collection in the search, never shown. Add the words people use in this language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abzeichen, Trophäe, Medaille"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "insignias, trofeo, medalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "badges, trophée, médaille"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "badge, trofeo, medaglia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バッジ、トロフィー、メダル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배지, 트로피, 메달"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "odznaki, trofeum, medal"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "insígnias, troféu, medalha"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rozetler, kupa, madalya"
+          }
+        }
+      }
+    },
     "Buddy" : {
       "comment" : "Search word that finds the buddy by role",
       "localizations" : {

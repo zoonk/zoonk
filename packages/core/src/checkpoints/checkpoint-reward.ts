@@ -1,5 +1,4 @@
 import { type BuddyGlasses } from "@zoonk/db";
-import { type MilestoneCounts } from "../milestones/milestone-rules";
 import {
   BRAIN_POWER_BONUS,
   type CheckpointKind,
@@ -14,26 +13,26 @@ export type CheckpointReward = {
 };
 
 function getBossGlasses({
-  counts,
+  owned,
   kind,
 }: {
-  counts: MilestoneCounts;
+  owned: readonly BuddyGlasses[];
   kind: CheckpointKind;
 }): CheckpointReward["glasses"] {
-  if (kind === "finalBoss" && counts.finalBossesWon === 0) {
+  if (kind === "finalBoss" && !owned.includes("monocle")) {
     return "monocle";
   }
 
-  return counts.bossesWon === 0 ? "star" : null;
+  return owned.includes("star") ? null : "star";
 }
 
 export function getCheckpointReward({
-  counts,
+  owned,
   kind,
   mock = false,
   weeklyActivity,
 }: {
-  counts: MilestoneCounts;
+  owned: readonly BuddyGlasses[];
   kind: CheckpointKind;
   mock?: boolean;
   weeklyActivity?: WeeklyActivity;
@@ -43,7 +42,7 @@ export function getCheckpointReward({
       badge: weeklyActivity === "trickster" && !mock,
       brainPower: weeklyActivity === "conversation" ? 0 : BRAIN_POWER_BONUS.weeklyChallenge,
       glasses:
-        weeklyActivity === "trickster" && !mock && counts.bigChallenges === 0 ? "aviator" : null,
+        weeklyActivity === "trickster" && !mock && !owned.includes("aviator") ? "aviator" : null,
       phaseComplete: false,
     };
   }
@@ -51,7 +50,7 @@ export function getCheckpointReward({
   return {
     badge: true,
     brainPower: kind === "finalBoss" ? BRAIN_POWER_BONUS.finalBoss : BRAIN_POWER_BONUS.phaseBoss,
-    glasses: getBossGlasses({ counts, kind }),
+    glasses: getBossGlasses({ kind, owned }),
     phaseComplete: true,
   };
 }

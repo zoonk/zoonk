@@ -43,4 +43,7 @@ enum class PlaceIcon(
 
     /** lucide ChartNoAxesColumn, SF chart.bar. */
     Statistics(R.drawable.ic_bar_chart, R.drawable.ic_bar_chart_filled),
+
+    /** lucide Glasses, SF eyeglasses; Material has no filled eyeglasses. */
+    Collection(R.drawable.ic_eyeglasses, R.drawable.ic_eyeglasses),
 }
