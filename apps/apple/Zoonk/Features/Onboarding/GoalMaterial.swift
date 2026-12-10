@@ -179,7 +179,7 @@ private struct MaterialUnreadSection: View {
   var body: some View {
     if let message {
       Section {
-        FailureLine(message: message)
+        FailureLine(message: message, reports: nil)
           .listRowInsets(.top, 0)
       }
       // Main's line sits a small gap under the choices it follows.
@@ -1067,13 +1067,14 @@ struct MaterialQuestionsView: View {
 /// its day while the screen is open; anything else is one line.
 enum MaterialFailure: Equatable {
   case notice(HelpLimit)
-  case line(LocalizedStringResource)
+  /// `isFailure`: failed on our side, rather than a limit or the material the line explains.
+  case line(LocalizedStringResource, isFailure: Bool)
 
   init(_ error: Error, line: (Error) -> LocalizedStringResource) {
     if case .limit(let limit) = error as? OnboardingError, limit.help.isMonthly {
       self = .notice(limit.help)
     } else {
-      self = .line(line(error))
+      self = .line(line(error), isFailure: (error as? OnboardingError)?.isAnswer != true)
     }
   }
 }
@@ -1086,8 +1087,8 @@ struct MaterialFailureView: View {
     switch failure {
     case .notice(let limit):
       LimitNotice(limit: limit, kind: kind, mark: kind == .uploads ? "paperclip" : "lock")
-    case .line(let message):
-      FailureLine(message: message)
+    case .line(let message, let isFailure):
+      FailureLine(message: message, reports: isFailure ? .line : nil)
     }
   }
 }

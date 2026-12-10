@@ -31,6 +31,7 @@ extension EnvironmentValues {
 private struct ResourceLoading: ViewModifier {
   @Environment(\.isCoveredByTask) private var isCovered
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.shownFailures) private var shownFailures
   @Environment(SessionStore.self) private var session
 
   let resources: [any CachedResource]
@@ -41,7 +42,7 @@ private struct ResourceLoading: ViewModifier {
   func body(content: Content) -> some View {
     if refreshable {
       loading(content).refreshable {
-        await forEach(resources) { await $0.refresh() }
+        await reportingFailures { await $0.refresh() }
       }
     } else {
       loading(content)
@@ -55,7 +56,7 @@ private struct ResourceLoading: ViewModifier {
           resources: resources, session: session.authenticatedSession, isCovered: isCovered)
       ) {
         guard !isCovered else {
-          await forEach(resources) { await $0.prepare() }
+          await reportingFailures { await $0.prepare() }
           return
         }
 
@@ -69,7 +70,9 @@ private struct ResourceLoading: ViewModifier {
           }
         }
 
-        await forEach(resources) { retriesAFailure ? await $0.load() : await $0.show() }
+        await reportingFailures { [retriesAFailure] in
+          retriesAFailure ? await $0.load() : await $0.show()
+        }
         await untilCancelled()
       }
       .onChange(of: scenePhase) { _, scenePhase in
@@ -78,9 +81,22 @@ private struct ResourceLoading: ViewModifier {
         }
 
         Task {
-          await forEach(resources) { await $0.load() }
+          await reportingFailures { await $0.load() }
         }
       }
+  }
+
+  /// A read that fails with nothing to show is a page that didn't load, reported once for the
+  /// screen it was read for.
+  private func reportingFailures(
+    _ operation: @escaping @MainActor @Sendable (any CachedResource) async -> Void
+  ) async {
+    let failed = resources.map(\.failedReads).reduce(0, +)
+    await forEach(resources, operation)
+
+    if resources.map(\.failedReads).reduce(0, +) > failed {
+      shownFailures.report(.page)
+    }
   }
 }
 

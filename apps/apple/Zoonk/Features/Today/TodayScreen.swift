@@ -413,7 +413,7 @@ private struct TodayGoalPaused: View {
   private var failureNote: BarNote? {
     switch resuming.outcome {
     case .limitReached:
-      BarNote(GoalError.resumeLimit)
+      BarNote(GoalError.resumeLimit, reports: nil)
     case .saved, nil:
       nil
     case .failed:

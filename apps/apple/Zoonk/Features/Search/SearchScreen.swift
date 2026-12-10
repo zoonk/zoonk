@@ -61,6 +61,7 @@ struct SearchScreen: View {
         comment: "Switching to another goal from search didn't go through"),
       isPresented: Bindable(goalSwitch).failed
     ) {}
+    .reportsShownFailure(.change, when: goalSwitch.failed)
     .alert(
       Text(
         "Couldn't open your next step. Try again.", tableName: "Search",
@@ -71,6 +72,7 @@ struct SearchScreen: View {
         if !$0 { continuing.outcome = nil }
       }
     ) {}
+    .reportsShownFailure(.change, when: continuing.outcome == .failed)
     .onDisappear {
       goalSwitch.leave()
       continuing.leave()

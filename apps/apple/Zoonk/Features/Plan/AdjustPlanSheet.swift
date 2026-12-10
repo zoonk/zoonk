@@ -85,15 +85,7 @@ struct AdjustPlanSheet: View {
           }
         }
       }
-      .alert(
-        Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the plan"),
-        isPresented: failed
-      ) {
-      } message: {
-        Text(
-          "Check your connection and try again.", tableName: "Plan",
-          comment: "Explains a failed save")
-      }
+      .saveFailedAlert(isPresented: failed)
     }
     .presentationDetents([.medium, .large])
     .sheet(item: $picker) { picker in

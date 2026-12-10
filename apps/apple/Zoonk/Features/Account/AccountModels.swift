@@ -123,4 +123,15 @@ enum AccountFailure: Equatable {
   case signIn
   case usernameTaken
   case validation
+
+  /// A failure on our side, not what the learner gave or an offline device.
+  var isUnexpected: Bool {
+    switch self {
+    case .emailCodeDelivery, .accountDeletion, .signIn:
+      true
+    case .accountMismatch, .disposableEmail, .invalidCode, .invalidEmail, .network, .rateLimited,
+      .usernameTaken, .validation:
+      false
+    }
+  }
 }

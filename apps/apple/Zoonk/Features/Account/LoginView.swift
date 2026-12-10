@@ -132,10 +132,13 @@ struct AccountFailureMessage: View {
   @ViewBuilder
   var body: some View {
     if let failure {
-      FailureLine(message: message(for: failure), systemImage: "exclamationmark.circle")
-        .typeStyle(.note)
-        .multilineTextAlignment(.center)
-        .accessibilityElement(children: .combine)
+      FailureLine(
+        message: message(for: failure), systemImage: "exclamationmark.circle",
+        reports: failure.isUnexpected ? .line : nil
+      )
+      .typeStyle(.note)
+      .multilineTextAlignment(.center)
+      .accessibilityElement(children: .combine)
     }
   }
 

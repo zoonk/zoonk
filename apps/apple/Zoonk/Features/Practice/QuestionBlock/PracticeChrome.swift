@@ -510,6 +510,7 @@ struct SaveFailureNotice<Line: View>: View {
         SaveFailureReportButton(action: onReport)
       }
     }
+    .reportsShownFailure(.answers)
   }
 }
 
@@ -527,7 +528,7 @@ extension SaveFailureNotice where Line == FailureLine {
     onReport: @escaping () -> Void
   ) {
     self.init(failures: failures, firstMessage: firstMessage, onReport: onReport) {
-      FailureLine(message: $0)
+      FailureLine(message: $0, reports: nil)
     }
   }
 }
