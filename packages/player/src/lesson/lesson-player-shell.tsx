@@ -13,6 +13,7 @@ import { Activity, useRef, useState } from "react";
 import { type ScreenTurn } from "../components/screen-turn";
 import { PlayerAudioProvider } from "../player-audio-context";
 import { getPlayerStepAudioUrl } from "../player-step";
+import { useTutorBuddy } from "../questions/tutor-buddy";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isLanguageStep, isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
@@ -188,7 +189,7 @@ function useDotPaper(): boolean {
 
 function LessonPlayerFrame() {
   const t = useExtracted();
-  const { adapters, slots } = useLessonPlayerConfig();
+  const { adapters, lesson, slots } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
@@ -198,9 +199,12 @@ function LessonPlayerFrame() {
   const storyHeader = useStoryHeader();
   const mainRef = useRef<HTMLElement>(null);
   const hostDrawsEnd = state.phase === "completed" && Boolean(slots.completion);
+  const buddy = useTutorBuddy();
+  const showsMap = state.phase === "completed" && Boolean(lesson.summary);
 
-  const asideRoot =
-    state.run.status === "refused" || hostDrawsEnd ? undefined : getTaskAsideRootProps();
+  // Without a buddy to ask (a demo, a preview) the panel would hold only its toggle, so it stays shut.
+  const hasAside = state.run.status !== "refused" && !hostDrawsEnd && (Boolean(buddy) || showsMap);
+  const asideRoot = hasAside ? getTaskAsideRootProps() : undefined;
 
   const turns = useScreenTurns();
 

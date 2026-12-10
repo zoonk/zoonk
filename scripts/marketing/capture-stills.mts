@@ -26,6 +26,9 @@ const MIND_MAPS = join(MAIN, "src/lib/public/examples/mind-maps/pictures.json");
 
 /** A phone's width, at two device pixels each (`SCALE`): sharp on a laptop's and most phones' screens, at a size a page can carry. */
 const WIDTH = 390;
+
+/** Room kept over a still that starts at its marked top (`data-still-top`), in CSS pixels. */
+const TOP_PADDING = 24;
 const MAX_HEIGHT = 844;
 
 /** No stage shows more of a screen than its top this tall, so a still stops there. */
@@ -36,9 +39,6 @@ const AT_ONCE = 6;
 
 /** Time for a late font or picture after the network goes quiet. */
 const SETTLE_MS = 800;
-
-/** How much of a mind map's side its card shows, from the middle. */
-const MIND_MAP_DETAIL_SHARE = 0.6;
 
 type Theme = (typeof THEMES)[number];
 
@@ -145,9 +145,12 @@ async function captureOne({
   screen: string;
   theme: Theme;
 }) {
+  // A phone's touch screen: its controls' sizes, and no keycaps, which only a keyboard shows.
   const context = await browser.newContext({
     colorScheme: theme,
     deviceScaleFactor: SCALE,
+    hasTouch: true,
+    isMobile: true,
     reducedMotion: "reduce",
     viewport: { height: MAX_HEIGHT, width: WIDTH },
   });
@@ -184,6 +187,9 @@ async function captureOne({
 
     const top = root?.top ?? 0;
     const left = root?.left ?? 0;
+    const topMarker = document.querySelector("[data-still-top]");
+    const topInner = topMarker instanceof HTMLElement ? topMarker.dataset.stillTop : null;
+    const start = (topInner ? topMarker?.querySelector(topInner) : null)?.getBoundingClientRect();
 
     return {
       // A wrapper drawn as `contents` has no box of its own, so the whole content area counts.
@@ -196,22 +202,34 @@ async function captureOne({
             width: detail.width,
           }
         : null,
+      // A screen whose result sits low, such as a finished lesson, starts its still there.
+      start: start ? start.top - top : null,
     };
   });
 
-  const lines = await measureLines(page);
+  const start = measured.start === null ? 0 : Math.max(0, Math.round(measured.start - TOP_PADDING));
+
+  const measuredLines = await measureLines(page);
+
+  const lines = measuredLines
+    .map((line) => ({ bottom: line.bottom - start, top: line.top - start }))
+    .filter((line) => line.bottom > 0);
 
   const height = clearBelow({
     edge: Math.min(
-      measured.contentHeight ?? box.height,
-      box.height,
-      MAX_HEIGHT - box.y,
+      (measured.contentHeight ?? box.height) - start,
+      box.height - start,
+      MAX_HEIGHT - box.y - start,
       STILL_MAX_HEIGHT,
     ),
     lines,
   });
 
-  const image = await page.screenshot({ clip: { height, width: box.width, x: box.x, y: box.y } });
+  const detailBox = measured.detail && { ...measured.detail, top: measured.detail.top - start };
+
+  const image = await page.screenshot({
+    clip: { height, width: box.width, x: box.x, y: box.y + start },
+  });
 
   await context.close();
 
@@ -224,14 +242,17 @@ async function captureOne({
   }
 
   const detail = await save({
-    image: await cropDetail({ detail: measured.detail, image, lines }),
+    image: await cropDetail({ detail: detailBox, image, lines }),
     name: `${name}-detail`,
   });
 
   return { detail, hero };
 }
 
-/** A mind map's card shows the middle of its sheet, which is white in both themes. */
+/**
+ * A mind map's card shows its whole sheet, fitted on white (the sheet's own color in both themes),
+ * so no word is cut at the card's edge.
+ */
 async function mindMapDetails(manifest: Manifest) {
   const pictures = picturesSchema.parse(JSON.parse(await readFile(MIND_MAPS, "utf8")));
 
@@ -241,12 +262,10 @@ async function mindMapDetails(manifest: Manifest) {
     if (picture) {
       // oxlint-disable-next-line no-await-in-loop -- Ten small crops, one after another.
       const source = await readFile(join(MAIN, "public", picture.url));
-      const side = Math.round(picture.width * MIND_MAP_DETAIL_SHARE);
-      const offset = Math.round((picture.width - side) / 2);
       // oxlint-disable-next-line no-await-in-loop -- As above.
       const crop = await sharp(source)
-        .extract({ height: side, left: offset, top: offset, width: side })
-        .resize(DETAIL_PIXELS, DETAIL_PIXELS)
+        .flatten({ background: "#ffffff" })
+        .resize(DETAIL_PIXELS, DETAIL_PIXELS, { background: "#ffffff", fit: "contain" })
         .toBuffer();
 
       // oxlint-disable-next-line no-await-in-loop -- As above.

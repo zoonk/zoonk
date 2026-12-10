@@ -141,6 +141,7 @@
     "./completed-lessons/completed-lessons-screen": "./src/completed-lessons/completed-lessons-screen.tsx",
     "./conversation/tutor-cards": "./src/conversation/tutor-cards.tsx",
     "./conversation/tutor-composer": "./src/conversation/tutor-composer.tsx",
+    "./conversation/tutor-conversation-content": "./src/conversation/tutor-conversation-content.tsx",
     "./conversation/tutor-identity": "./src/conversation/tutor-identity.tsx",
     "./exam/exam-screen": "./src/exam/exam-screen.tsx",
     "./explain/explain-ending": "./src/explain/explain-ending.tsx",

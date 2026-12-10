@@ -163,7 +163,12 @@ export function DemoLesson(props: DemoLessonProps) {
   const mounted = useIsMounted();
 
   return (
-    <div className="contents" data-still-enter={props.lesson.presses}>
+    <div
+      className="contents"
+      data-still-enter={props.lesson.presses}
+      // A finished lesson's still starts at its result, past the room over it.
+      data-still-top={props.finished ? "[data-slot=stage-object]" : undefined}
+    >
       {mounted && <DemoLessonPlayer {...props} />}
     </div>
   );
