@@ -5,7 +5,8 @@ enum ShownFailure: String, Sendable {
   case answers = "answers that didn't go through"
   case change = "a change that didn't save"
   case line = "a failure line"
-  case generation = "a generation that failed"
+  case preparationFailed = "something being prepared that failed"
+  case preparationNotStarted = "something being prepared that never started"
   case page = "content that didn't load"
 }
 

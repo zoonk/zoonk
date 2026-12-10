@@ -105,7 +105,7 @@ private struct FirstLessonLine: View {
     .typeStyle(.note)
     .foregroundStyle(.mutedForeground)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .reportsShownFailure(.generation, when: lesson.isStopped)
+    .reportsShownFailure(.preparationFailed, when: lesson.isStopped)
   }
 }
 
@@ -176,7 +176,7 @@ struct FirstLessonSection: View {
     .onChange(of: lesson.isStopped, initial: true) { _, stopped in
       stoppedAt = stopped ? .now : nil
     }
-    .reportsShownFailure(.generation, when: lesson.isStopped)
+    .reportsShownFailure(.preparationFailed, when: lesson.isStopped)
   }
 
   private var startedAt: Date? {
