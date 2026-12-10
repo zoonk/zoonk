@@ -8,7 +8,12 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { LESSON_ACTIVITIES, type LessonActivitiesJob, readJob } from "./_utils/lesson-activity-job";
+import {
+  LESSON_ACTIVITIES,
+  type LessonActivitiesJob,
+  TIP_JOB_PREFIX,
+  readJob,
+} from "./_utils/lesson-activity-job";
 import { admitStaffJob } from "./_utils/staff-job";
 import { getStaffActor } from "./get-staff-actor";
 import { StaffInputError, parseStaffInput } from "./input";
@@ -25,6 +30,7 @@ export const LESSONS_PER_DAY = 1000;
 export const LESSON_ACTIVITY_LANES = 24;
 
 const startSchema = z.strictObject({
+  kind: z.enum(["activities", "tip"]).default("activities"),
   lessonIds: z.array(uuidSchema()).min(1).max(LESSONS_PER_DAY),
 });
 
@@ -86,11 +92,15 @@ async function readLimit({
   );
 }
 
-function admit({ lessonIds, proposerId }: { lessonIds: string[]; proposerId: string }) {
+function admit({
+  kind,
+  lessonIds,
+  proposerId,
+}: z.infer<typeof startSchema> & { proposerId: string }) {
   const since = new Date(Date.now() - MS_PER_DAY);
 
   return admitStaffJob({
-    key: lessonsKey(lessonIds),
+    key: `${kind === "tip" ? TIP_JOB_PREFIX : ""}${lessonsKey(lessonIds)}`,
     kind: LESSON_ACTIVITIES,
     proposerId,
     reserve: async (db, jobId) => {
@@ -133,7 +143,7 @@ function logStart({
 
 async function readLessonIds(
   input: unknown,
-): Promise<{ lessonIds: string[] } | { message: string }> {
+): Promise<z.infer<typeof startSchema> | { message: string }> {
   const { data, error } = await safeAsync(() => parseStaffInput(startSchema, input));
 
   if (error instanceof StaffInputError) {
@@ -144,11 +154,11 @@ async function readLessonIds(
     throw error;
   }
 
-  return { lessonIds: [...new Set(data.lessonIds)] };
+  return { ...data, lessonIds: [...new Set(data.lessonIds)] };
 }
 
 /**
- * Starts drafting the activities each named lesson's skill calls for, from a CLI login that can
+ * Starts drafting activities or grammar tips for the named lessons, from a CLI login that can
  * propose fixes, and returns the job that drafts them; the API runs its lanes. Rerunning the same
  * lessons joins the job. Nothing changes in the content: a staff person proposes the drafts and
  * another approves them.
@@ -175,7 +185,7 @@ export async function startLessonActivitiesJob(input: unknown): Promise<StartedL
     return { message: read.message, status: "invalid" };
   }
 
-  const admission = await admit({ lessonIds: read.lessonIds, proposerId: actor.userId });
+  const admission = await admit({ ...read, proposerId: actor.userId });
   const lessons = read.lessonIds.length;
   logStart({ actorUserId: actor.userId, lessons, outcome: admission.status, started });
 

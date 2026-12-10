@@ -271,16 +271,16 @@ function isSameKey(text: string, other: string): boolean {
 /** A tip is read on a phone in one glance: three steps at most, one crossed-out mistake. */
 const MAX_TIP_STEPS = 3;
 
-function cleanTip({
-  content,
+export function cleanLanguageTip({
+  tip,
   sameLanguage,
   targetLanguage,
 }: {
-  content: LanguageLessonContent;
+  tip: LanguageLessonContent["tip"];
   sameLanguage: boolean;
   targetLanguage: string;
 }): LanguageLessonContent["tip"] {
-  const steps = content.tip.steps.map((step): WrittenTipStep => {
+  const steps = tip.steps.map((step): WrittenTipStep => {
     const sentence = cleanText(step.sentence);
     const mistake = cleanOptional(step.mistake);
 
@@ -305,7 +305,7 @@ function cleanTip({
       .map((step, index) => (index === firstMistake ? step : { ...step, mistake: null }))
       .filter((step) => step.text && step.sentence && step.translation)
       .slice(0, MAX_TIP_STEPS),
-    title: cleanText(content.tip.title),
+    title: cleanText(tip.title),
   };
 }
 
@@ -334,7 +334,7 @@ export function cleanLanguageLesson({
     practice: cleanPractice(content),
     sentences: cleanSentences({ content, sameLanguage, targetLanguage }),
     summary: content.summary.map(cleanText).filter(Boolean),
-    tip: cleanTip({ content, sameLanguage, targetLanguage }),
+    tip: cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
     words: cleanWords({ content, knownWords, sameLanguage, targetLanguage }),
     writing: cleanWriting(content),
   };

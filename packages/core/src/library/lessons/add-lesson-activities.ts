@@ -13,6 +13,12 @@ import {
   writeLanguageDraft,
 } from "../language/add-language-activities";
 import {
+  type LanguageTipDraftState,
+  checkLanguageTipDraft,
+  prepareLanguageTipDraft,
+  writeLanguageTipDraft,
+} from "../language/add-language-tip";
+import {
   type StoredLesson,
   checkStage,
   done,
@@ -31,12 +37,16 @@ import { CURRENT_STEPS, readStagedLessonVersion } from "./lesson-versions";
 
 type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
 
+export type LessonDraftKind = "activities" | "tip";
+
 type ScreenEntry =
   | { id: string }
   | {
       content: object;
       idea: number | null;
-      kind: "activity";
+      kind: "activity" | "explanation";
+      citation?: { page: number | null; sourceId: string };
+      mediaAssetId?: string;
       picture?: { alt: string; parts?: readonly string[]; prompt: string };
       skillId?: string;
     };
@@ -67,7 +77,7 @@ type Source = { key: string; lessonId: string };
  * at most one, so a workflow step runs one advance, and `costUsd` adds up what the calls cost.
  */
 export type LessonActivitiesDraftState = { costUsd: number } & (
-  | { stage: "start"; lessonId: string }
+  | { stage: "start"; lessonId: string; kind?: LessonDraftKind }
   | ({ stage: "plan" } & Source)
   | ({ stage: "write"; plan: Plan; firstTry: WrittenActivity[] | null } & Source)
   | ({
@@ -81,7 +91,14 @@ export type LessonActivitiesDraftState = { costUsd: number } & (
   | ({ stage: "review"; plan: Plan; activities: WrittenActivity[] } & Source)
   | ({ stage: "reviewPublished"; skipReason: string } & Source)
   | LanguageDraftState
-  | { stage: "done"; lessonId: string; key: string | null; outcome: LessonActivitiesDraft }
+  | LanguageTipDraftState
+  | {
+      stage: "done";
+      lessonId: string;
+      key: string | null;
+      kind?: LessonDraftKind;
+      outcome: LessonActivitiesDraft;
+    }
 );
 
 export type FinishedLessonActivitiesDraft = Extract<LessonActivitiesDraftState, { stage: "done" }>;
@@ -100,13 +117,17 @@ async function findSkipReason(lessonId: string, lesson: StoredLesson | null) {
     : null;
 }
 
-type Path = { key: string; path: "lesson" | "language" } | { skip: string };
+type Path = { key: string; path: "lesson" | "language" | "tip" } | { skip: string };
 
 /**
  * What the draft would be made from, or why the lesson can't get one. `key` fingerprints it: a
  * language lesson's words and sentences count, since its writer reads them.
  */
-async function readPath(lessonId: string): Promise<Path> {
+async function readPath(lessonId: string, kind?: LessonDraftKind): Promise<Path> {
+  if (kind === "tip") {
+    return prepareLanguageTipDraft(lessonId);
+  }
+
   const lesson = await findLesson(lessonId);
   const skip = await findSkipReason(lessonId, lesson);
 
@@ -138,8 +159,11 @@ async function readPath(lessonId: string): Promise<Path> {
 }
 
 /** The key a draft of the lesson would be saved under now, or null when it can't get one. */
-async function readLessonActivitiesKey(lessonId: string): Promise<string | null> {
-  const path = await readPath(lessonId);
+async function readLessonActivitiesKey(
+  lessonId: string,
+  kind?: LessonDraftKind,
+): Promise<string | null> {
+  const path = await readPath(lessonId, kind);
   return "key" in path ? path.key : null;
 }
 
@@ -147,7 +171,14 @@ async function readLessonActivitiesKey(lessonId: string): Promise<string | null>
  * The fingerprint a draft of the lesson would carry now, without the checks drafting it needs: a
  * draft whose fingerprint differs was made from content that changed since.
  */
-export async function readLessonActivitiesSource(lessonId: string): Promise<string | null> {
+export async function readLessonActivitiesSource(
+  lessonId: string,
+  kind?: LessonDraftKind,
+): Promise<string | null> {
+  if (kind === "tip") {
+    return readLessonActivitiesKey(lessonId, kind);
+  }
+
   const lesson = await prisma.lesson.findUnique({
     select: {
       steps: { select: { version: true }, take: 1, where: CURRENT_STEPS },
@@ -171,8 +202,11 @@ function isSavedDraft(stored: unknown): stored is LessonActivitiesDraft {
   return typeof stored === "object" && stored !== null && "status" in stored;
 }
 
-async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
-  const path = await readPath(lessonId);
+async function start(
+  lessonId: string,
+  kind?: LessonDraftKind,
+): Promise<LessonActivitiesDraftState> {
+  const path = await readPath(lessonId, kind);
 
   if ("skip" in path) {
     return done({ costUsd: 0, key: null, lessonId, outcome: skipped(lessonId, path.skip) });
@@ -212,7 +246,11 @@ async function start(lessonId: string): Promise<LessonActivitiesDraftState> {
       };
     }
 
-    return done({ costUsd: 0, key: path.key, lessonId, outcome: draft });
+    return done({ costUsd: 0, key: path.key, kind, lessonId, outcome: draft });
+  }
+
+  if (path.path === "tip") {
+    return { costUsd: 0, key: path.key, kind: "tip", lessonId, stage: "tipWrite" };
   }
 
   const stage = path.path === "language" ? "languageWrite" : "plan";
@@ -237,7 +275,7 @@ export function advanceLessonActivitiesDraft({
 }): Promise<LessonActivitiesDraftState> {
   switch (state.stage) {
     case "start":
-      return start(state.lessonId);
+      return start(state.lessonId, state.kind);
     case "plan":
       return planStage(state, analytics);
     case "write":
@@ -252,6 +290,10 @@ export function advanceLessonActivitiesDraft({
       return writeLanguageDraft({ analytics, state });
     case "languageCheck":
       return checkLanguageDraft({ analytics, state });
+    case "tipWrite":
+      return writeLanguageTipDraft({ analytics, state });
+    case "tipCheck":
+      return checkLanguageTipDraft({ analytics, state });
     case "done":
       return Promise.resolve(state);
     default:
@@ -272,7 +314,7 @@ export async function saveLessonActivitiesDraft(
     return outcome;
   }
 
-  if ((await readLessonActivitiesKey(lessonId)) !== key) {
+  if ((await readLessonActivitiesKey(lessonId, state.kind)) !== key) {
     return skipped(lessonId, "It changed while it was drafted. Draft it again.");
   }
 

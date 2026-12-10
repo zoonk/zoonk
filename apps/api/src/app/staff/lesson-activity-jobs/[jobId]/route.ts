@@ -21,7 +21,7 @@ export const POST = withApiErrorBoundary(async (_request: Request, context: Cont
 
   switch (result.status) {
     case "resumed":
-      await runLanes(result.job.id);
+      await runLanes(result.job);
       return NextResponse.json({ job: result.job });
     case "unauthorized":
     case "forbidden":
