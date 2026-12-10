@@ -52,6 +52,8 @@ const TAG = {
 
 const TRUE = 255;
 
+type PublishedFile = { body?: Buffer | string; location?: string; onServe?: () => void };
+
 type TestCertificate = { certificate: X509Certificate; key: KeyObject; name: string; pem: string };
 
 function inBase(value: number, base: number): number[] {
@@ -179,7 +181,7 @@ function close(server: HttpServer | HttpsServer): Promise<void> {
 
 describe(fetchCompletingChain, () => {
   const headers = { "user-agent": "ZoonkBot test" };
-  const published = new Map<string, { body?: Buffer | string; location?: string }>();
+  const published = new Map<string, PublishedFile>();
   const downloads: string[] = [];
   const leafContexts = new Map<string, SecureContext>();
 
@@ -233,6 +235,7 @@ describe(fetchCompletingChain, () => {
     caServer = createHttpServer((request, response) => {
       const file = published.get(request.url ?? "");
       downloads.push(request.url ?? "");
+      file?.onServe?.();
 
       if (file?.location) {
         response.writeHead(302, { location: file.location }).end();
@@ -309,6 +312,59 @@ describe(fetchCompletingChain, () => {
     const response = await fetchLeafOnly(serveLeaf({ host: "two-hops.example.com", leaf }));
 
     expect(response.status).toBe(200);
+  });
+
+  it("doesn't start once the caller's deadline has passed", async () => {
+    published.set("/late.crt", { body: intermediate.certificate.raw });
+
+    const url = serveLeaf({
+      host: "late.example.com",
+      leaf: issueLeaf({ dnsName: "late.example.com", issuerPath: "/late.crt" }),
+    });
+
+    await expect(
+      fetchCompletingChain({
+        headers,
+        lookup,
+        signal: AbortSignal.abort(new Error("deadline")),
+        url,
+      }),
+    ).rejects.toThrow("aborted");
+
+    expect(downloads).not.toContain("/late.crt");
+  });
+
+  it("stops downloading issuers once the caller's deadline passes", async () => {
+    const deadline = new AbortController();
+
+    const lowerIntermediate = issueCertificate({
+      ca: true,
+      issuer: intermediate,
+      issuerUrl: `http://ca.example.com:${caPort}/deadline-upper.crt`,
+      name: "Deadline Lower Intermediate",
+    });
+
+    published.set("/deadline-upper.crt", { body: intermediate.certificate.raw });
+
+    published.set("/deadline-lower.crt", {
+      body: lowerIntermediate.certificate.raw,
+      onServe: () => deadline.abort(new Error("deadline")),
+    });
+
+    const leaf = issueLeaf({
+      dnsName: "deadline.example.com",
+      issuer: lowerIntermediate,
+      issuerPath: "/deadline-lower.crt",
+    });
+
+    const url = serveLeaf({ host: "deadline.example.com", leaf });
+
+    await expect(
+      fetchCompletingChain({ headers, lookup, signal: deadline.signal, url }),
+    ).rejects.toThrow("deadline");
+
+    expect(downloads).toContain("/deadline-lower.crt");
+    expect(downloads).not.toContain("/deadline-upper.crt");
   });
 
   it.each([

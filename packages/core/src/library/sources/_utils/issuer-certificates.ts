@@ -1,5 +1,6 @@
 import { X509Certificate } from "node:crypto";
 import { type LookupFunction } from "node:net";
+import { addAbortSignal } from "node:stream";
 import { connect } from "node:tls";
 import { Agent, type Response, fetch } from "undici";
 import { isPublicUrl, publicLookup } from "./public-url";
@@ -33,9 +34,11 @@ export function isMissingIssuerError(error: unknown): boolean {
 /** This unverified connection must send no application data; it only discovers the issuer certificate. */
 function readServerCertificate({
   lookup,
+  signal,
   url,
 }: {
   lookup: LookupFunction;
+  signal: AbortSignal;
   url: URL;
 }): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -47,6 +50,8 @@ function readServerCertificate({
       servername: url.hostname,
       timeout: ISSUER_TIMEOUT_MS,
     });
+
+    addAbortSignal(signal, socket);
 
     socket.once("secureConnect", () => {
       const { raw } = socket.getPeerCertificate();
@@ -86,17 +91,19 @@ function parseCertificate({ bytes, url }: { bytes: Uint8Array; url: string }): X
 async function downloadCertificate({
   headers,
   lookup,
+  signal,
   url,
 }: {
   headers: Record<string, string>;
   lookup: LookupFunction;
+  signal: AbortSignal;
   url: string;
 }): Promise<X509Certificate> {
   const response = await fetch(url, {
     dispatcher: new Agent({ connect: { lookup } }),
     headers,
     redirect: "manual",
-    signal: AbortSignal.timeout(ISSUER_TIMEOUT_MS),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(ISSUER_TIMEOUT_MS)]),
   });
 
   if (!response.ok) {
@@ -125,11 +132,13 @@ async function downloadIssuer({
   headers,
   hostname,
   lookup,
+  signal,
 }: {
   certificate: X509Certificate;
   headers: Record<string, string>;
   hostname: string;
   lookup: LookupFunction;
+  signal: AbortSignal;
 }): Promise<X509Certificate> {
   const url = getIssuerUrl(certificate);
 
@@ -143,7 +152,7 @@ async function downloadIssuer({
     throw new Error(`Refusing to fetch a certificate from a non-public address: ${url}`);
   }
 
-  const issuer = await downloadCertificate({ headers, lookup, url });
+  const issuer = await downloadCertificate({ headers, lookup, signal, url });
 
   if (!isIssuerOf({ certificate, issuer })) {
     throw new Error(`The certificate at ${url} isn't the authority that issued the one before it.`);
@@ -163,6 +172,7 @@ async function findIssuersUpToRoot({
   hostname,
   lookup,
   roots,
+  signal,
 }: {
   certificate: X509Certificate;
   downloadsLeft?: number;
@@ -170,8 +180,9 @@ async function findIssuersUpToRoot({
   hostname: string;
   lookup: LookupFunction;
   roots: X509Certificate[];
+  signal: AbortSignal;
 }): Promise<X509Certificate[]> {
-  const issuer = await downloadIssuer({ certificate, headers, hostname, lookup });
+  const issuer = await downloadIssuer({ certificate, headers, hostname, lookup, signal });
 
   if (roots.some((root) => isIssuerOf({ certificate: issuer, issuer: root }))) {
     return [issuer];
@@ -188,6 +199,7 @@ async function findIssuersUpToRoot({
     hostname,
     lookup,
     roots,
+    signal,
   });
 
   return [issuer, ...above];
@@ -202,7 +214,7 @@ export async function fetchCompletingChain({
 }: ChainRequest): Promise<Response> {
   const target = new URL(url);
   const trustedRoots = trustedRootsFor(target.hostname);
-  const leaf = new X509Certificate(await readServerCertificate({ lookup, url: target }));
+  const leaf = new X509Certificate(await readServerCertificate({ lookup, signal, url: target }));
 
   const issuers = await findIssuersUpToRoot({
     certificate: leaf,
@@ -210,6 +222,7 @@ export async function fetchCompletingChain({
     hostname: target.hostname,
     lookup,
     roots: trustedRoots.map((pem) => new X509Certificate(pem)),
+    signal,
   });
 
   const ca = [...trustedRoots, ...issuers.map((issuer) => issuer.toString())];
