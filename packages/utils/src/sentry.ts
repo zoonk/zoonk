@@ -3,9 +3,12 @@ import { type FailureReport } from "./logger";
 
 const SENTRY_PII_FIELD_DENYLIST = ["forwarded", "-ip", "remote-", "via", "-user"];
 
+/** A page's address can carry a sign-in callback's code and state in its query. */
+const SENTRY_HEADER_DENYLIST = [...SENTRY_PII_FIELD_DENYLIST, "referer"];
+
 /**
  * Sentry v11 collects more by default; this keeps identifying fields filtered and user details,
- * request bodies, database values and AI/GraphQL content off.
+ * request bodies, URL queries, database values and AI/GraphQL content off.
  */
 function getSentryDataCollection() {
   return {
@@ -16,11 +19,11 @@ function getSentryDataCollection() {
     graphQL: { document: false, variables: false },
     httpBodies: [],
     httpHeaders: {
-      request: { deny: SENTRY_PII_FIELD_DENYLIST },
-      response: { deny: SENTRY_PII_FIELD_DENYLIST },
+      request: { deny: SENTRY_HEADER_DENYLIST },
+      response: { deny: SENTRY_HEADER_DENYLIST },
     },
     stackFrameVariables: true,
-    urlQueryParams: { deny: SENTRY_PII_FIELD_DENYLIST },
+    urlQueryParams: false,
     userInfo: false,
   };
 }

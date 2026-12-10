@@ -4,7 +4,9 @@ import {
   createStackParser,
   createTransport,
   getCurrentScope,
+  getIsolationScope,
   linkedErrorsIntegration,
+  requestDataIntegration,
   setCurrentClient,
 } from "@sentry/core";
 import { ServerRuntimeClient, nodeStackLineParser } from "@sentry/core/server";
@@ -80,7 +82,7 @@ function startRecordingClient(): { client: ServerRuntimeClient; envelopes: strin
   const client = new ServerRuntimeClient({
     ...getSentryPrivacyOptions(),
     dsn: DSN,
-    integrations: [linkedErrorsIntegration()],
+    integrations: [linkedErrorsIntegration(), requestDataIntegration()],
     stackParser: createStackParser(nodeStackLineParser()),
     transport: (options) =>
       createTransport(options, async ({ body }) => {
@@ -109,6 +111,7 @@ function providerError(): Error {
 describe(getSentryPrivacyOptions, () => {
   afterEach(() => {
     getCurrentScope().setClient(undefined);
+    getIsolationScope().setSDKProcessingMetadata({ normalizedRequest: undefined });
   });
 
   it("sends a provider's error as its kind, model and status, and no cause, whichever way it's reported", async () => {
@@ -130,5 +133,31 @@ describe(getSentryPrivacyOptions, () => {
     expect(sent).toContain("AI_NoObjectGeneratedError from google/gemini-3-flash (status 422)");
     expect(sent).toContain("Reading an upload failed");
     expect(sent).toContain("sentry.test.ts");
+  });
+
+  it("sends a request's path, never its query or a referring page's", async () => {
+    const { client, envelopes } = startRecordingClient();
+
+    getIsolationScope().setSDKProcessingMetadata({
+      normalizedRequest: {
+        headers: { host: "zoonk.com", referer: `https://accounts.google.com/?user=${PRIVATE}` },
+        method: "GET",
+        query_string: `code=${PRIVATE}&state=${PRIVATE}&error_description=${PRIVATE}`,
+        url: `https://zoonk.com/v1/auth/callback/google?code=${PRIVATE}&user=${PRIVATE}`,
+      },
+    });
+
+    sendFailureReport(
+      { captureException, captureMessage },
+      { key: "invalid_code", operation: "Social sign-in failed" },
+    );
+
+    await client.flush();
+
+    const sent = envelopes.join("\n");
+
+    expect(envelopes).toHaveLength(1);
+    expect(sent).not.toContain(PRIVATE);
+    expect(sent).toContain("https://zoonk.com/v1/auth/callback/google");
   });
 });
