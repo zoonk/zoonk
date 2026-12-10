@@ -7,7 +7,6 @@ import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { readFinishedChapter } from "../../mind-maps/finished-chapters";
 import { settleLessonRedo } from "../../plans/_utils/settle-lesson-redo";
 import { assembleStory, withLiveAwards } from "../../sessions/_utils/completion-story";
-import { type ProgressChange } from "../../sessions/_utils/session-progress";
 import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
 import { isOutsidePlanLesson } from "../../sessions/block-identity";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -17,6 +16,7 @@ import { NOTHING_REACHED } from "../../sessions/reached";
 import { settleFinishedLesson } from "../../sessions/settle-finished-lesson";
 import { oweBlockCompletion } from "../../sessions/settle-owed-session-day";
 import { basicStory, doneBeat, storyFactsSchema } from "../../sessions/story-facts";
+import { type ProgressChange } from "../../stats/credit-activity";
 import { type LibraryLessonCompletion } from "../contract";
 import { getRunStudySessionId } from "./lesson-runs";
 
