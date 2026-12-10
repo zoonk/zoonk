@@ -303,7 +303,6 @@
     "./today/today-preparing": "./src/today/today-preparing.tsx",
     "./today/today-screen": "./src/today/today-screen.tsx",
     "./today/today-shell": "./src/today/today-shell.tsx",
-    "./today/today-suggested-goal": "./src/today/today-suggested-goal.tsx",
     "./topic-outline/topic-outline-actions": "./src/topic-outline/topic-outline-actions.ts",
     "./visuals/lesson-visual": "./src/visuals/lesson-visual.tsx",
     "./wait/lesson-wait-status": "./src/wait/lesson-wait-status.tsx",

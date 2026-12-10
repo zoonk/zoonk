@@ -45,7 +45,6 @@ async function createLanguageCourse() {
     normalizedTitle: normalizeString(courseTitle),
     organizationId: organization.id,
     title: courseTitle,
-    userCount: 10,
   });
 
   await courseCategoryFixture({ category: "tech", courseId: course.id });

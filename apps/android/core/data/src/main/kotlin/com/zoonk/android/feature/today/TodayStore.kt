@@ -22,7 +22,6 @@ import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MemoryInsight
 import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.StudyWeek
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -53,10 +52,7 @@ sealed interface TodayRead {
         val week: StudyWeek,
     ) : TodayRead
 
-    /** Only quick explanations, or nothing: a course from before goals may be offered first. */
-    data class NoGoal(
-        val suggestedGoal: SuggestedGoal?,
-    ) : TodayRead
+    data object NoGoal : TodayRead
 
     /** The plan is still being built after onboarding. */
     data class Preparing(
@@ -121,13 +117,6 @@ interface TodayApi {
         accepted: Boolean,
         quote: String?,
     ): MemoryInsight
-
-    /** The answer as saved: answered elsewhere first, it may differ. */
-    suspend fun answerSuggestedGoal(
-        session: AuthenticatedSession,
-        suggestionId: UUID,
-        accepted: Boolean,
-    ): SuggestedGoal
 }
 
 class TodayStore(
@@ -210,12 +199,6 @@ class TodayStore(
             }
         }
 
-    suspend fun answer(
-        suggestion: SuggestedGoal,
-        accepted: Boolean,
-    ): MutationResult<SuggestedGoal> =
-        cache.mutate(invalidating = setOf(DataDomain.Goals)) { api.answerSuggestedGoal(it, suggestion.id, accepted) }
-
     suspend fun answerInsight(
         insight: MemoryInsight,
         accepted: Boolean,
@@ -268,7 +251,7 @@ suspend fun read(
     } catch (e: ApiException) {
         when (e.code) {
             "NO_ACTIVE_GOAL" -> {
-                TodayRead.NoGoal(e.details.decode<NoGoalDetails>()?.suggestedGoal)
+                TodayRead.NoGoal
             }
 
             "GOAL_NOT_ACTIVE" -> {
@@ -304,11 +287,6 @@ private inline fun <reified T> JsonElement?.decode(): T? =
             null
         }
     }
-
-@Serializable
-private data class NoGoalDetails(
-    val suggestedGoal: SuggestedGoal? = null,
-)
 
 @Serializable
 private data class PreparingDetails(

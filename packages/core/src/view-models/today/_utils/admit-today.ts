@@ -1,5 +1,4 @@
 import { hasStudyGoal } from "../../../goals/_utils/study-goal";
-import { getCurrentSuggestedGoal } from "../../../goals/suggestions/get-current-suggested-goal";
 import { type OwnedGoal } from "../../../learner/_utils/owned-goal";
 import { readActiveGoal, readLearningProfile } from "../../../learner/facts/learning-profile";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
@@ -26,11 +25,7 @@ async function findTodayGoalId(userId: string): Promise<string | null> {
 
 export type TodayAdmission =
   | { status: "unauthorized" | "notFound" }
-  | {
-      status: "noGoal";
-      suggestedGoal: Awaited<ReturnType<typeof getCurrentSuggestedGoal>>;
-      userId: string;
-    }
+  | { status: "noGoal"; userId: string }
   | { status: "goalNotActive"; userId: string }
   | {
       status: "preparing";
@@ -61,7 +56,7 @@ export async function admitToday(
   const goalId = requestedGoalId ?? (await findTodayGoalId(userId));
 
   if (!goalId) {
-    return { status: "noGoal", suggestedGoal: await getCurrentSuggestedGoal(), userId };
+    return { status: "noGoal", userId };
   }
 
   // Whether the plan is built is read alongside the goal; it's only used once the goal is theirs.
@@ -77,7 +72,7 @@ export async function admitToday(
 
   // A quick explanation alone is not a daily study plan.
   if (owned.goal.kind === "explain" && !(await hasStudyGoal(userId))) {
-    return { status: "noGoal", suggestedGoal: await getCurrentSuggestedGoal(), userId };
+    return { status: "noGoal", userId };
   }
 
   const { id, kind, title } = owned.goal;

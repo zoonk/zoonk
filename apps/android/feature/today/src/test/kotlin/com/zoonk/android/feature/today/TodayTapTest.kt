@@ -14,9 +14,7 @@ import com.zoonk.android.feature.session.TODAY_GOAL
 import com.zoonk.android.feature.session.todayRead
 import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,8 +31,6 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import java.util.UUID
-
-private val COURSE: UUID = UUID.fromString("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c09")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayTapTest {
@@ -90,81 +86,6 @@ class TodayTapTest {
 
             assertNull(viewModel.pending)
             assertNull(viewModel.failed)
-        }
-
-    /** A suggested goal's Start, its save held until the returned call completes, then failing when it [fails]. */
-    private fun heldSuggestion(fails: Boolean = false): Pair<SuggestedGoal, CompletableDeferred<Unit>> {
-        val held = CompletableDeferred<Unit>()
-        val suggestion = SuggestedGoal(courseId = COURSE, id = UUID.randomUUID(), status = SuggestedGoal.Status.PENDING, title = "Spanish")
-        todayApi.suggestedGoalAnswer = { _, _ ->
-            held.await()
-            if (fails) throw offline
-            suggestion.copy(status = SuggestedGoal.Status.ACCEPTED)
-        }
-        return suggestion to held
-    }
-
-    @Test
-    fun aSuggestedGoalsStartThatLandsWhileTodayIsRecreatedOpensItsCourseOnce() =
-        runTest(dispatcher) {
-            val viewModel = today()
-            val (suggestion, held) = heldSuggestion()
-
-            viewModel.answer(suggestion, accepted = true, hasGoal = true)
-            runCurrent()
-            // A recreation: the screen goes before acting and another comes; the visit goes on.
-            held.complete(Unit)
-            advanceUntilIdle()
-            runCurrent()
-
-            assertEquals(listOf(AppRoute.CourseStart(COURSE.toString())), owed(viewModel).map { it.route })
-        }
-
-    @Test
-    fun aSuggestedGoalsStartThatLandsAfterTheLearnerLeftTodayOpensNothingOnReturn() =
-        runTest(dispatcher) {
-            val viewModel = today()
-            val (suggestion, held) = heldSuggestion()
-
-            viewModel.answer(suggestion, accepted = true, hasGoal = true)
-            runCurrent()
-            viewModel.endVisit()
-            held.complete(Unit)
-            advanceUntilIdle()
-            advanceUntilIdle()
-            runCurrent()
-
-            assertEquals(emptyList<TodayRoute>(), owed(viewModel))
-            assertEquals(false, viewModel.isAnswering)
-        }
-
-    @Test
-    fun aSuggestedGoalsStartThatFailsWhileTodayIsRecreatedSaysSo() =
-        runTest(dispatcher) {
-            val viewModel = today()
-            val (suggestion, held) = heldSuggestion(fails = true)
-
-            viewModel.answer(suggestion, accepted = true, hasGoal = true)
-            runCurrent()
-            held.complete(Unit)
-            advanceUntilIdle()
-
-            assertEquals(true, viewModel.answerFailed)
-        }
-
-    @Test
-    fun aSuggestedGoalsStartThatFailsAfterTheLearnerLeftTodaySaysNothingOnReturn() =
-        runTest(dispatcher) {
-            val viewModel = today()
-            val (suggestion, held) = heldSuggestion(fails = true)
-
-            viewModel.answer(suggestion, accepted = true, hasGoal = true)
-            runCurrent()
-            viewModel.endVisit()
-            held.complete(Unit)
-            advanceUntilIdle()
-
-            assertEquals(false, viewModel.answerFailed)
         }
 
     @Test

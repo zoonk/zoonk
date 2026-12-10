@@ -176,8 +176,6 @@
     "./goals/record-goal-generation": "./src/goals/record-goal-generation.ts",
     "./goals/resolve-course-start-language": "./src/goals/resolve-course-start-language.ts",
     "./goals/start-course-goal": "./src/goals/start-course-goal.ts",
-    "./goals/suggestions/respond-to-suggested-goal": "./src/goals/suggestions/respond-to-suggested-goal.ts",
-    "./goals/suggestions/suggested-goal-contract": "./src/goals/suggestions/suggested-goal-contract.ts",
     "./goals/update-goal": "./src/goals/update-goal.ts",
     "./goals/update-path-goal": "./src/goals/update-path-goal.ts",
     "./guests/delete-inactive-guests": "./src/guests/delete-inactive-guests.ts",

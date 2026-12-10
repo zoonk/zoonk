@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, suggestedGoalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -9,9 +9,8 @@ import {
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
-import { respondToMemoryInsight } from "../../memory/insights/respond-to-memory-insight";
 import { seenInsightQuote } from "../../plans/_test-utils/seen-quote";
-import { respondToSuggestedGoal } from "./respond-to-suggested-goal";
+import { respondToMemoryInsight } from "./respond-to-memory-insight";
 
 describe("Today card writes", () => {
   it("marks a tip answer once and does not change planning inputs", async () => {
@@ -34,53 +33,43 @@ describe("Today card writes", () => {
     });
   });
 
-  it.each(["suggestion", "insight"] as const)(
-    "takes the marker before %s rows and commits one concurrent answer",
-    async (kind) => {
-      const user = await userFixture();
+  it("takes the marker before insight rows and commits one concurrent answer", async () => {
+    const user = await userFixture();
 
-      const row =
-        kind === "suggestion"
-          ? await suggestedGoalFixture({ userId: user.id })
-          : await memoryInsightFixture({ userId: user.id });
+    const insight = await memoryInsightFixture({ userId: user.id });
 
-      mockSession(user.id);
+    mockSession(user.id);
 
-      const holder = holdLearnerLock({
-        beforeCommit: (tx) =>
-          kind === "suggestion"
-            ? tx.$queryRaw`SELECT id FROM suggested_goals WHERE id = ${row.id}::uuid FOR UPDATE`
-            : tx.$queryRaw`SELECT id FROM memory_insights WHERE id = ${row.id}::uuid FOR UPDATE`,
-        userId: user.id,
+    const holder = holdLearnerLock({
+      beforeCommit: (tx) =>
+        tx.$queryRaw`SELECT id FROM memory_insights WHERE id = ${insight.id}::uuid FOR UPDATE`,
+      userId: user.id,
+    });
+
+    const pid = await holder.pid;
+
+    const answer = () =>
+      respondToMemoryInsight({
+        input: { quote: null, status: "dismissed" },
+        insightId: insight.id,
       });
 
-      const pid = await holder.pid;
+    const writes = Promise.all([answer(), answer()]);
 
-      const answer = () =>
-        kind === "suggestion"
-          ? respondToSuggestedGoal({ input: { status: "dismissed" }, suggestionId: row.id })
-          : respondToMemoryInsight({
-              input: { quote: null, status: "dismissed" },
-              insightId: row.id,
-            });
+    try {
+      await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
+    } finally {
+      holder.release();
+      await Promise.all([holder.done, writes]);
+    }
 
-      const writes = Promise.all([answer(), answer()]);
-
-      try {
-        await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-      } finally {
-        holder.release();
-        await Promise.all([holder.done, writes]);
-      }
-
-      await expect(writes).resolves.toStrictEqual(
-        expect.arrayContaining([
-          { status: "alreadyAnswered" },
-          expect.objectContaining({ status: "updated" }),
-        ]),
-      );
-    },
-  );
+    await expect(writes).resolves.toStrictEqual(
+      expect.arrayContaining([
+        { status: "alreadyAnswered" },
+        expect.objectContaining({ status: "updated" }),
+      ]),
+    );
+  });
 
   it("refuses an acceptance that lost to a dismissal while waiting for its marker", async () => {
     const user = await userFixture();

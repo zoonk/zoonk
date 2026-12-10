@@ -6,7 +6,6 @@ export const TODAY_NOTICE_KINDS = [
   "practice",
   "rebuild",
   "sourceChange",
-  "suggestedGoal",
   "uploadRequest",
 ] as const;
 
@@ -22,7 +21,6 @@ type GoalTodayNotices = {
   practice: boolean;
   rebuild: unknown;
   sourceChange: unknown;
-  suggestedGoal: unknown;
   uploadRequest: unknown;
 };
 
@@ -40,7 +38,6 @@ export function pickGoalTodayNotice(today: GoalTodayNotices): GoalTodayNoticeKin
     ["insight", today.insight !== null],
     ["practice", today.practice],
     ["focusTest", today.focusTest !== null],
-    ["suggestedGoal", today.suggestedGoal !== null],
   ];
 
   return candidates.find(([, available]) => available)?.[0] ?? null;

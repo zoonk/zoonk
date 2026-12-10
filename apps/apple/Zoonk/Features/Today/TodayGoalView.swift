@@ -41,7 +41,6 @@ struct TodayGoalView: View {
   @State private var repricedInsights: [String: MemoryInsight] = [:]
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
   @State private var uploadComposer = MaterialComposer(capacity: 1)
-  @State private var suggestedGoalAnswer = SuggestedGoalAnswer()
   @State private var rereadForLessonsAt: Date?
 
   private var failed: Tap? { tapTask.outcome }
@@ -120,7 +119,6 @@ struct TodayGoalView: View {
       focusTestDismissal.leave()
       rebuildRetry.leave()
       insightAnswer.leave()
-      suggestedGoalAnswer.leave()
       uploadDismissal.leave()
       uploadComposer.leave()
     }
@@ -289,10 +287,6 @@ struct TodayGoalView: View {
       TodayFocusTestSection(
         goalID: view.goal.id, offer: view.focusTest, dismissal: focusTestDismissal,
         onAnswer: holdShownNotice)
-    case .suggestedGoal:
-      if let suggestion = view.suggestedGoal {
-        SuggestedGoalSection(suggestion: suggestion, answer: suggestedGoalAnswer)
-      }
     case .uploadRequest:
       if let request = answeredUpload?.request ?? view.uploadRequest {
         TodayUploadRequestSection(

@@ -40,6 +40,7 @@ model StudySession {
   @@map("study_sessions")
 }
 
+/// Unused.
 model StudySummaryVisit {
   userId    String   @map("user_id") @db.Uuid
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -48,6 +49,7 @@ model StudySummaryVisit {
 
   @@id([userId, localDate], name: "userDate")
   @@map("study_summary_visits")
+  @@ignore
 }
 
 /// `payload` holds what the block needs (items, capsule skills) as plain ids.

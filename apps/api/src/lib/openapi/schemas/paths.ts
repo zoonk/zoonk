@@ -119,10 +119,6 @@ export const planLinkPathParamsSchema = z
   .object({ planId: uuidSchema().meta({ description: "Plan ID from a shared plan link" }) })
   .meta({ id: "PlanLinkPathParams" });
 
-export const suggestedGoalPathParamsSchema = z
-  .object({ suggestionId: uuidSchema().meta({ description: "Suggested goal ID" }) })
-  .meta({ id: "SuggestedGoalPathParams" });
-
 const studySessionPathParamsSchema = z
   .object({ sessionId: uuidSchema().meta({ description: "Study session ID" }) })
   .meta({ id: "StudySessionPathParams" });
