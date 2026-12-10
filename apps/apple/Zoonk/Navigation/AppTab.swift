@@ -131,7 +131,7 @@ enum AppTab: Hashable {
     case .stats(.energy): "bolt"
     case .stats(.patterns): "chart.xyaxis.line"
     case .stats(.score): "target"
-    case .stats(.activity): "chart.bar"
+    case .stats(.activity): "calendar.badge.checkmark"
     }
   }
 }

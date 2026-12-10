@@ -50,8 +50,8 @@ enum class PlaceIcon(
     /** lucide Zap, SF bolt; Material's filled bolt is the same drawing. */
     Energy(R.drawable.ic_bolt, R.drawable.ic_bolt),
 
-    /** lucide ChartNoAxesColumnIncreasing, SF chart.bar. */
-    Activity(R.drawable.ic_bar_chart, R.drawable.ic_bar_chart_filled),
+    /** lucide CalendarCheck, SF calendar.badge.checkmark: the days studied, as its row on the overview. */
+    Activity(R.drawable.ic_event_available, R.drawable.ic_event_available),
 
     /** lucide Target, SF target; Material has no filled target. */
     Score(R.drawable.ic_target, R.drawable.ic_target),
