@@ -47,14 +47,6 @@ function post(path: string, body: Record<string, unknown>, shape?: OutputShape):
   return { name: "request", request: { body, method: "POST", path }, shape };
 }
 
-function goalRepair(path: string): CommandSpec {
-  return {
-    arguments: 1,
-    build: ([goalId], { apply }) => post(path, { apply: apply === true, goalId }),
-    options: ["apply"],
-  };
-}
-
 const COMMANDS = new Map<string, CommandSpec>([
   ["login", { arguments: 0, build: () => ({ name: "login" }), options: [] }],
   ["logout", { arguments: 0, build: () => ({ name: "logout" }), options: [] }],
@@ -62,7 +54,6 @@ const COMMANDS = new Map<string, CommandSpec>([
     "whoami",
     { arguments: 0, build: () => ({ name: "request", request: WHOAMI_REQUEST }), options: [] },
   ],
-  ["staff repair-language-start", goalRepair("/staff/language-start-repair")],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   [
     "staff lesson-activities",
@@ -231,7 +222,6 @@ function parseCommandLine(argv: string[]) {
       args: argv,
       options: {
         api: { type: "string" },
-        apply: { type: "boolean" },
         batch: { type: "string" },
         by: { type: "string" },
         check: { type: "boolean" },

@@ -19,23 +19,6 @@ function sentRequest(argv: string[]) {
 }
 
 describe(parseInvocation, () => {
-  it.each([["repair-language-start", "/staff/language-start-repair"]])(
-    "previews %s by default and applies it with --apply",
-    (command, path) => {
-      expect(sentRequest(["staff", command, "goal-1"])).toStrictEqual({
-        body: { apply: false, goalId: "goal-1" },
-        method: "POST",
-        path,
-      });
-
-      expect(sentRequest(["staff", command, "goal-1", "--apply"])).toStrictEqual({
-        body: { apply: true, goalId: "goal-1" },
-        method: "POST",
-        path,
-      });
-    },
-  );
-
   it("sends a fix file's proposal, a revert's reason and a withdrawal to their staff routes", () => {
     const folder = mkdtempSync(join(tmpdir(), "zoonk-cli-fix-"));
     const file = join(folder, "fix.json");
