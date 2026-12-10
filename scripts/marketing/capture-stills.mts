@@ -17,15 +17,15 @@ import sharp from "sharp";
 import { z } from "zod";
 import { FEATURE_CARD_SCREENS } from "../../apps/main/src/lib/public/feature-card-screens.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
+import { DETAIL_PIXELS, SCALE, clearBelow, cropDetail, measureLines } from "./still-crops.mts";
 
 const MAIN = resolve(import.meta.dirname, "../../apps/main");
 const STILLS = join(MAIN, "public/marketing/stills");
 const MANIFEST = join(MAIN, "src/lib/public/examples/stills.json");
 const MIND_MAPS = join(MAIN, "src/lib/public/examples/mind-maps/pictures.json");
 
-/** A phone's width, at two device pixels each: sharp on a laptop's and most phones' screens, at a size a page can carry. */
+/** A phone's width, at two device pixels each (`SCALE`): sharp on a laptop's and most phones' screens, at a size a page can carry. */
 const WIDTH = 390;
-const SCALE = 2;
 const MAX_HEIGHT = 844;
 
 /** No stage shows more of a screen than its top this tall, so a still stops there. */
@@ -37,19 +37,8 @@ const AT_ONCE = 6;
 /** Time for a late font or picture after the network goes quiet. */
 const SETTLE_MS = 800;
 
-/** Room around a screen's marked detail in its card's square, in CSS pixels. */
-const DETAIL_PADDING = 16;
-
-/** The smallest square a card shows, so a small detail isn't blown up past the screen's own type. */
-const DETAIL_MIN_SIDE = 220;
-
-/** A card is at most this wide on a 2x screen, so its square is saved at that size. */
-const DETAIL_PIXELS = 720;
-
 /** How much of a mind map's side its card shows, from the middle. */
 const MIND_MAP_DETAIL_SHARE = 0.6;
-
-const WHITE = 255;
 
 type Theme = (typeof THEMES)[number];
 
@@ -124,63 +113,6 @@ async function save({ image, name }: { image: Buffer; name: string }): Promise<S
 
   await writeFile(join(STILLS, file), webp);
   return { height, src: `/marketing/stills/${file}`, width };
-}
-
-type Box = { height: number; left: number; top: number; width: number };
-
-/** Where `size` starts so it covers `start` to `start + length` centered, inside `0` to `limit`. */
-function centered({
-  length,
-  limit,
-  size,
-  start,
-}: Record<"length" | "limit" | "size" | "start", number>) {
-  return Math.min(
-    Math.max(0, Math.round(start + length / 2 - size / 2)),
-    Math.max(0, limit - size),
-  );
-}
-
-/**
- * The square a card shows: the screen's marked detail (the score band, the two fighters) and what
- * follows it, or the screen's top when it marks none. A square taller than the screen
- * goes on in the screen's own background, so a card never stretches it.
- */
-async function cropDetail({ detail, image }: { detail: Box | null; image: Buffer }) {
-  const { height, width } = await sharp(image).metadata();
-  const box = detail ?? { height: width / SCALE, left: 0, top: 0, width: width / SCALE };
-  const wanted = Math.max(box.width, box.height) + DETAIL_PADDING * 2;
-  const side = Math.min(width, Math.round(Math.max(wanted, DETAIL_MIN_SIDE) * SCALE));
-  const kept = Math.min(side, height);
-
-  const left = centered({
-    length: box.width * SCALE,
-    limit: width,
-    size: side,
-    start: box.left * SCALE,
-  });
-
-  // From just above the detail, so what's under it fills the square, never what's over it.
-  const top = Math.min(
-    Math.max(0, Math.round((box.top - DETAIL_PADDING) * SCALE)),
-    Math.max(0, height - kept),
-  );
-
-  const { data } = await sharp(image)
-    .extract({ height: 1, left: 0, top: height - 1, width: 1 })
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const [red = WHITE, green = WHITE, blue = WHITE] = data;
-
-  // sharp resizes before it extends, so the square is made first and resized after.
-  const square = await sharp(image)
-    .extract({ height: kept, left, top, width: side })
-    .extend({ background: `rgb(${red}, ${green}, ${blue})`, bottom: side - kept })
-    .toBuffer();
-
-  return sharp(square).resize(DETAIL_PIXELS, DETAIL_PIXELS).toBuffer();
 }
 
 /**
@@ -267,19 +199,19 @@ async function captureOne({
     };
   });
 
-  const image = await page.screenshot({
-    clip: {
-      height: Math.min(
-        measured.contentHeight ?? box.height,
-        box.height,
-        MAX_HEIGHT - box.y,
-        STILL_MAX_HEIGHT,
-      ),
-      width: box.width,
-      x: box.x,
-      y: box.y,
-    },
+  const lines = await measureLines(page);
+
+  const height = clearBelow({
+    edge: Math.min(
+      measured.contentHeight ?? box.height,
+      box.height,
+      MAX_HEIGHT - box.y,
+      STILL_MAX_HEIGHT,
+    ),
+    lines,
   });
+
+  const image = await page.screenshot({ clip: { height, width: box.width, x: box.x, y: box.y } });
 
   await context.close();
 
@@ -292,7 +224,7 @@ async function captureOne({
   }
 
   const detail = await save({
-    image: await cropDetail({ detail: measured.detail, image }),
+    image: await cropDetail({ detail: measured.detail, image, lines }),
     name: `${name}-detail`,
   });
 
