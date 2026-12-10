@@ -155,9 +155,10 @@ struct MaterialBox<Send: View>: View {
       return carries?(edit) ?? false
     }
 
+    // A box with room for one is an answer to an ask, whose words are the material.
     return composer.paste(
       edit, limit: limit, isGuest: !learner.canAttachMaterial, atUploadsLimit: atUploadsLimit,
-      language: language, onboarding: onboarding)
+      language: language, wordsAreMaterial: composer.capacity == 1, onboarding: onboarding)
   }
 
   /// A pasted photo is added as a dropped one is.

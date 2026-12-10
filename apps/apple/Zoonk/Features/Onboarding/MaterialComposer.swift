@@ -93,7 +93,7 @@ final class MaterialComposer {
   var showsSignUp = false
   private(set) var isSending = false
   /// Uploads this box started since the allowance was last read, as main's `useSpendAllowance`: a
-  /// file or a link counts as it starts, so what's left moves once, and is given back if it fails.
+  /// file or a link counts as it starts, so what's left moves once, and is given back if refused.
   private(set) var spentUploads = 0
   /// The pasted text whose sheet is open.
   var openedID: String?
@@ -119,8 +119,34 @@ final class MaterialComposer {
 
   /// Takes a paste that's a lone link or too long for the words as material, and refuses whole a
   /// text too long to read or one past the material a goal holds. False leaves it in the words.
+  /// Where `words` are the material, a paste that becomes a chip takes them with it, the paste
+  /// where it landed.
   func paste(
     _ edit: TextEdit, limit: Int, isGuest: Bool, atUploadsLimit: Bool, language: String? = nil,
+    wordsAreMaterial: Bool = false, onboarding: OnboardingStore
+  ) -> Bool {
+    guard wordsAreMaterial, edit.inserted.count > 1 else {
+      return take(
+        edit, limit: limit, isGuest: isGuest, atUploadsLimit: atUploadsLimit, language: language,
+        onboarding: onboarding)
+    }
+
+    let old = String(edit.before.base)
+    let new = String(edit.before) + edit.inserted + edit.after
+    let held = items.count
+    let taken = take(
+      TextEdit(old, replacing: old.startIndex..<old.endIndex, with: new), limit: limit,
+      isGuest: isGuest, atUploadsLimit: atUploadsLimit, language: language, onboarding: onboarding)
+
+    if items.count > held {
+      words = ""
+    }
+
+    return taken
+  }
+
+  private func take(
+    _ edit: TextEdit, limit: Int, isGuest: Bool, atUploadsLimit: Bool, language: String?,
     onboarding: OnboardingStore
   ) -> Bool {
     switch PastedMaterial(edit, limit: limit) {
@@ -358,8 +384,7 @@ final class MaterialComposer {
   private func failed(_ item: BoxMaterial, _ error: Error, visit: Int) {
     adding[item.id] = nil
 
-    // Counted when it started; it didn't happen, so it's given back.
-    if item.takesUpload {
+    if item.takesUpload, Self.isRefusal(error) {
       spentUploads = max(0, spentUploads - 1)
     }
 
@@ -387,6 +412,15 @@ final class MaterialComposer {
 }
 
 extension MaterialComposer {
+  /// A refusal took none of the learner's uploads. A link is counted before it's read and a file
+  /// when its upload was signed, so any other failure stays counted, as the server counts it.
+  nonisolated static func isRefusal(_ error: Error) -> Bool {
+    switch error as? OnboardingError {
+    case .limit, .signUpRequired, .slowDown, .failed(.unauthorized): true
+    default: false
+    }
+  }
+
   /// A link the API can't read is a page with nothing on it to read, not a file of the wrong kind.
   nonisolated static func message(
     for error: Error, adding kind: BoxMaterial.Kind? = nil
