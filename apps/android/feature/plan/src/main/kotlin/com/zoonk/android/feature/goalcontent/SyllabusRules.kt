@@ -74,10 +74,10 @@ internal fun groupSubjects(
 internal val PathSyllabusSubject.isExtra: Boolean
     get() = extra == true
 
-/** "Asked a lot" on every row tells nothing, so it only marks rows when it sets some apart. */
-internal fun setsApart(frequencies: List<PathSyllabusTopic.Frequency?>): Boolean {
-    val frequent = frequencies.count { it == PathSyllabusTopic.Frequency.HIGH }
-    return frequent > 0 && frequent < frequencies.size
+/** "Asked a lot" on every row tells nothing, so it only marks rows when it sets some apart: [asked] says which are. */
+fun setsApart(asked: List<Boolean>): Boolean {
+    val frequent = asked.count { it }
+    return frequent > 0 && frequent < asked.size
 }
 
 internal data class HeadingRun(

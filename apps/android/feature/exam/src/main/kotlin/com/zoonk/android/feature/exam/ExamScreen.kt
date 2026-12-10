@@ -10,13 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -67,12 +70,13 @@ import java.util.UUID
 fun ExamScreen(
     app: AppContainer,
     navigator: AppNavigator,
+    opensAtSpeaking: Boolean = false,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val goalId = summary.value?.planGoal?.id
 
     if (goalId != null) {
-        key(goalId) { GoalExam(goalId, app, navigator) }
+        key(goalId) { GoalExam(goalId, app, navigator, opensAtSpeaking = opensAtSpeaking) }
         return
     }
 
@@ -94,6 +98,7 @@ internal fun GoalExam(
     exams: ExamStore = app.exams,
     mockStore: MockStore = app.mocks,
     plans: PlanStore = app.plans,
+    opensAtSpeaking: Boolean = false,
 ) {
     val exam = exams.exam[goalId]
     val mocks = mockStore.options[goalId]
@@ -106,6 +111,13 @@ internal fun GoalExam(
     val listState = rememberLazyListState()
     val refresh: () -> Unit = { listOf(exam, mocks).forEach { scope.launch { it.refresh() } } }
     val loaded = state.value
+    // Main's `?section=speaking`: once, as the exam first shows, its Speaking section is at the top.
+    var landed by rememberSaveable { mutableStateOf(!opensAtSpeaking) }
+    LaunchedEffect(loaded != null) {
+        if (landed || loaded == null) return@LaunchedEffect
+        landed = true
+        speakingItem(loaded)?.let { listState.scrollToItem(it) }
+    }
 
     val runningId =
         loaded
@@ -229,52 +241,87 @@ private fun ExamPage(
     }
 }
 
+/** The page's sections after its hero, in main's order. */
+private enum class ExamSection { NoticeDay, Checklist, Result, Mocks, Map, Speaking }
+
+private fun examSections(exam: ExamView): List<ExamSection> =
+    buildList {
+        if (exam.noticeDay != null || exam.noSitting != null) add(ExamSection.NoticeDay)
+        // The day before and on the day, the page is what to bring.
+        if (exam.stage == ExamView.Stage.DAY_BEFORE || exam.stage == ExamView.Stage.EXAM_DAY) add(ExamSection.Checklist)
+        if (exam.takesResult) add(ExamSection.Result)
+        if (!exam.isLastDays && exam.hasMockColumns) add(ExamSection.Mocks)
+        if (exam.format.isEmpty() && exam.map?.subjects?.isNotEmpty() == true) add(ExamSection.Map)
+        if (exam.speaking != null || exam.speakingMock != null) add(ExamSection.Speaking)
+    }
+
+/** The Speaking section's item, after the hero; null when the exam has none. */
+private fun speakingItem(exam: ExamView): Int? = examSections(exam).indexOf(ExamSection.Speaking).takeIf { it >= 0 }?.plus(1)
+
 private fun LazyListScope.examSections(
     exam: ExamView,
     viewModel: ExamViewModel,
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    if (exam.noticeDay != null || exam.noSitting != null) {
-        item(key = "notice-day", contentType = "notice-day") { NoticeDatesCard(exam, viewModel) }
+    examSections(exam).forEach { section ->
+        when (section) {
+            ExamSection.NoticeDay -> {
+                item(key = "notice-day", contentType = "notice-day") { NoticeDatesCard(exam, viewModel) }
+            }
+
+            ExamSection.Checklist -> {
+                item(key = "moment", contentType = "checklist") { ExamChecklist(exam.moment.checklist, exam.moment.tools) }
+            }
+
+            ExamSection.Result -> {
+                item(key = "result", contentType = "result") { ExamResultSection(exam, viewModel) }
+            }
+
+            ExamSection.Mocks -> {
+                item(key = "mocks", contentType = "mocks") { MockColumnsSection(exam, navigator) }
+            }
+
+            ExamSection.Map -> {
+                exam.map?.let { map -> item(key = "map", contentType = "map") { ExamMapSection(map) } }
+            }
+
+            ExamSection.Speaking -> {
+                item(key = "speaking", contentType = "speaking") { ExamSpeaking(exam, app, navigator) }
+            }
+        }
     }
-    // The day before and on the day, the page is what to bring.
-    if (exam.stage == ExamView.Stage.DAY_BEFORE || exam.stage == ExamView.Stage.EXAM_DAY) {
-        item(key = "moment", contentType = "checklist") { ExamChecklist(exam.moment.checklist, exam.moment.tools) }
-    }
-    if (exam.takesResult) {
-        item(key = "result", contentType = "result") { ExamResultSection(exam, viewModel) }
-    }
-    if (!exam.isLastDays && exam.hasMockColumns) {
-        item(key = "mocks", contentType = "mocks") { MockColumnsSection(exam, navigator) }
-    }
+}
+
+@Composable
+private fun ExamSpeaking(
+    exam: ExamView,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
     val paper = exam.speaking
     val speakingMock = exam.speakingMock
     if (paper != null) {
-        item(key = "speaking", contentType = "speaking") {
-            val context = LocalContext.current
-            SpeakingPaperSection(
-                paper = paper,
-                goalId = exam.goalId,
-                openTask = null,
-                start = app.conversations,
-                open = navigator::open,
-                openWeb = { openWebPage(context, it) },
-                onRefused = { app.exams.speakingRefused(exam.goalId) },
-                from = FROM_EXAM,
-            )
-        }
+        val context = LocalContext.current
+        SpeakingPaperSection(
+            paper = paper,
+            goalId = exam.goalId,
+            openTask = null,
+            start = app.conversations,
+            open = navigator::open,
+            openWeb = { openWebPage(context, it) },
+            onRefused = { app.exams.speakingRefused(exam.goalId) },
+            from = FROM_EXAM,
+        )
     } else if (speakingMock != null) {
-        item(key = "speaking", contentType = "speaking") {
-            SpeakingMockCard(
-                speakingMock,
-                exam.goalId,
-                exam.speakingMockPaused,
-                start = app.conversations,
-                open = navigator::open,
-                from = FROM_EXAM,
-            )
-        }
+        SpeakingMockCard(
+            speakingMock,
+            exam.goalId,
+            exam.speakingMockPaused,
+            start = app.conversations,
+            open = navigator::open,
+            from = FROM_EXAM,
+        )
     }
 }
 

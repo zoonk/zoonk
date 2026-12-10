@@ -9,6 +9,7 @@
   "search_buddy_keyword": "a1aedc0d51b97744794cabc2afe6fadaff3b9aa152ec7a78a40b30980c70bd0f",
   "search_clear": "17588a4f854f7c8407524c98eda7cbb0831757b4551c76984e2d908781690315",
   "search_close": "e08c920606e81ba11c358d4817623c68e752e84c3cc104db1cfc767c9b15d938",
+  "search_collection_keywords": "eaa0d79c9ef94053588a5f3a86108daa9dfc849d8f785eea406e4d27d3fd2e1d",
   "search_continue_failed": "1c338b05168b861e61257ce1ccdcbe78fafc41287f23a01517e46dd9ad0b684c",
   "search_group_account": "efeb3ec04bce136c4ced94d0926173208f055f10f2b01e69266deb1dba880d8c",
   "search_group_actions": "67382377c894073bf3b3ecda8f3fd7ccfa8fa53ac3c600ead1f14ab1a4b708a3",
@@ -71,6 +72,8 @@
     <string name="search_ask_buddy">%1$s에게 물어보기…</string>
     <string name="search_start_new_goal">새 목표 시작하기</string>
     <string name="search_buddy_keyword">짝꿍</string>
+    <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
+    <string name="search_collection_keywords">배지, 트로피, 메달</string>
     <string name="search_mistakes_notebook">오답 노트</string>
     <string name="search_logbook">주간 요약</string>
     <string name="search_switch_goal">%1$s(으)로 전환하기</string>

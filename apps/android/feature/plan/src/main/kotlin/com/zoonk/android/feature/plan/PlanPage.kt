@@ -106,7 +106,7 @@ class PlanLinks(
 
     fun subscribe() = open(AppRoute.Subscription)
 
-    fun exam() = open(AppRoute.Exam)
+    fun exam() = open(AppRoute.Exam())
 
     fun mocks() = open(AppRoute.MockChooser)
 

@@ -9,6 +9,7 @@
   "search_buddy_keyword": "39ba293ad249c349d9b61029a3cfb08b64c7445fac3ec2e540bb973e1bf31a2a",
   "search_clear": "4f960cb4da8a9fe29b6709b07413ef4d1715905e44629ba9c1a2bc4465da2c9d",
   "search_close": "209a920191d8f716a31935370eae2d2d8fc018524e8b066b95f5bd0144aad44b",
+  "search_collection_keywords": "f75c87acf64c14107a79367c320f26807e1ff6fbf419e10c3ce9e22945d3d56b",
   "search_continue_failed": "0d1a8ec6952e1e0eb7f0334fcd8bdca443d058c5cbbfb11847530c747891bcfe",
   "search_group_account": "7e6127bbf9631672cd7132bc5b65bbbfe06393592b5ee2841cfd13fbef44595b",
   "search_group_actions": "64d258f7c071cb6b00e483c31e1edeb800704c6d9c93ea05fe78de774dc29374",
@@ -71,6 +72,8 @@
     <string name="search_ask_buddy">%1$s ile konuş…</string>
     <string name="search_start_new_goal">Yeni bir hedefe başla</string>
     <string name="search_buddy_keyword">Arkadaş</string>
+    <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
+    <string name="search_collection_keywords">rozetler, kupa, madalya</string>
     <string name="search_mistakes_notebook">Yanlış defteri</string>
     <string name="search_logbook">Haftalık özet</string>
     <string name="search_switch_goal">%1$s hedefine geç</string>

@@ -1,21 +1,23 @@
 package com.zoonk.android.feature.story
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -27,6 +29,8 @@ import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct
 import com.zoonk.android.ui.characters.BuddyActor
 import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.ui.characters.ChallengeMedal
+import com.zoonk.android.ui.characters.MedalTier
 import com.zoonk.android.ui.characters.TricksterArt
 import com.zoonk.android.ui.characters.shieldCracks
 import com.zoonk.android.ui.components.AnswerMark
@@ -39,9 +43,12 @@ import com.zoonk.android.ui.components.StageReadout
 import com.zoonk.android.ui.components.StageReadouts
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.components.stageIsShort
+import com.zoonk.android.ui.components.stageIsWide
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkMotion
-import com.zoonk.android.ui.theme.zoonk
 
 /** [onOpen] fights again; null once the rematch was won. */
 @Immutable
@@ -110,16 +117,7 @@ internal fun ColumnScope.DuelShowdown(
                     )
                 }
             }
-            if (beat.badge) {
-                StageReadout(stringResource(R.string.checkpoint_badge)) {
-                    Box(
-                        Modifier.size(44.dp).background(MaterialTheme.zoonk.warning.copy(alpha = BADGE_ALPHA), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        StageIcon(R.drawable.ic_search_check, MaterialTheme.zoonk.warningText)
-                    }
-                }
-            }
+            if (beat.badge) ChallengeWins(beat.wins, arrives)
             rematch?.let { Rematch(it) }
         }
     }
@@ -144,7 +142,35 @@ private fun Rematch(rematch: DuelRematch) {
     }
 }
 
-private const val BADGE_ALPHA = 0.25f
+/**
+ * Main's `ChallengeWins`: the Challenge wins medal at the tier this win reached, with the count it reached.
+ * A win that reaches a new rim lands it as this readout's beat.
+ */
+@Composable
+private fun ChallengeWins(
+    wins: Long?,
+    arrives: Boolean,
+) {
+    val tier = MedalTier.reachedBy(wins ?: 1) ?: MedalTier.Bronze
+    val lands = arrives && wins != null && MedalTier.entries.any { it.at > 1 && it.at == wins }
+    val settle = remember { Animatable(if (lands) SETTLE_FROM else 1f) }
+    LaunchedEffect(Unit) { if (lands) settle.animateTo(1f, tween(SETTLE_MILLIS, ZoonkMotion.BEAT_MILLIS * 2, ZoonkMotion.EaseSpring)) }
+
+    StageReadout(stringResource(R.string.collection_challenge_wins)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            ChallengeMedal(
+                tier,
+                Modifier
+                    .size(if (stageIsWide()) 56.dp else 44.dp)
+                    .graphicsLayer {
+                        scaleX = settle.value
+                        scaleY = settle.value
+                    },
+            )
+            wins?.let { Text(formatNumber(it.toDouble(), currentLocale()), style = stageFigure()) }
+        }
+    }
+}
 
 @Composable
 private fun StageIcon(

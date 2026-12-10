@@ -37,6 +37,8 @@
   "exam_format_one_day": "57913ce075937c8cff821d7b6291229adc08c9c52dd390fcb214c5bdb2d571eb",
   "exam_format_two_days": "7f4a6a842003a56a77499c342120a2f85b064ed73248b6def152f750842b6082",
   "exam_how_did_it_go": "3945a7db26b6a156e3aee059a647df53201d0a7e1d6b45d6b5fb0c41c2c7258b",
+  "exam_map_from_past_exams": "7007ee20ce0c68b4a55917de5598bfa0ebe553b7a0848d0140f0411f2754adca",
+  "exam_map_title": "960089e1b41439e61e3a3d881fa0d8e8d12983d0743d7034fd61b3ab9cbd7e28",
   "exam_mock_continue_label": "c0882b945d496bc6db25b30d4629b24e42ac0af89008a18c2ae8a2068ead6cc3",
   "exam_mocks": "18b257f5146d3e193ea653126f5fe480f7eb8972cabe9d42b216f34b77e793aa",
   "exam_mocks_right_answers": "11224b499e3ad754b6fa1912ad424168b47b91f12567872e880f097b5b296df7",
@@ -79,6 +81,7 @@
   "exam_today": "8fb9df9144aecbe38a7a6d9b7ced83eb3f9b3433a72c16a5c3977f676c2ae264",
   "exam_tomorrow": "51f89f6577a69221ab60c89546fe107986176f86a3f510fff03dd96a2316b299",
   "exam_tools_title": "34ce2424ad6e9c5a40c9bc9349aebc2bfa5745f1f5f1da9dedaa36132638080d",
+  "exam_topic_times": "d10a0d2d9a200ec3b47f2c34b2b2db85801f41cda3e70aa215d870e1e56f05ca",
   "exam_use_date": "5aad2e01379edfc8d4e1863b48d45d1e8977fa1e8e724b75b4125e9d61befb19",
   "exam_use_this_date": "95691190379acb3e8b5cbe09cedefd2e8e5b600e84100113448f73e3b067cdf7",
   "exam_work_days": "69662c0037f95e49e658c777c6bc9133370eddfb88b41c2645b59df1e31dbca2",
@@ -164,6 +167,14 @@
         <item quantity="other">%d問</item>
     </plurals>
     <string name="exam_by_subject">科目別</string>
+    <!-- Title over an exam's subjects and their topics, on the exam page. -->
+    <string name="exam_map_title">試験の出題科目</string>
+    <!-- How many times past exams asked a topic. -->
+    <plurals name="exam_topic_times">
+        <item quantity="other">%d回</item>
+    </plurals>
+    <!-- Under a subject's topics: their counts and "Asked a lot" marks come from past exams. -->
+    <string name="exam_map_from_past_exams">過去の試験から</string>
     <string name="exam_format_one_day">試験当日</string>
     <string name="exam_format_two_days">2日間の日程</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->

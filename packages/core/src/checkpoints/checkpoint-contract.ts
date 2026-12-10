@@ -54,7 +54,7 @@ export type CheckpointView = Pick<
   planItemId: string | null;
   questions: CheckpointQuestion[];
   reinforcementLessons: number;
-  result: { correct: number; passed: boolean; total: number } | null;
+  result: { correct: number; passed: boolean; total: number; wins?: number } | null;
   /** A lost fight: open to try again now, passed after a later win; null otherwise. */
   retry: "open" | "passed" | null;
   reward: CheckpointReward;

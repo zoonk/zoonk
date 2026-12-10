@@ -37,6 +37,8 @@
   "exam_format_one_day": "df687d2f072dd3802bd036f38830b35226effdecb124f429a5870611d27d2ad8",
   "exam_format_two_days": "582d8808cbe5da5889a9999e630a5762d83db54cc5f5428f8036cf7282a90b8a",
   "exam_how_did_it_go": "b2475ef6b699e82c72db1d3ceb799fde38e072f8fe3970695e344db1c7f028e7",
+  "exam_map_from_past_exams": "25361cae63ab3837c436334eaed4f1452e57a2536cfb98473457e45791204eb4",
+  "exam_map_title": "b7fb7bc1a1ee3ae73f471cda57575d8de26de775755bc957111c8354932ab255",
   "exam_mock_continue_label": "dd807622513cd5321be739976cb689851adb532572063b7df2d93638de59f46f",
   "exam_mocks": "466984c4cb5b5b1fa31f03e4203bdb2b4bb9f999b6ffcd1ab8a134e01e0d175c",
   "exam_mocks_right_answers": "ca21dadc28d8a98d13632dd9b7a240124bdc201295178d56504628935f0e8e81",
@@ -79,6 +81,7 @@
   "exam_today": "b6e1e103d5c90f33b0cbfc066bad0c29901010f7169d967a2c4fb15b776d3c7d",
   "exam_tomorrow": "291b44827d55d510f58d902cdf4e8488cf6435e5f625446b97c220b606159f77",
   "exam_tools_title": "ad7a5669e1620393c7f304d23e8f58ea4bb36835aef7efcb429609c7cb0dfd91",
+  "exam_topic_times": "dc83f2b1ffb216a3de75d3092fb47e7f3f56896a57f02ed1d04fad5589339ae5",
   "exam_use_date": "9b2231cda47aa0e48267332c40633e2814ae8c8639aa8cdb4abc9d4dc1b38a15",
   "exam_use_this_date": "955329b314b8c1d2768c9c982ad80b378fe160a285804aad60eed32bca9e9a27",
   "exam_work_days": "3cb3cb3fc86ae19bb76189ab6d6c7bfb09bf9efdf39a7ae76fc9fb952563862f",
@@ -174,6 +177,16 @@
         <item quantity="other">%d questões</item>
     </plurals>
     <string name="exam_by_subject">Por matéria</string>
+    <!-- Title over an exam's subjects and their topics, on the exam page. -->
+    <string name="exam_map_title">O que cai na prova</string>
+    <!-- How many times past exams asked a topic. -->
+    <plurals name="exam_topic_times">
+        <item quantity="one">%d vez</item>
+        <item quantity="many">%d vezes</item>
+        <item quantity="other">%d vezes</item>
+    </plurals>
+    <!-- Under a subject's topics: their counts and "Asked a lot" marks come from past exams. -->
+    <string name="exam_map_from_past_exams">De provas anteriores</string>
     <string name="exam_format_one_day">O dia da prova</string>
     <string name="exam_format_two_days">Os dois dias</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->

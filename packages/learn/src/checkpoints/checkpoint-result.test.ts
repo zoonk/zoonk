@@ -43,6 +43,7 @@ const WON = {
   correct: 5,
   outcome: "won",
   passMark: 5,
+  wins: 5,
 } as const;
 
 const LOST = {
@@ -52,6 +53,7 @@ const LOST = {
   brainPower: 2,
   correct: 1,
   outcome: "lost",
+  wins: undefined,
 } as const;
 
 function complete(beats?: StoryBeat[]) {
@@ -88,14 +90,15 @@ describe(getDuelResultBeats, () => {
   });
 
   it("keeps the paid win's showdown and its glasses", () => {
-    const beats = [SHOWDOWN, GLASSES];
+    const showdown = { ...SHOWDOWN, wins: 5 };
+    const beats = [showdown, GLASSES];
 
     expect(
       getDuelResultBeats({ blockId: "block", completion: complete(beats), facts: WON }),
     ).toStrictEqual(beats);
 
     expect(getDuelResultBeats({ blockId: "block", completion: null, facts: WON })).toStrictEqual([
-      SHOWDOWN,
+      showdown,
     ]);
   });
 

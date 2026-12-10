@@ -50,6 +50,21 @@ final class BuddyStoreTests: XCTestCase {
     XCTAssertFalse(saved)
   }
 
+  func testTwoFailedWearsPutBackThePairTheServerTook() async {
+    let api = BuddyAPIStub()
+    api.saveFailure = APIError.network
+    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .buddyTestAccount)))
+    await store.status.load()
+    await store.collection.load()
+
+    let first = Task { await store.wear(.aviator) }
+    let second = Task { await store.wear(.star) }
+    _ = await (first.value, second.value)
+
+    XCTAssertEqual(store.status.value?.buddy.glasses, .round)
+    XCTAssertEqual(store.collection.value?.worn, .round)
+  }
+
   func testExpiredSessionOnSaveSignsOutWithoutRollingBack() async {
     let session = SessionStore.preview(account: .buddyTestAccount)
     let api = BuddyAPIStub()
@@ -137,6 +152,16 @@ private final class BuddyAPIStub: BuddyAPIClient, @unchecked Sendable {
     pages[cursor ?? ""] ?? BuddyConversations(conversations: [], currentId: nil, nextCursor: nil)
   }
 
+  func collection(token: String) async throws -> BuddyCollection {
+    BuddyCollection(
+      ceremony: nil, glasses: [.init(glasses: .round, owned: true)], next: nil, trophy: nil,
+      worn: .round)
+  }
+
+  func wins(cursor: String?, token: String) async throws -> ChallengeWinsPage {
+    ChallengeWinsPage(nextCursor: nil, wins: [])
+  }
+
   func save(_ buddy: BuddyChoice, token: String) async throws {
     if let saveFailure {
       throw saveFailure
@@ -166,8 +191,8 @@ extension BuddyStatus {
       bpPerLevel: 100, bpToNextLevel: 50, color: "white", isMaxLevel: false, level: 1,
       progressInLevel: 50, totalBrainPower: 50),
     buddy: .init(glasses: .round, kind: .zu, name: nil, picked: false),
+    collection: .init(pairs: 1, wins: 0),
     energy: .init(current: 72, state: .awake, studiedToday: true),
-    glasses: [],
     nextStage: nil,
     stage: .baby,
     thisWeek: .init(fixes: 0, newIdeas: 0, reviews: 0),

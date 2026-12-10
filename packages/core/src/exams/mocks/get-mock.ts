@@ -4,7 +4,11 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
 import { getTrueFalseLabels } from "../../library/exams/true-false-labels";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
-import { NO_RESULT_MOMENTS, loadResultMoments } from "../../milestones/load-ceremony";
+import {
+  NO_RESULT_MOMENTS,
+  loadResultMoments,
+  prefersGlasses,
+} from "../../milestones/load-ceremony";
 import { loadPracticeEntries } from "../../mistakes/_utils/practice-entries";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { parsePlanGraph } from "../../plans/path/plan-state";
@@ -223,7 +227,9 @@ export async function getMock(blockId: string): Promise<MockViewResult> {
       loadAskedTypedParts(getAskedItemIds(conditions).map((entry) => entry.itemId)),
       loadMockSpeaking(mock),
       loadMockMissionMoment({ mock, timeZone: getAnswerTimeZone({ goal: owned.goal }) }),
-      mock?.status === "finished" ? loadResultMoments(owned.userId) : NO_RESULT_MOMENTS,
+      mock?.status === "finished"
+        ? loadResultMoments(owned.userId, prefersGlasses(mock.result, "goggles"))
+        : NO_RESULT_MOMENTS,
       loadMockWeek(mock),
     ]);
 

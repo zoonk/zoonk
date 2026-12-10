@@ -113,6 +113,7 @@ msgid "Still checking. This is taking longer than usual."
 msgstr "Nadal sprawdzamy. Trwa to dłużej niż zwykle."
 
 #: src/_components/checklist.tsx
+#: src/collection/glasses-preview-sheet.tsx
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} z {total}"
@@ -270,6 +271,7 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 #: src/ceremonies/use-ceremony-copy.ts
 #: src/challenge/challenge-footer.tsx
 #: src/checkpoints/checkpoint-result-view.tsx
+#: src/collection/collection-labels.tsx
 #: src/exam/mock-columns.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/journey/journey-planless.tsx
@@ -959,6 +961,7 @@ msgid "Step {current, number} of {total, number}"
 msgstr "Krok {current, number} z {total, number}"
 
 #: src/_components/step-open-failed.tsx
+#: src/collection/collection-open.ts
 #: src/session/next-stop-bar.tsx
 msgctxt "xpHtfD"
 msgid "We couldn't open this step. Try again."
@@ -1461,7 +1464,8 @@ msgstr "Dźwięki"
 
 #: src/appearance/buddy-settings.tsx
 #: src/buddies/buddy-glasses-picker.tsx
-#: src/buddies/buddy-glasses-sheet.tsx
+#: src/collection/collection-screen.tsx
+#: src/collection/collection-skeleton.tsx
 msgctxt "T9w4Km"
 msgid "Glasses"
 msgstr "Okulary"
@@ -1541,23 +1545,6 @@ msgctxt "1udzha"
 msgid "Conversations"
 msgstr "Czaty"
 
-#. {target} is 7, so a noun that counts it stays plural in every form.
-#: src/buddies/buddy-glasses-picker.tsx
-msgctxt "JZBlWy"
-msgid "{current, plural, =0 {# of {target} days with every mission done} one {# of {target} days with every mission done} other {# of {target} days with every mission done}}"
-msgstr "{current, plural, =0 {# z {target} dni z kompletem ukończonych misji} other {# z {target} dni z kompletem ukończonych misji}}"
-
-#: src/buddies/buddy-glasses-picker.tsx
-msgctxt "0YvqkI"
-msgid "{current} of {target} reviews"
-msgstr "{current} z {target} powtórek"
-
-#. The learner's buddy wears the glasses.
-#: src/buddies/buddy-glasses-sheet.tsx
-msgctxt "lw-2jH"
-msgid "Pick a pair you've earned."
-msgstr "Wybierz jedną ze zdobytych par."
-
 #: src/buddies/buddy-goal-start.tsx
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "3GLH-d"
@@ -1575,6 +1562,26 @@ msgstr "Cześć! Tu {name}, twój kumpel do nauki z AI. Powiedz, czego chcesz si
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Ułóż mi plan"
+
+#: src/buddies/buddy-header.tsx
+#: src/buddies/buddy-menu.tsx
+#: src/collection/collection-screen.tsx
+#: src/collection/collection-skeleton.tsx
+msgctxt "phAZoj"
+msgid "Collection"
+msgstr "Kolekcja"
+
+#. How many pairs of glasses the buddy owns, read out on the collection's button.
+#: src/buddies/buddy-header.tsx
+msgctxt "L2Iv9q"
+msgid "{count, plural, one {# pair of glasses} other {# pairs of glasses}}"
+msgstr "{count, plural, one {# para okularów} few {# pary okularów} many {# par okularów} other {# par okularów}}"
+
+#. How many challenges the learner has won, read out on the collection's button.
+#: src/buddies/buddy-header.tsx
+msgctxt "D1qh8f"
+msgid "{count, plural, one {# challenge win} other {# challenge wins}}"
+msgstr "{count, plural, one {# wygrana w wyzwaniu} few {# wygrane w wyzwaniach} many {# wygranych wyzwań} other {# wygranych wyzwań}}"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -1627,6 +1634,44 @@ msgid "Monocle"
 msgstr "Monokl"
 
 #: src/buddies/buddy-labels.tsx
+msgctxt "WJ8H5S"
+msgid "Diamond"
+msgstr "Diament"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "C3qtpy"
+msgid "Heart"
+msgstr "Serce"
+
+#. Glasses with horizontal slats across the lenses (shutter shades).
+#: src/buddies/buddy-labels.tsx
+msgctxt "SWbbIe"
+msgid "Shutter"
+msgstr "Żaluzje"
+
+#. Reading glasses with low half-circle lenses.
+#: src/buddies/buddy-labels.tsx
+msgctxt "zPIay5"
+msgid "Half-moon"
+msgstr "Półksiężyc"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "D60Ho_"
+msgid "Goggles"
+msgstr "Gogle"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "UzR_eX"
+msgid "Hexagon"
+msgstr "Sześciokąt"
+
+#. Glasses with tinted lenses that flip up above the clear ones.
+#: src/buddies/buddy-labels.tsx
+msgctxt "zGALfN"
+msgid "Flip-up"
+msgstr "Podnoszone"
+
+#: src/buddies/buddy-labels.tsx
 msgctxt "V55xlZ"
 msgid "Round"
 msgstr "Okrągłe"
@@ -1656,6 +1701,41 @@ msgctxt "erG0QJ"
 msgid "Win your plan's last challenge"
 msgstr "Wygraj ostatnie wyzwanie w swoim planie"
 
+#: src/buddies/buddy-labels.tsx
+msgctxt "gfAkrN"
+msgid "Ask {buddy} your first question"
+msgstr "Zadaj pierwsze pytanie. Odpowie {buddy}"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "FZKSvL"
+msgid "Finish your first call"
+msgstr "Ukończ pierwszą rozmowę"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "cTzWXc"
+msgid "Finish your first pronunciation practice"
+msgstr "Ukończ pierwsze ćwiczenie wymowy"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "YElBF0"
+msgid "Finish your first writing task"
+msgstr "Ukończ pierwsze zadanie pisemne"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "3KWeKu"
+msgid "Finish your first mock exam"
+msgstr "Ukończ pierwszy egzamin próbny"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "7C6R3q"
+msgid "Save your first mind map"
+msgstr "Zapisz pierwszą mapę myśli"
+
+#: src/buddies/buddy-labels.tsx
+msgctxt "6pP43j"
+msgid "Get a past mistake right on a later day"
+msgstr "Odpowiedz poprawnie na wcześniejszy błąd w innym dniu"
+
 #. How the learner gets the round glasses: every buddy has them.
 #: src/buddies/buddy-labels.tsx
 msgctxt "QRnLkX"
@@ -1666,12 +1746,6 @@ msgstr "Dostajesz je razem z kumplem"
 msgctxt "wjFAMp"
 msgid "Change {buddy}"
 msgstr "Zmień kumpla: {buddy}"
-
-#. Names the glasses the learner has collected for their study buddy, as a row and a menu item that opens them; {buddy} is the buddy's name. A name, not an action.
-#: src/buddies/buddy-menu.tsx
-msgctxt "86EPQq"
-msgid "{buddy}'s glasses"
-msgstr "Okulary: {buddy}"
 
 #: src/buddies/buddy-menu.tsx
 msgctxt "16z6WC"
@@ -1771,6 +1845,76 @@ msgstr "Za wygranie ostatniego wyzwania w twoim planie."
 msgctxt "9I_V3n"
 msgid "A monocle!"
 msgstr "Monokl!"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "T1UqRC"
+msgid "For asking your first question."
+msgstr "Za zadanie pierwszego pytania."
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "fmdwRm"
+msgid "Diamond glasses!"
+msgstr "Okulary diamentowe!"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "MUXjun"
+msgid "For finishing your first call."
+msgstr "Za ukończenie pierwszej rozmowy."
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "FFnegM"
+msgid "Heart glasses!"
+msgstr "Okulary w kształcie serca!"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "rFn-35"
+msgid "For finishing your first pronunciation practice."
+msgstr "Za ukończenie pierwszego ćwiczenia wymowy."
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "q_VJCl"
+msgid "Shutter glasses!"
+msgstr "Okulary z żaluzjami!"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "Jki65z"
+msgid "For finishing your first writing task."
+msgstr "Za ukończenie pierwszego zadania pisemnego."
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "a3hByt"
+msgid "Half-moon glasses!"
+msgstr "Okulary półksiężycowe!"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "DECo21"
+msgid "For finishing your first mock exam."
+msgstr "Za ukończenie pierwszego egzaminu próbnego."
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "SgRefO"
+msgid "Goggles!"
+msgstr "Gogle!"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "oOrDei"
+msgid "For saving your first mind map."
+msgstr "Za zapisanie pierwszej mapy myśli."
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "Oj8J9e"
+msgid "Hexagon glasses!"
+msgstr "Okulary sześciokątne!"
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "-haRjU"
+msgid "For getting a past mistake right on a later day."
+msgstr "Za poprawną odpowiedź na wcześniejszy błąd w innym dniu."
+
+#: src/ceremonies/use-ceremony-copy.ts
+msgctxt "r8cITF"
+msgid "Flip-up glasses!"
+msgstr "Okulary z podnoszonymi szkłami!"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "vwv1rM"
@@ -2364,6 +2508,7 @@ msgid "You beat the Trickster!"
 msgstr "Spryciarz pokonany!"
 
 #: src/challenge/duel-intro.tsx
+#: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
 msgid "Beat the Trickster"
 msgstr "Pokonaj Spryciarza"
@@ -2453,6 +2598,7 @@ msgid "You hadn't answered any yet, so this challenge isn't scored. Nothing is l
 msgstr "Nie było jeszcze żadnej odpowiedzi, więc to wyzwanie nie jest punktowane. Nic nie tracisz."
 
 #: src/checkpoints/checkpoint-labels.tsx
+#: src/collection/collection-labels.tsx
 #: src/journey/journey-phase-events.tsx
 #: src/session/use-block-copy.ts
 msgctxt "2yz8Wb"
@@ -2460,6 +2606,7 @@ msgid "The Trickster"
 msgstr "Spryciarz"
 
 #: src/checkpoints/checkpoint-labels.tsx
+#: src/collection/collection-labels.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Wyzwanie"
@@ -2572,12 +2719,6 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "Blok!"
 
-#. A badge for catching the Trickster's traps.
-#: src/checkpoints/duel-showdown.tsx
-msgctxt "DhzEc-"
-msgid "Trap hunter badge"
-msgstr "Odznaka za wykrywanie pułapek"
-
 #. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
 msgctxt "KM8RgK"
@@ -2652,6 +2793,102 @@ msgstr "Wiersz {number}: {code}"
 msgctxt "W3ZnQw"
 msgid "Indented {indent}: {code}"
 msgstr "Wcięcie {indent}: {code}"
+
+#: src/collection/collection-labels.tsx
+msgctxt "pffWht"
+msgid "Start the challenge"
+msgstr "Rozpocznij wyzwanie"
+
+#: src/collection/collection-labels.tsx
+msgctxt "UQBWiX"
+msgid "Do today's missions"
+msgstr "Wykonaj dzisiejsze misje"
+
+#. [action] Opens today's review, where the learner reviews what they studied.
+#: src/collection/collection-labels.tsx
+msgctxt "collection.R-J5ox"
+msgid "Review"
+msgstr "Powtórka"
+
+#: src/collection/collection-labels.tsx
+msgctxt "jtZkWA"
+msgid "Start the last challenge"
+msgstr "Rozpocznij ostatnie wyzwanie"
+
+#: src/collection/collection-labels.tsx
+msgctxt "yXLlvV"
+msgid "Ask {buddy} a question"
+msgstr "Zadaj {buddy} pytanie"
+
+#: src/collection/collection-labels.tsx
+msgctxt "7WrHh9"
+msgid "Start a call"
+msgstr "Rozpocznij rozmowę"
+
+#: src/collection/collection-labels.tsx
+msgctxt "YahrnI"
+msgid "Practice pronunciation"
+msgstr "Ćwicz wymowę"
+
+#. A mission to practice an essay.
+#: src/collection/collection-labels.tsx
+msgctxt "udesEE"
+msgid "Practice writing"
+msgstr "Poćwicz pisanie"
+
+#: src/collection/collection-labels.tsx
+#: src/conversation/tutor-tool-offer.tsx
+#: src/mock/mock-entry.tsx
+msgctxt "g5EneG"
+msgid "Take a mock exam"
+msgstr "Podejdź do egzaminu próbnego"
+
+#: src/collection/collection-labels.tsx
+msgctxt "NX4YIx"
+msgid "Open mind maps"
+msgstr "Otwórz mapy myśli"
+
+#: src/collection/collection-labels.tsx
+#: src/mistakes/mistake-practice-run.tsx
+#: src/session/use-block-copy.ts
+msgctxt "HGnX5e"
+msgid "Practice mistakes"
+msgstr "Popraw błędy"
+
+#. The plan's last and biggest challenge, a fight with the Trickster.
+#: src/collection/collection-labels.tsx
+msgctxt "d3ByTU"
+msgid "Last challenge"
+msgstr "Ostatnie wyzwanie"
+
+#. A pair of the buddy's glasses not earned yet; pressing it shows the pair on the buddy and how to earn it. {name} is the pair's name.
+#: src/collection/collection-screen.tsx
+msgctxt "auxq83"
+msgid "Preview {name}"
+msgstr "Obejrzyj: {name}"
+
+#. A medal of the Challenge wins trophy not reached yet, with the wins it needs.
+#: src/collection/trophy-sheet.tsx
+msgctxt "Gjj99_"
+msgid "{count, plural, one {# win} other {# wins}}"
+msgstr "{count, plural, one {# zwycięstwo} few {# zwycięstwa} many {# zwycięstw} other {# zwycięstwa}}"
+
+#: src/collection/trophy-sheet.tsx
+msgctxt "IAR2ut"
+msgid "Couldn't load more wins. Try again."
+msgstr "Nie udało się wczytać kolejnych zwycięstw. Spróbuj ponownie."
+
+#. A button under the list of challenge wins that loads older wins.
+#: src/collection/trophy-sheet.tsx
+msgctxt "Gazg_1"
+msgid "Show earlier wins"
+msgstr "Pokaż wcześniejsze zwycięstwa"
+
+#. The trophy for beating the Trickster: how many challenges the learner has won, under its medal and count.
+#: src/collection/use-challenge-wins-label.ts
+msgctxt "IYHV78"
+msgid "Challenge wins"
+msgstr "Wygrane wyzwania"
 
 #: src/completed-lessons/completed-lessons-row.tsx
 #: src/completed-lessons/completed-lessons-screen.tsx
@@ -3055,12 +3292,6 @@ msgstr "Krótka rozmowa na głos. Po drugiej stronie: {name}, {role}."
 msgctxt "xb1ONa"
 msgid "A short call out loud, at your level."
 msgstr "Krótka rozmowa na głos, dopasowana do twojego poziomu."
-
-#: src/conversation/tutor-tool-offer.tsx
-#: src/mock/mock-entry.tsx
-msgctxt "g5EneG"
-msgid "Take a mock exam"
-msgstr "Podejdź do egzaminu próbnego"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/mock/mock-chooser-page.tsx
@@ -7454,12 +7685,6 @@ msgstr "Twoje ćwiczenie nie zostało jeszcze zapisane"
 msgctxt "Q3nyx6"
 msgid "Already fixed"
 msgstr "Już poprawione"
-
-#: src/mistakes/mistake-practice-run.tsx
-#: src/session/use-block-copy.ts
-msgctxt "HGnX5e"
-msgid "Practice mistakes"
-msgstr "Popraw błędy"
 
 #: src/mistakes/mistake-practice-run.tsx
 #: src/session/question-block/block-aside.tsx
@@ -12914,12 +13139,6 @@ msgstr "Ukończone powtórki"
 msgctxt "mioNGq"
 msgid "Mistakes fixed"
 msgstr "Poprawione błędy"
-
-#. A badge for catching the Trickster's traps.
-#: src/week/logbook-sections.tsx
-msgctxt "_-ONf9"
-msgid "{count, plural, one {Trap hunter badge} other {Trap hunter badges}}"
-msgstr "{count, plural, one {Odznaka za wykrywanie pułapek} many {Odznak za wykrywanie pułapek} other {Odznaki za wykrywanie pułapek}}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "YZYqtB"

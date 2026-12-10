@@ -23,9 +23,10 @@ struct PlanExamSettings: View {
       }
 
       if let written = plan.writtenPractice {
-        WrittenCadenceRow(practice: written) { picked in
+        WrittenCadenceChoice(practice: written) { cadence in
           editor.run {
-            await editor.change([.writtenCadence(picked.rawValue)], sentence: picked.changed)
+            await editor.change(
+              [.writtenCadence(cadence)], sentence: WrittenCadenceChoice.changed(cadence))
           }
         }
       }
@@ -71,88 +72,5 @@ struct PlanExamSettings: View {
 
   private var notSet: Text {
     Text("Not set", tableName: "Plan", comment: "An exam choice not made yet")
-  }
-}
-
-/// Main's `WrittenCadenceChoice`, in the plan's settings and on a written part's page. The parts'
-/// names come from the notice, so none is set mid-sentence in a language's own casing.
-struct WrittenCadenceRow: View {
-  let practice: GoalPlan.WrittenPractice
-  let pick: (WrittenCadence) -> Void
-
-  var body: some View {
-    let cadences = WrittenCadence.allCases.filter {
-      $0 != .finalWeeks || practice.finalWeeksFrom != nil
-    }
-
-    SettingPicker(
-      title: Text(
-        "When to practice writing", tableName: "Plan",
-        comment: "Setting: how often the exam's written parts are practiced"),
-      systemImage: "pencil.line",
-      selection: Binding(
-        get: { practice.cadence },
-        set: { cadence in
-          guard cadence != practice.cadence, let picked = WrittenCadence(rawValue: cadence) else {
-            return
-          }
-
-          pick(picked)
-        }),
-      shown: Text((WrittenCadence(rawValue: practice.cadence) ?? .weekly).label(practice))
-    ) {
-      ForEach(cadences, id: \.self) { cadence in
-        Text(cadence == .weekly ? WrittenCadence.recommended(practice) : cadence.label(practice))
-          .tag(cadence.rawValue)
-      }
-    }
-  }
-}
-
-/// How often the exam's written parts are practiced, as the API names it: the spaced ones by about
-/// how many lessons apart they come.
-enum WrittenCadence: String, CaseIterable {
-  case weekly
-  case biweekly
-  case finalWeeks
-
-  static func recommended(_ practice: GoalPlan.WrittenPractice) -> String {
-    String(
-      localized: "About every \(practice.lessonsBetween.weekly) lessons (recommended)",
-      table: "Plan",
-      comment: "Written practice cadence, the one that improves writing the most")
-  }
-
-  func label(_ practice: GoalPlan.WrittenPractice) -> String {
-    switch self {
-    case .weekly:
-      String(
-        localized: "About every \(practice.lessonsBetween.weekly) lessons", table: "Plan",
-        comment: "Written practice cadence")
-    case .biweekly:
-      String(
-        localized: "About every \(practice.lessonsBetween.biweekly) lessons", table: "Plan",
-        comment: "Written practice cadence")
-    case .finalWeeks:
-      String(localized: "Only the final weeks", table: "Plan", comment: "Written practice cadence")
-    }
-  }
-
-  /// What the editor says once the cadence is saved.
-  var changed: String {
-    switch self {
-    case .weekly:
-      String(
-        localized: "Writing practice as often as recommended from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
-    case .biweekly:
-      String(
-        localized: "Writing practice half as often as recommended from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
-    case .finalWeeks:
-      String(
-        localized: "Writing practice only in the final weeks from now on.", table: "Plan",
-        comment: "Says the written practice cadence changed")
-    }
   }
 }

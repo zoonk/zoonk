@@ -331,7 +331,13 @@ final class TutorConversation {
       }
 
       missionMoment = asked.missionMoment
-      var changed: Set<DataDomain> = asked.missionMoment == nil ? [] : [.userSession]
+      // A learner's first question earns the Diamond glasses, which the collection and the buddy
+      // count read as progress.
+      var changed: Set<DataDomain> = [.userProgress]
+
+      if asked.missionMoment != nil {
+        changed.insert(.userSession)
+      }
 
       if case .plan = scope {
         changed.insert(.buddyConversations)

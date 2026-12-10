@@ -18,6 +18,7 @@ import { LEARNING_DAY_WHERE, isLearningDay } from "../progress/progress-metrics"
 import { toStudiedMinutes } from "../progress/studied-minutes";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
+import { countChallengeWinsBefore } from "./_utils/challenge-wins";
 import { loadPhasesFinished } from "./_utils/recap-goal";
 import { type WeeklyRecapInput } from "./contract";
 import {
@@ -36,6 +37,8 @@ type WeeklyRecapDay = { date: Date; studied: boolean; isToday: boolean; minutes:
 
 type WeeklyRecap = {
   badges: Milestone[];
+  /** Every challenge won by the week's end: the trophy's tier the week's row draws. */
+  challengeWins: number;
   days: WeeklyRecapDay[];
   comparison: ReturnType<typeof compareWeeks>;
   lastWeek: WeekNumbers;
@@ -214,23 +217,26 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
   const from = getStartOfLocalDay({ localDate: weekStart, timeZone });
   const to = getStartOfLocalDay({ localDate: new Date(weekEnd.getTime() + MS_PER_DAY), timeZone });
 
-  const [weeks, turnaround, badges, buddyAte, phasesFinished, nextFocus] = await Promise.all([
-    loadWeeks({ today, userId, weekStart }),
-    loadTurnaround({ userId, weekStart }),
-    prisma.milestone.findMany({
-      orderBy: { earnedAt: "asc" },
-      where: { earnedAt: { gte: from, lt: to }, kind: "badge", userId },
-    }),
-    loadBuddyDiet({ from, to, userId }),
-    goal ? loadPhasesFinished({ from, goalId: goal.id, to }) : [],
-    loadNextFocus(goal),
-  ]);
+  const [weeks, turnaround, badges, challengeWins, buddyAte, phasesFinished, nextFocus] =
+    await Promise.all([
+      loadWeeks({ today, userId, weekStart }),
+      loadTurnaround({ userId, weekStart }),
+      prisma.milestone.findMany({
+        orderBy: { earnedAt: "asc" },
+        where: { earnedAt: { gte: from, lt: to }, kind: "badge", userId },
+      }),
+      countChallengeWinsBefore(userId, to),
+      loadBuddyDiet({ from, to, userId }),
+      goal ? loadPhasesFinished({ from, goalId: goal.id, to }) : [],
+      loadNextFocus(goal),
+    ]);
 
   return {
     recap: {
       ...weeks,
       badges,
       buddyAte,
+      challengeWins,
       nextFocus,
       phasesFinished,
       ready: today.getTime() >= weekEnd.getTime(),

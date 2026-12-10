@@ -25,6 +25,8 @@ extension AppRoute {
     case .speaking:
       LocalizedStringResource(
         "Speaking practice", table: "Voice")
+    case .collection:
+      CollectionCopy.title
     default:
       studyTab?.title ?? AppTab.plan.title
     }
@@ -70,6 +72,10 @@ extension AppRoute {
       LocalizedStringResource(
         "Calls in the language you're learning, at your level.", table: "Voice",
         comment: "What speaking practice is, without a goal")
+    case .collection:
+      LocalizedStringResource(
+        "Glasses for your buddy and a medal for every challenge you win.", table: "Buddy",
+        comment: "What the collection page shows, under its title until someone logs in")
     default:
       nil
     }
@@ -91,8 +97,8 @@ extension AppRoute {
       LanguageUnitScreen(chapterId: chapterId)
     case .mindMaps(let subjectKey):
       MindMapsScreen(subjectKey: subjectKey)
-    case .exam:
-      ExamScreen()
+    case .exam(let speaking):
+      ExamScreen(opensAtSpeaking: speaking)
     case .mockChooser:
       MockChooserScreen()
     case .mistakes:
@@ -120,6 +126,8 @@ extension AppRoute {
       SessionScreen()
     case .logbook:
       LogbookScreen()
+    case .collection:
+      CollectionScreen()
     case .lesson(
       let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop):
       LessonPlayerScreen(
@@ -197,7 +205,7 @@ extension AppTab {
     case .search:
       SearchScreen()
     case .mistakes, .savedLessons, .completedLessons, .certificates, .exam, .mockExam, .speaking,
-      .mindMaps, .statistics, .stats:
+      .mindMaps, .statistics, .stats, .collection:
       studyRoute?.destination
     }
   }

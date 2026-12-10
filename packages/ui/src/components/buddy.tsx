@@ -172,7 +172,7 @@ export function BuddyFigure({
                   <BuddyFace expression={swapped} hidden key={swapped} snores={whole} />
                 ))}
               <g transform={isNapping ? `translate(0 ${SLEEPY_EYES_OFFSET})` : undefined}>
-                <BuddyGlassesFrame chain={whole} glasses={glasses} uid={uid} />
+                <BuddyGlassesFrame chain={whole ? "hanging" : "none"} glasses={glasses} uid={uid} />
               </g>
             </Part>
           }

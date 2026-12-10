@@ -21,29 +21,25 @@ import {
 import { useExtracted } from "next-intl";
 import { LearnLink } from "../learn-link";
 
-export type BuddyHrefs = { energy: string; logbook: string; memory: string };
+export type BuddyHrefs = { collection: string; energy: string; logbook: string; memory: string };
 
 /**
- * The buddy's name, opening what's the buddy's own: who it is, its glasses, what it remembers, its
+ * The buddy's name, opening what's the buddy's own: who it is, its collection, what it remembers, its
  * weekly summary, and on a phone the past conversations the page's side shows on a computer.
  */
 export function BuddyNameMenu({
   buddy,
-  glassesCount,
   hrefs,
   name,
   onConversations,
   onEdit,
-  onGlasses,
 }: {
   buddy: ResolvedBuddy;
-  glassesCount: string;
   hrefs: BuddyHrefs;
   name: string;
   /** Null while there are no past conversations. */
   onConversations: (() => void) | null;
   onEdit: () => void;
-  onGlasses: () => void;
 }) {
   const t = useExtracted();
 
@@ -69,17 +65,9 @@ export function BuddyNameMenu({
           {buddy.picked ? t("Change {buddy}", { buddy: name }) : t("Choose your buddy")}
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={onGlasses}>
+        <DropdownMenuItem render={<LearnLink href={hrefs.collection} />}>
           <GlassesIcon aria-hidden="true" />
-          <span className="flex-1">
-            {t({
-              description:
-                "Names the glasses the learner has collected for their study buddy, as a row and a menu item that opens them; {buddy} is the buddy's name. A name, not an action.",
-              message: "{buddy}'s glasses",
-              values: { buddy: name },
-            })}
-          </span>
-          <span className="text-muted-foreground text-xs tabular-nums">{glassesCount}</span>
+          {t("Collection")}
         </DropdownMenuItem>
 
         <DropdownMenuItem render={<LearnLink href={hrefs.memory} />}>

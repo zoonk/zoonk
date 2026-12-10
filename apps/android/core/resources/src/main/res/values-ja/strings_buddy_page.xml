@@ -5,10 +5,7 @@
   "buddy_page_choose": "1a4adae2d3b347e9baeb2df0bf0bd7454cf55b098b6322119c73d51ca695a8eb",
   "buddy_page_conversations": "3b914f935eccc79f25ad0acff5565c82e1474f8c027cedb5873861fcef786489",
   "buddy_page_conversations_more_failed": "59b3dbb421f39adf378321862f8e4f8bd27d34bc8174c3c39576312485d1b05c",
-  "buddy_page_count": "e00601210f6e417c019cbcc952c736866795710e15a20187bc02ef9399366f7c",
   "buddy_page_energy_named": "b9f9be4aaf2e83b17be0ed46897063b317da7c83f8a0c074e43eaba7d2ce9071",
-  "buddy_page_glasses_description": "1b4ac3c13805ec1d07eae70fa513f81ef06b06ffb533c16413eed959e9b22edb",
-  "buddy_page_glasses_named": "e8f37bca5eef399ba0fb8b61b918df3805e846f2815aeb676faee94f9946aa60",
   "buddy_page_goal_greeting": "0413153df5caa7705d83dadd5c7a56f82c15edd7d8a193e9f7992335422bc867",
   "buddy_page_goal_label": "ad71928b3f9d5db26b7d8997b07f49005b6e29899610168913c5a65df0d0ab5b",
   "buddy_page_goal_placeholder": "b37d2e2b74bb31269a3f814e7b679a4418b572d1241ebcd7ae0f62fb5e4a4966",
@@ -17,7 +14,6 @@
   "buddy_page_past_conversations": "1edc7c0d04438c57a12d023f783acbef0ba1471bb36b2598c7c952c32087e3ad",
   "buddy_page_placeholder": "a6d797519a04770772242d8ff4a2d742ccf4f29184064773f41c2e1e341f6fd4",
   "buddy_page_remembers": "9ed368023fa7d2ae9afc289cb90b462afeca767ce23e95d616618ad10fa8ca03",
-  "buddy_page_save_failed": "8f30e08077eb54582b6db1ff9a7c8ba53a028fa19b8a1257b03c8f189c1d8bb9",
   "buddy_page_show_more": "758522051a3e94a123c189eaf077dcc92c179255268da3121ac90bf30dfb9a3f",
   "buddy_page_suggest_focus": "e2366061876326583dcb5cafe28e71a97f039372a95e321e95f60bfb46ed4677",
   "buddy_page_suggest_known": "95212209035f173b19de290e94756c2f7c190a84e134633b5d9d50f504a74fc7",
@@ -30,11 +26,7 @@
     <string name="buddy_page_change">%1$sを変える</string>
     <string name="buddy_page_choose">相棒を選ぶ</string>
     <string name="buddy_page_weekly_summary">週間まとめ</string>
-    <!-- Names the glasses the learner has collected for their study buddy, as a menu item that opens them; %1$s is the buddy's name. A name, not an action. -->
-    <string name="buddy_page_glasses_named">%1$sのメガネ</string>
     <string name="buddy_page_past_conversations">過去のチャット</string>
-    <string name="buddy_page_count">%1$s/%2$s</string>
-    <string name="buddy_page_save_failed">保存できませんでした。もう一度お試しください。</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">こんにちは！わたしは%1$sです。学習の相棒としてお手伝いするAIです。何でも聞いてください。学習計画で変えたいことも教えてください。</string>
     <string name="buddy_page_goal_placeholder">学びたいこと</string>
@@ -55,6 +47,4 @@
     <!-- The title of the buddy's Energy meter; %1$s is the buddy's name. -->
     <string name="buddy_page_energy_named">%1$sのエネルギー</string>
     <string name="buddy_page_remembers">%1$sが覚えていること</string>
-    <!-- Under the buddy's glasses: the learner picks a pair they've earned, and the buddy wears it. -->
-    <string name="buddy_page_glasses_description">獲得したメガネから選んでください。</string>
 </resources>

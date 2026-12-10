@@ -119,7 +119,7 @@ final class WritingResultDecodingTests: XCTestCase {
       {
         "areas":["Writing"],"chapters":[],"covers":[],"group":"Written test (P2)","key":"writing",
         "lessonsDone":0,
-        "lessonsKnown":0,"lessonsTotal":1,"name":"Writing","sharedWith":[],"shortName":"Writing",
+        "lessonsKnown":0,"lessonsTotal":1,"matrix":[],"name":"Writing","sharedWith":[],"shortName":"Writing",
         "source":"notice","topics":[],"writtenPart":"Written test"
       }
       """)
@@ -142,7 +142,7 @@ final class WritingResultDecodingTests: XCTestCase {
       """
       {
         "areas":["Essay"],"chapters":[],"covers":[],"extra":true,"key":"essay-2",
-        "lessonsDone":0,"lessonsKnown":0,"lessonsTotal":1,"name":"Essay","sharedWith":[],
+        "lessonsDone":0,"lessonsKnown":0,"lessonsTotal":1,"matrix":[],"name":"Essay","sharedWith":[],
         "shortName":"Essay","source":"plan","topics":[]
       }
       """)

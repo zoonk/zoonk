@@ -17,6 +17,7 @@ import { recordLearningEvent } from "../../stats/record-learning-event";
 import {
   MISTAKE_PRACTICE_EVENT,
   type PracticeAnswer,
+  getPracticeGlasses,
   getPracticeTime,
   loadCountedRuns,
   loadRecordedBlockPractice,
@@ -244,6 +245,7 @@ export async function settleMistakePracticeBlock(
       brainPower: { after: 0, before: 0 },
       energy: { after: 0, before: 0 },
       eventId: settled.runId ?? undefined,
+      glasses: getPracticeGlasses(answers),
       opening: getPracticeStoryOpening({ answers, completionId: block.id, settled }),
       progress: settled.storyProgress,
     },

@@ -9,6 +9,7 @@
   "search_buddy_keyword": "e5db3f47706a86e9f63f713d3da6ba11c42144d1919d2b4b9d22b0544614f44b",
   "search_clear": "08e1fcb916691b7d137f667dd01812435958b24b52cef33ee1717ba80e467483",
   "search_close": "30d9358ea2c4882483a500442eb76d1e7f0b1561d9aba6e72dbf199dea085f29",
+  "search_collection_keywords": "0ce6e4c4a562441f895af79306f17dcfa3cb3c7785ce80002c7659d344793997",
   "search_continue_failed": "db0767ef4fbd80881471723d6779c30fe49af91c92c2ea1ccc5e9255efa6216e",
   "search_group_account": "5ecba928a0a656d6c7d0b5efa3f205a5056c54590704382de82be663d6df6732",
   "search_group_actions": "f2d3098e490e17a6484ccf2435df397b047fb729bb0724d41ec66b42a68b6fcf",
@@ -71,6 +72,8 @@
     <string name="search_ask_buddy">Demander à %1$s…</string>
     <string name="search_start_new_goal">Commencer un nouvel objectif</string>
     <string name="search_buddy_keyword">Binôme</string>
+    <!-- Words people type to find the Collection in the search, never shown. Add the words people use in this language. -->
+    <string name="search_collection_keywords">badges, trophée, médaille</string>
     <string name="search_mistakes_notebook">Carnet d’erreurs</string>
     <string name="search_logbook">Bilan de la semaine</string>
     <string name="search_switch_goal">Passer à %1$s</string>

@@ -243,11 +243,18 @@ test.describe("Language calls", () => {
     // The result is screens the learner presses through, with the way on only on the last one.
     const wayOn = page.getByRole("link", { name: /^Continue/u });
 
+    const enter = () => page.keyboard.press("Enter");
+
     await expect(wayOn).toBeHidden();
 
-    await pressThrough(page, () => page.keyboard.press("Enter"), wayOn);
+    await pressThrough(page, enter, page.getByRole("heading", { level: 1, name: "To improve" }));
 
-    await expect(page.getByRole("heading", { level: 1, name: "To improve" })).toBeVisible();
+    await expect(wayOn).toBeHidden();
+
+    // What the call earned follows its feedback: a first finished call's Heart glasses.
+    await pressThrough(page, enter, wayOn);
+
+    await expect(page.getByRole("heading", { level: 1, name: "Heart glasses!" })).toBeVisible();
 
     // A save that throws away every cached page leaves a page prerendered per link blank.
     await page.goto("/settings/about-you/watch");
