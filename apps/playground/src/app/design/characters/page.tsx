@@ -10,7 +10,8 @@ import {
   CHARACTER_TIMING_RULES,
   TRICKSTER_EXPRESSIONS,
 } from "@/design-system/characters";
-import { Buddy, BuddyGlassesArt } from "@zoonk/ui/components/buddy";
+import { Buddy } from "@zoonk/ui/components/buddy";
+import { BuddyGlassesArt } from "@zoonk/ui/components/buddy-glasses-art";
 import { ChallengeMedal, type MedalTier } from "@zoonk/ui/components/challenge-medal";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";

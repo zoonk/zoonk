@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { BUDDY_ACTS, type BuddyActName } from "./_buddy/buddy-acts";
 import { type BuddyExpression } from "./_buddy/buddy-face";
+import { preloadEarnedGlasses } from "./_buddy/buddy-glasses";
 import { type Act } from "./_character/acting";
 import { type ActorHandle, type AfterBlink, type Reaction, useActor } from "./_character/use-actor";
 import { BuddyFigure, type BuddyProps, getBuddyEnergyExpression } from "./buddy";
@@ -31,6 +32,11 @@ export function BuddyActor({
   ref?: React.Ref<ActorHandle<BuddyActName>>;
 }) {
   const svg = useRef<SVGSVGElement>(null);
+
+  // Once a buddy is on screen, the other pairs load, so one worn, won or previewed later draws at once.
+  useEffect(() => {
+    void preloadEarnedGlasses();
+  }, []);
 
   const actor = useActor({
     acts: ACTS,
