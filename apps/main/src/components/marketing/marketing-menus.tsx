@@ -255,7 +255,9 @@ async function SiteMenu({ current, pageKey }: { current?: MarketingSlug; pageKey
       key={pageKey}
       popover="auto"
     >
-      <MenuHead menuId={SITE_MENU_ID} title={t("Solutions")} />
+      {/* Its title stays pinned over both lists, so it names the sheet, not its first list. */}
+      <MenuHead menuId={SITE_MENU_ID} title={t("Menu")} />
+      <h2 className="text-section px-4 pt-2 pb-1">{t("Solutions")}</h2>
       <SolutionRows current={current} />
       <h2 className="text-section px-4 pt-6 pb-1">{t("Features")}</h2>
       <FeatureColumns current={current} />
