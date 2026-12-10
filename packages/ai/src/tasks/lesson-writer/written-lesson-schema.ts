@@ -8,7 +8,7 @@ import {
 } from "../lesson-spec/lesson-spec-rules";
 import { writtenVisualSchema } from "../visuals/visual-schema";
 
-const MIN_OPTIONS = 2;
+export const MIN_OPTIONS = 2;
 export const MAX_GUESS_OPTIONS = 4;
 export const MAX_CHECK_OPTIONS = 5;
 const MIN_WORKED_STEPS = 2;
