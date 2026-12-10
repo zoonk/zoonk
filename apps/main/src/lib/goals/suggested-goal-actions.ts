@@ -7,7 +7,7 @@ import {
   suggestedGoalAnswerSchema,
 } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const answerInputSchema = suggestedGoalAnswerSchema.extend({ suggestionId: uuidSchema() });
@@ -31,7 +31,7 @@ export async function answerSuggestedGoalAction(input: {
   );
 
   if (error) {
-    logError("[answerSuggestedGoalAction] Failed to answer a suggested goal:", error);
+    reportFailure("Failed to answer a suggested goal", { error, key: "answerSuggestedGoalAction" });
     return null;
   }
 

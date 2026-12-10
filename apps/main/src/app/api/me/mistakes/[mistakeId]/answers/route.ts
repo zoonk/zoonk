@@ -1,4 +1,5 @@
 import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
+import { logRefusedInput } from "@/lib/refused-input";
 import { answerMistakePractice } from "@zoonk/core/mistakes/answer-mistake-practice";
 import { mistakePracticeAnswerInputSchema } from "@zoonk/core/mistakes/contract";
 import { type MistakePracticeFeedback } from "@zoonk/learn/mistakes/mistake-practice-run";
@@ -12,6 +13,7 @@ export const POST = appPostRoute<{ mistakeId: string }>(
     const input = mistakePracticeAnswerInputSchema.safeParse(await readJsonBody(request));
 
     if (!input.success || !mistakeIdSchema.safeParse(mistakeId).success) {
+      logRefusedInput("mistakePracticeAnswerRoute", input.error);
       return null;
     }
 

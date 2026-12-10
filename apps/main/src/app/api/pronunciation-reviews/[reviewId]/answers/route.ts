@@ -1,10 +1,11 @@
 import { appPostRoute } from "@/lib/http/app-post-route";
+import { logRefusedInput } from "@/lib/refused-input";
 import { answerPronunciationReview } from "@zoonk/core/language/pronunciation/answer-pronunciation-review";
 import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { type PronunciationAnswerOutcome } from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
 
-function readField(form: FormData | null, name: string) {
-  const value = form?.get(name);
+function readField(form: FormData, name: string) {
+  const value = form.get(name);
   return typeof value === "string" ? value : undefined;
 }
 
@@ -15,8 +16,14 @@ function readField(form: FormData | null, name: string) {
 export const POST = appPostRoute<{ reviewId: string }>(
   "pronunciationAnswerRoute",
   async (request, { reviewId }): Promise<PronunciationAnswerOutcome> => {
+    // oxlint-disable-next-line zoonk/no-silent-catch -- An upload cut off mid-body is a failed answer the learner records again.
     const form = await request.formData().catch(() => null);
-    const audio = form?.get("audio");
+
+    if (!form) {
+      return { status: "failed" };
+    }
+
+    const audio = form.get("audio");
 
     const fields = pronunciationAnswerFieldsSchema.safeParse({
       attemptId: readField(form, "attemptId"),
@@ -28,6 +35,7 @@ export const POST = appPostRoute<{ reviewId: string }>(
     });
 
     if (!(audio instanceof Blob) || !fields.success) {
+      logRefusedInput("pronunciationAnswerRoute", fields.error);
       return { status: "failed" };
     }
 

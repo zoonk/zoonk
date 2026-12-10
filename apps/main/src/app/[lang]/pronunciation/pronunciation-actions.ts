@@ -4,7 +4,7 @@ import { logRefusedInput } from "@/lib/refused-input";
 import { finishPronunciationRound } from "@zoonk/core/language/pronunciation/finish-pronunciation-round";
 import { pronunciationRoundInputSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 
 export async function finishPronunciationRoundAction(
   roundId: string,
@@ -22,7 +22,11 @@ export async function finishPronunciationRoundAction(
   );
 
   if (error) {
-    logError("[finishPronunciationRoundAction] Failed to count a round:", error);
+    reportFailure("Failed to count a pronunciation round", {
+      error,
+      key: "finishPronunciationRoundAction",
+    });
+
     return null;
   }
 

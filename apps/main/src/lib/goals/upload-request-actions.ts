@@ -3,7 +3,7 @@
 import { logRefusedInput } from "@/lib/refused-input";
 import { dismissGoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const goalIdSchema = uuidSchema();
@@ -21,7 +21,11 @@ export async function dismissUploadRequestAction(goalId: string): Promise<boolea
   );
 
   if (error) {
-    logError("[dismissUploadRequestAction] Failed to dismiss an upload request:", error);
+    reportFailure("Failed to dismiss an upload request", {
+      error,
+      key: "dismissUploadRequestAction",
+    });
+
     return false;
   }
 

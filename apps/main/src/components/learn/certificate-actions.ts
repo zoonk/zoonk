@@ -5,7 +5,7 @@ import { claimCourseCertificate } from "@zoonk/core/certificates/claim-course-ce
 import { markCertificateShown } from "@zoonk/core/certificates/mark-certificate-shown";
 import { updateCurrentUser } from "@zoonk/core/users/current-user";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 
 export async function markCertificateShownAction(code: string): Promise<void> {
   await markCertificateShown(code);
@@ -30,7 +30,10 @@ export async function saveCertificateNameAction(name: string): Promise<boolean> 
   const { data, error } = await safeAsync(() => updateCurrentUser({ input: { name: trimmed } }));
 
   if (error) {
-    logError("Error saving the name on certificates:", error);
+    reportFailure("Failed to save the name on certificates", {
+      error,
+      key: "saveCertificateNameAction",
+    });
   }
 
   return Boolean(data);

@@ -1,4 +1,5 @@
 import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
+import { logRefusedInput } from "@/lib/refused-input";
 import { lessonClockInputSchema } from "@zoonk/core/lesson-player/lesson-clock-contract";
 import {
   type LessonClockOutcome,
@@ -11,8 +12,11 @@ export const POST = appPostRoute<{ lessonId: string }>(
   async (request, { lessonId }): Promise<LessonClockOutcome> => {
     const input = lessonClockInputSchema.safeParse(await readJsonBody(request));
 
-    return input.success
-      ? updateLessonClock({ input: input.data, lessonId })
-      : { status: "notFound" };
+    if (!input.success) {
+      logRefusedInput("lessonClockRoute", input.error);
+      return { status: "notFound" };
+    }
+
+    return updateLessonClock({ input: input.data, lessonId });
   },
 );

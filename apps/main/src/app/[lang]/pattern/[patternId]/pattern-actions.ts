@@ -6,7 +6,7 @@ import { mistakePatternPracticeInputSchema } from "@zoonk/core/language/patterns
 import { practiceMistakePattern } from "@zoonk/core/language/patterns/practice-mistake-pattern";
 import { type PatternPracticeResult } from "@zoonk/learn/language/pattern/language-pattern-screen";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 
 export async function practicePatternAction(
   patternId: string,
@@ -24,7 +24,7 @@ export async function practicePatternAction(
   );
 
   if (error) {
-    logError("[practicePatternAction] Failed to save a pattern drill:", error);
+    reportFailure("Failed to save a pattern drill", { error, key: "practicePatternAction" });
     return null;
   }
 
@@ -35,6 +35,6 @@ export async function dismissPatternAction(patternId: string): Promise<void> {
   const { error } = await safeAsync(() => dismissMistakePattern(patternId));
 
   if (error) {
-    logError("[dismissPatternAction] Failed to dismiss a pattern:", error);
+    reportFailure("Failed to dismiss a pattern", { error, key: "dismissPatternAction" });
   }
 }

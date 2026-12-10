@@ -16,7 +16,7 @@ import { revisePathOnboardingDraft } from "@zoonk/core/view-models/onboarding/re
 import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 
@@ -100,7 +100,7 @@ export async function startUnderstandingAction(input: unknown): Promise<StartUnd
   const { data: result, error } = await safeAsync(() => startGoalUnderstanding(parsed.data));
 
   if (error) {
-    logError("[startUnderstandingAction] Failed to save a typed goal:", error);
+    reportFailure("Failed to save a typed goal", { error, key: "startUnderstandingAction" });
     return { status: "failed" };
   }
 
@@ -131,7 +131,7 @@ export async function getUnderstandingAction(draftId: string): Promise<Onboardin
   const { data: result, error } = await safeAsync(() => getOnboardingDraft({ draftId }));
 
   if (error) {
-    logError("[getUnderstandingAction] Failed to read a draft:", error);
+    reportFailure("Failed to read a goal draft", { error, key: "getUnderstandingAction" });
     return null;
   }
 
@@ -166,15 +166,19 @@ export async function reviseUnderstandingAction(
   );
 
   if (error) {
-    logError("[reviseUnderstandingAction] Failed to save a fix:", error);
+    reportFailure("Failed to save a fix to a goal draft", {
+      error,
+      key: "reviseUnderstandingAction",
+    });
+
     return null;
   }
 
-  if (result.status !== "revised") {
-    logError(
-      `[reviseUnderstandingAction] A fix to ${parsed.data.field} wasn't saved: ${result.status}`,
-    );
+  if (result.status === "invalid") {
+    logRefusedInput("reviseUnderstandingAction");
+  }
 
+  if (result.status !== "revised") {
     return null;
   }
 

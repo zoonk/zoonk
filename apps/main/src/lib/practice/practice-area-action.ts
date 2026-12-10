@@ -6,7 +6,7 @@ import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contr
 import { areaPracticeInputSchema } from "@zoonk/core/sessions/contract";
 import { type AreaPracticeOutcome } from "@zoonk/learn/chapter/chapter-screen";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 
 type PracticeBlockResult =
   | { destination: StudyBlockOpening; outcome: "started" }
@@ -28,7 +28,7 @@ export async function practiceAreaAction(
   );
 
   if (error) {
-    logError("[practiceAreaAction] Failed to add practice:", error);
+    reportFailure("Failed to add practice", { error, key: "practiceAreaAction" });
     return { outcome: "failed" };
   }
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { isSameOriginRequest } from "./is-same-origin-request";
 
 /**
@@ -23,7 +23,7 @@ export function appPostRoute<Params>(
     );
 
     if (error) {
-      logError(`[${name}] Failed to respond:`, error);
+      reportFailure("An app route failed to respond", { error, key: name });
       return new Response(null, { status: httpStatus.internalError });
     }
 
@@ -32,5 +32,6 @@ export function appPostRoute<Params>(
 }
 
 export function readJsonBody(request: Request): Promise<unknown> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- A body that isn't JSON reads as missing, which the route reports as refused input.
   return request.json().catch(() => null);
 }

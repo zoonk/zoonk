@@ -19,7 +19,7 @@ import {
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -130,7 +130,7 @@ export async function skipStopAction(
   const { data: result, error } = await safeAsync(() => skipStop({ ...body.data, goalId }));
 
   if (error) {
-    logError("[skipStopAction] Failed to skip a stop:", error);
+    reportFailure("Failed to skip a stop", { error, key: "skipStopAction" });
     return null;
   }
 

@@ -14,7 +14,7 @@ import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-c
 import { finishStudyBlock } from "@zoonk/core/sessions/finish-study-block";
 import { type StudyFinishOutcome } from "@zoonk/learn/session/session-types";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -58,7 +58,7 @@ export async function openBlockStopAction(input: {
   });
 
   if (error) {
-    logError("[openBlockStopAction] Failed to open a block:", error);
+    reportFailure("Failed to open a block", { error, key: "openBlockStopAction" });
     return null;
   }
 
@@ -80,7 +80,7 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
   );
 
   if (error) {
-    logError("[finishStudyBlockAction] Failed to finish a block:", error);
+    reportFailure("Failed to finish a block", { error, key: "finishStudyBlockAction" });
     return { status: "failed" };
   }
 
@@ -111,7 +111,7 @@ export async function answerMemoryInsightAction(
   );
 
   if (error) {
-    logError("[answerMemoryInsightAction] Failed to answer an insight:", error);
+    reportFailure("Failed to answer a memory insight", { error, key: "answerMemoryInsightAction" });
     return null;
   }
 
