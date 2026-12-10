@@ -3788,6 +3788,16 @@ msgid "What if I lose?"
 msgstr "Kaybedersem ne olur?"
 
 #: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.Z6TLGW"
+msgid "Yes. Each win adds to your medal, which turns bronze at your first win, silver at 5 and gold at 25."
+msgstr "Evet. Her galibiyet madalyana eklenir; ilk galibiyetinde bronz, 5 galibiyette gümüş, 25 galibiyette altın olur."
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.xCgPg0"
+msgid "Do my wins count for anything?"
+msgstr "Kazandıklarımın bir önemi var mı?"
+
+#: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.uRT2Qm"
 msgid "Yes, the five-question challenges on what you studied. With a subscription, each part of your plan ends with a speaking call instead of the ten-question challenge, and a plan that leans toward speaking adds a short call after each topic."
 msgstr "Evet, öğrendiklerinle ilgili beş soruluk meydan okumalar var. Abonelikle, planının her kısmı on soruluk meydan okuma yerine bir konuşma çalışmasıyla biter. Konuşma ağırlıklı bir planda da her konudan sonra kısa bir konuşma çalışması olur."

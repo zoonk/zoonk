@@ -3788,6 +3788,16 @@ msgid "What if I lose?"
 msgstr "¿Qué pasa si pierdo?"
 
 #: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.Z6TLGW"
+msgid "Yes. Each win adds to your medal, which turns bronze at your first win, silver at 5 and gold at 25."
+msgstr "Sí. Cada victoria suma para tu medalla, que será de bronce con tu primera victoria, de plata al llegar a 5 y de oro al llegar a 25."
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.xCgPg0"
+msgid "Do my wins count for anything?"
+msgstr "¿Mis victorias sirven para algo?"
+
+#: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.uRT2Qm"
 msgid "Yes, the five-question challenges on what you studied. With a subscription, each part of your plan ends with a speaking call instead of the ten-question challenge, and a plan that leans toward speaking adds a short call after each topic."
 msgstr "Sí, los desafíos de cinco preguntas sobre lo que estudiaste. Con una suscripción, al final de cada parte del plan hay una llamada para practicar expresión oral en vez del desafío de diez preguntas. Además, los planes enfocados en la expresión oral incluyen una llamada breve después de cada tema."

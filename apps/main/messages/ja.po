@@ -3788,6 +3788,16 @@ msgid "What if I lose?"
 msgstr "負けたらどうなりますか？"
 
 #: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.Z6TLGW"
+msgid "Yes. Each win adds to your medal, which turns bronze at your first win, silver at 5 and gold at 25."
+msgstr "はい。勝つたびにメダルが進化し、初勝利で銅メダル、5勝で銀メダル、25勝で金メダルになります。"
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.xCgPg0"
+msgid "Do my wins count for anything?"
+msgstr "勝利数は何かに役立ちますか？"
+
+#: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.uRT2Qm"
 msgid "Yes, the five-question challenges on what you studied. With a subscription, each part of your plan ends with a speaking call instead of the ten-question challenge, and a plan that leans toward speaking adds a short call after each topic."
 msgstr "はい。学習した内容についての5問のチャレンジがあります。サブスクリプションに登録すると、学習計画の各パートの最後にある10問のチャレンジの代わりに、会話練習をします。スピーキング中心の学習計画では、各トピックの後にも短い会話練習があります。"

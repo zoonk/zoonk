@@ -3788,6 +3788,16 @@ msgid "What if I lose?"
 msgstr "내가 지면 어떻게 되나요?"
 
 #: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.Z6TLGW"
+msgid "Yes. Each win adds to your medal, which turns bronze at your first win, silver at 5 and gold at 25."
+msgstr "네. 이길 때마다 메달에 반영돼요. 첫 승리 때 동메달, 5승이면 은메달, 25승이면 금메달이 돼요."
+
+#: src/components/marketing/pages/challenges.tsx
+msgctxt "marketing.xCgPg0"
+msgid "Do my wins count for anything?"
+msgstr "내 승리는 어디에 반영되나요?"
+
+#: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing.uRT2Qm"
 msgid "Yes, the five-question challenges on what you studied. With a subscription, each part of your plan ends with a speaking call instead of the ten-question challenge, and a plan that leans toward speaking adds a short call after each topic."
 msgstr "네. 배운 내용을 다루는 문제 5개짜리 챌린지가 있어요. 구독하면 계획의 각 단계 끝에 문제 10개 챌린지 대신 말하기 대화를 해요. 말하기에 중점을 둔 계획에서는 각 주제 뒤에 짧은 대화도 추가돼요."

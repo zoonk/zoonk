@@ -64,6 +64,13 @@ export async function getChallengesPage(): Promise<MarketingPageContent> {
       },
       {
         answer: t(
+          "Yes. Each win adds to your medal, which turns bronze at your first win, silver at 5 and gold at 25.",
+        ),
+        id: "wins",
+        question: t("Do my wins count for anything?"),
+      },
+      {
+        answer: t(
           "Yes, the five-question challenges on what you studied. With a subscription, each part of your plan ends with a speaking call instead of the ten-question challenge, and a plan that leans toward speaking adds a short call after each topic.",
         ),
         id: "language",
