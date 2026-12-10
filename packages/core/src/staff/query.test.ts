@@ -114,12 +114,12 @@ describe("staff scalar queries", () => {
     const input = { nested: { contains: "just data" }, values: [true, 3, null] };
 
     const row = await prisma.followUp.create({
-      data: { input, key: randomUUID(), kind: "prepareSession", userId: user.id },
+      data: { input, key: randomUUID(), kind: "refreshPath", userId: user.id },
     });
 
     const where = [
       { field: "userId", op: "eq", value: user.id },
-      { field: "kind", op: "eq", value: "prepareSession" },
+      { field: "kind", op: "eq", value: "refreshPath" },
       { field: "input", op: "eq", value: JSON.stringify(input) },
     ];
 

@@ -77,10 +77,6 @@ function loadRecordings({
   block: Pick<StudySessionBlock, "payload"> | null;
   challenge: OwnedChallenge;
 }) {
-  if (challenge.item.kind === "mock") {
-    return 0;
-  }
-
   if (block) {
     return countBlockRecordings(readBlockPayload(block).itemIds);
   }

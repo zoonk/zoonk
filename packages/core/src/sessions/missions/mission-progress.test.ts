@@ -141,7 +141,7 @@ describe("a day saved with fixMistake and pattern missions, which are no longer 
     ]);
 
     await prisma.studySessionBlock.update({
-      data: { completedAt: new Date(), status: "completed" },
+      data: { completedAt: new Date(), finishedOn: session.localDate, status: "completed" },
       where: { id: block.id },
     });
 
@@ -193,6 +193,7 @@ describe("progress of saved missions", () => {
     await prisma.studySessionBlock.update({
       data: {
         completedAt: new Date(),
+        finishedOn: session.localDate,
         payload: toBlockPayload({
           milestoneReward: { bossWon: kind === "challenge", brainPower: { after: 10, before: 0 } },
           planItemId,

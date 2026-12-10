@@ -82,10 +82,7 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
     planFixture({
       goalId: goal.id,
-      items: [
-        { lessonId: lesson.id, skillId: skill.id, titleSnapshot: lesson.title },
-        { kind: "mock", titleSnapshot: "Mock" },
-      ],
+      items: [{ lessonId: lesson.id, skillId: skill.id, titleSnapshot: lesson.title }],
       phases: [{ name: "Basics" }],
     }),
   ]);

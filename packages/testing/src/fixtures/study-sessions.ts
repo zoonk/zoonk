@@ -1,5 +1,6 @@
 import { type Goal, type StudySession, type StudySessionBlock, prisma } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
+import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 import { goalFixture, planFixture, planItemFixture, plannedSkills } from "./goals";
 import { learningProfileFixture } from "./learning-profiles";
@@ -17,6 +18,29 @@ export async function studySessionFixture(
   });
 }
 
+/** A completed block keeps the day it was finished on in its goal's zone, as core saves it. */
+async function getFinishedOn({
+  completedAt,
+  finishedOn,
+  sessionId,
+  status,
+}: Pick<StudySessionBlock, "sessionId"> &
+  Partial<Pick<StudySessionBlock, "completedAt" | "finishedOn" | "status">>): Promise<Date | null> {
+  if (finishedOn !== undefined || status !== "completed" || !completedAt) {
+    return finishedOn ?? null;
+  }
+
+  const session = await prisma.studySession.findUniqueOrThrow({
+    select: { goal: { select: { timezone: true } } },
+    where: { id: sessionId },
+  });
+
+  const zone = session.goal?.timezone;
+  const timeZone = zone && isValidTimeZone(zone) ? zone : "UTC";
+
+  return getDateInTimeZone({ date: completedAt, timeZone });
+}
+
 /**
  * A block as the product makes it now, laying out its own option order unless the payload says
  * `shufflesOptions: undefined`. Tests that add several blocks in parallel should pass positions.
@@ -24,9 +48,10 @@ export async function studySessionFixture(
 export async function studySessionBlockFixture(
   attrs: FixtureAttrs<StudySessionBlock, "payload"> & Pick<StudySessionBlock, "sessionId">,
 ) {
-  const position =
-    attrs.position ??
-    (await prisma.studySessionBlock.count({ where: { sessionId: attrs.sessionId } }));
+  const [position, finishedOn] = await Promise.all([
+    attrs.position ?? prisma.studySessionBlock.count({ where: { sessionId: attrs.sessionId } }),
+    getFinishedOn(attrs),
+  ]);
 
   const { payload = {} } = attrs;
 
@@ -40,7 +65,7 @@ export async function studySessionBlockFixture(
 
   // A stop's block is active from its start: no learner reaches a block that is still pending.
   return prisma.studySessionBlock.create({
-    data: { kind: "learn", status: "active", ...attrs, payload: madeNow, position },
+    data: { kind: "learn", status: "active", ...attrs, finishedOn, payload: madeNow, position },
   });
 }
 

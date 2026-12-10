@@ -13,22 +13,22 @@ export const listUserStudyDays = cacheAdminData(async (userId: string) => {
     include: { session: { include: { goal: true }, omit: { startSnapshot: true } } },
     orderBy: { completedAt: "desc" },
     take: RECENT_BLOCKS,
-    where: { completedAt: { not: null }, session: { userId }, status: "completed" },
+    where: { finishedOn: { not: null }, session: { userId }, status: "completed" },
   });
 
-  const days = Map.groupBy(blocks, ({ finishedOn, session }) => {
-    const day = finishedOn ?? session.localDate;
-    return `${day.toISOString()}:${session.goalId}`;
-  });
+  const days = Map.groupBy(
+    blocks,
+    ({ finishedOn, session }) => `${finishedOn?.toISOString()}:${session.goalId}`,
+  );
 
   return [...days]
     .slice(0, RECENT_DAYS)
     .flatMap(([id, [last, ...earlier]]) =>
-      last
+      last?.finishedOn
         ? [
             {
               brainPower: [last, ...earlier].reduce((total, block) => total + block.brainPower, 0),
-              date: last.finishedOn ?? last.session.localDate,
+              date: last.finishedOn,
               finished: [last, ...earlier].toReversed().map((block) => block.kind),
               goal: last.session.goal,
               id,

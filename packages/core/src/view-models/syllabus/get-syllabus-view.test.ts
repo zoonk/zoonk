@@ -160,7 +160,6 @@ async function signedInExamLearner({
     }),
     planItemFixture({ chapterId: lawChapter.id, kind: "chapter", planId: plan.id, position: 3 }),
     chapterSkillFixture({ chapterId: lawChapter.id, skillId: principles.id }),
-    planItemFixture({ kind: "mock", planId: plan.id, position: 4 }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
 

@@ -56,9 +56,9 @@ describe("a mock's mission moment", () => {
   });
 
   it("says the mock completed the day's mission on every read that day", async () => {
-    const { blockId, mockItem, user } = await scheduledMockSetup();
+    const { blockId, planItemId, user } = await scheduledMockSetup();
     const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-    await setDayMissions({ planItemId: mockItem.id, sessionId: block.sessionId });
+    await setDayMissions({ planItemId, sessionId: block.sessionId });
 
     await sitMock(blockId);
 

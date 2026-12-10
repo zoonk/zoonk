@@ -1,10 +1,6 @@
 enum FollowUpKind {
   placeExamSkills            @map("place_exam_skills")
-  /// Unused: only the previous release's queued calendar work uses this value.
-  refreshStudyDay            @map("refresh_study_day")
   refreshPath                @map("refresh_path")
-  /// Unused: only the previous release's queued study-day work uses this value.
-  prepareSession             @map("prepare_session")
   prepareGoalLessons         @map("prepare_goal_lessons")
   prepareGoalWarmUp          @map("prepare_goal_warm_up")
   judgeGoalAudience          @map("judge_goal_audience")

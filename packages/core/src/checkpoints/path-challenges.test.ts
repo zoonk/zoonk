@@ -158,16 +158,4 @@ describe("a phase's challenge on a path", () => {
     await expect(start(last.id)).resolves.toStrictEqual(destination);
   });
 
-  it("is not found for a mock the dated plan left behind", async () => {
-    const { plan } = await pathGoalFixture({ studied: 0 });
-    const mock = await planItemFixture({ kind: "mock", planId: plan.id, position: 99 });
-
-    await expect(getChallenge({ input: INPUT, planItemId: mock.id })).resolves.toStrictEqual({
-      status: "notFound",
-    });
-
-    await expect(startChallenge({ input: INPUT, planItemId: mock.id })).resolves.toStrictEqual({
-      status: "notFound",
-    });
-  });
 });

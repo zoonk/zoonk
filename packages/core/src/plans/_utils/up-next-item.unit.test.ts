@@ -48,12 +48,9 @@ describe(findUpNextItem, () => {
     expect(findUpNextItem({ items, todayBlocks: [] })?.id).toBe("next");
   });
 
-  it("is a lesson, never the challenge or the mock that comes first", () => {
+  it("is a lesson, never the challenge that comes first", () => {
     const challenge: UpNextCandidate = { ...lesson("challenge"), kind: "boss", lessonId: null };
-    const mock: UpNextCandidate = { ...lesson("mock"), kind: "mock", lessonId: null };
 
-    expect(findUpNextItem({ items: [challenge, mock, lesson("next")], todayBlocks: [] })?.id).toBe(
-      "next",
-    );
+    expect(findUpNextItem({ items: [challenge, lesson("next")], todayBlocks: [] })?.id).toBe("next");
   });
 });

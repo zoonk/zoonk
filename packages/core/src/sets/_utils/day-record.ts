@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { getBlockFinishDay } from "../../learner/_utils/activity-day";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { type MissionDocument } from "../../sessions/missions/catalog";
 import { loadMissionDocument } from "../../sessions/missions/goal-missions";
@@ -82,13 +81,12 @@ export async function openFinishDay({
       completedAt: true,
       finishedOn: true,
       session: { select: { goal: true, id: true, localDate: true } },
-      status: true,
     },
     where: { id: blockId, session: { userId } },
   });
 
   const goal = block?.session.goal;
-  const finishedOn = block && getBlockFinishDay({ block, goal: goal ?? null });
+  const finishedOn = block?.finishedOn;
 
   if (
     !block ||

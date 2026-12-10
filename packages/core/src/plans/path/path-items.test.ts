@@ -34,7 +34,6 @@ async function datedPlanFixture() {
     [
       { lessonId: leftOut.id, skillId: skill.id, status: "skipped" as const },
       { lessonId: withdrawn.id, skillId: skill.id, status: "skipped" as const },
-      { kind: "mock" as const },
       { kind: "checkpoint" as const },
       { kind: "boss" as const },
     ].map((item, position) => planItemFixture({ ...item, planId: plan.id, position })),

@@ -52,10 +52,6 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("updateLessonsShowing"),
   }),
   z.object({
-    input: z.object({ sessionId: uuidSchema(), timeZone: z.string() }),
-    kind: z.literal("refreshStudyDay"),
-  }),
-  z.object({
     input: z.object({ focus: z.literal("balanced").optional(), goalId: uuidSchema() }),
     kind: z.literal("refreshPlanSuggestion"),
   }),
@@ -63,7 +59,6 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ goalId: uuidSchema(), timeZone: z.string() }),
     kind: z.literal("catchUpMockReplan"),
   }),
-  z.object({ input: z.object({ sessionId: uuidSchema() }), kind: z.literal("prepareSession") }),
   z.object({
     input: z.object({
       goalId: uuidSchema(),
