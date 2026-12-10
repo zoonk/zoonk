@@ -4,10 +4,10 @@ import { recordGoalBuildFailure } from "@zoonk/core/goals/record-goal-generation
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { readGoalGraphState } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
 import {
+  isPlacementPrepared,
   readPlacementPlanRunId,
   recordPlacementPrepared,
 } from "@zoonk/core/lookahead/placement-item-skills";
-import { prisma } from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { isRunActive } from "../../_shared/run-activity";
 
@@ -85,10 +85,5 @@ export async function recordPlacementPreparedStep({
 export async function isPlanPreparedStep(goalId: string): Promise<boolean> {
   "use step";
 
-  const plan = await prisma.plan.findUnique({
-    select: { placementPreparedAt: true },
-    where: { goalId },
-  });
-
-  return Boolean(plan?.placementPreparedAt);
+  return isPlacementPrepared(goalId);
 }
