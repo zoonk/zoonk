@@ -27,8 +27,8 @@ import {
 export const LOAD_DIRECTORY = path.join(homedir(), ".cache", "zoonk", "load");
 export const RECORDER_LOCK = path.join(LOAD_DIRECTORY, "recorder.lock");
 
-// A process that lives less than a sample is missed; shorter samples cost more than they find.
-const SAMPLE_MS = 5000;
+// A process that lives less than a sample is missed; compiler and type-check workers live a few seconds.
+const SAMPLE_MS = 2000;
 const MINUTE_MS = 60_000;
 const ROOTS_REFRESH_MS = 10 * MINUTE_MS;
 const KEEP_DAYS = 14;
@@ -283,7 +283,7 @@ export async function recordLoad(): Promise<void> {
 
 /**
  * Starts the recorder apart from the caller unless one already runs; with its `ps` calls it costs
- * about 2% of one core. macOS only, since its single-recorder lock is macOS's.
+ * about 5% of one core. macOS only, since its single-recorder lock is macOS's.
  */
 export function startLoadRecorder(): void {
   if (process.platform !== "darwin") {
