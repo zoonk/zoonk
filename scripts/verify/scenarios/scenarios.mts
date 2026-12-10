@@ -160,11 +160,12 @@ export const SCENARIOS: Scenario[] = [
   {
     anchors: [PINNED_ACTION],
     evidence: [
-      '[data-slot=today-set] [data-slot=day-meter][aria-label="0 of 3 done"]',
+      '[data-slot=today-set] [data-slot=day-meter][aria-label^="0 of "]',
       "[data-slot=today-set] [data-slot=stop-row][aria-current=step]",
     ],
     id: "today.start",
-    prerequisites: { persona: { flags: ["--day", "1"], name: "maya" } },
+    // Lucas's first set is written in the seed; Maya's waits on lessons only AI outlines.
+    prerequisites: { persona: { flags: ["--day", "1", "--locale", "en"], name: "lucas" } },
     proof: "Start",
     proofWithin: "[data-slot=bottom-bar]",
     reach: [],

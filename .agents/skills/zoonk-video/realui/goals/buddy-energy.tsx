@@ -1,4 +1,4 @@
-import { getGlassesProgress } from "@repo/packages/core/src/milestones/milestone-rules.ts";
+import { getEarnedGlasses } from "@repo/packages/core/src/milestones/milestone-rules.ts";
 import {
   BuddyScreen,
   type BuddyStatusView,
@@ -63,13 +63,19 @@ export function buddyStatus({
       state: getBuddyEnergyState(energy, { studiedToday: studied }),
       studiedToday: studied,
     },
-    glasses: getGlassesProgress({
-      bigChallenges: 0,
-      bossesWon: 1,
-      capsulesOpened: 12,
-      finalBossesWon: 0,
-      daysStudied: 4,
-    }),
+    // The round pair everyone starts with, plus each pair these counts earn; one phase challenge won.
+    collection: {
+      pairs:
+        1 +
+        getEarnedGlasses({
+          bigChallenges: 0,
+          bossesWon: 1,
+          capsulesOpened: 12,
+          daysStudied: 4,
+          finalBossesWon: 0,
+        }).length,
+      wins: 1,
+    },
     thisWeek: { fixes: 3, newIdeas: 6, reviews: 4 },
     today: { goalId: "exam", localDate: "2026-11-03", missions },
   };
@@ -154,7 +160,12 @@ export function BuddyTab({ lang, q }: { lang: Lang; q: URLSearchParams }) {
           tools: actions<TutorToolActions>({}),
         })}
         conversations={NO_CONVERSATIONS}
-        hrefs={{ energy: "/energy", logbook: "/logbook", memory: "/settings/memory" }}
+        hrefs={{
+          collection: "/collection",
+          energy: "/energy",
+          logbook: "/logbook",
+          memory: "/settings/memory",
+        }}
         situation={{ hasMistake: true, hasToday: true }}
         status={status}
       >
