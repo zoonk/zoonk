@@ -75,8 +75,9 @@ export async function toOwnMindMapViews({
   const near = await loadNearMatches(rows);
 
   return rows.map((row) => {
-    const map = row.mindMap;
-    const isPublic = map?.visibility === "public";
+    const isPublic = row.mindMap?.visibility === "public";
+    // A private map opens only for its owner, whatever row points at it.
+    const map = isPublic || row.mindMap?.ownerId === row.userId ? row.mindMap : null;
 
     return {
       createdAt: row.createdAt.toISOString(),
@@ -101,8 +102,8 @@ export async function toOwnMindMapViews({
           : [],
       outline: map ? toMindMapOutline(map.structure) : null,
       shareCode: map && !isPublic ? map.shareCode : null,
-      slug: isPublic ? map.slug : null,
-      status: getOwnStatus({ now, row }),
+      slug: isPublic && map ? map.slug : null,
+      status: getOwnStatus({ now, row: { ...row, mindMap: map } }),
       title: map?.title ?? row.title,
       visibility: map?.visibility ?? null,
       words: row.words,

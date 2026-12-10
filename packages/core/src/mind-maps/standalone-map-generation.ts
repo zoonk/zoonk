@@ -230,12 +230,12 @@ export async function adoptChapterMindMap({
       skipDuplicates: true,
     });
 
-    const map = await transaction.mindMap.findUniqueOrThrow({
+    const map = await transaction.mindMap.findUnique({
       select: { id: true },
-      where: { languageIdentity: { identityKey, language } },
+      where: { languageIdentity: { identityKey, language }, ownerId: null, visibility: "public" },
     });
 
-    return map.id;
+    return map?.id ?? null;
   });
 }
 
@@ -284,13 +284,19 @@ async function insertTarget({
     skipDuplicates: true,
   });
 
+  const owner = isPublic ? null : userId;
+
+  // The key's owner is checked too, so no title can ever name another learner's private map.
   const [map] = await transaction.$queryRaw<MindMap[]>`
     SELECT id FROM mind_maps
-    WHERE identity_key = ${identityKey} AND language = ${language}
+    WHERE identity_key = ${identityKey}
+      AND language = ${language}
+      AND owner_id IS NOT DISTINCT FROM ${owner}::uuid
+      AND visibility = ${isPublic ? "public" : "private"}::"LibraryVisibility"
     FOR UPDATE`;
 
   if (!map) {
-    throw new Error("A mind map inserted for a request is missing.");
+    throw new Error("A mind map's key belongs to another map.");
   }
 
   return transaction.mindMap.findUniqueOrThrow({ where: { id: map.id } });
@@ -532,7 +538,7 @@ export async function writeStandaloneMindMapStructure({
   });
 
   // A map of material is titled by what it covers; a topic keeps the title it was found by.
-  const retitle = map.visibility === "private" && !map.title.trim();
+  const retitle = !map.title.trim();
   const title = retitle ? data.title : map.title;
 
   await prisma.mindMap.updateMany({

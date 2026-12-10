@@ -3,7 +3,6 @@ import { createHash, randomUUID } from "node:crypto";
 import { isPrismaUniqueConstraintError, prisma, type TransactionClient } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
-import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import {
@@ -19,6 +18,7 @@ import {
   getMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { findOwnSources } from "../library/sources/own-sources";
+import { isRunActive } from "./_utils/mind-map-view";
 import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
 import { type MindMapRequestInput, type OwnMindMapView } from "./own-map-contract";
 import { updateMindMapListing } from "./standalone-map-generation";
@@ -131,7 +131,11 @@ async function linkExactMap({
   return id;
 }
 
-/** A map of the learner's own material is theirs alone: no lookup, its drawing is claimed now. */
+/**
+ * A map of the learner's own material is theirs alone: no lookup, its drawing is claimed now. The
+ * same material and words make one map per learner, so sending them again opens it, and a failed
+ * one is drawn again under the claim it already paid.
+ */
 async function createMaterialMap({
   id,
   sent,
@@ -143,36 +147,53 @@ async function createMaterialMap({
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<RefusedUsage | null> {
-  const mindMapId = randomUUID();
-  const title = sent.words ?? "";
-
-  const { decision } = await claimUsageInWrite({
-    kind: "mindMap",
-    targetId: mindMapId,
-    transaction,
-    viewer,
+  const identityKey = scopeIdentityKey({
+    key: `material:${sent.inputHash}`,
+    ownerId: viewer.userId,
   });
 
-  if (isRefusedUsage(decision)) {
-    return decision;
-  }
-
-  await transaction.mindMap.create({
+  await transaction.mindMap.createMany({
     data: {
-      id: mindMapId,
-      identityKey: scopeIdentityKey({ key: `request:${id}`, ownerId: viewer.userId }),
+      identityKey,
       language: sent.language,
-      normalizedTitle: normalizeString(title),
+      normalizedTitle: "",
       ownerId: viewer.userId,
       scope: "",
-      status: "running",
-      title,
+      title: "",
       visibility: "private",
     },
+    skipDuplicates: true,
   });
 
+  const [locked] = await transaction.$queryRaw<{ id: string }[]>`
+    SELECT id FROM mind_maps
+    WHERE identity_key = ${identityKey} AND language = ${sent.language}
+    FOR UPDATE`;
+
+  const map = await transaction.mindMap.findUniqueOrThrow({ where: { id: locked?.id } });
+  const now = new Date();
+  const drawing = map.status === "running" && isRunActive({ now, row: map });
+
+  if (map.status !== "completed" && !drawing) {
+    const { decision } = await claimUsageInWrite({
+      kind: "mindMap",
+      targetId: map.id,
+      transaction,
+      viewer,
+    });
+
+    if (isRefusedUsage(decision)) {
+      return decision;
+    }
+
+    await transaction.mindMap.update({
+      data: { runId: null, status: "running", updatedAt: now },
+      where: { id: map.id },
+    });
+  }
+
   await transaction.learnerMindMap.create({
-    data: { ...rowData({ id, sent, userId: viewer.userId }), mindMapId, status: "linked" },
+    data: { ...rowData({ id, sent, userId: viewer.userId }), mindMapId: map.id, status: "linked" },
   });
 
   return null;
