@@ -26198,110 +26198,6 @@
         }
       }
     },
-    "/me/suggested-goals/{suggestionId}": {
-      "patch": {
-        "description": "Accepts or dismisses a suggested goal from Today. Accepting only records the answer: open onboarding with the suggestion's title as the goal. Either answer closes it, and the next one (if any) shows on Today.",
-        "operationId": "answerSuggestedGoal",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Answer a suggested goal",
-        "tags": [
-          "Study sessions"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "suggestionId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Suggested goal ID"
-            },
-            "required": true,
-            "description": "Suggested goal ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SuggestedGoalAnswer"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The answered suggested goal",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuggestedGoalResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The suggested goal was already answered. Error code: SUGGESTED_GOAL_ALREADY_ANSWERED.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/today": {
       "get": {
         "description": "The open set or next work, the goal's missions, the learner-local week and at most one insight. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
@@ -26372,7 +26268,7 @@
             }
           },
           "404": {
-            "description": "The goal doesn't exist, or the learner has no active goal yet (only quick explanations count as none: they have no day to plan). Error code without a goal: NO_ACTIVE_GOAL, with `details.suggestedGoal` (a SuggestedGoal or null) to offer before opening onboarding.",
+            "description": "The goal doesn't exist, or the learner has no active goal yet (only quick explanations count as none: they have no day to plan). Error code without a goal: NO_ACTIVE_GOAL.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30531,24 +30427,6 @@
         ],
         "additionalProperties": false
       },
-      "SuggestedGoalAnswer": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "accepted",
-              "dismissed"
-            ],
-            "description": "accepted when the learner goes on to plan the goal (open onboarding with its title); dismissed closes it",
-            "x-zoonk-closed-enum": true
-          }
-        },
-        "required": [
-          "status"
-        ],
-        "additionalProperties": false
-      },
       "WritingZeroKind": {
         "type": "string",
         "enum": [
@@ -31503,23 +31381,15 @@
                   "type": "object",
                   "additionalProperties": {}
                 }
-              },
-              "suggestedGoals": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": {}
-                }
               }
             },
             "required": [
               "drafts",
               "instrumentWaitlist",
-              "sources",
-              "suggestedGoals"
+              "sources"
             ],
             "additionalProperties": false,
-            "description": "Goals typed before a plan, goals suggested from earlier courses, added sources and instrument waitlists"
+            "description": "Goals typed before a plan, added sources and instrument waitlists"
           },
           "study": {
             "type": "object",
@@ -62856,55 +62726,6 @@
         ],
         "additionalProperties": false
       },
-      "SuggestedGoalResult": {
-        "type": "object",
-        "properties": {
-          "suggestedGoal": {
-            "$ref": "#/components/schemas/SuggestedGoal"
-          }
-        },
-        "required": [
-          "suggestedGoal"
-        ],
-        "additionalProperties": false
-      },
-      "SuggestedGoal": {
-        "type": "object",
-        "properties": {
-          "courseId": {
-            "nullable": true,
-            "description": "The course to start on accepting (POST /v1/courses/{courseId}/goals), while anyone can still start it; null once it's gone, when apps open onboarding with the title",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "accepted",
-              "dismissed"
-            ]
-          },
-          "title": {
-            "type": "string",
-            "description": "The course's title, which onboarding opens with when courseId is null"
-          }
-        },
-        "required": [
-          "courseId",
-          "id",
-          "status",
-          "title"
-        ],
-        "additionalProperties": false,
-        "description": "A course the learner was taking before goals existed, offered as a goal to plan: \"Continue Physics? Build a plan in 1 minute\""
-      },
       "Today": {
         "type": "object",
         "properties": {
@@ -62990,7 +62811,6 @@
               "practice",
               "rebuild",
               "sourceChange",
-              "suggestedGoal",
               "uploadRequest"
             ]
           },
@@ -63057,15 +62877,6 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/MemoryInsight"
-              }
-            ]
-          },
-          "suggestedGoal": {
-            "nullable": true,
-            "description": "A course the learner was taking before goals existed, offered as another goal to plan until it's answered",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SuggestedGoal"
               }
             ]
           },
@@ -63146,7 +62957,6 @@
           "allowance",
           "exam",
           "insight",
-          "suggestedGoal",
           "uploadRequest"
         ],
         "additionalProperties": false

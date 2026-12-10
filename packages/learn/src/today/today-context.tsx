@@ -1,6 +1,5 @@
 "use client";
 
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import {
   type MemoryInsightAnswerInput,
   type MemoryInsightView,
@@ -31,10 +30,6 @@ export type TodayActions = {
   answerInsight: (
     input: MemoryInsightAnswerInput & { insightId: string },
   ) => Promise<MemoryInsightView | null>;
-  answerSuggestedGoal: (input: {
-    status: "accepted" | "dismissed";
-    suggestion: SuggestedGoalView;
-  }) => Promise<boolean>;
   /** Today reads itself again once the goal is archived, and shows the learner's next goal. */
   archiveGoal: () => Promise<boolean>;
   /** Null when it wasn't saved. */

@@ -189,7 +189,6 @@ function buildToday({
     progress: { lessons: { done, total }, measure: "lessons", value: done / total },
     rebuild: null,
     sourceChange: null,
-    suggestedGoal: null,
     uploadRequest: null,
     userId: "5b0e8a52-6f0b-4a8e-9a43-1f2d3c4b5a0a",
     week: week({ studied, today }),

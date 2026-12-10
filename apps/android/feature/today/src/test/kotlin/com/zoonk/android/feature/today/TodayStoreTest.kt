@@ -9,7 +9,6 @@ import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.TODAY_GOAL
-import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.session.onSet
 import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.api.models.LessonReadiness
@@ -20,7 +19,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
@@ -80,14 +78,11 @@ class TodayStoreTest {
         }
 
     @Test
-    fun noActiveGoalOffersTheSuggestedGoalFromTheErrorsDetails() =
+    fun noActiveGoalOpensTheFirstGoalState() =
         runTest {
-            val suggestion = fixture("suggested-goal", "title" to "Spanish")
-            val details = JsonObject(mapOf("suggestedGoal" to suggestion))
+            val read = read(api { throw ApiException(ApiError.NotFound, "NO_ACTIVE_GOAL") }, ana, "UTC")
 
-            val read = read(api { throw ApiException(ApiError.NotFound, "NO_ACTIVE_GOAL", details = details) }, ana, "UTC")
-
-            assertEquals("Spanish", (read as TodayRead.NoGoal).suggestedGoal?.title)
+            assertEquals(TodayRead.NoGoal, read)
         }
 
     @Test

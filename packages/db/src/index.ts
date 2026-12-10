@@ -101,7 +101,6 @@ export type {
   StudySessionBlock,
   StudyReminder,
   Subscription,
-  SuggestedGoal,
   TutorSharedAnswer,
   User,
   UsageRecord,
@@ -153,7 +152,6 @@ export {
   StepKind,
   StepVariantKind,
   StudyBlockStatus,
-  SuggestedGoalStatus,
 } from "./generated/prisma/client";
 
 export type { AiCallCreateManyInput } from "./generated/prisma/models/AiCall";

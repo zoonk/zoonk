@@ -30,7 +30,6 @@ filter:
     - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
-    - answerSuggestedGoal
     - askMaterialQuestion
     - cancelStripeSubscription
     - checkLanguageConversationObjectives

@@ -15,7 +15,6 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
-import { useAnswerSuggestedGoal } from "@/lib/goals/use-answer-suggested-goal";
 import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
@@ -29,7 +28,6 @@ import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
 import { useMissionLinks } from "@/lib/session/use-mission-links";
 import { useStopTaps } from "@/lib/session/use-stop-taps";
 import { getSessionHref } from "@/lib/session/use-study-navigation";
-import { type SuggestedGoalView } from "@zoonk/core/goals/suggestions/suggested-goal-contract";
 import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
@@ -38,7 +36,6 @@ import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
-import { SuggestedGoalOffer } from "@zoonk/learn/today/today-suggested-goal";
 import { useCallback, useEffect, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
@@ -202,7 +199,6 @@ export function TodayClient({
   const focusTestActions = useFocusTestSuggestionActions(goalId);
   const missionLinks = useMissionLinks({ goalId, openStop: taps.startStop });
   const uploadAnswer = useUploadAnswer();
-  const answerSuggestedGoal = useAnswerSuggestedGoal({ hasGoal: true });
   const acceptNextLevel = useAcceptNextLevel();
 
   useFollowTimeZone(goalId);
@@ -226,7 +222,6 @@ export function TodayClient({
           ...focusTestActions,
           acceptNextLevel,
           answerInsight: answerMemoryInsightAction,
-          answerSuggestedGoal,
           archiveGoal: async () => {
             const outcome = await setGoalStatusAction(goalId, "archived");
 
@@ -279,16 +274,5 @@ export function TodayClient({
         unfinishedGoal={unfinishedGoal}
       />
     </>
-  );
-}
-
-export function SuggestedGoalClient({ suggestion }: { suggestion: SuggestedGoalView }) {
-  const answer = useAnswerSuggestedGoal({ hasGoal: false });
-
-  return (
-    <SuggestedGoalOffer
-      onAnswer={(status) => answer({ status, suggestion })}
-      suggestion={suggestion}
-    />
   );
 }

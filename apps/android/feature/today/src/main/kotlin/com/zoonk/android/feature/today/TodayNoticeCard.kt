@@ -42,7 +42,6 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.MemoryInsight
-import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.Today
 import com.zoonk.api.models.TodayFocusTest
 
@@ -91,10 +90,6 @@ internal fun TodayNotice(
 
         Today.Notice.INSIGHT -> {
             (read.today.insight ?: hold?.insight)?.let { InsightNotice(it, state, layout, modifier) }
-        }
-
-        Today.Notice.SUGGESTED_GOAL -> {
-            read.today.suggestedGoal?.let { SuggestedGoalNotice(it, state, layout, modifier) }
         }
 
         Today.Notice.FOCUS_TEST -> {
@@ -251,42 +246,6 @@ internal fun TodayViewModel.noticeEvent(read: TodayRead.Day): AnalyticsEvent? {
     return when (hold?.kind ?: read.today.notice) {
         Today.Notice.INSIGHT -> (read.today.insight ?: hold?.insight)?.let { AnalyticsEvent.InsightShown(it.id, it.kind) }
         else -> null
-    }
-}
-
-@Composable
-private fun SuggestedGoalNotice(
-    suggestion: SuggestedGoal,
-    state: TodayNoticeState,
-    layout: SuggestionLayout,
-    modifier: Modifier,
-) {
-    val viewModel = state.viewModel
-    val question = stringResource(R.string.today_suggested_goal_question, suggestion.title)
-
-    Suggestion(
-        label = stringResource(R.string.today_notice_suggested_goal),
-        summary = question,
-        layout = layout,
-        modifier = modifier,
-        mark = SuggestionMark.Symbol(R.drawable.ic_explore),
-    ) {
-        SuggestionHeader(question)
-        SuggestionDescription(stringResource(R.string.today_suggested_goal_detail))
-        SuggestionActions {
-            SuggestionAction(
-                text = stringResource(R.string.today_suggested_goal_accept),
-                onClick = { viewModel.answer(suggestion, accepted = true, hasGoal = true) },
-                enabled = !viewModel.isAnswering,
-            )
-            SuggestionAction(
-                text = stringResource(R.string.today_not_now),
-                onClick = { viewModel.answer(suggestion, accepted = false, hasGoal = true) },
-                enabled = !viewModel.isAnswering,
-                secondary = true,
-            )
-        }
-        if (viewModel.answerFailed) SuggestionSaveError()
     }
 }
 
