@@ -18,6 +18,7 @@ type TestRow =
   | "quick"
   | "test_out"
   | "whole_course";
+
 type TestEnd =
   | "audio_deferred"
   | "check_missed"

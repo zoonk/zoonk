@@ -39,9 +39,6 @@ function ReportSaveProblem() {
   );
 }
 
-/** Answers a save didn't take, kept for Try again, with the saves that failed in a row. */
-type UnsentAnswers<Answers> = { answers: Answers; failures: number };
-
 /** `failures` counts the saves that failed in a row, so a retry that fails again reads differently. */
 /** `message` replaces the first failure's line where there are no answers to keep. */
 export function AnswersSaveError({
