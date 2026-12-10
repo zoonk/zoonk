@@ -25,7 +25,7 @@ export function TryChip({
       type="button"
     >
       <span className="text-muted-foreground shrink-0">{label}</span>
-      <span className="min-w-0 truncate">{words}</span>
+      <span className="min-w-0">{words}</span>
     </button>
   );
 }
@@ -67,32 +67,35 @@ export function ExampleSwitchRow({
       >
         <HorizontalScrollContent
           aria-label={label}
-          className="items-center sm:w-auto sm:flex-wrap"
+          className="items-center sm:w-auto sm:items-start"
           role="group"
         >
-          <span aria-hidden="true" className="text-muted-foreground text-reading me-1 shrink-0">
+          <span
+            aria-hidden="true"
+            className="text-muted-foreground text-reading me-1 shrink-0 sm:flex sm:min-h-11 sm:items-center"
+          >
             {label}
           </span>
-          {examples.map((example, index) => (
-            <button
-              aria-pressed={index === shown}
-              className={cn(
-                CHIP_CLASS,
-                "shrink-0 whitespace-nowrap sm:shrink sm:whitespace-normal",
-              )}
-              key={example.id}
-              onClick={() => {
-                setShown(index);
+          {/* From `sm` the chips wrap in their own box, so a second row starts under the first chip. */}
+          <span className="contents sm:flex sm:min-w-0 sm:flex-1 sm:flex-wrap sm:gap-2">
+            {examples.map((example, index) => (
+              <button
+                aria-pressed={index === shown}
+                className={cn(CHIP_CLASS, "max-w-60 shrink-0 sm:max-w-full sm:shrink")}
+                key={example.id}
+                onClick={() => {
+                  setShown(index);
 
-                if (example.words) {
-                  fillGoalForm({ formId, words: example.words });
-                }
-              }}
-              type="button"
-            >
-              {example.label}
-            </button>
-          ))}
+                  if (example.words) {
+                    fillGoalForm({ formId, words: example.words });
+                  }
+                }}
+                type="button"
+              >
+                {example.label}
+              </button>
+            ))}
+          </span>
         </HorizontalScrollContent>
       </HorizontalScroll>
     </div>
