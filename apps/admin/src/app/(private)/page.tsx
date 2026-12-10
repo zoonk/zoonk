@@ -34,10 +34,7 @@ async function HomeWeek() {
 
 function Week() {
   return (
-    <AdminSection
-      description="The lighter line on the left shows the previous 7 days."
-      title="Last 7 complete days"
-    >
+    <AdminSection title="Last 7 complete days">
       <Suspense fallback={<WeekTilesSkeleton />}>
         <HomeWeek />
       </Suspense>

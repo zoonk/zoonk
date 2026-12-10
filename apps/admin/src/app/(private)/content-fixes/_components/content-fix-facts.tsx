@@ -15,16 +15,13 @@ export function proposalFacts(fix: {
 
   return [
     {
-      content: <span className="whitespace-nowrap">Proposed {formatDateTime(fix.createdAt)}</span>,
-      key: "proposed-date",
-    },
-    {
       content: (
         <>
-          By {proposer} <span className="whitespace-nowrap">in {proposedIn}</span>
+          Proposed by {proposer} <span className="whitespace-nowrap">in {proposedIn},</span>{" "}
+          <span className="whitespace-nowrap">{formatDateTime(fix.createdAt)}</span>
         </>
       ),
-      key: "proposer",
+      key: "proposal",
     },
   ];
 }

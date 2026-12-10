@@ -6,14 +6,17 @@ import {
   AdminDetailHeaderSkeleton,
   AdminDetailPage,
 } from "@/components/admin-detail";
-import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/components/admin-section";
+import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { StateMark } from "@/components/state-mark";
 import { getLessonQuestion } from "@/data/questions/get-lesson-question";
 import { formatDateTime } from "@/lib/format";
+import { LINK_CLASS } from "@/lib/link-class";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DismissAiFailureButton } from "../../ai/dismiss-ai-failure-button";
@@ -28,10 +31,7 @@ const QUESTION_TABS = [
   { label: "Written by", value: "written" },
 ] as const;
 
-/**
- * An answered question needs no state; one that failed or isn't written yet says so. A failed one
- * has no answer section, since its header already says it.
- */
+/** An answered question needs no state; one that failed or isn't written yet says so in its place. */
 const UNANSWERED_LABELS = {
   failed: "The answer failed",
   pending: "Waiting for its answer",
@@ -89,15 +89,15 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
             />
           ) : null
         }
-        alert={
-          question.status === "failed"
-            ? { children: UNANSWERED_LABELS.failed, state: "failed" }
-            : null
-        }
         facts={[
-          question.status !== "completed" &&
-            question.status !== "failed" &&
-            UNANSWERED_LABELS[question.status],
+          {
+            content: (
+              <Link className={LINK_CLASS} href={`/users/${user.id}`} prefetch>
+                {user.email}
+              </Link>
+            ),
+            key: "asker",
+          },
           `Asked ${formatDateTime(question.createdAt)}`,
           question.failureDismissedAt && `Dismissed ${formatDateTime(question.failureDismissedAt)}`,
         ]}
@@ -116,17 +116,16 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
         {tab === "answer" ? (
           <AdminDetailColumns aside={<QuestionAskedIn question={question} />}>
             <QuestionText question={question.question} />
-            {question.answer || question.status !== "failed" ? (
-              <AdminSection title="The buddy answered">
-                {question.answer ? (
-                  <div className={cn(READING_CLASS, "flex flex-col gap-3")}>
-                    <AdminAnswerMarkdown answer={question.answer} />
-                  </div>
-                ) : (
-                  <AdminSectionEmpty>No answer yet.</AdminSectionEmpty>
-                )}
-              </AdminSection>
-            ) : null}
+            <AdminSection title="The buddy's answer">
+              {question.status === "completed" ? null : (
+                <StateMark state={question.status}>{UNANSWERED_LABELS[question.status]}</StateMark>
+              )}
+              {question.answer ? (
+                <div className={cn(READING_CLASS, "flex flex-col gap-3")}>
+                  <AdminAnswerMarkdown answer={question.answer} />
+                </div>
+              ) : null}
+            </AdminSection>
           </AdminDetailColumns>
         ) : null}
 

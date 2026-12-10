@@ -15,7 +15,12 @@ import { formatCount, formatDateTime } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
-import { generationWorkflowLabels, getGenerationFailureHref } from "./_utils/ai-labels";
+import { pageIcon } from "../admin-navigation";
+import {
+  generationWorkflowLabels,
+  generationWorkflowPages,
+  getGenerationFailureHref,
+} from "./_utils/ai-labels";
 import { DismissAiFailureButton } from "./dismiss-ai-failure-button";
 import { DismissAllAiFailuresDialog } from "./dismiss-all-ai-failures-dialog";
 
@@ -101,26 +106,31 @@ export async function GenerationFailuresSection({ kind }: { kind: string | undef
       ) : (
         <div className="flex flex-col gap-3">
           <AdminTableColumns columns={columns} emptyLabel="" isEmpty={false}>
-            {rows.map((failure) => (
-              <AdminTableRow key={`${failure.workflow}|${failure.id}`}>
-                <AdminNameCell
-                  href={getGenerationFailureHref(failure)}
-                  note={generationWorkflowLabels[failure.workflow]}
-                  title={failureTitle(failure)}
-                />
-                <TableCell>
-                  <FailureState failure={failure} now={now} />
-                </TableCell>
-                <TableCell>{formatDateTime(failure.updatedAt)}</TableCell>
-                <TableCell>
-                  <DismissAiFailureButton
-                    run={failure.run}
-                    targetId={failure.id}
-                    workflow={failure.workflow}
+            {rows.map((failure) => {
+              const KindIcon = pageIcon(generationWorkflowPages[failure.workflow]);
+
+              return (
+                <AdminTableRow key={`${failure.workflow}|${failure.id}`}>
+                  <AdminNameCell
+                    href={getGenerationFailureHref(failure)}
+                    icon={<KindIcon aria-label={generationWorkflowLabels[failure.workflow]} />}
+                    note={generationWorkflowLabels[failure.workflow]}
+                    title={failureTitle(failure)}
                   />
-                </TableCell>
-              </AdminTableRow>
-            ))}
+                  <TableCell>
+                    <FailureState failure={failure} now={now} />
+                  </TableCell>
+                  <TableCell>{formatDateTime(failure.updatedAt)}</TableCell>
+                  <TableCell>
+                    <DismissAiFailureButton
+                      run={failure.run}
+                      targetId={failure.id}
+                      workflow={failure.workflow}
+                    />
+                  </TableCell>
+                </AdminTableRow>
+              );
+            })}
           </AdminTableColumns>
           {rows.length < total ? (
             <p className="text-muted-foreground text-compact">

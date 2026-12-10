@@ -90,6 +90,7 @@ export const goalTutorSearchClassifier = {
     instructions,
     type: "boolean",
   } as const,
+  threshold: THRESHOLD,
   toInput: toFirstStepInput,
 };
 
@@ -103,6 +104,7 @@ export const goalTutorNewGoalClassifier = {
     instructions: newGoalInstructions,
     type: "boolean",
   } as const,
+  threshold: THRESHOLD,
   toInput: toFirstStepInput,
 };
 

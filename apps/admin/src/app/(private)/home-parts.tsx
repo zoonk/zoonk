@@ -17,21 +17,14 @@ import {
   ChevronRightIcon,
   ClockIcon,
   CpuIcon,
-  type LucideIcon,
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { adminPages } from "./admin-navigation";
+import { pageIcon } from "./admin-navigation";
 import { type AttentionItem, type WeekNumber, type loadWeek } from "./home-data";
 
 const formatNumber = (value: number) => value.toLocaleString("en");
-
-/** A tile wears its page's icon, the one the sidebar and the palette show for it. */
-function pageIcon(href: string): LucideIcon {
-  const path = href.split("?")[0];
-  return adminPages.find((page) => page.url === path)?.icon ?? CpuIcon;
-}
 
 /**
  * What waits, as one tile each: its page's icon and name, how many, and since when. Something that
@@ -131,6 +124,7 @@ function trendOf(number: WeekNumber, title: string) {
   return {
     before: DAYS_PER_WEEK,
     label: `${title} a day, the last 14 complete days`,
+    periods: { before: "Week before", current: "Last 7 days" },
     values: number.daily,
   };
 }
@@ -190,7 +184,7 @@ export function WeekTilesSkeleton({ className = STAT_TILES_CLASS }: { className?
   return (
     <div className={className}>
       {Array.from({ length: 4 }, (_, index) => (
-        <StatTileSkeleton key={index} trend />
+        <StatTileSkeleton key={index} trend="periods" />
       ))}
     </div>
   );
