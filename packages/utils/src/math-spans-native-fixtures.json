@@ -587,6 +587,65 @@
         }
       ],
       "text": "The cost is $5; print `$HOME`."
+    },
+    {
+      "segments": [
+        {
+          "kind": "text",
+          "text": "A balance of $200 ("
+        },
+        {
+          "kind": "math",
+          "text": "B > 0"
+        },
+        {
+          "kind": "text",
+          "text": ")."
+        }
+      ],
+      "text": "A balance of $200 ($B > 0$)."
+    },
+    {
+      "segments": [
+        {
+          "kind": "text",
+          "text": "A loss of $-40 means profit “"
+        },
+        {
+          "kind": "math",
+          "text": "P"
+        },
+        {
+          "kind": "text",
+          "text": "” drops."
+        }
+      ],
+      "text": "A loss of $-40 means profit “$P$” drops."
+    },
+    {
+      "segments": [
+        {
+          "kind": "text",
+          "text": "On "
+        },
+        {
+          "kind": "math",
+          "text": "]0, 1["
+        },
+        {
+          "kind": "text",
+          "text": ", then "
+        },
+        {
+          "kind": "math",
+          "text": "]2, 3["
+        },
+        {
+          "kind": "text",
+          "text": "."
+        }
+      ],
+      "text": "On $]0, 1[$, then $]2, 3[$."
     }
   ]
 }
