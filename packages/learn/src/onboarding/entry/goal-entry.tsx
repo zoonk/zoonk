@@ -98,7 +98,11 @@ export function GoalEntry({
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 
-      <GoalExamples className={cn(section && "min-[72rem]:hidden")} onPick={goal.send} />
+      <GoalExamples
+        className={cn(section && "min-[72rem]:hidden")}
+        disabled={sending}
+        onPick={goal.send}
+      />
     </OnboardingColumn>
   );
 }

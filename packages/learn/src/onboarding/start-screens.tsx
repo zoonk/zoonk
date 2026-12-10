@@ -1,7 +1,7 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { useRef } from "react";
+import { useOptimistic, useRef } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useDraftGoals } from "./entry/draft-goals";
 import { GoalExamples } from "./entry/goal-examples";
@@ -15,8 +15,14 @@ import { useOnboardingSection } from "./onboarding-host";
 import { type StartState } from "./start-state";
 
 /** Embedded in another page, the goal box has no room for examples, so they go beside it. */
-function SectionExamples({ onPick }: { onPick: (goal: string) => void }) {
-  return useOnboardingSection() ? <GoalExamples onPick={onPick} /> : null;
+function SectionExamples({
+  disabled,
+  onPick,
+}: {
+  disabled: boolean;
+  onPick: (goal: string) => void;
+}) {
+  return useOnboardingSection() ? <GoalExamples disabled={disabled} onPick={onPick} /> : null;
 }
 
 /**
@@ -94,15 +100,15 @@ export function MaterialScreen({
 
 /** Beside the box: the examples (when the box has no room for them) and how it works. */
 export function StartRail({
+  examples,
   hasAccount,
-  onPick,
 }: {
+  examples?: Pick<ReturnType<typeof useExamplesThroughBox>, "pick" | "waiting">;
   hasAccount: boolean;
-  onPick?: (goal: string) => void;
 }) {
   return (
     <>
-      {onPick && <SectionExamples onPick={onPick} />}
+      {examples && <SectionExamples disabled={examples.waiting} onPick={examples.pick} />}
       <OnboardingHowItWorks hasAccount={hasAccount} />
     </>
   );
@@ -110,18 +116,25 @@ export function StartRail({
 
 /**
  * An example beside the box goes through the box's own send, so material still on its way, or held
- * on this device, goes with it.
+ * on this device, goes with it. While a sent goal waits for that material, the examples hold, as
+ * the box does: the goal goes as the box shows it.
  */
 export function useExamplesThroughBox(
   submit: (sent: { attached: StartAttachment[]; typed: string }) => void,
 ) {
   const boxSend = useRef<((words: string) => void) | null>(null);
+  const [waiting, showWaiting] = useOptimistic(false);
 
   return {
-    onSendReady: (send: (words: string) => void) => {
-      boxSend.current = send;
+    box: {
+      onSendReady: (send: (words: string) => void) => {
+        boxSend.current = send;
+      },
+      showWaiting,
+      waiting,
     },
     pick: (typed: string) =>
       boxSend.current ? boxSend.current(typed) : submit({ attached: [], typed }),
+    waiting,
   };
 }

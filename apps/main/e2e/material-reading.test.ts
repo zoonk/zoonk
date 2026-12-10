@@ -7,7 +7,7 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
 import { asPersona } from "./learn-personas";
-import { LONG_NOTES, pasteInto } from "./paste";
+import { LONG_NOTES, LONG_NOTES_TITLE, pasteInto } from "./paste";
 
 const PHOTO = "Cell cycle notes.jpg";
 const NOTES = "Interphase: G1, S and G2.\n\nMitosis: prophase, metaphase, anaphase, telophase.";
@@ -175,6 +175,35 @@ test.describe("Material that's read after it's added", () => {
     // The words it went with can't change while it waits.
     await expect(page.getByRole("textbox", { name: "I want to" })).toHaveAttribute("readonly");
 
+    finishAdding();
+
+    await expect(page).toHaveURL(DRAFT_URL);
+
+    const [draft, upload] = await Promise.all([
+      prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } }),
+      prisma.learnerSource.findFirstOrThrow({ where: { origin: "upload", userId: user.id } }),
+    ]);
+
+    expect(draft.sourceIds).toEqual([upload.sourceId]);
+  });
+
+  test("nothing tapped while the goal waits for its material changes what it goes with", async ({
+    noProgressUser: user,
+    userWithoutProgress: page,
+  }) => {
+    const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
+    const attached = page.getByRole("list", { name: "Your material" });
+
+    await expect(page.getByRole("button", { name: "Understand quantum physics" })).toBeDisabled();
+
+    await attached.getByRole("button", { exact: true, name: LONG_NOTES_TITLE }).click();
+
+    const sheet = page.getByRole("dialog", { name: "Your text" });
+
+    await expect(sheet.getByRole("button", { name: "Remove" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Put back in the box" })).toBeHidden();
+
+    await sheet.getByRole("button", { exact: true, name: "Close" }).click();
     finishAdding();
 
     await expect(page).toHaveURL(DRAFT_URL);
