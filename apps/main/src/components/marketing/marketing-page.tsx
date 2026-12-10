@@ -17,6 +17,7 @@ import {
   type MarketingSlug,
   getMarketingHref,
   isSolutionSlug,
+  isToolSlug,
 } from "@/lib/public/marketing-pages";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/public/structured-data";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -24,7 +25,7 @@ import { getSentenceSpace } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { MarketingMark } from "./marketing-marks";
-import { getMarketingHeroes, getMarketingName } from "./marketing-names";
+import { getMarketingHeroes, getMarketingName, getToolNames } from "./marketing-names";
 import {
   ExploreFeatures,
   FeatureBeat,
@@ -52,6 +53,11 @@ export type MarketingPageContent = MarketingScene & {
   related: readonly FeatureSlug[];
   /** The search result's and the browser tab's title, whole. */
   title: string;
+  /**
+   * A free tool's page: the tool's box takes the goal box's place in the hero, over the example
+   * stage on a phone, so the page holds one box per screen. The closing band keeps the goal box.
+   */
+  tool?: ReactNode;
 };
 
 export const GOAL_FORM_ID = "goal";
@@ -78,8 +84,9 @@ export async function StartSentence({
   );
 }
 
-async function PageName({ slug }: { slug: MarketingSlug }) {
-  const page = await getMarketingName(slug);
+async function PageName({ slug, tool }: { slug: MarketingSlug; tool: boolean }) {
+  const [page, tools] = await Promise.all([getMarketingName(slug), getToolNames()]);
+  const name = tool && isToolSlug(slug) ? tools[slug] : page.name;
 
   return (
     <Link
@@ -87,7 +94,7 @@ async function PageName({ slug }: { slug: MarketingSlug }) {
       href={isSolutionSlug(slug) ? "/solutions" : "/features"}
     >
       <MarketingMark size="md" slug={slug} />
-      {page.name}
+      {name}
     </Link>
   );
 }
@@ -154,21 +161,34 @@ export async function MarketingPage({
         )}
       >
         <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:pt-6">
-          <PageName slug={slug} />
+          <PageName slug={slug} tool={Boolean(content.tool)} />
           <h1 className="text-display long-words mt-3 text-balance lg:mt-5">
             {heroes[slug].promise}
           </h1>
         </div>
 
-        <div className="mt-6 min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        {content.tool && (
+          <div className="mt-6 min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:mt-10">
+            {content.tool}
+          </div>
+        )}
+
+        <div
+          className={cn(
+            "min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:mt-0",
+            content.tool ? "mt-10" : "mt-6",
+          )}
+        >
           {content.hero ?? (
             <SceneBlock scene={content} slug={slug} stageClassName={HERO_STAGE_CLASS} />
           )}
         </div>
 
-        <div className="mt-6 min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:mt-10">
-          <StartSentence example={content.example} id={GOAL_FORM_ID} />
-        </div>
+        {!content.tool && (
+          <div className="mt-6 min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:mt-10">
+            <StartSentence example={content.example} id={GOAL_FORM_ID} />
+          </div>
+        )}
       </section>
 
       {content.beats.map((beat, index) =>

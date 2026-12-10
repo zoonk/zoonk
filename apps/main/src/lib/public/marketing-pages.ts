@@ -54,6 +54,22 @@ export const FEATURE_SLUGS: readonly FeatureSlug[] = FEATURE_GROUPS.flatMap((gro
 
 export type MarketingSlug = FeatureSlug | SolutionSlug;
 
+/**
+ * Features a visitor can use on their page right away, without an account: the menus, the phone
+ * sheet and the footer list them first, as "Free tools", by their tool names.
+ */
+export const TOOL_SLUGS = [
+  "study-plan",
+  "mind-maps",
+  "short-lessons",
+] as const satisfies readonly FeatureSlug[];
+
+export type ToolSlug = (typeof TOOL_SLUGS)[number];
+
+export function isToolSlug(value: string): value is ToolSlug {
+  return TOOL_SLUGS.some((slug) => slug === value);
+}
+
 export function isSolutionSlug(value: string): value is SolutionSlug {
   return SOLUTION_SLUGS.some((slug) => slug === value);
 }

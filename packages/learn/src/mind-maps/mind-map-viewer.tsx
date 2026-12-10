@@ -16,6 +16,7 @@ import {
   ZoomDialogPopup,
   ZoomDialogTitle,
 } from "../_components/zoom-dialog";
+import { downloadMindMapPng } from "./_utils/mind-map-png";
 import { toMindMapDownloadHref, toMindMapFileName, toMindMapSrc } from "./_utils/mind-map-urls";
 import { fitSide } from "./_utils/pan-zoom";
 import { MindMapDescription, useMindMapAlt } from "./mind-map-description";
@@ -23,6 +24,10 @@ import { MindMapOutline } from "./mind-map-outline";
 import { type MindMapSave, MindMapSaveButton } from "./mind-map-save-button";
 import { usePanZoom } from "./use-pan-zoom";
 
+/**
+ * Downloads the map as PNG, drawn in the browser from the stored picture; where that can't run,
+ * the link still downloads the stored file.
+ */
 export function MindMapDownloadLink({
   className,
   image,
@@ -30,7 +35,7 @@ export function MindMapDownloadLink({
   title,
 }: {
   className: string;
-  image: MindMapImage;
+  image: Pick<MindMapImage, "url">;
   /** Shown beside the icon; without it the icon stands alone. */
   label?: string;
   title: string;
@@ -42,6 +47,24 @@ export function MindMapDownloadLink({
       className={className}
       download={toMindMapFileName(title)}
       href={toMindMapDownloadHref(image.url)}
+      // oxlint-disable-next-line zoonk/held-press-control -- A press before scripts keeps the link's own download of the stored file; once they run, it saves a PNG instead.
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+          return;
+        }
+
+        event.preventDefault();
+        const link = event.currentTarget;
+
+        void downloadMindMapPng({
+          fileName: toMindMapFileName(title, "png"),
+          src: toMindMapSrc(image.url),
+        }).then((saved) => {
+          if (!saved) {
+            globalThis.location.assign(link.href);
+          }
+        });
+      }}
     >
       <DownloadIcon aria-hidden="true" />
       {label ?? <span className="sr-only">{t("Download")}</span>}

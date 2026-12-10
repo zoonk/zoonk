@@ -1,3 +1,4 @@
+import { MapMakerHero } from "@/components/tools/tool-heroes";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { ExampleMindMap } from "../example-mind-map";
@@ -48,21 +49,29 @@ export async function getMindMapsPage(): Promise<MarketingPageContent> {
       message: "Physics",
     }),
     description: t(
-      "Each Zoonk lesson and chapter on a subject comes with a mind map: the big idea in the middle and its parts around it, on one page. Start free.",
+      "A free mind map maker: type a topic or add your notes, a PDF or a photo of a page, and get a drawn mind map to download or share. No account needed.",
     ),
     example: goals["learn-anything"],
     inset: "thin",
     questions: [
+      freeQuestion,
       {
         answer: t(
-          "Each lesson ends with its map. Chapter maps are on your Mind maps page: open one you have, or ask for one, even before you finish the chapter.",
+          "Yes. Add a PDF, a photo of a page or your own text, and the map is made from what it says.",
         ),
-        id: "where",
-        question: t("Where do I find a mind map?"),
+        id: "notes",
+        question: t("Can I make a map from my notes?"),
       },
-      freeQuestion,
+      {
+        answer: t(
+          "Yes. A map made from your file is yours alone, and no one else sees it unless you share its link. You can stop sharing at any time.",
+        ),
+        id: "private",
+        question: t("Are my files private?"),
+      },
     ],
     related: ["short-lessons", "personal-tutor", "spaced-review"],
-    title: t("Mind maps of your lessons and chapters | Zoonk"),
+    title: t("Free mind map maker, from any topic or your notes | Zoonk"),
+    tool: <MapMakerHero />,
   };
 }

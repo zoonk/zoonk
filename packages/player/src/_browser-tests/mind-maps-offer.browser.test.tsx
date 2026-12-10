@@ -106,6 +106,7 @@ function Screen({ actions, served }: { actions: MindMapLibraryActions; served: G
         subject={null}
         tab="chapters"
         tier="free"
+        yours={{ href: (id) => `/mind-maps/${id}`, maker: null, maps: [] }}
       />
     </LearnProvider>
   );

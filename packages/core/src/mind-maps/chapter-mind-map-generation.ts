@@ -161,6 +161,7 @@ function chapterRows(chapterId: string): DrawingRows {
         keepRunning: map.redrawOwedAt !== null,
         libraryOnly: ownerId === null,
         ownerId,
+        shownAfterCheck: false,
       };
     },
     label: `Chapter ${chapterId}`,

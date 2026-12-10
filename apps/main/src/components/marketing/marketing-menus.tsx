@@ -5,6 +5,7 @@ import {
   type MarketingSlug,
   SOLUTION_SLUGS,
   type SolutionSlug,
+  TOOL_SLUGS,
 } from "@/lib/public/marketing-pages";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -12,7 +13,7 @@ import { ChevronDownIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { FeatureLink } from "./feature-links";
-import { getFeatureGroupNames } from "./marketing-names";
+import { getFeatureGroupNames, getToolGroupName, getToolNames } from "./marketing-names";
 
 export type MarketingSection = "features" | "pricing" | "solutions";
 
@@ -144,10 +145,26 @@ async function SolutionRows({ current }: { current?: MarketingSlug }) {
 }
 
 async function FeatureColumns({ current }: { current?: MarketingSlug }) {
-  const groups = await getFeatureGroupNames();
+  const [groups, toolGroup, tools] = await Promise.all([
+    getFeatureGroupNames(),
+    getToolGroupName(),
+    getToolNames(),
+  ]);
 
   return (
-    <div className="grid gap-2 px-1 pb-2 sm:grid-cols-3 sm:gap-2 sm:p-2">
+    <div className="grid gap-2 px-1 pb-2 sm:grid-cols-4 sm:gap-2 sm:p-2">
+      <section aria-labelledby="menu-group-tools">
+        <h2 className={GROUP_TITLE_CLASS} id="menu-group-tools">
+          {toolGroup}
+        </h2>
+        <ul>
+          {TOOL_SLUGS.map((slug) => (
+            <li key={slug}>
+              <FeatureLink name={tools[slug]} slug={slug} />
+            </li>
+          ))}
+        </ul>
+      </section>
       {FEATURE_GROUPS.map((group) => (
         <section aria-labelledby={`menu-group-${group.id}`} key={group.id}>
           <h2 className={GROUP_TITLE_CLASS} id={`menu-group-${group.id}`}>
@@ -204,7 +221,7 @@ async function FeaturesMenu({ current, pageKey }: { current?: MarketingSlug; pag
   return (
     <nav
       aria-label={title}
-      className={cn(MENU_CLASS, "sm:w-[min(56rem,calc(100vw-3rem))]")}
+      className={cn(MENU_CLASS, "sm:w-[min(68rem,calc(100vw-3rem))]")}
       id={FEATURES_MENU_ID}
       key={pageKey}
       popover="auto"

@@ -59,8 +59,11 @@ async function toOutcome(response: Response): Promise<AttachOutcome> {
   }
 }
 
-/** Onboarding's paperclip attaches before the goal exists. */
-type AttachGoal = { goalId?: string };
+/**
+ * Onboarding's paperclip attaches before the goal exists. A free tool's box takes a guest's photo
+ * or page too (`guest`); the goal box still asks a guest for an account first.
+ */
+type AttachGoal = { goalId?: string; guest?: boolean };
 
 async function registerUpload(body: Record<string, string | undefined>): Promise<AttachOutcome> {
   const response = await postFromBrowser({ body, path: "/v1/uploads" });
@@ -86,6 +89,7 @@ export function attachGoalLink({
 export async function attachGoalFile({
   file,
   goalId,
+  guest = false,
   language,
 }: AttachGoal & { file: File; language: string }): Promise<AttachOutcome> {
   // The auth and Blob clients load with the first file, so the screens with a paperclip don't
@@ -100,7 +104,7 @@ export async function attachGoalFile({
 
   const [{ data: session }, { uploadPresigned }] = loaded;
 
-  if (!session || session.user.isAnonymous) {
+  if (!session || (session.user.isAnonymous && !guest)) {
     return { status: "signInRequired" };
   }
 

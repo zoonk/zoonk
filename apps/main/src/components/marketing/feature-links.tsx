@@ -22,12 +22,15 @@ export async function FeatureLink({
   className,
   current = false,
   line = false,
+  name,
   size = "md",
   slug,
 }: {
   className?: string;
   current?: boolean;
   line?: boolean;
+  /** Another name for the page, such as a free tool's ("Mind map maker"). */
+  name?: string;
   size?: MarkSize;
   slug: MarketingSlug;
 }) {
@@ -45,7 +48,9 @@ export async function FeatureLink({
     >
       <MarketingMark size={size} slug={slug} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-base leading-6 font-medium sm:text-sm sm:leading-5">{page.name}</span>
+        <span className="text-base leading-6 font-medium sm:text-sm sm:leading-5">
+          {name ?? page.name}
+        </span>
         {line && (
           <span className="text-muted-foreground text-compact max-sm:hidden">{page.line}</span>
         )}

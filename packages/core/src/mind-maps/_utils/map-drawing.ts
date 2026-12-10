@@ -26,6 +26,8 @@ type DrawingRow = {
   libraryOnly: boolean;
   /** The run finishes the map itself after the check (a chapter's redraw, a standalone map). */
   keepRunning: boolean;
+  /** The picture shows only once it passed its check, so whoever asked waits on the check. */
+  shownAfterCheck: boolean;
   runId: string | null;
   structure: unknown;
 };
@@ -177,6 +179,7 @@ export async function checkMapImage({
     image,
     language: map.language,
     structure: structure.data,
+    wait: map.shownAfterCheck ? "learner" : "later",
   });
 
   if (data.passed) {

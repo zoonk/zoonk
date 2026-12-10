@@ -848,6 +848,7 @@
     "./staff/repair-language-start": "./src/staff/repair-language-start.ts",
     "./staff/repair-warm-up": "./src/staff/repair-warm-up.ts",
     "./staff/repair-written-preparation": "./src/staff/repair-written-preparation.ts",
+    "./staff/seed-example-mind-maps": "./src/staff/seed-example-mind-maps.ts",
     "./staff/staff-write-approval": "./src/staff/staff-write-approval.ts",
     "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",
     "./staff/user-account-writes": "./src/staff/user-account-writes.ts",

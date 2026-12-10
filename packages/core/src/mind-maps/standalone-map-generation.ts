@@ -30,7 +30,7 @@ function mapRows(mindMapId: string): DrawingRows {
   return {
     find: async () => {
       const map = await findMap(mindMapId);
-      return map && { ...map, keepRunning: true, libraryOnly: false };
+      return map && { ...map, keepRunning: true, libraryOnly: false, shownAfterCheck: true };
     },
     label: `Mind map ${mindMapId}`,
     update: ({ data, where }) =>
