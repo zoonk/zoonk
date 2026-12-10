@@ -137,7 +137,7 @@ export function GoalForm({
         <div className="flex min-w-0 flex-auto flex-wrap items-start gap-2">
           <GoalFieldLabel htmlFor={fieldId}>{t("I want to")}</GoalFieldLabel>
 
-          <div className="group/goal grid min-w-min flex-1">
+          <div className="group/goal grid min-w-0 grow basis-3/5">
             <GoalFieldExample id={exampleId}>{example}</GoalFieldExample>
 
             <GoalFieldText
