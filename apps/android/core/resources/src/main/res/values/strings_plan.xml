@@ -379,12 +379,12 @@
     <string name="plan_what_you_practice">What you practice</string>
     <string name="plan_when_to_practice_writing">When to practice writing</string>
     <plurals name="plan_cadence_lessons">
-        <item quantity="one">Every lesson</item>
+        <item quantity="one">Every %d lesson</item>
         <item quantity="other">Every %d lessons</item>
     </plurals>
     <string name="plan_cadence_final_weeks">Only the final weeks</string>
     <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="one">Every lesson (recommended)</item>
+        <item quantity="one">Every %d lesson (recommended)</item>
         <item quantity="other">Every %d lessons (recommended)</item>
     </plurals>
 

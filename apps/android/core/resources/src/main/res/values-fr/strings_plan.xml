@@ -60,8 +60,8 @@
   "plan_building_description": "608c7036f78c01e8640a7918350521dea0c128cba520662549532d3af5736831",
   "plan_building_eyebrow": "af5050c5511fc9b289360aa853b79cf6548b17d5162acc06abd8dd3cc55d53ec",
   "plan_cadence_final_weeks": "373a5868de0477b372d987a9ab97cf811b08b4e9321560d3900c4795578d5d5b",
-  "plan_cadence_lessons": "f8e7d23db06f2bcde4570d57c7dc3759d80144c634c37565d2fdf17f45f72b48",
-  "plan_cadence_lessons_recommended": "74754fc53556dd24020d1079d163256f72c0a1ee85d95249e52564bf0ff71095",
+  "plan_cadence_lessons": "a1dc0144d9719f5f85f830b71cb861bd3496cac60085a254301b52917ce55789",
+  "plan_cadence_lessons_recommended": "a969501aa963bec67fee99668a410b7644b7ffc0effbdff40b3127e29ec98654",
   "plan_cancel": "cabd34e89ddd2d27312bbed403c2c3c296a60d264568707cf9af27ed58f67706",
   "plan_challenge_won": "bee46d637f06e1f55dcc7ab3cdb771b35a39d5fe9d23b45fcc36a675255374b4",
   "plan_change_activities_back": "fb0f08f0af971fde104a4b404cfd94ff262f5291bb53d06fc6a977be9fdb5b47",
@@ -727,15 +727,15 @@
     <string name="plan_what_you_practice">Ce que tu pratiques</string>
     <string name="plan_when_to_practice_writing">Quand s’entraîner à écrire</string>
     <plurals name="plan_cadence_lessons">
-        <item quantity="one">À chaque leçon</item>
-        <item quantity="many">Toutes les %d leçons</item>
-        <item quantity="other">Toutes les %d leçons</item>
+        <item quantity="one">Après %d leçon</item>
+        <item quantity="many">Après %d leçons</item>
+        <item quantity="other">Après %d leçons</item>
     </plurals>
     <string name="plan_cadence_final_weeks">Seulement les dernières semaines</string>
     <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="one">À chaque leçon (recommandé)</item>
-        <item quantity="many">Toutes les %d leçons (recommandé)</item>
-        <item quantity="other">Toutes les %d leçons (recommandé)</item>
+        <item quantity="one">Après %d leçon (conseillé)</item>
+        <item quantity="many">Après %d leçons (conseillé)</item>
+        <item quantity="other">Après %d leçons (conseillé)</item>
     </plurals>
     <string name="plan_try_again">Réessayer</string>
     <string name="plan_full_course_switch">Continuer à étudier après l’examen</string>

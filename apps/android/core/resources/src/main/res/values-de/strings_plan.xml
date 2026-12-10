@@ -60,8 +60,8 @@
   "plan_building_description": "ea2eaf7b0f712c99cfa8f9c29bf696db3cc06ba76eec56ec53c93f552183da36",
   "plan_building_eyebrow": "721f85911e5e72603710968e291d52a5836df42652485c9d92e0d8dc5a4a5324",
   "plan_cadence_final_weeks": "b9a4c4f42d948841b4dc72bd3a565a47ec9c1a08676b1b65f6507badefc8756a",
-  "plan_cadence_lessons": "b503da4f4b0fe9a6ed2d4a8fc116afb4d63e819d0433eca72225d3214040a1c0",
-  "plan_cadence_lessons_recommended": "cb3421ba9dac724ed788f86aba4f70b81baa4179c1d4cfc1c02798a3917f190a",
+  "plan_cadence_lessons": "95048863df51ddaec3d7db2852879afd4951df8bdeb12571c84d8c7041d1fa2b",
+  "plan_cadence_lessons_recommended": "c50c07d54683178a9205051dfd00e34c1c63d889bdeb6bc29f78732184a55097",
   "plan_cancel": "4a6066629d56c6438adde1b5b43ee6d3524e9b7ac82b536bd5970ab3eb09a70a",
   "plan_challenge_won": "8c5790dc42fc8970a5d979cd6552f58523228a1cf96fb88372bd8673d846d843",
   "plan_change_activities_back": "536886a70e8c6bcc18ac2abb7de2a76bdf959166fb93d3b413ae2d90a2d74b12",
@@ -698,13 +698,13 @@
     <string name="plan_what_you_practice">Was du übst</string>
     <string name="plan_when_to_practice_writing">Wann du Schreiben übst</string>
     <plurals name="plan_cadence_lessons">
-        <item quantity="one">Jede Lektion</item>
-        <item quantity="other">Alle %d Lektionen</item>
+        <item quantity="one">Nach jeweils %d Lektion</item>
+        <item quantity="other">Nach jeweils %d Lektionen</item>
     </plurals>
     <string name="plan_cadence_final_weeks">Nur in den letzten Wochen</string>
     <plurals name="plan_cadence_lessons_recommended">
-        <item quantity="one">Jede Lektion (empfohlen)</item>
-        <item quantity="other">Alle %d Lektionen (empfohlen)</item>
+        <item quantity="one">Nach jeweils %d Lektion (empfohlen)</item>
+        <item quantity="other">Nach jeweils %d Lektionen (empfohlen)</item>
     </plurals>
     <string name="plan_try_again">Noch einmal versuchen</string>
     <string name="plan_full_course_switch">Nach der Prüfung weiterlernen</string>

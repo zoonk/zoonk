@@ -11038,9 +11038,9 @@ msgid "Only the final weeks"
 msgstr "마지막 몇 주만"
 
 #: src/plan/written-cadence.tsx
-msgctxt "CqAhV9"
-msgid "{count, plural, one {Every lesson} other {Every # lessons}}"
-msgstr "{count, plural, =1 {레슨마다} other {레슨 #회마다}}"
+msgctxt "wheoaZ"
+msgid "{count, plural, one {Every # lesson} other {Every # lessons}}"
+msgstr "{count, plural, other {매 #개 레슨}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11048,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "쓰기 연습 시기"
 
 #: src/plan/written-cadence.tsx
-msgctxt "DgaI-O"
-msgid "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, =1 {레슨마다 (추천)} other {레슨 #회마다 (추천)}}"
+msgctxt "MFdiEM"
+msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, other {매 #개 레슨 (추천)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"

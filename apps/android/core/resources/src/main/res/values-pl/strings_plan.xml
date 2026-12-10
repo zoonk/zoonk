@@ -60,8 +60,8 @@
   "plan_building_description": "f5a0f06b20575cdfe3747e1b1369615ced611a9e3b7f67c2ae2d0ac24d249de5",
   "plan_building_eyebrow": "c2a1d058d7e31d4dabcc9e6be33c3ee58adb2bfde40b3f1a180d441704afe45e",
   "plan_cadence_final_weeks": "b420d226861bdfa56a3697128194354bf5024598cadd14e6b1585d56d93fa89f",
-  "plan_cadence_lessons": "6f79792b275a0979c03784c1fe1d6b1a6b24ce400bf25efb23503711034e3d2a",
-  "plan_cadence_lessons_recommended": "bcacaf8f5db05369ca55e01c07b2d7d9d32990d0c3a702f288ea34c83ed0b8fe",
+  "plan_cadence_lessons": "a75ed33604c50e73c21a65d954670d420a3b67c7bec535bbdbe9dd884390e7b5",
+  "plan_cadence_lessons_recommended": "f3260aad1ee4ca12d850302905789a5be0dda0597611eb34da6a2fd5f711ecac",
   "plan_cancel": "1e3288ecb7786b06c058d3d51352510ffeec5c9195ec665ac06d72d99503d3ed",
   "plan_challenge_won": "63228ed4955cd6c32071f704088b7298c2d452863dbeb9a84228ba27d6576f40",
   "plan_change_activities_back": "aaae295c7d09e770dc9f083884b039138dfdaca008c78effd000719f46f21be9",
@@ -759,14 +759,14 @@
         <item quantity="one">Co %d lekcję</item>
         <item quantity="few">Co %d lekcje</item>
         <item quantity="many">Co %d lekcji</item>
-        <item quantity="other">Po %d lekcjach</item>
+        <item quantity="other">Co %d lekcji</item>
     </plurals>
     <string name="plan_cadence_final_weeks">Tylko w ostatnich tygodniach</string>
     <plurals name="plan_cadence_lessons_recommended">
         <item quantity="one">Co %d lekcję (zalecane)</item>
         <item quantity="few">Co %d lekcje (zalecane)</item>
         <item quantity="many">Co %d lekcji (zalecane)</item>
-        <item quantity="other">Po %d lekcjach (zalecane)</item>
+        <item quantity="other">Co %d lekcji (zalecane)</item>
     </plurals>
     <string name="plan_try_again">Spróbuj ponownie</string>
     <string name="plan_full_course_switch">Ucz się dalej po egzaminie</string>

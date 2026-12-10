@@ -11038,9 +11038,9 @@ msgid "Only the final weeks"
 msgstr "Tylko w ostatnich tygodniach"
 
 #: src/plan/written-cadence.tsx
-msgctxt "CqAhV9"
-msgid "{count, plural, one {Every lesson} other {Every # lessons}}"
-msgstr "{count, plural, one {Co # lekcję} few {Co # lekcje} many {Co # lekcji} other {Po # lekcjach}}"
+msgctxt "wheoaZ"
+msgid "{count, plural, one {Every # lesson} other {Every # lessons}}"
+msgstr "{count, plural, one {Co # lekcję} few {Co # lekcje} many {Co # lekcji} other {Co # lekcji}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11048,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "Kiedy ćwiczyć pisanie"
 
 #: src/plan/written-cadence.tsx
-msgctxt "DgaI-O"
-msgid "{count, plural, one {Every lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, one {Co # lekcję (zalecane)} few {Co # lekcje (zalecane)} many {Co # lekcji (zalecane)} other {Po # lekcjach (zalecane)}}"
+msgctxt "MFdiEM"
+msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, one {Co # lekcję (zalecane)} few {Co # lekcje (zalecane)} many {Co # lekcji (zalecane)} other {Co # lekcji (zalecane)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"
