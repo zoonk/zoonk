@@ -52,7 +52,7 @@ class MindMapViewModel(
     val visit = Visit(onEnd = keptSaved::clear)
 
     private val pictures =
-        MapPictureSaves(viewModelScope, visit, { url -> store.picture(session, url) }, { currentSession() == session }, files, io, encode)
+        MapPictureSaves(viewModelScope, visit, store::picture, currentSession, files, io, encode)
 
     /** Whether a picture was written where the learner chose, which the screen says in the app's snackbars. */
     val pictureSaved get() = pictures.saved
@@ -166,14 +166,14 @@ class MindMapViewModel(
 
 /**
  * A map's picture saved where the learner picked ([files] opens it, from the application's content resolver), as a PNG
- * anything opens ([encode]). It writes only for the session that asked ([isCurrent]) and says nothing once it ended;
- * what it wrote is said only on the [visit] that asked, though the file is written after the screen went too.
+ * anything opens ([encode]). It writes only for the [session] that asked, read at the tap, and says nothing once it
+ * ended; what it wrote is said only on the [visit] that asked, though the file is written after the screen went too.
  */
 class MapPictureSaves(
     private val scope: CoroutineScope,
     private val visit: Visit,
-    private val fetch: suspend (url: String) -> ByteArray?,
-    private val isCurrent: () -> Boolean,
+    private val fetch: suspend (session: AuthenticatedSession?, url: String) -> ByteArray?,
+    private val session: () -> AuthenticatedSession?,
     private val files: (Uri) -> OutputStream?,
     private val io: CoroutineDispatcher,
     private val encode: (ByteArray) -> ByteArray?,
@@ -186,8 +186,10 @@ class MapPictureSaves(
         to: Uri,
     ) {
         val started = visit.number
+        val asked = session()
+        val isCurrent = { session() == asked }
         scope.launch {
-            val bytes = fetch(url)
+            val bytes = fetch(asked, url)
             if (!isCurrent()) return@launch
             val written = bytes != null && withContext(io) { isCurrent() && write(to, bytes) }
             if (isCurrent()) saved.send(started, if (written) PictureSave.Saved else PictureSave.Failed)

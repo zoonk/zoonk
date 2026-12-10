@@ -45,12 +45,11 @@ import java.util.UUID
 /**
  * A map opened by its address, with no goal: its picture to save, and for a public map, keeping it in the learner's
  * list ("Save"), which a second tap takes off again. A visitor's Save makes them a guest first, whose list moves to
- * their account.
+ * their account; the reader outlives that sign-in, so what the Save came to is said on the visit that tapped it.
  */
 class MindMapReaderViewModel(
     private val store: OwnMindMapStore,
     pictures: MindMapStore,
-    private val session: AuthenticatedSession?,
     private val currentSession: () -> AuthenticatedSession?,
     files: (Uri) -> OutputStream?,
     private val startGuest: suspend () -> SignInResult,
@@ -66,8 +65,8 @@ class MindMapReaderViewModel(
         MapPictureSaves(
             viewModelScope,
             visit,
-            { url -> pictures.picture(session, url) },
-            { currentSession() == session },
+            pictures::picture,
+            currentSession,
             files,
             kotlinx.coroutines.Dispatchers.IO,
             ::pngOf,
@@ -109,12 +108,10 @@ private fun rememberReader(
     key: String,
 ): MindMapReaderViewModel {
     val files = LocalContext.current.applicationContext.contentResolver
-    val session = app.sessions.current
-    return viewModel(key = "mind-map-reader-$key-${session?.localId}") {
+    return viewModel(key = "mind-map-reader-$key") {
         MindMapReaderViewModel(
             app.ownMindMaps,
             app.mindMaps,
-            session,
             { app.sessions.current },
             files::openOutputStream,
             app.account::startAsGuest,

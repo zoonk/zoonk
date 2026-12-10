@@ -64,8 +64,8 @@ class OwnMindMapViewModel(
         MapPictureSaves(
             viewModelScope,
             visit,
-            { url -> pictures.picture(session, url) },
-            { currentSession() == session },
+            pictures::picture,
+            currentSession,
             files,
             io,
             encode,
