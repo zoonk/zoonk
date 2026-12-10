@@ -1,3 +1,5 @@
+import com.zoonk.buildlogic.fixturePath
+
 plugins {
     id("zoonk.android.feature")
 }
@@ -22,7 +24,6 @@ val goalNextFixtures = rootProject.file("../../packages/core/fixtures/goal-next.
 val todayFixtures = rootProject.file("../../packages/core/fixtures/today.json")
 
 tasks.withType<Test>().configureEach {
-    inputs.files(goalNextFixtures, todayFixtures)
-    systemProperty("zoonk.goalNextFixtures", goalNextFixtures.absolutePath)
-    systemProperty("zoonk.todayFixtures", todayFixtures.absolutePath)
+    fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
+    fixturePath("zoonk.todayFixtures", todayFixtures)
 }
