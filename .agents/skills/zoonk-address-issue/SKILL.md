@@ -68,7 +68,7 @@ When the design holds up, fix narrowly. When the better approach changes what le
 - **Enhancement:** check what our dependencies already offer ([zoonk-capability-research](../zoonk-capability-research/SKILL.md)) and build the simplest approach that serves learners best. A change to what learners pay for is the user's call: ask first, with your pick.
 - **New feature:** find who has the need and what Zoonk does today, then build it like an enhancement.
 
-Before you mark the PR ready, [check the outcome on the case](references/outcome.md#check-it-on-the-case) and open the PR body with its `## Outcome` section, which `pnpm pr:status` requires of a PR that fixes an issue.
+Before you mark the PR ready, [check the outcome on the case](references/outcome.md#check-it-on-the-case): its case opens the PR body's `## Problem` section, and what the branch produced on it goes under `## Proof` ([the PR description](../zoonk-commit/references/pr-description.md)).
 
 Then read the issues again: a comment added while you worked can widen one, and a related issue filed meanwhile belongs in this PR when it shares the fix. The PR body has a `Fixes #<n>` line for each issue it fixes, and a mention without `Fixes` for one it fixes only in part.
 
