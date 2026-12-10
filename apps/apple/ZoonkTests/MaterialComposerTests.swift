@@ -279,23 +279,53 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.spentUploads, 0)
   }
 
-  func testALinkThatFailsGivesItsUploadBack() async throws {
-    let onboarding = makeStore(UploadServer(fails: true))
+  /// The server counts a link before it reads it and a file once its upload is signed, so an add
+  /// that fails after that still took an upload.
+  func testAFileOrLinkThatFailsAfterItWasCountedStaysCounted() async throws {
+    let failures: [Error] = [
+      OnboardingError.unsupported, OnboardingError.unreadable(title: "notes.pdf"),
+      OnboardingError.failed(.network), OnboardingError.failed(.unavailable),
+    ]
+
+    for error in failures {
+      try await assertSpentUploads(after: error, equal: 1)
+    }
+  }
+
+  /// A refusal took no upload, so it's given back.
+  func testARefusedFileOrLinkGivesItsUploadBack() async throws {
+    let refusals: [Error] = [
+      OnboardingError.limit(OnboardingLimit(period: "day", resource: "upload", tier: "free")),
+      OnboardingError.signUpRequired, OnboardingError.slowDown,
+      OnboardingError.failed(.unauthorized),
+    ]
+
+    for error in refusals {
+      try await assertSpentUploads(after: error, equal: 0)
+    }
+  }
+
+  private func assertSpentUploads(
+    after error: Error, equal spent: Int, file: StaticString = #filePath, line: UInt = #line
+  ) async throws {
     let composer = MaterialComposer()
 
-    XCTAssertTrue(paste("https://example.com/syllabus", into: composer, onboarding: onboarding))
-    XCTAssertEqual(composer.spentUploads, 1)
+    for kind in [BoxMaterial.Kind.file, .link] {
+      composer.allowanceRead()
+      composer.add(BoxMaterial(kind: kind, value: "notes", isAdding: true)) { throw error }
+      XCTAssertEqual(composer.spentUploads, 1, file: file, line: line)
 
-    try await waitForTestCondition { !composer.isAdding }
-    XCTAssertEqual(composer.spentUploads, 0)
+      try await waitForTestCondition { !composer.isAdding }
+      XCTAssertEqual(composer.spentUploads, spent, "\(kind) after \(error)", file: file, line: line)
+    }
   }
 
   /// A file removed while the send waits on it says nothing when it fails: the send goes with
-  /// the file that replaced it, and the failed upload is given back.
+  /// the file that replaced it, and the refused upload is given back.
   func testAFileRemovedMidSendThatFailsNeitherBlocksTheSendNorSaysWhy() async throws {
     let (composer, sent, removed, notes) = try await sendThenRemoveTheFirstFile()
 
-    removed.open(.failure(OnboardingError.unsupported))
+    removed.open(.failure(OnboardingError.slowDown))
     try await waitForTestCondition { composer.spentUploads == 1 }
     notes.open(.success(AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)))
     try await waitForTestCondition { !composer.isSending }
