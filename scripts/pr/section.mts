@@ -7,6 +7,7 @@ import { shellQuote } from "../verify/plan-check.mts";
 import { checkPictures } from "./check.mts";
 import { compareSides, describeChange } from "./compare.mts";
 import { SIDES, SKETCHES, readCapture, renderMedia } from "./media.mts";
+import { git } from "./provenance.mts";
 import { type CheckResult, formatCheck } from "./report.mts";
 
 const ATTACHMENTS_PER_COMMAND = 50;
@@ -47,11 +48,21 @@ export type ProofSummary = z.infer<typeof proofSummary>;
 
 export const PROOF_SUMMARY = "proof/summary.json";
 
-async function readProof(out: string): Promise<ProofSummary | undefined> {
-  const text = await readFile(join(out, PROOF_SUMMARY), "utf8").catch(() => "");
+/** `verify:pages`' comparison of this branch's pages with the base's, from `pnpm pr:prove --measure`. */
+const pagesComparison = z.object({ head: z.string(), markdown: z.string() });
+
+export type PagesComparison = z.infer<typeof pagesComparison>;
+
+export const PAGES_COMPARISON = "proof/pages.json";
+
+async function readSaved<Schema extends z.ZodType>(
+  path: string,
+  schema: Schema,
+): Promise<z.infer<Schema> | undefined> {
+  const text = await readFile(path, "utf8").catch(() => "");
 
   try {
-    return proofSummary.parse(JSON.parse(text));
+    return schema.parse(JSON.parse(text));
   } catch {
     return undefined;
   }
@@ -72,6 +83,29 @@ function proofMarkdown(proof: ProofSummary): string {
   ].join("\n");
 }
 
+/** A verdict or a measurement from another commit says nothing about this one. */
+async function readProven({ out, repository }: { out: string; repository: string }) {
+  const [head, proof, pages] = await Promise.all([
+    git(repository, ["rev-parse", "HEAD"]),
+    readSaved(join(out, PROOF_SUMMARY), proofSummary),
+    readSaved(join(out, PAGES_COMPARISON), pagesComparison),
+  ]);
+
+  const freshProof = proof?.head === head ? proof : undefined;
+  const freshPages = pages?.head === head ? pages : undefined;
+
+  const stale = [
+    proof &&
+      !freshProof &&
+      "The test's proof ran on another commit: run pnpm pr:prove --test again.",
+    pages &&
+      !freshPages &&
+      "The pages were measured on another commit: run pnpm pr:prove --measure again.",
+  ].filter(Boolean);
+
+  return { freshPages, freshProof, stale };
+}
+
 /**
  * Writes `media.md` only when every file it links passes the check, and removes an older one
  * otherwise, so the section on disk is always attachable.
@@ -86,10 +120,15 @@ export async function writeSection({ out, repository }: { out: string; repositor
   const unchanged = new Set(changes.filter(({ change }) => !change.box).map(({ row }) => row));
   const root = relative(repository, out);
   const media = renderMedia({ root, sides, unchanged });
-  const proof = await readProof(out);
   const path = join(out, "media.md");
 
-  const markdown = [proof && proofMarkdown(proof), media.attachments.length > 0 && media.markdown]
+  const { freshPages, freshProof, stale } = await readProven({ out, repository });
+
+  const markdown = [
+    freshProof && proofMarkdown(freshProof),
+    freshPages?.markdown,
+    media.attachments.length > 0 && media.markdown,
+  ]
     .filter(Boolean)
     .join("\n\n");
 
@@ -106,6 +145,7 @@ export async function writeSection({ out, repository }: { out: string; repositor
   await (written ? writeFile(path, `${markdown}\n`) : rm(path, { force: true }));
 
   const lines = [
+    ...stale,
     ...(changes.length > 0
       ? ["What changed in each pair:", ...changes.map((change) => `  ${describeChange(change)}`)]
       : []),
@@ -113,7 +153,7 @@ export async function writeSection({ out, repository }: { out: string; repositor
     written
       ? [
           `Proof section: ${relative(repository, path)}${media.attachments.length === 0 || (before && after) ? "" : " (one side so far)"}`,
-          proof
+          freshProof || freshPages
             ? "Write the line that shows the difference above it, in the learner's words, and paste it under ## Proof."
             : "",
           media.attachments.length > 0

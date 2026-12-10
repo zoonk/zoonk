@@ -68,6 +68,8 @@ export function runnerFor({
 
   return {
     commands: [
+      // A warm base keeps the Prisma client of its last commit until it's generated again.
+      { args: ["--filter", "@zoonk/db", "db:generate"], cwd: "." },
       { args: ["--filter", "@zoonk/db", "db:setup:test"], cwd: "." },
       {
         args: [

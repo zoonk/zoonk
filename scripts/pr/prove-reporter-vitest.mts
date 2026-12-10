@@ -55,9 +55,10 @@ export default class ProveReporter {
     this.tests.push({
       attempts: (test.diagnostic()?.retryCount ?? 0) + 1,
       errors: (result.errors ?? []).map((error) => ({
-        // A matcher throws AssertionError, but `expect.element` throws its locator's error: where
-        // the error points, the line that checks the bug or not, decides whether it's the matcher.
-        assertion: true,
+        // `expect.element` gives up with its locator's error instead of an AssertionError.
+        assertion:
+          error.name === "AssertionError" ||
+          (error.message ?? "").startsWith("Cannot find element with locator"),
         diff: error.diff,
         frames: framesOf(error),
         message: error.message ?? error.stack ?? "unknown error",

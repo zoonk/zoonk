@@ -33,8 +33,8 @@ export async function planTest({
 }): Promise<TestPlan> {
   const relativePath = relative(REPOSITORY, resolve(file));
 
-  if (!existsSync(join(REPOSITORY, relativePath))) {
-    throw new ProveError(2, `${file} doesn't exist.`);
+  if (relativePath.startsWith("..") || !existsSync(join(REPOSITORY, relativePath))) {
+    throw new ProveError(2, `${file} isn't a file in this checkout.`);
   }
 
   const source = await readFile(join(REPOSITORY, relativePath), "utf8");
@@ -96,16 +96,18 @@ async function runTest({
 
   console.log(`Running ${plan.file}:${plan.case.line} on ${SIDE_NAME[side]}…`);
 
+  let exit = 0;
+
   for (const [index, command] of runner.commands.entries()) {
     // oxlint-disable-next-line no-await-in-loop -- each step needs the one before it
-    const code = await runLogged({
+    exit = await runLogged({
       ...command,
       checkout,
       environment: { ...environment, ZOONK_PROVE_REPORT: report },
       log,
     });
 
-    if (code !== 0 && index < runner.commands.length - 1) {
+    if (exit !== 0 && index < runner.commands.length - 1) {
       throw new ProveError(
         2,
         `On ${SIDE_NAME[side]}, pnpm ${command.args.join(" ")} failed. ${output}`,
@@ -129,6 +131,11 @@ async function runTest({
     report: parsed,
     testCase: plan.case,
   });
+
+  // A hook or teardown that fails after the test passed fails the run, not the test.
+  if (outcome.kind === "passed" && exit !== 0) {
+    return { log, outcome: { kind: "stopped", reason: "the runner failed after the test passed" } };
+  }
 
   return { log, outcome };
 }

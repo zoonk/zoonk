@@ -153,6 +153,15 @@ describe("judging the base's failure", () => {
     expect(judge(report([failure(12, { assertion: false })]))).toMatchObject({ kind: "stopped" });
   });
 
+  it("a pass whose file then fails, such as in afterAll, is not a pass", () => {
+    const passed = report([], "passed");
+
+    expect(judge({ ...passed, loadErrors: ["database cleanup failed"] })).toMatchObject({
+      kind: "stopped",
+      reason: expect.stringContaining("database cleanup failed"),
+    });
+  });
+
   it("a file that didn't load is not, and says why", () => {
     expect(judge({ loadErrors: ["Cannot find module './new-fixture'"], tests: [] })).toMatchObject({
       kind: "stopped",

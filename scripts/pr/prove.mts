@@ -93,11 +93,19 @@ async function resolveBase(ref: string | undefined): Promise<string> {
 
 /** A change outside test files must be committed, so "this branch" is a commit the proof can name. */
 async function requireCommitted(): Promise<void> {
-  const changed = await git(REPOSITORY, ["diff", "--name-only", "HEAD"]);
-  // A test file or a document can't change what the product does.
-  const dirty = changed
-    .split("\n")
-    .filter((path) => path && !isTestSupport(path) && !path.endsWith(".md"));
+  const [changed, untracked] = await Promise.all([
+    git(REPOSITORY, ["diff", "--name-only", "HEAD"]),
+    git(REPOSITORY, ["ls-files", "--others", "--exclude-standard"]),
+  ]);
+
+  // Test files can't change what the product does, nor can documents outside the apps and
+  // packages, where Markdown is also a prompt the code reads.
+  const dirty = [...changed.split("\n"), ...untracked.split("\n")].filter(
+    (path) =>
+      path &&
+      !isTestSupport(path) &&
+      !(path.endsWith(".md") && !/^(?:apps|packages)\//u.test(path)),
+  );
 
   if (dirty.length > 0) {
     throw new ProveError(
@@ -105,6 +113,20 @@ async function requireCommitted(): Promise<void> {
       `Commit the change first, so the proof names the commit it ran on. Uncommitted: ${dirty.slice(0, LISTED_FILES).join(", ")}`,
     );
   }
+}
+
+/** The queue can hold a run for minutes, and the proof names the commit it read at the start. */
+async function requireUnmoved(headCommit: string): Promise<void> {
+  const head = await git(REPOSITORY, ["rev-parse", "HEAD"]);
+
+  if (head !== headCommit) {
+    throw new ProveError(
+      2,
+      `This branch moved to ${shortSha(head)} while the run waited: run it again.`,
+    );
+  }
+
+  await requireCommitted();
 }
 
 function picturesOf(values: Values, paths: string[]): Pictures | undefined {
@@ -211,6 +233,10 @@ async function runRequest({
   try {
     await mkdir(PROOF, { recursive: true });
 
+    if (!request.printBase) {
+      await requireUnmoved(headCommit);
+    }
+
     if (request.printBase) {
       await prepare();
       console.log(base.path);
@@ -223,7 +249,7 @@ async function runRequest({
 
     if (pictures || measure) {
       await prepare();
-      await captureEachSide({ base, baseCommit, environment, measure, pictures });
+      await captureEachSide({ base, baseCommit, environment, headCommit, measure, pictures });
     }
 
     const { report, written } = await writeSection({ out: OUT, repository: REPOSITORY });
@@ -234,7 +260,11 @@ async function runRequest({
       return 1;
     }
 
-    return written ? 0 : EXIT_NOT_READ;
+    if (written) {
+      return 0;
+    }
+
+    return pictures ? EXIT_NOT_READ : 2;
   } finally {
     release();
     turn?.release();
@@ -244,7 +274,8 @@ async function runRequest({
 async function main(values: Values, positionals: string[]): Promise<number> {
   if (values.clean) {
     const base = baseCheckoutOf(REPOSITORY);
-    await removeBase({ base, owner: REPOSITORY });
+    const release = lockBase(base);
+    await removeBase({ base, owner: REPOSITORY }).finally(release);
     console.log(`Removed ${base.path}.`);
     return 0;
   }

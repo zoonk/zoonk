@@ -5,7 +5,7 @@ import { type TestCase, sameTitle, titleText } from "./prove-cases.mts";
 type Frame = { file: string; line: number };
 
 export type RunError = {
-  /** Playwright: a failed `expect` step, not an action or a timeout. Vitest: always, since the line decides. */
+  /** A matcher failed, not an action, a timeout or something thrown while computing its value. */
   assertion: boolean;
   /** Playwright only: the failed matcher ran inside a hook or a fixture. */
   inSetup?: boolean;
@@ -67,7 +67,7 @@ export function selectCase({
     return {
       problem: [
         matching.length === 0
-          ? `No test in ${relativePath} matches${grep ? ` "${grep}"` : ""}.`
+          ? `No test in ${relativePath} matches${grep ? ` "${grep}"` : ""}. A test whose title isn't a plain string, such as an it.each row, can't be picked: write a one-off test for the case.`
           : `${matching.length} tests in ${relativePath} match${grep ? ` "${grep}"` : ""}: name one with -t.`,
         ...list,
       ].join("\n"),
@@ -221,7 +221,14 @@ export function judgeSide({
   }
 
   if (test.status === "passed") {
-    return { kind: "passed" };
+    const [suiteError] = report.loadErrors;
+
+    return suiteError
+      ? {
+          kind: "stopped",
+          reason: `the test passed, then its file failed: ${firstLine(suiteError)}`,
+        }
+      : { kind: "passed" };
   }
 
   return judgeFailure({ line, relativePath, test, testCase });
