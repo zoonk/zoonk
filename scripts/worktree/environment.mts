@@ -15,6 +15,8 @@ import { getTestEnvironment } from "../../packages/db/src/test-environment.ts";
 const ENV_FILES = [".env", ".env.local", ".env.development.local", ".env.production.local"];
 /** The app's Vercel link, which the Blob SDK reads to fetch the project's OIDC token. */
 const VERCEL_LINK = join(".vercel", "project.json");
+/** The checkout's Turbo team link, so tasks CI already ran replay from the Remote Cache. */
+const TURBO_LINK = join(".turbo", "config.json");
 const DATABASE_ENVIRONMENT = join("packages", "db", ".env");
 
 function readEnvironment(path: string): NodeJS.Dict<string> {
@@ -46,7 +48,7 @@ export function copyEnvironment({
   primary: string;
   worktree: string;
 }): void {
-  for (const relative of environmentPaths(worktree, [...ENV_FILES, VERCEL_LINK])) {
+  for (const relative of [...environmentPaths(worktree, [...ENV_FILES, VERCEL_LINK]), TURBO_LINK]) {
     const source = join(primary, relative);
     const destination = join(worktree, relative);
 
