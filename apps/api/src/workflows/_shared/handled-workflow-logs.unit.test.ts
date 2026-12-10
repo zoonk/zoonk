@@ -6,18 +6,13 @@ function isIgnored(line: string) {
 }
 
 describe("handled workflow logs", () => {
-  it("drops the SDK lines for outcomes the run handles or reports itself", () => {
+  it("drops the SDK lines for conditions a run recovers from", () => {
     const lines = [
       `[workflow-sdk] Encountered FatalError while executing step, bubbling up to parent workflow
-  run    wrun_1 · sessionPreparationWorkflow
-  step   start (@workflow/core/runtime/start@5.9.0)
-HookConflictError: No run was created: workflow run "wrun_2" already owns this hook token`,
-      `[workflow-sdk] Max retries reached, bubbling error to parent workflow
-  run    wrun_1 · lessonContentWorkflow
-  attempt 4`,
-      `[workflow-sdk] Error while running workflow
-  run    wrun_1 · lessonContentWorkflow
-  errorCode USER_ERROR`,
+  run    wrun_1
+  step   — · start (@workflow/core/runtime/start@5.9.0)
+HookConflictError: No run was created: workflow run "wrun_2" already owns this hook token
+╰▶ docs: https://workflow-sdk.dev/err/hook-conflict`,
       `[workflow-sdk] Run-ahead stopped: an event that could change the workflow landed below a speculative write
   run    wrun_1 · lessonContentWorkflow
   possibleLogCorruption true`,
@@ -26,15 +21,23 @@ HookConflictError: No run was created: workflow run "wrun_2" already owns this h
     expect(lines.filter((line) => !isIgnored(line))).toStrictEqual([]);
   });
 
-  it("keeps the SDK lines for failures nothing else reports, and the app's own logs", () => {
+  it("keeps step and run failures a workflow may not report itself", () => {
     const lines = [
-      `[workflow-sdk] Step exceeded max retries
-  run    wrun_1 · lessonContentWorkflow`,
-      "[workflow-sdk] Step message exceeded max deliveries without starting",
-      "[workflow-sdk] Workflow lifecycle onRunFailed hook threw",
-      "[workflow-sdk] Fatal world contract error while recording workflow failure",
-      "[Workflow Run Failed] lessonContentWorkflow (wrun_1): USER_ERROR",
-      "Could not decide the claim questions of goal 1. Error while running workflow",
+      `[workflow-sdk] Encountered FatalError while executing step, bubbling up to parent workflow
+  run    wrun_1
+  step   — · renderPdfPagesStep
+FatalError: The upload's pages couldn't be read`,
+      `[workflow-sdk] Encountered FatalError while executing step, bubbling up to parent workflow
+  run    wrun_1
+  step   — · saveBlueprintStep
+FatalError: Could not save after HookConflictError: a message that only quotes one`,
+      `[workflow-sdk] Max retries reached, bubbling error to parent workflow
+  run    wrun_1
+  step   — · renderPdfPagesStep`,
+      `[workflow-sdk] Error while running workflow
+  run    wrun_1 · levelTestBankWorkflow
+StreamedRunFailureError: The question bank isn't ready`,
+      "[workflow-sdk] Step exceeded max retries",
     ];
 
     expect(lines.filter((line) => isIgnored(line))).toStrictEqual([]);
