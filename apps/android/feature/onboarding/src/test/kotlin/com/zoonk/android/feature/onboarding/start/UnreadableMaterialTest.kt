@@ -64,7 +64,7 @@ class UnreadableMaterialTest {
 
                 assertEquals(StartScreen.Entry, vm.flow.screen)
                 assertEquals("", vm.words.text.toString())
-                assertEquals(listOf(notes, slides), vm.flow.attached)
+                assertEquals(listOf(notes, slides), vm.flow.material.map { it.source })
                 assertEquals(setOf(notes.id), vm.gone)
                 assertNull(vm.entryError)
 

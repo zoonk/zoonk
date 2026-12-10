@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
@@ -18,6 +19,7 @@ import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.start.KeptChip
 import com.zoonk.android.feature.onboarding.start.MaterialComposer
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.TodayUploadRequest
@@ -62,8 +64,14 @@ internal class UploadRequestViewModel(
     var addedOn by mutableIntStateOf(-1)
         private set
 
-    /** What the box adds isn't linked to the goal: the answer links it, so a removed chip or "Not now" leaves nothing. */
-    val composer = MaterialComposer(store, viewModelScope, Visit(), capacity = 1)
+    private var material by handle.saved(key = "material") { emptyList<KeptChip>() }
+
+    /**
+     * What the box adds isn't linked to the goal: the answer links it, so a removed chip or "Not now" leaves nothing. Its
+     * chip is kept across a reclaimed process, as the words are.
+     */
+    val composer =
+        MaterialComposer(store, viewModelScope, Visit(), capacity = 1, restored = material, onSaved = { material = it })
 
     fun on(visit: Int) = answer.takeIf { it.visit == visit } ?: UploadAnswer(visit)
 
@@ -177,6 +185,8 @@ internal class UploadRequestViewModel(
             }
         }
     }
+
+    override fun onCleared() = composer.close()
 
     /** A save that ends after the learner left Today belongs to no visit they can see. */
     private fun update(

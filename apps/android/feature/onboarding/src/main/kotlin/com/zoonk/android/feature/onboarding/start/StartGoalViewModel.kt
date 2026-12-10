@@ -71,14 +71,11 @@ sealed interface StartScreen {
     ) : StartScreen
 }
 
-/**
- * What survives process death: the screen, the words and the material already registered, not what was on its way or
- * the text still held on the device.
- */
+/** What survives process death: the screen, the words and the box's material, not what was on its way. */
 @Serializable
 data class StartFlowState(
     val screen: StartScreen = StartScreen.Entry,
-    val attached: List<AttachedSource> = emptyList(),
+    val material: List<KeptChip> = emptyList(),
     /** When the wait for the draft's read began on this device: its send, a Try again that starts it over or the screen opening on it. */
     val waitStartedAt: Long? = null,
     val attemptId: String? = null,
@@ -163,15 +160,18 @@ class StartGoalViewModel(
     var signUpAsked by mutableStateOf(attach)
         private set
 
-    /** The material in the box, registered material kept across a reclaimed process. */
+    /** The material in the box, kept across a reclaimed process. */
     val composer =
         MaterialComposer(
             store,
             viewModelScope,
             visit,
-            restored = saved.attached,
-            onSaved = { attached -> update { it.copy(attached = attached) } },
+            restored = saved.material,
+            onSaved = { material -> update { it.copy(material = material) } },
         )
+
+    /** A visit to "What do you want to do?": a pick waiting for held material to register goes on only while it lasts. */
+    val intentVisit = visit.opening()
 
     /** Text held on the device being registered before the goal goes with it. */
     var isRegistering by mutableStateOf(false)
@@ -362,7 +362,7 @@ class StartGoalViewModel(
         when {
             composer.chips.isEmpty() -> send(typed, language)
             typed.isBlank() -> update { it.copy(screen = StartScreen.Intent) }
-            else -> registerThen(language) { send(typed, language) }
+            else -> registerThen(language, visit) { send(typed, language) }
         }
     }
 
@@ -382,7 +382,7 @@ class StartGoalViewModel(
         intent: MaterialIntent,
         materialGoal: String,
         language: String,
-    ) = registerThen(language) {
+    ) = registerThen(language, intentVisit) {
         if (intent == MaterialIntent.Questions) {
             update { it.copy(screen = StartScreen.Questions) }
         } else {
@@ -390,9 +390,14 @@ class StartGoalViewModel(
         }
     }
 
-    /** Text held on the device is registered first; if a piece can't be, nothing is sent and the box says why. */
+    /**
+     * Text held on the device is registered first; if a piece can't be, nothing is sent and the box says why. What
+     * follows belongs to [asker]'s visit: left before the material is registered, nothing is sent or opened. What was
+     * registered stays in the box.
+     */
     private fun registerThen(
         language: String,
+        asker: Visit,
         then: () -> Unit,
     ) {
         if (isRegistering) return
@@ -401,13 +406,20 @@ class StartGoalViewModel(
             return
         }
         isRegistering = true
+        val asked = asker.number
         viewModelScope.launch {
             val registered = composer.registerHeld(language)
             isRegistering = false
-            if (registered) {
-                then()
-            } else if (flow.screen == StartScreen.Intent) {
-                update { it.copy(screen = StartScreen.Entry) }
+            when {
+                asker.number != asked -> {}
+
+                registered -> {
+                    then()
+                }
+
+                flow.screen == StartScreen.Intent -> {
+                    update { it.copy(screen = StartScreen.Entry) }
+                }
             }
         }
     }
@@ -751,6 +763,7 @@ class StartGoalViewModel(
     /** Leaving the draft takes back what the tap that sent it allowed, so a later visit only reads it. */
     override fun onCleared() {
         draftId?.let(store::forgetSent)
+        composer.close()
     }
 
     private fun startWaitAgain() = update { it.copy(waitStartedAt = System.currentTimeMillis()) }

@@ -20,6 +20,7 @@ import com.zoonk.android.feature.onboarding.pastedTitle
 import com.zoonk.api.models.OnboardingDraftSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.util.UUID
 
@@ -42,6 +43,18 @@ data class MaterialChip(
     val held get() = source == null && !adding
 }
 
+/**
+ * A chip as saved state keeps it across a reclaimed process: registered material with its [source], and held material
+ * by its key, its text or address kept on the device by the store's `heldTexts`. One still being added isn't kept.
+ */
+@Serializable
+data class KeptChip(
+    val key: String,
+    val kind: MaterialKind,
+    val title: String,
+    val source: AttachedSource? = null,
+)
+
 /** Why the last paste or picture wasn't added: a text past what one piece holds, or one piece past a goal's. */
 enum class ComposerRefusal { TooLong, Full }
 
@@ -54,8 +67,9 @@ data class ComposerNote(
 
 /**
  * The material in a goal box, shared by Start and the study request on Today. Its requests belong to the host's [visit];
- * [onSaved] gets what's registered after each change, for the host to keep across a reclaimed process. Held text isn't
- * kept there: a paste can be 200,000 characters, past what saved state holds, and the clipboard still has it.
+ * [onSaved] gets the box's chips after each change, for the host's saved state to keep across a reclaimed process. Held
+ * text and links are kept on the device until they're registered or leave the box, since a paste can be 200,000
+ * characters, past what saved state carries; [restored] chips that were held show as being added until they're read back.
  */
 @Stable
 class MaterialComposer(
@@ -63,11 +77,34 @@ class MaterialComposer(
     private val scope: CoroutineScope,
     private val visit: Visit,
     val capacity: Int = MAX_GOAL_SOURCES,
-    restored: List<AttachedSource> = emptyList(),
-    private val onSaved: (List<AttachedSource>) -> Unit = {},
+    restored: List<KeptChip> = emptyList(),
+    private val onSaved: (List<KeptChip>) -> Unit = {},
 ) {
     var chips by mutableStateOf(restored.map(::chipOf))
         private set
+
+    private val heldTexts = store.heldTexts
+
+    /** Keys of the held chips whose text or address [heldTexts] keeps. */
+    private val onDevice = restored.filter { it.source == null }.mapTo(mutableSetOf()) { it.key }
+
+    init {
+        onDevice.forEach { key ->
+            scope.launch {
+                val kept = heldTexts.read(key)
+                set(
+                    chips.mapNotNull { chip ->
+                        when {
+                            chip.key != key -> chip
+                            kept == null -> null
+                            chip.kind == MaterialKind.Link -> chip.copy(url = kept, adding = false)
+                            else -> chip.copy(text = kept, adding = false)
+                        }
+                    },
+                )
+            }
+        }
+    }
 
     private val failed = visit.outcome<WriteOutcome<*>>()
 
@@ -256,6 +293,8 @@ class MaterialComposer(
     private fun hold(chip: MaterialChip) {
         note = null
         added = chip
+        (chip.text ?: chip.url)?.let { heldTexts.keep(chip.key, it) }
+        onDevice += chip.key
         set(chips + chip)
     }
 
@@ -293,15 +332,30 @@ class MaterialComposer(
     }
 
     private fun set(next: List<MaterialChip>) {
+        val staying = next.filter { it.source == null }.map { it.key }.toSet()
+        onDevice.filterNot { it in staying }.forEach(heldTexts::forget)
+        onDevice.retainAll(staying)
         chips = next
-        onSaved(next.mapNotNull { it.source })
+        onSaved(next.mapNotNull { it.kept() })
     }
+
+    /** The box goes with its view model: what it held on the device goes too. */
+    fun close() = onDevice.forEach(heldTexts::forget)
+
+    private fun MaterialChip.kept() =
+        when {
+            source != null -> KeptChip(key, kind, title, source)
+            key in onDevice -> KeptChip(key, kind, title)
+            else -> null
+        }
 
     private fun newKey() = UUID.randomUUID().toString()
 }
 
 /** Pasted text takes none of the learner's uploads; a file, photo or link takes one. */
 private val MaterialChip.counts get() = kind != MaterialKind.Text
+
+private fun chipOf(kept: KeptChip) = MaterialChip(kept.key, kept.kind, kept.title, source = kept.source, adding = kept.source == null)
 
 private fun chipOf(source: AttachedSource) =
     MaterialChip(
