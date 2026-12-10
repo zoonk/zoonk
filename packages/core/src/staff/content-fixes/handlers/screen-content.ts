@@ -154,7 +154,6 @@ type ScreenContentEdit<TContent extends Json> = Omit<DataCheck, "content"> & {
   language?: string | null;
 };
 
-/** Validates the submitted content and derives fields the screen copies. */
 export function prepareScreenContent(edit: ScreenContentEdit<Record<string, Json>>): {
   content: Record<string, Json>;
   problem: string | null;

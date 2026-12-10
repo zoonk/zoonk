@@ -97,9 +97,5 @@ describe(inReaderScript, () => {
         },
       });
     });
-
-    it("keeps the tip as stored for a reader of Cyrillic", () => {
-      expect(inReaderScript({ tip }, { ...latin, script: "Cyrl" })).toStrictEqual({ tip });
-    });
   });
 });

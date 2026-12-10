@@ -5,6 +5,7 @@ import {
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
 import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
+import { MAX_TIP_STEPS } from "./grammar-tip";
 import { isRomanizationOf, toStoredRomanization } from "./romanization";
 import { cleanMarks } from "./tip-marks";
 
@@ -245,9 +246,6 @@ function cleanDialogue(
 }
 
 type WrittenTipStep = LanguageLessonContent["tip"]["steps"][number];
-
-/** A tip is read on a phone in one glance: three steps at most, one crossed-out mistake. */
-const MAX_TIP_STEPS = 3;
 
 export function cleanLanguageTip({
   tip,

@@ -46,7 +46,6 @@ function isAlphabetStep(value: Record<string, unknown>): boolean {
   return value.kind === "alphabet";
 }
 
-/** A grammar tip step's sentence, which it stores cut into `parts` at its marks. */
 function joinParts(parts: unknown): string | null {
   if (!Array.isArray(parts)) {
     return null;

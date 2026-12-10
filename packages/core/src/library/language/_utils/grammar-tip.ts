@@ -5,6 +5,9 @@ import { type GrammarTip } from "../../steps/contract/teaching-steps";
 type WrittenTip = LanguageLessonContent["tip"];
 type Range = { end: number; start: number };
 
+/** A tip is read on a phone in one glance: three steps at most, one crossed-out mistake. */
+export const MAX_TIP_STEPS = 3;
+
 const LETTER = /[\p{L}\p{M}\p{N}]/u;
 
 function isSameText(text: string, other: string): boolean {
@@ -59,7 +62,6 @@ function mergeRanges(ranges: readonly Range[]): Range[] {
   return merged;
 }
 
-/** The sentence cut at its marks, so a player draws each part and underlines the marked ones. */
 export function toMarkedParts({
   marks,
   sentence,
@@ -84,12 +86,10 @@ export function toMarkedParts({
   return [...parts, ...(rest ? [{ text: rest }] : [])];
 }
 
-/** The plain sentence a tip step shows, for readers that don't draw marks. */
 export function tipStepSentence(step: GrammarTip["steps"][number]): string {
   return step.parts.map((part) => part.text).join("");
 }
 
-/** The tip's steps as the explanation step stores them, drawn by every player. */
 export function toStoredGrammarTip({
   language,
   tip,
@@ -110,9 +110,8 @@ export function toStoredGrammarTip({
 }
 
 /**
- * The same steps as a numbered list, for readers that take an explanation's text alone (the lesson
- * map, an older client). The crossed-out mistake is a symbol, since the text is in the learner's
- * language and a word here would be in one language for every learner.
+ * For readers that take an explanation's text alone (the lesson map, an older client). The
+ * crossed-out mistake is a symbol, since a word here would be in one language for every learner.
  */
 export function grammarTipText(tip: GrammarTip): string {
   return tip.steps

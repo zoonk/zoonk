@@ -35,7 +35,6 @@ function parseTip(output: string): LanguageLessonTip | null {
   }
 }
 
-/** What production cleans away or can't draw: too few steps, a mark not in its sentence, two mistakes. */
 export const checkLanguageLessonTip: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as LanguageLessonTipInput;
   const written = parseTip(output);

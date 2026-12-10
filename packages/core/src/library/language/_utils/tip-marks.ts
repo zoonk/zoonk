@@ -2,9 +2,8 @@ import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { normalizePunctuation } from "@zoonk/utils/string";
 
 /**
- * Where `mark` is written in `sentence`, as the sentence spells it: as written first, else ignoring
- * case. Lowercasing can change a text's length ("İ"), so the case-blind match compares the
- * sentence's own slices instead of offsets into a lowercased copy.
+ * Lowercasing can change a text's length ("İ"), so the case-blind match compares the sentence's own
+ * slices instead of offsets into a lowercased copy.
  */
 function findWrittenMark({
   language,
@@ -39,9 +38,8 @@ function findWrittenMark({
 }
 
 /**
- * A mark is the part of its sentence the app underlines, so it's written as the sentence writes it.
- * One that differs only in case takes the sentence's spelling; one that isn't in the sentence, or is
- * the whole sentence, underlines nothing useful and goes.
+ * A mark is the part of its sentence the app underlines, so one that is the whole sentence
+ * underlines nothing useful and goes, as one that isn't in it does.
  */
 export function cleanMarks({
   language,

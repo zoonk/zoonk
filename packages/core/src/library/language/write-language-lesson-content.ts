@@ -79,8 +79,8 @@ function withSharedIds({
 }
 
 /**
- * The writer's output with what a learner can't use dropped, or null when too little is left: a
- * lesson needs words, sentences and a grammar tip with a title and at least one step.
+ * Null when too little is left: a lesson needs words, sentences and a grammar tip with a title and
+ * at least one step.
  */
 export function cleanWrittenLanguageLesson({
   content,

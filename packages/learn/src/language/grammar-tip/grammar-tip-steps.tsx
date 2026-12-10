@@ -113,11 +113,6 @@ function TipStepLines({
   );
 }
 
-/**
- * A grammar tip as numbered steps, each its point over a sentence that shows it, the pattern
- * underlined, and that sentence's meaning. A step about a mistake shows the wrong sentence struck
- * over its fix. `row` draws the same steps at a page list's size.
- */
 export function GrammarTipSteps({ size = "lesson", tip }: { size?: TipSize; tip: GrammarTip }) {
   return (
     <ol className="divided-rows flex w-full flex-col">

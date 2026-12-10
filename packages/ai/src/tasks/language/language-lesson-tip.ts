@@ -13,10 +13,6 @@ export type LanguageLessonTipParams = LanguageLessonParams & {
   lesson: PublishedLanguageLesson & { practice: { template: string; answer: string }[] };
 };
 
-/**
- * A published lesson's tip, written again as steps from the paragraph it has, by the lesson's own
- * writer and rules.
- */
 export async function generateLanguageLessonTip(params: LanguageLessonTipParams) {
   const userPrompt = `${formatLanguageLessonInputs(params)}
 LESSON:

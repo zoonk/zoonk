@@ -1,7 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
 import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { grammarTipText, tipStepSentence } from "../../../library/language/_utils/grammar-tip";
+import {
+  MAX_TIP_STEPS,
+  grammarTipText,
+  tipStepSentence,
+} from "../../../library/language/_utils/grammar-tip";
 import {
   computesRomanization,
   scriptProblem,
@@ -9,9 +13,6 @@ import {
 } from "../../../library/language/_utils/romanization";
 import { type GrammarTip, grammarTipSchema } from "../../../library/steps/contract/teaching-steps";
 import { type Json, toJson } from "../_utils/resolved-change";
-
-/** A tip is read on a phone in one glance, as the lesson writer is told. */
-const MAX_TIP_STEPS = 3;
 
 /** A language whose romanization core converts from the sentence (Serbian) takes that, never the sent one. */
 function withStoredRomanization(tip: GrammarTip): GrammarTip {
@@ -56,10 +57,7 @@ function tipProblem({ language, tip }: { language: string; tip: GrammarTip }): s
   return scriptProblem({ language, texts: [...sentences, ...mistakes] });
 }
 
-/**
- * An explanation's `tip` is a language lesson's grammar tip as steps. Its `text` is always written
- * from the steps, so a fix edits the steps and never the text alone.
- */
+/** An explanation's `text` is always written from its tip's steps, so a fix edits the steps, never the text alone. */
 export function resolveExplanationTip({
   before,
   content,
@@ -108,8 +106,8 @@ export function resolveExplanationTip({
 }
 
 /**
- * A language explanation's grammar tip is read, never answered, and its own rules decide its shape
- * (`resolveExplanationTip`), so a fix may add, reshape or remove it.
+ * A grammar tip is read, never answered, and `resolveExplanationTip` decides its shape, so a fix may
+ * add, reshape or remove it.
  */
 export function withoutTip({ content, kind }: { content: unknown; kind: StepKind }): unknown {
   if (kind !== "explanation" || !isJsonObject(content)) {

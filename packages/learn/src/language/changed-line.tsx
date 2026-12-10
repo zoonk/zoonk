@@ -9,11 +9,7 @@ type ChangedLineSize = "lesson" | "row";
 /** A line through a Han or kana character draws another one (了 struck reads as 子), so those are only tinted. */
 const STRIKE_CHANGES_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
-/**
- * A wrong sentence or its fix, with the words that differ marked: struck on the wrong line, tinted
- * on the right one. `lead` introduces the line to a screen reader, since the ✕ and ✓ are drawn;
- * `row` draws it at a page list's size.
- */
+/** `lead` introduces the line to a screen reader, since its ✕ or ✓ is drawn. */
 export function ChangedLine({
   className,
   lang,

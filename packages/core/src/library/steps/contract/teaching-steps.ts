@@ -56,10 +56,8 @@ const exampleLineSlotSchema = z
   .refine((slot) => Boolean(slot.idea ?? slot.line), { error: "Needs a line or an idea" });
 
 /**
- * One step of a language lesson's grammar tip: its one point in the learner's language over a
- * sentence in the tip's `language` that shows it. The sentence comes in `parts`, the pattern's
- * marked, so every player draws the same underline without searching for it. On the step about a
- * mistake, `mistake` is the wrong sentence learners say instead.
+ * The sentence comes in `parts`, the pattern's marked, so every player draws the same underline
+ * without searching for it.
  */
 const grammarTipStepSchema = z
   .object({

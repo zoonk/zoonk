@@ -6,7 +6,6 @@ function isSpace(token: string): boolean {
   return /^\s+$/u.test(token);
 }
 
-/** Words and the spaces between them; a script written without spaces (Chinese, Japanese) splits by character. */
 function splitTokens({ byCharacter, text }: { byCharacter: boolean; text: string }): string[] {
   if (byCharacter) {
     return Array.from(characters.segment(text), ({ segment }) => segment);
@@ -15,7 +14,6 @@ function splitTokens({ byCharacter, text }: { byCharacter: boolean; text: string
   return text.match(/\s+|\S+/gu) ?? [];
 }
 
-/** `common[i][j]` is how many words `one` from `i` and `other` from `j` share in order. */
 function countCommon(one: readonly string[], other: readonly string[]): number[][] {
   const common = Array.from({ length: one.length + 1 }, () =>
     Array.from<number>({ length: other.length + 1 }).fill(0),
@@ -35,9 +33,8 @@ function countCommon(one: readonly string[], other: readonly string[]): number[]
 }
 
 /**
- * Which words of each sentence fall outside the longest run of words both share in order. On a
- * tie the correct sentence's word counts as the change first, so a word that moved is marked on
- * both lines, as 了 in 我吃饭了 against 我吃了饭.
+ * On a tie the correct sentence's word counts as the change first, so a word that moved is marked
+ * on both lines, as 了 in 我吃饭了 against 我吃了饭.
  */
 function markChangedWords(
   answer: readonly string[],
@@ -97,12 +94,6 @@ function toParts(tokens: readonly string[], wordChanged: readonly boolean[]): Ch
   return parts;
 }
 
-/**
- * Where two sentences differ, word by word: the words both share in order stay plain and every
- * other word is marked, so "Ich anrufe dich morgen" against "Ich rufe dich morgen an" marks
- * "anrufe" on one side and "rufe" and "an" on the other. Sentences without a space between words
- * compare by character instead.
- */
 export function getChangedWords({ answer, correct }: { answer: string; correct: string }): {
   answer: ChangedPart[];
   correct: ChangedPart[];

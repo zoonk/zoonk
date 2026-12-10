@@ -10,9 +10,9 @@ function isLegacyTip(
 }
 
 /**
- * A language lesson saved by an eval run. Runs saved before tips became steps wrote the tip as one
- * paragraph with examples: it reads as one step, the paragraph over its first example, so those
- * runs score and render without being generated again.
+ * Runs saved before tips became steps wrote the tip as one paragraph with examples: it reads as one
+ * step, the paragraph over its first example, so those runs score and render without being
+ * generated again.
  */
 export function parseSavedLanguageLesson(output: string): LanguageLessonContent | null {
   let parsed: unknown;
@@ -27,7 +27,7 @@ export function parseSavedLanguageLesson(output: string): LanguageLessonContent 
     return null;
   }
 
-  const lesson = parsed as unknown as LanguageLessonContent;
+  const lesson = parsed as LanguageLessonContent;
   const { tip } = parsed;
 
   if (!isLegacyTip(tip)) {

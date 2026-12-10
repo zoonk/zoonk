@@ -51,7 +51,6 @@ function sentences(lesson: Lesson): Html {
   )}`;
 }
 
-/** The tip as the phone draws it: numbered steps, the pattern underlined, the mistake crossed out. */
 function tip(lesson: Lesson): Html {
   const { steps } = toStoredGrammarTip({ language: "und", tip: lesson.tip });
 

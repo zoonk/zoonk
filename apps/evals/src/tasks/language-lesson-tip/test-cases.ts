@@ -6,7 +6,6 @@ export type LanguageLessonTipInput = Omit<
   "analytics" | "model" | "reasoning" | "serviceTier" | "speed" | "useFallback"
 >;
 
-/** What every rewrite keeps, whatever the lesson. */
 const SAME_TIP = `The tip teaches what the published tip teaches, laid out as 2 or 3 steps: one short line each in the learner's language (about 40 characters, no grammar jargon unless explained, quoting a word in quotation marks, never a whole sentence), over a target-language sentence from the tip's examples or the lesson's sentences, word for word where one fits, with the part that is the pattern marked. Every fact stays true, nothing the practice asks is left out, and nothing the published tip doesn't teach is added. A crossed-out mistake appears only when the published tip warns about one, it is truly wrong in the target language and its sentence corrects only that.`;
 
 export const TEST_CASES: TestCase<undefined, LanguageLessonTipInput>[] = [

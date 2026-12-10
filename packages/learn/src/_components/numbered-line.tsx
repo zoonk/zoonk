@@ -1,7 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { LESSON_BODY_CLASS } from "../rich-text/rich-text-blocks";
 
-/** `lesson` is a lesson screen's body; `row` is the same line inside a page's list. */
 export function NumberedLine({
   children,
   className,
