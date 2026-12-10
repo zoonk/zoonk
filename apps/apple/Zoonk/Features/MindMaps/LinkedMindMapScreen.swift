@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A map opened from a link, without a goal: a public map's page or a private map someone shared,
-/// in the reader's page, picture or text. A signed-in learner keeps a public one in their maps.
+/// in the reader's page, picture or text. Anyone keeps a public one in their maps.
 struct LinkedMindMapScreen: View {
   enum Link: Hashable {
     case page(slug: String)
@@ -148,10 +148,11 @@ private struct ZoomedPicture: Identifiable {
 }
 
 /// Keeps a public map in the learner's maps, or takes it out, under the Save and Saved every saved
-/// map wears; a visitor has no maps to keep it in.
+/// map wears; a visitor's tap makes them a guest first, whose maps move to their account.
 private struct PublicMapSaveButton: View {
   @Environment(OwnMindMapsStore.self) private var store
   @Environment(SessionStore.self) private var session
+  /// What a tap ended in: true when the map wasn't saved, false when it wasn't taken out.
   @State private var saving = VisitRequest<Bool>()
 
   let slug: String
@@ -159,28 +160,49 @@ private struct PublicMapSaveButton: View {
   var body: some View {
     let own = store.own(slug: slug)
 
-    if session.authenticatedSession != nil {
-      BusyButton(isBusy: saving.isRunning) {
-        toggle(own: own)
-      } label: {
-        Label {
-          own == nil ? MindMapSaveWords.save : MindMapSaveWords.saved
-        } icon: {
-          Image(systemName: own == nil ? "bookmark" : "bookmark.fill")
-        }
+    BusyButton(isBusy: saving.isRunning) {
+      toggle(own: own)
+    } label: {
+      Label {
+        own == nil ? MindMapSaveWords.save : MindMapSaveWords.saved
+      } icon: {
+        Image(systemName: own == nil ? "bookmark" : "bookmark.fill")
       }
-      .accessibilityAddTraits(own == nil ? [] : .isSelected)
-      .onDisappear { saving.leave() }
+    }
+    .accessibilityAddTraits(own == nil ? [] : .isSelected)
+    .alert(
+      failure ?? Text(verbatim: ""),
+      isPresented: Binding(
+        get: { saving.outcome != nil },
+        set: { isPresented in
+          if !isPresented {
+            saving.outcome = nil
+          }
+        })
+    ) {}
+    .reportsShownFailure(.change, when: saving.outcome != nil)
+    .onDisappear { saving.leave() }
+  }
+
+  private var failure: Text? {
+    saving.outcome.map { saved in
+      saved
+        ? Text("Couldn't save this map. Try again.", tableName: "MindMaps")
+        : Text("Couldn't remove this map. Try again.", tableName: "MindMaps")
     }
   }
 
   private func toggle(own: OwnMindMap?) {
-    saving.run { [store, slug] in
+    saving.run { [store, session, slug] in
       if let own {
-        await store.delete(id: own.id)
-      } else {
-        await store.save(slug: slug)
+        return await store.delete(id: own.id) ? nil : false
       }
+
+      guard await session.continueAsGuest() else {
+        return true
+      }
+
+      return await store.save(slug: slug) ? nil : true
     }
   }
 }
