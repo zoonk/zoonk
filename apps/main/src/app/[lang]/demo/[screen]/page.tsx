@@ -78,6 +78,14 @@ function DemoContent({
   }
 }
 
+/** Screens that write dates relative to today, which a prerender can't know, draw on the device. */
+const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
+  "certificate",
+  "memory",
+  "tutor",
+  "understood",
+]);
+
 /** Screens that bring their own bar and ✕, as the product draws them. */
 const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set(["call", "duel", "lesson", "notebook"]);
 
@@ -99,7 +107,7 @@ export default async function Demo({ params }: Props) {
 
   const back = getMarketingHref(origin);
 
-  // A screen drawn on the device has no title in the prerender, so the page gets one out of sight.
+  // A screen with no title in the prerender, drawn on the device or untitled, gets one out of sight.
   const headings: Partial<Record<DemoStory["kind"], string>> = {
     certificate: t({
       description: "The title of a page showing an example certificate, read by screen readers.",
@@ -111,6 +119,7 @@ export default async function Demo({ params }: Props) {
         "The title of a page showing what the study buddy remembers about an example learner, read by screen readers.",
       message: "What your buddy remembers",
     }),
+    reminders: page.name,
     tutor: t({
       description:
         "The title of a page showing an example conversation with the study buddy, read by screen readers.",
@@ -135,7 +144,7 @@ export default async function Demo({ params }: Props) {
       fullScreen={FULL_SCREEN.has(story.kind)}
       heading={headings[story.kind]}
     >
-      {story.kind in headings && story.kind !== "lesson" ? (
+      {ON_DEVICE.has(story.kind) ? (
         <OnDevice>
           <DemoContent back={back} language={locale} story={story} />
         </OnDevice>
