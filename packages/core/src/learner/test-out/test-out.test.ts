@@ -61,7 +61,10 @@ describe("a chapter's test-out", () => {
 
     await prisma.item.deleteMany({ where: { skillId: unwritten } });
 
-    const started = await startTestOut({ goalId: goal.id, scope: { chapterId } });
+    const start = () => startTestOut({ goalId: goal.id, scope: { chapterId } });
+    const [started, retry] = await Promise.all([start(), start()]);
+
+    expect(retry).toStrictEqual(started);
 
     expect(started).toMatchObject({
       analytics: { distinctId: user.id, goalId: goal.id },
