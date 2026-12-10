@@ -40,6 +40,7 @@ const LOWEST_PRIORITY = 19;
 const ROUND = 10;
 // Smaller holdings would only crowd the report.
 const MIN_RESIDENT_GB = 0.1;
+const MAX_CACHED_FOLDERS = 10_000;
 
 const sources = ["load-record.mts", "load-sample.mts", "load-machine.mts", "load-kinds.mts"].map(
   (name) => path.join(import.meta.dirname, name),
@@ -186,86 +187,109 @@ function sourceStamp(): string {
   return sources.map((source) => (existsSync(source) ? statSync(source).mtimeMs : 0)).join(",");
 }
 
+type RecorderState = {
+  before: Map<number, ProcessSample>;
+  compressions?: number;
+  cpu: CpuTimes;
+  cwdOf: (process: ProcessSample) => string | undefined;
+  minute: Minute;
+  roots: string[];
+  rootsAt: number;
+};
+
+/** Adds what happened since the last sample, and writes the minute once it's full. */
+function recordSample(state: RecorderState, processes: ProcessSample[]): void {
+  const cpu = readCpuTimes();
+  const now = Date.now();
+  const { before, cwdOf, roots } = state;
+
+  addInterval(state.minute, accountInterval({ after: processes, before, cwdOf, roots }));
+  state.minute.cpu.idle += cpu.idle - state.cpu.idle;
+  state.minute.cpu.system += cpu.system - state.cpu.system;
+  state.minute.cpu.user += cpu.user - state.cpu.user;
+  state.before = new Map(processes.map((sample) => [sample.pid, sample]));
+  state.cpu = cpu;
+
+  if (now - state.minute.startedAt >= MINUTE_MS) {
+    const memory = readMemoryCounters();
+    const compressionsBefore = state.compressions;
+    writeMinute({ compressionsBefore, memory, minute: state.minute, now, processes });
+    state.compressions = memory.compressions;
+    state.minute = emptyMinute(now);
+    pruneOldDays(now);
+  }
+
+  if (now - state.rootsAt >= ROOTS_REFRESH_MS) {
+    state.roots = readWorktreeRoots() ?? state.roots;
+    state.rootsAt = now;
+  }
+}
+
+function cachedCwdReader(): (process: ProcessSample) => string | undefined {
+  const cache = new Map<string, string | undefined>();
+
+  return ({ command, pid }) => {
+    const key = `${pid} ${command}`;
+
+    if (!cache.has(key)) {
+      // Entries for exited processes would otherwise pile up for as long as the recorder runs.
+      if (cache.size > MAX_CACHED_FOLDERS) {
+        cache.clear();
+      }
+
+      cache.set(key, readCwd(pid));
+    }
+
+    return cache.get(key);
+  };
+}
+
 /**
  * Samples every process each `SAMPLE_MS` and appends a line a minute to `LOAD_DIRECTORY`. One
  * recorder runs per machine; it stops when its checkout's copy changes or goes, so the next
- * `pnpm worktree:setup` or `pnpm dev:load` starts the current one.
+ * `pnpm worktree:setup` or `pnpm dev:load` starts the current one. A sample `ps` fails is skipped,
+ * so the next one counts from the last good one.
  */
 export async function recordLoad(): Promise<void> {
-  if (tryExclusiveLock(RECORDER_LOCK) === undefined) {
+  const first = readProcesses();
+
+  if (!first || tryExclusiveLock(RECORDER_LOCK) === undefined) {
     return;
   }
 
   setPriority(LOWEST_PRIORITY);
   const stamp = sourceStamp();
-  const cwdCache = new Map<string, string | undefined>();
 
-  const state = {
-    before: new Map(readProcesses().map((sample) => [sample.pid, sample])),
+  const state: RecorderState = {
+    before: new Map(first.map((sample) => [sample.pid, sample])),
     compressions: readMemoryCounters().compressions,
     cpu: readCpuTimes(),
+    cwdOf: cachedCwdReader(),
     minute: emptyMinute(Date.now()),
     roots: readWorktreeRoots() ?? [],
     rootsAt: Date.now(),
-  };
-
-  const cwdOf = ({ command, pid }: ProcessSample) => {
-    const key = `${pid} ${command}`;
-
-    if (!cwdCache.has(key)) {
-      cwdCache.set(key, readCwd(pid));
-    }
-
-    return cwdCache.get(key);
   };
 
   while (sourceStamp() === stamp) {
     // oxlint-disable-next-line no-await-in-loop -- each sample waits for the previous one
     await sleep(SAMPLE_MS);
     const processes = readProcesses();
-    const cpu = readCpuTimes();
-    const now = Date.now();
 
-    addInterval(
-      state.minute,
-      accountInterval({ after: processes, before: state.before, cwdOf, roots: state.roots }),
-    );
-
-    state.minute.cpu.idle += cpu.idle - state.cpu.idle;
-    state.minute.cpu.system += cpu.system - state.cpu.system;
-    state.minute.cpu.user += cpu.user - state.cpu.user;
-    state.before = new Map(processes.map((sample) => [sample.pid, sample]));
-    state.cpu = cpu;
-
-    if (now - state.minute.startedAt >= MINUTE_MS) {
-      const memory = readMemoryCounters();
-
-      writeMinute({
-        compressionsBefore: state.compressions,
-        memory,
-        minute: state.minute,
-        now,
-        processes,
-      });
-
-      state.compressions = memory.compressions;
-      state.minute = emptyMinute(now);
-      pruneOldDays(now);
-
-      if (cwdCache.size > processes.length * 2) {
-        cwdCache.clear();
-      }
-    }
-
-    if (now - state.rootsAt >= ROOTS_REFRESH_MS) {
-      state.roots = readWorktreeRoots() ?? state.roots;
-      state.rootsAt = now;
+    if (processes) {
+      recordSample(state, processes);
     }
   }
 }
 
-/** Starts the recorder apart from the caller unless one already runs; with its `ps` calls it costs about 2% of one core. */
+/**
+ * Starts the recorder apart from the caller unless one already runs; with its `ps` calls it costs
+ * about 2% of one core. macOS only, since its single-recorder lock is macOS's.
+ */
 export function startLoadRecorder(): void {
+  if (process.platform !== "darwin") {
+    return;
+  }
+
   spawn(process.execPath, [path.join(import.meta.dirname, "load.mts"), "--record"], {
     cwd: homedir(),
     detached: true,

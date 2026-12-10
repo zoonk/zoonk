@@ -35,6 +35,11 @@ function describeWorktree(worktree: string): string {
 }
 
 function report(hours: number): void {
+  if (process.platform !== "darwin") {
+    process.stdout.write("The load recorder runs on macOS only.\n");
+    return;
+  }
+
   const recording = isRecording();
 
   if (!recording) {

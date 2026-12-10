@@ -1,6 +1,6 @@
 // The load recorder runs detached from the checkout that started it, so it imports only from Node.
+// It runs on macOS only: its lock is macOS's, and these readers use macOS tools.
 import { spawnSync } from "node:child_process";
-import { readlinkSync } from "node:fs";
 import { cpus } from "node:os";
 import path from "node:path";
 import { type ProcessSample, parseProcessList } from "./load-sample.mts";
@@ -11,25 +11,18 @@ const GIGABYTE = 1024 ** 3;
 const PS_OUTPUT_BYTES = 100 * MEGABYTE;
 const repository = path.resolve(import.meta.dirname, "..", "..");
 
-export function readProcesses(): ProcessSample[] {
-  const columns =
-    process.platform === "darwin"
-      ? ["-axo", "pid=,ppid=,time=,rss=,command="]
-      : ["-eo", "pid=,ppid=,time=,rss=,args="];
+/** Nothing when `ps` fails, so a missed sample never becomes the baseline the next one counts from. */
+export function readProcesses(): ProcessSample[] | undefined {
+  const result = spawnSync("ps", ["-axo", "pid=,ppid=,time=,rss=,command="], {
+    encoding: "utf8",
+    maxBuffer: PS_OUTPUT_BYTES,
+  });
 
-  const result = spawnSync("ps", columns, { encoding: "utf8", maxBuffer: PS_OUTPUT_BYTES });
-  return parseProcessList(result.stdout ?? "");
+  const processes = result.status === 0 ? parseProcessList(result.stdout) : [];
+  return processes.length > 0 ? processes : undefined;
 }
 
 export function readCwd(pid: number): string | undefined {
-  if (process.platform === "linux") {
-    try {
-      return readlinkSync(`/proc/${pid}/cwd`);
-    } catch {
-      return undefined;
-    }
-  }
-
   const result = spawnSync("lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"], {
     encoding: "utf8",
   });
@@ -74,10 +67,6 @@ export type MemoryCounters = {
 };
 
 export function readMemoryCounters(): MemoryCounters {
-  if (process.platform !== "darwin") {
-    return {};
-  }
-
   const swap = spawnSync("sysctl", ["-n", "vm.swapusage"], { encoding: "utf8" }).stdout ?? "";
   const vmStat = spawnSync("vm_stat", { encoding: "utf8" }).stdout ?? "";
   const swapUsedMb = /used = (?<mb>[\d.]+)M/u.exec(swap)?.groups?.mb;
