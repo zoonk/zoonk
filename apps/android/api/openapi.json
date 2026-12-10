@@ -14303,7 +14303,7 @@
         "tags": [
           "Learner"
         ],
-        "description": "Starts a test-out of a chapter or of a language level when the learner asks for it, or goes on with their open one of the same scope. Each topic it asks about takes one quick choice and three low-guess questions; a topic they all confirm has its lessons skipped, even when others don't. When questions are missing, a run writes them (shared with placement, reviews and practice; for a level, also one recording) and the response is 202 with the sitting still empty; a second request joins that run. For a chapter, each such start counts as small AI help, so a refusal is `SLOW_DOWN` or `USAGE_LIMIT_REACHED`.",
+        "description": "Starts a test-out of a chapter or of a language level when the learner asks for it, or goes on with their open one of the same scope. Each topic it asks about takes one quick choice and three low-guess questions. A chapter skips the topics the answers confirm. A level needs separate confirmation in reading and listening. When questions are missing, a run writes them (shared with placement, reviews and practice; for a level, also one recording) and the response is 202 with the sitting still empty; a second request joins that run. Preparing a sitting counts as small AI help once. Existing questions are free, and resuming an admitted sitting uses the same claim.",
         "operationId": "startTestOut",
         "summary": "Start a test-out",
         "parameters": [
@@ -14454,7 +14454,7 @@
         "tags": [
           "Learner"
         ],
-        "description": "The sitting as saved: its questions and how many are answered, or its result once finished. Nothing is written.",
+        "description": "The sitting as saved: its questions and how many are answered, or its result once finished. If the last answer was saved before finishing, this returns the recovered result.",
         "operationId": "getTestOut",
         "summary": "Get a test-out",
         "parameters": [
@@ -48935,7 +48935,7 @@
           },
           "preparation": {
             "nullable": true,
-            "description": "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/preparation`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. A subject out of the plan (`notPlannedReason`) that the goal still counts (its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
+            "description": "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/progress`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. A subject out of the plan (`notPlannedReason`) that the goal still counts (its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
             "type": "number",
             "minimum": 0,
             "maximum": 1

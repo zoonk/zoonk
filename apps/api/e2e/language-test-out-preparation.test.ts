@@ -3,7 +3,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
-test("reopens the same preparing level test-out by attempt ID", async ({ baseURL }) => {
+test("reopens the same preparing level test-out by sitting ID", async ({ baseURL }) => {
   if (!baseURL) {
     throw new Error("Expected the API server URL");
   }
@@ -15,34 +15,35 @@ test("reopens the same preparing level test-out by attempt ID", async ({ baseURL
 
   const { goal, skills } = await languageGoalFixture({ userId: user.id });
 
+  await prisma.goal.update({ data: { details: { level: "B2" } }, where: { id: goal.id } });
+
   await prisma.skill.updateMany({
     data: { cefrLevel: "C1" },
     where: { id: { in: skills.map(({ id }) => id) } },
   });
 
-  const path = `/v1/goals/${goal.id}/language-level-test/test-outs`;
+  const path = `/v1/goals/${goal.id}/test-outs`;
   const start = await apiContext.post(path, { data: { level: "C1" } });
 
-  expect(start.status()).toBe(200);
+  expect(start.status()).toBe(202);
 
   const opened = await start.json();
 
   expect(opened).toMatchObject({
-    attemptId: expect.any(String),
+    generationId: expect.any(String),
+    id: expect.any(String),
     level: "C1",
-    next: null,
-    preparing: true,
+    questions: [],
     result: null,
     total: 0,
   });
 
-  const reopened = await apiContext.get(path, { params: { attemptId: opened.attemptId } });
+  const sittingPath = `${path}/${opened.id}`;
+  const reopened = await apiContext.get(sittingPath);
 
-  expect(await reopened.json()).toStrictEqual(opened);
+  expect(await reopened.json()).toStrictEqual({ ...opened, generationId: null });
 
-  const prematureFinish = await apiContext.post(`${path}/completions`, {
-    data: { attemptId: opened.attemptId },
-  });
+  const prematureFinish = await apiContext.post(`${sittingPath}/completions`);
 
   expect(prematureFinish.status()).toBe(404);
 
