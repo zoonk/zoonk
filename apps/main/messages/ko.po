@@ -467,16 +467,6 @@ msgctxt "subscriberPlanName"
 msgid "Plus"
 msgstr "Plus"
 
-#: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
-#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/public/public-footer.tsx
-#: src/components/public/public-nav-links.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "코스"
-
 #. At the end of the free plan's row in a picture of a month of study: its lessons.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/chapter-lessons.tsx
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-chapter-aside.tsx
@@ -641,6 +631,15 @@ msgstr "계획을 세우면 이미 아는 내용부터 이 코스의 레슨을 �
 msgctxt "Sm_2tk"
 msgid "Course options"
 msgstr "코스 옵션"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
+#: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
+#: src/components/public/public-footer.tsx
+#: src/components/public/public-nav-links.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "코스"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/outline-chapter-row.tsx
 msgctxt "OGR3YM"
@@ -868,6 +867,12 @@ msgstr "언어 학습 계획에 담긴 단원의 레슨과 진도를 볼 수 있
 msgctxt "KixPd0"
 msgid "Your exam's areas, how ready you are for each, and its mock exams."
 msgstr "시험 영역과 영역별 준비도, 모의고사를 확인할 수 있어요."
+
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+msgctxt "mindMapMaker.tWUh3C"
+msgid "learn about “{title}”"
+msgstr "“{title}”에 대해 배우기"
 
 #. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
@@ -6539,11 +6544,11 @@ msgid "to ask more."
 msgstr "더 많은 설명을 들으려면"
 
 #: src/components/tools/ask-box.tsx
-msgctxt "askBox.gczcC5"
-msgid "Subscribe"
-msgstr "구독하기"
+msgctxt "askBox.FSdXLW"
+msgid "We couldn't send your question. Try again."
+msgstr "질문을 보내지 못했어요. 다시 시도해 보세요."
 
-#. The Ask a question box's button when the learner attached a photo of a page and typed nothing: explain what's on it.
+#. The question asked for the learner when they attached a photo or a file to the Ask a question box and typed nothing: explain what's on it.
 #: src/components/tools/ask-box.tsx
 msgctxt "askBox.2hwv92"
 msgid "Explain this page"
@@ -6572,11 +6577,6 @@ msgctxt "askBox.n-6wcY"
 msgid "Explain it"
 msgstr "설명 보기"
 
-#: src/components/tools/ask-box.tsx
-msgctxt "askBox.FSdXLW"
-msgid "We couldn't send your question. Try again."
-msgstr "질문을 보내지 못했어요. 다시 시도해 보세요."
-
 #: src/components/tools/map-maker.tsx
 msgctxt "mindMapMaker.d82w2J"
 msgid "Create a free account"
@@ -6587,16 +6587,6 @@ msgstr "무료 계정 만들기"
 msgctxt "mindMapMaker.rbxCHs"
 msgid "to make more maps."
 msgstr "마인드맵을 더 만들려면"
-
-#: src/components/tools/map-maker.tsx
-msgctxt "mindMapMaker.98RBKn"
-msgid "No more new mind maps for now."
-msgstr "지금은 새 마인드맵을 더 만들 수 없어요."
-
-#: src/components/tools/map-maker.tsx
-msgctxt "mindMapMaker.gczcC5"
-msgid "Subscribe"
-msgstr "구독하기"
 
 #: src/components/tools/map-maker.tsx
 msgctxt "mindMapMaker.XfWOBj"
@@ -6655,11 +6645,6 @@ msgstr "링크를 복사하지 못했어요."
 msgctxt "mindMapMaker.OKhRC6"
 msgid "Share"
 msgstr "공유"
-
-#: src/components/tools/public-map-view.tsx
-msgctxt "mindMapMaker.1KxA3D"
-msgid "Open {title}"
-msgstr "{title} 열기"
 
 #. A button that downloads a mind map's picture as a PNG file.
 #: src/components/tools/public-map-view.tsx
