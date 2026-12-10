@@ -647,17 +647,31 @@ private fun NotDrawn(
     maker(Modifier)
 }
 
-/** The closest public maps, two to a row on a phone and three with room, each its picture over its title. */
+/**
+ * The closest public maps, two to a row on a phone and three with room, each its picture over its title; fewer to a
+ * row where a title's longest word wouldn't fit its tile (a large text size), so no word breaks.
+ */
 @Composable
 private fun NearMatches(
     maps: List<NearMindMap>,
     open: (String) -> Unit,
 ) {
+    val style = MaterialTheme.typography.titleSmall
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val longestWord =
+        with(density) {
+            maps
+                .flatMap { it.title.split(' ') }
+                .maxOfOrNull { measurer.measure(it, style, softWrap = false).size.width }
+                ?.toDp()
+        } ?: 0.dp
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= ACTIONS_IN_A_ROW) 3 else 2
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val most = if (maxWidth >= ACTIONS_IN_A_ROW) 3 else 2
+        val columns = (most downTo 1).first { it == 1 || (maxWidth - NEAR_GAP * (it - 1)) / it >= longestWord }
+        Column(verticalArrangement = Arrangement.spacedBy(NEAR_GAP)) {
             maps.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(NEAR_GAP)) {
                     row.forEach { near -> NearMatch(near, Modifier.weight(1f)) { open(near.slug) } }
                     repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
@@ -665,6 +679,8 @@ private fun NearMatches(
         }
     }
 }
+
+private val NEAR_GAP = 12.dp
 
 @Composable
 private fun NearMatch(
