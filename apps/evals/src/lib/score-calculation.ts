@@ -18,10 +18,17 @@ export function hasValidScore({
   return !imageReview && !listeningReview;
 }
 
-export function fromOlderJudge({ judge }: Pick<EvalResult, "judge">): boolean {
-  return (
-    judge !== undefined && TEXT_JUDGES.has(judge.modelId) && judge.version !== SCORING_JUDGE_VERSION
-  );
+export function fromOlderJudge({
+  categoryScores,
+  judge,
+  score,
+  steps,
+}: Pick<Scored, "categoryScores" | "judge" | "score" | "steps">): boolean {
+  if (judge) {
+    return TEXT_JUDGES.has(judge.modelId) && judge.version !== SCORING_JUDGE_VERSION;
+  }
+
+  return score === undefined && Boolean(categoryScores?.length || steps?.length);
 }
 
 /**
