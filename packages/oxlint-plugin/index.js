@@ -20,6 +20,7 @@ import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
+import noPromptWording from "./rules/no-prompt-wording.js";
 import noRouteCoreMock from "./rules/no-route-core-mock.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
@@ -48,6 +49,7 @@ export default eslintCompatPlugin({
     "held-press-control": heldPressControl,
     "motion-reduced-form": motionReducedForm,
     "no-app-database": noAppDatabase,
+    "no-prompt-wording": noPromptWording,
     "no-route-core-mock": noRouteCoreMock,
     "no-workflow-step-mock": noWorkflowStepMock,
     "no-bare-hook-wait": noBareHookWait,
