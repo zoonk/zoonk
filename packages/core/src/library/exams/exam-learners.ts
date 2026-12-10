@@ -8,6 +8,7 @@ import {
   prisma,
 } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { inWaves } from "@zoonk/utils/waves";
 import { findNamedChoices } from "../../exams/choices/named-exam-choices";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import {
@@ -233,6 +234,9 @@ export async function unlinkGoalFromSharedExam(goalId: string): Promise<void> {
   );
 }
 
+/** Each learner's summary is its own transaction, so a popular notice's followers share the pool in small waves. */
+const SUMMARIES_AT_ONCE = 4;
+
 /** After a write to a notice, counts again the Focus test summaries it changed for its learners. */
 export async function refreshFollowerSummaries(examBlueprintId: string): Promise<void> {
   const goals = await prisma.goal.findMany({
@@ -240,10 +244,7 @@ export async function refreshFollowerSummaries(examBlueprintId: string): Promise
     where: { examBlueprintId },
   });
 
-  for (const goal of goals) {
-    // oxlint-disable-next-line no-await-in-loop -- Each learner's lock is its own transaction; a popular notice must not exhaust the pool.
-    await refreshGoalTestSummary(goal);
-  }
+  await inWaves(goals, SUMMARIES_AT_ONCE, (goal) => refreshGoalTestSummary(goal));
 }
 
 export async function linkGoalToResearchSources({
