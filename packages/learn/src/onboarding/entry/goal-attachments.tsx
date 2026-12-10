@@ -2,7 +2,7 @@
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { useExtracted } from "next-intl";
-import { startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
+import { startTransition, useEffect, useEffectEvent, useOptimistic, useRef, useState } from "react";
 import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
 import { useAppLocale } from "../../_utils/locale";
 import { type GoalError, useGoalLimitWords } from "../goal-errors";
@@ -56,21 +56,43 @@ function AddedAnnouncement({ added }: { added: AttachedSource | null }) {
   );
 }
 
+type HeldSend = { attached: StartAttachment[]; typed: string };
+
 /**
- * Counts each time Start is hidden or gone (Activity runs this as it hides), so words held for
- * material aren't sent after the learner left, even once they're back.
+ * A goal that waited for its material goes once React commits, never straight from the wait. Leaving
+ * Start waits for the material too, so both land in one commit: a hidden Start runs no effects, and
+ * Activity clears what it held as it hides, so a learner who left sends nothing, even once back.
  */
-function useLeaves() {
-  const leaves = useRef(0);
+function useHeldSend(onSubmit: (sent: HeldSend) => void) {
+  const held = useRef<HeldSend | null>(null);
+  const shown = useRef(false);
+  const [ready, setReady] = useState(0);
+  const submit = useEffectEvent(onSubmit);
 
-  useEffect(
-    () => () => {
-      leaves.current += 1;
-    },
-    [],
-  );
+  useEffect(() => {
+    shown.current = true;
 
-  return leaves;
+    return () => {
+      shown.current = false;
+      held.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const sent = held.current;
+    held.current = null;
+
+    if (sent && ready > 0) {
+      submit(sent);
+    }
+  }, [ready]);
+
+  return (sent: HeldSend) => {
+    if (shown.current) {
+      held.current = sent;
+      setReady((count) => count + 1);
+    }
+  };
 }
 
 /** Start opens with what a sign-up or another page's box carried here, once. */
@@ -128,12 +150,12 @@ function AttachableGoalEntry({
   const capped = Boolean(uploads?.limit) && canAttach;
   const [added, setAdded] = useState<AttachedSource | null>(null);
   const [heldWords, setHeldWords] = useState<string | null>(null);
-  const [waiting, setWaiting] = useState(false);
+  const [waiting, showWaiting] = useOptimistic(false);
   // Always drawn, so it hears focus on the chips that come and go inside it.
   const entry = useRef<HTMLDivElement>(null);
   const paperclip = useRef<HTMLInputElement & HTMLButtonElement>(null);
   const fullLine = useMaterialFullLine();
-  const leaves = useLeaves();
+  const holdSend = useHeldSend(onSubmit);
 
   useFollowReading({ onSettled: settle, read: attach.readStatus, sources: attached });
 
@@ -153,29 +175,30 @@ function AttachableGoalEntry({
    * it; when any of it can't, nothing is sent. The form resets to `heldWords` as it sends, so words
    * that don't go stay in the box. A guest's material needs an account, which keeps it for them.
    */
-  const send = async (words: string) => {
+  const send = (words: string) => {
     if (!canAttach && attached.length > 0) {
       carryMaterial({ items: attached, words });
       globalThis.location.assign(routes.signUp);
       return;
     }
 
-    const left = leaves.current;
     startTransition(() => setHeldWords(words));
-    setWaiting(true);
-    const ready = await material.prepare();
-    setWaiting(false);
 
-    // Everything sent was taken out while it waited, and no words went with it: nothing is left to send.
-    if (ready && (ready.length > 0 || words.trim()) && left === leaves.current) {
-      onSubmit({ attached: ready, typed: words });
-    }
+    startTransition(async () => {
+      showWaiting(true);
+      const ready = await material.prepare().catch(() => null);
+
+      // Everything sent was taken out while it waited, and no words went with it: nothing to send.
+      if (ready && (ready.length > 0 || words.trim())) {
+        startTransition(() => holdSend({ attached: ready, typed: words }));
+      }
+    });
   };
 
   const goal = useGoalFieldAction({
     canSendEmpty: attached.length > 0,
     defaultValue: heldWords ?? defaultGoal,
-    onSend: (words) => void send(words),
+    onSend: send,
   });
 
   useTakeCarried({ goal, setItems: setAttached });
