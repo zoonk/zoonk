@@ -13,6 +13,8 @@ struct MaterialWords: View {
   var style = TypeStyle.body
   var maxLines = 6
   var returnKey = UIReturnKeyType.go
+  /// While what they went with waits: still read and focused, but neither typed nor pasted into.
+  var isReadOnly = false
   let paste: (TextEdit) -> Bool
   var pasteImages: (([NSItemProvider]) -> Bool)?
   let onSubmit: () -> Void
@@ -36,7 +38,8 @@ struct MaterialWords: View {
   private func field(text: Binding<String>, selection: Binding<TextSelection?>) -> some View {
     MaterialWordsField(
       text: text, selection: selection, isFocused: $isFocused, style: style, returnKey: returnKey,
-      maxLines: maxLines, paste: paste, pasteImages: pasteImages, onSubmit: onSubmit
+      maxLines: maxLines, isReadOnly: isReadOnly, paste: paste, pasteImages: pasteImages,
+      onSubmit: onSubmit
     )
     .overlay(alignment: .topLeading) {
       if text.wrappedValue.isEmpty {
@@ -63,6 +66,7 @@ struct MaterialWordsField: UIViewRepresentable {
   let style: TypeStyle
   var returnKey = UIReturnKeyType.go
   var maxLines = 6
+  var isReadOnly = false
   let paste: (TextEdit) -> Bool
   var pasteImages: (([NSItemProvider]) -> Bool)?
   let onSubmit: () -> Void
@@ -93,7 +97,7 @@ struct MaterialWordsField: UIViewRepresentable {
     field.typingAttributes = attributes
     field.tintColor = UIColor(resource: .foreground)
     field.returnKeyType = returnKey
-    field.isEditable = context.environment.isEnabled
+    field.isEditable = context.environment.isEnabled && !isReadOnly
     field.onPaste = { [weak coordinator, weak field] pasted, range in
       coordinator?.paste(pasted, replacing: range, in: field?.text ?? "") ?? false
     }
@@ -274,6 +278,10 @@ final class PastingTextView: UITextView {
   }
 
   override func paste(_ sender: Any?) {
+    guard isEditable else {
+      return
+    }
+
     let board = UIPasteboard.general
 
     if board.hasStrings, let pasted = board.string {

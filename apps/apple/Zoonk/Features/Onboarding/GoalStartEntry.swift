@@ -282,6 +282,7 @@ struct GoalEntrySections: View {
         label: Text(
           "I want to", tableName: "Onboarding",
           comment: "The goal box's label, before the learner's words"),
+        isReadOnly: composer?.isSending ?? false,
         carries: composer == nil
           ? { router.carriesPaste($0, words: words, onboarding: onboarding) } : nil,
         onSubmit: submit

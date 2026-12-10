@@ -1,6 +1,7 @@
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
@@ -420,27 +421,24 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(sent.ids, ["syllabus", "notes"])
   }
 
-  /// Text pasted while the send adds the text held before it goes with the goal too.
-  func testTextPastedWhileTheSendAddsHeldTextGoesWithIt() async throws {
-    let server = UploadServer(holdsReply: true)
-    let onboarding = makeStore(server)
-    let composer = MaterialComposer()
-    let sent = SentSources()
+  /// While the goal waits on its material, its words stay focused and read but take neither typing
+  /// nor a paste, so nothing is typed that the goal didn't go with.
+  func testTheWordsAreReadOnlyWhileTheGoalWaits() async throws {
+    let state = WordsState()
+    let window = try show(WordsHost(state: state))
+    try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: window).isEmpty }
+    let field = try XCTUnwrap(requestViews(PastingTextView.self, in: window).first)
+    XCTAssertTrue(field.isEditable)
+    field.becomeFirstResponder()
 
-    XCTAssertTrue(
-      paste(String(repeating: "Notes. ", count: 200), into: composer, onboarding: onboarding))
-    composer.send(onboarding: onboarding) { sent.ids = $0.map(\.id) }
-    try await waitForTestCondition { await !server.uploads.isEmpty }
+    state.isReadOnly = true
+    try await waitForTestCondition { !field.isEditable }
 
-    XCTAssertTrue(
-      paste(String(repeating: "Syllabus. ", count: 200), into: composer, onboarding: onboarding))
-    await server.reply()
-    try await waitForTestCondition { !composer.isSending }
-
-    let uploads = await server.uploads
-    XCTAssertNil(composer.failure)
-    XCTAssertEqual(uploads.count, 2)
-    XCTAssertEqual(sent.ids?.count, 2)
+    XCTAssertTrue(field.isSelectable, "still read")
+    XCTAssertTrue(field.isFirstResponder, "still focused")
+    XCTAssertFalse(
+      field.canPerformAction(#selector(UIResponderStandardEditActions.paste(_:)), withSender: nil))
+    XCTAssertEqual(state.words, "Pass biology")
   }
 
   /// Two files uploading, the goal sent, then the first taken out before its upload answers.
@@ -501,6 +499,24 @@ final class MaterialComposerTests: XCTestCase {
     return OnboardingStore(
       clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
       cache: AppCache(session: session), session: session)
+  }
+}
+
+@MainActor @Observable
+private final class WordsState {
+  var words = "Pass biology"
+  var isReadOnly = false
+}
+
+private struct WordsHost: View {
+  @Bindable var state: WordsState
+  @State private var isFocused = false
+
+  var body: some View {
+    MaterialWords(
+      text: $state.words, isFocused: $isFocused, prompt: Text(verbatim: ""),
+      label: Text(verbatim: "I want to"), isReadOnly: state.isReadOnly, paste: { _ in true },
+      onSubmit: {})
   }
 }
 

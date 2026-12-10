@@ -26,6 +26,8 @@ struct MaterialBox<Send: View>: View {
   /// The goal box's words are its lead; a card's box takes the card's body.
   var style = TypeStyle.lead
   var returnKey = UIReturnKeyType.go
+  /// While a goal waits on its material, the words it went with can't change under it.
+  var isReadOnly = false
   /// Without a composer: takes a paste elsewhere, as a box that carries it to Start.
   var carries: ((TextEdit) -> Bool)?
   let onSubmit: () -> Void
@@ -127,7 +129,7 @@ struct MaterialBox<Send: View>: View {
   private var wordsField: some View {
     MaterialWords(
       text: $words, isFocused: $isFocused, limit: limit, prompt: prompt, label: label,
-      style: style, returnKey: returnKey, paste: takes,
+      style: style, returnKey: returnKey, isReadOnly: isReadOnly, paste: takes,
       pasteImages: takesImages, onSubmit: onSubmit)
   }
 
