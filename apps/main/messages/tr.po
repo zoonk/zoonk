@@ -687,11 +687,13 @@ msgid "All"
 msgstr "Tümü"
 
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
+#: src/components/marketing/example-chips.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "Sola kaydır"
 
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
+#: src/components/marketing/example-chips.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Sağa kaydır"
