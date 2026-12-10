@@ -51,4 +51,4 @@ async function seedMaps(request: Request) {
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(seedMaps);
+export const POST = withApiErrorBoundary("/staff/mind-map-examples", seedMaps);

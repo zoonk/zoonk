@@ -30,12 +30,12 @@ const REASONS: Record<string, string> = {
   "core/data MindMapStore.watchReads(arrived)":
     "MindMapViewModel's own listener on its maps' state, held by the view model, never a frame.",
   "core/data MockRunStore.step(write)": "Private: the store's own write.",
-  "core/data OwnMindMapStore.changed(change)":
-    "Private: the store's own change to the map's reads it keeps.",
   "core/data OnboardingStore.attach(upload)":
     "Private: the store's own upload call, awaited at once.",
   "core/data OnboardingStore.write(replacing, refuse, write)":
     "Private: the store's own write, its cache replacement and which API errors it refuses.",
+  "core/data OwnMindMapStore.changed(change)":
+    "Private: the store's own change to the map's reads it keeps.",
   "core/data PlanStore.saveGoal(write, saved)":
     "Private: the store's own write and what it records once saved.",
   "core/data PlanStore.write(write)": "Private: the store's own write.",
@@ -64,9 +64,9 @@ const REASONS: Record<string, string> = {
     "Private: the view model's own state change.",
   "feature/onboarding UploadRequestViewModel.update(change)":
     "Private: the view model's own state change.",
-  "feature/plan MindMapMakerViewModel.attach(add)": "Private: the view model's own attach call.",
   "feature/plan FarTopicViewModel.update(transform)": "Private: the view model's own state change.",
   "feature/plan MemoryViewModel.save(write)": "Private: the view model's own write.",
+  "feature/plan MindMapMakerViewModel.attach(add)": "Private: the view model's own attach call.",
   "feature/plan PlanViewModel.save(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.saveGoal(write)": "Private: the view model's own write.",
   "feature/plan PlanViewModel.update(transform)": "Private: the view model's own state change.",

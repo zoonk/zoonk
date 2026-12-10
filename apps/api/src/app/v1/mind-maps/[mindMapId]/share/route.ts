@@ -37,5 +37,5 @@ async function stopSharingMindMap(_request: Request, context: Context) {
   return new NextResponse(null, { status: 204 });
 }
 
-export const POST = withApiErrorBoundary(shareMindMap);
-export const DELETE = withApiErrorBoundary(stopSharingMindMap);
+export const POST = withApiErrorBoundary("/v1/mind-maps/[mindMapId]/share", shareMindMap);
+export const DELETE = withApiErrorBoundary("/v1/mind-maps/[mindMapId]/share", stopSharingMindMap);

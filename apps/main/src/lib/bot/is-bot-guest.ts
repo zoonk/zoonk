@@ -1,7 +1,7 @@
 import "server-only";
 import { getSession } from "@zoonk/core/users/get-session";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { checkBotId } from "botid/server";
 
 /**
@@ -24,7 +24,7 @@ export async function isBotGuest(): Promise<boolean> {
   const { data, error } = await safeAsync(() => checkBotId());
 
   if (error) {
-    logError("[isBotGuest] BotID couldn't check the caller:", error);
+    logWarning("[isBotGuest] BotID couldn't check the caller:", error);
     return false;
   }
 

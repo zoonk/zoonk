@@ -23,5 +23,5 @@ async function createMindMap(request: NextRequest) {
   return mindMapRequestResponse(await requestMindMap(input));
 }
 
-export const GET = withApiErrorBoundary(listMindMaps);
-export const POST = withApiErrorBoundary(createMindMap);
+export const GET = withApiErrorBoundary("/v1/mind-maps", listMindMaps);
+export const POST = withApiErrorBoundary("/v1/mind-maps", createMindMap);

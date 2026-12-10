@@ -24,4 +24,4 @@ async function saveLibraryMindMap(
   return NextResponse.json(withApiImageUrls({ mindMap: result.mindMap }));
 }
 
-export const POST = withApiErrorBoundary(saveLibraryMindMap);
+export const POST = withApiErrorBoundary("/v1/library/mind-maps/[slug]/save", saveLibraryMindMap);

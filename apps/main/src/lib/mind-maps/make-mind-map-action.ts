@@ -40,7 +40,7 @@ export async function makeMindMapAction(input: unknown): Promise<MakeMindMapOutc
   const parsed = mindMapRequestInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("makeMindMapAction", parsed.error);
+    await logRefusedInput("makeMindMapAction", parsed.error);
     return { status: "failed" };
   }
 

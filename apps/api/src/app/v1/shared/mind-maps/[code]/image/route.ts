@@ -51,4 +51,4 @@ async function getSharedMapImage(
   });
 }
 
-export const GET = withApiErrorBoundary(getSharedMapImage);
+export const GET = withApiErrorBoundary("/v1/shared/mind-maps/[code]/image", getSharedMapImage);

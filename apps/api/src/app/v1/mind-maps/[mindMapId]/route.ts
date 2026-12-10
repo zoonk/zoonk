@@ -39,5 +39,5 @@ async function deleteMindMap(_request: Request, context: Context) {
   return new NextResponse(null, { status: 204 });
 }
 
-export const GET = withApiErrorBoundary(getMindMap);
-export const DELETE = withApiErrorBoundary(deleteMindMap);
+export const GET = withApiErrorBoundary("/v1/mind-maps/[mindMapId]", getMindMap);
+export const DELETE = withApiErrorBoundary("/v1/mind-maps/[mindMapId]", deleteMindMap);

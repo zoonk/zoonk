@@ -20,4 +20,4 @@ async function getLibraryMindMap(
   return NextResponse.json(withApiImageUrls(result.mindMap));
 }
 
-export const GET = withApiErrorBoundary(getLibraryMindMap);
+export const GET = withApiErrorBoundary("/v1/library/mind-maps/[slug]", getLibraryMindMap);
