@@ -103,9 +103,9 @@ describe(getLearnerSummary, () => {
     await learnerWithGoal({ kind: "language", targetLanguage: "es" });
     const language = await getLearnerSummary();
 
-    expect([nothing, explanations, language].map((summary) => summary?.places.mindMaps)).toStrictEqual(
-      [true, true, true],
-    );
+    expect(
+      [nothing, explanations, language].map((summary) => summary?.places.mindMaps),
+    ).toStrictEqual([true, true, true]);
   });
 
   it("gives the level of the next lesson in the course a goal follows, which a course's page opens", async () => {
