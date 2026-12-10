@@ -80,7 +80,6 @@ struct AttachedSource: Decodable, Equatable, Identifiable, Sendable {
 
 struct MaterialInput: Encodable, Sendable {
   let kind: String
-  var goalId: String?
   var language = OnboardingAPI.language
   var text: String?
   var url: String?
@@ -89,30 +88,24 @@ struct MaterialInput: Encodable, Sendable {
   var title: String?
 
   /// Named as its chip is, so the added source and a draft opened again keep that name.
-  static func text(_ text: String, goal: (id: String, language: String)? = nil) -> MaterialInput {
+  static func text(_ text: String, language: String? = nil) -> MaterialInput {
     let title = PastedMaterial.title(of: text)
     return MaterialInput(kind: "text", text: text, title: title.isEmpty ? nil : title)
-      .attached(to: goal)
+      .read(in: language)
   }
 
-  static func link(_ url: String, goal: (id: String, language: String)? = nil) -> MaterialInput {
-    MaterialInput(kind: "link", url: url).attached(to: goal)
+  static func link(_ url: String, language: String? = nil) -> MaterialInput {
+    MaterialInput(kind: "link", url: url).read(in: language)
   }
 
-  static func file(
-    _ pathname: String, fileName: String, goal: (id: String, language: String)? = nil
-  ) -> MaterialInput {
-    MaterialInput(kind: "file", pathname: pathname, fileName: fileName).attached(to: goal)
+  static func file(_ pathname: String, fileName: String, language: String? = nil) -> MaterialInput {
+    MaterialInput(kind: "file", pathname: pathname, fileName: fileName).read(in: language)
   }
 
-  private func attached(to goal: (id: String, language: String)?) -> MaterialInput {
-    guard let goal else {
-      return self
-    }
-
+  /// Added with no goal, so nothing is linked until a goal or an answer sends it.
+  private func read(in language: String?) -> MaterialInput {
     var input = self
-    input.goalId = goal.id
-    input.language = goal.language
+    input.language = language ?? OnboardingAPI.language
     return input
   }
 }

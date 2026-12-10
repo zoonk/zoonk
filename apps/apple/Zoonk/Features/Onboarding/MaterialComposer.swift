@@ -65,8 +65,8 @@ struct BoxMaterial: Identifiable, Equatable {
     return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
   }
 
-  fileprivate func input(goal: (id: String, language: String)?) -> MaterialInput {
-    kind == .link ? .link(value, goal: goal) : .text(value, goal: goal)
+  fileprivate func input(language: String?) -> MaterialInput {
+    kind == .link ? .link(value, language: language) : .text(value, language: language)
   }
 }
 
@@ -114,15 +114,18 @@ final class MaterialComposer {
   /// Takes a paste that's a lone link or too long for the words as material, and refuses whole a
   /// text too long to read or one past the material a goal holds. False leaves it in the words.
   func paste(
-    _ edit: TextEdit, limit: Int, isGuest: Bool, atUploadsLimit: Bool,
-    goal: (id: String, language: String)? = nil, onboarding: OnboardingStore
+    _ edit: TextEdit, limit: Int, isGuest: Bool, atUploadsLimit: Bool, language: String? = nil,
+    onboarding: OnboardingStore
   ) -> Bool {
     switch PastedMaterial(edit, limit: limit) {
     case .inline:
       return false
+    case .link(let url) where !isGuest && atUploadsLimit:
+      // At the uploads limit a link that fits stays as words, since the limit is already on
+      // screen; one that doesn't is held as text rather than cut.
+      return PastedMaterial.fits(edit, limit: limit) ? false : holdText(url, isGuest: isGuest)
     case .link(let url):
-      // At the limit a link stays as words: the limit is already on screen.
-      guard hasRoom, isGuest || !atUploadsLimit else {
+      guard hasRoom else {
         return false
       }
 
@@ -131,40 +134,44 @@ final class MaterialComposer {
         showsSignUp = true
       } else {
         add(BoxMaterial(kind: .link, value: url, isAdding: true)) {
-          try await onboarding.attach(.link(url, goal: goal))
+          try await onboarding.attach(.link(url, language: language))
         }
       }
 
       return true
     case .text(let text):
-      failure = nil
+      return holdText(text, isGuest: isGuest)
+    }
+  }
 
-      guard text.utf16.count <= PastedMaterial.maxTextLength else {
-        failure = .line(
-          LocalizedStringResource(
-            "This text is too long to add. Save it as a file and attach that instead.",
-            table: "Onboarding",
-            comment:
-              "Under the goal box when the learner pasted more text than can be read; nothing was added"
-          ))
-        return true
-      }
+  private func holdText(_ text: String, isGuest: Bool) -> Bool {
+    failure = nil
 
-      guard hasRoom else {
-        if let full = fullLine {
-          announcePolitely(String(localized: full))
-        }
-        return true
-      }
-
-      hold(BoxMaterial(kind: .text, value: text))
-
-      if isGuest {
-        showsSignUp = true
-      }
-
+    guard text.utf16.count <= PastedMaterial.maxTextLength else {
+      failure = .line(
+        LocalizedStringResource(
+          "This text is too long to add. Save it as a file and attach that instead.",
+          table: "Onboarding",
+          comment:
+            "Under the goal box when the learner pasted more text than can be read; nothing was added"
+        ))
       return true
     }
+
+    guard hasRoom else {
+      if let full = fullLine {
+        announcePolitely(String(localized: full))
+      }
+      return true
+    }
+
+    hold(BoxMaterial(kind: .text, value: text))
+
+    if isGuest {
+      showsSignUp = true
+    }
+
+    return true
   }
 
   /// A file, a photo or a link, added as it comes in: its chip reads until it's added, and a
@@ -206,7 +213,7 @@ final class MaterialComposer {
   /// `wordsAreMaterial` sends typed words as text, for an answer to an ask.
   func send(
     words typed: String = "", wordsAreMaterial: Bool = false,
-    goal: (id: String, language: String)? = nil, onboarding: OnboardingStore,
+    language: String? = nil, onboarding: OnboardingStore,
     submit: @escaping @MainActor ([AttachedSource]) async throws -> Void
   ) {
     guard !isSending else {
@@ -233,7 +240,7 @@ final class MaterialComposer {
 
       do {
         for item in items where item.isHeld {
-          let source = try await onboarding.attach(item.input(goal: goal))
+          let source = try await onboarding.attach(item.input(language: language))
           items.update(item.id) { $0.source = source }
         }
 
@@ -241,7 +248,7 @@ final class MaterialComposer {
         let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if wordsAreMaterial, sources.isEmpty, !words.isEmpty {
-          sources = [try await onboarding.attach(.text(words, goal: goal))]
+          sources = [try await onboarding.attach(.text(words, language: language))]
         }
 
         guard visit == self.visit else {
@@ -284,10 +291,10 @@ final class MaterialComposer {
     hasRoom || capacity < AttachedSource.maxPerGoal
       ? nil
       : LocalizedStringResource(
-        "\(AttachedSource.maxPerGoal) files is the most for one goal. Remove one to add another.",
+        "\(AttachedSource.maxPerGoal) is the most for one goal. Remove one to add another.",
         table: "Onboarding",
         comment:
-          "Under the learner's attached files on Start when they've added as many as a goal can use, so the paperclip is off. {count} is that limit, like 5."
+          "Under the goal box when it holds as much material as a goal can use, so the paperclip is off. {count} is that limit, like 5; it counts files, photos, links and texts together."
       )
   }
 

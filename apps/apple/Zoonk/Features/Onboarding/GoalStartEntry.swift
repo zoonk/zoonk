@@ -23,13 +23,17 @@ struct GoalStartEntry: View {
   var example: LocalizedStringResource?
 
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
     if part == .examples {
+      // Sent as the box sends: held text is added and goes with it.
       GoalExamplesSection { words in
         goal.words = words
-        send(words)
+        router.sendGoal(
+          words, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
+          send: send)
       }
     } else {
       GoalEntrySections(
@@ -47,6 +51,28 @@ struct GoalStartEntry: View {
 }
 
 extension AppRouter {
+  /// A guest holding material goes to sign-up first, and everything stays in the box; otherwise the
+  /// goal goes once all its material is added.
+  func sendGoal(
+    _ words: String, composer: MaterialComposer?, canAttach: Bool, onboarding: OnboardingStore,
+    send: @escaping (String) -> Void
+  ) {
+    guard let composer else {
+      send(words)
+      return
+    }
+
+    if !canAttach, !composer.items.isEmpty {
+      composer.showsSignUp = true
+      present(.signIn)
+      return
+    }
+
+    composer.send(onboarding: onboarding) { _ in
+      send(words)
+    }
+  }
+
   /// Opens the start flow already reading the goal, with its wait and then what it understood: the
   /// tap that sent it is what starts it.
   func startGoal(_ goal: SentGoal, onboarding: OnboardingStore) {
@@ -232,7 +258,10 @@ struct GoalEntrySections: View {
             comment: "Title of the section where a learner types a new goal"))
       }
     } footer: {
-      if showsFreeNote {
+      // The sign-up line under the box says it already.
+      if showsFreeNote,
+        !(composer.map { MaterialBoxNotes.showsSignUp($0, learner: learner) } ?? false)
+      {
         SectionFooter {
           Text(
             "Start free, no account needed.", tableName: "Onboarding",
@@ -248,34 +277,25 @@ struct GoalEntrySections: View {
     if showsExamples {
       GoalExamplesSection { example in
         words = example
-        onSubmit(example)
+        submit(example)
       }
     }
   }
 
   private var hasMaterial: Bool { !(composer?.items.isEmpty ?? true) }
 
-  /// A guest holding material goes to sign-up first, and everything stays in the box; otherwise
-  /// the goal goes once all its material is added.
   private func submit() {
+    submit(words)
+  }
+
+  private func submit(_ words: String) {
     let goal = words.trimmingCharacters(in: .whitespacesAndNewlines)
 
     guard GoalEntrySubmission.isEnabled(words: goal, canSubmitEmpty: hasMaterial) else { return }
 
-    guard let composer else {
-      onSubmit(goal)
-      return
-    }
-
-    if !learner.canAttachMaterial, !composer.items.isEmpty {
-      composer.showsSignUp = true
-      router.present(.signIn)
-      return
-    }
-
-    composer.send(onboarding: onboarding) { _ in
-      onSubmit(goal)
-    }
+    router.sendGoal(
+      goal, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
+      send: onSubmit)
   }
 
   private var placeholder: LocalizedStringResource {

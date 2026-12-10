@@ -11,7 +11,7 @@ struct BuddyGoalStart: View {
   let name: String
   @Binding var goal: String
 
-  @FocusState private var isFocused: Bool
+  @State private var isFocused = false
 
   var body: some View {
     ScrollView {
@@ -45,18 +45,15 @@ struct BuddyGoalStart: View {
 
         // The typed words share the button's line, and stay level with it as the field grows.
         AccessibilityStack(alignment: .lastTextBaseline, spacing: 8, stackedSpacing: 0) {
-          MultilineTextField(
-            text: $goal, limit: SentGoal.promptLimit,
+          // A long paste or a lone link goes to Start with the words, whole.
+          MaterialWords(
+            text: $goal, isFocused: $isFocused,
             prompt: Text(
               "What you want to learn", tableName: "Buddy", comment: "Placeholder of the goal field"
             ),
             label: Text("Your goal", tableName: "Buddy", comment: "The goal field for VoiceOver"),
-            takes: { router.carriesPaste($0, words: goal, onboarding: onboarding) },
-            onSubmit: start
-          )
-          .lineLimit(1...4)
-          .focused($isFocused)
-          .submitLabel(.go)
+            maxLines: 4, paste: { router.carriesPaste($0, words: goal, onboarding: onboarding) },
+            onSubmit: start)
 
           Button(action: start) {
             Text(

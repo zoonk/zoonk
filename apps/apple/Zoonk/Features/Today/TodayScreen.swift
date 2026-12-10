@@ -108,7 +108,7 @@ private struct TodayStartGoal: View {
     // The box keeps what's typed or pasted in it, and an open editor, as the examples come and go.
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
-        GoalStartEntry(part: .examples, goal: $goal)
+        GoalStartEntry(part: .examples, goal: $goal, composer: composer)
       }
     } content: { isBeside in
       ZoonkList {

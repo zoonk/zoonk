@@ -506,7 +506,7 @@ final class OnboardingStore {
   /// The file's name stays out of its path, as on the web (`getSourceUploadPathname`): Blob's SDK
   /// can't sign a path that isn't ASCII. A new id names each file, and its extension tells Blob its
   /// type.
-  func attachFile(_ file: URL, goal: (id: String, language: String)? = nil) async throws
+  func attachFile(_ file: URL, language: String? = nil) async throws
     -> AttachedSource
   {
     guard let userID = session.account?.user.id else {
@@ -521,7 +521,7 @@ final class OnboardingStore {
       try await cache.onboardingWrite(invalidating: [.allowance]) { identity in
         try await api.upload(file: file, pathname: pathname, token: identity.bearerToken)
         return try await api.attach(
-          .file(pathname, fileName: fileName, goal: goal), token: identity.bearerToken)
+          .file(pathname, fileName: fileName, language: language), token: identity.bearerToken)
       }
     }.value
   }

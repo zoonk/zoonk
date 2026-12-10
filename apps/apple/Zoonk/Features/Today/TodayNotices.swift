@@ -349,8 +349,8 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  /// The composer whose words or one piece are the answer, then what adding it said, the card's
-  /// action and Not now.
+  /// The composer whose words or one piece are the answer, sent by the card's own action at its
+  /// end, then what adding it said and Not now.
   @ViewBuilder private var actions: some View {
     let words = Binding {
       composer.words
@@ -359,24 +359,23 @@ struct TodayUploadRequestSection: View {
     }
 
     MaterialBox(
-      words: words, composer: composer, goal: goal,
+      words: words, composer: composer, language: request.language,
       prompt: Text(
         "Type or paste the topics, or attach a file", tableName: "Today",
         comment: "Placeholder of the box that answers an ask for a goal's material"),
-      label: Text(action), style: .body, submitLabel: .send, onSubmit: send
+      label: Text(action), style: .body, returnKey: .send, onSubmit: send
     ) {
-      EmptyView()
+      BusyButton(isBusy: composer.isSending, action: send) {
+        Text(action)
+      }
+      .buttonStyle(.mainAction)
+      .controlSize(.small)
+      .disabled(!canSend)
     }
 
     MaterialBoxNotes(composer: composer)
 
     ButtonRow(wraps: true) {
-      BusyButton(isBusy: composer.isSending, action: send) {
-        Text(action)
-      }
-      .buttonStyle(.outline)
-      .disabled(!canSend)
-
       BusyButton(isBusy: dismissal.isRunning, action: dismiss) {
         Text("Not now", tableName: "Today", comment: "Dismisses the ask for a document")
       }
@@ -394,8 +393,6 @@ struct TodayUploadRequestSection: View {
     }
   }
 
-  private var goal: (id: String, language: String) { (request.goalId, request.language) }
-
   private var canSend: Bool {
     !composer.items.isEmpty || !composer.words.trimmingCharacters(in: .whitespaces).isEmpty
   }
@@ -406,8 +403,11 @@ struct TodayUploadRequestSection: View {
       return
     }
 
-    composer.send(words: composer.words, wordsAreMaterial: true, goal: goal, onboarding: onboarding)
-    { sources in
+    // Added with no goal: the answer links it, so removing it or Not now leaves nothing linked.
+    composer.send(
+      words: composer.words, wordsAreMaterial: true, language: request.language,
+      onboarding: onboarding
+    ) { sources in
       guard let source = sources.first else {
         return
       }
