@@ -145,6 +145,7 @@ export const lucasBuddy: SeedLearner = {
     { day: -20, key: "aviator", kind: "glasses", shown: true },
     { day: -13, key: "star", kind: "glasses", shown: true },
     { day: -10, key: "diamond", kind: "glasses", shown: true },
+    { day: -5, key: "catEye", kind: "glasses", shown: true },
   ],
   name: "Lucas Pereira",
   session: { finished: 0, started: true },
