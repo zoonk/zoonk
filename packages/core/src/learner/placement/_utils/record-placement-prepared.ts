@@ -37,7 +37,7 @@ export async function recordPlacementPrepared({
     const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
     const { attempt } = readPlacementAttempt(goal);
 
-    if (!attempt?.search || attempt.search.topics !== null) {
+    if (!attempt || attempt.search.topics !== null) {
       return;
     }
 

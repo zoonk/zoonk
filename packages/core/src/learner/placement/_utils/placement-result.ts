@@ -1,42 +1,32 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { nextPlanLessonQuery } from "../../../plans/_utils/next-plan-lesson";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { readTestOutChange } from "../../../plans/_utils/read-test-out-change";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
 import { placementPartReceipt } from "../../../plans/_utils/test-out-receipt";
 import { isWorkFinished } from "../../../plans/_utils/work-progress";
 import { parsePlanPhases } from "../../../plans/path/plan-state";
-import { type PlacementRecord } from "./placement-attempt-record";
+import { type PlacementRecord, type PlacementResult } from "./placement-attempt-record";
 
 export function readPlacementChange({
   attemptId,
   db,
   finish,
   goalId,
-  part = 1,
 }: {
   attemptId: string;
   db?: TransactionClient;
-  finish: PlacementRecord["finishedParts"][number]["finish"];
+  finish: PlacementResult["finish"];
   goalId: string;
-  part?: number;
 }) {
   const stoppedAt = finish?.end === "stopped" ? finish.answered : undefined;
 
-  return readTestOutChange({
-    db,
-    goalId,
-    receipt: placementPartReceipt(attemptId, part, stoppedAt),
-  });
+  return readTestOutChange({ db, goalId, receipt: placementPartReceipt(attemptId, 1, stoppedAt) });
 }
 
 const phaseOrder = [{ phase: "asc" }, { position: "asc" }, { id: "asc" }] as const;
 
-async function readCourseLesson(
-  where: { id: string } | ReturnType<typeof nextPlanLessonQuery>["where"],
-  tx: TransactionClient,
-) {
+async function readCourseLesson(where: { id: string }, tx: TransactionClient) {
   const item = await tx.planItem.findFirst({
     orderBy: [...phaseOrder],
     select: {
@@ -52,10 +42,6 @@ async function readCourseLesson(
 
   const { homeChapter, ...lesson } = item.lesson;
   return { ...lesson, chapter: item.chapter?.title ?? homeChapter?.title ?? null };
-}
-
-export function readPlacementNextLesson(goalId: string, tx: TransactionClient) {
-  return readCourseLesson(nextPlanLessonQuery(goalId).where, tx);
 }
 
 export async function readPlacementCourse(
@@ -130,50 +116,7 @@ export async function readPlacementResult({
   tx?: TransactionClient;
 }) {
   const result = placement?.result ?? null;
-  const latest = placement?.finishedParts.at(-1);
-
-  if (!result) {
-    return null;
-  }
-
-  if (result.courseStart) {
-    return readCourseResult(goalId, result, tx ?? prisma);
-  }
-
-  const saved = result.nextLesson;
-
-  const nextLesson = saved
-    ? { ...saved, chapter: saved.chapter ?? null }
-    : await readPlacementNextLesson(goalId, tx ?? prisma);
-
-  const view = {
-    attemptId: result.attemptId,
-    changeId: result.changeId,
-    chapter: result.chapter,
-    course: result.course,
-    finish: result.finish,
-    finishedAt: result.finishedAt,
-    heldUntilTomorrow: result.heldUntilTomorrow,
-    lessonsSkipped: result.lessonsSkipped,
-    nextLesson,
-  };
-
-  if (!latest) {
-    return view;
-  }
-
-  const change =
-    result.lessonsSkipped > 0
-      ? await readPlacementChange({
-          attemptId: result.attemptId,
-          db: tx,
-          finish: latest.finish,
-          goalId,
-          part: latest.part,
-        })
-      : null;
-
-  return { ...view, changeId: change?.id ?? null };
+  return result ? readCourseResult(goalId, result, tx ?? prisma) : null;
 }
 
 async function readCourseResult(

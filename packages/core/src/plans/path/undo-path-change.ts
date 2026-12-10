@@ -142,7 +142,6 @@ export async function undoPathChange({
       if (payload.testReceipt) {
         undoneTest.context = await undoTestOutResult({
           goal: context.goal,
-          lessonsSkipped: payload.lessonsSkipped ?? 0,
           receipt: payload.testReceipt,
           tx,
         });
