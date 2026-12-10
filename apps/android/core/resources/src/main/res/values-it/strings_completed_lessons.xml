@@ -8,10 +8,12 @@
 }
 -->
 <resources>
-    <!-- [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson. -->
+    <!-- [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson. -->
     <string name="completed_lessons_all">Tutte</string>
     <string name="completed_lessons_empty_description">Le lezioni che completi compaiono qui, così puoi rifarle quando vuoi.</string>
     <!-- Read aloud while the next lessons load at the end of the list. -->
     <string name="completed_lessons_loading_more">Stiamo caricando altre lezioni…</string>
     <string name="completed_lessons_load_more_failed">Non siamo riusciti a caricare i dati. Riprova.</string>
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner finished. -->
+    <!-- [lessons-tab] A tab's name on Your lessons: the lessons the learner saved. -->
 </resources>

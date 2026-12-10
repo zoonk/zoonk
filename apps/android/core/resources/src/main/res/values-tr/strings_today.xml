@@ -28,11 +28,9 @@
   "today_mistakes_ready": "750dcc0e50f61301af632e1b0119ad024518789c446a09ea5e4540f5b6b2331f",
   "today_next_lessons": "ce3bb7f0eae0149985e0aac4f043eeae7f50a1c0ea5fd288b161500b4274fe67",
   "today_next_preparing": "8d655355a39be862a8f4f7b39ae79f7b1fddb93c4190d0987a335cf45be41bce",
-  "today_not_now": "7860f112fa5b4011e05ac8124a7801700d1e9c23484f83c2fc4e30a3cf179830",
   "today_noted": "d0f09a2c379e55683c9bd7625e77434b96a2b93cd7ea43bc039abd828bb4dd89",
   "today_notice_exam": "49ee926be59232528f05e86f44000a7d403d11bf48a0022f17b9c634658be8cc",
   "today_notice_exam_choice": "3f4b50a0239217c9b91f1965855734fd0d5ca108a54750d5e766ee33eff6d804",
-  "today_notice_suggested_goal": "d48d8f80025bfa564170580537cb5d1e4c7d60d3eb8628e613a4ba50853ee9f7",
   "today_open_failed": "f23a78cfefafdd9b24d216237d7723f4f7164e7bb1afb67417e76e393490a385",
   "today_paused_title": "e5e422b3ba2603fed9a10eacd8dad3770a36edee69b1690e894574d451113c80",
   "today_plan_finished": "ff3e691d954f76cadcc1ba73d3586b78088d2ed5e387672cb50a1a740f3bf5e8",
@@ -53,9 +51,6 @@
   "today_step_next": "41d79c5b2df6d48efa87ee184ce03ea6a337e986f5d7fa1988131e6b0b851196",
   "today_step_open_failed": "6e24ae7c8e26eb89bd664748d490fe4e723c0ce6a42c8796971c63a942cddab3",
   "today_step_skipped": "fe1fe1be3c3d236b54c2f295c88cedc69a17d4021d401d8389ded58627be49ef",
-  "today_suggested_goal_accept": "168bde59f5f2ff0a638a71bb85196f1b13d5170077fb24141c4dce3fc2bead96",
-  "today_suggested_goal_detail": "f85c3450a347690f91e75f8e98e57d576859c55da4b075b8942b8fd98b92dd36",
-  "today_suggested_goal_question": "e96a450d16db43bb54154ab0d9954d885d97d091b45eddeda6e1fbc84c574872",
   "today_take_mock": "8ec0fa1d00f4662b19efdce0cbd9874bce20dfeaaac38f69a0d015a864ca9030",
   "today_title": "4571ac57ebfc1a4c491a45f4e655f05def10147594e8fbf5114c34f2abf3304a",
   "today_undo": "fcde3175d0767e57480ca8463800a357f7d37b3ca2660098219373c5924566e4",
@@ -100,12 +95,6 @@
     <string name="today_get_lessons">Dersleri hazırla</string>
     <string name="today_open_failed">Sonraki adımı açamadık. Tekrar dene.</string>
     <string name="today_step_open_failed">Bu adımı açamadık. Tekrar dene.</string>
-    <!-- %1$s is a course's title. -->
-    <string name="today_suggested_goal_question">%1$s ile devam edelim mi?</string>
-    <string name="today_suggested_goal_detail">1 dakikada bir plan oluştur.</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="today_suggested_goal_accept">Başla</string>
-    <string name="today_not_now">Şimdi değil</string>
     <string name="today_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
     <string name="today_finished_goal">%1$s hedefini tamamladın.</string>
@@ -129,7 +118,6 @@
     <string name="today_take_mock">Deneme sınavına gir</string>
     <string name="today_continue_mock">Deneme sınavına devam et</string>
     <string name="today_notice_exam">Sınavın</string>
-    <string name="today_notice_suggested_goal">Önerilen hedef</string>
     <string name="today_insight_label">Son cevaplarına göre</string>
     <string name="today_insight_got_it">Tamam</string>
     <string name="today_noted">Not aldık.</string>

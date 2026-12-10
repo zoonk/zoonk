@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,12 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
-import com.zoonk.android.app.AppContainer
-import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.isSaved
@@ -41,11 +37,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.savedlessons.LessonRowBookmark
 import com.zoonk.android.feature.savedlessons.LessonRowBookmarkSpace
 import com.zoonk.android.feature.savedlessons.LessonSaveRow
-import com.zoonk.android.feature.savedlessons.SavedLessonsStore
-import com.zoonk.android.feature.savedlessons.rememberLessonSaves
-import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.feature.savedlessons.LessonSavesViewModel
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterList
 import com.zoonk.android.ui.components.FilterTab
@@ -55,7 +47,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.LoadMoreFooter
 import com.zoonk.android.ui.components.PageLoading
-import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
@@ -66,61 +57,16 @@ import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.DETAIL_SECTION_GAP
 import com.zoonk.android.ui.scaffold.DetailPage
-import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.CompletedLesson
 import com.zoonk.api.models.CompletedLessonFilter
+import java.time.LocalDate
+import java.util.UUID
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.UUID
-
-@Composable
-fun CompletedLessonsScreen(
-    app: AppContainer,
-    navigator: AppNavigator,
-) {
-    val summary by app.learnerSummary.summary.collectShown()
-    val read = summary.value
-    val goalId = read?.activeGoalId
-    val scope = rememberCoroutineScope()
-    val listState = rememberLazyListState()
-    val title = stringResource(R.string.navigation_completed_lessons)
-
-    PageScaffold(
-        onBack = { navigator.back() },
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when {
-                goalId != null -> {
-                    // `finishedOn` is the goal's local day, and the summary is read again at its midnight.
-                    val today = LocalDate.now(read.timeZone?.let(ZoneId::of) ?: ZoneId.systemDefault())
-                    val goal = read.goals.firstOrNull { it.id == goalId }
-                    CompletedLessons(goalId, today, app.completedLessons, app.savedLessons, app.snackbars, listState) {
-                        navigator.open(AppRoute.Lesson(it.toString()))
-                    }
-                }
-
-                summary is LoadState.Failed -> {
-                    LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
-                }
-
-                read != null -> {
-                    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
-                }
-
-                else -> {
-                    PageLoading()
-                }
-            }
-        }
-    }
-}
 
 /**
  * Newest first, a section per month, each lesson's day at its row's end. A list long enough to narrow
@@ -133,12 +79,11 @@ internal fun CompletedLessons(
     goalId: UUID,
     today: LocalDate,
     store: CompletedLessonsStore,
-    savedLessons: SavedLessonsStore,
-    snackbars: AppSnackbars,
+    saves: LessonSavesViewModel,
     listState: LazyListState,
+    header: @Composable () -> Unit,
     onOpen: (UUID) -> Unit,
 ) {
-    val saves = rememberLessonSaves(savedLessons, goalId, snackbars)
     val states by saves.states.collectAsStateWithLifecycle()
     var group by rememberSaveable(goalId) { mutableStateOf<String?>(null) }
     val query = CompletedLessonsQuery(goalId, group)
@@ -188,9 +133,7 @@ internal fun CompletedLessons(
             .orEmpty()
     val months = list?.`data`.orEmpty().groupBy { it.finishedOn.toJavaLocalDate().withDayOfMonth(1) }
     val content: LazyListScope.(Boolean) -> Unit = { groupsBeside ->
-        item(key = "title", contentType = "title") {
-            PageTitleRow(stringResource(R.string.navigation_completed_lessons))
-        }
+        item(key = "title", contentType = "title") { header() }
 
         if (tabs != null && !groupsBeside) {
             item(key = "groups", contentType = "groups") {

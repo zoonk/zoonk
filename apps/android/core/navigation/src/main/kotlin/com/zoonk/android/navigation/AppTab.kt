@@ -24,8 +24,7 @@ enum class StudyPlace(
     MockExam(AppRoute.MockChooser, R.string.navigation_mock_exam, PlaceIcon.MockExam),
     Exam(AppRoute.Exam(), R.string.navigation_exam, PlaceIcon.Exam),
     Speaking(AppRoute.Speaking(), R.string.navigation_speaking, PlaceIcon.Speaking),
-    SavedLessons(AppRoute.SavedLessons, R.string.navigation_saved_lessons, PlaceIcon.SavedLessons),
-    CompletedLessons(AppRoute.CompletedLessons, R.string.navigation_completed_lessons, PlaceIcon.CompletedLessons),
+    Lessons(AppRoute.Lessons(), R.string.navigation_lessons, PlaceIcon.Lessons),
     Certificates(AppRoute.Certificates, R.string.certificates_title, PlaceIcon.Certificates),
     Statistics(AppRoute.Statistics, R.string.navigation_statistics, PlaceIcon.Statistics),
     Collection(AppRoute.Collection, R.string.collection_title, PlaceIcon.Collection),
@@ -37,6 +36,7 @@ enum class StudyPlace(
             Speaking -> route is AppRoute.Speaking
             MindMaps -> route is AppRoute.MindMaps
             Exam -> route is AppRoute.Exam
+            Lessons -> route is AppRoute.Lessons
             Certificates -> route == AppRoute.Certificates || route is AppRoute.Certificate || route is AppRoute.ClaimedCertificates
             else -> route == this.route
         }

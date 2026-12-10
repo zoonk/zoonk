@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -21,7 +22,9 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.savedlessons.FakeSavedLessonsApi
+import com.zoonk.android.feature.lessons.LessonsHeader
 import com.zoonk.android.feature.savedlessons.SavedLessonsStore
+import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -125,7 +128,11 @@ class CompletedLessonsScreenshots {
                     PageScaffold(onBack = {}) { padding ->
                         Box(
                             Modifier.fillMaxSize().padding(padding),
-                        ) { CompletedLessons(goalId, LocalDate.now(), store, saved, AppSnackbars(), rememberLazyListState()) {} }
+                        ) {
+                            val saves = rememberLessonSaves(saved, goalId, AppSnackbars())
+                            val header = @Composable { LessonsHeader(saved = false) {} }
+                            CompletedLessons(goalId, LocalDate.now(), store, saves, rememberLazyListState(), header) {}
+                        }
                     }
                 }
             }

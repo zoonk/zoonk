@@ -51,7 +51,7 @@ class TodayMockReadsTest {
         rule.setContent {
             ZoonkTheme {
                 Column {
-                    TodayPractice(today, mocks, GOAL, isExam = true, isLanguage = false, completedLessons = false) {}
+                    TodayPractice(today, mocks, GOAL, isExam = true, isLanguage = false, lessons = false) {}
                     if (examPage) mocks.options[GOAL].collectShown()
                 }
             }
@@ -75,7 +75,7 @@ class TodayMockReadsTest {
 
         rule.setContent {
             ZoonkTheme {
-                GoalAtRestPage(PAUSED_EXAM, completedLessons = true, viewModel, today, mocks, PaddingValues(), navigate = {})
+                GoalAtRestPage(PAUSED_EXAM, lessons = true, viewModel, today, mocks, PaddingValues(), navigate = {})
             }
         }
         rule.waitFor { api.requests(MISTAKES) == 1 }

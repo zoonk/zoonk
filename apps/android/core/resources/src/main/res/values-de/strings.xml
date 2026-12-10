@@ -53,13 +53,11 @@
   "load_failed_try_again": "66c55caebd82532c7b8ac874b156c93fa6f73401887624769384c590c0ba5cce",
   "navigation_back": "991c560fdb8edd1501e082cdc5e49c3efa7cf513e1700404512bf8cfec77c65f",
   "navigation_buddy": "0a4c0246d70328e49f405cd83619102c7527b308aa51a19846fb1b780b448d52",
-  "navigation_completed_lessons": "90906344d4a6abdda7bc69acd55049cf635341e07a0300aad75d039bc07509c0",
   "navigation_exam": "f093e8df8c208761b85153ec9e2a7385cd2d659f00a8af270866c16971f2895c",
   "navigation_mind_maps": "0f6332d21ef00b88cc190534244ab1c578c29ec9aee6a7dca8d9fcf12ed15a4a",
   "navigation_mistakes": "da691f07e02cf61d491b6e2103b32de83d1bf3e4026629cb0893eb6e767ea23f",
   "navigation_mock_exam": "7da800b1d80215d9ec8e1da5f0bc84859d16563f43c802d63a090fbbe0a1c7eb",
   "navigation_plan": "342492bbf77aa3d8a9963619e4a8ea559140bde0df0e42404cadaff71b917b17",
-  "navigation_saved_lessons": "200387d19358e498aee1b5218a8f47aee8d1d5c2ccb9a0dba5d6f15f0f4ff189",
   "navigation_speaking": "addbd281ce8bffc0f23acacec5e6ab25db3b99829a42c88534c09aea619a0e5e",
   "navigation_statistics": "e8fb592ed33cc1f4c97a05321cc8f0a7711ed5e501b155c173d6702c8684c3c9",
   "navigation_study": "8b3752f2d808233863b8e0797833bad85e2c9d653c47232cfe7b060895bfc381",
@@ -94,9 +92,6 @@
     <string name="navigation_buddy">Buddy</string>
     <string name="navigation_study">Lernen</string>
     <string name="navigation_mistakes">Fehlerheft</string>
-    <string name="navigation_saved_lessons">Gespeicherte Lektionen</string>
-    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished, to do them again. -->
-    <string name="navigation_completed_lessons">Abgeschlossene Lektionen</string>
     <string name="navigation_mock_exam">Probeprüfung</string>
     <string name="navigation_exam">Deine Prüfung</string>
     <string name="navigation_speaking">Sprechen</string>
@@ -208,4 +203,5 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">Keine Zeichen mehr übrig</string>
+    <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
 </resources>

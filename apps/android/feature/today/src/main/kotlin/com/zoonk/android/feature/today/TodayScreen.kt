@@ -241,8 +241,7 @@ private fun TodayRead(
                                 read.today.goal.id,
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
                                 isLanguage = read.today.goal.kind == TodayGoal.Kind.LANGUAGE,
-                                completedLessons = summary.value?.places?.completedLessons == true,
-                                savedLessons = summary.value?.places?.savedLessons == true,
+                                lessons = summary.value?.places?.lessons == true,
                                 mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
@@ -454,8 +453,7 @@ private fun GoalAtRest(
 ) {
     GoalAtRestPage(
         goal = summary?.goals?.firstOrNull { it.id == summary.activeGoalId },
-        completedLessons = summary?.places?.completedLessons == true,
-        savedLessons = summary?.places?.savedLessons == true,
+        lessons = summary?.places?.lessons == true,
         viewModel = viewModel,
         today = app.today,
         mocks = app.mocks,
@@ -470,7 +468,7 @@ private fun GoalAtRest(
 @Composable
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
-    completedLessons: Boolean,
+    lessons: Boolean,
     viewModel: TodayViewModel,
     today: TodayStore,
     mocks: MockStore,
@@ -478,7 +476,6 @@ internal fun GoalAtRestPage(
     navigate: (AppRoute) -> Unit,
     banner: @Composable () -> Unit = {},
     buddy: BuddyLook = BuddyLook(),
-    savedLessons: Boolean = false,
 ) {
     val newGoal = { navigate(AppRoute.StartGoal()) }
 
@@ -515,8 +512,7 @@ internal fun GoalAtRestPage(
                 goal.id,
                 isExam = false,
                 isLanguage = false,
-                completedLessons = completedLessons,
-                savedLessons = savedLessons,
+                lessons = lessons,
                 navigate = navigate,
             )
         }

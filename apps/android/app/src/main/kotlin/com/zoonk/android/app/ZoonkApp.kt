@@ -638,8 +638,7 @@ private fun StudyPlace.isListed(
     shown: StudyPlace?,
 ): Boolean =
     when (this) {
-        StudyPlace.SavedLessons -> places?.savedLessons == true || shown == this
-        StudyPlace.CompletedLessons -> places?.completedLessons == true
+        StudyPlace.Lessons -> places?.lessons == true || shown == this
         StudyPlace.Certificates -> places?.certificates == true
         StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
