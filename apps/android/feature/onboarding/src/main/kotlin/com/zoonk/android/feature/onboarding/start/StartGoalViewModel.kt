@@ -363,8 +363,13 @@ class StartGoalViewModel(
         if (composer.chips.isEmpty() && typed.isBlank()) return
         when {
             composer.chips.isEmpty() -> send(typed, language)
+
             typed.isBlank() -> update { it.copy(screen = StartScreen.Intent) }
-            else -> registerThen(language, visit) { send(typed, language) }
+
+            composer.chips.none { it.held } -> send(typed, language)
+
+            // Material added while the rest was registered goes too: submitted again, a file still being added is waited for.
+            else -> registerThen(language, visit) { submit(typed, language) }
         }
     }
 

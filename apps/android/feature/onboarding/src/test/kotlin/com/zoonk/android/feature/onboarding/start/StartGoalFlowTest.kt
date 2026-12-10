@@ -90,6 +90,8 @@ import java.util.UUID
 
 private const val READ_CHECK_MS = 3_000L
 
+private const val FILE_ID = "5b2c7d1e-9f3a-4b6c-8d0e-1f2a3b4c5d6e"
+
 private val SYLLABUS =
     "BIO 110 — Introductory Biology\n" + (1..30).joinToString("\n") { "Week $it: cells, genetics and evolution, with a lab on Thursday." }
 
@@ -449,6 +451,31 @@ class StartGoalFlowTest {
         assertEquals("test on Friday", sent.goal)
         assertEquals(listOf(UUID.fromString(UPLOAD_ID)), sent.sourceIds)
         assertEquals(null, sent.materialIntent)
+    }
+
+    @Test
+    fun aFileAddedWhileAHeldPasteIsRegisteredGoesWithTheGoal() {
+        val registration = CompletableDeferred<ApiException?>()
+        val file = CompletableDeferred<ApiException?>()
+        api.attachTurns += listOf(registration, file)
+        api.uploadIds += listOf(UPLOAD_ID, FILE_ID)
+        show()
+        rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
+        pasteSyllabus()
+
+        rule.onNodeWithText(appString(R.string.onboarding_course_build)).performClick()
+        rule.waitForIdle()
+        addFile()
+        rule.runOnUiThread { registration.complete(null) }
+        rule.waitForIdle()
+        assertTrue(api.understandCalls.isEmpty())
+
+        rule.runOnUiThread { file.complete(null) }
+        rule.waitForIdle()
+
+        val sent = api.understandCalls.single()
+        assertEquals("test on Friday", sent.goal)
+        assertEquals(setOf(UUID.fromString(UPLOAD_ID), UUID.fromString(FILE_ID)), sent.sourceIds.orEmpty().toSet())
     }
 
     @Test
