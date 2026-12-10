@@ -18,7 +18,7 @@ export type MindMapRow = Pick<
  * Excludes picture-only sketches; returns null for invalid stored structures. Its words are written
  * to be lettered on the picture, so a power comes as a caret; the text reads it raised, as drawn.
  */
-function toMindMapOutline(structure: unknown): MindMapOutline | null {
+export function toMindMapOutline(structure: unknown): MindMapOutline | null {
   const parsed = mindMapStructureSchema.safeParse(structure);
 
   if (!parsed.success) {
@@ -46,7 +46,7 @@ function toMindMapOutline(structure: unknown): MindMapOutline | null {
   };
 }
 
-function toMindMapImage(row: MindMapRow | null): ChapterMindMapView["image"] {
+export function toMindMapImage(row: MindMapRow | null): ChapterMindMapView["image"] {
   if (!row?.imageUrl || !row.thumbnailUrl || !row.imageWidth || !row.imageHeight) {
     return null;
   }
@@ -59,7 +59,7 @@ function toMindMapImage(row: MindMapRow | null): ChapterMindMapView["image"] {
   };
 }
 
-function isRunActive({ now, row }: { now: Date; row: Pick<MindMapRow, "updatedAt"> }) {
+export function isRunActive({ now, row }: { now: Date; row: Pick<MindMapRow, "updatedAt"> }) {
   return now.getTime() - row.updatedAt.getTime() < MIND_MAP_STALE_AFTER_MS;
 }
 

@@ -35,8 +35,16 @@ export type MindMapChapter = {
   title: string;
 };
 
-/** A topic map is shared: it's written from its title and scope line, never from anyone's words. */
-export type MindMapTopic = { language: string; scope: string; title: string };
+/**
+ * A shared topic map is written from its title and scope line alone; a personal one also gets the
+ * learner's own words as `request`, since it stays theirs.
+ */
+export type MindMapTopic = {
+  language: string;
+  request?: string | null;
+  scope: string;
+  title: string;
+};
 
 /** A learner's own material and what they asked of it; the map made from it stays theirs. */
 export type MindMapMaterial = { language: string; request: string | null; text: string };
@@ -84,11 +92,11 @@ function buildUserPrompt(source: MindMapSource): string {
   }
 
   if ("topic" in source) {
-    const { language, scope, title } = source.topic;
+    const { language, request, scope, title } = source.topic;
 
     return [
       `LANGUAGE: ${getPromptLanguageName({ language })}`,
-      formatUntrustedInput({ SCOPE: scope, TOPIC: title }),
+      formatUntrustedInput({ SCOPE: scope, TOPIC: title, ...(request && { REQUEST: request }) }),
     ].join("\n\n");
   }
 

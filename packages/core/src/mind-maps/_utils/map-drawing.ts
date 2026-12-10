@@ -24,7 +24,8 @@ export type DrawingRow = {
    * provider. A standalone map's text was read from someone's words, so it never is.
    */
   libraryOnly: boolean;
-  redrawOwedAt: Date | null;
+  /** The run finishes the map itself after the check (a chapter's redraw, a standalone map). */
+  keepRunning: boolean;
   runId: string | null;
   structure: unknown;
 };
@@ -124,7 +125,7 @@ export async function showMap({
     return;
   }
 
-  const status = map.redrawOwedAt ? "running" : "completed";
+  const status = map.keepRunning ? "running" : "completed";
 
   if (!drawn) {
     await rows.update({
