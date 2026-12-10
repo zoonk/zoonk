@@ -4,14 +4,14 @@
     <string name="testout_title">Test: %1$s</string>
     <string name="testout_intro_title">Already know this?</string>
     <!-- Before a test-out starts. %1$s is what it covers: a chapter's name, or a language and its level such as "Spanish B2". -->
-    <string name="testout_intro_detail">A few questions on %1$s. Do well, and your plan skips what you already know.</string>
+    <string name="testout_intro_detail">Questions on %1$s. Your plan skips what you already know.</string>
     <string name="testout_start">Start the test</string>
 
     <string name="testout_writing">Writing your questions</string>
     <string name="testout_writing_questions">Writing questions for your test</string>
     <string name="testout_writing_line">Picking the skills to ask about…</string>
     <string name="testout_writing_title">Getting your test ready</string>
-    <string name="testout_writing_detail">We\'re writing a few questions for your test. It opens here when they\'re ready.</string>
+    <string name="testout_writing_detail">We\'re writing the questions for your test. It opens here when they\'re ready.</string>
 
     <!-- Over a test-out's first question: what the test is for. -->
     <string name="testout_label">Skip what you already know</string>

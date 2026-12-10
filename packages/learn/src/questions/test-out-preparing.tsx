@@ -27,9 +27,7 @@ function TestOutCard({ title }: { title: string }) {
       <StepHeader>
         <h2 className="text-title">{t("Already know this?")}</h2>
         <StepDetail>
-          {t("A few questions on {topic}. Do well, and your plan skips what you already know.", {
-            topic: title,
-          })}
+          {t("Questions on {topic}. Your plan skips what you already know.", { topic: title })}
         </StepDetail>
       </StepHeader>
     </StepCard>
@@ -93,7 +91,7 @@ export function TestOutPreparing({
         <GenerationWait kind="testOutQuestions" run={run}>
           <GenerationTimelineTitle>{t("Getting your test ready")}</GenerationTimelineTitle>
           <GenerationTimelineDescription>
-            {t("We're writing a few questions for your test. It opens here when they're ready.")}
+            {t("We're writing the questions for your test. It opens here when they're ready.")}
           </GenerationTimelineDescription>
         </GenerationWait>
       ) : (

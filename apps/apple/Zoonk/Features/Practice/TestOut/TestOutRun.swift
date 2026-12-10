@@ -136,10 +136,10 @@ struct PracticeQuestionsPreparingView: View {
         Text(
           isWriting
             ? LocalizedStringResource(
-              "We're writing a few questions for your test. It opens here when they're ready.",
+              "We're writing the questions for your test. It opens here when they're ready.",
               table: "Practice")
             : LocalizedStringResource(
-              "A few questions on \(topic). Do well, and your plan skips what you already know.",
+              "Questions on \(topic). Your plan skips what you already know.",
               table: "Practice",
               comment:
                 "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
