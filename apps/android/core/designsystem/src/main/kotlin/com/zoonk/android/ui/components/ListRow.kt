@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -167,6 +166,8 @@ fun ListRow(
             .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
             .padding(start = HIGHLIGHT_OUTSET + indent, end = HIGHLIGHT_OUTSET, top = WORDS_PADDING, bottom = WORDS_PADDING)
     val parts = remember { RowParts() }
+    val markSlot = markSize()
+    val nudge = MARK_NUDGE * glyphScale()
     val line: @Composable RowScope.() -> Unit = {
         RowContent(
             parts = parts,
@@ -181,9 +182,9 @@ fun ListRow(
                             Box(
                                 Modifier
                                     .sizeIn(
-                                        minWidth = markSize(),
-                                        minHeight = markSize(),
-                                    ).offset(x = -MARK_NUDGE * glyphScale())
+                                        minWidth = markSlot,
+                                        minHeight = markSlot,
+                                    ).glyphNudge(markSlot, nudge)
                                     .layoutPart(LayoutPart.LIST, if (lead != null) LayoutPart.Part.Lead else LayoutPart.Part.Mark),
                                 contentAlignment = Alignment.Center,
                             ) { content() }
@@ -382,6 +383,8 @@ fun MarkedLine(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val slot = markSize()
+    val nudge = MARK_NUDGE * glyphScale()
     RowContent(
         parts = remember { RowParts() },
         firstLine = firstLine,
@@ -390,7 +393,7 @@ fun MarkedLine(
         mark = {
             CompositionLocalProvider(LocalMarkEdge provides ButtonEdge.Start) {
                 Box(
-                    Modifier.widthIn(min = markSize()).offset(x = -MARK_NUDGE * glyphScale()),
+                    Modifier.widthIn(min = slot).glyphNudge(slot, nudge),
                     contentAlignment = Alignment.Center,
                 ) { mark() }
             }
@@ -607,6 +610,20 @@ private val LEADING_GAP = 12.dp
 
 /** How far a mark sits toward the row's start from its slot, so its ink lines up with the words on that edge. */
 private val MARK_NUDGE = 2.dp
+
+/**
+ * Moves a glyph in its slot by [nudge] toward the row's start, where its drawn margin would leave its ink short of the
+ * edge; a picture wider than the slot fills its box to the edge, so it stays on the column's edge.
+ */
+private fun Modifier.glyphNudge(
+    slot: Dp,
+    nudge: Dp,
+): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val shift = if (placeable.width <= slot.roundToPx()) nudge.roundToPx() else 0
+        layout(placeable.width, placeable.height) { placeable.placeRelative(-shift, 0) }
+    }
 
 /** Main's `min-h-11` row, raised to Android's 48dp touch target. */
 private val MIN_HEIGHT = 48.dp
