@@ -133,7 +133,6 @@ struct CourseChapter: Codable, Equatable, Identifiable, Sendable {
 }
 
 struct CourseOutlineLesson: Codable, Equatable, Identifiable, Sendable {
-  let estimatedMinutes: Int
   let id: String
   let title: String
 }
@@ -205,7 +204,6 @@ struct CatalogLesson: Decodable, Equatable, Sendable {
   }
 
   let description: String
-  let estimatedMinutes: Int
   /// Nil until the lesson is written.
   let firstScreen: FirstScreen?
   let id: String

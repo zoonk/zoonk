@@ -208,7 +208,6 @@ const lessonSkillSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const lessonOutlineShape = {
   description: z.string(),
-  estimatedMinutes: z.int(),
   id: uuidSchema(),
   language: z.string(),
   title: z.string(),

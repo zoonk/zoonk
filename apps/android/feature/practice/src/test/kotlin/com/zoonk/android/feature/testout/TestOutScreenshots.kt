@@ -224,6 +224,28 @@ class TestOutScreenshots {
         write(name)
     }
 
+    private fun nothingToSkip(
+        name: String,
+        dark: Boolean = false,
+        fold: Boolean = false,
+    ) {
+        rule.setContent { ZoonkTheme(darkTheme = dark) { TestOutNothingToSkip(onClose = {}) } }
+        if (fold) rule.unfoldBook(folds)
+        write(name)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneNothingToSkip() = nothingToSkip("phone-nothing-to-skip")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-night-xhdpi")
+    fun tabletNothingToSkipDark() = nothingToSkip("tablet-nothing-to-skip-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun openBookNothingToSkip() = nothingToSkip("open-book-nothing-to-skip", fold = true)
+
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneLevelIntro() = intro("phone-level-intro", topic = LEVEL)

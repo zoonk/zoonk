@@ -19,7 +19,7 @@ import { StatusRegion } from "./status-region";
 
 export type TestOutStart =
   | { limit: HelpLimit; status: "refused" }
-  | { status: "failed" | "started" };
+  | { status: "failed" | "nothingToSkip" | "started" };
 
 export function useTestOutStart(onStart: () => Promise<TestOutStart>) {
   const [result, setResult] = useState<TestOutStart | null>(null);

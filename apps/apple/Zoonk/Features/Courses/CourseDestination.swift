@@ -109,7 +109,6 @@ struct LessonReference: Hashable {
   let chapterNumber: Int?
   let id: String
   let lessonCount: Int
-  let minutes: Int
   let number: Int
   let title: String
 

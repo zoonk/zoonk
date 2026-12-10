@@ -41,7 +41,7 @@ export function LevelTestClient({
         onStartTestOut={async (picked) => {
           const level = levelTestOutLevelSchema.safeParse(picked).data;
           const started = level && (await startTestOut({ goalId, scope: { level } }));
-          return started?.status === "started";
+          return started?.status === "started" || started?.status === "nothingToSkip";
         }}
         targetLanguage={targetLanguage}
         testOutFirst={testOutFirst}

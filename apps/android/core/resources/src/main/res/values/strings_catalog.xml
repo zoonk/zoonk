@@ -55,12 +55,12 @@
     <string name="catalog_try_lesson">Try a lesson</string>
     <string name="catalog_start_free">Start free, no account needed.</string>
 
-    <string name="catalog_try_title">Try a lesson · free · %1$s</string>
+    <string name="catalog_try_free">Try a lesson · free</string>
     <string name="catalog_try_place">%1$s · lesson %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Just a guess, it doesn\'t count</string>
     <string name="catalog_quick_question">Quick question</string>
-    <string name="catalog_guess_note">Your answer starts the %1$s-minute lesson.</string>
+    <string name="catalog_answer_starts_lesson">Your answer starts the lesson.</string>
 
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">A few lessons at a time</string>
@@ -117,10 +117,6 @@
     <string name="catalog_start_lesson">Start the lesson</string>
     <string name="catalog_start_this_lesson">Start this lesson</string>
     <string name="catalog_open_course">Open the course</string>
-    <plurals name="catalog_lesson_minutes">
-        <item quantity="one">%1$d minute.</item>
-        <item quantity="other">%1$d minutes.</item>
-    </plurals>
     <plurals name="catalog_ideas">
         <item quantity="one">%1$d idea</item>
         <item quantity="other">%1$d ideas</item>

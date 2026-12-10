@@ -20,10 +20,10 @@ final class CatalogPageShots: XCTestCase {
     let lessons = ShotsCatalog.lessons
     let lesson = LessonReference(
       chapter: chapter, chapterNumber: 1, id: lessons[0].id, lessonCount: lessons.count,
-      minutes: 6, number: 1, title: lessons[0].displayTitle())
+      number: 1, title: lessons[0].displayTitle())
     let question = LessonReference(
       chapter: chapter, chapterNumber: 1, id: lessons[1].id, lessonCount: lessons.count,
-      minutes: 5, number: 2, title: lessons[1].displayTitle())
+      number: 2, title: lessons[1].displayTitle())
 
     for (name, scheme, size) in [
       ("light", ColorScheme.light, DynamicTypeSize.large),
@@ -174,7 +174,7 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
         courseID: Course.testFixture.id, description: item.0, generationStatus: .completed,
         id: id, language: "en", lessonCount: item.1.count,
         lessons: item.1.enumerated().map { lesson, title in
-          CourseOutlineLesson(estimatedMinutes: 5, id: "\(id)-\(lesson)", title: title)
+          CourseOutlineLesson(id: "\(id)-\(lesson)", title: title)
         },
         level: .beginner, objectives: [], position: position, slug: item.0.lowercased(),
         title: item.0)
@@ -213,8 +213,7 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     generationStatus: .completed, id: CourseChapter.testFixture.id, language: "en",
     lessonCount: lessons.count,
     lessons: lessons.map {
-      CourseOutlineLesson(
-        estimatedMinutes: $0.estimatedMinutes, id: $0.id, title: $0.displayTitle())
+      CourseOutlineLesson(id: $0.id, title: $0.displayTitle())
     },
     level: .beginner, objectives: CourseChapter.testFixture.objectives, position: 0,
     slug: CourseChapter.testFixture.slug, title: CourseChapter.testFixture.title)
@@ -226,7 +225,7 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     let json =
       key.lessonID == Self.questionLessonID
       ? """
-      {"description": "Why it changes shape.", "estimatedMinutes": 6,
+      {"description": "Why it changes shape.",
        "firstScreen": {"kind": "choice", "guess": true,
          "context": "Every night the Moon looks a little different.",
          "question": "Why does the Moon change shape?",
@@ -235,7 +234,7 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
        "id": "\(Self.questionLessonID)", "title": "The Moon"}
       """
       : """
-      {"description": "A first look at our star.", "estimatedMinutes": 6,
+      {"description": "A first look at our star.",
        "firstScreen": {"kind": "text", "text": "The Sun holds the planets in their paths."},
        "id": "\(CourseLesson.testFixture.id)", "title": "The Sun"}
       """

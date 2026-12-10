@@ -36,10 +36,8 @@
   "catalog_goal_example": "eb404631aa390f024396b7fe106b4c507c0350860699e92cd3156e5eef47afa6",
   "catalog_goal_example_enem": "fd92dedb6d4ab9986b5bbd1f74aaabddfdf4c95e5690a70027125432c4708471",
   "catalog_guess_chip": "ba3394d452fe426c87626e60228317457c1b53be130c2c06d86fae443563a76f",
-  "catalog_guess_note": "de655001bd568dff6e289016fe79e0186fca5f7de903765485049054e773179b",
   "catalog_ideas": "23fccdad6aa5313ac47189546363e0a6d3bcd9bbe3d9e74cd92844d4649ad20b",
   "catalog_keep_going_with": "a57ab560a2138d5532bfc65bcf11e61879e758ca9e9c64381acf555a1a25f9c5",
-  "catalog_lesson_minutes": "84a59cc1384842625d0034f76b3c8a9748f5ed6c3c1a7832658cb1d30e9a391e",
   "catalog_lesson_started": "3e15fdbe5d3aa066b18666e9120a20524d04c7adf95cd1de2a4a79ad1c6994cc",
   "catalog_lessons": "625a197bb4c8a923126c7699c169c2c43d6fbd31268a23192b5d864e7114156c",
   "catalog_level_advanced": "3686138a10e7879e2f24e282be135c7a53437d93c25d42c4b5b8cf9c36cb2c3f",
@@ -87,7 +85,6 @@
   "catalog_title": "3bc264b43ec7b7ea56e733f70f9f657ebbd157ad98226f29080a9a10bb09f119",
   "catalog_try_lesson": "3e6c294d2a3e40d4041eb6c6004daa20e240b9f6162879d2caa4e6450090c001",
   "catalog_try_place": "11e5ab91ccd0940c1d08cdc1639483a60f2e3d8605ae89a034d1c8a44c46d407",
-  "catalog_try_title": "ca6a5e11e3f11aaffaced1ea1f4bd042afa95174463aaf11c2c487cc8044f3d9",
   "catalog_what_you_learn": "f63123679b22ab968cd4d7a6023bf78fb1b9cdd78a4c7b3073b1298865635323",
   "catalog_you_are_here": "734c3fa74d6808dba50cc6fa3c3e2072ca12b801d06fa0e238bca37d684c6701"
 }
@@ -148,12 +145,10 @@
     <string name="catalog_continue_plan">Continuar con tu plan</string>
     <string name="catalog_try_lesson">Probar una lección</string>
     <string name="catalog_start_free">Empieza gratis, sin necesidad de una cuenta.</string>
-    <string name="catalog_try_title">Probar una lección · gratis · %1$s</string>
     <string name="catalog_try_place">%1$s · lección %2$s</string>
     <!-- Chip above a lesson's opening question on a course page, which the learner answers before being taught. Guesses are never scored. -->
     <string name="catalog_guess_chip">Solo una suposición, no cuenta</string>
     <string name="catalog_quick_question">Pregunta rápida</string>
-    <string name="catalog_guess_note">Tu respuesta inicia la lección de %1$s min.</string>
     <!-- Heading on a course's page: the learner studies the course in small groups of lessons. -->
     <string name="catalog_example_plan">Unas cuantas lecciones a la vez</string>
     <string name="catalog_plan_how">Estudia las siguientes lecciones y luego practica un poco con ellas. Tu plan deja fuera lo que ya sabes.</string>
@@ -207,11 +202,6 @@
     <string name="catalog_start_lesson">Empezar la lección</string>
     <string name="catalog_start_this_lesson">Empezar esta lección</string>
     <string name="catalog_open_course">Abrir el curso</string>
-    <plurals name="catalog_lesson_minutes">
-        <item quantity="one">%1$d minuto.</item>
-        <item quantity="many">%1$d minutos.</item>
-        <item quantity="other">%1$d minutos.</item>
-    </plurals>
     <plurals name="catalog_ideas">
         <item quantity="one">%1$d idea</item>
         <item quantity="many">%1$d ideas</item>

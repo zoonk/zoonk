@@ -29466,11 +29466,6 @@
           "description": {
             "type": "string"
           },
-          "estimatedMinutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
           "firstScreen": {
             "nullable": true,
             "description": "What the lesson opens with; null until its content is written",
@@ -29513,7 +29508,6 @@
         },
         "required": [
           "description",
-          "estimatedMinutes",
           "firstScreen",
           "id",
           "language",
@@ -29899,11 +29893,6 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "minutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
           "number": {
             "type": "integer",
             "minimum": 1,
@@ -29917,7 +29906,6 @@
         "required": [
           "chapterTitle",
           "lessonId",
-          "minutes",
           "number",
           "screen"
         ],
@@ -56983,11 +56971,6 @@
               "description": {
                 "type": "string"
               },
-              "estimatedMinutes": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
               "id": {
                 "type": "string",
                 "format": "uuid",
@@ -57075,7 +57058,6 @@
             },
             "required": [
               "description",
-              "estimatedMinutes",
               "id",
               "language",
               "title",
@@ -66725,11 +66707,6 @@
               "description": {
                 "type": "string"
               },
-              "estimatedMinutes": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
               "id": {
                 "type": "string",
                 "format": "uuid",
@@ -66833,7 +66810,6 @@
             },
             "required": [
               "description",
-              "estimatedMinutes",
               "id",
               "language",
               "title",
@@ -66892,11 +66868,6 @@
               "description": {
                 "type": "string"
               },
-              "estimatedMinutes": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
               "id": {
                 "type": "string",
                 "format": "uuid",
@@ -66911,7 +66882,6 @@
             },
             "required": [
               "description",
-              "estimatedMinutes",
               "id",
               "language",
               "title"
@@ -66941,11 +66911,6 @@
               "description": {
                 "type": "string"
               },
-              "estimatedMinutes": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
               "id": {
                 "type": "string",
                 "format": "uuid",
@@ -66960,7 +66925,6 @@
             },
             "required": [
               "description",
-              "estimatedMinutes",
               "id",
               "language",
               "title"

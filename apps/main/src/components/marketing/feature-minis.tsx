@@ -88,19 +88,7 @@ export async function FeatureMini({ slug }: { slug: FeatureSlug }) {
         </span>
       );
     case "short-lessons":
-      return (
-        <span className="flex flex-col gap-3">
-          <BigQuantity className="text-3xl">
-            {t({
-              description:
-                "How long a short lesson takes, such as “3 min”: the number drawn large.",
-              message: "{minutes, plural, one {# min} other {# min}}",
-              values: { minutes: 3 },
-            })}
-          </BigQuantity>
-          <Parts done={3} total={8} />
-        </span>
-      );
+      return <Parts done={3} total={8} />;
     case "skip-what-you-know":
       return (
         <span className="flex w-full max-w-40 flex-col gap-2.5">

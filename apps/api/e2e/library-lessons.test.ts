@@ -182,7 +182,6 @@ test.describe("Library lessons API", () => {
     expect(playableLibraryLessonResponseSchema.parse(JSON.parse(visitorText))).toStrictEqual({
       lesson: {
         description: lesson.description,
-        estimatedMinutes: lesson.estimatedMinutes,
         id: lesson.id,
         language: lesson.language,
         title: lesson.title,

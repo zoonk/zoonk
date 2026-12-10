@@ -7,7 +7,7 @@ import {
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
 import { useExtracted } from "next-intl";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { DetailAsideSection, DetailContent, DetailLayout } from "../_components/detail-page";
 import { PageTab, PageTabs, PageTabsColumn, PageTabsGroup } from "../_components/page-tabs";
 import { getGroupTones } from "../completed-lessons/completed-lesson-row";
@@ -41,6 +41,22 @@ export type LessonsHrefs = {
 
 const GROUPS_TITLE_ID = "lessons-groups";
 
+/** Lessons saved on this visit, the newest save first, as the page lists them once reloaded. */
+function useNewestSavedFirst(ids: readonly string[]): readonly string[] {
+  const [order, setOrder] = useState(ids);
+
+  const next = [
+    ...ids.filter((id) => !order.includes(id)),
+    ...order.filter((id) => ids.includes(id)),
+  ];
+
+  if (next.join(" ") !== order.join(" ")) {
+    setOrder(next);
+  }
+
+  return next;
+}
+
 /**
  * Saved newest first: a completed lesson saved on this visit joins the saves the page was served,
  * so switching tabs shows it at once. The list keeps one identity while that set holds, since the
@@ -57,28 +73,35 @@ function useSavedLessons({
 }): readonly SavedLesson[] {
   const served = new Set(saved.map((lesson) => lesson.lessonId));
 
-  const savedHere = completed
-    .filter(
-      (lesson) =>
-        lesson.available &&
-        !served.has(lesson.lessonId) &&
-        saves.isSaved({ saved: lesson.saved, target: lesson.lessonId }),
-    )
-    .map((lesson) => lesson.lessonId)
-    .join(" ");
+  const savedHere = useNewestSavedFirst(
+    completed
+      .filter(
+        (lesson) =>
+          lesson.available &&
+          !served.has(lesson.lessonId) &&
+          saves.isSaved({ saved: lesson.saved, target: lesson.lessonId }),
+      )
+      .map((lesson) => lesson.lessonId),
+  ).join(" ");
 
   return useMemo(() => {
-    const ids = new Set(savedHere.split(" "));
+    const byId = new Map(completed.map((lesson) => [lesson.lessonId, lesson]));
 
     return [
-      ...completed
-        .filter((lesson) => ids.has(lesson.lessonId))
-        .map(({ available, chapterTitle, lessonId, title }) => ({
-          available,
-          chapterTitle,
-          lessonId,
-          title,
-        })),
+      ...savedHere.split(" ").flatMap((lessonId) => {
+        const lesson = byId.get(lessonId);
+
+        return lesson
+          ? [
+              {
+                available: lesson.available,
+                chapterTitle: lesson.chapterTitle,
+                lessonId,
+                title: lesson.title,
+              },
+            ]
+          : [];
+      }),
       ...saved,
     ];
   }, [completed, saved, savedHere]);

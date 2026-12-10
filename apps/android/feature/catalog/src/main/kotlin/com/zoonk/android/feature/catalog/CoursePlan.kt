@@ -121,7 +121,6 @@ private fun FirstLessons(chapter: CourseChapter) {
                 id = lesson.id.toString(),
                 title = lesson.title,
                 detail = null,
-                minutes = lesson.estimatedMinutes.toDouble(),
                 state = DayStepState.Ahead,
             )
         }

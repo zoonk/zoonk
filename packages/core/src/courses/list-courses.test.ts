@@ -16,7 +16,6 @@ import { describe, expect, it, vi } from "vitest";
 import { COURSE_LIST_CACHE_TAG, getCourseCurriculumCacheTag } from "../cache/tags";
 import { listCatalogChapterLessons } from "../catalog/chapter-lessons";
 import { listCatalogCourseChapters } from "../catalog/course-chapters";
-import { getCatalogLesson } from "../catalog/lesson";
 import { listCourses, listCoursesPage } from "./list-courses";
 
 function createTestLanguage() {
@@ -241,7 +240,7 @@ describe(listCourses, () => {
     expect(totals(page.courses)).toStrictEqual(expected);
   });
 
-  it("adds the minutes shown on each lesson page, including language lessons and dedicated activities", async () => {
+  it("adds each lesson's minutes to its chapter and course, including language lessons and dedicated activities", async () => {
     const language = createTestLanguage();
     const { chapters, course } = await catalogCourseFixture({ language, lessonCounts: [0] });
     const chapterId = chapters[0]!.id;
@@ -265,13 +264,10 @@ describe(listCourses, () => {
       ),
     );
 
-    const [listing, outline, chapter, pages] = await Promise.all([
+    const [listing, outline, chapter] = await Promise.all([
       listCourses({ language }),
       listCatalogCourseChapters({ courseId: course.id }),
       listCatalogChapterLessons({ chapterId, courseId: course.id }),
-      Promise.all(
-        lessons.map((lesson) => getCatalogLesson({ courseId: course.id, lessonId: lesson.id })),
-      ),
     ]);
 
     const minutes = [3, 3, 5, 5, 6];
@@ -283,6 +279,5 @@ describe(listCourses, () => {
     );
 
     expect(chapter?.lessons.map((lesson) => lesson.estimatedMinutes)).toStrictEqual(minutes);
-    expect(pages.map((lesson) => lesson?.estimatedMinutes)).toStrictEqual(minutes);
   });
 });

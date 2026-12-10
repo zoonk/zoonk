@@ -184,7 +184,6 @@ export function toCatalogSearchResponse(results: CatalogSearch) {
 export function toCatalogLesson(lesson: PublicLesson) {
   return {
     description: lesson.description,
-    estimatedMinutes: lesson.estimatedMinutes,
     firstScreen: lesson.firstScreen,
     id: lesson.id,
     language: lesson.language,

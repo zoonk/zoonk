@@ -27,7 +27,6 @@ export function buildLesson(
     canDo: null,
     chapter: null,
     description: "A lesson of the player's preview screens",
-    estimatedMinutes: 5,
     id: crypto.randomUUID(),
     language: "en",
     level: "beginner",

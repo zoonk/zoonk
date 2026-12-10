@@ -443,7 +443,6 @@ test.describe("Catalog resource API", () => {
     const tryLesson = {
       chapterTitle: chapters[1]!.title,
       lessonId: guessed!.id,
-      minutes: guessed!.estimatedMinutes,
       number: 1,
       screen,
     };
@@ -454,7 +453,6 @@ test.describe("Catalog resource API", () => {
 
     expect(lesson).toStrictEqual({
       description: guessed!.description,
-      estimatedMinutes: guessed!.estimatedMinutes,
       firstScreen: screen,
       id: guessed!.id,
       language: guessed!.language,
