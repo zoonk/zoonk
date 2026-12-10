@@ -109,7 +109,11 @@ describe(finishMistakePractice, () => {
         brainPower: 2,
         correct: 1,
         story: {
-          beats: [{ correct: 1, kind: "done", mistakesFixed: 1, total: 2 }, { kind: "week" }],
+          beats: [
+            { correct: 1, kind: "done", mistakesFixed: 1, total: 2 },
+            { kind: "week" },
+            { key: "flipUp", kind: "milestone", milestoneKind: "glasses" },
+          ],
         },
         total: 2,
       },

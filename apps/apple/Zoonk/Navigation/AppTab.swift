@@ -16,6 +16,8 @@ enum AppTab: Hashable {
   case statistics
   /// A statistics page of its own, from the sidebar's Stats group.
   case stats(StatsSection)
+  /// The buddy's glasses and the challenges won, last in the Stats group as on main.
+  case collection
 
   /// The sidebar's Study group, in its order. Certificates and the statistics overview aren't in
   /// the sidebar: the account menu, the belt mark and search open them.
@@ -23,9 +25,10 @@ enum AppTab: Hashable {
     .mistakes, .mindMaps, .mockExam, .exam, .speaking, .savedLessons, .completedLessons,
   ]
 
-  /// The sidebar's Stats group, in its order.
+  /// The sidebar's Stats group, in main's order, the collection after the statistics.
   static let stats: [AppTab] = [
-    .stats(.level), .stats(.energy), .stats(.patterns), .stats(.score), .stats(.activity),
+    .stats(.level), .stats(.energy), .stats(.activity), .stats(.score), .stats(.patterns),
+    .collection,
   ]
 
   static let sidebarPlaces = study + stats
@@ -52,12 +55,13 @@ enum AppTab: Hashable {
     case .savedLessons: .savedLessons
     case .completedLessons: .completedLessons
     case .certificates: .certificates
-    case .exam: .exam
+    case .exam: .exam()
     case .mockExam: .mockChooser
     case .speaking: .speaking
     case .mindMaps: .mindMaps()
     case .statistics: .statistics()
     case .stats(let section): .statistics(section: section)
+    case .collection: .collection
     case .today, .plan, .buddy, .search: nil
     }
   }
@@ -109,6 +113,7 @@ enum AppTab: Hashable {
         "Statistics", table: "Navigation", comment: "Study place with the learner's statistics")
     case .stats(let section):
       section.title
+    case .collection: CollectionCopy.title
     }
   }
 
@@ -132,6 +137,7 @@ enum AppTab: Hashable {
     case .stats(.patterns): "calendar"
     case .stats(.score): "chart.line.uptrend.xyaxis"
     case .stats(.activity): "chart.bar"
+    case .collection: "eyeglasses"
     }
   }
 }

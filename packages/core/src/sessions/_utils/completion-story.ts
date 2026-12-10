@@ -1,10 +1,11 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Milestone, type TransactionClient, prisma } from "@zoonk/db";
 import {
   CERTIFICATE_FACTS_INCLUDE,
   toOwnedCertificateFacts,
 } from "../../certificates/_utils/certificate-facts";
 import { loadNextLevelOffer } from "../../goals/next-level-offer";
+import { countChallengeWins } from "../../milestones/_utils/challenge-wins";
 import { getTrapHunterBadge, pickCeremony } from "../../milestones/milestone-rules";
 import { type NextLevelOffer } from "../../sets/set-contract";
 import { readBlockPayload } from "../block-payload";
@@ -27,6 +28,21 @@ import { findLiveWeek, loadStudiedDay } from "./week-beat";
 const LIVE_KINDS: ReadonlySet<StoryBeat["kind"]> = new Set(["certificate", "milestone", "week"]);
 
 type MissionFacts = { completed: MissionKind[]; offered: Mission[] };
+
+async function resolveStoryOpening(
+  tx: TransactionClient,
+  {
+    opening,
+    receipt,
+    userId,
+  }: { opening: StoryFacts["opening"]; receipt: Milestone | undefined; userId: string },
+): Promise<StoryFacts["opening"]> {
+  if (opening.kind !== "duelOutcome" || !receipt) {
+    return opening;
+  }
+
+  return { ...opening, badgeId: receipt.id, wins: await countChallengeWins(userId, tx, receipt) };
+}
 
 /**
  * Call after the finish's ledger row is written. `offer` is where the goal in `facts.finishedGoalId`
@@ -65,7 +81,10 @@ export async function assembleStory(
   const crossed = getEarnedMilestoneKeys(rewards, [...(facts.glasses ?? []), ...glasses]);
 
   const badge =
-    planItemId && facts.opening.kind === "duelOutcome" && facts.opening.outcome === "won"
+    planItemId &&
+    facts.opening.kind === "duelOutcome" &&
+    facts.opening.outcome === "won" &&
+    facts.opening.wins === undefined
       ? getTrapHunterBadge(planItemId)
       : null;
 
@@ -83,13 +102,18 @@ export async function assembleStory(
 
   const energy = Math.max(0, ...progress.map((crossing) => getReached(crossing).energy ?? 0));
 
-  const opening =
-    facts.opening.kind === "duelOutcome"
-      ? { ...facts.opening, badgeId: milestones.find(({ kind }) => kind === "badge")?.id ?? null }
-      : facts.opening;
+  const receipt = milestones.find(({ kind }) => kind === "badge");
+  const opening = await resolveStoryOpening(tx, { opening: facts.opening, receipt, userId });
 
   const earned = milestones.filter(({ kind }) => kind !== "badge");
-  const milestone = pickCeremony(earned.map((row) => ({ ...row, shownAt: null })));
+
+  const collectionGlasses = earned.find(
+    ({ key, kind }) => kind === "glasses" && ["halfMoon", "flipUp"].includes(key),
+  );
+
+  const milestone =
+    collectionGlasses ?? pickCeremony(earned.map((row) => ({ ...row, shownAt: null })));
+
   const certificate = certificates[0];
 
   const beats = inStoryOrder([

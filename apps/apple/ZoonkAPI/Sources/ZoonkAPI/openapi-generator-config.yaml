@@ -202,6 +202,7 @@ filter:
     - listCourseChapters
     - listCourses
     - listCurrentUserCompletedLessons
+    - listCurrentUserMilestoneWins
     - listCurrentUserMilestones
     - listCurrentUserMistakes
     - listGoalMindMaps

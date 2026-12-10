@@ -15,6 +15,7 @@ export const STORY_STATES = [
   { id: "week-ask-sunday", label: "The ask on a Sunday" },
   { id: "week-ask-guest", label: "The ask, no account" },
   { id: "duel", label: "A duel's end" },
+  { id: "duel-wins", label: "A duel won, a new rim" },
   { id: "level", label: "Level" },
   { id: "energy", label: "Energy" },
   { id: "mission", label: "A mission" },

@@ -40,7 +40,8 @@ final class MindMapsStore {
     self.cache = cache
     self.drawingPoll = drawingPoll
     self.writingPoll = writingPoll
-    saves = Saves(cache: cache, invalidating: [.savedMindMaps]) { token, goalId, key, saved in
+    saves = Saves(cache: cache, invalidating: [.savedMindMaps, .userProgress]) {
+      token, goalId, key, saved in
       try await api.save(token: token, goalId: goalId, key: key, saved: saved)
     }
     saves.show = { [weak self] target, saved, goalId in

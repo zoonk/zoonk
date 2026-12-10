@@ -153,6 +153,18 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
         localized: "Buddy", table: "Search", comment: "Search word that finds the buddy by role"),
       action: .select(.buddy)),
     SearchItem(
+      id: "collection", title: String(localized: CollectionCopy.title), systemImage: "eyeglasses",
+      keywords: [
+        String(localized: "Glasses", table: "Buddy", comment: "Title of the buddy's glasses"),
+        String(localized: CollectionCopy.challengeWins),
+        String(
+          localized: "badges, trophy, medal", table: "Search",
+          comment:
+            "Words people type to find the Collection in the search, never shown. Add the words people use in this language."
+        ),
+      ].joined(separator: " "),
+      action: .open(.collection)),
+    SearchItem(
       id: "mistakes", title: String(localized: AppTab.mistakes.title),
       systemImage: AppTab.mistakes.systemImage, badge: places.readyMistakes,
       action: .open(.mistakes)),
@@ -176,7 +188,7 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
       action: .present(.account(.certificates))))
 
   if places.exam {
-    items.append(place(.exam, route: .exam))
+    items.append(place(.exam, route: .exam()))
   }
 
   if places.speaking {

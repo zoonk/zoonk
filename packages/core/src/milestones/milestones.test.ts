@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -65,12 +66,46 @@ describe(awardMilestones, () => {
 });
 
 describe(listCurrentUserMilestones, () => {
+  it("lets a signed-in learner preview Diamond until a goal opens the buddy tutor", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const withoutGoal = await listCurrentUserMilestones();
+
+    expect(withoutGoal).toMatchObject({ milestones: { next: null }, status: "ready" });
+
+    expect(
+      withoutGoal.status === "ready" &&
+        withoutGoal.milestones.glasses.find(({ glasses }) => glasses === "diamond"),
+    ).toStrictEqual({ glasses: "diamond", owned: false });
+
+    await goalFixture({ userId: user.id });
+
+    await expect(listCurrentUserMilestones()).resolves.toMatchObject({
+      milestones: {
+        glasses: expect.arrayContaining([
+          { glasses: "diamond", opens: { kind: "buddy" }, owned: false },
+        ]),
+        next: "diamond",
+      },
+      status: "ready",
+    });
+  });
+
   it("lists glasses with progress and the one ceremony to show, which shows only once", async () => {
     const user = await userFixture();
 
     const [badge, stage] = await Promise.all([
       milestoneFixture({ kind: "badge", userId: user.id }),
       milestoneFixture({ key: "young", kind: "buddyStage", userId: user.id }),
+      milestoneFixture({ key: "diamond", kind: "glasses", shownAt: new Date(), userId: user.id }),
+      learningEventFixture({
+        correctAnswers: 9,
+        incorrectAnswers: 1,
+        kind: "checkpoint",
+        lessonKind: "boss",
+        userId: user.id,
+      }),
       ...Array.from({ length: 3 }, () =>
         learningEventFixture({ kind: "review", lessonKind: "capsule", userId: user.id }),
       ),
@@ -81,10 +116,22 @@ describe(listCurrentUserMilestones, () => {
 
     expect(listed.status === "ready" && listed.milestones.ceremony?.id).toBe(stage.id);
 
+    expect(listed).toMatchObject({
+      milestones: {
+        glasses: expect.arrayContaining([
+          expect.objectContaining({ glasses: "diamond", owned: true }),
+        ]),
+        next: null,
+        trophy: null,
+        worn: "round",
+      },
+      status: "ready",
+    });
+
     expect(
       listed.status === "ready" &&
         listed.milestones.glasses.find((glasses) => glasses.glasses === "retro"),
-    ).toStrictEqual({ current: 3, earned: false, glasses: "retro", target: 50 });
+    ).toStrictEqual({ current: 3, glasses: "retro", owned: false, target: 50 });
 
     await expect(markMilestoneShown(stage.id)).resolves.toMatchObject({
       milestone: { id: stage.id },
@@ -93,7 +140,7 @@ describe(listCurrentUserMilestones, () => {
 
     const after = await listCurrentUserMilestones();
 
-    expect(after.status === "ready" && after.milestones.ceremony?.id).toBe(badge.id);
+    expect(after.status === "ready" && after.milestones.ceremony).toBeNull();
 
     const stranger = await userFixture();
     mockSession(stranger.id);

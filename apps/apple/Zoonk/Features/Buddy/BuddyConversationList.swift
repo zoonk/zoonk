@@ -85,25 +85,7 @@ struct BuddyConversationList: View {
         row(conversation)
       }
     case .failed:
-      VStack(alignment: .leading, spacing: 12) {
-        Text(
-          "Something went wrong. Try again.", tableName: "Buddy",
-          comment: "The buddy conversations couldn't be read"
-        )
-        .foregroundStyle(.mutedForeground)
-
-        Button {
-          Task { await list.refresh() }
-        } label: {
-          Label {
-            Text("Try again", tableName: "Buddy", comment: "Reads the buddy conversations again")
-          } icon: {
-            Image(systemName: "arrow.clockwise")
-          }
-        }
-        .buttonStyle(.outline)
-      }
-      .listRowBackground(Color.clear)
+      BuddyListFailure { await list.refresh() }
     case .idle, .loading:
       ProgressView()
         .frame(maxWidth: .infinity)
@@ -156,4 +138,32 @@ struct BuddyOpenRow: Equatable {
   let id: String
   /// Its first question and when its latest was asked; nil before the first.
   let asked: Asked?
+}
+
+/// A list on the buddy's pages that didn't load, in place of its rows, with the way to read it again.
+struct BuddyListFailure: View {
+  let retry: () async -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text(
+        "Something went wrong. Try again.", tableName: "Buddy",
+        comment:
+          "A list on the buddy's pages, such as its conversations or the challenge wins, couldn't be read"
+      )
+      .foregroundStyle(.mutedForeground)
+
+      Button {
+        Task { await retry() }
+      } label: {
+        Label {
+          Text("Try again", tableName: "Buddy", comment: "Reads a list on the buddy's pages again")
+        } icon: {
+          Image(systemName: "arrow.clockwise")
+        }
+      }
+      .buttonStyle(.outline)
+    }
+    .listRowBackground(Color.clear)
+  }
 }

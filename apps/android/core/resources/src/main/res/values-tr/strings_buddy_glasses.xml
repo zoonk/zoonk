@@ -4,21 +4,42 @@
   "buddy_glasses": "6a3f667d9cde5e17e7c1533c476719846a4534555481baf34a0f6ec2e48c54d7",
   "buddy_glasses_aviator": "6785d5100e9cc9e741481f00a778d941a011d033a8e49184b8b8c05c45d3692a",
   "buddy_glasses_cat_eye": "de3a04c0008622ee5b02531a225e3a4f2f5e294606d38cfe4a1cd0e876061501",
+  "buddy_glasses_diamond": "3d3f907276962fafc63c10e2b21f5fad228bcc851150ef6cbc38634f103e190f",
   "buddy_glasses_earn_aviator": "d395568bdfbbf1358f09027928bd9892a41c4ea26d6a9d14dc29641aca1ade21",
   "buddy_glasses_earn_cat_eye": "0ca6bbf92a290bff45d50c35cc91ef19866c1577cbcfc9f154da3df7be4a6e27",
+  "buddy_glasses_earn_diamond": "34de816b04d46bdda271b71dba5daeef86aa7af815c4a6761c1952032a0c05e8",
+  "buddy_glasses_earn_flip_up": "b5d4aec706b593ba5a305c07dd41fd1c0384618e40316b249c5122f73137dd0d",
+  "buddy_glasses_earn_goggles": "3e3cdcae42a456157e6544a029719677cf4746acb698d9020603349688f5ebe2",
+  "buddy_glasses_earn_half_moon": "ca4771f89406afc5a19fed38b407a8a56e6c4614a8c620588ca2b54f6a797543",
+  "buddy_glasses_earn_heart": "4b1bc59ddc92643e284ff052890933c21a3116c453a4f6632747453fba1a6269",
+  "buddy_glasses_earn_hexagon": "09f14c59d978c67ef45b2854db794df656ec04b282c05da1303f53d1374ba5a1",
   "buddy_glasses_earn_monocle": "faa3c37b8e39ffb0455c34a379b821967941919edd340846917fbded94356ba0",
   "buddy_glasses_earn_retro": "aa64604e48e84bd97e8539480dcd407a3e7d38a0f5e9bcf0a92b194079095295",
   "buddy_glasses_earn_round": "f4333f5afd70a87eb0bff2aa6431f2287bb30dab7e1f0948f487282529538a62",
+  "buddy_glasses_earn_shutter": "f43010c86d385b5804daec4bd97133cd5e0d212d1003874400c99d7ead034e32",
   "buddy_glasses_earn_star": "b3d6b0b92d707cc7f710ecc066b5a1e772beeb19e37b05fa4857d1251ed8ed82",
+  "buddy_glasses_flip_up": "6c4fc8823fcdfa71fe2428ec79b900b367c5d7e5ed7a07ca290bca2969727b30",
+  "buddy_glasses_goggles": "85f43c1e9ae3e4a35b6fbc48aa7f5ce356d7120ac479e68ec357b1cb688b4233",
+  "buddy_glasses_half_moon": "ddbc46bb230c6c7274e69488eb1d607116383132e52b51422279a7b845f6cd4e",
+  "buddy_glasses_heart": "15f1b9657c11d2df4407ba1e302da29da9c7aef9f97a6a63f9f6973287c12d60",
+  "buddy_glasses_hexagon": "9d5ffc1404102fded0e21616819878bfe7f15af26e92578dcbdbacb643f7404a",
   "buddy_glasses_monocle": "257df61a12afd903d5d938ed4089d6260a20a4de0db9780443ed53039840193b",
   "buddy_glasses_retro": "9c7b79ccf7e3cb04fcec3dc61febf2ea0ffc908816aa53cafc32b436412cf7fb",
   "buddy_glasses_round": "7525d84b86bc04657de38084e919525ac0c91794ddc639bf5a9560f53574804c",
+  "buddy_glasses_shutter": "69d6821b0e901ec16e7c48352f7b6e0a0512e743e0a975bfe04ac9d11435dbd0",
   "buddy_glasses_star": "005eb83ec56270b26e6f5a3e717dcd0d51e6506de58fdc463de8c2bbaf404441",
   "buddy_glasses_worn_aviator": "a622d13bd1254bd9f548c2a1bdebc21801c69c22b5564ae0426d2fa92fa39cd4",
   "buddy_glasses_worn_cat_eye": "413e7b315facf00471e8b89483c1f0db289d11ef6aebf8ad2426ee4f3cff4260",
+  "buddy_glasses_worn_diamond": "674e15126baf50a0bd3cd0ba4ad7fc96860da245051c8b40406344325ae6725e",
+  "buddy_glasses_worn_flip_up": "3914d2cd1b891cb4b6f36568d696721ad88a60435ceec5514f5ae010ca1545c0",
+  "buddy_glasses_worn_goggles": "25385557fd750a8733b120e6c014f38426c88ec1bf08cc202841f76c080ca051",
+  "buddy_glasses_worn_half_moon": "e837fe87aa0d6dedd688060e55e0538fc86eadd7b304d4778d350c32b5757564",
+  "buddy_glasses_worn_heart": "6ad25cd35312106daeb26cb46d88024960d44e6994d8a0177e6b362f58cca72e",
+  "buddy_glasses_worn_hexagon": "49a621fc907a23828e47dc3125303f678ef0beecb2d2c3edb693d22ab9491c30",
   "buddy_glasses_worn_monocle": "b975b591a36098b1aa10c9909ea268c4ddb722f039889d565a4c77a59e6b6fea",
   "buddy_glasses_worn_retro": "31b409fbe7098e267128d2a98989569354f981e90c696fc478f368f76190cc20",
   "buddy_glasses_worn_round": "e178520aa98dc690bed01c5a50aa4d5d602fb98e611203638a3920599a8463be",
+  "buddy_glasses_worn_shutter": "ca7aa447acb50e6a26eed997a7cfd322922ab18f44d681639849705ffa7dbc65",
   "buddy_glasses_worn_star": "0cf5a50d3b3302d5dff4d389aaf1478383593b96f5681c6074a999bfaa0a292e",
   "buddy_stage_adult": "6c17adc9b687a3685f8c4a5203b99e4daae416ffaaaf65fb0e76788e2a999292",
   "buddy_stage_baby": "2a730133911b4d11929fcab2741fbaf0be42216e77abcc43c4f6aa56a6fd49df",
@@ -33,18 +54,43 @@
     <string name="buddy_glasses_cat_eye">Kedi gözü</string>
     <string name="buddy_glasses_retro">Retro</string>
     <string name="buddy_glasses_monocle">Monokl</string>
+    <string name="buddy_glasses_diamond">Elmas</string>
+    <string name="buddy_glasses_heart">Kalp</string>
+    <!-- Glasses with horizontal slats across the lenses (shutter shades). -->
+    <string name="buddy_glasses_shutter">Jaluzi</string>
+    <!-- Reading glasses with low half-circle lenses. -->
+    <string name="buddy_glasses_half_moon">Yarım ay</string>
+    <string name="buddy_glasses_goggles">Kayak gözlüğü</string>
+    <string name="buddy_glasses_hexagon">Altıgen</string>
+    <!-- Glasses with tinted lenses that flip up above the clear ones. -->
+    <string name="buddy_glasses_flip_up">Açılır gözlük</string>
     <string name="buddy_glasses_worn_round">Yuvarlak gözlük</string>
     <string name="buddy_glasses_worn_star">Yıldız çerçeveli gözlük</string>
     <string name="buddy_glasses_worn_aviator">Pilot gözlüğü</string>
     <string name="buddy_glasses_worn_cat_eye">Kedi gözü gözlük</string>
     <string name="buddy_glasses_worn_retro">Retro gözlük</string>
     <string name="buddy_glasses_worn_monocle">Monokl</string>
+    <string name="buddy_glasses_worn_diamond">Elmas gözlük</string>
+    <string name="buddy_glasses_worn_heart">Kalp şeklinde gözlük</string>
+    <string name="buddy_glasses_worn_shutter">Panjur gözlük</string>
+    <string name="buddy_glasses_worn_half_moon">Yarım ay okuma gözlüğü</string>
+    <string name="buddy_glasses_worn_goggles">Kayak gözlüğü</string>
+    <string name="buddy_glasses_worn_hexagon">Altıgen gözlük</string>
+    <string name="buddy_glasses_worn_flip_up">Kaldırılabilir camlı gözlük</string>
     <string name="buddy_glasses_earn_round">Arkadaşınla birlikte gelir</string>
     <string name="buddy_glasses_earn_star">İlk meydan okumanı kazan</string>
     <string name="buddy_glasses_earn_aviator">İlk Hilebaz savaşını tamamla</string>
     <string name="buddy_glasses_earn_cat_eye">7 farklı günde çalış</string>
     <string name="buddy_glasses_earn_retro">50 tekrar tamamla</string>
     <string name="buddy_glasses_earn_monocle">Planındaki son meydan okumayı kazan</string>
+    <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
+    <string name="buddy_glasses_earn_diamond">İlk sorunu %1$s ile konuş</string>
+    <string name="buddy_glasses_earn_heart">İlk sohbetini tamamla</string>
+    <string name="buddy_glasses_earn_shutter">İlk telaffuz çalışmanı tamamla</string>
+    <string name="buddy_glasses_earn_half_moon">İlk yazma bölümünü tamamla</string>
+    <string name="buddy_glasses_earn_goggles">İlk deneme sınavını tamamla</string>
+    <string name="buddy_glasses_earn_hexagon">İlk zihin haritanı kaydet</string>
+    <string name="buddy_glasses_earn_flip_up">Daha önce yanlış yaptığın bir soruyu başka bir gün doğru cevapla</string>
     <string name="buddy_stage_baby">Bebek</string>
     <string name="buddy_stage_young">Genç</string>
     <string name="buddy_stage_adult">Yetişkin</string>

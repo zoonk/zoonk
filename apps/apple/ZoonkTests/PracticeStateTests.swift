@@ -163,6 +163,19 @@ final class CheckpointDuelTests: XCTestCase {
     XCTAssertTrue(state.isResult)
   }
 
+  func testAReopenedWonDuelKeepsTheMedalTierItsWinsReached() throws {
+    let load = try makeCheckpoint(
+      passMark: 2, answered: ["a": true, "b": true, "c": true], status: "completed",
+      result: #"{"correct":3,"passed":true,"total":3,"wins":25}"#)
+    let state = CheckpointDuelState(load: load)
+
+    guard case .duelOutcome(let duel) = state.resultBeats(for: load.checkpoint, moment: nil).first
+    else { return XCTFail("a won duel reopens on its showdown") }
+
+    XCTAssertEqual(duel.wins, 25)
+    XCTAssertEqual(MedalTier(wins: duel.wins ?? 1), .gold)
+  }
+
   func testCoreSuppliedDoneAndEarnedBeatsKeepTheirOrder() throws {
     let load = try makeCheckpoint(passMark: 2, answered: ["a": true, "b": true])
     var state = CheckpointDuelState(load: load)
@@ -198,7 +211,7 @@ final class CheckpointDuelTests: XCTestCase {
 
   private func makeCheckpoint(
     passMark: Int, answered: [String: Bool], status: String = "active", kind: String = "boss",
-    weekly: String? = nil
+    weekly: String? = nil, result: String = "null"
   ) throws
     -> CheckpointLoad
   {
@@ -212,7 +225,7 @@ final class CheckpointDuelTests: XCTestCase {
     let weeklyField = weekly.map { #""weeklyActivity":"\#($0)","# } ?? ""
     let json = #"""
       {"blockId":"b","checklist":[],"kind":"\#(kind)",\#(weeklyField)"mock":false,"nextPhase":null,"passMark":\#(passMark),
-       "phase":null,"planItemId":null,"questions":[],"reinforcementLessons":0,"rematch":false,"result":null,
+       "phase":null,"planItemId":null,"questions":[],"reinforcementLessons":0,"rematch":false,"result":\#(result),
        "retry":null,"reward":{"badge":true,"brainPower":500,"glasses":null,"phaseComplete":true},
        "sessionId":"s","status":"\#(status)","timeLimitMinutes":null,"title":null,"trueFalseLabels":"trueFalse"}
       """#

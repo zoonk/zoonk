@@ -405,7 +405,7 @@ private fun tutorSuggestions(
         }
 
         is TutorScope.Plan -> {
-            listOf(suggestion(R.string.tutor_suggest_plan_today), suggestion(R.string.tutor_suggest_plan_next))
+            listOf(suggestion(R.string.tutor_suggest_why), suggestion(R.string.tutor_suggest_plan_next))
         }
 
         is TutorScope.Subject -> {

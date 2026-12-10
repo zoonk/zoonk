@@ -27,6 +27,8 @@ struct ListRow<Leading: View, Trailing: View>: View {
   var titleStyle: TypeStyle
   var description: Text?
   var descriptionFacts: [String]
+  /// A last quiet line under the facts, such as how a task's last try went.
+  var footnote: Text?
   var alignment = VerticalAlignment.center
   var stackedLeadingSpacing: CGFloat?
   var valuePart: RowValuePart
@@ -36,7 +38,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
 
   init(
     _ title: some PageTitleSource, number: Int? = nil, titleStyle: TypeStyle = .rowTitle,
-    description: Text? = nil, descriptionFacts: [String] = [],
+    description: Text? = nil, descriptionFacts: [String] = [], footnote: Text? = nil,
     alignment: VerticalAlignment = .center,
     stackedLeadingSpacing: CGFloat? = nil, valuePart: RowValuePart = .inferred,
     hasMark: Bool? = nil,
@@ -48,6 +50,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
     self.titleStyle = titleStyle
     self.description = description
     self.descriptionFacts = descriptionFacts
+    self.footnote = footnote
     self.alignment = alignment
     self.stackedLeadingSpacing = stackedLeadingSpacing
     self.valuePart = valuePart
@@ -86,6 +89,12 @@ struct ListRow<Leading: View, Trailing: View>: View {
       if !descriptionFacts.isEmpty {
         FactSegments(descriptionFacts)
           .layoutPart(.note)
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
+      if let footnote {
+        footnote
+          .layoutPart(.note, text: footnote)
           .typeStyle(.meta)
           .foregroundStyle(.mutedForeground)
       }

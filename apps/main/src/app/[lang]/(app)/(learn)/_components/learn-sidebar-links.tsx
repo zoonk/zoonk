@@ -61,6 +61,7 @@ export function LearnSidebarFeedback() {
 
 type SidebarMenu =
   | "activity"
+  | "collection"
   | "completedLessons"
   | "courses"
   | "energy"

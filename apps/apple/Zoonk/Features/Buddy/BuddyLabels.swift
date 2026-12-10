@@ -45,49 +45,6 @@ extension BuddyStatus.StagePayload {
   }
 }
 
-extension Components.Schemas.GlassesProgress.GlassesPayload {
-  var name: Text {
-    switch self {
-    case .unrecognized: Text(verbatim: "")
-    case .round: Text("Round", tableName: "Buddy", comment: "A pair of the buddy's glasses")
-    case .star: Text("Star", tableName: "Buddy", comment: "A pair of the buddy's glasses")
-    case .aviator: Text("Aviator", tableName: "Buddy", comment: "A pair of the buddy's glasses")
-    case .catEye: Text("Cat-eye", tableName: "Buddy", comment: "A pair of the buddy's glasses")
-    case .retro: Text("Retro", tableName: "Buddy", comment: "A pair of the buddy's glasses")
-    case .monocle: Text("Monocle", tableName: "Buddy", comment: "A monocle the buddy can wear")
-    }
-  }
-
-  var howToEarn: Text {
-    switch self {
-    case .unrecognized: Text(verbatim: "")
-    case .round:
-      Text("Comes with your buddy", tableName: "Buddy", comment: "How the round glasses are earned")
-    case .star:
-      Text(
-        "Win your first challenge", tableName: "Buddy",
-        comment: "How the star glasses are earned")
-    case .aviator:
-      Text(
-        "Finish your first Trickster fight", tableName: "Buddy",
-        comment: "How the aviator glasses are earned")
-    case .catEye:
-      Text(
-        "Study on 7 different days", tableName: "Buddy",
-        comment: "How the cat-eye glasses are earned")
-    case .retro:
-      Text("Finish 50 reviews", tableName: "Buddy", comment: "How the retro glasses are earned")
-    case .monocle:
-      Text(
-        "Win your plan's last challenge", tableName: "Buddy", comment: "How the monocle is earned")
-    }
-  }
-
-  var worn: BuddyGlasses {
-    BuddyGlasses(rawValue: rawValue) ?? .round
-  }
-}
-
 extension BuddyStatus {
   var choice: BuddyChoice {
     BuddyChoice(kind: buddy.kind, name: buddy.name, glasses: buddy.glasses)
@@ -117,10 +74,6 @@ extension BuddyStatus {
         "Study today to keep Energy up.", tableName: "Buddy",
         comment: "The buddy's Energy drops without studying today")
   }
-
-  var earnedGlasses: Int {
-    glasses.filter(\.earned).count
-  }
 }
 
 extension BuddyChoice {
@@ -131,21 +84,43 @@ extension BuddyChoice {
 }
 
 extension BuddyGlasses {
+  var name: Text { pair?.name ?? Text(verbatim: "") }
+  var worn: Text { pair?.worn ?? Text(verbatim: "") }
+  func howToEarn(buddy: String) -> Text { pair?.howToEarn(buddy: buddy) ?? Text(verbatim: "") }
+
+  private var pair: GlassesPair? { self == .unrecognized ? nil : GlassesPair(self) }
+}
+
+extension GlassesPair {
   var name: Text {
     switch self {
-    case .unrecognized: Text(verbatim: "")
-    case .round: Text("Round", tableName: "Settings", comment: "Buddy glasses: round frames")
-    case .star: Text("Star", tableName: "Settings", comment: "Buddy glasses: star-shaped frames")
-    case .aviator: Text("Aviator", tableName: "Settings", comment: "Buddy glasses: aviators")
-    case .catEye: Text("Cat-eye", tableName: "Settings", comment: "Buddy glasses: cat-eye frames")
-    case .retro: Text("Retro", tableName: "Settings", comment: "Buddy glasses: retro frames")
-    case .monocle: Text("Monocle", tableName: "Settings", comment: "Buddy glasses: a monocle")
+    case .round: Text("Round", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .star: Text("Star", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .aviator: Text("Aviator", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .catEye: Text("Cat-eye", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .retro: Text("Retro", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .monocle: Text("Monocle", tableName: "Buddy", comment: "A monocle the buddy can wear")
+    case .diamond: Text("Diamond", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .heart: Text("Heart", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .shutter:
+      Text(
+        "Shutter", tableName: "Buddy",
+        comment: "Glasses with horizontal slats across the lenses (shutter shades)")
+    case .halfMoon:
+      Text(
+        "Half-moon", tableName: "Buddy", comment: "Reading glasses with low half-circle lenses")
+    case .goggles: Text("Goggles", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .hexagon: Text("Hexagon", tableName: "Buddy", comment: "A pair of the buddy's glasses")
+    case .flipUp:
+      Text(
+        "Flip-up", tableName: "Buddy",
+        comment: "Glasses with tinted lenses that flip up above the clear ones")
     }
   }
 
+  /// What the buddy wears, as a row's line says it ("Round glasses", "A monocle").
   var worn: Text {
     switch self {
-    case .unrecognized: Text(verbatim: "")
     case .round:
       Text("Round glasses", tableName: "Settings", comment: "What the buddy wears: round glasses")
     case .star:
@@ -158,33 +133,76 @@ extension BuddyGlasses {
       Text("Retro glasses", tableName: "Settings", comment: "What the buddy wears: retro glasses")
     case .monocle:
       Text("A monocle", tableName: "Settings", comment: "What the buddy wears: a monocle")
+    case .diamond:
+      Text(
+        "Diamond glasses", tableName: "Settings", comment: "What the buddy wears: diamond glasses")
+    case .heart:
+      Text("Heart glasses", tableName: "Settings", comment: "What the buddy wears: heart glasses")
+    case .shutter:
+      Text(
+        "Shutter glasses", tableName: "Settings", comment: "What the buddy wears: shutter shades")
+    case .halfMoon:
+      Text(
+        "Half-moon glasses", tableName: "Settings",
+        comment: "What the buddy wears: half-moon reading glasses")
+    case .goggles:
+      Text("Goggles", tableName: "Settings", comment: "What the buddy wears: goggles")
+    case .hexagon:
+      Text(
+        "Hexagon glasses", tableName: "Settings", comment: "What the buddy wears: hexagon glasses")
+    case .flipUp:
+      Text(
+        "Flip-up glasses", tableName: "Settings", comment: "What the buddy wears: flip-up glasses")
     }
   }
 
-  var howToEarn: Text {
+  /// How the learner earns the pair, naming their buddy where the rule involves it.
+  func howToEarn(buddy: String) -> Text {
     switch self {
-    case .unrecognized: Text(verbatim: "")
     case .round:
-      Text(
-        "Comes with your buddy", tableName: "Settings",
-        comment: "How the round glasses are earned: they come with the buddy")
+      Text("Comes with your buddy", tableName: "Buddy", comment: "How the round glasses are earned")
     case .star:
       Text(
-        "Win your first challenge", tableName: "Settings",
-        comment: "How the star glasses are earned")
+        "Win your first challenge", tableName: "Buddy", comment: "How the star glasses are earned")
     case .aviator:
       Text(
-        "Finish your first Trickster fight", tableName: "Settings",
+        "Finish your first Trickster fight", tableName: "Buddy",
         comment: "How the aviator glasses are earned")
     case .catEye:
       Text(
-        "Study on 7 different days", tableName: "Settings",
+        "Study on 7 different days", tableName: "Buddy",
         comment: "How the cat-eye glasses are earned")
     case .retro:
-      Text("Finish 50 reviews", tableName: "Settings", comment: "How the retro glasses are earned")
+      Text("Finish 50 reviews", tableName: "Buddy", comment: "How the retro glasses are earned")
     case .monocle:
       Text(
-        "Win the final challenge", tableName: "Settings", comment: "How the monocle is earned")
+        "Win your plan's last challenge", tableName: "Buddy", comment: "How the monocle is earned")
+    case .diamond:
+      Text(
+        "Ask \(buddy) your first question", tableName: "Buddy",
+        comment: "How the diamond glasses are earned; the argument is the buddy's name")
+    case .heart:
+      Text(
+        "Finish your first call", tableName: "Buddy", comment: "How the heart glasses are earned")
+    case .shutter:
+      Text(
+        "Finish your first pronunciation practice", tableName: "Buddy",
+        comment: "How the shutter glasses are earned")
+    case .halfMoon:
+      Text(
+        "Finish your first writing task", tableName: "Buddy",
+        comment: "How the half-moon glasses are earned")
+    case .goggles:
+      Text(
+        "Finish your first mock exam", tableName: "Buddy", comment: "How the goggles are earned")
+    case .hexagon:
+      Text(
+        "Save your first mind map", tableName: "Buddy",
+        comment: "How the hexagon glasses are earned")
+    case .flipUp:
+      Text(
+        "Get a past mistake right on a later day", tableName: "Buddy",
+        comment: "How the flip-up glasses are earned")
     }
   }
 }

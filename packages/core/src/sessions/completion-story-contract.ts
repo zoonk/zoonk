@@ -44,6 +44,7 @@ export const duelOutcomeBeatSchema = beat.extend({
   outcome: z.enum(["won", "lost"]),
   passMark: count,
   seconds,
+  wins: count.optional(),
 });
 
 export const chapterBeatSchema = beat.extend({

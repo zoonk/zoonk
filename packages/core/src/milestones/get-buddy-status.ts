@@ -34,9 +34,9 @@ import { loadGoalMissions } from "../sessions/missions/goal-missions";
 import { loadGoalNext } from "../sets/_utils/load-goal-next";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
-import { loadMilestoneCounts } from "./award-milestones";
+import { countChallengeWins } from "./_utils/challenge-wins";
+import { listAvailableGlasses } from "./_utils/owned-glasses";
 import { type BuddyStatusInput } from "./contract";
-import { type GlassesProgress, getGlassesProgress } from "./milestone-rules";
 
 /** goalId and localDate identify the mission day, which must match adjacent views. */
 type BuddyToday = { goalId: string; localDate: string; missions: GoalMission[] };
@@ -45,7 +45,7 @@ type BuddyStatus = {
   belt: BeltLevelResult & { totalBrainPower: number };
   /** `current` is null until the learner has learned something: a new buddy has no Energy yet. */
   energy: { current: number | null; state: BuddyEnergyState; studiedToday: boolean };
-  glasses: GlassesProgress[];
+  collection: { pairs: number; wins: number };
   /** The active goal's missions today; empty without one. */
   goalMissions: GoalMission[];
   nextStage: { belt: string; brainPowerToGo: number; stage: BuddyStage } | null;
@@ -131,10 +131,11 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
   const today = getDateInTimeZone({ date: now, timeZone });
   const weekStart = getStartOfWeek(today);
 
-  const [userProgress, todayRow, counts, thisWeek, goalMissions] = await Promise.all([
+  const [userProgress, todayRow, owned, wins, thisWeek, goalMissions] = await Promise.all([
     readUserProgress(userId),
     prisma.dailyProgress.findUnique({ where: { userDate: { date: today, userId } } }),
-    loadMilestoneCounts(userId),
+    listAvailableGlasses(userId),
+    countChallengeWins(userId),
     loadBuddyDiet({
       from: getStartOfLocalDay({ localDate: weekStart, timeZone }),
       to: getStartOfLocalDay({ localDate: new Date(weekStart.getTime() + MS_PER_WEEK), timeZone }),
@@ -153,12 +154,12 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
     buddy: {
       belt: { ...belt, totalBrainPower: progress.brainPower },
       buddy: resolveProfileBuddy(profile),
+      collection: { pairs: owned.length, wins },
       energy: {
         current: energy,
         state: getBuddyEnergyState(energy, { studiedToday }),
         studiedToday,
       },
-      glasses: getGlassesProgress(counts),
       goalMissions,
       nextStage: next
         ? {

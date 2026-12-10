@@ -117,6 +117,11 @@ final class AppRouter {
         tasks.append(route)
       }
     case .push:
+      if route == .collection {
+        openCollection()
+        return
+      }
+
       if let tab = route.sidebarTab, sidebarTabs.contains(tab) {
         showRoot(of: tab)
         return
@@ -293,6 +298,13 @@ final class AppRouter {
   func openBuddy(_ request: BuddyRequest) {
     buddyRequest = request
     showRoot(of: .buddy)
+  }
+
+  /// Over the buddy, whichever tab or task asked, so its way back is the buddy, as main's.
+  private func openCollection() {
+    tasks = []
+    stacks[.buddy] = TabStack([.collection])
+    selectedTab = .buddy
   }
 
   func showRoot(of tab: AppTab) {

@@ -108,16 +108,20 @@ describe("exact bank question practice", () => {
       "A shirt costs 200 and is 10% off. How much do you pay?",
     ]);
 
-    const result = await answerMistakePractice({
-      input: {
-        answer: { number: 80 },
-        attemptId: crypto.randomUUID(),
-        durationMs: 2000,
-        itemId: setup.item.id,
-        showing: await mistakeShowing(first.mistake.id),
-      },
-      mistakeId: first.mistake.id,
-    });
+    const input = {
+      answer: { number: 80 },
+      attemptId: crypto.randomUUID(),
+      durationMs: 2000,
+      itemId: setup.item.id,
+      showing: await mistakeShowing(first.mistake.id),
+    };
+
+    const result = await answerMistakePractice({ input, mistakeId: first.mistake.id });
+    await answerMistakePractice({ input, mistakeId: first.mistake.id });
+
+    await expect(
+      prisma.milestone.count({ where: { key: "flipUp", kind: "glasses", userId: setup.user.id } }),
+    ).resolves.toBe(1);
 
     expect(result).toMatchObject({
       feedback: {

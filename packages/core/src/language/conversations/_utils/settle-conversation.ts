@@ -4,6 +4,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CHECKPOINT_LEDGER_KINDS } from "../../../checkpoints/_utils/checkpoint-results";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
+import { grantGlasses } from "../../../milestones/grant-glasses";
 import { getBlockElapsedMs, pausedBlockTiming } from "../../../sessions/_utils/block-timing";
 import { completePlanItem } from "../../../sessions/_utils/plan-items";
 import {
@@ -136,18 +137,22 @@ function readPlanItemId(payload: unknown): string | null {
   return typeof planItemId === "string" ? planItemId : null;
 }
 
+/** `glasses` is the pair this call granted, which its story celebrates. */
 function getLedgerContentIds({
   block,
+  glasses,
   planItemId,
   row,
 }: {
   block: StudySessionBlock | null;
+  glasses: string | null;
   planItemId: string | null;
   row: ConversationRow;
 }): Record<string, string> {
   return {
     conversationId: row.id,
     ...(row.chapterId ? { chapterId: row.chapterId } : {}),
+    ...(glasses ? { glasses } : {}),
     ...(planItemId ? { planItemId } : {}),
     ...(block ? { studySessionBlockId: block.id, studySessionId: block.sessionId } : {}),
   };
@@ -197,6 +202,8 @@ export async function settleConversation(
       return unchanged(null);
     }
 
+    const glasses = await grantGlasses(tx, { glasses: "heart", userId });
+
     const progress = await applySessionProgress(tx, {
       completion: true,
       delta: {
@@ -214,7 +221,7 @@ export async function settleConversation(
 
     await recordLearningEvent(tx, {
       brainPower,
-      contentIds: getLedgerContentIds({ block, planItemId, row }),
+      contentIds: getLedgerContentIds({ block, glasses, planItemId, row }),
       correctAnswers: objectivesMet.length,
       endedAt: lock.completedAt,
       energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),

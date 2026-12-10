@@ -82,7 +82,7 @@ struct PlanMoreSection: View {
         }
 
         if listsPlaces, goal.kind == .exam {
-          PageLink(route: .exam) {
+          PageLink(route: .exam()) {
             ListRow(Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")) {
               RowSymbol(AppTab.exam.systemImage)
             }

@@ -1,7 +1,7 @@
 import { daysFrom } from "../_utils/dates";
 import { localizeText } from "../_utils/localize";
 import { seedId } from "../_utils/seed-id";
-import { type LearnerScope, planItemId } from "./write-goal";
+import { type LearnerScope } from "./write-goal";
 
 async function writeMemory({ learner, now, prisma, userId }: LearnerScope, goalId: string) {
   await Promise.all(
@@ -22,30 +22,18 @@ async function writeMemory({ learner, now, prisma, userId }: LearnerScope, goalI
   );
 }
 
-function findBossItemId(scope: LearnerScope, day: number): string | null {
-  const { goal } = scope.learner;
-  const position = goal.plan.items.findIndex((item) => item.kind === "boss" && item.day === day);
-
-  return position === -1 ? null : planItemId(scope.learner, goal, position);
-}
-
 async function writeMilestones(scope: LearnerScope) {
   const { learner, now, prisma, userId } = scope;
 
   await Promise.all(
-    learner.milestones.map((milestone) => {
-      const earnedAt = daysFrom(now, milestone.day);
-      const data = { earnedAt, shownAt: milestone.shown ? earnedAt : null };
-
-      const boss =
-        milestone.bossDay === undefined ? null : findBossItemId(scope, milestone.bossDay);
-
-      const key = boss ? `${milestone.key}:${boss}` : milestone.key;
+    learner.milestones.map(({ day, key, kind, shown }) => {
+      const earnedAt = daysFrom(now, day);
+      const data = { earnedAt, shownAt: shown ? earnedAt : null };
 
       return prisma.milestone.upsert({
-        create: { ...data, key, kind: milestone.kind, userId },
+        create: { ...data, key, kind, userId },
         update: data,
-        where: { userMilestone: { key, kind: milestone.kind, userId } },
+        where: { userMilestone: { key, kind, userId } },
       });
     }),
   );

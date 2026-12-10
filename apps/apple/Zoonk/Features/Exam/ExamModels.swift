@@ -41,9 +41,12 @@ struct ExamView: Hashable, Decodable, Sendable {
     struct Subject: Hashable, Decodable, Sendable, Identifiable {
       struct Topic: Hashable, Decodable, Sendable {
         var appearances: Int?
+        var frequency: String?
         var name: String
       }
 
+      var frequency: String?
+      var group: String?
       var name: String
       var questions: Int?
       var share: Double?
@@ -52,8 +55,28 @@ struct ExamView: Hashable, Decodable, Sendable {
       var id: String { name }
     }
 
+    struct QuestionsSource: Hashable, Decodable, Sendable {
+      var edition: String?
+      var url: String
+    }
+
     var hasFrequency: Bool
+    var questionsSource: QuestionsSource?
     var subjects: [Subject]
+
+    /// Main's `groupSubjects` without modules: subjects with no group first, so none reads as part
+    /// of the group above it, then the notice's groups in its order.
+    var groups: [(name: String?, subjects: [Subject])] {
+      var keys: [String] = []
+
+      for subject in subjects where !keys.contains(subject.group ?? "") {
+        keys.append(subject.group ?? "")
+      }
+
+      return (keys.filter(\.isEmpty) + keys.filter { !$0.isEmpty }).map { key in
+        (key.isEmpty ? nil : key, subjects.filter { ($0.group ?? "") == key })
+      }
+    }
   }
 
   struct NextMock: Hashable, Decodable, Sendable {
@@ -164,6 +187,8 @@ struct ExamView: Hashable, Decodable, Sendable {
   var runningMocks: [RunningMock]
   var scoring: Scoring
   var sessionsDone: Int
+  /// DELE, DELF or DALF, Goethe-Zertifikat and Cambridge English: the exam's speaking paper.
+  var speaking: Components.Schemas.SpeakingPaper?
   var speakingMock: SpeakingMock?
   var speakingMockPaused: Bool
   var stage: Stage

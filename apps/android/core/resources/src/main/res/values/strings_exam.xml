@@ -83,6 +83,15 @@
         <item quantity="other">%d questions</item>
     </plurals>
     <string name="exam_by_subject">By subject</string>
+    <!-- Title over an exam's subjects and their topics, on the exam page. -->
+    <string name="exam_map_title">What\'s on the exam</string>
+    <!-- How many times past exams asked a topic. -->
+    <plurals name="exam_topic_times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <!-- Under a subject's topics: their counts and "Asked a lot" marks come from past exams. -->
+    <string name="exam_map_from_past_exams">From past exams</string>
     <string name="exam_format_one_day">The exam day</string>
     <string name="exam_format_two_days">The two days</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->

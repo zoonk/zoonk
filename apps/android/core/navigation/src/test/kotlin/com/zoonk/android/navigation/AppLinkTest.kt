@@ -22,7 +22,7 @@ class AppLinkTest {
             "/plan/biology" to AppRoute.Subject("biology"),
             "/content/chapters/chapter-1" to AppRoute.Chapter("chapter-1"),
             "/content/units/unit-1" to AppRoute.LanguageUnit("unit-1"),
-            "/exam" to AppRoute.Exam,
+            "/exam" to AppRoute.Exam(),
             "/mock/new" to AppRoute.MockChooser,
             "/mind-maps" to AppRoute.MindMaps(),
             "/mind-maps#natural-sciences" to AppRoute.MindMaps(subject = "natural-sciences"),
@@ -36,6 +36,7 @@ class AppLinkTest {
             "/speaking?task=2" to AppRoute.Speaking(task = "2"),
             "/buddy/earlier-questions?cursor=old" to AppRoute.Buddy(),
             "/buddy/new" to AppRoute.Buddy(startsNew = true),
+            "/collection" to AppRoute.Collection,
             "/buddy/new?ask=What%20is%20osmosis%3F" to AppRoute.Buddy(ask = "What is osmosis?", startsNew = true),
             "/buddy/0b3c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f" to AppRoute.Buddy(conversationId = "0b3c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"),
             "/settings" to AppRoute.Settings,
@@ -152,8 +153,8 @@ class AppLinkTest {
 
     @Test
     fun readsMainsHostsOnly() {
-        assertEquals(AppRoute.Exam, AppLink.parse("https://zoonk.com/exam"))
-        assertEquals(AppRoute.Exam, AppLink.parse("http://WWW.ZOONK.COM/exam"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("https://zoonk.com/exam"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("http://WWW.ZOONK.COM/exam"))
         assertNull(AppLink.parse("https://example.com/exam"))
         assertNull(AppLink.parse("https://zoonk.com.example.com/exam"))
         assertNull(AppLink.parse("//example.com/exam"))
@@ -167,8 +168,9 @@ class AppLinkTest {
         assertEquals(AppRoute.Session(blockId = "a"), AppLink.parse("/session?block=a&block=b"))
         assertEquals(AppRoute.Session(blockId = "a"), AppLink.parse("/session?preparing=1&block=a&limit=x"))
         assertEquals(AppRoute.Buddy(ask = "a + b"), AppLink.parse("/buddy?ask=a+%2B+b"))
-        assertEquals(AppRoute.Exam, AppLink.parse("/exam#notice"))
-        assertEquals(AppRoute.Exam, AppLink.parse("/exam/"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("/exam#notice"))
+        assertEquals(AppRoute.Exam(), AppLink.parse("/exam/"))
+        assertEquals(AppRoute.Exam(speaking = true), AppLink.parse("/exam?section=speaking"))
     }
 
     @Test

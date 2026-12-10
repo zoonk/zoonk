@@ -16,7 +16,6 @@ import {
   useTransition,
 } from "react";
 import { useChangeSaveFailed } from "../_components/save-error";
-import { useCountOf } from "../_utils/count-of";
 import { type AppearanceBuddy, BuddyEditor } from "../appearance/buddy-settings";
 import {
   type TutorConversationContent,
@@ -32,7 +31,6 @@ import {
   BuddyConversations,
   BuddyConversationsDrawer,
 } from "./buddy-conversations";
-import { BuddyGlassesSheet } from "./buddy-glasses-sheet";
 import { BUDDY_COLUMN_CLASS, BuddyHeader } from "./buddy-header";
 import { type BuddyHrefs, BuddyNameMenu } from "./buddy-menu";
 import { type BuddyStatusView, toLearnBuddy } from "./buddy-status-view";
@@ -137,11 +135,6 @@ function useChatFace(buddy: LearnBuddy) {
   return { face, onAnswered: () => react("smile"), onAsked: () => react("glance") };
 }
 
-function useGlassesCount(status: BuddyStatusView): string {
-  const countOf = useCountOf();
-  return countOf(status.glasses.filter((item) => item.earned).length, status.glasses.length);
-}
-
 export function BuddyScreen({
   actions,
   children,
@@ -160,7 +153,6 @@ export function BuddyScreen({
 }) {
   const t = useExtracted();
   const [editing, setEditing] = useState(false);
-  const [wearing, setWearing] = useState(false);
   const [browsing, setBrowsing] = useState(false);
   const columnRef = useFocusComposerOnPointer();
 
@@ -180,7 +172,6 @@ export function BuddyScreen({
   });
 
   const name = content.identity.name;
-  const glassesCount = useGlassesCount(status);
 
   const tutorContent: TutorConversationContent = {
     ...content,
@@ -208,13 +199,13 @@ export function BuddyScreen({
       <div className={BUDDY_COLUMN_CLASS} data-slot="buddy-screen" ref={columnRef}>
         <BuddyHeader
           buddy={buddy}
+          collection={{ counts: status.collection, href: hrefs.collection }}
           energyHref={hrefs.energy}
           faceRef={chatFace.face}
           name={name}
           nameMenu={
             <BuddyNameMenu
               buddy={current}
-              glassesCount={glassesCount}
               hrefs={hrefs}
               name={name}
               onConversations={
@@ -223,7 +214,6 @@ export function BuddyScreen({
                   : null
               }
               onEdit={() => setEditing(true)}
-              onGlasses={() => setWearing(true)}
             />
           }
         />
@@ -234,14 +224,6 @@ export function BuddyScreen({
       {conversations && (
         <BuddyConversationsDrawer list={conversations} onOpenChange={setBrowsing} open={browsing} />
       )}
-
-      <BuddyGlassesSheet
-        buddy={buddy}
-        glasses={status.glasses}
-        onOpenChange={setWearing}
-        onWear={(glasses) => save({ glasses, kind: buddy.kind, name: buddy.name })}
-        open={wearing}
-      />
 
       {editing && (
         <BuddyEditor
