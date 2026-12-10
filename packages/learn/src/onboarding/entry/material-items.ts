@@ -3,10 +3,13 @@ import { type AttachOutcome } from "../onboarding-actions";
 import { type MaterialKind, type StartAttachment } from "./material-goal";
 import { getPastedTitle } from "./pasted-material";
 
-/** `full`: as many as the box takes are in; `tooLong`: a paste past what a text can hold. */
+/**
+ * `full`: as many as the box takes are in; `tooLong`: a paste past what a text can hold;
+ * `unreadableLink`: a page with nothing to read on it.
+ */
 export type AttachFailure =
   | Exclude<AttachOutcome, { status: "attached" }>
-  | { status: "full" | "tooLong" };
+  | { status: "full" | "tooLong" | "unreadableLink" };
 
 export function localId(): string {
   return `local:${crypto.randomUUID()}`;

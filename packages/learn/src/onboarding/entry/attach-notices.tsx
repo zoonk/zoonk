@@ -34,6 +34,12 @@ function useAttachError() {
         });
       case "slowDown":
         return t("You're adding material quickly. Try again in a few minutes.");
+      case "unreadableLink":
+        return t({
+          description:
+            "When a link the learner added leads to a page with nothing we can read on it. Nothing was added.",
+          message: "We couldn't read that page. Try another link or paste its text.",
+        });
       case "unsupported":
         return t("We can't read this file. Try a PDF, a photo, Word, PowerPoint or text.");
       case "signInRequired":

@@ -65,7 +65,8 @@ export function useMaterialAdding({
     pending.current.delete(item.id);
 
     if (outcome.status !== "attached") {
-      setFailure(outcome);
+      const page = item.kind === "link" && outcome.status === "unsupported";
+      setFailure(page ? { status: "unreadableLink" } : outcome);
       return null;
     }
 
