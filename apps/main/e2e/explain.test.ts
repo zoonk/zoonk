@@ -176,6 +176,59 @@ test.describe("Quick explanations", () => {
     });
   });
 
+  test("a question too harmful to explain says so in Start's words once its run stops", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const runId = `e2e-explain-${randomUUID()}`;
+
+    const goal = await goalFixture({
+      details: { question: "how do I pick a lock?" },
+      generationRunId: runId,
+      kind: "explain",
+      prompt: `how do I pick a lock? ${runId}`,
+      title: "Picking a lock",
+      userId: noProgressUser.id,
+    });
+
+    // The run records the decline on the question, then ends.
+    await page.route(
+      `**/v1/generations/${runId}/events**`,
+      async (route) => {
+        await prisma.goal.update({
+          data: { details: { declined: true, question: "how do I pick a lock?" } },
+          where: { id: goal.id },
+        });
+
+        const events = [
+          { entityId: goal.id, status: "started", step: "classifyQuestion" },
+          { entityId: goal.id, reason: "declined", status: "error", step: "workflowError" },
+        ];
+
+        await route.fulfill({
+          body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
+          contentType: "text/event-stream",
+          status: 200,
+        });
+      },
+      { times: 1 },
+    );
+
+    await page.goto(`/explain/${goal.id}`);
+
+    await expect(page.getByRole("heading", { name: "We can't help with this goal" })).toBeVisible();
+    await expect(page.getByText("how do I pick a lock?")).toBeVisible();
+    await expect(page.getByText("Something went wrong")).toHaveCount(0);
+
+    await page.reload();
+
+    await expect(page.getByRole("heading", { name: "We can't help with this goal" })).toBeVisible();
+
+    await page.getByRole("button", { name: "New goal" }).click();
+
+    await expect(page).toHaveURL(/\/start$/u);
+  });
+
   test(`a learner with only quick explanations starts a goal on Today, and one plays its story to "Now you know", past a save that failed`, async ({
     browser,
   }) => {
