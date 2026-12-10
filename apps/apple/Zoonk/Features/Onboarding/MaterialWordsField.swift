@@ -97,7 +97,9 @@ struct MaterialWordsField: UIViewRepresentable {
     field.typingAttributes = attributes
     field.tintColor = UIColor(resource: .foreground)
     field.returnKeyType = returnKey
-    field.isEditable = context.environment.isEnabled && !isReadOnly
+    // Read-only refuses each change instead of turning editing off, which would drop the focus.
+    field.isEditable = context.environment.isEnabled
+    field.isReadOnly = isReadOnly
     field.onPaste = { [weak coordinator, weak field] pasted, range in
       coordinator?.paste(pasted, replacing: range, in: field?.text ?? "") ?? false
     }
@@ -199,6 +201,10 @@ struct MaterialWordsField: UIViewRepresentable {
     func textView(
       _ field: UITextView, shouldChangeTextIn range: NSRange, replacementText typed: String
     ) -> Bool {
+      if parent.isReadOnly {
+        return false
+      }
+
       if typed.count > 1, field.markedTextRange == nil,
         (field as? PastingTextView)?.isPasting != true, let text = field.text,
         paste(typed, replacing: range, in: text)
@@ -260,14 +266,26 @@ struct MaterialWordsField: UIViewRepresentable {
 }
 
 /// A text view that hands a paste to its owner before taking it, with the range it replaces, and
-/// takes a pasted image when its owner does.
+/// takes a pasted image when its owner does. While read-only it stays focused and selectable but
+/// offers nothing that would change its text.
 final class PastingTextView: UITextView {
   var onPaste: ((String, NSRange) -> Bool)?
   var onPasteImages: (([NSItemProvider]) -> Bool)?
+  var isReadOnly = false
   /// While a paste its owner left in the words goes in, so it isn't judged again.
   private(set) var isPasting = false
 
+  private static let edits: Set<Selector> = [
+    #selector(cut(_:)), #selector(paste(_:)), #selector(pasteAndMatchStyle(_:)),
+    #selector(delete(_:)), #selector(toggleBoldface(_:)), #selector(toggleItalics(_:)),
+    #selector(toggleUnderline(_:)),
+  ]
+
   override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+    if isReadOnly, Self.edits.contains(action) {
+      return false
+    }
+
     if action == #selector(paste(_:)), onPasteImages != nil, isEditable,
       UIPasteboard.general.hasImages
     {
@@ -277,8 +295,32 @@ final class PastingTextView: UITextView {
     return super.canPerformAction(action, withSender: sender)
   }
 
+  override func insertText(_ text: String) {
+    if !isReadOnly {
+      super.insertText(text)
+    }
+  }
+
+  override func deleteBackward() {
+    if !isReadOnly {
+      super.deleteBackward()
+    }
+  }
+
+  override func replace(_ range: UITextRange, withText text: String) {
+    if !isReadOnly {
+      super.replace(range, withText: text)
+    }
+  }
+
+  override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
+    if !isReadOnly {
+      super.setMarkedText(markedText, selectedRange: selectedRange)
+    }
+  }
+
   override func paste(_ sender: Any?) {
-    guard isEditable else {
+    guard isEditable, !isReadOnly else {
       return
     }
 
