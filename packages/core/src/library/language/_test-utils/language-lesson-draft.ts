@@ -104,11 +104,24 @@ export function languageLessonDraft(
     ],
     summary: ["'How much is the rent?' pergunta o valor do aluguel.", "'Deposit' é a caução."],
     tip: {
-      examples: [
-        { sentence: "How much is the rent?", translation: "Quanto é o aluguel?" },
-        { sentence: "How much are the utilities?", translation: "Quanto são as contas?" },
+      steps: [
+        {
+          marks: ["How much is"],
+          mistake: null,
+          romanization: null,
+          sentence: "How much is the rent?",
+          text: "Para uma coisa, use `how much is`.",
+          translation: "Quanto é o aluguel?",
+        },
+        {
+          marks: ["How much are"],
+          mistake: "How much is the utilities?",
+          romanization: null,
+          sentence: "How much are the utilities?",
+          text: "Para várias, use `how much are`.",
+          translation: "Quanto são as contas?",
+        },
       ],
-      text: "Use `how much is` para uma coisa e `how much are` para várias.",
       title: "Perguntar preços com how much",
     },
     words: [
@@ -196,11 +209,24 @@ export function sameLanguageLessonDraft(
       "'Do plants grow?' asks a question.",
     ],
     tip: {
-      examples: [
-        { sentence: "Plants need water", translation: "Plants need water" },
-        { sentence: "Do plants need light?", translation: "Do plants need light?" },
+      steps: [
+        {
+          marks: ["need"],
+          mistake: null,
+          romanization: null,
+          sentence: "Plants need water",
+          text: "After a plural subject like `plants`, the verb has no -s.",
+          translation: "Plants need water",
+        },
+        {
+          marks: ["need"],
+          mistake: "Do plants needs light?",
+          romanization: null,
+          sentence: "Do plants need light?",
+          text: "In a question, the verb has no -s either.",
+          translation: "Do plants need light?",
+        },
       ],
-      text: "After a plural subject like `plants`, the verb has no -s.",
       title: "Verbs after plural subjects",
     },
     words: [

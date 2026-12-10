@@ -2,18 +2,18 @@
 BEGIN;
 
 -- Plans change only when the learner asks, takes a test or their exam's official facts change, so
--- proposals the app made on its own (from the daily insight, skipped unit calls, the member check
--- and audience offers) are closed as no longer applying.
+-- proposals the app made on its own (from the daily insight, skipped unit calls, the member check,
+-- audience offers and product releases) are closed as no longer applying.
 UPDATE "plan_changes"
 SET "status" = 'replaced'
 WHERE "status" = 'proposed'
-  AND "payload"->>'source' IN ('memory', 'unitCallSkips', 'memberCheck', 'audience');
+  AND "payload"->>'source' IN ('memory', 'unitCallSkips', 'memberCheck', 'audience', 'release');
 
 -- An accepted one stays in the plan's history, and undoing it no longer asks it again.
 UPDATE "plan_changes"
 SET "payload" = jsonb_set("payload", '{fromProposal}', 'false')
 WHERE "status" = 'applied'
-  AND "payload"->>'source' IN ('memory', 'unitCallSkips', 'memberCheck', 'audience')
+  AND "payload"->>'source' IN ('memory', 'unitCallSkips', 'memberCheck', 'audience', 'release')
   AND "payload"->>'fromProposal' = 'true';
 
 -- A learner who turned down lessons for people in the field keeps that answer: the tutor read the

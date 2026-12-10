@@ -163,6 +163,7 @@
     "./language/conversation/conversation-intro": "./src/language/conversation/conversation-intro.tsx",
     "./language/conversation/conversation-screen": "./src/language/conversation/conversation-screen.tsx",
     "./language/exam-speaking/speaking-practice-screen": "./src/language/exam-speaking/speaking-practice-screen.tsx",
+    "./language/grammar-tip/grammar-tip-steps": "./src/language/grammar-tip/grammar-tip-steps.tsx",
     "./language/level-test/level-test-flow": "./src/language/level-test/level-test-flow.tsx",
     "./language/no-speech-message": "./src/language/no-speech-message.ts",
     "./language/pattern/language-pattern-screen": "./src/language/pattern/language-pattern-screen.tsx",

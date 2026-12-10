@@ -19,6 +19,8 @@ import {
   workedExampleContentSchema,
 } from "./teaching-steps";
 
+export type { GrammarTip } from "./grammar-tip-schema";
+
 export type {
   ChallengeVisual,
   ChartVisual,

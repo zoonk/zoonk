@@ -1,4 +1,5 @@
 import "server-only";
+import { type GoogleTranscriptionModelOptions } from "@ai-sdk/google";
 import { type OpenAITranscriptionModelOptions } from "@ai-sdk/openai";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { type TranscriptionResult, transcribe } from "ai";
@@ -15,6 +16,7 @@ import { type TaskProvenance } from "../../provenance/task-provenance";
 export const TRANSCRIPTION_MODELS = [
   "openai/gpt-transcribe",
   "google/gemini-3.5-transcribe",
+  "google/gemini-transcribe-1",
   "microsoft/mai-transcribe-2",
   "microsoft/mai-transcribe-2.5",
   "spacexai/grok-stt",
@@ -29,24 +31,31 @@ export type TranscriptionModelId = (typeof TRANSCRIPTION_MODELS)[number];
  * more mistakes. MAI Transcribe 2.5 (4 Dec 2026, 40 scored clips, 3 runs) reads MP4 but still not
  * WebM, and graded 72.5% of all runs right against gpt-transcribe's 75%. On runs where the learner
  * said it right it kept 39 of 66 right against 45, hearing "Um médico", "Ah" for "un" and "más"
- * for "mas".
+ * for "mas". Gemini Transcribe 1 (10 Dec 2026) graded 12 more of gpt-transcribe's 123 runs on
+ * those clips right, but as the default on 171 real WebM and MP4 recordings (2 runs) it marked 22 of
+ * 220 right readings wrong against 13: Azure's recognizer mishears the same words, so fewer get
+ * cleared.
  */
 const defaultModel: TranscriptionModelId = "openai/gpt-transcribe";
 
 /**
  * Says whether anyone spoke when the default model's transcript has none of the expected words; its
- * text is never graded, since it often writes another script. On synthetic clips (27 Nov 2026) both
- * wrote "" for all 27 silent, noisy or coughing WebM and AAC clips, but gpt-transcribe also wrote ""
- * for real one-syllable words ("vin" 5 of 5, "pão" 4 of 5, "un" 2 of 2) that this model always heard.
+ * text is never graded. On synthetic clips (27 Nov 2026) Gemini 3.5 Transcribe and gpt-transcribe
+ * both wrote "" for all 27 silent, noisy or coughing WebM and AAC clips, but gpt-transcribe also
+ * wrote "" for real one-syllable words ("vin" 5 of 5, "pão" 4 of 5, "un" 2 of 2) that Gemini heard.
+ * Gemini Transcribe 1, its successor at about 40% less per call, heard every one-word clip and, like
+ * 3.5, wrote no words for any of 20 silent, humming, noisy, coughing or clicking WebM and AAC clips
+ * (10 Dec 2026, 4 languages, 3 runs). Grading 171 real recordings with it matched grading with 3.5
+ * within run-to-run noise (15 of 220 right readings marked wrong against 13).
  */
-export const NO_SPEECH_CHECK_MODEL: TranscriptionModelId = "google/gemini-3.5-transcribe";
+export const NO_SPEECH_CHECK_MODEL: TranscriptionModelId = "google/gemini-transcribe-1";
 
 /** Never includes the expected answer, which would bias the model toward "hearing" it. */
 const TRANSCRIPTION_PROMPT =
   "A language learner is practicing. Write exactly the words you hear, including mispronounced words, wrong grammar and wrong words. Never correct them.";
 
 /** Changes to how models are called that the prompt text doesn't show. */
-const TRANSCRIPTION_VERSION = "3";
+const TRANSCRIPTION_VERSION = "4";
 
 export type TranscribeSpeechParams = {
   audio: Uint8Array;
@@ -57,13 +66,17 @@ export type TranscribeSpeechParams = {
 
 export type SpeechTranscript = { text: string };
 
-/** Given the locale, MAI-Transcribe rejects a language it can't hear instead of guessing one. */
+/**
+ * Given the locale, MAI-Transcribe rejects a language it can't hear instead of guessing one. Gemini
+ * guesses the language without one: it wrote French "un" as 啊 and Portuguese "Cem" as Spanish "Sí".
+ */
 function getProviderOptions(language: string) {
   const code = getBaseLanguage(language);
 
   return {
     azure: { locales: [code] },
     gateway: NO_PROMPT_TRAINING,
+    google: { languageCodes: [code] } satisfies GoogleTranscriptionModelOptions,
     openai: {
       language: code,
       prompt: TRANSCRIPTION_PROMPT,

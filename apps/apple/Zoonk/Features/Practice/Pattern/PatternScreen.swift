@@ -302,7 +302,7 @@ struct PatternScreen: View {
 
 /// Main's `PatternIntro`: the pattern's name with how often it came up, where the learner slipped
 /// with the changed words marked, the rule and its contrast.
-private struct PatternIntroView: View {
+struct PatternIntroView: View {
   let pattern: Components.Schemas.MistakePattern
 
   var body: some View {
@@ -365,62 +365,32 @@ private struct PatternCases: View {
 
       VStack(alignment: .leading, spacing: 16) {
         VStack(alignment: .leading, spacing: 8) {
-          PatternCaseLine(parts: parts.answer, isRight: false)
-          PatternCaseLine(parts: parts.correct, isRight: true)
+          CorrectionLine(parts: parts.answer, isRight: false, label: youSaid)
+          CorrectionLine(parts: parts.correct, isRight: true, label: correctVersion)
         }
 
         ForEach(Array(examples.dropFirst().enumerated()), id: \.offset) { _, example in
           Divider()
-          PatternCaseLine(
+          CorrectionLine(
             parts: ChangedWords.of(answer: example.answer, correct: example.correctAnswer).answer,
-            isRight: false)
+            isRight: false, label: youSaid)
         }
       }
-      .typeStyle(.lead)
     }
   }
-}
 
-private struct PatternCaseLine: View {
-  let parts: ChangedWords
-  let isRight: Bool
+  private var youSaid: Text {
+    Text(
+      "You said", tableName: "Practice",
+      comment: "[correction-label] Label of the learner's slip in a pattern.")
+  }
 
-  var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: isRight ? "checkmark" : "xmark")
-        .typeStyle(.note.weight(.semibold))
-        .foregroundStyle(isRight ? Color.success : .destructive)
-        .accessibilityHidden(true)
-
-      Text(sentence)
-        .foregroundStyle(Color(.foreground))
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      isRight
-        ? Text(
-          "Correct version", tableName: "Practice")
-        : Text(
-          "You said", tableName: "Practice",
-          comment: "[correction-label] Label of the learner's slip in a pattern.")
+  private var correctVersion: Text {
+    Text(
+      "Correct version", tableName: "Practice",
+      comment:
+        "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one."
     )
-    .accessibilityValue(Text(parts.before + parts.changed + parts.after))
-  }
-
-  /// The changed run keeps its spacing outside the mark, so the mark hugs the words.
-  private var sentence: AttributedString {
-    let words = String(parts.changed.reversed().drop { $0.isWhitespace }.reversed())
-    var marked = AttributedString(words)
-    marked.backgroundColor = (isRight ? Color.success : .destructive).opacity(0.12)
-    marked.foregroundColor = isRight ? .successText : .destructiveText
-
-    if !isRight {
-      marked.strikethroughStyle = .single
-    }
-
-    return AttributedString(parts.before) + marked
-      + AttributedString(String(parts.changed.dropFirst(words.count)))
-      + AttributedString(parts.after)
   }
 }
 

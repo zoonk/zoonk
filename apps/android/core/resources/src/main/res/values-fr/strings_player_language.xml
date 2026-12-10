@@ -19,6 +19,8 @@
   "player_language_pronunciation_tip": "239414c64b1ab7b094c3276bad71a0180bb3e74eef670db951198a47d960da48",
   "player_language_remove": "321a1b70479f4ad6c0ebd7f36566b6d6373c306e9fe920b62f357ec202163d5b",
   "player_language_show_translation": "2a85538e30ce395f6b3d34b99b82d995ead2d201d42a496621063e7c301d80d8",
+  "player_language_tip_correct": "a185aa334cbd1f6cf09de01b564716baa2b0b0f42b93178bd77c8d0766ffabd9",
+  "player_language_tip_wrong": "d28924ce7be4559f62cdb52688ca7b205bd6c30f09f7886db3454368d575d678",
   "player_language_translate": "c7b0960695d9915a38f3ace3bccce2bcb93c9da22bb9b32adfa628a224fd8ba2",
   "player_language_usage": "48d423f64f0972038f28901512cac7ccb652fe21869285db1d00144fe58e1b7b",
   "player_language_vocabulary": "94bddf34884340b9d41278c2b0f46cd8659ff04b5f32d5aefe4240c870e966e3",
@@ -65,4 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Trou %1$d : %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">Associe les paires.</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">Incorrect</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <string name="player_language_tip_correct">Version correcte</string>
 </resources>

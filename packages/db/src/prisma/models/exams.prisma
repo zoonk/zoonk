@@ -90,9 +90,7 @@ model ExamResult {
   @@map("exam_results")
 }
 
-/// Claimed before the grader is called, so a draft sent twice at once is graded once. Recording the
-/// grade or failing deletes the claim; one older than any grade takes was left by a crash and can
-/// be taken again. `id` is the attempt id the grade is recorded under.
+/// Unused.
 model EssayGradeClaim {
   id        String   @id @db.Uuid
   userId    String   @map("user_id") @db.Uuid
@@ -100,6 +98,7 @@ model EssayGradeClaim {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("essay_grade_claims")
+  @@ignore
 }
 
 model WritingAdmission {

@@ -2,13 +2,9 @@ import "server-only";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { awardMilestones } from "../../../milestones/award-milestones";
-import {
-  type ProgressChange,
-  applySessionProgress,
-} from "../../../sessions/_utils/session-progress";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../../sessions/brain-power";
 import { getCompletionEnergyContext } from "../../../stats/completion-energy";
-import { recordLearningEvent } from "../../../stats/record-learning-event";
+import { type ProgressChange, creditActivity } from "../../../stats/credit-activity";
 import { type GradedMockAnswer } from "../mock-analysis";
 import { type MockSitting } from "./owned-mock";
 
@@ -58,37 +54,28 @@ export async function settleAnytimeMock({
       return unchanged(null);
     }
 
-    const applied = await applySessionProgress(tx, {
-      completion: true,
-      delta: {
-        brainPower,
-        correctAnswers: correct,
-        energyDelta,
-        incorrectAnswers: incorrect,
-        seconds,
-      },
+    const credit = await creditActivity(tx, {
       lock,
-      userId: mock.userId,
-    });
-
-    await recordLearningEvent(tx, {
-      brainPower,
-      contentIds: { mockExamId: mock.id },
-      correctAnswers: correct,
-      endedAt: lock.completedAt,
-      energyDelta,
-      goalId: mock.goalId,
-      incorrectAnswers: incorrect,
-      kind: "mock",
-      lessonKind: mock.conditions.purpose === "placement" ? "placementMock" : "anytimeMock",
-      seconds,
-      startedAt: mock.startedAt,
+      rows: [
+        {
+          brainPower,
+          contentIds: { mockExamId: mock.id },
+          correctAnswers: correct,
+          energyDelta,
+          goalId: mock.goalId,
+          incorrectAnswers: incorrect,
+          kind: "mock",
+          lessonKind: mock.conditions.purpose === "placement" ? "placementMock" : "anytimeMock",
+          seconds,
+          startedAt: mock.startedAt,
+          titleSnapshot: null,
+        },
+      ],
       timeZone,
-      titleSnapshot: null,
       userId: mock.userId,
     });
 
-    return applied;
+    return credit.progress;
   });
 
   if (progress) {
