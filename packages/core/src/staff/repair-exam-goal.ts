@@ -66,13 +66,18 @@ async function toAnswerInput({
 }
 
 async function readAnswers(goalId: string): Promise<GoalAnswers> {
-  const [goal, picks] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({
-      select: { contentCountry: true, details: true },
-      where: { id: goalId },
-    }),
-    loadExamPicks(goalId),
-  ]);
+  /** A save between the goal's read and the plan's must not pair an old exam name with new picks. */
+  const [goal, picks] = await prisma.$transaction(
+    (tx) =>
+      Promise.all([
+        tx.goal.findUniqueOrThrow({
+          select: { contentCountry: true, details: true },
+          where: { id: goalId },
+        }),
+        loadExamPicks(goalId, tx),
+      ]),
+    { isolationLevel: "RepeatableRead" },
+  );
 
   return {
     contentCountry: goal.contentCountry,
