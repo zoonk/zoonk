@@ -51,9 +51,7 @@ export function ToolBox({
         />
       )}
 
-      <GoalFieldSubmit busy={box.sending}>
-        {submit}
-      </GoalFieldSubmit>
+      <GoalFieldSubmit busy={box.sending}>{submit}</GoalFieldSubmit>
     </ComposerBox>
   );
 }

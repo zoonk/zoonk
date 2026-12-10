@@ -64,13 +64,7 @@ export function useGoalFieldAction({
     ref.current?.focus();
   };
 
-  return {
-    action,
-    field: { name: GOAL_FIELD, ref },
-    fill,
-    replace,
-    send,
-  };
+  return { action, field: { name: GOAL_FIELD, ref }, fill, replace, send };
 }
 
 /**

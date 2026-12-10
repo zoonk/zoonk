@@ -85,10 +85,7 @@ export function useToolBox({
 
   const shownWords = heldWords ?? defaultValue;
 
-  const field = useGoalFieldAction({
-    canSendEmpty: hasMaterial,
-    onSend: send,
-  });
+  const field = useGoalFieldAction({ canSendEmpty: hasMaterial, onSend: send });
 
   const pasted = usePastedText({ attached, goal: field, material });
 

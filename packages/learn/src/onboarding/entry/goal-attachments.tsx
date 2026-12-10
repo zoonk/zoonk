@@ -179,10 +179,7 @@ function AttachableGoalEntry({
     });
   };
 
-  const goal = useGoalFieldAction({
-    canSendEmpty: attached.length > 0,
-    onSend: send,
-  });
+  const goal = useGoalFieldAction({ canSendEmpty: attached.length > 0, onSend: send });
 
   useTakeCarried({ goal, setItems: setAttached });
 
