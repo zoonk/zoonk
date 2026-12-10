@@ -112,7 +112,7 @@ private struct SavedLessonsList: View {
         .lonePage()
       }
     case .failed(let error):
-      PracticeLoadFailureView(error: error) {
+      PracticeLoadFailureView(error: error, reports: nil) {
         Task { await lessons.refresh() }
       }
     case .empty, .idle, .loading:

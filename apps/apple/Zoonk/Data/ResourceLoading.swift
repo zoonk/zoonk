@@ -38,6 +38,10 @@ private struct ResourceLoading: ViewModifier {
   let refreshable: Bool
   let retriesAFailure: Bool
 
+  /// Each resource's failed reads this screen has reported, or had already happened when it first
+  /// read it.
+  @State private var reportedReads: [ObjectIdentifier: Int] = [:]
+
   @ViewBuilder
   func body(content: Content) -> some View {
     if refreshable {
@@ -56,7 +60,8 @@ private struct ResourceLoading: ViewModifier {
           resources: resources, session: session.authenticatedSession, isCovered: isCovered)
       ) {
         guard !isCovered else {
-          await reportingFailures { await $0.prepare() }
+          noteReads()
+          await forEach(resources) { await $0.prepare() }
           return
         }
 
@@ -87,15 +92,34 @@ private struct ResourceLoading: ViewModifier {
   }
 
   /// A read that fails with nothing to show is a page that didn't load, reported once for the
-  /// screen it was read for.
+  /// screen it was read for, and only once that screen shows it: a read made behind a task reports
+  /// when the task closes.
   private func reportingFailures(
     _ operation: @escaping @MainActor @Sendable (any CachedResource) async -> Void
   ) async {
-    let failed = resources.map(\.failedReads).reduce(0, +)
+    noteReads()
     await forEach(resources, operation)
 
-    if resources.map(\.failedReads).reduce(0, +) > failed {
+    guard !Task.isCancelled else {
+      return
+    }
+
+    let failed = resources.contains {
+      $0.failedReads > reportedReads[ObjectIdentifier($0), default: $0.failedReads]
+    }
+
+    for resource in resources {
+      reportedReads[ObjectIdentifier(resource)] = resource.failedReads
+    }
+
+    if failed {
       shownFailures.report(.page)
+    }
+  }
+
+  private func noteReads() {
+    for resource in resources where reportedReads[ObjectIdentifier(resource)] == nil {
+      reportedReads[ObjectIdentifier(resource)] = resource.failedReads
     }
   }
 }
