@@ -35,32 +35,39 @@ async function owedMockGoal() {
   return goal.id;
 }
 
+async function readWriting(goalId: string) {
+  const response = await readMockWriting(
+    new NextRequest(`http://localhost/v1/goals/${goalId}/mock-writing`),
+    { params: Promise.resolve({ goalId }) },
+  );
+
+  return { body: await response.json(), status: response.status };
+}
+
 describe("GET mock writing", () => {
-  it("answers a poll whose run lookup failed as still starting, reported once", async () => {
+  it("keeps polling when the writer lookup fails, without opening an issue", async () => {
     const goalId = await owedMockGoal();
     const sent = recordFailureReports();
-    const failure = new Error("Workflow storage unavailable");
 
-    vi.mocked(getHookByToken).mockRejectedValueOnce(failure);
+    vi.mocked(getHookByToken).mockRejectedValueOnce(new Error("Workflow storage unavailable"));
 
-    const response = await readMockWriting(
-      new NextRequest(`http://localhost/v1/goals/${goalId}/mock-writing`),
-      { params: Promise.resolve({ goalId }) },
-    );
-
-    expect(response.status).toBe(200);
-
-    await expect(response.json()).resolves.toStrictEqual({
-      generationId: null,
-      namespace: null,
-      status: "starting",
+    await expect(readWriting(goalId)).resolves.toStrictEqual({
+      body: { generationId: null, namespace: null, status: "starting" },
+      status: 200,
     });
 
-    expect(sent).toStrictEqual([
-      expect.objectContaining({
-        error: failure,
-        operation: "Looking up a mock paper's writer failed",
-      }),
-    ]);
+    expect(sent).toStrictEqual([]);
+  });
+
+  it("keeps polling when the writer lookup fails and nothing is owed, since a run may still write", async () => {
+    const goalId = await owedMockGoal();
+    await prisma.followUp.deleteMany({ where: { key: goalId } });
+
+    vi.mocked(getHookByToken).mockRejectedValueOnce(new Error("Workflow storage unavailable"));
+
+    await expect(readWriting(goalId)).resolves.toMatchObject({
+      body: { status: "starting" },
+      status: 200,
+    });
   });
 });

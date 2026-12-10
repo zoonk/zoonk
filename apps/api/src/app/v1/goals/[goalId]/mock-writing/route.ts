@@ -6,28 +6,31 @@ import { isRunActive } from "@/workflows/_shared/run-activity";
 import { getMockPaperToken } from "@/workflows/goals/mock-paper-progress";
 import { getMockPaperWriting } from "@zoonk/core/exams/mocks/mock-paper-writing";
 import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type NextRequest, NextResponse } from "next/server";
 import { getHookByToken } from "workflow/api";
 import { HookNotFoundError } from "workflow/errors";
 
 /**
- * A lookup that failed answers as if no run were writing, so the screen keeps polling instead of
- * showing a failure; the next poll looks again.
+ * The run writing the paper, `null` when none is, or `undefined` when a lookup failed: the screen
+ * then keeps polling as if one were starting, and the next poll looks again.
  */
-async function findPaperWriter(token: string): Promise<string | null> {
-  const { data: hook, error } = await safeAsync(() => getHookByToken(token));
+async function findPaperWriter(token: string): Promise<string | null | undefined> {
+  const { data: writer, error } = await safeAsync(async () => {
+    const hook = await getHookByToken(token);
+    return (await isRunActive(hook.runId)) ? hook.runId : null;
+  });
 
   if (HookNotFoundError.is(error)) {
     return null;
   }
 
   if (error) {
-    reportFailure("Looking up a mock paper's writer failed", { error });
-    return null;
+    logWarning("Couldn't tell whether a mock paper is being written.", error);
+    return undefined;
   }
 
-  return (await isRunActive(hook.runId)) ? hook.runId : null;
+  return writer;
 }
 
 async function readMockWriting(
@@ -53,7 +56,7 @@ async function readMockWriting(
   return NextResponse.json({
     generationId: null,
     namespace: null,
-    status: owed ? "starting" : "none",
+    status: owed || writer === undefined ? "starting" : "none",
   });
 }
 
