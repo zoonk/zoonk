@@ -7,6 +7,8 @@ import {
 } from "@zoonk/ai/tasks/listening/listening-set-schema";
 import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
 import { type Skill, prisma } from "@zoonk/db";
+import { type AnalyticsPlatform } from "../../analytics/shared-properties";
+import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { levelTestOutLevelSchema } from "../../language/level-test/level-test-contract";
@@ -15,6 +17,7 @@ import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
 import { listLevelTopicIds, pickLevelQuestions } from "./_utils/level-topics";
 import { pickScopeQuestions } from "./_utils/scope-questions";
+import { testOutStartedEvent } from "./_utils/started-event";
 import { readQuestionRefs } from "./_utils/test-out-view";
 import { TEST_OUT_QUESTIONS_PER_SKILL } from "./test-out-rules";
 
@@ -131,7 +134,10 @@ export async function writeTestOutListeningSet({
  * sitting, read the way a start picks them. False while the test still lacks some, so the run
  * fails and the learner's Try again writes only what's missing.
  */
-export async function fillTestOut(testOutId: string): Promise<boolean> {
+export async function fillTestOut(
+  testOutId: string,
+  platform: AnalyticsPlatform | null = null,
+): Promise<boolean> {
   const sitting = await loadOpenSitting(testOutId);
 
   if (!sitting) {
@@ -150,19 +156,26 @@ export async function fillTestOut(testOutId: string): Promise<boolean> {
     const current = await tx.testOut.findUnique({ where: { id: testOutId } });
 
     if (!current || current.finishedAt || readQuestionRefs(current).length > 0) {
-      return unchanged(Boolean(current && readQuestionRefs(current).length > 0));
+      return unchanged({
+        event: null,
+        ready: Boolean(current && readQuestionRefs(current).length > 0),
+      });
     }
 
     const picked = await pickScopeQuestions({ goal, scope, tx, userId });
 
     if (picked.status !== "ready" || picked.questions.length === 0) {
-      return unchanged(false);
+      return unchanged({ event: null, ready: false });
     }
 
     await tx.testOut.update({ data: { questions: picked.questions }, where: { id: testOutId } });
-    return true;
+    return { event: testOutStartedEvent(goal, current, picked.questions.length), ready: true };
   });
 
-  revalidateCacheTags([getGoalsCacheTag(userId)]);
-  return filled;
+  if (filled.event) {
+    revalidateCacheTags([getGoalsCacheTag(userId)]);
+    await trackLearnerEvents({ events: [filled.event], goalId: goal.id, platform, userId });
+  }
+
+  return filled.ready;
 }

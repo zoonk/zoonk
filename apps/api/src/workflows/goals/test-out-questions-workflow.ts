@@ -111,10 +111,10 @@ async function writeListening({
 }
 
 /** What was written stays, so the learner's Try again writes only what the test still needs. */
-async function fillTestOutStep(testOutId: string) {
+async function fillTestOutStep(...input: Parameters<typeof fillTestOut>) {
   "use step";
 
-  return fillTestOut(testOutId);
+  return fillTestOut(...input);
 }
 
 export async function testOutQuestionsWorkflow(
@@ -148,7 +148,9 @@ export async function testOutQuestionsWorkflow(
         throw failed.reason;
       }
 
-      return (await fillTestOutStep(testOutId)) ? "written" : "failed";
+      return (await fillTestOutStep(testOutId, input.analytics?.platform ?? null))
+        ? "written"
+        : "failed";
     },
   });
 }

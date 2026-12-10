@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getRequestPlatform } from "../../analytics/request-platform";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
-import { testEventContext, trackTestEvents } from "../../analytics/test-events";
+import { trackTestEvents } from "../../analytics/test-events";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
@@ -12,9 +12,9 @@ import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
 import { nextLevelTestOut } from "./_utils/level-topics";
 import { pickScopeQuestions } from "./_utils/scope-questions";
+import { testOutStartedEvent } from "./_utils/started-event";
 import { readQuestionRefs } from "./_utils/test-out-view";
 import { type TestOutScope } from "./test-out-contract";
-import { testOutEventName } from "./test-out-rules";
 
 export type TestOutStart =
   | { status: "ready"; testOutId: string }
@@ -152,19 +152,7 @@ export async function startTestOut({
 
   if (opened.status === "ready" && opened.questions) {
     trackTestEvents(goal, [
-      {
-        name: "Test Started",
-        properties: {
-          ...testEventContext(goal, {
-            attemptId: opened.testOutId,
-            questions: opened.questions,
-            test: testOutEventName("chapterId" in scope ? scope.chapterId : null),
-          }),
-          ...("level" in scope && { level: scope.level }),
-          resumed: false,
-          row: "test_out",
-        },
-      },
+      testOutStartedEvent(goal, { ...scopeWhere(scope), id: opened.testOutId }, opened.questions),
     ]);
   }
 
