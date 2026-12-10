@@ -16,7 +16,7 @@ export function PlanGoalStart() {
 
   return (
     <GoalBox goal={goal} onPaste={getCarryingPaste(() => router.push("/start"))}>
-      <GoalFieldSubmit>{t("Build my plan")}</GoalFieldSubmit>
+      <GoalFieldSubmit disabled={goal.disabled}>{t("Build my plan")}</GoalFieldSubmit>
     </GoalBox>
   );
 }

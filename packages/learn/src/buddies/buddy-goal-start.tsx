@@ -45,7 +45,7 @@ export function BuddyGoalStart({
   const t = useExtracted();
   const buddy = toLearnBuddy({ buddy: status.buddy, status });
   const identity = useTutorIdentity(buddy);
-  const goal = useGoalFieldAction({ onSend });
+  const goal = useGoalFieldAction({ defaultValue: draft, onSend });
 
   // The hello says the buddy is an AI, since it opens the conversation (EU AI Act art. 50;
   // Decreto 12.880/2026 art. 11 for minors).
@@ -70,7 +70,7 @@ export function BuddyGoalStart({
         <GoalChips onPick={goal.fill} />
 
         <GoalBox defaultValue={draft} goal={goal} onPaste={getCarryingPaste(onOpenStart)}>
-          <GoalFieldSubmit>{t("Build my plan")}</GoalFieldSubmit>
+          <GoalFieldSubmit disabled={goal.disabled}>{t("Build my plan")}</GoalFieldSubmit>
         </GoalBox>
       </div>
     </div>
