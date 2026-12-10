@@ -42,6 +42,17 @@ const OWNERS: Record<string, string> = {
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: cadenceChange, restoring":
     "The subject page, which holds its PaneSplit; the notice and the writing cadence drawn in a pane only borrow them.",
+  "Features/MindMaps/LinkedMindMapScreen.swift: saving":
+    "A linked map's toolbar, outside its page, which has no split.",
+  "Features/MindMaps/MindMapMaker.swift: maker":
+    "The New map sheet, which the router presents above any pane: closing it is leaving.",
+  "Features/MindMaps/MindMapShareSheet.swift: stopping":
+    "A private map's share sheet, presented above its map: closing it is leaving.",
+  "Features/MindMaps/MindMapsScreen.swift: maker":
+    "The Mind maps page, which holds its PaneBeside, above the box drawn in its list.",
+  "Features/MindMaps/OwnMindMapScreen.swift: asking": "A failed map's screen has no split.",
+  "Features/MindMaps/OwnMindMapScreen.swift: deleting, sharing":
+    "A learner's map, a task with no split; closing it is leaving the map.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
