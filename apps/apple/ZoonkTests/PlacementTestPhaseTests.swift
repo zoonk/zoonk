@@ -170,21 +170,6 @@ final class PlacementTestPhaseTests: XCTestCase {
     XCTAssertEqual(partial.undoLessons, 0)
   }
 
-  func testAnExhaustedLevelTestOutWaitsForItsResult() {
-    let pending = levelTestOut(total: 8)
-    XCTAssertEqual(
-      LanguageTestPhase(testOut: pending),
-      .finish(attemptID: pending.attemptId, completion: .testOut))
-  }
-
-  func testAnEmptyLevelTestOutAndASavedOutcomeAreTerminal() {
-    let empty = levelTestOut(total: 0)
-    let saved = levelTestOut(
-      total: 8, result: .init(changeId: nil, finishedAt: .now, lessonsSkipped: 0))
-    XCTAssertEqual(LanguageTestPhase(testOut: empty), .testOutResult(empty))
-    XCTAssertEqual(LanguageTestPhase(testOut: saved), .testOutResult(saved))
-  }
-
   func testALevelTestOffersToStopOnlyOnceStoppingSavesALevel() {
     let reading = LevelTest.Question(
       id: "q4", options: ["A", "B", "C", "D"], passage: "Hola", question: "?", skill: .reading,
@@ -225,12 +210,6 @@ final class PlacementTestPhaseTests: XCTestCase {
     LevelTest(
       status: .ready, startedAt: nil, answered: answered, canStop: canStop, total: 12,
       estimatedMinutes: 6, levels: [], next: next)
-  }
-
-  private func levelTestOut(total: Int, result: LevelTestOut.Result? = nil) -> LevelTestOut {
-    LevelTestOut(
-      answered: total, attemptId: "a1", level: "B2", next: nil, preparing: false,
-      result: result, total: total)
   }
 
   private let course = PlacementCourse(

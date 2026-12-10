@@ -86,8 +86,8 @@ enum AppLink: Equatable {
           MistakePracticeScope(
             skillId: value("skill"), blockId: value("blockId"), mockId: value("mockId"))))
     case (2, "pattern", let patternId, _): return .route(.pattern(patternId: patternId))
-    case (2, "test-out", let chapterId, _):
-      return .route(.testOut(chapterId: chapterId, resultId: value("result")))
+    case (2, "test-out", let testOutId, _):
+      return .route(.testOut(.sitting(id: testOutId)))
     case (1, "focus-test", _, _):
       return value("goal").map { .route(.focusTest(goalId: $0)) }
     case (1, "placement-test", _, _):

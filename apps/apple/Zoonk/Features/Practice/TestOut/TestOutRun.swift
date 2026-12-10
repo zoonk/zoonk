@@ -1,91 +1,53 @@
 import SwiftUI
 
-/// Each answer is kept on the device as it's given (`draftKey`), so leaving and coming back goes on
-/// from the next question until the host clears it once the answers are graded.
-struct GradedAtEndRun: View {
+/// A test-out's questions, one at a time with no verdict. Each answer is saved as it's given while
+/// the next question shows, so leaving and coming back goes on from the next one, and ✕ can end
+/// the test with the answers given. A save that fails holds the test until Try again.
+struct TestOutRun: View {
+  /// "Test: Photosynthesis", "Test: Spanish B2".
+  let title: String
+  let sittingID: String
   let questions: [PracticeQuestion]
   let labels: PracticeTrueFalseLabels
-  let draftKey: String
-  var hint: (PracticeQuestion) -> String = { _ in "" }
-  /// How many questions the run asks in all, the ones still being written included.
-  var upcomingTotal: Int?
-  /// The writing stopped short: the learner can finish with the answers given.
-  var upcomingEnded = false
-  var isPending: Bool
-  var failures: Int
+  /// Answers given, saved or on their way: the next question is `questions[given]`.
+  let given: Int
+  /// The last answer's or the finish's save is on its way.
+  let isPending: Bool
+  let failures: Int
   let onReport: () -> Void
-  let onFinish: ([PracticeChoiceAnswer]) -> Void
+  let onAnswer: (PracticeChoiceAnswer) -> Void
+  let onRetry: () -> Void
+  let onStop: () -> Void
 
-  @State private var answers: [PracticeChoiceAnswer] = []
   @State private var draft: PracticeAnswer?
   @State private var sentBy: AnswerSender?
   @State private var shownAt = Date.now
-  @State private var resumed = false
 
   var body: some View {
-    let total = max(questions.count, upcomingTotal ?? 0)
-    let index = answers.count
-    let shown = sentBy == nil ? index : index - 1
+    let total = questions.count
+    let shown = min(given, max(total - 1, 0))
     let question = questions.indices.contains(shown) ? questions[shown] : nil
-    let locked = isPending || failures > 0 || sentBy != nil
+    let ended = given >= total
+    let locked = isPending || failures > 0 || ended
 
-    PracticeTaskLayout(segments: segments(total: total, index: index), index: index) {
+    PracticeTaskLayout {
       if let question {
         HStack(alignment: .firstTextBaseline) {
-          Text(hint(question)).typeStyle(.note).foregroundStyle(.mutedForeground)
+          if shown == 0 {
+            Text(
+              "Skip what you already know", tableName: "Practice",
+              comment: "Over a test-out's first question: what the test is for"
+            )
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+          }
           Spacer()
-          Text(
-            "\(shown + 1) of \(total)", tableName: "Practice"
-          )
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
+          Text("\(shown + 1) of \(total)", tableName: "Practice")
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
         }
 
         asked(question, isLocked: locked).stimulus
-      } else if GradedRunStage(answered: index, asked: questions.count, total: total)
-        == .readyToSubmit
-      {
-        VStack(alignment: .leading, spacing: 8) {
-          Text(
-            "Every question is answered", tableName: "Practice",
-            comment: "Title of a test whose answers are all in, before they're graded."
-          )
-          .typeStyle(.section)
-          Text(
-            "Finish to see how it went.", tableName: "Practice"
-          )
-          .foregroundStyle(.mutedForeground)
-        }
-      } else if total > questions.count {
-        StateMessage {
-          Label {
-            if upcomingEnded {
-              Text(
-                "Some questions couldn't be written", tableName: "Practice",
-                comment: "A test's writing stopped short.")
-            } else {
-              Text(
-                "Your next questions are on the way", tableName: "Practice",
-                comment: "Waiting for a test's next questions.")
-            }
-          } icon: {
-            Image(systemName: upcomingEnded ? "exclamationmark.triangle" : "hourglass")
-          }
-        } description: {
-          if upcomingEnded {
-            Text(
-              "Finish with the answers you gave: they still choose where your plan goes deeper.",
-              tableName: "Practice",
-              comment:
-                "A focus test can finish with the answers given when its writing stopped short.")
-          } else {
-            Text(
-              "We're writing the rest of the test. It goes on here when they're ready.",
-              tableName: "Practice",
-              comment: "A test waits for the questions still being written.")
-          }
-        }
-        .lonePage()
       }
     } response: {
       if let question {
@@ -93,170 +55,66 @@ struct GradedAtEndRun: View {
       }
     } actions: {
       if failures > 0, !isPending {
-        PracticeSaveError(failures: failures, onReport: onReport, retry: { onFinish(answers) })
+        PracticeSaveError(failures: failures, onReport: onReport, retry: onRetry)
       }
 
       if let question {
         let picked = question.answerToSubmit(draft)
         PracticeActionRow {
           QuestionDontKnowButton(
-            title: LocalizedStringResource(
-              "I don't know yet", table: "Practice"
-            ),
-            isBusy: isPending && sentBy == .notSure,
+            title: LocalizedStringResource("I don't know yet", table: "Practice"),
+            isBusy: isPending && ended && sentBy == .notSure,
             isDisabled: locked
-          ) { answer(.dontKnow, by: .notSure, total: total) }
+          ) { answer(.dontKnow, to: question, by: .notSure) }
 
           PracticeMainButton(
-            title: index + 1 >= total
+            title: shown + 1 >= total
               ? LocalizedStringResource(
                 "Finish", table: "Practice",
                 comment: "[finish-button] Sends a test's answers to be graded.")
               : LocalizedStringResource(
                 "Next", table: "Practice",
                 comment: "[navigation-action] Moves to a test's next question."),
-            isBusy: isPending && sentBy == .check,
+            isBusy: isPending && ended && sentBy == .check,
             isDisabled: picked == nil || locked
           ) {
-            if let picked { answer(picked, by: .check, total: total) }
+            if let picked { answer(picked, to: question, by: .check) }
           }
         }
-      } else if GradedRunStage(answered: index, asked: questions.count, total: total)
-        == .readyToSubmit,
-        failures == 0 || isPending
-      {
-        // Answers kept on the device from a send that didn't go through: they go as the same test.
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Finish", table: "Practice",
-            comment: "[finish-button] Sends a test's answers to be graded."),
-          isBusy: isPending
-        ) { onFinish(answers) }
-      } else if upcomingEnded, failures == 0 || isPending {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Finish with these answers", table: "Practice",
-            comment: "Finishes a test whose writing stopped short."),
-          isBusy: isPending
-        ) { onFinish(answers) }
       }
     }
-    .onAppear(perform: resume)
+    .id(question?.itemId)
+    .testTop(
+      .question(
+        TestQuestionTop(
+          title: title, answered: shown, total: total,
+          stop: given > 0 && !ended
+            ? TestStop(id: question?.itemId ?? "", waits: isPending, action: onStop) : nil)))
   }
 
   private func asked(_ question: PracticeQuestion, isLocked: Bool) -> PracticeQuestionView {
-    PracticeQuestionView(question: question, labels: labels, isLocked: isLocked, draft: $draft)
+    PracticeQuestionView(
+      question: question, labels: labels, isLocked: isLocked,
+      askedIn: "\(sittingID):\(question.itemId)", draft: $draft)
   }
 
-  private func segments(total: Int, index: Int) -> [TaskSegment] {
-    (0..<total).map { $0 < index ? .read : ($0 == index ? .current : .ahead) }
-  }
-
-  private func answer(_ choice: PracticeAnswer, by sender: AnswerSender, total: Int) {
-    guard let question = questions.indices.contains(answers.count) ? questions[answers.count] : nil
-    else { return }
-
-    let next =
-      answers + [
-        PracticeChoiceAnswer(
-          answer: choice, durationMs: Int(Date.now.timeIntervalSince(shownAt) * 1000),
-          itemId: question.itemId)
-      ]
-    PracticeAnswerDraft.write(next, key: draftKey)
-    answers = next
-
-    if next.count >= total {
-      sentBy = sender
-      onFinish(next)
-    } else {
-      draft = nil
-      shownAt = .now
-    }
-  }
-
-  private func resume() {
-    guard !resumed else { return }
-    resumed = true
-
-    let resumable = PracticeAnswerDraft.resume(
-      key: draftKey, questionIds: questions.map(\.itemId))
-
-    if !resumable.isEmpty {
-      answers = resumable
-    }
-  }
-}
-
-enum GradedRunStage: Equatable {
-  case asking
-  case readyToSubmit
-  case waiting
-
-  init(answered: Int, asked: Int, total: Int) {
-    if answered < asked {
-      self = .asking
-    } else if answered >= total, total > 0 {
-      self = .readyToSubmit
-    } else {
-      self = .waiting
-    }
-  }
-}
-
-/// Kept with the run's own request id, so a retry after leaving sends the same test and it's counted
-/// once.
-enum PracticeAnswerDraft {
-  static func read(key: String) -> [PracticeChoiceAnswer] {
-    guard let data = UserDefaults.standard.data(forKey: "practice.draft.\(key)") else { return [] }
-    return (try? JSONDecoder().decode([PracticeChoiceAnswer].self, from: data)) ?? []
-  }
-
-  static func write(_ answers: [PracticeChoiceAnswer], key: String) {
-    UserDefaults.standard.set(try? JSONEncoder().encode(answers), forKey: "practice.draft.\(key)")
-  }
-
-  static func resumable(_ saved: [PracticeChoiceAnswer], questionIds: [String])
-    -> [PracticeChoiceAnswer]
-  {
-    Array(zip(saved, questionIds).prefix { $0.itemId == $1 }.map(\.0))
-  }
-
-  /// Only answers to questions this test still asks, in order. A draft with none left goes with its
-  /// request id: that test may already have its grade on the server, so the next one is new.
-  static func resume(key: String, questionIds: [String]) -> [PracticeChoiceAnswer] {
-    let kept = resumable(read(key: key), questionIds: questionIds)
-
-    if kept.isEmpty {
-      clear(key: key)
-    }
-
-    return kept
-  }
-
-  static func requestId(key: String) -> String {
-    let storageKey = "practice.request.\(key)"
-
-    if let saved = UserDefaults.standard.string(forKey: storageKey) {
-      return saved
-    }
-
-    let id = UUID().uuidString.lowercased()
-    UserDefaults.standard.set(id, forKey: storageKey)
-    return id
-  }
-
-  static func clear(key: String) {
-    UserDefaults.standard.removeObject(forKey: "practice.draft.\(key)")
-    UserDefaults.standard.removeObject(forKey: "practice.request.\(key)")
+  private func answer(
+    _ choice: PracticeAnswer, to question: PracticeQuestion, by sender: AnswerSender
+  ) {
+    sentBy = sender
+    onAnswer(
+      PracticeChoiceAnswer(
+        answer: choice, durationMs: Int(Date.now.timeIntervalSince(shownAt) * 1000),
+        itemId: question.itemId))
+    draft = nil
+    shownAt = .now
   }
 }
 
 /// One tap asks for the questions: AI work only ever starts here.
 struct PracticeQuestionsPreparingView: View {
-  let title: LocalizedStringResource
-  let detail: LocalizedStringResource
-  let writingDetail: LocalizedStringResource
-  var facts: [String] = []
+  /// What the test covers: a chapter's name, or a language and its level.
+  let topic: String
   let isStarting: Bool
   let isWriting: Bool
   var failure: (any Error)?
@@ -270,18 +128,24 @@ struct PracticeQuestionsPreparingView: View {
       VStack(alignment: .leading, spacing: 12) {
         Text(
           isWriting
-            ? LocalizedStringResource(
-              "Getting your test ready", table: "Practice") : title
+            ? LocalizedStringResource("Getting your test ready", table: "Practice")
+            : LocalizedStringResource("Already know this?", table: "Practice")
         )
         .typeStyle(.section)
         .accessibilityFocused($focus, equals: .title)
-        Text(isWriting ? writingDetail : detail).foregroundStyle(.mutedForeground)
-
-        if !isWriting {
-          ForEach(facts, id: \.self) { fact in
-            Text(fact).typeStyle(.data).foregroundStyle(.mutedForeground)
-          }
-        }
+        Text(
+          isWriting
+            ? LocalizedStringResource(
+              "We're writing a few questions for your test. It opens here when they're ready.",
+              table: "Practice")
+            : LocalizedStringResource(
+              "A few questions on \(topic). Do well, and your plan skips what you already know.",
+              table: "Practice",
+              comment:
+                "Before a test-out starts. The topic is a chapter's name or a language and its level, such as \"Spanish B2\"."
+            )
+        )
+        .foregroundStyle(.mutedForeground)
 
         if isWriting {
           ProgressView().padding(.top, 8)

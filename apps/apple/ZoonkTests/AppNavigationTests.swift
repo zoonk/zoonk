@@ -60,11 +60,7 @@ final class AppNavigationTests: XCTestCase {
         "https://www.zoonk.com/mistakes/practice?blockId=b1", .route(.mistakePractice(.block("b1")))
       ),
       ("https://www.zoonk.com/mistakes/practice?mockId=m1", .route(.mistakePractice(.mock("m1")))),
-      ("https://www.zoonk.com/test-out/c1", .route(.testOut(chapterId: "c1"))),
-      (
-        "https://www.zoonk.com/test-out/c1?result=r1",
-        .route(.testOut(chapterId: "c1", resultId: "r1"))
-      ),
+      ("https://www.zoonk.com/test-out/t1", .route(.testOut(.sitting(id: "t1")))),
       ("https://www.zoonk.com/start/course/c1", .route(.courseStart(courseId: "c1"))),
       (
         "https://www.zoonk.com/start/course/c1?chapter=ch1",

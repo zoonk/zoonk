@@ -320,7 +320,7 @@ struct LessonCompletionView: View {
     if let chapterID = block?.testOutOffer?.chapterId {
       TestOutLine {
         router.dismissTask()
-        router.open(.testOut(chapterId: chapterID))
+        router.open(.testOut(.start(.chapter(chapterID))))
       }
     }
   }

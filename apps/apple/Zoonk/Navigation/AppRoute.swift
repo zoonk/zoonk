@@ -33,15 +33,14 @@ enum AppRoute: Hashable, Identifiable {
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   case pattern(patternId: String)
-  /// `resultId` opens a test-out already sent, as it was recorded.
-  case testOut(chapterId: String, resultId: String? = nil)
+  case testOut(TestOutOpening)
   /// `startsTest` opens on the first question, for a learner who already chose to start.
   case focusTest(goalId: String, startsTest: Bool = false)
   /// A learn course's test of what the learner knows, or a language course's walk through its
   /// topics.
   case placementTest(goalId: String)
-  /// A language course's level test and its level test-outs; `testOutFirst` picks the test-out,
-  /// as a lesson's "Test out of" offer does.
+  /// A language course's level test, beside the next level's test-out; `testOutFirst` picks the
+  /// test-out, as a lesson's "Test out of" offer does.
   case levelTest(goalId: String, testOutFirst: Bool = false)
   case challenge(planItemId: String, sessionId: String? = nil, blockId: String? = nil)
   case checkpoint(blockId: String, sessionId: String? = nil)

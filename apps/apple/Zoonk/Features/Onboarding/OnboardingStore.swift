@@ -572,40 +572,6 @@ final class OnboardingStore {
     return result
   }
 
-  func levelTestOut(goalID: String, attemptID: String) async throws -> LevelTestOut {
-    guard let token = session.authenticatedSession?.bearerToken else {
-      throw CancellationError()
-    }
-
-    return try await api.levelTestOut(goalID: goalID, attemptID: attemptID, token: token)
-  }
-
-  func startLevelTestOut(goalID: String, level: String) async throws -> LevelTestOut {
-    try await cache.onboardingWrite(invalidating: [.goals]) { [api] identity in
-      try await api.startLevelTestOut(goalID: goalID, level: level, token: identity.bearerToken)
-    }
-  }
-
-  func answerLevelTestOut(
-    goalID: String, attemptID: String, itemID: String, answer: PracticeAnswer, duration: Duration
-  ) async throws -> LevelTestOut {
-    try await cache.learnerAnswer(through: saves, invalidating: [.learnerModel]) {
-      [api] identity in
-      try await api.answerLevelTestOut(
-        goalID: goalID, attemptID: attemptID, itemID: itemID, answer: answer,
-        durationMs: Int(duration.components.seconds * 1000), token: identity.bearerToken)
-    }
-  }
-
-  func finishLevelTestOut(goalID: String, attemptID: String) async throws -> LevelTestOut {
-    try await cache.onboardingWrite(
-      invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
-    ) { [api] identity in
-      try await api.finishLevelTestOut(
-        goalID: goalID, attemptID: attemptID, token: identity.bearerToken)
-    }
-  }
-
   /// A goal made from a draft's card. A create the server answered changes the draft only if it made
   /// the goal, which the write's invalidation already reads. One that failed without an answer may
   /// have made it, so the draft is stale until read again, and its card offers no create until then.

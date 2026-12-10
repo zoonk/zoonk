@@ -3,14 +3,12 @@ import XCTest
 
 @testable import Zoonk
 
-/// A chapter's test asks "put in order" and matching questions, graded only at the end: an order
-/// goes as the learner moved it, and a match waits for every pair before it can go, as on main.
+/// A test-out asks "put in order" and matching questions with no verdict: an order goes as the
+/// learner moved it, and a match waits for every pair before it can go, as on main.
 @MainActor
-final class GradedAtEndRunTests: XCTestCase {
-  func testAChapterTestsOrderAndMatchQuestionsSendWhatTheLearnerMade() async throws {
+final class TestOutRunTests: XCTestCase {
+  func testATestOutsOrderAndMatchQuestionsSendWhatTheLearnerMade() async throws {
     try await readsWhatVoiceOverReads()
-    let draftKey = "graded-at-end-\(UUID().uuidString)"
-    addTeardownBlock { PracticeAnswerDraft.clear(key: draftKey) }
 
     let order = PracticeQuestion(
       itemId: "00000000-0000-4000-8000-000000000002", format: .order,
@@ -22,13 +20,9 @@ final class GradedAtEndRunTests: XCTestCase {
     match.left = ["Paris", "Rome", "Berlin", "Madrid"]
     match.right = ["Spain", "France", "Germany", "Italy"]
 
-    var sent: [PracticeAnswer]?
+    let sent = SentAnswers()
     let window = try show(
-      GradedAtEndRun(
-        questions: [order, match], labels: .trueFalse, draftKey: draftKey, isPending: false,
-        failures: 0, onReport: {}, onFinish: { sent = $0.map(\.answer) }
-      )
-      .zoonkStyles())
+      GivingRun(questions: [order, match], sent: sent).zoonkStyles())
 
     var moveDown: UIAccessibilityCustomAction?
     try await waitForTestCondition("The first step doesn't move down: \(spoken(in: window))") {
@@ -59,6 +53,28 @@ final class GradedAtEndRunTests: XCTestCase {
     try await activate("Spain", in: window)
     try await activate("Finish", in: window)
 
-    XCTAssertEqual(sent, [.order([1, 0, 2, 3]), .matches([1, 3, 2, 0])])
+    XCTAssertEqual(sent.answers, [.order([1, 0, 2, 3]), .matches([1, 3, 2, 0])])
+  }
+}
+
+@MainActor
+private final class SentAnswers {
+  var answers: [PracticeAnswer] = []
+}
+
+/// Moves on as the screen does once an answer is given.
+private struct GivingRun: View {
+  let questions: [PracticeQuestion]
+  let sent: SentAnswers
+  @State private var given = 0
+
+  var body: some View {
+    TestOutRun(
+      title: "Test: Tea", sittingID: "sitting", questions: questions, labels: .trueFalse,
+      given: given, isPending: false, failures: 0, onReport: {},
+      onAnswer: { answer in
+        sent.answers.append(answer.answer)
+        given += 1
+      }, onRetry: {}, onStop: {})
   }
 }

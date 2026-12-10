@@ -140,8 +140,8 @@ extension AppRoute {
       MistakePracticeScreen(scope: scope)
     case .pattern(let patternId):
       PatternScreen(patternId: patternId)
-    case .testOut(let chapterId, let resultId):
-      TestOutScreen(chapterId: chapterId, resultId: resultId)
+    case .testOut(let opening):
+      TestOutScreen(opening: opening)
     case .focusTest(let goalId, let startsTest):
       FocusTestScreen(goalId: goalId, startsTest: startsTest)
     case .placementTest(let goalId):

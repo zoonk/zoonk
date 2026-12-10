@@ -1,140 +1,165 @@
 import SwiftUI
 
-/// Its questions are written on the learner's tap, never when the screen opens. Opened with the
-/// `resultId` of a test already sent, it shows that result as it was recorded, celebrating nothing.
+/// How a test-out opens: the learner's tap on an offer starts one (or goes on with their open one
+/// of that scope), and an address opens a sitting by its id.
+enum TestOutOpening: Hashable, Sendable {
+  case start(TestOutScope)
+  case sitting(id: String)
+}
+
+/// One test-out, of a chapter or of a language level. Main's `/test-out/[testOutId]` page.
 struct TestOutScreen: View {
-  let chapterId: String
-  var resultId: String?
+  let opening: TestOutOpening
 
-  /// Main keeps a result in its address (`?result=`), so a reload opens it again. The window keeps
-  /// the same address and opens it when the system relaunches the app.
-  static let openResultKey = "testOut.openResult"
+  /// Main keeps the sitting in its address, so a reload opens it again. The window keeps the same
+  /// address and opens it when the system relaunches the app.
+  static let openSittingKey = "testOut.openSitting"
 
-  static func address(chapterId: String, resultId: String) -> URL? {
-    var components = URLComponents(string: "https://www.zoonk.com")
-    components?.path = "/test-out/\(chapterId)"
-    components?.queryItems = [URLQueryItem(name: "result", value: resultId)]
-    return components?.url
+  static func address(testOutId: String) -> URL? {
+    URL(string: "https://www.zoonk.com/test-out/\(testOutId)")
   }
 
-  @SceneStorage(TestOutScreen.openResultKey) private var openResult: URL?
+  @SceneStorage(TestOutScreen.openSittingKey) private var openSitting: URL?
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
   @Environment(\.dismiss) private var dismiss
-  @State private var load: PracticeLoad<TestOutLoad> = .loading
-  @State private var isStarting = false
-  @State private var isWriting = false
-  @State private var writeFailure: (any Error)?
-  @State private var isSubmitting = false
-  @State private var submitFailures = 0
+  @Environment(\.locale) private var locale
+  @State private var visit = TestOutVisit()
   @State private var showsSaveReport = false
-  @State private var result: Components.Schemas.ChapterTestOutResult?
-  /// The result was read back from an earlier visit, so it opens without Done's sound.
-  @State private var resultWasRecorded = false
-  @State private var undo: UndoState = .idle
 
   private var goalId: String? { summary.summary.value?.activeGoalID }
 
-  private enum UndoState: Equatable { case done, failed, idle, pending }
-
-  /// Only a loaded test knows its chapter, so the other states have no title.
-  private var title: String {
-    guard case .loaded(.test(let test)) = load else { return "" }
-    return String(localized: "Test: \(test.chapterTitle)", table: "Practice")
-  }
-
-  private var draftKey: String { "test-out:\(goalId ?? ""):\(chapterId)" }
-
   var body: some View {
     NavigationStack {
-      Group {
-        if let result {
-          resultView(result)
-        } else {
-          switch load {
-          case .loading where summary.summary.value != nil && goalId == nil:
-            PracticeRedirect { hooks.navigate(.today) }
-          case .loading:
-            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-          case .failed(let error):
-            PracticeLoadFailureView(error: error) { Task { await read() } }
-          case .loaded(.nothingToSkip):
-            StateMessage {
-              Label {
-                Text(
-                  "Nothing to skip", tableName: "Practice",
-                  comment: "A chapter test-out with no lessons left to skip.")
-              } icon: {
-                Image(systemName: "checkmark.circle")
-              }
-            } description: {
-              Text(
-                "Your plan already skips this chapter.", tableName: "Practice",
-                comment: "Why a test-out has nothing to skip.")
-            }
-            .lonePage()
-          case .loaded(.test(let test)) where test.questions.isEmpty:
-            preparing(failure: writeFailure)
-          case .loaded(.test(let test)):
-            GradedAtEndRun(
-              questions: test.questions, labels: test.trueFalseLabels, draftKey: draftKey,
-              hint: { question in
-                question.id == test.questions.first?.id ? rule(test.passMark) : ""
-              }, isPending: isSubmitting, failures: submitFailures,
-              onReport: { showsSaveReport = true },
-              onFinish: { answers in Task { await submit(answers) } })
-          }
+      content
+        .testTask(name: Text("Test", tableName: "Practice", comment: "Names a test-out's screen")) {
+          dismiss()
         }
-      }
-      .navigationTitle(title)
-      .navigationBarTitleDisplayMode(.inline)
-      .taskClose {
-        PracticeCloseButton { dismiss() }
-      }
     }
-    .onDisappear { openResult = nil }
-    .task(id: "\(session.authenticatedSession?.bearerToken ?? ""):\(goalId ?? "")") { await read() }
-    .clearsRefusal { writeFailure = nil }
+    .onChange(of: visit.sitting?.id) { _, id in
+      openSitting = id.flatMap { Self.address(testOutId: $0) }
+    }
+    .onDisappear { openSitting = nil }
+    .task(id: "\(session.authenticatedSession?.bearerToken ?? ""):\(goalId ?? "")") {
+      guard let goalId else { return }
+      visit = TestOutVisit()
+      await visit.open(opening, goalId: goalId, practice: practice, session: session)
+    }
+    .clearsRefusal { visit.clearStartFailure() }
     .feedbackSheet(
       isPresented: $showsSaveReport,
       context: FeedbackContext(screen: "test-out", reportType: .saveFailure), isReport: true)
   }
 
-  private func preparing(failure: (any Error)?) -> some View {
-    PracticeQuestionsPreparingView(
-      title: LocalizedStringResource(
-        "Already know this?", table: "Practice"),
-      detail: LocalizedStringResource(
-        "A few questions on this chapter. Do well, and your plan skips what you already know.",
-        table: "Practice"),
-      writingDetail: LocalizedStringResource(
-        "We're writing a few questions on this chapter. The test opens here when they're ready.",
-        table: "Practice"),
-      isStarting: isStarting, isWriting: isWriting, failure: failure
-    ) { Task { await write() } }
+  @ViewBuilder
+  private var content: some View {
+    switch visit.load {
+    case .loading where summary.summary.value != nil && goalId == nil:
+      PracticeRedirect { hooks.navigate(.today) }
+    case .loading:
+      ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+    case .failed(let error):
+      PracticeLoadFailureView(error: error) {
+        guard let goalId else { return }
+        Task { await visit.open(opening, goalId: goalId, practice: practice, session: session) }
+      }
+    case .nothingToSkip:
+      StateMessage {
+        Label {
+          Text(
+            "Nothing to skip", tableName: "Practice",
+            comment: "A test-out with no lessons left to skip.")
+        } icon: {
+          Image(systemName: "checkmark.circle")
+        }
+      } description: {
+        Text(
+          "Your plan already skips it.", tableName: "Practice",
+          comment: "Why a test-out has nothing to skip.")
+      }
+      .lonePage()
+    case .preparing:
+      PracticeQuestionsPreparingView(
+        topic: topic, isStarting: visit.isStarting, isWriting: visit.isWriting,
+        failure: visit.startFailure
+      ) {
+        guard let goalId else { return }
+        Task {
+          await visit.startAgain(opening, goalId: goalId, practice: practice, session: session)
+        }
+      }
+    case .ready(let sitting):
+      if let result = sitting.sitting.result {
+        TestOutResultView(
+          result: result.value1, celebration: visit.celebration, sittingId: sitting.id,
+          goalId: goalId,
+          undo: visit.undo,
+          onUndo: { changeId in
+            guard let goalId else { return }
+            Task { await visit.undoSkip(changeId, goalId: goalId, practice: practice) }
+          },
+          onContinue: { dismiss() })
+      } else {
+        TestOutRun(
+          title: String(localized: "Test: \(topic)", table: "Practice"), sittingID: sitting.id,
+          questions: sitting.questions, labels: sitting.labels, given: visit.given,
+          isPending: visit.isPending, failures: visit.failures,
+          onReport: { showsSaveReport = true },
+          onAnswer: { answer in
+            guard let goalId else { return }
+            visit.answer(answer, goalId: goalId, practice: practice)
+          },
+          onRetry: {
+            guard let goalId else { return }
+            visit.retry(goalId: goalId, practice: practice)
+          },
+          onStop: {
+            guard let goalId else { return }
+            visit.stop(goalId: goalId, practice: practice)
+          })
+      }
+    }
   }
 
-  private func rule(_ passMark: Double) -> String {
-    String(
-      localized: "\(Int((passMark * 100).rounded()))% right skips the chapter", table: "Practice",
-      locale: .appLanguage, comment: "A chapter test's rule, a label over its first question")
+  /// "Photosynthesis", "Spanish B2": a chapter by its name, a level with its language.
+  private var topic: String {
+    guard let sitting = visit.sitting?.sitting else { return "" }
+
+    if let level = sitting.level?.rawValue, let language = sitting.targetLanguage {
+      return "\(locale.languageTitle(language)) \(level)"
+    }
+
+    return sitting.chapterTitle ?? ""
   }
+}
 
-  /// The test's score, then what it earned; undoing the skip takes the finished chapter back.
-  private func resultView(_ result: Components.Schemas.ChapterTestOutResult) -> some View {
-    let chapter = undo == .done ? nil : result.finishedChapter?.value1
+/// The test's score, then what it earned; undoing the skip takes the finished chapter back. A
+/// result opened again was celebrated when it was sent, so it opens without Done's sound.
+private struct TestOutResultView: View {
+  let result: Components.Schemas.TestOutResult
+  let celebration: Components.Schemas.TestOut.CelebrationPayload?
+  let sittingId: String
+  let goalId: String?
+  let undo: TestOutVisit.Undo
+  let onUndo: (String) -> Void
+  let onContinue: () -> Void
 
-    return ResultStory(
+  private var undone: Bool { undo == .done || (result.undone && undo == .idle) }
+
+  var body: some View {
+    let chapter = undone ? nil : celebration?.finishedChapter?.value1
+
+    ResultStory(
       earned: StoryBeat.earned(
-        from: DayResult(result), chapter: chapter.map { ($0.chapterId, $0.title) },
-        id: "testOut:\(chapterId)"),
+        from: celebration.flatMap { DayResult($0) },
+        chapter: chapter.map { ($0.chapterId, $0.title) }, id: "testOut:\(sittingId)"),
       goalID: chapter?.goalId ?? goalId,
-      openingSound: !resultWasRecorded
+      openingSound: celebration != nil
     ) { page in
-      resultPage(result, next: page.next)
+      resultPage(next: page.next)
         .taskProgressBar(page.dots)
     } wayOn: {
       continueButton
@@ -142,25 +167,18 @@ struct TestOutScreen: View {
   }
 
   private var continueButton: some View {
-    PracticeMainButton(
-      title: LocalizedStringResource(
-        "Continue", table: "Practice")
-    ) {
-      dismiss()
+    PracticeMainButton(title: LocalizedStringResource("Continue", table: "Practice")) {
+      onContinue()
     }
   }
 
-  private func resultPage(_ result: Components.Schemas.ChapterTestOutResult, next: (() -> Void)?)
-    -> some View
-  {
+  private func resultPage(next: (() -> Void)?) -> some View {
     PracticeTaskLayout(isResult: true) {
       PracticeResultTitle(
         title: result.passed
-          ? LocalizedStringResource(
-            "You passed the test", table: "Practice")
-          : LocalizedStringResource(
-            "Not yet, and that's fine", table: "Practice"),
-        detail: resultDetail(result))
+          ? LocalizedStringResource("You passed the test", table: "Practice")
+          : LocalizedStringResource("Not yet, and that's fine", table: "Practice"),
+        detail: detail)
       PracticeResultNumbers(
         facts: [
           String(
@@ -177,13 +195,13 @@ struct TestOutScreen: View {
         .typeStyle(.body)
       }
     } actions: {
-      if let changeId = result.changeId, undo != .done {
+      if let changeId = result.changeId, !undone {
         BusyButton(isBusy: undo == .pending, icon: .undo) {
-          Task { await undoSkip(changeId) }
+          onUndo(changeId)
         } label: {
           Text(
             "Undo", tableName: "Practice",
-            comment: "Puts a passed test-out's skipped lessons back in the plan.")
+            comment: "Puts a test-out's skipped lessons back in the plan.")
         }
         .buttonStyle(.outline)
         .controlSize(.large)
@@ -196,134 +214,143 @@ struct TestOutScreen: View {
         continueButton
       }
     }
-    .announcesStatus(String(localized: resultDetail(result)))
+    .announcesStatus(String(localized: detail))
   }
 
-  private func resultDetail(_ result: Components.Schemas.ChapterTestOutResult)
-    -> LocalizedStringResource
-  {
-    if !result.passed {
-      return LocalizedStringResource(
-        "The chapter stays in your plan, and your answers help it start at the right level.",
-        table: "Practice")
+  private var detail: LocalizedStringResource {
+    if undone {
+      return result.lessonsSkipped == 1
+        ? LocalizedStringResource(
+          "The lesson is back in your plan.", table: "Practice",
+          comment: "After undoing a test-out's skip of one lesson.")
+        : LocalizedStringResource(
+          "The lessons are back in your plan.", table: "Practice",
+          comment: "After undoing a test-out's skip.")
     }
 
-    if undo == .done {
+    if !result.passed, result.lessonsSkipped == 0 {
       return LocalizedStringResource(
-        "The lessons are back in your plan.", table: "Practice",
-        comment: "After undoing a test-out's skip.")
+        "These lessons stay in your plan, and your answers help them start in the right place.",
+        table: "Practice")
     }
 
     return result.lessonsSkipped == 0
       ? LocalizedStringResource(
         "Your plan already skips it.", table: "Practice",
-        comment: "A passed test-out that skipped nothing new.")
+        comment:
+          "A passed test-out that skipped nothing new. \"It\" is what the test covered: a chapter or a level."
+      )
       : LocalizedStringResource(
         "Your plan skips \(result.lessonsSkipped) lessons you already know.", table: "Practice",
-        locale: .appLanguage, comment: "How many lessons a passed test-out skipped.")
+        locale: .appLanguage, comment: "How many lessons a test-out skipped.")
+  }
+}
+
+/// A visit's sitting and its saves. Each answer is saved in order as it's given, on purpose, so a
+/// learner who leaves keeps what they answered; the finish goes once every answer is saved.
+@MainActor
+@Observable
+final class TestOutVisit {
+  enum Load: Equatable {
+    case loading
+    case failed(APIError)
+    case nothingToSkip
+    /// No questions yet: Start writes them, or they're being written.
+    case preparing
+    case ready(TestOutSitting)
   }
 
-  private func read() async {
-    guard let identity = session.authenticatedSession, let goalId else { return }
+  enum Undo: Equatable { case done, failed, idle, pending }
 
-    do {
-      if result == nil, let resultId,
-        let recorded = try await practice.api.recordedTestOut(
-          token: identity.bearerToken, goalId: goalId, chapterId: chapterId, requestId: resultId)
-      {
-        guard session.authenticatedSession == identity else { return }
-        result = .init(
-          ceremony: nil, certificates: [], reached: .init(energy: nil, level: nil),
-          changeId: recorded.canUndo ? recorded.changeId : nil, correct: recorded.correct,
-          finishedChapter: nil, lessonsSkipped: recorded.lessonsSkipped, passed: recorded.passed,
-          total: recorded.total)
-        undo = recorded.undone ? .done : .idle
-        resultWasRecorded = true
-        openResult = Self.address(chapterId: chapterId, resultId: resultId)
-        return
+  private(set) var load = Load.loading
+  private(set) var isStarting = false
+  private(set) var isWriting = false
+  private(set) var startFailure: (any Error)?
+  /// Answers given, saved or on their way: the next question is `questions[given]`.
+  private(set) var given = 0
+  private(set) var saveFailures = 0
+  private(set) var finishFailures = 0
+  private(set) var isSaving = false
+  private(set) var isFinishing = false
+  /// What finishing earned, on the visit that finished it.
+  private(set) var celebration: Components.Schemas.TestOut.CelebrationPayload?
+  private(set) var undo = Undo.idle
+
+  private var queue: [PracticeChoiceAnswer] = []
+  private var finishesWhenSaved = false
+
+  var sitting: TestOutSitting? {
+    if case .ready(let sitting) = load { sitting } else { shown }
+  }
+
+  var failures: Int { max(saveFailures, finishFailures) }
+
+  var isPending: Bool { isFinishing || (finishesWhenSaved && isSaving) }
+
+  /// A sitting still waiting for its questions, kept for its title and its Start.
+  private var shown: TestOutSitting?
+
+  func clearStartFailure() {
+    startFailure = nil
+  }
+
+  func open(
+    _ opening: TestOutOpening, goalId: String, practice: PracticeStore, session: SessionStore
+  ) async {
+    switch opening {
+    case .start(let scope):
+      await start(scope, goalId: goalId, practice: practice, session: session)
+    case .sitting(let id):
+      await read(id, goalId: goalId, practice: practice, session: session)
+    }
+  }
+
+  /// Start again from the preparing screen: by its scope, or the sitting's own.
+  func startAgain(
+    _ opening: TestOutOpening, goalId: String, practice: PracticeStore, session: SessionStore
+  ) async {
+    guard let scope = scope(opening) else { return }
+    await start(scope, goalId: goalId, practice: practice, session: session)
+  }
+
+  func answer(_ answer: PracticeChoiceAnswer, goalId: String, practice: PracticeStore) {
+    guard case .ready(let sitting) = load, given < sitting.questions.count else { return }
+
+    given += 1
+    queue.append(answer)
+
+    if given >= sitting.questions.count {
+      finishesWhenSaved = true
+    }
+
+    Task { await saveQueued(sitting.id, goalId: goalId, practice: practice) }
+  }
+
+  /// Try again: the answer that didn't save, or the finish.
+  func retry(goalId: String, practice: PracticeStore) {
+    guard case .ready(let sitting) = load else { return }
+
+    Task {
+      if saveFailures > 0 {
+        await saveQueued(sitting.id, goalId: goalId, practice: practice)
+      } else {
+        await finish(sitting.id, goalId: goalId, practice: practice)
       }
-
-      let loaded = try await practice.api.testOut(
-        token: identity.bearerToken, goalId: goalId, chapterId: chapterId)
-      guard session.authenticatedSession == identity else { return }
-      load = .loaded(loaded)
-    } catch let error as APIError {
-      if error == .unauthorized { await session.expire(identity) }
-      load = .failed(error)
-    } catch {
-      load = .failed(.unavailable)
     }
   }
 
-  /// The learner's tap writes the questions; the screen follows the run, then opens the test.
-  private func write() async {
-    guard let goalId else { return }
+  /// "Stop and use my answers": it ends once the answers given are saved.
+  func stop(goalId: String, practice: PracticeStore) {
+    guard case .ready(let sitting) = load else { return }
 
-    isStarting = true
-    writeFailure = nil
-    defer {
-      isStarting = false
-      isWriting = false
-    }
+    finishesWhenSaved = true
 
-    let chapterId = chapterId
-    switch await practice.write(
-      .answered,
-      { identity -> PracticeGenerationStart in
-        let start = try await practice.api.writeTestOut(
-          token: identity.bearerToken, goalId: goalId, chapterId: chapterId)
-
-        if case .generating(let generationId) = start {
-          isWriting = true
-          try await practice.api.waitForQuestions(
-            token: identity.bearerToken, generationId: generationId)
-        }
-
-        return start
-      })
-    {
-    case .done(.nothingToSkip): load = .loaded(.nothingToSkip)
-    case .done: await read()
-    case .refused(let refusal): writeFailure = refusal
-    case .failed(let error): writeFailure = error
-    case .obsolete: break
+    if !isSaving, queue.isEmpty {
+      Task { await finish(sitting.id, goalId: goalId, practice: practice) }
     }
   }
 
-  /// Graded answers are done with the device's draft and the test's id; ones that didn't go
-  /// through keep both, so a retry sends the same test.
-  private func submit(_ answers: [PracticeChoiceAnswer]) async {
-    guard let goalId else { return }
-
-    isSubmitting = true
-    defer { isSubmitting = false }
-
-    let chapterId = chapterId
-    let requestId = PracticeAnswerDraft.requestId(key: draftKey)
-    openResult = Self.address(chapterId: chapterId, resultId: requestId)
-
-    switch await practice.write(
-      .planChanged,
-      { identity in
-        try await practice.api.submitTestOut(
-          token: identity.bearerToken, goalId: goalId, chapterId: chapterId, answers: answers,
-          requestId: requestId)
-      })
-    {
-    case .done(let graded):
-      submitFailures = 0
-      PracticeAnswerDraft.clear(key: draftKey)
-      if let graded { result = graded } else { load = .loaded(.nothingToSkip) }
-    case .refused, .failed:
-      submitFailures += 1
-    case .obsolete:
-      break
-    }
-  }
-
-  private func undoSkip(_ changeId: String) async {
-    guard let goalId else { return }
-
+  func undoSkip(_ changeId: String, goalId: String, practice: PracticeStore) async {
     undo = .pending
 
     switch await practice.write(
@@ -336,6 +363,148 @@ struct TestOutScreen: View {
     case .done: undo = .done
     case .refused, .failed: undo = .failed
     case .obsolete: break
+    }
+  }
+
+  private func scope(_ opening: TestOutOpening) -> TestOutScope? {
+    if case .start(let scope) = opening {
+      return scope
+    }
+
+    guard let sitting = shown?.sitting else { return nil }
+
+    if let chapterId = sitting.chapterId {
+      return .chapter(chapterId)
+    }
+
+    return sitting.level.map { .level($0.rawValue) }
+  }
+
+  private func read(
+    _ id: String, goalId: String, practice: PracticeStore, session: SessionStore
+  ) async {
+    guard let identity = session.authenticatedSession else { return }
+
+    do {
+      let sitting = try await practice.api.testOut(
+        token: identity.bearerToken, goalId: goalId, testOutId: id)
+      guard session.authenticatedSession == identity else { return }
+      show(sitting)
+    } catch let error as APIError {
+      if error == .unauthorized { await session.expire(identity) }
+      load = .failed(error)
+    } catch {
+      load = .failed(.unavailable)
+    }
+  }
+
+  /// The learner's tap opens the sitting; when its questions are missing the screen follows the
+  /// run that writes them, then reads the sitting.
+  private func start(
+    _ scope: TestOutScope, goalId: String, practice: PracticeStore, session: SessionStore
+  ) async {
+    isStarting = true
+    startFailure = nil
+    defer {
+      isStarting = false
+      isWriting = false
+    }
+
+    switch await practice.write(
+      .answered,
+      { [weak self] identity -> TestOutStart in
+        let start = try await practice.api.startTestOut(
+          token: identity.bearerToken, goalId: goalId, scope: scope)
+
+        if case .started(let sitting, let generationId?) = start {
+          self?.shown = sitting
+          self?.load = .preparing
+          self?.isWriting = true
+          try await practice.api.waitForQuestions(
+            token: identity.bearerToken, generationId: generationId)
+        }
+
+        return start
+      })
+    {
+    case .done(.nothingToSkip): load = .nothingToSkip
+    case .done(.started(let sitting, let generationId)):
+      if generationId == nil {
+        show(sitting)
+      } else {
+        await read(sitting.id, goalId: goalId, practice: practice, session: session)
+      }
+    case .refused(let refusal):
+      startFailure = refusal
+      if load == .loading { load = .preparing }
+    case .failed(let error):
+      startFailure = error
+      if load == .loading { load = .preparing }
+    case .obsolete: break
+    }
+  }
+
+  private func show(_ sitting: TestOutSitting) {
+    shown = sitting
+    given = sitting.sitting.answered
+    load = sitting.questions.isEmpty && sitting.sitting.result == nil ? .preparing : .ready(sitting)
+  }
+
+  private func saveQueued(_ testOutId: String, goalId: String, practice: PracticeStore) async {
+    guard !isSaving else { return }
+
+    isSaving = true
+
+    while let next = queue.first {
+      let write = await practice.write(
+        .answered, onPurpose: true,
+        { identity in
+          try await practice.api.answerTestOut(
+            token: identity.bearerToken, goalId: goalId, testOutId: testOutId, answer: next)
+        })
+
+      switch write {
+      case .done:
+        queue.removeFirst()
+      case .refused, .failed:
+        saveFailures += 1
+        isSaving = false
+        return
+      case .obsolete:
+        isSaving = false
+        return
+      }
+    }
+
+    saveFailures = 0
+    isSaving = false
+
+    if finishesWhenSaved {
+      await finish(testOutId, goalId: goalId, practice: practice)
+    }
+  }
+
+  private func finish(_ testOutId: String, goalId: String, practice: PracticeStore) async {
+    guard !isFinishing else { return }
+
+    isFinishing = true
+    defer { isFinishing = false }
+
+    switch await practice.write(
+      .finished, onPurpose: true,
+      { identity in
+        try await practice.api.finishTestOut(
+          token: identity.bearerToken, goalId: goalId, testOutId: testOutId)
+      })
+    {
+    case .done(let finished):
+      finishFailures = 0
+      celebration = finished.sitting.celebration
+      show(finished)
+    case .refused, .failed:
+      finishFailures += 1
+    case .obsolete:
+      break
     }
   }
 }

@@ -181,7 +181,7 @@ struct UpNextScreen: View {
         if let testOutChapterID, readiness == .ready {
           TestOutLine {
             onLeave?()
-            router.open(.testOut(chapterId: testOutChapterID))
+            router.open(.testOut(.start(.chapter(testOutChapterID))))
           }
         }
       }

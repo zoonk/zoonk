@@ -25,10 +25,10 @@ filter:
     - adaptPlanFromMock
     - answerCurrentUserProfileQuestion
     - answerLanguageLevelTest
-    - answerLanguageLevelTestOut
     - answerMemoryInsight
     - answerOnboardingQuestion
     - answerPronunciationReview
+    - answerTestOut
     - askMaterialQuestion
     - cancelStripeSubscription
     - checkLanguageConversationObjectives
@@ -46,7 +46,6 @@ filter:
     - createChallengeGeneration
     - createChapterMindMapGeneration
     - createChapterQuestion
-    - createChapterTestOutGeneration
     - createEmailCodeSession
     - createEmailSignInCode
     - createFeedback
@@ -100,8 +99,8 @@ filter:
     - endMockBreak
     - exportCurrentUserData
     - finishLanguageLevelTest
-    - finishLanguageLevelTestOut
     - finishMock
+    - finishTestOut
     - getBaseMap
     - getBuddyConversationQuestionThread
     - getCatalogLesson
@@ -111,8 +110,6 @@ filter:
     - getChapterMindMap
     - getChapterMindMapStatus
     - getChapterQuestionThread
-    - getChapterTestOut
-    - getChapterTestOutResult
     - getCheckpoint
     - getCourse
     - getCurrentMemoryInsight
@@ -153,7 +150,6 @@ filter:
     - getLanguageConversation
     - getLanguageConversationQuestionThread
     - getLanguageLevelTest
-    - getLanguageLevelTestOut
     - getLanguageProgress
     - getLanguageToday
     - getLanguageUnit
@@ -178,6 +174,7 @@ filter:
     - getStudyBlock
     - getStudyBlockStory
     - getSubjectQuestionThread
+    - getTestOut
     - getToday
     - getUsernameAvailability
     - getWarmUp
@@ -233,11 +230,10 @@ filter:
     - startGoalStop
     - startLanguageConversation
     - startLanguageLevelTest
-    - startLanguageLevelTestOut
     - startMockSpeaking
+    - startTestOut
     - startWriting
     - streamGenerationEvents
-    - submitChapterTestOut
     - submitEssay
     - submitMockSection
     - updateCurrentUser

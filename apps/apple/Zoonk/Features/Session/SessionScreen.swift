@@ -178,7 +178,7 @@ struct SessionStory: View {
     if let chapterID = story.testOutChapterID {
       TestOutLine {
         onLeave?()
-        router.open(.testOut(chapterId: chapterID))
+        router.open(.testOut(.start(.chapter(chapterID))))
       }
     }
   }
