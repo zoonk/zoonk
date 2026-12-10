@@ -35,7 +35,7 @@ type ExceptionEvent = { exception?: { values?: { value?: string }[] } };
  * a provider's answer, as linked errors. An AI SDK or provider error is sent as its kind, model and
  * status, never its message.
  */
-export function withoutErrorPayloads<Event extends ExceptionEvent>(
+function withoutErrorPayloads<Event extends ExceptionEvent>(
   event: Event,
   hint: { originalException?: unknown },
 ): Event {
@@ -54,7 +54,7 @@ export function withoutErrorPayloads<Event extends ExceptionEvent>(
 }
 
 /** A console call is a breadcrumb on every event, and what was logged beside it can name a learner. */
-export function dropConsoleBreadcrumb<Crumb extends { category?: string }>(
+function dropConsoleBreadcrumb<Crumb extends { category?: string }>(
   crumb: Crumb,
 ): Crumb | null {
   return crumb.category === "console" ? null : crumb;
