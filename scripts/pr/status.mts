@@ -61,11 +61,10 @@ const WAITS_FOR_RELEASE =
 
 const NAMES_TRIGGER = /scheduled-task:[\w-]+|standing trigger|no trigger:/iu;
 
-/** Text a person reads, without code or HTML; `read` also leaves out what they only look at. */
-function prose(node: Nodes, read = false): string {
-  const shown = read && (node.type === "table" || node.type === "image");
+function prose(node: Nodes, skipVisuals = false): string {
+  const visual = skipVisuals && (node.type === "table" || node.type === "image");
 
-  if (node.type === "code" || node.type === "inlineCode" || node.type === "html" || shown) {
+  if (node.type === "code" || node.type === "inlineCode" || node.type === "html" || visual) {
     return "";
   }
 
@@ -73,7 +72,9 @@ function prose(node: Nodes, read = false): string {
     return node.value;
   }
 
-  return "children" in node ? node.children.map((child) => prose(child, read)).join(" ") : "";
+  return "children" in node
+    ? node.children.map((child) => prose(child, skipVisuals)).join(" ")
+    : "";
 }
 
 /**
