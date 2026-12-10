@@ -22,7 +22,9 @@ To check a translated screen, add `-Pzoonk.locale=<code>` (`de`, `pt-rBR`): ever
 
 Renders draw API fixtures from `:core:data` test fixtures (`fixture("<name>")`). To review a screen with a real response instead, a render may read one saved in the shots folder: the Logbook renders use `recap.json` (`GET /v1/me/weekly-recap`) there in place of the `weekly-recap` fixture.
 
-Read the PNGs. Images aren't committed and CI doesn't compare pixels. A render shows layout, color and type; it doesn't show system bars, timing or TalkBack, so the emulator check still follows for runtime behavior.
+CI runs every render on each Android pull request with a throwaway folder: it compares no pixels, but a render that throws fails. So does one that draws a load failure (the shared pieces mark it with `LoadFailed`), which a fake answer that no longer decodes draws in place of the screen; a render of a failure on purpose passes `captureRender(showsFailure = true)`.
+
+Read the PNGs. Images aren't committed. A render shows layout, color and type; it doesn't show system bars, timing or TalkBack, so the emulator check still follows for runtime behavior.
 
 ## Layout capture
 

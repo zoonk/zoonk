@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.graphics.createBitmap
+import com.zoonk.android.ui.components.LoadFailed
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -34,26 +36,31 @@ fun SemanticsNodeInteraction.tapForRender() = performSemanticsAction(SemanticsAc
  * reads the window surface, which the RenderThread updates on its own after a draw. So this redraws and
  * waits for that frame to be committed, as Compose's redraw does on a device, before copying it.
  * https://android.googlesource.com/platform/frameworks/support/+/bcef06da086866f7389fdb8e8d5a80cff2ea2808
+ *
+ * It fails on a picture of a load failure, unless [showsFailure] says that failure is what it renders.
  */
 fun SemanticsNodeInteraction.captureRender(
     scenario: String? = null,
     anchors: Map<String, SemanticsMatcher> = emptyMap(),
+    showsFailure: Boolean = false,
 ): ImageBitmap {
     if (LayoutCapture.enabled) RenderWatchdog.rendered()
     val view = (fetchSemanticsNode().root as ViewRootForTest).view
     val committed = view.commitRenderFrame { fetchSemanticsNode() }
     val dialog = if (committed) view.dialogWindow()?.dialogWindowPicture(this) else null
+    if (!showsFailure) checkLoaded(listOf(fetchSemanticsNode()))
     return (dialog ?: captureToImage()).withLayout(this, view, scenario, anchors)
 }
 
 /** The entire screen, including a sheet or popup drawn in another Compose root. */
-fun SemanticsNodeInteractionsProvider.captureScreenRender(): ImageBitmap {
+fun SemanticsNodeInteractionsProvider.captureScreenRender(showsFailure: Boolean = false): ImageBitmap {
     if (LayoutCapture.enabled) RenderWatchdog.rendered()
     val roots = onAllNodes(isRoot())
     val nodes = roots.fetchSemanticsNodes()
+    if (!showsFailure) checkLoaded(nodes)
     val drawn = nodes.withIndex().filter { !it.value.boundsInWindow.isEmpty }
-    if (drawn.size == 1) return roots[drawn.single().index].captureRender()
-    if (drawn.isEmpty()) return onRoot().captureRender()
+    if (drawn.size == 1) return roots[drawn.single().index].captureRender(showsFailure = true)
+    if (drawn.isEmpty()) return onRoot().captureRender(showsFailure = true)
 
     val views = drawn.map { (it.value.root as ViewRootForTest).view }
     val dialogs =
@@ -150,6 +157,16 @@ private fun Window.dialogWindowPicture(node: SemanticsNodeInteraction): ImageBit
             shown.height.roundToInt(),
         ).asImageBitmap()
 }
+
+/** A fake answer that no longer decodes, or a request the render forgot to fake, draws a load failure instead of the screen. */
+private fun checkLoaded(nodes: List<SemanticsNode>) {
+    check(nodes.flatMap { it.withDescendants() }.none { LoadFailed in it.config }) {
+        "The render shows a load failure instead of its screen: fix the fake data it loads, " +
+            "or pass showsFailure = true when the failure is what it renders."
+    }
+}
+
+private fun SemanticsNode.withDescendants(): List<SemanticsNode> = listOf(this) + children.flatMap { it.withDescendants() }
 
 private fun View.dialogWindow(): Window? =
     generateSequence(this as View?) { it.parent as? View }.firstNotNullOfOrNull { (it as? DialogWindowProvider)?.window }
