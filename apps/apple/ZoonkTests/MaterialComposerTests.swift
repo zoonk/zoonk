@@ -247,6 +247,36 @@ final class MaterialComposerTests: XCTestCase {
     XCTAssertEqual(composer.spentUploads, 0)
   }
 
+  /// A file removed while it uploads says nothing when it fails: the send waiting on the file
+  /// that replaced it still goes, and its upload is given back.
+  func testARemovedFileThatFailsNeitherBlocksTheSendNorSaysWhy() async throws {
+    let onboarding = makeStore(UploadServer())
+    let composer = MaterialComposer()
+    let removed = UploadGate()
+    let replacement = UploadGate()
+    let first = BoxMaterial(kind: .file, value: "old.pdf", isAdding: true)
+
+    composer.add(first) { try await removed.wait() }
+    composer.remove(first.id)
+    composer.add(BoxMaterial(kind: .file, value: "notes.pdf", isAdding: true)) {
+      try await replacement.wait()
+    }
+
+    var sent: [AttachedSource]?
+    composer.send(onboarding: onboarding) { sent = $0 }
+    try await waitForTestCondition { removed.isWaiting && replacement.isWaiting }
+
+    removed.open(.failure(OnboardingError.unsupported))
+    try await waitForTestCondition { composer.spentUploads == 1 }
+    let notes = AttachedSource(id: "notes", title: "notes.pdf", readStatus: .readable)
+    replacement.open(.success(notes))
+    try await waitForTestCondition { !composer.isSending }
+
+    XCTAssertNil(composer.failure)
+    XCTAssertEqual(sent?.map(\.id), ["notes"])
+    XCTAssertEqual(composer.items.map(\.value), ["notes.pdf"])
+  }
+
   /// Uploads started since the read show as used: from three left the count shows, and at none
   /// the limit takes its place.
   func testUploadsStartedSinceTheReadShowAsUsed() {
@@ -282,6 +312,23 @@ final class MaterialComposerTests: XCTestCase {
     return OnboardingStore(
       clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
       cache: AppCache(session: session), session: session)
+  }
+}
+
+/// One upload that answers only when the test opens it.
+@MainActor
+private final class UploadGate {
+  private var continuation: CheckedContinuation<AttachedSource, Error>?
+
+  var isWaiting: Bool { continuation != nil }
+
+  func wait() async throws -> AttachedSource {
+    try await withCheckedThrowingContinuation { continuation = $0 }
+  }
+
+  func open(_ result: Result<AttachedSource, Error>) {
+    continuation?.resume(with: result)
+    continuation = nil
   }
 }
 

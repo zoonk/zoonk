@@ -337,14 +337,20 @@ final class MaterialComposer {
     announce(items[index])
   }
 
+  /// Material the learner removed says nothing, so it can't hold up a send or show a line.
   private func failed(_ item: BoxMaterial, _ error: Error, visit: Int) {
     adding[item.id] = nil
-    items.removeAll { $0.id == item.id }
 
     // Counted when it started; it didn't happen, so it's given back.
     if item.takesUpload {
       spentUploads = max(0, spentUploads - 1)
     }
+
+    guard items.contains(where: { $0.id == item.id }) else {
+      return
+    }
+
+    items.removeAll { $0.id == item.id }
 
     if visit == self.visit {
       failure = MaterialFailure(error) { MaterialComposer.message(for: $0, adding: item.kind) }
