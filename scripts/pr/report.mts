@@ -2,7 +2,7 @@ import { relative } from "node:path";
 import { isRemote } from "./locate.mts";
 import { type Finding, type FindingState } from "./media.mts";
 
-/** In the order they print: what can't be bound first, then what a retake fixes, then the read. */
+/** In the order they print: what can't be bound first, then the build, then the read. */
 const KINDS = [
   {
     kind: "unsupported",
@@ -50,15 +50,10 @@ const KINDS = [
     summary: "built with uncommitted changes",
   },
   {
-    kind: "base-unverified",
+    kind: "other-branch",
     label:
-      "Picture check cannot identify the incoming branch. If it was main, run git fetch origin main and check again before retaking",
-    summary: "with an unverified merge base",
-  },
-  {
-    kind: "stale",
-    label: "After picture older than a change to what draws it: rebuild and retake",
-    summary: "stale",
+      "After picture from a build this branch doesn't hold: capture it again from this checkout",
+    summary: "from a build this branch doesn't hold",
   },
   {
     kind: "unread",
@@ -199,7 +194,7 @@ export function formatCheck(
   const counts = [
     ...(others > 0 || devices.length === 0
       ? [
-          `${others} pictures, each in a capture manifest; every after picture from a current, committed build and read${unmeasured}${undeclared}`,
+          `${others} pictures, each in a capture manifest; every after picture from a committed build and read${unmeasured}${undeclared}`,
         ]
       : []),
     ...(devices.length > 0

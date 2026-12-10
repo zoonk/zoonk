@@ -7,7 +7,7 @@ import { shellQuote } from "../verify/plan-check.mts";
 import { checkPictures } from "./check.mts";
 import { compareSides, describeChange } from "./compare.mts";
 import { SIDES, SKETCHES, readCapture, renderMedia } from "./media.mts";
-import { git } from "./provenance.mts";
+import { commitIncludes } from "./provenance.mts";
 import { type CheckResult, formatCheck } from "./report.mts";
 
 const ATTACHMENTS_PER_COMMAND = 50;
@@ -83,24 +83,30 @@ function proofMarkdown(proof: ProofSummary): string {
   ].join("\n");
 }
 
-/** A verdict or a measurement from another commit says nothing about this one. */
+/**
+ * A verdict or a measurement holds while this branch still has the commit it ran on: a later fix
+ * or merge doesn't owe a rerun. One from a commit the branch doesn't hold says nothing about it.
+ */
 async function readProven({ out, repository }: { out: string; repository: string }) {
-  const [head, proof, pages] = await Promise.all([
-    git(repository, ["rev-parse", "HEAD"]),
+  const [proof, pages] = await Promise.all([
     readSaved(join(out, PROOF_SUMMARY), proofSummary),
     readSaved(join(out, PAGES_COMPARISON), pagesComparison),
   ]);
 
-  const freshProof = proof?.head === head ? proof : undefined;
-  const freshPages = pages?.head === head ? pages : undefined;
+  const held = async (head?: string) =>
+    head !== undefined && commitIncludes({ ancestor: head, commit: "HEAD", repository });
+
+  const [proofHeld, pagesHeld] = await Promise.all([held(proof?.head), held(pages?.head)]);
+  const freshProof = proofHeld ? proof : undefined;
+  const freshPages = pagesHeld ? pages : undefined;
 
   const stale = [
     proof &&
       !freshProof &&
-      "The test's proof ran on another commit: run pnpm pr:prove --test again.",
+      "The test's proof ran on a commit this branch doesn't hold: run pnpm pr:prove --test again.",
     pages &&
       !freshPages &&
-      "The pages were measured on another commit: run pnpm pr:prove --measure again.",
+      "The pages were measured on a commit this branch doesn't hold: run pnpm pr:prove --measure again.",
   ].filter(Boolean);
 
   return { freshPages, freshProof, stale };

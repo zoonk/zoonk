@@ -28,7 +28,7 @@ export async function git(repository: string, args: string[]): Promise<string> {
  * files `.gitattributes` marks `never-on-screen`, such as tests. `.gitattributes` counts itself,
  * since a change to it changes which files count.
  */
-export function screenSources(app: string, packages = ["packages"]): string[] {
+function screenSources(app: string, packages = ["packages"]): string[] {
   return [`apps/${app}`, ...packages, ".gitattributes", ":(top,exclude,attr:never-on-screen)"];
 }
 
@@ -125,21 +125,6 @@ export async function commitIncludes({
     () => true,
     () => false,
   );
-}
-
-export async function notInHistory({
-  commit,
-  repository,
-}: {
-  commit: string;
-  repository: string;
-}): Promise<string | undefined> {
-  if (await commitIncludes({ ancestor: commit, commit: "HEAD", repository })) {
-    return undefined;
-  }
-
-  const head = await git(repository, ["log", "-1", "--format=%h %s", "HEAD"]);
-  return `${commit.slice(0, 10)} is not in this branch's history; HEAD is ${head}`;
 }
 
 async function uncommittedChanges({

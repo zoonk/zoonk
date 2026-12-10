@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, it } from "vitest";
@@ -56,47 +57,22 @@ describe("pr:media check", () => {
     ]);
   });
 
-  it("fails an after picture older than a later commit to its app or the shared packages", async () => {
-    const build = { app: "main", commit: fixture.older, id: "build-1" };
-    const result = await capture([shot({ build, file: "a.png" })]).check();
+  it("passes an after picture through later commits and merges, which a retake isn't owed for", async () => {
+    const later = checkFixture();
+    const picture = later.capture([later.shot({ file: "a.png" })]);
+    const { repository } = later;
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: repository });
 
-    assert.deepEqual(kinds(result), ["stale"]);
-    assert.match(result.problems[0]?.detail ?? "", /change packages\/ui\/row\.txt/u);
-  });
+    git("switch", "-qc", "lane");
+    later.commit("packages/ui/src/row.tsx", "a lane's row");
+    git("switch", "-q", "-");
+    later.commit("apps/main/src/app/today/page.tsx");
+    later.commit(".gitattributes");
+    git("merge", "-q", "--no-edit", "lane");
 
-  it("passes an after picture when later commits change only tests, which never reach a screen", async () => {
-    const tested = checkFixture();
-    const picture = tested.capture([tested.shot({ file: "a.png" })]);
+    const result = await picture.check();
 
-    for (const path of [
-      "apps/main/e2e/saved-lessons.test.ts",
-      "apps/main/e2e/fixtures.ts",
-      "packages/core/src/plans/plan.test.ts",
-      "packages/core/src/plans/_test-utils/plan.ts",
-      "packages/player/src/_browser-tests/choice.test.tsx",
-      "apps/main/__mocks__/server-only.ts",
-      "apps/main/vitest.config.mts",
-      "apps/main/playwright.config.ts",
-    ]) {
-      tested.commit(path);
-    }
-
-    const afterTests = await picture.check();
-
-    assert.deepEqual(afterTests.problems, []);
-    tested.commit("packages/core/src/plans/plan.ts");
-    assert.deepEqual(kinds(await picture.check()), ["stale"]);
-  });
-
-  it("fails an after picture after a commit to .gitattributes, which decides what counts", async () => {
-    const marked = checkFixture();
-    const picture = marked.capture([marked.shot({ file: "a.png" })]);
-    const current = await picture.check();
-
-    marked.commit(".gitattributes");
-
-    assert.deepEqual(current.problems, []);
-    assert.deepEqual(kinds(await picture.check()), ["stale"]);
+    assert.deepEqual(result.problems, []);
   });
 
   it("fails an after picture nobody read", async () => {
@@ -120,7 +96,7 @@ describe("pr:media check", () => {
     const build = { app: "main", commit: fixture.older, id: "build-1" };
     const result = await capture([shot({ build, file: "a.png", read })]).check();
 
-    assert.deepEqual(kinds(result), ["stale", "finding", "fixed-not-retaken"]);
+    assert.deepEqual(kinds(result), ["finding", "fixed-not-retaken"]);
   });
 
   it.each([
@@ -220,14 +196,15 @@ describe("pr:media check, on a native app's build stamp", () => {
     assert.deepEqual(kinds(result), ["uncommitted"]);
   });
 
-  it("passes a clean Apple picture until a commit changes the Apple app", async () => {
+  it("passes a clean Apple picture through later commits to the app and the packages", async () => {
     const clean = apple.capture([apple.shot({ ...picture, build: stamp })]);
-    const current = await clean.check();
 
     apple.commit("apps/apple/App.swift");
+    apple.commit("packages/core/src/plans/plan.ts");
 
-    assert.deepEqual(current.problems, []);
-    assert.deepEqual(kinds(await clean.check()), ["stale"]);
+    const result = await clean.check();
+
+    assert.deepEqual(result.problems, []);
   });
 });
 
@@ -249,28 +226,14 @@ describe("pr:media check, on an Android render's build stamp", () => {
     );
   });
 
-  it("passes a clean render until a commit changes the Android app", async () => {
+  it("passes a clean render through later commits to the app and the packages it reads", async () => {
     const clean = android.capture([android.shot({ ...picture, build: stamp })]);
-    const current = await clean.check();
 
     android.commit("apps/android/Plan.kt");
+    android.commit("packages/core/src/profile/questions/profile-native-fixtures.json");
 
-    assert.deepEqual(current.problems, []);
-    assert.deepEqual(kinds(await clean.check()), ["stale"]);
-  });
+    const result = await clean.check();
 
-  it.each([
-    "apps/android/app/src/testDebug/kotlin/PlanScreenshots.kt",
-    "apps/android/feature/today/src/test/kotlin/TodayFlowTest.kt",
-  ])("counts a commit to %s, test code that draws renders", async (path) => {
-    const drawn = checkFixture();
-    const render = drawn.shot({ ...picture, build: { ...stamp, commit: drawn.current } });
-    const clean = drawn.capture([render]);
-    const current = await clean.check();
-
-    drawn.commit(path);
-
-    assert.deepEqual(current.problems, []);
-    assert.deepEqual(kinds(await clean.check()), ["stale"]);
+    assert.deepEqual(result.problems, []);
   });
 });

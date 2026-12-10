@@ -7,7 +7,6 @@ import {
 } from "./alignment-report.mts";
 import { type Body, sectionProblems } from "./device-section.mts";
 import { type History, buildHas } from "./fix-shown.mts";
-import { type BuildInputs, outdatedSince, readInputs } from "./inputs.mts";
 import { isRemote } from "./locate.mts";
 import {
   type CaptureItem,
@@ -21,42 +20,31 @@ import {
   readManifest,
   readOf,
 } from "./media.mts";
-import { type PictureChange } from "./picture-diff.mts";
 import { commitIncludes, latestScreenChange, sha256File } from "./provenance.mts";
 import { type CheckResult, type Problem } from "./report.mts";
 import { scanProblems } from "./scan.mts";
 import { sketchesIn } from "./sketches.mts";
 
-type Entry = { folder: string; inputs?: BuildInputs; item: ManifestItem };
+type Entry = { folder: string; item: ManifestItem };
 
-type Manifest = {
-  alignment: JudgedAlignment;
-  folder: string;
-  inputs?: BuildInputs;
-  items: ManifestItem[];
-};
+type Manifest = { alignment: JudgedAlignment; folder: string; items: ManifestItem[] };
 
 async function loadManifests(folders: string[]): Promise<Manifest[]> {
   const unique = [...new Set(folders.map((folder) => resolve(folder)))];
 
   return Promise.all(
     unique.map(async (folder) => {
-      const [alignment, inputs, items] = await Promise.all([
+      const [alignment, items] = await Promise.all([
         readJudgedAlignment(folder),
-        readInputs(folder),
         readManifest(folder),
       ]);
 
-      return { alignment: alignment ?? {}, folder, inputs, items: items ?? [] };
+      return { alignment: alignment ?? {}, folder, items: items ?? [] };
     }),
   );
 }
 
-type Git = History & {
-  outdatedBy: (item: CaptureItem, inputs?: BuildInputs) => Promise<PictureChange | undefined>;
-};
-
-function cachedGit(repository: string): Git {
+function cachedHistory(repository: string): History {
   const included = new Map<string, Promise<boolean>>();
 
   return {
@@ -70,18 +58,19 @@ function cachedGit(repository: string): Git {
       return included.get(key) ?? false;
     },
     lastAndroidChange: async (commit) => latestScreenChange({ app: "android", commit, repository }),
-    outdatedBy: outdatedSince(repository, { ignoreMain: true }),
   };
 }
 
+/**
+ * An after picture shows a committed build this branch holds. A later commit or merge never fails
+ * it: whether a change shows on a pictured screen, and so needs a retake, is the agent's call.
+ */
 async function buildProblems({
   git,
-  inputs,
   item,
   picture,
 }: {
-  git: Git;
-  inputs?: BuildInputs;
+  git: History;
   item: CaptureItem;
   picture: string;
 }): Promise<Problem[]> {
@@ -100,9 +89,15 @@ async function buildProblems({
     return [{ kind: "uncommitted", picture }];
   }
 
-  const change = await git.outdatedBy(item, inputs);
-
-  return change === undefined ? [] : [{ ...change, picture }];
+  return (await git.includes("HEAD", commit))
+    ? []
+    : [
+        {
+          detail: `${commit.slice(0, 10)} is not in this branch's history`,
+          kind: "other-branch",
+          picture,
+        },
+      ];
 }
 
 async function findingProblems({
@@ -112,7 +107,7 @@ async function findingProblems({
   picture,
 }: {
   findings: Finding[];
-  git: Git;
+  git: History;
   item: CaptureItem;
   picture: string;
 }): Promise<Problem[]> {
@@ -138,13 +133,11 @@ async function findingProblems({
 
 async function itemProblems({
   git,
-  inputs,
   item,
   picture,
   sketchedScreens,
 }: {
-  git: Git;
-  inputs?: BuildInputs;
+  git: History;
   item: ManifestItem;
   picture: string;
   sketchedScreens: ReadonlySet<string>;
@@ -166,7 +159,7 @@ async function itemProblems({
       ]
     : [{ kind: "unread", picture }];
 
-  return [...(await buildProblems({ git, inputs, item, picture })), ...findings];
+  return [...(await buildProblems({ git, item, picture })), ...findings];
 }
 
 /**
@@ -182,7 +175,7 @@ async function pictureProblems({
 }: {
   byHash: Map<string, Entry[]>;
   byPath: Map<string, Entry>;
-  git: Git;
+  git: History;
   picture: string;
   sketchedScreens: ReadonlySet<string>;
 }): Promise<{ entries: Entry[]; problems: Problem[] }> {
@@ -214,9 +207,7 @@ async function pictureProblems({
   const afters = entries.filter(({ item }) => item.side === "after");
 
   const problems = await Promise.all(
-    afters.map(async ({ inputs, item }) =>
-      itemProblems({ git, inputs, item, picture, sketchedScreens }),
-    ),
+    afters.map(async ({ item }) => itemProblems({ git, item, picture, sketchedScreens })),
   );
 
   const unique = new Map(problems.flat().map((problem) => [JSON.stringify(problem), problem]));
@@ -241,8 +232,7 @@ function deviceItem(entries: Entry[]): CaptureItem | undefined {
 
 /**
  * Before pictures need only their capture record: an old before is expected. After pictures also
- * need a known, committed build that no later change to what draws them outdates (`cachedGit`), and
- * a read with no unresolved finding: on a phone picture one that answers the scan, with the sketch
+ * need a known, committed build (`buildProblems`) and a read with no unresolved finding: on a phone picture one that answers the scan, with the sketch
  * of a screen it found new recorded for the read. A native picture without its platform's record
  * is pending.
  * A device picture, which nothing measures, is held to the section the tool writes (`body`).
@@ -261,11 +251,8 @@ export async function checkPictures({
   unsupported?: string[];
 }): Promise<CheckResult> {
   const loaded = await loadManifests(manifests);
-  const git = cachedGit(repository);
-
-  const entries = loaded.flatMap(({ folder, inputs, items }) =>
-    items.map((item) => ({ folder, inputs, item })),
-  );
+  const git = cachedHistory(repository);
+  const entries = loaded.flatMap(({ folder, items }) => items.map((item) => ({ folder, item })));
 
   const byHash = Map.groupBy(entries, (entry) => entry.item.sha256);
   const byPath = new Map(entries.map((entry) => [resolve(entry.folder, entry.item.file), entry]));

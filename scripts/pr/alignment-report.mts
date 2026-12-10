@@ -5,14 +5,9 @@ import { type Problem } from "./report.mts";
 
 export type JudgedAlignment = AlignmentReport & { refused?: string };
 
-/**
- * The captures a folder holds are judged here, by the one evaluator, whatever wrote them: a native
- * capture stores captures without findings, and stored findings could be older than the rules.
- */
-export async function readJudgedAlignment(folder: string): Promise<JudgedAlignment | undefined> {
-  const report = await readAlignment(folder);
-
-  if (!report?.captures?.length) {
+/** A folder's captures, judged by the one evaluator whatever wrote them. */
+function judge(report: AlignmentReport): JudgedAlignment {
+  if (!report.captures?.length) {
     return report;
   }
 
@@ -23,6 +18,25 @@ export async function readJudgedAlignment(folder: string): Promise<JudgedAlignme
   }
 
   return { ...report, ...evaluateFile(read.file) };
+}
+
+/** What a capture writer stores: its captures with their verdict, or none it can't judge. */
+export function withVerdict(report: AlignmentReport): AlignmentReport {
+  const { refused, ...judged } = judge(report);
+  const { findings: _findings, summary: _summary, ...captured } = report;
+  return refused === undefined ? judged : captured;
+}
+
+/**
+ * A capture is judged once, when it's taken, so a rule that lands later, on main or in this
+ * branch, never asks for a retake; `pnpm verify:alignment --write` judges a folder again. A
+ * capture the evaluator can't read is refused whatever verdict it stores, and a folder stored
+ * without one is judged here.
+ */
+export async function readJudgedAlignment(folder: string): Promise<JudgedAlignment | undefined> {
+  const report = await readAlignment(folder);
+  const judged = report && judge(report);
+  return judged?.refused === undefined && report?.summary ? report : judged;
 }
 
 export function alignmentProblems({
