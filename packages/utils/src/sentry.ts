@@ -29,7 +29,11 @@ export function getSentryDataCollection() {
  */
 export const IGNORED_SERVER_ERRORS = [/^\(node:\d+\) (?:\[\w+\] )?\w*Warning: /u];
 
-/** A log without an Error has no type, and Sentry would title it by its top frame instead. */
+/**
+ * A log without an Error has no type, and its stack is marked synthetic. Sentry titles a synthetic
+ * exception by its top frame (`<anonymous>`, inside the console capture) instead of its type and
+ * line.
+ */
 const LOGGED_ERROR_TYPE = "console.error";
 
 const ID_PATTERN = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
@@ -38,7 +42,9 @@ type Breadcrumb = { category?: string; data?: Record<string, unknown>; message?:
 
 type ConsoleEvent = {
   breadcrumbs?: Breadcrumb[];
-  exception?: { values?: { type?: string | null; value?: string }[] };
+  exception?: {
+    values?: { mechanism?: { synthetic?: boolean }; type?: string | null; value?: string }[];
+  };
   extra?: Record<string, unknown>;
   logger?: string;
   message?: string;
@@ -87,6 +93,7 @@ export function keepLoggedErrorsAnonymous<Event extends ConsoleEvent>(event: Eve
       ...event.exception,
       values: event.exception.values?.map((value) => ({
         ...value,
+        ...(value.mechanism && { mechanism: { ...value.mechanism, synthetic: false } }),
         type: value.type ?? LOGGED_ERROR_TYPE,
         value: value.value === joined ? line : value.value && withoutIds(value.value),
       })),

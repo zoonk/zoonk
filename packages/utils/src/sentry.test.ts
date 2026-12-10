@@ -24,15 +24,25 @@ describe(keepLoggedErrorsAnonymous, () => {
   it("titles a log without an Error by its line, never the values joined after it", () => {
     const joined = "Email send failed learner@example.com bounced";
 
+    const mechanism = { handled: true, type: "auto.core.capture_console" };
+
     const event = keepLoggedErrorsAnonymous({
-      exception: { values: [{ value: joined }] },
+      exception: { values: [{ mechanism: { ...mechanism, synthetic: true }, value: joined }] },
       extra: { arguments: ["Email send failed", "learner@example.com bounced"] },
       logger: "console",
       message: joined,
     });
 
     expect(event).toStrictEqual({
-      exception: { values: [{ type: "console.error", value: "Email send failed" }] },
+      exception: {
+        values: [
+          {
+            mechanism: { ...mechanism, synthetic: false },
+            type: "console.error",
+            value: "Email send failed",
+          },
+        ],
+      },
       extra: { log: "Email send failed" },
       logger: "console",
       message: "Email send failed",
