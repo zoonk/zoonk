@@ -63,6 +63,20 @@ export function isRunActive({ now, row }: { now: Date; row: Pick<MindMapRow, "up
   return now.getTime() - row.updatedAt.getTime() < MIND_MAP_STALE_AFTER_MS;
 }
 
+/**
+ * A finished map, or one whose run still updates it, is joined instead of drawn again. A run that
+ * stopped updating its map left it failed, so the next request draws it anew.
+ */
+export function isDrawnOrDrawing({
+  map,
+  now,
+}: {
+  map: Pick<MindMapRow, "status" | "updatedAt">;
+  now: Date;
+}): boolean {
+  return map.status === "completed" || (map.status === "running" && isRunActive({ now, row: map }));
+}
+
 /** A map that's owed counts as on its way, even while its run waits for a failed start's retry. */
 export function getMindMapStatus({
   canHaveMap,

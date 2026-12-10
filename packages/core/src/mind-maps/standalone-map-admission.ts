@@ -14,7 +14,7 @@ import {
   getPrivateMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { updateMindMapListing } from "./_utils/map-listing";
-import { isRunActive } from "./_utils/mind-map-view";
+import { isDrawnOrDrawing } from "./_utils/mind-map-view";
 import { type MindMapRequestFacts } from "./standalone-map-requests";
 
 /** A public map's page address from its title, numbered when another map has it. */
@@ -172,14 +172,6 @@ async function insertTarget({
 async function lockExisting(transaction: TransactionClient, mindMapId: string) {
   await transaction.$queryRaw`SELECT id FROM mind_maps WHERE id = ${mindMapId}::uuid FOR UPDATE`;
   return transaction.mindMap.findUniqueOrThrow({ where: { id: mindMapId } });
-}
-
-function isDrawnOrDrawing({ map, now }: { map: MindMap; now: Date }): boolean {
-  if (map.status === "completed") {
-    return true;
-  }
-
-  return map.status === "running" && isRunActive({ now, row: map });
 }
 
 function linkRequest({

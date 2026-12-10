@@ -15,7 +15,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { readOwnFile } from "../files/read-own-file";
+import { getMindMapIdentityKey } from "../library/identity/kinds/mind-map-identity";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
+import { MIND_MAP_STALE_AFTER_MS } from "./_utils/mind-map-view";
 import {
   deleteOwnMindMap,
   savePublicMindMap,
@@ -385,6 +387,37 @@ describe("standalone mind maps", () => {
     expect(changed).toMatchObject({ draw: true, status: "linked" });
     expect(changed).not.toMatchObject({ mindMapId: firstMapId });
     expect(again).toStrictEqual({ draw: false, mindMapId: firstMapId, status: "linked" });
+  });
+
+  it("draws again the map an exact title names when its drawing stopped, instead of opening it failed", async () => {
+    const user = await signedIn();
+    const title = `Glaciers ${randomUUID().slice(0, 8)}`;
+    readAs(topicReading(title));
+
+    const stopped = await prisma.mindMap.create({
+      data: {
+        identityKey: getMindMapIdentityKey(title),
+        language: "en",
+        normalizedTitle: getMindMapIdentityKey(title),
+        scope: "",
+        status: "running",
+        title,
+        updatedAt: new Date(Date.now() - 2 * MIND_MAP_STALE_AFTER_MS),
+        visibility: "public",
+      },
+    });
+
+    const requested = await submit(title);
+
+    expect(requested.status).toBe("reading");
+
+    await expect(runRequest(requested.id)).resolves.toStrictEqual({
+      draw: true,
+      mindMapId: stopped.id,
+      status: "linked",
+    });
+
+    await expect(countUsage({ kind: "mindMap", userId: user.id })).resolves.toBe(1);
   });
 
   it("keeps a private map, its picture and its title out of every other account's reach", async () => {

@@ -19,7 +19,7 @@ import {
 } from "../library/identity/kinds/mind-map-identity";
 import { findOwnSources } from "../library/sources/own-sources";
 import { updateMindMapListing } from "./_utils/map-listing";
-import { isRunActive } from "./_utils/mind-map-view";
+import { isDrawnOrDrawing } from "./_utils/mind-map-view";
 import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
 import { type MindMapRequestInput, type OwnMindMapView } from "./own-map-contract";
 
@@ -88,7 +88,7 @@ async function findExactPublicMap(sent: SentRequest): Promise<string | null> {
     language: sent.language,
   });
 
-  return map && (map.status === "completed" || map.status === "running") ? map.id : null;
+  return map && isDrawnOrDrawing({ map, now: new Date() }) ? map.id : null;
 }
 
 function rowData({ id, sent, userId }: { id: string; sent: SentRequest; userId: string }) {
@@ -173,9 +173,8 @@ async function createMaterialMap({
 
   const map = await transaction.mindMap.findUniqueOrThrow({ where: { id: locked?.id } });
   const now = new Date();
-  const drawing = map.status === "running" && isRunActive({ now, row: map });
 
-  if (map.status !== "completed" && !drawing) {
+  if (!isDrawnOrDrawing({ map, now })) {
     const { decision } = await claimUsageInWrite({
       kind: "mindMap",
       targetId: map.id,
