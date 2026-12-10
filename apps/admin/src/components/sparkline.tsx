@@ -115,16 +115,15 @@ export function Sparkline({
     return graph;
   }
 
-  const splitAt = `${(split.x / WIDTH) * PERCENT}%`;
-
   return (
     <span className={cn("flex flex-col gap-1", className)}>
       {graph}
-      <span aria-hidden="true" className="text-faint flex text-xs leading-none">
-        <span className="truncate pe-1.5" style={{ width: splitAt }}>
-          {periods.before}
-        </span>
-        <span className="min-w-0 flex-1 truncate ps-1.5">{periods.current}</span>
+      <span
+        aria-hidden="true"
+        className="text-faint flex justify-between gap-2 text-xs leading-none whitespace-nowrap"
+      >
+        <span>{periods.before}</span>
+        <span>{periods.current}</span>
       </span>
     </span>
   );

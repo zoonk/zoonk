@@ -292,11 +292,6 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
               waiting={
                 mediaOwed ? <MediaWaitingNote fixId={fix.id} media={fix.media} /> : undefined
               }
-              hint={
-                isProposed
-                  ? "Approving applies exactly the changes above. Rejecting changes nothing."
-                  : undefined
-              }
             />
           ) : null
         }
@@ -316,7 +311,7 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
         </AdminDetailColumns>
 
         {/* The bar's note is drawn over the page's end, so the end leaves it a line. */}
-        {isProposed ? <div aria-hidden="true" className="h-10" /> : null}
+        {mediaOwed ? <div aria-hidden="true" className="h-10" /> : null}
       </AdminDetailBody>
     </>
   );

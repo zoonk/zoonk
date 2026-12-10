@@ -67,20 +67,10 @@ function waitingFixes(fixes: readonly BatchFix[]) {
   return { approvable, waiting };
 }
 
+/** Each row shows its own state, so the header says only who proposed them and when. */
 function batchFacts(fixes: readonly BatchFix[]) {
   const [first] = fixes;
-  const { waiting } = waitingFixes(fixes);
-
-  return [
-    waiting.length > 0 ? `${String(waiting.length)} waiting for review` : "All decided",
-    ...(first ? proposalFacts(first) : []),
-  ];
-}
-
-/** Fixes in different places are each named under Fixes, so this only counts them. */
-function placesInWords(fixes: readonly BatchFix[]): string {
-  const places = new Set(fixes.map((fix) => fix.location.trail.join(" › ")));
-  return `${String(places.size)} places, each named under Fixes`;
+  return first ? proposalFacts(first) : [];
 }
 
 function Where({ batchId, fixes }: { batchId: string; fixes: readonly BatchFix[] }) {
@@ -91,7 +81,8 @@ function Where({ batchId, fixes }: { batchId: string; fixes: readonly BatchFix[]
     <>
       <AdminSection title="Where">
         <DetailFields>
-          <DetailField label="Content">{place || placesInWords(fixes)}</DetailField>
+          {/* Fixes in different places name theirs on their own rows. */}
+          {place ? <DetailField label="Content">{place}</DetailField> : null}
           <DetailField label="Language">
             {first?.location.language ? languagePairName(first.location) : null}
           </DetailField>
@@ -114,9 +105,8 @@ function fixesDescription({
 }): string | undefined {
   const { approvable, waiting } = waitingFixes(fixes);
 
-  const failed = waiting.filter((fix) => canRetryMedia(fix.media)).length;
-  const failedToFind = fixes.length > 1 ? failed : 0;
-  const preparing = waiting.length - approvable.length - failed;
+  const failedToFind = waiting.filter((fix) => canRetryMedia(fix.media)).length;
+  const preparing = waiting.length - approvable.length - failedToFind;
 
   return (
     [
@@ -203,7 +193,7 @@ function FixRow({
           <ContentFixChanges compact fix={fix} />
           <ContentFixMedia fix={fix} />
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs">What else approving does</span>
+            <h3 className="text-sm font-semibold">What else approving does</h3>
             <ContentFixEffects fix={fix} />
           </div>
         </>

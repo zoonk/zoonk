@@ -208,13 +208,11 @@ function phoneLines({
  * beside an approval, its main action when nothing is left to approve. What an action couldn't do
  * shows in the bar's note.
  */
-/** The bar's one line: a failure first, then why approving waits, then what approving does. */
+/** The bar's one line: a failure first, then why approving waits. */
 function barNote({
-  hint,
   notice,
   waiting,
 }: {
-  hint?: string;
   notice: keyof typeof NOTICES | null;
   waiting?: React.ReactNode;
 }): React.ReactNode {
@@ -226,7 +224,7 @@ function barNote({
     );
   }
 
-  return waiting ?? (hint ? <p className="text-muted-foreground">{hint}</p> : null);
+  return waiting;
 }
 
 export function ReviewBar({
@@ -235,7 +233,6 @@ export function ReviewBar({
   finishing = 0,
   fixIds,
   hasPasskey,
-  hint,
   reject,
   settingsUrl,
   waiting,
@@ -243,8 +240,6 @@ export function ReviewBar({
   approveLabel: string;
   finishing?: number;
   hasPasskey: boolean;
-  /** What approving does, beside the button it explains, while nothing more urgent is said. */
-  hint?: string;
   reject?: Reject;
   settingsUrl: string;
   /** Why approving can't start yet, such as media still being made; approving shows, unavailable. */
@@ -271,7 +266,7 @@ export function ReviewBar({
   const { approveClass, sharedLine } = phoneLines({ finishing, fixIds, reject });
 
   return (
-    <BottomBar note={barNote({ hint, notice, waiting })}>
+    <BottomBar note={barNote({ notice, waiting })}>
       <BottomBarActions>
         {reject && "fixId" in reject && <RejectForm className={sharedLine} fixId={reject.fixId} />}
         {reject && "label" in reject && (
