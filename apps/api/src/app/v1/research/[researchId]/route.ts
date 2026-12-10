@@ -27,4 +27,4 @@ async function getResearch(_request: Request, context: RouteContext<"/v1/researc
   return NextResponse.json({ id: run.runId, result, status });
 }
 
-export const GET = withApiErrorBoundary(getResearch);
+export const GET = withApiErrorBoundary("/v1/research/[researchId]", getResearch);

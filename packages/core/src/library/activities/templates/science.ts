@@ -22,7 +22,7 @@ const MAX_MOLECULE_ATOMS = 12;
 const processStepSchema = z
   .object({
     /** The player draws only these, so a made-up name shows the default instead of dropping the steps. */
-    // oxlint-disable-next-line unicorn/prefer-top-level-await -- Zod's catch, not a promise's.
+    // oxlint-disable-next-line unicorn/prefer-top-level-await, zoonk/no-silent-catch -- Zod's catch, not a promise's.
     icon: z.enum(processIconNames).catch(DEFAULT_PROCESS_ICON).optional(),
     id: idSchema,
     text: optionTextSchema,

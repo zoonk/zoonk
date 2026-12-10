@@ -12,6 +12,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { claimCourseWhenFree } from "./claim-course-when-free";
 import {
@@ -85,6 +86,7 @@ async function writeBand({ context, plan: needed }: { context: RunContext; plan:
   const { chapters, early, provenance } = await writeOutlineBandStep({ ...context, plan });
   const skills = [...plan.skills, ...plan.extensions.map((extension) => extension.skill)];
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first failed chapter is rethrown below, once the saved ones keep their place, and fails the run.
   const results = await Promise.allSettled(
     chapters.map(async (chapter, index) => {
       const { chapterId, kept } = await deliverCourseContent(
@@ -257,16 +259,11 @@ async function outlineCourse({
       : { status: "joined" };
   }
 
-  const [, outlined] = await Promise.allSettled([
-    startIconEarly(context),
-    writeOutline({ context, input, workflowRunId: context.workflowRunId }),
-  ]);
+  const iconStarted = settle("courseIconStart", [startIconEarly(context)]);
 
-  if (outlined.status === "rejected") {
-    throw outlined.reason;
-  }
-
-  return outlined.value;
+  return writeOutline({ context, input, workflowRunId: context.workflowRunId }).finally(
+    () => iconStarted,
+  );
 }
 
 function getLastEvent(result: CourseOutlineResult): StepStreamMessage<CourseOutlineStreamStep> {

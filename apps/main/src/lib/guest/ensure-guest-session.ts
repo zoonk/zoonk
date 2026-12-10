@@ -2,7 +2,7 @@ import { noteSignIn } from "@/lib/learner/learner-store";
 import { carryUsageDataChoiceToAccount } from "@/lib/usage-data/usage-data-choice";
 import { keepSessionToken, readBrowserSession } from "@/lib/workflow/auth-headers";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning, reportFailure } from "@zoonk/utils/logger";
 
 export type GuestSession = { learnerId: string; status: "ready" } | { status: "failed" };
 
@@ -16,7 +16,7 @@ async function startGuestSession(): Promise<GuestSession> {
   const { data, error: checkError } = await readBrowserSession();
 
   if (checkError) {
-    logError("[ensureGuestSession] Could not check the session:", checkError);
+    logWarning("[ensureGuestSession] Could not check the session:", checkError);
     return FAILED;
   }
 
@@ -28,7 +28,7 @@ async function startGuestSession(): Promise<GuestSession> {
   const { data: guest, error } = await authClient.signIn.anonymous();
 
   if (error || !guest) {
-    logError("[ensureGuestSession] Could not start a guest session:", error);
+    logWarning("[ensureGuestSession] Could not start a guest session:", error);
     return FAILED;
   }
 
@@ -50,7 +50,7 @@ export function ensureGuestSession(): Promise<GuestSession> {
   pending ??= safeAsync(startGuestSession)
     .then(({ data, error }) => {
       if (error) {
-        logError("[ensureGuestSession] Could not reach auth:", error);
+        reportFailure("Couldn't start a guest session", { error });
       }
 
       return data ?? FAILED;

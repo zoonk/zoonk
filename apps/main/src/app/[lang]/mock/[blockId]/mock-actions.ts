@@ -45,7 +45,7 @@ export async function saveMockAnswerAction(
   const input = mockAnswerInputSchema.safeParse(answer);
 
   if (!id.success || !input.success) {
-    logRefusedInput("saveMockAnswerAction", id.error ?? input.error);
+    await logRefusedInput("saveMockAnswerAction", id.error ?? input.error);
     return false;
   }
 
@@ -68,7 +68,7 @@ export async function submitMockSectionAction(
   const input = mockTimeZoneInputSchema.safeParse({ timeZone });
 
   if (!id.success || !index.success || !input.success) {
-    logRefusedInput("submitMockSectionAction", id.error ?? index.error ?? input.error);
+    await logRefusedInput("submitMockSectionAction", id.error ?? index.error ?? input.error);
     return null;
   }
 
@@ -88,7 +88,7 @@ export async function endMockBreakAction(blockId: unknown) {
   const id = blockIdSchema.safeParse(blockId);
 
   if (!id.success) {
-    logRefusedInput("endMockBreakAction", id.error);
+    await logRefusedInput("endMockBreakAction", id.error);
     return null;
   }
 
@@ -105,7 +105,7 @@ export async function recordMockPlayAction(
   const set = blockIdSchema.safeParse(setId);
 
   if (!id.success || !set.success) {
-    logRefusedInput("recordMockPlayAction", id.error ?? set.error);
+    await logRefusedInput("recordMockPlayAction", id.error ?? set.error);
     return null;
   }
 
@@ -123,7 +123,7 @@ export async function startMockSpeakingAction(
   const id = blockIdSchema.safeParse(blockId);
 
   if (!id.success) {
-    logRefusedInput("startMockSpeakingAction", id.error);
+    await logRefusedInput("startMockSpeakingAction", id.error);
     return null;
   }
 
@@ -143,7 +143,7 @@ export async function finishMockAction(blockId: unknown, timeZone: unknown) {
   const input = mockTimeZoneInputSchema.safeParse({ timeZone });
 
   if (!id.success || !input.success) {
-    logRefusedInput("finishMockAction", id.error ?? input.error);
+    await logRefusedInput("finishMockAction", id.error ?? input.error);
     return null;
   }
 
@@ -159,7 +159,7 @@ export async function gradeMockEssaysAction(
   const input = mockTimeZoneInputSchema.safeParse({ timeZone });
 
   if (!id.success || !input.success) {
-    logRefusedInput("gradeMockEssaysAction", id.error ?? input.error);
+    await logRefusedInput("gradeMockEssaysAction", id.error ?? input.error);
     return null;
   }
 
@@ -182,7 +182,7 @@ export async function adaptPlanFromMockAction(
   const input = mockPlanOfferInputSchema.safeParse({ offer, timeZone });
 
   if (!id.success || !input.success) {
-    logRefusedInput("adaptPlanFromMockAction", id.error ?? input.error);
+    await logRefusedInput("adaptPlanFromMockAction", id.error ?? input.error);
     return null;
   }
 

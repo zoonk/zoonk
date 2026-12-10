@@ -45,7 +45,7 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
   const parsed = pathGoalCreateInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("createOnboardingGoalsAction", parsed.error);
+    await logRefusedInput("createOnboardingGoalsAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -99,7 +99,7 @@ export async function startPlacementSittingAction({
   const parsed = placementSittingInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
-    logRefusedInput("startPlacementSittingAction", parsed.error);
+    await logRefusedInput("startPlacementSittingAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -122,7 +122,7 @@ export async function answerPlacementAction({
   const parsed = placementAnswerInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
-    logRefusedInput("answerPlacementAction", parsed.error);
+    await logRefusedInput("answerPlacementAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -143,7 +143,7 @@ export async function finishPlacementAction({
   const parsed = placementCompletionInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
-    logRefusedInput("finishPlacementAction", parsed.error);
+    await logRefusedInput("finishPlacementAction", parsed.error);
     return null;
   }
 
@@ -164,7 +164,7 @@ export async function finishPlacementTestAction({
   const parsed = placementCompletionInputSchema.safeParse({ ...input, fromScratch: false });
 
   if (!parsed.success || !isUuid(goalId)) {
-    logRefusedInput("finishPlacementTestAction", parsed.error);
+    await logRefusedInput("finishPlacementTestAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -202,7 +202,7 @@ export async function joinWaitlistAction(input: unknown): Promise<WaitlistOutcom
   const parsed = instrumentWaitlistJoinSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("joinWaitlistAction", parsed.error);
+    await logRefusedInput("joinWaitlistAction", parsed.error);
     return "failed";
   }
 

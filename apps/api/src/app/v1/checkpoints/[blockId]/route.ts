@@ -21,4 +21,4 @@ async function getCheckpointRoute(
   return NextResponse.json(withApiImageUrls(result.checkpoint));
 }
 
-export const GET = withApiErrorBoundary(getCheckpointRoute);
+export const GET = withApiErrorBoundary("/v1/checkpoints/[blockId]", getCheckpointRoute);

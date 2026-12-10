@@ -1,5 +1,6 @@
 import { StreamExpiredError } from "@workflow/errors";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { getRun } from "workflow/api";
 import { RunExpiredError, WorkflowRunNotFoundError } from "workflow/errors";
 import { getWorld } from "workflow/runtime";
@@ -36,10 +37,9 @@ type RunActivity = "alive" | "ended" | "unknown";
 
 type RunState =
   | { activity: "alive" | "ended"; stalled: boolean; status: string }
-  | { activity: "ended" | "unknown"; stalled: false; status: null };
+  | { activity: "ended"; stalled: false; status: null };
 
 const MISSING = { activity: "ended", stalled: false, status: null } as const;
-const UNKNOWN = { activity: "unknown", stalled: false, status: null } as const;
 
 /**
  * Null once the run's data passed storage retention, which Workflow reaches days after a run ends
@@ -120,37 +120,43 @@ async function readState(runId: string): Promise<RunState> {
   return (await run.exists) ? classifyRun(runId, await run.status) : MISSING;
 }
 
+/** A run that can't be read throws, so its caller's step retries or its route reports it. */
 export async function readRunState(runId: string): Promise<RunState> {
   const { data, error } = await safeAsync(() => readState(runId));
 
-  if (!error) {
-    return data;
+  if (WorkflowRunNotFoundError.is(error)) {
+    return MISSING;
   }
 
-  return WorkflowRunNotFoundError.is(error) ? MISSING : UNKNOWN;
+  if (error) {
+    throw error;
+  }
+
+  return data;
 }
 
-/** A stalled run is cancelled before it reads as ended, so a caller can release its claim knowing it won't resume. */
+/**
+ * A stalled run is cancelled before it reads as ended, so a caller can release its claim knowing it
+ * won't resume. A run that can't be read is `unknown`, and the caller keeps following it.
+ */
 export async function settleRunActivity(runId: string): Promise<RunActivity> {
   const { data, error } = await safeAsync(() => stopStalledRun(runId));
-  return error ? "unknown" : data.activity;
-}
 
-function requireKnownState(state: RunState, runId: string): RunState {
-  if (state.activity === "unknown") {
-    throw new Error(`Could not observe workflow run ${runId}`);
+  if (error) {
+    logWarning("[run-activity] A run couldn't be read, so its caller keeps following it:", error);
+    return "unknown";
   }
 
-  return state;
+  return data.activity;
 }
 
 export async function isRunActive(runId: string): Promise<boolean> {
-  const state = requireKnownState(await readRunState(runId), runId);
+  const state = await readRunState(runId);
   return state.activity === "alive";
 }
 
 export async function readClientRunStatus(runId: string): Promise<string | null> {
-  const { stalled, status } = requireKnownState(await readRunState(runId), runId);
+  const { stalled, status } = await readRunState(runId);
   return stalled ? "failed" : status;
 }
 
@@ -163,15 +169,19 @@ export async function readClientRun(runId: string) {
     return { status: stalled ? "failed" : run.status, workflowName: run.workflowName };
   });
 
+  if (WorkflowRunNotFoundError.is(error)) {
+    return { outcome: "missing" } as const;
+  }
+
   if (error) {
-    return { outcome: WorkflowRunNotFoundError.is(error) ? "missing" : "unknown" } as const;
+    throw error;
   }
 
   return { outcome: "found", ...data } as const;
 }
 
 export async function stopStalledRun(runId: string): Promise<RunState> {
-  const state = requireKnownState(await readRunState(runId), runId);
+  const state = await readRunState(runId);
 
   if (state.stalled) {
     await finishStalledGoalRebuild(runId);

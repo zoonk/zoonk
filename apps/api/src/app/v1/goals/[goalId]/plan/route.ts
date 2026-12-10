@@ -13,4 +13,4 @@ async function readPlan(_request: Request, context: RouteContext<"/v1/goals/[goa
   return result.status === "ready" ? NextResponse.json(result.plan) : accessError(result.status);
 }
 
-export const GET = withApiErrorBoundary(readPlan);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/plan", readPlan);

@@ -21,4 +21,4 @@ async function listQuestions(request: NextRequest) {
   return NextResponse.json({ nextCursor: result.nextCursor, questions: result.questions });
 }
 
-export const GET = withApiErrorBoundary(listQuestions);
+export const GET = withApiErrorBoundary("/v1/me/earlier-questions", listQuestions);

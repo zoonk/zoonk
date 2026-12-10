@@ -8,7 +8,7 @@ import { recordLiveConversationUsage } from "@zoonk/ai/tasks/language/live-conve
 import { type LiveCallConnection, type LiveCallEndReason, prisma } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
@@ -188,7 +188,7 @@ export async function endLiveCall({
   const hungUp = await safeAsync(() => hangUpLiveCallSession(providerSessionId));
 
   if (hungUp.error) {
-    logError("[live-calls] OpenAI didn't confirm a hangup; the call ends unconfirmed:", {
+    logWarning("[live-calls] OpenAI didn't confirm a hangup; the call ends unconfirmed:", {
       connectionId,
       error: hungUp.error,
     });

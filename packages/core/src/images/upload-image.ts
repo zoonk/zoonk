@@ -1,6 +1,5 @@
 import { put } from "@vercel/blob";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 
 export async function uploadImage({
@@ -23,7 +22,6 @@ export async function uploadImage({
   );
 
   if (error) {
-    logError("Error uploading image:", error);
     return { data: null, error };
   }
 

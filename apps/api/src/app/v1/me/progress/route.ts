@@ -14,4 +14,4 @@ async function getCurrentUserProgressRoute() {
   return NextResponse.json(serializeCurrentUserProgress(progress));
 }
 
-export const GET = withApiErrorBoundary(getCurrentUserProgressRoute);
+export const GET = withApiErrorBoundary("/v1/me/progress", getCurrentUserProgressRoute);

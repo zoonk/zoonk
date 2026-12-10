@@ -18,10 +18,12 @@ import {
 import {
   type TutorAnswerRun,
   finishTutorAnswer,
+  isEndedByLearner,
   rememberTutorAnswer,
   startTutorAnswer,
 } from "@zoonk/core/lesson-questions/tutor-answer";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
+import { reportFailure } from "@zoonk/utils/logger";
 import {
   type UIMessageChunk,
   consumeStream,
@@ -163,10 +165,23 @@ async function createLessonQuestionAnswer(
     : null;
 
   return createUIMessageStreamResponse({
-    consumeSseStream: ({ stream }) => after(consumeStream({ stream })),
+    consumeSseStream: ({ stream }) =>
+      after(
+        consumeStream({
+          onError: (error) => {
+            if (!isEndedByLearner(error)) {
+              reportFailure("Tutor answer failed", { error });
+            }
+          },
+          stream,
+        }),
+      ),
     headers: RESPONSE_HEADERS,
     stream: streamGeneratedAnswer({ run, words }),
   });
 }
 
-export const POST = withApiErrorBoundary(createLessonQuestionAnswer);
+export const POST = withApiErrorBoundary(
+  "/v1/questions/[questionId]/answers",
+  createLessonQuestionAnswer,
+);

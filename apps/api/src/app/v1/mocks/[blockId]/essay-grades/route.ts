@@ -23,4 +23,4 @@ async function postEssayGrades(
   return NextResponse.json({ status: "graded" });
 }
 
-export const POST = withApiErrorBoundary(postEssayGrades);
+export const POST = withApiErrorBoundary("/v1/mocks/[blockId]/essay-grades", postEssayGrades);

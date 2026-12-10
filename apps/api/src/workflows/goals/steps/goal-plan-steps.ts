@@ -110,6 +110,7 @@ export async function followNoticeStep({
   "use step";
 
   return catchPlanConflict(async () => {
+    // oxlint-disable-next-line zoonk/no-silent-catch -- Every rejection is rethrown below except a notice landing that expired, which is expected.
     const [built] = await Promise.allSettled([
       createGoalPath({ ...toGraphPlan(input), droppedNoticeSkillIds, followNotice: true }),
     ]);

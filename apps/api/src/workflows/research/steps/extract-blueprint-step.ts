@@ -37,8 +37,9 @@ import {
 import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
 import { type ReusePolicy } from "@zoonk/core/library/sources/source-contract";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { FatalError } from "workflow";
+import { reportFromWorkflow } from "../../_shared/workflow-report";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { readBlueprintFormatsStep } from "./blueprint-formats-step";
 import { readSubjectTopicsStep } from "./subject-topics-step";
@@ -97,7 +98,7 @@ async function checkReading({
   });
 
   if (error) {
-    logError(`The reading of "${exam}" couldn't be checked:`, error);
+    reportFailure("Checking an exam reading failed", { details: { exam }, error });
   }
 
   return data?.data ?? null;
@@ -225,14 +226,25 @@ export async function extractBlueprint({
         }),
       ),
     ),
-    readBlueprintFormatsStep({ ...reads, extraction: draft.data }).catch(() => draft.data),
+    readBlueprintFormatsStep({ ...reads, extraction: draft.data }).catch(async (error: unknown) => {
+      await reportFromWorkflow("Reading an exam's question formats failed", { error });
+      return draft.data;
+    }),
   ]);
 
   const withFormats = applySubjectTopics({ extraction: formatted, found: topics });
 
   const [withSubjects, gradings] = await Promise.all([
-    readWrittenTaskSubjectsStep({ ...reads, extraction: withFormats }).catch(() => withFormats),
-    readWrittenGradingStep({ ...reads, extraction: withFormats }).catch(() => []),
+    readWrittenTaskSubjectsStep({ ...reads, extraction: withFormats }).catch(
+      async (error: unknown) => {
+        await reportFromWorkflow("Reading an exam's written task subjects failed", { error });
+        return withFormats;
+      },
+    ),
+    readWrittenGradingStep({ ...reads, extraction: withFormats }).catch(async (error: unknown) => {
+      await reportFromWorkflow("Reading an exam's written grading failed", { error });
+      return [];
+    }),
   ]);
 
   const { batches, extraction, facts } = await prepareBlueprintChecksStep({

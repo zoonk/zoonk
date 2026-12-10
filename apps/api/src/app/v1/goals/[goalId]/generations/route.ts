@@ -54,5 +54,5 @@ async function createGoalGeneration(
   });
 }
 
-export const GET = withApiErrorBoundary(readGoalGeneration);
-export const POST = withApiErrorBoundary(createGoalGeneration);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/generations", readGoalGeneration);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/generations", createGoalGeneration);

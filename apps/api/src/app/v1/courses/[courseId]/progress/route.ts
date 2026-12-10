@@ -20,4 +20,4 @@ async function getCourseProgress(
   return NextResponse.json(progress);
 }
 
-export const GET = withApiErrorBoundary(getCourseProgress);
+export const GET = withApiErrorBoundary("/v1/courses/[courseId]/progress", getCourseProgress);

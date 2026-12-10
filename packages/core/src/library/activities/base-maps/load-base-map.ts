@@ -47,6 +47,7 @@ export function loadBaseMap(id: string): Promise<BaseMapDrawing | null> {
 
   const promise = loadDrawing(map.id);
   loaded.set(id, promise);
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Only clears the cache; the caller awaits the same promise and decides its failure.
   promise.catch(() => loaded.delete(id));
   return promise;
 }

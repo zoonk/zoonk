@@ -20,4 +20,7 @@ async function getStatus(
   return NextResponse.json(result.mindMap, { headers: { "Cache-Control": "no-store" } });
 }
 
-export const GET = withApiErrorBoundary(getStatus);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/chapters/[chapterId]/mind-map/status",
+  getStatus,
+);

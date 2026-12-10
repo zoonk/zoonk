@@ -8,7 +8,6 @@ import {
   readPlacementPlanRunId,
   recordPlacementPrepared,
 } from "@zoonk/core/lookahead/placement-item-skills";
-import { logError } from "@zoonk/utils/logger";
 import { isRunActive } from "../../_shared/run-activity";
 
 export async function admitGoalRebuildStep(input: Parameters<typeof admitGoalRebuild>[0]) {
@@ -59,25 +58,13 @@ export async function readPlacementPlanRunIdStep(goalId: string): Promise<string
 }
 
 export async function recordPlacementPreparedStep({
-  failed,
   goalId,
   planRunId,
-  written,
 }: {
-  failed: number;
   goalId: string;
   planRunId: string | null;
-  written: number;
 }): Promise<void> {
   "use step";
-
-  if (failed > 0) {
-    logError("[goalContentWorkflow] Placement questions couldn't be written:", {
-      failed,
-      goalId,
-      written,
-    });
-  }
 
   await recordPlacementPrepared({ goalId, planRunId });
 }

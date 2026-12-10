@@ -8,12 +8,13 @@ struct ZoonkApp: App {
   @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
   /// The stores live as long as the app, whatever happens to its windows.
   @State private var dependencies: AppDependencies
+  private let shownFailures: ShownFailures
   #if DEBUG
     private let uiTestFixtureFailure: String?
   #endif
 
   init() {
-    ErrorReporting.start()
+    shownFailures = ErrorReporting.start()
 
     // On its light capsule the system draws the current page white and the others gray, so the
     // dot that stands out is the wrong one. Main's step dots show the current step in the text
@@ -47,6 +48,7 @@ struct ZoonkApp: App {
           dependencies.cache.followSession()
         }
         .appDependencies(dependencies)
+        .environment(\.shownFailures, shownFailures)
         .zoonkStyles()
         .followsHardwareKeyboard()
         .environment(\.locale, .appLanguage)

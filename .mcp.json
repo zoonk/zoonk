@@ -1,6 +1,1 @@
-{
-  "mcpServers": {
-    "knip": { "command": "npx", "args": ["-y", "@knip/mcp"] },
-    "next-devtools": { "command": "npx", "args": ["-y", "next-devtools-mcp@latest"] }
-  }
-}
+{ "mcpServers": { "knip": { "command": "pnpm", "args": ["dlx", "@knip/mcp"] } } }

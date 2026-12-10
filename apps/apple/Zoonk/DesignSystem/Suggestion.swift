@@ -594,5 +594,6 @@ struct SuggestionSaveError: View {
       .typeStyle(.note)
       .foregroundStyle(.destructiveText)
       .announcesAlert(String(localized: Self.message))
+      .reportsShownFailure(.line)
   }
 }

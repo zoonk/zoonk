@@ -3,7 +3,7 @@ import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-questio
 import { recordGoalNoticeFormats } from "@zoonk/core/library/exams/notice-formats";
 import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 
 /**
@@ -41,7 +41,7 @@ export async function recordNoticeFormatsStep({
   });
 
   if (error) {
-    logError(
+    logWarning(
       `The first pass over the notice of "${exam}" failed; its reading has the formats:`,
       error,
     );

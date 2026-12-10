@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { logInfo } from "@zoonk/utils/logger";
+import { logInfo, logWarning } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
@@ -195,7 +195,8 @@ export async function listWrittenGoalRepairs({ after, ...mode }: RepairMode & { 
 
       const changed = mode.apply ? "reopened" : "eligible";
       entries.push({ goalId, skills, status: skills ? changed : "unchanged" });
-    } catch {
+    } catch (error) {
+      logWarning("Repairing a goal's written preparation failed", { error, goalId });
       entries.push({ goalId, skills: 0, status: "failed" });
     }
   }

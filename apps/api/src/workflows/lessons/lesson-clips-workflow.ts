@@ -1,4 +1,5 @@
 import { type ContentAnalytics } from "../_shared/content-analytics";
+import { settle } from "../_shared/workflow-report";
 import { voiceSharedClip } from "../audio/voice-shared-clip";
 import { findOwedLessonClipsStep, settleLessonClipsStep } from "./steps/lesson-clips-steps";
 
@@ -27,7 +28,8 @@ export async function lessonClipsWorkflow({
     return;
   }
 
-  const voiced = await Promise.allSettled(
+  const voiced = await settle(
+    "lessonClipLines",
     owed.lines.map((line) => voiceSharedClip({ ...line, ...(analytics ? { analytics } : {}) })),
   );
 

@@ -17,6 +17,8 @@ import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.savedJson
@@ -25,6 +27,7 @@ import com.zoonk.android.feature.audio.PendingTakeDisputes
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.audio.isRecordingProblem
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
@@ -493,7 +496,7 @@ class LessonPlayerViewModel(
             // The exit pause must outlive the navigation entry that clears this ViewModel.
             val result =
                 withContext(NonCancellable) {
-                    cache.mutate { current ->
+                    cache.mutate(shows = null) { current ->
                         if (current == session) store.api.clock(current, lessonId, input) else null
                     }
                 }
@@ -750,7 +753,11 @@ class LessonPlayerViewModel(
         val outcome =
             withTimeoutOrNull(SPOKEN_TIMEOUT) {
                 cache
-                    .mutate(replacing = { markStarted(recorded = true) }) { session ->
+                    .mutate(
+                        replacing = { markStarted(recorded = true) },
+                        shows = ShownFailure.AnswersNotSent,
+                        explained = { it.isRecordingProblem },
+                    ) { session ->
                         store.api.speak(session, stepId, recording, studySessionId)
                     }.toGradeOutcome()
             } ?: GradeOutcome.Failed
@@ -911,7 +918,7 @@ class LessonPlayerViewModel(
 
         exampleLinesWrite =
             work.launch {
-                cache.mutate(invalidating = setOf(DataDomain.Allowance)) { session ->
+                cache.mutate(invalidating = setOf(DataDomain.Allowance), shows = null) { session ->
                     if (session == owner) store.api.writeExampleLines(session, first)
                 }
                 exampleLines().forEach { (_, line) -> line.invalidate() }
@@ -1236,12 +1243,18 @@ class LessonPlayerViewModel(
     private suspend fun send(pending: PendingCheck): CheckOutcome {
         disputes.await()
         val result =
-            cache.mutate(replacing = { markStarted(recorded = (it as? CheckOutcome.Checked)?.result?.checked == true) }) { session ->
+            cache.mutate(
+                replacing = { markStarted(recorded = (it as? CheckOutcome.Checked)?.result?.checked == true) },
+                shows = ShownFailure.AnswersNotSent,
+            ) { session ->
                 if (session != owner) return@mutate CheckOutcome.Failed
                 try {
                     CheckOutcome.Checked(store.api.check(session, pending.stepId, pending.input))
                 } catch (e: ApiException) {
-                    if (e.status in REFUSED_CHECK_STATUSES) CheckOutcome.Refused else throw e
+                    if (e.status !in REFUSED_CHECK_STATUSES) throw e
+                    // A finished run is expected; an answer that doesn't fit its screen is this app's to fix.
+                    if (e.status != RUN_FINISHED) ShownFailures.report(ShownFailure.AnswersNotSent, e)
+                    CheckOutcome.Refused
                 }
             }
 
@@ -1405,7 +1418,8 @@ class LessonPlayerViewModel(
         val SPOKEN_TIMEOUT = 60.seconds
         const val MAX_ANSWER_DURATION_MS = 3_600_000L
         const val UNPROCESSABLE = 422
-        val REFUSED_CHECK_STATUSES = setOf(400, 404, 409, 422)
+        const val RUN_FINISHED = 409
+        val REFUSED_CHECK_STATUSES = setOf(400, 404, RUN_FINISHED, 422)
         const val ROUNDS = "rounds"
         const val REVEALED = "revealed"
         const val ANSWERS = "answers"

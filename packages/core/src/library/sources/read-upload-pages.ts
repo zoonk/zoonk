@@ -63,6 +63,7 @@ export async function readUploadPage({
 
 export type UploadPage = { index: number; text: string };
 
+/** False when nothing was saved: the source was read, removed or uploaded again meanwhile. */
 export async function saveUploadReading({
   failed,
   pages,
@@ -73,7 +74,7 @@ export async function saveUploadReading({
   pages: UploadPage[];
   sourceId: string;
   updatedAt?: Date;
-}): Promise<void> {
+}): Promise<boolean> {
   const where = { id: sourceId, readState: "owed" as const, updatedAt };
 
   const source = await prisma.source.findFirst({
@@ -82,7 +83,7 @@ export async function saveUploadReading({
   });
 
   if (!source?.ownerId) {
-    return;
+    return false;
   }
 
   const byIndex = new Map(pages.map(({ index, text }) => [index, text]));
@@ -96,7 +97,10 @@ export async function saveUploadReading({
     where,
   });
 
-  if (count > 0) {
-    revalidateCacheTags([getOnboardingDraftsCacheTag(source.ownerId)]);
+  if (count === 0) {
+    return false;
   }
+
+  revalidateCacheTags([getOnboardingDraftsCacheTag(source.ownerId)]);
+  return true;
 }

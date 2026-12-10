@@ -18,4 +18,4 @@ async function getProgress(
     : learnerAccessError(result.status === "unauthorized" ? "unauthorized" : "notFound");
 }
 
-export const GET = withApiErrorBoundary(getProgress);
+export const GET = withApiErrorBoundary("/v1/goals/[goalId]/progress", getProgress);

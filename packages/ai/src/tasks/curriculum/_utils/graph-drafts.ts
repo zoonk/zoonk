@@ -1,4 +1,5 @@
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { type ExamOutline } from "../exam-outline";
 import { type SkillGraphParams } from "../skill-graph-calls";
 import { type BoundedPathParams, getGraphCourseLevel } from "./bounded-path";
@@ -122,7 +123,12 @@ export async function redraftFlawedSections<TCall extends SkillsCall>({
 
   const rewrites = await Promise.all(
     [...flawed].map(async (index) => {
-      const { data } = await safeAsync(() => rewrite(index));
+      const { data, error } = await safeAsync(() => rewrite(index));
+
+      if (error) {
+        logWarning("Rewriting a graph section failed; keeping its first draft", error.name);
+      }
+
       return { call: data, index };
     }),
   );

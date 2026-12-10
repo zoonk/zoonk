@@ -200,6 +200,19 @@ class LiveConversationApi(
 
 private val CHANGED = setOf("BLOCK_FINISHED", "NOT_LANGUAGE")
 
+/** A call's start the API refused on purpose, as the screen says it; null for a failure. */
+private fun MutationResult.Failed.refusedStart(): CallStart? =
+    when (val refused = CallReservation.refused(code, details)) {
+        is CallReservation.Limited -> CallStart.Limited(refused.limit)
+        CallReservation.CallsPaused -> CallStart.Paused
+        CallReservation.PlusRequired -> CallStart.PlusRequired
+        else -> null
+    }
+
+private const val CALL_TAKEN_OVER = "CALL_TAKEN_OVER"
+
+private const val CONVERSATION_ENDED = "CONVERSATION_ENDED"
+
 /** Starts a call from the learner's tap, and reads the run a start can answer with. */
 interface CallStarter {
     val writingWaits: WritingWaits
@@ -227,7 +240,10 @@ class ConversationStore(
     fun checkpointCall(blockId: UUID) = checkpointCalls[blockId]
 
     suspend fun startCheckpoint(blockId: UUID): CheckpointStart =
-        when (val started = cache.mutate { session -> api.start(session, CallRequest.Checkpoint(blockId)) }) {
+        when (
+            val started =
+                cache.mutate(explained = { it.code in CHANGED }) { session -> api.start(session, CallRequest.Checkpoint(blockId)) }
+        ) {
             is MutationResult.Done -> {
                 when (val written = started.value) {
                     is Written.Ready -> CheckpointStart.Started(written.value)
@@ -249,7 +265,7 @@ class ConversationStore(
         }
 
     override suspend fun start(request: CallRequest): CallStart =
-        when (val started = cache.mutate { session -> api.start(session, request) }) {
+        when (val started = cache.mutate(explained = { it.refusedStart() != null }) { session -> api.start(session, request) }) {
             is MutationResult.Done -> {
                 when (val written = started.value) {
                     is Written.Ready -> CallStart.Started(written.value)
@@ -258,11 +274,10 @@ class ConversationStore(
             }
 
             is MutationResult.Failed -> {
-                when (val refused = CallReservation.refused(started.code, started.details)) {
-                    is CallReservation.Limited -> CallStart.Limited(refused.limit)
-                    CallReservation.CallsPaused -> CallStart.Paused
-                    CallReservation.PlusRequired -> CallStart.PlusRequired.also { cache.invalidate(setOf(DataDomain.UserSubscription)) }
-                    else -> CallStart.Failed
+                when (val refused = started.refusedStart()) {
+                    CallStart.PlusRequired -> refused.also { cache.invalidate(setOf(DataDomain.UserSubscription)) }
+                    null -> CallStart.Failed
+                    else -> refused
                 }
             }
 
@@ -280,11 +295,12 @@ class ConversationStore(
             cache.mutate(
                 invalidating = setOf(DataDomain.UserProgress, DataDomain.Allowance),
                 replacing = { listOf(conversation(id).replacing(it.recode<CompletedLanguageConversation, LanguageConversation>())) },
+                explained = { it.code == CALL_TAKEN_OVER || it.code == CONVERSATION_ENDED },
             ) { session -> api.complete(session, id, input) }
         return when (completed) {
             is MutationResult.Done -> CallCompletion.Completed(completed.value)
-            is MutationResult.Failed if completed.code == "CALL_TAKEN_OVER" -> CallCompletion.TakenOver
-            is MutationResult.Failed if completed.code == "CONVERSATION_ENDED" -> CallCompletion.Ended
+            is MutationResult.Failed if completed.code == CALL_TAKEN_OVER -> CallCompletion.TakenOver
+            is MutationResult.Failed if completed.code == CONVERSATION_ENDED -> CallCompletion.Ended
             else -> CallCompletion.Failed
         }
     }

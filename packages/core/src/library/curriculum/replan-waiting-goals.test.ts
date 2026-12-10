@@ -48,7 +48,7 @@ describe(replanGoalsWaitingOnSkills, () => {
     const skill = await skillFixture();
     const [busy, other] = await Promise.all([waitingGoal(skill), waitingGoal(skill)]);
     const lessonIds = await outlineSkill(skill);
-    const error = vi.spyOn(logger, "logError");
+    const error = vi.spyOn(logger, "logWarning");
     const reads = markPlanAfterRead({ goalId: busy.goal.id, planId: busy.plan.id });
 
     await expect(replanGoalsWaitingOnSkills({ skillIds: [skill.id] })).resolves.toStrictEqual({

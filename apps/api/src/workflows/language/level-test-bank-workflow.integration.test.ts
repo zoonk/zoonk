@@ -4,12 +4,17 @@ import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-b
 import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { prisma } from "@zoonk/db";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
+import { type FailureReport } from "@zoonk/utils/logger";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
-import { start } from "workflow/api";
+import { getRun, start } from "workflow/api";
+import { registerFailedRunReports } from "../_shared/report-failed-runs";
+import { startOnce } from "../_shared/run-token";
 import { readStreamToEnd } from "../_test-utils/read-run-stream";
 import { serveStoredFiles } from "../_test-utils/stored-files";
-import { levelTestBankWorkflow } from "./level-test-bank-workflow";
+import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
+import { getLevelTestBankToken, levelTestBankWorkflow } from "./level-test-bank-workflow";
 
 vi.mock("@zoonk/ai/tasks/audio/voice-clip-with-model", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -68,6 +73,18 @@ function audioSettled(pair: ReturnType<typeof uniquePair>, audioFailures: number
       { timeout: 20_000 },
     )
     .toBe(audioFailures === 0 ? null : audioFailures);
+}
+
+function recordReports(): FailureReport[] {
+  const sent = recordFailureReports();
+  registerFailedRunReports();
+
+  onTestFinished(() => {
+    globalThis.zoonkFailedRunReports?.();
+    globalThis.zoonkFailedRunReports = undefined;
+  });
+
+  return sent;
 }
 
 describe(levelTestBankWorkflow, () => {
@@ -171,5 +188,45 @@ describe(levelTestBankWorkflow, () => {
       `${passage} C1`,
       `${passage} C2`,
     ]);
+  });
+
+  it("joins a second start, then reports once when another writer never finishes the questions", async () => {
+    const pair = uniquePair();
+    const sent = recordReports();
+
+    await prisma.languageLevelTest.create({
+      data: {
+        ...pair,
+        content: {},
+        generatedAt: new Date(),
+        model: "",
+        promptVersion: "",
+        runId: "other",
+      },
+    });
+
+    const token = getLevelTestBankToken(pair);
+    const runId = await startOnce(levelTestBankWorkflow, [{ pair }], token);
+
+    await expect(startOnce(levelTestBankWorkflow, [{ pair }], token)).resolves.toBe(runId);
+    expect(sent).toStrictEqual([]);
+
+    const run = getRun(runId);
+    await wakeUntilEnded(run);
+
+    await expect(run.returnValue).rejects.toThrow("Another writer never finished the questions");
+
+    await expect.poll(() => sent.length).toBe(1);
+
+    expect(sent).toMatchObject([
+      {
+        error: expect.objectContaining({ name: "StreamedRunFailureError" }),
+        key: "levelTestBankWorkflow",
+        operation: "Workflow run failed",
+        tags: { "workflow.run_id": runId },
+      },
+    ]);
+
+    expect(generateLevelTestBankPart).not.toHaveBeenCalled();
   });
 });

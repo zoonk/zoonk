@@ -1,7 +1,7 @@
 import "server-only";
 import { MemoryCategory, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { markMemoryFactsUsed } from "../../memory/_utils/mark-facts-used";
 import { type MemoryFactForTask, findMemoryForTask } from "../../memory/get-memory-for-task";
 import { type MemoryChange } from "../../memory/memory-contract";
@@ -29,7 +29,7 @@ export async function findTutorMemory({
   );
 
   if (error) {
-    logError(`Could not read memory for the tutor of learner ${userId}.`, error);
+    logWarning(`Could not read memory for the tutor of learner ${userId}.`, error);
     return [];
   }
 
@@ -49,7 +49,7 @@ export async function markTutorMemoryUsed({
   );
 
   if (error) {
-    logError(`Could not record the memory the tutor read for learner ${userId}.`, error);
+    logWarning(`Could not record the memory the tutor read for learner ${userId}.`, error);
   }
 
   return facts.map((fact) => fact.statement);
@@ -91,20 +91,13 @@ async function learnFromExchange({
   });
 }
 
-/** Call after saving the answer; memory failures are logged without undoing the answer. */
-export async function rememberTutorExchange({
+/** Call after saving the answer; `rememberTutorAnswer` reports a failure without undoing the answer. */
+export function rememberTutorExchange({
   questionId,
   userId,
 }: {
   questionId: string;
   userId: string;
 }): Promise<MemoryChange[]> {
-  const { data: changes, error } = await safeAsync(() => learnFromExchange({ questionId, userId }));
-
-  if (error) {
-    logError(`Could not update memory after a tutor answer for learner ${userId}.`, error);
-    return [];
-  }
-
-  return changes;
+  return learnFromExchange({ questionId, userId });
 }

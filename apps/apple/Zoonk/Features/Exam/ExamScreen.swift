@@ -237,7 +237,8 @@ struct ExamList: View {
       return BarNote(speakingMockFailure)
     }
 
-    return limit.isOpen(at: now) ? nil : BarNote(limit.sentence(.callTime, now: now))
+    return limit.isOpen(at: now)
+      ? nil : BarNote(limit.sentence(.callTime, now: now), reports: nil)
   }
 
   /// An exam with no format shows what's on it after the mocks, as main's page does.

@@ -1,12 +1,11 @@
-import { Output, generateText } from "ai";
 import z from "zod";
+import { judge } from "./judge";
 import { keyFlawsFor } from "./key-check";
 import keyFlawsPrompt from "./key-flaws-prompt.md";
 import { calculateScore } from "./score-calculation";
 import { formatScoreCategories, resolveCategoryScores } from "./score-categories";
 import systemPrompt from "./system-prompt.md";
 import {
-  type JudgeRun,
   type KeyFlaw,
   type ScoreCategory,
   type ScoreStep,
@@ -14,17 +13,7 @@ import {
   categorizedScoreSchema,
   keyFlawSchema,
   scoreSchema,
-  toTokenUsage,
 } from "./types";
-
-/**
- * Rejudging 64 blind-read outputs (18 Nov 2026), GPT-6.2 Astra matched 9 of 32 blind verdicts to
- * GPT-6 Astra's 5 and picked the opposite winner as often (11 to 10), at about $0.09 a judgment
- * against $0.13 and half the wait. It scores about 0.19 lower, so compare a task's models only on
- * results from the same judge (each saved result records `judge.modelId`); rows saved before then
- * are GPT-6 Astra's.
- */
-const SCORING_JUDGE_MODEL_ID = "openai/gpt-6.2-astra";
 
 const SCORE_STEP_KINDS = ["majorErrors", "minorErrors", "potentialImprovements"] as const;
 
@@ -68,15 +57,12 @@ export async function generateScore(params: {
   `;
 
   if (scoreCategories) {
-    const { output: result, usage } = await generateText({
+    const { judge: judgeRun, output: result } = await judge({
       instructions,
-      model: SCORING_JUDGE_MODEL_ID,
-      output: Output.object({
-        schema: keyFlawLocators
-          ? categorizedScoreSchema.extend({ keyFlaws: keyFlawsFor(keyFlawLocators) })
-          : categorizedScoreSchema,
-      }),
       prompt: evalPrompt,
+      schema: keyFlawLocators
+        ? categorizedScoreSchema.extend({ keyFlaws: keyFlawsFor(keyFlawLocators) })
+        : categorizedScoreSchema,
     });
 
     const categoryScores = resolveCategoryScores({
@@ -86,25 +72,20 @@ export async function generateScore(params: {
 
     return {
       categoryScores,
-      judge: getJudgeRun(usage),
+      judge: judgeRun,
       ...resolveKeyFlaws({ locators: keyFlawLocators, result }),
       score: calculateScore({ categoryScores, steps: result.steps }),
       steps: result.steps,
     };
   }
 
-  const { output: result, usage } = await generateText({
+  const { judge: judgeRun, output: result } = await judge({
     instructions: systemPrompt,
-    model: SCORING_JUDGE_MODEL_ID,
-    output: Output.object({ schema: scoreSchema }),
     prompt: evalPrompt,
+    schema: scoreSchema,
   });
 
-  return {
-    judge: getJudgeRun(usage),
-    score: calculateScore({ steps: result.steps }),
-    steps: result.steps,
-  };
+  return { judge: judgeRun, score: calculateScore({ steps: result.steps }), steps: result.steps };
 }
 
 function resolveKeyFlaws({
@@ -126,8 +107,4 @@ function resolveKeyFlaws({
   }
 
   return { itemsScored: locators.length, keyFlaws: flaws };
-}
-
-function getJudgeRun(usage: Parameters<typeof toTokenUsage>[0]): JudgeRun {
-  return { modelId: SCORING_JUDGE_MODEL_ID, usage: toTokenUsage(usage) };
 }

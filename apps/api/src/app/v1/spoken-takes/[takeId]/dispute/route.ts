@@ -24,4 +24,4 @@ async function createDispute(
   return NextResponse.json(spokenTakeDisputeSchema.parse(result));
 }
 
-export const POST = withApiErrorBoundary(createDispute);
+export const POST = withApiErrorBoundary("/v1/spoken-takes/[takeId]/dispute", createDispute);

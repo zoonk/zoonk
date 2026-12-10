@@ -5,7 +5,7 @@ import {
   SEED_PERSONA_NAMES,
   type SeedPersonaName,
 } from "@zoonk/db/prisma/seed/learners/seed-personas";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { SCENARIO_STATES, seedPath as seed, seedPathPersonaCopy } from "../src/seed/seed";
 
@@ -103,7 +103,7 @@ main()
     process.exit(0);
   })
   .catch(async (error: unknown) => {
-    logError(error);
+    reportFailure("Seed failed", { error });
     await prisma.$disconnect();
     process.exit(1);
   });

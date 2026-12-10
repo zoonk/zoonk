@@ -19,4 +19,4 @@ async function leaveWaitlist(_request: NextRequest, context: EntryContext) {
   return new NextResponse(null, { status: 204 });
 }
 
-export const DELETE = withApiErrorBoundary(leaveWaitlist);
+export const DELETE = withApiErrorBoundary("/v1/me/instrument-waitlist/[entryId]", leaveWaitlist);

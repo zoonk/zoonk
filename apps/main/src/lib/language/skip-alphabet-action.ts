@@ -11,7 +11,7 @@ export async function skipAlphabetAction(goalId: unknown): Promise<boolean> {
   const parsed = goalIdSchema.safeParse(goalId);
 
   if (!parsed.success) {
-    logRefusedInput("skipAlphabetAction", parsed.error);
+    await logRefusedInput("skipAlphabetAction", parsed.error);
     return false;
   }
 

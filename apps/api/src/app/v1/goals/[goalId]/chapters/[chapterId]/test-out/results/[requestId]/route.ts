@@ -20,4 +20,7 @@ async function getTestOutResult(_request: Request, context: TestOutResultContext
   return NextResponse.json(result.result);
 }
 
-export const GET = withApiErrorBoundary(getTestOutResult);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/chapters/[chapterId]/test-out/results/[requestId]",
+  getTestOutResult,
+);

@@ -121,7 +121,8 @@ class GenerationFollower(
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                fail(GenerationFailure.NotStarted)
+                                // The restart's write reports its own failure.
+                                fail(GenerationFailure.NotStarted, reported = false)
                                 return@launch
                             }
                         if (id == null) {
@@ -163,6 +164,10 @@ class GenerationFollower(
                     return fail(GenerationFailure.Generation)
                 }
 
+                Ending.Cancelled -> {
+                    return fail(GenerationFailure.Generation, reported = false)
+                }
+
                 Ending.Lost -> {
                     return fail(GenerationFailure.Connection)
                 }
@@ -177,7 +182,8 @@ class GenerationFollower(
                     }
                     when (readStatus(id)) {
                         Generation.Status.COMPLETED -> return state.update { it.copy(ended = true, status = GenerationRun.Status.Ready) }
-                        Generation.Status.FAILED, Generation.Status.CANCELLED -> return fail(GenerationFailure.Generation)
+                        Generation.Status.FAILED -> return fail(GenerationFailure.Generation)
+                        Generation.Status.CANCELLED -> return fail(GenerationFailure.Generation, reported = false)
                         Generation.Status.UNKNOWN_DEFAULT_OPEN_API, null -> return fail(GenerationFailure.Connection)
                         Generation.Status.PENDING, Generation.Status.RUNNING -> delay(REOPEN_DELAY)
                     }
@@ -228,9 +234,8 @@ class GenerationFollower(
                     while (true) {
                         delay(STATUS_CHECK)
                         val status = readStatus(id)
-                        if (status == Generation.Status.FAILED || status == Generation.Status.CANCELLED) {
-                            ending.complete(Ending.Stopped)
-                        }
+                        if (status == Generation.Status.FAILED) ending.complete(Ending.Stopped)
+                        if (status == Generation.Status.CANCELLED) ending.complete(Ending.Cancelled)
                     }
                 }
             ending.await().also {
@@ -292,14 +297,24 @@ class GenerationFollower(
 
     private suspend fun readStatus(id: String): Generation.Status? = runCatchingApi { source.status(id) }
 
-    private fun fail(failure: GenerationFailure) {
+    /** A lost connection is the device's, and a cancelled run was replaced or stopped on purpose: neither is reported. */
+    private fun fail(
+        failure: GenerationFailure,
+        reported: Boolean = failure != GenerationFailure.Connection,
+    ) {
         state.update { it.copy(status = GenerationRun.Status.Failed, failure = failure, ended = failure != GenerationFailure.Connection) }
+        if (!reported) return
+        ShownFailures.report(
+            if (failure == GenerationFailure.NotStarted) ShownFailure.PreparationNotStarted else ShownFailure.PreparationFailed,
+        )
     }
 
     private sealed interface Ending {
         data object Ready : Ending
 
         data object Stopped : Ending
+
+        data object Cancelled : Ending
 
         data object Lost : Ending
 

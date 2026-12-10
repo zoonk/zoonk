@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../../auth/src/guests/link-guest-account";
@@ -74,6 +75,7 @@ describe("learner code run admission", () => {
   });
 
   it("reuses the latest finished sandbox for the same language and forks when reuse fails", async () => {
+    const sent = recordFailureReports();
     const user = await userFixture();
     mockSession(user.id);
     vi.mocked(sandboxDriver.fork).mockResolvedValue(scriptedSandbox());
@@ -93,9 +95,11 @@ describe("learner code run admission", () => {
     expect(new Set(rows.map(({ sandboxName }) => sandboxName)).size).toBe(1);
     expect(sandboxDriver.fork).toHaveBeenCalledTimes(2);
     expect(sandboxDriver.reuse).toHaveBeenCalledTimes(2);
+    expect(sent).toStrictEqual([]);
   });
 
-  it("charges nothing when no sandbox ever ran the program", async () => {
+  it("charges nothing and reports once when no sandbox ever ran the program", async () => {
+    const sent = recordFailureReports();
     const user = await userFixture();
     mockSession(user.id);
     vi.mocked(sandboxDriver.fork).mockResolvedValueOnce(scriptedSandbox());
@@ -104,11 +108,27 @@ describe("learner code run admission", () => {
     const unwritable = scriptedSandbox();
     unwritable.write.mockRejectedValueOnce(new Error("Session ended"));
     vi.mocked(sandboxDriver.reuse).mockResolvedValueOnce(unwritable);
-    vi.mocked(sandboxDriver.fork).mockRejectedValueOnce(new Error("Sandbox API is down"));
+    const down = new Error("Sandbox API is down");
+    vi.mocked(sandboxDriver.fork).mockRejectedValueOnce(down);
 
-    const lost = await finish(await runLearnerProgram(program()));
+    const input = program();
+    const lost = await finish(await runLearnerProgram(input));
 
     expect(lost.stop).toBe("unavailable");
+
+    await expect(runLearnerProgram(input)).resolves.toStrictEqual({
+      result: lost,
+      status: "replay",
+    });
+
+    expect(sent).toStrictEqual([
+      {
+        error: down,
+        key: input.language,
+        operation: "A learner's program couldn't run",
+        tags: { "code_run.id": lost.runId },
+      },
+    ]);
 
     await expect(prisma.codeRun.findUnique({ where: { id: lost.runId } })).resolves.toMatchObject({
       finishedAt: expect.any(Date),

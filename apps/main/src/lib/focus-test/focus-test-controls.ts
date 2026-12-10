@@ -19,7 +19,7 @@ export async function updateFocusTestAction(
   const parsed = focusTestControlsInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
-    logRefusedInput("updateFocusTestAction", parsed.error);
+    await logRefusedInput("updateFocusTestAction", parsed.error);
     return null;
   }
 

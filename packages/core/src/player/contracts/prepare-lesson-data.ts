@@ -1,5 +1,6 @@
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
+import { reportUnplayableStep } from "../../lesson-player/_utils/report-unplayable-step";
 import {
   type StepContentByKind,
   parseStepContent,
@@ -238,7 +239,8 @@ function serializeStep(step: StepDataInput): SerializedStep | null {
       word: step.word ? serializeWord(step.word) : null,
       wordBankOptions: [],
     };
-  } catch {
+  } catch (error) {
+    reportUnplayableStep({ defect: "invalidContent", error, row: step });
     return null;
   }
 }

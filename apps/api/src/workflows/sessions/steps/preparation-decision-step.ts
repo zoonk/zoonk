@@ -9,7 +9,7 @@ import {
 } from "@zoonk/core/lookahead/session-preparation";
 import { requestSetQuestionsFor } from "@zoonk/core/sets/set-questions";
 import { safeAsync } from "@zoonk/utils/error";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
 import { ensureGoalExamWordsStep } from "../../research/steps/exam-words-steps";
@@ -46,7 +46,11 @@ async function readClaimQuestions(access: ReadyAccess): Promise<ClaimQuestions |
   const { data, error } = await safeAsync(() => requestClaimQuestionsFor({ goalId, userId }));
 
   if (error) {
-    logError(`Could not decide the claim questions of goal ${goalId}.`, error);
+    logWarning(
+      `Could not decide the claim questions of goal ${goalId}; the next session decides.`,
+      error,
+    );
+
     return null;
   }
 
@@ -59,7 +63,11 @@ async function readChallengeQuestions(access: ReadyAccess): Promise<ChallengeQue
   const { data, error } = await safeAsync(() => requestSetQuestionsFor({ goalId, userId }));
 
   if (error) {
-    logError(`Could not decide the challenge questions of goal ${goalId}.`, error);
+    logWarning(
+      `Could not decide the challenge questions of goal ${goalId}; the next session decides.`,
+      error,
+    );
+
     return null;
   }
 

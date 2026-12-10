@@ -36,5 +36,5 @@ async function deleteFact(_request: NextRequest, context: FactContext) {
   return NextResponse.json({ change: result.change });
 }
 
-export const POST = withApiErrorBoundary(updateFact);
-export const DELETE = withApiErrorBoundary(deleteFact);
+export const POST = withApiErrorBoundary("/v1/me/memory/facts/[factId]", updateFact);
+export const DELETE = withApiErrorBoundary("/v1/me/memory/facts/[factId]", deleteFact);

@@ -6,6 +6,7 @@ extension AppRoute {
     ShellGate(requirement: requirement, title: gateTitle, description: gateDescription) {
       screen
     }
+    .failureScreen(failureScreen)
   }
 
   private var gateTitle: LocalizedStringResource {

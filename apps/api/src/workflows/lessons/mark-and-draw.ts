@@ -62,11 +62,13 @@ export async function markAndDraw({
   const deadline = sleep(new Date(opensAt));
   const read = (previous?: MarksAndPictures) => readSettled({ lessonId, previous, runs });
 
-  // A failed child settles the wait as an ended one does.
+  // A failed child settles the wait as an ended one does, and the failed-run hook reports it.
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Reported as a failed run.
   const afterMarks = await Promise.race([marks.returnValue.catch(() => null), deadline]).then(() =>
     read(),
   );
 
+  // oxlint-disable-next-line zoonk/no-silent-catch -- Reported as a failed run.
   const afterPictures = await Promise.race([pictures.returnValue.catch(() => null), deadline]).then(
     () => read(afterMarks),
   );

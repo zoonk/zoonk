@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun, start } from "workflow/api";
 import { WorkflowRunFailedError } from "workflow/errors";
-import { isStreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { testOutQuestionsWorkflow } from "./test-out-questions-workflow";
 
 vi.mock("@zoonk/ai/tasks/items/placement-items", async (importOriginal) => ({
@@ -36,7 +35,11 @@ describe(testOutQuestionsWorkflow, () => {
     );
 
     expect(WorkflowRunFailedError.is(failure)).toBe(true);
-    expect(isStreamedRunFailureError((failure as WorkflowRunFailedError).cause)).toBe(true);
+
+    expect((failure as WorkflowRunFailedError).cause).toMatchObject({
+      name: "StreamedRunFailureError",
+    });
+
     await expect(getRun(run.runId).status).resolves.toBe("failed");
   });
 });

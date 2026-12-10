@@ -74,4 +74,4 @@ async function createResearch(request: NextRequest) {
   return researchResponse({ runId, status: await getRun(runId).status });
 }
 
-export const POST = withApiErrorBoundary(createResearch);
+export const POST = withApiErrorBoundary("/v1/research", createResearch);

@@ -36,4 +36,4 @@ async function createRecording(
   return NextResponse.json(spokenTakeRecordingSchema.parse(result));
 }
 
-export const POST = withApiErrorBoundary(createRecording);
+export const POST = withApiErrorBoundary("/v1/spoken-takes/[takeId]/recording", createRecording);

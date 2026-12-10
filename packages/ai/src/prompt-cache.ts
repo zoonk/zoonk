@@ -12,8 +12,11 @@ const ANTHROPIC_MARKER = { anthropic: { cacheControl: { type: "ephemeral" } } } 
  * OpenAI's implicit cache writes up to the latest message at a premium, so one-off calls paid for
  * per-call text nobody reads again. In explicit mode only the marked system prompt is written.
  */
-const OPENAI_BREAKPOINT = { openai: { promptCacheBreakpoint: { mode: "explicit" } } } as const;
-const OPENAI_EXPLICIT_MODE = { mode: "explicit" } as const;
+export const OPENAI_BREAKPOINT = {
+  openai: { promptCacheBreakpoint: { mode: "explicit" } },
+} as const;
+
+export const OPENAI_EXPLICIT_MODE = { mode: "explicit" } as const;
 
 /**
  * Through the AI Gateway, a Google call whose system prompt carries the Anthropic marker reads

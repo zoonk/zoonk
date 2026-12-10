@@ -1,7 +1,7 @@
 import { getCourseExamDaysByRoute } from "@zoonk/core/catalog/course-exam-days-by-route";
 import { addIsoDays, daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
-import { logError } from "@zoonk/utils/logger";
+import { logWarning } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
 import { lang } from "next/root-params";
 import { type DatedExamExample, type ExampleSet } from "./example-set";
@@ -47,7 +47,7 @@ async function getExampleDays({ course, timeZone }: DatedExamExample): Promise<E
   } catch (error) {
     // Next's own signals (a prerender's interrupted request) must keep propagating.
     unstable_rethrow(error);
-    logError("Landing example days failed", { error });
+    logWarning("Landing example days failed; using the example's own sittings", error);
 
     return getCachedExampleDays({ timeZone });
   }

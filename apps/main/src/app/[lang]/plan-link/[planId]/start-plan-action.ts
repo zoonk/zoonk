@@ -18,7 +18,7 @@ export async function startPlanAction(
   });
 
   if (!input.success || !isUuid(planId)) {
-    logRefusedInput("startPlanAction", input.error);
+    await logRefusedInput("startPlanAction", input.error);
     return { failure: { status: "failed" } };
   }
 

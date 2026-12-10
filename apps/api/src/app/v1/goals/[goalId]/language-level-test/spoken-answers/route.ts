@@ -52,4 +52,7 @@ async function answerLevelTestOutLoud(
   return NextResponse.json({ heard: result.heard, test: result.test });
 }
 
-export const POST = withApiErrorBoundary(answerLevelTestOutLoud);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/language-level-test/spoken-answers",
+  answerLevelTestOutLoud,
+);

@@ -12,7 +12,7 @@ export async function answerProfileQuestionAction(
   const parsed = profileAnswerInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("answerProfileQuestionAction", parsed.error);
+    await logRefusedInput("answerProfileQuestionAction", parsed.error);
     return false;
   }
 

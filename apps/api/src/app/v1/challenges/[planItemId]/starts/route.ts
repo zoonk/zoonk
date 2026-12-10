@@ -31,4 +31,4 @@ async function startChallengeRoute(
     : studySessionError(result);
 }
 
-export const POST = withApiErrorBoundary(startChallengeRoute);
+export const POST = withApiErrorBoundary("/v1/challenges/[planItemId]/starts", startChallengeRoute);

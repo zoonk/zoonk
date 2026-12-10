@@ -25,4 +25,7 @@ async function createMistakePracticeCompletion(request: NextRequest) {
   return NextResponse.json(result.result);
 }
 
-export const POST = withApiErrorBoundary(createMistakePracticeCompletion);
+export const POST = withApiErrorBoundary(
+  "/v1/me/mistake-practice/completions",
+  createMistakePracticeCompletion,
+);

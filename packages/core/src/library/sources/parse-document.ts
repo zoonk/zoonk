@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { logWarning } from "@zoonk/utils/logger";
 import { normalizeContentType } from "@zoonk/utils/upload";
 import {
   type OfficeContentNode,
@@ -241,9 +242,13 @@ async function readArchiveMember({
   member: ArchiveMember;
   reading: Reading;
 }): Promise<string | null> {
-  const { data } = await safeAsync(() =>
+  const { data, error } = await safeAsync(() =>
     readDocument({ bytes: member.bytes, contentType: member.contentType, reading }),
   );
+
+  if (error) {
+    logWarning("An archive member couldn't be read, so it's skipped", error.name);
+  }
 
   return data && hasWords(data.text) ? `${member.name}\n${data.text}` : null;
 }

@@ -21,4 +21,7 @@ async function getMindMap(
   return NextResponse.json(withApiImageUrls(result.mindMap));
 }
 
-export const GET = withApiErrorBoundary(getMindMap);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/chapters/[chapterId]/mind-map",
+  getMindMap,
+);

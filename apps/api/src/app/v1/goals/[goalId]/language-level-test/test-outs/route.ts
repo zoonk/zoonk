@@ -32,5 +32,11 @@ async function startTestOut(request: Request, context: Context) {
   return result.status === "ready" ? NextResponse.json(result.test) : levelTestError(result.status);
 }
 
-export const GET = withApiErrorBoundary(getTestOut);
-export const POST = withApiErrorBoundary(startTestOut);
+export const GET = withApiErrorBoundary(
+  "/v1/goals/[goalId]/language-level-test/test-outs",
+  getTestOut,
+);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/language-level-test/test-outs",
+  startTestOut,
+);

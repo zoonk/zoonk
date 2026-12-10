@@ -58,4 +58,7 @@ async function createDecision(
   return NextResponse.json(result);
 }
 
-export const POST = withApiErrorBoundary(createDecision);
+export const POST = withApiErrorBoundary(
+  "/v1/content-fix-batches/[batchId]/decisions",
+  createDecision,
+);

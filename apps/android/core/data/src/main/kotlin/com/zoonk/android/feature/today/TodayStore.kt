@@ -175,7 +175,7 @@ class TodayStore(
         val since = readAt
         val unchanged =
             shown != null && since != null &&
-                cache.mutate { api.todayChanged(it, shown.today.goal.id, since) } == MutationResult.Done(false)
+                cache.mutate(shows = null) { api.todayChanged(it, shown.today.goal.id, since) } == MutationResult.Done(false)
         if (!unchanged) today.refresh()
         return (reads != polledReads).also { polledReads = reads }
     }
@@ -184,7 +184,7 @@ class TodayStore(
     suspend fun refreshIfLessonsMoved(writing: Set<UUID>) {
         val moved =
             writing.any { lessonId ->
-                val read = cache.mutate { api.lessonReadiness(it, lessonId) }
+                val read = cache.mutate(shows = null) { api.lessonReadiness(it, lessonId) }
                 read is MutationResult.Done && (read.value.status != LessonReadiness.Status.GENERATING || read.value.setAside)
             }
         if (moved) today.refresh()

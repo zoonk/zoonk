@@ -189,7 +189,7 @@ final class MaterialComposer {
           table: "Onboarding",
           comment:
             "Under the goal box when the learner pasted more text than can be read; nothing was added"
-        ))
+        ), isFailure: false)
       return true
     }
 

@@ -107,6 +107,7 @@ struct SubscriptionView: View {
           subscriptions.clearAlert()
         })
     }
+    .reportsShownFailure(.change, when: subscriptions.alert?.isFailure == true)
   }
 
   /// Without Plus, a website renewal that couldn't be charged replaces the offer, as on main.

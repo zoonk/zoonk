@@ -44,7 +44,7 @@ export async function connectConversationAction({
   const setup = languageConversationSetupSchema.safeParse(response.json);
 
   if (!setup.success) {
-    logRefusedInput("connectConversationAction", setup.error);
+    await logRefusedInput("connectConversationAction", setup.error);
     return { status: "failed" };
   }
 
@@ -89,7 +89,7 @@ export async function checkObjectivesAction(
   const parsed = languageConversationObjectiveCheckInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("checkObjectivesAction", parsed.error);
+    await logRefusedInput("checkObjectivesAction", parsed.error);
     return null;
   }
 
@@ -115,7 +115,7 @@ export async function completeConversationAction(
   const parsed = languageConversationCompletionInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("completeConversationAction", parsed.error);
+    await logRefusedInput("completeConversationAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -142,7 +142,7 @@ export async function completeConversationAction(
   const result = completedLanguageConversationSchema.safeParse(response.json);
 
   if (!result.success) {
-    logRefusedInput("completeConversationAction", result.error);
+    await logRefusedInput("completeConversationAction", result.error);
     return { status: "failed" };
   }
 

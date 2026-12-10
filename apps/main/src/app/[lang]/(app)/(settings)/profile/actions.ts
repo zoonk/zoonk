@@ -5,7 +5,7 @@ import { NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
 import { updateCurrentUser } from "@zoonk/core/users/current-user";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 
 type ProfileFormStatus = "error" | "idle" | "nameTooLong" | "success" | "usernameTaken";
 
@@ -32,7 +32,7 @@ export async function profileFormAction(_prevState: unknown, formData: FormData)
   }
 
   if (error || !result) {
-    logError("Error updating profile:", error);
+    reportFailure("Failed to update a profile", { error, key: "profileFormAction" });
     return { status: "error" as ProfileFormStatus, username };
   }
 

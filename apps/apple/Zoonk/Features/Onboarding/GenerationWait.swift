@@ -1136,6 +1136,16 @@ struct GenerationFailureNotice: View {
     .padding(.vertical, 12)
     .panel()
     .announcesAlert([title, description].compactMap(\.self).joinedSentences())
+    .reportsShownFailure(shown)
+  }
+
+  /// A wait that lost its updates may still be working, as an offline device's may.
+  private var shown: ShownFailure? {
+    switch failure {
+    case .generation: .preparationFailed
+    case .notStarted: .preparationNotStarted
+    case .connection: nil
+    }
   }
 
   /// A run that failed and one that never started read the same: the learner's way on is the same.

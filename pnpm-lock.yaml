@@ -222,6 +222,9 @@ catalogs:
     '@playwright/test':
       specifier: 1.65.2
       version: 1.65.2
+    '@sentry/core':
+      specifier: 11.23.0
+      version: 11.23.0
     '@sentry/nextjs':
       specifier: 11.23.0
       version: 11.23.0
@@ -1775,6 +1778,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@sentry/core':
+        specifier: 'catalog:'
+        version: 11.23.0
       '@types/mdast':
         specifier: 4.0.4
         version: 4.0.4

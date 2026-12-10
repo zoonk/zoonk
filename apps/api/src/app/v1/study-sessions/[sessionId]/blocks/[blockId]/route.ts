@@ -21,4 +21,7 @@ async function getBlock(
   return NextResponse.json(withApiImageUrls(result.detail));
 }
 
-export const GET = withApiErrorBoundary(getBlock);
+export const GET = withApiErrorBoundary(
+  "/v1/study-sessions/[sessionId]/blocks/[blockId]",
+  getBlock,
+);

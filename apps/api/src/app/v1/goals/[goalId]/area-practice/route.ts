@@ -29,4 +29,4 @@ async function createAreaPractice(
   );
 }
 
-export const POST = withApiErrorBoundary(createAreaPractice);
+export const POST = withApiErrorBoundary("/v1/goals/[goalId]/area-practice", createAreaPractice);

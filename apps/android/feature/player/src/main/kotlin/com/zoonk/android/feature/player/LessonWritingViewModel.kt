@@ -15,6 +15,7 @@ import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LessonReadinessFollower
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.ui.components.Limit
@@ -110,7 +111,7 @@ class LessonWritingViewModel(
             read = {
                 mutableWriting.first { it == null || it == LessonWriting.Writing || it == LessonWriting.Failed }
                 asked = asks
-                cache.mutate { store.api.readiness(it, lessonId) }.also {
+                cache.mutate(shows = null) { store.api.readiness(it, lessonId) }.also {
                     // A first read that fails offers the start, which asks again.
                     if (it is MutationResult.Failed && mutableWriting.value == null) mutableWriting.value = LessonWriting.NotStarted
                 }
@@ -200,7 +201,7 @@ class LessonWritingViewModel(
     private suspend fun write(): WriteOutcome? {
         val session = owner
         val result =
-            cache.mutate { current ->
+            cache.mutate(shows = ShownFailure.PreparationNotStarted) { current ->
                 if (current != session) return@mutate null
                 try {
                     WriteOutcome.Started(store.api.write(current, lessonId))

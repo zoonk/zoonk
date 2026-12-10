@@ -117,17 +117,10 @@ struct PlanAudienceSection: View {
 
 extension View {
   fileprivate func audienceSaveAlert(_ request: VisitRequest<Bool>) -> some View {
-    alert(
-      Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
+    saveFailedAlert(
       isPresented: Binding(
         get: { request.outcome == false },
-        set: { if !$0 { request.outcome = nil } })
-    ) {
-    } message: {
-      Text(
-        "Check your connection and try again.", tableName: "Plan",
-        comment: "Explains a failed save")
-    }
+        set: { if !$0 { request.outcome = nil } }))
   }
 }
 

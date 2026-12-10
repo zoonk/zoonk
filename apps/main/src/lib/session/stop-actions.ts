@@ -19,7 +19,7 @@ import {
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
-import { logError } from "@zoonk/utils/logger";
+import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -69,7 +69,7 @@ export async function startStopAction(input: StartStopInput): Promise<StopStartO
   const body = startStopBodySchema.safeParse(fields);
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    logRefusedInput("startStopAction", body.error);
+    await logRefusedInput("startStopAction", body.error);
     return { status: "failed" };
   }
 
@@ -98,7 +98,7 @@ export async function prepareGoalNextAction({
   const body = prepareGoalNextBodySchema.safeParse({ timeZone });
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    logRefusedInput("prepareGoalNextAction", body.error);
+    await logRefusedInput("prepareGoalNextAction", body.error);
     return null;
   }
 
@@ -123,14 +123,14 @@ export async function skipStopAction(
   const body = skipStopBodySchema.safeParse(fields);
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    logRefusedInput("skipStopAction", body.error);
+    await logRefusedInput("skipStopAction", body.error);
     return null;
   }
 
   const { data: result, error } = await safeAsync(() => skipStop({ ...body.data, goalId }));
 
   if (error) {
-    logError("[skipStopAction] Failed to skip a stop:", error);
+    reportFailure("Failed to skip a stop", { error, key: "skipStopAction" });
     return null;
   }
 

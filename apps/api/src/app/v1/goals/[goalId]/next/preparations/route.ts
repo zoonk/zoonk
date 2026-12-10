@@ -36,4 +36,7 @@ async function createNextPreparation(
   );
 }
 
-export const POST = withApiErrorBoundary(createNextPreparation);
+export const POST = withApiErrorBoundary(
+  "/v1/goals/[goalId]/next/preparations",
+  createNextPreparation,
+);
