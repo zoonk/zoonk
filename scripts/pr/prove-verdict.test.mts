@@ -44,6 +44,14 @@ describe(helper.name, () => {
     expect(total()).toBe(4);
   });
 });
+
+test("declares a helper with its own return", () => {
+  function first(items) {
+    return items[0];
+  }
+
+  expect(first([4])).toBe(4);
+});
 `;
 
 const cases = findTestCases(FILE, SOURCE);
@@ -73,6 +81,12 @@ describe("choosing the line that must fail", () => {
     expect(
       selectCase({ assertLine: 12, cases, grep: "fourth answer", relativePath: FILE }),
     ).toMatchObject({ line: 12 });
+  });
+
+  it("a return inside a helper the test declares doesn't end the test", () => {
+    expect(selectCase({ cases, grep: "declares a helper", relativePath: FILE })).toMatchObject({
+      line: 40,
+    });
   });
 
   it("an expect a passing run may skip is refused: in a loop, or after an early return", () => {

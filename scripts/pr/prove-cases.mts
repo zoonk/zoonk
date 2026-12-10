@@ -174,14 +174,13 @@ export function findTestCases(path: string, source: string): TestCase[] {
     return [...own, ...children(node).flatMap((child) => findExpects(child, below, statementEnd))];
   }
 
-  function returnLines(node: Node, top: boolean): number[] {
+  /** A `return` in a helper the test declares returns from the helper, not the test. */
+  function returnLines(node: Node): number[] {
     const own = node.type === "ReturnStatement" ? [lineAt(starts, node.start)] : [];
 
     return [
       ...own,
-      ...children(node).flatMap((child) =>
-        FUNCTIONS.has(child.type) && !top ? [] : returnLines(child, false),
-      ),
+      ...children(node).flatMap((child) => (FUNCTIONS.has(child.type) ? [] : returnLines(child))),
     ];
   }
 
@@ -207,7 +206,7 @@ export function findTestCases(path: string, source: string): TestCase[] {
       if (kind === "test" && name !== undefined && callback) {
         const body = isNode(callback.body) ? callback.body : callback;
         const found = findExpects(body, true, lineAt(starts, callback.end - 1));
-        const firstReturn = Math.min(...returnLines(body, true));
+        const firstReturn = Math.min(...returnLines(body));
 
         cases.push({
           bodyEnd: lineAt(starts, callback.end - 1),

@@ -46,7 +46,8 @@ async function stop(child: ChildProcess | undefined): Promise<void> {
 
   const exited = once(child, "exit");
   child.kill("SIGTERM");
-  await Promise.race([exited, sleep(STOP_WAIT_MS)]);
+  // Unref'd, so a stack that stops at once doesn't hold the command open for the rest of the wait.
+  await Promise.race([exited, sleep(STOP_WAIT_MS, undefined, { ref: false })]);
 
   if (child.exitCode === null && child.signalCode === null) {
     child.kill("SIGKILL");
