@@ -241,21 +241,21 @@ export const TEST_CASES: PlanEditTestCase[] = [
     },
   }),
   editCase({
-    changes: [{ date: null, kind: "addTopics", topics: ["Inglês", "Inglês", "Inglês"] }],
+    changes: [{ kind: "addTopics", topics: ["Inglês", "Inglês", "Inglês"] }],
     id: "pt-language-add-field-topics",
     userInput: interviewInput(
       "quero mais conteúdo da minha área de dados no plano: SQL, dashboards e stakeholders",
     ),
   }),
   editCase({
-    changes: [{ date: TODAY, kind: "addTopics", topics: ["Portfólio de UX"] }],
+    changes: [{ kind: "addTopics", topics: ["Portfólio de UX"] }],
     id: "pt-career-add-portfolio-project",
     userInput: careerInput(
       "coloca no plano aquele projeto de estudo de caso na escola que você sugeriu, quero começar o portfólio já",
     ),
   }),
   editCase({
-    changes: [{ date: TODAY, kind: "addTopics", topics: ["Portfólio de UX"] }],
+    changes: [{ kind: "addTopics", topics: ["Portfólio de UX"] }],
     id: "pt-career-own-project-soon",
     userInput: careerInput(
       "Começar o Portfólio logo, usando como projeto algo da escola onde dou aula.",
@@ -264,7 +264,6 @@ export const TEST_CASES: PlanEditTestCase[] = [
   editCase({
     changes: [
       {
-        date: TODAY,
         kind: "addTopics",
         topics: ["Portfólio de UX"],
         // Strict on purpose: the prompt keeps the learner's own problem out of shared lessons too.
