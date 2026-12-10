@@ -97,7 +97,7 @@ class GoalContentStore(
     suspend fun practice(key: ChapterKey): PracticeOutcome? =
         when (
             val result =
-                cache.mutate(invalidating = setOf(DataDomain.UserProgress)) { session ->
+                cache.mutate(invalidating = setOf(DataDomain.UserProgress), explained = { it.code == NOTHING_TO_PRACTICE }) { session ->
                     api.practiceArea(session, key.goalId, AreaPracticeInput(areaId = key.chapterId.toString(), timeZone = timeZone().id))
                 }
         ) {

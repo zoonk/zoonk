@@ -173,7 +173,7 @@ class UpNextViewModel(
         generationId: String?,
     ) {
         lessonReadiness.followRun(generationId)
-        lessonReadiness.follow(read = { cache.mutate { readiness(it, lessonId) } }) { answer ->
+        lessonReadiness.follow(read = { cache.mutate(shows = null) { readiness(it, lessonId) } }) { answer ->
             val waiting = asked && answer.status == LessonReadiness.Status.NOT_STARTED
             if (!waiting) lesson = answer.toState(lessonId)
             !answer.setAside &&

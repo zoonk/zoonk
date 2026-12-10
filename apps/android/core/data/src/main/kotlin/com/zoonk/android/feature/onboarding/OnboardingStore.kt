@@ -10,6 +10,8 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Replacement
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.profile.profileQuestion
@@ -357,6 +359,7 @@ class OnboardingStore(
                         invalidating = setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Memory),
                         replacing = { listOf(onboardings[it.goal.id.toString()].replacing(it)) },
                         refuse = { it.answerRefusal(clock.instant()) },
+                        shows = ShownFailure.AnswersNotSent,
                     ) { api.answer(it, goalId, input) }
                 } ?: WriteOutcome.Failed
             }.await()
@@ -478,11 +481,13 @@ class OnboardingStore(
         invalidating: Set<DataDomain> = emptySet(),
         replacing: (T) -> List<Replacement> = { emptyList() },
         refuse: (ApiException) -> Refusal? = { it.refusal(clock.instant()) },
+        shows: ShownFailure = ShownFailure.ChangeNotSaved,
         write: suspend (AuthenticatedSession) -> T,
     ): WriteOutcome<T> {
         val result =
             cache.mutate<WriteOutcome<T>>(
                 invalidating = invalidating,
+                shows = shows,
                 replacing = { outcome -> (outcome as? WriteOutcome.Done)?.let { replacing(it.value) }.orEmpty() },
             ) { session ->
                 try {
@@ -514,6 +519,7 @@ class OnboardingStore(
         write(
             setOf(DataDomain.LearnerModel),
             replacing = { listOf(placements[goalId].replacing(it.placement)) },
+            shows = ShownFailure.AnswersNotSent,
         ) { session ->
             val input =
                 PlacementAnswerInput(
@@ -589,7 +595,11 @@ class OnboardingStore(
         attemptId: UUID? = null,
         answerIndices: List<Long>? = null,
         audioDeferred: Boolean = false,
-    ) = write(setOf(DataDomain.LearnerModel), replacing = { listOf(levelTest(goalId, attemptId).replacing(it)) }) {
+    ) = write(
+        setOf(DataDomain.LearnerModel),
+        replacing = { listOf(levelTest(goalId, attemptId).replacing(it)) },
+        shows = ShownFailure.AnswersNotSent,
+    ) {
         api.answerLevelTest(
             it,
             goalId,
@@ -645,6 +655,7 @@ class OnboardingStore(
     ) = write(
         setOf(DataDomain.LearnerModel),
         replacing = { test: LanguageLevelTestOut -> listOf(levelTestOuts[LevelTestAttempt(goalId, attemptId)].replacing(test)) },
+        shows = ShownFailure.AnswersNotSent,
     ) {
         api.answerLevelTestOut(
             it,
@@ -725,11 +736,13 @@ val ANSWER_DEADLINE = 15.seconds
 
 /**
  * Sending these again can't change the answer, so they're refusals; a lost request, a sign-in that ended and "slow
- * down" go out again.
+ * down" go out again. A refusal the API doesn't name is reported: the app sent an answer the API can't take.
  */
 private fun ApiException.answerRefusal(receivedAt: Instant): Refusal? =
     refusal(receivedAt)?.takeUnless { it == Refusal.SlowDown }
-        ?: Refusal.Unsupported.takeIf { status?.let { it in 400..499 && it != 401 && it != 429 } == true }
+        ?: Refusal.Unsupported
+            .takeIf { status?.let { it in 400..499 && it != 401 && it != 429 } == true }
+            ?.also { ShownFailures.report(ShownFailure.AnswersNotSent, this) }
 
 /** Usage limits nest the limit under `details.limit`; goal limits send it as `details`; any other 429 asks to slow down. */
 internal fun ApiException.refusal(receivedAt: Instant): Refusal? =
