@@ -201,9 +201,23 @@ class UploadRequestFlowTest {
     }
 
     @Test
-    fun aLinkThatCouldntBeAddedGivesItsUploadBack() {
+    fun aLinkThatFailedAfterItWasCountedKeepsItsUpload() {
         allowance = uploadAllowance(3)
         api.attachFailure = ApiException(ApiError.Unavailable)
+        show()
+        pasteLink()
+
+        api.attachFailure = null
+        api.attachGate = CompletableDeferred()
+        pasteLink()
+
+        uploadsLeft(1).assertIsDisplayed()
+    }
+
+    @Test
+    fun aRefusedLinkGivesItsUploadBack() {
+        allowance = uploadAllowance(3)
+        api.attachFailure = ApiException(ApiError.Unavailable, code = "SLOW_DOWN", status = 429)
         show()
         pasteLink()
 
