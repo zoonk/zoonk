@@ -1,6 +1,5 @@
 import "server-only";
-import { hasCompletedLessons } from "@/lib/learn/has-completed-lessons";
-import { hasSavedLessons } from "@/lib/learn/has-saved-lessons";
+import { hasLessons } from "@/lib/learn/has-lessons";
 import { type LearnerBuddy, getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
@@ -18,12 +17,11 @@ import {
 
 export type TodayScreenData = {
   buddy: LearnerBuddy;
-  completedLessons: boolean;
   examOver: boolean;
   language: LanguageTodayView | null;
+  lessons: boolean;
   mistakes: MistakeAvailability;
   mocks: MockOptionsView | null;
-  savedLessons: boolean;
   today: GoalTodayView;
 };
 
@@ -70,13 +68,8 @@ async function countOpenMistakes(goalId: string): Promise<MistakeAvailability> {
 }
 
 export async function loadTodayPractice(goalId: string) {
-  const [completedLessons, mistakes, savedLessons] = await Promise.all([
-    hasCompletedLessons(goalId),
-    countOpenMistakes(goalId),
-    hasSavedLessons(goalId),
-  ]);
-
-  return { completedLessons, mistakes, savedLessons };
+  const [lessons, mistakes] = await Promise.all([hasLessons(goalId), countOpenMistakes(goalId)]);
+  return { lessons, mistakes };
 }
 
 /** Only reads: a set that isn't open yet is shown as it will open, and opening it is the learner's own tap. */

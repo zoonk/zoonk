@@ -65,11 +65,11 @@ function savedCount(userId: string) {
 function sidebarRow(page: Page) {
   return page
     .getByRole("complementary", { name: "Sidebar" })
-    .getByRole("link", { name: "Saved lessons" });
+    .getByRole("link", { name: "Your lessons" });
 }
 
 test.describe("Saved lessons", () => {
-  test("a lesson saved from the player's header stays saved to its end, and its page joins the sidebar", async ({
+  test("a lesson saved from the player's header stays saved to its end, and Your lessons lists it as saved", async ({
     browser,
   }) => {
     const { unfinished, user } = await createLearner();
@@ -79,8 +79,6 @@ test.describe("Saved lessons", () => {
     try {
       await page.goto("/today");
       await expectHydrated(page.getByRole("link", { name: "Mistakes notebook" }));
-
-      await expect(sidebarRow(page)).toHaveCount(0);
 
       const started = waitForLessonStart(page, unfinished.id);
       await page.goto(`/learn/${unfinished.id}`);
@@ -108,13 +106,21 @@ test.describe("Saved lessons", () => {
 
       await sidebarRow(page).click();
 
-      await expect(page.getByRole("heading", { level: 1, name: "Saved lessons" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Your lessons" })).toBeVisible();
 
-      await expect(
-        page
-          .getByRole("list", { name: "Saved lessons" })
-          .getByRole("link", { name: unfinished.title }),
-      ).toBeVisible();
+      await page
+        .getByRole("navigation", { name: "Your lessons" })
+        .getByRole("link", { name: /^Saved/u })
+        .click();
+
+      const savedList = page.getByRole("list", { name: "Saved lessons" });
+
+      await expect(savedList.getByRole("link", { name: unfinished.title })).toBeVisible();
+
+      await page.goto("/saved-lessons");
+
+      await expect(page).toHaveURL(/\/lessons\?tab=saved$/u);
+      await expect(savedList.getByRole("link", { name: unfinished.title })).toBeVisible();
     } finally {
       await page.context().close();
     }

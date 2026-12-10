@@ -9,25 +9,31 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { LearnNoGoal } from "../_components/learn-no-goal";
 import { LearnNotFound } from "../_components/learn-not-found";
-import { SavedLessonsClient } from "./saved-lessons-client";
+import { LessonsClient } from "./lessons-client";
 
-/** The same read as the completed lessons page, so its count is that page's and the link opens warm. */
-const MAX_COMPLETED = 1000;
+/** The page holds the whole list, so switching tabs, narrowing it and showing more load nothing. */
+const MAX_LISTED = 1000;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Saved lessons") };
+  return { title: t("Your lessons") };
 }
 
-async function SavedLessonsBar() {
+/** `listed` only where the sidebar lists the page: the placeholder, which can't know, and never without a goal. */
+async function LessonsBar({ listed = false }: { listed?: boolean }) {
   const t = await getExtracted();
 
   return (
-    <LearnPageBar back={{ href: "/today" }} listed="learner" root title={t("Saved lessons")} />
+    <LearnPageBar
+      back={{ href: "/today" }}
+      listed={listed ? "learner" : undefined}
+      root
+      title={t("Your lessons")}
+    />
   );
 }
 
-async function SavedLessonsBody() {
+async function LessonsBody() {
   const goal = await getCurrentGoal();
 
   if (!goal) {
@@ -35,20 +41,20 @@ async function SavedLessonsBody() {
 
     return (
       <LearnNoGoal
-        bar={<SavedLessonsBar />}
-        description={t("The lessons you save, ready to do again anytime.")}
-        next="/saved-lessons"
-        title={t("Saved lessons")}
+        bar={<LessonsBar />}
+        description={t("The lessons you finish and save, ready to do again anytime.")}
+        next="/lessons"
+        title={t("Your lessons")}
       />
     );
   }
 
-  const [result, completed] = await Promise.all([
+  const [completed, saved] = await Promise.all([
+    listCurrentUserCompletedLessons({ goalId: goal.id, limit: MAX_LISTED, offset: 0 }),
     listCurrentUserSavedLessons({ goalId: goal.id }),
-    listCurrentUserCompletedLessons({ goalId: goal.id, limit: MAX_COMPLETED, offset: 0 }),
   ]);
 
-  if (result.status !== "ready") {
+  if (completed.status !== "ready" || saved.status !== "ready") {
     return (
       <NotFoundPage>
         <LearnNotFound />
@@ -56,38 +62,35 @@ async function SavedLessonsBody() {
     );
   }
 
-  // A switch of goal on this page starts the list over: rows kept for one goal never show in another.
+  // A switch of goal on this page starts it over: saves kept for one goal never show in another.
   return (
-    <SavedLessonsClient
-      completed={
-        completed.status === "ready"
-          ? { count: completed.lessons.length, latestTitle: completed.lessons[0]?.title ?? null }
-          : { count: 0, latestTitle: null }
-      }
+    <LessonsClient
+      completed={completed.lessons}
+      filter={completed.filter}
       goalId={goal.id}
       key={goal.id}
-      lessons={result.lessons}
+      saved={saved.lessons}
     />
   );
 }
 
-async function SavedLessonsSkeleton() {
+async function LessonsSkeleton() {
   const t = await getExtracted();
 
   return (
     <DetailSkeleton
       aside={false}
-      bar={<SavedLessonsBar />}
+      bar={<LessonsBar listed />}
       measure="list"
-      title={t("Saved lessons")}
+      title={t("Your lessons")}
     />
   );
 }
 
-export default function SavedLessonsPage() {
+export default function LessonsPage() {
   return (
-    <Suspense fallback={<SavedLessonsSkeleton />}>
-      <SavedLessonsBody />
+    <Suspense fallback={<LessonsSkeleton />}>
+      <LessonsBody />
     </Suspense>
   );
 }

@@ -189,8 +189,8 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
       identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
       level: level, nextChangeAt: .distantFuture,
       places: LearnerPlaces(
-        certificates: false, completedLessons: false, exam: kind == .exam, mindMaps: false,
-        readyMistakes: 0, savedLessons: false, speaking: true),
+        certificates: false, exam: kind == .exam, lessons: false, mindMaps: false,
+        readyMistakes: 0, speaking: true),
       readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo")
   }
 

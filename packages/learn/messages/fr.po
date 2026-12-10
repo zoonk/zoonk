@@ -1524,9 +1524,9 @@ msgstr "Impossible de charger plus de discussions. Réessaie."
 
 #. A button under a list that loads more of its rows.
 #: src/buddies/buddy-conversations.tsx
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/mistakes/mistakes-notebook.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "aWpBzj"
 msgid "Show more"
 msgstr "Afficher plus"
@@ -2883,40 +2883,32 @@ msgctxt "IYHV78"
 msgid "Challenge wins"
 msgstr "Victoires contre le Farceur"
 
-#: src/completed-lessons/completed-lessons-row.tsx
-#: src/completed-lessons/completed-lessons-screen.tsx
-#: src/journey/plan-sections.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
-msgctxt "odE1Ih"
-msgid "Completed lessons"
-msgstr "Leçons terminées"
-
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "ay-crl"
 msgid "Subjects"
 msgstr "Matières"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "TwcPrx"
 msgid "Modules"
 msgstr "Modules"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/plan/shared-plan-path.tsx
 msgctxt "P7djTu"
 msgid "Phases"
 msgstr "Phases"
 
-#. [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson.
-#: src/completed-lessons/completed-lessons-screen.tsx
+#. [completed-lessons-filter] The first choice of the filter on the Completed tab of Your lessons, before the subjects: every lesson.
+#: src/completed-lessons/completed-lessons-view.tsx
 msgctxt "completedLessonsAll"
 msgid "All"
 msgstr "Toutes"
 
-#: src/completed-lessons/completed-lessons-screen.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Les leçons que tu termines s’affichent ici pour que tu puisses les refaire quand tu veux."
@@ -5016,11 +5008,11 @@ msgid "More"
 msgstr "Autres options"
 
 #: src/journey/plan-sections.tsx
-#: src/saved-lessons/saved-lessons-row.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
-msgctxt "BwmLVN"
-msgid "Saved lessons"
-msgstr "Leçons enregistrées"
+#: src/lessons/lessons-row.tsx
+#: src/lessons/lessons-screen.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr ""
 
 #. The name of a study step that reviews mind maps the day before an exam.
 #: src/journey/plan-sections.tsx
@@ -6979,6 +6971,18 @@ msgctxt "PvuXWm"
 msgid "I can already read it"
 msgstr "Je sais déjà le lire"
 
+#. [lessons-tab] A tab's name on Your lessons: the lessons the learner finished.
+#: src/lessons/lessons-screen.tsx
+msgctxt "lessonsCompletedTab"
+msgid "Completed"
+msgstr ""
+
+#. [lessons-tab] A tab's name on Your lessons: the lessons the learner saved.
+#: src/lessons/lessons-screen.tsx
+msgctxt "lessonsSavedTab"
+msgid "Saved"
+msgstr ""
+
 #: src/listening/listening-player.tsx
 msgctxt "jKT4no"
 msgid "Listen again as often as you like."
@@ -7328,7 +7332,7 @@ msgstr "Retirer {title} des cartes mentales enregistrées"
 
 #. [unsave] Remove a mind map or lesson from the learner’s saved items.
 #: src/mind-maps/mind-map-index-rows.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "G_yZLu"
 msgid "Remove"
 msgstr "Retirer"
@@ -7404,7 +7408,7 @@ msgid "Saved maps"
 msgstr "Cartes mentales enregistrées"
 
 #: src/mind-maps/mind-maps-screen.tsx
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "g41uEF"
 msgid "No longer available"
 msgstr "Plus disponibles"
@@ -11710,16 +11714,21 @@ msgid "Saved"
 msgstr "Enregistrée"
 
 #. What screen readers say for Remove, naming the lesson.
-#: src/saved-lessons/saved-lessons-screen.tsx
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "mezuKn"
 msgid "Remove {title} from saved lessons"
 msgstr "Retirer {title} des leçons enregistrées"
 
-#. Under Saved lessons while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
-#: src/saved-lessons/saved-lessons-screen.tsx
+#. On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed.
+#: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "feDKq9"
 msgid "Tap the bookmark in any lesson."
 msgstr "Appuie sur le signet de n’importe quelle leçon."
+
+#: src/saved-lessons/saved-lessons-view.tsx
+msgctxt "BwmLVN"
+msgid "Saved lessons"
+msgstr "Leçons enregistrées"
 
 #. Taking the lesson out of the saved lessons didn't work, so it's still saved.
 #: src/saved-lessons/use-lesson-saves.ts

@@ -19,21 +19,20 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanSteering
 
 /**
- * Main's "More": an exam's mock exams, the lessons saved and already done and the mind maps, which the drawer lists on wide
+ * Main's "More": an exam's mock exams, the lessons done and saved and the mind maps, which the drawer lists on wide
  * windows instead, then the exam's page, which the page's menu holds beside the aside.
  */
 @Composable
 internal fun MoreSection(
     links: PlanLinks,
-    savedLessons: Boolean,
-    completedLessons: Boolean,
+    lessons: Boolean,
     mindMaps: Boolean,
     exam: Boolean,
     modifier: Modifier = Modifier,
     tests: (@Composable () -> Unit)? = null,
 ) {
     val showsExam = exam && links.hasExam
-    if (tests == null && !savedLessons && !completedLessons && !mindMaps && !showsExam) return
+    if (tests == null && !lessons && !mindMaps && !showsExam) return
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_more))
@@ -41,18 +40,7 @@ internal fun MoreSection(
             buildList<@Composable () -> Unit> {
                 tests?.let(::add)
                 if (showsExam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.plan_mock_exams), links::mocks) }
-                if (savedLessons) {
-                    add {
-                        LinkRow(
-                            R.drawable.ic_bookmark,
-                            stringResource(R.string.navigation_saved_lessons),
-                            links::savedLessons,
-                        )
-                    }
-                }
-                if (completedLessons) {
-                    add { LinkRow(R.drawable.ic_history, stringResource(R.string.navigation_completed_lessons), links::completedLessons) }
-                }
+                if (lessons) add { LinkRow(R.drawable.ic_history, stringResource(R.string.navigation_lessons), links::lessons) }
                 if (mindMaps) add { LinkRow(R.drawable.ic_lan, stringResource(R.string.plan_mind_maps), links::mindMaps) }
                 if (showsExam) add { LinkRow(R.drawable.ic_school, stringResource(R.string.plan_about_exam), links::exam) }
             }

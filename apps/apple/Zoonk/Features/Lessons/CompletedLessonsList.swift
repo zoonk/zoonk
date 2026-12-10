@@ -1,40 +1,17 @@
 import SwiftUI
 
-struct CompletedLessonsScreen: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-
-  var body: some View {
-    Group {
-      if let summary = learner.summary.value, let goal = summary.shownGoal {
-        CompletedLessonsList(
-          goalId: goal.id,
-          today: PlanDate.today(
-            in: summary.timeZone.flatMap(TimeZone.init(identifier:)) ?? .current)
-        )
-        .id(goal.id)
-      } else {
-        ProgressView()
-          .lonePage()
-      }
-    }
-    .barTitleAfterHero(
-      String(
-        localized: "Completed lessons", table: "CompletedLessons",
-        comment: "Title of the page listing the lessons the learner finished"))
-  }
-}
-
 /// Newest first, a section per month, each lesson's day at its row's end. A list long enough to
 /// narrow has its plan's groups as its filter: beside it where the page splits into panes, a row of
 /// chips over it otherwise. The filter is the same whichever group shows, so it stays while a
 /// group's lessons load.
-private struct CompletedLessonsList: View {
+struct CompletedLessonsList: View {
   @Environment(CompletedLessonsStore.self) private var store
   @State private var group: String?
 
   let goalId: String
   /// The learner's own day, which decides whether a lesson's day names its year.
   let today: String
+  let header: LessonsHeader
 
   var body: some View {
     let every = store.lessons(CompletedLessonsQuery(goalId: goalId))
@@ -54,13 +31,6 @@ private struct CompletedLessonsList: View {
         .environment(\.groupTones, filter?.tones ?? [:])
     }
     .loads(lessons)
-    .lessonSaveVisit()
-  }
-
-  private var title: LocalizedStringResource {
-    LocalizedStringResource(
-      "Completed lessons", table: "CompletedLessons",
-      comment: "Title of the page listing the lessons the learner finished")
   }
 
   @ViewBuilder
@@ -70,19 +40,20 @@ private struct CompletedLessonsList: View {
   ) -> some View {
     switch lessons.state {
     case .empty:
-      StateMessage {
-        Label {
-          Text(
-            "No completed lessons yet", tableName: "CompletedLessons",
-            comment: "Title when the learner hasn't finished a lesson for this goal")
-        } icon: {
-          Image(systemName: "clock.arrow.circlepath")
+      ZoonkList {
+        Section {
+          header
         }
-      } description: {
-        Text(
-          "Lessons you finish show up here, so you can do them again anytime.",
-          tableName: "CompletedLessons",
-          comment: "Explains what the completed lessons page lists, before there's any")
+
+        Section {
+          Text(
+            "Lessons you finish show up here, so you can do them again anytime.",
+            tableName: "CompletedLessons",
+            comment: "Explains what the Completed tab lists, before there's any"
+          )
+          .foregroundStyle(.mutedForeground)
+          .listRowBackground(Color.clear)
+        }
       }
       .lonePage()
     case .failed(let error) where chips == nil:
@@ -95,7 +66,7 @@ private struct CompletedLessonsList: View {
     default:
       ZoonkList {
         Section {
-          PageHeader(title)
+          header
         }
 
         if let chips {

@@ -172,7 +172,7 @@ async function getRouting({
 
 /**
  * The visitor's ending ("Build my plan") is only for a lesson opened from a public catalog page; a
- * guest who opened it inside the app (Today, Completed lessons, their chapters) already has a goal.
+ * guest who opened it inside the app (Today, Your lessons, their chapters) already has a goal.
  */
 function isGuestLesson({
   origin,

@@ -196,11 +196,10 @@ function buildToday({
 }
 
 const ACTIONS = actions<TodayActions>({
-  completedLessonsHref: "/completed-lessons",
   examHref: "/exam",
+  lessonsHref: "/lessons",
   missionLinks: MISSION_LINKS,
   mistakesHref: "/mistakes",
-  savedLessonsHref: "/saved-lessons",
   weekSummaryHref: "/logbook",
 });
 

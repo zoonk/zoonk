@@ -41379,12 +41379,12 @@
                 "type": "boolean",
                 "description": "The learner holds a certificate to list (`GET /me/certificates`), whatever the goal"
               },
-              "completedLessons": {
-                "type": "boolean",
-                "description": "The active goal has a completed lesson to list (`GET /me/completed-lessons`)"
-              },
               "exam": {
                 "type": "boolean"
+              },
+              "lessons": {
+                "type": "boolean",
+                "description": "The active goal has a completed lesson (`GET /me/completed-lessons`) or a saved one (`GET /goals/{goalId}/saved-lessons`) to list"
               },
               "mindMaps": {
                 "type": "boolean",
@@ -41396,21 +41396,16 @@
                 "maximum": 9007199254740991,
                 "description": "How many of the active goal's open notebook mistakes have practice material"
               },
-              "savedLessons": {
-                "type": "boolean",
-                "description": "The active goal has a saved lesson to list"
-              },
               "speaking": {
                 "type": "boolean"
               }
             },
             "required": [
               "certificates",
-              "completedLessons",
               "exam",
+              "lessons",
               "mindMaps",
               "readyMistakes",
-              "savedLessons",
               "speaking"
             ],
             "description": "The places beside the tabs: the active goal's own, and the certificates"
