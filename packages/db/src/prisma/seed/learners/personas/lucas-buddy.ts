@@ -4,7 +4,7 @@ import { physicsCourse } from "../../library/physics/physics-course";
 import { type SeedAttempt, type SeedLearner } from "../types";
 
 const SMALL_WORLD_CHALLENGE = t("Challenge: A very small world", "Desafio: Um mundo muito pequeno");
-const TRICKSTER_DUEL = t("Duel with the Trickster", "Duelo com o Trapaceiro");
+const TRICKSTER_DUEL = t("Duel with the Trickster", "Duelo com o Pegadinha");
 
 const lessonAnswers: SeedAttempt[] = (
   [
