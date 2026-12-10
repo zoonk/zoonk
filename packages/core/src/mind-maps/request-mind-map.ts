@@ -2,7 +2,6 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { type TransactionClient, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import {
@@ -16,10 +15,11 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import {
   findPublicMindMapByKey,
   getMindMapIdentityKey,
+  getPrivateMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { findOwnSources } from "../library/sources/own-sources";
 import { updateMindMapListing } from "./_utils/map-listing";
-import { isRunActive } from "./_utils/mind-map-view";
+import { isDrawnOrDrawing } from "./_utils/mind-map-view";
 import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
 import { type MindMapRequestInput, type OwnMindMapView } from "./own-map-contract";
 
@@ -88,7 +88,7 @@ async function findExactPublicMap(sent: SentRequest): Promise<string | null> {
     language: sent.language,
   });
 
-  return map && (map.status === "completed" || map.status === "running") ? map.id : null;
+  return map && isDrawnOrDrawing({ map, now: new Date() }) ? map.id : null;
 }
 
 function rowData({ id, sent, userId }: { id: string; sent: SentRequest; userId: string }) {
@@ -148,8 +148,8 @@ async function createMaterialMap({
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<RefusedUsage | null> {
-  const identityKey = scopeIdentityKey({
-    key: `material:${sent.inputHash}`,
+  const identityKey = getPrivateMindMapIdentityKey({
+    inputHash: sent.inputHash,
     ownerId: viewer.userId,
   });
 
@@ -173,9 +173,8 @@ async function createMaterialMap({
 
   const map = await transaction.mindMap.findUniqueOrThrow({ where: { id: locked?.id } });
   const now = new Date();
-  const drawing = map.status === "running" && isRunActive({ now, row: map });
 
-  if (map.status !== "completed" && !drawing) {
+  if (!isDrawnOrDrawing({ map, now })) {
     const { decision } = await claimUsageInWrite({
       kind: "mindMap",
       targetId: map.id,
@@ -313,9 +312,14 @@ export async function requestMindMap(input: MindMapRequestInput): Promise<MindMa
     return { sourceIds: [], status: "materialUnavailable" };
   }
 
+  // The ids as sent, so the same submit hashes the same after an upload is merged into a shared copy.
   const sent: SentRequest = {
     clientKey: input.clientKey,
-    inputHash: hashInput({ language: input.language, sourceIds: own.resolved, words }),
+    inputHash: hashInput({
+      language: input.language,
+      sourceIds: [...new Set(input.sourceIds)],
+      words,
+    }),
     language: input.language,
     sourceIds: own.resolved,
     words,

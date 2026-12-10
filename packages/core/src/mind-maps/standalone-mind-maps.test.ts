@@ -13,15 +13,19 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
+import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../_test-utils/merged-upload";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { readOwnFile } from "../files/read-own-file";
+import { getMindMapIdentityKey } from "../library/identity/kinds/mind-map-identity";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
+import { MIND_MAP_STALE_AFTER_MS } from "./_utils/mind-map-view";
 import {
   deleteOwnMindMap,
   savePublicMindMap,
   shareOwnMindMap,
   stopSharingOwnMindMap,
 } from "./change-own-mind-maps";
+import { type MindMapRequestInput } from "./own-map-contract";
 import { getOwnMindMap, listOwnMindMaps } from "./own-mind-maps";
 import { getSharedMindMap } from "./public-mind-maps";
 import { requestMindMap } from "./request-mind-map";
@@ -135,6 +139,11 @@ async function runRequest(learnerMapId: string) {
         ? { kind: "existing", mindMapId: match.id }
         : { kind: "public", nearMapIds: match.kind === "none" ? match.nearMapIds : [], reading },
   });
+}
+
+async function submitAndRun(words: string) {
+  const requested = await submit(words);
+  return runRequest(requested.id);
 }
 
 /** Writes, draws, checks and finishes a map as its drawing run does. */
@@ -328,6 +337,111 @@ describe("standalone mind maps", () => {
     });
 
     await expect(countUsage({ kind: "mindMap", userId: guest.id })).resolves.toBe(1);
+  });
+
+  it("admits a guest's request for the account they sign in to while its run reads the words", async () => {
+    await asGuest();
+
+    const reading: MindMapRequestReading = {
+      ...topicReading(`My week ${randomUUID().slice(0, 8)}`),
+      scope: "personal",
+    };
+
+    readAs(reading);
+
+    const requested = await submit("my study schedule");
+    const request = await loadMindMapRequest(requested.id);
+    const account = await userFixture();
+
+    if (!request) {
+      throw new Error("The request is missing.");
+    }
+
+    await prisma.$transaction([
+      prisma.learnerMindMap.update({ data: { userId: account.id }, where: { id: request.id } }),
+      prisma.user.delete({ where: { id: request.userId } }),
+    ]);
+
+    await expect(
+      admitMindMapRequest({ request, target: { kind: "private", reading } }),
+    ).resolves.toMatchObject({ draw: true, status: "linked" });
+
+    const row = await prisma.learnerMindMap.findUniqueOrThrow({
+      include: { mindMap: true },
+      where: { id: requested.id },
+    });
+
+    expect(row.mindMap?.ownerId).toBe(account.id);
+    await expect(countUsage({ kind: "mindMap", userId: account.id })).resolves.toBe(1);
+  });
+
+  it("draws a new personal map for changed notes under the same title, and reopens one for the same notes", async () => {
+    await signedIn();
+    readAs({ ...topicReading(`My study schedule ${randomUUID().slice(0, 8)}`), scope: "personal" });
+
+    const first = await submitAndRun("Two hours on Mondays");
+    const changed = await submitAndRun("Four hours on weekends");
+    const again = await submitAndRun("Two hours on Mondays");
+
+    const firstMapId = first.status === "linked" ? first.mindMapId : "";
+
+    expect(first).toMatchObject({ draw: true, status: "linked" });
+    expect(changed).toMatchObject({ draw: true, status: "linked" });
+    expect(changed).not.toMatchObject({ mindMapId: firstMapId });
+    expect(again).toStrictEqual({ draw: false, mindMapId: firstMapId, status: "linked" });
+  });
+
+  it("draws again the map an exact title names when its drawing stopped, instead of opening it failed", async () => {
+    const user = await signedIn();
+    const title = `Glaciers ${randomUUID().slice(0, 8)}`;
+    readAs(topicReading(title));
+
+    const stopped = await prisma.mindMap.create({
+      data: {
+        identityKey: getMindMapIdentityKey(title),
+        language: "en",
+        normalizedTitle: getMindMapIdentityKey(title),
+        scope: "",
+        status: "running",
+        title,
+        updatedAt: new Date(Date.now() - 2 * MIND_MAP_STALE_AFTER_MS),
+        visibility: "public",
+      },
+    });
+
+    const requested = await submit(title);
+
+    expect(requested.status).toBe("reading");
+
+    await expect(runRequest(requested.id)).resolves.toStrictEqual({
+      draw: true,
+      mindMapId: stopped.id,
+      status: "linked",
+    });
+
+    await expect(countUsage({ kind: "mindMap", userId: user.id })).resolves.toBe(1);
+  });
+
+  it("answers a submit sent again with its map after the upload it names was merged into a shared copy", async () => {
+    const user = await signedIn();
+    const { upload } = await uploadWithSharedCopyFixture(user.id);
+
+    const input: MindMapRequestInput = {
+      clientKey: randomUUID(),
+      language: "en",
+      sourceIds: [upload.id],
+      words: "Map the exam dates",
+    };
+
+    const first = await requestMindMap(input);
+    await mergeIntoSharedCopy(upload);
+
+    expect(first.status).toBe("ready");
+
+    await expect(requestMindMap(input)).resolves.toMatchObject({
+      mindMap: { id: first.status === "ready" ? first.mindMap.id : "" },
+      status: "ready",
+    });
   });
 
   it("keeps a private map, its picture and its title out of every other account's reach", async () => {

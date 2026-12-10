@@ -1,7 +1,6 @@
 import "server-only";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
 import { type LearnerMindMapOrigin, type MindMap, type TransactionClient, prisma } from "@zoonk/db";
-import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
@@ -12,9 +11,10 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import {
   adoptableChapterMapWhere,
   getMindMapIdentityKey,
+  getPrivateMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { updateMindMapListing } from "./_utils/map-listing";
-import { isRunActive } from "./_utils/mind-map-view";
+import { isDrawnOrDrawing } from "./_utils/mind-map-view";
 import { type MindMapRequestFacts } from "./standalone-map-requests";
 
 /** A public map's page address from its title, numbered when another map has it. */
@@ -116,11 +116,13 @@ export type MindMapAdmission =
   | { status: "settled" };
 
 async function insertTarget({
+  inputHash,
   language,
   target,
   transaction,
   userId,
 }: {
+  inputHash: string;
   language: string;
   target: Exclude<MindMapTarget, { kind: "existing" }>;
   transaction: TransactionClient;
@@ -132,7 +134,7 @@ async function insertTarget({
 
   const identityKey = isPublic
     ? normalizedTitle
-    : scopeIdentityKey({ key: normalizedTitle, ownerId: userId });
+    : getPrivateMindMapIdentityKey({ inputHash, ownerId: userId });
 
   await transaction.mindMap.createMany({
     data: {
@@ -172,14 +174,6 @@ async function lockExisting(transaction: TransactionClient, mindMapId: string) {
   return transaction.mindMap.findUniqueOrThrow({ where: { id: mindMapId } });
 }
 
-function isDrawnOrDrawing({ map, now }: { map: MindMap; now: Date }): boolean {
-  if (map.status === "completed") {
-    return true;
-  }
-
-  return map.status === "running" && isRunActive({ now, row: map });
-}
-
 function linkRequest({
   mindMap,
   origin,
@@ -201,70 +195,80 @@ function linkRequest({
  * Workflow bridge, no model call. A map that's drawn or being drawn is joined free, whoever asked
  * for it first. Otherwise its drawing is claimed against the learner's mind maps in the same write
  * that inserts it under its unique key, so two requests for one topic draw it once, and a refused
- * claim leaves no map behind: the request ends not drawn, offering the maps closest to it.
+ * claim leaves no map behind: the request ends not drawn, offering the maps closest to it. The
+ * request is admitted for whoever owns it now, so a guest who signs in mid-run keeps it.
  */
 export async function admitMindMapRequest({
   request,
   target,
 }: {
-  request: MindMapRequestFacts;
+  request: Pick<MindMapRequestFacts, "id" | "language">;
   target: MindMapTarget;
 }): Promise<MindMapAdmission> {
   const now = new Date();
 
-  const admission = await writeLearnerChange<MindMapAdmission>(
-    { userId: request.userId },
-    async (transaction) => {
-      const current = await transaction.learnerMindMap.findUnique({
-        select: { status: true },
-        where: { id: request.id },
-      });
+  const sent = await prisma.learnerMindMap.findUnique({
+    select: { inputHash: true, userId: true },
+    where: { id: request.id },
+  });
 
-      if (current?.status !== "reading") {
-        return unchanged({ status: "settled" as const });
-      }
+  if (!sent) {
+    return { status: "settled" };
+  }
 
-      const mindMap =
-        target.kind === "existing"
-          ? await lockExisting(transaction, target.mindMapId)
-          : await insertTarget({
-              language: request.language,
-              target,
-              transaction,
-              userId: request.userId,
-            });
+  const { inputHash, userId } = sent;
 
-      if (isDrawnOrDrawing({ map: mindMap, now })) {
-        await linkRequest({ mindMap, origin: "reused", requestId: request.id, transaction });
-        return { draw: false, mindMapId: mindMap.id, status: "linked" as const };
-      }
+  const admission = await writeLearnerChange<MindMapAdmission>({ userId }, async (transaction) => {
+    const current = await transaction.learnerMindMap.findUnique({
+      select: { status: true },
+      where: { id: request.id },
+    });
 
-      const viewer = await getEntitlementViewerFor(request.userId, transaction);
+    if (current?.status !== "reading") {
+      return unchanged({ status: "settled" as const });
+    }
 
-      if (!viewer) {
-        return unchanged({ status: "settled" as const });
-      }
+    const mindMap =
+      target.kind === "existing"
+        ? await lockExisting(transaction, target.mindMapId)
+        : await insertTarget({
+            inputHash,
+            language: request.language,
+            target,
+            transaction,
+            userId,
+          });
 
-      const { decision } = await claimUsageInWrite({
-        kind: "mindMap",
-        targetId: mindMap.id,
-        transaction,
-        viewer,
-      });
+    if (isDrawnOrDrawing({ map: mindMap, now })) {
+      await linkRequest({ mindMap, origin: "reused", requestId: request.id, transaction });
+      return { draw: false, mindMapId: mindMap.id, status: "linked" as const };
+    }
 
-      if (isRefusedUsage(decision)) {
-        return unchanged({ status: "notDrawn" as const });
-      }
+    const viewer = await getEntitlementViewerFor(userId, transaction);
 
-      await transaction.mindMap.update({
-        data: { runId: null, status: "running", updatedAt: now },
-        where: { id: mindMap.id },
-      });
+    if (!viewer) {
+      return unchanged({ status: "settled" as const });
+    }
 
-      await linkRequest({ mindMap, origin: "made", requestId: request.id, transaction });
-      return { draw: true, mindMapId: mindMap.id, status: "linked" as const };
-    },
-  );
+    const { decision } = await claimUsageInWrite({
+      kind: "mindMap",
+      targetId: mindMap.id,
+      transaction,
+      viewer,
+    });
+
+    if (isRefusedUsage(decision)) {
+      return unchanged({ status: "notDrawn" as const });
+    }
+
+    await transaction.mindMap.update({
+      data: { runId: null, status: "running", updatedAt: now },
+      where: { id: mindMap.id },
+    });
+
+    await linkRequest({ mindMap, origin: "made", requestId: request.id, transaction });
+    return { draw: true, mindMapId: mindMap.id, status: "linked" as const };
+  });
 
   if (admission.status === "notDrawn") {
     await prisma.learnerMindMap.updateMany({
@@ -274,7 +278,7 @@ export async function admitMindMapRequest({
   }
 
   if (admission.status === "linked") {
-    revalidateCacheTags([getAllowanceCacheTag(request.userId)]);
+    revalidateCacheTags([getAllowanceCacheTag(userId)]);
     await updateMindMapListing(admission.mindMapId);
   }
 

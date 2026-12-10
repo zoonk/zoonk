@@ -7,6 +7,7 @@ import {
   prisma,
   sql,
 } from "@zoonk/db";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { type IdentityKindSearch, type MindMapIdentityRequest } from "../_utils/identity-requests";
 import { CHAPTER_DOCUMENT, MIND_MAP_DOCUMENT } from "../_utils/search-documents";
@@ -59,6 +60,20 @@ function adoptableChapterSql(language: string) {
 
 export function getMindMapIdentityKey(title: string): string {
   return normalizeString(title);
+}
+
+/**
+ * A private map is the request that made it: the same words and material from one learner open one
+ * map, and other words make another even when a model reads the same title from both.
+ */
+export function getPrivateMindMapIdentityKey({
+  inputHash,
+  ownerId,
+}: {
+  inputHash: string;
+  ownerId: string;
+}): string {
+  return scopeIdentityKey({ key: `request:${inputHash}`, ownerId });
 }
 
 /** A public map under the same key is the same map, joined whatever its state. */

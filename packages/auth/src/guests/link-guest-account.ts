@@ -8,6 +8,7 @@ import { lockCourseHome } from "@zoonk/db/course-home";
 import { lockLearner, markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
 import { issueEarnedCertificates } from "../certificate-issuance";
+import { startOwedWork } from "../owed-work";
 import { type GuestLinkContext, moveKeyedRows } from "./_utils/merge-keyed-rows";
 import { mergeLanguageLevels } from "./_utils/merge-language-levels";
 import { mergeProfileAnswers } from "./_utils/merge-profile-answers";
@@ -17,6 +18,7 @@ import {
   mergeUserProgress,
 } from "./_utils/merge-progress";
 import { mergeStudyReminder } from "./_utils/merge-study-reminder";
+import { moveFollowUps } from "./_utils/move-follow-ups";
 import { movePrivateCourses } from "./_utils/move-private-courses";
 import { moveTutorThreads } from "./_utils/move-tutor-threads";
 
@@ -114,7 +116,7 @@ async function moveGuestData({
   guestUserId: string;
   sessionId?: string;
   userId: string;
-}): Promise<void> {
+}): Promise<{ owesWork: boolean }> {
   const result = await safeAsync(() =>
     prisma.$transaction(async (transaction) => {
       const context = { guestUserId, transaction, userId };
@@ -149,14 +151,21 @@ async function moveGuestData({
       await mergeDailyProgress(context);
       await mergeLearningProfile({ ...context, ...guestAnswers, sessionId });
       await mergeStudyReminder({ ...context, guestSessionId, sessionId });
+      const owesWork = await moveFollowUps(context);
 
       // Removed here, not in Better Auth's post-link cleanup, so no course is created for the guest in between.
       await transaction.user.delete({ where: { id: guestUserId } });
+
+      return { owesWork };
     }),
   );
 
-  if (!result.error || isLinkRollbackError(result.error, "alreadyLinked")) {
-    return;
+  if (!result.error) {
+    return result.data;
+  }
+
+  if (isLinkRollbackError(result.error, "alreadyLinked")) {
+    return { owesWork: false };
   }
 
   if (attempt < TRANSFER_ATTEMPTS && isRetryableTransferError(result.error)) {
@@ -181,5 +190,14 @@ export async function linkGuestAccount({
     return;
   }
 
-  await moveGuestData({ guestSessionId, guestUserId, sessionId, userId: account.id });
+  const { owesWork } = await moveGuestData({
+    guestSessionId,
+    guestUserId,
+    sessionId,
+    userId: account.id,
+  });
+
+  if (owesWork) {
+    await startOwedWork(account.id);
+  }
 }
