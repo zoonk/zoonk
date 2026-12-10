@@ -147,7 +147,8 @@ private struct ZoomedPicture: Identifiable {
   var id: URL { url }
 }
 
-/// Keeps a public map in the learner's maps, or takes it out; a visitor has no maps to keep it in.
+/// Keeps a public map in the learner's maps, or takes it out, under the Save and Saved every saved
+/// map wears; a visitor has no maps to keep it in.
 private struct PublicMapSaveButton: View {
   @Environment(OwnMindMapsStore.self) private var store
   @Environment(SessionStore.self) private var session
@@ -163,16 +164,12 @@ private struct PublicMapSaveButton: View {
         toggle(own: own)
       } label: {
         Label {
-          own == nil
-            ? Text(
-              "Save", tableName: "MindMaps", comment: "Keeps a public map in the learner's maps")
-            : Text(
-              "Remove from my maps", tableName: "MindMaps",
-              comment: "Takes a saved public map out of the learner's maps")
+          own == nil ? MindMapSaveWords.save : MindMapSaveWords.saved
         } icon: {
           Image(systemName: own == nil ? "bookmark" : "bookmark.fill")
         }
       }
+      .accessibilityAddTraits(own == nil ? [] : .isSelected)
       .onDisappear { saving.leave() }
     }
   }
