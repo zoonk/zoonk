@@ -17,6 +17,7 @@ import {
 import { AttachedChips } from "../onboarding/entry/attached-chips";
 import { GoalField } from "../onboarding/entry/goal-field";
 import { type StartAttachment } from "../onboarding/entry/material-goal";
+import { toPastedMaterial } from "../onboarding/entry/pasted-material";
 import { ACCEPTED_FILES, useAttachMaterial } from "../onboarding/entry/use-attach-material";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding/onboarding-actions";
 
@@ -107,10 +108,17 @@ export function RequestMaterialBox({
               onPaste={(event) => {
                 const { selectionEnd, selectionStart, value } = event.currentTarget;
                 const pasted = event.clipboardData.getData("text/plain");
+                const files = [...event.clipboardData.files];
+                const alone = toPastedMaterial({ pasted, selectionLength: 0, wordsLength: 0 });
+
+                // A paste that would be words on its own stays words: the box takes long notes.
+                if (files.length === 0 && alone.kind === "inline") {
+                  return;
+                }
 
                 // The words here are the material, so a paste that becomes a chip takes them with it.
                 const handled = material.paste({
-                  files: [...event.clipboardData.files],
+                  files,
                   onTaken: () => setWords(""),
                   selectionLength: value.length,
                   text: `${value.slice(0, selectionStart)}${pasted}${value.slice(selectionEnd)}`,
