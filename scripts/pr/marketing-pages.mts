@@ -20,7 +20,7 @@ const NO_LEARNER_SCOPES = new Set([
   "tooling",
 ]);
 
-const MARKETING_PATH = /^apps\/main\/src\/components\/marketing\//u;
+const MARKETING_DIRECTORY = "apps/main/src/components/marketing/";
 
 const SECTION = "marketing pages";
 
@@ -77,7 +77,7 @@ export function marketingPagesProblem({
   if (
     scope === undefined ||
     NO_LEARNER_SCOPES.has(scope) ||
-    changedPaths.some((path) => MARKETING_PATH.test(path)) ||
+    changedPaths.some((path) => path.startsWith(MARKETING_DIRECTORY)) ||
     hasFilledSection(body)
   ) {
     return null;

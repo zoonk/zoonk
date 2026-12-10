@@ -107,7 +107,7 @@ export async function readBlogPreviewFacts({
   gh: (args: string[], options?: { maxBuffer?: number }) => Promise<string>;
   repository: string;
   runs: WorkflowRun[];
-}): Promise<{ blogPosts: string[]; blogPreview: BlogPreview }> {
+}): Promise<{ blogPosts: string[]; blogPreview: BlogPreview; changedPaths: string[] }> {
   const files = filesOutput
     .split("\n")
     .filter(Boolean)
@@ -126,7 +126,11 @@ export async function readBlogPreviewFacts({
         )
       : null;
 
-  return { blogPosts, blogPreview: { status: preview.status, url } };
+  return {
+    blogPosts,
+    blogPreview: { status: preview.status, url },
+    changedPaths: files.map((file) => file.path),
+  };
 }
 
 function collectDefinitions(node: Nodes): [string, string][] {

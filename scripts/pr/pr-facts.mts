@@ -292,17 +292,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
 
   const runs = z.array(workflowRunSchema).parse(JSON.parse(runsOutput));
 
-  const { blogPosts, blogPreview } = await readBlogPreviewFacts({
-    filesOutput,
-    gh,
-    repository,
-    runs,
-  });
-
-  const changedPaths = filesOutput
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => z.object({ path: z.string() }).parse(JSON.parse(line)).path);
+  const fileFacts = await readBlogPreviewFacts({ filesOutput, gh, repository, runs });
 
   const comments = commentsOutput
     .split("\n")
@@ -342,10 +332,10 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
 
   return {
     baseRef: view.baseRefName,
-    blogPosts,
-    blogPreview,
+    blogPosts: fileFacts.blogPosts,
+    blogPreview: fileFacts.blogPreview,
     body: view.body,
-    changedPaths,
+    changedPaths: fileFacts.changedPaths,
     checks,
     closesIssues: view.closingIssuesReferences.length > 0,
     conflicts: view.mergeable === "CONFLICTING",
