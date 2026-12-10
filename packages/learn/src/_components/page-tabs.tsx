@@ -32,8 +32,10 @@ export function PageTabs({
         className={TAB_SCROLL_ROW_CLASS}
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
-        <HorizontalScrollContent className={TAB_LIST_CLASS} data-tabs>
-          <ul className="contents">{children}</ul>
+        <HorizontalScrollContent className={TAB_LIST_CLASS}>
+          <ul className="contents" data-tabs>
+            {children}
+          </ul>
         </HorizontalScrollContent>
       </HorizontalScroll>
     </nav>
