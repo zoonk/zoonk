@@ -70,6 +70,16 @@ describe("run activity", () => {
     await expect(settleRunActivity("run-1")).resolves.toBe("unknown");
   });
 
+  it("passes on the error to a caller that reads the run's state itself", async () => {
+    const error = new Error("Workflow storage unavailable");
+
+    vi.mocked(getRun).mockImplementationOnce(() => {
+      throw error;
+    });
+
+    await expect(isRunActive("run-1")).rejects.toBe(error);
+  });
+
   it("cancels a run quiet for more than 30 minutes before observing it as ended", async () => {
     const cancel = fakeRun("running");
 

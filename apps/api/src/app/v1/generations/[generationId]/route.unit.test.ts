@@ -1,12 +1,25 @@
-import { describe, expect, it } from "vitest";
+import { type FailureReport, registerFailureReporter } from "@zoonk/utils/logger";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { WorkflowRunNotFoundError } from "workflow/errors";
 import { mockLastRunEvent, mockRunRecord } from "../../../../../mocks/workflow-runtime";
 import { GET as getGeneration } from "./route";
 
 describe("GET /v1/generations/{generationId}", () => {
-  it("returns a retryable service error if the workflow store is unavailable", async () => {
+  it("returns a retryable service error if the workflow store is unavailable, reported once with its error", async () => {
     const generationId = "wrun_unavailable";
-    mockRunRecord.mockRejectedValueOnce(new Error("Workflow storage unavailable"));
+    const error = new Error("Workflow storage unavailable");
+    const sent: FailureReport[] = [];
+
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    registerFailureReporter((report) => sent.push(report));
+
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+      globalThis.zoonkFailureReporter = undefined;
+    });
+
+    mockRunRecord.mockRejectedValueOnce(error);
 
     const response = await getGeneration(
       new Request(`http://localhost/v1/generations/${generationId}`),
@@ -18,6 +31,10 @@ describe("GET /v1/generations/{generationId}", () => {
     await expect(response.json()).resolves.toMatchObject({
       error: { code: "SERVICE_UNAVAILABLE" },
     });
+
+    expect(sent).toStrictEqual([
+      { error, key: undefined, operation: "Reading a workflow run failed", tags: undefined },
+    ]);
   });
 
   it("returns 404 only for a confirmed missing generation", async () => {

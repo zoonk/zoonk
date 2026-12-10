@@ -2,8 +2,10 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { generationPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
+import { answerUnreadableRun } from "@/lib/unreadable-run";
 import { readClientRun } from "@/workflows/_shared/run-activity";
 import { WRITING_PROMPT_KIND } from "@zoonk/core/library/generation/generation-steps";
+import { safeAsync } from "@zoonk/utils/error";
 import { NextResponse } from "next/server";
 import { parseWorkflowName } from "workflow/observability";
 
@@ -18,10 +20,10 @@ async function getGeneration(
 ) {
   const path = await readPathParams(context, generationPathParamsSchema);
 
-  const run = await readClientRun(path.generationId);
+  const { data: run, error } = await safeAsync(() => readClientRun(path.generationId));
 
-  if (run.outcome === "unknown") {
-    return errors.serviceUnavailable();
+  if (error) {
+    return answerUnreadableRun(error);
   }
 
   if (run.outcome !== "found") {

@@ -3,7 +3,9 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { generationPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { workflowEventsQuerySchema } from "@/lib/openapi/schemas/workflows";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
+import { answerUnreadableRun } from "@/lib/unreadable-run";
 import { hasRunEnded, readRunState, readUnlessExpired } from "@/workflows/_shared/run-activity";
+import { safeAsync } from "@zoonk/utils/error";
 import { getRun } from "workflow/api";
 
 const SSE_HEADERS = {
@@ -54,11 +56,13 @@ async function streamGenerationEvents(
 
   const query = readQueryParams(request, workflowEventsQuerySchema);
 
-  const { activity, stalled, status } = await readRunState(path.generationId);
+  const { data: state, error } = await safeAsync(() => readRunState(path.generationId));
 
-  if (activity === "unknown") {
-    return errors.serviceUnavailable();
+  if (error) {
+    return answerUnreadableRun(error);
   }
+
+  const { stalled, status } = state;
 
   if (!status) {
     return errors.notFound("Generation not found");
