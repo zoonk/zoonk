@@ -52,7 +52,8 @@ struct MaterialWords: View {
 
 /// The material box's words, in UIKit's text view: SwiftUI's field says neither what a paste held
 /// nor what it replaced, and takes no pasted image. A paste goes to `paste` first, as the edit it
-/// would make; true keeps it out of the words. A pasted image goes to `pasteImages`. Return runs
+/// would make; true keeps it out of the words, and so is text the keyboard puts in whole. A pasted
+/// image goes to `pasteImages`. Return runs
 /// `onSubmit`, and the field grows with its text up to `maxLines`, then scrolls. Drawn inside
 /// `FittedTextInput`, which keeps it to its limit and shows the count.
 struct MaterialWordsField: UIViewRepresentable {
@@ -194,6 +195,14 @@ struct MaterialWordsField: UIViewRepresentable {
     func textView(
       _ field: UITextView, shouldChangeTextIn range: NSRange, replacementText typed: String
     ) -> Bool {
+      if typed.count > 1, field.markedTextRange == nil,
+        (field as? PastingTextView)?.isPasting != true, let text = field.text,
+        paste(typed, replacing: range, in: text)
+      {
+        // Text the keyboard put in whole, such as its own paste suggestion, is taken as a paste.
+        return false
+      }
+
       guard typed == "\n" else {
         isChanging = true
         return true
@@ -251,6 +260,8 @@ struct MaterialWordsField: UIViewRepresentable {
 final class PastingTextView: UITextView {
   var onPaste: ((String, NSRange) -> Bool)?
   var onPasteImages: (([NSItemProvider]) -> Bool)?
+  /// While a paste its owner left in the words goes in, so it isn't judged again.
+  private(set) var isPasting = false
 
   override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
     if action == #selector(paste(_:)), onPasteImages != nil, isEditable,
@@ -273,6 +284,8 @@ final class PastingTextView: UITextView {
       return
     }
 
+    isPasting = true
+    defer { isPasting = false }
     super.paste(sender)
   }
 }

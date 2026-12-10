@@ -81,6 +81,12 @@ struct MaterialBox<Send: View>: View {
         providers, into: composer, language: language, canAttach: learner.canAttachMaterial,
         atLimit: atUploadsLimit, onboarding: onboarding)
     }
+    .onChange(of: showsWords) { _, shows in
+      // The words gave way to a chip: nothing in the box is typed in.
+      if !shows {
+        isFocused = false
+      }
+    }
     .onChange(of: composer?.focus) { _, focus in
       guard let composer, let focus else {
         return
