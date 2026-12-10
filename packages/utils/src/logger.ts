@@ -1,6 +1,11 @@
 import { isBlockedTestCall } from "./blocked-test-call";
 
-export type FailureReport = { error?: unknown; key?: string; operation: string };
+export type FailureReport = {
+  error?: unknown;
+  key?: string;
+  operation: string;
+  tags?: Record<string, string>;
+};
 
 type FailureReporter = (report: FailureReport) => void;
 
@@ -22,11 +27,12 @@ export function registerFailureReporter(reporter: FailureReporter): void {
  * A failure someone has to fix: a learner was refused or shown a failure, or work ended without
  * doing its job. Each report opens a Sentry issue per `operation` (fixed text, never values) and
  * `key` (a bounded name such as an action, route or workflow, given by the wrapper that owns it).
- * `details` reach the server's logs only, never Sentry. A recovered failure is a `logWarning`.
+ * `tags` are opaque ids to search by, such as a workflow run's; `details` reach the server's logs
+ * only, never Sentry. A recovered failure is a `logWarning`.
  */
 export function reportFailure(
   operation: string,
-  { details, error, key }: { details?: unknown; error?: unknown; key?: string } = {},
+  { details, error, key, tags }: Omit<FailureReport, "operation"> & { details?: unknown } = {},
 ): void {
   if (isTestEnvironment() || isBlockedTestCall(error)) {
     return;
@@ -36,7 +42,7 @@ export function reportFailure(
 
   // oxlint-disable-next-line no-console -- The shared logger: the one place app code writes to the console.
   console.error(key ? `${operation}: ${key}` : operation, ...logged);
-  globalThis.zoonkFailureReporter?.({ error, key, operation });
+  globalThis.zoonkFailureReporter?.({ error, key, operation, tags });
 }
 
 /** Something went wrong and the code recovered, such as a fallback that served the learner. */

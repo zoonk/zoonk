@@ -39,7 +39,11 @@ type FailureSender = {
 export function sendFailureReport(sentry: FailureSender, report: FailureReport): void {
   const { error, key, operation } = report;
   const scope = key ? [operation, key] : [operation];
-  const tags = { "failure.operation": operation, ...(key && { "failure.key": key }) };
+  const tags = {
+    ...report.tags,
+    "failure.operation": operation,
+    ...(key && { "failure.key": key }),
+  };
 
   if (error instanceof Error) {
     sentry.captureException(error, { fingerprint: ["{{ default }}", ...scope], tags });
