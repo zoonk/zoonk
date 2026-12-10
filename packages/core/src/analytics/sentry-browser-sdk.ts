@@ -1,5 +1,5 @@
 import { type ErrorEvent, httpClientIntegration, init } from "@sentry/nextjs";
-import { getSentryDataCollection } from "@zoonk/utils/sentry";
+import { dropConsoleBreadcrumb, getSentryDataCollection } from "@zoonk/utils/sentry";
 
 export { captureException, captureMessage, captureRouterTransitionStart } from "@sentry/nextjs";
 
@@ -43,6 +43,7 @@ function keepFirewallStoppedWrites(event: ErrorEvent): ErrorEvent | null {
 
 export function startSentry() {
   init({
+    beforeBreadcrumb: dropConsoleBreadcrumb,
     beforeSend: keepFirewallStoppedWrites,
     dataCollection: getSentryDataCollection(),
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
