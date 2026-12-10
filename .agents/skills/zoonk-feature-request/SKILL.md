@@ -57,7 +57,7 @@ gh issue list --repo zoonk/zoonk --state all --search "<words>"
 Write it as [zoonk-bug-report writes a report](../zoonk-bug-report/SKILL.md#write-it-in-english), with the same [privacy rules](../zoonk-bug-report/SKILL.md#keep-private-things-out) (keep "an exam for my job", not the employer or the exam date), except:
 
 - The title is the need or the idea as a learner would say it, in under about 80 characters: "Review the words I got wrong before each new lesson", not "Feature request" or "Suggestion".
-- The disclosure says "starting this discussion", and the fields come from the [ideas form](../../../.github/DISCUSSION_TEMPLATE/ideas.yml).
+- The fields come from the [ideas form](../../../.github/DISCUSSION_TEMPLATE/ideas.yml).
 
 ## Confirm, then post
 
@@ -77,7 +77,7 @@ gh api graphql -f query='mutation($title: String!, $body: String!) { createDiscu
 
 If it fails, look at the newest ideas (`gh discussion list --repo zoonk/zoonk --category ideas --limit 5`) before running it again; it may already exist. Leave labels to maintainers.
 
-Otherwise, give them a link to the [ideas form](https://github.com/zoonk/zoonk/discussions/new?category=ideas), the title, and each field's text under the field's name, with the disclosure at the start of the first field. Tell them, in their language, to sign in to GitHub, paste the title and each answer into the field with the same name, and press Start discussion.
+Otherwise, give them a link to the [ideas form](https://github.com/zoonk/zoonk/discussions/new?category=ideas), the title, and each field's text under the field's name, with the translation line, when there is one, at the start of the first field. Tell them, in their language, to sign in to GitHub, paste the title and each answer into the field with the same name, and press Start discussion.
 
 A sketch or screenshot goes in on GitHub: they drag it into a field of the form, or into the discussion by editing it after it's posted. Ask them to cover anything private first.
 

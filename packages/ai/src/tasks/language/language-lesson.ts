@@ -46,7 +46,7 @@ const fallbackModels = ["google/gemini-3.8-flash"] as const;
  * A fix, or adding activities to a published lesson, appends its rules to the writer's. Adding
  * activities keeps only the rules for the screens it writes.
  */
-function getSystemPrompt({
+export function getSystemPrompt({
   addendum,
   learnerLanguage,
   patternTable = true,
@@ -78,7 +78,11 @@ function getSystemPrompt({
   });
 }
 
-export type { LanguageLessonActivities, LanguageLessonContent } from "./language-lesson-schema";
+export type {
+  LanguageLessonActivities,
+  LanguageLessonContent,
+  LanguageLessonTip,
+} from "./language-lesson-schema";
 
 export type LanguageLessonInputs = {
   learnerLanguage: string;
@@ -129,7 +133,7 @@ ${formatList(params.knownWords)}
   `;
 }
 
-async function runLanguageLessonTask<TOutput, TData>({
+export async function runLanguageLessonTask<TOutput, TData>({
   complete,
   instructions,
   output,
@@ -235,7 +239,7 @@ ${formatLessonProblems(params.problems)}
   });
 }
 
-type PublishedLanguageLesson = {
+export type PublishedLanguageLesson = {
   words: { word: string; translation: string }[];
   sentences: { sentence: string; translation: string }[];
   tip: { title: string; text: string };

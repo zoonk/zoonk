@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { checkScreenContentChange } from "../../screen-content-rules";
-import { screenContentProblem } from "../screen-content";
+import { prepareScreenContent } from "../screen-content";
 import { remapBasis } from "./basis";
 import { type mapIdeas } from "./ideas";
 import { type Screen, type ScreenList } from "./schema";
@@ -29,22 +29,28 @@ function validateEdit({
   picture?: boolean;
   problems: string[];
   tables: ScreenLesson["tables"];
-}) {
-  const invalid = screenContentProblem({ before: original, content, kind, language, tables });
+}): Screen["content"] {
+  const { content: resolved, problem: invalid } = prepareScreenContent({
+    before: original,
+    content,
+    kind,
+    language,
+    tables,
+  });
 
   if (invalid) {
     problems.push(`${path}: ${invalid}. Correct the screen's fields.`);
   }
 
   if (!original) {
-    return;
+    return resolved;
   }
 
-  const { image: _newImage, ...prose } = content;
+  const { image: _newImage, ...prose } = resolved;
   const { image: _oldImage, ...originalProse } = original;
 
   const verdict = checkScreenContentChange({
-    after: picture ? prose : content,
+    after: picture ? prose : resolved,
     before: picture ? originalProse : original,
     keyedElsewhere: false,
     kind,
@@ -53,6 +59,8 @@ function validateEdit({
   if (!verdict.ok) {
     problems.push(`${path}: ${verdict.problem} Replace the screen if its structure changes.`);
   }
+
+  return resolved;
 }
 
 type Context = {
@@ -174,7 +182,7 @@ export function setContent({
   setSummary({ entry, list, map, original, path, problems, screen });
 
   if (entry.content || entry.picture || !original) {
-    validateEdit({
+    screen.content = validateEdit({
       content: screen.content,
       kind: screen.kind,
       language,
@@ -218,29 +226,23 @@ export function editVariants({
   return base.variants.map((variant, index) => {
     const edit = variants.find(({ id }) => id === variant.id);
 
-    if (edit) {
-      validateEdit({
-        content: edit.content,
-        kind: base.kind,
-        language: lesson.targetLanguage,
-        original: variant.content,
-        path: `${path}.variants[${String(index)}].content`,
-        problems,
-        tables: lesson.tables,
-      });
-    }
+    const content = edit
+      ? validateEdit({
+          content: edit.content,
+          kind: base.kind,
+          language: lesson.targetLanguage,
+          original: variant.content,
+          path: `${path}.variants[${String(index)}].content`,
+          problems,
+          tables: lesson.tables,
+        })
+      : variant.content;
 
     return {
       ...variant,
-      content: remapBasis({
-        content: edit?.content ?? variant.content,
-        lesson,
-        list,
-        original: variant.content,
-      }),
+      content: remapBasis({ content, lesson, list, original: variant.content }),
       id: allocatedScreen?.variants[index]?.id ?? randomUUID(),
-      provenance:
-        edit && !isDeepStrictEqual(edit.content, variant.content) ? null : variant.provenance,
+      provenance: isDeepStrictEqual(content, variant.content) ? variant.provenance : null,
     };
   });
 }

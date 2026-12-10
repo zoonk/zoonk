@@ -5,6 +5,7 @@
   /// list without an account in that state.
   struct DebugUnitPlan: View {
     let doneLeftOut: Bool
+    var grammarTips: [String] = []
 
     var body: some View {
       if let unit {
@@ -33,7 +34,7 @@
       let json = """
         {"canTestOut":false,"conversation":{"character":null,"defaultMinutes":5,"minutes":[5],
           "paused":false,"plusMinutes":[],"limit":null},
-         "goalId":"g","grammarTips":[],"lessons":[\(lessons.joined(separator: ","))],
+         "goalId":"g","grammarTips":[\(grammarTips.joined(separator: ","))],"lessons":[\(lessons.joined(separator: ","))],
          "mistakes":[],"pattern":null,"pronunciation":null,"summaries":[],
          "unit":{"chapterId":"c","description":null,"levelRange":"A2","nextChapterId":null,"objectives":[],"position":6,
            "title":"Running costs beyond rent"},

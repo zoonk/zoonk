@@ -139,7 +139,7 @@ describe(checkLanguageDraft, () => {
 
     const result = await draftLessonActivities({ lessonId: lesson.id });
 
-    if (result.status !== "drafted") {
+    if (result.status !== "drafted" || !("setScreens" in result)) {
       throw new Error(`Expected a draft, got ${JSON.stringify(result)}`);
     }
 
@@ -366,7 +366,7 @@ describe(checkLanguageDraft, () => {
 
     const result = await draftLessonActivities({ lessonId: lesson.id });
 
-    if (result.status !== "drafted") {
+    if (result.status !== "drafted" || !("setScreens" in result)) {
       throw new Error(`Expected a draft, got ${JSON.stringify(result)}`);
     }
 

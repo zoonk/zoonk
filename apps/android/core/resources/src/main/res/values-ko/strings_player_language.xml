@@ -19,6 +19,8 @@
   "player_language_pronunciation_tip": "658763c21978cc5e819e75b885b189bdad84eb39ce0df6f0ded777714cc6396e",
   "player_language_remove": "449f72af8559b20e39e51fa9741f09e1718de8399d35d3e49f4686fb0edc7710",
   "player_language_show_translation": "6262567786529c3f686d60add806fedbd1e8c95fe7d10ebc982b512140752799",
+  "player_language_tip_correct": "e998230028dd54b97045837215b326e28007c70e90fb3eeefa0f063bd618021c",
+  "player_language_tip_wrong": "fbc3088f8c203d1a574363d6c7b988f0ac8d1fd79908165045d29f7942644ae1",
   "player_language_translate": "28b6ffbf38aa4f51dafc3f422384a42483e6089951a663441d8b275f1fa43e74",
   "player_language_usage": "6dfe4169db94ce9daa84bfdcf3ec527d723e75f2571c7978a0f77a7c6e2fe659",
   "player_language_vocabulary": "15e9dd57c06672d043ea813b317abeba1c75df6b2b1ed15dc7d8d19f0efa900a",
@@ -65,4 +67,8 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">%1$d번 빈칸: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">짝을 맞추세요.</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the wrong sentence in a grammar tip's step, which is drawn with a ✕ -->
+    <string name="player_language_tip_wrong">잘못된 문장</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
+    <string name="player_language_tip_correct">올바른 문장</string>
 </resources>

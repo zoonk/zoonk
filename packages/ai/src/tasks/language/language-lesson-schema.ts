@@ -1,3 +1,4 @@
+import { aimForCharacters } from "@zoonk/utils/character-target";
 import { isSameLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
 import { getReadingScripts } from "@zoonk/utils/reading-script";
 import { z } from "zod";
@@ -45,7 +46,17 @@ const sentenceSchema = z.object({
   speakingPrompt: z.string().nullable(),
 });
 
-const exampleSchema = z.object({ sentence: z.string(), translation: z.string() });
+/** A tip step is one line on a phone, over the sentence that shows it. */
+const TIP_STEP_TARGET = 40;
+
+const tipStepSchema = z.object({
+  text: aimForCharacters(z.string(), TIP_STEP_TARGET),
+  sentence: z.string(),
+  translation: z.string(),
+  romanization: z.string().nullable(),
+  marks: z.array(z.string()),
+  mistake: z.string().nullable(),
+});
 
 const practiceSchema = z.object({
   question: z.string().nullable(),
@@ -93,7 +104,7 @@ export const dialogueSchema = z.object({
 const schema = z.object({
   words: z.array(wordSchema).min(1),
   sentences: z.array(sentenceSchema).min(1),
-  tip: z.object({ title: z.string(), text: z.string(), examples: z.array(exampleSchema) }),
+  tip: z.object({ title: z.string(), steps: z.array(tipStepSchema).min(2) }),
   practice: z.array(practiceSchema).min(1),
   patternTable: patternTableSchema.nullable(),
   dialogue: dialogueSchema.nullable(),
@@ -108,9 +119,14 @@ const schema = z.object({
 
 export type LanguageLessonContent = z.infer<typeof schema>;
 export type LanguageLessonActivities = Pick<LanguageLessonContent, "dialogue" | "patternTable">;
+export type LanguageLessonTip = Pick<LanguageLessonContent, "tip">;
 
 type Optional<TValue, TKey extends keyof TValue> = Omit<TValue, TKey> & Partial<Pick<TValue, TKey>>;
 type PatternTable = NonNullable<LanguageLessonContent["patternTable"]>;
+
+type WrittenTip = Omit<LanguageLessonContent["tip"], "steps"> & {
+  steps: Optional<LanguageLessonContent["tip"]["steps"][number], "romanization" | "translation">[];
+};
 
 type WrittenPatternTable = Optional<Omit<PatternTable, "rows">, "modelMeaning" | "newMeaning"> & {
   rows: Optional<PatternTable["rows"][number], "labelMeaning">[];
@@ -125,9 +141,7 @@ type WrittenLanguageLesson = Omit<
     LanguageLessonContent["sentences"][number],
     "romanization" | "translation" | "translationDistractors"
   >[];
-  tip: Omit<LanguageLessonContent["tip"], "examples"> & {
-    examples: Optional<LanguageLessonContent["tip"]["examples"][number], "translation">[];
-  };
+  tip: WrittenTip;
   patternTable: WrittenPatternTable | null;
 };
 
@@ -144,6 +158,19 @@ function buildPatternTableSchema({
     : patternTableSchema;
 }
 
+function buildTipSchema({ romanize, sameLanguage }: LessonShape): z.ZodType<WrittenTip> {
+  const steps = tipStepSchema.omit({
+    ...(romanize ? {} : { romanization: true }),
+    ...(sameLanguage ? { translation: true } : {}),
+  });
+
+  return z.object({ title: z.string(), steps: z.array(steps).min(2) });
+}
+
+export function buildTipOnlySchema(shape: LessonShape) {
+  return z.object({ tip: buildTipSchema(shape) });
+}
+
 export function buildLessonSchema({
   romanize,
   sameLanguage,
@@ -155,12 +182,10 @@ export function buildLessonSchema({
     ...(sameLanguage ? { translation: true, translationDistractors: true } : {}),
   });
 
-  const examples = sameLanguage ? exampleSchema.omit({ translation: true }) : exampleSchema;
-
   return schema.extend({
     words: z.array(words).min(1),
     sentences: z.array(sentences).min(1),
-    tip: z.object({ title: z.string(), text: z.string(), examples: z.array(examples) }),
+    tip: buildTipSchema({ romanize, sameLanguage }),
     patternTable: buildPatternTableSchema({ sameLanguage }).nullable(),
   });
 }
@@ -186,6 +211,17 @@ export function completePatternTable(
   );
 }
 
+export function completeTip(tip: WrittenTip): LanguageLessonContent["tip"] {
+  return {
+    ...tip,
+    steps: tip.steps.map((step) => ({
+      ...step,
+      romanization: step.romanization ?? null,
+      translation: step.translation ?? step.sentence,
+    })),
+  };
+}
+
 /** Fills in what the call didn't write: a same-language sentence is its own translation. */
 export function completeLesson(written: WrittenLanguageLesson): LanguageLessonContent {
   return {
@@ -197,13 +233,7 @@ export function completeLesson(written: WrittenLanguageLesson): LanguageLessonCo
       translation: sentence.translation ?? sentence.sentence,
       translationDistractors: sentence.translationDistractors ?? sentence.distractors,
     })),
-    tip: {
-      ...written.tip,
-      examples: written.tip.examples.map((example) => ({
-        sentence: example.sentence,
-        translation: example.translation ?? example.sentence,
-      })),
-    },
+    tip: completeTip(written.tip),
     words: written.words.map((word) => ({ ...word, romanization: word.romanization ?? null })),
   };
 }
@@ -234,9 +264,11 @@ export function toWrittenShape({
     })),
     tip: {
       ...lesson.tip,
-      examples: lesson.tip.examples.map((example) =>
-        sameLanguage ? { sentence: example.sentence } : example,
-      ),
+      steps: lesson.tip.steps.map((step) => ({
+        ...step,
+        ...(romanize ? {} : { romanization: undefined }),
+        ...(sameLanguage ? { translation: undefined } : {}),
+      })),
     },
     words: lesson.words.map((word) => (romanize ? word : { ...word, romanization: undefined })),
   };

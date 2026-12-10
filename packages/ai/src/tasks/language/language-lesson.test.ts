@@ -50,8 +50,15 @@ const WRITTEN = {
   ],
   summary: [],
   tip: {
-    examples: [{ sentence: "How much is it?" }],
-    text: "Ask with `how much`.",
+    steps: [
+      {
+        marks: ["How much"],
+        mistake: null,
+        sentence: "How much is it?",
+        text: "Ask with “how much”",
+      },
+      { marks: ["is"], mistake: null, sentence: "How much is the rent?", text: "One thing: “is”" },
+    ],
     title: "Prices",
   },
   words: [
@@ -124,8 +131,9 @@ describe(generateLanguageLesson, () => {
       translationDistractors: ["many"],
     });
 
-    expect(data.tip.examples).toStrictEqual([
-      { sentence: "How much is it?", translation: "How much is it?" },
+    expect(data.tip.steps.map((step) => [step.translation, step.romanization])).toStrictEqual([
+      ["How much is it?", null],
+      ["How much is the rent?", null],
     ]);
   });
 

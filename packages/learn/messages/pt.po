@@ -6518,6 +6518,19 @@ msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "Último resultado"
 
+#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
+#: src/language/grammar-tip/grammar-tip-steps.tsx
+msgctxt "y2fpaL"
+msgid "Wrong"
+msgstr "Errado"
+
+#. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
+#: src/language/grammar-tip/grammar-tip-steps.tsx
+#: src/language/pattern/pattern-intro.tsx
+msgctxt "3kIIo-"
+msgid "Correct version"
+msgstr "Versão correta"
+
 #: src/language/level-test/level-test-offer.tsx
 #: src/onboarding/plan-receipt.tsx
 #: src/plan/plan-placement-test.tsx
@@ -6660,11 +6673,6 @@ msgstr "Prática concluída"
 msgctxt "patternYouSaid"
 msgid "You said"
 msgstr "Você falou"
-
-#: src/language/pattern/pattern-intro.tsx
-msgctxt "3kIIo-"
-msgid "Correct version"
-msgstr "Versão correta"
 
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "PcukE0"

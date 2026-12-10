@@ -2,87 +2,37 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
-import { prisma } from "@zoonk/db";
 import { type ActivityFinding } from "../lessons/_utils/review-activities";
 import {
   type FinishedLessonActivitiesDraft,
   type LessonActivitiesDraft,
 } from "../lessons/add-lesson-activities";
-import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { safeParseStepContent } from "../steps/contract/step-contract";
 import { cleanLanguageActivities } from "./_utils/clean-language-lesson";
 import { buildLanguageActivities } from "./_utils/language-lesson-activities";
 import { readLanguageLessonInputs } from "./_utils/language-lesson-inputs";
-import { listStoredLanguageReviewScreens } from "./_utils/language-review-screens";
 import {
   describeLanguageDraft,
   placeLanguageDraft,
   readActivityTemplate,
 } from "./_utils/place-language-activities";
-import { ALPHABET_IDENTITY_PREFIX } from "./alphabet/alphabet-identity";
+import {
+  type StoredLanguageLesson,
+  findLanguageLessonSkip,
+  findPublishedLanguageLesson,
+  toPublishedLanguageReviewScreens,
+} from "./_utils/published-language-lesson";
 
 type Analytics = Parameters<typeof generateLanguageLessonActivities>[0]["analytics"];
 
-type StoredLesson = NonNullable<Awaited<ReturnType<typeof findLesson>>>;
-type StoredStep = StoredLesson["steps"][number];
+type StoredStep = StoredLanguageLesson["steps"][number];
 
-async function findLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      identityKey: true,
-      sentences: {
-        orderBy: [{ position: "asc" }, { sentenceId: "asc" }],
-        select: {
-          distractors: true,
-          explanation: true,
-          sentence: { select: { sentence: true } },
-          sentenceId: true,
-          translation: true,
-          translationDistractors: true,
-        },
-      },
-      steps: {
-        orderBy: { position: "asc" },
-        select: {
-          content: true,
-          id: true,
-          kind: true,
-          model: true,
-          sentenceId: true,
-          version: true,
-          wordId: true,
-        },
-        where: CURRENT_STEPS,
-      },
-      targetLanguage: true,
-      words: {
-        orderBy: [{ position: "asc" }, { wordId: "asc" }],
-        select: {
-          distractors: true,
-          note: true,
-          translation: true,
-          word: { select: { romanization: true, word: true } },
-          wordId: true,
-        },
-      },
-    },
-    where: { id: lessonId },
-  });
-}
+function findSkipReason(lesson: StoredLanguageLesson | null): string | null {
+  const skip = findLanguageLessonSkip(lesson);
 
-function findSkipReason(lesson: StoredLesson | null): string | null {
-  if (!lesson?.targetLanguage) {
-    return "Not a language lesson.";
-  }
-
-  if (lesson.identityKey.startsWith(ALPHABET_IDENTITY_PREFIX)) {
-    return "An alphabet lesson.";
-  }
-
-  if (lesson.contentStatus !== "completed" || lesson.steps.length === 0) {
-    return "Not written yet.";
+  if (skip || !lesson) {
+    return skip;
   }
 
   if (lesson.steps.some((step) => step.kind === "activity" && !readActivityTemplate(step))) {
@@ -99,37 +49,8 @@ function readTip(steps: readonly StoredStep[]) {
   return parsed?.success ? { text: parsed.data.text, title: parsed.data.title ?? "" } : null;
 }
 
-function toReviewScreens({
-  lesson,
-  placed,
-}: {
-  lesson: StoredLesson;
-  placed: ReturnType<typeof placeLanguageDraft<StoredStep>>["placed"];
-}) {
-  const words = new Map(lesson.words.map((row) => [row.wordId, row]));
-  const sentences = new Map(lesson.sentences.map((row) => [row.sentenceId, row]));
-
-  return listStoredLanguageReviewScreens(
-    placed.map((entry) => {
-      if (!("step" in entry)) {
-        return { content: entry.content, kind: "activity", sentence: null, word: null };
-      }
-
-      const word = entry.step.wordId ? words.get(entry.step.wordId) : undefined;
-      const sentence = entry.step.sentenceId ? sentences.get(entry.step.sentenceId) : undefined;
-
-      return {
-        content: entry.step.content,
-        kind: entry.step.kind,
-        sentence: sentence ? { ...sentence, sentence: sentence.sentence.sentence } : null,
-        word: word ? { ...word, ...word.word } : null,
-      };
-    }),
-  );
-}
-
 /** A word or sentence fix changes the lesson's rows, not its screens, and the draft reads both. */
-function draftKey({ base, lesson }: { base: string; lesson: StoredLesson }): string {
+function draftKey({ base, lesson }: { base: string; lesson: StoredLanguageLesson }): string {
   return createHash("sha256")
     .update(JSON.stringify([base, lesson.words, lesson.sentences]))
     .digest("hex");
@@ -154,7 +75,7 @@ export async function readLanguageDraftKey({
   base: string;
   lessonId: string;
 }): Promise<string | null> {
-  const lesson = await findLesson(lessonId);
+  const lesson = await findPublishedLanguageLesson(lessonId);
   return lesson ? draftKey({ base, lesson }) : null;
 }
 
@@ -176,7 +97,7 @@ export async function prepareLanguageDraft({
 }
 
 async function readLesson(lessonId: string) {
-  const lesson = await findLesson(lessonId);
+  const lesson = await findPublishedLanguageLesson(lessonId);
   const skip = findSkipReason(lesson);
   const tip = lesson ? readTip(lesson.steps) : null;
   const inputs = lesson && !skip ? await readLanguageLessonInputs(lessonId) : null;
@@ -289,7 +210,14 @@ export async function checkLanguageDraft({
   const { data, provenance } = await checkLanguageLesson({
     ...inputs.writerInput,
     analytics,
-    screens: toReviewScreens({ lesson, placed }),
+    screens: toPublishedLanguageReviewScreens({
+      lesson,
+      screens: placed.map((entry) =>
+        "step" in entry
+          ? entry.step
+          : { content: entry.content, kind: "activity", sentenceId: null, wordId: null },
+      ),
+    }),
     writerModel:
       state.written && (activities.dialogue || activities.patternTable)
         ? state.writerModel

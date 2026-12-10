@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { languageLessonDraft, sameLanguageLessonDraft } from "../_test-utils/language-lesson-draft";
-import { cleanLanguageLesson } from "./clean-language-lesson";
+import { cleanLanguageLesson, cleanLanguageTip } from "./clean-language-lesson";
 
 describe(cleanLanguageLesson, () => {
   it("keeps a clean draft as it is", () => {
@@ -165,5 +165,70 @@ describe(cleanLanguageLesson, () => {
 
     expect(cleaned.words[0]?.romanization).toBe("kirija");
     expect(cleaned.sentences[0]?.romanization).toBe("Koliko je kirija?");
+  });
+
+  it("keeps a tip's marks as its sentence writes them, one mistake and three steps at most", () => {
+    const draft = languageLessonDraft();
+    const [first, second] = draft.tip.steps;
+
+    const cleaned = cleanLanguageLesson({
+      content: {
+        ...draft,
+        tip: {
+          ...draft.tip,
+          steps: [
+            {
+              ...first!,
+              marks: ["how much is", "the rent?", "How much is the rent?", "price"],
+              mistake: "How much are the rent?",
+            },
+            second!,
+            { ...second!, mistake: "How much is the utilities?" },
+            second!,
+          ],
+        },
+      },
+      knownWords: [],
+      sameLanguage: false,
+      targetLanguage: "en",
+    });
+
+    expect(cleaned.tip.steps).toHaveLength(3);
+    expect(cleaned.tip.steps[0]?.marks).toStrictEqual(["How much is", "the rent?"]);
+
+    expect(cleaned.tip.steps.map((step) => step.mistake)).toStrictEqual([
+      "How much are the rent?",
+      null,
+      null,
+    ]);
+  });
+
+  it("places a mark by the sentence's own letters when lowercasing changes their length", () => {
+    const draft = languageLessonDraft();
+    const [first] = draft.tip.steps;
+
+    const cleaned = cleanLanguageTip({
+      sameLanguage: false,
+      targetLanguage: "tr",
+      tip: {
+        ...draft.tip,
+        steps: [{ ...first!, marks: ["Misin", "iyi"], mistake: null, sentence: "İyi misin?" }],
+      },
+    });
+
+    expect(cleaned.steps[0]?.marks).toStrictEqual(["misin", "İyi"]);
+  });
+
+  it("keeps a mistake that differs from its sentence only in case or punctuation", () => {
+    const draft = languageLessonDraft();
+    const [first] = draft.tip.steps;
+
+    const cleaned = cleanLanguageTip({
+      sameLanguage: false,
+      targetLanguage: "en",
+      tip: { ...draft.tip, steps: [{ ...first!, mistake: "i am here.", sentence: "I am here." }] },
+    });
+
+    expect(cleaned.steps[0]?.mistake).toBe("i am here.");
   });
 });

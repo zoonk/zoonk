@@ -47,6 +47,7 @@ describe(transcribeSpeech, () => {
     expect(vi.mocked(transcribe).mock.calls[0]?.[0].providerOptions).toStrictEqual({
       azure: { locales: ["pt"] },
       gateway: { disallowPromptTraining: true },
+      google: { languageCodes: ["pt"] },
       openai: { language: "pt", prompt: expect.stringContaining("Never correct them") },
     });
 
