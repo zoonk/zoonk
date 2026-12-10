@@ -213,13 +213,26 @@ export function writtenVisualOf({ data, family }: { data: boolean; family: Visua
   return data ? z.union([examplePlotSchema, tablePlotSchema]) : examplePlotSchema;
 }
 
-export const writtenChallengeVisualSchema = z.union([
-  exampleMapSchema,
-  exampleChartSchema.strict().extend({ series: z.array(chartSeriesSchema.strict()).min(1) }),
-  tableChartSchema.strict().extend({ series: z.array(tableSeriesSchema.strict()).min(1) }),
-  examplePlotSchema,
-  tablePlotSchema,
-]);
+const exampleChallengeChartSchema = exampleChartSchema
+  .strict()
+  .extend({ series: z.array(chartSeriesSchema.strict()).min(1) });
+
+const tableChallengeChartSchema = tableChartSchema
+  .strict()
+  .extend({ series: z.array(tableSeriesSchema.strict()).min(1) });
+
+/** A challenge's chart, drawn from a table only when it has `DATA`. */
+export function writtenChallengeVisualOf({ data }: { data: boolean }) {
+  return data
+    ? z.union([
+        exampleMapSchema,
+        exampleChallengeChartSchema,
+        tableChallengeChartSchema,
+        examplePlotSchema,
+        tablePlotSchema,
+      ])
+    : z.union([exampleMapSchema, exampleChallengeChartSchema, examplePlotSchema]);
+}
 
 export const lessonVisualSchema = z.union([
   mapVisualSchema,
