@@ -332,6 +332,18 @@ object AppLink {
                         AppRoute.Certificate(code = second)
                     }
 
+                    "map" -> {
+                        AppRoute.PublicMindMap(slug = second)
+                    }
+
+                    "m" -> {
+                        AppRoute.SharedMindMap(code = second)
+                    }
+
+                    "mind-maps" -> {
+                        AppRoute.OwnMindMap(mindMapId = second)
+                    }
+
                     else -> {
                         null
                     }

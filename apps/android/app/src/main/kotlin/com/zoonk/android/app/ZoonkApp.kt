@@ -625,8 +625,8 @@ private fun AppTab.title(summary: LearnerSummary?): String {
 }
 
 /**
- * Mock exam, Exam, Speaking, Mind maps, Saved and Completed lessons are listed only for a goal that has them; Certificates once
- * there's one. Saved lessons stays while it's [shown]: removing the last save there takes it away once the learner leaves.
+ * Mock exam, Exam, Speaking, Saved and Completed lessons are listed only for a goal that has them; Certificates once
+ * there's one. Mind maps is every learner's, who can make maps of their own. Saved lessons stays while it's [shown]: removing the last save there takes it away once the learner leaves.
  */
 private fun StudyPlace.isListed(
     places: LearnerSummaryPlaces?,
@@ -638,8 +638,7 @@ private fun StudyPlace.isListed(
         StudyPlace.Certificates -> places?.certificates == true
         StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
-        StudyPlace.MindMaps -> places?.mindMaps == true
-        StudyPlace.Mistakes, StudyPlace.Statistics, StudyPlace.Collection -> true
+        StudyPlace.Mistakes, StudyPlace.Statistics, StudyPlace.Collection, StudyPlace.MindMaps -> true
     }
 
 private fun PlaceIcon.drawable(selected: Boolean) = if (selected) selectedIcon else icon
