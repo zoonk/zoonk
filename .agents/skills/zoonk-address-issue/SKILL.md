@@ -64,7 +64,7 @@ Judge the kind from what the issue asks, not its type or title; related issues u
 
 When the design holds up, fix narrowly. When the better approach changes what learners see or is a real UX or structural call, check it with a model from another family, or with a [design debate](../../guides/design-debate.md) for a big new flow or a structural change, then build what you recommend and list it under **Judgment calls**.
 
-- **Bug:** fix the root cause, which may be the design, starting from a regression test that fails for the right reason ([zoonk-testing](../zoonk-testing/SKILL.md)). A bug in a dependency gets a workaround here and an upstream report ([zoonk-upstream-issue](../zoonk-upstream-issue/SKILL.md)).
+- **Bug:** fix the root cause, which may be the design, starting from a test that fails for the right reason ([keep bar](../zoonk-testing/SKILL.md#the-keep-bar)). A bug in a dependency gets a workaround here and an upstream report ([zoonk-upstream-issue](../zoonk-upstream-issue/SKILL.md)).
 - **Enhancement:** check what our dependencies already offer ([zoonk-capability-research](../zoonk-capability-research/SKILL.md)) and build the simplest approach that serves learners best. A change to what learners pay for is the user's call: ask first, with your pick.
 - **New feature:** find who has the need and what Zoonk does today, then build it like an enhancement.
 
