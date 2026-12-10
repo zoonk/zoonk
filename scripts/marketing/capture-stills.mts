@@ -132,6 +132,28 @@ async function pressThrough(page: Page) {
   }
 }
 
+/** A gap this tall under a result's last line ends it: what follows is the bottom bar, not the result. */
+const RESULT_GAP = 96;
+
+/**
+ * Where a still that starts at its result ends: the last line before the first wide gap, so the
+ * result keeps as much room under it as over it and the bottom bar stays out.
+ */
+function resultEnd(lines: readonly { bottom: number; top: number }[]): number {
+  const sorted = lines.toSorted((first, second) => first.top - second.top);
+  let end = sorted[0]?.bottom ?? 0;
+
+  for (const line of sorted) {
+    if (line.top - end > RESULT_GAP) {
+      break;
+    }
+
+    end = Math.max(end, line.bottom);
+  }
+
+  return end;
+}
+
 /**
  * Where a screen whose result sits low, such as a finished lesson, starts its still: the top of
  * the highest thing its `data-still-top` selector names, from the content's top. Null when unmarked.
@@ -142,7 +164,11 @@ function measureStart(page: Page): Promise<number | null> {
     const marker = document.querySelector("[data-still-top]");
     const selector = marker instanceof HTMLElement ? marker.dataset.stillTop : null;
     const nodes = selector && marker ? [...marker.querySelectorAll(selector)] : [];
-    const tops = nodes.map((node) => node.getBoundingClientRect().top);
+    // Drawn things only: an SVG's `defs` and gradients have empty boxes at the page's top.
+    const tops = nodes
+      .map((node) => node.getBoundingClientRect())
+      .filter((rect) => rect.height > 0)
+      .map((rect) => rect.top);
 
     return tops.length > 0 ? Math.min(...tops) - (root?.top ?? 0) : null;
   });
@@ -234,10 +260,7 @@ async function captureOne({
     STILL_MAX_HEIGHT,
   );
 
-  // A still that starts at its result also ends with it, as much room under it as over it.
-  const lastLine = Math.max(
-    ...lines.filter((line) => line.bottom < edge).map((line) => line.bottom),
-  );
+  const lastLine = resultEnd(lines.filter((line) => line.bottom < edge));
 
   const height = clearBelow({
     edge: marked === null ? edge : Math.min(edge, Math.ceil(lastLine + TOP_PADDING)),
