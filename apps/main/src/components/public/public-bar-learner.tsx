@@ -68,7 +68,7 @@ export function PublicBarAccount({ visitor }: { visitor: ReactNode }) {
     return (
       <Suspense fallback={<PublicAccountPlaceholder />}>
         <InheritedLearnMessages>
-          <UserAvatarMenu includeSearch />
+          <UserAvatarMenu publicBar />
         </InheritedLearnMessages>
       </Suspense>
     );

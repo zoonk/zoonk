@@ -85,16 +85,20 @@ function getAccountStatus(learner: LearnerSummaryState) {
   return learner.summary.identity.isAnonymous ? "guest" : "account";
 }
 
-/** A guest is offered an account instead of signing out, which would lose their plan. */
+/**
+ * A guest is offered an account instead of signing out, which would lose their plan. In the public
+ * pages' bar (`publicBar`), which has no search but has Pricing, the menu adds search and leaves a
+ * guest's Pricing to the bar.
+ */
 export function UserDropdownMenu({
   align = "end",
   includeFeedback = true,
-  includeSearch = false,
+  publicBar = false,
   side = "bottom",
 }: {
   align?: "end" | "start";
   includeFeedback?: boolean;
-  includeSearch?: boolean;
+  publicBar?: boolean;
   side?: "bottom" | "top";
 }) {
   const t = useExtracted();
@@ -106,10 +110,12 @@ export function UserDropdownMenu({
   return (
     <DropdownMenuContent align={align} className="w-64" keepMounted side={side}>
       {isAccount && <AccountIdentity account={summary.account} />}
-      {includeSearch && <SearchDropdownItem />}
+      {publicBar && <SearchDropdownItem />}
       {status !== "visitor" && <MenuPageItem page="certificates">{t("Certificates")}</MenuPageItem>}
       <MenuPageItem page="settings">{t("Settings")}</MenuPageItem>
-      <PlanItem isAccount={isAccount} plus={summary?.tier === "plus"} />
+      {(isAccount || !publicBar) && (
+        <PlanItem isAccount={isAccount} plus={summary?.tier === "plus"} />
+      )}
       <MenuPageItem page="support">
         {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
       </MenuPageItem>
