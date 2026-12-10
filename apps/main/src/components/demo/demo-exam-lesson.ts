@@ -24,7 +24,7 @@ export function toCheckSteps(questions: readonly DemoQuestion[]): DemoStep[] {
 }
 
 /** The example question's numbers: a town of 40,000 that grows by 10,000, then shrinks back. */
-const TOWN = { after: 50_000, before: 40_000, change: 10_000 };
+export const TOWN = { after: 50_000, before: 40_000, change: 10_000 };
 
 const SHARES = {
   changeInPeople: 0.1,

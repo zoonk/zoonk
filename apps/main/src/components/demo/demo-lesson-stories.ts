@@ -43,8 +43,9 @@ export async function getSqlLesson(): Promise<DemoLessonStory> {
         content: {
           text: [intro, query, rows, output].join("\n\n"),
           title: t({
-            description: "A lesson's title in an example study plan on a public page.",
-            message: "Matching rows from two tables",
+            description:
+              "The heading of one screen in an example SQL lesson on a public page: joining two tables on the column they share.",
+            message: "Join on the column they share",
           }),
         },
         kind: "explanation",
@@ -90,8 +91,9 @@ export async function getCustomersLesson(): Promise<DemoLessonStory> {
               "Most first customers came from people who already knew the owner. Start where people already trust you.",
           }),
           title: t({
-            description: "A lesson's title in an example study plan on a public page.",
-            message: "Where they already look",
+            description:
+              "The heading of one screen in an example business lesson on a public page, over a bar chart of where a new business's first customers came from.",
+            message: "Where first customers come from",
           }),
           visual: {
             axisStart: null,

@@ -2811,25 +2811,25 @@ msgctxt "marketing.SiOybn"
 msgid "Mexico City"
 msgstr "メキシコシティ"
 
-#. The role of a character in an example practice call on a public page.
+#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "大家さん"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.7h9deJ"
 msgid "Ask how much the rent is"
 msgstr "家賃を尋ねる"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.BvqpxD"
 msgid "Ask what the rent includes"
 msgstr "家賃に何が含まれるか聞く"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.uoPfwm"
 msgid "Agree on a day to move in"
@@ -3103,6 +3103,7 @@ msgstr "これは人数の変化です。割合は、変化前の人数と比べ
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
 #: src/components/demo/demo-practice-story.ts
+#: src/components/demo/demo-study-story.ts
 msgctxt "marketing.1gYFZs"
 msgid "A town grows from {from} to {to} people. By what percent did it grow?"
 msgstr "ある町の人口が{from}人から{to}人に増えました。何％増えたでしょう？"
@@ -3193,6 +3194,12 @@ msgctxt "marketing.xa5hcU"
 msgid "Every order now has its customer's name next to it."
 msgstr "これで、すべての注文の横に顧客の名前が表示されます。"
 
+#. The heading of one screen in an example SQL lesson on a public page: joining two tables on the column they share.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.huCliO"
+msgid "Join on the column they share"
+msgstr "共通の列で結合する"
+
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-lesson-stories.ts
 #: src/components/demo/demo-plan-story.ts
@@ -3224,12 +3231,11 @@ msgctxt "marketing.O00KW_"
 msgid "Most first customers came from people who already knew the owner. Start where people already trust you."
 msgstr "最初の顧客の多くは、店主をすでに知っている人たちでした。すでに信頼してくれている人たちから始めましょう。"
 
-#. A lesson's title in an example study plan on a public page.
+#. The heading of one screen in an example business lesson on a public page, over a bar chart of where a new business's first customers came from.
 #: src/components/demo/demo-lesson-stories.ts
-#: src/components/demo/demo-plan-story.ts
-msgctxt "marketing.Y0m09j"
-msgid "Where they already look"
-msgstr "お客さんがすでに探している場所"
+msgctxt "marketing.F2nj1v"
+msgid "Where first customers come from"
+msgstr "最初のお客さんはどこから来ますか？"
 
 #. The label of a chart's axis, where customers came from, in a lesson on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3248,6 +3254,13 @@ msgstr "最初の顧客"
 msgctxt "marketing.y6shql"
 msgid "How the first 23 customers found the business"
 msgstr "最初の23人の顧客が店を知ったきっかけ"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-plan-story.ts
+msgctxt "marketing.Y0m09j"
+msgid "Where they already look"
+msgstr "お客さんがすでに探している場所"
 
 #. Why an answer is right, in an example lesson about light on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3304,7 +3317,7 @@ msgctxt "marketing.33AQNC"
 msgid "Mock exam 2"
 msgstr "模試2"
 
-#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language.
+#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).
 #: src/components/demo/demo-mock.ts
 msgctxt "marketing.exampleMockPartLanguage"
 msgid "Language"
@@ -3969,12 +3982,6 @@ msgstr "パーセンテージ"
 
 #. An example exam question that a learner later got right, on a public page.
 #: src/components/demo/demo-study-story.ts
-msgctxt "marketing.gq1i-Y"
-msgid "A town grows from 40,000 to 50,000 people. By what percent did it grow?"
-msgstr "ある町の人口が4万人から5万人に増えました。何％増えたでしょうか？"
-
-#. An example exam question that a learner later got right, on a public page.
-#: src/components/demo/demo-study-story.ts
 msgctxt "marketing.B5IqsF"
 msgid "A price goes up 10%, then down 10%. Where does it end?"
 msgstr "ある商品の価格が10％上がったあと、10％下がりました。最終的に価格はいくらになったでしょうか？"
@@ -4011,9 +4018,9 @@ msgstr "家でケーキを焼いています。最初のお客さんはどうや
 
 #. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
 #: src/components/demo/demo-tutor-story.ts
-msgctxt "marketing.eLaeVx"
-msgid "Good idea. I can give percentages more room in your plan, with more practice on them. Tap Apply if you'd like that."
-msgstr "いいですね。学習計画でパーセンテージにもっと時間を割いて、練習を増やせます。そうしたい場合は「適用」をタップしてください。"
+msgctxt "marketing.SCYf6W"
+msgid "Good idea. I can give percentages more room in your plan, with more practice on them."
+msgstr "いいですね。学習計画では割合にもっと時間を割いて、練習も増やせます。"
 
 #. An example question a learner asks the study buddy, on a public page.
 #: src/components/demo/demo-tutor-story.ts
@@ -4200,6 +4207,151 @@ msgctxt "marketing.0i9cX-"
 msgid "A hand-drawn mind map of {title}: {ideas}."
 msgstr "{title}の手描きのマインドマップ：{ideas}。"
 
+#. The Career change page's headline, as a visitor changing careers would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.OWvbBp"
+msgid "Career change: what do I need to learn?"
+msgstr "転職：何を学べばいい？"
+
+#. The Career change page's headline, under the page's name, as a visitor changing careers would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.yai9Lj"
+msgid "What do I need to learn?"
+msgstr "何を学べばいいですか？"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.L3HTxE"
+msgid "Certificates for each course and level you finish."
+msgstr "修了したコースやレベルごとの証明書"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.4pLdTQ"
+msgid "Challenges along the way, against a rival."
+msgstr "途中でライバルと競うチャレンジ。"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.ALkj8m"
+msgid "Conversation practice, out loud, before the real one."
+msgstr "本番前に、声に出して会話練習。"
+
+#. The Exam prep page's headline, as a visitor studying for an exam would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.o2mCCf"
+msgid "Exam prep: where do I even start?"
+msgstr "試験対策、何から始めればいい？"
+
+#. The Exam prep page's headline, under the page's name, as a visitor studying for an exam would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.-dNxQg"
+msgid "Where do I even start?"
+msgstr "何から始めればいいですか？"
+
+#. The Grow your business page's headline, as a business owner would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.0AO6c0"
+msgid "Grow your business: what should I learn first?"
+msgstr "事業を成長させるには：まず何を学べばいい？"
+
+#. The Grow your business page's headline, under the page's name, as a business owner would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.wvF5Ex"
+msgid "What should I learn first?"
+msgstr "まず何を学べばいいですか？"
+
+#. The Language learning page's headline, as a visitor learning a language would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.q7TSts"
+msgid "Language learning: when will I actually speak?"
+msgstr "語学学習：いつになったら実際に話せるようになる？"
+
+#. The Language learning page's headline, under the page's name, as a visitor learning a language would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.zsTgVX"
+msgid "When will I actually speak?"
+msgstr "実際に話せるようになるのはいつですか？"
+
+#. The page's headline for learning any subject, as a curious visitor would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.amnVpB"
+msgid "Learn any subject: where do I begin?"
+msgstr "どんな分野でも学べる：何から始めればいい？"
+
+#. The headline of the page for learning any subject, under the page's name, as a curious visitor would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.WFAi8m"
+msgid "Where do I begin?"
+msgstr "何から始めればいいですか？"
+
+#. The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.BAI84G"
+msgid "Make a mind map of any topic."
+msgstr "どんなトピックでもマインドマップに"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.KkekIS"
+msgid "Review each mistake until it's fixed."
+msgstr "間違いを克服するまで復習。"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.s-e5GB"
+msgid "Mock exams timed like the real one."
+msgstr "本番と同じ時間設定の模試。"
+
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.N7w7bS"
+msgid "A personal tutor for the question you're on."
+msgstr "今解いている問題に寄り添う専属チューター。"
+
+#. The School and college page's headline, as a student would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.TkxW1q"
+msgid "School and college: how do I keep up?"
+msgstr "学校や大学：勉強についていくには？"
+
+#. The School and college page's headline, under the page's name, as a student would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.X3o3IC"
+msgid "How do I keep up?"
+msgstr "どうすれば授業についていけますか？"
+
+#. The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.eUgAT9"
+msgid "Any question, explained in a short lesson."
+msgstr "どんな質問も、短いレッスンで解説"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.NXoix6"
+msgid "Skip what you know with a short test."
+msgstr "短いテストで知っている内容をスキップ。"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.RbqTgC"
+msgid "Spaced review, right before you'd forget."
+msgstr "忘れる前に、ちょうどいい間隔で復習。"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.CKbR_B"
+msgid "A study plan, a few lessons at a time."
+msgstr "少しずつレッスンを進める学習計画。"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.d7vuv2"
+msgid "Study reminders at the time you pick."
+msgstr "選んだ時間に届く学習リマインダー"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.j_eqHw"
+msgid "Writing feedback by your exam's own criteria."
+msgstr "試験独自の評価基準によるライティングのフィードバック"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.2UV3ZI"
+msgid "A study plan from your own material."
+msgstr "自分の資料から学習計画を作成"
+
 #: src/components/marketing/marketing-index.tsx
 msgctxt "marketing.ihH9Lx"
 msgid "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons, a few at a time."
@@ -4339,115 +4491,6 @@ msgstr "授業の教材から学習計画を作成"
 msgctxt "marketing.AEVnV_"
 msgid "School and college"
 msgstr "学校・大学"
-
-#. The Career change page's headline, as a visitor changing careers would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.OWvbBp"
-msgid "Career change: what do I need to learn?"
-msgstr "転職：何を学べばいい？"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.L3HTxE"
-msgid "Certificates for each course and level you finish."
-msgstr "修了したコースやレベルごとの証明書"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.4pLdTQ"
-msgid "Challenges along the way, against a rival."
-msgstr "途中でライバルと競うチャレンジ。"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.ALkj8m"
-msgid "Conversation practice, out loud, before the real one."
-msgstr "本番前に、声に出して会話練習。"
-
-#. The Exam prep page's headline, as a visitor studying for an exam would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.o2mCCf"
-msgid "Exam prep: where do I even start?"
-msgstr "試験対策、何から始めればいい？"
-
-#. The Grow your business page's headline, as a business owner would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.0AO6c0"
-msgid "Grow your business: what should I learn first?"
-msgstr "事業を成長させるには：まず何を学べばいい？"
-
-#. The Language learning page's headline, as a visitor learning a language would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.q7TSts"
-msgid "Language learning: when will I actually speak?"
-msgstr "語学学習：いつになったら実際に話せるようになる？"
-
-#. The page's headline for learning any subject, as a curious visitor would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.amnVpB"
-msgid "Learn any subject: where do I begin?"
-msgstr "どんな分野でも学べる：何から始めればいい？"
-
-#. The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.BAI84G"
-msgid "Make a mind map of any topic."
-msgstr "どんなトピックでもマインドマップに"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.KkekIS"
-msgid "Review each mistake until it's fixed."
-msgstr "間違いを克服するまで復習。"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.s-e5GB"
-msgid "Mock exams timed like the real one."
-msgstr "本番と同じ時間設定の模試。"
-
-#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.N7w7bS"
-msgid "A personal tutor for the question you're on."
-msgstr "今解いている問題に寄り添う専属チューター。"
-
-#. The School and college page's headline, as a student would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.TkxW1q"
-msgid "School and college: how do I keep up?"
-msgstr "学校や大学：勉強についていくには？"
-
-#. The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.eUgAT9"
-msgid "Any question, explained in a short lesson."
-msgstr "どんな質問も、短いレッスンで解説"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.NXoix6"
-msgid "Skip what you know with a short test."
-msgstr "短いテストで知っている内容をスキップ。"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.RbqTgC"
-msgid "Spaced review, right before you'd forget."
-msgstr "忘れる前に、ちょうどいい間隔で復習。"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.CKbR_B"
-msgid "A study plan, a few lessons at a time."
-msgstr "少しずつレッスンを進める学習計画。"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.d7vuv2"
-msgid "Study reminders at the time you pick."
-msgstr "選んだ時間に届く学習リマインダー"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.j_eqHw"
-msgid "Writing feedback by your exam's own criteria."
-msgstr "試験独自の評価基準によるライティングのフィードバック"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.2UV3ZI"
-msgid "A study plan from your own material."
-msgstr "自分の資料から学習計画を作成"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.DCFJPI"
@@ -4874,9 +4917,9 @@ msgid "A won challenge: the Trickster beaten, the Brain Power earned and a win a
 msgstr "トリックスターを倒し、脳力を獲得して、勝利が追加されたチャレンジ画面。"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.MWLIk-"
-msgid "Beat the Trickster and earn Brain Power and a win. Lose, and keep what you earned."
-msgstr "トリックスターに勝って、脳力と勝利を獲得。負けても、獲得したものはそのままです。"
+msgctxt "marketing.-HlY4f"
+msgid "Beat the rival to earn points and a win. Lose, and keep what you earned."
+msgstr "ライバルに勝つとポイントと勝利を獲得できます。負けても、獲得したポイントはそのままです。"
 
 #. What an example shows: the screen after winning a challenge.
 #: src/components/marketing/pages/challenges.tsx
@@ -5671,9 +5714,9 @@ msgid "Class notes, read"
 msgstr "授業ノートを読み取りました"
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing.R_zfPD"
-msgid "Can it follow my own class?"
-msgstr "自分の授業に合わせて学べますか？"
+msgctxt "marketing.F8cY2D"
+msgid "Can the plan follow my own class?"
+msgstr "学習計画を自分の授業に合わせられますか？"
 
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.aa91-m"
@@ -5771,11 +5814,11 @@ msgctxt "marketing.RbY1tz"
 msgid "Questions to answer, examples worked out step by step, and charts to read."
 msgstr "答える問題、順を追って解く例題、読み取るグラフ。"
 
-#. What an example shows: three screens of one short lesson.
+#. What an example shows: screens from inside one short lesson (three side by side on a computer, one on a phone).
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3UTEEz"
-msgid "Three screens of one lesson"
-msgstr "1つのレッスンの3つの画面"
+msgctxt "marketing.z6W-eK"
+msgid "Inside one lesson"
+msgstr "1レッスンの中身"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.BfD_2M"

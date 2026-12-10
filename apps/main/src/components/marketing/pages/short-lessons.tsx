@@ -56,8 +56,9 @@ export async function getShortLessonsPage(): Promise<MarketingPageContent> {
         ),
         body: t("Questions to answer, examples worked out step by step, and charts to read."),
         caption: t({
-          description: "What an example shows: three screens of one short lesson.",
-          message: "Three screens of one lesson",
+          description:
+            "What an example shows: screens from inside one short lesson (three side by side on a computer, one on a phone).",
+          message: "Inside one lesson",
         }),
         headline: t("Every lesson does something different."),
       },

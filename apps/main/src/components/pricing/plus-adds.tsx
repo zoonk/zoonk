@@ -8,8 +8,8 @@ import { getExtracted } from "next-intl/server";
 
 const PLUS_ADDS_TITLE_ID = "plus-adds";
 
-/** One mark is three lessons, as many as a plan gives at a time. */
-const LESSONS_A_MARK = 3;
+/** One mark is two lessons, so the free month's lessons fill whole marks. */
+const LESSONS_A_MARK = 2;
 
 const GROUPS_IN_PICTURE = 4;
 const MARKS_IN_GROUP = 5;
@@ -22,12 +22,29 @@ const MARKS_TOTAL = GROUPS.length * MARKS.length;
 /** Each row spans the month's grid, so every name and every count shares the widest one's column. */
 const MONTH_ROW_CLASS = "col-span-3 grid grid-cols-subgrid items-center";
 
-function MonthRow({ amount, marks, name }: { amount: string; marks: number; name: string }) {
+/** `endless` fades the row's end, so a row with no limit reads as running on, not as a count. */
+function MonthRow({
+  amount,
+  endless = false,
+  marks,
+  name,
+}: {
+  amount: string;
+  endless?: boolean;
+  marks: number;
+  name: string;
+}) {
   return (
     <div className={MONTH_ROW_CLASS}>
       <p className="text-sm font-semibold">{name}</p>
 
-      <div aria-hidden="true" className="grid grid-cols-4 gap-2">
+      <div
+        aria-hidden="true"
+        className={cn(
+          "grid grid-cols-4 gap-2",
+          endless && "mask-[linear-gradient(to_right,black_55%,transparent)]",
+        )}
+      >
         {GROUPS.map((group) => (
           <MeterParts className="h-2.5" key={group}>
             {MARKS.map((mark) => (
@@ -98,6 +115,7 @@ export async function PlusAdds() {
                   "At the end of Plus's row in a picture of a month of study: lessons have no monthly limit.",
                 message: "No limit",
               })}
+              endless
               marks={MARKS_TOTAL}
               name={t("Plus")}
             />

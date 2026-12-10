@@ -3,7 +3,7 @@ import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { type MarketingSlug, getMarketingHref } from "@/lib/public/marketing-pages";
 import { type Metadata } from "next";
 import { lang } from "next/root-params";
-import { getMarketingHeroes } from "./marketing-names";
+import { getMarketingHeroes } from "./marketing-heroes";
 import { type MarketingPageContent } from "./marketing-page";
 import { getCareerChangePage } from "./pages/career-change";
 import { getCertificatesPage } from "./pages/certificates";

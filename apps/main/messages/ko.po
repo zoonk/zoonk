@@ -2811,25 +2811,25 @@ msgctxt "marketing.SiOybn"
 msgid "Mexico City"
 msgstr "멕시코시티"
 
-#. The role of a character in an example practice call on a public page.
+#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "집주인"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.7h9deJ"
 msgid "Ask how much the rent is"
 msgstr "월세가 얼마인지 묻기"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.BvqpxD"
 msgid "Ask what the rent includes"
 msgstr "월세에 포함된 항목 묻기"
 
-#. A goal of an example practice call on a public page.
+#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.uoPfwm"
 msgid "Agree on a day to move in"
@@ -3103,6 +3103,7 @@ msgstr "사람 수의 변화량이에요. 퍼센트는 이 변화량을 처음 �
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
 #: src/components/demo/demo-practice-story.ts
+#: src/components/demo/demo-study-story.ts
 msgctxt "marketing.1gYFZs"
 msgid "A town grows from {from} to {to} people. By what percent did it grow?"
 msgstr "한 도시의 인구가 {from}명에서 {to}명으로 늘었어요. 몇 퍼센트 늘었을까요?"
@@ -3193,6 +3194,12 @@ msgctxt "marketing.xa5hcU"
 msgid "Every order now has its customer's name next to it."
 msgstr "이제 각 주문 옆에 해당 고객의 이름이 표시돼요."
 
+#. The heading of one screen in an example SQL lesson on a public page: joining two tables on the column they share.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.huCliO"
+msgid "Join on the column they share"
+msgstr "두 테이블이 공유하는 열로 조인하기"
+
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-lesson-stories.ts
 #: src/components/demo/demo-plan-story.ts
@@ -3224,12 +3231,11 @@ msgctxt "marketing.O00KW_"
 msgid "Most first customers came from people who already knew the owner. Start where people already trust you."
 msgstr "첫 고객 대부분은 이미 가게 주인을 알고 있던 사람들이었어요. 사람들이 이미 신뢰하는 곳에서 시작해 보세요."
 
-#. A lesson's title in an example study plan on a public page.
+#. The heading of one screen in an example business lesson on a public page, over a bar chart of where a new business's first customers came from.
 #: src/components/demo/demo-lesson-stories.ts
-#: src/components/demo/demo-plan-story.ts
-msgctxt "marketing.Y0m09j"
-msgid "Where they already look"
-msgstr "고객이 이미 찾아보는 곳"
+msgctxt "marketing.F2nj1v"
+msgid "Where first customers come from"
+msgstr "첫 고객은 어디서 왔을까요?"
 
 #. The label of a chart's axis, where customers came from, in a lesson on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3248,6 +3254,13 @@ msgstr "첫 고객 수"
 msgctxt "marketing.y6shql"
 msgid "How the first 23 customers found the business"
 msgstr "첫 고객 23명은 어떻게 이 사업을 알게 됐을까요?"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-plan-story.ts
+msgctxt "marketing.Y0m09j"
+msgid "Where they already look"
+msgstr "고객이 이미 찾아보는 곳"
 
 #. Why an answer is right, in an example lesson about light on a public page.
 #: src/components/demo/demo-lesson-stories.ts
@@ -3304,7 +3317,7 @@ msgctxt "marketing.33AQNC"
 msgid "Mock exam 2"
 msgstr "모의고사 2"
 
-#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language.
+#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).
 #: src/components/demo/demo-mock.ts
 msgctxt "marketing.exampleMockPartLanguage"
 msgid "Language"
@@ -3969,12 +3982,6 @@ msgstr "백분율"
 
 #. An example exam question that a learner later got right, on a public page.
 #: src/components/demo/demo-study-story.ts
-msgctxt "marketing.gq1i-Y"
-msgid "A town grows from 40,000 to 50,000 people. By what percent did it grow?"
-msgstr "한 도시의 인구가 4만 명에서 5만 명으로 늘었습니다. 몇 퍼센트 증가했을까요?"
-
-#. An example exam question that a learner later got right, on a public page.
-#: src/components/demo/demo-study-story.ts
 msgctxt "marketing.B5IqsF"
 msgid "A price goes up 10%, then down 10%. Where does it end?"
 msgstr "가격이 10% 오른 다음 10% 내렸습니다. 최종 가격은 얼마일까요?"
@@ -4011,9 +4018,9 @@ msgstr "집에서 케이크를 만들어요. 첫 고객은 어떻게 찾으면 �
 
 #. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
 #: src/components/demo/demo-tutor-story.ts
-msgctxt "marketing.eLaeVx"
-msgid "Good idea. I can give percentages more room in your plan, with more practice on them. Tap Apply if you'd like that."
-msgstr "좋은 생각이에요. 계획에서 백분율을 더 많이 다루고 연습도 늘릴 수 있어요. 그렇게 하려면 적용을 누르세요."
+msgctxt "marketing.SCYf6W"
+msgid "Good idea. I can give percentages more room in your plan, with more practice on them."
+msgstr "좋은 생각이에요. 계획에서 백분율을 더 비중 있게 다루고, 백분율 연습도 늘릴게요."
 
 #. An example question a learner asks the study buddy, on a public page.
 #: src/components/demo/demo-tutor-story.ts
@@ -4200,6 +4207,151 @@ msgctxt "marketing.0i9cX-"
 msgid "A hand-drawn mind map of {title}: {ideas}."
 msgstr "{title}의 손그림 마인드맵: {ideas}."
 
+#. The Career change page's headline, as a visitor changing careers would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.OWvbBp"
+msgid "Career change: what do I need to learn?"
+msgstr "커리어 전환: 무엇을 배워야 할까요?"
+
+#. The Career change page's headline, under the page's name, as a visitor changing careers would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.yai9Lj"
+msgid "What do I need to learn?"
+msgstr "무엇을 배워야 할까요?"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.L3HTxE"
+msgid "Certificates for each course and level you finish."
+msgstr "마친 코스와 레벨마다 받는 인증서"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.4pLdTQ"
+msgid "Challenges along the way, against a rival."
+msgstr "가는 길에 라이벌과 함께하는 챌린지."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.ALkj8m"
+msgid "Conversation practice, out loud, before the real one."
+msgstr "실제 대화 전에 소리 내어 하는 대화 연습."
+
+#. The Exam prep page's headline, as a visitor studying for an exam would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.o2mCCf"
+msgid "Exam prep: where do I even start?"
+msgstr "시험 준비, 어디서부터 시작하면 좋을까요?"
+
+#. The Exam prep page's headline, under the page's name, as a visitor studying for an exam would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.-dNxQg"
+msgid "Where do I even start?"
+msgstr "어디서부터 시작해야 할까요?"
+
+#. The Grow your business page's headline, as a business owner would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.0AO6c0"
+msgid "Grow your business: what should I learn first?"
+msgstr "사업을 키우려면: 무엇부터 배우면 좋을까요?"
+
+#. The Grow your business page's headline, under the page's name, as a business owner would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.wvF5Ex"
+msgid "What should I learn first?"
+msgstr "무엇부터 배우면 좋을까요?"
+
+#. The Language learning page's headline, as a visitor learning a language would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.q7TSts"
+msgid "Language learning: when will I actually speak?"
+msgstr "언어 학습: 실제로 말할 수 있게 되는 건 언제일까요?"
+
+#. The Language learning page's headline, under the page's name, as a visitor learning a language would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.zsTgVX"
+msgid "When will I actually speak?"
+msgstr "언제쯤 실제로 말할 수 있을까요?"
+
+#. The page's headline for learning any subject, as a curious visitor would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.amnVpB"
+msgid "Learn any subject: where do I begin?"
+msgstr "어떤 주제든 배우려면: 어디서부터 시작하면 좋을까요?"
+
+#. The headline of the page for learning any subject, under the page's name, as a curious visitor would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.WFAi8m"
+msgid "Where do I begin?"
+msgstr "어디서 시작하면 될까요?"
+
+#. The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.BAI84G"
+msgid "Make a mind map of any topic."
+msgstr "어떤 주제든 마인드맵으로 만들어 보세요."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.KkekIS"
+msgid "Review each mistake until it's fixed."
+msgstr "오답이 해결될 때까지 복습하기"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.s-e5GB"
+msgid "Mock exams timed like the real one."
+msgstr "실제 시험처럼 시간을 재는 모의고사."
+
+#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.N7w7bS"
+msgid "A personal tutor for the question you're on."
+msgstr "지금 풀고 있는 문제를 도와주는 개인 튜터."
+
+#. The School and college page's headline, as a student would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.TkxW1q"
+msgid "School and college: how do I keep up?"
+msgstr "학교와 대학: 공부를 잘 이어 가려면 어떻게 해야 할까요?"
+
+#. The School and college page's headline, under the page's name, as a student would ask it.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.X3o3IC"
+msgid "How do I keep up?"
+msgstr "어떻게 수업을 따라갈 수 있을까요?"
+
+#. The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.eUgAT9"
+msgid "Any question, explained in a short lesson."
+msgstr "어떤 질문이든 짧은 레슨으로 설명해 드려요."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.NXoix6"
+msgid "Skip what you know with a short test."
+msgstr "짧은 테스트로 이미 아는 내용 건너뛰기."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.RbqTgC"
+msgid "Spaced review, right before you'd forget."
+msgstr "잊기 직전에 하는 복습"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.CKbR_B"
+msgid "A study plan, a few lessons at a time."
+msgstr "한 번에 몇 개의 레슨씩 공부하는 계획"
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.d7vuv2"
+msgid "Study reminders at the time you pick."
+msgstr "원하는 시간에 받는 학습 알림."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.j_eqHw"
+msgid "Writing feedback by your exam's own criteria."
+msgstr "시험의 평가 기준에 맞춘 글쓰기 피드백."
+
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.2UV3ZI"
+msgid "A study plan from your own material."
+msgstr "내 자료로 만드는 학습 계획"
+
 #: src/components/marketing/marketing-index.tsx
 msgctxt "marketing.ihH9Lx"
 msgid "Exam prep, language learning, a career change, your business, school, or any subject. Tell Zoonk your goal and it builds a plan of short lessons, a few at a time."
@@ -4339,115 +4491,6 @@ msgstr "내 수업 자료로 세우는 계획"
 msgctxt "marketing.AEVnV_"
 msgid "School and college"
 msgstr "학교 및 대학"
-
-#. The Career change page's headline, as a visitor changing careers would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.OWvbBp"
-msgid "Career change: what do I need to learn?"
-msgstr "커리어 전환: 무엇을 배워야 할까요?"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.L3HTxE"
-msgid "Certificates for each course and level you finish."
-msgstr "마친 코스와 레벨마다 받는 인증서"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.4pLdTQ"
-msgid "Challenges along the way, against a rival."
-msgstr "가는 길에 라이벌과 함께하는 챌린지."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.ALkj8m"
-msgid "Conversation practice, out loud, before the real one."
-msgstr "실제 대화 전에 소리 내어 하는 대화 연습."
-
-#. The Exam prep page's headline, as a visitor studying for an exam would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.o2mCCf"
-msgid "Exam prep: where do I even start?"
-msgstr "시험 준비, 어디서부터 시작하면 좋을까요?"
-
-#. The Grow your business page's headline, as a business owner would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.0AO6c0"
-msgid "Grow your business: what should I learn first?"
-msgstr "사업을 키우려면: 무엇부터 배우면 좋을까요?"
-
-#. The Language learning page's headline, as a visitor learning a language would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.q7TSts"
-msgid "Language learning: when will I actually speak?"
-msgstr "언어 학습: 실제로 말할 수 있게 되는 건 언제일까요?"
-
-#. The page's headline for learning any subject, as a curious visitor would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.amnVpB"
-msgid "Learn any subject: where do I begin?"
-msgstr "어떤 주제든 배우려면: 어디서부터 시작하면 좋을까요?"
-
-#. The Mind map maker page's headline, over the box where a visitor types a topic or adds their notes to get a mind map.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.BAI84G"
-msgid "Make a mind map of any topic."
-msgstr "어떤 주제든 마인드맵으로 만들어 보세요."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.KkekIS"
-msgid "Review each mistake until it's fixed."
-msgstr "오답이 해결될 때까지 복습하기"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.s-e5GB"
-msgid "Mock exams timed like the real one."
-msgstr "실제 시험처럼 시간을 재는 모의고사."
-
-#. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.N7w7bS"
-msgid "A personal tutor for the question you're on."
-msgstr "지금 풀고 있는 문제를 도와주는 개인 튜터."
-
-#. The School and college page's headline, as a student would ask it.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.TkxW1q"
-msgid "School and college: how do I keep up?"
-msgstr "학교와 대학: 공부를 잘 이어 가려면 어떻게 해야 할까요?"
-
-#. The Ask a question page's headline, over the box where a visitor types a question or adds a photo of a page; the answer is a short lesson.
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.eUgAT9"
-msgid "Any question, explained in a short lesson."
-msgstr "어떤 질문이든 짧은 레슨으로 설명해 드려요."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.NXoix6"
-msgid "Skip what you know with a short test."
-msgstr "짧은 테스트로 이미 아는 내용 건너뛰기."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.RbqTgC"
-msgid "Spaced review, right before you'd forget."
-msgstr "잊기 직전에 하는 복습"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.CKbR_B"
-msgid "A study plan, a few lessons at a time."
-msgstr "한 번에 몇 개의 레슨씩 공부하는 계획"
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.d7vuv2"
-msgid "Study reminders at the time you pick."
-msgstr "원하는 시간에 받는 학습 알림."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.j_eqHw"
-msgid "Writing feedback by your exam's own criteria."
-msgstr "시험의 평가 기준에 맞춘 글쓰기 피드백."
-
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.2UV3ZI"
-msgid "A study plan from your own material."
-msgstr "내 자료로 만드는 학습 계획"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.DCFJPI"
@@ -4874,9 +4917,9 @@ msgid "A won challenge: the Trickster beaten, the Brain Power earned and a win a
 msgstr "챌린지에서 이긴 화면: 트릭스터를 이기고 두뇌력을 얻어 승리를 추가한 모습"
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.MWLIk-"
-msgid "Beat the Trickster and earn Brain Power and a win. Lose, and keep what you earned."
-msgstr "트릭스터를 이기면 두뇌력과 승리를 얻어요. 져도 얻은 것은 그대로예요."
+msgctxt "marketing.-HlY4f"
+msgid "Beat the rival to earn points and a win. Lose, and keep what you earned."
+msgstr "경쟁자를 이기고 점수와 승리를 얻으세요. 져도 지금까지 얻은 건 그대로예요."
 
 #. What an example shows: the screen after winning a challenge.
 #: src/components/marketing/pages/challenges.tsx
@@ -5671,9 +5714,9 @@ msgid "Class notes, read"
 msgstr "읽어 온 수업 노트"
 
 #: src/components/marketing/pages/school-and-college.tsx
-msgctxt "marketing.R_zfPD"
-msgid "Can it follow my own class?"
-msgstr "내 수업에 맞춰 줄 수 있나요?"
+msgctxt "marketing.F8cY2D"
+msgid "Can the plan follow my own class?"
+msgstr "내 수업에 맞춰 계획을 세울 수 있나요?"
 
 #: src/components/marketing/pages/school-and-college.tsx
 msgctxt "marketing.aa91-m"
@@ -5771,11 +5814,11 @@ msgctxt "marketing.RbY1tz"
 msgid "Questions to answer, examples worked out step by step, and charts to read."
 msgstr "풀어 볼 문제, 단계별 풀이 예시, 읽어 볼 그래프"
 
-#. What an example shows: three screens of one short lesson.
+#. What an example shows: screens from inside one short lesson (three side by side on a computer, one on a phone).
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3UTEEz"
-msgid "Three screens of one lesson"
-msgstr "레슨 하나의 화면 세 가지"
+msgctxt "marketing.z6W-eK"
+msgid "Inside one lesson"
+msgstr "레슨 하나 속 화면"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.BfD_2M"

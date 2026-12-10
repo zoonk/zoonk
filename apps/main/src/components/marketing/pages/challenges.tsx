@@ -56,9 +56,7 @@ export async function getChallengesPage(): Promise<MarketingPageContent> {
             ]}
           />
         ),
-        body: t(
-          "Beat the Trickster and earn Brain Power and a win. Lose, and keep what you earned.",
-        ),
+        body: t("Beat the rival to earn points and a win. Lose, and keep what you earned."),
         caption: t({
           description: "What an example shows: the screen after winning a challenge.",
           message: "A win",

@@ -12,6 +12,8 @@
 ## Glossary
 
 - “lesson”: “aula”, not “lição”
+- “study plan”: “plano de estudo”, not “plano de estudos”, as the feature is named
+- “personal tutor”: “tutor particular”, not “tutor pessoal”, as the feature is named
 - “bookmark” (the icon that saves a lesson or a map): “ícone de salvar”, not “marcador”
 - “exam”: “prova”
 - the placement test, whatever the English calls it (“test”, “level test”, “placement”): “teste”, never “prova”, which is the exam
