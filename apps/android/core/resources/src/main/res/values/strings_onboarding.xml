@@ -152,6 +152,7 @@
     <string name="onboarding_material_description">Your plan and lessons will use it.</string>
     <string name="onboarding_material_sign_up">Create a free account to add a PDF, a photo of your notes or any text to your goal.</string>
     <string name="onboarding_upload_file">Upload a file</string>
+    <string name="onboarding_take_photo">Take a photo</string>
     <string name="onboarding_paste_text">Paste text</string>
     <string name="onboarding_paste_link">Paste a link</string>
     <string name="onboarding_paste_text_placeholder">Paste the syllabus, your notes or a chapter</string>

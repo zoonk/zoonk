@@ -46,9 +46,11 @@ import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.StartLanguageLevelTestOutInput
 import com.zoonk.api.models.TapAnswer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -419,14 +421,15 @@ class OnboardingStore(
         goalId: UUID? = null,
     ): WriteOutcome<AttachedSource> =
         attach { session ->
+            val sent = withContext(Dispatchers.IO) { file.shrunkPhoto() }
             val extension =
                 UPLOAD_EXTENSION
-                    .find(file.name.trim())
+                    .find(sent.name.trim())
                     ?.value
                     ?.lowercase()
                     .orEmpty()
             val pathname = "sources/${session.accountId}/${UUID.randomUUID()}$extension"
-            api.uploadFile(session, pathname, file)
+            api.uploadFile(session, pathname, sent)
             api.attach(
                 session,
                 CreateUploadRequest.CreateUploadRequestFileValue(
@@ -435,7 +438,7 @@ class OnboardingStore(
                         kind = CreateUploadRequestFile.Kind.FILE,
                         pathname = pathname,
                         goalId = goalId,
-                        fileName = file.name,
+                        fileName = sent.name,
                     ),
                 ),
             )
