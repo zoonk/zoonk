@@ -115,8 +115,12 @@ test.describe("Learner model API", () => {
       apiContext.post(`/v1/goals/${goalId}/placement/sittings`, { data: {} }),
       apiContext.patch(`/v1/goals/${goalId}/placement`, { data: { suggestion: "dismissed" } }),
       apiContext.post(`/v1/goals/${goalId}/placement/completion`, { data: {} }),
-      apiContext.get(`/v1/goals/${goalId}/chapters/${randomUUID()}/test-out`),
-      apiContext.post(`/v1/goals/${goalId}/chapters/${randomUUID()}/test-out/generations`),
+      apiContext.post(`/v1/goals/${goalId}/test-outs`, { data: { chapterId: randomUUID() } }),
+      apiContext.get(`/v1/goals/${goalId}/test-outs/${randomUUID()}`),
+      apiContext.post(`/v1/goals/${goalId}/test-outs/${randomUUID()}/answers`, {
+        data: { answer: { selectedIndex: 0 }, durationMs: 1000, itemId: randomUUID() },
+      }),
+      apiContext.post(`/v1/goals/${goalId}/test-outs/${randomUUID()}/completions`),
     ]);
 
     expect(responses.map((response) => response.status())).toStrictEqual(responses.map(() => 401));
