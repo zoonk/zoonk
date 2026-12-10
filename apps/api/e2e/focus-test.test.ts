@@ -47,7 +47,7 @@ test("Focus test API saves a guest's answers, resumes, and continues without a u
 
   expect(initial).toMatchObject({
     focusTest: {
-      offer: { minutes: 6, questions: 6 },
+      offer: { minutes: 3, questions: 6 },
       sitting: null,
       subjects: [{ asked: 0 }, { asked: 0 }],
     },

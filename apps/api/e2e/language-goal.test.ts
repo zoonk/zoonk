@@ -119,7 +119,6 @@ test.describe("Language goal API", () => {
     expect(await alphabetOf()).toStrictEqual({
       canDo: "Ler e dizer as primeiras letras do cirílico",
       lessonId: lesson.id,
-      minutes: 5,
       pending: true,
       title: "Seu primeiro cirílico",
     });
