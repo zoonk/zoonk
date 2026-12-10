@@ -143,6 +143,7 @@ async function createTestOutLearner() {
 
 async function startChapterTest(page: Page, goalId: string, chapterId: string) {
   const session = await page.request.get("/api/auth/get-session");
+
   const {
     session: { token },
   } = z.object({ session: z.object({ token: z.string() }) }).parse(await session.json());
