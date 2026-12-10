@@ -142,12 +142,7 @@ export async function loadPlacementWithSummary({
   if (attempt && !ignoreAttempt) {
     const attempts = await loadCourseAnswers(attempt.id, userId, tx);
 
-    return loadAttemptState({
-      attempt,
-      attempts,
-      trueFalseLabels: exam.trueFalseLabels,
-      tx,
-    });
+    return loadAttemptState({ attempt, attempts, trueFalseLabels: exam.trueFalseLabels, tx });
   }
 
   if (!ignoreAttempt && exam.goalKind === "learn") {
