@@ -50,7 +50,7 @@ function differs(first: Pixels, second: Pixels, x: number, y: number): boolean {
 }
 
 /** Shots of different sizes compare from their top-left corner: what only one covers changed. */
-export async function compareShots(
+async function compareShots(
   before: Buffer | string,
   after: Buffer | string,
 ): Promise<ShotChange> {
