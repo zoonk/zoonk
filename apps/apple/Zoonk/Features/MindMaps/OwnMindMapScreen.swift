@@ -4,7 +4,8 @@ import UniformTypeIdentifiers
 
 /// A map the learner asked for, at its one address: while it's read and drawn, the three-part
 /// meter, the picture's square held from the first frame and the outline as soon as it's written;
-/// then the map, with Share, Download and Delete. A request that made no map says why here too.
+/// then the map with Download, Share and As text under it, and the goal box to learn it. A request
+/// that made no map says why in one line and keeps its words in the maker's box.
 struct OwnMindMapScreen: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.imageLoader) private var images
@@ -16,10 +17,17 @@ struct OwnMindMapScreen: View {
   @State private var picture = MindMapPictureLoad()
   @State private var zoomed = false
   @State private var showsText = false
-  @State private var sharing = VisitRequest<MindMapShare>()
+  @State private var sharing = VisitRequest<Bool>()
+  @State private var stopping = VisitRequest<Bool>()
   @State private var shareSheet: MindMapShareSheet.Shown?
   @State private var deleting = VisitRequest<Bool>()
   @State private var confirmsDelete = false
+  /// The maker's box on a map that wasn't made, holding the words that asked for it.
+  @State private var maker = MindMapMaker()
+  /// The goal box under the finished map.
+  @State private var goal = SentGoal(words: "")
+  /// The state whose words the boxes were last filled for, so a resize never fills them again.
+  @State private var filledFor: OwnMindMap.Status?
 
   var body: some View {
     let map = store.map(id: id)
@@ -34,12 +42,21 @@ struct OwnMindMapScreen: View {
             await store.follow(id: id)
           }
         }
+        .onChange(of: value?.status, initial: true) { _, status in
+          if let value, let status, status != filledFor {
+            filledFor = status
+            fill(for: value)
+          }
+        }
         .task(id: value?.image?.url) {
           await picture.load(
             value?.image.flatMap { URL(string: $0.url) }, with: images,
             token: session.authenticatedSession?.bearerToken)
         }
-        .taskTitle(Text(value.map(\.shownTitle) ?? ""))
+        // A request that made no map says so in its own title, as main's page does.
+        .taskTitle(
+          value.flatMap { $0.status.madeNoMap ? nil : $0.lockedTitle },
+          name: Text(value?.shownTitle ?? ""))
         .taskClose {
           Button(role: .close) {
             dismiss()
@@ -52,14 +69,13 @@ struct OwnMindMapScreen: View {
           }
           .keyboardShortcut(.cancelAction)
         }
-        .taskAction(isShown: value?.status == .ready) {
-          if let value {
-            shareButton(value)
-          }
-        }
         .taskOptions(
-          isShown: value.map { $0.status == .ready || $0.status == .drawing } ?? false,
-          label: Text("Map options", tableName: "MindMaps", comment: "The learner's map's menu")
+          isShown: value.map { $0.status != .refused && $0.status != .notDrawn } ?? false,
+          label: Text(
+            "More", tableName: "MindMaps",
+            comment:
+              "[other-options] A menu or section of other options and links, like an app's “More” menu."
+          )
         ) {
           if let value {
             options(value)
@@ -77,8 +93,13 @@ struct OwnMindMapScreen: View {
         } message: {
           if value?.isPrivate == true {
             Text(
-              "Its link stops working. Your file stays in your library.", tableName: "MindMaps",
+              "Its link stops working. Files you added stay in your library.",
+              tableName: "MindMaps",
               comment: "Before deleting a private map: what happens to its link and its material")
+          } else {
+            Text(
+              "It leaves your list. Anyone can still find the map itself.", tableName: "MindMaps",
+              comment: "Before deleting a public map from the learner's list")
           }
         }
     }
@@ -89,12 +110,16 @@ struct OwnMindMapScreen: View {
       }
     }
     .sheet(item: $shareSheet) { shown in
-      MindMapShareSheet(shown: shown, mapId: id)
-        .zoonkSheet()
+      MindMapShareSheet(shown: shown, stopping: stopping) {
+        stopSharing()
+      }
+      .zoonkSheet()
     }
     .onDisappear {
       sharing.leave()
+      stopping.leave()
       deleting.leave()
+      maker.leave()
     }
   }
 
@@ -104,13 +129,27 @@ struct OwnMindMapScreen: View {
     case .loaded(let value):
       switch value.status {
       case .reading, .drawing, .ready:
-        mapColumn(value)
+        mapPage(value)
       case .notDrawn:
-        MindMapNotDrawn(map: value)
+        MindMapNotDrawn(map: value, maker: maker)
       case .refused:
-        MindMapRefused()
+        MindMapStop(
+          title: Text(
+            "We can't make a map of that", tableName: "MindMaps",
+            comment: "Title when the learner's words can't become a mind map"),
+          line: Text(
+            "Try another topic.", tableName: "MindMaps",
+            comment: "Under a refused mind map: what to do"),
+          maker: maker)
       case .failed:
-        MindMapFailed(id: id)
+        MindMapStop(
+          title: Text(
+            "We couldn't make this map", tableName: "MindMaps",
+            comment: "Title when making a mind map failed"),
+          line: Text(
+            "Something went wrong on our side. Try again.", tableName: "MindMaps",
+            comment: "Under a mind map that failed to be made"),
+          maker: maker)
       }
     case .failed(.notFound), .empty:
       StateMessage {
@@ -130,180 +169,270 @@ struct OwnMindMapScreen: View {
     }
   }
 
-  /// The wait and the map are one column: the meter while it's on its way, the picture's slot, then
-  /// the outline. "As text" leaves the outline alone on the page.
-  private func mapColumn(_ map: OwnMindMap) -> some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 24) {
-        if map.isPrivate {
-          Label {
-            Text(
-              "Only you can see this map", tableName: "MindMaps",
-              comment: "Beside a lock on a map made from the learner's own material or words")
-          } icon: {
-            Image(systemName: "lock.fill")
-          }
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
+  /// A finished map's goal box says "understand" its title; a map that wasn't made keeps the words
+  /// that asked for it in the maker's box, except words that can't become a map.
+  private func fill(for map: OwnMindMap) {
+    switch map.status {
+    case .ready:
+      goal.words = String(
+        localized: "understand \(inSentence(map.shownTitle))", table: "MindMaps",
+        comment:
+          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title."
+      )
+    case .notDrawn, .failed:
+      maker.words = map.words ?? ""
+    case .reading, .drawing, .refused:
+      break
+    }
+  }
 
+  /// The wait and the map are one column: the meter while it's on its way, the picture's slot, what
+  /// to do with it, then the outline while it's made, when its picture failed or when asked for.
+  private func mapPage(_ map: OwnMindMap) -> some View {
+    let isReady = map.status == .ready
+
+    return ZoonkList {
+      Section {
         if let stage = map.stage {
           MindMapWaitMeter(stage: stage)
+            .listRowSeparator(.hidden)
         }
 
-        if !(showsText && map.outline != nil) {
+        if !isReady || map.image != nil {
           pictureSlot(map)
+            .listRowSeparator(.hidden)
         }
 
-        if map.status == .ready, map.image == nil, map.outline != nil {
-          Text(
-            "Its picture had mistakes, so here's the mind map as text.", tableName: "MindMaps"
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
+        if isReady {
+          actions(map)
+            .listRowSeparator(.hidden)
 
-        if let outline = map.outline {
+          notices
+        }
+      }
+
+      if let outline = map.outline, !isReady || map.image == nil || showsText {
+        Section {
+          if isReady, map.image == nil {
+            Text(
+              "Its picture had mistakes, so here's the mind map as text.", tableName: "MindMaps"
+            )
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .listRowSeparator(.hidden)
+          }
+
           MindMapOutlineView(outline: outline)
+            .listRowSeparator(.hidden)
         }
       }
-      .taskColumn(alignment: .leading)
-    }
-    .announcesStatus(map.stage.map { String(localized: $0.name) })
-    .bottomBar(note: guestNote) {
-      if map.status == .ready {
-        buildPlan(map)
+
+      if isReady {
+        GoalStartEntry(
+          part: .box, goal: $goal,
+          example: LocalizedStringResource(String.LocalizationValue(map.shownTitle)))
       }
     }
+    .lonePage()
+    .announcesStatus(map.stage.map { String(localized: $0.name) })
   }
 
   /// The picture's square from the first frame, so nothing moves when it lands; tapping it zooms.
   private func pictureSlot(_ map: OwnMindMap) -> some View {
     let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-    let ratio = map.image.map { CGFloat($0.width) / CGFloat(max(1, $0.height)) } ?? 1
+    let image = map.image != nil ? picture.image : nil
 
     return Button {
       zoomed = true
     } label: {
       ZStack {
-        shape.fill(.muted)
-
-        if let image = picture.image, map.image != nil {
+        if let image {
+          Color.card
           Image(uiImage: image)
             .resizable()
-            .scaledToFit()
-        } else if map.image == nil {
-          KindMark(kind: .mindMap)
-            .foregroundStyle(.mutedForeground)
+            .scaledToFill()
+        } else {
+          MediaPendingFill()
         }
       }
-      .aspectRatio(ratio, contentMode: .fit)
+      .aspectRatio(1, contentMode: .fit)
       .clipShape(shape)
       .overlay(shape.strokeBorder(.border))
       .frame(maxWidth: 560)
       .frame(maxWidth: .infinity)
     }
     .buttonStyle(.plain)
-    .disabled(picture.image == nil || map.image == nil)
-    .accessibilityLabel(
-      Text("Mind map of \(map.shownTitle)", tableName: "MindMaps")
-    )
+    .disabled(image == nil)
+    .accessibilityLabel(Text("Open \(map.shownTitle)", tableName: "MindMaps"))
     .accessibilityHint(
       Text(
         "Opens the picture to zoom in.", tableName: "MindMaps",
         comment: "What tapping a map's picture in the reader does"))
   }
 
-  /// Main's way on from a map: the goal box with what it's about, to learn it in lessons.
-  private func buildPlan(_ map: OwnMindMap) -> some View {
-    Button {
-      router.open(
-        .startGoal(
-          goal: String(
-            localized: "understand \(map.shownTitle)", table: "MindMaps",
-            comment:
-              "Fills the goal box after “I want to” from a finished mind map; {title} is the map's title"
-          )))
-    } label: {
-      Text(
-        "Build my plan", tableName: "MindMaps",
-        comment: "Opens the goal box to plan lessons on the mind map's topic")
-    }
-    .buttonStyle(.mainAction)
-  }
-
-  @Environment(AppRouter.self) private var router
-  @Environment(LearnerSummaryStore.self) private var learner
-
-  /// A guest's map is kept with their account once they make one.
-  private var guestNote: BarNote? {
-    guard learner.summary.value?.identity.isAnonymous == true else {
-      return nil
-    }
-
-    return BarNote(
-      LocalizedStringResource(
-        "Create a free account to keep this map.", table: "MindMaps",
-        comment: "Under a guest's finished mind map"),
-      tone: .status,
-      action: .init(
-        label: Text(
-          "Create a free account", tableName: "MindMaps",
-          comment: "Opens sign-up from a mind map's ask for an account")
-      ) {
-        router.present(.signIn)
-      })
-  }
-
-  /// A public map shares its page at once; a private one opens the sheet that says who can see it.
-  @ViewBuilder
-  private func shareButton(_ map: OwnMindMap) -> some View {
-    if let slug = map.slug, !map.isPrivate {
-      ShareLink(item: MindMapLinks.publicMap(slug: slug)) {
-        shareLabel
-      }
-    } else {
-      BusyButton(isBusy: sharing.isRunning) {
+  /// Main's actions under a finished map: on a phone Download takes the first row and the other
+  /// two share the second; where there's room, one row.
+  private func actions(_ map: OwnMindMap) -> some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        download(map)
         share(map)
-      } label: {
-        shareLabel
+        asText(map)
+      }
+      .fixedSize()
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      VStack(spacing: 8) {
+        download(map)
+          .frame(maxWidth: .infinity)
+        HStack(spacing: 8) {
+          share(map)
+            .frame(maxWidth: .infinity)
+          asText(map)
+            .frame(maxWidth: .infinity)
+        }
       }
     }
-  }
-
-  private var shareLabel: some View {
-    Label {
-      Text("Share", tableName: "MindMaps", comment: "Shares the learner's map")
-    } icon: {
-      Image(systemName: "square.and.arrow.up")
-    }
+    .buttonStyle(.outline)
+    .controlSize(.large)
   }
 
   @ViewBuilder
-  private func options(_ map: OwnMindMap) -> some View {
+  private func download(_ map: OwnMindMap) -> some View {
+    let label = Label {
+      Text(
+        "Download as PNG", tableName: "MindMaps",
+        comment: "A button that downloads a mind map's picture as a PNG file.")
+    } icon: {
+      Image(systemName: "arrow.down.to.line")
+    }
+
     if let image = picture.image {
       ShareLink(
         item: MindMapPNG(image: image, title: map.shownTitle),
         preview: SharePreview(map.shownTitle, image: Image(uiImage: image))
       ) {
-        Label {
-          Text(
-            "Download", tableName: "MindMaps",
-            comment: "Saves the map's picture as a PNG file or to Photos")
-        } icon: {
-          Image(systemName: "arrow.down.to.line")
-        }
+        label.frame(maxWidth: .infinity)
       }
+    } else if map.image != nil {
+      // Held while the picture loads, so the row doesn't move when it's there.
+      Button {
+      } label: {
+        label.frame(maxWidth: .infinity)
+      }
+      .disabled(true)
+    }
+  }
+
+  /// A public map shares its page at once; a private one opens the sheet that says who can see it.
+  @ViewBuilder
+  private func share(_ map: OwnMindMap) -> some View {
+    let label = Label {
+      Text("Share", tableName: "MindMaps", comment: "Shares the learner's map")
+    } icon: {
+      Image(systemName: "square.and.arrow.up")
     }
 
+    if let slug = map.slug, !map.isPrivate {
+      ShareLink(item: MindMapLinks.publicMap(slug: slug)) {
+        label.frame(maxWidth: .infinity)
+      }
+    } else {
+      BusyButton(isBusy: sharing.isRunning) {
+        startSharing(map)
+      } label: {
+        label.frame(maxWidth: .infinity)
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func asText(_ map: OwnMindMap) -> some View {
     if map.outline != nil, map.image != nil {
       Button {
         showsText.toggle()
       } label: {
         Label {
-          Text("As text", tableName: "MindMaps")
+          Text("As text", tableName: "MindMaps", comment: "Shows a mind map as text under it")
         } icon: {
           Image(systemName: showsText ? "checkmark" : "text.alignleft")
+        }
+        .frame(maxWidth: .infinity)
+      }
+      .accessibilityAddTraits(showsText ? .isSelected : [])
+    }
+  }
+
+  /// What a tap on the map's actions ended in, and a guest's way to keep the map.
+  @ViewBuilder
+  private var notices: some View {
+    if sharing.outcome == false {
+      FailureLine(
+        message: LocalizedStringResource(
+          "We couldn't share this map. Try again.", table: "MindMaps",
+          comment: "Making a private map's link failed"))
+      .listRowSeparator(.hidden)
+    }
+
+    if stopping.outcome == true, shareSheet == nil {
+      Text(
+        "The link no longer opens this map.", tableName: "MindMaps",
+        comment: "A private map's link was turned off")
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+      .listRowSeparator(.hidden)
+    }
+
+    if stopping.outcome == false, shareSheet == nil {
+      FailureLine(message: MindMapShareSheet.stopFailed)
+        .listRowSeparator(.hidden)
+    }
+
+    if deleting.outcome == false {
+      FailureLine(
+        message: LocalizedStringResource(
+          "We couldn't delete this map. Try again.", table: "MindMaps",
+          comment: "Deleting the learner's map failed"))
+      .listRowSeparator(.hidden)
+    }
+
+    if isGuest {
+      SentenceWithAction(
+        AttributedString(
+          localized: LocalizedStringResource(
+            "to keep it.", table: "MindMaps",
+            comment:
+              "After the link “Create a free account”, under a mind map a visitor made without one."
+          )),
+        action: String(localized: MindMapMakerBox.createAccount), leads: true
+      ) {
+        router.present(.signIn)
+      }
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+      .listRowSeparator(.hidden)
+    }
+  }
+
+  @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+
+  private var isGuest: Bool {
+    learner.summary.value?.identity.isAnonymous == true
+  }
+
+  @ViewBuilder
+  private func options(_ map: OwnMindMap) -> some View {
+    if map.shareCode != nil {
+      Button {
+        stopSharing()
+      } label: {
+        Label {
+          Text(
+            "Stop sharing", tableName: "MindMaps",
+            comment: "Stops a private map's link from opening")
+        } icon: {
+          Image(systemName: "link.badge.minus")
         }
       }
     }
@@ -319,19 +448,33 @@ struct OwnMindMapScreen: View {
     }
   }
 
-  private func share(_ map: OwnMindMap) {
-    let thumbnail = map.image?.thumbnailUrl.flatMap(URL.init(string:))
+  private func startSharing(_ map: OwnMindMap) {
+    let shown = { (code: String) in
+      MindMapShareSheet.Shown(
+        code: code, title: map.shownTitle,
+        thumbnail: map.image?.thumbnailUrl.flatMap(URL.init(string:)))
+    }
 
     if let code = map.shareCode {
-      shareSheet = .init(code: code, thumbnail: thumbnail)
+      shareSheet = shown(code)
       return
     }
 
     sharing.run { [store, id] in
-      await store.share(id: id)
-    } then: { share in
-      if let code = share?.shareCode {
-        shareSheet = .init(code: code, thumbnail: thumbnail)
+      await store.share(id: id)?.shareCode != nil
+    } then: { _ in
+      if let code = store.map(id: id).value?.shareCode {
+        shareSheet = shown(code)
+      }
+    }
+  }
+
+  private func stopSharing() {
+    stopping.run { [store, id] in
+      await store.stopSharing(id: id)
+    } then: { stopped in
+      if stopped == true {
+        shareSheet = nil
       }
     }
   }
@@ -347,10 +490,36 @@ struct OwnMindMapScreen: View {
   }
 }
 
+/// A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a
+/// name like "DNA", or German, which capitalizes every noun. Main's `inSentence`.
+func inSentence(_ title: String) -> String {
+  let words = title.replacing(/[.?!]+$/, with: "")
+  let language = Locale.appLanguage.language.languageCode?.identifier
+  guard language != "de", let first = words.first, first.isUppercase,
+    words.dropFirst().first?.isLowercase == true
+  else {
+    return words
+  }
+
+  return first.lowercased() + words.dropFirst()
+}
+
 extension OwnMindMap {
+  /// Its title, with a lock after it when only the learner can see it.
+  var lockedTitle: Text {
+    guard isPrivate else {
+      return Text(shownTitle)
+    }
+
+    let lock = Text(Image(systemName: "lock.fill")).foregroundStyle(.mutedForeground)
+    return Text(
+      "\(shownTitle) \(lock)", tableName: "MindMaps",
+      comment: "A private mind map's title, then a lock that says only the learner can see it")
+  }
+
   /// Its title once read; until then the learner's own words.
   var shownTitle: String {
-    title ?? words
+    title ?? outline?.title ?? words
       ?? String(
         localized: "Your mind map", table: "MindMaps",
         comment: "A map's title before its request is read")
@@ -377,8 +546,8 @@ extension OwnMindMap.Stage {
   }
 }
 
-/// Main's three-part wait: Reading, Writing, Drawing, each part filled once it's done and the
-/// current one pale, with no time said.
+/// Main's three-part wait: Understanding, Outlining, Drawing, each part filled once it's done and
+/// the current one pale, with no time said.
 struct MindMapWaitMeter: View {
   let stage: OwnMindMap.Stage
 
@@ -482,31 +651,23 @@ struct MindMapPictureZoom: View {
   }
 }
 
-/// "We haven't drawn this one yet": the words kept, the closest public maps first, free to open,
-/// then the account or plan that makes more.
+/// "We haven't drawn this one yet": the closest public maps first, free to open, then the account or
+/// plan that makes more, and the words kept in the maker's box.
 private struct MindMapNotDrawn: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
 
   let map: OwnMindMap
+  let maker: MindMapMaker
 
   var body: some View {
     ZoonkList {
       Section {
-        VStack(alignment: .leading, spacing: 8) {
+        PageHeader(
           Text(
             "We haven't drawn this one yet", tableName: "MindMaps",
             comment: "Title when the learner's maps are used up and no map like theirs exists yet"
-          )
-          .typeStyle(.screenTitle)
-          .accessibilityAddTraits(.isHeader)
-
-          if let words = map.words {
-            Text(verbatim: "“\(words)”")
-              .foregroundStyle(.mutedForeground)
-          }
-        }
-        .listRowSeparator(.hidden)
+          ))
       }
 
       if !map.nearMatches.isEmpty {
@@ -519,7 +680,7 @@ private struct MindMapNotDrawn: View {
                 if let thumbnail = near.thumbnailUrl.flatMap(URL.init(string:)) {
                   MindMapSlot(picture: thumbnail)
                 } else {
-                  MindMapSlot(.filled) { KindMark(kind: .mindMap) }
+                  MindMapSlot(.filled) { EmptyView() }
                 }
               } trailing: {
                 EmptyView()
@@ -527,48 +688,49 @@ private struct MindMapNotDrawn: View {
               .disclosureChevron()
             }
           }
-        } header: {
-          SectionTitle(
-            Text(
-              "Maps close to it", tableName: "MindMaps",
-              comment: "Heading over public maps close to one not drawn, free to open"))
         }
+        .accessibilityLabel(
+          Text(
+            "Maps close to it", tableName: "MindMaps",
+            comment: "Public maps close to one not drawn, free to open"))
       }
 
       Section {
         ask
       }
+
+      MindMapMakerBox(maker: maker) { id in
+        router.dismissTask()
+        router.open(.ownMindMap(id: id))
+      }
     }
+    .lonePage()
   }
 
+  /// Main's line for a guest, and for a free learner the subscription gate with main's words.
   @ViewBuilder
   private var ask: some View {
     let summary = learner.summary.value
 
     if summary?.identity.isAnonymous == true {
-      VStack(alignment: .leading, spacing: 12) {
-        GateWords(
-          title: Text(
-            "Create a free account", tableName: "MindMaps",
-            comment: "Opens sign-up from a mind map's ask for an account"),
-          line: Text(
-            "An account lets you make more maps.", tableName: "MindMaps",
-            comment: "Why a guest would make an account, when a map wasn't drawn"))
-
-        Button {
-          router.present(.signIn)
-        } label: {
-          Text(
-            "Create a free account", tableName: "MindMaps",
-            comment: "Opens sign-up from a mind map's ask for an account")
-        }
-        .buttonStyle(.outline)
+      SentenceWithAction(
+        AttributedString(
+          localized: LocalizedStringResource(
+            "to make more maps.", table: "MindMaps",
+            comment:
+              "After the link “Create a free account”, when a visitor's map isn't drawn yet and they have no account."
+          )),
+        action: String(localized: MindMapMakerBox.createAccount), leads: true
+      ) {
+        router.present(.signIn)
       }
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
     } else if summary?.tier != .plus {
       SubscribeGate(
         title: Text(
-          "Make more maps with Plus", tableName: "MindMaps",
-          comment: "Title over Subscribe when a free learner's map wasn't drawn"),
+          "No more new mind maps for now.", tableName: "MindMaps",
+          comment: "Under the mind map maker box when the learner can't make another map yet"),
         line: nil
       ) {
         EmptyView()
@@ -577,93 +739,25 @@ private struct MindMapNotDrawn: View {
   }
 }
 
-/// Words that can't become a map: one line, and a way to try others.
-private struct MindMapRefused: View {
+/// A request that made no map: one line on why, and the maker's box to try again.
+private struct MindMapStop: View {
   @Environment(AppRouter.self) private var router
 
+  let title: Text
+  let line: Text
+  let maker: MindMapMaker
+
   var body: some View {
-    StateMessage {
-      Label {
-        Text(
-          "We can't make a map of that.", tableName: "MindMaps",
-          comment: "Title when the learner's words can't become a mind map")
-      } icon: {
-        KindMark(kind: .mindMap)
+    ZoonkList {
+      Section {
+        PageHeader(title, supporting: line)
       }
-    } description: {
-      Text(
-        "Try another topic.", tableName: "MindMaps",
-        comment: "Under a refused mind map: what to do")
-    } actions: {
-      Button {
+
+      MindMapMakerBox(maker: maker) { id in
         router.dismissTask()
-        router.present(.mindMapMaker)
-      } label: {
-        Text("New map", tableName: "MindMaps", comment: "Opens the box that makes a mind map")
-      }
-      .buttonStyle(.mainAction)
-    }
-    .lonePage()
-  }
-}
-
-/// A run that failed: asked again as it was, free, when this app asked for it; otherwise a new map.
-private struct MindMapFailed: View {
-  @Environment(AppRouter.self) private var router
-  @Environment(OwnMindMapsStore.self) private var store
-  @State private var asking = VisitRequest<String>()
-
-  let id: String
-
-  var body: some View {
-    StateMessage {
-      Label {
-        Text(
-          "We couldn't make this map.", tableName: "MindMaps",
-          comment: "Title when making a mind map failed")
-      } icon: {
-        KindMark(kind: .mindMap)
-      }
-    } description: {
-      if store.canAskAgain(id: id) {
-        Text(
-          "Try again in a moment.", tableName: "MindMaps",
-          comment: "Under a mind map that failed to be made")
-      } else {
-        Text(
-          "Make a new map to try again.", tableName: "MindMaps",
-          comment: "Under a mind map that failed, opened where it can't be asked again as it was")
-      }
-    } actions: {
-      if store.canAskAgain(id: id) {
-        BusyButton(isBusy: asking.isRunning) {
-          askAgain()
-        } label: {
-          Text("Try again", tableName: "MindMaps", comment: "Asks for a failed mind map again")
-        }
-        .buttonStyle(.mainAction)
-      } else {
-        Button {
-          router.dismissTask()
-          router.present(.mindMapMaker)
-        } label: {
-          Text("New map", tableName: "MindMaps", comment: "Opens the box that makes a mind map")
-        }
-        .buttonStyle(.mainAction)
+        router.open(.ownMindMap(id: id))
       }
     }
     .lonePage()
-    .onDisappear { asking.leave() }
-  }
-
-  private func askAgain() {
-    asking.run { [store, id] in
-      if case .done(.made(let map)) = await store.askAgain(id: id) { map.id } else { nil }
-    } then: { madeId in
-      if let madeId {
-        router.dismissTask()
-        router.open(.ownMindMap(id: madeId))
-      }
-    }
   }
 }

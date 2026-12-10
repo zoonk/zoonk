@@ -35,21 +35,6 @@ final class OwnMindMapsStoreTests: XCTestCase {
     XCTAssertEqual(calls.reads, 3)
   }
 
-  func testAFailedRunIsAskedAgainWithItsWordsAndMaterialUnderANewKey() async {
-    let api = OwnMindMapsAPIStub(answer: .fixture(status: .failed), reads: [])
-    let store = makeStore(api: api)
-    let first = MindMapAsk(words: "my notes", sourceIds: ["source"])
-    _ = await store.make(first)
-
-    _ = await store.askAgain(id: "map")
-
-    let asks = await api.asks
-    XCTAssertEqual(asks.count, 2)
-    XCTAssertEqual(asks.last?.words, "my notes")
-    XCTAssertEqual(asks.last?.sourceIds, ["source"])
-    XCTAssertNotEqual(asks.last?.clientKey, first.clientKey)
-  }
-
   func testTheMakerSendsTheSameKeyAgainAfterALostAnswer() async {
     let api = OwnMindMapsAPIStub(reads: [], failsFirstMake: true)
     let store = makeStore(api: api)

@@ -13,11 +13,6 @@ struct MindMapAsk: Equatable, Sendable {
     self.words = words
     self.sourceIds = sourceIds
   }
-
-  /// The same words and material as a new ask, for a run that failed.
-  var again: MindMapAsk {
-    MindMapAsk(words: words, sourceIds: sourceIds)
-  }
 }
 
 /// The learner's own maps, public maps' pages and maps shared by link. Nothing is made on a
@@ -34,9 +29,6 @@ final class OwnMindMapsStore {
   @ObservationIgnored private var sharedMaps: [String: Resource<SharedMindMap>] = [:]
   /// A request's answer, shown at its address before the address is read.
   @ObservationIgnored private var answered: [String: OwnMindMap] = [:]
-  /// What each map this app asked for was asked with, so a failed run is asked again as it was:
-  /// its address doesn't say which material it came from.
-  @ObservationIgnored private var asks: [String: MindMapAsk] = [:]
 
   init(api: any OwnMindMapsAPIClient, cache: AppCache, poll: Duration = .seconds(3)) {
     self.api = api
@@ -125,10 +117,6 @@ final class OwnMindMapsStore {
     list.value?.mindMaps.first { $0.slug == slug }
   }
 
-  func canAskAgain(id: String) -> Bool {
-    asks[id] != nil
-  }
-
   /// One tap's ask. The answer shows at the map's address at once, so a map already made opens
   /// without a wait.
   func make(_ ask: MindMapAsk) async -> MutationResult<MindMapMakeAnswer> {
@@ -143,20 +131,10 @@ final class OwnMindMapsStore {
     }
 
     if case .done(.made(let map)) = result {
-      asks[map.id] = ask
       show(map)
     }
 
     return result
-  }
-
-  /// A failed run, asked again with the same words and material under a new key.
-  func askAgain(id: String) async -> MutationResult<MindMapMakeAnswer> {
-    guard let ask = asks[id] else {
-      return .obsolete
-    }
-
-    return await make(ask.again)
   }
 
   /// Reads the map every few seconds while it's read or drawn, as the API asks; ends when it

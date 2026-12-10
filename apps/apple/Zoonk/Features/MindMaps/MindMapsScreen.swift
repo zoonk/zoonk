@@ -303,36 +303,33 @@ private struct OwnMapsTab: View {
   }
 }
 
-/// A map of the learner's: its picture once drawn, a dashed square while it's on its way, its
-/// title, and a lock when only they can see it.
+/// A map of the learner's: its picture once drawn, a quiet square while it's on its way, its title,
+/// and a lock after it when only they can see it.
 struct OwnMindMapRow: View {
   let map: OwnMindMap
 
   var body: some View {
     ListRow(
-      Text(map.shownTitle),
+      map.lockedTitle,
       description: map.status.isOnItsWay
         ? Text(
           "Being made", tableName: "MindMaps",
-          comment: "Under a learner's mind map still being read, written or drawn")
+          comment: "Under a mind map in the learner's list while it's still being made.")
         : nil
     ) {
       if let thumbnail = map.image?.thumbnailUrl.flatMap(URL.init(string:)) {
         MindMapSlot(picture: thumbnail)
       } else {
-        MindMapSlot {
-          KindMark(kind: .mindMap)
+        MindMapSlot(.filled) {
+          if map.isPrivate {
+            Image(systemName: "lock.fill")
+              .imageScale(.small)
+              .foregroundStyle(.mutedForeground)
+          }
         }
       }
     } trailing: {
-      if map.isPrivate {
-        Image(systemName: "lock.fill")
-          .foregroundStyle(.mutedForeground)
-          .accessibilityLabel(
-            Text(
-              "Only you can see this map", tableName: "MindMaps",
-              comment: "Beside a lock on a map made from the learner's own material or words"))
-      }
+      EmptyView()
     }
     .disclosureChevron()
   }
