@@ -5,10 +5,8 @@ import {
   type LevelTestAnswerInput,
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
-import { type Dispatch, type SetStateAction, useState } from "react";
+import { useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
-import { type PlacementAnswer } from "../../onboarding/onboarding-actions";
-import { useQuestionPoll } from "../../onboarding/steps/use-placement-question-poll";
 import { type TestPressed } from "../../placement-test/test-offer";
 import { type TestAnalytics } from "../../placement-test/use-test-analytics";
 import { useTestVisit } from "../../placement-test/use-test-visit";
@@ -20,16 +18,9 @@ import {
   toBankRun,
   updateBankWait,
 } from "./level-test-bank";
-import {
-  type LevelTestPhase,
-  type TestOutView,
-  toOpenedLevelTestPhase,
-  toTestOutPhase,
-} from "./level-test-phase";
+import { type LevelTestPhase, toOpenedLevelTestPhase } from "./level-test-phase";
 
 const POLL_MS = 3000;
-
-type TestOutAnswer = PlacementAnswer;
 
 export type LanguagePlanTestActions = {
   answer: (input: LevelTestAnswerInput) => Promise<LanguageLevelTestView | null>;
@@ -43,18 +34,6 @@ export type LanguagePlanTestActions = {
   prepare: () => Promise<boolean>;
   /** Opens a test, or answers with the one already open. */
   start: () => Promise<LanguageLevelTestView | null>;
-  testOut: {
-    answer: (input: {
-      answer: TestOutAnswer;
-      attemptId: string;
-      durationMs: number;
-      itemId: string;
-    }) => Promise<TestOutView | null>;
-    finish: (attemptId: string) => Promise<TestOutView | null>;
-    /** Read-only. */
-    get: (attemptId: string) => Promise<TestOutView | null>;
-    start: (level: string) => Promise<TestOutView | null>;
-  };
   undo: (changeId: string) => Promise<boolean>;
 };
 
@@ -68,92 +47,11 @@ export type LevelTestHost =
     }
   | { surface: "plan" };
 
-type Saves = Pick<ReturnType<typeof useTestVisit>, "run" | "save" | "setFailed">;
-
 type TestPhase = Extract<LevelTestPhase, { kind: "test" }>;
 
 /** A save that failed counts on the question on screen, where its retry is. */
 function countQuestionFailure(phase: LevelTestPhase): LevelTestPhase {
-  return phase.kind === "test" || phase.kind === "testOut"
-    ? { ...phase, failures: phase.failures + 1 }
-    : phase;
-}
-
-/** A level's test-out, taken from the same screens: its questions can still be being written. */
-function useLevelTestOut({
-  actions,
-  phase,
-  saves: { run, save, setFailed },
-  setPhase,
-}: {
-  actions: LanguagePlanTestActions["testOut"];
-  phase: LevelTestPhase;
-  saves: Saves;
-  setPhase: Dispatch<SetStateAction<LevelTestPhase>>;
-}) {
-  const waiting = phase.kind === "testOutWaiting" ? phase : null;
-
-  // Questions that arrived while the learner waited show once the wait moves on.
-  const poll = useQuestionPoll({
-    onReply: (wait, view: TestOutView) => (view.preparing ? wait : { ...wait, arrived: view }),
-    read: (wait) => actions.get(wait.attemptId),
-    setPhase,
-    waiting,
-  });
-
-  const show = (view: TestOutView | null) => {
-    if (!view) {
-      setPhase(countQuestionFailure);
-      return false;
-    }
-
-    setPhase(toTestOutPhase(view));
-    return true;
-  };
-
-  const finish = (attemptId: string) =>
-    actions
-      .finish(attemptId)
-      .then(show)
-      .catch(() => show(null));
-
-  return {
-    arrivedTestOut: Boolean(waiting?.arrived),
-    continueTestOut: () => {
-      if (waiting?.arrived) {
-        setPhase(toTestOutPhase(waiting.arrived));
-      }
-    },
-    onTestOut: (level: string, button: Exclude<TestPressed, null>) =>
-      save(button, () => actions.start(level).then(show)),
-    onTestOutAnswer:
-      (from: Extract<LevelTestPhase, { kind: "testOut" }>) =>
-      (answer: TestOutAnswer, durationMs: number) =>
-        run(async () => {
-          const view = await actions
-            .answer({
-              answer,
-              attemptId: from.view.attemptId,
-              durationMs,
-              itemId: from.question.itemId,
-            })
-            .catch(() => null);
-
-          if (!view) {
-            setPhase(countQuestionFailure);
-            return;
-          }
-
-          const next = toTestOutPhase(view);
-          setPhase(next);
-
-          if (next.kind === "testOutFinish") {
-            setFailed(!(await finish(next.attemptId)));
-          }
-        }),
-    onTestOutStop: (attemptId: string) => save("other", () => finish(attemptId)),
-    testOutPoll: poll,
-  };
+  return phase.kind === "test" ? { ...phase, failures: phase.failures + 1 } : phase;
 }
 
 /** What a press on the screen acts on, so one pressed before the visit's read goes through only on it. */
@@ -186,6 +84,7 @@ export function useLanguagePlanTest({
   host,
   initial,
   onLeave,
+  onStartTestOut,
 }: {
   actions: LanguagePlanTestActions;
   analytics: Pick<TestAnalytics, "markOpened" | "markStarted">;
@@ -194,6 +93,8 @@ export function useLanguagePlanTest({
   initial?: LanguageLevelTestView | null;
   /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
   onLeave: () => Promise<boolean>;
+  /** Opens a level's test-out on its own screen; false when it couldn't start. */
+  onStartTestOut?: (level: string) => Promise<boolean>;
 }) {
   const { surface } = host;
   const asked = host.surface === "onboarding" && host.mode === "direct";
@@ -264,7 +165,6 @@ export function useLanguagePlanTest({
   });
 
   const { failed, isPending, pressed, reopen, run, save, setFailed } = visit;
-  const testOut = useLevelTestOut({ actions: actions.testOut, phase, saves: visit, setPhase });
 
   const poll = usePoll({
     active: phase.kind === "waiting" && !isBankStopped(bank),
@@ -293,7 +193,6 @@ export function useLanguagePlanTest({
     });
 
   return {
-    ...testOut,
     bankRun: toBankRun({ poll: poll.status, recheck: poll.restart, retry, wait: bank }),
     failed,
     isPending,
@@ -317,6 +216,8 @@ export function useLanguagePlanTest({
       save("main", () => (openLesson ? openLesson(lessonId) : onLeave()).catch(() => false)),
     onStart: () => save("main", start),
     onStop: (attemptId: string) => save("other", () => finish(attemptId)),
+    onTestOut: (level: string, button: Exclude<TestPressed, null>) =>
+      save(button, () => onStartTestOut?.(level).catch(() => false) ?? Promise.resolve(false)),
     onView: (attemptId: string) => (view: LanguageLevelTestView) =>
       run(async () => {
         await show(view, attemptId);

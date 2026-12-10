@@ -57,10 +57,8 @@ export function PlacementStepScreen({
           language: getNativeLanguage(view),
           onSwitch: (language) => actions.switchAppLanguage({ goalId: goal.id, language }),
         }}
-        readWarmUp={actions.readWarmUp}
         targetLanguage={goal.targetLanguage}
         testOutLevel={null}
-        trueFalseLabels="trueFalse"
       />
     );
   }

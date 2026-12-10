@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TestOut, type TransactionClient, prisma } from "@zoonk/db";
 import { z } from "zod";
+import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
 import {
   getGoalContentLanguage,
   inLearnerScript,
@@ -176,7 +177,7 @@ export async function readTestOutView({
     chapterTitle: chapter?.title ?? null,
     id: sitting.id,
     lessonsAhead: lessons,
-    level: sitting.level,
+    level: levelTestOutLevelSchema.safeParse(sitting.level).data ?? null,
     questions,
     result,
     targetLanguage: sitting.level ? goal.targetLanguage : null,

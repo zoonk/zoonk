@@ -108,7 +108,7 @@ function SessionLessonMoment({
       onRetry={end.onRetry}
       onStartTestOut={(chapterId) =>
         moment?.goalId
-          ? startTestOut({ chapterId, fromSession: true, goalId: moment.goalId })
+          ? startTestOut({ fromSession: true, goalId: moment.goalId, scope: { chapterId } })
           : Promise.resolve({ status: "failed" })
       }
     />

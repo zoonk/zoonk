@@ -41,7 +41,7 @@ export function ChapterScreenClient({
     <ChapterScreen
       actions={{
         practice: () => practice({ areaId: chapterId, goalId: chapter.goal.id }),
-        startTestOut: () => startTestOut({ chapterId, goalId: chapter.goal.id }),
+        startTestOut: () => startTestOut({ goalId: chapter.goal.id, scope: { chapterId } }),
       }}
       ask={<MainAskTutor {...tutor} size="task" target={target} />}
       chapter={chapter}

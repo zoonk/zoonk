@@ -324,7 +324,6 @@ msgstr "Devam et"
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
 #: src/today/today-action.tsx
-#: src/today/today-suggested-goal.tsx
 #: src/week/logbook-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -866,11 +865,11 @@ msgstr "{done, plural, =0 {# / {total, number} tamamlandı} other {# / {total, n
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/test-ways-out.tsx
 #: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -1108,8 +1107,8 @@ msgid "View"
 msgstr "Görüntüle"
 
 #: src/_components/task-close.tsx
+#: src/_components/test-ways-out.tsx
 #: src/mock/mock-runner-view.tsx
-#: src/onboarding/onboarding-task.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "fnihsY"
 msgid "Leave"
@@ -1157,6 +1156,17 @@ msgstr "Bunu zaten biliyor musun?"
 msgctxt "osZ9ZA"
 msgid "Opening the test…"
 msgstr "Testi açıyoruz…"
+
+#: src/_components/test-ways-out.tsx
+#: src/onboarding/start-over-menu.tsx
+msgctxt "c6IvRW"
+msgid "Finish later"
+msgstr "Sonra tamamla"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "8Zf--i"
+msgid "Stop and use my answers"
+msgstr "Durdur ve cevaplarımı kullan"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -3179,12 +3189,6 @@ msgid "Practice"
 msgstr "Pratik yap"
 
 #: src/conversation/tutor-plan-change.tsx
-#: src/plan/plan-rebuild-notice.tsx
-msgctxt "pTY-Gt"
-msgid "Getting your new plan ready"
-msgstr "Yeni planını hazırlıyoruz"
-
-#: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
 msgctxt "PxpLj-"
 msgid "Your plan stays as it was."
@@ -3197,11 +3201,6 @@ msgstr "Planın olduğu gibi kalıyor."
 msgctxt "nzNqsl"
 msgid "Undone. Your plan is back as it was."
 msgstr "Geri alındı. Planın önceki hâline döndü."
-
-#: src/conversation/tutor-plan-change.tsx
-msgctxt "KoauMa"
-msgid "This suggestion no longer applies."
-msgstr "Bu öneri artık geçerli değil."
 
 #: src/conversation/tutor-plan-change.tsx
 msgctxt "k6RpkN"
@@ -3229,14 +3228,12 @@ msgstr "Resmî tarihi koru"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-out-screens.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/session/story/story-bar.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "Şimdi değil"
@@ -3873,7 +3870,6 @@ msgstr "Soru sayısı"
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
-#: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
@@ -6527,7 +6523,6 @@ msgstr "Seviye tespit testi"
 
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-out-screens.tsx
 #: src/language/level-test/level-test-results.tsx
 #: src/session/level-check-offer.tsx
 msgctxt "h5ZSCC"
@@ -6605,16 +6600,6 @@ msgstr "Planındaki testi daha sonra tekrar çözebilirsin."
 msgctxt "pdcoIY"
 msgid "Your lessons keep adjusting as you answer."
 msgstr "Cevap verdikçe derslerin ayarlanmaya devam ediyor."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "Jrp0gH"
-msgid "There aren't enough questions for {level} yet."
-msgstr "Henüz {level} düzeyi için yeterli soru yok."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "8CPaDq"
-msgid "{level} stays in your plan"
-msgstr "{level} planında kalıyor"
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -9308,17 +9293,6 @@ msgctxt "EKtClK"
 msgid "Getting started"
 msgstr "Başlarken"
 
-#: src/onboarding/onboarding-task.tsx
-#: src/onboarding/start-over-menu.tsx
-msgctxt "c6IvRW"
-msgid "Finish later"
-msgstr "Sonra tamamla"
-
-#: src/onboarding/onboarding-task.tsx
-msgctxt "8Zf--i"
-msgid "Stop and use my answers"
-msgstr "Durdur ve cevaplarımı kullan"
-
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10052,6 +10026,7 @@ msgid "A test finds the lessons you can skip."
 msgstr "Seviye tespit testi, atlayabileceğin dersleri bulur."
 
 #: src/placement-test/placement-test-offers.tsx
+#: src/questions/test-out-aside.tsx
 msgctxt "LW1Em4"
 msgid "Skip what you already know"
 msgstr "Zaten bildiklerini atla"
@@ -10122,30 +10097,6 @@ msgstr "{count, plural, one {+# ders} other {+# ders}}"
 msgctxt "wZi8IG"
 msgid "{count, plural, one {−# lesson} other {−# lessons}}"
 msgstr "{count, plural, one {−# ders} other {−# ders}}"
-
-#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "wEr1sG"
-msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "İşin hakkında anlattıklarından yola çıkarak sonraki derslerinde alanın terimleri ve örnekleri kullanılacak. Tamamladığın dersler tamamlanmış olarak kalacak."
-
-#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "lHx69x"
-msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "İşin hakkında anlattıklarından yola çıkarak sonraki derslerinde alanın terimleri, karşına çıktıkça açıklanacak. Tamamladığın dersler tamamlanmış olarak kalacak."
-
-#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "iuXLr1"
-msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "Birkaç kez konuyu daha derinlemesine işlemesini istedin; bu yüzden sonraki derslerinde alanına özgü terimler ve örnek olaylar kullanılacak. Tamamladığın dersler tamamlanmış olarak kalır."
-
-#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "Jo3L0d"
-msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "İlk derslerin zor geldiği için sonraki derslerde alanın terimleri, karşına çıktıkça açıklanacak. Tamamladığın dersler tamamlanmış olarak kalacak."
 
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-audience-text.ts
@@ -10420,6 +10371,11 @@ msgid "Keep studying this one until then."
 msgstr "O zamana kadar bu planla çalışmaya devam et."
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "pTY-Gt"
+msgid "Getting your new plan ready"
+msgstr "Yeni planını hazırlıyoruz"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
 msgid "Your new plan is ready."
 msgstr "Yeni planın hazır."
@@ -10587,12 +10543,6 @@ msgstr "{count, plural, other {# ön bilgi}} · sadece ilk dersler · {lessons
 msgctxt "vTRlTp"
 msgid "Set your exam date to around {date}?"
 msgstr "Sınav tarihini {date} civarı olarak ayarla?"
-
-#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
-#: src/plan/use-change-sentence.ts
-msgctxt "8CYih_"
-msgid "You skipped most of your calls lately."
-msgstr "Son zamanlarda sohbetlerinin çoğunu atladın."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "r84WhO"
@@ -11464,14 +11414,9 @@ msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, other {# seçenek seç.}}"
 
 #: src/questions/test-out-aside.tsx
-msgctxt "r3SOxo"
-msgid "{passMark, number}% right skips the chapter"
-msgstr "%{passMark, number} doğruyla ünite atlanır"
-
-#: src/questions/test-out-aside.tsx
-msgctxt "4x1wtn"
-msgid "{passMark, number}% right skips the chapter. No feedback until the end."
-msgstr "%{passMark, number} doğru yanıtla üniteyi atlarsın. Test bitene kadar geri bildirim yok."
+msgctxt "xj4RJ5"
+msgid "Lessons on what you already know come off your plan. No feedback until the end."
+msgstr ""
 
 #: src/questions/test-out-aside.tsx
 msgctxt "LzwC46"
@@ -11479,9 +11424,9 @@ msgid "What a pass skips"
 msgstr "Testi geçince atlanacaklar"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "2L2enW"
-msgid "A few questions on this chapter. Do well, and your plan skips what you already know."
-msgstr "Bu üniteden birkaç soru. İyi yaparsan planın zaten bildiğin konuları atlar."
+msgctxt "IQaNGj"
+msgid "A few questions on {topic}. Do well, and your plan skips what you already know."
+msgstr ""
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11490,16 +11435,16 @@ msgid "Start the test"
 msgstr "Teste başla"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "gb32bG"
-msgid "We're writing a few questions on this chapter. The test opens here when they're ready."
-msgstr "Bu üniteyle ilgili birkaç soru hazırlıyoruz. Sorular hazır olduğunda test burada açılacak."
+msgctxt "y8mWpf"
+msgid "We're writing a few questions for your test. It opens here when they're ready."
+msgstr ""
 
 #: src/questions/test-out-run.tsx
-msgctxt "1ovpGI"
-msgid "The chapter stays in your plan, and your answers help it start at the right level."
-msgstr "Ünite planında kalıyor ve cevapların sana uygun seviyeden başlamasına yardımcı oluyor."
+msgctxt "7mpxE_"
+msgid "These lessons stay in your plan, and your answers help them start in the right place."
+msgstr ""
 
-#. The learner passed this chapter's test. "It" is the chapter.
+#. The learner passed this test. "It" is what the test covered: a chapter or a level.
 #: src/questions/test-out-run.tsx
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
@@ -12914,26 +12859,6 @@ msgstr "Haftan"
 msgctxt "4JBtJN"
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, one {# tane kaldı} other {# tane kaldı}}"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "wF_58q"
-msgid "Continue {course}?"
-msgstr "{course} ile devam edelim mi?"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Vr1VPb"
-msgid "Suggested goal"
-msgstr "Önerilen hedef"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "DwjT1H"
-msgid "Answer"
-msgstr "Cevapla"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Ie2Ije"
-msgid "Build a plan in 1 minute."
-msgstr "1 dakikada bir plan oluştur."
 
 #: src/topic-outline/far-topic-sheet.tsx
 msgctxt "xYCwcS"

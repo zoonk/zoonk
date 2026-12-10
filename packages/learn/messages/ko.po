@@ -324,7 +324,6 @@ msgstr "계속하기"
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
 #: src/today/today-action.tsx
-#: src/today/today-suggested-goal.tsx
 #: src/week/logbook-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -866,11 +865,11 @@ msgstr "{done, plural, =0 {#개 완료(전체 {total, number}개)} other {#개 �
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/test-ways-out.tsx
 #: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
-#: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
 msgid "Close"
@@ -1108,8 +1107,8 @@ msgid "View"
 msgstr "보기"
 
 #: src/_components/task-close.tsx
+#: src/_components/test-ways-out.tsx
 #: src/mock/mock-runner-view.tsx
-#: src/onboarding/onboarding-task.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "fnihsY"
 msgid "Leave"
@@ -1157,6 +1156,17 @@ msgstr "이미 아는 내용인가요?"
 msgctxt "osZ9ZA"
 msgid "Opening the test…"
 msgstr "테스트를 열고 있어요…"
+
+#: src/_components/test-ways-out.tsx
+#: src/onboarding/start-over-menu.tsx
+msgctxt "c6IvRW"
+msgid "Finish later"
+msgstr "나중에 마무리하기"
+
+#: src/_components/test-ways-out.tsx
+msgctxt "8Zf--i"
+msgid "Stop and use my answers"
+msgstr "그만 풀고 내 답변 반영하기"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -3179,12 +3189,6 @@ msgid "Practice"
 msgstr "연습하기"
 
 #: src/conversation/tutor-plan-change.tsx
-#: src/plan/plan-rebuild-notice.tsx
-msgctxt "pTY-Gt"
-msgid "Getting your new plan ready"
-msgstr "새 계획을 준비하고 있어요"
-
-#: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
 msgctxt "PxpLj-"
 msgid "Your plan stays as it was."
@@ -3197,11 +3201,6 @@ msgstr "계획은 그대로예요."
 msgctxt "nzNqsl"
 msgid "Undone. Your plan is back as it was."
 msgstr "변경을 취소했어요. 계획이 원래대로 돌아갔어요."
-
-#: src/conversation/tutor-plan-change.tsx
-msgctxt "KoauMa"
-msgid "This suggestion no longer applies."
-msgstr "이 제안은 더 이상 적용되지 않아요."
 
 #: src/conversation/tutor-plan-change.tsx
 msgctxt "k6RpkN"
@@ -3229,14 +3228,12 @@ msgstr "공식 시험일 유지하기"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-out-screens.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/session/story/story-bar.tsx
 #: src/today/today-focus-test.tsx
-#: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "나중에"
@@ -3873,7 +3870,6 @@ msgstr "문제 수"
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
-#: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
@@ -6527,7 +6523,6 @@ msgstr "레벨 테스트"
 
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-out-screens.tsx
 #: src/language/level-test/level-test-results.tsx
 #: src/session/level-check-offer.tsx
 msgctxt "h5ZSCC"
@@ -6605,16 +6600,6 @@ msgstr "나중에 계획에서 레벨 테스트를 다시 볼 수 있어요."
 msgctxt "pdcoIY"
 msgid "Your lessons keep adjusting as you answer."
 msgstr "답변에 따라 레슨이 계속 조정돼요."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "Jrp0gH"
-msgid "There aren't enough questions for {level} yet."
-msgstr "아직 {level} 문제는 충분하지 않아요."
-
-#: src/language/level-test/level-test-results.tsx
-msgctxt "8CPaDq"
-msgid "{level} stays in your plan"
-msgstr "{level}은 계획에 남아요"
 
 #: src/language/no-speech-message.ts
 msgctxt "iJHEJT"
@@ -9308,17 +9293,6 @@ msgctxt "EKtClK"
 msgid "Getting started"
 msgstr "시작하기"
 
-#: src/onboarding/onboarding-task.tsx
-#: src/onboarding/start-over-menu.tsx
-msgctxt "c6IvRW"
-msgid "Finish later"
-msgstr "나중에 마무리하기"
-
-#: src/onboarding/onboarding-task.tsx
-msgctxt "8Zf--i"
-msgid "Stop and use my answers"
-msgstr "그만 풀고 내 답변 반영하기"
-
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10052,6 +10026,7 @@ msgid "A test finds the lessons you can skip."
 msgstr "테스트로 건너뛸 수 있는 레슨을 찾아요."
 
 #: src/placement-test/placement-test-offers.tsx
+#: src/questions/test-out-aside.tsx
 msgctxt "LW1Em4"
 msgid "Skip what you already know"
 msgstr "이미 아는 내용 건너뛰기"
@@ -10122,30 +10097,6 @@ msgstr "{count, plural, other {레슨 +#개}}"
 msgctxt "wZi8IG"
 msgid "{count, plural, one {−# lesson} other {−# lessons}}"
 msgstr "{count, plural, other {레슨 −#개}}"
-
-#. Offered after the learner said they work in the goal's field: what switching to lessons for someone in the field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "wEr1sG"
-msgid "From what you told us about your work, your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "업무에 관해 알려 주신 내용을 바탕으로, 다음 레슨에서는 해당 분야의 용어와 사례를 다뤄요. 이미 완료한 레슨은 그대로 완료 상태예요."
-
-#. Offered after the learner said they're new to the goal's field: what switching to lessons for someone new to it does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "lHx69x"
-msgid "From what you told us about your work, your next lessons will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "업무에 관해 알려 주신 내용을 바탕으로, 다음 레슨에서는 해당 분야의 용어가 나올 때마다 설명해 드려요. 이미 완료한 레슨은 그대로 완료 상태예요."
-
-#. Offered after the learner asked the tutor to go deeper several times: what switching to lessons for someone in the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "iuXLr1"
-msgid "You asked to go deeper a few times, so your next lessons will use the field's terms and cases. Finished lessons stay done."
-msgstr "더 깊이 다뤄 달라고 몇 차례 요청하셔서, 다음 레슨부터 해당 분야의 용어와 사례를 다뤄요. 완료한 레슨은 계속 완료 상태로 남아요."
-
-#. Offered after the learner's first lessons went hard: what switching to lessons for someone new to the goal's field does
-#: src/plan-diff/use-audience-text.ts
-msgctxt "Jo3L0d"
-msgid "Your first lessons were hard, so the next ones will explain the field's terms as they come up. Finished lessons stay done."
-msgstr "첫 레슨이 어려웠던 만큼, 다음 레슨에서는 해당 분야의 용어가 나올 때마다 설명해 드려요. 이미 완료한 레슨은 그대로 완료 상태예요."
 
 #. What switching to lessons for someone who works in the goal's field does
 #: src/plan-diff/use-audience-text.ts
@@ -10420,6 +10371,11 @@ msgid "Keep studying this one until then."
 msgstr "그동안은 지금 계획대로 계속 공부하세요."
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "pTY-Gt"
+msgid "Getting your new plan ready"
+msgstr "새 계획을 준비하고 있어요"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
 msgid "Your new plan is ready."
 msgstr "새 계획이 준비됐어요."
@@ -10587,12 +10543,6 @@ msgstr "{count, plural, other {사전 지식 #가지}} · 초반 레슨만 · 
 msgctxt "vTRlTp"
 msgid "Set your exam date to around {date}?"
 msgstr "시험 날짜를 {date}쯤으로 설정할까요?"
-
-#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
-#: src/plan/use-change-sentence.ts
-msgctxt "8CYih_"
-msgid "You skipped most of your calls lately."
-msgstr "최근에 대화를 대부분 건너뛰었어요."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "r84WhO"
@@ -11464,14 +11414,9 @@ msgid "{count, plural, one {Choose # option.} other {Choose # options.}}"
 msgstr "{count, plural, other {보기 #개를 선택하세요.}}"
 
 #: src/questions/test-out-aside.tsx
-msgctxt "r3SOxo"
-msgid "{passMark, number}% right skips the chapter"
-msgstr "{passMark, number}% 이상 맞히면 챕터를 건너뛰어요"
-
-#: src/questions/test-out-aside.tsx
-msgctxt "4x1wtn"
-msgid "{passMark, number}% right skips the chapter. No feedback until the end."
-msgstr "정답률이 {passMark, number}% 이상이면 챕터를 건너뛰어요. 피드백은 테스트가 끝난 뒤에 확인할 수 있어요."
+msgctxt "xj4RJ5"
+msgid "Lessons on what you already know come off your plan. No feedback until the end."
+msgstr ""
 
 #: src/questions/test-out-aside.tsx
 msgctxt "LzwC46"
@@ -11479,9 +11424,9 @@ msgid "What a pass skips"
 msgstr "통과하면 건너뛰는 내용"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "2L2enW"
-msgid "A few questions on this chapter. Do well, and your plan skips what you already know."
-msgstr "이 챕터에 관한 문제 몇 개를 풀어요. 잘 풀면 이미 아는 내용은 계획에서 건너뛰어요."
+msgctxt "IQaNGj"
+msgid "A few questions on {topic}. Do well, and your plan skips what you already know."
+msgstr ""
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
@@ -11490,16 +11435,16 @@ msgid "Start the test"
 msgstr "테스트 시작하기"
 
 #: src/questions/test-out-preparing.tsx
-msgctxt "gb32bG"
-msgid "We're writing a few questions on this chapter. The test opens here when they're ready."
-msgstr "이 챕터에 관한 문제를 몇 개 만들고 있어요. 준비되면 여기서 테스트가 열려요."
+msgctxt "y8mWpf"
+msgid "We're writing a few questions for your test. It opens here when they're ready."
+msgstr ""
 
 #: src/questions/test-out-run.tsx
-msgctxt "1ovpGI"
-msgid "The chapter stays in your plan, and your answers help it start at the right level."
-msgstr "챕터는 계획에 그대로 남고, 답안을 바탕으로 알맞은 수준에서 시작해요."
+msgctxt "7mpxE_"
+msgid "These lessons stay in your plan, and your answers help them start in the right place."
+msgstr ""
 
-#. The learner passed this chapter's test. "It" is the chapter.
+#. The learner passed this test. "It" is what the test covered: a chapter or a level.
 #: src/questions/test-out-run.tsx
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
@@ -12914,26 +12859,6 @@ msgstr "이번 주"
 msgctxt "4JBtJN"
 msgid "{count, plural, one {# left} other {# left}}"
 msgstr "{count, plural, other {#개 남음}}"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "wF_58q"
-msgid "Continue {course}?"
-msgstr "{course} 학습을 이어 갈까요?"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Vr1VPb"
-msgid "Suggested goal"
-msgstr "추천 목표"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "DwjT1H"
-msgid "Answer"
-msgstr "답하기"
-
-#: src/today/today-suggested-goal.tsx
-msgctxt "Ie2Ije"
-msgid "Build a plan in 1 minute."
-msgstr "1분이면 계획을 만들 수 있어요."
 
 #: src/topic-outline/far-topic-sheet.tsx
 msgctxt "xYCwcS"

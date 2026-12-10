@@ -2542,16 +2542,21 @@ msgctxt "UhkSyx"
 msgid "Terms of Use"
 msgstr "Termini di servizio"
 
-#: src/app/[lang]/test-out/[chapterId]/page.tsx
-msgctxt "su55__"
-msgid "Chapter test"
-msgstr "Test del capitolo"
+#: src/app/[lang]/test-out/[testOutId]/page.tsx
+msgctxt "xu6eM8"
+msgid "Test"
+msgstr ""
 
-#: src/app/[lang]/test-out/[chapterId]/page.tsx
+#: src/app/[lang]/test-out/[testOutId]/page.tsx
 #: src/components/catalog/chapter-strip.tsx
 msgctxt "KGN7UU"
 msgid "This chapter"
 msgstr "Questo capitolo"
+
+#: src/app/[lang]/test-out/[testOutId]/page.tsx
+msgctxt "ZP9lOu"
+msgid "{language} {level}"
+msgstr ""
 
 #: src/app/[lang]/usage-data-notice.tsx
 msgctxt "publicFrame.zNLs8L"

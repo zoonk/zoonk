@@ -255,6 +255,7 @@
     "./learner/test-out/answer-test-out": "./src/learner/test-out/answer-test-out.ts",
     "./learner/test-out/finish-test-out": "./src/learner/test-out/finish-test-out.ts",
     "./learner/test-out/get-test-out": "./src/learner/test-out/get-test-out.ts",
+    "./learner/test-out/next-level-test-out": "./src/learner/test-out/next-level-test-out.ts",
     "./learner/test-out/start-test-out": "./src/learner/test-out/start-test-out.ts",
     "./learner/test-out/test-out-contract": "./src/learner/test-out/test-out-contract.ts",
     "./learner/test-out/write-test-out-questions": "./src/learner/test-out/write-test-out-questions.ts",
