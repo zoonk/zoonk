@@ -37,8 +37,7 @@
   "session_stop_real_paper": "b9eaa377b29638639dd9175a2aaaeff119efc3aa0316c289e12745d521004e79",
   "session_stop_test": "16613edcddd23bca5bf3e1522d7bfcb60c7ebe20225a51f0b1adbc5416f93b54",
   "session_stop_test_every_topic": "c52e74cd4a3812772104ef23b0ae7bea54f108156895369e30d9e6a0c0e297e2",
-  "session_summary_tomorrow": "cb3e610d0b67c4244b1a74a93e41808a7dc61b56011c65f2605996d46f77dbba",
-  "session_test_out_this_chapter": "7b64fc86e0ea162ecd04d5c279b8a8cb18b023e0b88f8aa68d8032ddf16d91c2"
+  "session_summary_tomorrow": "cb3e610d0b67c4244b1a74a93e41808a7dc61b56011c65f2605996d46f77dbba"
 }
 -->
 <resources>
@@ -84,8 +83,6 @@
     <string name="session_review_intro_early">以前学んだ内容を忘れないように、問題で復習します。</string>
     <string name="session_next_writing_note">レッスンは通常、数分でできあがります。</string>
     <string name="session_next_lesson_ready">レッスンの準備ができました。</string>
-    <!-- Up next's offer to test out of the chapter a lesson just finished in. -->
-    <string name="session_test_out_this_chapter">この章の内容はもう知っていますか？</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">今すぐ復習する</string>
     <!-- [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done. -->

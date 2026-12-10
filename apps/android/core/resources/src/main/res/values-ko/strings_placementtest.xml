@@ -11,7 +11,6 @@
   "placementtest_known_other": "a776ce044be84d9e85c247df574b8184c8ad839c6f1dbd4d36b649b98a892165",
   "placementtest_lessons_skipped": "37faf6fd5ef2a4052aa1045567a6136c8565e249b5a67064ca6ba4a1fcda04de",
   "placementtest_level_stays": "1b7f731c944e205bd2d38f4b7ac63e26afee8d321656091f238b39afa298b615",
-  "placementtest_level_title": "cced61830ce132471ccd60df6c3836839a22b48288283e23c2a62478a42afcd4",
   "placementtest_listening_range": "e387ab2d8e77671783585a709edf4b59d81a9f97094f8e9ca3d0da605498afd8",
   "placementtest_no_lessons_skipped": "d5fea4ebcdb3c1d2a37f8a3cbd88288b3399623485d7718dce75550e17a3e9d8",
   "placementtest_not_now": "e6007862850450d4476f6d1e371073cbbf2c8f16ed7a8204f8d02e15d7466263",
@@ -40,7 +39,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">아는 내용 확인하기</string>
-    <string name="placementtest_level_title">레벨 테스트</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">건너뛴 레슨 없음</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -93,4 +91,5 @@
     <string name="placementtest_you_start_here">여기서 시작해요</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">레벨 테스트 다시 하기</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

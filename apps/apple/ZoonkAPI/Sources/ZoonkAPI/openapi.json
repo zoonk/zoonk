@@ -4873,7 +4873,7 @@
         "tags": [
           "Language"
         ],
-        "description": "A language goal's Progress: each skill's CEFR level with how it moved since the level test, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
+        "description": "A language goal's Progress: each skill's CEFR level with how it moved since the learner started, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
         "operationId": "getLanguageProgress",
         "summary": "Get a language goal's progress",
         "parameters": [
@@ -43034,38 +43034,6 @@
               }
             ]
           },
-          "testOutOffer": {
-            "nullable": true,
-            "description": "After a second lesson in a row of a chapter with every answer right: its test-out (GET /goals/{goalId}/chapters/{chapterId}/test-out), offered once. Null otherwise",
-            "type": "object",
-            "properties": {
-              "chapterId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "chapterTitle": {
-                "type": "string"
-              },
-              "goalId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "lessonsLeft": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Lessons of the chapter still to do: what passing its test skips"
-              }
-            },
-            "required": [
-              "chapterId",
-              "chapterTitle",
-              "goalId",
-              "lessonsLeft"
-            ]
-          },
           "topHyperdrive": {
             "type": "integer",
             "minimum": 0,
@@ -43094,7 +43062,6 @@
           "netScore",
           "reached",
           "sessionId",
-          "testOutOffer",
           "topHyperdrive",
           "total"
         ]

@@ -127,7 +127,6 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Checkpoint
-import com.zoonk.api.models.CheckpointPhase
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.LanguageCheckpointCall
 import com.zoonk.api.models.StudyBlockCompletionCheckpointAnswersInner
@@ -248,21 +247,12 @@ private fun CheckpointRead(
 
 @Composable
 private fun eyebrow(checkpoint: Checkpoint): String =
-    checkpointName(checkpoint.kind == Checkpoint.Kind.WEEKLY, checkpoint.kind == Checkpoint.Kind.FINAL_BOSS, checkpoint.phase)
+    checkpointName(checkpoint.kind != Checkpoint.Kind.WEEKLY || checkpoint.weeklyActivity == Checkpoint.WeeklyActivity.TRICKSTER)
 
-/** A challenge's name, as its intro and its duel say it (main's `useChallengeName`). */
+/** A challenge's name, as its intro and its duel say it (main's `useChallengeName`): [trickster] is main's `isTricksterDuel`. */
 @Composable
-internal fun checkpointName(
-    weekly: Boolean,
-    finalBoss: Boolean,
-    phase: CheckpointPhase?,
-): String =
-    when {
-        weekly -> stringResource(R.string.checkpoint_weekly)
-        finalBoss -> stringResource(R.string.checkpoint_final)
-        phase != null -> stringResource(R.string.checkpoint_phase, (phase.index + 1).toString())
-        else -> stringResource(R.string.checkpoint_phase_plain)
-    }
+internal fun checkpointName(trickster: Boolean): String =
+    stringResource(if (trickster) R.string.checkpoint_trickster else R.string.checkpoint_weekly)
 
 @Composable
 internal fun DuelPlayWithMenu(

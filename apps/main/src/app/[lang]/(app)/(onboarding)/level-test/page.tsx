@@ -18,7 +18,7 @@ import { readLevelTestView } from "./level-test-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Level test") };
+  return { robots: { follow: false, index: false }, title: t("Language level test") };
 }
 
 type Props = PageProps<"/[lang]/level-test">;
@@ -56,7 +56,7 @@ async function LevelTestContent({ searchParams }: Props) {
         bar={<JourneyPageBar root />}
         description={t("Find your level and skip what you know")}
         next="/level-test"
-        title={t("Level test")}
+        title={t("Language level test")}
       />
     );
   }

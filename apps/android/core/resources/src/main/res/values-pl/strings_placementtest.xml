@@ -11,7 +11,6 @@
   "placementtest_known_other": "5f6295cca41f5a269a1a898de179357264df0fecf773e5e0be4e483d3acdf5a7",
   "placementtest_lessons_skipped": "81ce5adb4438102a5754e7a94fc351b143280b30a8f6c45b2d873473b39194e8",
   "placementtest_level_stays": "15662db80265288ae3bf0ff5351b8d9f08212c46661bbf026fa25b24a4d645cf",
-  "placementtest_level_title": "9f5f1b283682b8c9e16aee0959491681d2c9ea0e9de87e68303cd6b0b66bd4d6",
   "placementtest_listening_range": "c0b7bdece2161899aa7b517917da4efc302baa30b2a8f7a77f77a4de6429a211",
   "placementtest_no_lessons_skipped": "96dc7d0a4954b9b401b1f22b3e9ea0cc2abaf7dd00348e731c8867c5d6a7fc39",
   "placementtest_not_now": "7e542b9ca1da91ab228460d8c67bd47d654f5552c77e3ce92ee4018e7f9e0b56",
@@ -40,7 +39,6 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="placementtest_title">Sprawdź swoją wiedzę</string>
-    <string name="placementtest_level_title">Test poziomujący</string>
     <!-- A fact on the plan's test row, and the title after a test: how many lessons it took out of the plan. -->
     <string name="placementtest_no_lessons_skipped">Nie pominięto żadnej lekcji</string>
     <!-- The title after a placement test: how many lessons it took out of the plan. -->
@@ -99,4 +97,5 @@
     <string name="placementtest_you_start_here">Zaczynasz tutaj</string>
     <!-- A quiet action on the result of a placement test opened again from the plan: it offers a new test. -->
     <string name="placementtest_take_test_again">Rozwiąż test ponownie</string>
+    <!-- The test that finds a learner's level in a language, such as "English level test". %1$s is a language name as in a sentence, like "English". -->
 </resources>

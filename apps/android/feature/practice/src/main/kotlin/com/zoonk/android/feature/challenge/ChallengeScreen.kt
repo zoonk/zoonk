@@ -395,7 +395,7 @@ private fun asideFor(challenge: Challenge): Aside? {
 
 @Composable
 private fun name(challenge: Challenge): String =
-    checkpointName(challenge.kind == Challenge.Kind.WEEKLY, challenge.kind == Challenge.Kind.FINAL_BOSS, challenge.phase)
+    checkpointName(challenge.kind != Challenge.Kind.WEEKLY || challenge.weeklyActivity == Challenge.WeeklyActivity.TRICKSTER)
 
 @Composable
 private fun topicsTitle(challenge: Challenge): String? =

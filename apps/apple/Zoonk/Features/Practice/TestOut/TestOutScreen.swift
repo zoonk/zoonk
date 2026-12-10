@@ -108,10 +108,10 @@ struct TestOutScreen: View {
       title: LocalizedStringResource(
         "Already know this?", table: "Practice"),
       detail: LocalizedStringResource(
-        "A few questions on this chapter. Do well, and your plan skips what you already know.",
+        "Get every question right to skip this chapter.",
         table: "Practice"),
       writingDetail: LocalizedStringResource(
-        "We're writing a few questions on this chapter. The test opens here when they're ready.",
+        "We're writing questions on this chapter. The test opens here when they're ready.",
         table: "Practice"),
       isStarting: isStarting, isWriting: isWriting, failure: failure
     ) { Task { await write() } }

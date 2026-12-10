@@ -23,7 +23,6 @@ import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
-import com.zoonk.android.feature.story.StoryTestOut
 import com.zoonk.android.feature.story.storyBeats
 import com.zoonk.android.feature.story.storyNext
 import com.zoonk.android.navigation.AppRoute
@@ -84,10 +83,7 @@ internal fun LessonStory(
             fallbackEnding =
                 offer?.let { draw ->
                     @Composable { story ->
-                        LessonEnd(story, lesson, ending, null, {
-                            draw()
-                            next?.testOutChapterId?.let { StoryTestOut(it, exits::open) }
-                        }, exits, menu) { main ->
+                        LessonEnd(story, lesson, ending, null, draw, exits, menu) { main ->
                             Button(onClick = goOn, modifier = main) { Text(stringResource(R.string.steps_continue)) }
                         }
                     }

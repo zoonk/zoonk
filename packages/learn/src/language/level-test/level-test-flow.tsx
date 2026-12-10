@@ -222,6 +222,7 @@ export function LanguagePlanTestFlow({
           offer={phase.offer}
           onStartTestOut={(level) => startTestOut(level, "main")}
           onboarding={onboarding}
+          targetLanguage={targetLanguage}
           test={test}
           testOutFirst={testOutFirst}
           testOutLevel={testOutLevel}

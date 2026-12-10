@@ -425,8 +425,7 @@ struct CheckpointResultView: View {
         SessionStory(
           story: ToldStory(
             id: checkpoint.sessionId, beats: state.resultBeats(for: checkpoint, moment: moment),
-            goalID: moment?.goalId, next: moment?.goalNext, held: moment?.held?.helpLimit,
-            testOutChapterID: moment?.testOutOffer?.chapterId),
+            goalID: moment?.goalId, next: moment?.goalNext, held: moment?.held?.helpLimit),
           rematch: state.passed(checkpoint) ? nil : rematch, live: state.completion != nil,
           secondAction: { beat in review(beat) }, onLeave: close)
       }
