@@ -16,8 +16,9 @@ import {
   GENERATED_ITEM_SCHEMAS,
   type GeneratedItem,
   type ItemFormat,
-  WRITTEN_ENTRY_SCHEMAS,
-  splitWrittenEntries,
+  UNDRAWN_ITEM_SCHEMAS,
+  drawingRequestsSchema,
+  readFirstCall,
 } from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
 import taskPrompt from "./placement-items.prompt.md";
@@ -103,7 +104,8 @@ type WrittenTap = z.infer<typeof tapSchema>;
 
 type WrittenSkill = {
   skill: number;
-  quick?: z.infer<(typeof WRITTEN_ENTRY_SCHEMAS)[QuickItemFormat]>[];
+  drawings?: DrawingRequest[];
+  quick?: z.infer<(typeof UNDRAWN_ITEM_SCHEMAS)[QuickItemFormat]>[];
   taps?: WrittenTap[];
 };
 
@@ -127,8 +129,8 @@ function toTapItem(tap: WrittenTap): GeneratedItem {
 }
 
 function readSkill(written: WrittenSkill | undefined): PlacementSkillItems {
-  const { quick = [], taps = [] } = written ?? {};
-  const entries = splitWrittenEntries(quick);
+  const { drawings = [], quick = [], taps = [] } = written ?? {};
+  const entries = readFirstCall({ drawings, items: quick });
 
   return {
     quick: entries.items,
@@ -227,15 +229,18 @@ ${formatDataBlock(params.data)}`;
 function buildSchema({ quickFormat, skills }: PlacementItemsParams) {
   const writes = getWrites(skills);
   const skill = z.number().int();
-  const quick = z.array(WRITTEN_ENTRY_SCHEMAS[quickFormat]);
+  const quick = z.array(UNDRAWN_ITEM_SCHEMAS[quickFormat]);
+  const drawings = drawingRequestsSchema;
   const taps = z.array(tapSchema);
 
   if (!writes.taps) {
-    return z.object({ skills: z.array(z.object({ skill, quick })) });
+    return z.object({ skills: z.array(z.object({ skill, drawings, quick })) });
   }
 
   return z.object({
-    skills: z.array(writes.quick ? z.object({ skill, quick, taps }) : z.object({ skill, taps })),
+    skills: z.array(
+      writes.quick ? z.object({ skill, drawings, quick, taps }) : z.object({ skill, taps }),
+    ),
   });
 }
 /* oxlint-enable eslint/sort-keys */

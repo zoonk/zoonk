@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { VISUAL_FAMILIES } from "../visuals/visual-schema";
-import { WRITTEN_ENTRY_SCHEMAS, drawnItemSchemas, groupDrawingRequests } from "./item-schemas";
+import {
+  UNDRAWN_ITEM_SCHEMAS,
+  drawingRequestsSchema,
+  drawnItemSchemas,
+  groupDrawingRequests,
+} from "./item-schemas";
 
 /** Anthropic refuses a schema with more than 16 union fields, and one with every kind of drawing. */
 const MAX_UNIONS = 16;
@@ -35,8 +40,10 @@ function describeSchema(schema: z.ZodType) {
 
 describe("item writer schemas", () => {
   it("send no drawing with a first call's questions", () => {
-    for (const schema of Object.values(WRITTEN_ENTRY_SCHEMAS)) {
-      const { kinds, unions } = describeSchema(z.object({ items: z.array(schema) }));
+    for (const schema of Object.values(UNDRAWN_ITEM_SCHEMAS)) {
+      const { kinds, unions } = describeSchema(
+        z.object({ drawings: drawingRequestsSchema, items: z.array(schema) }),
+      );
 
       expect(kinds).toStrictEqual([]);
       expect(unions).toBeLessThanOrEqual(MAX_UNIONS);

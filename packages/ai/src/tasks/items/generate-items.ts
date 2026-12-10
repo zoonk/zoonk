@@ -20,10 +20,11 @@ import {
   type ItemFormat,
   type NumericEntry,
   type OptionSelect,
-  WRITTEN_ENTRY_SCHEMAS,
+  UNDRAWN_ITEM_SCHEMAS,
+  drawingRequestsSchema,
   drawnItemSchemas,
   isDrawnFormat,
-  splitWrittenEntries,
+  readFirstCall,
 } from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
 import { formatPastQuestions } from "./past-question-lines";
@@ -215,13 +216,17 @@ async function writeFormat({ call, params, run }: ItemsCall) {
     return { data: written, provenance, usage: result.usage };
   }
 
-  const schema = z.object({ items: z.array(WRITTEN_ENTRY_SCHEMAS[format]) });
+  // The writer picks the questions that need a drawing before it writes the others.
+  const schema = z.object({
+    drawings: drawingRequestsSchema,
+    items: z.array(UNDRAWN_ITEM_SCHEMAS[format]),
+  });
 
   const { provenance, result } = await run(() =>
     generateText({ ...call, output: Output.object({ schema }) }),
   );
 
-  return { data: splitWrittenEntries(result.output.items), provenance, usage: result.usage };
+  return { data: readFirstCall(result.output), provenance, usage: result.usage };
 }
 
 /**

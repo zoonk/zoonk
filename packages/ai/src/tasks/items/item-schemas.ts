@@ -240,12 +240,18 @@ export const drawingRequestSchema = z.object({
 
 export type DrawingRequest = z.infer<typeof drawingRequestSchema>;
 
-/** A first call's entry: a finished question without a drawing, or a request for one. */
-export const WRITTEN_ENTRY_SCHEMAS = {
-  multipleChoice: z.union([multipleChoiceItem.omit({ visual: true }), drawingRequestSchema]),
-  trueFalse: z.union([trueFalseItem.omit({ visual: true }), drawingRequestSchema]),
-  typed: z.union([typedItem.omit({ visual: true }), drawingRequestSchema]),
+/**
+ * A first call's questions, written without a drawing. Its `drawings` list, a separate field the
+ * writer fills before them, asks for the ones that need one: a list mixing questions and requests
+ * led models to end it with an empty request.
+ */
+export const UNDRAWN_ITEM_SCHEMAS = {
+  multipleChoice: multipleChoiceItem.omit({ visual: true }),
+  trueFalse: trueFalseItem.omit({ visual: true }),
+  typed: typedItem.omit({ visual: true }),
 } as const satisfies Record<DrawnFormat, z.ZodType>;
+
+export const drawingRequestsSchema = z.array(drawingRequestSchema);
 
 /**
  * Questions shown with a drawing of one family: the drawing comes before the question, so it's
@@ -261,16 +267,22 @@ export function drawnItemSchemas({ data, family }: { data: boolean; family: Visu
   } as const satisfies Record<DrawnFormat, z.ZodType>;
 }
 
-type WrittenEntry = z.infer<(typeof WRITTEN_ENTRY_SCHEMAS)[DrawnFormat]>;
+type UndrawnItem = z.infer<(typeof UNDRAWN_ITEM_SCHEMAS)[DrawnFormat]>;
 
-/** Splits a first call's entries into finished questions, with no drawing, and drawing requests. */
-export function splitWrittenEntries(entries: readonly WrittenEntry[]): {
-  items: GeneratedItem[];
-  requests: DrawingRequest[];
-} {
+/**
+ * A first call's questions, with no drawing, and the drawings it asked for. A request that says
+ * nothing to read can't be written, so it's left out.
+ */
+export function readFirstCall({
+  drawings,
+  items,
+}: {
+  drawings: readonly DrawingRequest[];
+  items: readonly UndrawnItem[];
+}): { items: GeneratedItem[]; requests: DrawingRequest[] } {
   return {
-    items: entries.flatMap((entry) => ("reading" in entry ? [] : [{ ...entry, visual: null }])),
-    requests: entries.filter((entry) => "reading" in entry),
+    items: items.map((item) => ({ ...item, visual: null })),
+    requests: drawings.filter((request) => request.reading.trim().length > 0),
   };
 }
 

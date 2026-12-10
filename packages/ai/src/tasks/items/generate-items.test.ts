@@ -30,7 +30,10 @@ const skill = { description: "Write an argumentative essay.", name: "Redação" 
 describe(generateItems, () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ items: [] }));
+
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({ drawings: [], items: [] }),
+    );
   });
 
   it("writes an exam's essay with the essay rules alone, without options, field or language lines", async () => {
@@ -267,7 +270,7 @@ describe(generateItems, () => {
     expect(userPrompt).toContain("LEVEL: advanced");
   });
 
-  it("sends a question that needs a drawing back as a request, and its other questions with none", async () => {
+  it("sends the drawings a first call asks for back as requests, and its questions with none", async () => {
     const question = {
       context: null,
       difficulty: "easy",
@@ -281,7 +284,10 @@ describe(generateItems, () => {
     const request = { kind: "chart", reading: "The coldest month" };
 
     vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({ items: [question, request] }),
+      createGenerateTextResult({
+        drawings: [request, { kind: "plot", reading: " " }],
+        items: [question],
+      }),
     );
 
     const { data } = await generateItems({
