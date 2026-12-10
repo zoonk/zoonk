@@ -61,7 +61,7 @@
       }
     },
     "%@ %@" : {
-      "comment" : "A private mind map's title, then a lock that says only the learner can see it",
+      "comment" : "[joined-parts] A private mind map's title, then a lock that says only the learner can see it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1366,55 +1366,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindmap zu"
+            "value" : "Eine Mindmap zu"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa mental de"
+            "value" : "Un mapa mental sobre"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carte mentale de"
+            "value" : "Une carte mentale sur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappa mentale di"
+            "value" : "Una mappa mentale su"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次のマインドマップ"
+            "value" : "次のトピックのマインドマップ："
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마인드맵으로 만들 내용:"
+            "value" : "다음 주제의 마인드맵:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa myśli o"
+            "value" : "Mapa myśli na temat"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapa mental de"
+            "value" : "Um mapa mental sobre"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şunun zihin haritası:"
+            "value" : "Şunun için bir zihin haritası:"
           }
         }
       }
@@ -1600,19 +1600,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Person mit dem Link kann diese Mindmap sehen. Deine Datei bleibt privat."
+            "value" : "Alle mit dem Link können diese Mindmap sehen. Deine Datei bleibt privat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cualquier persona con el enlace puede ver este mapa. Tu archivo sigue siendo privado."
+            "value" : "Cualquiera que tenga el enlace puede ver este mapa. Tu archivo sigue siendo privado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toute personne qui a le lien peut voir cette carte. Ton fichier reste privé."
+            "value" : "Toute personne ayant le lien peut voir cette carte mentale. Ton fichier reste privé."
           }
         },
         "it" : {
@@ -1624,7 +1624,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リンクを知っている人は誰でもこのマップを見られます。資料は非公開のままです。"
+            "value" : "リンクを知っている人は誰でもこのマインドマップを見られます。ファイルは非公開のままです。"
           }
         },
         "ko" : {
@@ -1636,7 +1636,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każda osoba mająca link może zobaczyć tę mapę. Twój plik pozostaje prywatny."
+            "value" : "Każda osoba z linkiem może zobaczyć tę mapę. Twój plik pozostaje prywatny."
           }
         },
         "pt" : {
@@ -1648,7 +1648,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bağlantıya sahip olan herkes bu haritayı görebilir. Dosyan gizli kalır."
+            "value" : "Bağlantısı olan herkes bu haritayı görebilir. Dosyan gizli kalır."
           }
         }
       }
@@ -1736,7 +1736,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In preparazione"
+            "value" : "In creazione"
           }
         },
         "ja" : {
@@ -1766,7 +1766,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hazırlanıyor"
+            "value" : "Oluşturuluyor"
           }
         }
       }
@@ -2668,7 +2668,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer cette carte ?"
+            "value" : "Supprimer cette carte mentale ?"
           }
         },
         "it" : {
@@ -2680,7 +2680,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このマップを削除しますか？"
+            "value" : "このマインドマップを削除しますか？"
           }
         },
         "ko" : {
@@ -2704,7 +2704,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu haritayı silmek istiyor musun?"
+            "value" : "Bu harita silinsin mi?"
           }
         }
       }
@@ -2851,7 +2851,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disegno"
+            "value" : "Disegno in corso"
           }
         },
         "ja" : {
@@ -3302,7 +3302,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindmap erstellen"
+            "value" : "Meine Mindmap erstellen"
           }
         },
         "es" : {
@@ -3314,7 +3314,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer ma carte"
+            "value" : "Créer ma carte mentale"
           }
         },
         "it" : {
@@ -3326,13 +3326,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マップを作成"
+            "value" : "マインドマップを作成"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 마인드맵 만들기"
+            "value" : "마인드맵 만들기"
           }
         },
         "pl" : {
@@ -3350,7 +3350,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haritamı hazırla"
+            "value" : "Zihin haritamı oluştur"
           }
         }
       }
@@ -3603,7 +3603,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapas relacionados"
+            "value" : "Mapas parecidos"
           }
         },
         "fr" : {
@@ -3621,7 +3621,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "関連するマップ"
+            "value" : "似ているマインドマップ"
           }
         },
         "ko" : {
@@ -3633,19 +3633,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapy na podobny temat"
+            "value" : "Podobne mapy"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mapas parecidos"
+            "value" : "Mapas parecidos com este"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buna benzer haritalar"
+            "value" : "Benzer haritalar"
           }
         }
       }
@@ -3967,7 +3967,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouvelle carte"
+            "value" : "Nouvelle carte mentale"
           }
         },
         "it" : {
@@ -3979,7 +3979,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいマップ"
+            "value" : "新しいマインドマップ"
           }
         },
         "ko" : {
@@ -3997,7 +3997,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo mapa"
+            "value" : "Novo mapa mental"
           }
         },
         "tr" : {
@@ -5942,7 +5942,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paylaşımı durdur"
+            "value" : "Paylaşmayı durdur"
           }
         }
       }
@@ -6747,7 +6747,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 주제로 시도해 보세요."
+            "value" : "다른 주제를 시도해 보세요."
           }
         },
         "pl" : {
@@ -6812,7 +6812,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zrozumieć %@"
+            "value" : "zrozumieć temat: %@"
           }
         },
         "pt" : {
@@ -6824,7 +6824,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anlamak: %@"
+            "value" : "%@ konusunu anlamak"
           }
         }
       }
@@ -7365,19 +7365,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Mindmap haben wir noch nicht erstellt"
+            "value" : "Diese Mindmap haben wir noch nicht gezeichnet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no creamos este mapa"
+            "value" : "Aún no dibujamos este mapa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On n’a pas encore créé de carte comme celle-ci"
+            "value" : "Cette carte mentale n’a pas encore été dessinée"
           }
         },
         "it" : {
@@ -7389,19 +7389,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このマップはまだ作成されていません"
+            "value" : "このマインドマップはまだ描画されていません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 이 마인드맵은 만들어지지 않았어요"
+            "value" : "아직 이 마인드맵을 그리지 않았어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeszcze nie utworzyliśmy takiej mapy"
+            "value" : "Jeszcze nie narysowaliśmy tej mapy"
           }
         },
         "pt" : {
@@ -7413,7 +7413,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu haritayı henüz hazırlamadık"
+            "value" : "Bu haritayı henüz çizmedik"
           }
         }
       }
@@ -7679,7 +7679,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マインドマップ"
+            "value" : "自分のマインドマップ"
           }
         },
         "ko" : {

@@ -511,7 +511,9 @@ extension OwnMindMap {
     let lock = Text(Image(systemName: "lock.fill")).foregroundStyle(.mutedForeground)
     return Text(
       "\(shownTitle) \(lock)", tableName: "MindMaps",
-      comment: "A private mind map's title, then a lock that says only the learner can see it")
+      comment:
+        "[joined-parts] A private mind map's title, then a lock that says only the learner can see it"
+    )
   }
 
   /// Its title once read; until then the learner's own words.
