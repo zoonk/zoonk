@@ -25,29 +25,6 @@ Staff (production data)
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
       --sum <field>                        Also add up a number field, in all or per group: "sum"
 
-Exam goal repair
-  staff repair-exam-goal <goalId> (--country <code> | --choice "<group>=<option>" | --paper "<exam name>") [--apply]
-                                           Preview filling the exam country or option a goal is
-                                           missing, from the learner's own words, as their answer
-                                           would. --apply saves it; a learner's answer stays.
-                                           --paper names the one subject the learner prepares of an
-                                           exam taken as separate papers (such as "ЕГЭ по физике")
-                                           as the goal's exam; --apply re-researches it and rebuilds
-                                           the plan for that paper; finished lessons stay.
-
-Goal breadth repair
-  staff repair-goal-breadth <goalId> --breadth <bounded|field> [--apply]
-                                           Preview reading an active learn goal as one bounded
-                                           thing or a whole field. --apply saves it and rebuilds
-                                           the plan from what the goal asks; finished lessons stay.
-
-Goal opening repair
-  staff repair-goal-opening <goalId> [--apply]
-                                           Preview the skills an active learn goal's plan teaches
-                                           after its first skill though that skill builds on them.
-                                           --apply rebuilds the plan to teach them first; finished
-                                           lessons stay.
-
 Language bands repair
   staff repair-language-bands <goalId> [--apply]
                                            Preview the bands an active language goal's graph has
