@@ -28,6 +28,7 @@ export const questionGeneralityClassifier = {
     instructions,
     type: "boolean",
   } as const,
+  threshold: GENERAL_AT,
   toInput: ({ question }: { question: string }) => ({ QUESTION: question }),
 };
 

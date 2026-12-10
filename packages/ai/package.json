@@ -178,6 +178,7 @@
     "./tasks/mind-maps/mind-map-image": "./src/tasks/mind-maps/mind-map-image.ts",
     "./tasks/mind-maps/mind-map-schema": "./src/tasks/mind-maps/mind-map-schema.ts",
     "./tasks/mind-maps/mind-map-structure": "./src/tasks/mind-maps/mind-map-structure.ts",
+    "./tasks/mind-maps/mind-map-text": "./src/tasks/mind-maps/mind-map-text.ts",
     "./tasks/mistakes/mistake-cause": "./src/tasks/mistakes/mistake-cause.ts",
     "./tasks/plans/plan-edit-intent": "./src/tasks/plans/plan-edit-intent.ts",
     "./tasks/plans/topic-skill-names": "./src/tasks/plans/topic-skill-names.ts",

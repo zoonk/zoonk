@@ -1,0 +1,468 @@
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import { hashJson } from "@/lib/comparisons/identity";
+import { manifestSchema } from "@/lib/comparisons/schemas";
+import { directory, listComparisons, readOptional } from "@/lib/comparisons/storage";
+import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
+import { getTaskResults } from "@/lib/eval-runner";
+import { aggregateEvalResults } from "@/lib/eval-summary";
+import { formatDollars, formatSeconds } from "@/lib/format";
+import { sum } from "@/lib/math";
+import { DEFAULT_REASONING, getModelById } from "@/lib/models";
+import { getAllOutputsForTask } from "@/lib/output-loader";
+import { pullSavedResults, taskResults } from "@/lib/saved-results";
+import { type TaskStats, getStatsFromResults } from "@/lib/stats";
+import { getBaseTestCaseId, getTestCaseRunIds } from "@/lib/test-case-runs";
+import { type RegisteredTask } from "@/lib/types";
+import { TASK_GROUPS } from "@/tasks";
+import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
+
+const TASKS_DIR = path.resolve("src/tasks");
+const AI_TASKS_DIR = path.resolve("../../packages/ai/src/tasks");
+const FAMILIES = ["openai", "anthropic", "google"] as const;
+
+/** Where an eval calls production: its `task.ts`, or the `generate.ts` a pipeline eval keeps apart. */
+const ENTRY_FILES = ["task.ts", "generate.ts"];
+
+/** Enough to count every saved run: comparisons run each case a few times. */
+const MAX_RUNS_READ = 10;
+
+type ChainModel = { model: string; reasoning: string };
+type Chain = { aiTask: string; models: ChainModel[] };
+
+type Scored = {
+  averageScore: number | null;
+  gatewayModelId: string;
+  kind: string;
+  modelId: string;
+  reasoning: string;
+  /** Whether every run records the reasoning it ran at; runs before 21 Nov 2026 don't. */
+  reasoningKnown: boolean;
+  /** Scored runs per case, on the case's current input. */
+  runsPerCase: Map<string, number>;
+  scored: number;
+  stats: TaskStats;
+};
+
+type Evidence = { compared: ChainModel[]; saved: string[]; scored: Scored[] };
+
+/**
+ * A chain as its AI task declares it (`defaultModel`, `defaultReasoning`, and `fallbackModels` or
+ * `defaultFallbackModels`). A fallback runs at the call's reasoning unless the chain gives it its own.
+ */
+function readChain(source: string): ChainModel[] | null {
+  const defaultModel = /const defaultModel\b[^=]*=\s*"(?<id>[^"]+)"/u.exec(source)?.groups?.id;
+
+  if (!defaultModel) {
+    return null;
+  }
+
+  const reasoning =
+    /const defaultReasoning\b[^=]*=\s*"(?<level>[^"]+)"/u.exec(source)?.groups?.level ??
+    DEFAULT_REASONING;
+
+  const fallbacks =
+    /const (?:fallbackModels|defaultFallbackModels)\b[^=]*=\s*\[(?<list>[\s\S]*?)\]/u.exec(source)
+      ?.groups?.list ?? "";
+
+  const entries = [...fallbacks.matchAll(/\{[^}]*\}|"[^"]+"/gu)].map(([entry]) => ({
+    model: /"(?<id>[\w.-]+\/[\w.-]+)"/u.exec(entry)?.groups?.id ?? "",
+    reasoning: /reasoning:\s*"(?<level>[^"]+)"/u.exec(entry)?.groups?.level ?? reasoning,
+  }));
+
+  return [{ model: defaultModel, reasoning }, ...entries.filter((entry) => entry.model)];
+}
+
+/** The production chains behind an eval: those of the AI tasks its entry files import. */
+async function readChains(taskId: string): Promise<Chain[]> {
+  const sources = await Promise.all(
+    ENTRY_FILES.map((file) => readFile(path.join(TASKS_DIR, taskId, file), "utf8").catch(() => "")),
+  );
+
+  const aiTasks = new Set(
+    sources.flatMap((source) =>
+      [...source.matchAll(/@zoonk\/ai\/tasks\/(?<aiTask>[\w/-]+)/gu)].flatMap((match) =>
+        match.groups?.aiTask ? [match.groups.aiTask] : [],
+      ),
+    ),
+  );
+
+  const chains = await Promise.all(
+    [...aiTasks].map(async (aiTask) => {
+      const source = await readFile(path.join(AI_TASKS_DIR, `${aiTask}.ts`), "utf8").catch(
+        () => "",
+      );
+
+      const models = readChain(source);
+      return models ? [{ aiTask, models }] : [];
+    }),
+  );
+
+  return chains.flat();
+}
+
+/**
+ * Models a saved blind comparison generated for the task, counted only while every case it froze
+ * still has the same input and expectations: a comparison on changed cases is stale evidence.
+ */
+async function readCompared(task: RegisteredTask): Promise<ChainModel[]> {
+  const ids = await listComparisons(task.id);
+  const current = new Map(task.testCases.map((testCase) => [testCase.id, testCase]));
+
+  const models = await Promise.all(
+    ids.map(async (id) => {
+      const manifest = await readOptional(
+        path.join(directory(task.id, id), "manifest.json"),
+        manifestSchema,
+      );
+
+      const fresh = manifest?.cases.every((frozen) => {
+        const testCase = current.get(frozen.id);
+
+        return (
+          testCase !== undefined &&
+          hashJson(frozen.input) === hashJson(testCase.userInput) &&
+          frozen.expectations.trim() === (testCase.expectations ?? "").trim()
+        );
+      });
+
+      const variants =
+        manifest && fresh ? [manifest.variants.challenger, manifest.variants.incumbent] : [];
+
+      return variants.flatMap((variant) =>
+        variant
+          ? [
+              {
+                model: variant.model.split(/[:@]/u)[0] ?? variant.model,
+                reasoning: variant.reasoning,
+              },
+            ]
+          : [],
+      );
+    }),
+  );
+
+  return models.flat();
+}
+
+async function readEvidence(task: RegisteredTask): Promise<Evidence> {
+  const runIds = new Set(
+    getTestCaseRunIds({ runsPerTestCase: MAX_RUNS_READ, testCases: task.testCases }),
+  );
+
+  const [outputs, compared] = await Promise.all([
+    getAllOutputsForTask(task.id),
+    readCompared(task),
+  ]);
+
+  const models = [...outputs.keys()].flatMap((modelId) => {
+    const model = getModelById(modelId);
+    return model ? [{ model, modelId }] : [];
+  });
+
+  const inputHashes = new Map(
+    task.testCases.map((testCase) => [testCase.id, hashJson(testCase.userInput)]),
+  );
+
+  /** A run on a case whose input changed since doesn't speak for the case as it is now. */
+  const onCurrentInput = (output: { caseInputHash?: string; testCaseId: string }) =>
+    !output.caseInputHash ||
+    output.caseInputHash === inputHashes.get(getBaseTestCaseId(output.testCaseId));
+
+  const scored = await Promise.all(
+    models.map(async ({ model, modelId }) => {
+      const saved = await getTaskResults(task.id, modelId, runIds);
+      const currentOutputs = saved?.outputs.filter(onCurrentInput) ?? [];
+      const runs = new Set(currentOutputs.map((output) => output.testCaseId));
+      const results = saved?.results.filter((result) => runs.has(result.testCase.id)) ?? [];
+
+      if (!saved || results.length === 0) {
+        return [];
+      }
+
+      const evalResults = { ...saved, outputs: currentOutputs, results };
+      const summary = aggregateEvalResults(evalResults);
+      const levels = new Set(currentOutputs.map((output) => output.generation?.reasoning));
+      const runsPerCase = new Map<string, number>();
+
+      for (const result of results) {
+        const caseId = getBaseTestCaseId(result.testCase.id);
+        runsPerCase.set(caseId, (runsPerCase.get(caseId) ?? 0) + 1);
+      }
+
+      const reasoningKnown = !levels.has(undefined) && levels.size === 1;
+
+      return [
+        {
+          averageScore: summary.averageScore,
+          gatewayModelId: model.gatewayModelId,
+          kind: model.kind,
+          modelId,
+          reasoning: reasoningKnown
+            ? String([...levels][0])
+            : (model.reasoning ?? DEFAULT_REASONING),
+          reasoningKnown,
+          runsPerCase,
+          scored: summary.scored,
+          stats: getStatsFromResults({ evalResults, prices: GATEWAY_PRICES }),
+        },
+      ];
+    }),
+  );
+
+  return {
+    compared,
+    saved: models.map(({ model }) => model.gatewayModelId),
+    scored: scored.flat(),
+  };
+}
+
+/**
+ * By model alone: until 11 Nov 2026 an eval of a plain model id ran at the task's own reasoning, so
+ * a saved run's level can't be told from its id.
+ */
+function matches(scored: Scored, model: ChainModel): boolean {
+  return scored.gatewayModelId === model.model;
+}
+
+/** The saved variant at the chain's own reasoning when there is one, else the most-run one. */
+function findVariant(scored: Scored[], model: ChainModel): Scored | undefined {
+  const variants = scored
+    .filter((entry) => matches(entry, model))
+    .toSorted((a, b) => b.scored - a.scored);
+
+  return variants.find((entry) => entry.reasoning === model.reasoning) ?? variants[0];
+}
+
+function describe(scored: Scored): string {
+  const { classification, costPer1000Runs, latencyP50 } = scored.stats;
+
+  const quality = classification
+    ? `${sum(classification.perLabel.map((label) => label.correct))}/${classification.total} right`
+    : `score ${scored.averageScore?.toFixed(2) ?? "—"} over ${scored.scored} runs`;
+
+  return `${scored.modelId}: ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
+}
+
+/** What the task's comparison trade takes from a rival whose verdicts were checked by code. */
+function tradeTakes({
+  ours,
+  task,
+  theirs,
+}: {
+  ours: TaskStats;
+  task: RegisteredTask;
+  theirs: TaskStats;
+}): boolean {
+  const accuracyGap = (theirs.classification?.accuracy ?? 0) - (ours.classification?.accuracy ?? 0);
+  const trade = COMPARISON_TRADES[task.priorities?.distribution ?? "shared"];
+  const costShareSaved = 1 - (theirs.costPer1000Runs ?? Infinity) / (ours.costPer1000Runs ?? 0);
+
+  if (accuracyGap !== 0) {
+    const worthIt = task.priorities?.first === "quality" || costShareSaved >= 0;
+    return accuracyGap > 0 && (worthIt || accuracyGap * 100 > trade.majorIncreasePer100);
+  }
+
+  if (task.priorities?.first === "latency" && trade.saveSeconds !== null) {
+    return (ours.latencyP50 ?? 0) - (theirs.latencyP50 ?? Infinity) >= trade.saveSeconds;
+  }
+
+  return costShareSaved >= trade.saveCostShare;
+}
+
+/**
+ * A code-checked rival of the same kind, run at least twice per case, that the trade takes: more
+ * right than the default by more than the trade lets a cheaper model miss (any gain when quality
+ * comes first or the rival costs no more), or as right and saving the trade's share of the cost, or
+ * its seconds when the learner waits. Judge scores never decide, so other tasks get no such lead.
+ */
+function isLead({
+  defaultModel,
+  rival,
+  task,
+}: {
+  defaultModel: Scored;
+  rival: Scored;
+  task: RegisteredTask;
+}): boolean {
+  const comparable =
+    Boolean(defaultModel.stats.classification) &&
+    rival.kind === defaultModel.kind &&
+    task.testCases.every((testCase) => (rival.runsPerCase.get(testCase.id) ?? 0) >= 2);
+
+  return comparable && tradeTakes({ ours: defaultModel.stats, task, theirs: rival.stats });
+}
+
+function auditChain({
+  chain,
+  evidence,
+  task,
+}: {
+  chain: Chain;
+  evidence: Evidence;
+  task: RegisteredTask;
+}): { findings: string[]; oneRunDefault: boolean } {
+  const { compared, saved, scored } = evidence;
+
+  const current = new Set([
+    ...compared.map((entry) => entry.model),
+    ...scored.map((entry) => entry.gatewayModelId),
+  ]);
+
+  const unevaluated = chain.models.flatMap(({ model, reasoning }) => {
+    const comparisons = compared.filter((entry) => entry.model === model);
+
+    if (comparisons.some((entry) => entry.reasoning === reasoning)) {
+      return [];
+    }
+
+    if (comparisons.length > 0 && !scored.some((entry) => entry.gatewayModelId === model)) {
+      return [
+        `compared only at ${[...new Set(comparisons.map((entry) => entry.reasoning))].join(", ")} reasoning, while the chain sends ${reasoning}: ${model}`,
+      ];
+    }
+
+    if (current.has(model)) {
+      const variants = scored.filter((entry) => entry.gatewayModelId === model);
+
+      const otherLevelsOnly =
+        variants.length > 0 &&
+        variants.every((entry) => entry.reasoningKnown && entry.reasoning !== reasoning);
+
+      return otherLevelsOnly
+        ? [
+            `scored only at ${variants.map((entry) => entry.reasoning).join(", ")} reasoning, while the chain sends ${reasoning} (a lead only if that isn't the model's own default): ${model}`,
+          ]
+        : [];
+    }
+
+    return saved.includes(model)
+      ? [`only stale scores here, from before its cases or expectations changed: ${model}`]
+      : [`never evaluated here: ${model}`];
+  });
+
+  const providers = new Set(chain.models.map(({ model }) => model.split("/")[0]));
+
+  const oneProvider =
+    !task.output && providers.size === 1
+      ? [`every model in the chain is from ${[...providers].join("")}: an outage stops the task`]
+      : [];
+
+  const missingFamilies = task.output
+    ? []
+    : FAMILIES.filter((family) => ![...current].some((model) => model.startsWith(`${family}/`)));
+
+  const [defaultEntry] = chain.models;
+  const defaultModel = defaultEntry ? findVariant(scored, defaultEntry) : undefined;
+
+  const leads = defaultModel
+    ? scored
+        .filter(
+          (rival) =>
+            rival.gatewayModelId !== defaultModel.gatewayModelId &&
+            isLead({ defaultModel, rival, task }),
+        )
+        .map((rival) => {
+          const inChain = chain.models.some((model) => matches(rival, model));
+          return `compare ${describe(rival)}${inChain ? " (in the chain)" : ""} with the default, ${describe(defaultModel)}`;
+        })
+    : [];
+
+  return {
+    findings: [
+      ...oneProvider,
+      ...unevaluated,
+      ...(missingFamilies.length > 0
+        ? [`no current scores from ${missingFamilies.join(", ")}`]
+        : []),
+      ...leads,
+    ],
+    oneRunDefault: Boolean(
+      defaultModel &&
+      task.testCases.some((testCase) => (defaultModel.runsPerCase.get(testCase.id) ?? 0) < 2),
+    ),
+  };
+}
+
+/**
+ * An eval that imports another AI task's module, for a helper or a later step, doesn't audit that
+ * task's chain when the task has an eval of its own.
+ */
+function isOwnChain({
+  chain,
+  evalIds,
+  task,
+}: {
+  chain: Chain;
+  evalIds: ReadonlySet<string>;
+  task: RegisteredTask;
+}): boolean {
+  const name = path.basename(chain.aiTask);
+  return task.id === name || task.id.startsWith(`${name}-`) || !evalIds.has(name);
+}
+
+async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
+  const imported = await readChains(task.id);
+  const chains = imported.filter((chain) => isOwnChain({ chain, evalIds, task }));
+
+  if (chains.length === 0) {
+    return { aiTasks: [], oneRunDefault: false, report: null, taskId: task.id };
+  }
+
+  const evidence = await readEvidence(task);
+  const audits = chains.map((chain) => ({ chain, ...auditChain({ chain, evidence, task }) }));
+
+  const findings = audits.flatMap(({ chain, findings: chainFindings }) =>
+    chainFindings.map((finding) => `  - ${chains.length > 1 ? `${chain.aiTask}: ` : ""}${finding}`),
+  );
+
+  const header = `- ${task.id} (${chains.map((chain) => chain.models.map((model) => model.model).join(" → ")).join("; ")})`;
+
+  return {
+    aiTasks: chains.map((chain) => chain.aiTask),
+    oneRunDefault: audits.some((audit) => audit.oneRunDefault),
+    report: findings.length > 0 ? [header, ...findings].join("\n") : null,
+    taskId: task.id,
+  };
+}
+
+/** AI tasks with a chain that no eval calls. */
+async function findUnevaluated(evaluated: ReadonlySet<string>): Promise<string[]> {
+  const files = await readdir(AI_TASKS_DIR, { recursive: true });
+
+  const unevaluated = await Promise.all(
+    files
+      .filter((file) => file.endsWith(".ts") && !file.includes(".test."))
+      .map(async (file) => {
+        const aiTask = file.replace(/\.ts$/u, "");
+        const source = await readFile(path.join(AI_TASKS_DIR, file), "utf8");
+        return readChain(source) && !evaluated.has(aiTask) ? [aiTask] : [];
+      }),
+  );
+
+  return unevaluated.flat().toSorted();
+}
+
+async function main() {
+  const tasks = TASK_GROUPS.flatMap((group) => group.tasks);
+  await pullSavedResults(...tasks.map((task) => taskResults(task.id)));
+
+  const evalIds = new Set(tasks.map((task) => task.id));
+  const audits = await Promise.all(tasks.map((task) => auditTask(task, evalIds)));
+  const unevaluated = await findUnevaluated(new Set(audits.flatMap((audit) => audit.aiTasks)));
+  const oneRun = audits.filter((audit) => audit.oneRunDefault).map((audit) => audit.taskId);
+
+  process.stdout.write(
+    [
+      "Leads, not verdicts: settle each with a model check (.agents/skills/zoonk-model-check).",
+      "",
+      ...audits.flatMap((audit) => (audit.report ? [audit.report] : [])),
+      "",
+      `Defaults with fewer than two scored runs per case, so a miss that comes and goes can hide: ${oneRun.join(", ") || "none"}.`,
+      `AI tasks with a model chain that no eval calls: ${unevaluated.join(", ") || "none"}.`,
+      "",
+    ].join("\n"),
+  );
+}
+
+await main();
