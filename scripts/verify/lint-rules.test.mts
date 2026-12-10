@@ -72,6 +72,26 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'import * as steps from "../lessons/steps/lesson-ready-steps";',
+      'vi.mock("./steps/item-set-step", { spy: true });',
+      'vi.doMock(import("@/workflows/lessons/steps/draw"));',
+      'vi.spyOn(steps, "completeLessonContentStep");',
+      'vi.mock("./generations/start-step");',
+    ],
+    good: [
+      'import * as provider from "@zoonk/ai/tasks/lessons/write-steps";',
+      'vi.spyOn(provider, "writeSteps");',
+      'vi.spyOn(globalThis, "fetch");',
+      'vi.mock("../_shared/run-token");',
+      'vi.mock("../../../../../packages/core/src/plans/path/steps/load");',
+      "// oxlint-disable-next-line zoonk/no-workflow-step-mock -- Force a crash after the durable claim and verify resume.",
+      'vi.mock("./steps/completion-step");',
+    ],
+    lines: [2, 3, 4, 5],
+    rule: "no-workflow-step-mock",
+  },
+  {
+    bad: [
       'import { readBlueprintContent as read } from "./save-exam-blueprint";',
       'import { examStructureSchema } from "./blueprint-contract";',
       'import { examEditionSchema } from "./blueprint-edition-contract";',

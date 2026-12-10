@@ -210,6 +210,10 @@
       "rules": { "zoonk/no-route-core-mock": "error" }
     },
     {
+      "files": ["apps/api/src/workflows/**/*.test.ts"],
+      "rules": { "zoonk/no-workflow-step-mock": "error" }
+    },
+    {
       "files": [
         "apps/*/sentry.*.config.ts",
         "apps/*/src/i18n/locale.ts",
