@@ -10,9 +10,9 @@ function isLegacyTip(
 }
 
 /**
- * Runs saved before tips became steps wrote the tip as one paragraph with examples: it reads as one
- * step, the paragraph over its first example, so those runs score and render without being
- * generated again.
+ * Runs saved before tips became steps wrote the tip as one paragraph with examples: it reads as the
+ * paragraph over its first example, then one step per other example, so those runs score and render
+ * with everything they wrote, without being generated again.
  */
 export function parseSavedLanguageLesson(output: string): LanguageLessonContent | null {
   let parsed: unknown;
@@ -34,11 +34,13 @@ export function parseSavedLanguageLesson(output: string): LanguageLessonContent 
     return lesson;
   }
 
-  const [example] = tip.examples;
-
-  const steps = example
-    ? [{ ...example, marks: [], mistake: null, romanization: null, text: tip.text }]
-    : [];
+  const steps = tip.examples.map((example, index) => ({
+    ...example,
+    marks: [],
+    mistake: null,
+    romanization: null,
+    text: index === 0 ? tip.text : `Example ${index + 1}`,
+  }));
 
   return { ...lesson, tip: { steps, title: tip.title } };
 }
