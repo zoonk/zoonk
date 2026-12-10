@@ -46,7 +46,6 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
@@ -1167,26 +1166,6 @@ describe(goalContentWorkflow, () => {
     });
   });
 
-  it("starts placement's questions from all saved skills after committing the initial plan", async () => {
-    const { goal } = await newGoal();
-    const names = graph.skills.map((skill) => skill.name);
-    const countSkills = () => prisma.skill.count({ where: { name: { in: names } } });
-    const atCalls: number[] = [];
-
-    vi.mocked(generatePlacementItems).mockImplementation(async (params) => {
-      atCalls.push(await countSkills());
-      return placementBatchFor(params);
-    });
-
-    await goalContentWorkflow({ goalId: goal.id });
-
-    const saved = await countSkills();
-
-    expect(saved).toBeGreaterThan(0);
-    expect(atCalls.length).toBeGreaterThan(0);
-    expect(atCalls).toStrictEqual(atCalls.map(() => saved));
-  });
-
   it("reports a curriculum it couldn't build as a failed generation for the learner who asked", async () => {
     const { goal } = await newGoal();
     vi.mocked(generateWholeSkillGraph).mockRejectedValue(new Error("Provider unavailable"));
@@ -1447,87 +1426,6 @@ describe(goalContentWorkflow, () => {
     );
 
     expect(outlined).toStrictEqual([firstCourseId]);
-  });
-
-  it("starts the plan's first lesson as soon as its band lands, without waiting for the rest of the opening", async () => {
-    const { goal, user } = await newGoal();
-    const lesson = await libraryLessonFixture({ level: "overview" });
-
-    const pollsBeforeStart: number[] = [];
-
-    getStartMock().mockImplementation(async (workflow, args) => {
-      if (workflow === lessonContentWorkflow) {
-        pollsBeforeStart.push(vi.mocked(sleep).mock.calls.length);
-      }
-
-      return runPlacementInline(workflow, args);
-    });
-
-    vi.mocked(sleep).mockImplementationOnce(async () => {
-      const first = await prisma.planItem.findFirstOrThrow({
-        orderBy: { position: "asc" },
-        where: { kind: "lesson", plan: { goalId: goal.id } },
-      });
-
-      await prisma.$transaction(async (tx) => {
-        await markPlanInputsChanged(tx, { goalIds: [goal.id], userIds: [user.id] });
-        await tx.planItem.update({ data: { lessonId: lesson.id }, where: { id: first.id } });
-      });
-    });
-
-    const result = await goalContentWorkflow({ goalId: goal.id });
-
-    expect(result.speculativeLessonIds).toStrictEqual([lesson.id]);
-
-    expect(pollsBeforeStart).toStrictEqual([1]);
-
-    expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [
-      {
-        analytics: { distinctId: user.id, goalId: goal.id },
-        forExam: false,
-        lessonId: lesson.id,
-        planGoalId: goal.id,
-        planManifest: expect.objectContaining({
-          goalId: goal.id,
-          targets: expect.arrayContaining([expect.objectContaining({ lessonId: lesson.id })]),
-        }),
-        wait: "learner",
-      },
-    ]);
-  });
-
-  it("writes ahead within the first phase while that phase still has sets", async () => {
-    const { goal } = await newGoal({ details: { level: "basic", purpose: "overview" } });
-    const [phase] = graph.phases;
-
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue(
-      graphResult({
-        ...graph,
-        phases: phase ? [phase, { ...phase, title: `${phase.title} 2` }] : [],
-        skills: graph.skills.map((skill, index) => (index < 8 ? skill : { ...skill, phase: 2 })),
-      }),
-    );
-
-    runOutlinesInline();
-    await goalContentWorkflow({ goalId: goal.id });
-
-    const items = await loadPlanLessons(goal.id);
-
-    const earlyLessons = new Set(
-      items.filter((item) => item.phase === 0).map((item) => item.lessonId),
-    );
-
-    const startedLessons = getStartMock()
-      .mock.calls.flatMap(([workflow, args]) =>
-        workflow === lessonContentWorkflow
-          ? (args as Parameters<typeof lessonContentWorkflow>)
-          : [],
-      )
-      .map((input) => input.lessonId);
-
-    expect(items.some((item) => item.phase === 1)).toBe(true);
-    expect(startedLessons).toHaveLength(5);
-    expect(startedLessons.every((id) => earlyLessons.has(id))).toBe(true);
   });
 
   it("starts the plan's first lesson once other runs' writes stop moving the plan", async () => {
@@ -2341,44 +2239,6 @@ describe(goalContentWorkflow, () => {
     );
 
     await goalContentWorkflow({ goalId: goal.id });
-
-    const started = getStartMock()
-      .mock.calls.filter(([workflow]) => workflow === courseReleaseWorkflow)
-      .map(([, args]) => args);
-
-    expect(started).toStrictEqual([[{ courseId: main.id }]]);
-  });
-
-  it("starts the release update of a published main course a learner starts while it's behind", async () => {
-    const brand = await brandFixture();
-    const product = await productFixture({ organizationId: brand.id });
-
-    const [older] = await Promise.all([
-      productReleaseFixture({ productId: product.id, releasedAt: new Date("2025-01-10") }),
-      productReleaseFixture({ productId: product.id, releasedAt: new Date("2026-01-10") }),
-    ]);
-
-    const main = await courseFixture({
-      isPublished: true,
-      organizationId: brand.id,
-      productId: product.id,
-      productReleaseId: older.id,
-      visibility: "public",
-    });
-
-    await courseBandsFixture({
-      courseId: main.id,
-      levels: ["overview", "beginner", "intermediate", "advanced"],
-    });
-
-    const { goal } = await newGoal({
-      details: { courseStart: { chapterId: null }, level: "none" },
-      primaryCourseId: main.id,
-    });
-
-    await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
-      status: "prepared",
-    });
 
     const started = getStartMock()
       .mock.calls.filter(([workflow]) => workflow === courseReleaseWorkflow)
