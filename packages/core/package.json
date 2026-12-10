@@ -412,6 +412,7 @@
     "./library/exams/check-freshness": "./src/library/exams/check-freshness.ts",
     "./library/exams/domain-shares": "./src/library/exams/domain-shares.ts",
     "./library/exams/exam-days-check": "./src/library/exams/exam-days-check.ts",
+    "./library/exams/exam-days-lookup-view": "./src/library/exams/exam-days-lookup-view.ts",
     "./library/exams/exam-identity": "./src/library/exams/exam-identity.ts",
     "./library/exams/exam-learners": "./src/library/exams/exam-learners.ts",
     "./library/exams/find-same-exam": "./src/library/exams/find-same-exam.ts",

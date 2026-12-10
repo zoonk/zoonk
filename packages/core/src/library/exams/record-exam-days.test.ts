@@ -6,7 +6,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { examEditionSchema } from "./blueprint-contract";
-import { findExamDaysLookup, getExamDaysLookupForAdmin, recordExamDays } from "./record-exam-days";
+import { getExamDaysLookupForAdmin } from "./exam-days-lookup-view";
+import { findExamDaysLookup, recordExamDays } from "./record-exam-days";
 
 const ORDER_2026 = [
   "Единое расписание проведения ЕГЭ в 2026 году",
@@ -39,10 +40,19 @@ function edition(days: string[]) {
   };
 }
 
-async function undatedExam({ examDay = "official", days = [] as string[] } = {}) {
+async function undatedExam({ examDay = "official", days = [] as string[], notice = true } = {}) {
+  const source = notice
+    ? await sourceFixture({ url: `https://obrnadzor.gov.ru/notices/${randomUUID()}.pdf` })
+    : null;
+
   const [user, blueprint] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({ edition: edition(days), language: "ru", name: "ЕГЭ" }),
+    examBlueprintFixture({
+      edition: edition(days),
+      language: "ru",
+      name: "ЕГЭ",
+      sourceId: source?.id ?? null,
+    }),
   ]);
 
   await goalFixture({
@@ -269,7 +279,7 @@ describe(getExamDaysLookupForAdmin, () => {
       days: [],
       found: null,
       next: { status: "ready" },
-      startedAt: null,
+      started: null,
     });
 
     await findExamDaysLookup({ examBlueprintId: blueprint.id, weekly: true });
@@ -277,7 +287,7 @@ describe(getExamDaysLookupForAdmin, () => {
     const running = await getExamDaysLookupForAdmin(blueprint.id);
 
     expect(running?.next).toStrictEqual({ at: expect.any(Date), status: "waiting" });
-    expect(running?.startedAt).toBeInstanceOf(Date);
+    expect(running?.started).toStrictEqual({ at: expect.any(Date), stopped: false });
 
     await recordExamDays({
       examBlueprintId: blueprint.id,
@@ -300,14 +310,15 @@ describe(getExamDaysLookupForAdmin, () => {
       days: ["2027-06-03"],
       found: "official",
       next: { reason: "dayAhead", status: "skipped" },
-      startedAt: null,
+      started: null,
     });
   });
 
-  it("names the reason a lookup won't run, and records a lookup that found nothing", async () => {
-    const [admin, booked, undated] = await Promise.all([
+  it("names why Check now won't look the days up, and records a lookup that found nothing", async () => {
+    const [admin, booked, unchecked, undated] = await Promise.all([
       userFixture({ role: "admin" }),
       undatedExam({ examDay: "booked" }),
+      undatedExam({ notice: false }),
       undatedExam(),
     ]);
 
@@ -315,6 +326,10 @@ describe(getExamDaysLookupForAdmin, () => {
 
     await expect(getExamDaysLookupForAdmin(booked.id)).resolves.toMatchObject({
       next: { reason: "noOrganizerDays", status: "skipped" },
+    });
+
+    await expect(getExamDaysLookupForAdmin(unchecked.id)).resolves.toMatchObject({
+      next: { reason: "noNotice", status: "skipped" },
     });
 
     await recordExamDays({

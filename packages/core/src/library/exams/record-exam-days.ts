@@ -6,7 +6,6 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
-import { getAdminAccess } from "../../users/get-admin-access";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ExamDate, type ExamEdition, examEditionSchema } from "./blueprint-contract";
@@ -32,7 +31,8 @@ export type ExamDaysChange = "basis" | "days" | null;
 
 const GOALS_CHECKED = 50;
 const RESEARCH_INTERVAL_DAYS = 7;
-const WEEKLY_INTERVAL_DAYS = 1;
+/** How long a Check now or daily sweep lookup holds its claim. */
+export const WEEKLY_INTERVAL_DAYS = 1;
 
 /** Learners booking their own day get nothing from the organizer's timetable. */
 async function hasOrganizerDayGoals(examBlueprintId: string): Promise<boolean> {
@@ -81,9 +81,9 @@ async function claimExamDaysLookup({
 }
 
 /** Why a lookup wouldn't run whatever the claim says, read the same way by the workflow and staff. */
-type ExamDaysSkip = "dayAhead" | "noOrganizerDays" | "ownExam";
+export type ExamDaysSkip = "dayAhead" | "noOrganizerDays" | "ownExam";
 
-async function findLookupSkip({
+export async function findLookupSkip({
   blueprint,
   edition,
   now,
@@ -138,79 +138,6 @@ export async function findExamDaysLookup({
   };
 }
 
-type ExamDaysFound = NonNullable<NonNullable<ExamEdition["expectedFrom"]>["found"]>;
-
-/** What staff see of an exam's days lookup: the last one, and whether Check now runs the next. */
-export type ExamDaysLookupView = {
-  checkedAt: Date | null;
-  /** The days the last lookup found: the edition's own, or the basis of an estimate. */
-  days: string[];
-  found: ExamDaysFound | null;
-  next:
-    | { status: "ready" }
-    | { at: Date; status: "waiting" }
-    | { reason: ExamDaysSkip | "examPassed"; status: "skipped" };
-  /** A lookup claimed after the last finished one: running now, or stopped before it recorded. */
-  startedAt: Date | null;
-};
-
-function toFoundDays({ edition, found }: { edition: ExamEdition; found: ExamDaysFound | null }) {
-  if (found === "official") {
-    return edition.dates.filter((date) => date.kind === "exam").map((date) => date.date);
-  }
-
-  if (found === "estimate") {
-    return (edition.expectedFrom?.dates ?? [])
-      .filter((date) => date.kind === "exam")
-      .map((date) => date.date);
-  }
-
-  return [];
-}
-
-/** For the admin exam page: the same conditions `findExamDaysLookup` claims under for Check now. */
-export async function getExamDaysLookupForAdmin(
-  examBlueprintId: string,
-): Promise<ExamDaysLookupView | null> {
-  if ((await getAdminAccess()) !== "ready") {
-    return null;
-  }
-
-  const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
-
-  if (!blueprint) {
-    return null;
-  }
-
-  const now = new Date();
-  const { edition } = readBlueprintContent(blueprint);
-  const lookup = edition.expectedFrom;
-  const checkedAt = lookup?.checkedAt ? new Date(lookup.checkedAt) : null;
-  const claimedAt = lookup?.claimedAt ? new Date(lookup.claimedAt) : null;
-  const found = checkedAt ? (lookup?.found ?? null) : null;
-  // Check now looks for the next notice once the exam's day has passed, never for this one's days.
-  const skip =
-    (await findLookupSkip({ blueprint, edition, now })) ??
-    (blueprint.examDate ? "examPassed" : null);
-  const claimEnds = claimedAt
-    ? new Date(claimedAt.getTime() + WEEKLY_INTERVAL_DAYS * MS_PER_DAY)
-    : null;
-
-  const next: ExamDaysLookupView["next"] = skip
-    ? { reason: skip, status: "skipped" }
-    : claimEnds && claimEnds > now
-      ? { at: claimEnds, status: "waiting" }
-      : { status: "ready" };
-
-  return {
-    checkedAt,
-    days: toFoundDays({ edition, found }),
-    found,
-    next,
-    startedAt: claimedAt && (!checkedAt || claimedAt > checkedAt) ? claimedAt : null,
-  };
-}
-
 function withExamDays({ days, edition }: { days: ExamDate[]; edition: ExamEdition }) {
   return [...edition.dates.filter((date) => date.kind !== "exam"), ...days].toSorted(
     (first, second) => first.date.localeCompare(second.date),
@@ -228,6 +155,22 @@ function hasSameDays(first: readonly ExamDate[], second: readonly ExamDate[]): b
   return first.length > 0 && listDays(first) === listDays(second);
 }
 
+type ExamDaysFound = NonNullable<NonNullable<ExamEdition["expectedFrom"]>["found"]>;
+
+function toFound({
+  sourceId,
+  stated,
+}: {
+  sourceId: string | null;
+  stated: StatedExamDays | null;
+}): ExamDaysFound {
+  if (!stated || !sourceId) {
+    return "nothing";
+  }
+
+  return stated.status === "official" ? "official" : "estimate";
+}
+
 /** A replayed recording reports what it found again, so the plans it owes still follow it. */
 function applyFinding({
   checkedAt,
@@ -242,8 +185,7 @@ function applyFinding({
 }): { change: ExamDaysChange; edition: ExamEdition } {
   const basis = edition.expectedFrom?.dates ?? [];
 
-  const found: ExamDaysFound =
-    stated && sourceId ? (stated.status === "official" ? "official" : "estimate") : "nothing";
+  const found = toFound({ sourceId, stated });
 
   const checked = {
     ...edition,

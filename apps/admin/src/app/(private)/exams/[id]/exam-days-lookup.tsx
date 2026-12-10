@@ -3,12 +3,13 @@ import { DetailField, DetailFields } from "@/components/detail-field";
 import { StateMark } from "@/components/state-mark";
 import { getExamDaysLookup } from "@/data/exams/get-exam-days-lookup";
 import { formatDateTime, formatDay } from "@/lib/format";
-import { type ExamDaysLookupView } from "@zoonk/core/library/exams/record-exam-days";
+import { type ExamDaysLookupView } from "@zoonk/core/library/exams/exam-days-lookup-view";
 import { Suspense } from "react";
 
 const SKIP_REASONS = {
+  dated: "the notice gives the exam's date",
   dayAhead: "the notice gives an exam day ahead",
-  examPassed: "the exam day passed, so it looks for the next notice",
+  noNotice: "the exam has no notice to check",
   noOrganizerDays: "no learner waits on the organizer's days",
 } as const;
 
@@ -31,7 +32,7 @@ function FoundDays({ lookup }: { lookup: ExamDaysLookupView }) {
       : "An estimate, with no exam day";
   }
 
-  return lookup.found === "nothing" ? "No days an official source states" : "—";
+  return lookup.found === "nothing" ? "No days on an official source" : "—";
 }
 
 function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
@@ -46,7 +47,7 @@ function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
   if (next.status === "waiting") {
     return (
       <StateMark className="whitespace-normal" state="waiting" tone="waiting">
-        {`Skips it until ${formatDateTime(next.at)}, a day after the last lookup`}
+        {`Skips it until ${formatDateTime(next.at)}`}
       </StateMark>
     );
   }
@@ -78,11 +79,17 @@ async function ExamDaysLookupSection({ examBlueprintId }: { examBlueprintId: str
         <DetailField label="Found" mono={false}>
           <FoundDays lookup={lookup} />
         </DetailField>
-        {lookup.startedAt ? (
-          <DetailField label="Running" mono={false}>
-            <StateMark className="whitespace-normal" state="running">
-              {`Started ${formatDateTime(lookup.startedAt)}, nothing found yet`}
-            </StateMark>
+        {lookup.started ? (
+          <DetailField label="Last started" mono={false}>
+            {lookup.started.stopped ? (
+              <StateMark className="whitespace-normal" state="failed">
+                {`${formatDateTime(lookup.started.at)}, stopped before it found anything`}
+              </StateMark>
+            ) : (
+              <StateMark className="whitespace-normal" state="running">
+                {`${formatDateTime(lookup.started.at)}, still looking`}
+              </StateMark>
+            )}
           </DetailField>
         ) : null}
         <DetailField label="Check now" mono={false}>
