@@ -10,7 +10,7 @@ The 2.0 launch film (`example/zoonk-2/long.js`) follows a proven shape:
 4. **Every goal.** The four goal cards, then exams, languages, career and learn anything, each with its best real screens.
 5. **Lessons.** Real activities in one phone, a wrong answer explained, Zu, help inside a lesson.
 6. **Progress.** Belts like in martial arts, Zu growing up, a break that resets nothing, and the Trickster as the final boss.
-7. **Payoff.** The cold-open goals checked off, "one day at a time".
+7. **Payoff.** The cold-open goals checked off, "a few lessons at a time".
 8. **CTA.** Held long enough for the end screen.
 
 The vertical cut keeps the hook, the plan, learning by doing, a wrong answer, Zu, progress, any goal and the CTA, ending on the first frame.
@@ -45,9 +45,9 @@ The blog and old copy go stale. For every claim, open the code that decides it:
   - The "What changed" card is for source updates.
   - A plan is a path with no dates or minutes, served three lessons at a time. A day without study is a plain ring, and Today opens on the same set when the learner comes back.
   - Mock exams are Plus.
-- **Goals per locale:** take them from the landing page's example sets (`apps/main/src/app/[lang]/(home)/_components/example-sets/{en,pt}.ts`).
+- **Goals per locale:** take them from the landing page's example sets (`apps/main/src/lib/public/examples/sets/{en,pt}.ts`).
   - en: SAT, Spanish to live in Mexico City, data analyst with Tableau.
-  - pt: Enem, inglês para morar em Londres, analista de dados com Power BI.
+  - pt: Enem, inglês para morar em Londres, analista de dados com Power BI. The landing's pt exam is now the INSS concurso; the film keeps Enem, the exam the seed and the library hold real screens for.
   - Brazil-specific goals, Portuguese explanations and Brazilian history belong only in the pt cut.
 
 ## Copy
