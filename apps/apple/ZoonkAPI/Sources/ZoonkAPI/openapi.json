@@ -5868,416 +5868,6 @@
         }
       }
     },
-    "/goals/{goalId}/language-level-test/test-outs": {
-      "get": {
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "Language"
-        ],
-        "operationId": "getLanguageLevelTestOut",
-        "summary": "Get the language level test-out",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          },
-          {
-            "in": "query",
-            "name": "attemptId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The saved test-out",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LanguageLevelTestOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "Language"
-        ],
-        "operationId": "startLanguageLevelTestOut",
-        "summary": "Open a language level test-out",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StartLanguageLevelTestOutInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The open test-out",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LanguageLevelTestOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/goals/{goalId}/language-level-test/test-outs/answers": {
-      "post": {
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "Language"
-        ],
-        "operationId": "answerLanguageLevelTestOut",
-        "summary": "Answer a language level test-out question",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LanguageLevelTestOutAnswerInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "What comes next",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LanguageLevelTestOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/goals/{goalId}/language-level-test/test-outs/completions": {
-      "post": {
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "tags": [
-          "Language"
-        ],
-        "operationId": "finishLanguageLevelTestOut",
-        "summary": "Finish a language level test-out",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LanguageLevelTestOutFinishInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The finished test-out",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LanguageLevelTestOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/language-units/{chapterId}": {
       "get": {
         "security": [
@@ -14193,494 +13783,6 @@
         }
       }
     },
-    "/goals/{goalId}/chapters/{chapterId}/test-out": {
-      "get": {
-        "description": "Four unseen questions per sampled topic. Nothing is stored until the answers are submitted.",
-        "operationId": "getChapterTestOut",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Get a chapter test-out",
-        "tags": [
-          "Learner"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          },
-          {
-            "in": "path",
-            "name": "chapterId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Library chapter ID in the goal's plan"
-            },
-            "required": true,
-            "description": "Library chapter ID in the goal's plan"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The chapter's test-out questions, or nothingToSkip when no lessons remain to skip",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ChapterTestOut"
-                    },
-                    {
-                      "$ref": "#/components/schemas/NothingToSkip"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "description": "Grades the test-out. One correct quick choice and three correct low-guess tap answers confirm each topic. Only lessons teaching confirmed topics are skipped. The same test sent again (its `requestId`) returns what it recorded without grading, counting or celebrating it again.",
-        "operationId": "submitChapterTestOut",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Submit a chapter test-out",
-        "tags": [
-          "Learner"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          },
-          {
-            "in": "path",
-            "name": "chapterId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Library chapter ID in the goal's plan"
-            },
-            "required": true,
-            "description": "Library chapter ID in the goal's plan"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChapterTestOutInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The test-out result, or nothingToSkip for a new submission with no lessons left to skip",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ChapterTestOutResult"
-                    },
-                    {
-                      "$ref": "#/components/schemas/NothingToSkip"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/goals/{goalId}/chapters/{chapterId}/test-out/generations": {
-      "post": {
-        "description": "Gets a chapter's test-out ready when the learner asks for it (never on a screen view). `ready` when it has a question for every skill it samples. Otherwise a run writes missing tap questions for the sampled skills (shared with placement, reviews and practice) and answers 202; a second request joins that run. Each start counts as small AI help, so a refusal is `SLOW_DOWN` or `USAGE_LIMIT_REACHED`.",
-        "operationId": "createChapterTestOutGeneration",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Write a chapter test-out's questions",
-        "tags": [
-          "Learner"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          },
-          {
-            "in": "path",
-            "name": "chapterId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Library chapter ID in the goal's plan"
-            },
-            "required": true,
-            "description": "Library chapter ID in the goal's plan"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The test-out has its questions, or nothingToSkip without starting generation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/TestOutGeneration"
-                    },
-                    {
-                      "$ref": "#/components/schemas/NothingToSkip"
-                    },
-                    {
-                      "$ref": "#/components/schemas/CreateChapterTestOutGenerationResponses200ContentApplicationJsonUnknown"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "202": {
-            "description": "A run is writing the questions",
-            "headers": {
-              "Location": {
-                "required": true,
-                "description": "The run's status URL: GET /generations/{generationId}",
-                "schema": {
-                  "type": "string",
-                  "description": "The run's status URL: GET /generations/{generationId}"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TestOutGeneration"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The learner's AI help allowance is spent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/goals/{goalId}/chapters/{chapterId}/test-out/results/{requestId}": {
-      "get": {
-        "description": "A test-out the learner sent, as it was recorded: its score, the lessons it skipped, and whether that skip can still be undone or was undone. Read it again after a reload or from a link instead of starting a new test. Nothing is written. 404 for a test never sent, another chapter's or another learner's.",
-        "operationId": "getChapterTestOutResult",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Get a sent chapter test-out's result",
-        "tags": [
-          "Learner"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          },
-          {
-            "in": "path",
-            "name": "chapterId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Library chapter ID in the goal's plan"
-            },
-            "required": true,
-            "description": "Library chapter ID in the goal's plan"
-          },
-          {
-            "in": "path",
-            "name": "requestId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "The test-out's own id, the `requestId` its answers were sent with"
-            },
-            "required": true,
-            "description": "The test-out's own id, the `requestId` its answers were sent with"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The test-out's recorded result",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChapterTestOutRecord"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/goals/{goalId}/placement": {
       "get": {
         "description": "Each phase's and each area's starting point, and what to do next (`status`). A course attempt follows fixed parts in plan order, with up to twelve questions in each part. An exam's Focus test asks questions in a separate sitting. Before the goal's skill map exists, `status` is `preparing` and `complete` is false.",
@@ -15122,6 +14224,465 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Placement"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/test-outs": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Learner"
+        ],
+        "description": "Starts a test-out of a chapter or of a language level when the learner asks for it, or goes on with their open one of the same scope. Each topic it asks about takes one quick choice and three low-guess questions; a topic they all confirm has its lessons skipped, even when others don't. When questions are missing, a run writes them (shared with placement, reviews and practice; for a level, also one recording) and the response is 202 with the sitting still empty; a second request joins that run. For a chapter, each such start counts as small AI help, so a refusal is `SLOW_DOWN` or `USAGE_LIMIT_REACHED`.",
+        "operationId": "startTestOut",
+        "summary": "Start a test-out",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestOutScope"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The sitting with its questions, or nothingToSkip without starting one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TestOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NothingToSkip"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The sitting, while a run writes its questions (`generationId`)",
+            "headers": {
+              "Location": {
+                "required": true,
+                "description": "The run's status URL: GET /generations/{generationId}",
+                "schema": {
+                  "type": "string",
+                  "description": "The run's status URL: GET /generations/{generationId}"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The learner's AI help allowance is spent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/test-outs/{testOutId}": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Learner"
+        ],
+        "description": "The sitting as saved: its questions and how many are answered, or its result once finished. Nothing is written.",
+        "operationId": "getTestOut",
+        "summary": "Get a test-out",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          },
+          {
+            "in": "path",
+            "name": "testOutId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "A test-out sitting, as its start returned it"
+            },
+            "required": true,
+            "description": "A test-out sitting, as its start returned it"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sitting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/test-outs/{testOutId}/answers": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Learner"
+        ],
+        "description": "Saves the answer to the sitting's next question, without a verdict. The same answer sent again changes nothing.",
+        "operationId": "answerTestOut",
+        "summary": "Answer a test-out question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          },
+          {
+            "in": "path",
+            "name": "testOutId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "A test-out sitting, as its start returned it"
+            },
+            "required": true,
+            "description": "A test-out sitting, as its start returned it"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestOutAnswerInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The sitting with the answer counted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/test-outs/{testOutId}/completions": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Learner"
+        ],
+        "description": "Ends the sitting with the answers it has, whether or not every question was answered: skips the lessons of each topic its answers confirm and counts it as study. Finishing again returns the same result without counting or celebrating it twice.",
+        "operationId": "finishTestOut",
+        "summary": "Finish a test-out",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          },
+          {
+            "in": "path",
+            "name": "testOutId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "A test-out sitting, as its start returned it"
+            },
+            "required": true,
+            "description": "A test-out sitting, as its start returned it"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The finished sitting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestOut"
                 }
               }
             }
@@ -25086,156 +24647,6 @@
         },
         "additionalProperties": false
       },
-      "StartLanguageLevelTestOutInput": {
-        "type": "object",
-        "properties": {
-          "level": {
-            "type": "string",
-            "enum": [
-              "B2",
-              "C1",
-              "C2"
-            ]
-          }
-        },
-        "required": [
-          "level"
-        ],
-        "additionalProperties": false
-      },
-      "LanguageLevelTestOutAnswerInput": {
-        "type": "object",
-        "properties": {
-          "answer": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ChoiceAnswer"
-              },
-              {
-                "$ref": "#/components/schemas/MatchAnswer"
-              },
-              {
-                "$ref": "#/components/schemas/OrderAnswer"
-              }
-            ]
-          },
-          "durationMs": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Milliseconds from showing the question to the answer; anything over an hour counts as an hour"
-          },
-          "itemId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
-            "type": "string"
-          },
-          "attemptId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "answer",
-          "durationMs",
-          "itemId",
-          "attemptId"
-        ],
-        "additionalProperties": false
-      },
-      "ChoiceAnswer": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/ChoiceAnswerSelectedIndex"
-          },
-          {
-            "$ref": "#/components/schemas/ChoiceAnswerSelectedIndexes"
-          },
-          {
-            "$ref": "#/components/schemas/ChoiceAnswerIsTrue"
-          },
-          {
-            "$ref": "#/components/schemas/ChoiceAnswerDontKnow"
-          }
-        ]
-      },
-      "MatchAnswer": {
-        "type": "object",
-        "properties": {
-          "matches": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            "description": "For each left entry, the index of the right entry it was matched to"
-          },
-          "misses": {
-            "description": "Wrong pairs tried in order, using the indexes of the shown columns",
-            "maxItems": 32,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "left": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "right": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                }
-              },
-              "required": [
-                "left",
-                "right"
-              ]
-            }
-          }
-        },
-        "required": [
-          "matches"
-        ]
-      },
-      "OrderAnswer": {
-        "type": "object",
-        "properties": {
-          "order": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            "description": "An ordering question's answer: the indexes of its shown steps (`options`), in the order the learner put them"
-          }
-        },
-        "required": [
-          "order"
-        ]
-      },
-      "LanguageLevelTestOutFinishInput": {
-        "type": "object",
-        "properties": {
-          "attemptId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "attemptId"
-        ],
-        "additionalProperties": false
-      },
       "MistakePatternPracticeInput": {
         "type": "object",
         "properties": {
@@ -26408,69 +25819,6 @@
         ],
         "additionalProperties": false
       },
-      "ChapterTestOutInput": {
-        "type": "object",
-        "properties": {
-          "answers": {
-            "minItems": 1,
-            "maxItems": 32,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "answer": {
-                  "$ref": "#/components/schemas/TapAnswer"
-                },
-                "durationMs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991,
-                  "description": "Milliseconds from showing the question to the answer; anything over an hour counts as an hour"
-                },
-                "itemId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                }
-              },
-              "required": [
-                "answer",
-                "durationMs",
-                "itemId"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "requestId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The test's own id, made when it starts. Sending it again (a retry) returns what it already recorded instead of grading and counting it twice, and `GET .../test-out/results/{requestId}` reads that result back."
-          },
-          "timeZone": {
-            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
-            "type": "string"
-          }
-        },
-        "required": [
-          "answers",
-          "requestId"
-        ],
-        "additionalProperties": false
-      },
-      "TapAnswer": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/ChoiceAnswer"
-          },
-          {
-            "$ref": "#/components/schemas/MatchAnswer"
-          },
-          {
-            "$ref": "#/components/schemas/OrderAnswer"
-          }
-        ]
-      },
       "FocusTestControlsInput": {
         "type": "object",
         "properties": {
@@ -26536,6 +25884,93 @@
         ],
         "additionalProperties": false
       },
+      "TapAnswer": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ChoiceAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/MatchAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/OrderAnswer"
+          }
+        ]
+      },
+      "ChoiceAnswer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChoiceAnswerSelectedIndex"
+          },
+          {
+            "$ref": "#/components/schemas/ChoiceAnswerSelectedIndexes"
+          },
+          {
+            "$ref": "#/components/schemas/ChoiceAnswerIsTrue"
+          },
+          {
+            "$ref": "#/components/schemas/ChoiceAnswerDontKnow"
+          }
+        ]
+      },
+      "MatchAnswer": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "For each left entry, the index of the right entry it was matched to"
+          },
+          "misses": {
+            "description": "Wrong pairs tried in order, using the indexes of the shown columns",
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "left": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "right": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "left",
+                "right"
+              ]
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ]
+      },
+      "OrderAnswer": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "An ordering question's answer: the indexes of its shown steps (`options`), in the order the learner put them"
+          }
+        },
+        "required": [
+          "order"
+        ]
+      },
       "PlacementCompletionInput": {
         "type": "object",
         "properties": {
@@ -26591,6 +26026,46 @@
           "quick",
           "wholeCourse"
         ]
+      },
+      "TestOutScope": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/TestOutScopeChapterId"
+          },
+          {
+            "$ref": "#/components/schemas/TestOutScopeLevel"
+          }
+        ],
+        "description": "What the test covers: a chapter's topics, or a language level's"
+      },
+      "TestOutAnswerInput": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/TapAnswer"
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Milliseconds from showing the question to the answer; anything over an hour counts as an hour"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "timeZone": {
+            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "durationMs",
+          "itemId"
+        ],
+        "additionalProperties": false
       },
       "PathGoalCreateInput": {
         "type": "object",
@@ -37762,212 +37237,6 @@
           "levels"
         ]
       },
-      "LanguageLevelTestOut": {
-        "type": "object",
-        "properties": {
-          "answered": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "attemptId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "level": {
-            "type": "string",
-            "enum": [
-              "B2",
-              "C1",
-              "C2",
-              "__unknown_api_value__"
-            ]
-          },
-          "next": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "context": {
-                "nullable": true,
-                "type": "string"
-              },
-              "format": {
-                "type": "string",
-                "enum": [
-                  "multipleChoice",
-                  "trueFalse",
-                  "matchPairs",
-                  "numeric",
-                  "order",
-                  "typed",
-                  "__unknown_api_value__"
-                ],
-                "description": "numeric: a math problem, answered with a number. Its numbers are drawn for this block, so they stay the same on every visit and change in the next block that asks it. order: put `options` in order, answered with `order`. typed: a short answer (a word, a number, a term), answered with `text`"
-              },
-              "image": {
-                "nullable": true,
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/QuestionImage"
-                  }
-                ]
-              },
-              "itemId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "key": {
-                "nullable": true,
-                "description": "For a learning match, the shown right index for each left entry; null otherwise",
-                "type": "array",
-                "items": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                }
-              },
-              "left": {
-                "nullable": true,
-                "description": "Match pairs: the left column",
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "options": {
-                "nullable": true,
-                "description": "Multiple choice: the options. Order: the steps, shuffled",
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "question": {
-                "type": "string"
-              },
-              "right": {
-                "nullable": true,
-                "description": "Match pairs: the right column",
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "select": {
-                "nullable": true,
-                "description": "Multiple choice: how many options to pick; null otherwise",
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/QuestionSelect"
-                  }
-                ]
-              },
-              "set": {
-                "nullable": true,
-                "description": "The passage, case, chart or recording the question shares with the set's other questions, which the block asks back to back; null for a question on its own",
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/ItemSet"
-                  }
-                ]
-              },
-              "skillId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "visual": {
-                "nullable": true,
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/LessonVisual"
-                  }
-                ]
-              },
-              "skill": {
-                "type": "string",
-                "enum": [
-                  "reading",
-                  "listening",
-                  "__unknown_api_value__"
-                ]
-              }
-            },
-            "required": [
-              "context",
-              "format",
-              "image",
-              "itemId",
-              "key",
-              "left",
-              "options",
-              "question",
-              "right",
-              "select",
-              "set",
-              "skillId",
-              "visual",
-              "skill"
-            ]
-          },
-          "preparing": {
-            "type": "boolean",
-            "description": "Whether questions are still being prepared. A zero total after preparation means there were insufficient questions."
-          },
-          "result": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "changeId": {
-                "nullable": true,
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "finishedAt": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-              },
-              "lessonsSkipped": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "topicsSkipped": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                }
-              }
-            },
-            "required": [
-              "changeId",
-              "finishedAt",
-              "lessonsSkipped",
-              "topicsSkipped"
-            ]
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "answered",
-          "attemptId",
-          "level",
-          "next",
-          "preparing",
-          "result",
-          "total"
-        ]
-      },
       "LanguageUnit": {
         "type": "object",
         "properties": {
@@ -46605,297 +45874,6 @@
           "retention"
         ]
       },
-      "ChapterTestOut": {
-        "type": "object",
-        "properties": {
-          "chapterId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "chapterTitle": {
-            "type": "string",
-            "description": "The chapter's name"
-          },
-          "needsItems": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Skill ID"
-            },
-            "description": "Sampled skills without their share of questions yet: POST .../test-out/generations writes them when the learner asks"
-          },
-          "passMark": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1
-          },
-          "questions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PlacementQuestion"
-            },
-            "description": "One quick choice and three low-guess taps for each sampled skill. Empty while needsItems lists any skills"
-          },
-          "questionsPerSkill": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "How many questions each sampled skill gets"
-          },
-          "trueFalseLabels": {
-            "$ref": "#/components/schemas/TrueFalseLabels"
-          }
-        },
-        "required": [
-          "chapterId",
-          "chapterTitle",
-          "needsItems",
-          "passMark",
-          "questions",
-          "questionsPerSkill",
-          "trueFalseLabels"
-        ]
-      },
-      "PlacementQuestion": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/PlacementQuestionMultipleChoice"
-          },
-          {
-            "$ref": "#/components/schemas/PlacementQuestionTrueFalse"
-          },
-          {
-            "$ref": "#/components/schemas/PlacementQuestionMatchPairs"
-          },
-          {
-            "$ref": "#/components/schemas/PlacementQuestionOrder"
-          },
-          {
-            "$ref": "#/components/schemas/PlacementQuestionUnknown"
-          }
-        ],
-        "description": "A placement question without its answer",
-        "type": "object"
-      },
-      "NothingToSkip": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "nothingToSkip"
-            ]
-          }
-        },
-        "required": [
-          "status"
-        ],
-        "description": "No lessons remain for a test-out to skip. Open the chapter instead."
-      },
-      "ChapterTestOutResult": {
-        "type": "object",
-        "properties": {
-          "ceremony": {
-            "nullable": true,
-            "description": "The one milestone the learner hasn't been shown yet (a belt this work crossed, new glasses), until it's marked as shown; null when there's none",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Milestone"
-              }
-            ]
-          },
-          "certificates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OwnedCertificateFacts"
-            },
-            "description": "The learner's certificates whose award moment wasn't closed yet, oldest first, locked ones included; usually empty. POST /me/certificates/{code}/views closes each one's moment. Pictures of an unlocked one: GET /certificates/{code}"
-          },
-          "reached": {
-            "type": "object",
-            "properties": {
-              "energy": {
-                "nullable": true,
-                "description": "The tenth of Energy its answers reached going up (60, 80, 100)",
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "level": {
-                "nullable": true,
-                "description": "The belt level its Brain Power reached, the day's bonus included",
-                "type": "object",
-                "properties": {
-                  "brainPower": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991,
-                    "description": "Total Brain Power at this level crossing"
-                  },
-                  "color": {
-                    "type": "string",
-                    "enum": [
-                      "white",
-                      "yellow",
-                      "orange",
-                      "green",
-                      "blue",
-                      "purple",
-                      "brown",
-                      "red",
-                      "gray",
-                      "black",
-                      "__unknown_api_value__"
-                    ]
-                  },
-                  "level": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  }
-                },
-                "required": [
-                  "brainPower",
-                  "color",
-                  "level"
-                ]
-              }
-            },
-            "required": [
-              "energy",
-              "level"
-            ],
-            "description": "The belt level and the tenth of Energy this work took the learner to, to celebrate on its result; nothing on a repeat, which celebrates none of it again"
-          },
-          "changeId": {
-            "nullable": true,
-            "description": "The plan change that skipped the lessons; undo it through the goal's plan changes. Null when nothing was skipped or the plan isn't built yet.",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "correct": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "finishedChapter": {
-            "nullable": true,
-            "description": "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Its mind map is at GET /goals/{goalId}/chapters/{chapterId}/mind-map. Retries of the same completion return it again; null otherwise",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/FinishedChapter"
-              }
-            ]
-          },
-          "lessonsSkipped": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The lessons it skipped, the count its plan change says: a topic still being written counts the lessons the plan teaches in its place"
-          },
-          "passed": {
-            "type": "boolean"
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "ceremony",
-          "certificates",
-          "reached",
-          "changeId",
-          "correct",
-          "finishedChapter",
-          "lessonsSkipped",
-          "passed",
-          "total"
-        ]
-      },
-      "TestOutGeneration": {
-        "type": "object",
-        "properties": {
-          "generationId": {
-            "nullable": true,
-            "description": "The run writing the questions: stream GET /generations/{generationId}/events",
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ready",
-              "generating"
-            ],
-            "description": "`ready`: GET the test-out now. `generating`: follow the run's stream until `testOutQuestionsReady`"
-          }
-        },
-        "required": [
-          "generationId",
-          "status"
-        ]
-      },
-      "ChapterTestOutRecord": {
-        "type": "object",
-        "properties": {
-          "canUndo": {
-            "type": "boolean",
-            "description": "Whether its plan change can still be undone through the goal's plan changes: the plan is exactly as the skip left it"
-          },
-          "changeId": {
-            "nullable": true,
-            "description": "The plan change that skipped its lessons; null when it skipped none",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "correct": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "lessonsSkipped": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The lessons its result said were off the plan"
-          },
-          "passed": {
-            "type": "boolean"
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "undone": {
-            "type": "boolean",
-            "description": "The learner undid the skip: its lessons are back in the plan"
-          },
-          "week": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ActivityWeekBeat"
-              }
-            ]
-          }
-        },
-        "required": [
-          "canUndo",
-          "changeId",
-          "correct",
-          "lessonsSkipped",
-          "passed",
-          "total",
-          "undone"
-        ]
-      },
       "Placement": {
         "type": "object",
         "properties": {
@@ -47427,6 +46405,27 @@
           "state"
         ]
       },
+      "PlacementQuestion": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlacementQuestionMultipleChoice"
+          },
+          {
+            "$ref": "#/components/schemas/PlacementQuestionTrueFalse"
+          },
+          {
+            "$ref": "#/components/schemas/PlacementQuestionMatchPairs"
+          },
+          {
+            "$ref": "#/components/schemas/PlacementQuestionOrder"
+          },
+          {
+            "$ref": "#/components/schemas/PlacementQuestionUnknown"
+          }
+        ],
+        "description": "A placement question without its answer",
+        "type": "object"
+      },
       "PhaseStart": {
         "type": "object",
         "properties": {
@@ -47818,6 +46817,290 @@
           "phases",
           "testedOutPlanItemIds"
         ]
+      },
+      "TestOut": {
+        "type": "object",
+        "properties": {
+          "answered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Questions answered so far, in order: the next is `questions[answered]`"
+          },
+          "celebration": {
+            "nullable": true,
+            "description": "What finishing earned, on the request that finished the sitting; null on every other response",
+            "type": "object",
+            "properties": {
+              "ceremony": {
+                "nullable": true,
+                "description": "The one milestone the learner hasn't been shown yet (a belt this work crossed, new glasses), until it's marked as shown; null when there's none",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Milestone"
+                  }
+                ]
+              },
+              "certificates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OwnedCertificateFacts"
+                },
+                "description": "The learner's certificates whose award moment wasn't closed yet, oldest first, locked ones included; usually empty. POST /me/certificates/{code}/views closes each one's moment. Pictures of an unlocked one: GET /certificates/{code}"
+              },
+              "reached": {
+                "type": "object",
+                "properties": {
+                  "energy": {
+                    "nullable": true,
+                    "description": "The tenth of Energy its answers reached going up (60, 80, 100)",
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "level": {
+                    "nullable": true,
+                    "description": "The belt level its Brain Power reached, the day's bonus included",
+                    "type": "object",
+                    "properties": {
+                      "brainPower": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "Total Brain Power at this level crossing"
+                      },
+                      "color": {
+                        "type": "string",
+                        "enum": [
+                          "white",
+                          "yellow",
+                          "orange",
+                          "green",
+                          "blue",
+                          "purple",
+                          "brown",
+                          "red",
+                          "gray",
+                          "black",
+                          "__unknown_api_value__"
+                        ]
+                      },
+                      "level": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "brainPower",
+                      "color",
+                      "level"
+                    ]
+                  }
+                },
+                "required": [
+                  "energy",
+                  "level"
+                ],
+                "description": "The belt level and the tenth of Energy this work took the learner to, to celebrate on its result; nothing on a repeat, which celebrates none of it again"
+              },
+              "finishedChapter": {
+                "nullable": true,
+                "description": "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Its mind map is at GET /goals/{goalId}/chapters/{chapterId}/mind-map. Retries of the same completion return it again; null otherwise",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FinishedChapter"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "ceremony",
+              "certificates",
+              "reached",
+              "finishedChapter"
+            ]
+          },
+          "chapterId": {
+            "nullable": true,
+            "description": "The chapter it covers, if it does",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "chapterTitle": {
+            "nullable": true,
+            "description": "That chapter's name",
+            "type": "string"
+          },
+          "generationId": {
+            "nullable": true,
+            "description": "Set by a start whose questions are being written: follow GET /generations/{generationId}/events until `testOutQuestionsReady`, then GET the sitting",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessonsAhead": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons ahead in the plan that teach only the topics it asks about: confirming every topic skips them. 0 once finished"
+          },
+          "level": {
+            "nullable": true,
+            "description": "The language level it covers, if it does",
+            "type": "string",
+            "enum": [
+              "B2",
+              "C1",
+              "C2",
+              "__unknown_api_value__"
+            ]
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestOutQuestion"
+            },
+            "description": "One quick choice and three low-guess questions per topic, in the order asked. Empty while being written and once finished"
+          },
+          "result": {
+            "nullable": true,
+            "description": "Set once finished: what its answers confirmed and skipped",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TestOutResult"
+              }
+            ]
+          },
+          "targetLanguage": {
+            "nullable": true,
+            "description": "For a level, the language whose level it is",
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "How many questions it asks"
+          },
+          "trueFalseLabels": {
+            "$ref": "#/components/schemas/TrueFalseLabels"
+          }
+        },
+        "required": [
+          "answered",
+          "celebration",
+          "chapterId",
+          "chapterTitle",
+          "generationId",
+          "id",
+          "lessonsAhead",
+          "level",
+          "questions",
+          "result",
+          "targetLanguage",
+          "total",
+          "trueFalseLabels"
+        ]
+      },
+      "TestOutQuestion": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PlacementQuestion"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "set": {
+                "nullable": true,
+                "description": "The recording or passage the question asks about; null without one",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ItemSet"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "set"
+            ]
+          }
+        ],
+        "description": "A test-out question without its answer"
+      },
+      "TestOutResult": {
+        "type": "object",
+        "properties": {
+          "changeId": {
+            "nullable": true,
+            "description": "The plan change that skipped its lessons while it can still be undone through the goal's plan changes; null otherwise",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lessonsSkipped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The lessons its plan change took out of the plan"
+          },
+          "passed": {
+            "type": "boolean",
+            "description": "Whether its answers confirmed every topic it asked about"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The questions answered"
+          },
+          "undone": {
+            "type": "boolean",
+            "description": "The learner undid the skip: its lessons are back in the plan"
+          },
+          "week": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityWeekBeat"
+              }
+            ]
+          }
+        },
+        "required": [
+          "changeId",
+          "correct",
+          "lessonsSkipped",
+          "passed",
+          "total",
+          "undone",
+          "week"
+        ]
+      },
+      "NothingToSkip": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "nothingToSkip",
+              "__unknown_api_value__"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "description": "No lessons ahead are left for a test-out of this chapter or level to skip"
       },
       "GoalList": {
         "type": "object",
@@ -60451,63 +59734,6 @@
         "additionalProperties": false,
         "description": "Rejects every fix of the batch still waiting for review; approved, applied and stale fixes keep where they stand"
       },
-      "ChoiceAnswerSelectedIndex": {
-        "type": "object",
-        "properties": {
-          "selectedIndex": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "selectedIndex"
-        ]
-      },
-      "ChoiceAnswerSelectedIndexes": {
-        "type": "object",
-        "properties": {
-          "selectedIndexes": {
-            "minItems": 1,
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            "description": "The options picked, in any order, as indexes into `options`"
-          }
-        },
-        "required": [
-          "selectedIndexes"
-        ]
-      },
-      "ChoiceAnswerIsTrue": {
-        "type": "object",
-        "properties": {
-          "isTrue": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "isTrue"
-        ]
-      },
-      "ChoiceAnswerDontKnow": {
-        "type": "object",
-        "properties": {
-          "dontKnow": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          }
-        },
-        "required": [
-          "dontKnow"
-        ]
-      },
       "LanguageConversationStartInputPractice": {
         "type": "object",
         "properties": {
@@ -61467,6 +60693,96 @@
         "required": [
           "answered",
           "kind"
+        ],
+        "additionalProperties": false
+      },
+      "ChoiceAnswerSelectedIndex": {
+        "type": "object",
+        "properties": {
+          "selectedIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "selectedIndex"
+        ]
+      },
+      "ChoiceAnswerSelectedIndexes": {
+        "type": "object",
+        "properties": {
+          "selectedIndexes": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "The options picked, in any order, as indexes into `options`"
+          }
+        },
+        "required": [
+          "selectedIndexes"
+        ]
+      },
+      "ChoiceAnswerIsTrue": {
+        "type": "object",
+        "properties": {
+          "isTrue": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isTrue"
+        ]
+      },
+      "ChoiceAnswerDontKnow": {
+        "type": "object",
+        "properties": {
+          "dontKnow": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "dontKnow"
+        ]
+      },
+      "TestOutScopeChapterId": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "A chapter in the goal's plan"
+          }
+        },
+        "required": [
+          "chapterId"
+        ],
+        "additionalProperties": false
+      },
+      "TestOutScopeLevel": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "B2",
+              "C1",
+              "C2"
+            ],
+            "description": "A level of a language goal's language"
+          }
+        },
+        "required": [
+          "level"
         ],
         "additionalProperties": false
       },
@@ -90227,23 +89543,6 @@
         },
         "required": [
           "kind"
-        ],
-        "type": "object"
-      },
-      "CreateChapterTestOutGenerationResponses200ContentApplicationJsonUnknown": {
-        "properties": {
-          "status": {
-            "enum": [
-              "ready",
-              "generating",
-              "nothingToSkip",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "status"
         ],
         "type": "object"
       }

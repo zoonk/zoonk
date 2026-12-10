@@ -1,15 +1,11 @@
 import { completedLanguageConversationSchema } from "@zoonk/core/language/conversations/conversation-contract";
-import {
-  levelTestOutLevelSchema,
-  levelTestResultSchema,
-} from "@zoonk/core/language/level-test/level-test-contract";
+import { levelTestResultSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { spokenAnswerFieldsSchema } from "@zoonk/core/library/language/spoken-answer-contract";
 import { noticedPatternSchema } from "@zoonk/core/view-models/language/language-view-contract";
 import { LiveCallEndReason } from "@zoonk/db/live-call-enums";
 import { MAX_CEFR_SCORE } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { studyBlockQuestionSchema } from "./study-block-question";
 import { studyWeekBeatSchema } from "./study-week-beat";
 
 /** Only documents the multipart form: the route reads its fields with `spokenAnswerFieldsSchema`. */
@@ -116,47 +112,6 @@ export const goalMistakePatternSchema = z
       }),
   })
   .meta({ id: "GoalMistakePattern" });
-
-export const languageLevelTestOutViewSchema = z
-  .object({
-    answered: z.int().nonnegative(),
-    attemptId: uuidSchema(),
-    level: levelTestOutLevelSchema,
-    next: studyBlockQuestionSchema
-      .pick({
-        context: true,
-        format: true,
-        image: true,
-        itemId: true,
-        key: true,
-        left: true,
-        options: true,
-        question: true,
-        right: true,
-        select: true,
-        set: true,
-        skillId: true,
-        visual: true,
-      })
-      .extend({ skill: z.enum(["reading", "listening"]) })
-      .nullable(),
-    preparing: z
-      .boolean()
-      .meta({
-        description:
-          "Whether questions are still being prepared. A zero total after preparation means there were insufficient questions.",
-      }),
-    result: z
-      .object({
-        changeId: uuidSchema().nullable(),
-        finishedAt: z.iso.datetime(),
-        lessonsSkipped: z.int().nonnegative(),
-        topicsSkipped: z.array(uuidSchema()),
-      })
-      .nullable(),
-    total: z.int().nonnegative(),
-  })
-  .meta({ id: "LanguageLevelTestOut" });
 
 export const callCompletionResponseSchema = completedLanguageConversationSchema
   .extend({ week: studyWeekBeatSchema.nullable().optional() })

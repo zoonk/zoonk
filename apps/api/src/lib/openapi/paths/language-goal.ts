@@ -34,7 +34,6 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
-import { languageLevelTestOutPaths } from "./language-level-test-outs";
 
 const readErrors = {
   "400": validationErrorResponse,
@@ -217,7 +216,6 @@ export const languageGoalPaths = {
     },
   },
   ...levelTestPaths,
-  ...languageLevelTestOutPaths,
   "/language-units/{chapterId}": {
     get: {
       ...common,

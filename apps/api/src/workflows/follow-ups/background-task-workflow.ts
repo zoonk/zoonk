@@ -38,7 +38,6 @@ export type BackgroundTask = Exclude<
       | "placeExamSkills"
       | "preparePlacementItems"
       | "prepareLevelTestBank"
-      | "prepareLevelTestOut"
       | "replenishLevelTestChecks"
       | "rebuildGoalCurriculum"
       | "repairExamGraphPlans"

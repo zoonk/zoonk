@@ -81,6 +81,7 @@ import { staffPaths } from "./paths/staff";
 import { studyReminderPaths } from "./paths/study-reminder";
 import { studySessionPaths } from "./paths/study-sessions";
 import { subscriptionPaths } from "./paths/subscriptions";
+import { testOutPaths } from "./paths/test-outs";
 import { todayPaths } from "./paths/today";
 import { usernamePaths } from "./paths/usernames";
 import { warmUpPaths } from "./paths/warm-ups";
@@ -163,6 +164,7 @@ const paths = withInternalErrorResponses({
   ...subscriptionPaths,
   ...learnViewPaths,
   ...placementPaths,
+  ...testOutPaths,
   ...goalPaths,
   ...goalMapPaths,
   ...goalNextPaths,
