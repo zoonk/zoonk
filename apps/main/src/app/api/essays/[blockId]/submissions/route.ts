@@ -14,7 +14,7 @@ export const POST = appPostRoute<{ blockId: string }>(
     const body = essaySubmissionInputSchema.safeParse(await readJsonBody(request));
 
     if (!body.success) {
-      logRefusedInput("essaySubmissionRoute", body.error);
+      await logRefusedInput("essaySubmissionRoute", body.error);
       return null;
     }
 

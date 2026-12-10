@@ -72,7 +72,7 @@ export async function startLevelTestOutAction(
   const parsed = levelTestOutLevelSchema.safeParse(level);
 
   if (!parsed.success || !isUuid(goalId)) {
-    logRefusedInput("startLevelTestOutAction", parsed.error);
+    await logRefusedInput("startLevelTestOutAction", parsed.error);
     return null;
   }
 
@@ -98,7 +98,7 @@ export async function answerLevelTestOutAction(
   const parsed = levelTestOutAnswerSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
-    logRefusedInput("answerLevelTestOutAction", parsed.error);
+    await logRefusedInput("answerLevelTestOutAction", parsed.error);
     return null;
   }
 

@@ -13,7 +13,7 @@ export const POST = appPostRoute<{ lessonId: string }>(
     const input = lessonClockInputSchema.safeParse(await readJsonBody(request));
 
     if (!input.success) {
-      logRefusedInput("lessonClockRoute", input.error);
+      await logRefusedInput("lessonClockRoute", input.error);
       return { status: "notFound" };
     }
 

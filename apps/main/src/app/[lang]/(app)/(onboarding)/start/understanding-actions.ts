@@ -93,7 +93,7 @@ export async function startUnderstandingAction(input: unknown): Promise<StartUnd
   const parsed = goalUnderstandingInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("startUnderstandingAction", parsed.error);
+    await logRefusedInput("startUnderstandingAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -157,7 +157,7 @@ export async function reviseUnderstandingAction(
   const parsed = pathOnboardingDraftEditSchema.safeParse(edit);
 
   if (!parsed.success || !isUuid(draftId)) {
-    logRefusedInput("reviseUnderstandingAction", parsed.error);
+    await logRefusedInput("reviseUnderstandingAction", parsed.error);
     return null;
   }
 
@@ -175,7 +175,7 @@ export async function reviseUnderstandingAction(
   }
 
   if (result.status === "invalid") {
-    logRefusedInput("reviseUnderstandingAction");
+    await logRefusedInput("reviseUnderstandingAction");
   }
 
   if (result.status !== "revised") {

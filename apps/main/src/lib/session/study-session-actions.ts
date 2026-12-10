@@ -40,7 +40,7 @@ export async function openBlockStopAction(input: {
   const parsed = blockStopInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("saveMissionDayAction", parsed.error);
+    await logRefusedInput("saveMissionDayAction", parsed.error);
     return null;
   }
 
@@ -69,7 +69,7 @@ export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFi
   const parsed = blockInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("finishStudyBlockAction", parsed.error);
+    await logRefusedInput("finishStudyBlockAction", parsed.error);
     return { status: "failed" };
   }
 
@@ -99,7 +99,7 @@ export async function answerMemoryInsightAction(
   const parsed = insightAnswerSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("answerMemoryInsightAction", parsed.error);
+    await logRefusedInput("answerMemoryInsightAction", parsed.error);
     return null;
   }
 

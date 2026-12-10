@@ -13,7 +13,7 @@ export const POST = appPostRoute<{ mistakeId: string }>(
     const input = mistakePracticeAnswerInputSchema.safeParse(await readJsonBody(request));
 
     if (!input.success || !mistakeIdSchema.safeParse(mistakeId).success) {
-      logRefusedInput("mistakePracticeAnswerRoute", input.error);
+      await logRefusedInput("mistakePracticeAnswerRoute", input.error);
       return null;
     }
 

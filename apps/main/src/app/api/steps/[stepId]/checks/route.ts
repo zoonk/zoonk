@@ -17,7 +17,7 @@ export const POST = appPostRoute<{ stepId: string }>(
     const input = lessonStepCheckInputSchema.safeParse(await readJsonBody(request));
 
     if (!input.success || !stepIdSchema.safeParse(stepId).success) {
-      logRefusedInput("lessonStepCheckRoute", input.error);
+      await logRefusedInput("lessonStepCheckRoute", input.error);
       return { status: "refused" };
     }
 

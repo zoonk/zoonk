@@ -15,7 +15,7 @@ export async function practicePatternAction(
   const parsed = mistakePatternPracticeInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("practicePatternAction", parsed.error);
+    await logRefusedInput("practicePatternAction", parsed.error);
     return null;
   }
 

@@ -12,7 +12,7 @@ export async function dismissUploadRequestAction(goalId: string): Promise<boolea
   const parsed = goalIdSchema.safeParse(goalId);
 
   if (!parsed.success) {
-    logRefusedInput("dismissUploadRequestAction", parsed.error);
+    await logRefusedInput("dismissUploadRequestAction", parsed.error);
     return false;
   }
 

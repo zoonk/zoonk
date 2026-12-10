@@ -17,7 +17,7 @@ export async function followTimeZoneAction(input: { goalId: string; timeZone: st
   const parsed = followInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("followTimeZoneAction", parsed.error);
+    await logRefusedInput("followTimeZoneAction", parsed.error);
     return;
   }
 

@@ -38,7 +38,7 @@ export async function POST(
   const input = startSchema.safeParse(body ?? {});
 
   if (!lessonIdSchema.safeParse(lessonId).success || !input.success) {
-    logRefusedInput("libraryLessonStartRoute", input.error);
+    await logRefusedInput("libraryLessonStartRoute", input.error);
     return new Response(null, { status: 400 });
   }
 

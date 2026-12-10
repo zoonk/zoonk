@@ -19,7 +19,7 @@ export async function answerSuggestedGoalAction(input: {
   const parsed = answerInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("answerSuggestedGoalAction", parsed.error);
+    await logRefusedInput("answerSuggestedGoalAction", parsed.error);
     return null;
   }
 

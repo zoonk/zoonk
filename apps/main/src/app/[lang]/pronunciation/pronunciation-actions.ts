@@ -13,7 +13,7 @@ export async function finishPronunciationRoundAction(
   const parsed = pronunciationRoundInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("finishPronunciationRoundAction", parsed.error);
+    await logRefusedInput("finishPronunciationRoundAction", parsed.error);
     return null;
   }
 

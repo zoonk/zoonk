@@ -10,7 +10,7 @@ export async function decideCliLoginAction(input: z.input<typeof decisionSchema>
   const parsed = decisionSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("decideCliLoginAction", parsed.error);
+    await logRefusedInput("decideCliLoginAction", parsed.error);
     return { status: "notFound" } as const;
   }
 

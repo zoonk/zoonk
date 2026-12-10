@@ -19,7 +19,7 @@ export async function practiceAreaAction(
   const parsed = areaPracticeInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("practiceAreaAction", parsed.error);
+    await logRefusedInput("practiceAreaAction", parsed.error);
     return { outcome: "failed" };
   }
 

@@ -19,7 +19,7 @@ export async function readStudyAnswer<Input>({
   const input = schema.safeParse(await readJsonBody(request));
 
   if (!input.success || !pathSchema.safeParse(params).success) {
-    logRefusedInput(route, input.error);
+    await logRefusedInput(route, input.error);
     return null;
   }
 

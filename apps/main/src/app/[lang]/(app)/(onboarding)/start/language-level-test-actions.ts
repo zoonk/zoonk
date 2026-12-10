@@ -29,7 +29,7 @@ export async function answerLevelTestAction(
   const parsed = levelTestAnswerInputSchema.safeParse(input);
 
   if (!parsed.success) {
-    logRefusedInput("answerLevelTestAction", parsed.error);
+    await logRefusedInput("answerLevelTestAction", parsed.error);
     return null;
   }
 

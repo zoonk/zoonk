@@ -27,7 +27,7 @@ export async function completeLibraryLessonAction({
   const input = libraryLessonCompletionInputSchema.safeParse(rawInput);
 
   if (!input.success) {
-    logRefusedInput("completeLibraryLessonAction", input.error);
+    await logRefusedInput("completeLibraryLessonAction", input.error);
     return { status: "failed" };
   }
 
@@ -55,7 +55,7 @@ export async function getLessonPicturesAction(
   const steps = stepIdsSchema.safeParse(stepIds);
 
   if (!idSchema.safeParse(lessonId).success || !steps.success) {
-    logRefusedInput("getLessonPicturesAction", steps.error);
+    await logRefusedInput("getLessonPicturesAction", steps.error);
     return [];
   }
 

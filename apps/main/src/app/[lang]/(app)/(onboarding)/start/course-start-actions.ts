@@ -60,7 +60,7 @@ export async function startCourseAction({
   });
 
   if (!input.success || !isUuid(courseId)) {
-    logRefusedInput("startCourseAction", input.error);
+    await logRefusedInput("startCourseAction", input.error);
     return { status: "failed" };
   }
 

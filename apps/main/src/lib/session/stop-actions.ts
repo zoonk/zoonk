@@ -69,7 +69,7 @@ export async function startStopAction(input: StartStopInput): Promise<StopStartO
   const body = startStopBodySchema.safeParse(fields);
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    logRefusedInput("startStopAction", body.error);
+    await logRefusedInput("startStopAction", body.error);
     return { status: "failed" };
   }
 
@@ -98,7 +98,7 @@ export async function prepareGoalNextAction({
   const body = prepareGoalNextBodySchema.safeParse({ timeZone });
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    logRefusedInput("prepareGoalNextAction", body.error);
+    await logRefusedInput("prepareGoalNextAction", body.error);
     return null;
   }
 
@@ -123,7 +123,7 @@ export async function skipStopAction(
   const body = skipStopBodySchema.safeParse(fields);
 
   if (!body.success || !goalIdSchema.safeParse({ goalId }).success) {
-    logRefusedInput("skipStopAction", body.error);
+    await logRefusedInput("skipStopAction", body.error);
     return null;
   }
 

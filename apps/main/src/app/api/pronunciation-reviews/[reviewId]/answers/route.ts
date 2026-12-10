@@ -35,7 +35,7 @@ export const POST = appPostRoute<{ reviewId: string }>(
     });
 
     if (!(audio instanceof Blob) || !fields.success) {
-      logRefusedInput("pronunciationAnswerRoute", fields.error);
+      await logRefusedInput("pronunciationAnswerRoute", fields.error);
       return { status: "failed" };
     }
 
