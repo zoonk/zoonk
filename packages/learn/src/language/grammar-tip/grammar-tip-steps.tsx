@@ -45,13 +45,11 @@ function TipMistake({
   step: TipStep;
 }) {
   const t = useExtracted();
-  const lineClass = size === "row" ? "gap-2" : undefined;
   const changed = getChangedWords({ answer: mistake, correct: tipStepSentence(step) });
 
   return (
     <ul className="flex flex-col gap-1">
       <ChangedLine
-        className={lineClass}
         lang={language}
         lead={t({
           description:
@@ -60,13 +58,14 @@ function TipMistake({
         })}
         parts={changed.answer}
         result="wrong"
+        size={size}
       />
       <ChangedLine
-        className={lineClass}
         lang={language}
         lead={t("Correct version")}
         parts={changed.correct}
         result="right"
+        size={size}
       />
     </ul>
   );
@@ -88,18 +87,27 @@ function TipStepLines({
       <span>
         <LessonRichText text={step.text} />
       </span>
-      <div className="flex flex-col font-medium">
-        {step.mistake ? (
-          <TipMistake language={language} mistake={step.mistake} size={size} step={step} />
-        ) : (
-          <TipSentence language={language} parts={step.parts} />
+      <div className="flex flex-col">
+        <div className="font-medium">
+          {step.mistake ? (
+            <TipMistake language={language} mistake={step.mistake} size={size} step={step} />
+          ) : (
+            <TipSentence language={language} parts={step.parts} />
+          )}
+        </div>
+        {step.romanization && (
+          <p
+            aria-hidden="true"
+            className={cn(
+              "text-muted-foreground",
+              size === "row" ? "text-xs" : "text-sm md:text-base",
+            )}
+            lang={`${language}-Latn`}
+          >
+            {step.romanization}
+          </p>
         )}
       </div>
-      {step.romanization && (
-        <p aria-hidden="true" className={quiet} lang={`${language}-Latn`}>
-          {step.romanization}
-        </p>
-      )}
       {step.translation && <p className={quiet}>{step.translation}</p>}
     </>
   );

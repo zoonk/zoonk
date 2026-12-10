@@ -1,37 +1,15 @@
+import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, XIcon } from "lucide-react";
-import { type ChangedWords } from "../_utils/changed-words";
+import { type ChangedPart } from "../_utils/changed-words";
 
 type ChangedResult = "right" | "wrong";
-
-/** A changed run of words keeps its spacing outside the mark, so the mark hugs the words. */
-function ChangedRun({ changed, result }: { changed: string; result: ChangedResult }) {
-  const words = changed.trimEnd();
-
-  if (!words) {
-    return changed;
-  }
-
-  return (
-    <>
-      <span
-        className={cn(
-          "rounded-sm px-0.5",
-          result === "wrong"
-            ? "bg-destructive/12 text-destructive-text decoration-destructive/70 line-through"
-            : "bg-success/12 text-success-text",
-        )}
-      >
-        {words}
-      </span>
-      {changed.slice(words.length)}
-    </>
-  );
-}
+type ChangedLineSize = "lesson" | "row";
 
 /**
  * A wrong sentence or its fix, with the words that differ marked: struck on the wrong line, tinted
- * on the right one. `lead` introduces the line to a screen reader, since the ✕ and ✓ are drawn.
+ * on the right one. `lead` introduces the line to a screen reader, since the ✕ and ✓ are drawn;
+ * `row` draws it at a page list's size.
  */
 export function ChangedLine({
   className,
@@ -39,30 +17,50 @@ export function ChangedLine({
   lead,
   parts,
   result,
+  size = "lesson",
 }: {
   className?: string;
   lang?: string;
   lead: string;
-  parts: ChangedWords;
+  parts: readonly ChangedPart[];
   result: ChangedResult;
+  size?: ChangedLineSize;
 }) {
   const Mark = result === "wrong" ? XIcon : CheckIcon;
 
   return (
-    <li className={cn("flex items-baseline gap-3", className)}>
-      <Mark
-        aria-hidden="true"
-        className={cn(
-          "size-4 shrink-0 translate-y-0.5",
-          result === "wrong" ? "text-destructive" : "text-success",
-        )}
-      />
+    <li
+      className={cn("flex items-start font-medium", size === "row" ? "gap-2" : "gap-3", className)}
+    >
+      <LineMarker aria-hidden="true">
+        <Mark
+          className={cn(
+            size === "row" ? "size-4" : "size-5",
+            result === "wrong" ? "text-destructive" : "text-success",
+          )}
+        />
+      </LineMarker>
       <span className="sr-only">{lead}</span>
       <span className="min-w-0">
         <span dir={lang ? "auto" : undefined} lang={lang}>
-          {parts.before}
-          <ChangedRun changed={parts.changed} result={result} />
-          {parts.after}
+          {parts.map((part, index) =>
+            part.changed ? (
+              <span
+                className={cn(
+                  "rounded-sm box-decoration-clone px-0.5",
+                  result === "wrong"
+                    ? "bg-destructive/12 text-destructive-text decoration-destructive/70 line-through"
+                    : "bg-success/12 text-success-text",
+                )}
+                // oxlint-disable-next-line react/no-array-index-key -- A sentence's parts are fixed, so their order is their identity.
+                key={index}
+              >
+                {part.text}
+              </span>
+            ) : (
+              part.text
+            ),
+          )}
         </span>
       </span>
     </li>

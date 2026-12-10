@@ -4,7 +4,7 @@ import { type MistakePatternView } from "@zoonk/core/language/patterns/pattern-c
 import { useExtracted } from "next-intl";
 import { ListGroup } from "../../_components/list-group";
 import { PageTitle } from "../../_components/page";
-import { type ChangedWords, getChangedWords } from "../../_utils/changed-words";
+import { type ChangedPart, getChangedWords } from "../../_utils/changed-words";
 import { ChangedLine } from "../changed-line";
 
 type PatternExample = MistakePatternView["examples"][number];
@@ -20,7 +20,7 @@ function ContrastLabel({ label }: { label: string }) {
   );
 }
 
-function CaseLine({ parts, result }: { parts: ChangedWords; result: "right" | "wrong" }) {
+function CaseLine({ parts, result }: { parts: readonly ChangedPart[]; result: "right" | "wrong" }) {
   const t = useExtracted();
 
   const lead =
