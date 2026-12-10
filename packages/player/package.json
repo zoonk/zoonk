@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
+    "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",
     "./lesson/lesson-player-shell": "./src/lesson/lesson-player-shell.tsx",
     "./lesson/lesson-player-types": "./src/lesson/lesson-player-types.ts",
@@ -18,6 +19,8 @@
     "./preview/player-preview": "./src/preview/player-preview.tsx",
     "./preview/preview-answers": "./src/preview/preview-answers.ts",
     "./preview/preview-catalog": "./src/preview/preview-catalog.ts",
+    "./preview/preview-lesson": "./src/preview/preview-lesson.ts",
+    "./preview/preview-link": "./src/preview/preview-link.tsx",
     "./questions/ask-call-tutor-button": "./src/questions/ask-call-tutor-button.tsx",
     "./questions/ask-tutor": "./src/questions/ask-tutor.tsx",
     "./questions/call-tutor-drawer": "./src/questions/call-tutor-drawer.tsx",

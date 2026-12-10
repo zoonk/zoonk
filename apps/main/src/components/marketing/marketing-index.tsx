@@ -6,11 +6,13 @@ import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
+import { FEATURE_CARD_SCREENS, SOLUTION_PLAN_SCREENS } from "@/lib/public/demo-screens";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import {
   FEATURE_GROUPS,
   FEATURE_SLUGS,
   type FeatureSlug,
+  LARGE_FEATURES,
   SOLUTION_SLUGS,
   type SolutionSlug,
   getFeatureHref,
@@ -18,22 +20,27 @@ import {
 } from "@/lib/public/marketing-pages";
 import { itemListJsonLd } from "@/lib/public/structured-data";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ChevronRightIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
-import { FeatureMini } from "./feature-minis";
-import { SolutionTile } from "./marketing-marks";
+import { TryChip } from "./example-chips";
+import { FeatureCard, HueScope } from "./feature-links";
+import { MarketingMark } from "./marketing-marks";
 import {
   getFeatureGroupNames,
   getFeatureNames,
-  getMarketingHeroes,
   getMarketingIndexTitles,
   getSolutionNames,
 } from "./marketing-names";
-import { LastCall, PainQuote } from "./marketing-page";
+import { GOAL_FORM_ID, LastCall, StartSentence } from "./marketing-page";
+import { MarketingStill } from "./marketing-still";
 
-const INDEX_TITLE_CLASS = "text-display max-w-[12em]";
+/** A group's two large cards lead its grid; the rest keep the menu's order. */
+function byCardSize(first: FeatureSlug, second: FeatureSlug): number {
+  return Number(LARGE_FEATURES.has(second)) - Number(LARGE_FEATURES.has(first));
+}
+
+const INDEX_TITLE_CLASS = "text-display long-words max-w-[14em] text-balance";
 
 export async function getSolutionsIndexMetadata(): Promise<Metadata> {
   const language = await lang();
@@ -75,51 +82,66 @@ export async function getFeaturesIndexMetadata(): Promise<Metadata> {
   };
 }
 
-const CARD_CLASS =
-  "bg-card hover:bg-muted/50 focus-visible:ring-ring/50 flex h-full flex-col rounded-2xl border outline-none focus-visible:ring-[3px]";
+/** An index page's first screen: its question and the goal box, so the page's one action comes first. */
+function IndexHero({ example, title }: { example: string; title: string }) {
+  return (
+    <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <h1 className={cn(INDEX_TITLE_CLASS, "lg:col-span-6")}>{title}</h1>
+      <div className="min-w-0 lg:col-span-6">
+        <StartSentence example={example} id={GOAL_FORM_ID} />
+      </div>
+    </div>
+  );
+}
 
 async function SolutionCard({
   goal,
   line,
   name,
-  pain,
   slug,
 }: {
   goal: string;
   line: string;
   name: string;
-  pain: string;
   slug: SolutionSlug;
 }) {
   const t = await getExtracted("marketing");
 
   return (
-    <li className="min-w-0">
-      <Link
-        className={cn(CARD_CLASS, "group/card gap-5 p-5 sm:p-6")}
-        href={getSolutionHref(slug)}
-        prefetch
-      >
-        <span className="flex items-center gap-3">
-          <SolutionTile slug={slug} />
-          <span className="long-words min-w-0 flex-1 text-xl font-semibold tracking-[-0.02em] group-hover/card:underline">
-            {name}
+    <li className="relative flex min-w-0 flex-col gap-3">
+      <HueScope slug={slug}>
+        <span className="bg-stage contrast-more:ring-border relative flex aspect-4/3 items-start justify-center overflow-hidden rounded-2xl px-6 pt-6 contrast-more:ring-1 contrast-more:ring-inset">
+          <span className="bg-background w-full max-w-80 overflow-hidden rounded-t-lg shadow-lg dark:ring-1 dark:ring-white/10">
+            <MarketingStill
+              alt={line}
+              screen={SOLUTION_PLAN_SCREENS[slug]}
+              sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw"
+            />
           </span>
-          <ChevronRightIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
         </span>
+      </HueScope>
 
-        <PainQuote className="w-full" pain={pain} />
+      <span className="flex items-center gap-3 px-1">
+        <MarketingMark size="sm" slug={slug} />
+        <Link
+          className="long-words focus-visible:after:ring-ring/50 text-lg font-semibold tracking-[-0.01em] outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:after:ring-[3px]"
+          href={getSolutionHref(slug)}
+          prefetch
+        >
+          {name}
+        </Link>
+      </span>
+      <span className="text-muted-foreground text-reading -mt-1 px-1">{line}</span>
 
-        <span className="text-foreground text-reading font-medium">{line}</span>
-
-        <span className="text-muted-foreground text-compact mt-auto border-t pt-4">
-          {t({
-            description: "An example goal; {goal} follows “I want to”.",
-            message: "I want to {goal}",
-            values: { goal },
-          })}
-        </span>
-      </Link>
+      <TryChip
+        className="relative z-10 me-auto"
+        formId={GOAL_FORM_ID}
+        label={t({
+          description: "Before an example goal on a chip that writes it into the goal box.",
+          message: "Try:",
+        })}
+        words={goal}
+      />
     </li>
   );
 }
@@ -127,15 +149,12 @@ async function SolutionCard({
 export async function SolutionsIndexPage() {
   const locale = await getAppLocale();
 
-  const [t, names, heroes, titles, goals] = await Promise.all([
+  const [t, names, titles, goals] = await Promise.all([
     getExtracted("marketing"),
     getSolutionNames(),
-    getMarketingHeroes(locale),
     getMarketingIndexTitles(locale),
     getExampleGoals(),
   ]);
-
-  const title = titles.solutions;
 
   const jsonLd = itemListJsonLd({
     items: SOLUTION_SLUGS.map((slug) => ({
@@ -155,17 +174,16 @@ export async function SolutionsIndexPage() {
       <JsonLd items={[jsonLd]} />
       <PublicViewTracker contentId="all" page="solution" />
 
-      <section className={cn(PUBLIC_CONTAINER_CLASS, "pt-8 pb-20 sm:pt-14 lg:pb-28")}>
-        <h1 className={INDEX_TITLE_CLASS}>{title}</h1>
+      <section className={cn(PUBLIC_CONTAINER_CLASS, "pt-6 pb-20 sm:pt-12 lg:pb-28")}>
+        <IndexHero example={goals["exam-prep"]} title={titles.solutions} />
 
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-4">
+        <ul className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-3">
           {SOLUTION_SLUGS.map((slug) => (
             <SolutionCard
               goal={goals[slug]}
               key={slug}
               line={names[slug].line}
               name={names[slug].name}
-              pain={heroes[slug].pain}
               slug={slug}
             />
           ))}
@@ -174,41 +192,6 @@ export async function SolutionsIndexPage() {
 
       <LastCall example={goals["exam-prep"]} />
     </PublicPage>
-  );
-}
-
-const TILE_CLASS =
-  "group/tile bg-muted/60 hover:bg-muted focus-visible:ring-ring/50 flex min-h-36 flex-col justify-between gap-6 rounded-xl p-5 sm:min-h-48 sm:gap-8 outline-none focus-visible:ring-[3px] sm:p-6";
-
-function FeatureTile({
-  className,
-  line,
-  name,
-  slug,
-}: {
-  className?: string;
-  line: string;
-  name: string;
-  slug: FeatureSlug;
-}) {
-  return (
-    <li className={className}>
-      <Link className={TILE_CLASS} href={getFeatureHref(slug)} prefetch>
-        <span aria-hidden="true" className="flex min-h-12 items-center">
-          <FeatureMini slug={slug} />
-        </span>
-        <span className="flex items-end gap-3">
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="long-words text-base font-semibold">{name}</span>
-            <span className="text-muted-foreground text-compact">{line}</span>
-          </span>
-          <ChevronRightIcon
-            aria-hidden="true"
-            className="text-muted-foreground mb-0.5 size-4 shrink-0"
-          />
-        </span>
-      </Link>
-    </li>
   );
 }
 
@@ -237,36 +220,28 @@ export async function FeaturesIndexPage() {
       <JsonLd items={[jsonLd]} />
       <PublicViewTracker contentId="all" page="feature" />
 
-      <section className={cn(PUBLIC_CONTAINER_CLASS, "pt-8 pb-20 sm:pt-14 lg:pb-28")}>
-        <h1 className={INDEX_TITLE_CLASS}>{titles.features}</h1>
-        <p className="text-lead mt-5 max-w-[30em]">
-          {t(
-            "It's all built in. You say your goal, and these show up when you need them. Some, like mock exams and certificates, come with a subscription.",
-          )}
-        </p>
+      <section className={cn(PUBLIC_CONTAINER_CLASS, "pt-6 pb-20 sm:pt-12 lg:pb-28")}>
+        <IndexHero example={goals["exam-prep"]} title={titles.features} />
 
-        {FEATURE_GROUPS.map((group, groupIndex) => (
-          <section aria-labelledby={`group-${group.id}`} className="mt-14 lg:mt-18" key={group.id}>
-            <h2 className="text-section" id={`group-${group.id}`}>
+        {FEATURE_GROUPS.map((group) => (
+          <section aria-labelledby={`group-${group.id}`} className="mt-16 lg:mt-24" key={group.id}>
+            <h2 className="text-headline" id={`group-${group.id}`}>
               {groups[group.id]}
             </h2>
-            <ul
-              className={cn(
-                "mt-4 grid gap-2",
-                groupIndex === 0
-                  ? "sm:grid-cols-2 lg:grid-cols-4"
-                  : "sm:grid-cols-2 lg:grid-cols-6",
-              )}
-            >
-              {group.slugs.map((slug, index) => (
-                <FeatureTile
-                  className={cn(groupIndex > 0 && (index < 2 ? "lg:col-span-3" : "lg:col-span-2"))}
-                  key={slug}
-                  line={names[slug].line}
-                  name={names[slug].name}
-                  slug={slug}
-                />
-              ))}
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-12 lg:gap-x-6">
+              {group.slugs.toSorted(byCardSize).map((slug) => {
+                const large = LARGE_FEATURES.has(slug);
+
+                return (
+                  <FeatureCard
+                    className={large ? "col-span-2 lg:col-span-6" : "lg:col-span-4"}
+                    key={slug}
+                    screen={FEATURE_CARD_SCREENS[slug]}
+                    size={large ? "large" : "compact"}
+                    slug={slug}
+                  />
+                );
+              })}
             </ul>
           </section>
         ))}

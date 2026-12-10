@@ -21,6 +21,25 @@ import { PageStartMark } from "./page-start";
 
 export type GoalFormExample = { id: string; mark: ReactNode; words: string };
 
+/** Writes an example into a goal box as if typed, so the visitor can send it or change it first. */
+function fillGoalField(field: HTMLTextAreaElement, words: string) {
+  field.value = words;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  field.focus();
+  field.setSelectionRange(words.length, words.length);
+}
+
+/** For an example outside the form, such as a "Try:" chip on a card: fills the form with `formId`. */
+export function fillGoalForm({ formId, words }: { formId: string; words: string }) {
+  const field = document
+    .querySelector(`#${formId}`)
+    ?.querySelector<HTMLTextAreaElement>(`textarea[name="${GOAL_PARAM}"]`);
+
+  if (field) {
+    fillGoalField(field, words);
+  }
+}
+
 /**
  * An example opens the start screen with its words in the box. With scripts it writes them into
  * this box instead, so the visitor can send them or change them first.
@@ -103,10 +122,7 @@ export function GoalForm({
       return;
     }
 
-    field.value = choice.words;
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-    field.focus();
-    field.setSelectionRange(choice.words.length, choice.words.length);
+    fillGoalField(field, choice.words);
     setHasGoal(true);
     setPicked(choice.id);
   };

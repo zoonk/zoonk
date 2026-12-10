@@ -147,7 +147,8 @@ export function MindMapViewer({
   onOpenChange: (open: boolean) => void;
   open: boolean;
   outline: Outline | null;
-  save: MindMapSave;
+  /** Left out where nothing can be saved, such as an example on a public page. */
+  save?: MindMapSave;
   title: string;
 }) {
   const descriptionId = useId();
@@ -173,7 +174,7 @@ export function MindMapViewer({
           <ZoomDialogTitle>{title}</ZoomDialogTitle>
 
           {image && outline && <AsTextToggle onChange={setAsText} pressed={asText} />}
-          <MindMapSaveButton {...save} labelled={false} size="icon-bar" variant="ghost" />
+          {save && <MindMapSaveButton {...save} labelled={false} size="icon-bar" variant="ghost" />}
           {image && <MindMapDownloadLink className={barButton} image={image} title={title} />}
         </ZoomDialogHeader>
 

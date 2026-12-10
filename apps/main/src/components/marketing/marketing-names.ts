@@ -4,6 +4,7 @@ import {
   type FeatureSlug,
   type MarketingSlug,
   type SolutionSlug,
+  isSolutionSlug,
 } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 
@@ -53,10 +54,10 @@ export async function getSolutionNames(locale?: string): Promise<Record<Solution
   };
 }
 
-type MarketingHero = { pain: string; promise: string };
+type MarketingHero = { promise: string };
 
 /**
- * What a page's first screen says: the worry in a visitor's words, then the page's name and promise.
+ * A page's headline: the words people search for, and on a solution page the visitor's own question.
  * Takes the locale, so the page's share card, which can't read root params, says it too.
  */
 export async function getMarketingHeroes(
@@ -65,52 +66,32 @@ export async function getMarketingHeroes(
   const t = await getExtracted({ locale, namespace: "marketing" });
 
   return {
-    "career-change": {
-      pain: t("I want a new career. I don't know what to study first."),
-      promise: t("Career change: what the job asks for, in order."),
-    },
-    certificates: {
-      pain: t("I learned it, and I have nothing to show for it."),
-      promise: t("Certificates for each course and level you finish."),
-    },
-    challenges: {
-      pain: t("I study all week and can't tell if it stuck."),
-      promise: t("Challenges along the way, against a rival."),
-    },
+    "career-change": { promise: t("Career change: what the job asks for, in order.") },
+    certificates: { promise: t("Certificates for each course and level you finish.") },
+    challenges: { promise: t("Challenges along the way, against a rival.") },
     "conversation-practice": {
-      pain: t("I freeze when I have to speak."),
       promise: t("Conversation practice, out loud, before the real one."),
     },
     "exam-prep": {
-      pain: t("So much to study. Where do I start?"),
-      promise: t("Exam prep, a few lessons at a time."),
+      promise: t({
+        description:
+          "The Exam prep page's headline, as a visitor studying for an exam would ask it.",
+        message: "Exam prep: where do I even start?",
+      }),
     },
-    "grow-your-business": {
-      pain: t("I need customers, and I'm guessing at how to get them."),
-      promise: t("Grow your business: learn what each step takes."),
-    },
-    "language-learning": {
-      pain: t("I know the words. Then someone talks to me."),
-      promise: t("Language learning for the conversations you'll have."),
-    },
-    "learn-anything": {
-      pain: t("I've always wanted to learn this. I never get past week one."),
-      promise: t("Learn any subject, a few minutes at a time."),
-    },
+    "grow-your-business": { promise: t("Grow your business: learn what each step takes.") },
+    "language-learning": { promise: t("Language learning for the conversations you'll have.") },
+    "learn-anything": { promise: t("Learn any subject, a few minutes at a time.") },
     "mind-maps": {
-      pain: t("I can't see how it all fits together."),
-      promise: t("Mind maps of your lessons and chapters."),
+      promise: t({
+        description:
+          "The Mind maps page's headline: a mind map shows a chapter of a course on one page.",
+        message: "See a whole chapter on one page.",
+      }),
     },
-    "mistake-review": {
-      pain: t("I keep making the same mistake."),
-      promise: t("Review each mistake until it's fixed."),
-    },
-    "mock-exams": {
-      pain: t("I'll find out if I'm ready on exam day."),
-      promise: t("Mock exams timed like the real one."),
-    },
+    "mistake-review": { promise: t("Review each mistake until it's fixed.") },
+    "mock-exams": { promise: t("Mock exams timed like the real one.") },
     "personal-tutor": {
-      pain: t("I'm stuck, and there's nobody to ask."),
       promise: t({
         description:
           "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
@@ -118,37 +99,15 @@ export async function getMarketingHeroes(
       }),
     },
     "school-and-college": {
-      pain: t("I'm lost in class and the exam is in two weeks."),
       promise: t("School and college, with a plan from your own class material."),
     },
-    "short-lessons": {
-      pain: t("I don't have an hour to study."),
-      promise: t("Short lessons, a few minutes each."),
-    },
-    "skip-what-you-know": {
-      pain: t("Every course makes me start from chapter one."),
-      promise: t("Skip what you know with a short test."),
-    },
-    "spaced-review": {
-      pain: t("I learn it on Monday. By Friday it's gone."),
-      promise: t("Spaced review, right before you'd forget."),
-    },
-    "study-plan": {
-      pain: t("I make a study plan on Sunday. By Wednesday it's dead."),
-      promise: t("A study plan, a few lessons at a time."),
-    },
-    "study-reminders": {
-      pain: t("I mean to study. Then the day is over."),
-      promise: t("Study reminders at the time you pick."),
-    },
-    "writing-feedback": {
-      pain: t("I write essays and nobody marks them."),
-      promise: t("Writing feedback by your exam's own criteria."),
-    },
-    "your-own-material": {
-      pain: t("What's on my test is in my teacher's slides."),
-      promise: t("A study plan from your own material."),
-    },
+    "short-lessons": { promise: t("Short lessons, a few minutes each.") },
+    "skip-what-you-know": { promise: t("Skip what you know with a short test.") },
+    "spaced-review": { promise: t("Spaced review, right before you'd forget.") },
+    "study-plan": { promise: t("A study plan, a few lessons at a time.") },
+    "study-reminders": { promise: t("Study reminders at the time you pick.") },
+    "writing-feedback": { promise: t("Writing feedback by your exam's own criteria.") },
+    "your-own-material": { promise: t("A study plan from your own material.") },
   };
 }
 
@@ -158,7 +117,10 @@ export async function getMarketingIndexTitles(locale: string) {
 
   return {
     features: t("Everything your plan does for you."),
-    solutions: t("One plan for whatever you're learning."),
+    solutions: t({
+      description: "The Solutions page's headline, above the goal box and its examples.",
+      message: "What do you want to learn?",
+    }),
   };
 }
 
@@ -240,17 +202,30 @@ export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, str
   const t = await getExtracted("marketing");
 
   return {
-    beforeTheRealThing: t({
-      description: "A group of features used to get ready for an exam or a real conversation.",
-      message: "Before the real thing",
+    learn: t({
+      description:
+        "A group of features in the menu: what helps you learn (lessons, the tutor, mind maps, reviews). A verb.",
+      message: "Learn",
     }),
-    everyDay: t({
-      description: "A group of features a learner uses each time they study.",
-      message: "Each time you study",
+    plan: t({
+      description:
+        "A group of features in the menu: what builds and keeps your study plan. A verb.",
+      message: "Plan",
     }),
-    soItSticks: t({
-      description: "A group of features that help you remember what you learned.",
-      message: "So it sticks",
+    practice: t({
+      description:
+        "A group of features in the menu: practicing for the real thing (mock exams, speaking, essays, challenges). A verb.",
+      message: "Practice",
     }),
   };
+}
+
+export async function getMarketingName(slug: MarketingSlug): Promise<PageName> {
+  if (isSolutionSlug(slug)) {
+    const names = await getSolutionNames();
+    return names[slug];
+  }
+
+  const names = await getFeatureNames();
+  return names[slug];
 }

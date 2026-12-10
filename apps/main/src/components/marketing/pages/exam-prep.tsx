@@ -1,58 +1,175 @@
+import { getAppLocale } from "@/i18n/locale";
+import { Link } from "@/i18n/navigation";
+import { getDemoHref } from "@/lib/public/demo-screens";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getExampleExams } from "@/lib/public/examples/exams";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
-import { type MarketingPageContent } from "../marketing-page";
-import { ExamLessons, ExamSubjects, MistakeNotebook } from "../scenes/exam-scenes";
-import { MockResult } from "../scenes/mock-scenes";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { ExampleSwitch } from "../example-chips";
+import { GOAL_FORM_ID, type MarketingPageContent } from "../marketing-page";
+import {
+  CAPTION_ACTION_CLASS,
+  HERO_STAGE_CLASS,
+  ProductFrame,
+  SceneBlock,
+} from "../marketing-stage";
+import { MarketingStill } from "../marketing-still";
+import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
+
+/** A phone's screen on the stage: the frame is drawn here, the picture is the screen's content. */
+function PhoneScreen({
+  alt,
+  priority,
+  screen,
+}: {
+  alt: string;
+  priority?: boolean;
+  screen: string;
+}) {
+  return (
+    <ProductFrame className="max-w-[24rem]">
+      <MarketingStill
+        alt={alt}
+        priority={priority}
+        screen={screen}
+        sizes="(min-width: 40rem) 24rem, 90vw"
+      />
+    </ProductFrame>
+  );
+}
+
+/** A question to try, the mock result and a mistake coming back: one learner's exam through all three. */
+async function getExamPrepBeats(): Promise<MarketingPageContent["beats"]> {
+  const t = await getExtracted("marketing");
+
+  const tryLesson = (
+    <Link className={CAPTION_ACTION_CLASS} href={getDemoHref("exam-question")} prefetch={false}>
+      {t({
+        description: "Opens a short example lesson a visitor can try.",
+        message: "Try a question",
+      })}
+    </Link>
+  );
+
+  return [
+    {
+      action: tryLesson,
+      art: (
+        <PhoneScreen
+          alt={t("A practice question on percent change, with three answers to choose from.")}
+          screen="exam-question"
+        />
+      ),
+      body: t(
+        "Short lessons ask questions the way your exam does, and show why each answer is right.",
+      ),
+      caption: t({
+        description: "What an example shows: a question like the exam's.",
+        message: "Exam-style question",
+      }),
+      feature: "short-lessons",
+      headline: t({
+        description:
+          "A heading on the Exam prep page, as a visitor studying for an exam would ask it.",
+        message: "What will the questions look like?",
+      }),
+    },
+    {
+      art: (
+        <PhoneScreen
+          alt={t("A practice exam's result: an estimated score range on the exam's scale.")}
+          screen="mock-result"
+        />
+      ),
+      body: t("A mock exam timed like the real one gives you an estimated score range."),
+      caption: t({
+        description: "What an example shows: a practice exam's result.",
+        message: "Mock exam result",
+      }),
+      feature: "mock-exams",
+      headline: t({
+        description:
+          "A heading on the Exam prep page, as a visitor studying for an exam would ask it.",
+        message: "Am I ready yet?",
+      }),
+    },
+    {
+      art: (
+        <PhoneScreen
+          alt={t("A question missed earlier, back in a lesson and answered right this time.")}
+          screen="mistake"
+        />
+      ),
+      body: t("A question you miss comes back on another day, until you get it right."),
+      caption: t({
+        description: "What an example shows: a missed question coming back.",
+        message: "A mistake, back again",
+      }),
+      feature: "mistake-review",
+      headline: t({
+        description:
+          "A heading on the Exam prep page, as a visitor studying for an exam would ask it.",
+        message: "What about the questions I get wrong?",
+      }),
+    },
+  ];
+}
 
 export async function getExamPrepPage(): Promise<MarketingPageContent> {
-  const [t, goals, { exams }, aiQuestion] = await Promise.all([
+  const [t, locale, goals, { exams: examList }, aiQuestion, freeQuestion] = await Promise.all([
     getExtracted("marketing"),
+    getAppLocale(),
     getExampleGoals(),
     getExampleSet(),
     getAiLessonsQuestion(),
+    getFreeQuestion(),
   ]);
 
-  const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
+  const exams = getExampleExams({ firstGoal: goals["exam-prep"], locale });
+
+  const planAlt = (exam: string) =>
+    t({
+      description: "Describes a picture of the app for screen readers: an exam's study plan.",
+      message:
+        "A study plan for {exam}: one lesson done, the next one ready, and a practice after the third.",
+      values: { exam },
+    });
+
+  const slides = exams.map((exam, index) => (
+    <SceneBlock
+      key={exam.id}
+      scene={{
+        art: (
+          <PhoneScreen
+            alt={planAlt(exam.label)}
+            priority={index === 0}
+            screen={`plan-exam-${index}`}
+          />
+        ),
+        caption: exam.label,
+      }}
+      slug="exam-prep"
+      stageClassName={HERO_STAGE_CLASS}
+    />
+  ));
 
   return {
-    art: <ExamLessons />,
-    beats: [
-      {
-        art: <ExamSubjects />,
-        body: t(
-          "We read the exam's official documents for its subjects, format, dates and scoring. A short test at the start finds what to study most, and it never removes a subject.",
-        ),
-        fix: t("Your plan follows the exam, subject by subject."),
-        pain: t("I study what I like, not what's on the exam."),
-      },
-      {
-        art: <MistakeNotebook />,
-        body: t(
-          "A wrong answer is saved with the reason you missed it. It returns another day and leaves only when you answer it right.",
-        ),
-        fix: t("Every miss comes back until you get it right."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I keep missing the same kind of question."),
-      },
-      {
-        art: <MockResult />,
-        body: t(
-          "The same sections and the same clock. You get an estimated score range, section by section, and your plan moves what you missed sooner.",
-        ),
-        fix: t("Sit a practice exam timed like the real one."),
-        link: { label: t("How mock exams work"), slug: "mock-exams" },
-        pain: t("I have no idea if I'm ready."),
-      },
-    ],
+    art: null,
+    beats: await getExamPrepBeats(),
     description: t(
       "Tell Zoonk your exam. It puts everything on it into a study plan, what counts most first, brings your mistakes back and times practice exams like the real one. Start free.",
     ),
     example: goals["exam-prep"],
-    lead: t(
-      "Tell us the exam. We put everything on it in order, what counts most first, and give you a few short lessons at a time.",
+    hero: (
+      <ExampleSwitch
+        examples={exams.map((exam) => ({ id: exam.id, label: exam.label, words: exam.goal }))}
+        formId={GOAL_FORM_ID}
+        label={t({
+          description: "Before an example goal on a chip that writes it into the goal box.",
+          message: "Try:",
+        })}
+        slides={slides}
+      />
     ),
     questions: [
       {
@@ -60,19 +177,10 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
           description: "{exams} lists exams people in the reader's country study for.",
           message:
             "Any exam, such as {exams}. We read the exam's official documents to get its subjects, format and dates. If we can't find them, you can upload the syllabus or the guide you study from.",
-          values: { exams },
+          values: { exams: examList },
         }),
         id: "which-exams",
         question: t("Which exams can I study for?"),
-      },
-      {
-        answer: t(
-          "You start free, no account needed, and a free account gives you {count} lessons a month. Practice exams timed like the real one come with a subscription.",
-          { count: String(lessons) },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is exam prep free?"),
       },
       {
         answer: t(
@@ -81,43 +189,20 @@ export async function getExamPrepPage(): Promise<MarketingPageContent> {
         id: "estimate",
         question: t("Is the estimated score my real score?"),
       },
-      {
-        answer: t(
-          "Your next lesson waits where you left it. The whole exam stays in your plan, and what counts most comes first.",
-        ),
-        id: "every-day",
-        question: t("Do I have to study every day?"),
-      },
-      {
-        answer: t(
-          "Your plan works toward the day it usually falls on. If we can't tell, we ask you, and you can go on without a date.",
-        ),
-        id: "no-date",
-        question: t("What if my exam's date isn't out yet?"),
-      },
-      {
-        answer: t(
-          "You write it and we score it by the exam's own criteria, with a comment on each and the language errors marked. You can rewrite it and see what changed.",
-        ),
-        id: "essay",
-        question: t("What if my exam has an essay?"),
-      },
       aiQuestion,
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "study-plan",
-        "short-lessons",
-        "mistake-review",
-        "spaced-review",
-        "mock-exams",
-        "writing-feedback",
-        "personal-tutor",
-        "your-own-material",
-        "mind-maps",
-      ],
-      title: t("Everything your exam plan comes with"),
-    },
+    related: [
+      "study-plan",
+      "short-lessons",
+      "mistake-review",
+      "spaced-review",
+      "mock-exams",
+      "writing-feedback",
+      "personal-tutor",
+      "your-own-material",
+      "mind-maps",
+    ],
     title: t("Exam prep: a study plan for everything on your exam | Zoonk"),
   };
 }

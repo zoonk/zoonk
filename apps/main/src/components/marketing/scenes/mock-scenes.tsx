@@ -3,7 +3,7 @@ import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter, getTotalDurationLabel } from "@/lib/public/public-labels";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { ArrowUpIcon, ChevronRightIcon, CoffeeIcon, FlagIcon, SparkleIcon } from "lucide-react";
+import { ArrowUpIcon, ChevronRightIcon, CoffeeIcon, SparkleIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Fragment } from "react";
 import { Kind, Mono, SceneBody, SceneHead, SceneRow, SceneRows, SceneTitle } from "./scene-kit";
@@ -184,78 +184,6 @@ export async function PlanAfterMock() {
             })}
           </SceneRow>
         </SceneRows>
-      </SceneBody>
-    </ProductWindow>
-  );
-}
-
-const MOCK_RESULTS = [{ value: 58 }, { value: 64 }, { value: 71 }];
-
-const WEEKS_TO_EXAM = 5;
-
-function MockBar({ label, value }: { label: string; value: number }) {
-  return (
-    <span className="flex w-9 shrink-0 flex-col items-center gap-1.5 sm:w-14">
-      <Mono className="text-foreground">{`${value}%`}</Mono>
-      <span className="bg-surface-3 relative block h-28 w-full overflow-hidden rounded-lg">
-        <span
-          className="bg-success absolute inset-x-0 bottom-0 rounded-lg"
-          style={{ height: `${value}%` }}
-        />
-      </span>
-      <Mono>{label}</Mono>
-    </span>
-  );
-}
-
-export async function MockTrend() {
-  const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
-
-  return (
-    <ProductWindow>
-      <SceneHead title={exam.headline} />
-      <SceneBody>
-        <SceneTitle
-          trail={
-            <Mono>
-              {t({
-                description: "[accuracy-rate] The share of answers that were correct.",
-                message: "Right answers",
-              })}
-            </Mono>
-          }
-        >
-          {t("Mock exams")}
-        </SceneTitle>
-        <div className="mt-3 flex items-end gap-2">
-          {MOCK_RESULTS.map((result, index) => (
-            <MockBar key={result.value} label={String(index + 1)} value={result.value} />
-          ))}
-          <span className="flex w-9 shrink-0 flex-col items-center gap-1.5 sm:w-14">
-            <Mono>{"\u00A0"}</Mono>
-            <span className="border-input flex h-28 w-full items-end justify-center rounded-lg border border-dashed pb-2">
-              <Kind kind="mock" />
-            </span>
-            <Mono>
-              {t({
-                description:
-                  "[exam-label] Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.",
-                id: "mockTrendNext",
-                message: "Next",
-              })}
-            </Mono>
-          </span>
-          <span className="grow sm:hidden" />
-          <span className="hidden grow items-end justify-between gap-1 pb-6 sm:flex">
-            {Array.from({ length: WEEKS_TO_EXAM }, (_, week) => (
-              <span className="bg-surface-3 h-9 w-1.5 rounded-full" key={week} />
-            ))}
-          </span>
-          <span className="flex shrink-0 flex-col items-center gap-1.5">
-            <FlagIcon aria-hidden="true" className="mb-3 size-5" />
-            <Mono className="max-w-20 text-center hyphens-auto">{t("Exam day")}</Mono>
-          </span>
-        </div>
       </SceneBody>
     </ProductWindow>
   );

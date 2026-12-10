@@ -1,5 +1,4 @@
 import { ProductWindow } from "@/components/public/product-window";
-import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getMinutesFormatter } from "@/lib/public/public-labels";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
@@ -93,22 +92,6 @@ export async function BusinessLessonStep() {
       options={[t("The price"), who, t("The logo")]}
       picked={who}
       question={t("Nobody answered your first offer. What do you check first?")}
-    />
-  );
-}
-
-/** The sentence and its choices are in the language the example learns, like the rest of its drawings. */
-export async function LanguageLessonStep() {
-  const [t, { move }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
-  const spanish = move === "mexico-city";
-
-  return (
-    <LessonStepCard
-      lang={spanish ? "es" : "en"}
-      options={spanish ? ["es", "está", "son"] : ["have", "has", "am"]}
-      picked={spanish ? "es" : "have"}
-      question={t("Which word fits?")}
-      quote={spanish ? "Mi casa ___ grande." : "I ___ lived here for two years."}
     />
   );
 }

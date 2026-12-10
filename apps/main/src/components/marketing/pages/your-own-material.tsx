@@ -1,14 +1,13 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { MistakeNotebook } from "../scenes/exam-scenes";
 import { MaterialScene, SchoolPlan } from "../scenes/material-scenes";
 import { MatrixMindMap } from "../scenes/mind-map-scenes";
+import { getFreeQuestion } from "./shared-questions";
 
 export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
+  const freeQuestion = await getFreeQuestion();
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
-  const limits = getFreePlanLimits();
 
   return {
     art: <MaterialScene />,
@@ -18,34 +17,18 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
         body: t(
           "A short test finds what you need most. Then your plan follows your material, a few short lessons at a time.",
         ),
-        fix: t("Start on it today."),
-        link: { label: t("How school and college plans work"), slug: "school-and-college" },
-        pain: t("The exam is in two weeks."),
+        headline: t("Start on it today."),
       },
       {
         art: <MatrixMindMap />,
         body: t("Each lesson and chapter from your material gets a mind map, on one page."),
-        fix: t("Each chapter on one page."),
-        link: { label: t("How mind maps work"), slug: "mind-maps" },
-        pain: t("My slides are a wall of text."),
-      },
-      {
-        art: <MistakeNotebook rows={[t("Determinants"), t("Matrix multiplication")]} />,
-        body: t(
-          "Your material becomes lessons with questions, and every miss comes back until you get it right.",
-        ),
-        fix: t("Lessons that ask, and misses that come back."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I reread my notes and nothing sticks."),
+        headline: t("Each chapter on one page."),
       },
     ],
     description: t(
       "Upload your PDF, slides, photos of your notes or a link, and Zoonk builds a study plan from them with short lessons, mind maps and reviews. Start free.",
     ),
     example: goals["school-and-college"],
-    lead: t(
-      "Upload your PDF, slides, photos of your notes or a link. We build a plan from them and teach what they cover.",
-    ),
     questions: [
       {
         answer: t(
@@ -61,24 +44,9 @@ export async function getYourOwnMaterialPage(): Promise<MarketingPageContent> {
         id: "syllabus",
         question: t("Can I use an exam's syllabus?"),
       },
-      {
-        answer: t("A free account can upload {day} files a day, up to {month} a month.", {
-          day: String(limits.uploadsPerDay ?? 0),
-          month: String(limits.uploadsPer30Days ?? 0),
-        }),
-        id: "free",
-        pricing: true,
-        question: t("Is uploading free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: ["school-and-college", "exam-prep", "career-change", "mind-maps", "study-plan"],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What your own material works with",
-      }),
-    },
+    related: ["mind-maps", "study-plan", "short-lessons"],
     title: t("Your own material: a study plan from your PDFs and notes | Zoonk"),
   };
 }

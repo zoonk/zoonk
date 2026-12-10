@@ -1,21 +1,20 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { ReviewToday } from "../scenes/day-scenes";
 import { BusinessLessonStep } from "../scenes/lesson-step-scenes";
 import { BusinessPlan } from "../scenes/plan-scenes";
 import { BusinessChat } from "../scenes/tutor-chat-scenes";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
 
 export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
+  const freeQuestion = await getFreeQuestion();
+
   const [t, goals, aiQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
   ]);
-
-  const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
 
   return {
     art: <BusinessPlan />,
@@ -25,22 +24,20 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
         body: t(
           "Each lesson takes a few minutes and has something to do on every screen, so you can study between customers.",
         ),
-        fix: t("Lessons that fit between everything else."),
-        link: { label: t("How short lessons work"), slug: "short-lessons" },
-        pain: t("Running the business takes my whole day."),
+        feature: "short-lessons",
+        headline: t("Lessons that fit between everything else."),
       },
       {
         art: <BusinessChat />,
         body: t(
           "Stuck on a lesson? Ask about it in your own words. The answer starts from the question you're on, the lesson and your plan.",
         ),
-        fix: t({
+        feature: "personal-tutor",
+        headline: t({
           description:
             "The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.",
           message: "Ask about the question you're on.",
         }),
-        link: { label: t("How asking works"), slug: "personal-tutor" },
-        pain: t("Courses never talk about a business like mine."),
       },
       {
         art: (
@@ -55,18 +52,14 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
         body: t(
           "What you learned comes back a little before you'd forget it, so it's there when you need it.",
         ),
-        fix: t("It comes back before you forget it."),
-        link: { label: t("How spaced review works"), slug: "spaced-review" },
-        pain: t("I read a book about sales and forgot it in a week."),
+        feature: "spaced-review",
+        headline: t("It comes back before you forget it."),
       },
     ],
     description: t(
       "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes. Start free.",
     ),
     example: goals["grow-your-business"],
-    lead: t(
-      "Tell us your next step: your first customers, an audience, more sales. You get a plan of short lessons on what it takes.",
-    ),
     questions: [
       {
         answer: t(
@@ -82,30 +75,19 @@ export async function getGrowYourBusinessPage(): Promise<MarketingPageContent> {
         id: "what",
         question: t("What can I learn?"),
       },
-      {
-        answer: t(
-          "You start free, no account needed, and a free account gives you {count} lessons a month.",
-          { count: String(lessons) },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is it free?"),
-      },
       aiQuestion,
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "study-plan",
-        "short-lessons",
-        "personal-tutor",
-        "spaced-review",
-        "your-own-material",
-        "mind-maps",
-        "study-reminders",
-        "certificates",
-      ],
-      title: t("Everything your business plan comes with"),
-    },
+    related: [
+      "study-plan",
+      "short-lessons",
+      "personal-tutor",
+      "spaced-review",
+      "your-own-material",
+      "mind-maps",
+      "study-reminders",
+      "certificates",
+    ],
     title: t("Grow your business: learn what your next step takes | Zoonk"),
   };
 }

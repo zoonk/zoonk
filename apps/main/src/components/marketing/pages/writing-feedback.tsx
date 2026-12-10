@@ -1,11 +1,19 @@
+import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getExampleExam } from "@/lib/public/examples/exams";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { MockStart } from "../scenes/mock-scenes";
 import { EssayErrors, EssayFeedback, VersionChange } from "../scenes/proof-scenes";
+import { getFreeQuestion } from "./shared-questions";
 
 export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const freeQuestion = await getFreeQuestion();
+
+  const [t, goals, locale] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getAppLocale(),
+  ]);
 
   return {
     art: <EssayFeedback />,
@@ -13,32 +21,18 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
       {
         art: <EssayErrors />,
         body: t("We quote each language error from your text and show the fix."),
-        fix: t("Language errors, quoted and fixed."),
-        pain: t("My grammar loses me points."),
+        headline: t("Language errors, quoted and fixed."),
       },
       {
         art: <VersionChange />,
         body: t("Hand in a new version and see which criteria went up."),
-        fix: t("See what changed since your last version."),
-        pain: t("I rewrite it and can't tell if it's better."),
-      },
-      {
-        art: <MockStart />,
-        body: t(
-          "In a practice exam, the written part runs on the same clock and is scored the same way. Mock exams come with a subscription.",
-        ),
-        fix: t("Write under the exam's clock."),
-        link: { label: t("How mock exams work"), slug: "mock-exams" },
-        pain: t("Under the clock, my essays fall apart."),
+        headline: t("See what changed since your last version."),
       },
     ],
     description: t(
       "Write your essay and Zoonk scores it by your exam's own criteria, with a comment on each and the language errors marked. Rewrite it and see what changed. Start free.",
     ),
-    example: goals["exam-prep"],
-    lead: t(
-      "Write your essay and we score it by the exam's criteria, with a comment on each and the language errors marked. Rewrite it and see what changed.",
-    ),
+    example: getExampleExam({ firstGoal: goals["exam-prep"], locale, part: "essay" }).goal,
     questions: [
       {
         answer: t(
@@ -54,29 +48,9 @@ export async function getWritingFeedbackPage(): Promise<MarketingPageContent> {
         id: "official",
         question: t("Is the score official?"),
       },
-      {
-        answer: t(
-          "Yes, with a free account, in any exam plan with a written part. Mock exams, where you write under the clock, come with a subscription.",
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is writing feedback free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "exam-prep",
-        "mock-exams",
-        "language-learning",
-        "mistake-review",
-        "school-and-college",
-      ],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What writing feedback works with",
-      }),
-    },
+    related: ["mock-exams", "mistake-review", "personal-tutor"],
     title: t("Writing feedback by your exam's own criteria | Zoonk"),
   };
 }

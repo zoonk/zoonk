@@ -1,13 +1,13 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
-import { LessonsDoneScene, ReviewToday, WeekScene } from "../scenes/day-scenes";
+import { LessonsDoneScene, WeekScene } from "../scenes/day-scenes";
 import { ExamLessons } from "../scenes/exam-scenes";
+import { getFreeQuestion } from "./shared-questions";
 
 export async function getStudyPlanPage(): Promise<MarketingPageContent> {
+  const freeQuestion = await getFreeQuestion();
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
-  const limits = getFreePlanLimits();
 
   return {
     art: <ExamLessons />,
@@ -17,34 +17,20 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
         body: t(
           "Study three days this week or all seven. Your next lesson stays where you left it, and nothing piles up in between.",
         ),
-        fix: t("Your next lesson waits for you."),
-        pain: t("One bad day and the whole plan falls apart."),
+        headline: t("Your next lesson waits for you."),
       },
       {
         art: <LessonsDoneScene />,
         body: t(
           "You get about three short lessons on one topic, then a short practice on them. Do one lesson or keep going: the next few open as soon as you finish.",
         ),
-        fix: t("A few minutes of study counts."),
-        pain: t("Every plan I find assumes I have all day."),
-      },
-      {
-        art: <ReviewToday />,
-        body: t(
-          "On a day you study, a short review brings back your mistakes and what you're about to forget.",
-        ),
-        fix: t("Reviews are part of the plan."),
-        link: { label: t("How spaced review works"), slug: "spaced-review" },
-        pain: t("I forget what I studied last month."),
+        headline: t("A few minutes of study counts."),
       },
     ],
     description: t(
       "Tell Zoonk your goal. It builds a study plan that puts everything in order and gives you a few short lessons at a time, with reviews built in. Start free.",
     ),
     example: goals["exam-prep"],
-    lead: t(
-      "Tell us your goal. We put everything it takes in order and give you a few short lessons at a time. Study as much or as little as you like.",
-    ),
     questions: [
       {
         answer: t(
@@ -60,32 +46,9 @@ export async function getStudyPlanPage(): Promise<MarketingPageContent> {
         id: "time",
         question: t("How much do I have to study?"),
       },
-      {
-        answer: t(
-          "Yes. A free account can have {goals} goals at once and {lessons} lessons a month.",
-          { goals: String(limits.activeGoals), lessons: String(limits.lessonsPer30Days ?? 0) },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Can I have more than one plan for free?"),
-      },
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "exam-prep",
-        "language-learning",
-        "short-lessons",
-        "skip-what-you-know",
-        "study-reminders",
-        "spaced-review",
-        "mistake-review",
-      ],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What your study plan works with",
-      }),
-    },
+    related: ["short-lessons", "skip-what-you-know", "study-reminders"],
     title: t("Study plan: a few lessons at a time, as often as you like | Zoonk"),
   };
 }

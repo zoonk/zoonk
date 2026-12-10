@@ -4,7 +4,6 @@ import { getLanguageExample } from "../language-lessons";
 import { type MarketingPageContent } from "../marketing-page";
 import { ReviewTimeline, ReviewToday } from "../scenes/day-scenes";
 import { MistakeNotebook } from "../scenes/exam-scenes";
-import { LanguageLessonStep } from "../scenes/lesson-step-scenes";
 
 export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
   const [t, goals, { lessons }] = await Promise.all([
@@ -23,33 +22,20 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
         body: t(
           "After your first lesson of the day, a short review brings back what's due: ten questions at most.",
         ),
-        fix: t("One short review a day."),
-        link: { label: t("How the study plan works"), slug: "study-plan" },
-        pain: t("Reviewing takes all my time."),
+        headline: t("One short review a day."),
       },
       {
         art: <MistakeNotebook rows={topics.slice(0, 2)} />,
         body: t(
           "A wrong answer also goes to your notebook, and leaves it only when you get it right on a later day.",
         ),
-        fix: t("What you miss gets its own practice."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("The ones I miss are the ones I never review."),
-      },
-      {
-        art: <LanguageLessonStep />,
-        body: t("A review asks you a question, like a lesson does, so you remember by using it."),
-        fix: t("Reviews ask, they don't just show."),
-        pain: t("Flashcards feel like a chore."),
+        headline: t("What you miss gets its own practice."),
       },
     ],
     description: t(
       "Zoonk brings back what you learned in days, then weeks, then months, and sooner when you miss it. Reviews are already in your study plan. Start free.",
     ),
     example: goals["language-learning"],
-    lead: t(
-      "What you learn comes back in days, then weeks, then months, and sooner when you miss it. It's already in your plan.",
-    ),
     questions: [
       {
         answer: t(
@@ -69,14 +55,7 @@ export async function getSpacedReviewPage(): Promise<MarketingPageContent> {
         question: t("Is spaced review free?"),
       },
     ],
-    siblings: {
-      slugs: ["mistake-review", "language-learning", "exam-prep", "study-plan", "short-lessons"],
-      title: t({
-        description:
-          "Heading above links to other Zoonk features that go well with this one (such as mock exams or mistake review). It means “what to use alongside it”, not which exams or tools it is compatible with. A short heading, no question mark.",
-        message: "What spaced review works with",
-      }),
-    },
+    related: ["mistake-review", "study-plan", "short-lessons"],
     title: t("Spaced review: remember what you learn | Zoonk"),
   };
 }

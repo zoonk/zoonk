@@ -5,16 +5,14 @@ import {
   type MarketingSlug,
   SOLUTION_SLUGS,
   type SolutionSlug,
-  getFeatureHref,
-  getSolutionHref,
 } from "@/lib/public/marketing-pages";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { FeatureTile, SolutionTile } from "./marketing-marks";
-import { getFeatureGroupNames, getFeatureNames, getSolutionNames } from "./marketing-names";
+import { FeatureLink } from "./feature-links";
+import { getFeatureGroupNames } from "./marketing-names";
 
 export type MarketingSection = "features" | "pricing" | "solutions";
 
@@ -44,7 +42,10 @@ const MENU_CLASS = cn(
 );
 
 const ROW_CLASS =
-  "hover:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring/50 flex items-center gap-3 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-[3px]";
+  "hover:bg-muted focus-visible:ring-ring/50 flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 outline-none focus-visible:ring-[3px]";
+
+/** A group's name in a menu: a heading, so it reads as one and not as one more link. */
+const GROUP_TITLE_CLASS = "px-3 pt-3 pb-1 text-sm font-semibold sm:text-section";
 
 function MenuTrigger({
   children,
@@ -103,34 +104,6 @@ async function MenuHead({ menuId, title }: { menuId: string; title: string }) {
   );
 }
 
-function MenuRow({
-  current,
-  href,
-  line,
-  mark,
-  name,
-}: {
-  current: boolean;
-  href: ReturnType<typeof getFeatureHref> | ReturnType<typeof getSolutionHref>;
-  line: string;
-  mark: ReactNode;
-  name: string;
-}) {
-  return (
-    <Link aria-current={current ? "page" : undefined} className={ROW_CLASS} href={href} prefetch>
-      {mark}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-base leading-6 font-medium sm:text-sm sm:leading-5">{name}</span>
-        <span className="text-muted-foreground text-reading sm:text-compact">{line}</span>
-      </span>
-      <ChevronRightIcon
-        aria-hidden="true"
-        className="text-muted-foreground size-4 shrink-0 sm:hidden"
-      />
-    </Link>
-  );
-}
-
 function MenuFoot({ children }: { children: ReactNode }) {
   return (
     <div className="bg-popover sticky bottom-0 grid grid-cols-2 gap-3 border-t px-4 py-4 sm:hidden">
@@ -159,44 +132,34 @@ function MenuAllRow({ children, href }: { children: ReactNode; href: "/features"
 }
 
 async function SolutionRows({ current }: { current?: MarketingSlug }) {
-  const names = await getSolutionNames();
-
   return (
-    <div className="flex flex-col px-1 sm:p-2">
+    <ul className="grid px-1 sm:grid-cols-2 sm:gap-x-2 sm:p-2">
       {SOLUTION_SLUGS.map((slug: SolutionSlug) => (
-        <MenuRow
-          current={current === slug}
-          href={getSolutionHref(slug)}
-          key={slug}
-          line={names[slug].line}
-          mark={<SolutionTile slug={slug} />}
-          name={names[slug].name}
-        />
+        <li key={slug}>
+          <FeatureLink current={current === slug} line slug={slug} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
 async function FeatureColumns({ current }: { current?: MarketingSlug }) {
-  const [names, groups] = await Promise.all([getFeatureNames(), getFeatureGroupNames()]);
+  const groups = await getFeatureGroupNames();
 
   return (
-    <div className="grid gap-4 px-1 pb-2 sm:grid-cols-3 sm:gap-2 sm:p-2">
+    <div className="grid gap-2 px-1 pb-2 sm:grid-cols-3 sm:gap-2 sm:p-2">
       {FEATURE_GROUPS.map((group) => (
-        <section aria-label={groups[group.id]} key={group.id}>
-          <p className="text-muted-foreground text-compact px-3 pt-2 pb-1">{groups[group.id]}</p>
-          <div className="flex flex-col">
+        <section aria-labelledby={`menu-group-${group.id}`} key={group.id}>
+          <h2 className={GROUP_TITLE_CLASS} id={`menu-group-${group.id}`}>
+            {groups[group.id]}
+          </h2>
+          <ul>
             {group.slugs.map((slug: FeatureSlug) => (
-              <MenuRow
-                current={current === slug}
-                href={getFeatureHref(slug)}
-                key={slug}
-                line={names[slug].line}
-                mark={<FeatureTile slug={slug} />}
-                name={names[slug].name}
-              />
+              <li key={slug}>
+                <FeatureLink current={current === slug} slug={slug} />
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ))}
     </div>
@@ -212,7 +175,7 @@ async function SolutionsMenu({ current, pageKey }: { current?: MarketingSlug; pa
       aria-label={title}
       className={cn(
         MENU_CLASS,
-        "sm:w-88 supports-[anchor-name:--a]:sm:top-[calc(anchor(bottom)+0.5rem)] supports-[anchor-name:--a]:sm:left-[calc(anchor(left)-0.5rem)] supports-[anchor-name:--a]:sm:translate-x-0 supports-[anchor-name:--a]:sm:[position-anchor:--solutions-word]",
+        "sm:w-[min(40rem,calc(100vw-3rem))] supports-[anchor-name:--a]:sm:top-[calc(anchor(bottom)+0.5rem)] supports-[anchor-name:--a]:sm:left-[calc(anchor(left)-0.5rem)] supports-[anchor-name:--a]:sm:translate-x-0 supports-[anchor-name:--a]:sm:[position-anchor:--solutions-word]",
       )}
       id={SOLUTIONS_MENU_ID}
       // A new page closes a menu left open by the link that led to it.
@@ -275,7 +238,7 @@ async function SiteMenu({ current, pageKey }: { current?: MarketingSlug; pageKey
     >
       <MenuHead menuId={SITE_MENU_ID} title={t("Solutions")} />
       <SolutionRows current={current} />
-      <p className="text-section px-4 pt-6 pb-2">{t("Features")}</p>
+      <h2 className="text-section px-4 pt-6 pb-1">{t("Features")}</h2>
       <FeatureColumns current={current} />
       <MenuFoot>
         <Link className={FOOT_BUTTON_CLASS} href="/courses">

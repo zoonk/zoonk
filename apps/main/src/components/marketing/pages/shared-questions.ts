@@ -12,3 +12,15 @@ export async function getAiLessonsQuestion(): Promise<MarketingQuestion> {
     question: t("Can I trust lessons made by AI?"),
   };
 }
+
+/** The one way every page answers what's free: no amounts, which change; the prices page has them. */
+export async function getFreeQuestion(): Promise<MarketingQuestion> {
+  const t = await getExtracted("marketing");
+
+  return {
+    answer: t("You can start free, no account needed. Some features come with a subscription."),
+    id: "free",
+    pricing: true,
+    question: t("Is it free?"),
+  };
+}

@@ -50,41 +50,6 @@ function MindMapCard({
   );
 }
 
-export async function MindMap() {
-  const t = await getExtracted("marketing");
-
-  return (
-    <MindMapCard
-      branches={[
-        {
-          leaves: [t("Up 20%: × 1.2"), t("Down 20%: × 0.8")],
-          title: t("A change is a multiplier"),
-        },
-        { leaves: [t("× 1.2 × 0.8 = 0.96")], title: t("Changes in a row multiply") },
-        { leaves: [t("Same percent up, then down")], title: t("Why it ends lower") },
-      ]}
-      center={t("Percent change")}
-      title={t("Mind map · Percent change")}
-    />
-  );
-}
-
-export async function ChapterMindMap() {
-  const t = await getExtracted("marketing");
-
-  return (
-    <MindMapCard
-      branches={[
-        { leaves: [t("A part of 100"), t("Percent of a number")], title: t("What a percent is") },
-        { leaves: [t("Up and down in a row")], title: t("Percent change") },
-        { leaves: [t("Sale prices"), t("Markups")], title: t("Discounts and markups") },
-      ]}
-      center={t("Percentages")}
-      title={t("Mind map · Chapter 2: Percentages")}
-    />
-  );
-}
-
 export async function MatrixMindMap() {
   const t = await getExtracted("marketing");
 

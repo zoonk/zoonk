@@ -14,18 +14,18 @@ export const SOLUTION_SLUGS = [
 
 export type SolutionSlug = (typeof SOLUTION_SLUGS)[number];
 
-/** Grouped by when a learner meets them, as the menu, the index and the footer show them. */
+/** Grouped by what they do for a learner, as the menu, the index and the footer show them. */
 export const FEATURE_GROUPS = [
   {
-    id: "everyDay",
-    slugs: ["study-plan", "short-lessons", "skip-what-you-know", "study-reminders"],
+    id: "plan",
+    slugs: ["study-plan", "skip-what-you-know", "your-own-material", "study-reminders"],
   },
   {
-    id: "soItSticks",
-    slugs: ["mistake-review", "spaced-review", "personal-tutor", "mind-maps", "your-own-material"],
+    id: "learn",
+    slugs: ["short-lessons", "personal-tutor", "mind-maps", "mistake-review", "spaced-review"],
   },
   {
-    id: "beforeTheRealThing",
+    id: "practice",
     slugs: [
       "mock-exams",
       "conversation-practice",
@@ -35,6 +35,16 @@ export const FEATURE_GROUPS = [
     ],
   },
 ] as const;
+
+/** Each group's two large cards on the index; the rest are compact. */
+export const LARGE_FEATURES: ReadonlySet<FeatureSlug> = new Set<FeatureSlug>([
+  "study-plan",
+  "your-own-material",
+  "short-lessons",
+  "mind-maps",
+  "mock-exams",
+  "challenges",
+]);
 
 export type FeatureGroupId = (typeof FEATURE_GROUPS)[number]["id"];
 

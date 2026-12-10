@@ -1,20 +1,19 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { WeekScene } from "../scenes/day-scenes";
 import { CareerPlan, PlacementResult } from "../scenes/plan-scenes";
 import { CertificateScene } from "../scenes/proof-scenes";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
 
 export async function getCareerChangePage(): Promise<MarketingPageContent> {
+  const freeQuestion = await getFreeQuestion();
+
   const [t, goals, aiQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
   ]);
-
-  const lessons = getFreePlanLimits().lessonsPer30Days ?? 0;
 
   return {
     art: <CareerPlan />,
@@ -24,36 +23,30 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
         body: t(
           "A short test at the start finds what you already know and skips it. Later, you can test out of any part of your plan.",
         ),
-        fix: t("Skip what you already know."),
-        link: { label: t("How the short test works"), slug: "skip-what-you-know" },
-        pain: t("I already know some of this. I don't want to start over."),
+        feature: "skip-what-you-know",
+        headline: t("Skip what you already know."),
       },
       {
         art: <WeekScene plan="career" />,
         body: t(
           "Lessons take a few minutes each. Do one on a busy day or several on a free one, and your plan goes on from there.",
         ),
-        fix: t("One short lesson at a time, around the job you have."),
-        link: { label: t("How short lessons work"), slug: "short-lessons" },
-        pain: t("I have a job. I can't study for hours."),
+        feature: "short-lessons",
+        headline: t("One short lesson at a time, around the job you have."),
       },
       {
         art: <CertificateScene of="career" />,
         body: t(
           "Finish a course and you earn a certificate to share with a link or add to LinkedIn. It shows what you studied, and it isn't a degree or an official exam result.",
         ),
-        fix: t("A certificate for each course you finish."),
-        link: { label: t("How certificates work"), slug: "certificates" },
-        pain: t("I need something to show for it."),
+        feature: "certificates",
+        headline: t("A certificate for each course you finish."),
       },
     ],
     description: t(
       "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and gives you a few short lessons at a time. Start free.",
     ),
     example: goals["career-change"],
-    lead: t(
-      "Tell us the job you want. We lay out what it asks for in the order you need it, and a short test skips what you already know.",
-    ),
     questions: [
       {
         answer: t(
@@ -69,31 +62,20 @@ export async function getCareerChangePage(): Promise<MarketingPageContent> {
         id: "job",
         question: t("Will this get me a job?"),
       },
-      {
-        answer: t(
-          "You start free, no account needed, and a free account gives you {count} lessons a month. Seeing and sharing your certificates comes with a subscription.",
-          { count: String(lessons) },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is it free?"),
-      },
       aiQuestion,
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "skip-what-you-know",
-        "study-plan",
-        "short-lessons",
-        "personal-tutor",
-        "your-own-material",
-        "certificates",
-        "spaced-review",
-        "mistake-review",
-        "challenges",
-      ],
-      title: t("Everything your career plan comes with"),
-    },
+    related: [
+      "skip-what-you-know",
+      "study-plan",
+      "short-lessons",
+      "personal-tutor",
+      "your-own-material",
+      "certificates",
+      "spaced-review",
+      "mistake-review",
+      "challenges",
+    ],
     title: t("Career change: a study plan for the job you want | Zoonk"),
   };
 }

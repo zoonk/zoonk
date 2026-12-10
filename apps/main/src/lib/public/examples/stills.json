@@ -1,0 +1,3066 @@
+{
+  "exam-question": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/exam-question/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/exam-question/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "mind-map": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/de-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/de-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/de-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/de-percent.webp", "width": 1024 }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/en-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/en-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/en-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/en-percent.webp", "width": 1024 }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/es-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/es-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/es-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/es-percent.webp", "width": 1024 }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/fr-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/fr-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/fr-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/fr-percent.webp", "width": 1024 }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/it-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/it-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/it-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/it-percent.webp", "width": 1024 }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/ja-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/ja-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/ja-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/ja-percent.webp", "width": 1024 }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/ko-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/ko-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/ko-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/ko-percent.webp", "width": 1024 }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/pl-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/pl-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/pl-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/pl-percent.webp", "width": 1024 }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/pt-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/pt-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/pt-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/pt-percent.webp", "width": 1024 }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/tr-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/tr-percent.webp", "width": 1024 }
+      },
+      "light": {
+        "detail": {
+          "height": 614,
+          "src": "/marketing/stills/mind-map/tr-detail.webp",
+          "width": 614
+        },
+        "hero": { "height": 1024, "src": "/marketing/mind-maps/tr-percent.webp", "width": 1024 }
+      }
+    }
+  },
+  "mistake": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mistake/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 2532,
+          "src": "/marketing/stills/mistake/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "mock-result": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 582,
+          "src": "/marketing/stills/mock-result/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 582,
+          "src": "/marketing/stills/mock-result/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/mock-result/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 438,
+          "src": "/marketing/stills/mock-result/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "plan-career-change": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1311,
+          "src": "/marketing/stills/plan-career-change/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1311,
+          "src": "/marketing/stills/plan-career-change/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1371,
+          "src": "/marketing/stills/plan-career-change/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1371,
+          "src": "/marketing/stills/plan-career-change/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1311,
+          "src": "/marketing/stills/plan-career-change/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1311,
+          "src": "/marketing/stills/plan-career-change/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1311,
+          "src": "/marketing/stills/plan-career-change/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1311,
+          "src": "/marketing/stills/plan-career-change/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1371,
+          "src": "/marketing/stills/plan-career-change/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1371,
+          "src": "/marketing/stills/plan-career-change/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-career-change/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-career-change/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "plan-exam-0": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-0/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-0/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "plan-exam-1": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-1/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-1/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "plan-exam-2": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-exam-2/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-exam-2/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "plan-grow-your-business": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-grow-your-business/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-grow-your-business/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "plan-language-learning": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-language-learning/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-language-learning/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "plan-learn-anything": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-learn-anything/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-learn-anything/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  },
+  "plan-school-and-college": {
+    "de": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/de-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/de-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/de-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/de-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/en-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/en-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/en-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/en-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/es-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/es-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/es-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/es-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/fr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/fr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/fr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/fr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/it-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/it-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/it-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/it-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/ja-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/ja-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/ja-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/ja-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/ko-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/ko-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/ko-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/ko-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/pl-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/pl-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/pl-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/pl-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/pt-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/pt-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/pt-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/pt-light-hero.webp",
+          "width": 1170
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/tr-dark-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/tr-dark-hero.webp",
+          "width": 1170
+        }
+      },
+      "light": {
+        "detail": {
+          "height": 1170,
+          "src": "/marketing/stills/plan-school-and-college/tr-light-detail.webp",
+          "width": 1170
+        },
+        "hero": {
+          "height": 1239,
+          "src": "/marketing/stills/plan-school-and-college/tr-light-hero.webp",
+          "width": 1170
+        }
+      }
+    }
+  }
+}

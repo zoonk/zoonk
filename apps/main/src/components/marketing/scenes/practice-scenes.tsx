@@ -12,11 +12,10 @@ import {
   FlagTriangleRightIcon,
   type LucideIcon,
   NotebookPenIcon,
-  Undo2Icon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { Mono, SceneBody, SceneHead, SceneRow, SceneRows, WrongMark } from "./scene-kit";
+import { Mono, SceneBody, SceneHead, WrongMark } from "./scene-kit";
 
 type OptionState = "right" | "wrong" | null;
 
@@ -141,42 +140,6 @@ export async function MistakeCauses() {
         prompt={t("Only answer when you're sure. Saying you're not sure is fine.")}
         title={t("Read a value off a graph")}
       />
-    </ProductWindow>
-  );
-}
-
-export async function TutorMemory() {
-  const t = await getExtracted("marketing");
-
-  const notes = [
-    t("Works night shifts"),
-    t("Learns best from worked examples"),
-    t("Likes examples with money"),
-  ];
-
-  return (
-    <ProductWindow>
-      <SceneHead title={t("What it remembers")} />
-      <SceneBody className="py-2">
-        <SceneRows>
-          {notes.map((note) => (
-            <SceneRow
-              key={note}
-              lead={
-                <NotebookPenIcon aria-hidden="true" className="text-muted-foreground size-3.5" />
-              }
-              trail={
-                <span className="text-muted-foreground flex items-center gap-1 text-xs font-medium">
-                  <Undo2Icon aria-hidden="true" className="size-3.5" />
-                  {t("Undo")}
-                </span>
-              }
-            >
-              {note}
-            </SceneRow>
-          ))}
-        </SceneRows>
-      </SceneBody>
     </ProductWindow>
   );
 }

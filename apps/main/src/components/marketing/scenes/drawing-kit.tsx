@@ -46,5 +46,3 @@ export function TextLines({ className, count }: { className?: string; count: num
     </span>
   );
 }
-
-export const UNKNOWN = "?";

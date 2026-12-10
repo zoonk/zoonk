@@ -1,21 +1,20 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { getExtracted } from "next-intl/server";
 import { type MarketingPageContent } from "../marketing-page";
 import { MistakeNotebook } from "../scenes/exam-scenes";
 import { SchoolPlan } from "../scenes/material-scenes";
 import { MatrixMindMap } from "../scenes/mind-map-scenes";
 import { LinearAlgebraChat } from "../scenes/tutor-chat-scenes";
-import { getAiLessonsQuestion } from "./shared-questions";
+import { getAiLessonsQuestion, getFreeQuestion } from "./shared-questions";
 
 export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
+  const freeQuestion = await getFreeQuestion();
+
   const [t, goals, aiQuestion] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
   ]);
-
-  const limits = getFreePlanLimits();
 
   return {
     art: <SchoolPlan />,
@@ -25,9 +24,8 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
         body: t(
           "Every lesson and every chapter has a mind map, so you see the big idea and its parts before the details.",
         ),
-        fix: t("A whole chapter on one page."),
-        link: { label: t("How mind maps work"), slug: "mind-maps" },
-        pain: t("I can't see how it all fits together."),
+        feature: "mind-maps",
+        headline: t("A whole chapter on one page."),
       },
       {
         art: <LinearAlgebraChat />,
@@ -37,27 +35,22 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
           message:
             "Ask about the question you're on, your answer or the lesson, in your own words. The answer starts from where you are.",
         }),
-        fix: t("Ask the question you didn't ask in class."),
-        link: { label: t("How asking works"), slug: "personal-tutor" },
-        pain: t("I'm too embarrassed to ask in class."),
+        feature: "personal-tutor",
+        headline: t("Ask the question you didn't ask in class."),
       },
       {
         art: <MistakeNotebook rows={[t("Determinants"), t("Matrix multiplication")]} />,
         body: t(
           "A wrong answer is saved with the reason you missed it. It comes back another day and leaves only when you get it right.",
         ),
-        fix: t("Every miss comes back until you get it right."),
-        link: { label: t("How mistake review works"), slug: "mistake-review" },
-        pain: t("I study the night before and go blank on the test."),
+        feature: "mistake-review",
+        headline: t("Every miss comes back until you get it right."),
       },
     ],
     description: t(
       "Upload your class slides, notes or syllabus, and Zoonk builds a study plan from them: short lessons on what your exam covers, a few at a time. Start free.",
     ),
     example: goals["school-and-college"],
-    lead: t(
-      "Upload your slides, notes or syllabus. We build a plan from them and teach what your exam covers, a few short lessons at a time.",
-    ),
     questions: [
       {
         answer: t(
@@ -73,33 +66,19 @@ export async function getSchoolAndCollegePage(): Promise<MarketingPageContent> {
         id: "university",
         question: t("Does it work for university?"),
       },
-      {
-        answer: t(
-          "You start free, no account needed. A free account gives you {lessons} lessons a month and {uploads} uploads a day.",
-          {
-            lessons: String(limits.lessonsPer30Days ?? 0),
-            uploads: String(limits.uploadsPerDay ?? 0),
-          },
-        ),
-        id: "free",
-        pricing: true,
-        question: t("Is it free?"),
-      },
       aiQuestion,
+      freeQuestion,
     ],
-    siblings: {
-      slugs: [
-        "your-own-material",
-        "mind-maps",
-        "personal-tutor",
-        "mistake-review",
-        "mock-exams",
-        "spaced-review",
-        "study-plan",
-        "short-lessons",
-      ],
-      title: t("Everything your class plan comes with"),
-    },
+    related: [
+      "your-own-material",
+      "mind-maps",
+      "personal-tutor",
+      "mistake-review",
+      "mock-exams",
+      "spaced-review",
+      "study-plan",
+      "short-lessons",
+    ],
     title: t("School and college: a study plan from your class material | Zoonk"),
   };
 }
