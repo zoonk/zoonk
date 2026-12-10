@@ -15,7 +15,7 @@ import { getMainPageUrl } from "@zoonk/utils/url";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ContentFixChanges } from "../../_components/content-fix-changes";
 import { RejectForm, ReviewBar, ReviewBarSkeleton } from "../../_components/content-fix-decision";
@@ -44,7 +44,7 @@ async function readBatch(params: Props["params"]) {
 }
 
 function getTitle(fixes: readonly BatchFix[]): string {
-  return fixes.length === 1 ? "A content fix" : `${String(fixes.length)} content fixes`;
+  return `${String(fixes.length)} content fixes`;
 }
 
 export const metadata: Metadata = { title: "Content fixes" };
@@ -268,10 +268,6 @@ function approveLabel({
   approvable: readonly string[];
   fixes: readonly BatchFix[];
 }): string {
-  if (fixes.length === 1) {
-    return "Approve with passkey";
-  }
-
   return approvable.length === fixes.length
     ? `Approve all ${String(approvable.length)} with passkey`
     : `${waitingLabel("Approve", approvable.length)} with passkey`;
@@ -282,6 +278,11 @@ async function BatchContent({ params }: Pick<Props, "params">) {
     readBatch(params),
     readContentFixViewer(),
   ]);
+
+  // A batch of one is its fix: the CLI's review link opens the fix's own page.
+  if (fixes.length === 1 && fixes[0]) {
+    redirect(`/content-fixes/${fixes[0].id}`);
+  }
 
   const reason = sharedReason(fixes);
   const { approvable, waiting } = waitingFixes(fixes);

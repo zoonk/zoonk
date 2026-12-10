@@ -93,7 +93,8 @@ function ContentPlace({ href, place }: { href: string | null; place: string }) {
 
 function Where({ fix }: { fix: ContentFixDetail }) {
   const { adminHref, language, mainUrl, trail } = fix.location;
-  const place = trail.join(" › ");
+  // The title names the changed row, so its place is the trail above it.
+  const place = (trail.length > 1 ? trail.slice(0, -1) : trail).join(" › ");
 
   return (
     <>
@@ -288,6 +289,11 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
               waiting={
                 mediaOwed ? <MediaWaitingNote fixId={fix.id} media={fix.media} /> : undefined
               }
+              hint={
+                isProposed
+                  ? "Approving applies exactly the changes above. Rejecting changes nothing."
+                  : undefined
+              }
             />
           ) : null
         }
@@ -296,7 +302,7 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
           <Outcome fix={fix} viewer={viewer} />
           <Why fix={fix} />
 
-          <AdminSection title="Changes" titleClassName="text-lg leading-6">
+          <AdminSection title="Changes">
             <ContentFixChanges fix={fix} />
             {fix.status === "proposed" && <ContentFixMedia fix={fix} retry={false} />}
           </AdminSection>
@@ -304,17 +310,10 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
           <AdminSection title={contentFixEffectsTitles[contentFixState(fix)]}>
             <ContentFixEffects fix={fix} />
           </AdminSection>
-
-          {isProposed ? (
-            <p className="text-muted-foreground text-compact max-w-2xl">
-              Approving applies exactly the changes above and takes a passkey, so only you can apply
-              a fix. Rejecting changes nothing.
-            </p>
-          ) : null}
         </AdminDetailColumns>
 
         {/* The bar's note is drawn over the page's end, so the end leaves it a line. */}
-        {mediaOwed ? <div aria-hidden="true" className="h-10" /> : null}
+        {isProposed ? <div aria-hidden="true" className="h-10" /> : null}
       </AdminDetailBody>
     </>
   );

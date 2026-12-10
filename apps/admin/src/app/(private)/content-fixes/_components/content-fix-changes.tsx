@@ -217,9 +217,12 @@ export async function ContentFixChanges({
 
         return (
           <li className="flex flex-col gap-1" key={key}>
-            <h3 className="text-sm font-semibold">
-              {fix.rowLabels.get(rowKeyOf(change)) ?? MODEL_LABELS[change.model]}
-            </h3>
+            {/* One change is the row the page or the row above already names. */}
+            {fix.changes.length > 1 ? (
+              <h3 className="text-sm font-semibold">
+                {fix.rowLabels.get(rowKeyOf(change)) ?? MODEL_LABELS[change.model]}
+              </h3>
+            ) : null}
             <ChangeBody change={change} compact={compact} names={fix.names} />
             {change.model === "Step" && change.op === "set" && (
               <FixMarks
