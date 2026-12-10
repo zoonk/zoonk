@@ -28,7 +28,7 @@ const syllabusChapterSchema = z
       .boolean()
       .meta({
         description:
-          "A topic whose lessons aren't written yet and start after the two weeks the plan writes ahead; `plannedLessons` is about how many it will have and `nextDate` when it starts. False for every other row",
+          "A topic whose lessons aren't written yet and that doesn't hold the plan's next lesson; `plannedLessons` is about how many it will have. False for every other row",
       }),
     known: z
       .boolean()
@@ -67,7 +67,7 @@ const syllabusChapterSchema = z
       .boolean()
       .meta({
         description:
-          "A topic whose lessons aren't written yet (the plan writes them two weeks ahead). One starting after those weeks is `far`; any other's lessons are on the way",
+          "A topic whose lessons aren't written yet (the plan writes them as the learner gets close). One that doesn't hold the plan's next lesson is `far`; the next one's lessons are on the way",
       }),
   })
   .meta({ id: "SyllabusChapter" });

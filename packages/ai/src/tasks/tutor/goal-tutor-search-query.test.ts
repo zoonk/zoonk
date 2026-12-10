@@ -59,7 +59,6 @@ const SOFIA_PLAN = {
         canDo: null,
         kind: "lesson",
         minutes: 15,
-        reason: "newSkill",
         status: "pending",
         title: "Honorários contratuais",
       },

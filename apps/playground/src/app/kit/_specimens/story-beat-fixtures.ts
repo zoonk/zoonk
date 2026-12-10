@@ -30,7 +30,7 @@ const MISSION: StoryBeat = {
   offered: [
     { done: 1, kind: "review", status: "done", total: 1 },
     { done: 1, kind: "somethingNew", status: "done", total: 1 },
-    { done: 0, kind: "practice", minutes: 6, status: "todo", total: 1 },
+    { done: 0, kind: "practice", status: "todo", total: 1 },
   ],
 };
 

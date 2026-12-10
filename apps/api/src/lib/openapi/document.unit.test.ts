@@ -838,14 +838,7 @@ describe("OpenAPI response schemas", () => {
     { kind: "mockChooser" },
   ])("preserves the mission target and presentation data for $kind", (opens) => {
     const mission = {
-      detail: {
-        areaTitle: "Reading",
-        chapterTitle: "The chapter",
-        count: 2,
-        minutes: 4,
-        rematch: true,
-        title: "The block",
-      },
+      detail: { areaTitle: "Reading", chapterTitle: "The chapter", count: 2, rematch: true },
       done: 0,
       firstStep: true,
       kind: "challenge",

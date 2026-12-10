@@ -14,16 +14,9 @@
   "challenge_call_to_win": "77e8b897d553b4c6939578e89d781c26f424a9f48fe827ba8a8a88b106c7693b",
   "challenge_continue": "f085aff2732baa2b1a4133f0ab70b795d83e1240df2c8683cddc28e74058f867",
   "challenge_mock_gate": "dea30a3b9576c1f54d05e3e9a8a81616a952223ebafe5efc126259ab09f3bd2a",
-  "challenge_mock_start": "6510081f5b483f9a6f9736c6d19b5476c6143e677d138f92b1fc425ef027452a",
-  "challenge_not_ready": "012abe527422f9607d7c249176f497c17a40adfbdaa499c536cbea6ae6da150f",
   "challenge_opens_after_lessons": "d8b0fc82109a9ea4679cac7c49e1e231eb3611ccbabff89795a654abf58ca2fa",
-  "challenge_penalty_cancels": "6dff1ca08398e9ce04382706c2f71bd25a7269d3799546247a4a9a6d4c138156",
-  "challenge_penalty_costs": "2a1b5c85b25b8e9edb162f0ad5a90fd0d4f611ad73f6c639da92458ed9181f33",
   "challenge_prize": "ad2742407a34122a89ebddbec4102cd0b33243b176a1e51fe34d637b6268d118",
   "challenge_questions": "a735a2052b120da1920cfc1fbf5029fa0c26d8055c8c26d47a549cba2588d15d",
-  "challenge_result_at_end": "9961f7ba733c70f69813722178cddaadf4b2c825987d630618a786c7b2f91c29",
-  "challenge_section_questions": "dd01effea91f5804403066c6f8d2c26c7f51159f65192e3ac3f19a79f3a7f8e3",
-  "challenge_section_size": "89dd387f86a1bb640fb57fbbfc48e3811284ad2e427b0c679bc90f331cb270eb",
   "challenge_see_result": "c1f906319d994445dcdf7399c3144d1f385c90087fe9d000b13536075dcc95e2",
   "challenge_start": "dd9f66c9bbf4bcde77e9323679ac9ff49f10ae307fb97347cef3b13c3c03292d",
   "challenge_start_failed": "96c79f65ae727681c897c190bbd9e166769244a54016b406f52a7c0a13cfed7c",
@@ -81,19 +74,6 @@
     <string name="challenge_topics_asked">Cosa ti ha chiesto</string>
     <!-- Opens a Trickster duel's topics. Don't give the Trickster a gender where your language can avoid it. -->
     <string name="challenge_topics_will_ask">Cosa ti chiederà</string>
-    <string name="challenge_mock_start">Inizia la simulazione</string>
-    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
-    <string name="challenge_section_questions">Domande</string>
-    <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
-    <plurals name="challenge_section_size">
-        <item quantity="one">%1$d domanda · %2$s</item>
-        <item quantity="many">%1$d domande · %2$s</item>
-        <item quantity="other">%1$d domande · %2$s</item>
-    </plurals>
-    <string name="challenge_penalty_cancels">Una risposta sbagliata annulla una giusta, quindi lascia senza risposta le affermazioni su cui hai dubbi.</string>
-    <!-- %1$s is the share of a right answer a wrong one costs, like 25%; %2$s is the confidence below which leaving it blank pays off, like 20%. -->
-    <string name="challenge_penalty_costs">Una risposta sbagliata costa il %1$s del punteggio di una giusta, quindi lascia la domanda in bianco se pensi di avere meno del %2$s di probabilità di rispondere bene.</string>
-    <string name="challenge_result_at_end">Vedrai il risultato alla fine.</string>
     <string name="challenge_call_title">La conversazione dell’unità</string>
     <string name="challenge_call_detail">Una conversazione in tempo reale per farti capire. Parla o scrivi.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
@@ -123,5 +103,4 @@
     <string name="challenge_continue">Continua</string>
     <string name="challenge_see_result">Vedi il risultato</string>
     <string name="challenge_opens_after_lessons">Si sblocca quando completi le lezioni precedenti</string>
-    <string name="challenge_not_ready">Questa sfida non è ancora pronta.</string>
 </resources>

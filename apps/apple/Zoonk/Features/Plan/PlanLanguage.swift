@@ -130,8 +130,8 @@ struct PlanAlphabetRow: View {
           Group {
             if alphabet.pending {
               Text(
-                "First in your next session\u{00A0}· \(time)", tableName: "Plan",
-                comment: "The alphabet lesson opens the next session")
+                "Your first lesson\u{00A0}· \(time)", tableName: "Plan",
+                comment: "The alphabet lesson comes first in the plan")
             } else {
               Text(
                 "Practice anytime\u{00A0}· \(time)", tableName: "Plan",

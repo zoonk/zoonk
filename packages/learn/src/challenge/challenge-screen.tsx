@@ -107,9 +107,7 @@ export function ChallengeScreen({
   const start = rereading ? { ...ownStart, busy: true } : ownStart;
 
   return (
-    <ChallengeProvider
-      value={{ challenge, hrefs, mockWriting: actions.mockWriting, start, writing }}
-    >
+    <ChallengeProvider value={{ challenge, hrefs, start, writing }}>
       {writing?.kind === "writing" && <ChallengeWritingScreen run={writing.run} />}
       {writing?.kind !== "writing" && <ChallengeIntroScreen soundsEnabled={soundsEnabled} />}
     </ChallengeProvider>

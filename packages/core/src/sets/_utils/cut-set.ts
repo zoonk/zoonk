@@ -1,7 +1,7 @@
 import { type PathItem } from "../../plans/path/path-items";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 
-const SET_LESSONS = 3;
+export const SET_LESSONS = 3;
 
 /** A set takes this many when three would leave a single lesson over. */
 const LAST_SET_LESSONS = 4;

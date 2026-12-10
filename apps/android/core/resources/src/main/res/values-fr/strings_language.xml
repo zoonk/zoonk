@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "04ba069381162cc90a5f76bf575b983e2648e95b56b508866b7ed593b4e0433b",
-  "language_alphabet_first_next_session": "77906b62310bdb5bd00e0913302a37fdb1f6f9e0b43efa0243ee17669363225f",
+  "language_alphabet_first_lesson": "88ba8e6c6ad8a936e7d317da1902ff3895e9f66b6e7fa8a63da11606fd52015a",
   "language_alphabet_skip": "692684557e482da4aaf08bd22358123c7cbc9525364390b0d43b873716d67cb3",
   "language_alphabet_skip_failed": "f85d738e3b744e9e874a055cb75f09fdb78757bb3bed1e6af4303ddb2f6ac2b7",
   "language_can_already": "cd57b86f57364325a3f1f86749432232249c2f888f89f2b250a01e32929c4318",
@@ -120,7 +120,7 @@
         <item quantity="other">Redis %d mots</item>
     </plurals>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_first_next_session">Au début de ta prochaine séance · %1$s</string>
+    <string name="language_alphabet_first_lesson">Ta première leçon · %1$s</string>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_anytime">Entraîne-toi quand tu veux · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->

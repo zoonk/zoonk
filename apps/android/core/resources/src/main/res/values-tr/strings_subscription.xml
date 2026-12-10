@@ -24,8 +24,8 @@
   "subscription_benefit_buddy": "02fe0c9b222a68f7af8816efb57d1b436030bfdcf783db1ac748b57df7bb05a2",
   "subscription_benefit_calls": "ac3b2c9d481b8bc0f3ab23a28153ba69210d91726fa80e5f074a9d17f3d01a26",
   "subscription_benefit_certificates": "327755911895a6d3b1d585592ff3707193373a9b6238f8de49ce578ef108a12c",
-  "subscription_benefit_exam": "e8129354a3b08e7c7b7f1c11db826c955ad7f2c805be27e4aa3bc3e4455a7398",
   "subscription_benefit_mocks": "555fde75de93755e1cd84c0e1110a9f7f3e0758a0aa89f7be84fbbbd4d387c66",
+  "subscription_benefit_plan": "ac67c14c87065c50d805c85b35857b98afe1638f7fd3bb39cc1d1ab86297bc95",
   "subscription_benefits_summary": "d5033a0370823f8562629bddf498819793abd6115370d7ef833887bc54fcb6a7",
   "subscription_billing_period": "e10c2ca5041f31382b2448d4bfdbe029bbf720014a9e8cc926977bb7defdeae4",
   "subscription_cancel_anytime": "c317b045006d12f286052161e5a88153d35caa6ed8200f2b8ab49f7a960cec9e",
@@ -45,7 +45,7 @@
   "subscription_free_calls": "33eec90b709df841c11419e58a834e54d3dfba1de4bf44e187c9addff79901bd",
   "subscription_free_goals": "ac42274fce93d94ac3026d18384afb0cbe09302103478cdccff87e96c1ad693a",
   "subscription_free_lessons_a_month": "5fed4d3ae499fc85d0da04c90522a24c59d4520748a8e08e04195750a80dd5ed",
-  "subscription_free_plan": "fc1c5f19add4fcf1f572383da20da9c843584fecec225cc1f017b2692ad28669",
+  "subscription_free_plan": "f5d91f33cc22b45d336ffc68824f885b88d7368a526d3b1b1014473b11d97641",
   "subscription_free_summary": "626eabfbc625d0e1249bda58b927f6f69ce0dfafd390fc791dfcab79cc763931",
   "subscription_hide_answer": "43b3a8f01149ff422fe93a58d9907f7bdd16549100b84f9d1622feaabcf655f0",
   "subscription_manage_apple": "2089d9b49177a1827441460dcc584e92f83c0ebc1c2983d16c1e2c01ae812719",
@@ -130,7 +130,7 @@
     <string name="subscription_already_plus_google">Google Play üzerinden zaten Plus aboneliğin var.</string>
     <string name="subscription_already_plus_website">Zoonk web sitesi üzerinden zaten Plus aboneliğin var.</string>
     <string name="subscription_benefits_summary">Her hedef · her ders</string>
-    <string name="subscription_benefit_exam">Sınava kadar her günü kapsayan eksiksiz planın</string>
+    <string name="subscription_benefit_plan">Aylık ders sınırı olmadan çalışma planının tamamı</string>
     <string name="subscription_benefit_mocks">Gerçek sınavla aynı süre sınırına sahip deneme sınavları</string>
     <string name="subscription_benefit_buddy">Takıldığın her an yanında olan yapay zekâ destekli bir ders arkadaşı</string>
     <string name="subscription_benefit_calls">Konuşma pratiği için daha fazla sohbet</string>
@@ -150,7 +150,7 @@
         <item quantity="one">ayda %d ders</item>
         <item quantity="other">ayda %d ders</item>
     </plurals>
-    <string name="subscription_free_plan">Hedefine ve belirlediğin tarihe uygun bir plan</string>
+    <string name="subscription_free_plan">Hedefin için çalışma planı</string>
     <plurals name="subscription_free_buddy">
         <item quantity="one">Yapay zekâ destekli bir ders arkadaşı: günde %d mesaj</item>
         <item quantity="other">Yapay zekâ destekli bir ders arkadaşı: günde %d mesaj</item>

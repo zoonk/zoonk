@@ -85,8 +85,8 @@ describe(createGoalTutorMessages, () => {
     const linked = {
       ...CONTEXT,
       challenges: [
-        { kind: "challenge", link: { kind: "challenge", planItemId: "item-1" }, locked: false },
-        { kind: "challenge", link: { kind: "page", page: "today" }, locked: true },
+        { link: { kind: "challenge", planItemId: "item-1" }, locked: false },
+        { link: { kind: "page", page: "today" }, locked: true },
       ],
     } satisfies PlanScopeContext;
 
@@ -100,7 +100,7 @@ describe(createGoalTutorMessages, () => {
     );
 
     expect(context?.text[0]).toContain(
-      '"challenges":[{"kind":"challenge","link":"/challenge/item-1","locked":false},{"kind":"challenge","link":"/today","locked":true}]',
+      '"challenges":[{"link":"/challenge/item-1","locked":false},{"link":"/today","locked":true}]',
     );
   });
 });

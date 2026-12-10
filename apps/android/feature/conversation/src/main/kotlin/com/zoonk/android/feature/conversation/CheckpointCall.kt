@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -214,11 +213,6 @@ internal fun CheckpointCallContent(
 
                 is LanguageCheckpointCall.LanguageCheckpointCallPreparingValue -> {
                     CheckpointPreparing(call.value, model, exits, blockSkip)
-                }
-
-                // Main sends the learner to Today, where the blocks before this one are.
-                is LanguageCheckpointCall.LanguageCheckpointCallEarlierFirstValue -> {
-                    LaunchedEffect(Unit) { onToday() }
                 }
 
                 is LanguageCheckpointCall.LanguageCheckpointCallNotLanguageValue,

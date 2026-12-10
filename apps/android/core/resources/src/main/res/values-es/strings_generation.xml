@@ -10,8 +10,8 @@
   "generation_curriculum_plan_line_3": "2948a8e70e30804818557b16ac2c3e5a4d0edb4935f5e114addfda4f6e70c296",
   "generation_failed_description": "86f35b9344958da19edfb945ad15c8efc948cc946d7f8c74592017d957bd109e",
   "generation_failed_ours": "66f4eeaff3163accad5b6c3e12e0b10314ed7e28516e720e87dbd5d76faed4e8",
-  "generation_first_lesson": "c934c60b0fb399ecb69328a121bbc3c314ac8301328939bd9ddf135a97f24b43",
-  "generation_first_lesson_day": "66e2b323f83b759677bdc421a490ba683b7ea5d6996236400ba67a79d3bb6000",
+  "generation_first_lesson": "b18ec2f0eea02e1d9cbe469eac07f6bb9116eb3cffe4c5c483d08dbb3a5c589f",
+  "generation_first_lesson_day": "1e69c773903ef054295617e6bd74ea64045f6d50ffda127b373f6c52e9669fe4",
   "generation_first_lesson_day_line_1": "a6a040364a97a48c8c64cf3020ccaaa977b652418ddde8b2f375bb9d014517c6",
   "generation_first_lesson_day_line_2": "bead2f9934180309d0b99249089716b8a483db1a90afe7d8ed2bd87db791e021",
   "generation_goal": "7ef863e5be0874a21524bdd91c326b9f7eff9d2fb6e4abf742f5ecdfdf58eba0",
@@ -95,8 +95,8 @@
     <string name="generation_placement">Preparando tu prueba</string>
     <string name="generation_placement_questions">Preparando tus preguntas</string>
     <string name="generation_placement_questions_line">Eligiendo qué habilidades evaluar…</string>
-    <string name="generation_first_lesson">Preparando tu primer día</string>
-    <string name="generation_first_lesson_day">Planificando tu primer día</string>
+    <string name="generation_first_lesson">Preparando tus primeras lecciones</string>
+    <string name="generation_first_lesson_day">Planificando tus primeras lecciones</string>
     <string name="generation_first_lesson_day_line_1">Buscando lecciones para tu objetivo…</string>
     <string name="generation_first_lesson_day_line_2">Eligiendo por dónde empezar…</string>
     <string name="generation_level_test">Preparando tu prueba de nivel</string>

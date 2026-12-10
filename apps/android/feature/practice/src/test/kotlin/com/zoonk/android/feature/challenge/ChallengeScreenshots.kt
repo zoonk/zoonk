@@ -20,9 +20,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.feature.exam.FakeMockApi
-import com.zoonk.android.feature.exam.writingPaperApi
-import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalClock
@@ -41,9 +38,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -86,7 +80,6 @@ class ChallengeScreenshots {
         dark: Boolean = false,
         rightToLeft: Boolean = false,
         refused: Boolean = false,
-        mocks: FakeMockApi = FakeMockApi(null),
     ) {
         val challenge: Challenge = decodeFixture("challenge", *fields)
         val api =
@@ -141,7 +134,6 @@ class ChallengeScreenshots {
                 null,
                 ChallengeStore(api, cache) { "UTC" },
                 source,
-                MockStore(mocks, cache),
             )
 
         rule.setContent {
@@ -165,30 +157,6 @@ class ChallengeScreenshots {
         val bitmap = rule.onRoot().captureRender().asAndroidBitmap()
         writeRender(File(folder, "$name.png"), bitmap)
     }
-
-    private val sections =
-        JsonArray(
-            listOf(
-                JsonObject(
-                    mapOf(
-                        "index" to JsonPrimitive(0),
-                        "minutes" to JsonPrimitive(150),
-                        "name" to JsonPrimitive("Linguagens"),
-                        "questions" to JsonPrimitive(45),
-                        "tools" to JsonNull,
-                    ),
-                ),
-                JsonObject(
-                    mapOf(
-                        "index" to JsonPrimitive(1),
-                        "minutes" to JsonPrimitive(150),
-                        "name" to JsonPrimitive("Humanas"),
-                        "questions" to JsonPrimitive(45),
-                        "tools" to JsonNull,
-                    ),
-                ),
-            ),
-        )
 
     private val call =
         com.zoonk.api.ApiJson.parseToJsonElement(
@@ -249,59 +217,39 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMock() = show("phone-mock", *mock)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMockToday() = show("phone-mock-today", *mock, "status" to "ready")
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMockPreparing() = show("phone-mock-preparing", *mockToday, mocks = writingPaperApi(null, clock.millis()))
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun tabletMockPreparing() = show("tablet-mock-preparing", *mockToday, mocks = writingPaperApi(null, clock.millis()))
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneMockPreparingDark() =
-        show("phone-mock-preparing-dark-more-contrast", *mockToday, mocks = writingPaperApi(null, clock.millis()), dark = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phonePlusRequired() = show("phone-plus", "status" to "plusRequired")
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneStartRefused() = show("phone-start-refused", *mock, refused = true)
+    fun phoneStartRefused() = show("phone-start-refused", refused = true)
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun tabletStartRefused() = show("tablet-start-refused", *mock, refused = true)
+    fun tabletStartRefused() = show("tablet-start-refused", refused = true)
 
     @Test
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     fun phoneStartRefusedAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
-        show("phone-start-refused-font200", *mock, refused = true)
+        show("phone-start-refused-font200", refused = true)
     }
 
     @Test
     @Config(qualifiers = "w891dp-h411dp-land-xxhdpi")
     fun landscapePlusRequiredLargeFont() {
         RuntimeEnvironment.setFontScale(2f)
-        show("landscape-plus-font200", "status" to "plusRequired", "mock" to true, "topics" to JsonArray(emptyList()))
+        show("landscape-plus-font200", "status" to "plusRequired", "topics" to JsonArray(emptyList()))
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneTried() =
+    fun phoneLost() =
         show(
-            "phone-tried",
-            "status" to "tried",
+            "phone-lost",
+            "rematch" to true,
             "reinforcementLessons" to 2,
             "blockId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+            "result" to lost,
         )
 
     @Test
@@ -310,21 +258,10 @@ class ChallengeScreenshots {
 
     private val noTopics = "topics" to JsonArray(emptyList())
 
-    private val mock =
-        arrayOf(
-            "mock" to true,
-            "number" to 3,
-            "minutes" to 300,
-            "questions" to 90,
-            "netScored" to false,
-            "sections" to sections,
-            "topics" to JsonArray(emptyList()),
-            "passMark" to null,
-            "status" to "upcoming",
-        )
-
-    /** Today's mock, still being prepared. */
-    private val mockToday = mock + arrayOf("access" to "preparing", "status" to "ready")
+    /** A fight that wasn't won: ready again, as a rematch. */
+    private val lost =
+        com.zoonk.api.ApiJson
+            .parseToJsonElement("""{"correct":4,"passed":false,"total":8}""")
 
     @Test
     @Config(qualifiers = BOOK)
@@ -368,16 +305,15 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookTriedWithoutTopics() =
-        show("book-tried-no-topics", noTopics, "status" to "tried", "blockId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", fold = true)
-
-    @Test
-    @Config(qualifiers = BOOK)
-    fun bookMock() = show("book-mock", *mock, fold = true)
-
-    @Test
-    @Config(qualifiers = SMALL_BOOK)
-    fun smallBookMock() = show("small-book-mock", *mock, fold = true)
+    fun bookLostWithoutTopics() =
+        show(
+            "book-lost-no-topics",
+            noTopics,
+            "rematch" to true,
+            "blockId" to "7b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
+            "result" to lost,
+            fold = true,
+        )
 
     @Test
     @Config(qualifiers = BOOK)

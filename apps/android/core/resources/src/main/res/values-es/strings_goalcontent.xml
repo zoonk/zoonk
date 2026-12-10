@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "goalcontent_add_back": "b986fe78ef97f790feaa71367424858ff7f8caba894a57cde7f0d3bc791a0aa8",
-  "goalcontent_adjust_plan": "2b7c06c287b10eb825cb1e2d6456a08d13b9ca526700e28a22d88ce4fcc2ba5e",
   "goalcontent_also_in_exam_count": "547078b360662d92f0688839988a60b51b2bdeffaccc7d25a0bcc9930c59c7c4",
   "goalcontent_also_in_exams": "69a9986527fe42f2a0a71379363c6b59ac53116ba5f46f363cde81a72025f8b9",
   "goalcontent_asked_a_lot": "bed7f38869c22c1b036cbd6f85a4a158cd46cc0b04694964aa42efcd1c5ed080",
@@ -29,7 +28,6 @@
   "goalcontent_matrix_title": "a9d714259f006e806456c71d0f6369bb7864385024ffddf64d2dcaffb43bcdc4",
   "goalcontent_module_missing": "f5fdbc77e0d2d342df06a91eb4a6d3619f1ef6c7cc3701e55c053bc19d9fc03f",
   "goalcontent_module_skipped": "ade64ba98d079dba076623bc5801fd1419fe22c480bf7f947b05531bd9912cb2",
-  "goalcontent_module_time": "fc87a863f457d3655798f1d86a9ed2d233fc71db7e487e499fc36ab4a25317ea",
   "goalcontent_modules": "32d106d2def2828c689d63a0f431c40cb26c60966354e07b6d67948d748baec1",
   "goalcontent_more_chapters": "52471e25776680bbcbfa7e144dc9fee93d39e15161ce13a3161ecfd84dac6ba7",
   "goalcontent_new": "6310642d9784f4de27976fb7a2397e10b7e92546ad62ae038695113f0b7e3693",
@@ -64,7 +62,6 @@
   "goalcontent_studied": "260a27a1ffd6d7a3467ad774d19d11ffe648c2336e6e5b90598ad63ce84398ec",
   "goalcontent_subject_missing": "72fae9565a7f3eb935ab499cf2abc2748d2ad1214ac630dbe6c26fc5e5edf993",
   "goalcontent_subject_skipped": "59fb69074e12839f355c73ff8fe03099e66b4a63b6d57e12d7f68285751987de",
-  "goalcontent_subject_time": "999ac921ff069f4b2c29063d58ea8d6bfdbb682da8fd14b0b408bfceb3d27a3d",
   "goalcontent_subjects": "46863f044cc7cdee487ab68c0582f28c6bd73069c7e521fad7645c2bcfe5027d",
   "goalcontent_to_review": "316ef17bff975e00b718a6fb54dc7ff73c95fcaa429352c16755631ea243cc35",
   "goalcontent_topic_count": "fc54e1681b57ee282a1953c37538e628ded7d8b090a526fee484c30a11014c77",
@@ -196,18 +193,13 @@
         <item quantity="other">%d lecciones</item>
     </plurals>
     <string name="goalcontent_subject_skipped">Quitaste esta materia de tu plan.</string>
-    <!-- Why a subject isn't in the learner's plan: their time goes to other subjects first. -->
-    <string name="goalcontent_subject_time">Esta materia no está en tu plan. Primero van otras materias.</string>
     <string name="goalcontent_subject_missing">Esta materia aún no está en tu plan.</string>
     <!-- On a module's page, on a plan that isn't for an exam: the learner took this module out of their plan. Followed by a button to add it back. -->
     <string name="goalcontent_module_skipped">Sacaste este módulo de tu plan.</string>
-    <!-- Why a module isn't in the learner's plan, on a plan that isn't for an exam: their study time goes to modules that matter more first. Followed by a link to change the plan. -->
-    <string name="goalcontent_module_time">Este módulo no está en tu plan. Primero van otros módulos.</string>
     <!-- On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet. -->
     <string name="goalcontent_module_missing">Este módulo aún no está en tu plan.</string>
     <!-- Titles the list of what a subject or module contains, on its page while it's out of the learner's plan, so they can decide whether to add it back. Their plan doesn't teach it, so the title names its contents without promising they'll learn them. -->
     <string name="goalcontent_covers">Qué incluye</string>
-    <string name="goalcontent_adjust_plan">Ajustar el plan</string>
     <string name="goalcontent_add_back">Volver a agregarla</string>
     <string name="goalcontent_save_failed">No se guardó. Inténtalo de nuevo.</string>
     <plurals name="goalcontent_chapters_done">

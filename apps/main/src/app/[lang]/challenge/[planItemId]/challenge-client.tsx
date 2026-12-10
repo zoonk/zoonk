@@ -4,7 +4,6 @@ import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
-import { readMockWriting } from "@/lib/mocks/read-mock-writing";
 import { requestQuestionWriting } from "@/lib/questions/question-writing";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
@@ -20,16 +19,8 @@ import { useEffect, useEffectEvent, useMemo, useState, useTransition } from "rea
 import { startChallengeAction } from "./challenge-actions";
 import { ChallengeSkeleton } from "./challenge-skeleton";
 
-function getBlockHref({
-  blockId,
-  mock,
-  search,
-}: {
-  blockId: string;
-  mock: boolean;
-  search: string;
-}): `/checkpoint/${string}` | `/mock/${string}` {
-  return mock ? `/mock/${blockId}${search}` : `/checkpoint/${blockId}${search}`;
+function getBlockHref({ blockId, search }: { blockId: string; search: string }) {
+  return `/checkpoint/${blockId}${search}` as const;
 }
 
 type StartOutcome = Awaited<ReturnType<ChallengeActions["start"]>>;
@@ -88,11 +79,8 @@ function ChallengeVisit({
   const waiting = useReadAgainAfterWrites(challenge);
 
   const { actions, openWritten, startAfterWriting } = useMemo(() => {
-    const open = (started: Pick<ChallengeDestination, "blockId" | "kind">): StartOutcome => {
-      router.push(
-        getBlockHref({ blockId: started.blockId, mock: started.kind === "mock", search }),
-      );
-
+    const open = ({ blockId }: Pick<ChallengeDestination, "blockId">): StartOutcome => {
+      router.push(getBlockHref({ blockId, search }));
       return "started";
     };
 
@@ -111,10 +99,6 @@ function ChallengeVisit({
 
       const started = answered.answer;
 
-      if (started && typeof started === "object" && "choiceGroups" in started) {
-        return started;
-      }
-
       // None of these is worth retrying: the intro, read again, says where it stands.
       if (started === "notToday") {
         startRereading(() => router.refresh());
@@ -123,7 +107,7 @@ function ChallengeVisit({
 
       // A kept intro can say Continue after another tab already finished this block.
       if (started === "blockFinished" && challenge.blockId) {
-        return open({ blockId: challenge.blockId, kind: challenge.mock ? "mock" : "checkpoint" });
+        return open({ blockId: challenge.blockId });
       }
 
       if (started === "plusRequired") {
@@ -168,38 +152,21 @@ function ChallengeVisit({
       return outcome === "questionsNeeded" ? write(here) : outcome;
     };
 
-    const challengeActions: ChallengeActions = {
-      mockWriting: {
-        read: () => readMockWriting({ goalId: challenge.goalId, planItemId }),
-        written: () => startRereading(() => router.refresh()),
-      },
-      start: () => start(false),
-    };
+    const challengeActions: ChallengeActions = { start: () => start(false) };
 
     return {
       actions: challengeActions,
       openWritten: () => startOnce(true, openingHere()),
       startAfterWriting: () => start(true),
     };
-  }, [
-    challenge.blockId,
-    challenge.goalId,
-    challenge.mock,
-    onDone,
-    planItemId,
-    router,
-    search,
-    startRereading,
-  ]);
+  }, [challenge.blockId, onDone, planItemId, router, search, startRereading]);
 
   const hrefs = useMemo(
     () => ({
       exit: "/today",
-      open: challenge.blockId
-        ? getBlockHref({ blockId: challenge.blockId, mock: challenge.mock, search })
-        : null,
+      open: challenge.blockId ? getBlockHref({ blockId: challenge.blockId, search }) : null,
     }),
-    [challenge.blockId, challenge.mock, search],
+    [challenge.blockId, search],
   );
 
   if (waiting) {

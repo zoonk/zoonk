@@ -79,12 +79,6 @@ struct ExamView: Hashable, Decodable, Sendable {
     }
   }
 
-  struct NextMock: Hashable, Decodable, Sendable {
-    var fullLength: Bool
-    var planItemId: String
-    var questions: Int
-  }
-
   struct NoticeDay: Hashable, Decodable, Sendable {
     var date: String
     var estimated: Bool
@@ -178,7 +172,6 @@ struct ExamView: Hashable, Decodable, Sendable {
   var mocks: [ExamMockSummary]
   var mocksRequirePlus: Bool
   var namedMonth: Bool
-  var nextMock: NextMock?
   var noSitting: NoSitting?
   var noticeDay: NoticeDay?
   var passMarks: PassMarks?

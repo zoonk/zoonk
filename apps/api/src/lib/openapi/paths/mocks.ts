@@ -134,7 +134,7 @@ export const mockPaths = {
   "/mocks/{blockId}": {
     get: {
       description:
-        "A mock exam in real conditions, by the id it opens by: the study session block that scheduled it (an exam goal's weekly Big Challenge), or its own id for one taken any time. Before it starts, its sections in the exam's order with questions, minutes, scoring and when the real exam starts; while it runs, the current section's questions (never the answers), its deadline and the saved drafts; once finished, what it showed (the exam's own score, estimated where it's an estimate, time per question against the pace, IRT coherence or Cebraspe calibration), mistakes by cause and the questions to review.",
+        "A mock exam in real conditions, by the id it opens by: the study block of the goal's plan that holds it (an exam goal's mock between lesson sets), or its own id for one taken any time. Before it starts, its sections in the exam's order with questions, minutes, scoring and when the real exam starts; while it runs, the current section's questions (never the answers), its deadline and the saved drafts; once finished, what it showed (the exam's own score, estimated where it's an estimate, time per question against the pace, IRT coherence or Cebraspe calibration), mistakes by cause and the questions to review.",
       operationId: "getMock",
       requestParams: { path: mockPathParamsSchema },
       responses: {
@@ -175,7 +175,7 @@ export const mockPaths = {
   "/mocks/{blockId}/finishes": {
     post: {
       description:
-        "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out), and it's graded, recorded in the learner model and settled (in its session, for a scheduled one).",
+        "Ends the mock now, like leaving the exam early: unanswered questions count as blank (a placement mock leaves them out), and it's graded, recorded in the learner model and settled (in its session, for the plan's).",
       operationId: "finishMock",
       requestBody: {
         content: { "application/json": { schema: mockTimeZoneInputSchema } },

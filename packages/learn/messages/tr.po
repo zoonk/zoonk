@@ -2437,32 +2437,6 @@ msgctxt "_3c7uy"
 msgid "Rematch"
 msgstr "Rövanş"
 
-#: src/challenge/challenge-footer.tsx
-#: src/mock/mock-chooser-page.tsx
-#: src/plan/exam-over-actions.tsx
-msgctxt "t9hafN"
-msgid "Keep studying"
-msgstr "Çalışmaya devam et"
-
-#: src/challenge/challenge-footer.tsx
-#: src/conversation/tutor-tool-offer.tsx
-#: src/mock/mock-chooser-page.tsx
-msgctxt "JUvBan"
-msgid "Mock exams need a subscription"
-msgstr "Deneme sınavları için abonelik gerekiyor"
-
-#: src/challenge/challenge-footer.tsx
-#: src/writing/writing-choice.tsx
-msgctxt "C3wT9_"
-msgid "Choose on Today"
-msgstr "Bugün seç"
-
-#: src/challenge/challenge-footer.tsx
-#: src/generation/use-generation-copy.ts
-msgctxt "k2oGSw"
-msgid "Getting your mock exam ready"
-msgstr "Deneme sınavın hazırlanıyor"
-
 #: src/challenge/challenge-intro.tsx
 msgctxt "BQ46Pd"
 msgid "Questions on what you studied."
@@ -2483,11 +2457,6 @@ msgstr "Hazır olduğunda burada başlayacak."
 msgctxt "rnxGr1"
 msgid "Opens when you finish the lessons before it"
 msgstr "Önceki dersleri bitirince açılır"
-
-#: src/challenge/challenge-status-line.tsx
-msgctxt "aAHI1T"
-msgid "This challenge isn't ready yet."
-msgstr "Bu meydan okuma henüz hazır değil."
 
 #: src/challenge/challenge-topics.tsx
 #: src/chapter/chapter-screen.tsx
@@ -3117,13 +3086,7 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "Başka bir hedefe başlamak için abonelik gerekiyor"
 
-#. Describes how often essay practice comes in the learner's plan.
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "t3Qrnl"
-msgid "Practiced every other week in your plan, each draft graded."
-msgstr "Planında iki haftada bir yer alır ve her taslağa not verilir."
-
-#. Describes how often essay practice comes in the learner's plan.
+#. Describes when essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "zVDbmM"
 msgid "Practiced in the final weeks before the exam, each draft graded."
@@ -3131,14 +3094,9 @@ msgstr "Planında sınavdan önceki son haftalarda yer alır ve her taslağa not
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "akAdXf"
-msgid "Practiced every week in your plan, each draft graded."
-msgstr "Planında her hafta yer alır ve her taslağa not verilir."
-
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "FP60i-"
-msgid "Essay practice needs a subscription"
-msgstr "Kompozisyon çalışması için abonelik gerekiyor"
+msgctxt "oFRZvB"
+msgid "{count, plural, one {Practiced every # lesson in your plan, each draft graded.} other {Practiced every # lessons in your plan, each draft graded.}}"
+msgstr "{count, plural, one {Planındaki her # derste bir kompozisyon çalışması yapılır; her taslak puanlanır.} other {Planındaki her # dersin ardından kompozisyon çalışması yapılır; her taslak puanlanır.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/conversation/tutor-tool-offer.tsx
@@ -3334,6 +3292,12 @@ msgstr "{name} ({role}) ile kısa bir sesli sohbet."
 msgctxt "xb1ONa"
 msgid "A short call out loud, at your level."
 msgstr "Seviyene uygun kısa bir sesli sohbet."
+
+#: src/conversation/tutor-tool-offer.tsx
+#: src/mock/mock-chooser-page.tsx
+msgctxt "JUvBan"
+msgid "Mock exams need a subscription"
+msgstr "Deneme sınavları için abonelik gerekiyor"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/plan/plan-exam-choices.tsx
@@ -3845,7 +3809,6 @@ msgid "By subject"
 msgstr "Branşa göre"
 
 #: src/exam/mock-columns.tsx
-#: src/mock/mock-intro.tsx
 #: src/mock/mock-labels.tsx
 #: src/mock/mock-summary-row.tsx
 msgctxt "y7pLO8"
@@ -3856,11 +3819,6 @@ msgstr "Deneme sınavı {number}"
 msgctxt "FY0BTG"
 msgid "Continue {mock}: {answered, number} of {questions, number} answered"
 msgstr "Deneme sınavına devam et ({mock}): {answered, number} / {questions, number} cevaplandı"
-
-#: src/exam/mock-columns.tsx
-msgctxt "GlxDiY"
-msgid "Next mock exam, {count, plural, one {# question} other {# questions}}"
-msgstr "Sıradaki deneme sınavı: {count, plural, other {# soru}}"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
@@ -4684,14 +4642,14 @@ msgid "Picking the skills to ask about…"
 msgstr "Sorularla ölçeceğimiz becerileri seçiyoruz…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "zKi0x9"
-msgid "Getting your first day ready"
-msgstr "İlk gününü hazırlıyoruz"
+msgctxt "7YvJiU"
+msgid "Getting your first lessons ready"
+msgstr "İlk derslerini hazırlıyoruz"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "Glm9gv"
-msgid "Planning your first day"
-msgstr "İlk gününü planlıyoruz"
+msgctxt "aGmMob"
+msgid "Planning your first lessons"
+msgstr "İlk derslerini planlıyoruz"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "z9QxYJ"
@@ -4813,6 +4771,11 @@ msgstr "Bu üniteyle ilgili sorular hazırlıyoruz"
 msgctxt "ACtRRt"
 msgid "Writing questions on what you studied"
 msgstr "Çalıştıklarınla ilgili sorular hazırlıyoruz"
+
+#: src/generation/use-generation-copy.ts
+msgctxt "k2oGSw"
+msgid "Getting your mock exam ready"
+msgstr "Deneme sınavın hazırlanıyor"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "UEvuXg"
@@ -7870,7 +7833,6 @@ msgstr "{unsure, plural, other {Emin olmadığın # cevap}}"
 
 #. [question-label] Label for the questions in a section or answer sheet.
 #: src/mock/mock-answer-sheet.tsx
-#: src/mock/mock-intro.tsx
 msgctxt "KV_9Hv"
 msgid "Questions"
 msgstr "Sorular"
@@ -7946,6 +7908,12 @@ msgstr "Bu deneme sınavı hazırlanıyor"
 msgctxt "njHHu_"
 msgid "We couldn't start the mock exam. Try again."
 msgstr "Deneme sınavını başlatamadık. Tekrar dene."
+
+#: src/mock/mock-chooser-page.tsx
+#: src/plan/exam-over-actions.tsx
+msgctxt "t9hafN"
+msgid "Keep studying"
+msgstr "Çalışmaya devam et"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "aDMxKM"
@@ -8090,37 +8058,6 @@ msgstr "Bundan sonra cevaplarını değiştiremezsin."
 msgctxt "p7qnGJ"
 msgid "Keep answering"
 msgstr "Cevaplamaya devam et"
-
-#: src/mock/mock-intro.tsx
-msgctxt "lOV4AS"
-msgid "{count, plural, one {# question} other {# questions}} · {time}"
-msgstr "{count, plural, other {# soru}} · {time}"
-
-#: src/mock/mock-intro.tsx
-msgctxt "onvyDn"
-msgid "Full length"
-msgstr "Tam uzunlukta"
-
-#: src/mock/mock-intro.tsx
-msgctxt "4ddDqC"
-msgid "Half length"
-msgstr "Yarım uzunlukta"
-
-#: src/mock/mock-intro.tsx
-msgctxt "6T3tHN"
-msgid "A wrong answer cancels a right one, so leave a statement blank when you're not sure."
-msgstr "Bir yanlış cevap bir doğru cevabı götürür, bu yüzden emin değilsen ifadeyi boş bırak."
-
-#. {share} and {breakEven} are percentages, like "25%".
-#: src/mock/mock-intro.tsx
-msgctxt "mUS0LF"
-msgid "A wrong answer costs {share} of a right one, so leave a question blank when you're less than {breakEven} sure."
-msgstr "Yanlış bir cevap, doğru bir cevabın puanından {share} götürür; bu yüzden en az {breakEven} emin değilsen soruyu boş bırak."
-
-#: src/mock/mock-intro.tsx
-msgctxt "JbcAGc"
-msgid "You see your result at the end."
-msgstr "Sonucunu en sonda görürsün."
 
 #. A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed.
 #: src/mock/mock-labels.tsx
@@ -9157,9 +9094,9 @@ msgid "Understand my material: {titles}"
 msgstr "Materyalimi anlamak: {titles}"
 
 #: src/onboarding/entry/material-intent.tsx
-msgctxt "2CSyac"
-msgid "Give a date and we'll plan up to it"
-msgstr "Bir tarih belirt, o güne kadarki çalışmanı planlayalım"
+msgctxt "Qs5Pvm"
+msgid "Lessons and practice until exam day"
+msgstr "Sınav gününe kadar dersler ve alıştırmalar"
 
 #. The learner preparing themselves for an exam.
 #: src/onboarding/entry/material-intent.tsx
@@ -11081,24 +11018,9 @@ msgid "You won't use {tools}: you'll learn with examples."
 msgstr "{tools} kullanmayacaksın: örneklerle öğreneceksin."
 
 #: src/plan/written-cadence.tsx
-msgctxt "8T3kjt"
-msgid "Every other week"
-msgstr "İki haftada bir"
-
-#: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "Yalnızca son haftalarda"
-
-#: src/plan/written-cadence.tsx
-msgctxt "g7bjQR"
-msgid "Every week"
-msgstr "Her hafta"
-
-#: src/plan/written-cadence.tsx
-msgctxt "XN8aC-"
-msgid "Writing practice every other week from now on."
-msgstr "Yazma alıştırmaları artık iki haftada bir."
+msgctxt "fa16Cj"
+msgid "Writing practice half as often as recommended from now on."
+msgstr "Bundan sonra önerilen sıklığın yarısı kadar yazma çalışması."
 
 #: src/plan/written-cadence.tsx
 msgctxt "NCZM_0"
@@ -11106,9 +11028,19 @@ msgid "Writing practice only in the final weeks from now on."
 msgstr "Yazma alıştırmaları artık yalnızca son haftalarda."
 
 #: src/plan/written-cadence.tsx
-msgctxt "nik_-i"
-msgid "Writing practice every week from now on."
-msgstr "Yazma alıştırmaları artık her hafta."
+msgctxt "xdpnTA"
+msgid "Writing practice as often as recommended from now on."
+msgstr "Bundan sonra önerilen sıklıkta yazma çalışması."
+
+#: src/plan/written-cadence.tsx
+msgctxt "txpgZ5"
+msgid "Only the final weeks"
+msgstr "Yalnızca son haftalarda"
+
+#: src/plan/written-cadence.tsx
+msgctxt "wheoaZ"
+msgid "{count, plural, one {Every # lesson} other {Every # lessons}}"
+msgstr "{count, plural, other {Her # derste}}"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -11116,9 +11048,9 @@ msgid "When to practice writing"
 msgstr "Yazma çalışması ne zaman yapılmalı"
 
 #: src/plan/written-cadence.tsx
-msgctxt "1Jh2wI"
-msgid "Every week (recommended)"
-msgstr "Her hafta (önerilen)"
+msgctxt "MFdiEM"
+msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
+msgstr "{count, plural, other {Her # derste (önerilen)}}"
 
 #: src/privacy/usage-data-setting.tsx
 msgctxt "8uEFmZ"
@@ -13236,6 +13168,11 @@ msgstr "Seçim yapmana bağlı: {groups}"
 msgctxt "dwIEAG"
 msgid "{task} depends on your choice of {groups}"
 msgstr "{task}, {groups} arasından yapacağın seçime bağlı"
+
+#: src/writing/writing-choice.tsx
+msgctxt "C3wT9_"
+msgid "Choose on Today"
+msgstr "Bugün seç"
 
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"

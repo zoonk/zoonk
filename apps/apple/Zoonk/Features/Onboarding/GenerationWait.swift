@@ -6,6 +6,8 @@ struct GenerationWait: Equatable, Sendable {
   enum Kind: Sendable {
     case understanding
     case curriculum
+    /// Today's wait for a goal's plan: the goal's run until its plan saves the first lessons.
+    case firstLesson
     /// The goal's run while placement waits for its questions.
     case placement
     case placementQuestions
@@ -295,7 +297,7 @@ struct GenerationWait: Equatable, Sendable {
 
       // Today builds the first day once the plan is saved, while the outlines go on.
       if event.status == "completed",
-        (kind == .curriculum && event.step == "createPlan")
+        ([.curriculum, .firstLesson].contains(kind) && event.step == "createPlan")
           || (kind == .explanation && event.step == "writeExplanation")
       {
         finish(at: at)
@@ -368,6 +370,13 @@ struct GenerationWait: Equatable, Sendable {
         "understandGoal": .phase("goal"), "readExamNotice": .phase("notice"),
         "buildSkillGraph": .phase("skills"), "saveSkills": .phase("plan"),
         "createPlan": .phase("plan"), "preparePlacement": .phase("plan"), "goalReady": .done,
+        "outlineCourses": .done, "prepareFirstLessons": .done,
+      ]
+    case .firstLesson:
+      [
+        "understandGoal": .phase("goal"), "readExamNotice": .phase("notice"),
+        "buildSkillGraph": .phase("skills"), "saveSkills": .phase("day"),
+        "createPlan": .phase("day"), "preparePlacement": .phase("day"), "goalReady": .done,
         "outlineCourses": .done, "prepareFirstLessons": .done,
       ]
     case .placement:
@@ -530,6 +539,23 @@ struct GenerationWait: Equatable, Sendable {
             LocalizedStringResource(
               "Saving your plan…", table: "Onboarding",
               comment: "What the wait is doing while a plan is built"),
+          ])
+      ]
+    case .firstLesson:
+      goalPhases + [
+        Phase(
+          id: "day",
+          label: LocalizedStringResource(
+            "Planning your first lessons", table: "Onboarding",
+            comment: "A step of the wait on Today while a goal's plan is built"),
+          isOptional: false, seconds: 15,
+          lines: [
+            LocalizedStringResource(
+              "Finding lessons for your goal…", table: "Onboarding",
+              comment: "What the wait is doing while a plan is built"),
+            LocalizedStringResource(
+              "Choosing where to start…", table: "Onboarding",
+              comment: "What the wait is doing on Today while a goal's plan is built"),
           ])
       ]
     case .placement:
@@ -1258,6 +1284,10 @@ extension GenerationWait.Kind {
     case .curriculum:
       LocalizedStringResource(
         "Building your plan", table: "Onboarding", comment: "VoiceOver: the bar of a wait")
+    case .firstLesson:
+      LocalizedStringResource(
+        "Getting your first lessons ready", table: "Onboarding",
+        comment: "VoiceOver: the bar of a wait")
     case .placement, .placementQuestions:
       LocalizedStringResource(
         "Getting your test ready", table: "Onboarding")

@@ -111,11 +111,11 @@ function useFirstLessonCopy(): KindCopy<"firstLesson"> {
   const goal = useGoalPhaseCopy();
 
   return {
-    name: t("Getting your first day ready"),
+    name: t("Getting your first lessons ready"),
     phases: {
       ...goal,
       day: {
-        label: t("Planning your first day"),
+        label: t("Planning your first lessons"),
         lines: [t("Finding lessons for your goal…"), t("Choosing where to start…")],
       },
     },

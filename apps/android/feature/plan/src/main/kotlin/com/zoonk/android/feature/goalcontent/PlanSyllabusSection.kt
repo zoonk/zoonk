@@ -272,7 +272,6 @@ internal fun planOutsideReason(
             "pastBasics" -> R.string.plan_outside_past_basics
             "skippedBase" -> R.string.plan_outside_skipped_base
             "missing" -> R.string.plan_outside_not_ready
-            "time" -> R.string.plan_outside_others_first
             else -> R.string.plan_not_in_your_plan
         },
     )

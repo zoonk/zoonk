@@ -10,7 +10,6 @@ import {
   challengeStartResponseSchema,
 } from "../schemas/challenge-actions";
 import { challengeResponseSchema, checkpointResponseSchema } from "../schemas/checkpoints";
-import { preparingMockResponseSchema } from "../schemas/mocks";
 import { challengePathParamsSchema, checkpointPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -92,21 +91,17 @@ export const checkpointPaths = {
           content: { "application/json": { schema: challengeStartResponseSchema } },
           description: "Where it's played",
         },
-        "202": {
-          content: { "application/json": { schema: preparingMockResponseSchema } },
-          description: "The mock needs questions",
-        },
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "402": {
           ...paymentRequiredResponse,
-          description: `The learner's plan leaves it to Plus (\`status\` \`plusRequired\` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses, a mock without mocks in the plan. Error code: ${studySessionErrorCodes.plusRequired}.`,
+          description: `The learner's plan leaves it to Plus (\`status\` \`plusRequired\` on the challenge): a language phase/final call on Free, or one not opened today after Plus lapses. Error code: ${studySessionErrorCodes.plusRequired}.`,
         },
         "403": forbiddenResponse,
         "404": notFoundResponse,
         "409": {
           ...conflictResponse,
-          description: `The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code ${studySessionErrorCodes.questionsNeeded}). A written test can require an exam choice (EXAM_CHOICE_REQUIRED with details.choiceGroups).`,
+          description: `The phase’s lessons are still in progress, the challenge was completed, or its questions are being written (error code ${studySessionErrorCodes.questionsNeeded}).`,
         },
       },
       security: AUTHENTICATED_SECURITY,

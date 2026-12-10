@@ -79,7 +79,7 @@
   "onboarding_instrument_description": "ac3f0293b7e89532c130360e8abe8c71b9608637df7ffdfc66bf8bdd46b3279e",
   "onboarding_instrument_title": "68dc023a6922d89d769c1c29779835ff2d341d0b563834df7ec635a1e0856cce",
   "onboarding_intent_exam": "ac1fbcc9011a925f73ce826a4ef367ce0ef8400298695cd4b84939f1043f75a7",
-  "onboarding_intent_exam_description": "cdee874c7f6b640d561f84a56868427f9ddaff058451b89b3f0832568cb5fb26",
+  "onboarding_intent_exam_description": "bd59e72d5b050eadb56aff23cf73e1101c12d8b5e97c0d549dfd8fdf69db76f9",
   "onboarding_intent_label": "007aa9bc7434963c395b9c490d29725bd70c1628e76f6bb0f37ac39717471192",
   "onboarding_intent_questions": "5d20fd9a5b9edbfd93faaa373f33f4a1881e27523aa0be387854c524e5cf8cb2",
   "onboarding_intent_questions_description": "012497c25ee7b59b8921f5d4ce40c762d903fb87e4c7309d95782b9239a5f545",
@@ -493,7 +493,7 @@
     <string name="onboarding_intent_title">무엇을 하고 싶으세요?</string>
     <!-- One of the learner's answers to "What do you want to do?": they want to prepare themselves for an exam. -->
     <string name="onboarding_intent_exam">시험을 준비하고 싶어요</string>
-    <string name="onboarding_intent_exam_description">날짜를 알려 주시면 그날까지의 계획을 세워요</string>
+    <string name="onboarding_intent_exam_description">시험일까지 이어지는 레슨과 연습</string>
     <string name="onboarding_intent_understand">이 자료 이해하기</string>
     <string name="onboarding_intent_understand_description">알맞은 순서로 배우는 짧은 레슨</string>
     <string name="onboarding_intent_questions">질문하기</string>

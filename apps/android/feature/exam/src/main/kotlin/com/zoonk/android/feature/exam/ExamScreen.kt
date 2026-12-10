@@ -150,7 +150,7 @@ internal fun GoalExam(
             main?.let { entry ->
                 {
                     TaskActions { main ->
-                        MockEntryButton(entry, navigator::open, main, extra = loaded.nextMock != null, runningId = runningId)
+                        MockEntryButton(entry, navigator::open, main, runningId = runningId)
                     }
                 }
             },

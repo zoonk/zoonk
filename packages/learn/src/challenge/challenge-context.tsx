@@ -1,26 +1,14 @@
 "use client";
 
 import { type ChallengeView } from "@zoonk/core/checkpoints/challenge-contract";
-import { type StartChallengeResult } from "@zoonk/core/checkpoints/start-challenge";
 import { createContext, use } from "react";
 import { type HelpLimit } from "../_components/help-limit-notice";
 import { type GenerationRun } from "../generation/generation-run";
-import { type MockWritingWait } from "../mock/mock-preparing";
 import { type ChallengeStartState } from "./use-challenge-start";
 
-/** On `notToday` and `earlierFirst` the host reads the intro again. */
+/** On `notToday` the host reads the intro again. */
 export type ChallengeActions = {
-  start: () => Promise<
-    | Extract<StartChallengeResult, { status: "earlierFirst" | "needsChoice" }>
-    | "failed"
-    | "notToday"
-    | "plusRequired"
-    | "preparing"
-    | "started"
-    | "writing"
-  >;
-  /** A scheduled mock being prepared: the run writing its paper. */
-  mockWriting: MockWritingWait;
+  start: () => Promise<"failed" | "notToday" | "plusRequired" | "started" | "writing">;
 };
 
 export type ChallengeWriting =
@@ -32,7 +20,6 @@ export type ChallengeHrefs = { exit: string; open: string | null };
 type ChallengeScreenValue = {
   challenge: ChallengeView;
   hrefs: ChallengeHrefs;
-  mockWriting: MockWritingWait;
   start: ChallengeStartState;
   writing: ChallengeWriting | null;
 };

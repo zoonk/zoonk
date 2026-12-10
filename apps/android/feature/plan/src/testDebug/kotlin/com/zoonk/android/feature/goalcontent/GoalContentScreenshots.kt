@@ -190,7 +190,6 @@ class GoalContentScreenshots {
             SubjectActions(
                 back = {},
                 openChapter = {},
-                adjustPlan = {},
                 restore = {},
                 setCadence = {},
                 openMindMaps = {},

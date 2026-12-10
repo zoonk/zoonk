@@ -1,6 +1,6 @@
 import { isUuid } from "@zoonk/utils/uuid";
 import { countSkillStates } from "../../learner/mastery-state";
-import { type TodayLearnBlock, findUpNextItem } from "../../plans/_utils/up-next-item";
+import { type ActiveLearnBlock, findUpNextItem } from "../../plans/_utils/up-next-item";
 import { type PathItem } from "../../plans/path/path-item";
 import {
   getPathPhaseStates,
@@ -47,21 +47,21 @@ function getAreaState({
   return isDone ? "done" : "upcoming";
 }
 
-/** Preserve chapters with no skills; use Plan phase states and Today's next lesson to locate the learner. */
+/** Preserve chapters with no skills; use Plan phase states and the next lesson to locate the learner. */
 export function buildGoalMapAreas({
   areaDetails,
   items,
   nodes,
   phases: planPhases,
   phaseChallengesRequired,
-  todayBlocks,
+  activeBlocks,
 }: {
   areaDetails: ReadonlyMap<string, AreaDetails>;
   items: readonly MapItem[];
   nodes: readonly MapNode[];
   phases: readonly Pick<PlanPhase, "kind" | "name">[];
   phaseChallengesRequired: boolean;
-  todayBlocks: readonly TodayLearnBlock[];
+  activeBlocks: readonly ActiveLearnBlock[];
 }): { areas: MapArea[]; phases: MapPhase[]; upNextItemId: string | null } {
   const nodesBySkill = new Map(nodes.map((node) => [node.skill.skillId, node]));
 
@@ -90,7 +90,7 @@ export function buildGoalMapAreas({
 
   const { states } = getPathPhaseStates({ items, phaseChallengesRequired, phases: phaseCount });
 
-  const upNext = findUpNextItem({ items: learnItems, todayBlocks });
+  const upNext = findUpNextItem({ activeBlocks, items: learnItems });
   const currentAreaId = upNext?.areaId ?? null;
 
   const areas = grouped.map(({ areaId, phase, skills }): MapArea => {

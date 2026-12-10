@@ -45,7 +45,6 @@
   "exam_mocks_score": "891f505f1191f951566eab6b47422dfc8cb63591e0e7e2269bb3e21e77ca129c",
   "exam_mocks_taken": "ab3fcd74014508f1cfa59076dbf2a4a2175eabff70188dea0cf9b4b44a0b5d7e",
   "exam_mocks_title": "1e3b092e0518d3267b049e728cd3cd52f4420b974b567423697a21b2447320e7",
-  "exam_next_mock": "e7d6005f910b211ab4ec17f0cb3a375c7a890f46879a37fca2f6b5f2198ac818",
   "exam_no_sitting_detail_one": "9cef34fb1dde8359aeb7815a51e51c087d77e6fb655f42d59e8215ab36013340",
   "exam_no_sitting_detail_several": "03110c95104eb24b909ff7d9ac6d8242bd5e5dec87ff7a089ef8289d852ef840",
   "exam_no_sitting_title": "caba13a0cbac46fc9269cb09643a7bbbe0d34bcb0b62b63c81a9bef34670cd86",
@@ -163,7 +162,6 @@
     <string name="exam_passed_unknown">아직 모르겠어요</string>
     <string name="exam_save_result">내 결과 저장하기</string>
     <string name="exam_mocks_title">모의고사</string>
-    <string name="exam_next_mock">다음 모의고사</string>
     <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="other">문제 %d개</item>

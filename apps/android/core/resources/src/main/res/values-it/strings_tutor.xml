@@ -81,10 +81,8 @@
   "tutor_offer_country_applied": "0402581513ca31ec64941b2bac207a86ee44c307c78a56dae604bcf4a4448486",
   "tutor_offer_country_new_plan": "1179e2c1ee15233a96517cfb4b3cd1139f0e2ec27cf8c16055d6baf667df4940",
   "tutor_offer_country_title": "6341df4aeaca19b33bcf9a8eba8c29cec94fb4d38572d8d6ed2f18ce8c21665d",
-  "tutor_offer_essay_biweekly": "19eff3db65dd2b72c753fa0c714281444745f0630e116f2c7470421feef019f7",
   "tutor_offer_essay_final_weeks": "fd5d11fff11e5ffa203993d3ec992079311078b9e97a1ddbdf68a950c48a9202",
-  "tutor_offer_essay_gate": "07ef4d63c3316cca5456862b483d588fa57c3eaa6442fe8534dc03854230d086",
-  "tutor_offer_essay_weekly": "296112c9d72fd2fe8d7febb96063e6721adbca0c5b0ab8ee95f17ff749508637",
+  "tutor_offer_essay_lessons": "43e28d4bfc28868a6853122369f589f35ed10400130476ef7986a7d12d8413bd",
   "tutor_offer_goal": "84a6ffc1dc5e93d31ea7b45d61de375bf7ab512fc51e60eeeabf694d03477678",
   "tutor_offer_goal_gate": "106ae4401ae9c6044048b7d4875c828509d317d78f32c5c4f1c6ce165c176109",
   "tutor_offer_home_country_description": "b279e6f472ae045fe6b4db9d968db628e1f01f54f8465312edb62ba291e8aa8a",
@@ -98,8 +96,8 @@
   "tutor_offer_mistakes": "69cb321e65897a4f6f7276f6f08ac3fb0a120999e005860c20c527c4855d9420",
   "tutor_offer_mistakes_open": "573bb76bc72c05f7b9f52a4b3f8f38df4397d73807773d192eb34a807e2e7ebc",
   "tutor_offer_mock": "bcb4d9cfa63e739c6622a3ba60f3eb8ea6a3ecf49b3ed033b239a831ca90ea52",
-  "tutor_offer_mock_by_subject": "882be990ac9c5a13b728cc9f108f12cf34be2f190b092d46d32d03a07e2a7bf0",
-  "tutor_offer_mock_description": "8218d28bed53c8135b5addf505074f7bb0c17adc3260fb01f80f1e9f8255a45d",
+  "tutor_offer_mock_by_subject": "628f45a6d26f38041fc0b85f913143c84bc3455ccab3438f912a4a3854f9bf2d",
+  "tutor_offer_mock_description": "8d7b0fee870893e253b7c557ffaca9d1b4e2a56721d69157155eb72ca9986223",
   "tutor_offer_mock_gate": "5979450ee73867b2bb818252ad7dac508e8e27b882fa613df721558bede7a61b",
   "tutor_offer_open": "3a4faa8e7c20d7dce50f8f9222441d8f5ed23e8548e23544005b0afc4d3ae7b2",
   "tutor_offer_plus": "5e9c2b07060bff2a4d808a0e9f7be306c8ec69b2a5a1d0c658971fb14bd90cd4",
@@ -270,17 +268,17 @@
     <string name="tutor_offer_call_with">Una breve conversazione a voce con %1$s, %2$s.</string>
     <string name="tutor_offer_call">Una breve conversazione a voce, al tuo livello.</string>
     <string name="tutor_offer_mock">Fai una simulazione</string>
-    <string name="tutor_offer_mock_description">Quando vuoi: un’intera giornata d’esame o mezza giornata</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
-    <string name="tutor_offer_mock_by_subject">Quando vuoi: un’intera giornata d’esame, mezza giornata o una materia</string>
+    <string name="tutor_offer_mock_description">Esame completo</string>
+    <string name="tutor_offer_mock_by_subject">L’intero esame o una materia</string>
     <string name="tutor_offer_mock_gate">Per le simulazioni serve un abbonamento</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">Esercitazioni ogni settimana nel tuo piano, con un voto per ogni bozza.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">Esercitazioni a settimane alterne nel tuo piano, con un voto per ogni bozza.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Esercitazione prevista ogni %d lezione del tuo piano, con valutazione di ogni tema.</item>
+        <item quantity="many">Esercitazione prevista ogni %d lezioni del tuo piano, con valutazione di ogni tema.</item>
+        <item quantity="other">Esercitazione prevista ogni %d lezioni del tuo piano, con valutazione di ogni tema.</item>
+    </plurals>
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Esercitazioni nelle ultime settimane prima dell’esame, con un voto per ogni bozza.</string>
-    <string name="tutor_offer_essay_gate">Per esercitarti a scrivere temi serve un abbonamento</string>
     <string name="tutor_offer_mistakes">Quaderno degli errori</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="one">%d errore da correggere, con esercizi che te lo ripropongono.</item>

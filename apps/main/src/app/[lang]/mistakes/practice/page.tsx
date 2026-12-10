@@ -42,7 +42,7 @@ function readScope(query: Awaited<Props["searchParams"]>) {
     skillId: readParam(query, "skill"),
   });
 
-  // A mock's result page names itself (`mockPage`), since a scheduled mock's address isn't its id.
+  // A mock's result page names itself (`mockPage`), since a plan's mock's address isn't its id.
   const mockPage = uuidSchema().safeParse(readParam(query, "mockPage")).data;
 
   return parsed.success

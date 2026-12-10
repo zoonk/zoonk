@@ -59,10 +59,9 @@
   "plan_bases_skip": "b12cf325e348fba2c1c8102f1ae943a4b1b0b1d35251eda1f4710068bc3ffcdb",
   "plan_building_description": "ae624dd58d76f494012883e072934d2bd3c615558a9c2f408b7146fe7c2fe016",
   "plan_building_eyebrow": "f0475ada06c2c84c525194b215d220c6a3d62d62f4cf586a9bd360394d2647f5",
-  "plan_cadence_biweekly": "a35ed3c32d1ebec4a5b4c12a1ea4b07a047fb0b180818a4c8647fe2658406e41",
   "plan_cadence_final_weeks": "0023fea27b77dad77211cffa41b7ec704a23eb7d3fe1dbd04185d217821206c2",
-  "plan_cadence_weekly": "061509e2f4899fb9f485a5031c22844ff1fa5df514f66115d0dffb2928fecfbd",
-  "plan_cadence_weekly_recommended": "6b4087c4f6e58f42a18a506b350e742a43e2c95cdf0bea37769958074447ba39",
+  "plan_cadence_lessons": "de2e3b694d8eeb3025cf1e21af999469d7236d838df1b528e0bd326efae8a71d",
+  "plan_cadence_lessons_recommended": "bbe0533d0d4e91eeb5a21bd72516e1e84cacf0155995a4983d8c70eb273113b5",
   "plan_cancel": "57ec8a24e096ed0acb636b4c05d8e93a3d2e4867b7e4e70a889fd8e7225237d9",
   "plan_challenge_won": "01e32640058e84195373ef3b9a697d990c622592d12637106d8b4b8249761588",
   "plan_change_activities_back": "56d45511b0ebba4bbda055b032f36f1b8ca34a8353e7da005588f4f6f613ee17",
@@ -117,9 +116,9 @@
   "plan_change_topics_added": "885a5f84d58763f5a8ba4728fc8343c86406be5f1710788d8ed05f9dc1b3743a",
   "plan_change_undone": "d34bc14c877b8f675b8807dfcf02e96deab276e59ad3f07f1ecc08dfae05ad27",
   "plan_change_usual_difficulty": "0acbd3a8ecf9fefd8504d7b96c2ab2442ba3d8793400841adfa16490415b69ad",
-  "plan_change_writing_biweekly": "abe1acf12cae02113b21a686059f9be227928352bf61623a44c2e59365efce50",
+  "plan_change_writing_biweekly": "4f2670a10df485c93ee26dcc28a55a1e9d5ee107729451743ebd31f09df7db8f",
   "plan_change_writing_final_weeks": "265563a7e8dfc7402422ab324730306a6868a48662447994408db8440213bfd3",
-  "plan_change_writing_weekly": "743c6214619e3dab5a15ff1b31d8e2192c69df9c0ea27f110197f0d848404732",
+  "plan_change_writing_weekly": "ef2d37efab9aa31aeb29abed12c94ce1838e4f3b97152a63da43f32ef2fc0315",
   "plan_check_failed": "d65a65a8d02bc6b4db6d15601c3fdb2391f4e53aec5d0553cf64cc66f4fedd03",
   "plan_checking_changes": "8a80627345137e11ec47e6d51147325a1e2ac76832d8219433e186fc03432b00",
   "plan_choice_change": "634caa992c8bf87f6b017a857fa3542c1793c3b63ff68f9c25d2755a619c2745",
@@ -221,7 +220,6 @@
   "plan_nothing_planned_until_resume": "25d01992c9aec48c87528ea92a3e09acea22ed1a7771d5ffedc915124fe0b563",
   "plan_options": "0ab0904d38b130834c08c677a870b42596577759d08f0a93ca8bf8221de48890",
   "plan_outside_not_ready": "312fd6510f6f386d5049cb0d90509a0b4c67297b6a3f3639d642b4570bc819a7",
-  "plan_outside_others_first": "23f9b2dd0dad26080593161de6a15db1e8d6eb7fc9d74c875fa0d58e9fe0a915",
   "plan_outside_past_basics": "01d56c4bd6ccf4f24d9d30ef1b22f3d98bba59a6e90bfbd5891fd0b41fad593b",
   "plan_outside_skipped": "32a4254944a97e308efb7d9cf46b39d475dbdbefc09b0c6eb3ad21b6086d0683",
   "plan_outside_skipped_base": "9fb2ddd375ba2c45d82bb2df21ff444c999a138475e3f9d2c6ee29bf42ab1b52",
@@ -554,8 +552,8 @@
     <string name="plan_change_harder">Bundan sonra dersler daha zor.</string>
     <string name="plan_change_easier">Bundan sonra dersler daha kolay.</string>
     <string name="plan_change_usual_difficulty">Dersler artık normal zorlukta.</string>
-    <string name="plan_change_writing_weekly">Yazma alıştırmaları artık her hafta.</string>
-    <string name="plan_change_writing_biweekly">Yazma alıştırmaları artık iki haftada bir.</string>
+    <string name="plan_change_writing_weekly">Bundan sonra önerilen sıklıkta yazma çalışması.</string>
+    <string name="plan_change_writing_biweekly">Bundan sonra önerilen sıklığın yarısı kadar yazma çalışması.</string>
     <string name="plan_change_writing_final_weeks">Yazma alıştırmaları artık yalnızca son haftalarda.</string>
     <string name="plan_change_extras_added">Sınav stratejisi planına eklendi.</string>
     <string name="plan_change_extras_removed">Sınav stratejisi planında yok.</string>
@@ -699,10 +697,15 @@
     <string name="plan_tool_device">Cihazın</string>
     <string name="plan_what_you_practice">Yapacağın alıştırmalar</string>
     <string name="plan_when_to_practice_writing">Yazma çalışması ne zaman yapılmalı</string>
-    <string name="plan_cadence_weekly">Her hafta</string>
-    <string name="plan_cadence_biweekly">İki haftada bir</string>
+    <plurals name="plan_cadence_lessons">
+        <item quantity="one">Her %d derste</item>
+        <item quantity="other">Her %d derste</item>
+    </plurals>
     <string name="plan_cadence_final_weeks">Yalnızca son haftalarda</string>
-    <string name="plan_cadence_weekly_recommended">Her hafta (önerilen)</string>
+    <plurals name="plan_cadence_lessons_recommended">
+        <item quantity="one">Her %d derste (önerilen)</item>
+        <item quantity="other">Her %d derste (önerilen)</item>
+    </plurals>
     <string name="plan_try_again">Tekrar dene</string>
     <string name="plan_full_course_switch">Sınavdan sonra çalışmaya devam et</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -801,9 +804,6 @@
     <string name="plan_ask_remove_extras">Sınav stratejisini planından çıkaralım mı?</string>
     <string name="plan_ask_change">Planını değiştirelim mi?</string>
     <string name="plan_change_official_date">Sınavın resmî tarihi %1$s.</string>
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time doesn't reach it. -->
-    <!-- Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as "Not in your plan · you took this subject out". -->
-    <string name="plan_outside_others_first">Planında yok · önce diğer konular geliyor</string>
     <!-- Why a topic, subject or step on the path isn't in the learner's plan: they took its subject out. -->
     <string name="plan_outside_skipped">Planında yok · bu branşı plandan çıkardın</string>
     <!-- Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules". -->

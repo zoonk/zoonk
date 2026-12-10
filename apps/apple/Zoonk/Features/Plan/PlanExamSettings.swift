@@ -23,7 +23,12 @@ struct PlanExamSettings: View {
       }
 
       if let written = plan.writtenPractice {
-        writtenRow(written)
+        WrittenCadenceChoice(practice: written) { cadence in
+          editor.run {
+            await editor.change(
+              [.writtenCadence(cadence)], sentence: WrittenCadenceChoice.changed(cadence))
+          }
+        }
       }
 
       SettingToggle(
@@ -61,36 +66,6 @@ struct PlanExamSettings: View {
 
       ForEach(choice.options, id: \.self) { option in
         Text(verbatim: option.shortName ?? option.name).tag(option.name)
-      }
-    }
-  }
-
-  /// Main's `WrittenCadenceChoice`. The parts' names come from the notice, so none is set
-  /// mid-sentence in a language's own casing.
-  private func writtenRow(_ written: GoalPlan.WrittenPractice) -> some View {
-    let cadences = WrittenCadence.allCases.filter {
-      $0 != .finalWeeks || written.finalWeeksFrom != nil
-    }
-
-    return SettingPicker(
-      title: Text(
-        "When to practice writing", tableName: "Plan",
-        comment: "Setting: how often the exam's written parts are practiced"),
-      systemImage: "pencil.line",
-      selection: Binding(
-        get: { written.cadence },
-        set: { cadence in
-          guard cadence != written.cadence, let picked = WrittenCadence(rawValue: cadence) else {
-            return
-          }
-
-          editor.run { await editor.change([.writtenCadence(cadence)], sentence: picked.changed) }
-        }),
-      shown: Text(WrittenCadence(rawValue: written.cadence)?.label ?? WrittenCadence.weekly.label)
-    ) {
-      ForEach(cadences, id: \.self) { cadence in
-        Text(cadence == .weekly ? WrittenCadence.recommended : cadence.label)
-          .tag(cadence.rawValue)
       }
     }
   }

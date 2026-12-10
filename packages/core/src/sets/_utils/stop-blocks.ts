@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type GoalSetStop, type StudySessionBlock, prisma } from "@zoonk/db";
 import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
-import { WEEKLY_TRICKSTER_QUESTIONS, getPassMark } from "../../checkpoints/checkpoint-rules";
+import { SHORT_TRICKSTER_QUESTIONS, getPassMark } from "../../checkpoints/checkpoint-rules";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
@@ -159,14 +159,14 @@ async function planTrickster({ goal, set }: StopInput): Promise<StopBlockPlan> {
   return {
     block: {
       canDo: null,
-      estimatedMinutes: getCheckpointMinutes(WEEKLY_TRICKSTER_QUESTIONS),
+      estimatedMinutes: getCheckpointMinutes(SHORT_TRICKSTER_QUESTIONS),
       kind: "checkpoint",
       lessonId: null,
       payload: toBlockPayload({
         checkpoint: {
           kind: "weekly",
           mock: false,
-          passMark: getPassMark(WEEKLY_TRICKSTER_QUESTIONS),
+          passMark: getPassMark(SHORT_TRICKSTER_QUESTIONS),
           phase: set.phase,
           rematch: false,
           timeLimitMinutes: null,

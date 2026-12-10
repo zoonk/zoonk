@@ -38,18 +38,6 @@
     <string name="challenge_topics_will_ask">What it\'ll ask</string>
 
 
-    <string name="challenge_mock_start">Start the mock exam</string>
-    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
-    <string name="challenge_section_questions">Questions</string>
-    <!-- A section's questions (%1$d) and its time (%2$s), like "45 questions · 1 h 30 min". -->
-    <plurals name="challenge_section_size">
-        <item quantity="one">%1$d question · %2$s</item>
-        <item quantity="other">%1$d questions · %2$s</item>
-    </plurals>
-    <string name="challenge_penalty_cancels">A wrong answer cancels a right one, so leave a statement blank when you\'re not sure.</string>
-    <!-- %1$s is the share of a right answer a wrong one costs, like 25%; %2$s is the confidence below which leaving it blank pays off, like 20%. -->
-    <string name="challenge_penalty_costs">A wrong answer costs %1$s of a right one, so leave a question blank when you\'re less than %2$s sure.</string>
-    <string name="challenge_result_at_end">You see your result at the end.</string>
 
     <string name="challenge_call_title">The unit\'s call</string>
     <string name="challenge_call_detail">A live call where you get your point across. Speak or type.</string>
@@ -79,6 +67,5 @@
     <string name="challenge_continue">Continue</string>
     <string name="challenge_see_result">See result</string>
     <string name="challenge_opens_after_lessons">Opens when you finish the lessons before it</string>
-    <string name="challenge_not_ready">This challenge isn\'t ready yet.</string>
 
 </resources>

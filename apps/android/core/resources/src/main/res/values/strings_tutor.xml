@@ -125,17 +125,16 @@
     <string name="tutor_offer_call_with">A short call out loud with %1$s, %2$s.</string>
     <string name="tutor_offer_call">A short call out loud, at your level.</string>
     <string name="tutor_offer_mock">Take a mock exam</string>
-    <string name="tutor_offer_mock_description">Whenever you want: a full exam day or half a day</string>
-    <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
-    <string name="tutor_offer_mock_by_subject">Whenever you want: a full exam day, half a day or one subject</string>
+    <string name="tutor_offer_mock_description">The full exam</string>
+    <string name="tutor_offer_mock_by_subject">The full exam or one subject</string>
     <string name="tutor_offer_mock_gate">Mock exams need a subscription</string>
     <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_weekly">Practiced every week in your plan, each draft graded.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_biweekly">Practiced every other week in your plan, each draft graded.</string>
-    <!-- Describes how often essay practice comes in the learner's plan. -->
+    <plurals name="tutor_offer_essay_lessons">
+        <item quantity="one">Practiced every %d lesson in your plan, each draft graded.</item>
+        <item quantity="other">Practiced every %d lessons in your plan, each draft graded.</item>
+    </plurals>
+    <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Practiced in the final weeks before the exam, each draft graded.</string>
-    <string name="tutor_offer_essay_gate">Essay practice needs a subscription</string>
     <string name="tutor_offer_mistakes">Mistakes notebook</string>
     <plurals name="tutor_offer_mistakes_open">
         <item quantity="one">%d mistake to fix, with practice that brings it back.</item>

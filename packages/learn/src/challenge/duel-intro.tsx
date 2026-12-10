@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import { SheetHeader } from "../_components/sheet-header";
 import { Stage, StageKicker, StageLabel, StageObject, StageTitle } from "../_components/stage";
 import { TaskHeaderMenu } from "../_components/task-header";
-import { getShieldCracks } from "../checkpoints/duel-ending";
 import { TricksterArt } from "../checkpoints/trickster-art";
 import { TricksterShieldPlates, TricksterShieldRings } from "../checkpoints/trickster-shield";
 import { TaskStudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
@@ -33,20 +32,9 @@ function useThemeSound(soundsEnabled: boolean) {
 
 function Him() {
   const { challenge } = useChallengeScreen();
-  const { passMark, result, status } = challenge;
 
-  if (status === "done") {
+  if (challenge.status === "done") {
     return <TricksterArt size="stage" cracks={2} outcome="won" />;
-  }
-
-  if (status === "tried" && result && passMark) {
-    return (
-      <TricksterArt
-        size="stage"
-        cracks={getShieldCracks({ broken: result.correct, segments: passMark })}
-        outcome="lost"
-      />
-    );
   }
 
   return <TricksterArt size="stage" reaction={{ act: "sly" }} />;
@@ -86,8 +74,7 @@ function Shield() {
   }
 
   const won = status === "done";
-  const lost = status === "tried" ? (result?.correct ?? 0) : 0;
-  const landed = won ? passMark : lost;
+  const landed = won ? passMark : 0;
   const chances = questions - passMark + 1;
   const missed = result ? Math.min(result.total - result.correct, chances) : 0;
 

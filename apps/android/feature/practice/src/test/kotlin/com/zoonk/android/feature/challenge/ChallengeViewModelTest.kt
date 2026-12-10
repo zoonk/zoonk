@@ -10,8 +10,6 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.feature.exam.FakeMockApi
-import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.Challenge
@@ -36,7 +34,6 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -51,7 +48,7 @@ class ChallengeViewModelTest {
     private val starts = mutableListOf<StudyBlockStart>()
     private var reads = 0
     private var missing = false
-    private var start: (StudyBlockStart) -> ChallengeStart? = { ChallengeStart(blockId, ChallengeStart.Kind.CHECKPOINT, sessionId) }
+    private var start: (StudyBlockStart) -> ChallengeStart = { ChallengeStart(blockId, sessionId) }
     private var write: () -> ChallengeGeneration = { ChallengeGeneration("gen-1", ChallengeGeneration.Status.GENERATING) }
 
     @Before
@@ -100,7 +97,6 @@ class ChallengeViewModelTest {
                 "UTC"
             },
             source,
-            MockStore(FakeMockApi(null), cache),
         )
     }
 
@@ -109,7 +105,7 @@ class ChallengeViewModelTest {
         runTest(dispatcher) {
             start = { input ->
                 if (input.afterWriting == true) {
-                    ChallengeStart(blockId, ChallengeStart.Kind.MOCK, sessionId)
+                    ChallengeStart(blockId, sessionId)
                 } else {
                     throw ApiException(ApiError.Unavailable, "QUESTIONS_NEEDED", status = 409)
                 }
@@ -120,23 +116,6 @@ class ChallengeViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(false, true), starts.map { it.afterWriting })
-            assertEquals(AppRoute.Mock(blockId.toString(), sessionId.toString()), viewModel.ui.value.opening)
-        }
-
-    @Test
-    fun aMockStillPreparedOpensNothingAndReadsTheIntroAgain() =
-        runTest(dispatcher) {
-            start = { null }
-            val viewModel = viewModel()
-            viewModel.challenge.load()
-            val before = reads
-
-            viewModel.start()
-            advanceUntilIdle()
-
-            assertNull(viewModel.ui.value.opening)
-            assertEquals(null, viewModel.ui.value.problem)
-            assertEquals(false, viewModel.ui.value.starting)
-            assertEquals(before + 1, reads)
+            assertEquals(AppRoute.Checkpoint(blockId.toString(), sessionId.toString()), viewModel.ui.value.opening)
         }
 }

@@ -11,7 +11,7 @@ import { type MemoryChange } from "./memory-contract";
 import { saveMemoryCandidate } from "./remember-candidate";
 import { type ProposedMemoryUpdate, proposeMemoryUpdate } from "./update-memory-from-activity";
 
-/** Internal, for the follow-up the schedule answer owes once onboarding has every answer. */
+/** Internal, for the follow-up the plan's reveal owes, once onboarding has every answer. */
 export function proposeOnboardingMemory({
   goalId,
   userId,

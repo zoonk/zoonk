@@ -105,7 +105,7 @@ export const mockPurposeSchema = z
   .enum(MOCK_PURPOSES)
   .meta({
     description:
-      "`planned`: the plan's weekly mock. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement",
+      "`planned`: a mock the goal's plan holds between lesson sets. `practice`: one taken any time. `placement`: a diagnostic mock taken in onboarding instead of the quick placement",
   });
 
 export const mockViewResponseSchema = z
@@ -239,7 +239,7 @@ export const mockViewResponseSchema = z
       }),
     planItemId: uuidSchema()
       .nullable()
-      .meta({ description: "The plan item it plays: its challenge, before and on its day" }),
+      .meta({ description: "The plan item an older plan's mock played; null otherwise" }),
     practiceAvailable: z
       .boolean()
       .meta({ description: "The finished mock has open mistakes with usable practice material" }),
@@ -281,7 +281,7 @@ export const mockViewResponseSchema = z
       .enum(["ready", "running", "finished", "expired"])
       .meta({
         description:
-          "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its challenge for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires",
+          "`expired`: its time ran out while the learner was away with most of it unanswered (the clock ran out over ten minutes before anything handed it in, under half of its questions answered), so it isn't scored or counted toward preparation; a new one starts from its stop for the plan's mock, or from the goal's mocks for one taken any time. One mostly answered is graded as it stands; a placement mock never expires",
       }),
     timeZone: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,

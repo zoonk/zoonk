@@ -15,8 +15,6 @@
   "mock_every_answered": "446f8b091b3e4dca2d3762c7062cbb8b8f0d2fc49100d5cba177f236dccfa631",
   "mock_expired_detail": "998b93bf8ce02a2b73f450ee6c5d7010bf48cd0ccc05d44558b2e2af32acd706",
   "mock_expired_title": "80bcba749c71165a024b4e9592b373bea46679bcd80fc2effc4bb96791c0a5a4",
-  "mock_full_length": "0f57fe29a5dd85148969471ad91126d6d99656b2fa8975e6b057481915be1de1",
-  "mock_half_length": "984d9dbe42f68167fee327ddd26dc52ce98663272b8c7d3fc2e5897c523c5464",
   "mock_hand_in": "d9195a4830df55fb9cd575b3f3e70c8f1b7d07c8d28e52e7b574c90fa1fd9795",
   "mock_hand_in_final": "326b628a0f292a07014be78e6597f635046cb4a48122cabc54d74b54c6b1e8b3",
   "mock_hand_in_mock_title": "512d2f8b0150874bacc290a5f563082b2fcdf3bab2eb53eacbf27bf7874d7596",
@@ -93,7 +91,6 @@
   "mock_take": "e9e08233bfa23cc522b02fcd36bd0efb85a6c49680e9d82ba978ad33c2af07f2",
   "mock_take_another": "703eee3ed35dc28ab11e24f0dfc80c6ba0962d001bef92888de9d612160b996e",
   "mock_take_exam": "f25b6acf2bf45a8af71e90c9b08dcf9b2f7c1ebf50d03c15cdb83353b0326f94",
-  "mock_take_extra": "5bb57d13dc62affe2a684126a0cf97d8cc9aab40543804c718100f7facdfc289",
   "mock_time_left_caption": "1f4ea93bc8c8d1634e04a8c184c884c2b09e99cc42a2765382d6b7592a1ed6be",
   "mock_time_left_label": "d6f4caa11e4282d386c936b138374c6bd45ef06ea6da94311894a2f3ae0693b1",
   "mock_time_left_question": "b6c75d50104161286a09753db49c2afcfceca808cae1c680da7feec87792cd1a",
@@ -116,10 +113,6 @@
 -->
 <resources>
     <string name="mock_title">Deneme sınavı %1$d</string>
-    <!-- A scheduled mock that is as long as the real exam. -->
-    <string name="mock_full_length">Tam uzunlukta</string>
-    <!-- A scheduled mock that is half as long as the real exam. -->
-    <string name="mock_half_length">Yarım uzunlukta</string>
     <!-- A mock's net score where wrong answers cancel right ones: "Net 32.5 of 60". -->
     <string name="mock_net_score">Net %1$s / %2$d</string>
     <!-- %1$s is a whole count of right answers: "41 of 60 right". -->
@@ -136,8 +129,6 @@
     <string name="mock_row_detail">%1$s · %2$s</string>
     <string name="mock_take">Yeni deneme sınavı</string>
     <string name="mock_take_exam">Deneme sınavına gir</string>
-    <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
-    <string name="mock_take_extra">Ek bir deneme sınavına gir</string>
     <string name="mock_continue">Devam et</string>
     <string name="mock_label">Deneme sınavı</string>
     <!-- %1$s is the one subject the mock exam covers, such as "Mathematics". -->

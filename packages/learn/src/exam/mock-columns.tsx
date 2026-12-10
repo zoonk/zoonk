@@ -128,38 +128,6 @@ function RunningColumn({ running }: { running: ExamRunningMock }) {
   );
 }
 
-function NextColumn({ current }: { current: boolean }) {
-  const t = useExtracted();
-  const { exam, hrefs } = useExamScreen();
-  const next = exam.nextMock;
-
-  if (!next) {
-    return null;
-  }
-
-  const label = t("Next mock exam, {count, plural, one {# question} other {# questions}}", {
-    count: next.questions,
-  });
-
-  return (
-    <li
-      aria-current={current ? "step" : undefined}
-      className={COLUMN_CLASS}
-      data-slot="mock-column"
-    >
-      <LearnLink
-        aria-label={label}
-        className={COLUMN_BODY_CLASS}
-        href={hrefs.challenge(next.planItemId)}
-      >
-        <ColumnLabel />
-        <span className={cn(BAR_CLASS, "border-foreground/30 border-2 border-dashed")} />
-        <ColumnLabel className={AXIS_LABEL_CLASS} />
-      </LearnLink>
-    </li>
-  );
-}
-
 function ExamFlag() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
@@ -185,7 +153,7 @@ function ExamFlag() {
 export function MockColumnsChart({ exam }: { exam: ExamView }) {
   const taken = exam.mocks.toSorted((one, other) => one.finishedAt.localeCompare(other.finishedAt));
   const running = exam.runningMocks;
-  const labeled = taken.length + running.length + (exam.nextMock ? 1 : 0) <= LABELED_COLUMNS;
+  const labeled = taken.length + running.length <= LABELED_COLUMNS;
 
   return (
     <ol className="flex items-start gap-2.5" data-slot="mock-columns">
@@ -199,14 +167,13 @@ export function MockColumnsChart({ exam }: { exam: ExamView }) {
       {running.map((mock) => (
         <RunningColumn key={mock.id} running={mock} />
       ))}
-      <NextColumn current={running.length === 0} />
       {exam.days.length > 0 && <ExamFlag />}
     </ol>
   );
 }
 
 export function hasMockColumns(exam: ExamView): boolean {
-  return exam.mocks.length > 0 || exam.runningMocks.length > 0 || exam.nextMock !== null;
+  return exam.mocks.length > 0 || exam.runningMocks.length > 0;
 }
 
 export function MockColumns() {

@@ -46,7 +46,7 @@ const BEATS: Readonly<Record<string, { size: FightSize; verdicts: readonly boole
 const ENDED: Readonly<Record<string, DuelCheckpoint>> = {
   lost: duelCheckpoint({
     result: { correct: 5, passed: false, total: 9 },
-    retry: "tomorrow",
+    retry: "open",
     size: "phase",
   }),
   "weekly-lost": duelCheckpoint({

@@ -4,7 +4,6 @@ import OpenAPIRuntime
 /// Transport, sign-in and missing resources stay `APIError`.
 enum PracticeAPIError: Error, Equatable, Sendable {
   case conflict(code: String?)
-  case needsExamChoice([String])
   case invalid(code: String?)
   case limit(HelpLimit)
   case plusRequired
@@ -509,9 +508,8 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  /// Nil while a mock's questions are still being written: nothing started.
   func startChallenge(token: String, planItemId: String, afterWriting: Bool) async throws
-    -> Components.Schemas.ChallengeStart?
+    -> Components.Schemas.ChallengeStart
   {
     try await perform(token) { client in
       switch try await client.startChallenge(
@@ -519,7 +517,6 @@ struct PracticeAPI: Sendable {
         body: .json(.init(afterWriting: afterWriting ? true : nil, timeZone: timeZone)))
       {
       case .ok(let response): return try response.body.json
-      case .accepted: return nil
       case .code402: throw PracticeAPIError.plusRequired
       case .forbidden(let response):
         let refusal = voiceRefusal(status: 403, error: try? response.body.json)
@@ -528,11 +525,7 @@ struct PracticeAPI: Sendable {
         }
         throw APIError.unavailable
       case .conflict(let response):
-        let problem = try response.body.json
-        if let groups = pendingChoice(problem) {
-          throw PracticeAPIError.needsExamChoice(groups)
-        }
-        throw PracticeAPIError.conflict(code: problem.error.code)
+        throw PracticeAPIError.conflict(code: try response.body.json.error.code)
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }

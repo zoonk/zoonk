@@ -24,10 +24,6 @@ export async function announceTestedOutItems({
     changeId: string | null,
     outcome: { lessonsSkipped: number; planVersion: number },
   ) => Promise<unknown>;
-  /**
-   * True for a test the learner took on its own; an answer inside today's session keeps the rest of
-   * the day as shown.
-   */
   goalId: string;
   now: Date;
   onLessonStates?: OnPathLessonStates;

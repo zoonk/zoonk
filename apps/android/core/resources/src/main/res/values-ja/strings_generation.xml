@@ -10,8 +10,8 @@
   "generation_curriculum_plan_line_3": "2529093ae2ed9e44d8f66619f9eca461de84642f0dfb253faeba87ba03958b27",
   "generation_failed_description": "d187720aba791deb2ebd391a3cc0b9f9a0aee6fd8c1d495b4918e1a803dbad46",
   "generation_failed_ours": "0e4bf1a8882c908340700e6638a0ab3be348879e03765908861abedcae3015e2",
-  "generation_first_lesson": "b4825aa35c398cd5b9ffc9ae06dfecb2fe73465b9c40274f62a79a3b0063786a",
-  "generation_first_lesson_day": "33997a18c1d37f1cf9582f1d03c334b3daf12ebb4ab99e388f2de3fc9092cf5d",
+  "generation_first_lesson": "dc54ad1253448d10bd16239ca1c95b0e8a2ce60785c08ec55d30888913927f36",
+  "generation_first_lesson_day": "0ebb6a8a7e96045eb204e93864d0f2a086f58f122af6b65f89160a5e460a50a1",
   "generation_first_lesson_day_line_1": "3c7771ce86aba4a1be41a0f3693b277c631c73dd5618b2bb63fbcd85318eddd4",
   "generation_first_lesson_day_line_2": "c715a370b020ff1eadf78826d4c4921ab6bbf2e4e6590f74edbe7d3edbcd21d5",
   "generation_goal": "0d74de4a986c39a930ed7415d64b8813d112ef11988cfe605d0a424a6455d915",
@@ -95,8 +95,8 @@
     <string name="generation_placement">テストを準備しています</string>
     <string name="generation_placement_questions">問題を作成しています</string>
     <string name="generation_placement_questions_line">出題するスキルを選んでいます…</string>
-    <string name="generation_first_lesson">初日の学習を準備しています</string>
-    <string name="generation_first_lesson_day">初日の学習計画を立てています</string>
+    <string name="generation_first_lesson">最初のレッスンを準備しています</string>
+    <string name="generation_first_lesson_day">最初のレッスンを計画しています</string>
     <string name="generation_first_lesson_day_line_1">目標に合うレッスンを探しています…</string>
     <string name="generation_first_lesson_day_line_2">どこから始めるか選んでいます…</string>
     <string name="generation_level_test">レベル診断テストを準備しています</string>

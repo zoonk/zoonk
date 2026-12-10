@@ -18,19 +18,6 @@ const courseOutlineSchema = z.object({
   title: z.string(),
 });
 
-const PLAN_ITEM_REASONS = [
-  "checkpoint",
-  "extraPractice",
-  "fullReview",
-  "mistakes",
-  "newSkill",
-  "produce",
-  "reinforcement",
-  "askedRedo",
-  "reviewDue",
-  "weakArea",
-] as const;
-
 const tutorLinkSchema = z
   .discriminatedUnion("kind", [
     z.object({ blockId: z.string(), kind: z.literal("block") }),
@@ -41,13 +28,7 @@ const tutorLinkSchema = z
   .nullable();
 
 const planScopeSnapshotSchema = z.object({
-  challenges: z.array(
-    z.object({
-      kind: z.enum(["challenge", "mock", "weekly"]),
-      link: tutorLinkSchema,
-      locked: z.boolean(),
-    }),
-  ),
+  challenges: z.array(z.object({ link: tutorLinkSchema, locked: z.boolean() })),
   course: courseOutlineSchema.nullable(),
   exam: z
     .object({
@@ -102,6 +83,7 @@ const planScopeSnapshotSchema = z.object({
       skill: z.string().nullable(),
     }),
   ),
+  mocksInPlan: z.boolean().optional(),
   phase: z
     .object({
       chapters: z.array(
@@ -140,6 +122,7 @@ const planScopeSnapshotSchema = z.object({
       ownLevel: z.string().nullable(),
       practiceBias: z.string(),
       writtenCadence: z.string().nullable(),
+      writtenLessonsBetween: z.object({ biweekly: z.number(), weekly: z.number() }).optional(),
     })
     .nullable(),
   today: z
@@ -152,7 +135,6 @@ const planScopeSnapshotSchema = z.object({
           kind: z.string(),
           link: tutorLinkSchema.optional(),
           minutes: z.number().nullable(),
-          reason: z.enum(PLAN_ITEM_REASONS),
           status: z.string(),
           title: z.string().nullable(),
         }),

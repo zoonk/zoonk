@@ -8,7 +8,7 @@ import XCTest
 final class CheckpointCallTests: XCTestCase {
   func testACallOpenedAgainShowsWhatTheServerSaysNow() async {
     let transport = CheckpointCallTransport(bodies: [
-      #"{"status":"earlierFirst","reason":"lessons"}"#,
+      #"{"status":"plusRequired"}"#,
       #"{"challenge":"boss","status":"preparing","unitTitle":"At the café"}"#,
     ])
     let voice = VoiceServices(
@@ -18,8 +18,8 @@ final class CheckpointCallTests: XCTestCase {
 
     let first = voice.checkpointCall(blockId: Self.blockId)
     await first.show()
-    guard case .LanguageCheckpointCallEarlierFirst? = first.value else {
-      return XCTFail("the first open didn't read earlier blocks first")
+    guard case .LanguageCheckpointCallPlusRequired? = first.value else {
+      return XCTFail("the first open didn't read that the call needs Plus")
     }
 
     let reopened = voice.checkpointCall(blockId: Self.blockId)

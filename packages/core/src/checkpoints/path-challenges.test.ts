@@ -91,8 +91,6 @@ describe("a phase's challenge on a path", () => {
 
     const destination = await start(first.id);
 
-    expect(destination).toMatchObject({ kind: "checkpoint" });
-
     await expect(readChallenge(first.id)).resolves.toMatchObject({
       blockId: destination.blockId,
       status: "started",

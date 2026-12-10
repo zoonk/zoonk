@@ -1,9 +1,10 @@
+import { LESSONS_BETWEEN_ESSAYS } from "../../sets/_utils/due-long-task";
 import { type PathOperation } from "../path/path-operations";
 
 const CADENCES = {
-  biweekly: "every other week",
+  biweekly: `about every ${LESSONS_BETWEEN_ESSAYS.biweekly} lessons`,
   finalWeeks: "only in the final weeks",
-  weekly: "every week",
+  weekly: `about every ${LESSONS_BETWEEN_ESSAYS.weekly} lessons`,
 } as const;
 
 function list(items: readonly string[]): string {
