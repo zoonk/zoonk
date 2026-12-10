@@ -127,7 +127,7 @@
   "mindmaps_zoom_out": "1f451ac16fd49cd0a0d987eeb129e0df7b1fafca1ff0505ac1bb03453ea684b2"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mindmaps_review_progress">全%2$d件中%1$d件目のマインドマップ</string>
     <string name="mindmaps_review_empty">ここにはまだ学習できるマップがありません。</string>
     <string name="mindmaps_finish_review">復習を終える</string>
@@ -306,7 +306,7 @@
     <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
     <string name="mindmaps_add_material">ファイルまたは写真を追加</string>
     <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material">
+    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
         <item quantity="other">追加できます。</item>
     </plurals>
     <string name="mindmaps_refused_title">その内容ではマインドマップを作成できません</string>

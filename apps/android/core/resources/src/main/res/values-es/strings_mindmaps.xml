@@ -127,7 +127,7 @@
   "mindmaps_zoom_out": "c90250b5828e6ef918bd8d924ca1b92b2a7584d94be9d1235ed9a1e06425ecb5"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mindmaps_review_progress">Mapa %1$d de %2$d</string>
     <string name="mindmaps_review_empty">Aún no hay mapas para estudiar aquí.</string>
     <string name="mindmaps_finish_review">Terminar repaso</string>
@@ -324,7 +324,7 @@
     <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
     <string name="mindmaps_add_material">Agregar un archivo o una foto</string>
     <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material">
+    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
         <item quantity="one">para agregarlo.</item>
         <item quantity="many">para agregar esos archivos.</item>
         <item quantity="other">para agregarlos.</item>

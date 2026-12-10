@@ -127,7 +127,7 @@
   "mindmaps_zoom_out": "90e6572e17fb828fb552b0f2a5a0941141332f2476ccfbcf6749a7d68144e0dc"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="mindmaps_review_progress">Harita %1$d / %2$d</string>
     <string name="mindmaps_review_empty">Burada henüz çalışabileceğin bir harita yok.</string>
     <string name="mindmaps_finish_review">Tekrarı tamamla</string>
@@ -315,7 +315,7 @@
     <!-- Read by screen readers for the paperclip in the mind map maker's box. -->
     <string name="mindmaps_add_material">Dosya veya fotoğraf ekle</string>
     <!-- After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). -->
-    <plurals name="mindmaps_to_add_material">
+    <plurals name="mindmaps_to_add_material" tools:ignore="ImpliedQuantity">
         <item quantity="one">dosyayı eklemek için.</item>
         <item quantity="other">dosyaları eklemek için.</item>
     </plurals>
