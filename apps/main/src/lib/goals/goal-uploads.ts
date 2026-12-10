@@ -22,6 +22,7 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_UNPROCESSABLE = 422;
 
 const UPLOAD_ACCESS = "private";
+const UPLOAD_TOKENS_PATH = "/v1/uploads/tokens";
 
 function toReadStatus(source: unknown): SourceReadStatus | null {
   return (
@@ -127,6 +128,29 @@ export function attachGoalLink({
   return registerUpload({ body: { goalId, kind: "link", language, url }, title: url });
 }
 
+/**
+ * Blob's client hides why the API refused a file's token, so a refused upload asks once more and
+ * reads the answer: an account ask, the uploads limit or a pause. Signing is claimed per file, so
+ * asking again never counts the file twice.
+ */
+async function readUploadRefusal({
+  pathname,
+  title,
+}: {
+  pathname: string;
+  title: string;
+}): Promise<AttachOutcome> {
+  const response = await postFromBrowser({
+    body: {
+      payload: { clientPayload: null, multipart: false, pathname },
+      type: "blob.generate-presigned-url",
+    },
+    path: UPLOAD_TOKENS_PATH,
+  });
+
+  return response && !response.ok ? toOutcome({ response, title }) : { status: "failed" };
+}
+
 export async function attachGoalFile({
   file,
   goalId,
@@ -154,19 +178,18 @@ export async function attachGoalFile({
     return { bound: "size", status: "overBound", title: file.name };
   }
 
-  const headers = await getWorkflowAuthHeaders();
   const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
 
-  const { data: blob, error } = await safeAsync(() =>
+  const { data: blob, error } = await safeAsync(async () =>
     uploadPresigned(pathname, file, {
       access: UPLOAD_ACCESS,
-      handleUploadUrl: `${getBrowserApiUrl()}/v1/uploads/tokens`,
-      headers,
+      handleUploadUrl: `${getBrowserApiUrl()}${UPLOAD_TOKENS_PATH}`,
+      headers: await getWorkflowAuthHeaders(),
     }),
   );
 
   if (error) {
-    return { status: "failed" };
+    return readUploadRefusal({ pathname, title: file.name });
   }
 
   return registerUpload({

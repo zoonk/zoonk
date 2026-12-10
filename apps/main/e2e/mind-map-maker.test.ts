@@ -11,6 +11,15 @@ const PICTURE =
 
 const MAP_PAGE = /\/mind-maps\/[0-9a-f-]{36}$/u;
 
+/** The API's answer to a guest's file past their uploads, before Blob sees it. */
+const GUEST_UPLOADS_USED = {
+  error: {
+    code: "USAGE_LIMIT_REACHED",
+    details: { limit: { availableAt: null, period: "total", resource: "upload", tier: "guest" } },
+    message: "This plan's limit is reached",
+  },
+};
+
 function structure(title: string) {
   return {
     branches: ["Moon", "Sun", "Coast"].map((name) => ({
@@ -95,6 +104,29 @@ test.describe("Mind map maker", () => {
     await expect(page.getByRole("link", { name: "Download as PNG" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Reading" })).toHaveCount(0);
+  });
+
+  test("a guest's file past their uploads asks for an account, never to try again", async ({
+    page,
+  }) => {
+    // E2E has no Blob store, so the refusal comes from here, as the API sends it.
+    await page.route("**/v1/uploads/tokens", (route) =>
+      route.fulfill({ json: GUEST_UPLOADS_USED, status: 403 }),
+    );
+
+    await page.goto("/features/mind-maps");
+
+    await page
+      .getByLabel("Add a file or a photo")
+      .setInputFiles({
+        buffer: Buffer.from("%PDF-1.4"),
+        mimeType: "application/pdf",
+        name: "notes.pdf",
+      });
+
+    await expect(page.getByText("That's all you can try without an account")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create a free account" })).toBeVisible();
+    await expect(page.getByText("We couldn't add that")).toHaveCount(0);
   });
 
   test("a visitor's text past a guest's bounds stays as a chip that says so, and the map goes from their words", async ({
