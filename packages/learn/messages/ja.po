@@ -232,6 +232,7 @@ msgstr "学習済み"
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
 #: src/session/story/story-bar.tsx
+#: src/tools/tool-attachments.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "無料アカウントを作成する"
@@ -9042,6 +9043,24 @@ msgctxt "4vgz15"
 msgid "Your plan and lessons will use it."
 msgstr "学習計画とレッスンに使います。"
 
+#. On the chip of a file a visitor without an account attached, which wasn't added: it has more than one page, the most a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "XKtTbB"
+msgid "More than one page"
+msgstr "1ページ超"
+
+#. On the chip of a file or pasted text a visitor without an account attached, which wasn't added: it has more text than a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "RIta6x"
+msgid "Too much text"
+msgstr "文字数超過"
+
+#. On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add.
+#: src/onboarding/entry/attached-chips.tsx
+msgctxt "XKprgP"
+msgid "Over 5 MB"
+msgstr "5MB超"
+
 #. Read by screen readers after the name of an attached file that's gone, so it must be added again.
 #: src/onboarding/entry/attached-chips.tsx
 msgctxt "S2mc8R"
@@ -13129,6 +13148,12 @@ msgstr "答える"
 msgctxt "Ie2Ije"
 msgid "Build a plan in 1 minute."
 msgstr "1分で学習計画が作れます。"
+
+#. After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big). {count} is how many such files.
+#: src/tools/tool-attachments.tsx
+msgctxt "eqqhzy"
+msgid "{count, plural, one {to add it.} other {to add them.}}"
+msgstr "{count, plural, other {追加できます。}}"
 
 #: src/topic-outline/far-topic-sheet.tsx
 msgctxt "xYCwcS"
