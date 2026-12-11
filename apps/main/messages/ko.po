@@ -6001,7 +6001,7 @@ msgstr "생물학 챕터로 만든 계획의 오늘 레슨."
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.hhTaLU"
 msgid "understand quantum physics"
-msgstr "양자 물리학 이해하기"
+msgstr "양자역학 이해하기"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.jXg59v"

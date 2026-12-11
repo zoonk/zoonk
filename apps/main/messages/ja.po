@@ -6001,7 +6001,7 @@ msgstr "生物の章をもとに作った学習計画の今日のレッスン。
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.hhTaLU"
 msgid "understand quantum physics"
-msgstr "量子物理学を理解する"
+msgstr "量子力学を理解する"
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.jXg59v"
