@@ -79,15 +79,10 @@
 
 /* ================= first screen ================= */
 .st-chero {
-  /* Japanese keeps its line-start rules strict; on a phone a long German compound breaks with a hyphen before it leaves the column. */
+  /* A name in any language: Japanese keeps its line-start rules strict, and a long word breaks before it leaves the column. */
   & .st-display[data-name] {
     overflow-wrap: break-word;
     line-break: strict;
-
-    @media (width < 64rem) {
-      hyphens: auto;
-      hyphenate-limit-chars: 12 5 5;
-    }
   }
 
   /*

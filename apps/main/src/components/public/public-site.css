@@ -675,6 +675,11 @@
     line-height: 46px;
     letter-spacing: -0.045em;
     text-wrap: pretty;
+    /* A long German compound breaks with a hyphen before it leaves the column; Japanese keeps its strict line starts. */
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+    line-break: strict;
 
     /* Lines wrap from the left as they come; the highlighted phrase moves whole and breaks only when a line can't hold it. */
     & em {
