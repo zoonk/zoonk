@@ -175,11 +175,15 @@ function listExamDates({ extraction, found }: FactSource) {
 
 /**
  * No passage says "day 4", so the claim names its date and the dates it counts, or the check
- * doubts a true day. A reading with fewer or more dates than days can't say which date is which.
+ * doubts a true day. A reading whose days aren't numbered 1 to its count of dates can't say which
+ * date is which.
  */
 function describeDays({ days, sections }: { days: string[]; sections: Mock["sections"] }) {
   const numbered = sections.flatMap((section) => (section.day === null ? [] : [section.day]));
-  const isMatched = new Set(numbered).size === days.length;
+
+  const isMatched =
+    new Set(numbered).size === days.length &&
+    numbered.every((day) => day >= 1 && day <= days.length);
 
   return (day: number) => {
     const date = isMatched ? days[day - 1] : undefined;

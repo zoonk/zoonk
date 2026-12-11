@@ -204,6 +204,38 @@ describe(listBlueprintFacts, () => {
     );
   });
 
+  it("keeps a day's number alone when the days don't count the dates from 1", () => {
+    const extraction = blueprintExtraction();
+    const [day1, , ...rest] = extraction.dates;
+    const day2 = { ...day1!, date: "2026-11-15", label: "2º dia" };
+    const [first, second] = extraction.mock!.sections;
+
+    const statements = Object.fromEntries(
+      listBlueprintFacts({
+        documents: DOCUMENTS,
+        extraction: {
+          ...extraction,
+          dates: [day1!, day2, ...rest],
+          mock: {
+            ...extraction.mock!,
+            sections: [
+              { ...first!, day: 2 },
+              { ...second!, day: 3, minutes: 300 },
+            ],
+          },
+        },
+      }).map((fact) => [fact.id, fact.statement]),
+    );
+
+    expect(statements["mock.sections.1.day"]).toBe(
+      'Timed part of the exam "Matemática" is on exam day 3',
+    );
+
+    expect(statements["mock.sections.1.minutes"]).toBe(
+      'Timed part of the exam "Matemática" on exam day 3 lasts 300 minutes',
+    );
+  });
+
   it("gives a part's claims the found passages quoted elsewhere that name it", () => {
     const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction: blueprintExtraction() });
 
