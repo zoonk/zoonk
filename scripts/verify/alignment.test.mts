@@ -134,6 +134,7 @@ describe("the Plan's path and Android's captures", () => {
     assert.deepEqual(
       wrapped.map((finding) => `${finding.level} ${finding.rule}`),
       [
+        "not-measured centered-lines",
         "not-measured cut",
         "not-measured line-end",
         "not-measured lone-word",

@@ -1601,6 +1601,23 @@ export function readAlignment({
     };
   }
 
+  /** Where a text's lines sit in its box, by its own direction: `left` starts a left-to-right text. */
+  function alignOf(element: Element): CaptureElement["align"] {
+    const { direction, textAlign } = getComputedStyle(element);
+
+    if (textAlign === "center" || textAlign === "-webkit-center") {
+      return "center";
+    }
+
+    if (textAlign === "justify") {
+      return "justify";
+    }
+
+    return textAlign === "end" || textAlign === (direction === "rtl" ? "left" : "right")
+      ? "end"
+      : "start";
+  }
+
   function textRole(flow: Element): CaptureElement["textRole"] {
     if (
       flow.closest(
@@ -1688,6 +1705,7 @@ export function readAlignment({
         ...pagePart(element, "text", index),
         ...lines,
         ...textColumn(element, letters),
+        align: alignOf(element),
         text: element.textContent?.trim() ?? "",
         ...(textRole(element) ? { textRole: textRole(element) } : {}),
       };
