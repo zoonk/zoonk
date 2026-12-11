@@ -84,6 +84,64 @@ export function measureLines(page: Page): Promise<Line[]> {
   );
 }
 
+/**
+ * Where each divider and box starts, in CSS pixels from the content's top: a row's rule (a top or
+ * bottom border with no side borders), a thin line drawn as a fill, and the top of anything drawn
+ * as a box (a fill, a shadow, an outline). A cut stops above the first one under what it keeps, so
+ * a plate never ends on a lone hairline or the top of a row it doesn't show.
+ */
+export function measureMarks(page: Page): Promise<number[]> {
+  return page.evaluate(() => {
+    const content = document.querySelector("[data-slot=demo-content]");
+    const top = content?.getBoundingClientRect().top ?? 0;
+    const clear = /^rgba\(.*,\s*0\)$|^transparent$/u;
+
+    return [...(content?.querySelectorAll("*") ?? [])].flatMap((node) => {
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+
+      const ruled = (side: "Bottom" | "Left" | "Right" | "Top") =>
+        Number(style.getPropertyValue(`border-${side.toLowerCase()}-width`).replace("px", "")) >
+          0 && !clear.test(style.getPropertyValue(`border-${side.toLowerCase()}-color`));
+
+      if (rect.height === 0 || rect.width === 0 || style.visibility === "hidden") {
+        return [];
+      }
+
+      const boxed =
+        node.tagName === "HR" ||
+        ruled("Left") ||
+        ruled("Right") ||
+        !clear.test(style.backgroundColor) ||
+        style.boxShadow !== "none";
+
+      if (boxed) {
+        return [rect.top - top];
+      }
+
+      return [
+        ...(ruled("Top") ? [rect.top - top] : []),
+        ...(ruled("Bottom")
+          ? [rect.bottom - Number(style.borderBottomWidth.replace("px", "")) - top]
+          : []),
+      ];
+    });
+  });
+}
+
+/** A cut moved up above the first divider or box that starts under the last thing it keeps. */
+export function clearMarks({
+  edge,
+  kept,
+  marks,
+}: {
+  edge: number;
+  kept: number;
+  marks: readonly number[];
+}): number {
+  return Math.min(edge, ...marks.filter((mark) => mark >= kept && mark < edge));
+}
+
 /** Where `size` starts so it covers `start` to `start + length` centered, inside `0` to `limit`. */
 function centered({
   length,

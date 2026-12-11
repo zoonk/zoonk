@@ -18,7 +18,7 @@ import {
   openScreen,
   save,
 } from "./still-capture.mts";
-import { clearBelow, measureLines } from "./still-crops.mts";
+import { clearBelow, clearMarks, measureLines, measureMarks } from "./still-crops.mts";
 
 const picturesSchema = z.record(
   z.string(),
@@ -91,6 +91,7 @@ export async function capturePlate({
   const throughBox = through ? await page.locator(through).first().boundingBox() : null;
   const contentHeight = await measureContentHeight(page);
   const lines = await measureLines(page);
+  const marks = await measureMarks(page);
 
   const natural = Math.min(
     contentHeight ?? box.height,
@@ -108,9 +109,18 @@ export async function capturePlate({
 
   const throughEnd = throughBox && throughBox.y + throughBox.height + PART_MARGIN - box.y;
 
-  const height = throughEnd
+  const cutAt = throughEnd
     ? clearBelow({ edge: Math.min(throughEnd, size.cut ?? throughEnd), lines })
     : clearBelow({ edge, lines });
+
+  // Where the cut ends the screen early, it ends on the last thing kept, never on a divider under it.
+  const kept = Math.max(
+    0,
+    ...lines.filter((line) => line.bottom <= cutAt).map((line) => line.bottom),
+  );
+
+  const end = contentHeight ?? box.height;
+  const height = cutAt < end - PART_MARGIN ? clearMarks({ edge: cutAt, kept, marks }) : cutAt;
 
   const clip = partBox
     ? {
