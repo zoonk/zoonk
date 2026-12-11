@@ -328,7 +328,7 @@ export function useDateRow(timeZone: string) {
       return kept;
     }
 
-    const sitting = estimated ? examDates : findMeantSitting({ draft, examDates, today });
+    const sitting = findMeantSitting({ draft, examDates, today });
     const [day = first] = sitting;
 
     return {

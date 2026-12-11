@@ -579,12 +579,10 @@ enum UnderstoodRows {
     }
 
     let sitting =
-      estimated
-      ? examDates
-      : ExamSittings.learnerSitting(
+      ExamSittings.learnerSitting(
         days: examDates, from: from,
         goalDate: ExamSittings.namedMonthStart(month: month, year: year, from: from))
-        ?? examDates
+      ?? examDates
     let shown = sitting.first ?? first
 
     return UnderstoodRow(

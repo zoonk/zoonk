@@ -121,7 +121,12 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: { dates: [lastSitting], source: SOURCE, status: "lastSitting" },
+        finding: {
+          dates: [lastSitting],
+          oneDatePerCandidate: false,
+          source: SOURCE,
+          status: "lastSitting",
+        },
         sourceId: lastOrder.id,
       }),
     ).resolves.toBe("basis");
@@ -143,7 +148,12 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: { dates: [official], source: SOURCE, status: "official" },
+        finding: {
+          dates: [official],
+          oneDatePerCandidate: false,
+          source: SOURCE,
+          status: "official",
+        },
         sourceId: order.id,
       }),
     ).resolves.toBe("days");
@@ -159,7 +169,12 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: { dates: [official], source: SOURCE, status: "official" },
+        finding: {
+          dates: [official],
+          oneDatePerCandidate: false,
+          source: SOURCE,
+          status: "official",
+        },
         sourceId: order.id,
       }),
     ).resolves.toBe("days");
@@ -190,6 +205,7 @@ describe(recordExamDays, () => {
             passage: "ЕГЭ в 2026 году … 4 июня 2026 года (четверг) – физика, литература",
           },
         ],
+        oneDatePerCandidate: false,
         source: SOURCE,
         status: "lastSitting",
       },
@@ -205,7 +221,7 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: { dates: [draftDay], source: SOURCE, status: "draft" },
+        finding: { dates: [draftDay], oneDatePerCandidate: false, source: SOURCE, status: "draft" },
         sourceId: draft.id,
       }),
     ).resolves.toBe("basis");
@@ -228,7 +244,12 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: { dates: [asThisYears], source: SOURCE, status: "official" },
+        finding: {
+          dates: [asThisYears],
+          oneDatePerCandidate: false,
+          source: SOURCE,
+          status: "official",
+        },
         sourceId: lastOrder.id,
       }),
     ).resolves.toBeNull();
@@ -255,7 +276,12 @@ describe(recordExamDays, () => {
     await expect(
       recordExamDays({
         examBlueprintId: blueprint.id,
-        finding: { dates: [official], source: SOURCE, status: "official" },
+        finding: {
+          dates: [official],
+          oneDatePerCandidate: false,
+          source: SOURCE,
+          status: "official",
+        },
         sourceId: copied.id,
       }),
     ).resolves.toBeNull();
@@ -299,6 +325,7 @@ describe(getExamDaysLookupForAdmin, () => {
             passage: "3 июня 2027 года (четверг) – физика, литература",
           },
         ],
+        oneDatePerCandidate: false,
         source: SOURCE,
         status: "official",
       },

@@ -17242,6 +17242,65 @@
         }
       }
     },
+    "This exam is held on several dates. These are the next ones still open." : {
+      "comment" : "Under the open dates of an exam held several times a year",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Prüfung findet an mehreren Terminen statt. Das sind die nächsten noch verfügbaren Termine."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este examen se realiza en varias fechas. Estas son las próximas fechas disponibles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet examen a lieu à plusieurs dates. Voici les prochaines dates encore disponibles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo esame si svolge in più date. Ecco le prossime ancora disponibili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この試験は複数の日程で実施されます。こちらは次に空いている日程です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 시험은 여러 날짜에 치러져요. 아직 신청할 수 있는 가까운 날짜를 보여드려요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzamin odbywa się w kilku terminach. Oto najbliższe dostępne terminy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa prova acontece em várias datas. Estas são as próximas com vagas disponíveis."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sınav birkaç farklı tarihte yapılıyor. Açık olan sonraki tarihler şunlar."
+          }
+        }
+      }
+    },
     "This exam is held several times a year. Until you pick one, your plan uses the first." : {
       "comment" : "Under the sittings of an exam held several times a year",
       "localizations" : {
@@ -21087,6 +21146,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hangi bölümü hedefliyorsun ve kaç puan almak istiyorsun?"
+          }
+        }
+      }
+    },
+    "Which date is yours?" : {
+      "comment" : "Asks the learner which of an exam's open dates they'll sit",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcher Termin ist deiner?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué fecha es la tuya?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu passes l’examen à quelle date ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In quale data sostieni l’esame?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの日程で受験しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 날짜에 응시하시나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Który termin wybierasz?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual é a data da sua prova?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav tarihin hangisi?"
           }
         }
       }

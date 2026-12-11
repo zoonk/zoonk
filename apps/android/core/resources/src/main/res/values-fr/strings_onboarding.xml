@@ -59,6 +59,9 @@
   "onboarding_exam_choice_title_one": "36bdfac38937ab2f52c4938f771e1e3ff1161ee8e1d8a5478e53ea47cdcc2192",
   "onboarding_exam_choice_title_other": "d5cf3850ee0b65b22d86201029beca04e1563b9ec461fd02f23b815b5be984b7",
   "onboarding_exam_date_confirm": "416f20caa570bf31d7479dded51c61a0f52fd4ae518369552db176e7f6ebcf5d",
+  "onboarding_exam_date_label": "cf53be6a630cb9251f2cea0634ee6cd46d8103288314b7911099e439a9bb8832",
+  "onboarding_exam_date_pick": "37cea0e6cf9e75cb94576693f0c19001f59fbc25e3e3e4eaa5ec931f872d9f0b",
+  "onboarding_exam_date_pick_description": "4e2bbddae0d06c0216d0ea668448a5f558fa154c8ee3134d0f5e3ff0b7189c9a",
   "onboarding_exam_dates_confirm": "5505558e3bbb99c1af572bb09bd47cfdbdcb070f271c29d79b083528435e5f98",
   "onboarding_exam_expected": "0662e9e77f1cb40250ff4249c7c1e5626da747b9f3f1b2d0e7586adcbf50c2a5",
   "onboarding_explain_description": "eee41ff423cd94478a0dbcb4d9b21e3b72f4f2ea9550c0b2584b810177c5806c",
@@ -741,6 +744,12 @@
     <string name="onboarding_exam_date_confirm">C’est la date de ton examen ?</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
     <string name="onboarding_exam_dates_confirm">Ce sont les dates de tes examens ?</string>
+    <!-- Asks the learner which of an exam's open dates they'll sit -->
+    <string name="onboarding_exam_date_pick">Tu passes l’examen à quelle date ?</string>
+    <!-- Under the open dates of an exam held several times a year -->
+    <string name="onboarding_exam_date_pick_description">Cet examen a lieu à plusieurs dates. Voici les prochaines dates encore disponibles.</string>
+    <!-- Label of the list of an exam's open dates -->
+    <string name="onboarding_exam_date_label">Date d’examen</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Je ne sais pas encore</string>
 </resources>

@@ -35,6 +35,7 @@ function found(
 ): Exclude<ExamDaysFinding, { status: "unknown" }> {
   return {
     dates: [{ ...day, label: "Физика" }],
+    oneDatePerCandidate: false,
     source: { title: "Расписание ЕГЭ", url: "https://fipi.ru/ege/order.pdf" },
     status,
   };
@@ -72,6 +73,7 @@ describe(toStatedExamDays, () => {
           startTime: null,
         },
       ],
+      oneDatePerCandidate: false,
       status: "lastSitting",
     });
   });
@@ -454,6 +456,7 @@ describe("what a looked-up day must prove", () => {
         },
         { date: "2027-05-01", label: "SAT", passage: "SAT 2026-27 test dates … May 1, 2027 – SAT" },
       ],
+      oneDatePerCandidate: false,
       source: { title: "SAT dates", url: "https://satsuite.collegeboard.org/sat/dates" },
       status: "official",
     };

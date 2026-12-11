@@ -9318,6 +9318,7 @@ msgid "What you know"
 msgstr "Cosa sai"
 
 #: src/onboarding/plan-receipt.tsx
+#: src/onboarding/steps/date-step.tsx
 #: src/onboarding/understood/understood-date-row.ts
 #: src/plan/plan-exam-date.tsx
 msgctxt "xuAlmp"
@@ -9423,14 +9424,24 @@ msgid "Another country"
 msgstr "Un altro paese"
 
 #: src/onboarding/steps/date-step.tsx
-msgctxt "xM69fy"
-msgid "This is the expected date until the notice confirms it."
-msgstr "Questa è la data prevista, in attesa di conferma nel bando."
+msgctxt "RQitWg"
+msgid "This exam is held on several dates. These are the next ones still open."
+msgstr "Questo esame si svolge in più date. Ecco le prossime ancora disponibili."
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "V5oclX"
 msgid "Another date"
 msgstr "Un’altra data"
+
+#: src/onboarding/steps/date-step.tsx
+msgctxt "V0VC-r"
+msgid "Which date is yours?"
+msgstr "In quale data sostieni l’esame?"
+
+#: src/onboarding/steps/date-step.tsx
+msgctxt "xM69fy"
+msgid "This is the expected date until the notice confirms it."
+msgstr "Questa è la data prevista, in attesa di conferma nel bando."
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "9x1F5e"

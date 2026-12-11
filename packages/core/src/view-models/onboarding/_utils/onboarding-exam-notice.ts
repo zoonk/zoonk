@@ -114,6 +114,10 @@ function getNextSittingDays({
   const found = getPlanExamDays({ blueprint, details: {}, goalDate: null, today: from });
 
   return found.days.length > 0
-    ? { days: found.days.map((day) => day.date), estimated: found.estimated }
+    ? {
+        choices: found.choices,
+        days: found.days.map((day) => day.date),
+        estimated: found.estimated,
+      }
     : null;
 }

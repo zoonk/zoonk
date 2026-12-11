@@ -59,6 +59,9 @@
   "onboarding_exam_choice_title_one": "ea1cfd70783c2ad47235d792845fc82dddedb30758213d197488156c6b038202",
   "onboarding_exam_choice_title_other": "fe159555a3888c7ac60a1db9da79d17401f175a5caa5ea919fa2cb0e9bd92802",
   "onboarding_exam_date_confirm": "09ebdd9305e54a723bd349a443b11c9f922ed5ea07a805f1ab45cb456e43f851",
+  "onboarding_exam_date_label": "a9cadd482c67531749ab1d2c365df427e6324e8988e84726f27c4363687a4271",
+  "onboarding_exam_date_pick": "4ff81a41a0a8a06fc8ceb15edb17c32ad048c1f98879a225ac3176410bf6eadc",
+  "onboarding_exam_date_pick_description": "ee757c5eb5c2ab9fe2a5e5318081c7db713ad550042f97ad096961fb11df52d4",
   "onboarding_exam_dates_confirm": "8d47ba6da6b9a62fe63c882343a94485b80e13a937166aa1982d7cbe1db70a46",
   "onboarding_exam_expected": "c72d6c7d4d60e40fdc524c7170e5148791db1811e95d65341c832e56a5e69ba1",
   "onboarding_explain_description": "59d74798a9a8bcf170a3eda3f4f083e28e7edaeb598c4db4518b7ead3ba85fcd",
@@ -727,6 +730,12 @@
     <string name="onboarding_exam_date_confirm">この日が試験日ですか？</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
     <string name="onboarding_exam_dates_confirm">この日が試験日ですか？</string>
+    <!-- Asks the learner which of an exam's open dates they'll sit -->
+    <string name="onboarding_exam_date_pick">どの日程で受験しますか？</string>
+    <!-- Under the open dates of an exam held several times a year -->
+    <string name="onboarding_exam_date_pick_description">この試験は複数の日程で実施されます。こちらは次に空いている日程です。</string>
+    <!-- Label of the list of an exam's open dates -->
+    <string name="onboarding_exam_date_label">試験日</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">まだわからない</string>
 </resources>
