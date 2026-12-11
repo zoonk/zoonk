@@ -124,9 +124,9 @@
   }
 }
 
-/* A course's, chapter's or lesson's first screen on a phone: one left edge for its lines, the box and the rail. */
+/* A catalog page's first screen on a phone: one left edge for its lines, the box and the rail. */
 @media (width < 64rem) {
-  .st-chero[data-left] {
+  .st-chero {
     text-align: left;
 
     & .st-crumbs {

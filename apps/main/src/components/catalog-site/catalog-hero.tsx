@@ -27,7 +27,8 @@ function CatalogCrumbs({ crumbs }: { crumbs: readonly Crumb[] }) {
 
 /**
  * A catalog page's first screen: where it sits, its headline, one line under it, then the box and
- * the tree hanging from it (`children`). `id` names the section by its headline.
+ * the tree hanging from it (`children`). Centered on a laptop; on a phone every line starts at the
+ * left margin, as a paragraph reads. `id` names the section by its headline.
  */
 export function CatalogHero({
   children,
@@ -35,7 +36,6 @@ export function CatalogHero({
   id,
   large = false,
   lead,
-  left = false,
   name = false,
   title,
 }: {
@@ -45,18 +45,12 @@ export function CatalogHero({
   /** A short name (a course of up to a dozen letters) is drawn a size larger. */
   large?: boolean;
   lead?: string | null;
-  /** On a phone its lines start at the left margin and take the column's whole width, as a page about one course reads. */
-  left?: boolean;
   /** The headline is a course's, chapter's or lesson's own name rather than a sentence of ours. */
   name?: boolean;
   title: ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="st-hero st-chero st-wrap"
-      data-left={left || undefined}
-    >
+    <section aria-labelledby={id} className="st-hero st-chero st-wrap">
       <CatalogCrumbs crumbs={crumbs} />
       <h1
         className="st-display st-trim"

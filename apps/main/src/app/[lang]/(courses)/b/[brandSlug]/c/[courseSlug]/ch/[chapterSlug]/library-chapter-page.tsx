@@ -147,7 +147,6 @@ export async function LibraryChapterPage({
       />
 
       <CatalogHero
-        left
         crumbs={[
           { href: getCourseHref(params), label: course.title },
           {

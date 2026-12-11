@@ -209,7 +209,6 @@ export async function LibraryCoursePage({
         )}
 
         <CatalogHero
-          left
           crumbs={crumbs}
           id={`course-title-${course.id}`}
           large={course.format !== "exam" && course.title.length <= LARGE_TITLE_LENGTH}
