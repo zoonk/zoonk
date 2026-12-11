@@ -14,6 +14,7 @@ import { listAiSpendByTask } from "@/data/ai/list-ai-spend-by-task";
 import { listDailyAiSpend } from "@/data/ai/list-daily-ai-spend";
 import { listTopAiSpendingGoals, listTopAiSpendingLearners } from "@/data/ai/list-top-ai-spenders";
 import { buildAdminHref } from "@/lib/admin-href";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatLatency, formatShare, formatTokens, formatUsd } from "@/lib/ai-format";
 import { formatCount, formatDay, toWords } from "@/lib/format";
 import { readEnumQueryParam } from "@/lib/query-param";
@@ -87,7 +88,7 @@ async function SpendTiles({ days }: { days: number }) {
 }
 
 async function DailySpend({ days }: { days: number }) {
-  const daily = await listDailyAiSpend(days);
+  const daily = await listDailyAiSpend({ days, timeZone: await getAdminTimeZone() });
 
   return (
     <AdminSection title="Spend per day">

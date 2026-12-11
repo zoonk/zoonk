@@ -10,6 +10,7 @@ import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
 import { StateMark } from "@/components/state-mark";
 import { getLessonQuestion } from "@/data/questions/get-lesson-question";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -60,6 +61,7 @@ export default function QuestionDetailPage({ params, searchParams }: PageProps<"
 }
 
 async function QuestionDetailContent({ params, searchParams }: PageProps<"/questions/[id]">) {
+  const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
   if (!isUuid(id)) {
@@ -98,8 +100,9 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
             ),
             key: "asker",
           },
-          `Asked ${formatDateTime(question.createdAt)}`,
-          question.failureDismissedAt && `Dismissed ${formatDateTime(question.failureDismissedAt)}`,
+          `Asked ${formatDateTime(question.createdAt, { timeZone })}`,
+          question.failureDismissedAt &&
+            `Dismissed ${formatDateTime(question.failureDismissedAt, { timeZone })}`,
         ]}
         parents={QUESTION_PARENTS}
         title={`Question from ${user.name || user.username || user.email}`}

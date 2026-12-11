@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
-import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { addDays } from "../../plans/path/plan-date";

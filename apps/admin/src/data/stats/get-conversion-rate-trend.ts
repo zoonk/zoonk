@@ -6,49 +6,38 @@ import { type RateTrendRow, toRateTrendPoint } from "@/data/stats/_utils/rate-tr
 import { type Sql, prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
+const BUCKET_UNIT = { all: "year", month: "day", year: "month" } as const satisfies Record<
+  HistoryPeriod,
+  string
+>;
+
+/**
+ * Buckets are calendar days, months or years in the staff zone, so each one's end is that zone's
+ * last moment of it, in UTC like the columns it's compared with.
+ */
 function getConversionBucketSeriesSql({
   end,
   period,
   start,
+  timeZone,
 }: {
   end: Date;
   period: HistoryPeriod;
   start: Date;
+  timeZone: string;
 }): Sql {
-  if (period === "all") {
-    return sql`
-      SELECT
-        series.bucket_start,
-        LEAST(series.bucket_start + INTERVAL '1 year' - INTERVAL '1 millisecond', ${end}) AS bucket_end
-      FROM GENERATE_SERIES(
-        DATE_TRUNC('year', ${start}::timestamp),
-        DATE_TRUNC('year', ${end}::timestamp),
-        INTERVAL '1 year'
-      ) AS series(bucket_start)
-    `;
-  }
-
-  if (period === "year") {
-    return sql`
-      SELECT
-        series.bucket_start,
-        LEAST(series.bucket_start + INTERVAL '1 month' - INTERVAL '1 millisecond', ${end}) AS bucket_end
-      FROM GENERATE_SERIES(
-        DATE_TRUNC('month', ${start}::timestamp),
-        DATE_TRUNC('month', ${end}::timestamp),
-        INTERVAL '1 month'
-      ) AS series(bucket_start)
-    `;
-  }
+  const unit = BUCKET_UNIT[period];
+  const step = sql`${`1 ${unit}`}::interval`;
 
   return sql`
     SELECT
       series.bucket_start,
-      LEAST(series.bucket_start + INTERVAL '1 day' - INTERVAL '1 millisecond', ${end}) AS bucket_end
+      LEAST(series.bucket_start + ${step} - INTERVAL '1 millisecond', ${end}::timestamp)
+        AT TIME ZONE ${timeZone} AT TIME ZONE 'UTC' AS bucket_end
     FROM GENERATE_SERIES(
-      DATE_TRUNC('day', ${start}::timestamp),
-      DATE_TRUNC('day', ${end}::timestamp),
-      INTERVAL '1 day'
+      DATE_TRUNC(${unit}::text, ${start}::timestamp),
+      DATE_TRUNC(${unit}::text, ${end}::timestamp),
+      ${step}
     ) AS series(bucket_start)
   `;
 }
@@ -62,8 +51,8 @@ function hasConversionDenominator(row: RateTrendRow): boolean {
 }
 
 export const getConversionRateTrend = cacheAdminData(
-  async (start: Date, end: Date, period: HistoryPeriod) => {
-    const bucketSeriesSql = getConversionBucketSeriesSql({ end, period, start });
+  async (start: Date, end: Date, period: HistoryPeriod, timeZone: string) => {
+    const bucketSeriesSql = getConversionBucketSeriesSql({ end, period, start, timeZone });
 
     const activePaidSubscriptionSql = getActivePaidSubscriptionAtSql({
       pointInTime: sql`buckets.bucket_end`,

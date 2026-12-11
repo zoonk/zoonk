@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { getZonedRange } from "@/lib/zoned-range";
 import { ALPHABET_IDENTITY_PREFIX } from "@zoonk/core/library/language/alphabet/alphabet-identity";
 import { prisma, sql } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
@@ -44,7 +45,9 @@ const EMPTY_ROW: ActivityUseRow = {
  * counts under each subject of its home course and a language lesson under languages; the
  * all-subjects row counts each lesson once.
  */
-export const getActivityUse = cacheAdminData(async (start: Date, end: Date) => {
+export const getActivityUse = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
+  const range = getZonedRange({ end, start, timeZone });
+
   const rows = await prisma.$queryRaw<ActivityUseSqlRow[]>(sql`
     WITH dated AS (
       SELECT
@@ -54,7 +57,7 @@ export const getActivityUse = cacheAdminData(async (start: Date, end: Date) => {
       FROM library_steps
       WHERE retired_at IS NULL AND staged = false
       GROUP BY lesson_id
-      HAVING MIN(generated_at) >= ${start} AND MIN(generated_at) <= ${end}
+      HAVING MIN(generated_at) >= ${range.start} AND MIN(generated_at) <= ${range.end}
     ),
     written AS (
       SELECT

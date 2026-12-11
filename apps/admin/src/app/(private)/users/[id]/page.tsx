@@ -11,6 +11,7 @@ import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
 import { AdminUserAvatar } from "@/components/admin-user-avatar";
 import { getUser } from "@/data/users/get-user";
 import { getUserSubscriptions } from "@/data/users/get-user-subscriptions";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { capitalize, formatDate } from "@/lib/format";
 import { getLearnerLabel } from "@/lib/learner-label";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -145,6 +146,7 @@ function UserTabContent({ tab, userId }: { tab: UserTab | undefined; userId: str
 async function UserHeader({ userId }: { userId: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const [user, subscriptions] = await Promise.all([getUser(userId), getUserSubscriptions(userId)]);
 
   if (!user) {
@@ -161,8 +163,8 @@ async function UserHeader({ userId }: { userId: string }) {
         name !== user.email && user.email,
         user.role === "admin" && "Admin",
         capitalize(subscriptions.active?.plan ?? "free"),
-        lastActive && `Last active ${formatDate(lastActive)}`,
-        `Joined ${formatDate(user.createdAt)}`,
+        lastActive && `Last active ${formatDate(lastActive, { timeZone })}`,
+        `Joined ${formatDate(user.createdAt, { timeZone })}`,
       ]}
       mark={<AdminUserAvatar size="default" user={user} />}
       menu={
@@ -182,6 +184,7 @@ async function UserHeader({ userId }: { userId: string }) {
 async function UserBanNotice({ userId }: { userId: string }) {
   "use cache: private";
 
+  const timeZone = await getAdminTimeZone();
   const user = await getUser(userId);
 
   if (!user?.banned) {
@@ -191,7 +194,9 @@ async function UserBanNotice({ userId }: { userId: string }) {
   return (
     <AdminNotice
       title={
-        user.banExpires ? `Banned until ${formatDate(user.banExpires)}` : "Banned, no end date"
+        user.banExpires
+          ? `Banned until ${formatDate(user.banExpires, { timeZone })}`
+          : "Banned, no end date"
       }
       tone="destructive"
     >

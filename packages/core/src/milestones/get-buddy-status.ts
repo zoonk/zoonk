@@ -13,9 +13,8 @@ import {
   getNextBuddyStage,
 } from "@zoonk/utils/buddy";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getActivityDay } from "../learner/_utils/activity-day";
-import { getStartOfLocalDay } from "../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
 import { readPreparationInputs } from "../learner/facts/preparation-inputs";

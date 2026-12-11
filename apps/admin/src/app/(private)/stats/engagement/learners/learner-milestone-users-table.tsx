@@ -6,6 +6,7 @@ import {
 import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminUserCell } from "@/components/admin-user-cell";
 import { type LearnerMilestoneUser } from "@/data/stats/get-learner-milestones";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDay } from "@/lib/format";
 import { TableCell } from "@zoonk/ui/components/table";
 
@@ -38,7 +39,9 @@ export function LearnerMilestoneUsersTableSkeleton() {
   return <AdminTableColumnsSkeleton columns={COLUMNS} />;
 }
 
-function LearnerMilestoneUserRow({ user }: { user: LearnerMilestoneUser }) {
+async function LearnerMilestoneUserRow({ user }: { user: LearnerMilestoneUser }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminTableRow>
       <AdminUserCell user={user} userId={user.id} />
@@ -47,7 +50,7 @@ function LearnerMilestoneUserRow({ user }: { user: LearnerMilestoneUser }) {
       <TableCell numeric>{user.learningDays.toLocaleString("en")}</TableCell>
       <TableCell numeric>{user.totalBrainPower.toLocaleString("en")}</TableCell>
       <TableCell className="text-right">{formatLearnerDate(user.lastLearningDate)}</TableCell>
-      <TableCell>{formatDate(user.createdAt)}</TableCell>
+      <TableCell>{formatDate(user.createdAt, { timeZone })}</TableCell>
     </AdminTableRow>
   );
 }

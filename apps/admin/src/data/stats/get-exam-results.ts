@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 
 type ExamResultRow = {
@@ -14,9 +15,10 @@ type ExamResultRow = {
   withinEstimate: number;
 };
 
-export const getExamResults = cacheAdminData(
-  async (start: Date, end: Date) =>
-    prisma.$queryRaw<ExamResultRow[]>`
+export const getExamResults = cacheAdminData(async (start: Date, end: Date, timeZone: string) => {
+  const range = getZonedRange({ end, start, timeZone });
+
+  return prisma.$queryRaw<ExamResultRow[]>`
     SELECT
       exam_results.exam_name AS "examName",
       COUNT(*)::int AS reports,
@@ -35,9 +37,9 @@ export const getExamResults = cacheAdminData(
     JOIN users ON users.id = exam_results.user_id
     WHERE
       ${trackedAnalyticsUserSql}
-      AND exam_results.reported_at >= ${start}
-      AND exam_results.reported_at <= ${end}
+      AND exam_results.reported_at >= ${range.start}
+      AND exam_results.reported_at <= ${range.end}
     GROUP BY exam_results.exam_name
     ORDER BY reports DESC
-  `,
-);
+  `;
+});

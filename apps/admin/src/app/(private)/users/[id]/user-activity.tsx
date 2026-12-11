@@ -1,5 +1,6 @@
 import { AdminSection } from "@/components/admin-section";
 import { listUserActivity } from "@/data/users/list-user-activity";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDay, formatMonth } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
 import { type ChartPointDetail } from "@zoonk/ui/components/chart-inspector";
@@ -72,7 +73,11 @@ const PHONE_WEEKS = 26;
 export async function UserActivity({ userId }: { userId: string }) {
   "use cache: private";
 
-  const range = getContributionCalendarDateRange({ now: new Date() });
+  const range = getContributionCalendarDateRange({
+    now: new Date(),
+    timeZone: await getAdminTimeZone(),
+  });
+
   const rows = await listUserActivity(userId, range.startDate);
   const byDay = new Map(rows.map((row) => [getContributionCalendarDateKey(row.date), row]));
   const longest = Math.max(0, ...rows.map((row) => row.timeSpentSeconds));
