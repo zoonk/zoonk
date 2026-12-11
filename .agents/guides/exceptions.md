@@ -10,7 +10,7 @@ Rules about looks (spacing, sizes, alignment, type, color, the words on a screen
 - what you shipped instead and why it serves the rule's goal better, with a picture of each when you have them
 - the change to the rule you'd propose
 
-The user keeps it, overrules it or changes the rule. A departure you don't list is a defect, and so is one that only suits your taste: say what the learner sees that is better.
+The user keeps it, overrules it or changes the rule. A departure you don't list is a defect, and so is one that only suits your taste: say what the learner sees that is better. What a reader's scan found on what the change drew is no departure: it [closes by a redraw](../skills/zoonk-design/references/show-first.md#the-scan).
 
 When the rule is about a shared piece or a role (a page's top, the way back, the main action), serving its goal means changing the piece, so every screen gets it. One screen never draws its own version.
 
