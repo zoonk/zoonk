@@ -29,7 +29,7 @@ export function describeChoice({
     : `${name} is one of the options of "${subject.choiceGroup}", of which each candidate takes only one`;
 }
 
-/** Longer than a paragraph, such as a page whose text has no line breaks, which the quote stays. */
+/** A "line" longer than a paragraph is a page without line breaks, so the quote is cited as it is. */
 const MAX_LINE_LENGTH = 1500;
 
 /**
