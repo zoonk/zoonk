@@ -13,6 +13,8 @@ export type OnboardingExamDate = {
   estimated: boolean;
   label: string;
   registrationClosed: boolean;
+  /** Dates sharing it are one sitting, sat in one go: the phases of one schedule however far apart. */
+  sitting: number;
   /** The page it was read from, so the learner can check it; null for an estimate. */
   source: { title: string | null; url: string } | null;
 };

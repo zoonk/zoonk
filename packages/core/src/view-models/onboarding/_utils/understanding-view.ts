@@ -59,7 +59,7 @@ function getOfferedNoticeDay({
   goal,
   today,
 }: {
-  dates: readonly { date: string; estimated: boolean }[];
+  dates: readonly { date: string; estimated: boolean; sitting: number }[];
   goal: Pick<UnderstoodGoal, "examMonth" | "examYear">;
   today: string;
 }): string | undefined {

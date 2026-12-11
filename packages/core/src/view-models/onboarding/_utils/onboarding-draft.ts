@@ -15,6 +15,7 @@ import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../../cache/tags";
 import { countActiveGoalsLeft } from "../../../entitlements/_utils/active-goals-left";
 import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
+import { assignSittings } from "../../../exams/_utils/exam-sittings";
 import { toContentCountryView } from "../../../goals/_utils/content-country-view";
 import {
   getCountrySuggestions,
@@ -65,6 +66,19 @@ export async function findDraftGoalId(
   return goal?.id ?? null;
 }
 
+function isDated(date: unknown): date is { date: string } {
+  return isJsonObject(date) && typeof date.date === "string";
+}
+
+/** A card stored before dates carried their sitting groups them as it did then: close dates together. */
+function readStoredDates(dates: unknown): unknown {
+  return Array.isArray(dates) &&
+    dates.every((date) => isDated(date)) &&
+    dates.some((date) => !("sitting" in date))
+    ? assignSittings({ days: dates, sittingDays: 1 })
+    : dates;
+}
+
 function readStoredGoal(goal: unknown): unknown {
   if (!isJsonObject(goal) || !isJsonObject(goal.draft)) {
     return goal;
@@ -72,7 +86,11 @@ function readStoredGoal(goal: unknown): unknown {
 
   const { dailyMinutes: _dailyMinutes, targetDate, ...fields } = goal.draft;
 
-  return { ...goal, draft: { ...fields, ...(fields.kind === "exam" && { targetDate }) } };
+  return {
+    ...goal,
+    draft: { ...fields, ...(fields.kind === "exam" && { targetDate }) },
+    examDates: readStoredDates(goal.examDates),
+  };
 }
 
 /** A stored understanding is read back through its contract, so an old shape can't leak out. */

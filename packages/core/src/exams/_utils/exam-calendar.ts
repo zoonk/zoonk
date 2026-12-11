@@ -16,7 +16,9 @@ import {
   projectBasis,
   readExamMonth,
   readExamYear,
+  toExamDays,
 } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 import { findLearnerSitting, findNearestSitting, moveSittingToDate } from "./exam-sittings";
 
 type ExamCalendar = {
@@ -55,16 +57,18 @@ function isExpectedDate({
   details,
   edition,
   goalDate,
+  sittingDays,
 }: {
   details: unknown;
   edition: ExamEdition | null;
   goalDate: string;
+  sittingDays: number;
 }) {
   const examMonth = readExamYear(details) === null ? null : readExamMonth(details);
   const examYear = Number(goalDate.slice(0, YEAR_LENGTH));
 
   return listBases(edition).some((basis) =>
-    projectBasis({ basis, examMonth, examYear, from: goalDate }).some(
+    projectBasis({ basis, examMonth, examYear, from: goalDate, sittingDays }).some(
       (day) => day.date === goalDate,
     ),
   );
@@ -73,15 +77,15 @@ function isExpectedDate({
 function findOfficialSitting({
   edition,
   goalDate,
+  sittingDays,
 }: {
   edition: ExamEdition | null;
   goalDate: string;
+  sittingDays: number;
 }): ExamDay[] {
   const year = goalDate.slice(0, YEAR_LENGTH);
-
-  const official = (edition?.dates ?? []).filter(
-    (day) => day.kind === "exam" && day.date.startsWith(year),
-  );
+  const dates = (edition?.dates ?? []).filter((day) => day.date.startsWith(year));
+  const official = toExamDays({ dates, sittingDays });
 
   return (findNearestSitting({ date: goalDate, days: official }) ?? []).map((day) =>
     toExamDay(day),
@@ -98,18 +102,22 @@ function isSittingStaged({
   goalDate,
   isEstimate,
   isOnFound,
+  sittingDays,
 }: {
   details: unknown;
   edition: ExamEdition | null;
   goalDate: string | null;
   isEstimate: boolean;
   isOnFound: boolean;
+  sittingDays: number;
 }): boolean {
   if (!isEstimate) {
     return true;
   }
 
-  return goalDate !== null && !isOnFound && !isExpectedDate({ details, edition, goalDate });
+  return (
+    goalDate !== null && !isOnFound && !isExpectedDate({ details, edition, goalDate, sittingDays })
+  );
 }
 
 /** A day the learner booked is theirs, whatever an older timetable projects for it. */
@@ -118,14 +126,23 @@ function isBookedDay(goal: Pick<Goal, "details" | "targetDate">): boolean {
   return goal.targetDate !== null && isBookedExam({ details, kind: "exam" });
 }
 
+type CalendarBlueprint = Pick<ExamBlueprint, "edition" | "ownerId" | "structure">;
+
+function readTimetable(blueprint: CalendarBlueprint | null) {
+  return {
+    edition: examEditionSchema.safeParse(blueprint?.edition).data ?? null,
+    sittingDays: countSittingDays(blueprint?.structure),
+  };
+}
+
 export function getExamCalendar({
   blueprint,
   goal,
 }: {
-  blueprint: Pick<ExamBlueprint, "edition" | "ownerId"> | null;
+  blueprint: CalendarBlueprint | null;
   goal: Pick<Goal, "createdAt" | "details" | "targetDate" | "timezone">;
 }): ExamCalendar {
-  const edition = examEditionSchema.safeParse(blueprint?.edition).data ?? null;
+  const { edition, sittingDays } = readTimetable(blueprint);
   const startedOn = toIsoDate(getGoalStartDate(goal));
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 
@@ -134,6 +151,7 @@ export function getExamCalendar({
     examMonth: readExamMonth(goal.details),
     examYear: readExamYear(goal.details),
     from: startedOn,
+    sittingDays,
   });
 
   const found = findLearnerSitting({ days, from: startedOn, goalDate }) ?? [];
@@ -159,6 +177,7 @@ export function getExamCalendar({
       goalDate,
       isEstimate,
       isOnFound,
+      sittingDays,
     });
 
     return {
@@ -170,7 +189,14 @@ export function getExamCalendar({
     };
   }
 
-  return getGoalDayCalendar({ booked, details: goal.details, edition, goalDate, startedOn });
+  return getGoalDayCalendar({
+    booked,
+    details: goal.details,
+    edition,
+    goalDate,
+    sittingDays,
+    startedOn,
+  });
 }
 
 /** The goal's own date, when no sitting of the notice or its estimate holds it. */
@@ -179,12 +205,14 @@ function getGoalDayCalendar({
   details,
   edition,
   goalDate,
+  sittingDays,
   startedOn,
 }: {
   booked: boolean;
   details: unknown;
   edition: ExamEdition | null;
   goalDate: string | null;
+  sittingDays: number;
   startedOn: string;
 }): ExamCalendar {
   if (!goalDate) {
@@ -192,13 +220,15 @@ function getGoalDayCalendar({
   }
 
   const isNamedMonth = goalDate === getNamedMonthStart({ details, from: startedOn });
-  const isExpected = !isNamedMonth && !booked && isExpectedDate({ details, edition, goalDate });
+
+  const isExpected =
+    !isNamedMonth && !booked && isExpectedDate({ details, edition, goalDate, sittingDays });
 
   return {
     days: [{ date: goalDate, label: null, startTime: null }],
     estimated: isNamedMonth || isExpected,
     namedMonth: isNamedMonth,
-    stageDays: getGoalStageDays({ edition, goalDate, isExpected, isNamedMonth }),
+    stageDays: getGoalStageDays({ edition, goalDate, isExpected, isNamedMonth, sittingDays }),
     timeZone: null,
   };
 }
@@ -208,18 +238,20 @@ function getGoalStageDays({
   goalDate,
   isExpected,
   isNamedMonth,
+  sittingDays,
 }: {
   edition: ExamEdition | null;
   goalDate: string;
   isExpected: boolean;
   isNamedMonth: boolean;
+  sittingDays: number;
 }): ExamDay[] {
   if (isNamedMonth) {
     return [];
   }
 
   return isExpected
-    ? findOfficialSitting({ edition, goalDate })
+    ? findOfficialSitting({ edition, goalDate, sittingDays })
     : [{ date: goalDate, label: null, startTime: null }];
 }
 

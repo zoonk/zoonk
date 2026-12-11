@@ -8,6 +8,7 @@ import {
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 
 export function getExamCalendarDay({ edition, now }: { edition: unknown; now: Date }): {
   today: string;
@@ -20,12 +21,12 @@ export function getExamCalendarDay({ edition, now }: { edition: unknown; now: Da
 }
 
 export function getPlanExamDays({
-  edition,
+  blueprint: { edition, structure },
   details,
   goalDate,
   today,
 }: {
-  edition: unknown;
+  blueprint: { edition: unknown; structure: unknown };
   details: unknown;
   goalDate: string | null;
   today: string;
@@ -38,6 +39,7 @@ export function getPlanExamDays({
     examYear: readExamYear(details),
     from,
     registrationFrom: today,
+    sittingDays: countSittingDays(structure),
   });
 
   return {

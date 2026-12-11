@@ -257,6 +257,7 @@ describe(goalUnderstandingWorkflow, () => {
                 estimated: false,
                 label: "Day 1",
                 registrationClosed: false,
+                sitting: 0,
                 source: { title: "Official notice", url: source.url },
               },
             ],
