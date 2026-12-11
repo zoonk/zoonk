@@ -50,6 +50,14 @@ const WORDS = [
   "tribunal supremo constitucional jurisprudencia contrato examen convocatoria oposiciones temario",
   "suprema corte nación amparo admisión ingreso aciertos reactivos guía",
   "fecha plazo requisitos",
+  "diretriz diretrizes recomendação recomendações recomenda critério critérios definição consenso",
+  "sociedade ministério saúde protocolo protocolos rastreamento diagnóstico tratamento conduta",
+  "investigação avaliação primeira linha",
+  "guideline guidelines recommendation recommendations recommends criteria criterion definition",
+  "consensus society association committee opinion practice bulletin health ministry",
+  "threshold screening diagnosis treatment management evaluation first line",
+  "guía guías recomendación recomendaciones criterio criterios definición consenso sociedad",
+  "ministerio salud protocolo diagnóstico tratamiento",
 ] as const;
 
 /** The words that name a reference, so a number right after one is the reference's own. */
@@ -70,6 +78,8 @@ const ACRONYMS = [
   "inss fgts icms ipi iss iptu ipva irpf irpj pis cofins csll",
   "us usa uk eu un sat gre gmat lsat mcat ielts toefl dele delf dalf",
   "unam ipn ceneval exani egel enarm scjn",
+  "asrm acog eshre rcog figo nice who oms opas paho cdc fda nih uspstf aha acc esc ada eular acr",
+  "kdigo gina gold idsa febrasgo sbc sbd sbp sbem anvisa cfm",
 ] as const;
 
 /** A law's subdivisions are numbered in Roman numerals ("inciso IV"). */
