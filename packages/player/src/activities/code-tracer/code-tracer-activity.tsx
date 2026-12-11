@@ -1,5 +1,6 @@
 "use client";
 
+import { inputReadByStep } from "@zoonk/core/library/activities/programs/program-input";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -14,7 +15,13 @@ import { ActivityCheckQuestion } from "../_components/activity-check-question";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { expectedInteraction } from "../_utils/activity-expected";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { TracerCode, TracerControls, TracerPredictionLog, TracerVariables } from "./tracer-parts";
+import {
+  TracerCode,
+  TracerControls,
+  TracerInput,
+  TracerPredictionLog,
+  TracerVariables,
+} from "./tracer-parts";
 import { optionResult, predictionResults } from "./tracer-predictions";
 import {
   blockingPause,
@@ -66,6 +73,18 @@ function RunHint({
   );
 }
 
+/** How many input lines were read before the step's line ran, and once it ran. */
+function inputRead({ fields, step }: { fields: Fields; step: number }) {
+  const lines = fields.input ?? [];
+
+  if (lines.length === 0) {
+    return null;
+  }
+
+  const reads = inputReadByStep(fields);
+  return { lines, read: reads[step] ?? 0, readBefore: reads[step - 1] ?? 0 };
+}
+
 /** A screen opened again already checked shows the trace as it ended. */
 function openingStep({
   fields,
@@ -75,6 +94,46 @@ function openingStep({
   isChecked: boolean;
 }): number {
   return isChecked ? fields.trace.length - 1 : firstStep(fields.pauses);
+}
+
+/** Where the trace is, as words: the step, the line that ran, the values and the input read. */
+function TracerTextAlternative({
+  inputState,
+  position,
+  ran,
+  values,
+}: {
+  inputState: ReturnType<typeof inputRead>;
+  position: string;
+  ran: Fields["trace"][number] | undefined;
+  values: ReturnType<typeof watchedValues>;
+}) {
+  const t = useExtracted();
+  const space = useSentenceSpace();
+
+  return (
+    <ActivityTextAlternative>
+      {position}{" "}
+      {[
+        ran && t("Line {line} ran.", { line: String(ran.line) }),
+        values
+          .map((item) =>
+            item.value === null
+              ? null
+              : t("{name} is {value}", { name: item.name, value: item.value }),
+          )
+          .filter(Boolean)
+          .join(", "),
+        inputState &&
+          t("{read} of {total} input lines read.", {
+            read: String(inputState.read),
+            total: String(inputState.lines.length),
+          }),
+      ]
+        .filter(Boolean)
+        .join(space)}
+    </ActivityTextAlternative>
+  );
 }
 
 export function CodeTracerActivity({
@@ -90,7 +149,6 @@ export function CodeTracerActivity({
   const { fields } = content;
   const isChecked = phase === "checked";
   const isExploring = phase === "explore";
-  const space = useSentenceSpace();
   const asksNothing = isChecked || isExploring;
   const start = firstStep(fields.pauses);
   const lastStep = fields.trace.length - 1;
@@ -107,6 +165,7 @@ export function CodeTracerActivity({
   const isRevealed = (pause: Pause) => furthest >= pause.step;
   const asked = upcoming && !isRevealed(upcoming.pause) ? upcoming : null;
   const values = watchedValues({ step, trace: fields.trace, watch: fields.watch });
+  const inputState = inputRead({ fields, step });
 
   function goTo(next: number) {
     setStep(next);
@@ -160,6 +219,8 @@ export function CodeTracerActivity({
         />
       </div>
 
+      {inputState && <TracerInput {...inputState} />}
+
       {asked && (
         <div className="flex flex-col gap-2 pt-1" data-slot="code-tracer-prediction">
           <ActivityCheckQuestion>{asked.pause.question}</ActivityCheckQuestion>
@@ -201,22 +262,12 @@ export function CodeTracerActivity({
 
       <TracerPredictionLog results={revealed} />
 
-      <ActivityTextAlternative>
-        {position}{" "}
-        {[
-          step >= 0 && t("Line {line} ran.", { line: String(fields.trace[step]?.line ?? "") }),
-          values
-            .map((item) =>
-              item.value === null
-                ? null
-                : t("{name} is {value}", { name: item.name, value: item.value }),
-            )
-            .filter(Boolean)
-            .join(", "),
-        ]
-          .filter(Boolean)
-          .join(space)}
-      </ActivityTextAlternative>
+      <TracerTextAlternative
+        inputState={inputState}
+        position={position}
+        ran={fields.trace[step]}
+        values={values}
+      />
     </ActivityCanvas>
   );
 }

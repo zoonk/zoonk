@@ -7,6 +7,7 @@ import { type ExerciseKind } from "@zoonk/core/player/contracts/exercise-content
 import {
   activityFixtureAreas,
   engineModeFixtures,
+  programInputFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
 import { challengeChartCaseFixture } from "@zoonk/testing/fixtures/challenge-chart-case";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -74,6 +75,19 @@ const engineModeEntries = Object.entries(engineModeFixtures).flatMap(([template,
       screen: (id) => activityStep({ content, id }),
     }),
   ),
+);
+
+const programInputEntries = Object.entries(programInputFixtures).map(
+  ([template, content]: [string, ActivityContent]) =>
+    entry({
+      explore: isExploreTemplate(template)
+        ? (id) => exploreStep({ content, id, label: `${template}: reads input` })
+        : undefined,
+      group: "Activities: engine modes",
+      id: `activity-${template}-input`,
+      label: `${template}: reads input`,
+      screen: (id) => activityStep({ content, id }),
+    }),
 );
 
 const PLANETS_TABLE = [
@@ -272,6 +286,7 @@ const listeningByEar = entry({
 export const previewEntries: readonly PreviewEntry[] = [
   ...activityEntries,
   ...engineModeEntries,
+  ...programInputEntries,
   ...screenEntries,
   ...pictureEntries,
   ...languageEntries,

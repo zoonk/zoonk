@@ -68,6 +68,7 @@ async function run() {
 
   const outcome = await requestCodeRun({
     code: 'class Main { public static void main(String[] a) { System.out.println("hello"); } }',
+    input: [],
     language: "java",
     onPhase: (phase) => phases.push(phase),
     requestId: REQUEST_ID,
