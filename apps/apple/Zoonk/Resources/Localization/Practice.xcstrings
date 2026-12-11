@@ -2335,7 +2335,7 @@
       }
     },
     "%lld right" : {
-      "comment" : "A net-scored block's right answers so far.",
+      "comment" : "A net-scored block's right answers so far.\nA test stopped early: how many of its answers were right.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -15940,6 +15940,20 @@
           }
         }
       }
+    },
+    "%lld of %lld answered" : {
+      "comment" : "A test stopped early: the questions answered of its questions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld answered"
+          }
+        }
+      }
+    },
+    "Your answers are saved" : {
+      "comment" : "A test's result after the learner stopped it early."
     }
   },
   "version" : "1.0"

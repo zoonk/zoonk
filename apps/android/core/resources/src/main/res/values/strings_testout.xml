@@ -24,6 +24,15 @@
 
     <string name="testout_passed">You passed the test</string>
     <string name="testout_not_passed">Not yet, and that\'s fine</string>
+    <!-- A test's result after the learner stopped it early. -->
+    <string name="testout_stopped">Your answers are saved</string>
+    <!-- A test stopped early: the questions answered (%1$s) of its questions (%2$s). -->
+    <string name="testout_answered">%1$s of %2$s answered</string>
+    <!-- A test stopped early: how many of its answers were right. -->
+    <plurals name="testout_right">
+        <item quantity="one">%1$s right</item>
+        <item quantity="other">%1$s right</item>
+    </plurals>
     <string name="testout_not_passed_detail">These lessons stay in your plan, and your answers help them start in the right place.</string>
     <!-- Title of a test's screen when the learner's plan already skips everything it covers. -->
     <string name="testout_nothing_to_skip">Nothing to skip</string>

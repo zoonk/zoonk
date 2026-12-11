@@ -81,24 +81,28 @@ async function loadQuestions(refs: readonly { id: string }[]) {
   });
 }
 
+/** `total` counts the test's questions, so a test stopped early reads as `answered` of them. */
 async function readResult({
   goalId,
   testOutId,
+  total,
   userId,
 }: {
   goalId: string;
   testOutId: string;
+  total: number;
   userId: string;
 }) {
   const event = await findTestOutEvent({ goalId, testOutId, userId });
 
   if (!event) {
     return {
+      answered: 0,
       changeId: null,
       correct: 0,
       lessonsSkipped: 0,
       passed: false,
-      total: 0,
+      total,
       undone: false,
       week: null,
     };
@@ -127,11 +131,12 @@ async function readResult({
   );
 
   return {
+    answered: receipt.answered,
     changeId: canUndo ? receipt.changeId : null,
     correct: receipt.correct,
     lessonsSkipped: receipt.lessonsSkipped,
     passed: receipt.passed,
-    total: receipt.total,
+    total,
     undone: change?.status === "undone",
     week,
   };
@@ -167,7 +172,9 @@ export async function readTestOutView({
       : null,
     loadExamStructure(goal),
     finished || refs.length === 0 ? 0 : countLessonsAhead(goal, refs),
-    finished ? readResult({ goalId: goal.id, testOutId: sitting.id, userId }) : null,
+    finished
+      ? readResult({ goalId: goal.id, testOutId: sitting.id, total: refs.length, userId })
+      : null,
   ]);
 
   const view = {

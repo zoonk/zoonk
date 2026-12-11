@@ -106,7 +106,7 @@ final class PlacementTestContractTests: XCTestCase {
            "generationId":null,"id":"c367d72f-4d87-408a-ba10-6bbcddca31ba","lessonsAhead":0,
            "level":"B2","questions":[],"targetLanguage":"es","total":4,
            "trueFalseLabels":"trueFalse",
-           "result":{"changeId":"c367d72f-4d87-408a-ba10-6bbcddca31ba","correct":4,
+           "result":{"answered":4,"changeId":"c367d72f-4d87-408a-ba10-6bbcddca31ba","correct":4,
                      "lessonsSkipped":6,"passed":true,"total":4,"undone":false,"week":null}}
           """#.utf8)))
 

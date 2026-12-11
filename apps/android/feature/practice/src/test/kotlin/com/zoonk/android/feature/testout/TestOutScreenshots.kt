@@ -82,7 +82,10 @@ class TestOutScreenshots {
             Question("00000000-0000-4000-8000-000000000003", QuestionFormat.MultipleChoice, "Q3", listOf("a", "b")),
         )
 
-    private fun viewModel(passed: Boolean = true): TestOutViewModel {
+    private fun viewModel(
+        passed: Boolean = true,
+        stopped: Boolean = false,
+    ): TestOutViewModel {
         val sittingId = UUID.randomUUID()
 
         fun sitting(result: TestOutResult? = null) =
@@ -128,6 +131,7 @@ class TestOutScreenshots {
                     key: TestOutKey,
                 ) = sitting(
                     TestOutResult(
+                        answered = if (stopped) 1 else 3,
                         changeId = UUID.randomUUID().takeIf { passed },
                         correct = if (passed) 3 else 1,
                         lessonsSkipped = if (passed) 4 else 0,
@@ -209,9 +213,15 @@ class TestOutScreenshots {
         fold: Boolean = false,
         undone: Boolean = false,
         dark: Boolean = false,
+        stopped: Boolean = false,
     ) {
-        val viewModel = viewModel(passed)
-        questions.forEach { viewModel.answer(questions, it, Answer.Choice(0)) }
+        val viewModel = viewModel(passed, stopped)
+        if (stopped) {
+            viewModel.answer(questions, questions.first(), Answer.Choice(0))
+            viewModel.stop()
+        } else {
+            questions.forEach { viewModel.answer(questions, it, Answer.Choice(0)) }
+        }
         rule.setContent {
             ZoonkTheme(darkTheme = dark) {
                 val ui by viewModel.ui.collectAsStateWithLifecycle()
@@ -320,6 +330,10 @@ class TestOutScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneNotPassed() = result("phone-not-passed", passed = false)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneStoppedEarly() = result("phone-stopped-early", passed = false, stopped = true)
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")

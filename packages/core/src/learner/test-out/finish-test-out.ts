@@ -144,6 +144,7 @@ async function recordFinish({
   const pendingPlans = await pendingTestOutPlans({ goalId, itemIds, sharedItemIds, timeZone, tx });
 
   const passed = score.passed && knownSkillIds.size === score.knownSkillIds.length;
+  const stopped = answers.length < readQuestionRefs(sitting).length;
 
   const { event, progress } = await settleAnsweredActivity(tx, {
     answers: answers.map(({ durationMs, isCorrect }) => ({ durationMs, isCorrect })),
@@ -161,6 +162,7 @@ async function recordFinish({
       pendingPlans,
       testOutId: sitting.id,
       testOutPassed: String(passed),
+      ...(stopped && { testOutStopped: "true" }),
     },
     goalId,
     lessonKind: "testOut",

@@ -187,6 +187,26 @@ describe("test-out offers after a failed test", () => {
     await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
   });
 
+  it("keeps offering a test stopped before it could prove anything", async () => {
+    const fixture = await setup();
+    await placementItemBank(fixture.skills.map((skill) => skill.id));
+
+    await expect(
+      takeTestOut({
+        answered: 1,
+        goalId: fixture.goal.id,
+        scope: { chapterId: fixture.chapterId },
+      }),
+    ).resolves.toMatchObject({
+      finished: { testOut: { result: { answered: 1, correct: 1, passed: false } } },
+    });
+
+    await expect(readOffers(fixture)).resolves.toMatchObject({
+      chapter: { available: true },
+      detailBlock: { canTestOut: true },
+    });
+  });
+
   it("waits for the next day after a test that confirmed none of the chapter", async () => {
     const fixture = await setup();
     await placementItemBank(fixture.skills.map((skill) => skill.id));
@@ -194,7 +214,6 @@ describe("test-out offers after a failed test", () => {
     await expect(
       takeTestOut({
         answer: () => ({ dontKnow: true }),
-        answered: 1,
         goalId: fixture.goal.id,
         scope: { chapterId: fixture.chapterId },
       }),
