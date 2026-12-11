@@ -3010,6 +3010,24 @@ msgctxt "marketing.f5gkO4"
 msgid "Taking a taxi"
 msgstr "Ein Taxi nehmen"
 
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.fI59Ds"
+msgid "With someone you've just met, the polite words do the work your tone can't: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don't mean it."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.gCDFgH"
+msgid "At a café it's the same: greet, say what you'd like, then add *please*. The greeting changes with the time of day, the rest stays."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.Yjwabi"
+msgid "With a driver you've just met, say hello, say where you're going and add *please*. That's polite without sounding stiff."
+msgstr ""
+
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
 #: src/components/demo/demo-duel-story.ts
 msgctxt "marketing.b1Wxj3"
@@ -3081,6 +3099,24 @@ msgstr "Das Wellenmuster verschwindet"
 msgctxt "marketing.qkrfJ4"
 msgid "What happens when you watch which slit each electron goes through?"
 msgstr "Was passiert, wenn man beobachtet, durch welchen Spalt jedes Elektron geht?"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-exam-lesson.ts
+msgctxt "marketing.KhlfPG"
+msgid "A percent change always compares with **where it started**. That's why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-exam-lesson.ts
+msgctxt "marketing.4Zld8x"
+msgid "A ticket costs {before} and goes up to {after}. The change is {change}, and it started at {before}: {change} ÷ {before} = {share}. The price rose **{percent}**."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-exam-lesson.ts
+msgctxt "marketing.aolBA_"
+msgid "A percent change asks how big the change is **next to where you started**. Take the change, divide it by the starting number, and write it as a percent."
+msgstr ""
 
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/components/demo/demo-exam-lesson.ts
@@ -3207,6 +3243,24 @@ msgctxt "marketing.CJ4skw"
 msgid "Matching rows from two tables"
 msgstr "Zeilen aus zwei Tabellen zuordnen"
 
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.UTRtpv"
+msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.toAPlP"
+msgid "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book's author next to its title."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.OSMVM1"
+msgid "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order's `customer_id` is the same as its customer's `id`."
+msgstr ""
+
 #. Where an example small business's customers found it, on a chart in a lesson on a public page.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.577x9K"
@@ -3262,6 +3316,24 @@ msgctxt "marketing.Y0m09j"
 msgid "Where they already look"
 msgstr "Wo sie bereits suchen"
 
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.7eHlwp"
+msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.Ht6O5p"
+msgid "A dog walker starts with the neighbors on their street, puts a note up at the vet and asks each happy owner to tell one friend. Soon most new clients come from those friends."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.LvyxzC"
+msgid "Most first customers already know you or someone close to you. So start where people already see you: friends, a local fair, the social media you already use."
+msgstr ""
+
 #. Why an answer is right, in an example lesson about light on a public page.
 #: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.sjN0gd"
@@ -3310,6 +3382,24 @@ msgstr "Ist Licht eine Welle oder ein Teilchen?"
 msgctxt "marketing._JYy7q"
 msgid "Both at once"
 msgstr "Beides zugleich"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.dHds9D"
+msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.UicOVs"
+msgid "Electrons do it too. Fired through two slits, they build the same stripes as light, even though each electron lands as a single dot."
+msgstr ""
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.uAZ-4E"
+msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
+msgstr ""
 
 #. The title of an example practice exam's result.
 #: src/components/demo/demo-mock.ts
@@ -4039,6 +4129,12 @@ msgstr "Denn bei einer prozentualen Veränderung wird die Veränderung mit dem *
 msgctxt "marketing.9KzKm-"
 msgid "Why do we divide by where it started?"
 msgstr "Warum teilen wir durch den Ausgangswert?"
+
+#. The study buddy's answer when a visitor types their own question beside an example lesson on a public page, where it can only answer the questions it suggests.
+#: src/components/demo/demo-tutor-story.ts
+msgctxt "marketing.VNX4uM"
+msgid "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what's on your screen."
+msgstr ""
 
 #. Something the study buddy remembers about an example learner, on a public page.
 #: src/components/demo/demo-tutor-story.ts
