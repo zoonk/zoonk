@@ -39,6 +39,23 @@ enum ProgramInput {
       .map { String($0.prefix(maxLineLength)) }
   }
 
+  /// The lines a run sends for what the field holds: blank lines at the end, such as a Return
+  /// pressed after the last line, leave the activity's own lines.
+  static func runLines(_ lines: [String], activity: [String]) -> [String] {
+    EditorSource.sameInput(withoutTrailingBlanks(lines), withoutTrailingBlanks(activity))
+      ? activity : lines
+  }
+
+  private static func withoutTrailingBlanks(_ lines: [String]) -> [String] {
+    var lines = lines
+
+    while lines.last?.isEmpty == true {
+      lines.removeLast()
+    }
+
+    return lines
+  }
+
   static func text(_ lines: [String]) -> String {
     lines.joined(separator: "\n")
   }
@@ -195,7 +212,7 @@ struct ProgramInputField: View {
             Label {
               Text("Reset input", tableName: "ActivitiesCode")
             } icon: {
-              Image(systemName: "arrow.counterclockwise")
+              Image(systemName: "arrow.uturn.backward")
             }
           }
           .buttonStyle(.ghost.endsRow)

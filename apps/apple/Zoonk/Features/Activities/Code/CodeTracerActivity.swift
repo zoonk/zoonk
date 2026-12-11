@@ -267,7 +267,7 @@ private struct CodeTracerCanvas: View {
   private var controls: some View {
     HStack {
       position
-        .typeStyle(.meta.weight(.medium).monospaced())
+        .typeStyle(.meta.weight(.medium))
         .foregroundStyle(.mutedForeground)
 
       Spacer()
