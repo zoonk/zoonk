@@ -3,7 +3,10 @@ package com.zoonk.android.feature.testout
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
@@ -17,6 +20,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
+import com.zoonk.android.feature.placementtest.TestStop
+import com.zoonk.android.feature.placementtest.TestWaysOut
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.UndoState
@@ -234,6 +239,14 @@ class TestOutScreenshots {
         write(name)
     }
 
+    private fun waysOut(name: String) {
+        rule.setContent {
+            ZoonkTheme { TestWaysOut(TestStop(onStop = {}), remember { mutableStateOf(true) }, leave = {}) }
+        }
+        rule.waitForIdle()
+        writeRender(File(folder, "$name.png"), rule.onNode(isDialog()).captureRender().asAndroidBitmap())
+    }
+
     private fun nothingToSkip(
         name: String,
         dark: Boolean = false,
@@ -334,6 +347,14 @@ class TestOutScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneStoppedEarly() = result("phone-stopped-early", passed = false, stopped = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneWaysOut() = waysOut("phone-ways-out")
+
+    @Test
+    @Config(qualifiers = "de-w411dp-h891dp-xxhdpi")
+    fun phoneWaysOutGerman() = waysOut("phone-ways-out-de")
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
