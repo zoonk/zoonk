@@ -131,6 +131,38 @@ async function loadSummaryDay({ goal, timeZone }: { goal: Goal | null; timeZone:
   };
 }
 
+async function loadSummaryGoals({
+  activeGoalId,
+  goals,
+  now,
+  profile,
+  userId,
+}: {
+  activeGoalId: string | null;
+  goals: Goal[];
+  now: Date;
+  profile: Awaited<ReturnType<typeof readLearningProfile>>;
+  userId: string;
+}) {
+  const [phaseFacts, courseStarts, scripts, countries] = await Promise.all([
+    loadPlanPhaseFacts({ userId }),
+    getCourseGoalIds(prisma, userId),
+    readReadingScripts(userId),
+    loadGoalCountryViews({ goals, profile, readRecentCountries }),
+  ]);
+
+  const listed = await toSummaryGoals({
+    activeGoalId,
+    countries,
+    courseStarts,
+    now,
+    phaseFacts,
+    scripts,
+  });
+
+  return { listed, phaseFacts };
+}
+
 /** Returns null without a session; reads only saved state and never creates, settles, or re-plans a day. */
 export async function getLearnerSummary(): Promise<LearnerSummary | null> {
   "use cache: private";
@@ -155,50 +187,35 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
     getLearnerModelCacheTag(userId),
   );
 
-  const user = await prisma.user.findUnique({
-    select: { analyticsDisabled: true, image: true, name: true, username: true },
-    where: { id: userId },
-  });
+  const [user, now, profile, goals] = await Promise.all([
+    prisma.user.findUnique({
+      select: { analyticsDisabled: true, image: true, name: true, username: true },
+      where: { id: userId },
+    }),
+    getRequestInstant(),
+    readLearningProfile(userId),
+    prisma.goal.findMany({ orderBy: { createdAt: "asc" }, where: { userId } }),
+  ]);
 
   if (!user) {
     return null;
   }
 
-  const now = await getRequestInstant();
-
-  const [profile, goals, subscription, phaseFacts, facts, courseStarts, scripts] =
-    await Promise.all([
-      readLearningProfile(userId),
-      prisma.goal.findMany({ orderBy: { createdAt: "asc" }, where: { userId } }),
-      isAnonymous ? null : getActiveSubscription(),
-      loadPlanPhaseFacts({ userId }),
-      loadLearnerFacts(userId),
-      getCourseGoalIds(prisma, userId),
-      readReadingScripts(userId),
-    ]);
-
   const activeGoal = findActiveGoal({ activeGoalId: profile?.activeGoalId, goals });
   const activeGoalId = activeGoal ? activeGoal.id : null;
   const timeZone = getAnswerTimeZone({ goal: activeGoal });
   const localDate = getDateInTimeZone({ date: now, timeZone });
-  const tier = getTier({ isAnonymous, subscription });
 
-  const [countries, day, ready, waitingGoals] = await Promise.all([
-    loadGoalCountryViews({ goals, profile, readRecentCountries }),
+  const [subscription, facts, { listed, phaseFacts }, day, ready] = await Promise.all([
+    isAnonymous ? null : getActiveSubscription(),
+    loadLearnerFacts(userId),
+    loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
     activeGoal ? countReadyMistakes({ goalId: activeGoal.id, userId }) : 0,
-    findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId }),
   ]);
 
-  const listed = await toSummaryGoals({
-    activeGoalId,
-    countries,
-    courseStarts,
-    now,
-    phaseFacts,
-    scripts,
-  });
-
+  const tier = getTier({ isAnonymous, subscription });
+  const waitingGoals = await findWaitingGoals({ goals, tier, today: toIsoDate(localDate), userId });
   const current = listed.find((goal) => goal.isActive) ?? null;
   const phaseChallengesRequired = activeGoal?.kind !== "language" || subscription !== null;
 
