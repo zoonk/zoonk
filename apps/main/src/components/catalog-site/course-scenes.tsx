@@ -166,7 +166,7 @@ async function getScenes({
         lead: t("Talk out loud with a character before you have the conversation for real."),
         name: t("Speaking"),
         plate: "catalogCall",
-        rows: ["conversation-practice", "writing-feedback", "mind-maps"],
+        rows: ["conversation-practice", "mind-maps"],
       },
     ],
     new: [

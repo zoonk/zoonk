@@ -97,23 +97,20 @@ async function SubjectRail({
   );
 }
 
-/** A subject with no course yet: the goal box takes the list's place. */
-async function NoCourses({ example }: { example: string }) {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+/** A subject with no course yet: the goal box above answers, since a plan doesn't need a course. */
+async function NoCourses() {
+  const t = await getExtracted();
 
   return (
     <div className="st-nomatch">
       <h3 className="st-nomatch-title st-trim">{t("No courses here yet")}</h3>
       <p className="st-lead st-nomatch-lead st-trim">
-        {t("We don't need one. Say it as a goal, and we build your plan and its lessons for you.")}
+        {t({
+          description:
+            "Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”.",
+          message: "Write what you want to learn in the box above, and we'll build a plan for it.",
+        })}
       </p>
-      <div className="st-nomatch-bar">
-        <GoalForm
-          action={getPathname({ href: "/start", locale })}
-          example={example}
-          id="catalog-empty-goal"
-        />
-      </div>
     </div>
   );
 }
@@ -303,7 +300,7 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
             <div className="st-cat">
               <SubjectRail category={category} counts={courseCounts} total={counts.total} />
               <div className="st-list">
-                <NoCourses example={goals["learn-anything"]} />
+                <NoCourses />
               </div>
             </div>
           </>

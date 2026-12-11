@@ -2659,11 +2659,11 @@ msgctxt "g3A2Pq"
 msgid "No courses here yet"
 msgstr "Aún no hay cursos aquí"
 
+#. Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”.
 #: src/components/catalog-site/catalog-index.tsx
-#: src/components/catalog-site/catalog-list.tsx
-msgctxt "xuw9KK"
-msgid "We don't need one. Say it as a goal, and we build your plan and its lessons for you."
-msgstr ""
+msgctxt "XWGPS9"
+msgid "Write what you want to learn in the box above, and we'll build a plan for it."
+msgstr "Escribe lo que quieres aprender en el cuadro de arriba y prepararemos un plan."
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "FZhDOV"
@@ -2731,6 +2731,11 @@ msgstr ""
 #: src/components/catalog-site/catalog-list.tsx
 msgctxt "QVAalO"
 msgid "No course for “{query}” yet."
+msgstr ""
+
+#: src/components/catalog-site/catalog-list.tsx
+msgctxt "xuw9KK"
+msgid "We don't need one. Say it as a goal, and we build your plan and its lessons for you."
 msgstr ""
 
 #: src/components/catalog-site/catalog-list.tsx

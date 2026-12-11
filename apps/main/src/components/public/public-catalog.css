@@ -377,6 +377,11 @@
   }
 }
 
+.st-och-heading {
+  min-width: 0;
+  font: inherit;
+}
+
 .st-och-title {
   min-width: 0;
   font-size: 18px;
@@ -507,9 +512,12 @@
     margin-left: 10px;
   }
 
+  .st-och-heading {
+    flex: 1;
+  }
+
   /* A press on the row opens it; the chapter's page is the open row's last line. */
   .st-och-title {
-    flex: 1;
     font-size: 17px;
     pointer-events: none;
   }
@@ -1390,5 +1398,21 @@
 
   & .st-cclose-plan {
     font-size: 0.75em;
+  }
+}
+
+/* A lesson that opens with a question: the question is the box's words, its answers rows under it. */
+.st-ask[data-kind="choice"] [data-slot="question-title"] {
+  margin-bottom: 24px;
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: -0.028em;
+  font-weight: 500;
+  text-wrap: pretty;
+
+  @media (width < 64rem) {
+    font-size: 21px;
+    line-height: 30px;
+    letter-spacing: -0.022em;
   }
 }

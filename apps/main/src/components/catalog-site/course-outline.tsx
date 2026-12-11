@@ -51,9 +51,11 @@ async function ChapterCell({
     <details className="st-och" id={getOutlineChapterId(number)} open={number === 1}>
       <summary className="st-och-head">
         <i className="st-och-num">{twoDigits(number)}</i>
-        <Link className="st-och-title" href={chapterHref}>
-          {chapter.title}
-        </Link>
+        <h3 className="st-och-heading">
+          <Link className="st-och-title" href={chapterHref}>
+            {chapter.title}
+          </Link>
+        </h3>
         <span className="st-och-count">{chapter.lessons.length}</span>
         <PlusIcon aria-hidden="true" className="st-och-plus" />
         <MinusIcon aria-hidden="true" className="st-och-minus" />
