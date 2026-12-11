@@ -28,7 +28,7 @@ export type DomainSharesEvalInput = {
 
 /**
  * `shares` is what production keeps: each subject's or scored part's headings with the share code
- * accepted, or null. `unkept` is why code dropped shares the read named for a whole subject or part.
+ * accepted, or null. `unkept` is why code dropped a subject or part's shares the read named at least one heading of.
  */
 export type DomainSharesEvalOutput = {
   findings: DomainShareFinding[];
