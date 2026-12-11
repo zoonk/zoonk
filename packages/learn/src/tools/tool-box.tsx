@@ -1,9 +1,12 @@
 "use client";
 
-import { ComposerBox } from "../onboarding/entry/goal-box";
+import { ComposerBox, type ComposerBoxClassNames } from "../onboarding/entry/goal-box";
 import { GoalFieldSubmit } from "../onboarding/entry/goal-field";
 import { Paperclip } from "../onboarding/entry/paperclip";
 import { type ToolBoxState } from "./use-tool-box";
+
+/** A page that draws the box in its own look, such as the public site's bar, names its parts. */
+export type ToolBoxClassNames = ComposerBoxClassNames & { submit?: string };
 
 /**
  * A free tool's one box, the goal box's own with the tool's words: its label before what's typed
@@ -14,6 +17,7 @@ export function ToolBox({
   attachLabel,
   box,
   chips,
+  classNames,
   example,
   id,
   label,
@@ -22,6 +26,7 @@ export function ToolBox({
   attachLabel: string;
   box: ToolBoxState;
   chips?: React.ReactNode;
+  classNames?: ToolBoxClassNames;
   example: string;
   id?: string;
   label: string;
@@ -29,6 +34,7 @@ export function ToolBox({
 }) {
   return (
     <ComposerBox
+      classNames={classNames}
       defaultValue={box.defaultValue}
       example={example}
       goal={box.field}
@@ -50,7 +56,9 @@ export function ToolBox({
         />
       )}
 
-      <GoalFieldSubmit busy={box.sending}>{submit}</GoalFieldSubmit>
+      <GoalFieldSubmit busy={box.sending} className={classNames?.submit}>
+        {submit}
+      </GoalFieldSubmit>
     </ComposerBox>
   );
 }
