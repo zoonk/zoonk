@@ -21,6 +21,8 @@ export type FindOfficialSourcesExpected = {
   sectionHints?: string[];
   /** A law's text on at least this many official sites, since some refuse downloads. */
   minOfficialSites?: number;
+  /** An older edition's marks: one listed before the current edition gets stored instead of it. */
+  staleHints?: string[];
   copies?: { contentHints: string[]; refusingSites: string[] };
 };
 
@@ -73,6 +75,28 @@ function findBoardMiss({
   }
 
   return `Named ${found.board ?? "no board"} instead of ${expected.board}`;
+}
+
+function findStaleFirst({
+  current,
+  expected,
+  official,
+}: {
+  current: FoundOutput["documents"];
+  expected: FindOfficialSourcesExpected;
+  official: FoundOutput["documents"];
+}): string | null {
+  const firstCurrent = current[0] ? official.indexOf(current[0]) : official.length;
+
+  const stale = official
+    .slice(0, firstCurrent)
+    .find((document) =>
+      (expected.staleHints ?? []).some((hint) =>
+        `${document.url} ${document.title}`.toLowerCase().includes(hint.toLowerCase()),
+      ),
+    );
+
+  return stale?.url ?? null;
 }
 
 function countSites(documents: FoundOutput["documents"]): number {
@@ -163,6 +187,7 @@ function scoreSearch({
   );
 
   const missing = listMissingSections({ expected, official });
+  const staleFirst = findStaleFirst({ current, expected, official });
   const boardMiss = findBoardMiss({ expected, found });
   const sites = countSites(current);
 
@@ -170,6 +195,7 @@ function scoreSearch({
     ...(missing.length > 0 ? [`No official document found for: ${missing.join(", ")}`] : []),
     ...(boardMiss ? [boardMiss] : []),
     ...(sites < (expected.minOfficialSites ?? 0) ? [`The text on ${sites} official site`] : []),
+    ...(staleFirst ? [`An older edition comes first: ${staleFirst}`] : []),
   ];
 
   if (current.length > 0) {

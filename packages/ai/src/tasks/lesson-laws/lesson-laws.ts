@@ -145,7 +145,7 @@ export function stripYears(text: string): string {
   return text
     .replaceAll(YEAR, "")
     .replaceAll(/\(\s*[-–/,;]*\s*\)|\[\s*[-–/,;]*\s*\]/gu, "")
-    .replaceAll(/\s+([,.:;)\]])/gu, "$1")
+    .replaceAll(/\s+(?<mark>[,.:;)\]])/gu, "$<mark>")
     .replaceAll(/^[\s,.:;–-]+|[\s,:;–-]+$/gu, "")
     .replaceAll(/\s{2,}/gu, " ")
     .trim();
