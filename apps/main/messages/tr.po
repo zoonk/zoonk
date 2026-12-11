@@ -3084,82 +3084,70 @@ msgctxt "4NMpnC"
 msgid "Start the lesson"
 msgstr "Derse başla"
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.WezLu4"
 msgid "learn to draw people"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Me38mN"
 msgid "speak with confidence in meetings"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing._Sw34Q"
 msgid "understand the world's religions"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Il-JVv"
 msgid "understand why prices go up"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing._m5bN9"
 msgid "understand how bridges stay up"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Xlutf0"
 msgid "get ready for my entrance exam"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Bco4e5"
 msgid "understand how climate zones work"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.yaEHRd"
 msgid "understand nutrition labels"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.6FdlyD"
 msgid "understand the Cold War"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.VSYJyE"
 msgid "understand how contracts work"
 msgstr ""
 
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
-#: src/components/catalog-site/subject-goals.ts
-msgctxt "marketing.mA9_eU"
-msgid "get better at algebra"
-msgstr ""
-
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
+#. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.Jb2QC_"
 msgid "understand how elections work"
-msgstr ""
-
-#. An example of what a visitor could type after “I want to” in the goal box on a page of courses about one subject. Write it the way a learner of that subject would say it.
-#: src/components/catalog-site/subject-goals.ts
-msgctxt "marketing.6Ai81Z"
-msgid "learn to code in Python"
 msgstr ""
 
 #: src/components/catalog/course-progress.tsx
