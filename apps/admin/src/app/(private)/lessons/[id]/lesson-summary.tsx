@@ -3,6 +3,7 @@ import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { ProvenanceFields } from "@/components/provenance";
 import { type LibraryLessonDetail } from "@/data/lessons/get-library-lesson";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
 import Link from "next/link";
@@ -84,7 +85,9 @@ export function LessonAbout({ lesson }: { lesson: Lesson }) {
   );
 }
 
-export function LessonDetails({ lesson }: { lesson: Lesson }) {
+export async function LessonDetails({ lesson }: { lesson: Lesson }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminSection title="Details">
       <DetailFields>
@@ -93,7 +96,7 @@ export function LessonDetails({ lesson }: { lesson: Lesson }) {
         <DetailField label="Held back">
           <LessonHeldBack lesson={lesson} />
         </DetailField>
-        <DetailField label="Updated">{formatDateTime(lesson.updatedAt)}</DetailField>
+        <DetailField label="Updated">{formatDateTime(lesson.updatedAt, { timeZone })}</DetailField>
       </DetailFields>
     </AdminSection>
   );

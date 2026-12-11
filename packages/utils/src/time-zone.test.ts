@@ -2,9 +2,11 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import {
   getDateInTimeZone,
+  getDayStartInTimeZone,
   getHourInTimeZone,
   getTimeZoneOffsetMs,
   isValidTimeZone,
+  pickTimeZone,
 } from "./time-zone";
 
 describe(isValidTimeZone, () => {
@@ -52,5 +54,42 @@ describe(getTimeZoneOffsetMs, () => {
     { expected: 0, now: "2026-01-12T12:00:00.000Z", timeZone: "Europe/Lisbon" },
   ])("reads how far $timeZone is ahead of UTC on $now", ({ expected, now, timeZone }) => {
     expect(getTimeZoneOffsetMs({ date: new Date(now), timeZone })).toBe(expected);
+  });
+});
+
+describe(getDayStartInTimeZone, () => {
+  it.each([
+    { day: "2026-12-11", expected: "2026-12-11T03:00:00.000Z", timeZone: "Etc/GMT+3" },
+    { day: "2026-12-11", expected: "2026-12-10T15:00:00.000Z", timeZone: "Asia/Tokyo" },
+    { day: "2026-03-29", expected: "2026-03-29T00:00:00.000Z", timeZone: "Europe/Lisbon" },
+    { day: "2026-03-30", expected: "2026-03-29T23:00:00.000Z", timeZone: "Europe/Lisbon" },
+  ])("starts $day at local midnight in $timeZone", ({ day, expected, timeZone }) => {
+    const start = getDayStartInTimeZone({ day: new Date(`${day}T00:00:00.000Z`), timeZone });
+
+    expect(start).toStrictEqual(new Date(expected));
+  });
+});
+
+describe(pickTimeZone, () => {
+  const fallback = "Etc/GMT+3";
+
+  it("takes the zone the browser wrote over the one Vercel guessed from the address", () => {
+    expect(pickTimeZone({ cookie: "Pacific/Kiritimati", fallback, header: "Europe/Berlin" })).toBe(
+      "Pacific/Kiritimati",
+    );
+  });
+
+  it("uses the address's zone when the browser hasn't written one or wrote one that isn't a zone", () => {
+    expect(pickTimeZone({ cookie: undefined, fallback, header: "Asia/Tokyo" })).toBe("Asia/Tokyo");
+
+    expect(pickTimeZone({ cookie: "Mars/Olympus", fallback, header: "Asia/Tokyo" })).toBe(
+      "Asia/Tokyo",
+    );
+
+    expect(pickTimeZone({ cookie: "", fallback, header: "Asia/Tokyo" })).toBe("Asia/Tokyo");
+  });
+
+  it("falls back when neither the browser nor the address gives a zone", () => {
+    expect(pickTimeZone({ cookie: undefined, fallback, header: null })).toBe(fallback);
   });
 });

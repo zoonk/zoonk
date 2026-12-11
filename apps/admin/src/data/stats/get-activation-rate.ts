@@ -1,32 +1,32 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 import { BRAIN_POWER_PER_LESSON } from "@zoonk/utils/brain-power";
 
-function getActivationUserWhere({ start, end }: { start?: Date; end?: Date }) {
-  if (!start || !end) {
-    return trackedAnalyticsUserWhere;
-  }
-
-  return { ...trackedAnalyticsUserWhere, createdAt: { gte: start, lte: end } };
-}
-
 /** Brain Power, not lesson progress rows: a progress reset removes the rows but keeps the credit. */
-export const getActivationRate = cacheAdminData(async (start?: Date, end?: Date) => {
-  const userWhere = getActivationUserWhere({ end, start });
+export const getActivationRate = cacheAdminData(
+  async (start: Date, end: Date, timeZone: string) => {
+    const range = getZonedRange({ end, start, timeZone });
 
-  const [activated, total] = await Promise.all([
-    prisma.user.count({
-      where: {
-        ...userWhere,
-        progress: { is: { totalBrainPower: { gte: BigInt(BRAIN_POWER_PER_LESSON) } } },
-      },
-    }),
-    prisma.user.count({ where: userWhere }),
-  ]);
+    const userWhere = {
+      ...trackedAnalyticsUserWhere,
+      createdAt: { gte: range.start, lte: range.end },
+    };
 
-  const rate = total === 0 ? 0 : (activated / total) * 100;
+    const [activated, total] = await Promise.all([
+      prisma.user.count({
+        where: {
+          ...userWhere,
+          progress: { is: { totalBrainPower: { gte: BigInt(BRAIN_POWER_PER_LESSON) } } },
+        },
+      }),
+      prisma.user.count({ where: userWhere }),
+    ]);
 
-  return { activated, rate, total };
-});
+    const rate = total === 0 ? 0 : (activated / total) * 100;
+
+    return { activated, rate, total };
+  },
+);

@@ -79,6 +79,12 @@ export function getTimeZoneOffsetMs({ date, timeZone }: { date: Date; timeZone: 
   return wallClock - Math.floor(date.getTime() / MS_PER_SECOND) * MS_PER_SECOND;
 }
 
+/** The instant a calendar day (a UTC-midnight Date, as Postgres date columns read) starts in a zone. */
+export function getDayStartInTimeZone({ day, timeZone }: { day: Date; timeZone: string }): Date {
+  const firstGuess = day.getTime() - getTimeZoneOffsetMs({ date: day, timeZone });
+  return new Date(day.getTime() - getTimeZoneOffsetMs({ date: new Date(firstGuess), timeZone }));
+}
+
 export function isValidTimeZone(timeZone: string): boolean {
   try {
     new Intl.DateTimeFormat("en", { timeZone }).format();
@@ -105,4 +111,22 @@ export function getTimeZoneName({
     .find((part) => part.type === "timeZoneName");
 
   return name?.value ?? timeZone;
+}
+
+/** Written by the browser on every page, so the next request's server render draws in its zone. */
+export const TIME_ZONE_COOKIE = "tz";
+
+export const IP_TIME_ZONE_HEADER = "x-vercel-ip-timezone";
+
+/** The browser's own zone, else the one Vercel guesses from the address (a VPN's), else `fallback`. */
+export function pickTimeZone({
+  cookie,
+  fallback,
+  header,
+}: {
+  cookie: string | null | undefined;
+  fallback: string;
+  header: string | null | undefined;
+}): string {
+  return [cookie, header].find((zone) => zone && isValidTimeZone(zone)) ?? fallback;
 }

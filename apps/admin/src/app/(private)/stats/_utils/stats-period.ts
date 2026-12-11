@@ -6,6 +6,7 @@ import {
   formatPeriodLabel,
 } from "@zoonk/utils/date-ranges";
 import { validateOffset } from "@zoonk/utils/number";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 const CUSTOM_PERIOD_MAX_DAILY_DAYS = 62;
 const END_OF_DAY_HOURS = 23;
@@ -20,6 +21,7 @@ type StatsSearchParams = {
   offset?: string | string[];
   period?: string | string[];
   start?: string | string[];
+  timeZone: string;
 };
 
 function parseAdminStatsPeriod(value: string): AdminStatsPeriod {
@@ -62,9 +64,9 @@ function getEndOfDay(date: Date): Date {
 }
 
 /** Current-period charts stop at today instead of plotting future buckets as zeroes. */
-function getChartEnd(end: Date): Date {
-  const today = getEndOfDay(new Date());
-  return end < today ? end : today;
+function getChartEnd({ end, today }: { end: Date; today: Date }): Date {
+  const endOfToday = getEndOfDay(today);
+  return end < endOfToday ? end : endOfToday;
 }
 
 function getCustomDateRanges({ end, start }: { end: Date; start: Date }) {
@@ -87,13 +89,14 @@ function getCustomChartPeriod({ end, start }: { end: Date; start: Date }): Histo
 function getValidCustomRange({
   end,
   start,
+  today,
 }: {
   end: string | string[] | undefined;
   start: string | string[] | undefined;
+  today: Date;
 }) {
   const parsedEnd = parseCustomDate(end);
   const parsedStart = parseCustomDate(start);
-  const today = getEndOfDay(new Date());
 
   if (!parsedEnd || !parsedStart || parsedStart > parsedEnd || parsedEnd > today) {
     return;
@@ -102,32 +105,39 @@ function getValidCustomRange({
   return { end: parsedEnd, start: parsedStart };
 }
 
+/**
+ * Periods are calendar days in the staff zone, as UTC-midnight Dates; `timeZone` goes with them so
+ * timestamp reads can find where those days start.
+ */
 export async function getStatsPeriod(params: StatsSearchParams) {
   "use cache: private";
 
+  const { timeZone } = params;
+  const today = getDateInTimeZone({ date: new Date(), timeZone });
   const requestedPeriod = parseAdminStatsPeriod(String(params.period ?? "year"));
-  const customRange = getValidCustomRange({ end: params.end, start: params.start });
+  const customRange = getValidCustomRange({ end: params.end, start: params.start, today });
 
   if (requestedPeriod === "custom" && customRange) {
     const ranges = getCustomDateRanges(customRange);
 
     return {
       ...ranges,
-      chartEnd: getChartEnd(ranges.current.end),
+      chartEnd: getChartEnd({ end: ranges.current.end, today }),
       chartPeriod: getCustomChartPeriod(customRange),
       comparisonLabel: "vs previous period",
       offset: 0,
       period: requestedPeriod,
       periodLabel: formatDayRange(customRange),
+      timeZone,
     };
   }
 
   const period = requestedPeriod === "custom" ? "year" : requestedPeriod;
   const offset = validateOffset(params.offset);
-  const { current, previous } = calculateDateRanges(period, offset);
+  const { current, previous } = calculateDateRanges({ offset, period, today });
 
   return {
-    chartEnd: getChartEnd(current.end),
+    chartEnd: getChartEnd({ end: current.end, today }),
     chartPeriod: period,
     comparisonLabel: getComparisonLabel(period),
     current,
@@ -135,6 +145,7 @@ export async function getStatsPeriod(params: StatsSearchParams) {
     period,
     periodLabel: formatPeriodLabel(current.start, current.end, period, "en"),
     previous,
+    timeZone,
   };
 }
 

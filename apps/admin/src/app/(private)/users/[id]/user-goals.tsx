@@ -2,6 +2,7 @@ import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { StateMark } from "@/components/state-mark";
 import { type UserGoal, listUserGoals } from "@/data/users/list-user-goals";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDay, toWords } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
@@ -172,7 +173,9 @@ const CHANGE_ICONS: Partial<Record<string, LucideIcon>> = {
   testedOut: FastForwardIcon,
 };
 
-function PlanChanges({ goals }: { goals: UserGoal[] }) {
+async function PlanChanges({ goals }: { goals: UserGoal[] }) {
+  const timeZone = await getAdminTimeZone();
+
   const changes = goals
     .flatMap((goal) => (goal.plan?.changes ?? []).map((change) => ({ change, goal })))
     .toSorted(
@@ -195,7 +198,7 @@ function PlanChanges({ goals }: { goals: UserGoal[] }) {
               <span className="flex flex-wrap items-baseline justify-between gap-x-4">
                 <span className="font-medium">{toWords(change.kind)}</span>
                 <span className="text-muted-foreground text-xs">
-                  {formatDate(change.createdAt)}
+                  {formatDate(change.createdAt, { timeZone })}
                 </span>
               </span>
               <span className="text-muted-foreground max-w-column">{change.reason}</span>
@@ -218,7 +221,9 @@ function PlanChanges({ goals }: { goals: UserGoal[] }) {
 }
 
 /** The Plan tab: each goal's plan drawn as on the Overview, with what the plan itself is, then every change made to it, newest first. */
-function PlanFacts({ goal }: { goal: UserGoal }) {
+async function PlanFacts({ goal }: { goal: UserGoal }) {
+  const timeZone = await getAdminTimeZone();
+
   if (!goal.plan) {
     return null;
   }
@@ -232,7 +237,8 @@ function PlanFacts({ goal }: { goal: UserGoal }) {
         {
           content: (
             <>
-              Goal created <span className="whitespace-nowrap">{formatDate(goal.createdAt)}</span>
+              Goal created{" "}
+              <span className="whitespace-nowrap">{formatDate(goal.createdAt, { timeZone })}</span>
             </>
           ),
           key: "created",

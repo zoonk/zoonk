@@ -64,9 +64,9 @@ async function ActiveLearnerRhythmAnalysis({
   const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentAverages, previousAverages, trend] = await Promise.all([
-    getActiveLearnerAverages(current.start, current.end),
-    getActiveLearnerAverages(previous.start, previous.end),
-    getActiveLearnerRhythmTrend(current.start, current.end, chartPeriod),
+    getActiveLearnerAverages(current.start, current.end, statsPeriod.timeZone),
+    getActiveLearnerAverages(previous.start, previous.end, statsPeriod.timeZone),
+    getActiveLearnerRhythmTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
   const dataPoints = buildMetricTrend({

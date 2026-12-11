@@ -2,6 +2,7 @@ import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { StateMark } from "@/components/state-mark";
 import { getExamDaysLookup } from "@/data/exams/get-exam-days-lookup";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime, formatDay } from "@/lib/format";
 import { type ExamDaysLookupView } from "@zoonk/core/library/exams/exam-days-lookup-view";
 import { Suspense } from "react";
@@ -35,7 +36,9 @@ function FoundDays({ lookup }: { lookup: ExamDaysLookupView }) {
   return lookup.found === "nothing" ? "No days on an official source" : "—";
 }
 
-function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
+async function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
+  const timeZone = await getAdminTimeZone();
+
   if (next.status === "ready") {
     return (
       <StateMark state="ready" tone="done">
@@ -47,7 +50,7 @@ function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
   if (next.status === "waiting") {
     return (
       <StateMark className="whitespace-normal" state="waiting" tone="waiting">
-        {`Skips the lookup until ${formatDateTime(next.at)}`}
+        {`Skips the lookup until ${formatDateTime(next.at, { timeZone })}`}
       </StateMark>
     );
   }
@@ -64,6 +67,7 @@ function NextLookup({ next }: { next: ExamDaysLookupView["next"] }) {
 }
 
 async function ExamDaysLookupSection({ examBlueprintId }: { examBlueprintId: string }) {
+  const timeZone = await getAdminTimeZone();
   const lookup = await getExamDaysLookup(examBlueprintId);
 
   if (!lookup || (lookup.next.status === "skipped" && lookup.next.reason === "ownExam")) {
@@ -74,7 +78,7 @@ async function ExamDaysLookupSection({ examBlueprintId }: { examBlueprintId: str
     <AdminSection title="Exam days lookup">
       <DetailFields>
         <DetailField label="Last looked up" mono={false}>
-          {lookup.checkedAt ? formatDateTime(lookup.checkedAt) : "Never"}
+          {lookup.checkedAt ? formatDateTime(lookup.checkedAt, { timeZone }) : "Never"}
         </DetailField>
         <DetailField label="Found" mono={false}>
           <FoundDays lookup={lookup} />
@@ -83,11 +87,11 @@ async function ExamDaysLookupSection({ examBlueprintId }: { examBlueprintId: str
           <DetailField label="Last started" mono={false}>
             {lookup.started.stopped ? (
               <StateMark className="whitespace-normal" state="failed">
-                {`${formatDateTime(lookup.started.at)}, stopped before it found anything`}
+                {`${formatDateTime(lookup.started.at, { timeZone })}, stopped before it found anything`}
               </StateMark>
             ) : (
               <StateMark className="whitespace-normal" state="running">
-                {`${formatDateTime(lookup.started.at)}, still looking`}
+                {`${formatDateTime(lookup.started.at, { timeZone })}, still looking`}
               </StateMark>
             )}
           </DetailField>

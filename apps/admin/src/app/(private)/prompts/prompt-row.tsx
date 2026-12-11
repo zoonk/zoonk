@@ -4,6 +4,7 @@ import { AdminUserCell } from "@/components/admin-user-cell";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { StateMark } from "@/components/state-mark";
 import { type ListedPrompt } from "@/data/prompts/list-prompts";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, toWords } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -58,7 +59,9 @@ function PromptOutcomeCell({ prompt }: { prompt: ListedPrompt }) {
   );
 }
 
-export function PromptRow({ prompt }: { prompt: ListedPrompt }) {
+export async function PromptRow({ prompt }: { prompt: ListedPrompt }) {
+  const timeZone = await getAdminTimeZone();
+
   return (
     <AdminTableRow>
       <AdminNameCell
@@ -73,7 +76,7 @@ export function PromptRow({ prompt }: { prompt: ListedPrompt }) {
         <PromptOutcomeCell prompt={prompt} />
       </TableCell>
       <AdminUserCell opensRow={false} user={prompt.user} userId={prompt.user.id} />
-      <TableCell>{formatDate(prompt.createdAt)}</TableCell>
+      <TableCell>{formatDate(prompt.createdAt, { timeZone })}</TableCell>
     </AdminTableRow>
   );
 }

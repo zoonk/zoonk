@@ -1,4 +1,5 @@
 import { type LibraryLessonDetail } from "@/data/lessons/get-library-lesson";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import {
   MAX_LESSON_DRAFTS,
@@ -8,7 +9,8 @@ import { RedraftLessonDialog } from "./redraft-lesson-dialog";
 
 type Lesson = LibraryLessonDetail["lesson"];
 
-export function LessonHeldBack({ lesson }: { lesson: Lesson }) {
+export async function LessonHeldBack({ lesson }: { lesson: Lesson }) {
+  const timeZone = await getAdminTimeZone();
   const drafts = parseHeldBackDrafts(lesson.heldBackDrafts);
 
   if (drafts.length === 0) {
@@ -19,7 +21,7 @@ export function LessonHeldBack({ lesson }: { lesson: Lesson }) {
     <div className="flex flex-col gap-2">
       <span>
         {drafts.length} of {MAX_LESSON_DRAFTS} drafts
-        {lesson.setAsideAt ? ` · set aside ${formatDateTime(lesson.setAsideAt)}` : ""}
+        {lesson.setAsideAt ? ` · set aside ${formatDateTime(lesson.setAsideAt, { timeZone })}` : ""}
       </span>
 
       {lesson.setAsideAt && !lesson.owner ? (
@@ -30,7 +32,7 @@ export function LessonHeldBack({ lesson }: { lesson: Lesson }) {
         {drafts.map((draft) => (
           <li className="flex flex-col gap-0.5" key={draft.runId + draft.heldBackAt}>
             <span className="text-muted-foreground text-xs">
-              {draft.model} · {formatDateTime(draft.heldBackAt)}
+              {draft.model} · {formatDateTime(draft.heldBackAt, { timeZone })}
             </span>
 
             {draft.problems.map((problem) => (

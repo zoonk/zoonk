@@ -3,6 +3,7 @@ import { DetailField, DetailFields } from "@/components/detail-field";
 import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { getRunAiUsage } from "@/data/ai/get-run-ai-usage";
 import { type getLessonQuestion } from "@/data/questions/get-lesson-question";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatUsd } from "@/lib/ai-format";
 import { formatDateTime } from "@/lib/format";
 import { getAdminQuestionContextLabel, getAdminQuestionPlace } from "@/lib/lesson-question";
@@ -56,6 +57,7 @@ export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }
 
 /** Which model answered and what the answer cost. */
 export async function QuestionWrittenBy({ question }: { question: LessonQuestionDetail }) {
+  const timeZone = await getAdminTimeZone();
   const usage = question.runId ? await getRunAiUsage(question.runId) : null;
 
   return (
@@ -72,7 +74,7 @@ export async function QuestionWrittenBy({ question }: { question: LessonQuestion
         </DetailField>
         <DetailField label="Finish reason">{question.finishReason}</DetailField>
         <DetailField label="Updated" mono={false}>
-          {formatDateTime(question.updatedAt)}
+          {formatDateTime(question.updatedAt, { timeZone })}
         </DetailField>
       </DetailFields>
     </AdminSection>
