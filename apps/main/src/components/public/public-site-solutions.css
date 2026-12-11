@@ -10,31 +10,6 @@
   margin-top: 0;
 }
 
-/* A solution's idea sits beside its scene, centered on it. */
-.st .st-chapter:has(.st-idea-more) {
-  align-items: center;
-
-  & > .st-txt {
-    padding-top: 0;
-  }
-}
-
-.st .st-idea-more {
-  margin-top: 40px;
-
-  @media (width < 64rem) {
-    margin-top: 32px;
-  }
-}
-
-.st .st-also {
-  margin-top: 64px;
-
-  @media (width < 64rem) {
-    margin-top: 0;
-  }
-}
-
 /* ================= pricing: the two plans hang from the goal box ================= */
 .st .st-plans {
   display: grid;
@@ -325,11 +300,6 @@
 /* Each sentence of a two-sentence headline starts its own line. */
 .st .st-display .st-line {
   display: block;
-}
-
-/* A solution's or Pricing's section headline breaks in balanced lines, as drawn. */
-.st .st-chapter:is(:has(.st-idea-more), .st-month-chapter) .st-h2 {
-  text-wrap: balance;
 }
 
 /*

@@ -108,7 +108,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
       },
       {
         feature: "study-plan",
-        headline: t("Then a whole course, a few lessons at a time."),
+        headline: t("Then a whole course, bit by bit."),
         label: t({
           description: "An idea's label on the Any subject page.",
           message: "The course",

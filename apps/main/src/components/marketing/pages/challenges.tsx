@@ -61,7 +61,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
     ),
     ideas: [
       {
-        headline: t("Every few lessons, and a bigger one at the end of each part."),
+        headline: t("Every few lessons, and after each part."),
         label: t({
           description: "The word beside an idea's number: where challenges come in a study plan.",
           message: "Along the way",

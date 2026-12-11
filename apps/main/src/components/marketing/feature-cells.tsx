@@ -32,6 +32,26 @@ export function Cell({
   );
 }
 
+/** A heading over a row of cells: a tool page's "See also", a solution's "Also in your plan". */
+export function CellsSection({
+  children,
+  id,
+  title,
+}: {
+  children: ReactNode;
+  id: string;
+  title: string;
+}) {
+  return (
+    <section aria-labelledby={id} className="st-sec st-also st-wrap">
+      <h2 className="st-h2 st-trim" id={id}>
+        {title}
+      </h2>
+      <div className="st-cells">{children}</div>
+    </section>
+  );
+}
+
 /** A group of the index: its big word, its one line, and its features. */
 export function Group({
   children,

@@ -1,37 +1,26 @@
 import { GoalForm } from "@/components/public/goal-form";
 import { JsonLd } from "@/components/public/json-ld";
-import { DISCLOSURE_LINK_CLASS, PublicDisclosure } from "@/components/public/public-disclosure";
 import { PublicPage } from "@/components/public/public-page";
-import { PublicQuestions } from "@/components/public/public-questions";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
 import { getAppLocale } from "@/i18n/locale";
-import { Link, getPathname } from "@/i18n/navigation";
+import { getPathname } from "@/i18n/navigation";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { type FeatureSlug, getFeatureHref, isToolPage } from "@/lib/public/marketing-pages";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/public/structured-data";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
-import { getSentenceSpace } from "@zoonk/utils/locale";
-import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
+import { CellsSection } from "./feature-cells";
+import { type Idea, IdeaSection } from "./idea-section";
 import { getFeatureNames, getToolNames } from "./marketing-names";
+import { MarketingQuestions } from "./marketing-questions";
 import { type MarketingQuestion } from "./pages/shared-questions";
-import { FeatureRows, SectionNumber, Statement } from "./site-pieces";
+import { FeatureRows, Statement } from "./site-pieces";
 
 /** The goal box's form on a feature page, which its example tabs fill. */
 export const FEATURE_FORM_ID = "goal";
 const FEATURE_NOTE_ID = "goal-note";
-
-/** One numbered idea: its text on five columns beside one scene on five, sides alternating. */
-type FeatureIdea = {
-  headline: string;
-  /** The idea's word beside its number, such as "Another way"; a tool page's ideas have none. */
-  label?: string;
-  lead: string;
-  link?: { name: string; slug: FeatureSlug };
-  scene: ReactNode;
-};
 
 export type FeaturePageContent = {
   /** A tool page's "See also": three cells, each with a real screen. Without it, three link rows. */
@@ -45,7 +34,7 @@ export type FeaturePageContent = {
   headline: ReactNode;
   /** The feature at work under the box: example tabs over the stage, or the stage alone. */
   hero: ReactNode;
-  ideas: readonly FeatureIdea[];
+  ideas: readonly Idea[];
   /** Zu's mood on the closing band. */
   mood: BuddyExpression;
   questions: readonly MarketingQuestion[];
@@ -80,25 +69,6 @@ async function HeroGoal({ example }: { example: string }) {
   );
 }
 
-function IdeaSection({ flip, idea, number }: { flip: boolean; idea: FeatureIdea; number: string }) {
-  return (
-    <section className="st-sec st-chapter st-idea st-wrap st-grid" data-flip={flip || undefined}>
-      <div className="st-txt">
-        {idea.label && <SectionNumber name={idea.label} number={number} />}
-        <h2 className="st-h2 st-trim">{idea.headline}</h2>
-        <p className="st-lead st-trim">{idea.lead}</p>
-        {idea.link && (
-          <Link className="st-more" href={getFeatureHref(idea.link.slug)}>
-            {idea.link.name}
-            <ChevronRightIcon aria-hidden="true" />
-          </Link>
-        )}
-      </div>
-      {idea.scene}
-    </section>
-  );
-}
-
 async function SeeAlsoRows({ slugs }: { slugs: readonly FeatureSlug[] }) {
   const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
 
@@ -110,19 +80,6 @@ async function SeeAlsoRows({ slugs }: { slugs: readonly FeatureSlug[] }) {
       <FeatureRows
         rows={slugs.map((slug) => ({ line: names[slug].line, name: names[slug].name, slug }))}
       />
-    </section>
-  );
-}
-
-async function SeeAlsoCells({ children }: { children: ReactNode }) {
-  const t = await getExtracted("marketing");
-
-  return (
-    <section aria-labelledby="see-also" className="st-sec st-also st-wrap">
-      <h2 className="st-h2 st-trim" id="see-also">
-        {t("See also")}
-      </h2>
-      <div className="st-cells">{children}</div>
     </section>
   );
 }
@@ -148,7 +105,6 @@ export async function FeaturePage({
 
   const name = isToolPage(slug) ? tools[slug].name : names[slug].name;
   const pathname = getFeatureHref(slug);
-  const space = getSentenceSpace(locale);
 
   const jsonLd = [
     breadcrumbJsonLd([
@@ -187,28 +143,14 @@ export async function FeaturePage({
       ))}
 
       {content.alsoCells ? (
-        <SeeAlsoCells>{content.alsoCells}</SeeAlsoCells>
+        <CellsSection id="see-also" title={t("See also")}>
+          {content.alsoCells}
+        </CellsSection>
       ) : (
         content.related && <SeeAlsoRows slugs={content.related} />
       )}
 
-      <PublicQuestions id="questions-title">
-        {content.questions.map((item, index) => (
-          <PublicDisclosure key={item.id} open={index === 0} summary={item.question}>
-            <p>
-              {item.answer}
-              {item.pricing && (
-                <>
-                  {space}
-                  <Link className={DISCLOSURE_LINK_CLASS} href="/pricing">
-                    {t("See prices")}
-                  </Link>
-                </>
-              )}
-            </p>
-          </PublicDisclosure>
-        ))}
-      </PublicQuestions>
+      <MarketingQuestions questions={content.questions} />
     </PublicPage>
   );
 }
