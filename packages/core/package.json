@@ -569,6 +569,7 @@
     "./library/sources/read-page": "./src/library/sources/read-page.ts",
     "./library/sources/read-upload-pages": "./src/library/sources/read-upload-pages.ts",
     "./library/sources/record-reuse-policy": "./src/library/sources/record-reuse-policy.ts",
+    "./library/sources/refresh-older-exam-pdfs": "./src/library/sources/refresh-older-exam-pdfs.ts",
     "./library/sources/register-upload": "./src/library/sources/register-upload.ts",
     "./library/sources/render-photo-page": "./src/library/sources/render-photo-page.ts",
     "./library/sources/research-upload-answer": "./src/library/sources/research-upload-answer.ts",

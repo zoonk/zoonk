@@ -4,7 +4,7 @@ import { normalizeContentType } from "@zoonk/utils/upload";
 import { type Response, fetch } from "undici";
 import { fetchCompletingChain, isMissingIssuerError } from "./_utils/issuer-certificates";
 import { isPublicUrl, publicAgentFor } from "./_utils/public-url";
-import { PARTIAL_CONTENT_STATUS, readDocumentBody } from "./_utils/read-document-body";
+import { readDocumentBody } from "./_utils/read-document-body";
 import { MAX_SOURCE_UPLOAD_BYTES } from "./source-contract";
 
 // Leave room in the workflow invocation for parsing and storing the document.
@@ -113,7 +113,7 @@ export async function fetchDocument(url: string): Promise<FetchedDocument> {
   const signal = AbortSignal.timeout(DOCUMENT_DEADLINE_MS);
   const fetched = await fetchPublicUrl({ redirects: 0, signal, url });
 
-  if (!fetched.response.ok || fetched.response.status === PARTIAL_CONTENT_STATUS) {
+  if (!fetched.response.ok) {
     await fetched.response.body?.cancel();
     const status = fetched.response.status;
 
