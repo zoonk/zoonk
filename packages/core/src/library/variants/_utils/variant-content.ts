@@ -8,22 +8,37 @@ import { repairScreenText } from "../../quality/lesson-repairs";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { toStepContent } from "../../steps/written-screens";
 
+const CARRIED_FIELDS = ["exampleLineSlot", "visual"] as const;
+
+/** A version rewrites only the words, so the original's drawing stays, sources included. */
 function getCarriedFields(original: unknown): Record<string, unknown> {
-  if (!isJsonObject(original) || original.exampleLineSlot === undefined) {
+  if (!isJsonObject(original)) {
     return {};
   }
 
-  return { exampleLineSlot: original.exampleLineSlot };
+  return Object.fromEntries(
+    CARRIED_FIELDS.flatMap((field) =>
+      original[field] === undefined ? [] : [[field, original[field]]],
+    ),
+  );
 }
 
 function toWrittenScreen(written: WrittenVariant): WrittenScreen {
+  const shown = { image: null, visual: null };
+
   switch (written.kind) {
     case "explanation":
-      return { ...written, everydayExample: null, explore: null };
+      return { ...written, ...shown, everydayExample: null, explore: null };
     case "check":
-      return { ...written, basis: null, standsAlone: null };
+      return {
+        ...written,
+        ...shown,
+        basis: null,
+        options: written.options.map((option) => ({ ...option, picture: null })),
+        standsAlone: null,
+      };
     case "workedExample":
-      return written;
+      return { ...written, ...shown };
     default:
       return written satisfies never;
   }

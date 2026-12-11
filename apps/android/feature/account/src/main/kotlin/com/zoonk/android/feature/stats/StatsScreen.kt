@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.stats
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -46,8 +45,8 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.navigation.StatsPage
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ListRow
@@ -63,19 +62,6 @@ import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.api.models.CurrentUserActivityResponseActivity
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-
-/** Main's stats section: its pages, in its nav's order. */
-enum class StatsPage(
-    val route: AppRoute,
-    @param:StringRes val label: Int,
-) {
-    Overview(AppRoute.Statistics, R.string.stats_overview),
-    Level(AppRoute.StatsLevel, R.string.stats_level),
-    Energy(AppRoute.StatsEnergy, R.string.stats_energy),
-    Activity(AppRoute.StatsActivity, R.string.stats_activity),
-    Score(AppRoute.StatsScore, R.string.stats_score),
-    Patterns(AppRoute.StatsPatterns, R.string.stats_patterns),
-}
 
 /** What a stats page needs from the frame: its own pane's room (medium and up, and that with the list beside it) and a way to its sibling pages. */
 internal class StatsContext(

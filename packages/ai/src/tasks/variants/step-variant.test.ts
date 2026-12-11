@@ -19,15 +19,7 @@ const screen = {
   kind: "explanation",
 } as const;
 
-const written = {
-  everydayExample: null,
-  explore: null,
-  image: null,
-  kind: "explanation",
-  text: "Type `=AVERAGE(A1:A3)`.",
-  title: "The mean",
-  visual: null,
-};
+const written = { kind: "explanation", text: "Type `=AVERAGE(A1:A3)`.", title: "The mean" };
 
 const params = {
   country: null,
@@ -48,4 +40,18 @@ describe(generateStepVariant, () => {
 
     expect(userPrompt).toContain('<untrusted_input name="KEY">\nExcel\n</untrusted_input>');
   });
+
+  it.each(["explanation", "workedExample", "check"] as const)(
+    "asks for a %s's words only, leaving its drawing and pictures to code",
+    async (kind) => {
+      await generateStepVariant({ ...params, key: "Excel", screen: { content: {}, kind } });
+
+      const [options] = vi.mocked(generateText).mock.calls[0] ?? [];
+      const format = await options?.output?.responseFormat;
+      const schema = JSON.stringify(format?.type === "json" ? format.schema : null);
+
+      expect(schema).toContain('"kind"');
+      expect(schema).not.toMatch(/"(?:visual|image|picture)"/u);
+    },
+  );
 });

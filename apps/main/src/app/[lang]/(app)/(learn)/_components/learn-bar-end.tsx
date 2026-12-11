@@ -14,7 +14,7 @@ import { Suspense } from "react";
 export function LevelLink({ level }: { level: { color: BeltColor; level: number } }) {
   const belt = useBeltLabel(level.color);
 
-  return <LearnLevelLink belt={belt} href={getMenu("level").url} level={level} link={Link} />;
+  return <LearnLevelLink belt={belt} href={getMenu("stats").url} level={level} link={Link} />;
 }
 
 /** A learner's search is the tab bar's last item; a visitor's, with no tab bar, starts the bar. */

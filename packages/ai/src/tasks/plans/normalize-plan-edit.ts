@@ -55,12 +55,12 @@ export type PlanEdit = {
 const MAX_LEFT_OUT = 3;
 
 type RawChange = {
-  activities: (typeof LANGUAGE_ACTIVITIES)[number][] | null;
+  activities?: (typeof LANGUAGE_ACTIVITIES)[number][] | null;
   areas: string[] | null;
-  cadence: (typeof WRITTEN_CADENCES)[number] | null;
+  cadence?: (typeof WRITTEN_CADENCES)[number] | null;
   parts: RawFocusPart[] | null;
   bias: string | null;
-  date: string | null;
+  date?: string | null;
   focus?: string | null;
   kind: string;
   lessons?: number | null;
@@ -206,7 +206,7 @@ function toOperation({
   switch (change.kind) {
     case "setTargetDate":
       return toDateOperation({
-        date: change.date,
+        date: change.date ?? null,
         goalKind: context.goalKind,
         today: context.today,
       });

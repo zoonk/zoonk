@@ -14,7 +14,7 @@ import { courseSchema, graphCourseSchema, toAudienceCourses } from "./_utils/gra
 import { normalizeDraft } from "./_utils/graph-drafts";
 import { type GraphFrame, graphFrameSchema, phaseSchema } from "./_utils/graph-frame";
 import { type ExamLibrary, type LibraryCourse, formatCoursesPart } from "./_utils/library-skills";
-import { writesExamExtras } from "./_utils/skill-graph-extras";
+import { listsBlueprintTopics, writesExamExtras } from "./_utils/skill-graph-extras";
 import { type GraphFrameSection } from "./_utils/skill-graph-sections";
 import { type OnSkillNamed, finishStreamedPart } from "./_utils/streamed-skill-names";
 import { type ExamOutline, formatExamOutline, hasWrittenOptions } from "./exam-outline";
@@ -39,7 +39,7 @@ export const skillSchema = z.object({
   course: z.string(),
   description: z.string(),
   estimatedLessons: z.number(),
-  examWeight: z.number().nullable(),
+  examWeight: z.number(),
   key: z.string(),
   level: z.enum(COURSE_LEVELS),
   name: z.string(),
@@ -55,14 +55,23 @@ const schema = z.object({
   skills: z.array(skillSchema),
 });
 
-const boundedSchema = schema.extend({
-  skills: z.array(skillSchema.extend({ supporting: z.boolean() })),
-});
+function goalSkillSchema(params: Pick<SkillGraphParams, "examBlueprint" | "goalKind">) {
+  return skillSchema.omit({
+    ...(params.goalKind !== "exam" && { examWeight: true }),
+    ...(!listsBlueprintTopics(params) && { topics: true }),
+  });
+}
 
-const examSkillSchema = skillSchema.extend({ extra: z.boolean() });
+/** A skill the call wasn't asked topics for teaches none of a blueprint's. */
+function withTopics<TSkill extends object>(
+  skills: readonly TSkill[],
+): (TSkill & { topics: string[] })[] {
+  return skills.map((skill) => ({ topics: [], ...skill }));
+}
 
 function sectionSkillsSchema(params: SkillGraphParams) {
-  const skills = writesExamExtras(params) ? examSkillSchema : skillSchema;
+  const goalSkill = goalSkillSchema(params);
+  const skills = writesExamExtras(params) ? goalSkill.extend({ extra: z.boolean() }) : goalSkill;
 
   return hasWrittenOptions(params.examBlueprint)
     ? skills.extend({ subject: z.string().nullable() })
@@ -297,7 +306,10 @@ function wholeSchema(params: SkillGraphParams) {
   const courses = z.array(graphCourseSchema(params));
 
   if (buildsBoundedPath(params)) {
-    return boundedSchema.extend({ courses });
+    return schema.extend({
+      courses,
+      skills: z.array(goalSkillSchema(params).extend({ supporting: z.boolean() })),
+    });
   }
 
   return schema.extend({ courses, skills: z.array(sectionSkillsSchema(params)) });
@@ -313,7 +325,10 @@ export async function generateWholeSkillGraph(params: SkillGraphParams) {
   const courses = toAudienceCourses({ courses: whole.output.courses, params });
 
   return {
-    ...normalizeDraft({ params, raw: { ...whole.output, courses } }),
+    ...normalizeDraft({
+      params,
+      raw: { ...whole.output, courses, skills: withTopics(whole.output.skills) },
+    }),
     provenance: whole.provenance,
     systemPrompt: whole.systemPrompt,
     usage: whole.usage,
@@ -335,7 +350,7 @@ export async function generateSkillGraphFrame(params: SkillGraphParams) {
   return { ...frame, output: { ...frame.output, courses } };
 }
 
-export function generateSkillGraphSection({
+export async function generateSkillGraphSection({
   params,
   part,
 }: {
@@ -344,7 +359,7 @@ export function generateSkillGraphSection({
 }) {
   const skill = sectionSkillsSchema(params);
 
-  return writePart({
+  const written = await writePart({
     params,
     part: { ...part, kind: "skills" },
     partSchema: z.object({
@@ -353,4 +368,6 @@ export function generateSkillGraphSection({
       ),
     }),
   });
+
+  return { ...written, output: { skills: withTopics(written.output.skills) } };
 }

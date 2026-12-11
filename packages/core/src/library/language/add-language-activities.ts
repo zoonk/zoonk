@@ -142,6 +142,7 @@ export async function writeLanguageDraft({
   const written = await generateLanguageLessonActivities({
     ...inputs.writerInput,
     analytics,
+    hasPatternTable: lesson.steps.some((step) => readActivityTemplate(step) === "patternTable"),
     lesson: {
       sentences: lesson.sentences.map(({ sentence, translation }) => ({
         sentence: sentence.sentence,

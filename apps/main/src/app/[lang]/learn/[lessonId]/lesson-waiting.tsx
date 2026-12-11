@@ -23,38 +23,26 @@ import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
-import { TaskMainButton } from "@zoonk/learn/shell/task-frame";
 import { LessonWaitStatus } from "@zoonk/learn/wait/lesson-wait-status";
 import { useReadyHold } from "@zoonk/learn/wait/use-ready-hold";
 import { WaitContent, WaitScreen, WaitSlot, useWaitScreen } from "@zoonk/learn/wait/wait-screen";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
-import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { type ReadyAlternative, ReadyLesson } from "./lesson-ready-alternative";
 import { LessonRouteFrame } from "./lesson-route-frame";
-import { StartLessonBar, WaitNote, type WaitState, useWaitWords } from "./lesson-wait-note";
+import {
+  OpenAgain,
+  RetryBar,
+  StartLessonBar,
+  WaitNote,
+  type WaitState,
+  useWaitWords,
+} from "./lesson-wait-note";
+import { useOpenWhenReady } from "./use-open-when-ready";
 
 type LessonOutline = { description: string; id: string; title: string };
 
 type SavedLesson = Extract<LessonWaitingResult, { status: "ready" }>["state"]["status"] | null;
-
-const OPEN_RETRY_MS = 2000;
-
-/** The wait is measured until the lesson is ready; it opens once the learner moves on. */
-function useOpenWhenReady(open: boolean) {
-  const router = useRouter();
-  const readAgain = useEffectEvent(() => router.refresh());
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    readAgain();
-    const timer = setInterval(readAgain, OPEN_RETRY_MS);
-    return () => clearInterval(timer);
-  }, [open]);
-}
 
 type LessonFrame = { goalId: string | null; exitHref: string; lesson: LessonOutline };
 
@@ -86,15 +74,17 @@ function WritingWaitBar({
   footer,
   holding,
   kind,
+  onStart,
 }: {
   footer?: React.ReactNode;
   holding: boolean;
   kind: LessonKind;
+  onStart?: () => void;
 }) {
   const { release, slotShown } = useWaitScreen();
 
   if (holding) {
-    return <StartLessonBar busy={false} kind={kind} onStart={release} ready />;
+    return <StartLessonBar busy={false} kind={kind} onStart={onStart ?? release} ready />;
   }
 
   if (footer || !slotShown) {
@@ -137,21 +127,22 @@ function WritingWait({
     generationId: readiness.generationId,
     kind,
     onInterrupted: readiness.check,
+    onReady: readiness.runEnded,
     restart: writing.restart,
   });
 
-  useReportStopped({ onStopped: readiness.runStopped, run: followed });
+  useReportStopped({ onStopped: readiness.runEnded, run: followed });
 
   const run: GenerationRun =
     readiness.lesson === "failed"
       ? { failure: "generation", retry: writing.retry, status: "failed", steps: {} }
-      : toAwaitedRun(readiness.generationId ? followed : UNNAMED_RUN);
+      : toAwaitedRun(readiness.generationId || readiness.written ? followed : UNNAMED_RUN);
 
-  const hold = useReadyHold(run.status === "ready" || readiness.written);
-  const holding = hold.status === "hold";
+  // A run's own "done" is a claim (an old run replays to its end): only the lesson's read opens it.
+  const hold = useReadyHold(readiness.written);
+  const opening = useOpenWhenReady(hold.status === "go");
+  const holding = hold.status === "hold" || opening.stuck;
   const progress = <WritingProgress holding={holding} kind={kind} run={run} since={since} />;
-
-  useOpenWhenReady(hold.status === "go");
 
   useVisibleWait({
     contentKind: "lesson",
@@ -178,7 +169,14 @@ function WritingWait({
     <WaitScreen deck={warmUp} goalId={frame.goalId} hold={hold} surface="lessonWait">
       <LessonRouteFrame
         {...frame}
-        footer={<WritingWaitBar footer={footer} holding={holding} kind={kind} />}
+        footer={
+          <WritingWaitBar
+            footer={footer}
+            holding={holding}
+            kind={kind}
+            onStart={opening.stuck ? opening.retry : undefined}
+          />
+        }
         lead={<WaitNote kind={kind} state={state} />}
       >
         <WaitContent
@@ -195,18 +193,6 @@ function WritingWait({
         {!holding && alternative && <ReadyLesson alternative={alternative} />}
       </LessonRouteFrame>
     </WaitScreen>
-  );
-}
-
-function RetryBar({ onRetry }: { onRetry?: () => void }) {
-  const t = useExtracted();
-
-  return (
-    <TaskActionBar>
-      <TaskActions>
-        <TaskMainButton onClick={() => onRetry?.()}>{t("Try again")}</TaskMainButton>
-      </TaskActions>
-    </TaskActionBar>
   );
 }
 
@@ -248,6 +234,11 @@ function getWaitedLesson({
   return request.status === "idle" && saved === "generating" ? "writing" : null;
 }
 
+/** The page's two reads can disagree for a moment: the wait's says written while the player's lags. */
+function isWritten({ request, saved }: { request: LessonRequest; saved: SavedLesson }): boolean {
+  return request.status === "ready" || (request.status === "idle" && saved === "ready");
+}
+
 export function LessonWaiting({
   goalId,
   alternative,
@@ -284,7 +275,8 @@ export function LessonWaiting({
     lessonId: lesson.id,
   });
 
-  useOpenWhenReady(request.status === "ready");
+  const written = isWritten({ request, saved });
+  const opening = useOpenWhenReady(written);
 
   const start = () => {
     setStarting(true);
@@ -295,7 +287,8 @@ export function LessonWaiting({
   const awaited = waited !== null && !unclaimed;
 
   const showsStart =
-    (request.status === "idle" && !awaited) || (starting && request.status === "requesting");
+    (request.status === "idle" && !awaited && !written) ||
+    (starting && request.status === "requesting");
 
   const footer = showsStart && (
     <StartLessonBar busy={request.status === "requesting"} kind={kind} onStart={start} />
@@ -315,6 +308,10 @@ export function LessonWaiting({
         writing={writing}
       />
     );
+  }
+
+  if (opening.stuck) {
+    return <OpenAgain frame={frame} kind={kind} onStart={opening.retry} />;
   }
 
   return (

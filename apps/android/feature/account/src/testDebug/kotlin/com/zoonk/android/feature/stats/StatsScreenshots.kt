@@ -24,6 +24,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.navigation.StatsPage
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.formatDate

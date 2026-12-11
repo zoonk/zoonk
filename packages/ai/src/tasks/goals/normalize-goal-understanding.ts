@@ -15,42 +15,42 @@ const MIN_YEAR = 1900;
 const MAX_YEAR = 2200;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
-function cleanText(value: string | null): string | undefined {
+function cleanText(value: string | undefined): string | undefined {
   const text = value?.trim();
   return text || undefined;
 }
 
 /** A copied "medicina" made a plan line read "medicina na UFMG…" (Oct 2026). */
-function cleanCourseName(value: string | null): string | undefined {
+function cleanCourseName(value: string): string | undefined {
   const text = cleanText(value);
   return text && `${text.charAt(0).toLocaleUpperCase()}${text.slice(1)}`;
 }
 
-function cleanTexts(values: string[] | null): string[] | undefined {
-  const texts = [...new Set((values ?? []).flatMap((value) => cleanText(value) ?? []))];
+function cleanTexts(values: string[]): string[] | undefined {
+  const texts = [...new Set(values.flatMap((value) => cleanText(value) ?? []))];
   return texts.length > 0 ? texts : undefined;
 }
 
-function cleanTargetDate({ date, today }: { date: string | null; today: string }) {
-  if (!date || !ISO_DATE_PATTERN.test(date) || Number.isNaN(Date.parse(date))) {
+function cleanTargetDate({ date, today }: { date: string; today: string }) {
+  if (!ISO_DATE_PATTERN.test(date) || Number.isNaN(Date.parse(date))) {
     return;
   }
 
   return date > today ? date : undefined;
 }
 
-function cleanLanguageCode(code: string | null): string | undefined {
-  const trimmed = code?.trim();
+function cleanLanguageCode(code: string): string | undefined {
+  const trimmed = code.trim();
   return trimmed && LANGUAGE_CODE_PATTERN.test(trimmed) ? trimmed : undefined;
 }
 
-function cleanNativeLanguage(code: string | null): string | undefined {
+function cleanNativeLanguage(code: string): string | undefined {
   const tag = cleanLanguageCode(code);
   return tag && toCanonicalLanguage(tag);
 }
 
-function cleanCountry(code: string | null): string | undefined {
-  const upper = code?.trim().toUpperCase();
+function cleanCountry(code: string): string | undefined {
+  const upper = code.trim().toUpperCase();
   return upper && isCountryCode(upper) ? upper : undefined;
 }
 
@@ -63,9 +63,7 @@ function cleanExamCountries(goal: RawUnderstoodGoal): string[] | undefined {
     return undefined;
   }
 
-  const codes = [
-    ...new Set((goal.examCountries ?? []).flatMap((code) => cleanCountry(code) ?? [])),
-  ];
+  const codes = [...new Set(goal.examCountries.flatMap((code) => cleanCountry(code) ?? []))];
 
   return codes.length > 0 ? codes : undefined;
 }
@@ -75,7 +73,7 @@ function cleanTargetLanguage({
   code,
   kind,
 }: {
-  code: string | null;
+  code: string;
   kind: UnderstoodGoalKind;
 }): Pick<UnderstoodGoal, "targetLanguage" | "targetRegion"> {
   const tag = cleanLanguageCode(code);
@@ -200,7 +198,7 @@ function normalizeGoal({
     breadth: goal.kind === "learn" ? (goal.breadth ?? undefined) : undefined,
     contentCountry: hasOwnCountry(goal) ? cleanCountry(goal.contentCountry) : undefined,
     countryDependent: goal.countryDependent,
-    displayName: cleanText(goal.displayName ?? null),
+    displayName: cleanText(goal.displayName),
     examCountries: cleanExamCountries(goal),
     ...cleanExamFields({ goal, targetDate }),
     institution: cleanText(goal.institution),

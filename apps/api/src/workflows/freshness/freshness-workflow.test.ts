@@ -14,6 +14,7 @@ import {
   type BlueprintExtraction,
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
 import {
@@ -327,6 +328,7 @@ describe(freshnessWorkflow, () => {
     );
 
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
+    vi.mocked(extractQuestionFormats).mockResolvedValue({ ...TASK, data: [] });
 
     vi.mocked(checkExamReading).mockResolvedValue({
       ...TASK,

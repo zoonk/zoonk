@@ -110,6 +110,16 @@ async function sentCourseFields(): Promise<string[]> {
   return Object.keys(courses.items?.properties ?? {});
 }
 
+/** The type the graph's answer schema gives one field of each skill, when it asks for it. */
+async function sentSkillField(field: "examWeight" | "topics"): Promise<unknown> {
+  const call = vi.mocked(streamText).mock.calls.at(-1)?.[0];
+  const format = await call?.output?.responseFormat;
+  const schema = format?.type === "json" ? format.schema : undefined;
+  const skills = (schema?.properties?.skills ?? {}) as { items?: { properties?: object } };
+
+  return (skills.items?.properties as Record<string, unknown> | undefined)?.[field];
+}
+
 function sentPrompts() {
   return vi
     .mocked(streamText)
@@ -235,6 +245,11 @@ describe(generateSkillGraph, () => {
     const [, ...sections] = sentPrompts();
 
     expect(sections).toHaveLength(4);
+
+    await expect(sentSkillField("topics")).resolves.toStrictEqual({
+      items: { type: "string" },
+      type: "array",
+    });
   });
 
   it("writes any other goal's graph whole, in one call", async () => {
@@ -250,6 +265,9 @@ describe(generateSkillGraph, () => {
 
     expect(streamText).toHaveBeenCalledOnce();
     expect(data.skills).toHaveLength(1);
+    expect(data.skills[0]?.topics).toStrictEqual([]);
+    await expect(sentSkillField("examWeight")).resolves.toBeUndefined();
+    await expect(sentSkillField("topics")).resolves.toBeUndefined();
   });
 
   it("writes a practitioner's courses for their field unless the graph marks one outside it", async () => {
@@ -519,6 +537,8 @@ describe(generateSkillGraph, () => {
     });
 
     expect(provenance.promptVersion).toBe(SKILL_GRAPH_PROMPT_VERSION);
+    await expect(sentSkillField("examWeight")).resolves.toStrictEqual({ type: "number" });
+    await expect(sentSkillField("topics")).resolves.toBeUndefined();
   });
 
   it("looks a big exam's courses up in the country scope each one names", async () => {

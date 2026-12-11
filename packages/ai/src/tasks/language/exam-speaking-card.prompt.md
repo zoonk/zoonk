@@ -41,8 +41,6 @@ Write it like the exam's own sheet for this task: the same kind of instructions,
 
 The app lays the card out itself, so no line refers to where something is on it ("the question above", "on the right"): name the thing instead ("the question", "the second photo").
 
-Fields the task doesn't use stay empty: `text` and `table` are null and `photos` is empty when the task has no such material.
-
 # The voice model's part
 
 - `character.name`: one of the names in `CAST`.
@@ -66,9 +64,9 @@ Fields the task doesn't use stay empty: `text` and `table` are null and `photos`
 
 # Language
 
-- `summary`, `character.role` and every photo's `alt`: {{LEARNER_LANGUAGE}}.
-- `instructions`, `prompts`, `text`, `table`, `character.place`, `openingLine` and every hint: {{TARGET_LANGUAGE}}, in its variety.
-- `characterBrief` and every photo's `scene`: English, with the lines the voice model says in {{TARGET_LANGUAGE}}.
+- `summary`{{#photos}}, every photo's `alt`{{/photos}} and `character.role`: {{LEARNER_LANGUAGE}}.
+- `instructions`, `prompts`{{#text}}, `text`{{/text}}{{#data}}, `table`{{/data}}, `character.place`, `openingLine` and every hint: {{TARGET_LANGUAGE}}, in its variety.
+- `characterBrief`{{#photos}} and every photo's `scene`{{/photos}}: English, with the lines the voice model says in {{TARGET_LANGUAGE}}.
 - No emojis. Use commas or periods instead of dashes between clauses.
 
 Before you answer, check that every field is in its language, that the prompts and material fit `TASK_BRIEF`, and that nothing in `characterBrief` contradicts the card.
@@ -77,9 +75,15 @@ Before you answer, check that every field is in its language, that the prompts a
 
 - `instructions`
 - `prompts`
+{{#text}}
 - `text`
+{{/text}}
+{{#data}}
 - `table`
+{{/data}}
+{{#photos}}
 - `photos`
+{{/photos}}
 - `summary`
 - `character`: `name`, `role`, `place`
 - `characterBrief`

@@ -11,7 +11,8 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { expect, test } from "./fixtures";
-import { confirmLessonWriter } from "./generation-run";
+import { followRun } from "./generation-run";
+import { confirmLessonWriter } from "./lesson-writer";
 import { openAs } from "./study-flow";
 
 /** Another local server may be listening on the E2E API port, so the request fails on purpose. */
@@ -44,6 +45,25 @@ async function answerLessonWriting(page: Page, runs: { events: object[]; id: str
   );
 
   return asked;
+}
+
+/** A page read again without a tap: `router.refresh()`, not a link's prefetch. */
+function countPageReads(page: Page, lessonId: string) {
+  const reads: string[] = [];
+
+  page.on("request", (sent) => {
+    const headers = sent.headers();
+
+    if (
+      new URL(sent.url()).pathname === `/learn/${lessonId}` &&
+      headers.rsc &&
+      !headers["next-router-prefetch"]
+    ) {
+      reads.push(sent.url());
+    }
+  });
+
+  return reads;
 }
 
 function lessonStep(step: string, status: "completed" | "error" | "started") {
@@ -221,6 +241,85 @@ test.describe("A lesson still being written", () => {
 
     await expect(stopped).toBeHidden();
     expect(asked).toHaveLength(2);
+
+    await page.context().close();
+  });
+
+  test("an old run named in the link that finished without writing the lesson stops on Try again instead of reloading the page", async ({
+    browser,
+  }) => {
+    const { unwritten, user } = await createWaitingLearner();
+    const page = await openAs(browser, user);
+    const oldRunId = `e2e-lesson-${randomUUID()}`;
+    const pageReads = countPageReads(page, unwritten.id);
+
+    await followRun({
+      events: [
+        lessonStep("planLesson", "started"),
+        lessonStep("planLesson", "completed"),
+        lessonStep("writeLesson", "started"),
+        lessonStep("writeLesson", "completed"),
+        lessonStep("lessonReady", "completed"),
+      ],
+      page,
+      runId: oldRunId,
+      status: "completed",
+    });
+
+    await confirmLessonWriter({ lessonId: unwritten.id, page, runId: null });
+
+    const asked = await answerLessonWriting(page, [
+      { events: [lessonStep("planLesson", "started")], id: `e2e-lesson-${randomUUID()}` },
+    ]);
+
+    await page.clock.install();
+    await page.goto(`/learn/${unwritten.id}?generation=${oldRunId}`);
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "We couldn't get this lesson ready" }),
+    ).toBeVisible();
+
+    // One read may follow readiness turning to failed; a loop reads again every two seconds.
+    await page.clock.runFor(10_000);
+
+    expect(pageReads.length).toBeLessThanOrEqual(1);
+    expect(asked).toStrictEqual([]);
+
+    await page.getByRole("button", { name: "Try again" }).click();
+
+    await expect(
+      page
+        .getByRole("list", { name: "Writing your lesson" })
+        .getByRole("listitem")
+        .filter({ hasText: "Planning the lesson" }),
+    ).toHaveAttribute("aria-current", "step");
+
+    await expect.poll(() => asked).toHaveLength(1);
+
+    await page.context().close();
+  });
+
+  test("a set-aside lesson opened from an old run's link says so and stops reading it", async ({
+    browser,
+  }) => {
+    const { unwritten, user } = await createWaitingLearner();
+
+    await prisma.lesson.update({
+      data: { contentStatus: "failed", setAsideAt: new Date() },
+      where: { id: unwritten.id },
+    });
+
+    const page = await openAs(browser, user);
+    const pageReads = countPageReads(page, unwritten.id);
+
+    await page.clock.install();
+    await page.goto(`/learn/${unwritten.id}?generation=e2e-lesson-${randomUUID()}`);
+
+    await expect(page.getByText("This lesson isn't available")).toBeVisible();
+
+    await page.clock.runFor(15_000);
+
+    expect(pageReads).toStrictEqual([]);
 
     await page.context().close();
   });

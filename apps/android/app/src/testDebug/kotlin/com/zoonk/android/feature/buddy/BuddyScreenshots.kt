@@ -285,9 +285,9 @@ class BuddyScreenshots {
         if (name.startsWith("calls-")) {
             compose
                 .onNode(
-                    SemanticsMatcher("opens Level") {
+                    SemanticsMatcher("opens Statistics") {
                         it.config.getOrNull(SemanticsActions.OnClick)?.label ==
-                            appString(R.string.stats_level)
+                            appString(R.string.navigation_statistics)
                     },
                 ).assertExists()
         }

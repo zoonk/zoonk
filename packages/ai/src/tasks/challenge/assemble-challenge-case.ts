@@ -15,14 +15,16 @@ function assembleChoice({
   written: ScriptDecision["choices"][number];
 }): WrittenChallengeCase["nodes"][number]["choices"][number] {
   return {
-    effects: written.effects.filter((effect) => meters.has(effect.meter)),
+    effects: (written.effects ?? []).filter((effect) => meters.has(effect.meter)),
     id: planned.id,
     next: planned.next,
     notes: written.notes,
     quality: planned.quality,
     replies: written.replies,
     text: written.text,
-    timeJump: planned.timePasses ? { label: planned.timePasses, panel: written.panel } : null,
+    timeJump: planned.timePasses
+      ? { label: planned.timePasses, panel: written.panel ?? null }
+      : null,
   };
 }
 

@@ -165,6 +165,20 @@ describe(fixLessonDraft, () => {
     });
   });
 
+  it("asks for typed answers only for a lesson whose learners' exams ask written answers", async () => {
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({ screens: [], summary: null }),
+    );
+
+    const [picked, written] = await Promise.all([
+      fix({ screenCount: 3 }),
+      fix({ screenCount: 3, shortAnswers: true }),
+    ]);
+
+    expect(picked.systemPrompt).not.toContain('"const":"typedAnswer"');
+    expect(written.systemPrompt).toContain('"const":"typedAnswer"');
+  });
+
   it("drops a check's extra wrong option instead of failing the fix", async () => {
     await answerOnceWith({ screens: [fixedCheck(6)], summary: null });
 

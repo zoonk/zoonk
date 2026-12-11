@@ -71,6 +71,16 @@ async function searchReadingPage({
   });
 }
 
+/** The fields the last search's answer schema asks for. */
+async function sentFields(): Promise<string[]> {
+  const call = vi.mocked(generateText).mock.calls.at(-1)?.[0];
+  const output = call?.output as { responseFormat: PromiseLike<{ schema?: unknown }> } | undefined;
+  const format = await output?.responseFormat;
+  const schema = format?.schema as { properties?: object } | undefined;
+
+  return Object.keys(schema?.properties ?? {});
+}
+
 function readPlan(userPrompt: string): unknown {
   return JSON.parse(userPrompt.slice(userPrompt.indexOf("PLAN:\n") + "PLAN:\n".length));
 }
@@ -109,6 +119,29 @@ describe(findOfficialSources, () => {
       queries: ["edital 47 exame de ordem"],
       role: "1ª fase",
     });
+  });
+
+  it("asks only an exam's search for the board that runs it", async () => {
+    const plan = {
+      country: "ZZ",
+      name: "Dietary Guidelines for Americans",
+      officialDomains: [],
+      queries: ["Dietary Guidelines for Americans USDA"],
+    };
+
+    const upload = await findOfficialSources({ plan, readPage });
+
+    await expect(sentFields()).resolves.not.toContain("board");
+    expect(upload.data.board).toBeNull();
+
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({ board: " Cebraspe ", documents: [], officialFound: false }),
+    );
+
+    const exam = await findOfficialSources({ plan, readPage, topic: "exam" });
+
+    await expect(sentFields()).resolves.toContain("board");
+    expect(exam.data.board).toBe("Cebraspe");
   });
 
   it("asks for copies on other sites of the documents that couldn't be downloaded", async () => {

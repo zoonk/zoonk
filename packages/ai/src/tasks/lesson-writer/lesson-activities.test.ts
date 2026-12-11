@@ -76,17 +76,19 @@ describe(writeLessonActivities, () => {
     vi.mocked(generateText).mockResolvedValueOnce(
       createGenerateTextResult({
         screens: [
-          { content: "{}", kind: "activity", screen: 2, template: "categorize" },
-          { content: "{}", kind: "activity", screen: 1, template: "codeRunner" },
+          { content: "{}", screen: 2 },
+          { content: "{}", screen: 1 },
         ],
       }),
     );
 
-    const { data } = await write();
+    const { data, systemPrompt } = await write();
 
     expect(data).toStrictEqual([
       { index: 1, screen: { content: "{}", kind: "activity", template: "codeRunner" } },
     ]);
+
+    expect(systemPrompt).not.toContain("`template`");
   });
 
   it("tells a second try what held the first one back", async () => {

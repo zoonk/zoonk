@@ -10,7 +10,6 @@ function rawSkill(overrides: Partial<RawSkillGraphSkill> & { key: string }): Raw
     course: "math",
     description: `${overrides.key} description`,
     estimatedLessons: 10,
-    examWeight: null,
     level: "beginner",
     name: `Use ${overrides.key}`,
     outcome: false,

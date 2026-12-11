@@ -7,8 +7,8 @@ export function getShownLesson({
   generationId,
   lesson,
   read,
-  runStopped,
-}: ShownLesson & { read: LessonReadiness | null; runStopped: boolean }): ShownLesson {
+  runEnded,
+}: ShownLesson & { read: LessonReadiness | null; runEnded: boolean }): ShownLesson {
   if (!read) {
     return { generationId, lesson };
   }
@@ -22,9 +22,10 @@ export function getShownLesson({
   }
 
   // The asked-for run holds the lesson from its start, so a failure read after it's named is that run's.
-  // Before it takes the lesson, nothing writing it means it hasn't started yet.
+  // Before it takes the lesson, nothing writing it means it hasn't started yet; once the run ended, done
+  // or not, a lesson still unwritten means that run never wrote it, such as an old run named in a link.
   if (lesson === "notStarted") {
-    const failed = runStopped || (generationId !== null && read.status === "failed");
+    const failed = runEnded || (generationId !== null && read.status === "failed");
     return { generationId, lesson: failed ? "failed" : "notStarted" };
   }
 

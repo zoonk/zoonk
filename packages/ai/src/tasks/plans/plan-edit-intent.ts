@@ -7,6 +7,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
   AREA_STARTS,
   LANGUAGE_ACTIVITIES,
@@ -20,7 +21,7 @@ import {
   type OpenDeepeningProposal,
 } from "./plan-edit-deepening";
 import { type PlanEditSkill, toSkillKey } from "./plan-edit-focus";
-import systemPrompt from "./plan-edit-intent.prompt.md";
+import promptTemplate from "./plan-edit-intent.prompt.md";
 import { formatMemory, formatToday } from "./plan-prompt-format";
 
 /**
@@ -52,6 +53,8 @@ export const PLAN_EDIT_KINDS = [
   "reviseDeepening",
 ] as const;
 
+type PlanEditKind = (typeof PLAN_EDIT_KINDS)[number];
+
 /** Flat, with nullable fields, so every provider's structured output reads it the same way. */
 const changeSchema = z.object({
   activities: z.array(z.enum(LANGUAGE_ACTIVITIES)).nullable(),
@@ -81,6 +84,13 @@ const schema = z.object({
   understood: z.boolean(),
 });
 
+type ContextField = "activities" | "cadence" | "date" | "focus" | "lessons" | "scope";
+type FullChange = z.infer<typeof changeSchema>;
+
+type RawPlanEdit = Omit<z.infer<typeof schema>, "changes"> & {
+  changes: (Omit<FullChange, ContextField> & Partial<Pick<FullChange, ContextField>>)[];
+};
+
 export type PlanEditInput = {
   /** The only names "focus" and "skip" may use. */
   areas: string[];
@@ -106,6 +116,64 @@ export type PlanEditParams = PlanEditInput & {
   reasoning?: Reasoning;
   useFallback?: boolean;
 };
+
+/** Each kind of change, with its fields and rules, only when the plan can take it. */
+function getPlanEditVariants(input: PlanEditInput) {
+  return {
+    exam: input.goalKind === "exam",
+    examStrategy: input.examStrategyOffered === true,
+    language: input.goalKind === "language",
+    languageFocus: Boolean(input.languageFocus),
+    lesson: Boolean(input.lesson),
+    proposal: Boolean(input.openProposal),
+    written: Boolean(input.writtenParts?.length),
+  };
+}
+
+type PlanEditVariants = ReturnType<typeof getPlanEditVariants>;
+
+const KIND_VARIANTS: Partial<Record<PlanEditKind, keyof PlanEditVariants>> = {
+  addExamStrategy: "examStrategy",
+  deepenTopic: "lesson",
+  restoreActivities: "language",
+  reviseDeepening: "proposal",
+  setLanguageFocus: "languageFocus",
+  setTargetDate: "exam",
+  setWrittenCadence: "written",
+  skipActivities: "language",
+};
+
+const FIELD_KINDS: [ContextField, PlanEditKind[]][] = [
+  ["activities", ["skipActivities", "restoreActivities"]],
+  ["cadence", ["setWrittenCadence"]],
+  ["date", ["setTargetDate"]],
+  ["focus", ["setLanguageFocus"]],
+  ["lessons", ["deepenTopic", "reviseDeepening"]],
+  ["scope", ["deepenTopic"]],
+];
+
+/** A field only for a call that can return a kind that uses it. */
+function getPlanEditSchema(variants: PlanEditVariants): z.ZodType<RawPlanEdit> {
+  const kinds = PLAN_EDIT_KINDS.filter((kind) => {
+    const variant = KIND_VARIANTS[kind];
+    return variant === undefined || variants[variant];
+  });
+
+  const omitted: Partial<Record<ContextField, true>> = {};
+
+  for (const [field, fieldKinds] of FIELD_KINDS) {
+    if (!fieldKinds.some((kind) => kinds.includes(kind))) {
+      omitted[field] = true;
+    }
+  }
+
+  const change = changeSchema.omit(omitted).extend({ kind: z.enum(kinds) });
+  return schema.extend({ changes: z.array(change) });
+}
+
+function getPlanEditPrompt(variants: PlanEditVariants): string {
+  return selectPromptVariants({ template: promptTemplate, variants });
+}
 
 /** `step`, not `stepTopic`: a key with "topic" in it reads as the answer to "more on this topic". */
 function formatLesson({ area, finished, skill, stepTopic, title }: DeepeningLesson) {
@@ -144,18 +212,24 @@ function formatSubjectsNote(input: PlanEditInput): string {
     : "";
 }
 
+function formatContextLines(input: PlanEditInput): string {
+  return [
+    input.languageFocus && `LANGUAGE_FOCUS: ${input.languageFocus}`,
+    input.goalKind === "exam" && `TARGET_DATE: ${input.targetDate ?? "none"}`,
+  ]
+    .filter(Boolean)
+    .map((line) => `\n    ${line}`)
+    .join("");
+}
+
 function buildUserPrompt(input: PlanEditInput): string {
   const areas = formatAreas(input);
 
   return `
     LANGUAGE: ${getPromptLanguageName({ language: input.language })}
     TODAY: ${formatToday(input.today)}
-    GOAL_KIND: ${input.goalKind}
-    LANGUAGE_FOCUS: ${input.languageFocus ?? "none"}
-    EXAM_STRATEGY_OFFERED: ${input.examStrategyOffered === true}
-    TARGET_DATE: ${input.targetDate ?? "none"}
-    AREAS: ${areas}${formatSubjectsNote(input)}
-    WRITTEN_PARTS: ${input.writtenParts?.length ? input.writtenParts.join(", ") : "none"}
+    GOAL_KIND: ${input.goalKind}${formatContextLines(input)}
+    AREAS: ${areas}${formatSubjectsNote(input)}${input.writtenParts?.length ? `\n    WRITTEN_PARTS: ${input.writtenParts.join(", ")}` : ""}
 
 ${formatUntrustedInput({
   ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
@@ -180,6 +254,8 @@ export async function interpretPlanEdit(
   userPrompt: string;
 }> {
   const { analytics, model = defaultModel, reasoning, useFallback = true } = params;
+  const variants = getPlanEditVariants(params);
+  const systemPrompt = getPlanEditPrompt(variants);
   const userPrompt = buildUserPrompt(params);
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
 
@@ -189,7 +265,7 @@ export async function interpretPlanEdit(
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema }),
+        output: Output.object<RawPlanEdit>({ schema: getPlanEditSchema(variants) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -218,7 +294,15 @@ function toClassifierInput(input: PlanEditInput): Record<string, string> {
 
 /** Evaluation models can pick a kind but not fill dates or areas. */
 export const planEditKindClassifier = {
-  instructions: systemPrompt,
+  instructions: getPlanEditPrompt({
+    exam: true,
+    examStrategy: true,
+    language: true,
+    languageFocus: true,
+    lesson: true,
+    proposal: true,
+    written: true,
+  }),
   labels: {
     addExamStrategy: "Add the optional exam strategy lessons currently offered by the plan.",
     addTopics:

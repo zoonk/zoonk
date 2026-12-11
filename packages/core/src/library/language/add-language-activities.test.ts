@@ -370,6 +370,10 @@ describe(checkLanguageDraft, () => {
       throw new Error(`Expected a draft, got ${JSON.stringify(result)}`);
     }
 
+    expect(vi.mocked(generateLanguageLessonActivities)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasPatternTable: true }),
+    );
+
     expect(result.added).toStrictEqual([{ screen: old + 1, template: "dialogue" }]);
     expect(result.reason).toMatch(/^Rewrites the lesson's dialogue/u);
     expect(result.setScreens.screens[old]).toMatchObject({ content: { prompt }, kind: "activity" });

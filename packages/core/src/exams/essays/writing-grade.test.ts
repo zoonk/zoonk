@@ -121,7 +121,6 @@ const evidence: WritingEvidence = {
   onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
-  zeroRuleIndex: null,
 };
 
 const original = "🙂 A claim, eror\r\nrepeat repeat\r\nignored";
@@ -378,7 +377,6 @@ describe("writing grades", () => {
           awards: [],
           zeroKind: kind === "blank" || kind === "tooFewLines" ? null : kind,
           zeroQuote: example.quote ?? null,
-          zeroRuleIndex: example.quote ? 7 : null,
         },
         { context: example.context, gate, rubric, text: example.text },
       );
@@ -470,7 +468,6 @@ describe("writing grades", () => {
         onTopicQuote: "A claim",
         zeroKind: "offTopic",
         zeroQuote: "repeat repeat",
-        zeroRuleIndex: 0,
       }),
     ).toMatchObject({ total: { high: 0.18, low: 0.05 }, zeroReason: null });
   });

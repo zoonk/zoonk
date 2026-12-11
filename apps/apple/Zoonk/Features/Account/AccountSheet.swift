@@ -352,6 +352,7 @@ struct AccountSheet: View {
 
 /// A guest gets "Create a free account" instead of logging out, which would lose their plan.
 private struct SettingsHubView: View {
+  @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(StudyRemindersStore.self) private var reminders
@@ -381,6 +382,20 @@ private struct SettingsHubView: View {
       }
 
       Section {
+        // A tab's page, not a settings page: it opens where the tab's pages do, as main's menu does.
+        Button {
+          router.sheet = nil
+          router.open(.statistics())
+        } label: {
+          ListRow(AppTab.statistics.title) {
+            RowSymbol(AppTab.statistics.systemImage)
+          } trailing: {
+            EmptyView()
+          }
+          .disclosureChevron()
+        }
+        .foregroundStyle(.primary)
+
         AccountSectionLink(destination: .certificates, sectionOpen: sectionOpen) {
           ListRow(
             LocalizedStringResource(

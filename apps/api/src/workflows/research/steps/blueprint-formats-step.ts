@@ -1,9 +1,6 @@
 import { listExamParts } from "@zoonk/ai/tasks/research/exam-parts";
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import {
-  applyQuestionFormats,
-  extractQuestionFormats,
-} from "@zoonk/ai/tasks/research/extract-question-formats";
+import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { loadSourceDocuments } from "@zoonk/core/library/sources/load-source-documents";
 
 export async function readBlueprintFormatsStep({
@@ -23,5 +20,5 @@ export async function readBlueprintFormatsStep({
     parts: listExamParts(extraction),
   });
 
-  return applyQuestionFormats({ extraction, found: data });
+  return { ...extraction, formats: data };
 }

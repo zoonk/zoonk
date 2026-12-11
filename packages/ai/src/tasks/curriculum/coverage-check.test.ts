@@ -134,6 +134,7 @@ describe(checkCoverage, () => {
     const { data, schema } = await sendCheck({ goalKind: "exam" });
 
     expect(schema).toContain("examWeights");
+    expect(schema).toContain('"examWeight":{"type":"number"}');
     expect(schema).not.toMatch(/placements|"area"|"topics"/u);
     expect(data.examWeights).toStrictEqual([{ examWeight: 4, key: "center" }]);
     expect(data.missing[0]?.examWeight).toBe(5);
@@ -151,5 +152,6 @@ describe(checkCoverage, () => {
     const { schema } = await sendCheck({ examOutline: NOTICE, goalKind: "exam" });
 
     expect(schema).toMatch(/placements/u);
+    expect(schema).toContain('"examWeight":{"type":"number"}');
   });
 });

@@ -103,6 +103,12 @@ const TASK_RESULT = {
 
 type RecordedSearch = Awaited<ReturnType<typeof findOfficialSources>>["data"];
 
+async function answerPdf() {
+  return new PageResponse(new TextEncoder().encode("%PDF-1.7"), {
+    headers: { "content-type": "application/pdf" },
+  });
+}
+
 function requestedUrl(input: Parameters<typeof fetch>[0]): string {
   if (typeof input === "string") {
     return input;
@@ -1028,12 +1034,8 @@ describe(researchWorkflow, () => {
     });
 
     vi.mocked(fetch)
-      .mockImplementationOnce(
-        async () =>
-          new PageResponse(new TextEncoder().encode("%PDF-1.7"), {
-            headers: { "content-type": "application/pdf" },
-          }),
-      )
+      .mockImplementationOnce(answerPdf)
+      .mockImplementationOnce(answerPdf)
       .mockImplementation(async () => new PageResponse("Busy", { status: 503 }));
 
     await extractBlueprint({

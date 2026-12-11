@@ -5,6 +5,7 @@ import {
   type BlueprintExtraction,
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { findPartNumbers } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
@@ -38,6 +39,10 @@ const PROVENANCE = {
 };
 
 const TASK = { provenance: PROVENANCE, systemPrompt: "", usage: {} as never, userPrompt: "" };
+
+function answerFormatsWithNone() {
+  vi.mocked(extractQuestionFormats).mockResolvedValue({ ...TASK, data: [] });
+}
 
 const TOTAL_LINE = "The FE exam has 110 questions and lasts 5 hours and 20 minutes.";
 
@@ -208,6 +213,8 @@ const WHOLE = {
 
 describe("a reading whose subjects each hold the whole exam", () => {
   beforeEach(() => {
+    answerFormatsWithNone();
+
     vi.mocked(checkExamReading).mockResolvedValue({
       ...TASK,
       data: { missingSubjects: [], statedCounts: [] },
@@ -278,6 +285,8 @@ function withChemical(choiceGroup: string | null): BlueprintExtraction {
 
 describe("a reading whose counts outnumber the exam's", () => {
   beforeEach(() => {
+    answerFormatsWithNone();
+
     vi.mocked(checkExamReading).mockResolvedValue({
       ...TASK,
       data: { missingSubjects: [], statedCounts: [] },
@@ -316,6 +325,8 @@ describe("a reading whose counts outnumber the exam's", () => {
 
 describe("a reading whose subjects have headings", () => {
   beforeEach(() => {
+    answerFormatsWithNone();
+
     vi.mocked(checkExamReading).mockResolvedValue({
       ...TASK,
       data: { missingSubjects: [], statedCounts: [] },
@@ -488,6 +499,8 @@ function twoPaperReading(): BlueprintExtraction {
 
 describe("a reading whose subjects sit in two parts that count", () => {
   beforeEach(() => {
+    answerFormatsWithNone();
+
     vi.mocked(checkExamReading).mockResolvedValue({
       ...TASK,
       data: { missingSubjects: [], statedCounts: [] },

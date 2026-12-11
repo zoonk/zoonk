@@ -13,7 +13,7 @@ import { type ReadGrading, writtenTaskSchema } from "./blueprint-written-schema"
 import { cited, citedMany } from "./cited-passages";
 import readingAgainPrompt from "./extract-exam-blueprint-reading-again.prompt.md";
 import systemPrompt from "./extract-exam-blueprint.prompt.md";
-import { applyQuestionFormats, questionFormatSchema } from "./extract-question-formats";
+import { type QuestionFormat } from "./extract-question-formats";
 import { getReadingReasoning } from "./reading-reasoning";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 import { type SubjectTopics, isTopicsCorrection, withEmptyTopics } from "./subject-topics";
@@ -79,7 +79,6 @@ const extractionSchema = z.object({
     timeZone: z.string().nullable(),
     year: z.number().int().nullable(),
   }),
-  formats: z.array(questionFormatSchema),
   mock: z
     .object({
       ...citedMany,
@@ -161,8 +160,12 @@ const extractionSchema = z.object({
 
 type Reading = z.infer<typeof extractionSchema>;
 
-/** The reading's subjects with the topics each one's own read copied (`readSubjectTopics`). */
+/**
+ * The reading's subjects with the topics each one's own read copied (`readSubjectTopics`), and the
+ * formats their own read found (`extractQuestionFormats`).
+ */
 type Extraction = Omit<Reading, "subjects"> & {
+  formats: QuestionFormat[];
   subjects: (Reading["subjects"][number] & SubjectTopics)[];
 };
 
@@ -211,9 +214,8 @@ export type ExtractExamBlueprintParams = {
 
 /**
  * Never fills a gap from the model's own knowledge. Each subject's topics are read on their own after
- * the reading, which lists the subjects. The question formats are too, tied to the parts it found,
- * and lead the reading's; so are the subjects each written task is on. A read failing leaves the
- * reading as it is.
+ * the reading, which lists the subjects. The question formats are too, tied to the parts it found;
+ * so are the subjects each written task is on (`readFollowUps` says which failures fail it).
  */
 export async function extractExamBlueprint(
   params: ExtractExamBlueprintParams,
@@ -221,13 +223,11 @@ export async function extractExamBlueprint(
   Omit<Awaited<ReturnType<typeof readBlueprint>>, "data"> & { data: BlueprintExtraction }
 > {
   const reading = await readWithFallback(params);
-  // The written tests the formats add as subjects get their topics read too, as in the API's steps.
-  const extraction = withWrittenTestSubjects(withEmptyTopics(reading.data));
+  // The written tests the mock adds as subjects get their topics read too, as in the API's steps.
+  const extraction = withWrittenTestSubjects(withEmptyTopics({ ...reading.data, formats: [] }));
 
   const data =
-    params.readFollowUps === false
-      ? applyQuestionFormats({ extraction, found: [] })
-      : await readFollowUps({ extraction, params });
+    params.readFollowUps === false ? extraction : await readFollowUps({ extraction, params });
 
   return { ...reading, data };
 }

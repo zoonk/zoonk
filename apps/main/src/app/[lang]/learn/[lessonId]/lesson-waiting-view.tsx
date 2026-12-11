@@ -25,8 +25,8 @@ export function LessonWaitingView({
 }) {
   const state = waiting?.status === "ready" ? waiting.state : null;
 
-  const request: LessonRequest =
-    initialRequest.status === "idle" && state?.setAside ? { status: "setAside" } : initialRequest;
+  // A set-aside lesson is never written again, whatever run or answer the link names.
+  const request: LessonRequest = state?.setAside ? { status: "setAside" } : initialRequest;
 
   return (
     <MainLearnProvider>

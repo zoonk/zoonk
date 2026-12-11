@@ -226,10 +226,7 @@ export async function extractBlueprint({
         }),
       ),
     ),
-    readBlueprintFormatsStep({ ...reads, extraction: draft.data }).catch(async (error: unknown) => {
-      await reportFromWorkflow("Reading an exam's question formats failed", { error });
-      return draft.data;
-    }),
+    readBlueprintFormatsStep({ ...reads, extraction: draft.data }),
   ]);
 
   const withFormats = applySubjectTopics({ extraction: formatted, found: topics });

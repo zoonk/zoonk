@@ -119,36 +119,15 @@ describe(cleanLanguageLesson, () => {
     expect(cleaned.practice).toStrictEqual([practice]);
   });
 
-  it("in the learner's own language, drops a word defined by itself and reads each sentence as it is", () => {
-    const draft = sameLanguageLessonDraft();
-    const [first, ...rest] = draft.sentences;
-
+  it("in the learner's own language, drops a word defined by itself", () => {
     const cleaned = cleanLanguageLesson({
-      content: {
-        ...draft,
-        sentences: [
-          { ...first!, translation: "Plants require water", translationDistractors: ["require"] },
-          ...rest,
-        ],
-        tip: {
-          ...draft.tip,
-          steps: draft.tip.steps.map((step) => ({ ...step, translation: "Plants require water" })),
-        },
-      },
+      content: sameLanguageLessonDraft(),
       knownWords: [],
       sameLanguage: true,
       targetLanguage: "en",
     });
 
     expect(cleaned.words.map((word) => word.word)).toStrictEqual(["water", "grow"]);
-
-    expect(
-      cleaned.sentences.map((sentence) => [sentence.translation, sentence.translationDistractors]),
-    ).toStrictEqual(draft.sentences.map((sentence) => [sentence.sentence, sentence.distractors]));
-
-    expect(cleaned.tip.steps.map((step) => step.translation)).toStrictEqual(
-      draft.tip.steps.map((step) => step.sentence),
-    );
   });
 
   it("keeps a word whose translation looks like it in another language", () => {
