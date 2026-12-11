@@ -27,6 +27,7 @@ final class OwnMindMapsStore {
   @ObservationIgnored private var maps: [String: Resource<OwnMindMap>] = [:]
   @ObservationIgnored private var publicMaps: [String: Resource<PublicMindMap>] = [:]
   @ObservationIgnored private var sharedMaps: [String: Resource<SharedMindMap>] = [:]
+  @ObservationIgnored private var librarySaves: [String: Resource<LibraryMindMapSave>] = [:]
   /// A request's answer, shown at its address before the address is read.
   @ObservationIgnored private var answered: [String: OwnMindMap] = [:]
 
@@ -112,9 +113,25 @@ final class OwnMindMapsStore {
     api.sharedPicture(code: code)
   }
 
-  /// Whether the learner's own maps hold this public map, and as which of theirs.
-  func own(slug: String) -> OwnMindMap? {
-    list.value?.mindMaps.first { $0.slug == slug }
+  /// Whether the learner keeps this public map, asked for that map alone once its page shows.
+  func librarySave(slug: String) -> Resource<LibraryMindMapSave> {
+    if let save = librarySaves[slug] {
+      return save
+    }
+
+    let api = api
+    let save: Resource<LibraryMindMapSave> = cache.resource(
+      audience: .signedIn, domains: [.ownMindMaps]
+    ) { session in
+      guard let session else {
+        return nil
+      }
+
+      return try await api.librarySave(token: session.bearerToken, slug: slug)
+    }
+
+    librarySaves[slug] = save
+    return save
   }
 
   /// One tap's ask. The answer shows at the map's address at once, so a map already made opens
@@ -128,6 +145,24 @@ final class OwnMindMapsStore {
       try await api.make(
         token: identity.bearerToken, clientKey: ask.clientKey, words: ask.words,
         sourceIds: ask.sourceIds)
+    }
+
+    if case .done(.made(let map)) = result {
+      show(map)
+    }
+
+    return result
+  }
+
+  /// A failed map's Try again: the learner's own request sent again, its files included. The answer
+  /// shows at the map's address at once.
+  func retry(id: String, clientKey: String) async -> MutationResult<MindMapMakeAnswer> {
+    let api = api
+    let result = await cache.mutate(
+      invalidating: [.ownMindMaps, .allowance],
+      wrote: \.isMade
+    ) { identity in
+      try await api.retry(token: identity.bearerToken, id: id, clientKey: clientKey)
     }
 
     if case .done(.made(let map)) = result {
@@ -184,6 +219,11 @@ final class OwnMindMapsStore {
     }
 
     listResource?.update { OwnMindMapList(mindMaps: $0.mindMaps.filter { $0.id != id }) }
+
+    for save in librarySaves.values where save.value?.mindMapID == id {
+      save.update { _ in LibraryMindMapSave(mindMapID: nil) }
+    }
+
     return true
   }
 
@@ -224,10 +264,11 @@ final class OwnMindMapsStore {
       try await api.save(token: identity.bearerToken, slug: slug)
     }
 
-    guard case .done = result else {
+    guard case .done(let map) = result else {
       return false
     }
 
+    librarySave(slug: slug).update { _ in LibraryMindMapSave(mindMapID: map.id) }
     return true
   }
 

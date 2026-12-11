@@ -171,6 +171,7 @@ filter:
     - getOwnMindMap
     - getPlanChangedSince
     - getPlanLink
+    - getSavedLibraryMindMap
     - getSharedMindMap
     - getSkillOutline
     - getSource
@@ -222,6 +223,7 @@ filter:
     - requestCurrentUserStepExampleLine
     - requestSpeechClip
     - resumeStripeSubscription
+    - retryMindMap
     - reviseGoalUnderstanding
     - runCode
     - saveLesson

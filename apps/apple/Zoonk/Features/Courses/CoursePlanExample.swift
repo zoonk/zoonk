@@ -1,13 +1,6 @@
 import Foundation
 
 struct CoursePlanExample: Codable, Equatable, Sendable {
-  /// Days are counted in the exam's own time zone.
-  struct Exam: Codable, Equatable, Sendable {
-    let days: [String]
-    let daysLeft: Int
-    let estimated: Bool
-  }
-
   /// The exam subject a chapter belongs to.
   struct ChapterArea: Codable, Equatable, Sendable {
     let area: String
@@ -16,7 +9,6 @@ struct CoursePlanExample: Codable, Equatable, Sendable {
 
   /// In the course's order; nil unless every chapter of an exam course has a subject.
   let chapterAreas: [ChapterArea]?
-  let exam: Exam?
 
   /// Each chapter's subject, by chapter id.
   var areaByChapter: [String: String]? {

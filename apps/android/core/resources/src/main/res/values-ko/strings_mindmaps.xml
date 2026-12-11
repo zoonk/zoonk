@@ -50,6 +50,7 @@
   "mindmaps_maker_label": "fa6863c7741671613209787a7dbee8581d73dcaad22eef8eb539eee183a2e6ab",
   "mindmaps_maker_placeholder": "d3b12fd2b43fa199e377fbdb4d98cdb9a68de7c92cf657a730c9ec82d52b3221",
   "mindmaps_map_gone": "df3f61ef1d34ea410f369c8c856e816d16b51aed6468b6c1e9c2c89e245d1c35",
+  "mindmaps_material_missing": "20bc0b4130e67351433cab7a99aac258646ad5547c25b64bb79883f19600bac8",
   "mindmaps_more": "2d3cc54d43d18819d1a315c3cce6c943f769c9d0929b03041cd40e5ff132f237",
   "mindmaps_new_map": "8fcb79044fa4619d40e896d3763a1ab8b766d321076235ee1d0bca4a75c0430d",
   "mindmaps_next": "444685710f8eb154a784f0d2eed20f1601ec5c04a2eeb2b41e543a747615ce84",
@@ -331,4 +332,6 @@
     <string name="mindmaps_learn_about_question">“%1$s”에 대해 배우기</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">나만의 마인드맵 만들기</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">이 맵을 만드는 데 사용한 파일이 더 이상 내 자료에 없어요. 파일을 다시 추가하면 맵을 만들 수 있어요.</string>
 </resources>

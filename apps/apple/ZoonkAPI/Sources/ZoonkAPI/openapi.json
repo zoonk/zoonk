@@ -31099,18 +31099,9 @@
             },
             "description": "The course's published editions in every language, itself included; empty for a learner's private course"
           },
-          "exam": {
-            "nullable": true,
-            "description": "Upcoming exam days, matching a default course start; null for non-exam, private or unknown exam courses. Estimated when the next edition's notice is not stored",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CourseExamDays"
-              }
-            ]
-          },
           "examplePlan": {
             "nullable": true,
-            "description": "What the course page shows of an exam course: each chapter's exam subject and the exam's upcoming days; null for a learner's private course",
+            "description": "What the course page shows of an exam course: each chapter's exam subject; null for a learner's private course",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CoursePlanExample"
@@ -31245,7 +31236,6 @@
           "contentCountry",
           "description",
           "editions",
-          "exam",
           "examplePlan",
           "format",
           "generationId",
@@ -31313,32 +31303,6 @@
           "source"
         ]
       },
-      "CourseExamDays": {
-        "type": "object",
-        "properties": {
-          "days": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-            }
-          },
-          "estimated": {
-            "type": "boolean"
-          },
-          "timeZone": {
-            "type": "string",
-            "description": "IANA time zone for the exam days and countdown; UTC when the notice has no valid zone"
-          }
-        },
-        "required": [
-          "days",
-          "estimated",
-          "timeZone"
-        ]
-      },
       "CoursePlanExample": {
         "type": "object",
         "properties": {
@@ -31349,43 +31313,10 @@
             "items": {
               "$ref": "#/components/schemas/CourseChapterArea"
             }
-          },
-          "exam": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "days": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                }
-              },
-              "daysLeft": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "estimated": {
-                "type": "boolean"
-              },
-              "timeZone": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "days",
-              "daysLeft",
-              "estimated",
-              "timeZone"
-            ]
           }
         },
         "required": [
-          "chapterAreas",
-          "exam"
+          "chapterAreas"
         ]
       },
       "CourseChapterArea": {

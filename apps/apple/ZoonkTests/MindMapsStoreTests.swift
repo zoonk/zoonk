@@ -1229,6 +1229,9 @@ private struct NoOwnMindMaps: OwnMindMapsAPIClient {
   func make(token: String, clientKey: String, words: String?, sourceIds: [String]) async throws
     -> MindMapMakeAnswer
   { throw APIError.unavailable }
+  func retry(token: String, id: String, clientKey: String) async throws -> MindMapMakeAnswer {
+    throw APIError.unavailable
+  }
   func delete(token: String, id: String) async throws {}
   func share(token: String, id: String) async throws -> MindMapShare { throw APIError.notFound }
   func stopSharing(token: String, id: String) async throws {}
@@ -1236,6 +1239,9 @@ private struct NoOwnMindMaps: OwnMindMapsAPIClient {
     throw APIError.notFound
   }
   func save(token: String, slug: String) async throws -> OwnMindMap { throw APIError.notFound }
+  func librarySave(token: String, slug: String) async throws -> LibraryMindMapSave {
+    LibraryMindMapSave(mindMapID: nil)
+  }
   func sharedMap(code: String) async throws -> SharedMindMap { throw APIError.notFound }
   func sharedPicture(code: String) -> URL { URL(string: "https://api.zoonk.test")! }
 }

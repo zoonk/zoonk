@@ -152,12 +152,8 @@ fun PublicMindMapScreen(
     val state by resource.collectShown()
     val reader = rememberReader(app, route.slug)
     val session = app.sessions.current
-    val own by app.ownMindMaps.list.collectShown()
-    val kept =
-        own.value
-            ?.mindMaps
-            ?.firstOrNull { it.slug == route.slug }
-            ?.id
+    val saved by app.ownMindMaps.librarySave[route.slug].collectShown()
+    val kept = saved.value?.mindMapId
     ReaderOutcomes(app, reader)
 
     MapLoaded(state, navigator, onRetry = { resource.refresh() }) { map ->

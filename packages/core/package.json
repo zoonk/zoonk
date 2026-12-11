@@ -44,8 +44,6 @@
     "./catalog/chapter": "./src/catalog/chapter.ts",
     "./catalog/chapter-lessons": "./src/catalog/chapter-lessons.ts",
     "./catalog/course-chapters": "./src/catalog/course-chapters.ts",
-    "./catalog/course-exam-days": "./src/catalog/course-exam-days.ts",
-    "./catalog/course-exam-days-contract": "./src/catalog/course-exam-days-contract.ts",
     "./catalog/course-plan-example": "./src/catalog/course-plan-example.ts",
     "./catalog/course-plan-example-contract": "./src/catalog/course-plan-example-contract.ts",
     "./catalog/lesson": "./src/catalog/lesson.ts",

@@ -11,7 +11,9 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.api.models.LibraryMindMapSave
 import com.zoonk.api.models.MindMapRequestInput
+import com.zoonk.api.models.MindMapRetryInput
 import com.zoonk.api.models.MindMapShare
 import com.zoonk.api.models.OwnMindMap
 import com.zoonk.api.models.OwnMindMaps
@@ -36,6 +38,13 @@ interface OwnMindMapApi {
     suspend fun request(
         session: AuthenticatedSession,
         input: MindMapRequestInput,
+    ): OwnMindMap
+
+    /** The failed map's own request again, words and files as first sent: only from the learner's tap. */
+    suspend fun retry(
+        session: AuthenticatedSession,
+        id: UUID,
+        clientKey: UUID,
     ): OwnMindMap
 
     suspend fun delete(
@@ -63,6 +72,12 @@ interface OwnMindMapApi {
         slug: String,
     ): OwnMindMap
 
+    /** The learner's row for the public map at [slug], or none: that one map, not their whole list. */
+    suspend fun savedLibrary(
+        session: AuthenticatedSession,
+        slug: String,
+    ): LibraryMindMapSave
+
     suspend fun shared(
         session: AuthenticatedSession?,
         code: String,
@@ -83,6 +98,12 @@ class LiveOwnMindMapApi(
         session: AuthenticatedSession,
         input: MindMapRequestInput,
     ) = perform { api.clients(session).mindMaps.createMindMap(input) }.mindMap
+
+    override suspend fun retry(
+        session: AuthenticatedSession,
+        id: UUID,
+        clientKey: UUID,
+    ) = perform { api.clients(session).mindMaps.retryMindMap(id, MindMapRetryInput(clientKey)) }.mindMap
 
     override suspend fun delete(
         session: AuthenticatedSession,
@@ -108,6 +129,11 @@ class LiveOwnMindMapApi(
         session: AuthenticatedSession,
         slug: String,
     ) = perform { api.clients(session).mindMaps.saveLibraryMindMap(slug) }.mindMap
+
+    override suspend fun savedLibrary(
+        session: AuthenticatedSession,
+        slug: String,
+    ) = perform { api.clients(session).mindMaps.getSavedLibraryMindMap(slug) }
 
     override suspend fun shared(
         session: AuthenticatedSession?,
@@ -158,6 +184,10 @@ class OwnMindMapStore(
     val library: KeyedResources<String, PublicMindMap> =
         cache.keyed(Audience.Everyone) { session, slug -> api.library(session, slug) }
 
+    /** Whether the learner keeps the public map at [slug], asked for that map alone once its page shows. */
+    val librarySave: KeyedResources<String, LibraryMindMapSave> =
+        cache.keyed(Audience.SignedIn) { session, slug -> session?.let { api.savedLibrary(it, slug) } }
+
     /** A private map shared by its link: read again on each visit, so it stops opening once sharing stops. */
     val shared: KeyedResources<String, SharedMindMap> =
         cache.keyed(Audience.Everyone) { session, code -> api.shared(session, code) }
@@ -171,11 +201,29 @@ class OwnMindMapStore(
     ): MindMapAsked? {
         val written = MindMapRequestInput.Language.entries.firstOrNull { it.value == language } ?: MindMapRequestInput.Language.EN
         val input = MindMapRequestInput(clientKey, written, sourceIds.ifEmpty { null }, words)
-        val result =
-            cache.mutate(invalidating = setOf(DataDomain.Allowance), replacing = { listOf(map[it.id].replacing(it)) }) {
-                api.request(it, input)
-            }
-        return when (result) {
+        return asked(
+            cache.mutate(invalidating = setOf(DataDomain.Allowance), replacing = {
+                listOf(map[it.id].replacing(it))
+            }) { api.request(it, input) },
+        )
+    }
+
+    /**
+     * A failed map's request sent again as the learner first sent it, its files checked again, so nobody attaches
+     * anything twice; [clientKey] is kept when a press is sent again unanswered, so it makes one request.
+     */
+    suspend fun retry(
+        id: UUID,
+        clientKey: UUID,
+    ): MindMapAsked? =
+        asked(
+            cache.mutate(invalidating = setOf(DataDomain.Allowance), replacing = {
+                listOf(map[it.id].replacing(it))
+            }) { api.retry(it, id, clientKey) },
+        )
+
+    private fun asked(result: MutationResult<OwnMindMap>): MindMapAsked? =
+        when (result) {
             is MutationResult.Done -> {
                 list.invalidate()
                 MindMapAsked.Made(result.value)
@@ -189,7 +237,6 @@ class OwnMindMapStore(
                 null
             }
         }
-    }
 
     private fun refusal(result: MutationResult.Failed): MindMapAsked {
         val details = result.details as? JsonObject
@@ -208,6 +255,7 @@ class OwnMindMapStore(
         if (result is MutationResult.Done) {
             list.update { maps -> maps.copy(mindMaps = maps.mindMaps.filterNot { it.id == id }) }
             map.invalidate { it == id }
+            librarySave.update({ true }) { if (it.mindMapId == id) LibraryMindMapSave(null) else it }
         }
         return result
     }
@@ -228,7 +276,10 @@ class OwnMindMapStore(
 
     /** Keeps a public map in the learner's list; free, and saving it again changes nothing. */
     suspend fun saveLibrary(slug: String): MutationResult<OwnMindMap> {
-        val result = cache.mutate(replacing = { listOf(map[it.id].replacing(it)) }) { api.saveLibrary(it, slug) }
+        val result =
+            cache.mutate(replacing = { listOf(map[it.id].replacing(it), librarySave[slug].replacing(LibraryMindMapSave(it.id))) }) {
+                api.saveLibrary(it, slug)
+            }
         if (result is MutationResult.Done) list.invalidate()
         return result
     }

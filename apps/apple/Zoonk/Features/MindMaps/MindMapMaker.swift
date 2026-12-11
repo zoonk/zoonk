@@ -14,6 +14,15 @@ final class MindMapMaker {
   /// The ask sent and not answered for sure: the same words and material sent again keep its key,
   /// so a lost answer never makes two maps.
   @ObservationIgnored private var sent: MindMapAsk?
+  /// A failed map's Try again on its way.
+  private(set) var isRetrying = false
+  /// The failed map whose file is gone from the learner's library: the box holds its words, to add
+  /// the file again.
+  private(set) var missingMaterial: String?
+  /// A Try again sent and not answered for sure, by the map it retried: pressing again keeps its
+  /// key, so it makes one request.
+  @ObservationIgnored private var sentRetry: (mapID: String, clientKey: String)?
+  @ObservationIgnored private var retrying: Task<Void, Never>?
 
   /// Words already in the box, such as a request that made no map, to send again.
   init(words: String? = nil) {
@@ -44,9 +53,60 @@ final class MindMapMaker {
     }
   }
 
+  /// Main's `MapRetry`: the learner's own request sent again, its files included, which the box
+  /// can't hold. The same map drawn again shows where it is; another opens at its own address.
+  func retry(
+    _ map: OwnMindMap, with store: OwnMindMapsStore, then open: @escaping (String) -> Void
+  ) {
+    guard !isRetrying else {
+      return
+    }
+
+    failure = nil
+    isRetrying = true
+
+    let clientKey =
+      sentRetry.flatMap { $0.mapID == map.id ? $0.clientKey : nil }
+      ?? UUID().uuidString.lowercased()
+    sentRetry = (map.id, clientKey)
+
+    retrying = Task { [weak self] in
+      let result = await store.retry(id: map.id, clientKey: clientKey)
+
+      guard let self, !Task.isCancelled else {
+        return
+      }
+
+      isRetrying = false
+
+      switch result {
+      case .done(.made(let made)):
+        sentRetry = nil
+
+        if made.id != map.id {
+          open(made.id)
+        }
+      case .done(.refused(.materialUnavailable)):
+        sentRetry = nil
+        words = map.words ?? ""
+        missingMaterial = map.id
+      case .done(.refused(let refusal)):
+        sentRetry = nil
+        failure = refusal
+      case .failed:
+        failure = .unreachable
+      case .obsolete:
+        break
+      }
+    }
+  }
+
   /// What was typed and added stays; what was being sent or added shows nothing when it lands.
   func leave() {
     composer.leave()
+    retrying?.cancel()
+    retrying = nil
+    isRetrying = false
     failure = nil
   }
 
@@ -103,7 +163,6 @@ struct MindMapMakerBox: View {
 
   @Environment(OwnMindMapsStore.self) private var store
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(AppRouter.self) private var router
 
   var body: some View {
     Section {
@@ -148,13 +207,30 @@ struct MindMapMakerBox: View {
 
     if let failure = maker.failure {
       Section {
-        failureView(failure)
+        MindMapMakeFailureLine(failure: failure)
       }
     }
   }
 
-  @ViewBuilder
-  private func failureView(_ failure: MindMapMakeFailure) -> some View {
+  /// Pressed with nothing to make a map of, it puts the caret in the words, as main's does.
+  private func make() {
+    guard maker.canMake else {
+      maker.composer.focus = .words
+      return
+    }
+
+    maker.make(with: store, onboarding: onboarding, then: onMade)
+  }
+}
+
+/// Why an ask for a map made none, as main says it: an account for a guest, no more maps for now,
+/// or a line to try again. Material that's gone is named under the box.
+struct MindMapMakeFailureLine: View {
+  @Environment(AppRouter.self) private var router
+
+  let failure: MindMapMakeFailure
+
+  var body: some View {
     switch failure {
     case .refused(let limit) where limit.limit == .signUpRequired:
       SentenceWithAction(
@@ -193,16 +269,6 @@ struct MindMapMakerBox: View {
     LocalizedStringResource(
       "Create a free account", table: "MindMaps",
       comment: "Opens sign-up from a mind map's ask for an account")
-  }
-
-  /// Pressed with nothing to make a map of, it puts the caret in the words, as main's does.
-  private func make() {
-    guard maker.canMake else {
-      maker.composer.focus = .words
-      return
-    }
-
-    maker.make(with: store, onboarding: onboarding, then: onMade)
   }
 }
 

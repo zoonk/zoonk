@@ -18,11 +18,16 @@ protocol OwnMindMapsAPIClient: Sendable {
   /// The same `clientKey` sent again answers with the same map and counts nothing more.
   func make(token: String, clientKey: String, words: String?, sourceIds: [String]) async throws
     -> MindMapMakeAnswer
+  /// A failed map's request sent again as the learner first sent it, words and files; the same
+  /// `clientKey` sent again answers with the same request.
+  func retry(token: String, id: String, clientKey: String) async throws -> MindMapMakeAnswer
   func delete(token: String, id: String) async throws
   func share(token: String, id: String) async throws -> MindMapShare
   func stopSharing(token: String, id: String) async throws
   func publicMap(token: String?, slug: String) async throws -> PublicMindMap
   func save(token: String, slug: String) async throws -> OwnMindMap
+  /// Whether the learner keeps the public map at `slug`: that one map, not their whole list.
+  func librarySave(token: String, slug: String) async throws -> LibraryMindMapSave
   func sharedMap(code: String) async throws -> SharedMindMap
   /// Where a shared map's picture is read, through its code.
   func sharedPicture(code: String) -> URL
@@ -82,6 +87,31 @@ struct OwnMindMapsAPI: OwnMindMapsAPIClient {
     }
   }
 
+  func retry(token: String, id: String, clientKey: String) async throws -> MindMapMakeAnswer {
+    try await clients.perform(token: token) { client in
+      let output = try await client.retryMindMap(
+        path: .init(mindMapId: id), body: .json(.init(clientKey: clientKey)))
+
+      switch output {
+      case .ok(let response):
+        return .made(try PracticeJSON.recode(try response.body.json.mindMap))
+      case .accepted(let response):
+        return .made(try PracticeJSON.recode(try response.body.json.mindMap))
+      case .unprocessableContent(let response):
+        return .refused(.materialUnavailable(Self.sourceIds(try? response.body.json)))
+      case .code402(let response):
+        return try Self.refusal(try? response.body.json, status: 402)
+      case .forbidden(let response):
+        return try Self.refusal(try? response.body.json, status: 403)
+      case .tooManyRequests(let response):
+        return try Self.refusal(try? response.body.json, status: 429)
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func delete(token: String, id: String) async throws {
     try await clients.perform(token: token) { client in
       switch try await client.deleteOwnMindMap(path: .init(mindMapId: id)) {
@@ -130,6 +160,17 @@ struct OwnMindMapsAPI: OwnMindMapsAPIClient {
       case .ok(let response): return try PracticeJSON.recode(try response.body.json.mindMap)
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func librarySave(token: String, slug: String) async throws -> LibraryMindMapSave {
+    try await clients.perform(token: token) { client in
+      switch try await client.getSavedLibraryMindMap(path: .init(slug: slug)) {
+      case .ok(let response):
+        return LibraryMindMapSave(mindMapID: try response.body.json.mindMapId)
+      case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
     }

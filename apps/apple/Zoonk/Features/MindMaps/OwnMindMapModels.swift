@@ -100,6 +100,12 @@ struct PublicMindMap: Decodable, Equatable, Sendable {
   let title: String
 }
 
+/// Whether the learner keeps a public map (`GET /v1/library/mind-maps/{slug}/save`): their row for
+/// it, which deleting takes out of their list, or nil.
+struct LibraryMindMapSave: Equatable, Sendable {
+  let mindMapID: String?
+}
+
 /// A private map someone shared by link (`GET /v1/shared/mind-maps/{code}`): its picture is read
 /// through the code on every request, so it stops opening once sharing stops.
 struct SharedMindMap: Decodable, Equatable, Sendable {

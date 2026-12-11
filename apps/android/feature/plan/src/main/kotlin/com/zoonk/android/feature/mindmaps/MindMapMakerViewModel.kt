@@ -70,6 +70,14 @@ class MindMapMakerViewModel(
     /** An ask whose answer never came: sending the same words and material again keeps its key, so it makes one map. */
     private var unanswered: MapAsk? = null
 
+    /** A Try again whose answer never came, by the map it retried: pressing again keeps its key, so it makes one request. */
+    private var unansweredRetry: Pair<UUID, UUID>? = null
+
+    private val missing = visit.outcome<UUID>()
+
+    /** Whether the file the failed map [id] came from is gone, so the box takes its words to add the file again. */
+    fun materialMissing(id: UUID) = missing.value == id
+
     /** Words sent while material was still being added: they go once it's added, with it. */
     var held by mutableStateOf<String?>(null)
         private set
@@ -161,6 +169,44 @@ class MindMapMakerViewModel(
                 is MindMapAsked.MaterialGone -> {
                     gone = asked.sourceIds
                     refused.send(started, asked)
+                }
+
+                is MindMapAsked.Refused, MindMapAsked.Unreachable -> {
+                    refused.send(started, asked)
+                }
+
+                null -> {}
+            }
+        }
+    }
+
+    /**
+     * A failed map's Try again: the learner's own request sent again, its files included, which the box can't hold. When
+     * a file is no longer theirs, the box takes the map's [words], to add the file again.
+     */
+    fun retry(
+        id: UUID,
+        words: String?,
+    ) {
+        if (isAsking) return
+        isAsking = true
+        refused.clear()
+        val started = visit.number
+        val key = unansweredRetry?.takeIf { it.first == id }?.second ?: UUID.randomUUID()
+        unansweredRetry = id to key
+        viewModelScope.launch {
+            val asked = maps.retry(id, key)
+            isAsking = false
+            if (asked != MindMapAsked.Unreachable) unansweredRetry = null
+            when (asked) {
+                // The same map drawn again shows where it is; another opens at its own address.
+                is MindMapAsked.Made -> {
+                    if (asked.map.id != id) made.send(started, MadeMap(asked.map.id))
+                }
+
+                is MindMapAsked.MaterialGone -> {
+                    words?.let(::prefill)
+                    missing.send(started, id)
                 }
 
                 is MindMapAsked.Refused, MindMapAsked.Unreachable -> {

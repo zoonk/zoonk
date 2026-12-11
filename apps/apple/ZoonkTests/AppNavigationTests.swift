@@ -26,6 +26,7 @@ final class AppNavigationTests: XCTestCase {
       ("https://www.zoonk.com/pt/plan", .tab(.plan)),
       ("https://www.zoonk.com/pt/buddy/earlier-questions?cursor=old", .tab(.buddy)),
       ("https://www.zoonk.com/buddy", .tab(.buddy)),
+      ("https://www.zoonk.com/pt/mind-maps/study?view=lessons", .route(.mindMaps())),
       ("https://www.zoonk.com/buddy?ask=Why%20orbits%3F", .buddy(.new(ask: "Why orbits?"))),
       ("https://www.zoonk.com/buddy/new", .buddy(.new(ask: nil))),
       (
@@ -90,6 +91,7 @@ final class AppNavigationTests: XCTestCase {
       "https://www.zoonk.com/learn",
       "https://www.zoonk.com/content/chapters/c1/extra",
       "https://www.zoonk.com/buddy/not-a-conversation",
+      "https://www.zoonk.com/mind-maps/not-a-map",
       "com.googleusercontent.apps.123:/oauth2redirect?code=1",
     ] {
       XCTAssertNil(AppLink(url: try XCTUnwrap(URL(string: url))), url)

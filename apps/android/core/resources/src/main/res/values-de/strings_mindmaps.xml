@@ -50,6 +50,7 @@
   "mindmaps_maker_label": "d3092859db9a640ba3ff4a387486c4136d1557c9425ab234aa6492a67f4a2d5b",
   "mindmaps_maker_placeholder": "ad43acedca4a64855f42f54686f19e37961c156ff0c909264d83cf9cf03549a6",
   "mindmaps_map_gone": "1b56bc26c227a731e76e56df3633e310a5cc6ca312de82dcc054732aac299390",
+  "mindmaps_material_missing": "64b6ea44552d674f314ef79445ed51c28aaefe4a0b2dcaea3d69a48c60c27acb",
   "mindmaps_more": "57dba1482126c3711f2c6d4bfde45bc3afede172b45e2146702f203057c2b24e",
   "mindmaps_new_map": "e84ff1432b94f2c2ddc629198ea7ddd1a601a3093372a3a23bb0232bac3190f8",
   "mindmaps_next": "f54709fe6b8f8e6a351147d63d73299b7ba7c690e0117e53391a53404fc6c3e0",
@@ -340,4 +341,6 @@
     <string name="mindmaps_learn_about_question">etwas über „%1$s“ lernen</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">Eigene Mindmap erstellen</string>
+    <!-- Over the mind map maker box, after Try again on a failed map: a file the map was made from was deleted from the learner's library. The box holds the map's words. -->
+    <string name="mindmaps_material_missing">Die Datei, aus der diese Mindmap erstellt wurde, ist nicht mehr in deiner Bibliothek. Füge sie erneut hinzu, um die Mindmap zu erstellen.</string>
 </resources>
