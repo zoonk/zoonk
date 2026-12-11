@@ -11,7 +11,6 @@ import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import { keepPrivateBlobsInMemory, storeBlobUploads, storedAt } from "../_test-utils/blob-uploads";
 import { repairPictureBackgrounds } from "./repair-picture-backgrounds";
 
-/** A drawing on transparent pixels, as image models return a cutout. */
 function cutout(): Promise<Buffer> {
   return sharp({ create: { background: "#00000000", channels: 4, height: 8, width: 8 } })
     .composite([
@@ -55,7 +54,6 @@ async function serveStored(files: Record<string, Buffer | null>) {
   );
 }
 
-/** Every page, as the CLI walks them. */
 async function repairAll(apply: boolean) {
   const transparent: string[] = [];
   const unreadable: string[] = [];

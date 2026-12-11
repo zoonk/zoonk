@@ -25,7 +25,6 @@ function readPage(page: Record<string, unknown>) {
   };
 }
 
-/** Walks every stored lesson picture a page at a time, reporting or repairing the transparent ones. */
 export async function runPictureBackgrounds({ apply, send }: { apply: boolean; send: SendJson }) {
   const total = {
     checked: 0,

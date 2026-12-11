@@ -35,7 +35,6 @@ function evalImageFile(relativePath: string) {
   return file;
 }
 
-/** `background` fills transparent pixels as production stores that task's pictures. */
 export async function saveEvalImage({
   background,
   image,

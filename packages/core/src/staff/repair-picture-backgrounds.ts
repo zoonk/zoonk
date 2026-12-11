@@ -17,7 +17,6 @@ export type PictureBackgroundRepair =
   | {
       status: "ready";
       checked: number;
-      /** Pictures that showed the screen behind them, by id. */
       transparent: string[];
       repaired: number;
       /** Pictures whose stored file couldn't be read, by id; the page goes on without them. */

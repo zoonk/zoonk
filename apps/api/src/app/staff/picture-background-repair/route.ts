@@ -11,7 +11,6 @@ const inputSchema = z.strictObject({
   apply: z.boolean().default(false),
 });
 
-/** One page of the release repair that stores transparent lesson pictures on white. */
 export const POST = withApiErrorBoundary(
   "/staff/picture-background-repair",
   async (request: Request) => {
