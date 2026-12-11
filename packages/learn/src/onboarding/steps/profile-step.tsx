@@ -19,8 +19,9 @@ import {
   useProfileQuestionDescription,
   useProfileQuestionTitle,
 } from "../../profile-questions/profile-question-copy";
+import { type FlowState } from "../_utils/answered-step";
+import { getProfileProgress } from "../_utils/setup-progress";
 import { type OnboardingAnswer } from "../onboarding-actions";
-import { type ProfileStepState } from "./profile-step-state";
 import { StepForm } from "./step-form";
 
 function initialDraft({
@@ -112,6 +113,26 @@ function ProfileStep({
       />
     </StepForm>
   );
+}
+
+export type ProfileStepState = {
+  onConditions: (picks: string[]) => void;
+  precheck: readonly string[];
+  progress: ReturnType<typeof getProfileProgress>;
+};
+
+/** The conditions' picks stay in this run's state only, to check rows on the supports screen next. */
+export function useProfileStepState(state: FlowState): ProfileStepState {
+  const [conditionPicks, setConditionPicks] = useState<string[]>([]);
+
+  return {
+    onConditions: setConditionPicks,
+    precheck:
+      state.current === "learningSupport" && state.history.at(-1) === "conditions"
+        ? conditionPicks
+        : [],
+    progress: getProfileProgress(state),
+  };
 }
 
 export function ProfileStepScreen({

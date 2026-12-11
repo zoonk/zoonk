@@ -36,7 +36,7 @@ import { OnboardingStepScreen } from "./onboarding-step-screen";
 import { PlanReceipt } from "./plan-receipt";
 import { StepsBarEnd } from "./start-over-menu";
 import { PlanStartNoticeProvider } from "./steps/plan-start-notice";
-import { useProfileStepState } from "./steps/profile-step-state";
+import { useProfileStepState } from "./steps/profile-step";
 import { getFirstLesson, isRunStopped } from "./steps/wait-run";
 import { useAnswerQueue } from "./use-answer-queue";
 import { useFocusTitleOnNewScreen } from "./use-focus-title";
