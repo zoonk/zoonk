@@ -8,7 +8,7 @@ import { type BlueprintReading } from "./extract-blueprint-step";
 /**
  * Each heading's official share of its subject or scored part, read from the reading's own
  * documents. Copied from the text when it's readable, which the shares' check compares with.
- * `unkept` says why shares the read named for a whole subject or part didn't pass their checks.
+ * `unkept` says, by number and counts, why shares the read named for a subject or part weren't kept.
  */
 export async function readDomainSharesStep({
   analytics,

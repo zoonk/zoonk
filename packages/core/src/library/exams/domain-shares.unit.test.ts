@@ -335,8 +335,8 @@ describe(applyDomainShares, () => {
     expect(read.unkept).toStrictEqual([]);
   });
 
-  it("says why it dropped shares the read named for every heading, and only then", () => {
-    const math = content([subject("Math", MATH_HEADINGS)]);
+  it("says why it dropped shares the read named, by number and counts only", () => {
+    const math = content([subject("Essay", []), subject("Math", MATH_HEADINGS)]);
     const [algebra, advanced, data, geometry] = percentFindings(MATH);
     const named = [algebra, advanced, data, geometry && { ...geometry, passage: "Geometry" }];
 
@@ -348,10 +348,14 @@ describe(applyDomainShares, () => {
       }).unkept;
 
     expect(apply(named)).toStrictEqual([
-      "Math: no stated number beside Geometry and Trigonometry where the quoted passage sits",
+      "share subject 1: 1 of 4 headings have no stated number where their quoted passage sits",
     ]);
 
-    expect(apply([algebra, advanced, data])).toStrictEqual([]);
+    expect(apply([algebra, advanced, data])).toStrictEqual([
+      "share subject 1: the read named 3 of 4 headings",
+    ]);
+
+    expect(apply([])).toStrictEqual([]);
   });
 });
 
