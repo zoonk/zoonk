@@ -2,6 +2,10 @@ import "server-only";
 import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
+import {
+  findPublicMindMapByKey,
+  getMindMapIdentityKey,
+} from "../library/identity/kinds/mind-map-identity";
 import { toMindMapOutline } from "./_utils/mind-map-view";
 import { getMapProgress, toCheckedImage } from "./_utils/own-map-view";
 import {
@@ -40,6 +44,24 @@ export async function getPublicMindMap(slug: string): Promise<PublicMindMapResul
     },
     status: "ready",
   };
+}
+
+/**
+ * The page of the finished public map a title names in a language, such as a marketing page's
+ * example once staff seeded it; null while there's none. Kept for Next's default lifetime, so a map
+ * seeded after a page was built shows its link within minutes.
+ */
+export async function findFinishedPublicMindMapSlug({
+  language,
+  title,
+}: {
+  language: string;
+  title: string;
+}): Promise<string | null> {
+  "use cache";
+
+  const map = await findPublicMindMapByKey({ identityKey: getMindMapIdentityKey(title), language });
+  return map?.status === "completed" && toMindMapOutline(map.structure) ? map.slug : null;
 }
 
 async function findSharedMap(code: string) {
