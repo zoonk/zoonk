@@ -89,18 +89,21 @@ struct MistakesScreen: View {
 
   private func picker() -> some View {
     Section {
-      Picker(selection: $showsFixed) {
-        Text("To fix", tableName: "Practice")
-          .tag(false)
-        Text(
-          "Fixed", tableName: "Practice", comment: "[notebook-tab] Notebook list of fixed mistakes."
-        )
-        .tag(true)
-      } label: {
-        Text(
-          "Mistakes", tableName: "Practice")
+      PageTabs {
+        Picker(selection: $showsFixed) {
+          Text("To fix", tableName: "Practice")
+            .tag(false)
+          Text(
+            "Fixed", tableName: "Practice",
+            comment: "[notebook-tab] Notebook list of fixed mistakes."
+          )
+          .tag(true)
+        } label: {
+          Text(
+            "Mistakes", tableName: "Practice")
+        }
+        .pickerStyle(.segmented)
       }
-      .pickerStyle(.segmented)
     }
     .listRowBackground(Color.clear)
   }

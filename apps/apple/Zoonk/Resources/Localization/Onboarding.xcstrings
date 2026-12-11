@@ -17479,7 +17479,7 @@
       }
     },
     "to add it." : {
-      "comment" : "After the link “Create a free account”, under a file a visitor without one attached that's past what a visitor can add (more than one page, too much text or too big).",
+      "comment" : "After the link “Create a free account”, under material a visitor without one added to the box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17538,7 +17538,7 @@
       }
     },
     "to add them." : {
-      "comment" : "After the link “Create a free account”, under files a visitor without one attached that are past what a visitor can add (more than one page, too much text or too big).",
+      "comment" : "After the link “Create a free account”, under pieces of material a visitor without one added to the box (files, photos or pasted text) that are past what a visitor can add: more than one page, too much text or too big. “Them” are those pieces, whatever their kind, so never call them files.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

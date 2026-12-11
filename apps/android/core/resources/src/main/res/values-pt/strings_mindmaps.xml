@@ -34,6 +34,7 @@
   "mindmaps_finish_review": "2fd3cd8ce82ea6b72d3200f2870aa368ef4c45e081e5260deb62f50e7d01d2ff",
   "mindmaps_fit": "20f43e8039030a5a9c08cddfae7c42d8f29f3604e59e741316566d2adcd65ed8",
   "mindmaps_in_short": "8d9c4f61193c1c25bf8f82bac35003901cddf5d942343612d24f510d85755f32",
+  "mindmaps_learn_about_question": "5844d12fff5701f307627a2e0a547857158be7454c46a5a3ce361c64cea447da",
   "mindmaps_left_today": "0795b3df0ea7c390b3bc08155a5c817216267737490860a061c56d91048d8365",
   "mindmaps_lesson_map": "03406a413d065948bff316ebbce3302a0bc0910b53af2b3e57eb92fddaee52b6",
   "mindmaps_lesson_maps": "7277f731cff97d211da5b83e58d2ab50ce3764044b10357b0dca79c0c2c87fef",
@@ -55,18 +56,20 @@
   "mindmaps_no_longer_available": "ca7f884fd710b1e51f4aa93ab46392bfe52403a80befbc71a3df1740d0c377ac",
   "mindmaps_no_more_for_now": "0476e4e864ff4ebbd4ff2b270ac6edd3a63d34ae67c7735f1b84a21b2018a695",
   "mindmaps_not_drawn": "e8b8cea5edf9b51faaae0e417fc1d8d986d1ad52bd19ed07ad9f77339bd6005e",
+  "mindmaps_only_you": "a1b76ac7563316cda14264eda9325476fe3543f7df6aa9e05aacccf06036eaca",
   "mindmaps_open": "dc3e3e32e0a81665a1d45b00eb8c085eccc00d855b47ddd25773e9a330a2bff2",
   "mindmaps_open_chapter": "f4f3a955461ff5a3efe7dadfcc4ff4645a67618dbe088fdd26f439d25a8a4199",
   "mindmaps_open_lesson": "8578d87211fb5ad70d0594aaad81b67d367eff51b25c470de036439c9a63bd59",
   "mindmaps_open_named": "0eaacc80d0ee1b29e7adc797771b87aab9d5230255d3151ca6a258c265d7a14a",
+  "mindmaps_open_now": "5e6c731c4c8921016c26f9fcf754a50e952c24943f21c93a8477e15f192c9be6",
   "mindmaps_open_spoken": "d9178a8e393177ff2281765c5c38fd2bb7193eb38bdd3eaea30a122a7a915e0d",
   "mindmaps_options": "5b4078438e899c998711fcbc3bcc3b4b5c30a858e73b8ed443a141731b2dc3c3",
-  "mindmaps_other_chapters": "707e4719ea4fc37d15327516f7ed72d444e33292bc71287f64ca54159a211a32",
+  "mindmaps_other_chapters": "d677f6a45831e543e3a811b61a3531ce3daca3ffc9ac107a813bbb1a876fbaa8",
   "mindmaps_own_being_made": "d1921f0a49a7426ee66ae83363aafef5a5f215acc49e958faefa3328c332e680",
   "mindmaps_own_failed_line": "d020d3f45d4f72f312a71cdddc4cfcc39cf040c785c384f2654990d6cbeb33d4",
   "mindmaps_own_failed_title": "3ab1cd49c7ea1e71fd7535bb9d1f78041e21e1898ca311523d50056ff30a6a85",
   "mindmaps_previous": "812d68b1afc486ff9d9cc735cd9e2429105d841e70afa7f6c53913a380c7f36a",
-  "mindmaps_private": "eb29f0ab0749f037e6b1eeefea9eead6109ebe1d65d64de06416604cc3f779bf",
+  "mindmaps_read_as_text": "d4625c92f710bb0a2b1759c724e37bfdee41846d81aa5e00634539981f25fde9",
   "mindmaps_ready": "88fb4e4bd0bba729e35b82c768aa9116163f3d283a4ea03908a382e149e01572",
   "mindmaps_refused_line": "03a0769e1ccb644e7c724570607469cd766c59a2bffd86143c3c5f462ce92d92",
   "mindmaps_refused_title": "fd547ff5e51c1cd4c9a24372a13b2a4dafb691f44968418b7630b3886beca6d0",
@@ -89,6 +92,7 @@
   "mindmaps_share_failed": "069f230825cd647f225cfc22e75c61e3674c6d218867698a2b4b36f5db29531e",
   "mindmaps_share_private": "db8229f733458846b08c851ee6dbec2cc4e72fe96be070c39654766eccf0aa6e",
   "mindmaps_share_title": "2c1ea92a586da179ee51160803e6fe51acb3a86054010551e0e43b512d4ab203",
+  "mindmaps_shared_by_link": "0130ed3462c095ae74e76b8afea78aa812f308ebf2b5e333784444342d4bc4e8",
   "mindmaps_show_all": "422ac56c45fa3e82c9b52206e579d85d7029e9bd0cbb3b8352fd21e890806570",
   "mindmaps_shown_as": "995655719cf1604930a3f9a37c6bfb619e3ccc06d5b14287a64ebb4cec20ac39",
   "mindmaps_shown_as_text": "1081d6bdc78761e0d65f227dfc59c7e335719b0c60e5d3fddff4a9bfe339ce8f",
@@ -110,12 +114,13 @@
   "mindmaps_tab_yours": "0b06a83e5381786f3d1bf82a8b7ae08398bbfaf0f5f9809d52a8cc42e8119aee",
   "mindmaps_to_keep_it": "12400e8da8c14b46fbd9e805be2c5588fd0e1ae8afeddbd060a620abd9ff0e4a",
   "mindmaps_to_make_more": "34ac2e8fd5b3079deee0ed91c59ec52527e5606e9d4d301671d98901ff654791",
-  "mindmaps_to_make_more_now": "c0e8c7e331331e939818cc6f49bc72a37167ae3e0e3ffaee6aa9b635eef5e9fa",
   "mindmaps_try_again": "e2475de61ff6d400e7930904514c13b917b2cef9694c2b60ef7982115b6ab71f",
   "mindmaps_try_again_spoken": "ce1c57390e8be0918bf4418fb4b35f0fee38117d8acfb16a68be85630ffad1ac",
   "mindmaps_understand_title": "597ae060a76e03b8a728b493d2db097d56aa39ea9559f5ba61472775964a97b4",
   "mindmaps_unreachable": "ad473a95bfc786de8091bb4453ecff5c82f36b960a41dd5d576c7365168d05d7",
   "mindmaps_unsave": "bb87e9af86f56019ee49347c8bfe81c81840757b8480ef717438a909c61dd323",
+  "mindmaps_used_up": "739515cea3ec0ea51b91d52d3b5cb90daeb532e8e1d8ecc4ddbc199fe705299e",
+  "mindmaps_used_up_guest": "1d8ece6d13c2cb23f4c3a64a305b2569193370ac753334b3d532eecffb153133",
   "mindmaps_viewer_hint": "c6ea42c5534ee7674e0026442eb4fa27d621f3b23398e662c3c066028f5d4d18",
   "mindmaps_writing_lessons": "5bf534c64f8a9f01a29d4d6210f416512cdf475b31aa68ed83a88f352da7b6a5",
   "mindmaps_writing_lessons_wait": "11ae684e936cfd12bf6c717b149e3e16f2a0bb7e8799f6afa3487c1c8215cb7f",
@@ -143,6 +148,8 @@
     <string name="mindmaps_alt">Mapa mental: %1$s. %2$s</string>
     <string name="mindmaps_alt_sentence">Mapa mental: %1$s %2$s</string>
     <string name="mindmaps_as_text">Em texto</string>
+    <!-- A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them. -->
+    <string name="mindmaps_read_as_text">Ler como texto</string>
     <string name="mindmaps_row_title">Mapa mental</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">Um mapa mental das principais ideias</string>
@@ -196,8 +203,8 @@
     <!-- Button on the Mind maps page that starts studying its maps. -->
     <string name="mindmaps_study">Estudar mapas</string>
     <string name="mindmaps_create_all">Criar todos</string>
-    <!-- Heading over the chapters whose mind map hasn't been made yet. -->
-    <string name="mindmaps_other_chapters">Ainda sem mapa</string>
+    <!-- Heading over the chapters whose mind map hasn't been made yet, each with a button that makes it. -->
+    <string name="mindmaps_other_chapters">Capítulos sem mapa mental</string>
     <!-- A tab's name: the mind maps of the goal's chapters, one per chapter. -->
     <string name="mindmaps_tab_chapters">Mapas dos capítulos</string>
     <!-- A tab's name: the small mind maps of single lessons, grouped by chapter. -->
@@ -284,8 +291,6 @@
     <string name="mindmaps_maker_placeholder">fotossíntese</string>
     <string name="mindmaps_make">Criar meu mapa</string>
     <string name="mindmaps_your_map">Seu mapa mental</string>
-    <!-- Read by TalkBack on the lock over a map's thumbnail: only the learner can open it. -->
-    <string name="mindmaps_private">Privado</string>
     <string name="mindmaps_link_copied">Link copiado</string>
     <string name="mindmaps_share">Compartilhar</string>
     <string name="mindmaps_share_title">Compartilhar este mapa</string>
@@ -300,6 +305,10 @@
     <string name="mindmaps_not_drawn">Ainda não criamos este mapa</string>
     <!-- Under a mind map in the learner's list while it's still being made. -->
     <string name="mindmaps_own_being_made">Sendo criado</string>
+    <!-- Under a mind map in the learner's list made from their own material: only they can open it. -->
+    <string name="mindmaps_only_you">Só você pode ver</string>
+    <!-- Under a mind map in the learner's list that only they can open, made from their own material, whose link they shared: anyone with the link can see it. -->
+    <string name="mindmaps_shared_by_link">Compartilhado por link</string>
     <!-- A step under a progress bar while a mind map is made: what the learner asked is being understood. Not a school subject or a language skill. Sits under a third of a phone's width. -->
     <string name="mindmaps_stage_understanding">Entendendo</string>
     <!-- A step under a progress bar while a mind map is made: its outline of ideas is being written. Not a school subject or a language skill. Sits under a third of a phone's width. -->
@@ -312,10 +321,14 @@
     <string name="mindmaps_download_png">Baixar como PNG</string>
     <!-- After the link “Create a free account”, under a mind map a visitor made without one. -->
     <string name="mindmaps_to_keep_it">para manter o mapa.</string>
-    <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map or their map isn't drawn yet. -->
+    <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map. -->
     <string name="mindmaps_to_make_more">para criar mais mapas.</string>
-    <!-- After the link “Subscribe”, when a learner's map isn't drawn yet. -->
-    <string name="mindmaps_to_make_more_now">para criar mais mapas agora.</string>
+    <!-- Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows. -->
+    <string name="mindmaps_used_up">Você atingiu o limite de mapas mentais. Assine para criar este agora.</string>
+    <!-- Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can. -->
+    <string name="mindmaps_used_up_guest">Você já criou todos os mapas mentais que pode sem ter uma conta.</string>
+    <!-- Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made. -->
+    <string name="mindmaps_open_now">Mapas que você pode abrir agora</string>
     <string name="mindmaps_subscribe">Assinar</string>
     <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
     <string name="mindmaps_no_more_for_now">Não é possível criar mais mapas mentais por enquanto.</string>
@@ -332,6 +345,8 @@
     <string name="mindmaps_link_stopped">O link não abre mais este mapa.</string>
     <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title. -->
     <string name="mindmaps_understand_title">entender %1$s</string>
+    <!-- Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. %1$s is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””. -->
+    <string name="mindmaps_learn_about_question">aprender sobre “%1$s”</string>
     <!-- A section under a mind map anyone can open: the box to make a map of one's own. -->
     <string name="mindmaps_make_your_own">Crie o seu</string>
 </resources>

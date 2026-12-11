@@ -43,7 +43,6 @@ import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
@@ -194,7 +193,7 @@ class OwnMindMapScreenshots {
 
     private fun screens(): List<Pair<String, @Composable () -> Unit>> {
         val box: @Composable (Modifier) -> Unit = { MindMapMaker(maker, NoSources.sources, {}, it) }
-        val yours = YoursTab(listOf(READY_PUBLIC, READY_PRIVATE, DRAWING_LISTED, DRAWING_PRIVATE), open = {}, maker = box)
+        val yours = YoursTab(listOf(READY_PUBLIC, READY_PRIVATE, SHARED_PRIVATE, DRAWING_LISTED, DRAWING_PRIVATE), open = {}, maker = box)
         return listOf<Pair<String, @Composable () -> Unit>>(
             "yours-empty" to { OwnMindMapsPage(YoursTab(emptyList(), open = {}, maker = box), back = {}) },
             "yours-empty-guest-over-bound" to {
@@ -213,10 +212,20 @@ class OwnMindMapScreenshots {
             "mind-maps-with-yours" to {
                 MindMapsPage(goalMindMaps(), MindMapsState(mapCaps = MapCaps(3, 30)), MindMapsActions({}, {}, {}, {}), yours = yours)
             },
+            "mind-maps-chapters" to {
+                MindMapsPage(
+                    goalMindMaps(),
+                    MindMapsState(mapCaps = MapCaps(3, 30)),
+                    MindMapsActions({}, {}, {}, {}),
+                    initialTab = StudyTab.Chapters,
+                    yours = yours,
+                )
+            },
             "own-reading" to { Own(own(OwnMindMap.Status.READING, title = null)) },
             "own-writing" to { Own(own(OwnMindMap.Status.DRAWING)) },
             "own-drawing" to { Own(own(OwnMindMap.Status.DRAWING, outline = true)) },
             "own-ready" to { Own(READY_PUBLIC) },
+            "own-ready-question" to { Own(own(OwnMindMap.Status.READY, title = "How small is an atom?", outline = true, image = true)) },
             "own-ready-guest" to { Own(READY_PRIVATE, OwnMapState(isGuest = true)) },
             "own-ready-no-picture" to { Own(own(OwnMindMap.Status.READY, outline = true)) },
             "own-not-drawn-guest" to { Own(NOT_DRAWN, OwnMapState(isGuest = true)) },
@@ -242,7 +251,7 @@ class OwnMindMapScreenshots {
             maker = { MindMapMaker(box, NoSources.sources, {}, it) },
             prefill = box::prefill,
             understand = { title ->
-                val words = stringResource(R.string.mindmaps_understand_title, inSentence(title, currentLocale()))
+                val words = understandWords(title)
                 GoalBox(state = rememberTextFieldState(words), onSubmit = {}, isSubmitting = false, placeholder = title)
             },
         )
@@ -308,6 +317,7 @@ class OwnMindMapScreenshots {
             visibility: OwnMindMap.Visibility? = OwnMindMap.Visibility.PUBLIC,
             near: List<NearMindMap> = emptyList(),
             id: Int = 1,
+            shareCode: String? = null,
         ) = OwnMindMap(
             createdAt = Instant.parse("2026-12-10T12:00:00Z"),
             generationId = null,
@@ -315,7 +325,7 @@ class OwnMindMapScreenshots {
             image = IMAGE.takeIf { image },
             nearMatches = near,
             outline = chapterMindMap("ready").outline.takeIf { outline },
-            shareCode = null,
+            shareCode = shareCode,
             slug = "photosynthesis".takeIf { visibility == OwnMindMap.Visibility.PUBLIC },
             status = status,
             title = title,
@@ -333,6 +343,17 @@ class OwnMindMapScreenshots {
                 words = null,
                 visibility = OwnMindMap.Visibility.PRIVATE,
                 id = 2,
+            )
+        val SHARED_PRIVATE =
+            own(
+                OwnMindMap.Status.READY,
+                title = "Lab safety rules",
+                outline = true,
+                image = true,
+                words = null,
+                visibility = OwnMindMap.Visibility.PRIVATE,
+                id = 5,
+                shareCode = "k3v9p2",
             )
         val DRAWING_LISTED = own(OwnMindMap.Status.DRAWING, title = "The French Revolution", outline = true, id = 3)
         val DRAWING_PRIVATE =

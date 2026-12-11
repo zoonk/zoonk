@@ -90,17 +90,16 @@ private struct MindMapsPage: View {
   private func ownMaps(_ maps: [OwnMindMap]) -> some View {
     ZoonkList {
       Section {
-        PageHeader(title)
+        PageHeader(title) {
+          if !maps.isEmpty {
+            newMapButton
+          }
+        }
       }
 
       OwnMapsTab(maps: maps, maker: maker)
     }
     .lonePage()
-    .bottomBar {
-      if !maps.isEmpty {
-        newMapButton
-      }
-    }
   }
 
   private func goalPage(_ goal: LearnerGoal) -> some View {
@@ -149,17 +148,16 @@ private struct MindMapsPage: View {
         ScrollViewReader { proxy in
           ZoonkList {
             Section {
-              PageHeader(title)
-
-              // Every label whole: where the tabs don't fit the width, they scroll, as main's do.
-              ViewThatFits(in: .horizontal) {
-                tabPicker(ownMaps: ownMaps, maps: maps)
-                ScrollView(.horizontal) {
-                  tabPicker(ownMaps: ownMaps, maps: maps)
-                    .fixedSize()
+              // New map ends the title row on every tab but an empty Yours, where the maker's box
+              // under it makes it needless.
+              PageHeader(title) {
+                if shown != .yours || !ownMaps.isEmpty {
+                  newMapButton
                 }
-                .scrollIndicators(.hidden)
-                .scrollClipDisabled()
+              }
+
+              PageTabs {
+                tabPicker(ownMaps: ownMaps, maps: maps)
               }
               .layoutCellControl("segmented")
               .listRowSeparator(.hidden)
@@ -188,15 +186,12 @@ private struct MindMapsPage: View {
           }
         }
         .lonePage(!isBeside)
-        // Study opens what the tab counts, where this device last was in it; on Yours, "New map".
-        // The bar is the maps' own, as main's, so it ends where their column ends, not under the
-        // list beside them.
+        // Study opens what the tab counts, where this device last was in it. The bar is the maps'
+        // own, as main's, so it ends where their column ends, not under the list beside them.
         .bottomBar {
           switch shown {
           case .yours:
-            if !ownMaps.isEmpty {
-              newMapButton
-            }
+            EmptyView()
           case .goal(let goalTab):
             if count(goalTab, maps: maps) > 0 {
               Button {
@@ -246,6 +241,8 @@ private struct MindMapsPage: View {
     .pickerStyle(.segmented)
   }
 
+  /// Main's "New map": the page's own action, small at the end of its title row, as main's is
+  /// where no bar holds it.
   private var newMapButton: some View {
     Button {
       router.present(.mindMapMaker)
@@ -256,7 +253,8 @@ private struct MindMapsPage: View {
         Image(systemName: "plus")
       }
     }
-    .buttonStyle(.mainAction)
+    .buttonStyle(.outline)
+    .controlSize(.small)
     .keyboardShortcut("n", modifiers: .command)
   }
 
@@ -293,8 +291,8 @@ private struct MindMapsPage: View {
   }
 }
 
-/// The learner's own maps, newest first, each with its picture and a lock when it's theirs alone;
-/// with none yet, the box that makes one.
+/// The learner's own maps, newest first, each with its picture; with none yet, the box that makes
+/// one.
 private struct OwnMapsTab: View {
   @Environment(AppRouter.self) private var router
 
@@ -321,28 +319,17 @@ private struct OwnMapsTab: View {
 }
 
 /// A map of the learner's: its picture once drawn, a quiet square while it's on its way, its title,
-/// and a lock after it when only they can see it.
+/// and under it that it's on its way, or who can open it when only the learner can.
 struct OwnMindMapRow: View {
   let map: OwnMindMap
 
   var body: some View {
-    ListRow(
-      map.lockedTitle,
-      description: map.status.isOnItsWay
-        ? Text(
-          "Being made", tableName: "MindMaps",
-          comment: "Under a mind map in the learner's list while it's still being made.")
-        : nil
-    ) {
+    ListRow(map.shownTitle, description: state) {
       if let thumbnail = map.image?.thumbnailUrl.flatMap(URL.init(string:)) {
         MindMapSlot(picture: thumbnail)
       } else {
         MindMapSlot(.filled) {
-          if map.isPrivate {
-            Image(systemName: "lock.fill")
-              .imageScale(.small)
-              .foregroundStyle(.mutedForeground)
-          }
+          EmptyView()
         }
       }
     } trailing: {
@@ -362,6 +349,33 @@ private struct Following: Hashable {
     self.goalId = goalId
     drawing = maps?.chapters.contains { $0.status == .drawing } ?? false
     writing = maps?.chapters.contains { $0.status == .writingLessons } ?? false
+  }
+}
+
+extension OwnMindMapRow {
+  /// Main's `useRowState`.
+  private var state: Text? {
+    if map.status.isOnItsWay {
+      return Text(
+        "Being made", tableName: "MindMaps",
+        comment: "Under a mind map in the learner's list while it's still being made.")
+    }
+
+    guard map.isPrivate else {
+      return nil
+    }
+
+    return map.shareCode != nil
+      ? Text(
+        "Shared by link", tableName: "MindMaps",
+        comment:
+          "Under a mind map in the learner's list that only they can open, made from their own material, whose link they shared: anyone with the link can see it."
+      )
+      : Text(
+        "Only you can see it", tableName: "MindMaps",
+        comment:
+          "Under a mind map in the learner's list made from their own material: only they can open it."
+      )
   }
 }
 
@@ -457,8 +471,10 @@ private struct MindMapCreateSection: View {
     } header: {
       SectionTitle(
         Text(
-          "No map yet", tableName: "MindMaps",
-          comment: "Heading over the chapters whose mind map hasn't been made yet.")
+          "Chapters without a map", tableName: "MindMaps",
+          comment:
+            "Heading over the chapters whose mind map hasn't been made yet, each with a button that makes it."
+        )
       ) {
         if let left = mapsLeft(offer, stop: stop) {
           MapsLeft(allowance: left)
@@ -1016,7 +1032,7 @@ enum MindMapsCreateLine: Equatable {
     tier: LearnerTier
   ) {
     let offer = maps.createOffer
-    // As main's, only the chapters under "No map yet": the others' rows say where they stand.
+    // As main's, only the chapters under "Chapters without a map": the others' rows say where they stand.
     let onTheWay = maps.chapters.count { $0.status.isOnItsWay }
 
     if unreachable {

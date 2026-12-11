@@ -60,7 +60,8 @@ struct SubscribeButton: View {
 /// one line, and "Subscribe". Nothing announces it before the try. `action` is a second way on
 /// that isn't paying, such as their Plan.
 struct SubscribeGate<Action: View>: View {
-  let title: Text
+  /// None where the screen's own title already says what stopped.
+  let title: Text?
   var line: Text?
   @ViewBuilder var action: Action
 
@@ -80,10 +81,40 @@ struct SubscribeGate<Action: View>: View {
 }
 
 extension SubscribeGate where Action == EmptyView {
-  init(title: Text, line: Text? = nil) {
+  init(title: Text?, line: Text? = nil) {
     self.init(title: title, line: line) {
       EmptyView()
     }
+  }
+}
+
+/// `SubscribeGate`'s place for a guest, whose one way on is an account: what stopped, and "Create
+/// a free account", as main's sign-up gate.
+struct CreateAccountGate: View {
+  @Environment(AppRouter.self) private var router
+
+  var title: Text?
+  var line: Text?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      GateWords(title: title, line: line)
+
+      Button {
+        router.present(.signIn)
+      } label: {
+        Label {
+          Text(
+            "Create a free account", tableName: "Subscriptions",
+            comment: "Opens sign-up for a guest who reached what they can try without an account")
+        } icon: {
+          Image(systemName: "person.badge.plus")
+        }
+      }
+      .buttonStyle(.outline)
+      .controlSize(.small)
+    }
+    .accessibilityElement(children: .contain)
   }
 }
 

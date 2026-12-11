@@ -487,16 +487,15 @@ internal fun MapMark(
     }
 }
 
-/** A map's square while it has no picture, filled and quiet, holding only what [content] puts in it. */
+/** A map's square while it has no picture, filled and quiet. */
 @Composable
-internal fun FilledMapMark(content: @Composable () -> Unit = {}) {
+internal fun FilledMapMark() {
     Box(
         Modifier
             .size(MARK_SIZE)
             .clip(RoundedCornerShape(MARK_CORNER))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        contentAlignment = Alignment.Center,
-    ) { content() }
+    )
 }
 
 /** The list's small mark: the map's glyph, or a spinner while the map is on its way. */

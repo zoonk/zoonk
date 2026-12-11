@@ -78,6 +78,8 @@ import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.player.LessonTitle
+import com.zoonk.android.feature.subscription.CreateAccountGate
+import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -98,6 +100,7 @@ import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
@@ -249,8 +252,8 @@ private fun FollowWhileDrawn(
 }
 
 /**
- * The goal box under a finished map, its words already "understand" the map's title: sending it starts a plan on the
- * map's topic, as Start would.
+ * The goal box under a finished map, its words already "understand" the map's title, or "learn about" it quoted whole
+ * when it's a question, which can't follow a verb: sending it starts a plan on the map's topic, as Start would.
  */
 @Composable
 private fun UnderstandBox(
@@ -260,7 +263,7 @@ private fun UnderstandBox(
     navigator: AppNavigator,
 ) {
     val locale = currentLocale()
-    val understand = stringResource(R.string.mindmaps_understand_title, inSentence(title, locale))
+    val understand = understandWords(title)
     LaunchedEffect(understand) { if (words.text.isEmpty()) words.edit { replace(0, length, understand) } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GoalBox(state = words, onSubmit = { sender.send(it, locale.language) }, isSubmitting = sender.isSending, placeholder = title)
@@ -272,6 +275,18 @@ private fun UnderstandBox(
         )
     }
 }
+
+/** The goal box's words under a finished map: "understand" its title, or "learn about" it quoted whole when it's a question. */
+@Composable
+internal fun understandWords(title: String): String =
+    if (isQuestion(title)) {
+        stringResource(R.string.mindmaps_learn_about_question, title)
+    } else {
+        stringResource(R.string.mindmaps_understand_title, inSentence(title, currentLocale()))
+    }
+
+/** Main's `isQuestion`: a title asked as a question, in any script's question mark. */
+internal fun isQuestion(title: String): Boolean = title.any { it == '?' || it == '？' || it == '¿' }
 
 /**
  * A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a name like "DNA", or in
@@ -331,7 +346,7 @@ internal fun OwnMindMapPage(
     TaskScaffold(
         onClose = actions.close,
         // A request that made no map says why in the page, not over it.
-        title = { if (made) MapTitle(title, isPrivate = map.visibility == OwnMindMap.Visibility.PRIVATE) },
+        title = { if (made) LessonTitle(title) },
         actions = { if (listed) MapMenu(map, actions, onDelete = { deleting = true }) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
@@ -347,8 +362,7 @@ internal fun OwnMindMapPage(
                         }
 
                         OwnMindMap.Status.NOT_DRAWN -> {
-                            LaunchedEffect(map.id) { map.words?.let(prefill) }
-                            NotDrawn(map, state, actions, maker)
+                            NotDrawn(map, state, actions)
                         }
 
                         OwnMindMap.Status.REFUSED -> {
@@ -375,18 +389,6 @@ internal fun OwnMindMapPage(
             },
             onDismiss = { deleting = false },
         )
-    }
-}
-
-/** The map's name in the top bar, with the lock of a map only the learner opens. */
-@Composable
-private fun MapTitle(
-    title: String,
-    isPrivate: Boolean,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        LessonTitle(title, Modifier.weight(1f, fill = false))
-        if (isPrivate) PrivateLock(Modifier.size(16.dp))
     }
 }
 
@@ -469,7 +471,7 @@ internal fun MapActions(
     }
 }
 
-/** The map as text in place of its picture, pressed while it shows. */
+/** Read as text: the map's words in place of its picture, pressed while they show. */
 @Composable
 private fun AsTextButton(
     shown: Boolean,
@@ -485,7 +487,7 @@ private fun AsTextButton(
                 contentColor = if (shown) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
             ),
         leadingIcon = { ButtonIcon(R.drawable.ic_notes) },
-    ) { Text(stringResource(R.string.mindmaps_as_text), maxLines = 1) }
+    ) { Text(stringResource(R.string.mindmaps_read_as_text), maxLines = 1) }
 }
 
 /** Main's `MindMapSaveButton`: Save keeps a map in the learner's list, the bookmark every saved map wears; Saved takes it off. */
@@ -597,7 +599,10 @@ private val STAGE_LABELS =
 private const val CURRENT_STAGE_ALPHA = 0.35f
 private val STAGE_GAP = 3.dp
 
-/** The picture's square, held from the first frame; filled and quiet until the picture passed its check. */
+/**
+ * The picture's square, held from the first frame; filled and quiet until the picture passed its check. Once it opens
+ * full size, a mark in its corner says so: on a phone its small print is too small to read in place, as main's says.
+ */
 @Composable
 internal fun PictureSlot(
     image: MindMapImage?,
@@ -605,7 +610,7 @@ internal fun PictureSlot(
     title: String,
     onZoom: (() -> Unit)?,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.lg)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val zoomLabel = stringResource(R.string.mindmaps_open_named, title)
     Box(
         Modifier
@@ -618,33 +623,58 @@ internal fun PictureSlot(
     ) {
         if (image != null) {
             MapPicture(image.url, contentDescription = alt, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            if (onZoom != null) OpensFullSize(Modifier.align(Alignment.BottomEnd).padding(12.dp))
         }
     }
 }
 
+/** Main's corner mark on a map's picture: it opens full size. */
+@Composable
+private fun OpensFullSize(modifier: Modifier) {
+    val shape = RoundedCornerShape(ZoonkRadius.md)
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .size(32.dp)
+            .clip(shape)
+            .background(colors.surface.copy(alpha = 0.9f))
+            .border(1.dp, colors.outlineVariant, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(R.drawable.ic_open_in_full), contentDescription = null, Modifier.size(16.dp), tint = colors.onSurface)
+    }
+}
+
 /**
- * "We haven't drawn this one yet": the closest maps first, free to open; then what lets the learner make more; then the
- * box, holding their words.
+ * "We haven't drawn this one yet": the learner's maps are used up and no map like theirs exists, so the gate says so
+ * with its one way on, and the closest maps are there to open meanwhile. Nothing offers to make it until the gate lifts.
  */
 @Composable
 private fun NotDrawn(
     map: OwnMindMap,
     state: OwnMapState,
     actions: OwnMapActions,
-    maker: @Composable (Modifier) -> Unit,
 ) {
     StopHeader(R.string.mindmaps_not_drawn)
-    if (map.nearMatches.isNotEmpty()) NearMatches(map.nearMatches) { actions.navigate(AppRoute.PublicMindMap(it)) }
     if (state.isGuest) {
-        AccountLine(stringResource(R.string.mindmaps_to_make_more), onCreateAccount = { actions.navigate(AppRoute.Login) })
+        CreateAccountGate(
+            title = null,
+            onCreateAccount = { actions.navigate(AppRoute.Login) },
+            line = stringResource(R.string.mindmaps_used_up_guest),
+        )
     } else {
-        LinkThenWords(
-            stringResource(R.string.mindmaps_subscribe),
-            stringResource(R.string.mindmaps_to_make_more_now),
-            onClick = { actions.navigate(AppRoute.Subscription) },
+        SubscribeGate(
+            title = null,
+            onSubscribe = { actions.navigate(AppRoute.Subscription) },
+            line = stringResource(R.string.mindmaps_used_up),
         )
     }
-    maker(Modifier)
+    if (map.nearMatches.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader(stringResource(R.string.mindmaps_open_now))
+            NearMatches(map.nearMatches) { actions.navigate(AppRoute.PublicMindMap(it)) }
+        }
+    }
 }
 
 /**
@@ -688,9 +718,10 @@ private fun NearMatch(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.lg)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     Column(
-        modifier.clip(shape).clickable(onClick = onClick, role = Role.Button),
+        // Unclipped, so the title under the tile keeps its first letter at the rounded corner.
+        modifier.clickable(onClick = onClick, role = Role.Button),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(

@@ -56,7 +56,7 @@ struct OwnMindMapScreen: View {
         }
         // A request that made no map says why in the page, under a bar that names nothing, as main's.
         .taskTitle(
-          value.flatMap { $0.makesMap ? $0.lockedTitle : nil } ?? Text(verbatim: ""),
+          value.flatMap { $0.makesMap ? Text($0.shownTitle) : nil } ?? Text(verbatim: ""),
           name: Text(value?.shownTitle ?? "")
         )
         .taskClose {
@@ -132,7 +132,7 @@ struct OwnMindMapScreen: View {
       case .reading, .drawing, .ready:
         mapPage(value)
       case .notDrawn:
-        MindMapNotDrawn(map: value, maker: maker)
+        MindMapNotDrawn(map: value)
       case .refused:
         MindMapStop(
           title: Text(
@@ -170,19 +170,26 @@ struct OwnMindMapScreen: View {
     }
   }
 
-  /// A finished map's goal box says "understand" its title; a map that wasn't made keeps the words
-  /// that asked for it in the maker's box, except words that can't become a map.
+  /// A finished map's goal box says "understand" its title, or "learn about" it quoted whole when
+  /// it's a question, which can't follow a verb; a map that failed keeps the words that asked for
+  /// it in the maker's box.
   private func fill(for map: OwnMindMap) {
     switch map.status {
+    case .ready where isQuestion(map.shownTitle):
+      goal.words = String(
+        localized: "learn about “\(map.shownTitle)”", table: "MindMaps",
+        comment:
+          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””."
+      )
     case .ready:
       goal.words = String(
         localized: "understand \(inSentence(map.shownTitle))", table: "MindMaps",
         comment:
           "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title."
       )
-    case .notDrawn, .failed:
+    case .failed:
       maker.words = map.words ?? ""
-    case .reading, .drawing, .refused:
+    case .reading, .drawing, .refused, .notDrawn:
       break
     }
   }
@@ -238,9 +245,10 @@ struct OwnMindMapScreen: View {
     .announcesStatus(map.stage.map { String(localized: $0.name) })
   }
 
-  /// The picture's square from the first frame, so nothing moves when it lands; tapping it zooms.
+  /// The picture's square from the first frame, so nothing moves when it lands; tapping it zooms,
+  /// which a mark in its corner says: on a phone its small print is too small to read in place.
   private func pictureSlot(_ map: OwnMindMap) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
     let image = map.image != nil ? picture.image : nil
 
     return Button {
@@ -259,6 +267,12 @@ struct OwnMindMapScreen: View {
       .aspectRatio(1, contentMode: .fit)
       .clipShape(shape)
       .overlay(shape.strokeBorder(.border))
+      .overlay(alignment: .bottomTrailing) {
+        if image != nil {
+          OpensFullSizeMark()
+            .padding(12)
+        }
+      }
       .frame(maxWidth: 560)
       .frame(maxWidth: .infinity)
     }
@@ -364,7 +378,11 @@ struct OwnMindMapScreen: View {
         showsText.toggle()
       } label: {
         Label {
-          Text("As text", tableName: "MindMaps", comment: "Shows a mind map as text under it")
+          Text(
+            "Read as text", tableName: "MindMaps",
+            comment:
+              "A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them."
+          )
         } icon: {
           Image(systemName: showsText ? "checkmark" : "text.alignleft")
         }
@@ -504,6 +522,11 @@ struct OwnMindMapScreen: View {
   }
 }
 
+/// Main's `isQuestion`: a title asked as a question, in any script's question mark.
+func isQuestion(_ title: String) -> Bool {
+  title.contains { $0 == "?" || $0 == "？" || $0 == "¿" }
+}
+
 /// A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a
 /// name like "DNA", or German, which capitalizes every noun. Main's `inSentence`.
 func inSentence(_ title: String) -> String {
@@ -519,20 +542,6 @@ func inSentence(_ title: String) -> String {
 }
 
 extension OwnMindMap {
-  /// Its title, with a lock after it when only the learner can see it.
-  var lockedTitle: Text {
-    guard isPrivate else {
-      return Text(shownTitle)
-    }
-
-    let lock = Text(Image(systemName: "lock.fill")).foregroundStyle(.mutedForeground)
-    return Text(
-      "\(shownTitle) \(lock)", tableName: "MindMaps",
-      comment:
-        "[joined-parts] A private mind map's title, then a lock that says only the learner can see it"
-    )
-  }
-
   /// Its title once read; until then the learner's own words.
   /// On its way or ready: a map the page shows, rather than why there's none.
   var makesMap: Bool {
@@ -604,6 +613,21 @@ struct MindMapWaitMeter: View {
   }
 }
 
+/// Main's corner mark on a map's picture: it opens full size.
+struct OpensFullSizeMark: View {
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+
+    Image(systemName: "arrow.down.left.and.arrow.up.right")
+      .font(.system(size: 14, weight: .medium))
+      .foregroundStyle(Color(.foreground))
+      .frame(width: 32, height: 32)
+      .background(Color(.background).opacity(0.9), in: shape)
+      .overlay(shape.strokeBorder(.border))
+      .accessibilityHidden(true)
+  }
+}
+
 /// The map's picture, loaded once for the page, its zoom and its download.
 @MainActor
 @Observable
@@ -672,14 +696,14 @@ struct MindMapPictureZoom: View {
   }
 }
 
-/// "We haven't drawn this one yet": the closest public maps first, free to open, then the account or
-/// plan that makes more, and the words kept in the maker's box.
+/// "We haven't drawn this one yet": the learner's maps are used up and no map like theirs exists,
+/// so the gate says so with its one way on, and the closest maps are there to open meanwhile.
+/// Nothing offers to make it until the gate lifts.
 private struct MindMapNotDrawn: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
 
   let map: OwnMindMap
-  let maker: MindMapMaker
 
   var body: some View {
     ZoonkList {
@@ -689,6 +713,9 @@ private struct MindMapNotDrawn: View {
             "We haven't drawn this one yet", tableName: "MindMaps",
             comment: "Title when the learner's maps are used up and no map like theirs exists yet"
           ))
+
+        gate
+          .listRowSeparator(.hidden)
       }
 
       if !map.nearMatches.isEmpty {
@@ -698,49 +725,37 @@ private struct MindMapNotDrawn: View {
           }
           .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
+        } header: {
+          SectionTitle(
+            Text(
+              "Maps you can open now", tableName: "MindMaps",
+              comment:
+                "Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made."
+            ))
         }
-      }
-
-      Section {
-        ask
-      }
-
-      MindMapMakerBox(maker: maker) { id in
-        router.dismissTask()
-        router.open(.ownMindMap(id: id))
       }
     }
     .lonePage()
   }
 
-  /// Main's line for a guest, and for a free learner the subscription gate with main's words.
+  /// Main's sign-up gate for a guest, and the subscription gate for anyone else.
   @ViewBuilder
-  private var ask: some View {
-    let summary = learner.summary.value
-
-    if summary?.identity.isAnonymous == true {
-      SentenceWithAction(
-        AttributedString(
-          localized: LocalizedStringResource(
-            "to make more maps.", table: "MindMaps",
-            comment:
-              "After the link “Create a free account”, when a visitor's map isn't drawn yet and they have no account."
-          )),
-        action: String(localized: MindMapMakerBox.createAccount), leads: true
-      ) {
-        router.present(.signIn)
-      }
-      .typeStyle(.body)
-      .foregroundStyle(.mutedForeground)
-    } else if summary?.tier != .plus {
+  private var gate: some View {
+    if learner.summary.value?.identity.isAnonymous == true {
+      CreateAccountGate(
+        line: Text(
+          "You've made all the maps you can without an account.", tableName: "MindMaps",
+          comment:
+            "Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can."
+        ))
+    } else {
       SubscribeGate(
-        title: Text(
-          "No more new mind maps for now.", tableName: "MindMaps",
-          comment: "Under the mind map maker box when the learner can't make another map yet"),
-        line: nil
-      ) {
-        EmptyView()
-      }
+        title: nil,
+        line: Text(
+          "You've used your mind maps. Subscribe to make this one now.", tableName: "MindMaps",
+          comment:
+            "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows."
+        ))
     }
   }
 }
@@ -774,11 +789,6 @@ private struct NearMindMaps: View {
         .buttonStyle(.plain)
       }
     }
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      Text(
-        "Maps close to it", tableName: "MindMaps",
-        comment: "Public maps close to one not drawn, free to open"))
   }
 
   private func tile(_ picture: URL?) -> some View {
