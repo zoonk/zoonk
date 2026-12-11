@@ -12,6 +12,12 @@ import { PERSONA_TEST_CASES } from "./persona-cases";
 import { type UnderstandGoalExpected, scoreUnderstandGoal } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
+/**
+ * The first wait a new learner sees, after typing their goal. A second more is worth a reading that
+ * gets their goal right: a wrong one shows on the next screen and asks again for what they typed.
+ */
+const UNDERSTAND_GOAL_LATENCY_BUDGET = { p50: 3, p95: 5 };
+
 type CaseParams = Omit<UnderstandGoalParams, "material"> & UnderstandGoalCaseInput;
 
 /**
@@ -50,12 +56,14 @@ export const understandGoalTask: Task<CaseParams, unknown, UnderstandGoalExpecte
       serviceTier: chooseServiceTier({ wait: "learner" }),
     }),
   id: "understand-goal",
+  latencyBudget: UNDERSTAND_GOAL_LATENCY_BUDGET,
   name: "Understand goal",
   priorities: {
     distribution: "private",
     first: "latency",
     reads: "Code and the learner: the typed goal becomes its kind and details",
-    reason: "The first wait a new learner sees, so the fastest that passed",
+    reason:
+      "The first wait a new learner sees: within its budget, the reading that gets the goal right",
     waits: "A learner waits: the first wait a new learner sees",
   },
   score: scoreUnderstandGoal,
