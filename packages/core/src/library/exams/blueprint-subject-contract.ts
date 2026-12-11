@@ -52,6 +52,14 @@ export const blueprintSubjectSchema = z.object({
   group: z.string().nullable().optional(),
   matrix: z.array(z.string()).optional(),
   name: z.string(),
+  onlyFor: z
+    .array(z.string().min(1))
+    .min(1)
+    .optional()
+    .meta({
+      description:
+        "The options of a choice whose candidates alone sit the subject, such as the specialties whose general part has it; absent when every candidate does",
+    }),
   otherGroups: z.array(z.string().min(1)).min(1).optional(),
   partNumbers: z
     .array(partNumbersSchema)

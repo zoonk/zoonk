@@ -95,7 +95,7 @@
     "import/no-relative-parent-imports": "off",
     "import/no-unassigned-import": [
       "error",
-      { "allow": ["**/*.css", "server-only", "dotenv/config", "@zoonk/testing/statement-counter"] }
+      { "allow": ["**/*.css", "server-only", "@zoonk/testing/statement-counter"] }
     ],
     "import/prefer-default-export": "off",
     "jest/max-expects": "off",
@@ -250,6 +250,7 @@
         "apps/*/sentry.*.config.ts",
         "apps/*/src/i18n/locale.ts",
         "packages/core/src/analytics/sentry-browser-sdk.ts",
+        "packages/core/src/analytics/sentry-server.ts",
         "packages/core/src/entitlements/_utils/guest-spend-budget.ts",
         "packages/core/src/exams/mocks/prepare-mock-questions.ts",
         "packages/learn/src/_utils/locale.ts"

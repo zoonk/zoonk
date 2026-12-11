@@ -208,7 +208,12 @@ function getPlaceInRetest({
   }
 
   const members = structure.subjects.filter((subject) => isInPart({ part: part.name, subject }));
-  const places = listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects: members });
+
+  const places = listCountedSubjects({
+    all: structure.subjects,
+    choiceGroups: structure.choiceGroups,
+    subjects: members,
+  });
 
   return places.length > 0 ? 1 / places.length : null;
 }

@@ -1,4 +1,4 @@
-import { config } from "dotenv";
+import { existsSync } from "node:fs";
 import { defineConfig } from "prisma/config";
 import {
   opensDatabase,
@@ -7,7 +7,9 @@ import {
 } from "./src/checkout-database";
 import { getUnpooledDatabaseUrl } from "./src/local-database";
 
-config();
+if (existsSync(".env")) {
+  process.loadEnvFile();
+}
 
 const databaseUrl = requireCheckoutDatabase(getUnpooledDatabaseUrl());
 

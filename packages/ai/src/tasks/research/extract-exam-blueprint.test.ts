@@ -53,6 +53,7 @@ function readSubject(name: string) {
     choiceGroup: null,
     group: "Conhecimentos básicos",
     name,
+    onlyFor: [],
     otherGroups: [],
     partOf: null,
     passages: [{ document: 1, passage: name }],

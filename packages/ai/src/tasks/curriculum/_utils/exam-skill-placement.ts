@@ -69,7 +69,7 @@ export function dropChoicePrerequisites({
   outline?: ExamOutline;
   skills: Skill[];
 }): Skill[] {
-  if (!outline?.subjects.some((subject) => subject.choiceGroup)) {
+  if (!outline?.subjects.some((subject) => subject.choiceGroup || subject.onlyFor)) {
     return skills;
   }
 

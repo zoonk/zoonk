@@ -51447,7 +51447,7 @@
               "points",
               "questions"
             ],
-            "description": "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say"
+            "description": "What the plan and mocks leave out while nothing is picked: `name` is the test the options make up (a specialty's own test), or the choice itself. `points` and `questions` are what the options a candidate takes are worth and how many questions they have, the subjects only those options sit included; `examPoints` and `examQuestions` the whole exam's with them. Each is null when the notice doesn't say"
           },
           "options": {
             "type": "array",

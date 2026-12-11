@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
+import { getWritingScope } from "../essays/_utils/writing-scope";
 import {
   BIOLOGY,
   CHEMISTRY,
@@ -9,7 +10,13 @@ import {
   PREMED,
 } from "./_test-utils/choice-blueprint";
 import { findChosenOptions, listChoiceGroups, listCountedSubjects } from "./choice-groups";
-import { findPartAreas, listUnchosenSubjects, toChosenStructure } from "./exam-choices";
+import { listExamChoiceViews } from "./exam-choice-views";
+import {
+  type ExamPicks,
+  findPartAreas,
+  listUnchosenSubjects,
+  toChosenStructure,
+} from "./exam-choices";
 
 const citation = { passage: "…", sourceId: "notice" };
 const LANGUAGES = "Linguagens, Códigos e suas Tecnologias";
@@ -210,6 +217,110 @@ describe("an exam whose candidates take two of its modules", () => {
       ["Redacción indirecta", 30],
       ["Pensamiento matemático", 30],
     ]);
+  });
+});
+
+describe("an exam whose general part changes by specialty", () => {
+  const SPECIALTY = "Especialidade";
+  const GENERAL = "Módulo de Conhecimentos Gerais";
+  const SPECIFIC = "Módulo de Conhecimentos Específicos";
+  const general = (only?: string[]) => ({ group: GENERAL, ...(only && { onlyFor: only }) });
+  const specialty = { choiceGroup: SPECIALTY, group: SPECIFIC };
+
+  const tjpb = examStructureSchema.parse({
+    formats: enem.formats,
+    mock: null,
+    rules: [],
+    subjects: [
+      subject("Língua Portuguesa", 10, general()),
+      subject("Ética e Gestão no Serviço Público", 5, general(["Judiciária"])),
+      subject("Noções de Informática", 5, general(["Judiciária", "Contabilidade"])),
+      subject("Raciocínio Lógico", 5, general(["Contabilidade"])),
+      subject("Raciocínio Lógico e Matemático", 10, general(["Banco de Dados"])),
+      subject("Judiciária", 40, specialty),
+      subject("Contabilidade", 40, specialty),
+      subject("Banco de Dados", 40, specialty),
+    ],
+  });
+
+  const pick = (option: string) => ({
+    examChoices: [{ group: SPECIALTY, subjects: [option] }],
+    examSubjects: [],
+  });
+
+  it("studies only the general subjects the picked specialty sits, and none before a pick", () => {
+    expect(
+      names(toChosenStructure({ picks: pick("Contabilidade"), structure: tjpb })),
+    ).toStrictEqual([
+      ["Língua Portuguesa", 10],
+      ["Noções de Informática", 5],
+      ["Raciocínio Lógico", 5],
+      ["Contabilidade", 40],
+    ]);
+
+    expect(
+      names(toChosenStructure({ picks: { examChoices: [], examSubjects: [] }, structure: tjpb })),
+    ).toStrictEqual([["Língua Portuguesa", 10]]);
+  });
+
+  it("counts the exam as one candidate sits it", () => {
+    const counted = listCountedSubjects(tjpb).map((item) => item.questions ?? 0);
+
+    expect(counted.reduce((sum, count) => sum + count, 0)).toBe(60);
+  });
+
+  it("keeps the pick for a learner who studies only the general part", () => {
+    const generalPart = { examChoices: pick("Contabilidade").examChoices, examSubjects: [GENERAL] };
+
+    expect(names(toChosenStructure({ picks: generalPart, structure: tjpb }))).toStrictEqual([
+      ["Língua Portuguesa", 10],
+      ["Noções de Informática", 5],
+      ["Raciocínio Lógico", 5],
+    ]);
+
+    expect([...listUnchosenSubjects({ picks: generalPart, structure: tjpb })]).toStrictEqual([
+      "Ética e Gestão no Serviço Público",
+      "Raciocínio Lógico e Matemático",
+      "Judiciária",
+      "Contabilidade",
+      "Banco de Dados",
+    ]);
+
+    expect(
+      listExamChoiceViews({ picks: { ...generalPart, examChoices: [] }, structure: tjpb }).map(
+        (view) => [view.group, view.leftOut.questions],
+      ),
+    ).toStrictEqual([[SPECIALTY, 10]]);
+  });
+
+  it("asks a written task on a specialty's general subject only of that specialty", () => {
+    const task = {
+      description: "Questão discursiva",
+      paper: "Prova Discursiva",
+      subjects: ["Raciocínio Lógico"],
+    };
+
+    const scope = (picks: ExamPicks) => getWritingScope({ picks, structure: tjpb, task });
+
+    expect(scope({ examChoices: [], examSubjects: [] })).toMatchObject({
+      available: false,
+      missingChoices: [SPECIALTY],
+    });
+
+    expect(scope(pick("Contabilidade")).subjects.map(({ name }) => name)).toStrictEqual([
+      "Raciocínio Lógico",
+    ]);
+
+    expect(scope(pick("Banco de Dados"))).toMatchObject({ available: false, subjects: [] });
+  });
+
+  it("says the specialty's general subjects wait for the pick too", () => {
+    const [view] = listExamChoiceViews({
+      picks: { examChoices: [], examSubjects: [] },
+      structure: tjpb,
+    });
+
+    expect(view?.leftOut).toMatchObject({ examQuestions: 60, name: SPECIALTY, questions: 50 });
   });
 });
 

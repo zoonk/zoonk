@@ -55,7 +55,7 @@ const OTHER_REPO = /(?:--repo|-R)[\s=]+(?!(?:https:\/\/github\.com\/)?zoonk\/zoo
 const OUTSIDE_TASK = /(?:^|[\s;&|(])ZOONK_FIND_OUTSIDE_TASK=1\s/u;
 
 const IN_TASK_FIND =
-  "This checkout holds a task's commits, so check the find against the task first. A find that shares the task's cause, fix or the scope the user asked for, or that its outcome needs (more of the same problem, an eval to build, a comparison to run, drift), is part of the task: do it in this PR, and ask in the handoff for any step that waits on the user, such as a blind read. A bigger job, a fix of its own or a wait on the owner doesn't make it a separate issue (AGENTS.md, Scope and completion). A find outside the task goes to its own thread, which files it; to file one from here (a screen-coverage finding, or one the user asked you to file), run `ZOONK_FIND_OUTSIDE_TASK=1 gh issue create …`.";
+  "This checkout holds a task's commits, so check the find against the task first. A find that shares the task's cause, fix or the scope the user asked for, or that its outcome needs (more of the same problem, an eval to build, a comparison to run, drift), is part of the task: do it in this PR, and ask in the handoff for any step that waits on the user, such as a blind read. A bigger job, a fix of its own or a wait on the owner doesn't make it a separate issue (AGENTS.md, Scope and completion). A find outside the task goes to its own thread, which fixes it or files it; to file one from here (a screen-coverage finding, or one the user asked you to file), run `ZOONK_FIND_OUTSIDE_TASK=1 gh issue create …`.";
 
 /** Quoted strings and heredoc bodies are data, such as a commit message that names a flag. */
 function withoutQuotedText(command: string): string {
