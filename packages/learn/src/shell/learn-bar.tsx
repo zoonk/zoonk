@@ -13,11 +13,24 @@ import { NO_WAY_BACK, type NoWayBack } from "./learn-shell";
 /** `PageTopBar`'s height: a title above this line is under the bar. */
 const BAR_HEIGHT_PX = 65;
 
+/** The page's title: the nearest `h1` around the bar, however many wrappers (`contents`) it sits in. */
+function findPageTitle(bar: HTMLElement | null) {
+  for (let node = bar?.parentElement; node; node = node.parentElement) {
+    const heading = node.querySelector("h1");
+
+    if (heading) {
+      return heading;
+    }
+  }
+
+  return null;
+}
+
 function useTitleScrolledAway(bar: React.RefObject<HTMLElement | null>) {
   const [away, setAway] = useState(false);
 
   useEffect(() => {
-    const heading = bar.current?.parentElement?.querySelector("h1");
+    const heading = findPageTitle(bar.current);
 
     if (!heading) {
       return;

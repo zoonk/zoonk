@@ -171,31 +171,34 @@ async function writeLessonWhenFollowed({ lessonId, page }: { lessonId: string; p
   return { asked, runId };
 }
 
-test.describe("public Library chapter page", () => {
-  test("keeps the way back's chevron once the title scrolls under the bar", async ({ page }) => {
-    const { chapterPath, id } = await createLibraryCourse();
-    const title = page.getByRole("heading", { level: 1, name: `Inside the atom ${id}` });
+test.describe("public Library course page", () => {
+  test("puts the page's name in the bar beside the way back's chevron once the title scrolls under it", async ({
+    page,
+  }) => {
+    const { coursePath, id } = await createLibraryCourse();
+    const title = page.getByRole("heading", { level: 1, name: `E2E Quantum Physics ${id}` });
 
     await page.setViewportSize({ height: 400, width: 390 });
-    await page.goto(chapterPath);
+    await page.goto(coursePath);
 
     await expect(title).toBeVisible();
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
     const bar = page.locator('[data-slot="page-top-bar"]');
+    const name = bar.getByText(`E2E Quantum Physics ${id}`);
 
-    await expect(bar.getByText(`Inside the atom ${id}`)).toBeVisible();
+    const chevron = bar
+      .getByRole("link", { name: /^Back to/u })
+      .locator(":scope > span")
+      .first();
 
-    const back = bar.getByRole("link", { name: /^Back to/u });
-    const chevron = back.locator(":scope > span").first();
-
-    async function chevronWidth() {
-      const box = await chevron.boundingBox();
-      return box?.width ?? 0;
+    async function readBar() {
+      const [shown, box] = await Promise.all([name.isVisible(), chevron.boundingBox()]);
+      return { chevron: (box?.width ?? 0) > 8, name: shown };
     }
 
-    await expect.poll(chevronWidth).toBeGreaterThan(8);
+    await expect.poll(readBar).toStrictEqual({ chevron: true, name: true });
   });
 });
 
