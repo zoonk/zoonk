@@ -24,7 +24,22 @@ import { type DemoLessonTutor } from "./demo-tutor-story";
 
 const noVoice: VoiceText = () => Promise.resolve({ limit: null, status: "failed" });
 
-function toCheck(question: DemoQuestion, position: number): PlayableTeachingStepOf<"check"> {
+/** Ids shaped as a learner's lesson has them, which the buddy's questions name. */
+const DEMO_LESSON_ID = "00000000-0000-4000-8000-0000000000e0";
+
+function demoStepId(position: number) {
+  return `00000000-0000-4000-9000-${String(position).padStart(12, "0")}`;
+}
+
+function toCheck({
+  id,
+  position,
+  question,
+}: {
+  id: string;
+  position: number;
+  question: DemoQuestion;
+}): PlayableTeachingStepOf<"check"> {
   const content = parseStepContent("check", {
     basis: null,
     options: question.options.map((text, index) => ({
@@ -39,7 +54,7 @@ function toCheck(question: DemoQuestion, position: number): PlayableTeachingStep
   return {
     citation: null,
     content,
-    id: `demo-step-${position}`,
+    id,
     image: null,
     imagePending: false,
     kind: "check",
@@ -54,7 +69,7 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
     case "activity":
       return activityStep({ content: step.content, id });
     case "check":
-      return toCheck(step.question, position);
+      return toCheck({ id, position, question: step.question });
     case "explanation":
       return contentStep("explanation", { content: step.content, id });
     case "workedExample":
@@ -65,7 +80,7 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
 }
 
 function toStep(step: DemoStep, position: number): PlayableLibraryStep {
-  return { ...buildStep(step, `demo-step-${position}`, position), position };
+  return { ...buildStep(step, demoStepId(position), position), position };
 }
 
 type DemoLessonProps = {
@@ -133,7 +148,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
       chapter: null,
       description: lesson.title,
       estimatedMinutes: 3,
-      id: "demo-lesson",
+      id: DEMO_LESSON_ID,
       language,
       level: "beginner",
       skills: [],

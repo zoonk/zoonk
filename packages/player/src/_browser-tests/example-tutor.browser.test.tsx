@@ -1,0 +1,44 @@
+import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import { describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { buildTutor } from "../_test-utils/tutor-config";
+import { buildLesson } from "../preview/preview-lesson";
+import { explanationStep } from "../preview/preview-steps";
+import { getExampleTutorConnection } from "../questions/example-tutor";
+
+const ANSWERS = {
+  suggestions: {
+    deeper: "The deeper answer.",
+    example: "A ticket goes from 80 to 100, so it rose 25%.",
+    simpler: "The simpler answer.",
+  },
+  typed: "This lesson is an example, so I only answer the questions I suggest.",
+};
+
+function aside() {
+  return page.getByRole("complementary", { name: "Help with this screen" });
+}
+
+describe("an example lesson's buddy", () => {
+  it("answers a suggestion and a typed question from prepared words, without the network", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const lesson = buildLesson([explanationStep(playableStepContent.explanation)]);
+
+    renderLessonPlayer({
+      lesson,
+      tutor: { ...buildTutor(), connection: getExampleTutorConnection(ANSWERS) },
+    });
+
+    await aside().getByRole("button", { name: "Give me another example" }).click();
+
+    await expect.element(page.getByText(ANSWERS.suggestions.example)).toBeVisible();
+
+    await page.getByPlaceholder("Ask Pip").fill("Why divide by 80?");
+    await page.getByRole("button", { name: "Send" }).click();
+
+    await expect.element(page.getByText(ANSWERS.typed)).toBeVisible();
+    expect(fetchSpy.mock.calls.filter(([input]) => String(input).includes("/v1/"))).toEqual([]);
+    fetchSpy.mockRestore();
+  });
+});
