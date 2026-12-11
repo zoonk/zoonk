@@ -33,7 +33,8 @@ type Subject = ExamStructure["subjects"][number];
 
 /**
  * A part whose domains are its subjects, each subject one domain holding its own topics. A subject
- * whose headings carry shares splits its part share among them, so both levels size its skills.
+ * whose headings carry shares splits its part share among them, so both levels size its skills;
+ * the subject's name keeps a heading other subjects repeat apart.
  */
 function listPartUnits({
   areasOf,
@@ -55,7 +56,11 @@ function listPartUnits({
     const groups = getExamDomainGroups(
       members.flatMap(({ found, headings, subject }) =>
         headings.length > 0
-          ? headings.map((heading) => ({ ...heading, share: found.share * heading.share }))
+          ? headings.map((heading) => ({
+              ...heading,
+              name: `${subject.name}: ${heading.name}`,
+              share: found.share * heading.share,
+            }))
           : [
               {
                 basis: found.basis,

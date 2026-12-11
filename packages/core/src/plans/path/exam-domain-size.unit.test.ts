@@ -112,57 +112,60 @@ describe(sizeExamDomains, () => {
     ).toStrictEqual(official);
   });
 
-  it("keeps each subject's heading shares inside its share of the part", () => {
-    const papers = ["Paper A", "Paper B"].map((name) => ({
+  it("keeps each subject's heading shares inside its share of the part, headings named alike", () => {
+    const papers = [
+      { name: "Physics", share: 0.8 },
+      { name: "Chemistry", share: 0.2 },
+    ].map(({ name, share }) => ({
       citation,
       group: "Paper",
       name,
-      partShares: [{ basis: "questions" as const, citation, part: "Paper", share: 0.5 }],
+      partShares: [{ basis: "questions" as const, citation, part: "Paper", share }],
       questions: null,
       topicGroups: [
         {
           basis: "questions" as const,
           citation,
-          name: `${name} main`,
+          name: "Theory",
           share: 0.8,
-          topics: [`${name} main`],
+          topics: [`${name} theory`],
         },
         {
           basis: "questions" as const,
           citation,
-          name: `${name} rest`,
+          name: "Practice",
           share: 0.2,
-          topics: [`${name} rest`],
+          topics: [`${name} practice`],
         },
       ],
       topics: [],
       weight: null,
     }));
 
-    const headings = papers.flatMap(({ topicGroups }) => topicGroups.map(({ name }) => name));
-
     expect(
       sizeLessons({
         areasBySubject: new Map(papers.map(({ name }) => [name, [name]])),
         graph: {
           phases: [{ milestone: null, name: "Paper" }],
-          skills: headings.map((name, index) => ({
-            area: name.split(" ").slice(0, 2).join(" "),
-            lessons: 10,
-            name,
-            phase: 0,
-            skillId: `skill-${index}`,
-            topics: [name],
-            weight: null,
-          })),
+          skills: papers.flatMap(({ name }) =>
+            ["theory", "practice"].map((kind) => ({
+              area: name,
+              lessons: 10,
+              name: `${name} ${kind}`,
+              phase: 0,
+              skillId: `${name}-${kind}`,
+              topics: [`${name} ${kind}`],
+              weight: null,
+            })),
+          ),
         },
         structure: structureOf(papers),
       }),
     ).toStrictEqual({
-      "Paper A main": 16,
-      "Paper A rest": 4,
-      "Paper B main": 16,
-      "Paper B rest": 4,
+      "Chemistry practice": 2,
+      "Chemistry theory": 6,
+      "Physics practice": 6,
+      "Physics theory": 26,
     });
   });
 });
