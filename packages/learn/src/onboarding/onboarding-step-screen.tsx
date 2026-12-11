@@ -4,6 +4,8 @@ import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { type ComponentProps, Suspense, useEffect } from "react";
 import { useAppLocale } from "../_utils/locale";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
@@ -25,12 +27,21 @@ import { ExamChoiceStep } from "./steps/exam-choice-step";
 import { readLevelChoice } from "./steps/level-choices";
 import { PlacementStepScreen } from "./steps/placement-step-screen";
 import { PlanReveal } from "./steps/plan-reveal";
-import { ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
+import { type ProfileStepScreen } from "./steps/profile-step";
+import { type ProfileStepState } from "./steps/profile-step-state";
 import { FollowUpsStep, LevelStep, PurposeStep, TextStep } from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
 import { getFirstLesson } from "./steps/wait-run";
+
+/** Profile questions check answers as they're typed; the check loads once setup is on screen. */
+const profileStep = createOnDemand(() => import("./steps/profile-step"));
+
+function LoadedProfileStep(props: ComponentProps<typeof ProfileStepScreen>) {
+  const Screen = profileStep.useRequiredModule().ProfileStepScreen;
+  return <Screen {...props} />;
+}
 
 const QUESTION_STEPS = [
   "contentCountry",
@@ -187,6 +198,10 @@ function StepScreen({
 
   usePreloadedDeck({ readDeck: actions.readWarmUp, warmUpId: run?.warmUpId });
 
+  useEffect(() => {
+    void profileStep.load();
+  }, []);
+
   const wait = {
     firstLesson: getFirstLesson({
       read: view.firstLesson,
@@ -205,14 +220,16 @@ function StepScreen({
 
   if (isProfileQuestion(step)) {
     return (
-      <ProfileStepScreen
-        {...profile}
-        key={step}
-        onAnswer={onAnswer}
-        pending={pending}
-        step={step}
-        view={view}
-      />
+      <Suspense>
+        <LoadedProfileStep
+          {...profile}
+          key={step}
+          onAnswer={onAnswer}
+          pending={pending}
+          step={step}
+          view={view}
+        />
+      </Suspense>
     );
   }
 

@@ -31,7 +31,7 @@ import { getSessionHref } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
-import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-screen";
+import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
 import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";

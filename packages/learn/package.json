@@ -162,6 +162,7 @@
     "./language/conversation/checkpoint-call-preparing": "./src/language/conversation/checkpoint-call-preparing.tsx",
     "./language/conversation/conversation-intro": "./src/language/conversation/conversation-intro.tsx",
     "./language/conversation/conversation-screen": "./src/language/conversation/conversation-screen.tsx",
+    "./language/exam-speaking/speaking-practice-row": "./src/language/exam-speaking/speaking-practice-row.tsx",
     "./language/exam-speaking/speaking-practice-screen": "./src/language/exam-speaking/speaking-practice-screen.tsx",
     "./language/grammar-tip/grammar-tip-steps": "./src/language/grammar-tip/grammar-tip-steps.tsx",
     "./language/level-test/level-test-flow": "./src/language/level-test/level-test-flow.tsx",
