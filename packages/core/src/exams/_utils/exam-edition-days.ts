@@ -138,7 +138,7 @@ function estimateEdition({
   const noticeYear = String(editionYear);
   const estimatedYear = String(editionYear + years);
 
-  return groupSittings(days)
+  const moved = groupSittings(days)
     .flatMap((sitting) => moveSitting({ sitting, years }))
     .map((day) => ({
       ...day,
@@ -146,6 +146,9 @@ function estimateEdition({
       registrationClosed: false,
     }))
     .toSorted((first, second) => first.date.localeCompare(second.date));
+
+  // Two test dates a week apart can land on one day when a month lacks a fifth weekday.
+  return moved.filter((day, index) => moved.at(index - 1)?.date !== day.date || index === 0);
 }
 
 function estimateNextEdition({

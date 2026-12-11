@@ -192,6 +192,19 @@ describe(getExamEditionDays, () => {
     ).toStrictEqual(["2027-08-28", "2027-10-02"]);
   });
 
+  it("estimates two test dates that land on one day as that day once", () => {
+    const mcat: ExamEdition = {
+      ...edition({ days: [{ date: "2027-07-23" }, { date: "2027-07-30" }], year: 2027 }),
+      oneDatePerCandidate: true,
+    };
+
+    expect(
+      datesOf(
+        getExamEditionDays({ edition: mcat, examYear: 2028, from: "2027-01-01", sittingDays: 1 }),
+      ),
+    ).toStrictEqual(["2028-07-28"]);
+  });
+
   it("falls back to the month's last weekday when it has no fifth one", () => {
     const lastMonday = edition({ days: [{ date: "2026-08-31" }], year: 2026 });
 
