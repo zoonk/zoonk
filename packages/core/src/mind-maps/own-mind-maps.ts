@@ -69,3 +69,27 @@ export async function listOwnMindMaps(): Promise<OwnMindMapsResult> {
 
   return { mindMaps: await toOwnMindMapViews({ now: new Date(), rows: listed }), status: "ready" };
 }
+
+export type SavedMindMapResult =
+  | { mindMapId: string | null; status: "ready" }
+  | { status: "unauthorized" };
+
+/**
+ * The learner's own row for one public map in their list, which removing it takes; null when it
+ * isn't there. Only that row is read, for a public map's page to ask after it shows.
+ */
+export async function findSavedMindMap(slug: string): Promise<SavedMindMapResult> {
+  const session = await getSession();
+
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  const row = await prisma.learnerMindMap.findFirst({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true },
+    where: { mindMap: { slug, visibility: "public" }, status: "linked", userId: session.user.id },
+  });
+
+  return { mindMapId: row?.id ?? null, status: "ready" };
+}

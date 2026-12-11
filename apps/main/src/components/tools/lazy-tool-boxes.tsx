@@ -3,9 +3,16 @@
 import { createSharedImport } from "@zoonk/utils/shared-import";
 import dynamic from "next/dynamic";
 import { type AskBox as AskBoxComponent } from "./ask-box";
-import { type MapMaker as MapMakerComponent } from "./map-maker";
+import {
+  type MapMaker as MapMakerComponent,
+  type MapRetry as MapRetryComponent,
+} from "./map-maker";
 
-const importMaker = createSharedImport<{ MapMaker: typeof MapMakerComponent }>();
+const importMaker = createSharedImport<{
+  MapMaker: typeof MapMakerComponent;
+  MapRetry: typeof MapRetryComponent;
+}>();
+
 const importAsk = createSharedImport<{ AskBox: typeof AskBoxComponent }>();
 
 /**
@@ -14,6 +21,10 @@ const importAsk = createSharedImport<{ AskBox: typeof AskBoxComponent }>();
  */
 export const MapMaker = dynamic(() =>
   importMaker(() => import("./map-maker")).then((mod) => mod.MapMaker),
+);
+
+export const MapRetry = dynamic(() =>
+  importMaker(() => import("./map-maker")).then((mod) => mod.MapRetry),
 );
 
 export const AskBox = dynamic(() => importAsk(() => import("./ask-box")).then((mod) => mod.AskBox));

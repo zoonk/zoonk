@@ -28,7 +28,7 @@ import {
 import { type MindMapRequestInput } from "./own-map-contract";
 import { getOwnMindMap, listOwnMindMaps } from "./own-mind-maps";
 import { getSharedMindMap } from "./public-mind-maps";
-import { requestMindMap } from "./request-mind-map";
+import { requestMindMap, retryMindMap } from "./request-mind-map";
 import { admitMindMapRequest } from "./standalone-map-admission";
 import {
   type MindMapAnalytics,
@@ -441,6 +441,52 @@ describe("standalone mind maps", () => {
     await expect(requestMindMap(input)).resolves.toMatchObject({
       mindMap: { id: first.status === "ready" ? first.mindMap.id : "" },
       status: "ready",
+    });
+  });
+
+  it("tries a failed map of a file again with that file under the claim it paid, and stops once the file is gone", async () => {
+    const user = await signedIn();
+    const { shared, upload } = await uploadWithSharedCopyFixture(user.id);
+
+    const first = await requestMindMap({
+      clientKey: randomUUID(),
+      language: "pt",
+      sourceIds: [upload.id],
+    });
+
+    const failed = await prisma.learnerMindMap.findUniqueOrThrow({
+      where: { id: first.status === "ready" ? first.mindMap.id : "" },
+    });
+
+    await prisma.mindMap.update({
+      data: { status: "failed" },
+      where: { id: failed.mindMapId ?? "" },
+    });
+
+    await mergeIntoSharedCopy(upload);
+
+    const retried = await retryMindMap({ clientKey: randomUUID(), id: failed.id });
+
+    expect(retried).toMatchObject({ mindMap: { status: "drawing" }, status: "ready" });
+
+    await expect(
+      prisma.learnerMindMap.findUniqueOrThrow({
+        where: { id: retried.status === "ready" ? retried.mindMap.id : "" },
+      }),
+    ).resolves.toMatchObject({ mindMapId: failed.mindMapId, sourceIds: [shared.id] });
+
+    await expect(countUsage({ kind: "mindMap", userId: user.id })).resolves.toBe(1);
+
+    await prisma.mindMap.update({
+      data: { status: "failed" },
+      where: { id: failed.mindMapId ?? "" },
+    });
+
+    await prisma.learnerSource.deleteMany({ where: { userId: user.id } });
+
+    await expect(retryMindMap({ clientKey: randomUUID(), id: failed.id })).resolves.toStrictEqual({
+      sourceIds: [upload.id],
+      status: "materialUnavailable",
     });
   });
 
