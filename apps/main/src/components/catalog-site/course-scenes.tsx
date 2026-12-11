@@ -255,6 +255,7 @@ async function getCoursePictures({
         <div inert>
           <DemoLearnProvider>
             <DemoPlan
+              pictured
               today={toFirstToday({
                 lessons: firstChapter.lessons.slice(0, FIRST_LESSONS),
                 title: firstChapter.title,

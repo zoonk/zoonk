@@ -45,8 +45,17 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   weekSummaryHref: "#",
 };
 
-/** A plan's next lessons as the learner's Today draws them: its title and its set. */
-export function DemoPlan({ today }: { today: GoalTodayView }) {
+/**
+ * A plan's next lessons as the learner's Today draws them: its title and its set. `pictured` draws
+ * it inside another page, which keeps its own heading.
+ */
+export function DemoPlan({
+  pictured = false,
+  today,
+}: {
+  pictured?: boolean;
+  today: GoalTodayView;
+}) {
   return (
     <TodayScreenProvider
       value={{
@@ -59,7 +68,7 @@ export function DemoPlan({ today }: { today: GoalTodayView }) {
       }}
     >
       <div className="pb-6">
-        <TodayHeading />
+        <TodayHeading pictured={pictured} />
         {today.next.status === "set" && (
           <div className="mt-7">
             <TodaySet next={today.next} />

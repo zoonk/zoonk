@@ -37,14 +37,15 @@ function ExamOverLine() {
   );
 }
 
-export function TodayHeading() {
+/** `pictured` is Today drawn as a picture inside another page, whose title is that page's own. */
+export function TodayHeading({ pictured = false }: { pictured?: boolean }) {
   const t = useExtracted();
   const { examOver } = useTodayScreen();
 
   return (
     <PageHeader>
       <PageHeaderContent className="w-full">
-        <PageTitle>{t("Today")}</PageTitle>
+        <PageTitle as={pictured ? "p" : "h1"}>{t("Today")}</PageTitle>
         {examOver ? <ExamOverLine /> : <ExamLine />}
       </PageHeaderContent>
     </PageHeader>
