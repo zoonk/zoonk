@@ -2,9 +2,10 @@
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
-import { CheckList } from "../onboarding/choice-list";
+import { CheckList, type Choice } from "../onboarding/choice-list";
+import { toggleExamOption } from "./exam-option-toggle";
 
 type ExamChoicePicksProps = {
   choice: ExamChoiceView;
@@ -24,13 +25,8 @@ function Picks({ choice, onSave, pending, saveVariant = "default" }: ExamChoiceP
 
   return (
     <div className="flex flex-col gap-3">
-      <CheckList
-        choices={choice.options.map((option) => ({
-          label: option.shortName ?? option.name,
-          value: option.name,
-        }))}
-        label={choice.group}
-        max={choice.take}
+      <ExamOptionChecks
+        choice={choice}
         numberKeys={false}
         onChange={setDraft}
         readOnly={pending}
@@ -53,6 +49,79 @@ function Picks({ choice, onSave, pending, saveVariant = "default" }: ExamChoiceP
         {t("Save")}
       </Button>
     </div>
+  );
+}
+
+/** Each option's words, an option candidates take only in a fixed pick saying so. */
+function useExamOptionChoices(choice: ExamChoiceView): Choice<string>[] {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  const labelOf = (name: string) => {
+    const option = choice.options.find((item) => item.name === name);
+    return option?.shortName ?? option?.name ?? name;
+  };
+
+  const describe = (option: ExamChoiceView["options"][number]) => {
+    if (!option.fixedPick) {
+      return null;
+    }
+
+    const others = option.fixedPick.filter((name) => name !== option.name);
+
+    return others.length === 0
+      ? t({
+          description:
+            "Under an exam option, such as a double-length module, that candidates take alone, never with any other option of the same choice",
+          message: "Taken on its own",
+        })
+      : t({
+          description:
+            "Under an exam option, such as a general module, that candidates take only together with the options named in {options} and with no other",
+          message: "Taken together with {options}",
+          values: {
+            options: format.list(
+              others.map((name) => labelOf(name)),
+              { type: "conjunction" },
+            ),
+          },
+        });
+  };
+
+  return choice.options.map((option) => ({
+    description: describe(option),
+    label: option.shortName ?? option.name,
+    value: option.name,
+  }));
+}
+
+/**
+ * The options of a choice whose candidates take several, as check rows: up to `take` that combine,
+ * or one fixed pick whole, which a tap swaps for the rest.
+ */
+export function ExamOptionChecks({
+  choice,
+  numberKeys,
+  onChange,
+  readOnly,
+  value,
+}: {
+  choice: ExamChoiceView;
+  numberKeys: boolean;
+  onChange: (value: string[]) => void;
+  readOnly: boolean;
+  value: readonly string[];
+}) {
+  return (
+    <CheckList
+      choices={useExamOptionChoices(choice)}
+      label={choice.group}
+      numberKeys={numberKeys}
+      onChange={onChange}
+      readOnly={readOnly}
+      toggle={(picked, name) => toggleExamOption({ choice, name, picked })}
+      value={value}
+    />
   );
 }
 
