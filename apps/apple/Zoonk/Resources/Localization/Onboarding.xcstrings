@@ -17177,6 +17177,65 @@
         }
       }
     },
+    "These are the expected dates until the notice confirms them. You take the exam on one of them." : {
+      "comment" : "Under the estimated dates of an exam held several times a year",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis die Prüfungsausschreibung sie bestätigt, sind diese Termine noch vorläufig. Du legst die Prüfung an einem dieser Termine ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas son las fechas previstas hasta que la convocatoria las confirme. Presentas el examen en una de ellas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici les dates prévues, en attendant leur confirmation par l’avis. Tu passeras l’examen à l’une de ces dates."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste sono le date previste finché il bando non le conferma. Sosterrai l’esame in una di queste date."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要項で確定するまでは、これらの日程は予定です。試験はこのうちのいずれかの日に行われます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공고로 확정되기 전까지는 예상 날짜예요. 이 중 하루에 시험을 봐요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To przewidywane terminy, dopóki ogłoszenie ich nie potwierdzi. Egzamin zdajesz w jednym z tych terminów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas são as datas previstas até serem confirmadas pelo edital. Você faz a prova em uma delas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlan bunları doğrulayana kadar beklenen tarihler bunlar. Sınava bu tarihlerden birinde girersin."
+          }
+        }
+      }
+    },
     "This course is in %@. Your lessons will be in %@." : {
       "comment" : "Under the level question when a course's language isn't the app's. Both placeholders are language names, as they're written mid-sentence",
       "localizations" : {

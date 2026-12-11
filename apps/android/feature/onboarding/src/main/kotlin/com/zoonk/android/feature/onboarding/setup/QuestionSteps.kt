@@ -565,6 +565,7 @@ private fun ColumnScope.SittingChoice(
     subject: String,
     choices: List<LocalDate>,
     initial: LocalDate,
+    estimated: Boolean,
     pending: Boolean,
     onPick: (LocalDate) -> Unit,
     onOtherDate: () -> Unit,
@@ -574,7 +575,10 @@ private fun ColumnScope.SittingChoice(
 
     StepForm(
         title = stringResource(R.string.onboarding_exam_date_pick),
-        description = stringResource(R.string.onboarding_exam_date_pick_note),
+        description =
+            stringResource(
+                if (estimated) R.string.onboarding_exam_date_pick_expected else R.string.onboarding_exam_date_pick_note,
+            ),
         subject = subject,
         skipLabel = stringResource(R.string.onboarding_another_date),
         skipIcon = R.drawable.ic_calendar_month,
@@ -629,7 +633,15 @@ internal fun ColumnScope.DateStep(
     }
 
     if (choices.size > 1 && !otherDate) {
-        SittingChoice(subject, choices, keptChoice ?: choices.first(), pending, onPick = answer, onOtherDate = { otherDate = true })
+        SittingChoice(
+            subject,
+            choices,
+            keptChoice ?: choices.first(),
+            estimated = exam?.estimated == true,
+            pending = pending,
+            onPick = answer,
+            onOtherDate = { otherDate = true },
+        )
         return
     }
 

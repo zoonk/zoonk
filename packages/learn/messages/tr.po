@@ -9424,6 +9424,11 @@ msgid "Another country"
 msgstr "Başka bir ülke"
 
 #: src/onboarding/steps/date-step.tsx
+msgctxt "uUz75r"
+msgid "These are the expected dates until the notice confirms them. You take the exam on one of them."
+msgstr "İlan bunları doğrulayana kadar beklenen tarihler bunlar. Sınava bu tarihlerden birinde girersin."
+
+#: src/onboarding/steps/date-step.tsx
 msgctxt "eIyFXx"
 msgid "This exam is held several times a year. You take it on one of these dates."
 msgstr "Bu sınav yılda birkaç kez yapılır. Bu tarihlerden birinde sınava girersin."

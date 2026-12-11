@@ -61,6 +61,7 @@
   "onboarding_exam_date_confirm": "09ebdd9305e54a723bd349a443b11c9f922ed5ea07a805f1ab45cb456e43f851",
   "onboarding_exam_date_label": "a9cadd482c67531749ab1d2c365df427e6324e8988e84726f27c4363687a4271",
   "onboarding_exam_date_pick": "4ff81a41a0a8a06fc8ceb15edb17c32ad048c1f98879a225ac3176410bf6eadc",
+  "onboarding_exam_date_pick_expected": "81d218638a93aee612c73e9190e56e46c49599afa63ea5fb89ae853de7d3b7d3",
   "onboarding_exam_date_pick_note": "a1e202b4d80e882d2eb4552a3b6bd920f771cdaf6f880fde847cb1bff4ead1d0",
   "onboarding_exam_dates_confirm": "8d47ba6da6b9a62fe63c882343a94485b80e13a937166aa1982d7cbe1db70a46",
   "onboarding_exam_expected": "c72d6c7d4d60e40fdc524c7170e5148791db1811e95d65341c832e56a5e69ba1",
@@ -734,6 +735,8 @@
     <string name="onboarding_exam_date_pick">どの日程で受験しますか？</string>
     <!-- Under the open dates of an exam held several times a year -->
     <string name="onboarding_exam_date_pick_note">この試験は年に数回実施されます。受験日は次の日程から選べます。</string>
+    <!-- Under the estimated dates of an exam held several times a year -->
+    <string name="onboarding_exam_date_pick_expected">要項で確定するまでは、これらの日程は予定です。試験はこのうちのいずれかの日に行われます。</string>
     <!-- Label of the list of an exam's open dates -->
     <string name="onboarding_exam_date_label">試験日</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->

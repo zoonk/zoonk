@@ -889,7 +889,7 @@ private struct DateQuestion: View {
 
   var body: some View {
     if let examDays, examDays.choices.count > 1, !picksOtherDate {
-      sittingChoice(examDays.choices)
+      sittingChoice(examDays.choices, estimated: examDays.estimated)
     } else if let examDays, let first = examDays.days.first,
       let firstDay = UnderstoodRows.day(first), !picksOtherDate
     {
@@ -979,17 +979,22 @@ private struct DateQuestion: View {
   }
 
   /// Main's `SittingChoiceStep`: an exam held on several dates a year, the learner picks theirs.
-  private func sittingChoice(_ choices: [String]) -> some View {
+  private func sittingChoice(_ choices: [String], estimated: Bool) -> some View {
     QuestionForm {
       StepHeader(
         subject: subject,
         title: Text(
           "Which date is yours?", tableName: "Onboarding",
           comment: "Asks the learner which of an exam's open dates they'll sit"),
-        description: Text(
-          "This exam is held several times a year. You take it on one of these dates.",
-          tableName: "Onboarding",
-          comment: "Under the open dates of an exam held several times a year"))
+        description: estimated
+          ? Text(
+            "These are the expected dates until the notice confirms them. You take the exam on one of them.",
+            tableName: "Onboarding",
+            comment: "Under the estimated dates of an exam held several times a year")
+          : Text(
+            "This exam is held several times a year. You take it on one of these dates.",
+            tableName: "Onboarding",
+            comment: "Under the open dates of an exam held several times a year"))
 
       ChoiceRows(
         choices: choices.map {

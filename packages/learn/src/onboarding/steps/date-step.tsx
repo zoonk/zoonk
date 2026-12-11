@@ -22,12 +22,18 @@ type FoundExamDays = { choices: string[]; days: string[]; estimated: boolean };
 
 function SittingChoiceStep({
   choices,
+  estimated,
   initialDate,
   onAnswer,
   onOtherDate,
   pending,
   subject,
-}: StepProps & { choices: string[]; initialDate: string | null; onOtherDate: () => void }) {
+}: StepProps & {
+  choices: string[];
+  estimated: boolean;
+  initialDate: string | null;
+  onOtherDate: () => void;
+}) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
 
@@ -38,7 +44,13 @@ function SittingChoiceStep({
   return (
     <StepForm
       canContinue={picked !== null}
-      description={t("This exam is held several times a year. You take it on one of these dates.")}
+      description={
+        estimated
+          ? t(
+              "These are the expected dates until the notice confirms them. You take the exam on one of them.",
+            )
+          : t("This exam is held several times a year. You take it on one of these dates.")
+      }
       onContinue={() => picked && onAnswer({ question: "targetDate", targetDate: picked })}
       onSkip={onOtherDate}
       pending={pending}
@@ -127,6 +139,7 @@ export function DateStep({
       <SittingChoiceStep
         {...props}
         choices={exam.choices}
+        estimated={exam.estimated}
         initialDate={initialDate}
         onOtherDate={() => setOtherDate(true)}
       />

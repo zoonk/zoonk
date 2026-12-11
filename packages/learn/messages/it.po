@@ -9424,6 +9424,11 @@ msgid "Another country"
 msgstr "Un altro paese"
 
 #: src/onboarding/steps/date-step.tsx
+msgctxt "uUz75r"
+msgid "These are the expected dates until the notice confirms them. You take the exam on one of them."
+msgstr "Queste sono le date previste finché il bando non le conferma. Sosterrai l’esame in una di queste date."
+
+#: src/onboarding/steps/date-step.tsx
 msgctxt "eIyFXx"
 msgid "This exam is held several times a year. You take it on one of these dates."
 msgstr "Questo esame si svolge più volte l’anno. Lo sosterrai in una di queste date."

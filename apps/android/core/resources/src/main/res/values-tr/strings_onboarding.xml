@@ -61,6 +61,7 @@
   "onboarding_exam_date_confirm": "b25b60a5e042eb096588abbd4d3ded38fdfe0271a93e4f08516beda34a00a62f",
   "onboarding_exam_date_label": "8fd8490260aad5f08cc708c11e906391b35c017f53a54d89c41fa4ca5d85e499",
   "onboarding_exam_date_pick": "a23009b14a85b536fed8ea1aa10168d61eb148fc636f71f81f89c7ecd087a7b6",
+  "onboarding_exam_date_pick_expected": "1c12cc1886741cad28a7e300dded1ebe27270a643a2d8622e13b2d771036d6ca",
   "onboarding_exam_date_pick_note": "8b15501be0630e76345327d0f7c22bb4af731ff167f424f074d88005c0018a4a",
   "onboarding_exam_dates_confirm": "0e789c2e8786f3406949de53d19fd9bc7d47d12c21ea3e9d18c9cf63d6caa46e",
   "onboarding_exam_expected": "3cbb2e4ac6c21f6b4fba065b2fb796a7cfbcc6cc7e6ac2b53aa3f522d02264ff",
@@ -741,6 +742,8 @@
     <string name="onboarding_exam_date_pick">Sınav tarihin hangisi?</string>
     <!-- Under the open dates of an exam held several times a year -->
     <string name="onboarding_exam_date_pick_note">Bu sınav yılda birkaç kez yapılır. Bu tarihlerden birinde sınava girersin.</string>
+    <!-- Under the estimated dates of an exam held several times a year -->
+    <string name="onboarding_exam_date_pick_expected">İlan bunları doğrulayana kadar beklenen tarihler bunlar. Sınava bu tarihlerden birinde girersin.</string>
     <!-- Label of the list of an exam's open dates -->
     <string name="onboarding_exam_date_label">Sınav tarihi</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
