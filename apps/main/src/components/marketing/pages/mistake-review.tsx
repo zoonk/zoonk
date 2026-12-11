@@ -31,7 +31,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.25, side: "left", text: t("The question you missed, on another day") },
+            { at: 0.25, side: "left", text: t("A wrong answer, back on another day") },
             { at: 0.46, side: "left", text: t("Right this time") },
             { at: 0.36, side: "right", text: t("Fixed, in your notebook") },
             { at: 0.74, side: "right", text: t("Grouped by lesson") },
@@ -41,7 +41,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
             {[
               <Plate
                 alt={t(
-                  "A question missed earlier, on percent change, answered right on a later day.",
+                  "A question on percent change, answered wrong before and right on a later day.",
                 )}
                 key="answered"
                 name="mistakeHeroAnswered"

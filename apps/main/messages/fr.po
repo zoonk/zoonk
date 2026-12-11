@@ -6098,8 +6098,8 @@ msgid "Every miss comes back <em>until it's fixed.</em>"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.y7X_cD"
-msgid "The question you missed, on another day"
+msgctxt "marketing.1cC8H1"
+msgid "A wrong answer, back on another day"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
@@ -6118,8 +6118,8 @@ msgid "Grouped by lesson"
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.0iiJ6X"
-msgid "A question missed earlier, on percent change, answered right on a later day."
+msgctxt "marketing.PBsE_O"
+msgid "A question on percent change, answered wrong before and right on a later day."
 msgstr ""
 
 #: src/components/marketing/pages/mistake-review.tsx
@@ -7948,8 +7948,8 @@ msgid "Before the test"
 msgstr ""
 
 #: src/components/marketing/solutions/school-and-college.tsx
-msgctxt "marketing.Z8EBKt"
-msgid "A practice exam shows which questions to go over, starting with the ones you missed."
+msgctxt "marketing.08wMjL"
+msgid "A practice exam shows which questions to go over, starting with the ones you got wrong."
 msgstr ""
 
 #: src/components/marketing/solutions/school-and-college.tsx

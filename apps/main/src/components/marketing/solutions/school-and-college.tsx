@@ -90,7 +90,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
           message: "Before the test",
         }),
         lead: t(
-          "A practice exam shows which questions to go over, starting with the ones you missed.",
+          "A practice exam shows which questions to go over, starting with the ones you got wrong.",
         ),
         scene: (
           <Scene>

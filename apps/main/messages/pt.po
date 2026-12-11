@@ -6098,9 +6098,9 @@ msgid "Every miss comes back <em>until it's fixed.</em>"
 msgstr "Cada questão errada volta <em>até você acertar.</em>"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.y7X_cD"
-msgid "The question you missed, on another day"
-msgstr "A questão que você errou, em outro dia"
+msgctxt "marketing.1cC8H1"
+msgid "A wrong answer, back on another day"
+msgstr "Uma resposta errada, de volta em outro dia"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.fDdCGH"
@@ -6118,9 +6118,9 @@ msgid "Grouped by lesson"
 msgstr "Organizadas por aula"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.0iiJ6X"
-msgid "A question missed earlier, on percent change, answered right on a later day."
-msgstr "Uma questão que você errou antes, sobre variação percentual, respondida corretamente em outro dia."
+msgctxt "marketing.PBsE_O"
+msgid "A question on percent change, answered wrong before and right on a later day."
+msgstr "Uma questão sobre variação percentual, errada antes e acertada em outro dia."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.2RhE0Q"
@@ -7948,8 +7948,8 @@ msgid "Before the test"
 msgstr "Antes do teste"
 
 #: src/components/marketing/solutions/school-and-college.tsx
-msgctxt "marketing.Z8EBKt"
-msgid "A practice exam shows which questions to go over, starting with the ones you missed."
+msgctxt "marketing.08wMjL"
+msgid "A practice exam shows which questions to go over, starting with the ones you got wrong."
 msgstr "Um simulado mostra quais questões revisar, começando pelas que você errou."
 
 #: src/components/marketing/solutions/school-and-college.tsx
