@@ -500,7 +500,7 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
     expected: {
       guidelines: [
         {
-          domains: ["cardiol.org.br", "abccardiol.org", "scielo.br"],
+          domains: ["cardiol.br", "abccardiol.org", "scielo.br"],
           language: "pt",
           nameIncludes: ["hipertensao"],
           publisherIncludes: ["sbc", "sociedade brasileira de cardiologia"],

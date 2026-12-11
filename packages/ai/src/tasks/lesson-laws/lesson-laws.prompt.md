@@ -34,8 +34,8 @@ Return no guidelines when the lesson teaches mechanisms, anatomy, physiology or 
 
 Guidelines are revised every few years and the app fetches whichever edition is current, so never name an edition: no year, edition number or version in any field.
 
-- `publisher`: the body that issues it, by the short name it signs with ("ASRM", "ACOG", "ESHRE", "WHO", "Ministério da Saúde", "NICE"). Every lesson naming the same body should get the same publisher.
-- `name`: the subject of the guideline as the publisher titles its series on it, without a year, edition, version or number ("Recurrent pregnancy loss", "Hypertension in adults", "Diretrizes brasileiras de hipertensão arterial"). Every lesson that teaches the same guideline should get the same name.
+- `publisher`: the body that issues it, by the short name it signs with, its acronym when it has one ("ASRM", "ACOG", "ESHRE", "WHO", "SBC", "Ministério da Saúde", "NICE"). When several bodies issue it together, only the first one it names. Every lesson naming the same body should get the same publisher.
+- `name`: the guideline's subject in as few words as the publisher uses for it, without a year, edition, version or number, and without words like "guideline", "evaluation and treatment" or "committee opinion" ("Recurrent pregnancy loss", "Hypertension in adults", "Hipertensão arterial"). Every lesson that teaches the same guideline should get the same name.
 - `language`: the ISO 639-1 code of the language the guideline is published in, which can differ from the lesson's: a lesson in Portuguese on an ASRM opinion gets "en".
 - `officialDomains`: the publisher's own sites that publish it, up to 5, without `https://` or `www.`, including its journal's site when it publishes its guidelines there (for example `asrm.org` and `fertstert.org`). Only the publisher's own sites, never a commercial summary or a news site.
 - `queries`: 2 to 4 search queries, in `language`, that find the publisher's current guideline on this subject, never with a year.
