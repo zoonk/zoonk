@@ -3282,7 +3282,7 @@ msgstr "Expresión oral del IELTS, parte 1"
 #: src/components/demo/demo-certificate-story.ts
 msgctxt "marketing.mrbQP1"
 msgid "Sam Rivera"
-msgstr "Sam Rivera"
+msgstr "María López"
 
 #. The title of an example course on a certificate on a public page.
 #: src/components/demo/demo-certificate-story.ts
@@ -4516,6 +4516,12 @@ msgstr "Una matriz de 2 × 3 multiplicada por una matriz de 3 × 4 da como r
 msgctxt "marketing.TlaYCz"
 msgid "Can three vectors in a plane be linearly independent?"
 msgstr "¿Tres vectores en un plano pueden ser linealmente independientes?"
+
+#. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.8Vdw1J"
+msgid "sam.rivera@example.com"
+msgstr "maria.lopez@example.com"
 
 #. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
 #: src/components/demo/demo-study-story.ts

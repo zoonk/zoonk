@@ -3282,7 +3282,7 @@ msgstr "IELTSスピーキング、パート1"
 #: src/components/demo/demo-certificate-story.ts
 msgctxt "marketing.mrbQP1"
 msgid "Sam Rivera"
-msgstr "サム・リベラ"
+msgstr "佐藤 美咲"
 
 #. The title of an example course on a certificate on a public page.
 #: src/components/demo/demo-certificate-story.ts
@@ -4516,6 +4516,12 @@ msgstr "2 × 3行列と3 × 4行列を掛けると、何行何列の行列�
 msgctxt "marketing.TlaYCz"
 msgid "Can three vectors in a plane be linearly independent?"
 msgstr "平面上の3つのベクトルは一次独立になれますか？"
+
+#. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
+#: src/components/demo/demo-study-story.ts
+msgctxt "marketing.8Vdw1J"
+msgid "sam.rivera@example.com"
+msgstr "misaki.sato@example.com"
 
 #. The file name of an example document someone attaches to build a study plan, on a public page. Keep the .pdf ending.
 #: src/components/demo/demo-study-story.ts

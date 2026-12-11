@@ -6,7 +6,6 @@ import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-con
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { getExampleLearnerName } from "./demo-certificate-story";
 import { TOWN } from "./demo-exam-lesson";
 
 export type DemoNotebookStory = Extract<CurrentUserMistakes, { status: "ready" }>;
@@ -16,15 +15,17 @@ export type DemoUnderstoodStory = { file: string; goal: string; understood: Unde
 
 /** Reminders by email at seven in the evening, the time a learner sets on this screen. */
 export async function getReminderStory(): Promise<StudyReminderView> {
-  const name = await getExampleLearnerName();
-
-  const user = name
-    .toLowerCase()
-    .normalize("NFD")
-    .replaceAll(/[^a-z]+/gu, ".");
+  const t = await getExtracted("marketing");
 
   return {
-    email: { address: `${user.replaceAll(/^\.|\.$/gu, "")}@example.com`, on: true },
+    email: {
+      address: t({
+        description:
+          "The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.",
+        message: "sam.rivera@example.com",
+      }),
+      on: true,
+    },
     push: { on: false, phone: null },
     quiet: false,
     time: "19:00",
