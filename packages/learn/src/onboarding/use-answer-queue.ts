@@ -65,6 +65,14 @@ export function useAnswerQueue({
     }
   };
 
+  // A Close pressed while answers went out leaves with the last of them saved. An effect event, so
+  // it reads the queue as it is when the reply lands, not as it was when the answer went out.
+  const leaveIfLastSaved = useEffectEvent((savedId: number) => {
+    if (leaveRequested.current && state.queue.answers.every(({ id }) => id === savedId)) {
+      leave();
+    }
+  });
+
   // The answer out now, so a re-run effect never sends it twice; and the visit replies belong to.
   const out = useRef<number | null>(null);
   const visit = useRef(0);
@@ -93,11 +101,7 @@ export function useAnswerQueue({
           saveAnswer({ id: answer.id, state: previous, view: outcome.onboarding }),
         );
 
-        // A Close pressed while answers went out leaves with the last of them saved.
-        if (leaveRequested.current && state.queue.answers.every(({ id }) => id === answer.id)) {
-          leave();
-        }
-
+        leaveIfLastSaved(answer.id);
         return;
       }
 
