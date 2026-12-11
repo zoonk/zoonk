@@ -19,8 +19,9 @@ const WRAPPER_FAILED = 125;
 const SIGNAL_KILLED = 137;
 
 const ERROR_LABEL = /^(?:error|warning)(?:\[\w+\]| \w+)?:\s*/iu;
-const TRAILING_PROJECT = /\s+\[[^\]]+\]$/u;
 const SANDBOX_WORK_DIRECTORY = /\/var\/tmp\/zoonk-code\/[a-f\d-]{36}\//gu;
+/** F#'s `--flaterrors` joins a diagnostic's lines with this separator instead of a space. */
+const LINE_SEPARATOR = "\u001D";
 
 /**
  * The one line that names what went wrong, without the file and position the editor already
@@ -30,7 +31,7 @@ const SANDBOX_WORK_DIRECTORY = /\/var\/tmp\/zoonk-code\/[a-f\d-]{36}\//gu;
 function errorMessage(errorLine: RegExp, errorOutput: string) {
   const lines = errorOutput
     .split("\n")
-    .map((text) => text.trim())
+    .map((text) => text.replaceAll(LINE_SEPARATOR, " ").replaceAll(/\s+/gu, " ").trim())
     // Go heads its diagnostics with the package being built ("# command-line-arguments").
     .filter((text) => text && !text.startsWith("#"));
 
@@ -44,7 +45,7 @@ function errorMessage(errorLine: RegExp, errorOutput: string) {
   const afterPosition = position ? named.slice(position.index + position[0].length) : named;
   const text = afterPosition.replace(/^[\s\d,:)]*/u, "") || named;
 
-  return text.replace(ERROR_LABEL, "").replace(TRAILING_PROJECT, "") || named;
+  return text.replace(ERROR_LABEL, "") || named;
 }
 
 export function sandboxRunError(language: SandboxLanguage, errorOutput: string) {
