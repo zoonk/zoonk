@@ -8,6 +8,7 @@ import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
 import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { getSourceValidUntil } from "./freshness-schedule";
 import { hashDocument, hashFirstReading, parseDocument } from "./parse-document";
+import { keepPublicFileCopy } from "./public-file-copy";
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
 import {
@@ -160,15 +161,39 @@ export async function storeWebSource(
     await retitleFileNameSource({ sourceId: stored.id, title: input.title });
   }
 
-  if (stored && stored.contentHash !== content.contentHash) {
-    return saveChangedContent({
-      content,
-      firstReadingHash: await hashStoredReading({ fetched, readVersion: stored.readVersion }),
-      sourceId: stored.id,
-      topic: input.topic,
-    });
-  }
+  const saved =
+    stored && stored.contentHash !== content.contentHash
+      ? await saveChangedContent({
+          content,
+          firstReadingHash: await hashStoredReading({ fetched, readVersion: stored.readVersion }),
+          sourceId: stored.id,
+          topic: input.topic,
+        })
+      : await upsertWebSource({ content, fetched, identityKey, input, where });
 
+  await keepPublicFileCopy({
+    bytes: fetched.document.bytes,
+    contentType: fetched.contentType,
+    previousHash: stored?.contentHash,
+    source: saved,
+  });
+
+  return saved;
+}
+
+function upsertWebSource({
+  content,
+  fetched,
+  identityKey,
+  input,
+  where,
+}: {
+  content: ReturnType<typeof toSourceContent>;
+  fetched: Awaited<ReturnType<typeof fetchAndParse>>;
+  identityKey: string;
+  input: StoreWebSourceInput;
+  where: { languageIdentity: { identityKey: string; language: string } };
+}): Promise<WebSource> {
   return prisma.source.upsert({
     create: {
       ...content,
@@ -253,25 +278,28 @@ export async function refreshWebSource(sourceId: string): Promise<SourceRefresh 
 
   const validUntil = topic === "exam" ? undefined : getSourceValidUntil({ fetchedAt: now, topic });
 
-  if (fetched.contentHash === source.contentHash) {
-    const updated = await prisma.source.update({
-      data: { fetchedAt: now, readVersion: SOURCE_READ_VERSION, validUntil },
-      omit: { extractedText: true },
-      where: { id: source.id },
-    });
+  const status = fetched.contentHash === source.contentHash ? "unchanged" : "changed";
 
-    return { source: updated, status: "unchanged" };
-  }
+  const saved =
+    status === "unchanged"
+      ? await prisma.source.update({
+          data: { fetchedAt: now, readVersion: SOURCE_READ_VERSION, validUntil },
+          omit: { extractedText: true },
+          where: { id: source.id },
+        })
+      : await saveChangedContent({
+          content: toSourceContent({ fetched, now, topic, validUntil }),
+          firstReadingHash: await hashStoredReading({ fetched, readVersion: source.readVersion }),
+          sourceId: source.id,
+          topic,
+        });
 
-  const content = toSourceContent({ fetched, now, topic, validUntil });
+  await keepPublicFileCopy({
+    bytes: fetched.document.bytes,
+    contentType: fetched.contentType,
+    previousHash: source.contentHash,
+    source: saved,
+  });
 
-  return {
-    source: await saveChangedContent({
-      content,
-      firstReadingHash: await hashStoredReading({ fetched, readVersion: source.readVersion }),
-      sourceId: source.id,
-      topic,
-    }),
-    status: "changed",
-  };
+  return { source: saved, status };
 }

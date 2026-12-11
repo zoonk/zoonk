@@ -3,6 +3,7 @@ import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
 import { canCheckUploadVisibility } from "./load-source-documents";
+import { keepPublicFileCopy } from "./public-file-copy";
 import { getKnownReusePolicy } from "./reuse-policy";
 import { SOURCE_READ_VERSION } from "./source-contract";
 import { deleteUploadedBlob } from "./upload-blob";
@@ -176,6 +177,14 @@ export async function shareSourceUpload(input: ShareUploadInput): Promise<Shared
   }
 
   const shared = await publishCopy({ copy, input });
+
+  if (shared) {
+    await keepPublicFileCopy({
+      bytes: copy.document.bytes,
+      contentType: copy.contentType,
+      source: { contentHash: copy.contentHash, id: shared.sourceId },
+    });
+  }
 
   if (shared && upload.blobUrl) {
     await deleteUploadedBlob(upload.blobUrl);
