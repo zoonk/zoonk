@@ -411,34 +411,31 @@ enum CodeWorkerSources {
     globalThis.prompt = () => (__zoonkInput.read < __zoonkInput.lines.length ? __zoonkInput.lines[__zoonkInput.read++] : null);
     """#
 
-  /// Core's `PYTHON_INPUT_SOURCE`: `sys.stdin` returns the input lines in order and echoes each to
-  /// stdout as a terminal shows typing; `feed(json)` sets the lines for the next run.
+  /// Core's `PYTHON_INPUT_SOURCE`: `sys.stdin` is a text stream holding the input lines, so it
+  /// reads as a terminal does, and it echoes what it reads to stdout as a terminal shows typing;
+  /// `feed(json)` sets the lines for the next run.
   private static let pythonInput = #"""
     import io as _zoonk_io
     import json as _zoonk_json
     import sys as _zoonk_sys
 
-    class _ZoonkInput(_zoonk_io.TextIOBase):
-        def __init__(self, lines):
-            self._lines = list(lines)
-            self.read_count = 0
-
-        def readable(self):
-            return True
-
-        def readline(self, size=-1):
-            if self.read_count >= len(self._lines):
-                return ""
-            line = self._lines[self.read_count] + "\n"
-            self.read_count += 1
-            _zoonk_sys.stdout.write(line)
-            return line
+    class _ZoonkInput(_zoonk_io.StringIO):
+        def _echo(self, text):
+            _zoonk_sys.stdout.write(text)
+            return text
 
         def read(self, size=-1):
-            return "".join(iter(self.readline, ""))
+            return self._echo(super().read(size))
+
+        def readline(self, size=-1):
+            return self._echo(super().readline(size))
+
+        @property
+        def read_count(self):
+            return self.getvalue()[: self.tell()].count("\n")
 
     def feed(text):
-        _zoonk_sys.stdin = _ZoonkInput(_zoonk_json.loads(text))
+        _zoonk_sys.stdin = _ZoonkInput("".join(line + "\n" for line in _zoonk_json.loads(text)))
 
     def read_count():
         return getattr(_zoonk_sys.stdin, "read_count", 0)
