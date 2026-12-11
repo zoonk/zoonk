@@ -1,0 +1,161 @@
+import { getMorePlans } from "@/components/demo/demo-plans-story";
+import { getExampleGoals } from "@/lib/public/examples/example-goals";
+import { getExtracted } from "next-intl/server";
+import { em } from "../index-hero";
+import { getAiLessonsQuestion } from "../pages/shared-questions";
+import { Plate, Said, Scene, Stem } from "../site-pieces";
+import { type SolutionContent, ink } from "../solution-page";
+
+/** What does the job ask for, how do I learn it, what can I skip, and how do I show it. */
+export async function getCareerChangeSolution(): Promise<SolutionContent> {
+  const [t, goals, more, aiQuestion] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getMorePlans("career-change"),
+    getAiLessonsQuestion(),
+  ]);
+
+  const goal = goals["career-change"];
+
+  return {
+    also: {
+      cells: [
+        {
+          alt: t("A question answered wrong in an earlier lesson, back to try again."),
+          feature: "mistake-review",
+          plate: "mistakeWide",
+          what: t("Every miss comes back until you get it right"),
+        },
+        {
+          alt: t("The personal tutor answering a question about the exercise on screen."),
+          feature: "personal-tutor",
+          plate: "careerTutor",
+          what: t("Ask about the question you're on"),
+        },
+      ],
+      span: "half",
+    },
+    description: t(
+      "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and gives you a few short lessons at a time. Start free.",
+    ),
+    examples: [
+      goal,
+      more[0].goal,
+      more[1].goal,
+      t({
+        description: "An example goal written after “I want to”, on a public page.",
+        message: "become a project manager",
+      }),
+    ],
+    ideas: [
+      {
+        feature: "study-plan",
+        headline: t("What the job asks for, in order."),
+        label: t({
+          description:
+            "An idea's label on the Career change page: what a new job asks you to know.",
+          message: "The job",
+        }),
+        lead: t(
+          "Tell us the job you want. Your plan covers what it asks for, a few short lessons at a time.",
+        ),
+        scene: (
+          <Scene>
+            <Said lead={t("I want to")} words={goal} />
+            <Stem />
+            <Plate
+              alt={t("The first lessons of a plan to become a data analyst.")}
+              name="careerPlan"
+            />
+          </Scene>
+        ),
+      },
+      {
+        feature: "short-lessons",
+        headline: t("Learn with the work itself."),
+        label: t({
+          description:
+            "An idea's label on the Career change page: learning by doing the job's work.",
+          message: "The work",
+        }),
+        lead: t("Lessons use what the job uses, like a real query and the table it returns."),
+        scene: (
+          <Scene>
+            <Plate
+              alt={t("A lesson step that joins two tables with SQL, and its result.")}
+              name="careerSql"
+            />
+          </Scene>
+        ),
+      },
+      {
+        feature: "skip-what-you-know",
+        headline: t("Skip what you already know."),
+        label: t({
+          description: "An idea's label on the Career change page: what the learner already knows.",
+          message: "What you know",
+        }),
+        lead: t("A short test finds what you know, and your plan skips those lessons."),
+        scene: (
+          <Scene>
+            <Plate
+              alt={t("A short test passed, and the lessons it lets you skip.")}
+              name="careerTestOut"
+            />
+          </Scene>
+        ),
+      },
+      {
+        feature: "certificates",
+        headline: t("Proof of what you learned."),
+        label: t({
+          description: "An idea's label on the Career change page: something to show an employer.",
+          message: "The proof",
+        }),
+        lead: t(
+          "Finish a course and get a certificate with your name on it, on a page you can share.",
+        ),
+        scene: (
+          <Scene>
+            <Plate
+              alt={t("A certificate of completion with the learner's name.")}
+              name="homeCertificate"
+            />
+          </Scene>
+        ),
+      },
+    ],
+    mood: "happy",
+    promise: t.rich({
+      description:
+        "The Career change page's headline. <em> marks the highlighted phrase, drawn in the accent color.",
+      message: "Learn what your next job <em>asks for.</em>",
+      values: { em },
+    }),
+    questions: [
+      {
+        answer: t(
+          "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for.",
+        ),
+        id: "which-careers",
+        question: t("Which careers can I plan for?"),
+      },
+      {
+        answer: t(
+          "We can't promise a job. We teach what the job asks for and show how far you've come. The applications and interviews are yours.",
+        ),
+        id: "job",
+        question: t("Will this get me a job?"),
+      },
+      aiQuestion,
+    ],
+    statement: t.rich({
+      description:
+        "The Career change page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.",
+      message:
+        "<ink>You know the job you want.</ink> What to learn first, and what you can skip, is the hard part. <ink>Your plan works that out.</ink>",
+      values: { ink },
+    }),
+    title: t("Career change: a study plan for the job you want | Zoonk"),
+  };
+}

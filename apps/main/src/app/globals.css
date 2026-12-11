@@ -1,6 +1,7 @@
 @import "@zoonk/ui/styles/globals.css";
 @import "@zoonk/player/questions/styles.css";
 @import "../components/public/public-site.css";
+@import "../components/public/public-site-solutions.css";
 
 /* Main's stylesheet loads on every page, so it skips the other apps' sources. */
 @source not "../../../admin";

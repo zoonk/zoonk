@@ -63,6 +63,7 @@ export const DEMO_SCREENS = {
   "writing-language": { live: false, origin: "writing-feedback" },
   "writing-result": { live: false, origin: "writing-feedback" },
   "writing-structure": { live: false, origin: "writing-feedback" },
+  "writing-target": { live: false, origin: "language-learning" },
 } as const satisfies Record<string, { live: boolean; origin: MarketingSlug }>;
 
 export type DemoScreen = keyof typeof DEMO_SCREENS;

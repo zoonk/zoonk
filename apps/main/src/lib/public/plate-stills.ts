@@ -44,7 +44,48 @@ const TABLET = 624;
 /** A plate on the Solutions rail on a tablet, which indents its rows by 28px. */
 const TABLET_RAIL = 596;
 
+/** A plate on a laptop at `laptop`, and across the whole column on a tablet and a phone. */
+function plate<const Extra extends Partial<Omit<PlateSpec, "laptop" | "screen">>>(
+  screen: string,
+  laptop: PlateSize,
+  extra?: Extra,
+) {
+  return { laptop, phone: { width: PHONE }, screen, tablet: { width: TABLET }, ...extra };
+}
+
 export const PLATES = {
+  anythingDone: plate("lesson-done", { width: SCENE }, { part: RESULT }),
+  anythingDuel: plate("duel", { width: SCENE }, { through: CHALLENGE_QUESTION }),
+  anythingLight: plate("lesson-light", { width: SCENE }, { through: LESSON_STAGE }),
+  anythingTutor: plate("tutor-another", { width: SCENE }),
+  businessCustomers: plate("lesson-customers", { width: SCENE }, { through: LESSON_STAGE }),
+  businessMaterial: plate("understood-marketing", { width: SCENE }),
+  businessPlan: plate("plan-grow-your-business", { width: SCENE }),
+  businessTutor: plate("tutor-customers", { width: SCENE }),
+  careerPlan: plate("plan-career-change", { width: SCENE }),
+  careerSql: plate("lesson-sql", { width: SCENE }, { through: LESSON_STAGE }),
+  careerTestOut: plate(
+    "test-out",
+    { cut: 200, width: SCENE },
+    { phone: { cut: 200, width: PHONE }, tablet: { cut: 200, width: TABLET } },
+  ),
+  careerTutor: plate("tutor-another", { width: WIDE }),
+  examMock: plate("mock-result", { width: SCENE }),
+  examNotebook: plate(
+    "notebook",
+    { cut: 560, width: SCENE },
+    { phone: { cut: 560, width: PHONE }, tablet: { cut: 560, width: TABLET } },
+  ),
+  examPlan: plate("plan-exam-0", { width: SCENE }),
+  examQuestion: plate("exam-question", { width: SCENE }, { through: LESSON_STAGE }),
+  examReview: plate("review-question", { width: CELL }, { through: LESSON_STAGE }),
+  examSpeaking: plate(
+    "call-speaking-task",
+    { cut: 320, width: CELL },
+    { phone: { cut: 320, width: PHONE }, tablet: { cut: 320, width: TABLET } },
+  ),
+  examTutor: plate("tutor-practice", { width: CELL }),
+  examWorked: plate("lesson-worked", { width: SCENE }, { through: LESSON_STAGE }),
   featuresCall: {
     laptop: { cut: 500, width: CELL },
     phone: { cut: 600, width: PHONE },
@@ -187,6 +228,23 @@ export const PLATES = {
     screen: "tutor-why",
     tablet: { width: TABLET },
   },
+  languageCertificate: plate("certificate-language", { width: WIDE }, { part: CERTIFICATE }),
+  languageDialogue: plate("lesson-dialogue", { width: SCENE }, { through: LESSON_STAGE }),
+  languageFeedback: plate(
+    "call-feedback",
+    { cut: 360, width: SCENE },
+    { phone: { cut: 360, width: PHONE }, tablet: { cut: 360, width: TABLET } },
+  ),
+  languageLevel: plate("level-result", { width: SCENE }),
+  languageWriting: plate("writing-target", { width: SCENE }),
+  mistakeWide: plate("mistake", { width: WIDE }, { through: LESSON_STAGE }),
+  remindersWide: plate("reminders", { width: WIDE }),
+  reviewWide: plate("review-question", { width: WIDE }, { through: LESSON_STAGE }),
+  schoolMaterial: plate("understood-school", { width: SCENE }),
+  schoolMock: plate("mock-review", { width: SCENE }),
+  schoolPlan: plate("plan-school-and-college", { width: SCENE }),
+  schoolTutor: plate("tutor-why", { width: WIDE }),
+  schoolWriting: plate("writing-structure", { width: SCENE }),
   solutionsCall: {
     laptop: { cut: 520, width: SCENE },
     phone: { cut: 600, width: PHONE },

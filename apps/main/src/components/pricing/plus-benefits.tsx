@@ -8,7 +8,7 @@ const PLUS_BENEFITS = ["plan", "mocks", "buddy", "calls", "certificates"] as con
 export const PLUS_BENEFIT_COUNT = PLUS_BENEFITS.length;
 
 /** Call minutes stay off it, with or without Plus: Plus has higher call limits, never a number. */
-export async function PlusBenefits({ summaryAs }: { summaryAs?: "card" | "section" }) {
+export async function getPlusBenefits() {
   const [t, summaries, features] = await Promise.all([
     getExtracted(),
     getPlanSummaries(),
@@ -33,11 +33,13 @@ export async function PlusBenefits({ summaryAs }: { summaryAs?: "card" | "sectio
     plan: t("Your whole study plan, with no monthly limit on lessons"),
   };
 
-  return (
-    <PlanIncludes
-      items={PLUS_BENEFITS.map((id) => ({ id, text: texts[id] }))}
-      summary={summaries.plus.summary}
-      summaryAs={summaryAs}
-    />
-  );
+  return {
+    items: PLUS_BENEFITS.map((id) => ({ id, text: texts[id] })),
+    summary: summaries.plus.summary,
+  };
+}
+
+export async function PlusBenefits({ summaryAs }: { summaryAs?: "card" | "section" }) {
+  const { items, summary } = await getPlusBenefits();
+  return <PlanIncludes items={items} summary={summary} summaryAs={summaryAs} />;
 }

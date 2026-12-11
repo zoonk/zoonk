@@ -6,7 +6,8 @@ import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { useEffect, useState } from "react";
 import { TreeLines } from "./tree-lines";
 
-export type TreeExample = { id: string; kind: string; words: string };
+/** `kind` names what sort of goal it is, over its words; a page about one kind leaves it out. */
+export type TreeExample = { id: string; kind?: string; words: string };
 
 function findActive({
   empty,
@@ -92,7 +93,7 @@ export function GoalTree({
             }}
             rel="nofollow"
           >
-            <span className="st-tree-kind st-trim">{example.kind}</span>
+            {example.kind && <span className="st-tree-kind st-trim">{example.kind}</span>}
             <span className="st-tree-words st-trim">{example.words}</span>
           </a>
         ))}

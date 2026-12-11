@@ -28,7 +28,7 @@ export type PlusViewerState =
   | { status: "subscribed" }
   | { status: "visitor" };
 
-const PERIODS = ["monthly", "yearly"] as const;
+export const BILLING_PERIODS = ["monthly", "yearly"] as const;
 
 /**
  * Not the tab piece: two joined outlined buttons, the chosen one on the pick's fill, so both plainly
@@ -39,10 +39,10 @@ const BILLING_SWITCH_CLASS = "flex";
 const BILLING_OPTION_CLASS =
   "text-compact border-input bg-background text-muted-foreground has-checked:bg-selected-tint has-checked:text-foreground has-focus-visible:ring-ring/50 hit-area not-has-checked:hover:bg-muted flex h-8 items-center gap-1.5 border px-3 font-medium whitespace-nowrap transition-colors first:rounded-l-lg last:-ml-px last:rounded-r-lg has-focus-visible:z-10 has-focus-visible:ring-[3px]";
 
-const DEFAULT_PERIOD = "monthly";
+export const DEFAULT_PERIOD = "monthly";
 const PLUS_PLAN_ID = "plus-plan";
 
-export type BillingPeriod = (typeof PERIODS)[number];
+export type BillingPeriod = (typeof BILLING_PERIODS)[number];
 
 export const BILLING_PERIOD_PARAM = "period";
 
@@ -50,7 +50,7 @@ export function readBillingPeriod(value: string | string[] | undefined): Billing
   return value === "yearly" ? "yearly" : DEFAULT_PERIOD;
 }
 
-export async function PlusLoginLink({
+async function PlusLoginLink({
   billingSwitch,
   className,
   hasChoice,
@@ -76,7 +76,7 @@ export async function PlusLoginLink({
     );
   }
 
-  return PERIODS.map((period) => (
+  return BILLING_PERIODS.map((period) => (
     <Variant as="span" className="contents" key={period} name={billingSwitch} value={period}>
       <PendingLink className={className} href={getHref(period)}>
         {t("Subscribe")}
@@ -85,7 +85,7 @@ export async function PlusLoginLink({
   ));
 }
 
-async function PlusAction({
+export async function PlusAction({
   billingSwitch,
   hasChoice,
   viewerState,
@@ -217,7 +217,7 @@ export async function PlusPlan({
             className={BILLING_SWITCH_CLASS}
             defaultValue={defaultPeriod}
             name={billingSwitch}
-            values={PERIODS}
+            values={BILLING_PERIODS}
           >
             <VariantSwitchOption
               className={BILLING_OPTION_CLASS}

@@ -88,12 +88,19 @@ async function FreePlanAnswer({ viewerState }: { viewerState?: PlusViewerState }
 }
 
 /** The questions about paying, on pricing and the subscription page. */
-export async function PlusQuestionItems({ viewerState }: { viewerState?: PlusViewerState }) {
+export async function PlusQuestionItems({
+  firstOpen = false,
+  viewerState,
+}: {
+  /** Pricing opens "What's free?" so the whole free list shows without a tap. */
+  firstOpen?: boolean;
+  viewerState?: PlusViewerState;
+}) {
   const [t, features] = await Promise.all([getExtracted(), getFeatureNames()]);
 
   return (
     <>
-      <PublicDisclosure summary={t("What's free?")}>
+      <PublicDisclosure open={firstOpen} summary={t("What's free?")}>
         <FreePlanAnswer viewerState={viewerState} />
       </PublicDisclosure>
 
