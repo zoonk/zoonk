@@ -2,7 +2,7 @@ import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-
 import { normalizeString } from "@zoonk/utils/string";
 import { isValidDate } from "./blueprint-content";
 import { type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
-import { type Passage, keepFound, toPartPassages, uniquePassages } from "./blueprint-passages";
+import { keepFound, toPartPassages, uniquePassages } from "./blueprint-passages";
 import { pointsFacts } from "./blueprint-points-facts";
 import { taskFacts } from "./blueprint-task-facts";
 
