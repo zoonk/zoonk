@@ -158,7 +158,7 @@ function MapBody({
 /**
  * A learner's own map at one address: the wait (where it is, the picture's square held, the outline
  * as soon as it's written), then the map with what to do with it. A map that couldn't be made says
- * so in one line and keeps the words in the box to try again.
+ * so in one line, with the way to send the learner's request again.
  */
 export function OwnMindMapScreen({
   actions,
@@ -168,6 +168,7 @@ export function OwnMindMapScreen({
   links,
   maker: Maker,
   onDeleted,
+  retry: Retry,
 }: {
   actions: OwnMindMapActions;
   /** The goal box under a finished map, its words already "understand" the map's title. */
@@ -175,9 +176,11 @@ export function OwnMindMapScreen({
   guest: boolean;
   initial: OwnMindMapView;
   links: OwnMindMapLinks;
-  /** The map maker's box, holding `words` to send again. */
-  maker: React.ComponentType<{ words: string | null }>;
+  /** The map maker's box, empty, for a request that can't become a map. */
+  maker: React.ComponentType;
   onDeleted: () => void;
+  /** Sends a failed map's request again as the learner sent it, words and files. */
+  retry: React.ComponentType<{ mapId: string; words: string | null }>;
 }) {
   const t = useExtracted();
   const { map, setMap } = useOwnMindMap({ initial, read: actions.read });
@@ -239,7 +242,7 @@ export function OwnMindMapScreen({
       {map.status === "refused" && (
         <StopScreen title={t("We can't make a map of that")}>
           <p className="text-muted-foreground">{t("Try another topic.")}</p>
-          <Maker words={null} />
+          <Maker />
         </StopScreen>
       )}
 
@@ -248,7 +251,7 @@ export function OwnMindMapScreen({
           <p className="text-muted-foreground">
             {t("Something went wrong on our side. Try again.")}
           </p>
-          <Maker words={map.words} />
+          <Retry mapId={map.id} words={map.words} />
         </StopScreen>
       )}
 

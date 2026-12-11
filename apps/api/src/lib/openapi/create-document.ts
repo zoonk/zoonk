@@ -56,6 +56,7 @@ import { learnerSummaryPaths } from "./paths/learner-summary";
 import { lessonQuestionPaths } from "./paths/lesson-questions";
 import { lessonRegenerationPaths } from "./paths/lesson-regenerations";
 import { libraryLessonPaths } from "./paths/library-lessons";
+import { libraryMindMapPaths, sharedMindMapPaths } from "./paths/library-mind-maps";
 import { memoryPaths } from "./paths/memory";
 import { milestonePaths } from "./paths/milestones";
 import { mindMapPaths } from "./paths/mind-maps";
@@ -176,7 +177,9 @@ const paths = withInternalErrorResponses({
   ...memoryPaths,
   ...milestonePaths,
   ...mindMapPaths,
+  ...libraryMindMapPaths,
   ...ownMindMapPaths,
+  ...sharedMindMapPaths,
   ...savedLessonPaths,
   ...skillOutlinePaths,
   ...mistakePaths,

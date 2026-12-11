@@ -2,12 +2,14 @@
 
 import { PageStartMark } from "@/components/public/page-start";
 import { MapMaker } from "@/components/tools/lazy-tool-boxes";
-import { postFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
+import { getFromBrowser, postFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
+import { getSessionHint } from "@/lib/learner/session-hint";
 import {
   type MindMapImage,
   type MindMapOutline as Outline,
 } from "@zoonk/core/mind-maps/mind-map-contract";
+import { libraryMindMapSaveSchema } from "@zoonk/core/mind-maps/own-map-contract";
 import { MindMapOutline } from "@zoonk/learn/mind-maps/mind-map-outline";
 import { MindMapSaveButton } from "@zoonk/learn/mind-maps/mind-map-save-button";
 import {
@@ -22,7 +24,7 @@ import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Share2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Suspense, use, useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 
 /** On a phone the download takes the first row and the other two share the second. */
@@ -31,11 +33,29 @@ const ACTION_CLASS = cn(
   "col-span-2 sm:col-auto",
 );
 
-type MapSave = {
-  /** The learner's own row for the map when they saved it, read after the page shows. */
-  savedId: Promise<string | null>;
-  slug: string;
-};
+type MapSave = { slug: string };
+
+function savedPath(slug: string) {
+  return `/v1/library/mind-maps/${encodeURIComponent(slug)}/save` as const;
+}
+
+/** The learner's own row for the map when they saved it; a visitor with no session has none. */
+async function readSavedId(slug: string): Promise<string | null> {
+  if (getSessionHint() === "none") {
+    return null;
+  }
+
+  const response = await getFromBrowser(savedPath(slug));
+
+  if (!response?.ok) {
+    return null;
+  }
+
+  return (
+    libraryMindMapSaveSchema.safeParse(await response.json().catch(() => null)).data?.mindMapId ??
+    null
+  );
+}
 
 const savedSchema = z.object({ mindMap: z.object({ id: z.string() }) });
 
@@ -43,9 +63,7 @@ async function saveMap(slug: string): Promise<string | null> {
   const guest = await ensureGuestSession().catch(() => null);
 
   const response =
-    guest?.status === "ready"
-      ? await postFromBrowser({ path: `/v1/library/mind-maps/${encodeURIComponent(slug)}/save` })
-      : null;
+    guest?.status === "ready" ? await postFromBrowser({ path: savedPath(slug) }) : null;
 
   if (!response?.ok) {
     return null;
@@ -65,12 +83,30 @@ async function removeMap(id: string): Promise<boolean> {
 
 /**
  * Keeps a public map in the visitor's list, the bookmark every saved map wears, or takes it out
- * again; a visitor becomes a guest, whose list moves to their account.
+ * again; a visitor becomes a guest, whose list moves to their account. Whether it's saved is asked
+ * from the browser once the page shows, so the page is the same for everyone; until then the
+ * button waits.
  */
 function SaveMap({ save }: { save: MapSave }) {
   const t = useExtracted("mindMapMaker");
-  const [savedId, setSavedId] = useState(use(save.savedId));
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [known, setKnown] = useState(false);
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+
+    void readSavedId(save.slug).then((id) => {
+      if (current) {
+        setSavedId(id);
+        setKnown(true);
+      }
+    });
+
+    return () => {
+      current = false;
+    };
+  }, [save.slug]);
 
   const toggle = async () => {
     setPending(true);
@@ -103,8 +139,9 @@ function SaveMap({ save }: { save: MapSave }) {
   return (
     <MindMapSaveButton
       className="min-w-0"
+      disabled={!known}
       onToggle={() => {
-        if (!pending) {
+        if (known && !pending) {
           void toggle();
         }
       }}
@@ -196,22 +233,7 @@ export function PublicMapView({
             />
           )}
           <ShareButton className={save ? undefined : "col-span-2 sm:col-auto"} />
-          {save && (
-            // Whether the learner saved it arrives just after the map; until then the button waits.
-            <Suspense
-              fallback={
-                <MindMapSaveButton
-                  className="min-w-0"
-                  disabled
-                  onToggle={() => null}
-                  saved={false}
-                  size="lg"
-                />
-              }
-            >
-              <SaveMap save={save} />
-            </Suspense>
-          )}
+          {save && <SaveMap save={save} />}
         </div>
 
         {image && outline && <MindMapOutline outline={outline} />}

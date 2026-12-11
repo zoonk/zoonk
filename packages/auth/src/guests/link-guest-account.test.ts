@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
 import { holdTransaction, waitForBlocked } from "./_test-utils/blocked-sessions";
 import { createGoal, createLearner } from "./_test-utils/learner-data";
@@ -28,15 +29,17 @@ async function createLearnersWithPlans() {
 }
 
 function createMindMap({
+  identityKey = randomUUID(),
   ownerId,
   visibility,
 }: {
+  identityKey?: string;
   ownerId: string | null;
   visibility: "private" | "public";
 }) {
   return prisma.mindMap.create({
     data: {
-      identityKey: randomUUID(),
+      identityKey,
       language: "en",
       normalizedTitle: "cells",
       ownerId,
@@ -233,6 +236,51 @@ describe(linkGuestAccount, () => {
       { clientKey: "reading", mindMapId: null, userId: accountId },
       { clientKey: saved, mindMapId: publicMap.id, userId: accountId },
     ]);
+  });
+
+  it("moves a guest's private keys into the account's, so the account's same request finds the guest's map", async () => {
+    const [accountId, guestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+    ]);
+
+    const [guestMap, guestDuplicate, accountMap] = await Promise.all([
+      createMindMap({
+        identityKey: scopeIdentityKey({ key: "request:only-guest", ownerId: guestId }),
+        ownerId: guestId,
+        visibility: "private",
+      }),
+      createMindMap({
+        identityKey: scopeIdentityKey({ key: "request:both", ownerId: guestId }),
+        ownerId: guestId,
+        visibility: "private",
+      }),
+      createMindMap({
+        identityKey: scopeIdentityKey({ key: "request:both", ownerId: accountId }),
+        ownerId: accountId,
+        visibility: "private",
+      }),
+    ]);
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    const maps = await prisma.mindMap.findMany({
+      select: { id: true, identityKey: true, ownerId: true },
+      where: { id: { in: [guestMap.id, guestDuplicate.id, accountMap.id] } },
+    });
+
+    expect(maps).toHaveLength(3);
+
+    expect(maps).toStrictEqual(
+      expect.arrayContaining([
+        {
+          id: guestMap.id,
+          identityKey: scopeIdentityKey({ key: "request:only-guest", ownerId: accountId }),
+          ownerId: accountId,
+        },
+        { id: accountMap.id, identityKey: accountMap.identityKey, ownerId: accountId },
+      ]),
+    );
   });
 
   it("marks the account before it takes any lock of its own rows", async () => {

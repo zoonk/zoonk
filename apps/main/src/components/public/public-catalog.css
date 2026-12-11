@@ -376,6 +376,8 @@
 
 .st-och {
   min-width: 0;
+  /* A link to a chapter lands with its name below the sticky header. */
+  scroll-margin-top: calc(var(--st-header) + 16px);
 
   & summary {
     list-style: none;

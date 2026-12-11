@@ -3,14 +3,19 @@
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
-import { type MakeMindMapOutcome, makeMindMapAction } from "@/lib/mind-maps/make-mind-map-action";
+import {
+  type MakeMindMapOutcome,
+  makeMindMapAction,
+  retryMindMapAction,
+} from "@/lib/mind-maps/make-mind-map-action";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
+import { Button } from "@zoonk/ui/components/button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useRef, useState, useTransition } from "react";
 import { TOOL_BAR_CLASS_NAMES, ToolBar } from "./tool-bar";
 import { ToolNoteSlot } from "./tool-note-slot";
 import { ToolAttachmentsSlot } from "./use-tool-attachments";
@@ -179,6 +184,71 @@ export function MapMaker({
         notices={<ToolAttachmentsSlot box={box} part="notices" standalone={standalone} />}
         refused={refusal && <RefusalLine refusal={refusal} standalone={standalone} />}
       />
+    </div>
+  );
+}
+
+/**
+ * A failed map's way on: "Try again" sends the learner's own request again, its files included,
+ * which the box can't hold. A file that's gone from their library leaves the box, its words in it,
+ * to add the file again.
+ */
+export function MapRetry({ mapId, words }: { mapId: string; words: string | null }) {
+  const t = useExtracted();
+  const tMaker = useExtracted("mindMapMaker");
+  const router = useRouter();
+  const [pending, startRetry] = useTransition();
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const [missing, setMissing] = useState(false);
+  // A press whose answer never came keeps its key, so pressing again makes one request.
+  const unanswered = useRef<string | null>(null);
+
+  if (missing) {
+    return (
+      <>
+        <p className="text-muted-foreground" role="alert">
+          {tMaker(
+            "The file this map came from isn't in your library anymore. Add it again to make the map.",
+          )}
+        </p>
+        <MapMaker defaultWords={words} />
+      </>
+    );
+  }
+
+  const retry = () =>
+    startRetry(async () => {
+      setRefusal(null);
+      const clientKey = unanswered.current ?? crypto.randomUUID();
+      unanswered.current = clientKey;
+
+      const outcome = await retryMindMapAction({ clientKey, id: mapId }).catch(
+        (): MakeMindMapOutcome => ({ status: "failed" }),
+      );
+
+      if (outcome.status !== "failed") {
+        unanswered.current = null;
+      }
+
+      if (outcome.status === "made") {
+        router.push(`/mind-maps/${outcome.id}`);
+        return;
+      }
+
+      if (outcome.status === "materialUnavailable") {
+        setMissing(true);
+        return;
+      }
+
+      setRefusal(stampRefusal(outcome));
+    });
+
+  return (
+    <div className="flex flex-col items-start gap-3" data-slot="map-retry">
+      <Button busy={pending} onClick={retry}>
+        {t("Try again")}
+      </Button>
+      {refusal && <RefusalLine refusal={refusal} standalone={false} />}
     </div>
   );
 }

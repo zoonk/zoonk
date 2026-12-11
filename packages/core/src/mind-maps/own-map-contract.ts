@@ -50,6 +50,18 @@ export const mindMapRequestInputSchema = z
 
 export type MindMapRequestInput = z.infer<typeof mindMapRequestInputSchema>;
 
+export const mindMapRetryInputSchema = z
+  .object({
+    clientKey: uuidSchema().meta({
+      description:
+        "A new id the client makes for each press: the same id sent again answers with the same map and counts nothing more",
+    }),
+  })
+  .strict()
+  .meta({ id: "MindMapRetryInput" });
+
+export type MindMapRetryInput = z.infer<typeof mindMapRetryInputSchema>;
+
 const nearMindMapSchema = z
   .object({
     slug: z.string().meta({ description: "Its public page: GET /v1/library/mind-maps/{slug}" }),
@@ -62,7 +74,7 @@ const ownMindMapStatusSchema = z
   .enum(["reading", "drawing", "ready", "failed", "refused", "notDrawn"])
   .meta({
     description:
-      "`reading`: the request is being read and matched with maps already made; GET it again. `drawing`: being written and drawn; `outline` is set as soon as it's written, `image` once the picture passed its word check; GET it again. `ready`: finished; `image` is null when its picture failed its check twice. `failed`: the run failed; send the request again with a new `clientKey` (a map the learner already paid for counts nothing more). `refused`: the words can't become a map. `notDrawn`: the learner's mind maps are used up and no map like it exists yet; `nearMatches` lists maps close to it, free to open",
+      "`reading`: the request is being read and matched with maps already made; GET it again. `drawing`: being written and drawn; `outline` is set as soon as it's written, `image` once the picture passed its word check; GET it again. `ready`: finished; `image` is null when its picture failed its check twice. `failed`: the run failed; `POST /mind-maps/{mindMapId}/retry` sends the learner's request again, words and material as first sent (a map the learner already paid for counts nothing more). `refused`: the words can't become a map. `notDrawn`: the learner's mind maps are used up and no map like it exists yet; `nearMatches` lists maps close to it, free to open",
   });
 
 export const ownMindMapSchema = z
@@ -114,6 +126,17 @@ export const ownMindMapSchema = z
   .meta({ id: "OwnMindMap" });
 
 export type OwnMindMapView = z.infer<typeof ownMindMapSchema>;
+
+export const libraryMindMapSaveSchema = z
+  .object({
+    mindMapId: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "The learner's row for the map (`DELETE /mind-maps/{mindMapId}` takes it out of their list); null when it isn't in their list",
+      }),
+  })
+  .meta({ id: "LibraryMindMapSave" });
 
 export const ownMindMapsSchema = z
   .object({

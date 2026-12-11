@@ -1,18 +1,12 @@
 import {
   mindMapRequestInputSchema,
+  mindMapRetryInputSchema,
   mindMapShareSchema,
   ownMindMapSchema,
   ownMindMapsSchema,
-  publicMindMapSchema,
-  sharedMindMapSchema,
 } from "@zoonk/core/mind-maps/own-map-contract";
 import { z } from "zod";
-import {
-  mindMapCodePathParamsSchema,
-  mindMapPathParamsSchema,
-  mindMapSlugPathParamsSchema,
-  sharedMindMapImageQuerySchema,
-} from "../schemas/own-mind-maps";
+import { mindMapPathParamsSchema } from "../schemas/own-mind-maps";
 import {
   conflictResponse,
   guestRefusalResponse,
@@ -23,58 +17,21 @@ import {
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY, PUBLIC_SECURITY } from "../security";
+import { AUTHENTICATED_SECURITY } from "../security";
 
 const TAGS = ["Mind maps"];
 
-const ownMindMapEnvelopeSchema = z
+export const ownMindMapEnvelopeSchema = z
   .object({ mindMap: ownMindMapSchema })
   .meta({ id: "OwnMindMapEnvelope" });
 
-const ownErrors = {
+export const ownErrors = {
   "400": validationErrorResponse,
   "401": unauthorizedResponse,
   "404": notFoundResponse,
 } as const;
 
 export const ownMindMapPaths = {
-  "/library/mind-maps/{slug}": {
-    get: {
-      description:
-        "A public map of a general topic, anyone's to open, signed in or not: its title, outline and picture. `indexable` says whether search engines may list its page. Private maps have no slug.",
-      operationId: "getLibraryMindMap",
-      requestParams: { path: mindMapSlugPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: publicMindMapSchema } },
-          description: "The public map",
-        },
-        "400": validationErrorResponse,
-        "404": notFoundResponse,
-      },
-      security: PUBLIC_SECURITY,
-      summary: "Get a public mind map",
-      tags: TAGS,
-    },
-  },
-  "/library/mind-maps/{slug}/save": {
-    post: {
-      description:
-        "Keeps a public map in the learner's list (`GET /mind-maps`). Free; saving it again changes nothing.",
-      operationId: "saveLibraryMindMap",
-      requestParams: { path: mindMapSlugPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
-          description: "The learner's row for the map",
-        },
-        ...ownErrors,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Save a public mind map",
-      tags: TAGS,
-    },
-  },
   "/mind-maps": {
     get: {
       description:
@@ -169,6 +126,57 @@ export const ownMindMapPaths = {
       tags: TAGS,
     },
   },
+  "/mind-maps/{mindMapId}/retry": {
+    post: {
+      description:
+        "Sends a `failed` map's request again as the learner first sent it: the same words and material, each file checked again against the learner's uploads, so nobody types or attaches anything twice. A map the learner already paid for is drawn again for nothing; typed words are read again (`resource: assist`). Answers like `POST /mind-maps`, with the new request to follow; a map that isn't `failed` answers as it is. The same `clientKey` sent again answers with the same request.",
+      operationId: "retryMindMap",
+      requestBody: {
+        content: { "application/json": { schema: mindMapRetryInputSchema } },
+        required: true,
+      },
+      requestParams: { path: mindMapPathParamsSchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
+          description: "The map is ready, or the request already ended",
+        },
+        "202": {
+          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
+          description: "The request is being read or its map drawn",
+          headers: z.object({
+            Location: z
+              .string()
+              .optional()
+              .meta({
+                description:
+                  "The run's status URL, once it has one: GET /generations/{generationId}",
+              }),
+          }),
+        },
+        ...ownErrors,
+        "402": {
+          ...paymentRequiredResponse,
+          description:
+            "The free plan's small AI help or mind maps are used up (`USAGE_LIMIT_REACHED`; Plus has more)",
+        },
+        "403": guestRefusalResponse,
+        "409": {
+          ...conflictResponse,
+          description: "This `clientKey` was already sent with other input",
+        },
+        "422": {
+          ...unprocessableEntityResponse,
+          description:
+            "`MATERIAL_UNAVAILABLE`: files the map was made from are no longer the learner's, listed in `details.sourceIds`. Nothing is saved or counted",
+        },
+        "429": tooManyRequestsResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Try a failed mind map again",
+      tags: TAGS,
+    },
+  },
   "/mind-maps/{mindMapId}/share": {
     delete: {
       description:
@@ -194,51 +202,6 @@ export const ownMindMapPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Share a mind map",
-      tags: TAGS,
-    },
-  },
-  "/shared/mind-maps/{code}": {
-    get: {
-      description:
-        "A private map someone shared by link, for anyone with the code: its title, outline and the picture's size (`GET /shared/mind-maps/{code}/image` reads it). Never who made it, what they typed or the material it came from. Not found once sharing stops. Not for indexing.",
-      operationId: "getSharedMindMap",
-      requestParams: { path: mindMapCodePathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: sharedMindMapSchema } },
-          description: "The shared map",
-        },
-        "400": validationErrorResponse,
-        "404": notFoundResponse,
-      },
-      security: PUBLIC_SECURITY,
-      summary: "Get a shared mind map",
-      tags: TAGS,
-    },
-  },
-  "/shared/mind-maps/{code}/image": {
-    get: {
-      description:
-        "A shared private map's picture, full size or its thumbnail, or as a file to save. Read through the code on every request (`Cache-Control: private, no-cache` with an `ETag`), so it stops opening once sharing stops.",
-      operationId: "getSharedMindMapImage",
-      requestParams: {
-        header: z.object({
-          "if-none-match": z
-            .string()
-            .optional()
-            .meta({ description: "The ETag of the copy you have" }),
-        }),
-        path: mindMapCodePathParamsSchema,
-        query: sharedMindMapImageQuerySchema,
-      },
-      responses: {
-        "200": { content: { "image/webp": { schema: z.file() } }, description: "The picture" },
-        "304": { description: "Your copy is current" },
-        "400": validationErrorResponse,
-        "404": notFoundResponse,
-      },
-      security: PUBLIC_SECURITY,
-      summary: "Get a shared mind map's picture",
       tags: TAGS,
     },
   },

@@ -18811,6 +18811,78 @@
       }
     },
     "/library/mind-maps/{slug}/save": {
+      "get": {
+        "description": "Whether a public map is in the learner's list, by its slug: their row for it, or null. Reads that one map only, so a public map's page can ask after it shows. Uncached.",
+        "operationId": "getSavedLibraryMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get whether a public mind map is saved",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "A public map's slug"
+            },
+            "required": true,
+            "description": "A public map's slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's row for the map, or null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryMindMapSave"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "description": "Keeps a public map in the learner's list (`GET /mind-maps`). Free; saving it again changes nothing.",
         "operationId": "saveLibraryMindMap",
@@ -19219,6 +19291,169 @@
           },
           "404": {
             "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mind-maps/{mindMapId}/retry": {
+      "post": {
+        "description": "Sends a `failed` map's request again as the learner first sent it: the same words and material, each file checked again against the learner's uploads, so nobody types or attaches anything twice. A map the learner already paid for is drawn again for nothing; typed words are read again (`resource: assist`). Answers like `POST /mind-maps`, with the new request to follow; a map that isn't `failed` answers as it is. The same `clientKey` sent again answers with the same request.",
+        "operationId": "retryMindMap",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Try a failed mind map again",
+        "tags": [
+          "Mind maps"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mindMapId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The learner's map: its `id`"
+            },
+            "required": true,
+            "description": "The learner's map: its `id`"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MindMapRetryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The map is ready, or the request already ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The request is being read or its map drawn",
+            "headers": {
+              "Location": {
+                "description": "The run's status URL, once it has one: GET /generations/{generationId}",
+                "schema": {
+                  "description": "The run's status URL, once it has one: GET /generations/{generationId}",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The free plan's small AI help or mind maps are used up (`USAGE_LIMIT_REACHED`; Plus has more)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This `clientKey` was already sent with other input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`MATERIAL_UNAVAILABLE`: files the map was made from are no longer the learner's, listed in `details.sourceIds`. Nothing is saved or counted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -27624,6 +27859,21 @@
         "required": [
           "clientKey",
           "language"
+        ],
+        "additionalProperties": false
+      },
+      "MindMapRetryInput": {
+        "type": "object",
+        "properties": {
+          "clientKey": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "A new id the client makes for each press: the same id sent again answers with the same map and counts nothing more"
+          }
+        },
+        "required": [
+          "clientKey"
         ],
         "additionalProperties": false
       },
@@ -54190,6 +54440,22 @@
         ],
         "additionalProperties": false
       },
+      "LibraryMindMapSave": {
+        "type": "object",
+        "properties": {
+          "mindMapId": {
+            "nullable": true,
+            "description": "The learner's row for the map (`DELETE /mind-maps/{mindMapId}` takes it out of their list); null when it isn't in their list",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "mindMapId"
+        ],
+        "additionalProperties": false
+      },
       "OwnMindMapEnvelope": {
         "type": "object",
         "properties": {
@@ -54266,7 +54532,7 @@
               "refused",
               "notDrawn"
             ],
-            "description": "`reading`: the request is being read and matched with maps already made; GET it again. `drawing`: being written and drawn; `outline` is set as soon as it's written, `image` once the picture passed its word check; GET it again. `ready`: finished; `image` is null when its picture failed its check twice. `failed`: the run failed; send the request again with a new `clientKey` (a map the learner already paid for counts nothing more). `refused`: the words can't become a map. `notDrawn`: the learner's mind maps are used up and no map like it exists yet; `nearMatches` lists maps close to it, free to open"
+            "description": "`reading`: the request is being read and matched with maps already made; GET it again. `drawing`: being written and drawn; `outline` is set as soon as it's written, `image` once the picture passed its word check; GET it again. `ready`: finished; `image` is null when its picture failed its check twice. `failed`: the run failed; `POST /mind-maps/{mindMapId}/retry` sends the learner's request again, words and material as first sent (a map the learner already paid for counts nothing more). `refused`: the words can't become a map. `notDrawn`: the learner's mind maps are used up and no map like it exists yet; `nearMatches` lists maps close to it, free to open"
           },
           "title": {
             "nullable": true,

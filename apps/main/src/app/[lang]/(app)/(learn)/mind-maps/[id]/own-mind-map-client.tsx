@@ -2,7 +2,7 @@
 
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { GoalForm } from "@/components/public/goal-form";
-import { MapMaker } from "@/components/tools/lazy-tool-boxes";
+import { MapMaker, MapRetry } from "@/components/tools/lazy-tool-boxes";
 import { getPathname, useRouter } from "@/i18n/navigation";
 import { OWN_MIND_MAP_ACTIONS } from "@/lib/mind-maps/own-mind-map-actions";
 import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
@@ -73,8 +73,8 @@ function UnderstandBox({ title }: { title: string }) {
   );
 }
 
-function RetryMaker({ words }: { words: string | null }) {
-  return <MapMaker defaultWords={words} />;
+function EmptyMaker() {
+  return <MapMaker />;
 }
 
 export function OwnMindMapClient({ guest, map }: { guest: boolean; map: OwnMindMapView }) {
@@ -88,8 +88,9 @@ export function OwnMindMapClient({ guest, map }: { guest: boolean; map: OwnMindM
       guest={guest}
       initial={map}
       links={links}
-      maker={RetryMaker}
+      maker={EmptyMaker}
       onDeleted={() => router.push("/mind-maps")}
+      retry={MapRetry}
     />
   );
 }

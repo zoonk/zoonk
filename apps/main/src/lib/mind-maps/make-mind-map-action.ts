@@ -1,12 +1,13 @@
 "use server";
 
-import { postAsLearner } from "@/lib/api/learner-api";
+import { type LearnerApiResponse, postAsLearner } from "@/lib/api/learner-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@/lib/refused-input";
 import { mindMapRequestInputSchema } from "@zoonk/core/mind-maps/own-map-contract";
 import { type MindMapLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 export type MakeMindMapOutcome =
@@ -31,29 +32,7 @@ function readLimitResource(body: unknown): MindMapLimit["resource"] {
   return resource === "aiSpend" || resource === "mindMap" ? resource : undefined;
 }
 
-/**
- * The maker's send, as the learner (a guest by now): the API reads the words, opens a map someone
- * already made or starts drawing one, and answers with the learner's map to follow. A caller
- * without an account that BotID judges a bot gets the account ask, as a guest past their maps does.
- */
-export async function makeMindMapAction(input: unknown): Promise<MakeMindMapOutcome> {
-  const parsed = mindMapRequestInputSchema.safeParse(input);
-
-  if (!parsed.success) {
-    await logRefusedInput("makeMindMapAction", parsed.error);
-    return { status: "failed" };
-  }
-
-  if (await isBotGuest()) {
-    return { status: "signUpRequired" };
-  }
-
-  const response = await postAsLearner({
-    body: parsed.data,
-    locale: parsed.data.language,
-    path: "/v1/mind-maps",
-  });
-
+function readOutcome(response: LearnerApiResponse): MakeMindMapOutcome {
   const made = response.ok ? madeSchema.safeParse(response.json).data : null;
 
   if (made) {
@@ -82,4 +61,55 @@ export async function makeMindMapAction(input: unknown): Promise<MakeMindMapOutc
   }
 
   return { status: "failed" };
+}
+
+/**
+ * The maker's send, as the learner (a guest by now): the API reads the words, opens a map someone
+ * already made or starts drawing one, and answers with the learner's map to follow. A caller
+ * without an account that BotID judges a bot gets the account ask, as a guest past their maps does.
+ */
+export async function makeMindMapAction(input: unknown): Promise<MakeMindMapOutcome> {
+  const parsed = mindMapRequestInputSchema.safeParse(input);
+
+  if (!parsed.success) {
+    await logRefusedInput("makeMindMapAction", parsed.error);
+    return { status: "failed" };
+  }
+
+  if (await isBotGuest()) {
+    return { status: "signUpRequired" };
+  }
+
+  const response = await postAsLearner({
+    body: parsed.data,
+    locale: parsed.data.language,
+    path: "/v1/mind-maps",
+  });
+
+  return readOutcome(response);
+}
+
+const retryInputSchema = z.object({ clientKey: uuidSchema(), id: uuidSchema() });
+
+/** A failed map's "Try again": the API sends the learner's stored request again, files and all, behind the same bot check. */
+export async function retryMindMapAction(input: unknown): Promise<MakeMindMapOutcome> {
+  const parsed = retryInputSchema.safeParse(input);
+
+  if (!parsed.success) {
+    await logRefusedInput("retryMindMapAction", parsed.error);
+    return { status: "failed" };
+  }
+
+  if (await isBotGuest()) {
+    return { status: "signUpRequired" };
+  }
+
+  const { clientKey, id } = parsed.data;
+
+  const response = await postAsLearner({
+    body: { clientKey },
+    path: `/v1/mind-maps/${encodeURIComponent(id)}/retry`,
+  });
+
+  return readOutcome(response);
 }

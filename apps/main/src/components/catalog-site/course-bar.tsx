@@ -1,6 +1,7 @@
 import { CourseContinueLink, CourseGoalSwitch } from "@/components/catalog/course-progress";
 import { PageStartDestination, PageStartMark } from "@/components/public/page-start";
 import { StartFreeNote } from "@/components/public/start-free-note";
+import { Link } from "@/i18n/navigation";
 import { getCourseStartHref } from "@/lib/public/public-hrefs";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Buddy, type BuddyExpression } from "@zoonk/ui/components/buddy";
@@ -66,10 +67,10 @@ export async function CourseBar({
           }
           courseId={course.id}
           startLinks={
-            <a className="st-bar-go st-cbar-go" href={href} rel="nofollow">
+            <Link className="st-bar-go st-cbar-go" href={href} prefetch={false} rel="nofollow">
               {t("Build my plan")}
               {GO_ICON}
-            </a>
+            </Link>
           }
         />
       </div>

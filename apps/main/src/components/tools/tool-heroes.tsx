@@ -5,7 +5,7 @@ import {
   type ExampleMindMapId,
   getExampleMindMap,
 } from "@/lib/public/examples/mind-maps/example-mind-maps";
-import { toSlug } from "@zoonk/utils/string";
+import { findFinishedPublicMindMapSlug } from "@zoonk/core/mind-maps/public-mind-maps";
 import { getExtracted } from "next-intl/server";
 import Image from "next/image";
 import { AskBox, MapMaker } from "./lazy-tool-boxes";
@@ -43,8 +43,8 @@ export async function AskHero() {
 }
 
 /**
- * A real map the maker drew, at the stage's width and never past its pixels. It opens the map's
- * own page, so a visitor can look closer and a crawler reaches it.
+ * A real map the maker drew, at the stage's width and never past its pixels. Once staff seeded it as
+ * a public map, it opens that map's own page, so a visitor can look closer and a crawler reaches it.
  */
 export async function HeroMap({
   id,
@@ -53,31 +53,43 @@ export async function HeroMap({
   id: ExampleMindMapId;
   priority?: boolean;
 }) {
-  const t = await getExtracted("marketing");
-  const { outline, picture } = getExampleMindMap({ id, locale: await getAppLocale() });
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const { outline, picture } = getExampleMindMap({ id, locale });
 
   if (!picture) {
     return null;
   }
 
-  return (
-    <Link className="st-map" href={`/map/${encodeURIComponent(toSlug(outline.title))}`}>
-      <Image
-        alt={t({
-          description:
-            "Describes a mind map the maker drew, for screen readers; the link opens the map's own page.",
-          message: "A mind map of {title}. Open the map",
-          values: { title: outline.title },
-        })}
-        height={picture.height}
-        // In the hero: on screen from the first frame.
-        loading={priority ? "eager" : undefined}
-        fetchPriority={priority ? "high" : undefined}
-        sizes="(width < 64rem) 100vw, 792px"
-        src={picture.url}
-        width={picture.width}
-      />
+  const slug = await findFinishedPublicMindMapSlug({ language: locale, title: outline.title });
+
+  const image = (
+    <Image
+      alt={
+        slug
+          ? t({
+              description:
+                "Describes a mind map the maker drew, for screen readers; the link opens the map's own page.",
+              message: "A mind map of {title}. Open the map",
+              values: { title: outline.title },
+            })
+          : `${t("A mind map of")} ${outline.title}`
+      }
+      height={picture.height}
+      // In the hero: on screen from the first frame.
+      loading={priority ? "eager" : undefined}
+      fetchPriority={priority ? "high" : undefined}
+      sizes="(width < 64rem) 100vw, 792px"
+      src={picture.url}
+      width={picture.width}
+    />
+  );
+
+  return slug ? (
+    <Link className="st-map" href={`/map/${encodeURIComponent(slug)}`}>
+      {image}
     </Link>
+  ) : (
+    <div className="st-map">{image}</div>
   );
 }
 

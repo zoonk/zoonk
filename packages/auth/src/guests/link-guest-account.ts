@@ -20,6 +20,7 @@ import {
 import { mergeStudyReminder } from "./_utils/merge-study-reminder";
 import { moveFollowUps } from "./_utils/move-follow-ups";
 import { movePrivateCourses } from "./_utils/move-private-courses";
+import { movePrivateKeys } from "./_utils/move-private-keys";
 import { moveTutorThreads } from "./_utils/move-tutor-threads";
 
 const TRANSFER_ATTEMPTS = 3;
@@ -147,6 +148,7 @@ async function moveGuestData({
       await movePrivateCourses(context);
       const guestAnswers = await mergeProfileAnswers(context);
       await moveOwnedRows(context);
+      await movePrivateKeys(context);
       await moveKeyedRows(context);
       await issueEarnedCertificates(transaction, { now: new Date(), plus: "check", userId });
       await mergeLanguageLevels(context);
