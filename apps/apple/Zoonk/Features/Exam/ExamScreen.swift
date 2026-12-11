@@ -827,7 +827,6 @@ private struct ExamFormatSection: View {
     }
   }
 
-  /// Main's day title: the day's number before its date, once the exam has more than one.
   private func title(_ day: ExamView.FormatDay) -> String {
     let date = dayDate(day)
     guard exam.format.count > 1 else { return date }
