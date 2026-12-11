@@ -82,22 +82,24 @@ function checkInDocument({
 /**
  * The finding's numbers from its heading's own entry where a page holds its passage, so a number
  * beside another heading ("Geometry 20%") can't become this heading's. The document it names comes
- * first; a read can name the wrong one of two that print the same table.
+ * first; a read can name the wrong one of two that print the same table. A heading other units
+ * also have is checked only in the document named, so one discipline's "Statics" can't be read
+ * from another discipline's table.
  */
 function toCheckedShare({
   documents,
   finding,
   headings,
+  isShared,
 }: {
   documents: readonly ExtractionDocument[];
   finding: DomainShareFinding;
   headings: readonly string[];
+  isShared: boolean;
 }): CheckedShare | null {
   const named = documents[finding.document - 1];
-
-  const ordered = named
-    ? [named, ...documents.filter((document) => document !== named)]
-    : documents;
+  const others = isShared ? [] : documents.filter((document) => document !== named);
+  const ordered = named ? [named, ...others] : others;
 
   for (const document of ordered) {
     const checked = checkInDocument({ document, finding, headings });
@@ -176,19 +178,22 @@ function findShare({
   documents,
   findings,
   heading,
+  shared,
   unit,
 }: {
   documents: readonly ExtractionDocument[];
   findings: readonly DomainShareFinding[];
   heading: string;
+  shared: ReadonlySet<string>;
   unit: ShareUnit;
 }): CheckedShare | null {
   const name = normalizeString(heading);
+  const isShared = shared.has(name);
 
   return (
     findings
       .filter((finding) => normalizeString(finding.heading) === name)
-      .map((finding) => toCheckedShare({ documents, finding, headings: unit.headings }))
+      .map((finding) => toCheckedShare({ documents, finding, headings: unit.headings, isShared }))
       .find(Boolean) ?? null
   );
 }
@@ -201,10 +206,12 @@ function findShare({
 function readUnitShares({
   documents,
   findings,
+  shared,
   unit,
 }: {
   documents: readonly ExtractionDocument[];
   findings: readonly DomainShareFinding[];
+  shared: ReadonlySet<string>;
   unit: ShareUnit;
 }): UnitShares {
   const named = new Set(findings.map((finding) => normalizeString(finding.heading)));
@@ -212,7 +219,7 @@ function readUnitShares({
 
   const found = unit.headings.map((heading) => ({
     heading,
-    share: findShare({ documents, findings, heading, unit }),
+    share: findShare({ documents, findings, heading, shared, unit }),
   }));
 
   const unchecked = found.filter((item) => item.share === null).map((item) => item.heading);
@@ -239,6 +246,16 @@ function readUnitShares({
         ? `${unit.name}: no stated number beside ${unchecked.join(", ")} where the quoted passage sits`
         : `${unit.name}: the shares mix marks and questions, or don't add up to the whole`,
   };
+}
+
+/** Headings more than one unit has, such as "Statics" in two disciplines' sections. */
+function findSharedHeadings(units: readonly ShareUnit[]): Set<string> {
+  const counts = Map.groupBy(
+    units.flatMap((unit) => [...new Set(unit.headings.map((heading) => normalizeString(heading)))]),
+    (heading) => heading,
+  );
+
+  return new Set([...counts].filter(([, all]) => all.length > 1).map(([heading]) => heading));
 }
 
 function withHeadingShares({ kept, subject }: { kept: KeptShare[]; subject: Subject }): Subject {
@@ -321,11 +338,13 @@ export function applyDomainShares({
 }): { content: BlueprintContent; unkept: string[] } {
   const units = listShareUnits(content);
   const owners = findings.map((finding) => findUnit({ finding, units }));
+  const shared = findSharedHeadings(units);
 
   const read = units.map((unit, index) =>
     readUnitShares({
       documents,
       findings: findings.filter((_, position) => owners[position] === index),
+      shared,
       unit,
     }),
   );

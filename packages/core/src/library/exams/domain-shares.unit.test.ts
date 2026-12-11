@@ -285,6 +285,38 @@ describe(applyDomainShares, () => {
     });
   });
 
+  it("never checks a heading two disciplines share against the other discipline's document", () => {
+    const civilStatics = CIVIL.findIndex((row) => row.heading === "Statics");
+    const civilRow = CIVIL[civilStatics];
+
+    const mechanical = countFindings({ document: 2, rows: MECHANICAL, subjectNumber: 1 }).map(
+      (item) =>
+        item.heading === "Statics" && civilRow
+          ? {
+              ...item,
+              passage: countLine(civilRow, civilStatics),
+              questions: { max: civilRow.max, min: civilRow.min },
+            }
+          : item,
+    );
+
+    const read = applyDomainShares({
+      content: content([
+        subject("Mechanical", ["Mathematics", "Statics", "Thermodynamics"], 30),
+        subject("Civil", ["Mathematics", "Statics", "Surveying"], 30),
+      ]),
+      documents,
+      findings: [...mechanical, ...countFindings({ document: 3, rows: CIVIL, subjectNumber: 2 })],
+    });
+
+    expect(shares(read)).toStrictEqual([
+      [undefined, undefined, undefined],
+      [10 / 31.5, 14 / 31.5, 7.5 / 31.5],
+    ]);
+
+    expect(read.unkept).toHaveLength(1);
+  });
+
   it("reads a heading whose name the page wraps after its hyphen", () => {
     const rows = [
       "| Algebra | Linear functions | ≈35% / 13-15 questions |",
