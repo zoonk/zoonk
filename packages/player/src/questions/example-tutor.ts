@@ -18,6 +18,7 @@ function isInScope({ question, url }: { question: LessonQuestionResource; url: U
   return !contextKind || question.context.kind === contextKind;
 }
 
+/** @internal The player's test API stub stores questions the same way. */
 export function getContextSummary(
   context: CreateLessonQuestionInput["context"],
 ): LessonQuestionResource["context"] {
@@ -32,6 +33,7 @@ export function getContextSummary(
   return { kind: context.kind, stepId: context.stepId, stepNumber: context.stepNumber };
 }
 
+/** @internal The player's test API stub reads a thread the same way. */
 export function getThreadPage({
   pageSize,
   questions,
