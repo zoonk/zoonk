@@ -7,7 +7,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, chooseServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { formatSkillBullets } from "../_utils/skill-bullets";
-import { normalizeResearchPlan } from "../research/research-plan";
+import { normalizeResearchPlan, toDomain } from "../research/research-plan";
 import systemPrompt from "./lesson-laws.prompt.md";
 
 /**
@@ -21,6 +21,11 @@ const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
 const MAX_LAWS = 3;
 const MAX_ARTICLES = 8;
+const MAX_GUIDELINES = 2;
+const MAX_GUIDELINE_DOMAINS = 5;
+const MAX_GUIDELINE_QUERIES = 4;
+const MAX_GUIDELINE_TERMS = 5;
+const MAX_PASSAGE_TERMS = 8;
 
 const lawSchema = z.object({
   articles: z.array(z.string()),
@@ -32,7 +37,17 @@ const lawSchema = z.object({
   searchTerms: z.array(z.string()),
 });
 
-const schema = z.object({ laws: z.array(lawSchema) });
+const guidelineSchema = z.object({
+  language: z.string(),
+  name: z.string(),
+  officialDomains: z.array(z.string()),
+  passageTerms: z.array(z.string()),
+  publisher: z.string(),
+  queries: z.array(z.string()),
+  searchTerms: z.array(z.string()),
+});
+
+const schema = z.object({ guidelines: z.array(guidelineSchema), laws: z.array(lawSchema) });
 
 /**
  * `country` is ISO 3166-1 alpha-2 ("EU" for European Union law) and `language` is the official
@@ -40,6 +55,15 @@ const schema = z.object({ laws: z.array(lawSchema) });
  * are never cited.
  */
 export type LessonLaw = z.infer<typeof lawSchema>;
+
+/**
+ * A health body's guideline on a subject, never an edition: the lookup finds whichever edition is
+ * current. `language` is the guideline's and `passageTerms`, in that language, pick the passages a
+ * lesson reads.
+ */
+export type LessonGuideline = z.infer<typeof guidelineSchema>;
+
+export type LessonSources = { guidelines: LessonGuideline[]; laws: LessonLaw[] };
 
 export type LessonLawsParams = {
   chapterTitle: string;
@@ -111,7 +135,74 @@ function mergeRepeatedLaws(laws: readonly LessonLaw[]): LessonLaw[] {
   );
 }
 
-/** Empty when the lesson teaches no law's numbered provisions or its jurisdiction is unclear. */
+const YEAR = /\b(?:19|20)\d{2}\b/gu;
+
+/** "Recurrent pregnancy loss (2012)" reads "Recurrent pregnancy loss": a remembered year names an edition. */
+export function stripYears(text: string): string {
+  return text
+    .replaceAll(YEAR, "")
+    .replaceAll(/\(\s*[-–/,;]*\s*\)|\[\s*[-–/,;]*\s*\]/gu, "")
+    .replaceAll(/\s+([,.:;)\]])/gu, "$1")
+    .replaceAll(/^[\s,.:;–-]+|[\s,:;–-]+$/gu, "")
+    .replaceAll(/\s{2,}/gu, " ")
+    .trim();
+}
+
+function uniqueTerms({ max, terms }: { max: number; terms: readonly string[] }): string[] {
+  return [...new Set(terms.map((term) => term.trim()).filter(Boolean))].slice(0, max);
+}
+
+function normalizeGuideline(guideline: LessonGuideline): LessonGuideline {
+  return {
+    language: guideline.language.trim().toLowerCase(),
+    name: stripYears(guideline.name),
+    officialDomains: uniqueTerms({
+      max: MAX_GUIDELINE_DOMAINS,
+      terms: guideline.officialDomains.map((domain) => toDomain(domain)),
+    }),
+    passageTerms: uniqueTerms({ max: MAX_PASSAGE_TERMS, terms: guideline.passageTerms }),
+    publisher: guideline.publisher.trim(),
+    queries: uniqueTerms({
+      max: MAX_GUIDELINE_QUERIES,
+      terms: guideline.queries.map((query) => stripYears(query)),
+    }),
+    searchTerms: uniqueTerms({
+      max: MAX_GUIDELINE_TERMS,
+      terms: guideline.searchTerms.map((term) => stripYears(term)),
+    }),
+  };
+}
+
+function getGuidelineKey(guideline: LessonGuideline): string {
+  return [
+    normalizeString(guideline.publisher),
+    guideline.language,
+    normalizeString(guideline.name),
+  ].join(":");
+}
+
+/** A guideline written twice is one guideline with both lists of passage terms. */
+function mergeRepeatedGuidelines(guidelines: readonly LessonGuideline[]): LessonGuideline[] {
+  return [...Map.groupBy(guidelines, (guideline) => getGuidelineKey(guideline)).values()].flatMap(
+    ([first, ...repeats]) =>
+      first
+        ? [
+            {
+              ...first,
+              passageTerms: uniqueTerms({
+                max: MAX_PASSAGE_TERMS,
+                terms: [first, ...repeats].flatMap((guideline) => guideline.passageTerms),
+              }),
+            },
+          ]
+        : [],
+  );
+}
+
+/**
+ * Empty `laws` when the lesson teaches no law's numbered provisions or its jurisdiction is unclear;
+ * empty `guidelines` when it teaches no health body's recommendation.
+ */
 export async function generateLessonLaws(params: LessonLawsParams) {
   const { analytics, isPrivate, model = defaultModel, reasoning, useFallback = true } = params;
   const userPrompt = buildUserPrompt(params);
@@ -143,5 +234,13 @@ export async function generateLessonLaws(params: LessonLawsParams) {
     result.output.laws.map((law) => normalizeLaw(law)).filter((law) => law.name),
   ).slice(0, MAX_LAWS);
 
-  return { data: { laws }, provenance, systemPrompt, usage: result.usage, userPrompt };
+  const guidelines = mergeRepeatedGuidelines(
+    result.output.guidelines
+      .map((guideline) => normalizeGuideline(guideline))
+      .filter((guideline) => guideline.name && guideline.publisher),
+  ).slice(0, MAX_GUIDELINES);
+
+  const data: LessonSources = { guidelines, laws };
+
+  return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }
