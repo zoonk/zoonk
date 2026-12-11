@@ -2,7 +2,8 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { findCurrentSources } from "../lessons/lesson-laws";
 import { type SourceVersion } from "../sources/content-review-flags";
-import { pickLawPages, selectLawArticles, toLinkedSourcePages } from "../sources/law-pages";
+import { toLinkedSourcePages } from "../sources/law-pages";
+import { readLinkedPages } from "../sources/linked-pages";
 import { formatMaterialPages } from "../sources/material-pages";
 
 const ITEM_GUIDELINE_CHARACTERS = 6000;
@@ -36,13 +37,11 @@ export async function loadItemGuideline({
     source: { ...current, text: current.extractedText },
   });
 
-  const [labels = []] = selectLawArticles({
-    laws: [{ hints: [], isGuideline: true, pages, terms: searchTerms }],
+  const picked = readLinkedPages({
+    linked: [{ articles: [], isGuideline: true, pages, terms: searchTerms }],
     maxCharacters: ITEM_GUIDELINE_CHARACTERS,
     query,
   });
-
-  const picked = pickLawPages({ labels, pages });
 
   if (picked.length === 0) {
     return null;

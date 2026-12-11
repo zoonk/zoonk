@@ -6,15 +6,8 @@ import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { lockReadEditions } from "../sources/content-review-flags";
 import { hasLessonMaterial } from "../sources/goal-material";
-import {
-  LESSON_LAW_CHARACTERS,
-  type LawPage,
-  measureLawPages,
-  selectLawArticles,
-  toLinkedSourcePages,
-} from "../sources/law-pages";
+import { type LawPage, selectLawArticles, toLinkedSourcePages } from "../sources/law-pages";
 import { sourceStructureSchema } from "../sources/source-contract";
-import { type SourceLookupKind } from "../sources/source-lookup-identity";
 import { toLessonPromptContext } from "./_utils/lesson-prompt-context";
 
 export type LessonLawsPrompt = {
@@ -31,12 +24,7 @@ export type LessonLawsPrompt = {
 export type LessonLawsInput = { ownerId: string | null; prompt: LessonLawsPrompt };
 
 /** `articles` and `searchTerms` are in the document's language; a guideline names no articles. */
-export type FoundLessonSource = {
-  articles: string[];
-  kind: SourceLookupKind;
-  searchTerms: string[];
-  sourceId: string;
-};
+export type FoundLessonSource = { articles: string[]; searchTerms: string[]; sourceId: string };
 
 async function findLessonToCheck(lessonId: string) {
   return prisma.lesson.findUnique({
@@ -95,7 +83,7 @@ function toLessonQuery(
     .join(" ");
 }
 
-export const LINKED_SOURCE_SELECT = {
+const LINKED_SOURCE_SELECT = {
   contentHash: true,
   extractedText: true,
   id: true,
@@ -153,8 +141,10 @@ export async function findCurrentSources(
 }
 
 /**
- * Internal workflow bridge: the lesson must come from the workflow holding its claim. Passages are
- * picked once, so every model that plans, writes, reviews or fixes the lesson reads the same ones.
+ * Internal workflow bridge: the lesson must come from the workflow holding its claim. A law's
+ * articles are picked once, so every model that plans, writes, reviews or fixes the lesson reads the
+ * same ones. A guideline's pages are picked when read, from its stored terms, in the room its laws
+ * leave; picking them here only keeps that room for them.
  */
 export async function linkLessonSources({
   lessonId,
@@ -179,19 +169,18 @@ export async function linkLessonSources({
       ({ source }, index) => linked.findIndex((other) => other.source.id === source.id) === index,
     );
 
-    const articles = selectLawArticles({
-      laws: texts.map(({ found, source }, index) => ({
-        hints: found.articles,
-        isGuideline: found.kind === "guideline",
-        pages: toLinkedPages({ index, source }),
-        terms: found.searchTerms,
-      })),
-      query: toLessonQuery(prompt),
-    });
+    const laws = texts.map(({ found, source }, index) => ({
+      hints: found.articles,
+      isGuideline: isGuidelineSource(source),
+      pages: toLinkedPages({ index, source }),
+      terms: found.searchTerms,
+    }));
+
+    const articles = selectLawArticles({ laws, query: toLessonQuery(prompt) });
 
     await tx.lessonSource.createMany({
       data: texts.map(({ found, source }, index) => ({
-        articles: articles[index] ?? [],
+        articles: laws[index]?.isGuideline ? [] : (articles[index] ?? []),
         lessonId,
         searchTerms: found.searchTerms,
         sourceId: source.id,
@@ -223,83 +212,4 @@ export async function replanUnsourcedLesson(lessonId: string): Promise<boolean> 
       AND NOT EXISTS (SELECT 1 FROM library_steps AS step WHERE step.lesson_id = lesson.id)`;
 
   return updated > 0;
-}
-
-/** Call in the transaction that replaces `previousSourceId` with its newer edition. */
-export async function moveLessonSourceLinks({
-  previousSourceId,
-  source,
-  tx,
-}: {
-  previousSourceId: string;
-  source: LinkedSourceRow;
-  tx: TransactionClient;
-}): Promise<string[]> {
-  const links = await tx.lessonSource.findMany({
-    select: {
-      lesson: {
-        include: { skills: { include: { skill: { select: { name: true } } } } },
-        omit: { heldBackDrafts: true, spec: true, stagedSummary: true, summary: true },
-      },
-      lessonId: true,
-      searchTerms: true,
-    },
-    where: { sourceId: previousSourceId },
-  });
-
-  if (links.length === 0) {
-    return [];
-  }
-
-  const lessonIds = links.map((link) => link.lessonId);
-
-  const others = await tx.lessonSource.findMany({
-    select: { articles: true, lessonId: true, sourceId: true },
-    where: { lessonId: { in: lessonIds }, sourceId: { notIn: [previousSourceId, source.id] } },
-  });
-
-  const otherSources = await tx.source.findMany({
-    select: LINKED_SOURCE_SELECT,
-    where: { id: { in: [...new Set(others.map((other) => other.sourceId))] } },
-  });
-
-  const otherPages = new Map(
-    otherSources.map((other) => [other.id, toLinkedPages({ index: 0, source: other })]),
-  );
-
-  const pages = toLinkedPages({ index: 0, source });
-
-  const data = links.map((link) => {
-    const used = others
-      .filter((other) => other.lessonId === link.lessonId)
-      .reduce(
-        (total, other) =>
-          total +
-          measureLawPages({ labels: other.articles, pages: otherPages.get(other.sourceId) ?? [] }),
-        0,
-      );
-
-    const [articles = []] = selectLawArticles({
-      laws: [{ hints: [], isGuideline: isGuidelineSource(source), pages, terms: link.searchTerms }],
-      maxCharacters: Math.max(0, LESSON_LAW_CHARACTERS - used),
-      query: toLessonQuery({
-        lessonCanDo: link.lesson.canDo ?? undefined,
-        lessonDescription: link.lesson.description,
-        lessonTitle: link.lesson.title,
-        skills: link.lesson.skills.map(({ skill }) => skill.name),
-      }),
-    });
-
-    return {
-      articles,
-      lessonId: link.lessonId,
-      searchTerms: link.searchTerms,
-      sourceId: source.id,
-    };
-  });
-
-  await tx.lessonSource.deleteMany({ where: { sourceId: previousSourceId } });
-  await tx.lessonSource.createMany({ data, skipDuplicates: true });
-
-  return lessonIds;
 }

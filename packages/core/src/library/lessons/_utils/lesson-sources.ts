@@ -2,12 +2,8 @@ import "server-only";
 import { DbNull, type Source, prisma } from "@zoonk/db";
 import { listProductPageIds } from "../../products/product-pages";
 import { lessonGoalsFilter, loadLessonMaterialPages } from "../../sources/goal-material";
-import {
-  interleaveLinkedPages,
-  pickLawPages,
-  toLawPages,
-  toLinkedSourcePages,
-} from "../../sources/law-pages";
+import { toLawPages, toLinkedSourcePages } from "../../sources/law-pages";
+import { readLinkedPages } from "../../sources/linked-pages";
 import {
   type MaterialPage,
   type MaterialSource,
@@ -44,13 +40,11 @@ function toFactSource(source: LessonSourceRow): FactSource[] {
 async function findLinkedLaws(lessonId: string) {
   const links = await prisma.lessonSource.findMany({
     orderBy: { createdAt: "asc" },
-    select: { articles: true, source: { select: SOURCE_SELECT } },
+    select: { articles: true, searchTerms: true, source: { select: SOURCE_SELECT } },
     where: { lessonId, source: { extractedText: { not: null } } },
   });
 
-  return links.flatMap((link) =>
-    toFactSource(link.source).map((source) => ({ articles: link.articles, source })),
-  );
+  return links.flatMap((link) => toFactSource(link.source).map((source) => ({ ...link, source })));
 }
 
 async function findFactSources({
@@ -125,14 +119,19 @@ async function loadLessonSourcePages({
     }),
   ]);
 
-  const lawPages = interleaveLinkedPages(
-    laws.map(({ articles, source }, index) =>
-      pickLawPages({
-        labels: articles,
-        pages: toLinkedSourcePages({ index, isGuideline: source.topic === "guideline", source }),
-      }),
-    ),
-  );
+  const lawPages = readLinkedPages({
+    linked: laws.map(({ articles, searchTerms, source }, index) => {
+      const isGuideline = source.topic === "guideline";
+
+      return {
+        articles,
+        isGuideline,
+        pages: toLinkedSourcePages({ index, isGuideline, source }),
+        terms: searchTerms,
+      };
+    }),
+    query,
+  });
 
   const pages = sources.flatMap((source, index) =>
     toFactPages({ index: laws.length + index, source }),

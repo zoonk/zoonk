@@ -2,7 +2,6 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
-import { LINKED_SOURCE_SELECT, moveLessonSourceLinks } from "../lessons/lesson-laws";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { createSourceChangeNotice } from "./content-review-flags";
 
@@ -41,7 +40,7 @@ export async function replaceSourceEdition({
 
   return prisma.$transaction(async (tx) => {
     const next = await tx.source.findUnique({
-      select: LINKED_SOURCE_SELECT,
+      select: { contentHash: true, replacedById: true },
       where: { id: sourceId },
     });
 
@@ -71,7 +70,12 @@ export async function replaceSourceEdition({
       where: { sourceId: previousSourceId },
     });
 
-    await moveLessonSourceLinks({ previousSourceId, source: next, tx });
+    // A law's articles keep their numbers and a guideline's pages are picked when read.
+    await tx.lessonSource.deleteMany({
+      where: { lesson: { sources: { some: { sourceId } } }, sourceId: previousSourceId },
+    });
+
+    await tx.lessonSource.updateMany({ data: { sourceId }, where: { sourceId: previousSourceId } });
 
     const created = await createSourceChangeNotice({
       data: {

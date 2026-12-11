@@ -95,9 +95,7 @@ describe(linkLessonSources, () => {
     await linkLessonSources({
       lessonId: lesson.id,
       prompt: PROMPT,
-      sources: [
-        { articles: ["4"], kind: "law", searchTerms: ["conflito de interesses"], sourceId: law.id },
-      ],
+      sources: [{ articles: ["4"], searchTerms: ["conflito de interesses"], sourceId: law.id }],
     });
 
     const link = await prisma.lessonSource.findUniqueOrThrow({
@@ -137,9 +135,7 @@ describe(linkLessonSources, () => {
     await linkLessonSources({
       lessonId: lesson.id,
       prompt: PROMPT,
-      sources: [
-        { articles: [], kind: "law", searchTerms: ["conflito de interesses"], sourceId: law.id },
-      ],
+      sources: [{ articles: [], searchTerms: ["conflito de interesses"], sourceId: law.id }],
     });
 
     const link = await prisma.lessonSource.findUniqueOrThrow({
@@ -174,7 +170,6 @@ describe(linkLessonSources, () => {
       sources: [
         {
           articles: [],
-          kind: "guideline",
           searchTerms: ["recurrent pregnancy loss definition"],
           sourceId: guideline.id,
         },
@@ -200,6 +195,62 @@ describe(linkLessonSources, () => {
     expect(text).toContain("Ultrasound or tissue confirmation is not required.");
   });
 
+  it("reads a guideline's new definition after it is revised in place with a page before it", async () => {
+    const history = Array.from({ length: 6 }, (_, index) => filler(`history ${index}`));
+    const treatment = Array.from({ length: 6 }, (_, index) => filler(`treatment ${index}`));
+
+    const [lesson, guideline] = await Promise.all([
+      libraryLessonFixture({ language: "pt" }),
+      sourceFixture({
+        extractedText: [
+          ...history,
+          `Definition. Recurrent pregnancy loss is two or more failed clinical pregnancies. ${filler("terms")}`,
+          ...treatment,
+        ].join("\n\n"),
+        language: "en",
+        mimeType: "text/html",
+        structure: { images: 0, pages: null, topic: "guideline" },
+        title: "Recurrent pregnancy loss: a committee opinion",
+      }),
+    ]);
+
+    await linkLessonSources({
+      lessonId: lesson.id,
+      prompt: PROMPT,
+      sources: [
+        {
+          articles: [],
+          searchTerms: ["recurrent pregnancy loss definition"],
+          sourceId: guideline.id,
+        },
+      ],
+    });
+
+    await prisma.source.update({
+      data: {
+        extractedText: [
+          ...history,
+          filler("scope"),
+          filler("methods"),
+          `Definition. Recurrent pregnancy loss is two or more pregnancy losses confirmed by hCG. ${filler("terms")}`,
+          ...treatment,
+        ].join("\n\n"),
+      },
+      where: { id: guideline.id },
+    });
+
+    const { sources } = await loadLessonDocuments({
+      chapterId: null,
+      courseId: null,
+      lessonId: lesson.id,
+      query: PROMPT.lessonTitle,
+    });
+
+    expect(sources.map((page) => page.text).join("\n")).toContain(
+      "two or more pregnancy losses confirmed by hCG",
+    );
+  });
+
   it("links the newer edition when it replaces the found one while the lesson links it", async () => {
     const [lesson, old, next] = await Promise.all([
       libraryLessonFixture({ language: "pt" }),
@@ -222,12 +273,7 @@ describe(linkLessonSources, () => {
       lessonId: lesson.id,
       prompt: PROMPT,
       sources: [
-        {
-          articles: [],
-          kind: "guideline",
-          searchTerms: ["recurrent pregnancy loss definition"],
-          sourceId: old.id,
-        },
+        { articles: [], searchTerms: ["recurrent pregnancy loss definition"], sourceId: old.id },
       ],
     });
 
@@ -259,7 +305,7 @@ describe(linkLessonSources, () => {
       linkLessonSources({
         lessonId: lesson.id,
         prompt: PROMPT,
-        sources: [{ articles: ["4"], kind: "law", searchTerms: [], sourceId: law.id }],
+        sources: [{ articles: ["4"], searchTerms: [], sourceId: law.id }],
       }),
     ).rejects.toThrow("database unavailable");
 

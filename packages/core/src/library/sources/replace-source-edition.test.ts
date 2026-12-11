@@ -152,6 +152,20 @@ describe(replaceSourceEdition, () => {
     expect(answers).toBe(0);
   });
 
+  it("leaves one link to the newer edition for a lesson that already linked both", async () => {
+    const { lesson, next, old } = await builtOnOldEdition();
+
+    await prisma.lessonSource.create({
+      data: { articles: [], lessonId: lesson.id, sourceId: next.id },
+    });
+
+    await replaceSourceEdition({ notice: NOTICE, previousSourceId: old.id, sourceId: next.id });
+
+    const links = await prisma.lessonSource.findMany({ where: { lessonId: lesson.id } });
+
+    expect(links.map((link) => link.sourceId)).toStrictEqual([next.id]);
+  });
+
   it("replaces an edition once when two checks find the newer one at the same time", async () => {
     const { next, old } = await builtOnOldEdition();
     const input = { notice: NOTICE, previousSourceId: old.id, sourceId: next.id };

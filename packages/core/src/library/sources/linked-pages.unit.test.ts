@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  type LawPage,
-  interleaveLinkedPages,
-  pickLawPages,
-  selectLawArticles,
-  toLinkedSourcePages,
-} from "./law-pages";
+import { type LawPage, toLinkedSourcePages } from "./law-pages";
+import { readLinkedPages } from "./linked-pages";
 import { PAGE_BREAK, PDF_CONTENT_TYPE } from "./source-contract";
 
 const COVER = [
@@ -85,21 +80,17 @@ const PASSAGE_TERMS = [
 const PORTUGUESE_LESSON_QUERY =
   "Caracterização de perdas gestacionais recorrentes: número, documentação e idade gestacional das perdas";
 
-function pageTexts({ labels, pages }: { labels: readonly string[]; pages: readonly LawPage[] }) {
-  return pickLawPages({ labels, pages }).map((page) => page.text);
+function guidelineLink(pages: readonly LawPage[]) {
+  return { articles: [], isGuideline: true, pages, terms: PASSAGE_TERMS };
 }
 
-describe(selectLawArticles, () => {
+describe(readLinkedPages, () => {
   it("reads a guideline's definition page, never its cover, annex list or abstract in another language", () => {
-    const pages = guideline("eshre");
-
-    const [labels = []] = selectLawArticles({
-      laws: [{ hints: [], isGuideline: true, pages, terms: PASSAGE_TERMS }],
+    const texts = readLinkedPages({
+      linked: [guidelineLink(guideline("eshre"))],
       maxCharacters: 4000,
       query: PORTUGUESE_LESSON_QUERY,
-    });
-
-    const texts = pageTexts({ labels, pages });
+    }).map((page) => page.text);
 
     expect(texts[0]).toBe(DEFINITION);
     expect(texts).not.toContain(COVER);
@@ -108,21 +99,10 @@ describe(selectLawArticles, () => {
   });
 
   it("puts each guideline's definition first when a reader's room holds only two pages", () => {
-    const asrm = guideline("asrm");
-    const eshre = guideline("eshre");
-
-    const [asrmLabels = [], eshreLabels = []] = selectLawArticles({
-      laws: [
-        { hints: [], isGuideline: true, pages: asrm, terms: PASSAGE_TERMS },
-        { hints: [], isGuideline: true, pages: eshre, terms: PASSAGE_TERMS },
-      ],
+    const read = readLinkedPages({
+      linked: [guidelineLink(guideline("asrm")), guidelineLink(guideline("eshre"))],
       query: PORTUGUESE_LESSON_QUERY,
-    });
-
-    const read = interleaveLinkedPages([
-      pickLawPages({ labels: asrmLabels, pages: asrm }),
-      pickLawPages({ labels: eshreLabels, pages: eshre }),
-    ]).slice(0, 2);
+    }).slice(0, 2);
 
     expect(read.map((page) => [page.sourceId, page.text])).toStrictEqual([
       ["asrm", DEFINITION],

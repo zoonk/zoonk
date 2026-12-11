@@ -16,7 +16,7 @@ function fromLaw(law: LessonLaw): NamedSource {
       queries: law.queries,
       searchTerms: law.searchTerms,
     },
-    picks: { articles: law.articles, kind: "law", searchTerms: law.searchTerms },
+    picks: { articles: law.articles, searchTerms: law.searchTerms },
   };
 }
 
@@ -31,7 +31,7 @@ export function fromGuideline(guideline: LessonGuideline): NamedSource {
       queries: guideline.queries,
       searchTerms: guideline.searchTerms,
     },
-    picks: { articles: [], kind: "guideline", searchTerms: guideline.passageTerms },
+    picks: { articles: [], searchTerms: guideline.passageTerms },
   };
 }
 

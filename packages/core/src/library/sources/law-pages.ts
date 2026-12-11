@@ -314,27 +314,3 @@ export function measureLawPages({
     .filter((unit) => labels.includes(unit.label))
     .reduce((total, unit) => total + unit.cost, 0);
 }
-
-/** The pages of `labels`, read from the law's current text in the order they were picked. */
-export function pickLawPages({
-  labels,
-  pages,
-}: {
-  labels: readonly string[];
-  pages: readonly LawPage[];
-}): MaterialPage[] {
-  return [...new Set(labels)].flatMap((label) =>
-    pages.filter((page) => page.label === label).map((page) => page.page),
-  );
-}
-
-/** Each linked text's first pick, then each one's second, so a short read keeps every text's best. */
-export function interleaveLinkedPages(
-  linked: readonly (readonly MaterialPage[])[],
-): MaterialPage[] {
-  const longest = Math.max(0, ...linked.map((pages) => pages.length));
-
-  return Array.from({ length: longest }, (_, position) =>
-    linked.flatMap((pages) => pages[position] ?? []),
-  ).flat();
-}
