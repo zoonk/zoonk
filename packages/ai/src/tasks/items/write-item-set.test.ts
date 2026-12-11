@@ -55,6 +55,7 @@ describe(writeItemSet, () => {
       language: "pt",
       languageGoal: false,
       pictures: false,
+      sources: false,
       usedSituations: false,
     });
   });

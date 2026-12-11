@@ -6,6 +6,7 @@ import {
   splitStatuteArticles,
   toStatuteShortName,
 } from "../../exams/statutes/statute-articles";
+import { type FlaggedItemRewrite, listFlaggedItemRewrites } from "./flagged-items";
 
 const MAX_FLAGGED_LESSONS = 10;
 const MAX_DRILL_GROUPS = 10;
@@ -28,7 +29,11 @@ export type FlaggedDrillGroup = {
   style: (typeof STYLE_BY_FORMAT)[DrillFormat];
 };
 
-export type FlaggedContent = { drillGroups: FlaggedDrillGroup[]; lessonIds: string[] };
+export type FlaggedContent = {
+  drillGroups: FlaggedDrillGroup[];
+  itemRewrites: FlaggedItemRewrite[];
+  lessonIds: string[];
+};
 
 type FlaggedItem = {
   format: ItemFormat;
@@ -186,7 +191,11 @@ export async function prepareFlaggedContent({
     preparedAt,
   });
 
-  return { drillGroups, lessonIds: lessons.map((lesson) => lesson.id) };
+  return {
+    drillGroups,
+    itemRewrites: await listFlaggedItemRewrites({ flagIds, preparedAt }),
+    lessonIds: lessons.map((lesson) => lesson.id),
+  };
 }
 
 export function countOpenReviewFlags(): Promise<number> {

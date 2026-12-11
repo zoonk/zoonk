@@ -6,6 +6,7 @@ import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-an
 import { settle } from "../_shared/workflow-report";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { writeRequestedDrawings } from "./item-drawings";
+import { readItemGuideline } from "./read-item-guideline";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
   type CheckedSkillItems,
@@ -65,9 +66,11 @@ type WrittenBatch = NonNullable<Awaited<ReturnType<typeof writePlacementBatchSte
  */
 async function addRequestedDrawings({
   batch,
+  sources,
   written,
 }: {
   batch: PlacementBatch & { wait: CallWait };
+  sources: string | null;
   written: WrittenBatch;
 }): Promise<WrittenBatch> {
   const { quickFormat, skills, ...context } = batch;
@@ -81,7 +84,14 @@ async function addRequestedDrawings({
         ? writeRequestedDrawings({
             requests,
             writeDrawing: (drawing) =>
-              writePlacementDrawingStep({ ...context, batchSkillIds, drawing, quickFormat, skill }),
+              writePlacementDrawingStep({
+                ...context,
+                batchSkillIds,
+                drawing,
+                quickFormat,
+                skill,
+                sources,
+              }),
           })
         : [];
     }),
@@ -106,13 +116,15 @@ async function preparePlacementBatch(
 ): Promise<string[]> {
   const { analytics, quickFormat, skills, wait, workflowRunId } = batch;
   const [first] = skills;
-  const batchWritten = await writePlacementBatchStep(batch);
+  const guideline = await readItemGuideline({ analytics, skills, wait, workflowRunId });
+  const sources = guideline?.sources ?? null;
+  const batchWritten = await writePlacementBatchStep({ ...batch, sources });
 
   if (!first || !batchWritten) {
     return [];
   }
 
-  const written = await addRequestedDrawings({ batch, written: batchWritten });
+  const written = await addRequestedDrawings({ batch, sources, written: batchWritten });
 
   const quick: SkillItem[] = written.items.flatMap((items, skill) =>
     items.quick.map((item) => ({ item, skill })),
@@ -162,6 +174,7 @@ async function preparePlacementBatch(
     provenance: written.provenance,
     quickFormat,
     skills,
+    source: guideline?.source,
     workflowRunId,
   });
 }

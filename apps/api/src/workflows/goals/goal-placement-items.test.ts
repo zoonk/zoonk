@@ -10,6 +10,7 @@ import {
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
 import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
+import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { listFollowUps } from "@zoonk/core/follow-ups/follow-up-rows";
 import { uploadImage } from "@zoonk/core/images/upload-image";
@@ -20,9 +21,10 @@ import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph"
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
@@ -544,6 +546,51 @@ describe(placementItemsWorkflow, () => {
     ).resolves.toMatchObject({ placementPreparedAt: expect.any(Date) });
 
     expect(trackServerEvent).not.toHaveBeenCalled();
+  });
+
+  it("writes a skill's placement questions from the guideline its lesson reads, with no call to name it", async () => {
+    const { goal, skillIds } = await goalWithSkills({ count: 1, kind: "exam" });
+    const [skillId = ""] = skillIds;
+
+    const [lesson, guideline] = await Promise.all([
+      libraryLessonFixture({ language: "en" }),
+      sourceFixture({
+        extractedText:
+          "Definition. Recurrent pregnancy loss is two pregnancy losses confirmed by hCG; ultrasound is not required.",
+        language: "en",
+        structure: { images: 0, pages: null, topic: "guideline" },
+      }),
+    ]);
+
+    await Promise.all([
+      lessonSkillFixture({ lessonId: lesson.id, skillId }),
+      prisma.lessonSource.create({
+        data: {
+          articles: [],
+          lessonId: lesson.id,
+          searchTerms: ["recurrent pregnancy loss definition"],
+          sourceId: guideline.id,
+        },
+      }),
+    ]);
+
+    await placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds });
+
+    const calls = vi.mocked(generatePlacementItems).mock.calls.map(([params]) => params);
+
+    expect(calls.length).toBeGreaterThan(0);
+
+    expect(calls.every((params) => params.sources?.includes("ultrasound is not required"))).toBe(
+      true,
+    );
+
+    expect(generateLessonLaws).not.toHaveBeenCalled();
+
+    const stored = await prisma.item.findMany({ where: { skillId } });
+
+    expect(stored.length).toBeGreaterThan(0);
+
+    expect(stored.every((item) => item.sourceId === guideline.id)).toBe(true);
   });
 
   it("never stores a tap question a guess passes too often", async () => {

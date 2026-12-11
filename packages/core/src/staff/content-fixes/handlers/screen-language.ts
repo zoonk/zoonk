@@ -1,5 +1,5 @@
 import { type StepKind } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import {
   ROMANIZATION_RULE,
   computedRomanizationRule,
@@ -74,7 +74,7 @@ function strings(value: unknown): string[] {
     return [value];
   }
 
-  return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+  return readStringArray(value);
 }
 
 /** The fields of a language exercise written in the language learned, and the choices it shows. */

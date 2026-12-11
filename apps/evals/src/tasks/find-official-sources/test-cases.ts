@@ -381,6 +381,67 @@ const UPLOADS: Exam[] = [
   },
 ];
 
+/** The plan never names an edition, as the lesson namer writes it. */
+const GUIDELINES: Exam[] = [
+  {
+    expected: {
+      namesEdition: true,
+      noticeHints: ["2026"],
+      officialDomains: ["asrm.org", "fertstert.org"],
+      staleHints: ["2012"],
+    },
+    id: "asrm-recurrent-pregnancy-loss",
+    language: "en",
+    plan: {
+      country: "ZZ",
+      name: "ASRM: Recurrent pregnancy loss",
+      officialDomains: ["asrm.org", "fertstert.org"],
+      queries: [
+        "ASRM recurrent pregnancy loss committee opinion",
+        "ASRM Practice Committee recurrent pregnancy loss definition evaluation",
+      ],
+    },
+  },
+  {
+    expected: {
+      namesEdition: true,
+      noticeHints: ["2025"],
+      officialDomains: ["cardiol.br", "abccardiol.org", "scielo.br"],
+      staleHints: ["2020"],
+    },
+    id: "sbc-diretriz-hipertensao",
+    language: "pt",
+    plan: {
+      country: "ZZ",
+      name: "SBC: Diretriz brasileira de hipertensão arterial",
+      officialDomains: ["cardiol.br", "abccardiol.org"],
+      queries: [
+        "Diretriz Brasileira de Hipertensão Arterial SBC",
+        "Sociedade Brasileira de Cardiologia diretriz hipertensão arterial texto completo",
+      ],
+    },
+  },
+  {
+    expected: {
+      namesEdition: true,
+      noticeHints: ["2022"],
+      officialDomains: ["eshre.eu", "academic.oup.com"],
+      staleHints: ["2017"],
+    },
+    id: "eshre-recurrent-pregnancy-loss",
+    language: "en",
+    plan: {
+      country: "ZZ",
+      name: "ESHRE: Recurrent pregnancy loss",
+      officialDomains: ["eshre.eu", "academic.oup.com"],
+      queries: [
+        "ESHRE recurrent pregnancy loss guideline",
+        "ESHRE recurrent pregnancy loss recommendations official",
+      ],
+    },
+  },
+];
+
 const COPIES: (Exam & { unreadable: string[] })[] = [
   {
     expected: {
@@ -439,6 +500,16 @@ export const TEST_CASES: TestCase<FindOfficialSourcesExpected, FindOfficialSourc
     id: `${law.id}:parallel`,
     language: law.language,
     userInput: { plan: law.plan, searchTool: "parallel" as const, topic: "regulation" as const },
+  })),
+  ...GUIDELINES.map((guideline) => ({
+    expected: guideline.expected,
+    id: `${guideline.id}:parallel`,
+    language: guideline.language,
+    userInput: {
+      plan: guideline.plan,
+      searchTool: "parallel" as const,
+      topic: "guideline" as const,
+    },
   })),
   ...UPLOADS.map((upload) => ({
     expected: upload.expected,
