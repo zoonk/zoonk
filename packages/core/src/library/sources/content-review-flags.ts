@@ -29,10 +29,7 @@ type NoticeData = Pick<
  * A notice locks its sources before it looks for what to flag, and a write locks the sources it
  * read before it checks them, so each sees the other's rows whichever commits first.
  */
-export async function lockSourcesForNotice(
-  tx: TransactionClient,
-  sourceIds: readonly string[],
-): Promise<void> {
+async function lockSourcesForNotice(tx: TransactionClient, sourceIds: readonly string[]) {
   await tx.$queryRaw`
     SELECT id FROM sources WHERE id = ANY(${[...sourceIds]}::uuid[])
     ORDER BY id FOR NO KEY UPDATE
