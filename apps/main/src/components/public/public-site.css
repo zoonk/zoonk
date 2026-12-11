@@ -1213,12 +1213,18 @@
   }
 
   /*
-   * A headline runs a column past its text, into the empty columns beside the scene, as drawn;
-   * a flipped chapter's text ends at the page's edge.
+   * A headline runs a column past its text, into the empty columns beside the scene, as drawn; a
+   * flipped chapter's text ends at the page's edge. The measure shrinks with the type under 1440,
+   * so a headline breaks where it does there.
    */
   @media (width >= 64rem) {
+    & .st-h2 {
+      max-width: 8.68em;
+    }
+
     &:not([data-flip]) .st-h2 {
       width: calc((100% - 4 * 24px) / 5 * 6 + 5 * 24px);
+      max-width: 10.5em;
     }
   }
 

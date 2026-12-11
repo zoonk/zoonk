@@ -5581,9 +5581,9 @@ msgid "A certificate of completion for Sam Rivera in Data analysis with SQL, beg
 msgstr "A certificate of completion for Sam Rivera in Data analysis with SQL, beginner level."
 
 #: src/components/marketing/pages/certificates.tsx
-msgctxt "marketing.GNeMrN"
-msgid "Language levels too."
-msgstr "Language levels too."
+msgctxt "marketing.VX68z4"
+msgid "For each language level, too."
+msgstr "For each language level, too."
 
 #. The word beside an idea's number: certificates for a language level.
 #. The word beside an idea's number: spaced review in a language plan.

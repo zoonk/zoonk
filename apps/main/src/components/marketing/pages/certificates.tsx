@@ -47,7 +47,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
     ),
     ideas: [
       {
-        headline: t("Language levels too."),
+        headline: t("For each language level, too."),
         label: t({
           description: "The word beside an idea's number: certificates for a language level.",
           message: "Languages",
