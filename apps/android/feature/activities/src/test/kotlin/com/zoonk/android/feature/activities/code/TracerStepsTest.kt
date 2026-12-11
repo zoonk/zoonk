@@ -55,8 +55,17 @@ class TracerStepsTest {
 
     @Test
     fun startsBeforeTheFirstLineWhenTheFirstLineItselfIsAPause() {
-        assertEquals(0, firstStep(listOf(pause(3))))
-        assertEquals(-1, firstStep(listOf(pause(0))))
+        assertEquals(0, firstStep(listOf(pause(3)), input = emptyList(), readByStep = listOf(0, 0)))
+        assertEquals(-1, firstStep(listOf(pause(0)), input = emptyList(), readByStep = listOf(0, 0)))
+    }
+
+    @Test
+    fun startsBeforeTheFirstLineWhenThatLineReadsInputSoTheReadShows() {
+        val input = listOf("tea", "3")
+
+        assertEquals(-1, firstStep(listOf(pause(2)), input, readByStep = listOf(1, 2, 2)))
+        assertEquals(0, firstStep(listOf(pause(2)), input = emptyList(), readByStep = listOf(1, 2, 2)))
+        assertEquals(0, firstStep(listOf(pause(2)), input, readByStep = listOf(0, 1, 2)))
     }
 
     @Test

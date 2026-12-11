@@ -152,6 +152,11 @@ describe("computing activities", () => {
     openActivity({ content: programInputFixtures.codeTracer, template: "codeTracer" });
     const rows = page.getByRole("list", { name: "Input" }).getByRole("listitem");
 
+    await expect.element(page.getByText("Before the first line", { exact: true })).toBeVisible();
+    await expect.element(rows.nth(0)).not.toHaveTextContent("Read");
+
+    await stepForward(1);
+
     await expect.element(rows.nth(0)).toHaveTextContent("teaRead on this step");
     await expect.element(rows.nth(1)).not.toHaveTextContent("Read");
 
@@ -164,6 +169,11 @@ describe("computing activities", () => {
 
     await expect.element(rows.nth(0)).toHaveTextContent("teaRead on this step");
     await expect.element(rows.nth(1)).not.toHaveTextContent("Read");
+
+    await page.getByRole("button", { name: "Step back" }).click();
+
+    await expect.element(page.getByText("Before the first line", { exact: true })).toBeVisible();
+    await expect.element(rows.nth(0)).not.toHaveTextContent("Read");
   });
 
   it("code runner: a run on the learner's own input answers nothing until the input is reset", async () => {

@@ -93,7 +93,7 @@ function openingStep({
   fields: CodeTracerProps["content"]["fields"];
   isChecked: boolean;
 }): number {
-  return isChecked ? fields.trace.length - 1 : firstStep(fields.pauses);
+  return isChecked ? fields.trace.length - 1 : firstStep(fields);
 }
 
 /** Where the trace is, as words: the step, the line that ran, the values and the input read. */
@@ -150,7 +150,7 @@ export function CodeTracerActivity({
   const isChecked = phase === "checked";
   const isExploring = phase === "explore";
   const asksNothing = isChecked || isExploring;
-  const start = firstStep(fields.pauses);
+  const start = firstStep(fields);
   const lastStep = fields.trace.length - 1;
   const [step, setStep] = useState(() => openingStep({ fields, isChecked }));
   const [furthest, setFurthest] = useState(() => openingStep({ fields, isChecked }));

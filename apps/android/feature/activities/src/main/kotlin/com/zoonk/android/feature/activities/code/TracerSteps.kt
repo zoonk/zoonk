@@ -47,8 +47,19 @@ internal fun watchedValues(
         WatchedValue(name, value, previous, changed = previous != null && value != previous)
     }
 
-/** Before the first line when the first line itself is a pause. */
-internal fun firstStep(pauses: List<Pause>): Int = if (pauses.any { it.step == 0L }) -1 else 0
+/**
+ * Main's `firstStep`: before the first line when that line asks a question or reads input, so the learner sees it run.
+ * [readByStep] is [inputReadByStep] for the trace.
+ */
+internal fun firstStep(
+    pauses: List<Pause>,
+    input: List<String>,
+    readByStep: List<Int>,
+): Int {
+    val asksFirst = pauses.any { it.step == 0L }
+    val readsFirst = input.isNotEmpty() && (readByStep.firstOrNull() ?: 0) > 0
+    return if (asksFirst || readsFirst) -1 else 0
+}
 
 /** The pause stepping forward from [step] reaches, by its index: the first one there still without a prediction. */
 internal fun upcomingPause(

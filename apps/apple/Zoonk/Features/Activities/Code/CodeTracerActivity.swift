@@ -64,6 +64,12 @@ struct CodeTracerFields: Decodable, Sendable {
     return before..<max(before, min(reads[step], count))
   }
 
+  /// Where stepping starts: before the first line when that line asks a question or reads input,
+  /// so the learner sees it run.
+  var firstStep: Int {
+    pauses.contains { $0.step == 0 } || !inputRead(at: 0).isEmpty ? -1 : 0
+  }
+
   /// Pause position to the option equal to the traced value, as core's `expected`.
   var expectedPairs: [String: String] {
     Dictionary(
@@ -128,17 +134,16 @@ private struct CodeTracerCanvas: View {
   init(context: ActivityCanvasContext, fields: CodeTracerFields) {
     self.context = context
     self.fields = fields
-    // Before the first line when the learner must predict it; a checked trace opened again shows how it ended.
+    // A checked trace opened again shows how it ended.
     let isChecked = if case .checked = context.phase { true } else { false }
-    let opening =
-      isChecked ? fields.trace.count - 1 : fields.pauses.contains { $0.step == 0 } ? -1 : 0
+    let opening = isChecked ? fields.trace.count - 1 : fields.firstStep
     _step = ActivityState(wrappedValue: opening, "step")
     _furthest = ActivityState(wrappedValue: opening, "furthest")
     _predictions = ActivityState(wrappedValue: context.answer?.pairs ?? [:], "predictions")
   }
 
   private var start: Int {
-    fields.pauses.contains { $0.step == 0 } ? -1 : 0
+    fields.firstStep
   }
 
   private var lastStep: Int {

@@ -105,7 +105,9 @@ private fun CodeTracerActivity(props: ActivityProps) {
     val fields = (props.content as CodeTracerContent).value.fields
     val language = fields.language
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
-    val start = firstStep(fields.pauses)
+    val input = fields.input.orEmpty()
+    val readByStep = remember(fields.code, language, fields.trace) { inputReadByStep(fields.code, language, fields.trace.map { it.line }) }
+    val start = firstStep(fields.pauses, input, readByStep)
     // A screen opened again already checked shows the trace as it ended.
     val opening = if (props.isChecked) fields.trace.size - 1 else start
     var step by rememberSaveable { mutableIntStateOf(opening) }
@@ -135,8 +137,6 @@ private fun CodeTracerActivity(props: ActivityProps) {
     }
 
     val revealed = predictionResults(fields, predictions, expectedPairs).filter { furthest >= it.step }
-    val input = fields.input.orEmpty()
-    val readByStep = remember(fields.code, language, fields.trace) { inputReadByStep(fields.code, language, fields.trace.map { it.line }) }
     val inputStates = inputLineStates(input.size, readByStep, step)
     val position =
         if (step < 0) {

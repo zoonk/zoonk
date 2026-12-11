@@ -1,4 +1,5 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
+import { inputReadByStep } from "@zoonk/core/library/activities/programs/program-input";
 
 type TraceValue = string | number | boolean;
 type TraceStep = { line: number; values: readonly { name: string; value: TraceValue }[] };
@@ -36,8 +37,23 @@ export function watchedValues({
   });
 }
 
-export function firstStep(pauses: readonly Pause[]): number {
-  return pauses.some((pause) => pause.step === 0) ? -1 : 0;
+/** Opens before the first line when that line asks a question or reads input, so the learner sees it run. */
+export function firstStep({
+  code,
+  input,
+  language,
+  pauses,
+  trace,
+}: {
+  code: string;
+  input?: readonly string[];
+  language: "javascript" | "python";
+  pauses: readonly Pause[];
+  trace: readonly TraceStep[];
+}): number {
+  const asksFirst = pauses.some((pause) => pause.step === 0);
+  const firstReads = input?.length ? (inputReadByStep({ code, language, trace })[0] ?? 0) : 0;
+  return asksFirst || firstReads > 0 ? -1 : 0;
 }
 
 export function blockingPause<TPause extends Pause>({
