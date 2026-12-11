@@ -27,7 +27,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
           what: t("Every miss comes back until you get it right"),
         },
         {
-          alt: t("The personal tutor answering a question about the exercise on screen."),
+          alt: t("The personal tutor giving another example of joining two tables with SQL."),
           feature: "personal-tutor",
           plate: "careerTutor",
           what: t("Ask about the question you're on"),

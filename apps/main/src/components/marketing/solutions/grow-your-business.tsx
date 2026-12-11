@@ -71,7 +71,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
       },
       {
         feature: "short-lessons",
-        headline: t("Real situations a small business meets."),
+        headline: t("Situations your business will meet."),
         label: t({
           description: "An idea's label on the Grow your business page.",
           message: "The lessons",
@@ -109,7 +109,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
       },
       {
         feature: "your-own-material",
-        headline: t("Learn from what you're already reading."),
+        headline: t("Learn from what you're reading."),
         label: t({
           description: "An idea's label on the Grow your business page.",
           message: "Your material",

@@ -11,7 +11,7 @@ export function DemoCertificatePage({ facts }: { facts: CertificateFacts }) {
     // The page's back-link row stays empty here (the host's ✕ leads back), so it holds no room.
     <div className="flex flex-col pb-8 **:data-[slot=page-top-bar]:hidden">
       <CertificateIntro facts={facts} />
-      <div className="mt-6" data-still-detail>
+      <div className="mt-6">
         <DrawnCertificate className="rounded-xl" facts={facts} />
       </div>
       <CertificateCovered facts={facts} />

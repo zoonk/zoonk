@@ -61,7 +61,7 @@ export function DemoPlan({ today }: { today: GoalTodayView }) {
       <div className="pb-6">
         <TodayHeading />
         {today.next.status === "set" && (
-          <div className="mt-7" data-still-detail>
+          <div className="mt-7">
             <TodaySet next={today.next} />
           </div>
         )}

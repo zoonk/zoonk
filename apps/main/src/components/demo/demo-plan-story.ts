@@ -232,7 +232,7 @@ export async function getSolutionPlan(slug: PlanSolution): Promise<DemoPlan> {
   return { goal: goals[slug], lessons: plans[slug] };
 }
 
-export async function getExamPlan(index: 0 | 1 | 2): Promise<DemoPlan> {
+export async function getExamPlan(index: 0 | 1): Promise<DemoPlan> {
   const [locale, goals] = await Promise.all([getAppLocale(), getExampleGoals()]);
   const exam = getExampleExams({ firstGoal: goals["exam-prep"], locale })[index];
   return { goal: exam.goal, lessons: exam.lessons };

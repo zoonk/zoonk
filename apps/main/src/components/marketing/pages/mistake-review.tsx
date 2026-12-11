@@ -74,7 +74,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
         ),
       },
       {
-        headline: t("After a mock exam, go over what you missed."),
+        headline: t("What you missed in a mock exam."),
         label: t({
           description: "The word beside an idea's number: mistakes made in a mock exam.",
           message: "Mock exams",

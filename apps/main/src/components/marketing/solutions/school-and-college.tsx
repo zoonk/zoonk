@@ -21,15 +21,15 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
     also: {
       cells: [
         {
-          alt: t("The personal tutor answering a question about the exercise on screen."),
+          alt: t("The personal tutor explaining why swapping two rows of a matrix is allowed."),
           feature: "personal-tutor",
           plate: "schoolTutor",
           what: t("Ask about the question you're on"),
         },
         {
-          alt: t("A review question from an earlier lesson."),
+          alt: t("A review question from an earlier lesson on writing equations as a matrix."),
           feature: "spaced-review",
-          plate: "reviewWide",
+          plate: "schoolReview",
           what: t("What you learned returns before you forget it"),
         },
       ],

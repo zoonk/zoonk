@@ -1,15 +1,12 @@
 import { type MarketingSlug } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 
-/**
- * `promise` is the page's line with the words people search for, which its share card shows. A
- * solution page's headline is `question` alone, since its name already sits over it.
- */
-type MarketingHero = { promise: string; question?: string };
+/** `promise` is the page's line with the words people search for, which its share card shows. */
+type MarketingHero = { promise: string };
 
 /**
- * A page's headline: the words people search for, and on a solution page the visitor's own question.
- * Takes the locale, so the page's share card, which can't read root params, says it too.
+ * A page's line for its share card: the words people search for. Takes the locale, since the share
+ * card can't read root params.
  */
 export async function getMarketingHeroes(
   locale: string,
@@ -23,11 +20,6 @@ export async function getMarketingHeroes(
           "The Career change page's headline, as a visitor changing careers would ask it.",
         message: "Career change: what do I need to learn?",
       }),
-      question: t({
-        description:
-          "The Career change page's headline, under the page's name, as a visitor changing careers would ask it.",
-        message: "What do I need to learn?",
-      }),
     },
     certificates: { promise: t("Certificates for each course and level you finish.") },
     challenges: { promise: t("Challenges along the way, against a rival.") },
@@ -40,21 +32,11 @@ export async function getMarketingHeroes(
           "The Exam prep page's headline, as a visitor studying for an exam would ask it.",
         message: "Exam prep: where do I even start?",
       }),
-      question: t({
-        description:
-          "The Exam prep page's headline, under the page's name, as a visitor studying for an exam would ask it.",
-        message: "Where do I even start?",
-      }),
     },
     "grow-your-business": {
       promise: t({
         description: "The Grow your business page's headline, as a business owner would ask it.",
         message: "Grow your business: what should I learn first?",
-      }),
-      question: t({
-        description:
-          "The Grow your business page's headline, under the page's name, as a business owner would ask it.",
-        message: "What should I learn first?",
       }),
     },
     "language-learning": {
@@ -63,22 +45,12 @@ export async function getMarketingHeroes(
           "The Language learning page's headline, as a visitor learning a language would ask it.",
         message: "Language learning: when will I actually speak?",
       }),
-      question: t({
-        description:
-          "The Language learning page's headline, under the page's name, as a visitor learning a language would ask it.",
-        message: "When will I actually speak?",
-      }),
     },
     "learn-anything": {
       promise: t({
         description:
           "The page's headline for learning any subject, as a curious visitor would ask it.",
         message: "Learn any subject: where do I begin?",
-      }),
-      question: t({
-        description:
-          "The headline of the page for learning any subject, under the page's name, as a curious visitor would ask it.",
-        message: "Where do I begin?",
       }),
     },
     "mind-maps": {
@@ -101,11 +73,6 @@ export async function getMarketingHeroes(
       promise: t({
         description: "The School and college page's headline, as a student would ask it.",
         message: "School and college: how do I keep up?",
-      }),
-      question: t({
-        description:
-          "The School and college page's headline, under the page's name, as a student would ask it.",
-        message: "How do I keep up?",
       }),
     },
     "short-lessons": {

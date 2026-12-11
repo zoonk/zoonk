@@ -18,7 +18,7 @@ export function DemoReminders({ reminder }: { reminder: StudyReminderView }) {
   const timeZone = useBrowserValue(getLocalTimeZone, () => reminder.timeZone);
 
   return (
-    <div className="pt-2 pb-8" data-still-detail>
+    <div className="pt-2 pb-8">
       <RemindersScreen reminder={{ ...reminder, timeZone }} save={unsaved} signUpHref="/start" />
     </div>
   );
@@ -27,7 +27,7 @@ export function DemoReminders({ reminder }: { reminder: StudyReminderView }) {
 /** The goal Zoonk read from an attached file, before the plan is built. */
 export function DemoUnderstood({ understood }: { understood: DemoUnderstoodStory }) {
   return (
-    <div className="pt-2" data-still-detail>
+    <div className="pt-2">
       <UnderstoodScreen
         draft={{
           callsRequirePlus: false,
@@ -64,10 +64,7 @@ export function DemoUnderstood({ understood }: { understood: DemoUnderstoodStory
  */
 export function DemoNotebook({ notebook }: { notebook: DemoNotebookStory }) {
   return (
-    <div
-      className="mx-auto w-full max-w-4xl px-4 sm:px-5"
-      data-still-detail="[data-slot=mistakes-tally]"
-    >
+    <div className="mx-auto w-full max-w-4xl px-4 sm:px-5">
       <MistakesNotebook
         filters={{ nextOffset: null, status: "fixed" }}
         hrefs={{ lesson: "#", notebook: "#", pattern: "#", practice: "#" }}

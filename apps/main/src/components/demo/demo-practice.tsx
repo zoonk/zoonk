@@ -14,7 +14,7 @@ const unsaved = () => Promise.resolve(false);
 /** The level test's result as it ends: the levels found and what the plan skips for them. */
 export function DemoLevel({ level }: { level: DemoLevelStory }) {
   return (
-    <div data-still-detail>
+    <div>
       <LevelResult
         failed={false}
         onDone={() => null}
@@ -34,7 +34,7 @@ export function DemoLevel({ level }: { level: DemoLevelStory }) {
 /** A mock's questions to go over, as its result lists them. */
 export function DemoMockReview({ review }: { review: DemoReviewStory }) {
   return (
-    <div className="pt-2 pb-8" data-still-detail>
+    <div className="pt-2 pb-8">
       <MockReview review={review.review} sections={review.sections} trueFalseLabels="trueFalse" />
     </div>
   );
@@ -43,7 +43,7 @@ export function DemoMockReview({ review }: { review: DemoReviewStory }) {
 /** A test-out's result: the lessons of a part the learner already knew, skipped. */
 export function DemoTestOut({ testOut }: { testOut: DemoTestOutStory }) {
   return (
-    <div data-still-detail="[data-slot=step-card]" data-still-top="[data-slot=step-card] *">
+    <div>
       <TestOutRun
         closeHref="/"
         onAnswer={unsaved}

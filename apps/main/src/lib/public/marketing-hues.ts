@@ -1,10 +1,8 @@
-import { type FeatureSlug, type MarketingSlug, isSolutionSlug } from "./marketing-pages";
-import { SOLUTION_MARKS } from "./solution-marks";
+import { type FeatureSlug } from "./marketing-pages";
 
 /**
- * The hue a page's stage and mark take, only from the app's own roles: progress blue for what
- * builds the plan, the kinds' hues for what they are in the app, violet for what's earned. A
- * solution takes its subject's hue through `data-subject`.
+ * The hue a feature's mark takes on its share card, only from the app's own roles: progress blue
+ * for what builds the plan, the kinds' hues for what they are in the app, violet for what's earned.
  */
 export type FeatureHue =
   | "brain"
@@ -14,8 +12,6 @@ export type FeatureHue =
   | "review"
   | "success"
   | "warning";
-
-export type StageHue = FeatureHue | "subject";
 
 export const FEATURE_HUES: Readonly<Record<FeatureSlug, FeatureHue>> = {
   certificates: "brain",
@@ -33,15 +29,3 @@ export const FEATURE_HUES: Readonly<Record<FeatureSlug, FeatureHue>> = {
   "writing-feedback": "conversation",
   "your-own-material": "success",
 };
-
-/** The attributes a stage or a tile sets so the page's CSS gives it the page's hue. */
-export function getHueAttributes(slug: MarketingSlug): {
-  "data-stage-hue": StageHue;
-  "data-subject"?: string;
-} {
-  if (isSolutionSlug(slug)) {
-    return { "data-stage-hue": "subject", "data-subject": SOLUTION_MARKS[slug].subject };
-  }
-
-  return { "data-stage-hue": FEATURE_HUES[slug] };
-}

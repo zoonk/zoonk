@@ -110,7 +110,7 @@ export default async function Demo({ params }: Props) {
     notFound();
   }
 
-  const { origin } = DEMO_SCREENS[screen];
+  const origin = DEMO_SCREENS[screen];
 
   const [t, tApp, locale, story, page] = await Promise.all([
     getExtracted("marketing"),

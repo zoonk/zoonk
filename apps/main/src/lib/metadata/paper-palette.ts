@@ -42,7 +42,7 @@ export const SUBJECT_COLORS: Record<CourseCategory, { text: string; tint: string
 
 type MarkColors = { text: string; tint: string };
 
-/** Each feature hue (`marketing-hues`) with its tile at 15%, as `marketing-marks` draws a feature's tile. */
+/** Each feature hue (`marketing-hues`) with its tile at 15%. */
 export const HUE_COLORS: Record<FeatureHue, MarkColors> = {
   brain: { text: "#9274e8", tint: "rgba(146, 116, 232, 0.15)" },
   conversation: { text: "#37a69a", tint: "rgba(55, 166, 154, 0.15)" },

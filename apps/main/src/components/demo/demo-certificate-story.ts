@@ -23,9 +23,65 @@ export async function getExampleLearnerName(): Promise<string> {
   });
 }
 
-/** A course certificate and a language level's, as anyone with the link sees them. */
+/** What an example course certificate is for: the course's title and the topics it covered. */
+async function getCourse(subject: "physics" | "sql") {
+  const t = await getExtracted("marketing");
+
+  if (subject === "physics") {
+    return {
+      title: t({
+        description: "The title of an example course on a certificate on a public page.",
+        message: "Quantum physics",
+      }),
+      topics: [
+        t({
+          description: "A lesson's title in an example study plan on a public page.",
+          message: "The double-slit experiment",
+        }),
+        t({
+          description: "A lesson's title in an example study plan on a public page.",
+          message: "Light that comes in packets",
+        }),
+        t({
+          description: "A topic covered by an example course certificate on a public page.",
+          message: "The Bohr model of the atom",
+        }),
+      ],
+    };
+  }
+
+  return {
+    title: t({
+      description: "The title of an example course on a certificate on a public page.",
+      message: "Data analysis with SQL",
+    }),
+    topics: [
+      t({
+        description: "A topic covered by an example course certificate on a public page.",
+        message: "Filtering rows",
+      }),
+      t({
+        description: "A topic covered by an example course certificate on a public page.",
+        message: "Joining tables",
+      }),
+      t({
+        description: "A topic covered by an example course certificate on a public page.",
+        message: "Grouping and totals",
+      }),
+      t({
+        description: "A topic covered by an example course certificate on a public page.",
+        message: "Cleaning messy data",
+      }),
+    ],
+  };
+}
+
+/**
+ * A course certificate (data analysis with SQL, or quantum physics) and a language level's, as
+ * anyone with the link sees them.
+ */
 export async function getCertificateStory(
-  kind: CertificateFacts["kind"],
+  story: "languageLevel" | "physics" | "sql",
 ): Promise<CertificateFacts> {
   const [t, locale, recipientName] = await Promise.all([
     getExtracted("marketing"),
@@ -41,7 +97,7 @@ export async function getCertificateStory(
     recipientName,
   };
 
-  if (kind === "languageLevel") {
+  if (story === "languageLevel") {
     return {
       ...common,
       canDo: [
@@ -68,7 +124,7 @@ export async function getCertificateStory(
       ],
       category: null,
       courseLevel: null,
-      kind,
+      kind: "languageLevel",
       lessonsStudied: 86,
       lessonsTestedOut: null,
       level: "B1",
@@ -84,33 +140,12 @@ export async function getCertificateStory(
     canDo: [],
     category: null,
     courseLevel: "beginner",
-    kind,
+    kind: "course",
     lessonsStudied: 42,
     lessonsTestedOut: 6,
     level: null,
     minutes: 360,
     targetLanguage: null,
-    title: t({
-      description: "The title of an example course on a certificate on a public page.",
-      message: "Data analysis with SQL",
-    }),
-    topics: [
-      t({
-        description: "A topic covered by an example course certificate on a public page.",
-        message: "Filtering rows",
-      }),
-      t({
-        description: "A topic covered by an example course certificate on a public page.",
-        message: "Joining tables",
-      }),
-      t({
-        description: "A topic covered by an example course certificate on a public page.",
-        message: "Grouping and totals",
-      }),
-      t({
-        description: "A topic covered by an example course certificate on a public page.",
-        message: "Cleaning messy data",
-      }),
-    ],
+    ...(await getCourse(story)),
   };
 }

@@ -73,7 +73,8 @@ function entry(
     section: 0,
     set: null,
     total: REVIEWED,
-    unsure: false,
+    // A review lists a right answer only when the learner marked it as a guess.
+    unsure: fields.outcome === "right",
     ...fields,
   };
 }
@@ -89,56 +90,118 @@ const QUESTIONS = {
   town: { after: 50_000, before: 40_000 },
 };
 
-/** A mock's questions, as its review lists them: what was asked, the answer given and the right one. */
-export async function getMockReviewStory(): Promise<DemoReviewStory> {
+/** The questions a review lists for a mock on percents (an exam) or on linear algebra (a class). */
+type ReviewSubject = "linearAlgebra" | "percent";
+
+async function getPercentReview(): Promise<MockReviewEntry[]> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const percent = new Intl.NumberFormat(getFormattingLocale(locale), { style: "percent" });
   const number = new Intl.NumberFormat(getFormattingLocale(locale));
 
+  return [
+    entry(1, {
+      correctAnswer: percent.format(QUESTIONS.grown),
+      explanation: t({
+        description:
+          "Why an answer is right, in an example practice exam's review on a public page.",
+        message: "The change, 10,000, divided by where it started, 40,000.",
+      }),
+      learnerAnswer: percent.format(QUESTIONS.guessed),
+      outcome: "wrong",
+      question: t({
+        description:
+          "An example exam question on a public page, in a short lesson a visitor can try.",
+        message: "A town grows from {from} to {to} people. By what percent did it grow?",
+        values: {
+          from: number.format(QUESTIONS.town.before),
+          to: number.format(QUESTIONS.town.after),
+        },
+      }),
+    }),
+    entry(2, {
+      correctAnswer: number.format(QUESTIONS.newPrice),
+      explanation: null,
+      learnerAnswer: number.format(QUESTIONS.newPrice),
+      outcome: "right",
+      question: t({
+        description:
+          "An example review question on a public page, from an earlier lesson on percents.",
+        message: "A shirt costs {price} and its price goes up {rise}. What does it cost now?",
+        values: { price: number.format(QUESTIONS.price), rise: percent.format(QUESTIONS.rise) },
+      }),
+    }),
+    entry(3, {
+      correctAnswer: number.format(QUESTIONS.jacket),
+      explanation: null,
+      learnerAnswer: number.format(QUESTIONS.jacket),
+      outcome: "right",
+      question: t({
+        description: "An example exam question that a learner later got right, on a public page.",
+        message: "A jacket costs 80 after a 20% discount. What did it cost before?",
+      }),
+    }),
+  ];
+}
+
+async function getLinearAlgebraReview(): Promise<MockReviewEntry[]> {
+  const t = await getExtracted("marketing");
+
+  const size = t({
+    description:
+      "The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.",
+    message: "2 × 4",
+  });
+
+  const no = t({
+    description: "An answer in an example linear algebra practice exam on a public page.",
+    message: "No",
+  });
+
+  return [
+    entry(1, {
+      correctAnswer: "2",
+      explanation: t({
+        description:
+          "Why an answer is right, in an example linear algebra practice exam's review on a public page.",
+        message: "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2.",
+      }),
+      learnerAnswer: "10",
+      outcome: "wrong",
+      question: t({
+        description:
+          "An example question in a linear algebra class's practice exam, on a public page.",
+        message: "What is the determinant of the matrix with rows (2, 1) and (4, 3)?",
+      }),
+    }),
+    entry(2, {
+      correctAnswer: size,
+      explanation: null,
+      learnerAnswer: size,
+      outcome: "right",
+      question: t({
+        description:
+          "An example question in a linear algebra class's practice exam, on a public page.",
+        message: "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?",
+      }),
+    }),
+    entry(3, {
+      correctAnswer: no,
+      explanation: null,
+      learnerAnswer: no,
+      outcome: "right",
+      question: t({
+        description:
+          "An example question in a linear algebra class's practice exam, on a public page.",
+        message: "Can three vectors in a plane be linearly independent?",
+      }),
+    }),
+  ];
+}
+
+/** A mock's questions, as its review lists them: what was asked, the answer given and the right one. */
+export async function getMockReviewStory(subject: ReviewSubject): Promise<DemoReviewStory> {
   return {
-    review: [
-      entry(1, {
-        correctAnswer: percent.format(QUESTIONS.grown),
-        explanation: t({
-          description:
-            "Why an answer is right, in an example practice exam's review on a public page.",
-          message: "The change, 10,000, divided by where it started, 40,000.",
-        }),
-        learnerAnswer: percent.format(QUESTIONS.guessed),
-        outcome: "wrong",
-        question: t({
-          description:
-            "An example exam question on a public page, in a short lesson a visitor can try.",
-          message: "A town grows from {from} to {to} people. By what percent did it grow?",
-          values: {
-            from: number.format(QUESTIONS.town.before),
-            to: number.format(QUESTIONS.town.after),
-          },
-        }),
-      }),
-      entry(2, {
-        correctAnswer: number.format(QUESTIONS.newPrice),
-        explanation: null,
-        learnerAnswer: number.format(QUESTIONS.newPrice),
-        outcome: "right",
-        question: t({
-          description:
-            "An example review question on a public page, from an earlier lesson on percents.",
-          message: "A shirt costs {price} and its price goes up {rise}. What does it cost now?",
-          values: { price: number.format(QUESTIONS.price), rise: percent.format(QUESTIONS.rise) },
-        }),
-      }),
-      entry(3, {
-        correctAnswer: number.format(QUESTIONS.jacket),
-        explanation: null,
-        learnerAnswer: number.format(QUESTIONS.jacket),
-        outcome: "right",
-        question: t({
-          description: "An example exam question that a learner later got right, on a public page.",
-          message: "A jacket costs 80 after a 20% discount. What did it cost before?",
-        }),
-      }),
-    ],
+    review: subject === "percent" ? await getPercentReview() : await getLinearAlgebraReview(),
     sections: [
       {
         breakAfterMinutes: null,
