@@ -4756,11 +4756,6 @@ msgid "Checking the facts…"
 msgstr "Bilgilerin doğruluğunu kontrol ediyoruz…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "cXpICw"
-msgid "Writing questions"
-msgstr ""
-
-#: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
 msgid "Writing questions on what you studied"
 msgstr "Çalıştıklarınla ilgili sorular hazırlıyoruz"
@@ -11438,7 +11433,7 @@ msgstr "{count, plural, other {# seçenek seç.}}"
 #: src/questions/test-out-aside.tsx
 msgctxt "LscJpM"
 msgid "{count, plural, one {100% right skips # lesson} other {100% right skips # lessons}}"
-msgstr ""
+msgstr "{count, plural, one {100% doğru cevapla # ders atlanır} other {Tüm cevaplar %100 doğruysa plandan # ders çıkarılır}}"
 
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"

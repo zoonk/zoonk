@@ -4756,11 +4756,6 @@ msgid "Checking the facts…"
 msgstr "내용이 사실과 맞는지 확인하고 있어요…"
 
 #: src/generation/use-generation-copy.ts
-msgctxt "cXpICw"
-msgid "Writing questions"
-msgstr ""
-
-#: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"
 msgid "Writing questions on what you studied"
 msgstr "공부한 내용으로 문제를 만들고 있어요"
@@ -11438,7 +11433,7 @@ msgstr "{count, plural, other {보기 #개를 선택하세요.}}"
 #: src/questions/test-out-aside.tsx
 msgctxt "LscJpM"
 msgid "{count, plural, one {100% right skips # lesson} other {100% right skips # lessons}}"
-msgstr ""
+msgstr "{count, plural, other {100% 맞히면 레슨 #개 건너뜀}}"
 
 #: src/questions/test-out-aside.tsx
 msgctxt "xj4RJ5"

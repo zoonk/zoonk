@@ -17,12 +17,12 @@
   "testout_passed": "88ba6d648d4f365d792d599af39b6192c4cf5fe041b7ac09478ddcb7f42ffe3f",
   "testout_right": "69c4a361e27d0fad146e475a1584d8a7dedef562b70763c13582bc55350d2b4d",
   "testout_rule": "fc86883371bbc434215fcf791047e0c823670d39011613fce3a6137b140b462e",
+  "testout_skips_lessons": "17ff2fba46c84347fd892f7da320c158b13aa1435d88435a397bcf9b27556e2b",
   "testout_start": "ad0fdac978100f9afa318700184e67d96dddce34ab92cfa5e13c2abf9cacb0c5",
   "testout_stopped": "fe6e461d8546257ffb77af7a6a4645918801793ce6c7dc9582dc28ec4abf1260",
   "testout_title": "5c92355e107eff31f097cfd51bf32326ec6f970e1a756686e2c74ea6ab1aa284",
   "testout_writing": "d203b06aa867181093df2cfc838fa8e0a4ce5f13d4cd0ac6c89b32c1afe9bdbe",
   "testout_writing_line": "2c461615b9e740f61e894285e66e64e0ada9c59994dfc84249c49e903d4b598a",
-  "testout_writing_questions": "66f4ddda91b60278de91b39bc3afe880dc1bef771a11bfb492deb6fc52d5663d",
   "testout_writing_title": "4832b9cc09469995f133005a470800770b6fbcd70532d0148e72a3d5c012baea"
 }
 -->
@@ -34,9 +34,14 @@
     <string name="testout_intro_detail">Preguntas sobre %1$s. Tu plan se salta lo que ya sabes.</string>
     <string name="testout_start">Iniciar la prueba</string>
     <string name="testout_writing">Preparando tus preguntas</string>
-    <string name="testout_writing_questions">Preparando las preguntas de tu prueba</string>
     <string name="testout_writing_line">Eligiendo qué habilidades evaluar…</string>
     <string name="testout_writing_title">Preparando tu prueba</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="one">Con 100%% de aciertos, te saltas %d lección</item>
+        <item quantity="many">Con 100%% de aciertos, te saltas %d lecciones</item>
+        <item quantity="other">Con 100%% de aciertos, te saltas %d lecciones</item>
+    </plurals>
     <string name="testout_rule">Las lecciones sobre lo que ya sabes se quitan de tu plan. No recibirás comentarios hasta el final.</string>
     <string name="testout_aside_title">Lo que te saltas al aprobar</string>
     <plurals name="testout_lessons_left">
@@ -70,5 +75,4 @@
     <string name="testout_lessons_back_one">La lección volvió a tu plan.</string>
     <string name="testout_lessons_back_other">Las lecciones volvieron a tu plan.</string>
     <string name="testout_continue">Continuar</string>
-    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>

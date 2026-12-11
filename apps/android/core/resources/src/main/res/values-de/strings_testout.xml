@@ -17,12 +17,12 @@
   "testout_passed": "57389b3d07ca6966286843270e7bd4dd456a28f04985a7fd59513f8567e398f0",
   "testout_right": "a2ea1039e10fb09bdb35a8349bb46bcee242b37906989140a834b4e995b7b672",
   "testout_rule": "f1202b133b3f538ed7abafaf5b64724e471391d31d65b7b2a9b0bac0cd1d4f00",
+  "testout_skips_lessons": "7ab63bd367512cf466e5a9956f0308841dad682d87ae9a806751f6fdfb96070f",
   "testout_start": "66d59de6282215040714b371553021fb5a35bcdbb989a4d4134dc8b75b6a77ac",
   "testout_stopped": "5badf44730b1ada7509bc19f41750aa15c3701e14eb81f3029725a50ea347262",
   "testout_title": "02784a38e102e86c29ae4cddc0a9acb9fe3f4cc7aec48f8c774fbae64306e59f",
   "testout_writing": "45a05bc07938523e858b2bdaa9b34480b959801b2ce368f06900c1f65a73e261",
   "testout_writing_line": "c9bf49596703f96aa69a6e22e1beaa2e32447f165014906cdcd4a618dc8b39cc",
-  "testout_writing_questions": "c20a39f7de2ee5de5f8c85d7b8c5ef46d4f361c9747cc060b816e2ef5f94bbc5",
   "testout_writing_title": "cbb93b0f2c5ea368f8954dff90107e34f8b9d0bd92e88b12cc1b575877f8b75a"
 }
 -->
@@ -34,9 +34,13 @@
     <string name="testout_intro_detail">Fragen zu %1$s. Dein Plan überspringt, was du schon kennst.</string>
     <string name="testout_start">Test starten</string>
     <string name="testout_writing">Wir erstellen deine Fragen</string>
-    <string name="testout_writing_questions">Wir erstellen Fragen für deinen Test</string>
     <string name="testout_writing_line">Wir wählen die Fähigkeiten aus, zu denen wir Fragen stellen…</string>
     <string name="testout_writing_title">Wir bereiten deinen Test vor</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="one">Bei 100 %% richtigen Antworten wird %d Lektion übersprungen</item>
+        <item quantity="other">Bei 100 %% richtigen Antworten werden %d Lektionen übersprungen</item>
+    </plurals>
     <string name="testout_rule">Lektionen zu Inhalten, die du schon kennst, werden aus deinem Plan entfernt. Feedback gibt es erst am Ende.</string>
     <string name="testout_aside_title">Was du beim Bestehen überspringst</string>
     <plurals name="testout_lessons_left">
@@ -67,5 +71,4 @@
     <string name="testout_lessons_back_one">Die Lektion ist wieder in deinem Plan.</string>
     <string name="testout_lessons_back_other">Die Lektionen sind wieder in deinem Plan.</string>
     <string name="testout_continue">Weiter</string>
-    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>

@@ -17,12 +17,12 @@
   "testout_passed": "1a223c5d1a5d7af9d3b62e9fe0a949cd77d17347288b49675902fa70b731cff8",
   "testout_right": "b455bf17cf8b4fcff630ddd22cc88fb4ca341fe73796b9b0a9a485a3d1f4e94a",
   "testout_rule": "f8dc611019e51f1db430b24fe16c52638bd3c6c0cf61f948f574b5913025d31c",
+  "testout_skips_lessons": "e386c174c02f8f2d50dc5cd0b994864b59811f16b21d1bfe120b9e3eef0c3b23",
   "testout_start": "b4e04bebaa3174b1e10c18763bed95c8699a2bb126449a2b87566e6bc58978cc",
   "testout_stopped": "5897378c52b6e3e4189754d225049346bac03bb3bd1848c48b8a9694eddb5370",
   "testout_title": "4d2975c183eebdc1a1afa03f5cf6e94aef21af25ec467782bdf4fb1857d96db8",
   "testout_writing": "97d81b3d9c0f962562ae7e183e93c2c2d4d3dabacb3d46b13909fbaa7066db54",
   "testout_writing_line": "50b8e6d35ec17071f8a931dd44deb823a52ee3cb2d06cedd8f21e080067de700",
-  "testout_writing_questions": "a0170e8b20401f825e00a93fdf0c08bab742f1477a62a3956783fd1a95a828b0",
   "testout_writing_title": "d2a974385752c5d381e6b8925b0e2d5aae4ad3173ff6e41e25d2b911824c8b0c"
 }
 -->
@@ -34,9 +34,12 @@
     <string name="testout_intro_detail">%1$s 문제예요. 이미 아는 내용은 계획에서 건너뛰어요.</string>
     <string name="testout_start">테스트 시작하기</string>
     <string name="testout_writing">문제를 만들고 있어요</string>
-    <string name="testout_writing_questions">테스트 문제 만들기</string>
     <string name="testout_writing_line">문제로 확인할 스킬을 고르고 있어요…</string>
     <string name="testout_writing_title">테스트를 준비하고 있어요</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="other">100%% 맞히면 레슨 %d개 건너뜀</item>
+    </plurals>
     <string name="testout_rule">이미 아는 내용의 레슨은 계획에서 빠져요. 끝날 때까지 피드백은 없어요.</string>
     <string name="testout_aside_title">통과하면 건너뛰는 내용</string>
     <plurals name="testout_lessons_left">
@@ -64,5 +67,4 @@
     <string name="testout_lessons_back_one">레슨이 계획에 다시 포함됐어요.</string>
     <string name="testout_lessons_back_other">레슨이 계획에 다시 포함됐어요.</string>
     <string name="testout_continue">계속하기</string>
-    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>

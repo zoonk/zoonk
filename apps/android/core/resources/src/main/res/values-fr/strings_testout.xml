@@ -17,12 +17,12 @@
   "testout_passed": "30af2486c1d58c98597eef2aba6bb42f3fde6a9f83193dc5411aa6a073a3efa0",
   "testout_right": "32a6118f92783da701e9a86be701bd43d8c238abf84db9688996450ce33cbfa2",
   "testout_rule": "8b961dc0698ed9a48241fc97e820cb17615e4ba6882cdb00484639260fc7ae05",
+  "testout_skips_lessons": "2f418131507396ffbebc610dadd51b793e650da57b2599d3a2545bc9960929d4",
   "testout_start": "615e705d2e98e312b9f5fc90d8950d1aab1b1d279374e03a8bef2d9bfc053513",
   "testout_stopped": "6665786c95182edafaa0688d6d25af05911860df820900d7f29d8e89fe4c1d30",
   "testout_title": "51d64a3ab2a36f3a045b9d4fa5ae5544046ef623fd32f1c56cd6f23e08488a9e",
   "testout_writing": "4dba671eb4fb452150bb727a73b85a1a160cf17e6a777fe1a09fc4c4b2a2f462",
   "testout_writing_line": "db83793f7ea69005757a97b6cdebba428935bb50fe70c608971352e08f25c184",
-  "testout_writing_questions": "15b43d02065c4ba870aa6525df082d74ddc4308298882fe92120994eff3c3820",
   "testout_writing_title": "e398000c8a8108e9965f627e25a2d39f2364cf993fe07edf4b5da6385fbb3708"
 }
 -->
@@ -34,9 +34,14 @@
     <string name="testout_intro_detail">Questions sur %1$s. Ton plan saute ce que tu connais déjà.</string>
     <string name="testout_start">Commencer le test</string>
     <string name="testout_writing">Préparation de tes questions</string>
-    <string name="testout_writing_questions">Préparation des questions de ton test</string>
     <string name="testout_writing_line">Choix des compétences à évaluer…</string>
     <string name="testout_writing_title">Préparation de ton test</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="one">100 %% de bonnes réponses te font sauter %d leçon</item>
+        <item quantity="many">100 %% de bonnes réponses te font sauter %d leçons</item>
+        <item quantity="other">100 %% de bonnes réponses te font sauter %d leçons</item>
+    </plurals>
     <string name="testout_rule">Les leçons sur ce que tu connais déjà sont retirées de ton plan. Tu n’auras de retour qu’à la fin.</string>
     <string name="testout_aside_title">Ce que tu sautes si tu réussis</string>
     <plurals name="testout_lessons_left">
@@ -70,5 +75,4 @@
     <string name="testout_lessons_back_one">La leçon est de retour dans ton plan.</string>
     <string name="testout_lessons_back_other">Les leçons sont de retour dans ton plan.</string>
     <string name="testout_continue">Continuer</string>
-    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>

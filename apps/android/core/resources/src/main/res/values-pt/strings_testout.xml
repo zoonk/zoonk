@@ -17,12 +17,12 @@
   "testout_passed": "c00e15ff62b3c36f6eee32e8c61d977ea65c32a725165dc21458bb858f22c94c",
   "testout_right": "d0495f39101dc3990ee1d5fe6b952ffb8030d5cd4e472a6ecb6d89b1ec71ba77",
   "testout_rule": "e029e19ed7a0dfe7289f06e7db198752ca530e3af0feb67122d74c52c8c6320d",
+  "testout_skips_lessons": "fdf6001c915d911d8fad16d40ac6b3867f86ee1ff03ab678c0210da9be385e56",
   "testout_start": "51dc189f4710fdb9486d201afaa98509667d61d8a81d1eb976e053dd60d0e4de",
   "testout_stopped": "182d43d0903d5494148ae3989efaf34f6ede8233650f89ddafc18d46900061d8",
   "testout_title": "6ba2a0fd2a39d5b937fec0470ece5575816432ea161a321b3265fa4b68c19023",
   "testout_writing": "098585c5c596695697eaf36b014448880fd4b95a02b1dbcd4aae1017a1224370",
   "testout_writing_line": "a3e0fd3fa7a896e0928b02dd21745f95908709508cf4da2dc6d76b0279bad4c9",
-  "testout_writing_questions": "8c0dbd3dfe4f4a4f8f9652216d2970c923b8695580bec1e51ef05bbcf998cd3d",
   "testout_writing_title": "a04f1aa5a9c9286c3680916742112e1ed62c7875e4213719a08b232f98037264"
 }
 -->
@@ -34,9 +34,14 @@
     <string name="testout_intro_detail">Questões sobre %1$s. Seu plano pula o que você já sabe.</string>
     <string name="testout_start">Começar o teste</string>
     <string name="testout_writing">Criando suas perguntas</string>
-    <string name="testout_writing_questions">Preparando as questões do seu teste</string>
     <string name="testout_writing_line">Escolhendo as habilidades para as perguntas…</string>
     <string name="testout_writing_title">Preparando seu teste</string>
+    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
+    <plurals name="testout_skips_lessons">
+        <item quantity="one">Com 100%% de acertos, %d aula é pulada</item>
+        <item quantity="many">Com 100%% de acertos, %d aulas são puladas</item>
+        <item quantity="other">Com 100%% de acertos, %d aulas são puladas</item>
+    </plurals>
     <string name="testout_rule">Aulas sobre o que você já sabe saem do seu plano. Sem feedback até o fim.</string>
     <string name="testout_aside_title">O que você pula ao passar</string>
     <plurals name="testout_lessons_left">
@@ -70,5 +75,4 @@
     <string name="testout_lessons_back_one">A aula voltou para o seu plano.</string>
     <string name="testout_lessons_back_other">As aulas voltaram para o seu plano.</string>
     <string name="testout_continue">Continuar</string>
-    <!-- Over a test's first question: getting every answer right takes this many lessons off the learner's plan. -->
 </resources>
