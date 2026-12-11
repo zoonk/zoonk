@@ -10,14 +10,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DetailContent } from "../_components/detail-page";
 import { ListGroup } from "../_components/list-group";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "../_components/page";
 import { PageTab, PageTabsScroll } from "../_components/page-tabs";
-import { useFormatIsoDate } from "../_utils/iso-date";
 import { type LessonSaves } from "../saved-lessons/use-lesson-saves";
 import { GroupDot, type GroupTones, LessonRow } from "./completed-lesson-row";
 
@@ -26,12 +19,6 @@ export type CompletedLessonsHrefs = {
   group: (key: string | null) => string;
   lesson: (lessonId: string) => string;
 };
-
-const MONTH_LENGTH = "YYYY-MM".length;
-
-function groupByMonth(lessons: readonly CompletedLesson[]) {
-  return [...Map.groupBy(lessons, (lesson) => lesson.finishedOn.slice(0, MONTH_LENGTH)).entries()];
-}
 
 export function useGroupsTitle(kind: CompletedLessonFilter["kind"]): string {
   const t = useExtracted();
@@ -46,48 +33,6 @@ export function useGroupsTitle(kind: CompletedLessonFilter["kind"]): string {
 /** Every tab and group is on the page already, so switching loads nothing and moves nothing. */
 export function showView(href: string) {
   globalThis.history.pushState(null, "", href);
-}
-
-/** Each lesson's day ends its row, so a month's lessons read as one list however few a day has. */
-function MonthSection({
-  hrefs,
-  lessons,
-  month,
-  saves,
-  tones,
-}: {
-  hrefs: CompletedLessonsHrefs;
-  lessons: readonly CompletedLesson[];
-  month: string;
-  saves: LessonSaves;
-  tones: GroupTones;
-}) {
-  const formatDate = useFormatIsoDate();
-  const titleId = `lessons-${month}`;
-
-  return (
-    <PageSection aria-labelledby={titleId}>
-      <PageSectionHeader>
-        <PageSectionTitle className="first-letter:uppercase" id={titleId}>
-          {formatDate(`${month}-01`, "sentenceMonth")}
-        </PageSectionTitle>
-        <PageSectionDetail>{lessons.length}</PageSectionDetail>
-      </PageSectionHeader>
-
-      <ListGroup as="ul">
-        {lessons.map((lesson) => (
-          <li key={lesson.lessonId}>
-            <LessonRow
-              href={hrefs.lesson(lesson.lessonId)}
-              lesson={lesson}
-              saves={saves}
-              tones={tones}
-            />
-          </li>
-        ))}
-      </ListGroup>
-    </PageSection>
-  );
 }
 
 export function GroupTabs({
@@ -144,8 +89,8 @@ export function GroupTabs({
   });
 }
 
-/** A new group starts from its newest lessons again. */
-function LessonMonths({
+/** Newest first, each lesson's day at its row's end. A new group starts from its newest again. */
+function LessonList({
   hrefs,
   lessons,
   saves,
@@ -161,16 +106,20 @@ function LessonMonths({
 
   return (
     <>
-      {groupByMonth(lessons.slice(0, shown)).map(([month, monthLessons]) => (
-        <MonthSection
-          hrefs={hrefs}
-          key={month}
-          lessons={monthLessons}
-          month={month}
-          saves={saves}
-          tones={tones}
-        />
-      ))}
+      {lessons.length > 0 && (
+        <ListGroup as="ul">
+          {lessons.slice(0, shown).map((lesson) => (
+            <li key={lesson.lessonId}>
+              <LessonRow
+                href={hrefs.lesson(lesson.lessonId)}
+                lesson={lesson}
+                saves={saves}
+                tones={tones}
+              />
+            </li>
+          ))}
+        </ListGroup>
+      )}
 
       {lessons.length > shown && (
         <Button
@@ -220,7 +169,7 @@ export function CompletedLessonsView({
           </p>
         )}
 
-        <LessonMonths hrefs={hrefs} key={group} lessons={listed} saves={saves} tones={tones} />
+        <LessonList hrefs={hrefs} key={group} lessons={listed} saves={saves} tones={tones} />
       </DetailContent>
     </>
   );
