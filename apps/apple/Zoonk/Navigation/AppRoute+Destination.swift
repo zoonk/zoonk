@@ -206,7 +206,7 @@ extension AppTab {
     case .search:
       SearchScreen()
     case .mistakes, .savedLessons, .completedLessons, .certificates, .exam, .mockExam, .speaking,
-      .mindMaps, .statistics, .stats, .collection:
+      .mindMaps, .statistics, .stats:
       studyRoute?.destination
     }
   }

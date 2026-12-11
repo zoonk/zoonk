@@ -7,7 +7,6 @@ import {
   BrainCircuitIcon,
   CalendarCheckIcon,
   ChartNoAxesColumnIcon,
-  ChartNoAxesColumnIncreasingIcon,
   ChartSplineIcon,
   Gem,
   GlassesIcon,
@@ -38,7 +37,7 @@ import {
 
 const menu = {
   aboutYou: { icon: UserRoundIcon, url: "/settings/about-you" },
-  activity: { icon: ChartNoAxesColumnIncreasingIcon, url: "/activity" },
+  activity: { icon: CalendarCheckIcon, url: "/activity" },
   appearance: { icon: PaletteIcon, url: "/settings/appearance" },
   buddy: { icon: SmileIcon, url: "/buddy" },
   certificates: { icon: AwardIcon, url: "/certificates" },

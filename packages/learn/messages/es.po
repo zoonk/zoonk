@@ -1985,7 +1985,6 @@ msgid "Copy link"
 msgstr "Copiar enlace"
 
 #: src/certificates/certificate-details.tsx
-#: src/shell/level-link.tsx
 msgctxt "y1Qr81"
 msgid "Level"
 msgstr "Nivel"
@@ -3148,6 +3147,7 @@ msgid "Energy, belt, right answers and when you study best."
 msgstr "Energía, cinturón, respuestas correctas y cuándo estudias mejor."
 
 #: src/conversation/tutor-feature-offers.tsx
+#: src/shell/level-link.tsx
 msgctxt "H3eDAS"
 msgid "Statistics"
 msgstr "Estadísticas"
@@ -12319,7 +12319,7 @@ msgctxt "xmcVZ0"
 msgid "Search"
 msgstr "Buscar"
 
-#. Accessible name of the chip that opens Level. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
+#. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
 msgid "{belt}, Level {level}"
