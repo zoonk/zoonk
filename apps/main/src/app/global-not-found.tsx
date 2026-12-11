@@ -2,6 +2,7 @@ import { PublicNotFound } from "@/components/public/public-not-found";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { LOCALE_HEADER, routing } from "@/i18n/routing";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
+import { PageStyles, PageStylesRoot } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getExtracted } from "next-intl/server";
@@ -11,7 +12,7 @@ import { Suspense } from "react";
 import { LearnerSummarySync } from "./[lang]/learner-summary-sync";
 import { SignedInHintScript } from "./[lang]/signed-in-hint-script";
 import { UsageNoticeScript } from "./[lang]/usage-notice-script";
-import "./globals.css";
+import "#dev-styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted({ locale: routing.defaultLocale });
@@ -42,10 +43,13 @@ export default function GlobalNotFound() {
         <UsageNoticeScript />
       </head>
       <body className="font-sans antialiased">
-        <Suspense fallback={<div className="min-h-dvh" />}>
-          <LocalizedNotFound />
-        </Suspense>
-        <LearnerSummarySync />
+        <PageStylesRoot>
+          <PageStyles file="global-not-found.tsx" />
+          <Suspense fallback={<div className="min-h-dvh" />}>
+            <LocalizedNotFound />
+          </Suspense>
+          <LearnerSummarySync />
+        </PageStylesRoot>
       </body>
     </html>
   );

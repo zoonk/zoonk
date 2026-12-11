@@ -9,6 +9,7 @@ import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -118,8 +119,11 @@ async function EssayContent({ params }: Pick<Props, "params">) {
 
 export default function EssayPage({ params }: Props) {
   return (
-    <Suspense fallback={<EssaySkeleton />}>
-      <EssayContent params={params} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/essay/[blockId]/page.tsx" />
+      <Suspense fallback={<EssaySkeleton />}>
+        <EssayContent params={params} />
+      </Suspense>
+    </>
   );
 }

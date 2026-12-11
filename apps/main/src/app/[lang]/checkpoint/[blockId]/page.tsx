@@ -14,6 +14,7 @@ import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/s
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
@@ -145,8 +146,11 @@ async function CheckpointContent({ params, searchParams }: Props) {
 
 export default function CheckpointPage(props: Props) {
   return (
-    <Suspense fallback={<CheckpointSkeleton />}>
-      <CheckpointContent {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/checkpoint/[blockId]/page.tsx" />
+      <Suspense fallback={<CheckpointSkeleton />}>
+        <CheckpointContent {...props} />
+      </Suspense>
+    </>
   );
 }

@@ -1,7 +1,13 @@
 import { PricingPage, getPricingPageMetadata } from "@/components/pricing/pricing-page";
+import { PageStyles } from "@zoonk/ui/page-styles";
 
 export const generateMetadata = () => getPricingPageMetadata();
 
 export default function PricingInCurrency() {
-  return <PricingPage currency="cad" />;
+  return (
+    <>
+      <PageStyles file="[lang]/pricing/cad/page.tsx" />
+      <PricingPage currency="cad" />
+    </>
+  );
 }

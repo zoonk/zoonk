@@ -6,7 +6,9 @@ import { ContentFeedbackContext } from "./feedback-context";
 import { type ContentFeedbackAdapters, type FeedbackFormRequest } from "./feedback-contract";
 import { useScreenKeysPause } from "./use-screen-keys-pause";
 
-const feedbackForm = createOnDemand(() => import("./feedback-form-dialog"));
+const feedbackForm = createOnDemand(
+  () => import(/* page-styles: later */ "./feedback-form-dialog"),
+);
 
 export type { ContentFeedbackAdapters } from "./feedback-contract";
 export { useContentFeedback } from "./feedback-context";

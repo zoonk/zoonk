@@ -3,6 +3,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { Page } from "@zoonk/learn/_components/page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -69,12 +70,15 @@ export default async function ProfilePage() {
   const t = await getExtracted();
 
   return (
-    <Page>
-      <SectionPageHeader title={t("Profile")} />
+    <>
+      <PageStyles file="[lang]/(app)/(settings)/profile/page.tsx" />
+      <Page>
+        <SectionPageHeader title={t("Profile")} />
 
-      <Suspense fallback={<ProfileSkeleton />}>
-        <ProfileContent />
-      </Suspense>
-    </Page>
+        <Suspense fallback={<ProfileSkeleton />}>
+          <ProfileContent />
+        </Suspense>
+      </Page>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import { LegalDocument } from "@/components/public/legal-document";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import CommercialDisclosure from "./ja.mdx";
 
@@ -11,8 +12,11 @@ export const metadata: Metadata = { description: `Zoonk Plusの${TITLE}です。
 
 export default function CommercialDisclosurePage() {
   return (
-    <LegalDocument lang="ja" pathname="/commercial-disclosure">
-      <CommercialDisclosure />
-    </LegalDocument>
+    <>
+      <PageStyles file="[lang]/commercial-disclosure/page.tsx" />
+      <LegalDocument lang="ja" pathname="/commercial-disclosure">
+        <CommercialDisclosure />
+      </LegalDocument>
+    </>
   );
 }

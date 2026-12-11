@@ -1,7 +1,13 @@
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { CategoryCoursesPage, getCategoryPageMetadata } from "../category-page";
 
 export const generateMetadata = () => getCategoryPageMetadata("economics");
 
 export default function CategoryCourses() {
-  return <CategoryCoursesPage category="economics" />;
+  return (
+    <>
+      <PageStyles file="[lang]/(app)/(catalog)/courses/economics/page.tsx" />
+      <CategoryCoursesPage category="economics" />
+    </>
+  );
 }

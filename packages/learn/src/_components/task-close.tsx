@@ -13,7 +13,9 @@ import { LearnLink } from "../learn-link";
 import { goBackTo, goBackToApp } from "../shell/app-history";
 import { type TaskExitConfirmation, type TaskExitDialog } from "../shell/task-exit-dialog";
 
-const exitDialog = createOnDemand(() => import("../shell/task-exit-dialog"));
+const exitDialog = createOnDemand(
+  () => import(/* page-styles: later */ "../shell/task-exit-dialog"),
+);
 
 type TaskExitAsk = { onLeave: () => void; onOpenChange: (open: boolean) => void; open: boolean };
 

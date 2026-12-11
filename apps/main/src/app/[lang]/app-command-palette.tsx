@@ -11,7 +11,9 @@ import {
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-const paletteDialog = createOnDemand(() => import("./app-command-palette-dialog"));
+const paletteDialog = createOnDemand(
+  () => import(/* page-styles: later */ "./app-command-palette-dialog"),
+);
 
 const frameScopes = { count: 0, listeners: new Set<() => void>() };
 

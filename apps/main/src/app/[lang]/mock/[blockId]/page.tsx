@@ -11,6 +11,7 @@ import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tag
 import { getMock } from "@zoonk/core/exams/mocks/get-mock";
 import { getSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
@@ -102,8 +103,11 @@ async function MockContent({ params, searchParams }: Props) {
 
 export default function MockPage(props: Props) {
   return (
-    <Suspense fallback={<MockSkeleton />}>
-      <MockContent {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/mock/[blockId]/page.tsx" />
+      <Suspense fallback={<MockSkeleton />}>
+        <MockContent {...props} />
+      </Suspense>
+    </>
   );
 }

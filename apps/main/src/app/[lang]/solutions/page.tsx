@@ -2,11 +2,17 @@ import {
   SolutionsIndexPage,
   getSolutionsIndexMetadata,
 } from "@/components/marketing/marketing-index";
+import { PageStyles } from "@zoonk/ui/page-styles";
 
 export const ensureStatic = "navigation";
 
 export const generateMetadata = () => getSolutionsIndexMetadata();
 
 export default function Solutions() {
-  return <SolutionsIndexPage />;
+  return (
+    <>
+      <PageStyles file="[lang]/solutions/page.tsx" />
+      <SolutionsIndexPage />
+    </>
+  );
 }

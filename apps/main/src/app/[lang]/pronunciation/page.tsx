@@ -6,6 +6,7 @@ import { StoryHostView } from "@/components/session/story-host-view";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get-pronunciation-reviews";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -67,8 +68,11 @@ async function PronunciationContent({ searchParams }: Pick<Props, "searchParams"
 
 export default function PronunciationPage(props: Props) {
   return (
-    <Suspense fallback={<PronunciationSkeleton />}>
-      <PronunciationContent {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/pronunciation/page.tsx" />
+      <Suspense fallback={<PronunciationSkeleton />}>
+        <PronunciationContent {...props} />
+      </Suspense>
+    </>
   );
 }

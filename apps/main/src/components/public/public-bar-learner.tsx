@@ -9,10 +9,11 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode, Suspense, useEffect } from "react";
 
 /** Public pages are mostly read by visitors, so a learner's menu and what it runs load only for a learner. */
-const goalMenu = createOnDemand(() => import("./public-bar-goal-menu"));
+const goalMenu = createOnDemand(() => import(/* page-styles: later */ "./public-bar-goal-menu"));
 
 const avatarMenu = createOnDemand(
-  () => import("@/app/[lang]/(app)/(catalog)/_components/user-avatar-menu"),
+  () =>
+    import(/* page-styles: later */ "@/app/[lang]/(app)/(catalog)/_components/user-avatar-menu"),
 );
 
 export function PublicBarStart({ visitor }: { visitor: ReactNode }) {

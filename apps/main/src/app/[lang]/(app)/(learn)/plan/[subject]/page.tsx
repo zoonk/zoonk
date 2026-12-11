@@ -4,6 +4,7 @@ import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { hasMindMapsPage } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -80,8 +81,11 @@ async function SubjectBody({ params }: Props) {
 
 export default function SubjectPage(props: Props) {
   return (
-    <Suspense fallback={<DetailSkeleton bottomBar />}>
-      <SubjectBody {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/(app)/(learn)/plan/[subject]/page.tsx" />
+      <Suspense fallback={<DetailSkeleton bottomBar />}>
+        <SubjectBody {...props} />
+      </Suspense>
+    </>
   );
 }

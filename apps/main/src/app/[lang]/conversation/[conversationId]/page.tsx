@@ -8,6 +8,7 @@ import { getTutorAsker } from "@/lib/learn/tutor-viewer";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -75,8 +76,11 @@ async function ConversationContent({ params, searchParams }: Props) {
 
 export default function ConversationPage(props: Props) {
   return (
-    <Suspense fallback={<ConversationSkeleton />}>
-      <ConversationContent {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/conversation/[conversationId]/page.tsx" />
+      <Suspense fallback={<ConversationSkeleton />}>
+        <ConversationContent {...props} />
+      </Suspense>
+    </>
   );
 }

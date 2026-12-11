@@ -7,6 +7,7 @@ import { getLessonStaticParams } from "@/data/catalog/catalog-static-params";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { permanentRedirect } from "@/i18n/navigation";
 import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getLibraryLessonMetadata } from "./library-lesson-metadata";
@@ -49,9 +50,12 @@ export default async function LessonPage({ params }: Props) {
 
   if (route.kind === "notFound") {
     return (
-      <NotFoundPage>
-        <CatalogNotFound />
-      </NotFoundPage>
+      <>
+        <PageStyles file="[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/page.tsx" />
+        <NotFoundPage>
+          <CatalogNotFound />
+        </NotFoundPage>
+      </>
     );
   }
 
@@ -63,11 +67,19 @@ export default async function LessonPage({ params }: Props) {
 
   if (!lesson) {
     return (
-      <NotFoundPage>
-        <CatalogNotFound />
-      </NotFoundPage>
+      <>
+        <PageStyles file="[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/page.tsx" />
+        <NotFoundPage>
+          <CatalogNotFound />
+        </NotFoundPage>
+      </>
     );
   }
 
-  return <LibraryLessonPage lesson={lesson} locale={locale} params={routeParams} route={route} />;
+  return (
+    <>
+      <PageStyles file="[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/page.tsx" />
+      <LibraryLessonPage lesson={lesson} locale={locale} params={routeParams} route={route} />
+    </>
+  );
 }

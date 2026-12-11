@@ -6,6 +6,7 @@ import { getWritingAttempt } from "@zoonk/core/exams/essays/get-writing-attempt"
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { WritingAnswerScreen } from "@zoonk/learn/writing/writing-answer";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -42,14 +43,17 @@ async function AnswerContent({ params }: Props) {
 
 export default function AnswerPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <TaskSkeleton title={<Skeleton className="h-4 w-40" />}>
-          <Skeleton className="h-24 w-full" />
-        </TaskSkeleton>
-      }
-    >
-      <AnswerContent {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/essay/answers/[attemptId]/page.tsx" />
+      <Suspense
+        fallback={
+          <TaskSkeleton title={<Skeleton className="h-4 w-40" />}>
+            <Skeleton className="h-24 w-full" />
+          </TaskSkeleton>
+        }
+      >
+        <AnswerContent {...props} />
+      </Suspense>
+    </>
   );
 }

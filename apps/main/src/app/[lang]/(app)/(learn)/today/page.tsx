@@ -1,6 +1,6 @@
 import { LazyStartClient } from "@/app/[lang]/(app)/(onboarding)/start/lazy-start-client";
 import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view";
-import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
+import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lesson-player-preload";
 import { AuthGatePage } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
@@ -19,6 +19,7 @@ import {
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { TodayShell } from "@zoonk/learn/today/today-shell";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -238,8 +239,11 @@ async function TodayPreparingState({
 
 export default function TodayPage({ searchParams }: PageProps<"/[lang]/today">) {
   return (
-    <Suspense fallback={<TodayShell />}>
-      <TodayContent searchParams={searchParams} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/(app)/(learn)/today/page.tsx" />
+      <Suspense fallback={<TodayShell />}>
+        <TodayContent searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }

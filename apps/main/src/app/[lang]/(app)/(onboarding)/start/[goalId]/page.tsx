@@ -16,6 +16,7 @@ import {
   OnboardingTitle,
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StepsSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { safeAsync } from "@zoonk/utils/error";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -126,14 +127,17 @@ async function StepsContent({ params }: Props) {
 
 export default function OnboardingStepsPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <OnboardingPage backHref="/today">
-          <StepsSkeleton />
-        </OnboardingPage>
-      }
-    >
-      <StepsContent {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/(app)/(onboarding)/start/[goalId]/page.tsx" />
+      <Suspense
+        fallback={
+          <OnboardingPage backHref="/today">
+            <StepsSkeleton />
+          </OnboardingPage>
+        }
+      >
+        <StepsContent {...props} />
+      </Suspense>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import {
 } from "@/components/marketing/marketing-content";
 import { MarketingPage } from "@/components/marketing/marketing-page";
 import { FEATURE_SLUGS, isFeatureSlug } from "@/lib/public/marketing-pages";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -35,5 +36,10 @@ export default async function Feature({ params }: Props) {
     notFound();
   }
 
-  return <MarketingPage content={await MARKETING_CONTENT[slug]()} slug={slug} />;
+  return (
+    <>
+      <PageStyles file="[lang]/features/[slug]/page.tsx" />
+      <MarketingPage content={await MARKETING_CONTENT[slug]()} slug={slug} />
+    </>
+  );
 }

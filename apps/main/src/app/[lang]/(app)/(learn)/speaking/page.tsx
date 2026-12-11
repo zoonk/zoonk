@@ -3,6 +3,7 @@ import { redirect } from "@/i18n/navigation";
 import { getSpeakingPaper } from "@zoonk/core/language/exam-speaking/get-speaking-paper";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -77,8 +78,11 @@ function SpeakingSkeleton() {
 
 export default function SpeakingPage() {
   return (
-    <Suspense fallback={<SpeakingSkeleton />}>
-      <SpeakingContent />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/(app)/(learn)/speaking/page.tsx" />
+      <Suspense fallback={<SpeakingSkeleton />}>
+        <SpeakingContent />
+      </Suspense>
+    </>
   );
 }

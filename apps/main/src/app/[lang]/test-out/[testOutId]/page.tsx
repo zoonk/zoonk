@@ -12,6 +12,7 @@ import { type TestOutScope } from "@zoonk/core/learner/test-out/test-out-contrac
 import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -179,12 +180,15 @@ function TestOutSkeleton() {
 
 export default function TestOutPage(props: Props) {
   return (
-    <Suspense fallback={<TestOutSkeleton />}>
-      <MainLearnProvider>
-        <MainFinishedChapterMaps>
-          <TestOutBody {...props} />
-        </MainFinishedChapterMaps>
-      </MainLearnProvider>
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/test-out/[testOutId]/page.tsx" />
+      <Suspense fallback={<TestOutSkeleton />}>
+        <MainLearnProvider>
+          <MainFinishedChapterMaps>
+            <TestOutBody {...props} />
+          </MainFinishedChapterMaps>
+        </MainLearnProvider>
+      </Suspense>
+    </>
   );
 }

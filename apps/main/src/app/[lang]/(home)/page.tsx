@@ -17,6 +17,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { SOLUTION_SLUGS } from "@/lib/public/marketing-pages";
 import { HOME_JSON_LD } from "@/lib/public/structured-data";
 import { cn } from "@zoonk/ui/lib/utils";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -63,54 +64,57 @@ export default async function HomePage() {
 
   // Clipped like every public page, so the bar's last button doesn't scroll the page sideways.
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
-      <JsonLd items={HOME_JSON_LD} />
-      <PublicViewTracker page="home" />
-      <VisitorSummarySeed />
-      <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
-      <PublicTopBar actions={<PublicVisitorActions ownStart />} nav={<PublicNavLinks />} />
+    <>
+      <PageStyles file="[lang]/(home)/page.tsx" />
+      <div className="flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
+        <JsonLd items={HOME_JSON_LD} />
+        <PublicViewTracker page="home" />
+        <VisitorSummarySeed />
+        <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
+        <PublicTopBar actions={<PublicVisitorActions ownStart />} nav={<PublicNavLinks />} />
 
-      <main
-        aria-labelledby={TITLE_ID}
-        className={cn(
-          PUBLIC_CONTAINER_CLASS,
-          "flex flex-1 flex-col justify-center pt-10 pb-16 sm:pt-6 lg:pb-32 [&:lang(ja)]:[word-break:auto-phrase]",
-        )}
-      >
-        <div className="max-w-column mx-auto w-full">
-          <h1 className="text-headline text-center" id={TITLE_ID}>
-            {t({
-              description: "The home page's one question. Portuguese says “objetivo” for goal.",
-              message: "What's your goal?",
-            })}
-          </h1>
-
-          <div className="mt-7">
-            <GoalForm
-              action={startPath}
-              example={t({
-                description:
-                  "Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.",
-                message: "learn to draw portraits",
+        <main
+          aria-labelledby={TITLE_ID}
+          className={cn(
+            PUBLIC_CONTAINER_CLASS,
+            "flex flex-1 flex-col justify-center pt-10 pb-16 sm:pt-6 lg:pb-32 [&:lang(ja)]:[word-break:auto-phrase]",
+          )}
+        >
+          <div className="max-w-column mx-auto w-full">
+            <h1 className="text-headline text-center" id={TITLE_ID}>
+              {t({
+                description: "The home page's one question. Portuguese says “objetivo” for goal.",
+                message: "What's your goal?",
               })}
-              examples={examples}
-              id="goal"
-              note={t("Start free, no account needed.")}
-              noteClassName="text-center sm:text-end"
-            />
+            </h1>
+
+            <div className="mt-7">
+              <GoalForm
+                action={startPath}
+                example={t({
+                  description:
+                    "Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.",
+                  message: "learn to draw portraits",
+                })}
+                examples={examples}
+                id="goal"
+                note={t("Start free, no account needed.")}
+                noteClassName="text-center sm:text-end"
+              />
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
 
-      <footer className={cn(PUBLIC_CONTAINER_CLASS, "text-muted-foreground text-sm")}>
-        {/* A phone's start bar would cover the footer's line. */}
-        <PageStartMark />
-        <div className="pb-4">
-          <FooterLine centered pathname="/" />
-        </div>
-      </footer>
+        <footer className={cn(PUBLIC_CONTAINER_CLASS, "text-muted-foreground text-sm")}>
+          {/* A phone's start bar would cover the footer's line. */}
+          <PageStartMark />
+          <div className="pb-4">
+            <FooterLine centered pathname="/" />
+          </div>
+        </footer>
 
-      <PublicStartBar />
-    </div>
+        <PublicStartBar />
+      </div>
+    </>
   );
 }

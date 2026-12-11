@@ -1,7 +1,13 @@
 import { PricingPage, getPricingPageMetadata } from "@/components/pricing/pricing-page";
+import { PageStyles } from "@zoonk/ui/page-styles";
 
 export const generateMetadata = () => getPricingPageMetadata();
 
 export default function PricingInCurrency() {
-  return <PricingPage currency="ils" />;
+  return (
+    <>
+      <PageStyles file="[lang]/pricing/ils/page.tsx" />
+      <PricingPage currency="ils" />
+    </>
+  );
 }

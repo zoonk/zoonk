@@ -13,6 +13,7 @@ import {
   readMindMapTab,
 } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { buildMindMapDeck, findDeckStart } from "@zoonk/player/mind-maps/mind-map-deck";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -79,10 +80,13 @@ async function StudyBody({ searchParams }: Pick<Props, "searchParams">) {
 
 export default function MindMapStudyPage({ searchParams }: Props) {
   return (
-    <MainLearnProvider>
-      <Suspense fallback={<StudySkeleton />}>
-        <StudyBody searchParams={searchParams} />
-      </Suspense>
-    </MainLearnProvider>
+    <>
+      <PageStyles file="[lang]/mind-maps/study/page.tsx" />
+      <MainLearnProvider>
+        <Suspense fallback={<StudySkeleton />}>
+          <StudyBody searchParams={searchParams} />
+        </Suspense>
+      </MainLearnProvider>
+    </>
   );
 }

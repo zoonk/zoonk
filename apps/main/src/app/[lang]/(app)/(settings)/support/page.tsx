@@ -1,3 +1,4 @@
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { SupportContent } from "./support-content";
@@ -12,5 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Support() {
-  return <SupportContent />;
+  return (
+    <>
+      <PageStyles file="[lang]/(app)/(settings)/support/page.tsx" />
+      <SupportContent />
+    </>
+  );
 }

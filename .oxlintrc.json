@@ -37,6 +37,14 @@
       {
         "paths": [
           {
+            "name": "next/font/google",
+            "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
+          },
+          {
+            "name": "next/font/local",
+            "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
+          },
+          {
             "name": "next-intl",
             "importNames": ["useLocale"],
             "allowTypeImports": true,
@@ -95,7 +103,7 @@
     "import/no-relative-parent-imports": "off",
     "import/no-unassigned-import": [
       "error",
-      { "allow": ["**/*.css", "server-only", "@zoonk/testing/statement-counter"] }
+      { "allow": ["**/*.css", "#dev-styles", "server-only", "@zoonk/testing/statement-counter"] }
     ],
     "import/prefer-default-export": "off",
     "jest/max-expects": "off",
@@ -216,7 +224,8 @@
         "packages/core/src/analytics/sentry-server.ts",
         "packages/core/src/entitlements/_utils/guest-spend-budget.ts",
         "packages/core/src/exams/mocks/prepare-mock-questions.ts",
-        "packages/learn/src/_utils/locale.ts"
+        "packages/learn/src/_utils/locale.ts",
+        "packages/ui/src/fonts.ts"
       ],
       "rules": { "eslint/no-restricted-imports": "off" }
     },

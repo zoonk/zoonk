@@ -28,7 +28,9 @@ type ScreenKind = Exclude<LessonQuestionScreenKind, "call" | "plan">;
 
 type ScreenTarget = Extract<TutorTarget, { kind: ScreenKind }>;
 
-const questionPanel = createOnDemand(() => import("./lesson-question-panel"));
+const questionPanel = createOnDemand(
+  () => import(/* page-styles: later */ "./lesson-question-panel"),
+);
 
 function preloadDrawer() {
   void questionPanel.load();

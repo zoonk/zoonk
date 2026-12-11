@@ -6,7 +6,9 @@ import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useEffect, useState } from "react";
 import { canOpenPalette, usePaletteAllowed } from "./app-command-palette";
 
-const shortcutsDialog = createOnDemand(() => import("./app-keyboard-shortcuts-dialog"));
+const shortcutsDialog = createOnDemand(
+  () => import(/* page-styles: later */ "./app-keyboard-shortcuts-dialog"),
+);
 
 /** The list of keys, wherever the palette is: `?` opens it, and so does the palette by name. */
 export function AppKeyboardShortcuts() {

@@ -1,5 +1,6 @@
 import { getBuddyConversationGoalId } from "@zoonk/core/lesson-questions/get-buddy-conversation-goal";
 import { getSession } from "@zoonk/core/users/get-session";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { type BuddyPageRead, handOverBuddyPage } from "../buddy-first-page";
@@ -45,8 +46,11 @@ async function Conversation({ params }: Pick<Props, "params">) {
 
 export default function BuddyConversationPage({ params }: Props) {
   return (
-    <Suspense fallback={null}>
-      <Conversation params={params} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/(app)/(learn)/buddy/[conversationId]/page.tsx" />
+      <Suspense fallback={null}>
+        <Conversation params={params} />
+      </Suspense>
+    </>
   );
 }

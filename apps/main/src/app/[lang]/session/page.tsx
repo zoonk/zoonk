@@ -30,6 +30,7 @@ import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { SessionShell } from "@zoonk/learn/session/session-shell";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -277,20 +278,23 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
 /** What's next in the goal, or the questions of a stop that's under way. */
 export default function SessionPage({ searchParams }: Props) {
   return (
-    <MainLearnProvider>
-      <MainFinishedChapterMaps>
-        <Suspense
-          fallback={
-            <SessionMain>
-              <SessionShell exitHref={SESSION_EXIT_HREF} />
-            </SessionMain>
-          }
-        >
-          <StoryHostView>
-            <SessionContent searchParams={searchParams} />
-          </StoryHostView>
-        </Suspense>
-      </MainFinishedChapterMaps>
-    </MainLearnProvider>
+    <>
+      <PageStyles file="[lang]/session/page.tsx" />
+      <MainLearnProvider>
+        <MainFinishedChapterMaps>
+          <Suspense
+            fallback={
+              <SessionMain>
+                <SessionShell exitHref={SESSION_EXIT_HREF} />
+              </SessionMain>
+            }
+          >
+            <StoryHostView>
+              <SessionContent searchParams={searchParams} />
+            </StoryHostView>
+          </Suspense>
+        </MainFinishedChapterMaps>
+      </MainLearnProvider>
+    </>
   );
 }

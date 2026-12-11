@@ -6,7 +6,9 @@ export const importLessonPlayer = createSharedImport<{
 }>();
 
 export function preloadLessonPlayer() {
-  void importLessonPlayer(() => import("@/app/[lang]/learn/[lessonId]/lesson-player-client")).catch(
+  void importLessonPlayer(
+    () => import(/* page-styles: later */ "@/app/[lang]/learn/[lessonId]/lesson-player-client"),
+  ).catch(
     // oxlint-disable-next-line zoonk/no-silent-catch -- A preload that failed loads again when the lesson opens, which shows its own failure.
     () => null,
   );

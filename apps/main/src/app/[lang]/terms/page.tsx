@@ -1,6 +1,7 @@
 import { LegalCompanyNumber } from "@/components/public/legal-company-number";
 import { LegalDocument } from "@/components/public/legal-document";
 import { getAppLocale } from "@/i18n/locale";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type MDXModule } from "mdx/types";
 import { type Metadata } from "next";
@@ -37,8 +38,11 @@ export default async function Terms() {
   const { default: TermsOfService } = await TERMS[locale]();
 
   return (
-    <LegalDocument pathname="/terms">
-      <TermsOfService components={{ LegalCompanyNumber }} />
-    </LegalDocument>
+    <>
+      <PageStyles file="[lang]/terms/page.tsx" />
+      <LegalDocument pathname="/terms">
+        <TermsOfService components={{ LegalCompanyNumber }} />
+      </LegalDocument>
+    </>
   );
 }

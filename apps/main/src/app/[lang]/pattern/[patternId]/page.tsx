@@ -6,6 +6,7 @@ import { StoryHostView } from "@/components/session/story-host-view";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getMistakePattern } from "@zoonk/core/language/patterns/get-mistake-pattern";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -64,8 +65,11 @@ async function PatternContent({ params, searchParams }: Props) {
 
 export default function PatternPage(props: Props) {
   return (
-    <Suspense fallback={<PatternSkeleton />}>
-      <PatternContent {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/pattern/[patternId]/page.tsx" />
+      <Suspense fallback={<PatternSkeleton />}>
+        <PatternContent {...props} />
+      </Suspense>
+    </>
   );
 }

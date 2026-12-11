@@ -1,3 +1,4 @@
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { Suspense } from "react";
 import { handOverBuddyPage } from "../buddy-first-page";
 import { BuddyPage } from "../buddy-pages";
@@ -9,8 +10,11 @@ async function NewConversation() {
 
 export default function NewBuddyConversationPage() {
   return (
-    <Suspense fallback={null}>
-      <NewConversation />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/(app)/(learn)/buddy/new/page.tsx" />
+      <Suspense fallback={null}>
+        <NewConversation />
+      </Suspense>
+    </>
   );
 }

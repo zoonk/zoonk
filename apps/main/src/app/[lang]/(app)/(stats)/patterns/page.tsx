@@ -1,3 +1,4 @@
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -17,10 +18,13 @@ export default async function PatternsPage() {
   const t = await getExtracted();
 
   return (
-    <StatsPage title={t("Patterns")}>
-      <Suspense fallback={<PatternsContentSkeleton />}>
-        <PatternsContent />
-      </Suspense>
-    </StatsPage>
+    <>
+      <PageStyles file="[lang]/(app)/(stats)/patterns/page.tsx" />
+      <StatsPage title={t("Patterns")}>
+        <Suspense fallback={<PatternsContentSkeleton />}>
+          <PatternsContent />
+        </Suspense>
+      </StatsPage>
+    </>
   );
 }

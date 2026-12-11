@@ -6,6 +6,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { toLearnBuddy } from "@zoonk/learn/buddies/buddy-status-view";
 import { CollectionBar } from "@zoonk/learn/collection/collection-screen";
 import { CollectionSkeleton } from "@zoonk/learn/collection/collection-skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -60,8 +61,11 @@ async function CollectionContent() {
 
 export default function CollectionPage() {
   return (
-    <Suspense fallback={<CollectionSkeleton />}>
-      <CollectionContent />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/(app)/(learn)/collection/page.tsx" />
+      <Suspense fallback={<CollectionSkeleton />}>
+        <CollectionContent />
+      </Suspense>
+    </>
   );
 }

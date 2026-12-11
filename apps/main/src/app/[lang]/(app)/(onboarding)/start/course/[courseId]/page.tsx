@@ -30,6 +30,7 @@ import {
   OnboardingPage,
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -264,8 +265,11 @@ function CourseStartSkeleton() {
 /** The page only asks and shows its start button: crawlers follow links too. */
 export default function CourseStartPage(props: Props) {
   return (
-    <Suspense fallback={<CourseStartSkeleton />}>
-      <CourseStartContent {...props} />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx" />
+      <Suspense fallback={<CourseStartSkeleton />}>
+        <CourseStartContent {...props} />
+      </Suspense>
+    </>
   );
 }

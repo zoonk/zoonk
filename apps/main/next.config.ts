@@ -3,15 +3,18 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
+import { pageStylesAliases, writePageStyles } from "@zoonk/ui/page-styles/build";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 const CACHE_IMAGE_DAYS = 30;
 
 const isE2E = process.env.E2E_TESTING === "true";
+const FULL_SHEET = "./src/app/globals.css";
 const catalogs = getBuildCatalogs({ app: "main", e2e: isE2E });
 
 const e2eAliases: Record<string, string> = isE2E
@@ -112,7 +115,11 @@ const nextConfig: NextConfig = {
   // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
   serverExternalPackages: ["mediabunny"],
   turbopack: {
-    resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
+    resolveAlias: {
+      ...databaseUrlAlias(),
+      ...e2eAliases,
+      ...pageStylesAliases({ dev: process.env.NODE_ENV === "development", fullSheet: FULL_SHEET }),
+    },
     rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
   },
   typedRoutes: true,
@@ -142,7 +149,7 @@ const withNextIntl = createNextIntlPlugin({
   requestConfig: "./src/i18n/request.ts",
 });
 
-export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
+const config = withSentryConfig(withNextIntl(withMDX(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",
@@ -150,3 +157,16 @@ export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
   silent: true,
   widenClientFileUpload: true,
 });
+
+/** A build first writes each page's own stylesheet, so a hard load blocks only on what that page draws. */
+export default async function mainConfig(phase: string) {
+  if (phase === PHASE_PRODUCTION_BUILD) {
+    await writePageStyles({
+      appRoot: import.meta.dirname,
+      fullSheet: FULL_SHEET,
+      theme: "./src/app/theme.css",
+    });
+  }
+
+  return config;
+}

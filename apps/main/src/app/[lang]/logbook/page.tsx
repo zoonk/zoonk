@@ -7,6 +7,7 @@ import { getWeeklyRecap } from "@zoonk/core/milestones/get-weekly-recap";
 import { getSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { LogbookScreen, LogbookSkeleton } from "@zoonk/learn/week/logbook-screen";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -56,8 +57,11 @@ async function LogbookContent() {
 
 export default function LogbookPage() {
   return (
-    <Suspense fallback={<LogbookPageSkeleton />}>
-      <LogbookContent />
-    </Suspense>
+    <>
+      <PageStyles file="[lang]/logbook/page.tsx" />
+      <Suspense fallback={<LogbookPageSkeleton />}>
+        <LogbookContent />
+      </Suspense>
+    </>
   );
 }

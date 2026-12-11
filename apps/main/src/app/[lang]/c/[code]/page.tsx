@@ -15,6 +15,7 @@ import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { PageTop } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { PageStyles } from "@zoonk/ui/page-styles";
 import {
   getCertificateLinks,
   getCertificateName,
@@ -26,8 +27,8 @@ import { getExtracted } from "next-intl/server";
 import { Suspense, cache } from "react";
 import { CertificateNotFound } from "./certificate-not-found";
 import { CERTIFICATE_TOP_CLASS } from "./certificate-top";
-import { CertificateView } from "./certificate-view";
 import "./certificate-print.css";
+import { CertificateView } from "./certificate-view";
 
 type Props = PageProps<"/[lang]/c/[code]">;
 
@@ -159,14 +160,17 @@ function CertificateSkeleton() {
 
 export default function CertificatePage(props: Props) {
   return (
-    <PublicPage className="flex flex-col">
-      <ClientMessagesProvider scope="learn">
-        <MainLearnProvider>
-          <Suspense fallback={<CertificateSkeleton />}>
-            <CertificateBody {...props} />
-          </Suspense>
-        </MainLearnProvider>
-      </ClientMessagesProvider>
-    </PublicPage>
+    <>
+      <PageStyles file="[lang]/c/[code]/page.tsx" />
+      <PublicPage className="flex flex-col">
+        <ClientMessagesProvider scope="learn">
+          <MainLearnProvider>
+            <Suspense fallback={<CertificateSkeleton />}>
+              <CertificateBody {...props} />
+            </Suspense>
+          </MainLearnProvider>
+        </ClientMessagesProvider>
+      </PublicPage>
+    </>
   );
 }
