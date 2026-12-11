@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 
 vi.mock("./mistake-pattern.prompt.md", () => ({
   default:
-    "Drill in {{TARGET_LANGUAGE}}.{{#bilingual}} Translate it into {{LEARNER_LANGUAGE}}.{{/bilingual}}{{#sameLanguage}} No translation.{{/sameLanguage}}",
+    "Drill in {{TARGET_LANGUAGE}}.{{#bilingual}} Bilingual: {{LEARNER_LANGUAGE}}.{{/bilingual}}{{#sameLanguage}} SameLanguage.{{/sameLanguage}}",
 }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -59,7 +59,8 @@ describe(findMistakePattern, () => {
     });
 
     await expect(readSchema()).resolves.not.toContain('"translation"');
-    expect(systemPrompt).toBe("Drill in US English. No translation.");
+    expect(systemPrompt).toContain("SameLanguage.");
+    expect(systemPrompt).not.toContain("Bilingual:");
     expect(data.drill).toStrictEqual([{ ...PATTERN.drill[0], translation: "" }]);
   });
 
@@ -71,6 +72,8 @@ describe(findMistakePattern, () => {
     });
 
     await expect(readSchema()).resolves.toContain('"translation"');
-    expect(systemPrompt).toBe("Drill in US English. Translate it into Português Brasileiro.");
+    expect(systemPrompt).toContain("Bilingual:");
+    expect(systemPrompt).toContain("Português");
+    expect(systemPrompt).not.toContain("SameLanguage.");
   });
 });
