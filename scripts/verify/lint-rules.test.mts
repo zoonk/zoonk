@@ -263,6 +263,8 @@ const FIXTURES: Fixture[] = [
       'export function E() { useEffect(() => { redirect("/today"); }, []); }',
       'export function F() { const router = useRouter(); const take = useEffectEvent(() => { if (early()) router.push("/start"); }); useEffect(() => { take(); }, []); }',
       "export function G() { const router = useRouter(); function leave() { router.back(); } useEffect(() => { leave(); }, []); }",
+      'export function H() { const router = useRouter(); const leave = () => router.replace("/today"); useEffect(leave, [router]); }',
+      'export function I() { useEffect(() => { location.replace("/today"); }, []); }',
     ],
     good: [
       'export function A() { const router = useRouter(); return <button onClick={() => router.push("/start")}>Start</button>; }',
@@ -271,6 +273,8 @@ const FIXTURES: Fixture[] = [
       'export function D() { const router = useRouter(); useEffect(() => { const go = () => router.push("/start"); globalThis.addEventListener("message", go); }, [router]); }',
       'export function E() { const router = useRouter(); useEffect(() => { globalThis.addEventListener("popstate", () => router.refresh()); }, [router]); }',
       'export function F() { useEffect(() => { history.replaceState(null, "", "/start"); }, []); }',
+      'export function G({ venue }) { useEffect(() => { venue.location = "Room A"; }, [venue]); }',
+      'export function H({ location }) { useEffect(() => { location.replace("A", "B"); }, [location]); }',
     ],
     rule: "no-effect-navigation",
   },

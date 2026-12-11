@@ -42,14 +42,29 @@ function isRouter({ node, sourceCode }) {
 }
 
 /** `location`, `window.location`, `globalThis.location`, `document.location`. */
-function isLocation(node) {
-  return getName(node) === "location";
+const BROWSER_GLOBALS = new Set(["document", "globalThis", "self", "window"]);
+
+/** The browser's `location`: bare and not a local name, or on `window`, `globalThis`, `document`. */
+function isLocation({ node, sourceCode }) {
+  if (node.type === "Identifier") {
+    return node.name === "location" && !findDefinition({ node, sourceCode });
+  }
+
+  return (
+    getName(node) === "location" &&
+    node.object.type === "Identifier" &&
+    BROWSER_GLOBALS.has(node.object.name)
+  );
 }
 
 function isNavigation({ node, sourceCode }) {
   if (node.type === "AssignmentExpression") {
     const { left } = node;
-    return isLocation(left) || (getName(left) === "href" && isLocation(left.object));
+
+    return (
+      isLocation({ node: left, sourceCode }) ||
+      (getName(left) === "href" && isLocation({ node: left.object, sourceCode }))
+    );
   }
 
   if (node.type !== "CallExpression") {
@@ -67,7 +82,7 @@ function isNavigation({ node, sourceCode }) {
   return (
     callee.type === "MemberExpression" &&
     ((ROUTER_MOVES.has(move) && isRouter({ node: callee.object, sourceCode })) ||
-      (LOCATION_MOVES.has(move) && isLocation(callee.object)))
+      (LOCATION_MOVES.has(move) && isLocation({ node: callee.object, sourceCode })))
   );
 }
 
@@ -165,14 +180,30 @@ export default defineRule({
   createOnce(context) {
     return {
       CallExpression(node) {
-        const effect = node.arguments[0];
-
-        if (!EFFECTS.has(getName(node.callee)) || !FUNCTIONS.has(effect?.type)) {
+        if (!EFFECTS.has(getName(node.callee)) || !node.arguments[0]) {
           return;
         }
 
         const { sourceCode } = context;
+        const [argument] = node.arguments;
+
+        const effect = FUNCTIONS.has(argument.type)
+          ? argument
+          : findLocalFunction({ node: argument, sourceCode });
+
+        if (!effect) {
+          return;
+        }
+
         const seen = new Set([effect]);
+
+        if (effect !== argument) {
+          if (navigates({ fn: effect, seen, sourceCode })) {
+            context.report({ messageId: "effect", node: argument });
+          }
+
+          return;
+        }
 
         walk({
           node: effect.body,
