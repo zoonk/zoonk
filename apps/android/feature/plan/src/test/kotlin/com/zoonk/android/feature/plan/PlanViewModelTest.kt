@@ -875,4 +875,4 @@ private val NEXT_LEVEL = NextLevel.Level(UUID.fromString(GOAL), "Python", starte
 
 private const val LANGUAGE_CHOICE_JSON =
     """{"group":"Foreign language","leftOut":{"examPoints":null,"examQuestions":null,"name":"Foreign language",""" +
-        """"points":null,"questions":5},"options":[{"name":"English","shortName":null},{"name":"Spanish","shortName":null}],"subjects":[],"take":1,"required":false}"""
+        """"points":null,"questions":5},"options":[{"fixedPick":null,"name":"English","shortName":null},{"fixedPick":null,"name":"Spanish","shortName":null}],"subjects":[],"take":1,"required":false}"""

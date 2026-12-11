@@ -30,6 +30,8 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
@@ -111,28 +113,64 @@ fun ExamChoicePicks(
     var draft by rememberSaveable(choice.subjects) { mutableStateOf(choice.subjects) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CheckList(
-            choices = choice.options.map { Choice(it.name, it.shortName ?: it.name) },
-            value = draft,
-            label = choice.group,
-            onToggle = { draft = choice.toggled(draft, it) },
-            max = choice.take.toInt(),
-            readOnly = !enabled || saving,
-        )
+        ExamOptionChecks(choice, draft, onChange = { draft = it }, readOnly = !enabled || saving)
         save({ onSave(draft) }, enabled && choice.canSave(draft))
     }
 }
 
-/** [picked] with [option] ticked or unticked, in the notice's order. */
+/**
+ * Main's `ExamOptionChecks`: a choice's options as check rows, up to `take` that combine or one fixed pick whole, which
+ * a tap swaps for the rest. An option taken only in a fixed pick says so under its name.
+ */
+@Composable
+fun ExamOptionChecks(
+    choice: ExamChoice,
+    value: List<String>,
+    onChange: (List<String>) -> Unit,
+    readOnly: Boolean,
+) {
+    val alone = stringResource(R.string.exam_choice_taken_alone)
+    val labelOf = { name: String -> choice.options.find { it.name == name }?.let { it.shortName ?: it.name } ?: name }
+
+    CheckList(
+        choices =
+            choice.options.map { option ->
+                val others = option.fixedPick?.filter { it != option.name }?.map(labelOf)
+                val note =
+                    when {
+                        others == null -> null
+                        others.isEmpty() -> alone
+                        else -> stringResource(R.string.exam_choice_taken_with, formatList(others, currentLocale()))
+                    }
+                Choice(option.name, option.shortName ?: option.name, description = note)
+            },
+        value = value,
+        label = choice.group,
+        onToggle = { name -> choice.toggled(value, name)?.let(onChange) },
+        readOnly = readOnly,
+        canPick = { choice.toggled(value, it) != null },
+    )
+}
+
+/**
+ * Main's `toggleExamOption`: [picked] after a tap on [option], in the notice's order. An option taken only in a fixed
+ * pick ticks or unticks that whole pick in place of the rest; one that combines joins the others that combine, up to
+ * `take`, and is null once they're full.
+ */
 fun ExamChoice.toggled(
     picked: List<String>,
     option: String,
-): List<String> =
-    when {
-        option in picked -> picked - option
-        picked.size >= take -> picked
-        else -> options.map { it.name }.filter { it in picked || it == option }
+): List<String>? {
+    val fixedPickOf = { name: String -> options.find { it.name == name }?.fixedPick }
+    val fixed = fixedPickOf(option)
+    if (fixed != null) return if (picked.containsAll(fixed)) emptyList() else fixed
+    val combined = picked.filter { fixedPickOf(it) == null }
+    return when {
+        option in combined -> combined - option
+        combined.size >= take -> null
+        else -> options.map { it.name }.filter { it in combined || it == option }
     }
+}
 
 internal fun ExamChoice.canSave(draft: List<String>) = draft.isNotEmpty() && draft.toSet() != subjects.toSet()
 
