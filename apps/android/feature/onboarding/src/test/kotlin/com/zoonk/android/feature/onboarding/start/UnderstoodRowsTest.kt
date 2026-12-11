@@ -87,7 +87,10 @@ class UnderstoodRowsTest {
 
     @Test
     fun anExamHeldSeveralTimesAYearAsksWhichSitting() {
-        val dates = listOf("2026-12-05", "2027-03-06", "2027-06-05", "2027-09-04").joinToString(",") { day(it) }
+        val dates =
+            listOf("2026-12-05", "2027-03-06", "2027-06-05", "2027-09-04")
+                .mapIndexed { sitting, date -> day(date, sitting = sitting) }
+                .joinToString(",")
         val row = dateRow(understanding(goalsUnderstanding(examDates = "[$dates]")))
 
         assertEquals("Pick your date", row.value)
