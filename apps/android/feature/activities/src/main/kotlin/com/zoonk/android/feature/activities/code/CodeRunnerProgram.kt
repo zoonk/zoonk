@@ -156,13 +156,14 @@ private val COMMENTS = mapOf("javascript" to Regex("//.*"), "python" to Regex("#
 
 /**
  * Core's `inputReadByStep`: how many input lines the program has read once each trace step's line has run, one per
- * `input(` (Python) or `prompt(` (JavaScript) call on it outside its strings and comments. The checker holds every
- * trace to it.
+ * `input(` (Python) or `prompt(` (JavaScript) call on it outside its strings and comments, and none past the last of
+ * the `available` lines. The checker holds every trace to it.
  */
 internal fun inputReadByStep(
     code: String,
     language: String,
     lines: List<Long>,
+    available: Int,
 ): List<Int> {
     val calls = READ_CALLS[language] ?: return lines.map { 0 }
     val source = code.split("\n")
@@ -171,4 +172,5 @@ internal fun inputReadByStep(
             val text = source.getOrNull(line.toInt() - 1)?.replace(STRINGS, "\"\"") ?: ""
             calls.findAll(COMMENTS[language]?.replace(text, "") ?: text).count()
         }.runningReduce(Int::plus)
+        .map { it.coerceAtMost(available) }
 }

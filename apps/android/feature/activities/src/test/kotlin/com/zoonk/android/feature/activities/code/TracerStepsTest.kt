@@ -79,14 +79,16 @@ class TracerStepsTest {
     @Test
     fun countsTheLinesEachStepReadAsCoreDoes() {
         val python = "name = input(\"Name: \")\nx = int(input ())\ny = obj.input()\nmyinput(1); a, b = input(), input()"
-        assertEquals(listOf(1, 2, 2, 4, 5), inputReadByStep(python, "python", listOf(1, 2, 3, 4, 1)))
+        assertEquals(listOf(1, 2, 2, 4, 5), inputReadByStep(python, "python", listOf(1, 2, 3, 4, 1), 9))
 
         val javascript = "const a = prompt();\nconst b = \$prompt() + window.prompt();\nconst c = prompt\u00A0()"
-        assertEquals(listOf(1, 1, 2), inputReadByStep(javascript, "javascript", listOf(1, 2, 3)))
+        assertEquals(listOf(1, 1, 2), inputReadByStep(javascript, "javascript", listOf(1, 2, 3), 9))
 
         val written = "name = input(\"Name: \")  # input() returns text\nprint(\"Call input() to read\")"
-        assertEquals(listOf(1, 1), inputReadByStep(written, "python", listOf(1, 2)))
-        assertEquals(listOf(1), inputReadByStep("const a = prompt(\"prompt() asks\"); // prompt()", "javascript", listOf(1)))
+        assertEquals(listOf(1, 1), inputReadByStep(written, "python", listOf(1, 2), 9))
+        assertEquals(listOf(1), inputReadByStep("const a = prompt(\"prompt() asks\"); // prompt()", "javascript", listOf(1), 9))
+        // A prompt() past the last line returns null and reads nothing.
+        assertEquals(listOf(1, 1), inputReadByStep("a = prompt()\nb = prompt()", "javascript", listOf(1, 2), 1))
     }
 
     @Test

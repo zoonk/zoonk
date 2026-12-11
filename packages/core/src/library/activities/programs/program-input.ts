@@ -68,19 +68,30 @@ function inputReadsOnLine(language: "javascript" | "python", text: string): numb
   return code.match(READ_CALLS[language])?.length ?? 0;
 }
 
-/** How many input lines the program has read once each trace step's line has run. */
+/**
+ * How many input lines the program has read once each trace step's line has run. A call past the
+ * last line reads nothing, such as `prompt()` returning null.
+ */
 export function inputReadByStep({
   code,
+  input = [],
   language,
   trace,
 }: {
   code: string;
+  input?: readonly string[];
   language: "javascript" | "python";
   trace: readonly { line: number }[];
 }): number[] {
   const lines = code.split("\n");
   const reads = trace.map((step) => inputReadsOnLine(language, lines[step.line - 1] ?? ""));
-  return reads.map((_, index) => reads.slice(0, index + 1).reduce((sum, read) => sum + read, 0));
+
+  return reads.map((_, index) =>
+    Math.min(
+      input.length,
+      reads.slice(0, index + 1).reduce((sum, read) => sum + read, 0),
+    ),
+  );
 }
 
 /** The text a process reads on stdin: each line ends as if someone pressed Enter. */

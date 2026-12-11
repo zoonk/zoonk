@@ -16,10 +16,28 @@ describe(inputReadByStep, () => {
 
     const trace = [{ line: 1 }, { line: 2 }, { line: 3 }];
 
-    expect(inputReadByStep({ code: python, language: "python", trace })).toStrictEqual([1, 1, 3]);
+    expect(
+      inputReadByStep({ code: python, input: ["a", "b", "c"], language: "python", trace }),
+    ).toStrictEqual([1, 1, 3]);
 
     expect(
-      inputReadByStep({ code: javascript, language: "javascript", trace: trace.slice(0, 2) }),
+      inputReadByStep({
+        code: javascript,
+        input: ["a", "b"],
+        language: "javascript",
+        trace: trace.slice(0, 2),
+      }),
+    ).toStrictEqual([1, 1]);
+  });
+
+  it("counts no read past the last input line, as prompt() then returns null", () => {
+    expect(
+      inputReadByStep({
+        code: "a = prompt()\nb = prompt()",
+        input: ["Ana"],
+        language: "javascript",
+        trace: [{ line: 1 }, { line: 2 }],
+      }),
     ).toStrictEqual([1, 1]);
   });
 });

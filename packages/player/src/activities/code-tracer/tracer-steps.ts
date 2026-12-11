@@ -52,7 +52,7 @@ export function firstStep({
   trace: readonly TraceStep[];
 }): number {
   const asksFirst = pauses.some((pause) => pause.step === 0);
-  const firstReads = input?.length ? (inputReadByStep({ code, language, trace })[0] ?? 0) : 0;
+  const firstReads = inputReadByStep({ code, input, language, trace })[0] ?? 0;
   return asksFirst || firstReads > 0 ? -1 : 0;
 }
 

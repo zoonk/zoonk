@@ -137,7 +137,7 @@ function codeTracerCheck(content: ContentOf<"codeTracer">): ProgramCheck {
     ? { code: instrumented.code, input, kind: "javascript" }
     : { code, input, kind: "python", watch };
 
-  const reads = inputReadByStep({ code, language, trace });
+  const reads = inputReadByStep({ code, input, language, trace });
 
   return {
     jobs: [job],
