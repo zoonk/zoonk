@@ -125,7 +125,6 @@ function isInsideAnother({ structure, subject }: { structure: ExamStructure; sub
   return Boolean(subject.partOf) && structure.subjects.some((item) => item.name === subject.partOf);
 }
 
-/** The questions the notice gives the part: its scoring's count, or its objective sitting's. */
 export function getPartSeats({ name, structure }: { name: string; structure: ExamStructure }) {
   return (
     getPartQuestions({ name, structure }) ??
@@ -173,7 +172,6 @@ export function listPartSeatSubjects({
   });
 }
 
-/** What's left of the part's seats, split by the subjects' official shares when each has one. */
 function splitOpenSeats({
   left,
   open,

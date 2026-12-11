@@ -69,7 +69,6 @@ function toContent(input: DomainSharesEvalInput): BlueprintContent {
   };
 }
 
-/** A heading's kept share: on the subject's heading, or on the subject a part seats. */
 function findKeptShare({
   content,
   heading,

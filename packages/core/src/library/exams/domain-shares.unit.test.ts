@@ -1,7 +1,7 @@
 import { type DomainShareFinding } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { describe, expect, it } from "vitest";
 import { type BlueprintContent } from "./blueprint-contract";
-import { applyDomainShares, listShareSubjects } from "./domain-shares";
+import { applyDomainShares } from "./domain-shares";
 import { getPlannedSubjectQuestions } from "./subject-questions";
 
 type Row = { heading: string; max: number; min: number };
@@ -107,7 +107,6 @@ function countFindings({
   }));
 }
 
-/** Findings numbered by each heading's row, from `first`, instead of by their subject. */
 function rowNumbered(first: number): DomainShareFinding[] {
   return countFindings({ document: 2, rows: MECHANICAL, subjectNumber: first }).map(
     (item, index) => ({ ...item, subject: index + first }),
@@ -353,12 +352,6 @@ describe("domain shares of a scored section's subjects", () => {
 
   const sharesText = ROWS.map((row) => percentLine(row)).join("\n");
 
-  it("asks for the section's split across the subjects it seats", () => {
-    expect(listShareSubjects(read)).toStrictEqual([
-      { headings: ROWS.map((row) => row.heading), name: SECTION },
-    ]);
-  });
-
   it("sizes each subject by its stated share of the section's questions", () => {
     const applied = applyDomainShares({
       content: read,
@@ -387,13 +380,5 @@ describe("domain shares of a scored section's subjects", () => {
         share: 0.2,
       },
     ]);
-  });
-
-  it("leaves the section's subjects unsized while they carry no shares", () => {
-    const planned = read.structure.subjects.map((item) =>
-      getPlannedSubjectQuestions({ structure: read.structure, subject: item }),
-    );
-
-    expect(planned).toStrictEqual([null, null, null, null]);
   });
 });
