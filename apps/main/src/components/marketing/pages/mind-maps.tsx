@@ -1,5 +1,11 @@
 import { HeroMap, MapMakerHero, getExampleMapTitles } from "@/components/tools/tool-heroes";
+import { getAppLocale } from "@/i18n/locale";
 import { type ExampleMindMapId } from "@/lib/public/examples/mind-maps/example-mind-maps";
+import {
+  MAP_NOTES,
+  MAP_NOTE_SPOTS,
+  type MapNote,
+} from "@/lib/public/examples/mind-maps/map-note-spots";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 import { ExampleTabs } from "../example-tabs";
@@ -10,26 +16,6 @@ import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { getFeatureNames, getToolNames } from "../marketing-names";
 import { MapPicture, Plate, Said, Scene, Stem } from "../site-pieces";
-
-const MAP_NOTES = ["numbered", "drawing", "compare", "summary"] as const;
-
-type MapNote = (typeof MAP_NOTES)[number];
-
-/** Where each note points on the two English maps, in the maps' own 1024 units. */
-const SPOTS: Record<ExampleMindMapId, Record<MapNote, { x: number; y: number }>> = {
-  atom: {
-    compare: { x: 866, y: 790 },
-    drawing: { x: 975, y: 360 },
-    numbered: { x: 26, y: 110 },
-    summary: { x: 38, y: 953 },
-  },
-  percent: {
-    compare: { x: 988, y: 800 },
-    drawing: { x: 918, y: 320 },
-    numbered: { x: 28, y: 70 },
-    summary: { x: 38, y: 945 },
-  },
-};
 
 const MAP_UNITS = 1024;
 
@@ -42,7 +28,8 @@ const SIDES: Record<MapNote, MarginNote["side"]> = {
 
 /** The four notes on a map, each joined to its spot. */
 async function getMapNotes(id: ExampleMindMapId): Promise<MarginNote[]> {
-  const t = await getExtracted("marketing");
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const spots = MAP_NOTE_SPOTS[locale][id];
 
   const texts: Record<MapNote, string> = {
     compare: t("Side by side when two things compare"),
@@ -52,10 +39,10 @@ async function getMapNotes(id: ExampleMindMapId): Promise<MarginNote[]> {
   };
 
   return MAP_NOTES.map((note) => ({
-    at: SPOTS[id][note].y / MAP_UNITS,
+    at: spots[note].y / MAP_UNITS,
     side: SIDES[note],
     text: texts[note],
-    x: SPOTS[id][note].x / MAP_UNITS,
+    x: spots[note].x / MAP_UNITS,
   }));
 }
 
