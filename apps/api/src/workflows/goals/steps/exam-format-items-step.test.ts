@@ -1,10 +1,12 @@
 import { checkRecallOverlap } from "@zoonk/ai/tasks/items/check-recall-overlap";
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { type ExamFormatPick } from "@zoonk/core/lookahead/exam-format-skills";
 import { prisma } from "@zoonk/db";
+import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { taskResult } from "../../_test-utils/recorded-outputs";
 import { prepareSkillExamFormatItems } from "./exam-format-items-step";
@@ -32,6 +34,58 @@ async function pickFor(answerFormat: ExamFormatPick["answerFormat"]): Promise<Ex
 }
 
 describe(prepareSkillExamFormatItems, () => {
+  it("writes a skill's exam questions from the guideline its lesson reads, with no call to name it", async () => {
+    const statement: GeneratedItem = {
+      context: null,
+      difficulty: "medium",
+      format: "trueFalse",
+      image: null,
+      isTrue: true,
+      misconception: null,
+      reason: "Confirmation by hCG is enough.",
+      statement: "A loss confirmed only by hCG counts toward recurrent pregnancy loss.",
+      visual: null,
+    };
+
+    vi.mocked(generateItems).mockResolvedValue(taskResult({ items: [statement], requests: [] }));
+
+    const [pick, lesson, guideline] = await Promise.all([
+      pickFor({ entry: null, format: "trueFalse", options: null, select: null }),
+      libraryLessonFixture({ language: "en" }),
+      sourceFixture({
+        extractedText:
+          "Definition. Recurrent pregnancy loss is two pregnancy losses confirmed by hCG; ultrasound is not required.",
+        language: "en",
+        structure: { images: 0, pages: null, topic: "guideline" },
+      }),
+    ]);
+
+    await Promise.all([
+      lessonSkillFixture({ lessonId: lesson.id, skillId: pick.skill.id }),
+      prisma.lessonSource.create({
+        data: {
+          articles: [],
+          lessonId: lesson.id,
+          searchTerms: ["recurrent pregnancy loss definition"],
+          sourceId: guideline.id,
+        },
+      }),
+    ]);
+
+    await prepareSkillExamFormatItems({ pick, wait: "soon", workflowRunId: crypto.randomUUID() });
+
+    expect(generateItems).toHaveBeenCalledWith(
+      expect.objectContaining({ sources: expect.stringContaining("ultrasound is not required") }),
+    );
+
+    expect(generateLessonLaws).not.toHaveBeenCalled();
+
+    const stored = await prisma.item.findMany({ where: { skillId: pick.skill.id } });
+
+    expect(stored.length).toBeGreaterThan(0);
+    expect(stored.every((item) => item.sourceId === guideline.id)).toBe(true);
+  });
+
   it("remembers a skill the writer found no number to work out in, and only for numbers", async () => {
     vi.mocked(generateItems).mockResolvedValue(taskResult({ items: [], requests: [] }));
 
