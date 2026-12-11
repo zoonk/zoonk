@@ -93,6 +93,14 @@ async function storeBatch({
       shared.sourceCitation ? source : (entry.tableSource ?? source),
     );
 
+    await scheduleFreshnessChecks({
+      db: transaction,
+      targets: [...new Set(sources.flatMap((entry) => entry?.sourceId ?? []))].map((sourceId) => ({
+        kind: "source" as const,
+        sourceId,
+      })),
+    });
+
     const created = await transaction.item.createManyAndReturn({
       data: entries.map(({ item, mediaAssetId }, index) => ({
         ...toStoredItem(item, { ...answerFormat, citesSource: shared.sourceCitation !== null }),
@@ -109,14 +117,6 @@ async function storeBatch({
       transaction,
       created.map((item, index) => ({ id: item.id, source: sources[index] ?? null })),
     );
-
-    await scheduleFreshnessChecks({
-      db: transaction,
-      targets: [...new Set(sources.flatMap((entry) => entry?.sourceId ?? []))].map((sourceId) => ({
-        kind: "source" as const,
-        sourceId,
-      })),
-    });
 
     return created;
   });
