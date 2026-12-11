@@ -1,19 +1,5 @@
-import {
-  LESSON_QUESTION_MEMORY_PART,
-  LESSON_QUESTION_PLAN_CHANGE_PART,
-  LESSON_QUESTION_REPLACED_CHANGES_PART,
-  LESSON_QUESTION_SAVED_ANSWER_PART,
-  LESSON_QUESTION_TOOL_OFFER_PART,
-  type LessonQuestionMemoryChange,
-  lessonQuestionMemoryChangesSchema,
-  replacedPlanChangesSchema,
-  savedAnswerSchema,
-} from "@zoonk/core/lesson-questions/contract";
-import {
-  type TutorToolOffer,
-  tutorToolOfferSchema,
-} from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
-import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
+import { type LessonQuestionMemoryChange } from "@zoonk/core/lesson-questions/contract";
+import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { type UIMessageChunk } from "ai";
@@ -58,6 +44,12 @@ const fetchLessonQuestionAnswer: typeof fetch = async (input, init) => {
   return response;
 };
 
+function loadAnswerChecks() {
+  return import("./lesson-question-checks");
+}
+
+type AnswerChecks = Awaited<ReturnType<typeof loadAnswerChecks>>;
+
 type AnswerStreamHandlers = {
   onChunk: (chunk: string) => void;
   onMemory: (changes: LessonQuestionMemoryChange[]) => void;
@@ -70,19 +62,20 @@ type AnswerStreamHandlers = {
 };
 
 function readDataPart({
+  checks,
   chunk,
   onMemory,
   onPlanChange,
   onPlanChangesReplaced,
   onSavedAnswer,
   onToolOffer,
-}: { chunk: UIMessageChunk } & AnswerStreamHandlers) {
+}: { checks: AnswerChecks; chunk: UIMessageChunk } & AnswerStreamHandlers) {
   if (!("data" in chunk)) {
     return;
   }
 
-  if (chunk.type === LESSON_QUESTION_SAVED_ANSWER_PART) {
-    const saved = savedAnswerSchema.safeParse(chunk.data);
+  if (chunk.type === checks.LESSON_QUESTION_SAVED_ANSWER_PART) {
+    const saved = checks.savedAnswerSchema.safeParse(chunk.data);
 
     if (saved.success) {
       onSavedAnswer(saved.data.answer);
@@ -91,8 +84,8 @@ function readDataPart({
     return;
   }
 
-  if (chunk.type === LESSON_QUESTION_REPLACED_CHANGES_PART) {
-    const replaced = replacedPlanChangesSchema.safeParse(chunk.data);
+  if (chunk.type === checks.LESSON_QUESTION_REPLACED_CHANGES_PART) {
+    const replaced = checks.replacedPlanChangesSchema.safeParse(chunk.data);
 
     if (replaced.success) {
       onPlanChangesReplaced(replaced.data.ids);
@@ -101,8 +94,8 @@ function readDataPart({
     return;
   }
 
-  if (chunk.type === LESSON_QUESTION_TOOL_OFFER_PART) {
-    const offer = tutorToolOfferSchema.safeParse(chunk.data);
+  if (chunk.type === checks.LESSON_QUESTION_TOOL_OFFER_PART) {
+    const offer = checks.tutorToolOfferSchema.safeParse(chunk.data);
 
     if (offer.success) {
       onToolOffer(offer.data);
@@ -111,8 +104,8 @@ function readDataPart({
     return;
   }
 
-  if (chunk.type === LESSON_QUESTION_PLAN_CHANGE_PART) {
-    const change = planChangeSchema.safeParse(chunk.data);
+  if (chunk.type === checks.LESSON_QUESTION_PLAN_CHANGE_PART) {
+    const change = checks.planChangeSchema.safeParse(chunk.data);
 
     if (change.success) {
       onPlanChange(change.data);
@@ -121,11 +114,11 @@ function readDataPart({
     return;
   }
 
-  if (chunk.type !== LESSON_QUESTION_MEMORY_PART) {
+  if (chunk.type !== checks.LESSON_QUESTION_MEMORY_PART) {
     return;
   }
 
-  const parsed = lessonQuestionMemoryChangesSchema.safeParse(chunk.data);
+  const parsed = checks.lessonQuestionMemoryChangesSchema.safeParse(chunk.data);
 
   if (parsed.success) {
     onMemory(parsed.data);
@@ -133,9 +126,11 @@ function readDataPart({
 }
 
 async function readAnswerStream({
+  checks,
   reader,
   ...handlers
 }: AnswerStreamHandlers & {
+  checks: AnswerChecks;
   reader: ReadableStreamDefaultReader<UIMessageChunk>;
 }): Promise<number> {
   const result = await reader.read();
@@ -153,13 +148,13 @@ async function readAnswerStream({
   }
 
   if (result.value.type !== "text-delta") {
-    readDataPart({ chunk: result.value, ...handlers });
-    return readAnswerStream({ reader, ...handlers });
+    readDataPart({ checks, chunk: result.value, ...handlers });
+    return readAnswerStream({ checks, reader, ...handlers });
   }
 
   handlers.onChunk(result.value.delta);
 
-  return result.value.delta.length + (await readAnswerStream({ reader, ...handlers }));
+  return result.value.delta.length + (await readAnswerStream({ checks, reader, ...handlers }));
 }
 
 /** `onSaved` precedes memory updates; a stream cut after it still counts as answered. */
@@ -182,7 +177,7 @@ export async function streamLessonQuestionAnswerRequest({
   onToolOffer: (offer: TutorToolOffer) => void;
   questionId: string;
 }): Promise<LessonQuestionApiResult<{ memoryChanges: LessonQuestionMemoryChange[] }>> {
-  const { DefaultChatTransport } = await import("ai");
+  const [{ DefaultChatTransport }, checks] = await Promise.all([import("ai"), loadAnswerChecks()]);
 
   const transport = new DefaultChatTransport({
     api: questionAnswerUrl({ connection, questionId }),
@@ -213,6 +208,7 @@ export async function streamLessonQuestionAnswerRequest({
 
   const { data: characterCount, error: streamError } = await safeAsync(() =>
     readAnswerStream({
+      checks,
       onChunk,
       onMemory: (changes) => {
         memoryChanges = changes;

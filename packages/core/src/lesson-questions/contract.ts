@@ -4,6 +4,7 @@ import { z } from "zod";
 import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { planChangeSchema } from "../plans/plan-change-contract";
 import { missionMomentSchema } from "../sessions/completion-contract";
+import { MAX_LESSON_QUESTION_LENGTH } from "./question-length";
 import { tutorToolOfferSchema } from "./tutor-tool-offer-contract";
 
 export type {
@@ -12,7 +13,6 @@ export type {
   TutorLink,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 
-export const MAX_LESSON_QUESTION_LENGTH = 2000;
 export const MAX_LESSON_QUESTION_THREAD_TURNS = 50;
 
 const MAX_LESSON_QUESTION_STEP_NUMBER = 2_147_483_647;
