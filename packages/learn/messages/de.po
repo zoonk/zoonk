@@ -11718,7 +11718,7 @@ msgctxt "mezuKn"
 msgid "Remove {title} from saved lessons"
 msgstr "{title} aus gespeicherten Lektionen entfernen"
 
-#. On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed.
+#. On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.
 #: src/saved-lessons/saved-lessons-view.tsx
 msgctxt "feDKq9"
 msgid "Tap the bookmark in any lesson."

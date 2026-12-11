@@ -135,20 +135,20 @@ function BookmarkHint({ title }: { title: string | null }) {
   );
 }
 
-/** Where saving happens, drawn, over the one thing to do. */
+/** The one thing to do, over where saving happens, drawn. */
 function NothingSaved({ hintTitle }: { hintTitle: string | null }) {
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-4">
-      <BookmarkHint title={hintTitle} />
+    <div className="flex flex-col gap-8">
       <p className="text-muted-foreground text-sm">
         {t({
           description:
-            "On Your lessons' Saved tab while nothing is saved, under a drawing of a lesson's top bar with its bookmark ringed.",
+            "On Your lessons' Saved tab while nothing is saved, over a drawing of a lesson's top bar with its bookmark ringed.",
           message: "Tap the bookmark in any lesson.",
         })}
       </p>
+      <BookmarkHint title={hintTitle} />
     </div>
   );
 }
