@@ -39,7 +39,7 @@
     <string name="testout_writing_line">Choix des compétences à évaluer…</string>
     <string name="testout_writing_title">Préparation de ton test</string>
     <!-- Over a test's first question: the score that skips everything the test covers. "It" is a chapter or a language level. -->
-    <string name="testout_label">1000% de bonnes réponses et tu sautes tout</string>
+    <string name="testout_label">100 % de bonnes réponses et tu sautes tout</string>
     <string name="testout_rule">Les leçons sur ce que tu connais déjà sont retirées de ton plan. Tu n’auras de retour qu’à la fin.</string>
     <string name="testout_aside_title">Ce que tu sautes si tu réussis</string>
     <plurals name="testout_lessons_left">

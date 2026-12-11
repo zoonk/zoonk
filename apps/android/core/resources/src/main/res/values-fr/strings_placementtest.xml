@@ -89,7 +89,7 @@
     </plurals>
     <string name="placementtest_finish_later">Terminer plus tard</string>
     <!-- Title of the sheet behind a test's ✕. -->
-    <string name="placementtest_leave_test">Quitter le test0?</string>
+    <string name="placementtest_leave_test">Quitter le test ?</string>
     <!-- Under the title of the sheet behind a test's ✕. -->
     <string name="placementtest_stop_keeps_answered">Si tu arrêtes maintenant, les questions auxquelles tu n’as pas répondu ne compteront pas.</string>
     <string name="placementtest_start_lesson">Commencer la leçon</string>
