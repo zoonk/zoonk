@@ -4,11 +4,11 @@ import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { findMeantExamDays } from "../kept-month";
 import {
   type EditionExamDays,
-  countSittingDays,
   getExamEditionDays,
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 
 export function getExamCalendarDay({ edition, now }: { edition: unknown; now: Date }): {
   today: string;

@@ -10,11 +10,11 @@ import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exa
 import { toIsoDate } from "../../plans/path/plan-date";
 import {
   type EditionExamDays,
-  countSittingDays,
   getExamEditionDays,
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 import { findLearnerSitting } from "./exam-sittings";
 import { loadChosenExamNotice } from "./load-chosen-exam-notice";
 

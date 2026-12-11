@@ -11,7 +11,6 @@ import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
 import {
-  countSittingDays,
   getExamEditionDays,
   getNamedMonthStart,
   projectBasis,
@@ -19,6 +18,7 @@ import {
   readExamYear,
   toExamDays,
 } from "./exam-edition-days";
+import { countSittingDays } from "./exam-sitting-days";
 import { findLearnerSitting, findNearestSitting, moveSittingToDate } from "./exam-sittings";
 
 type ExamCalendar = {

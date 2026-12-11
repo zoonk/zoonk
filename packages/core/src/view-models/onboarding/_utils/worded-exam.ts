@@ -1,9 +1,6 @@
 import { type ExamBlueprint, prisma } from "@zoonk/db";
-import {
-  type EditionExamDay,
-  countSittingDays,
-  getExamEditionDays,
-} from "../../../exams/_utils/exam-edition-days";
+import { type EditionExamDay, getExamEditionDays } from "../../../exams/_utils/exam-edition-days";
+import { countSittingDays } from "../../../exams/_utils/exam-sitting-days";
 import { examEditionSchema } from "../../../library/exams/blueprint-contract";
 import "server-only";
 import {
